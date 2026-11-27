@@ -1,5 +1,11 @@
 # Research catalogue history
 
+## 2026-11-28 — English five-preprint pilot
+
+- Add five version-specific public preprints and ten file-identity checked artifact links; no binaries re-hosted.
+- Preserve separate claim and peer-review status; link the older-version Gledel–Jäger companion with its scope limitation.
+- Repository remains private.
+
 ## 2026-11-28 — Initial scaffold
 
 - Establish a research-family catalogue and versioned evidence layout.

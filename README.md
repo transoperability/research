@@ -21,7 +21,7 @@ This repository is the research catalogue and reproducibility companion to [tran
 
 Publication status and verification status are separate. A preprint with a DOI is not necessarily peer reviewed. A successful proof checker verifies the encoded statement; correspondence with the intended mathematical claim must also be established.
 
-Only release-approved records belong in this catalogue. No research results have been imported in this initial scaffold.
+Only release-approved records belong in this catalogue. The English pilot lists five publicly released preprint versions.
 
 For citation, use the manuscript's authors, title, version and DOI when available. See [citation guidance](CITATION.md) and the [release policy](PUBLICATION_POLICY.md).
 
