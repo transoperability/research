@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704859](https://doi.org/10.5281/zenodo.24704859) · [Zenodo record](https://zenodo.org/records/24704859)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the normalized binary-goods problem of Hosseini, Pathak, Xia and Zhang [1, Open Problem 1], all 629 eight-agent cyclic representatives with one or two eight-good orbits of nonconstant approval patterns admit complete allocations satisfying envy-freeness and equitability up to one good. Their Lemma 9 covering construction requires at least 62 agents at utility caps one through six, and at least 106 at cap two when there are at most 99 equal-sized groups and approval sets are unions of groups.
