@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706030](https://doi.org/10.5281/zenodo.24706030) · [Zenodo record](https://zenodo.org/records/24706030)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 The 66-state Hanoi benchmark of van Gemert, Breschi, Yntema, Keesman and Lazar [1, Table I] requires exactly four sensors under the two-pattern definite-entry colorability test. A cycle obstruction forces three flow measurements, and head propagation requires a head measurement.
