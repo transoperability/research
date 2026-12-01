@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706042](https://doi.org/10.5281/zenodo.24706042) · [Zenodo record](https://zenodo.org/records/24706042)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In Paweł Nurowski’s 12-tone equal-tempered Tonnetz problem [1, Theorem 1], the maximum over all injective triad assignments and all cyclic 193 target configurations is 32 of the 36 edges, attained in the class of the base triple {0, 1, 4}. Graph isomorphism reduces the 126 valid normalized triples to three representatives, and cyclic shifts reduce the assignment model on each representative.
