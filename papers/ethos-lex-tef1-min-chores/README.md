@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_ethos-lex-tef1-min-chores.pdf](https://zenodo.org/records/24704658/files/Jung_2026_ethos-lex-tef1-min-chores.pdf?download=1) | 100511 | `f75a252aaab25ee1f9110f4e95c5dde3d95be82f52763dcd108e81f783ce90ab` |
 | [ethos-lex-tef1-min-chores-1.0.0.zip](https://zenodo.org/records/24704658/files/ethos-lex-tef1-min-chores-1.0.0.zip?download=1) | 659658 | `eb23e894c0ae6891759df171d699c2a31d9a434e3c5cee04a079f0db36eeeba4` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
