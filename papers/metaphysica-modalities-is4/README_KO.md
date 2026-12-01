@@ -1,0 +1,28 @@
+# Exact modality counts for \texorpdfstring{$CSfour$, $ISfour$, and $GScfour$
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24704837](https://doi.org/10.5281/zenodo.24704837) · [Zenodo record](https://zenodo.org/records/24704837)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+The finite modality fragments in Leonardo Pacheco’s Theorems 6, 11, and 18 have 31 classes for negation and box in CS4, 24 for negation and diamond in IS4, and 35 for negation, box, and diamond in crisp GS4c , under equivalence in every model of the corresponding birelational frame classes [1]. For CS4 the counts also hold under provable equivalence.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 1일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Jung_2026_metaphysica-modalities-is4.pdf](https://zenodo.org/records/24704837/files/Jung_2026_metaphysica-modalities-is4.pdf?download=1) | 144170 | `d67a1b49df7ccfba2e233161031a3c447a774a98077cc1c01d7b5a8fde3cc45a` |
+| [metaphysica-modalities-is4-1.0.0.zip](https://zenodo.org/records/24704837/files/metaphysica-modalities-is4-1.0.0.zip?download=1) | 196211 | `4c6fef5616ea72505852569fff393c6daaa32dec4184f1425ff4d722d09f779c` |
+
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #Logic #EpistemicLogic
