@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704772](https://doi.org/10.5281/zenodo.24704772) · [Zenodo record](https://zenodo.org/records/24704772)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Kivva, Novik, and Kiyavash’s Figure 1 and Theorem 2 give a threemarginal recovery problem in which two strictly positive binary models can share a rank-one interior joint matrix and all three supplied marginals while differing in both leaf conditionals [1]. We give such a pair with joint leaf probability 1/4 at (1, 1) in both models.
