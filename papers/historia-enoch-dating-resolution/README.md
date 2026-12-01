@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_historia-enoch-dating-resolution.pdf](https://zenodo.org/records/24704747/files/Jung_2026_historia-enoch-dating-resolution.pdf?download=1) | 103664 | `62d42317c58044c467dc6f8512512eab5e5169983569278de6e1d13783f45480` |
 | [historia-enoch-dating-resolution-1.0.0.zip](https://zenodo.org/records/24704747/files/historia-enoch-dating-resolution-1.0.0.zip?download=1) | 371595 | `8eb651854692c2915cc52f11b6da7c2548df9a84c91a4efe27a6d00c816ddbfc` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #HistoryOfScience #Archaeoastronomy
