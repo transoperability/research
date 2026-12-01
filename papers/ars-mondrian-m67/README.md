@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705108](https://doi.org/10.5281/zenodo.24705108) · [Zenodo record](https://zenodo.org/records/24705108)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Mia Müßig’s tiling linked from OEIS A276523 partitions the square of side 67 into 20 pairwise non-congruent integer-sided rectangles with defect 16, the difference between its largest and smallest tile areas [1, 19 November 2025 comment and Links]. At defect at most 15, there are 93,349 sets of distinct rectangle shapes with sides at most 67 and total area 4,489.
