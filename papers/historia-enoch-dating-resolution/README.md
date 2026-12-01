@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704747](https://doi.org/10.5281/zenodo.24704747) · [Zenodo record](https://zenodo.org/records/24704747)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In a JSON feature file extracted from the code and feature release [2] of the Enoch dating study of Popović et al. [1], all 135 query vectors lie outside the convex hull of 62 reference vectors after a 20-component principal-component projection and rounding.
