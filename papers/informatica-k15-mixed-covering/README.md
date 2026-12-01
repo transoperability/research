@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705569](https://doi.org/10.5281/zenodo.24705569) · [Zenodo record](https://zenodo.org/records/24705569)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In the radius-one covering problem with one binary and five ternary coordinates tabulated by Bertolo, Östergård and Weakley [1] and by Kolev [2, Table 1], a covering of size 45 cannot have 20 words in one binary half and 25 in the other. A spanning forest of nearby centers forces at least four repeated ball incidences in the smaller half, where the covering allows at most two.
