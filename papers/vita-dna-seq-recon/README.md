@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704918](https://doi.org/10.5281/zenodo.24704918) · [Zenodo record](https://zenodo.org/records/24704918)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 The pair in Wang, Li, and Fu’s Conjecture 1 [3, Section V] shares fewer deletion outputs than the same prefixes with a descending cyclic suﬀix on four symbols, for 4 ≤ t ≤ 7 deletions and word lengths t + 2 ≤ n ≤ 15. On five symbols the descending suﬀix gains 2 to 34 outputs at lengths 10 and 12 with four to six deletions.
