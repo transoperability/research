@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705129](https://doi.org/10.5281/zenodo.24705129) · [Zenodo record](https://zenodo.org/records/24705129)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Karpov, Markström, Riis and Zhou ask for the maximum size of a peak-pit Condorcet domain on nine alternatives [1, Problem 2]. An explicit domain has 492 orders and every five-alternative projection contains at least 16 orders, matching the upper bound reported by Karpov et al.
