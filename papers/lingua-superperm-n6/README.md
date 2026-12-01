@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706287](https://doi.org/10.5281/zenodo.24706287) · [Zenodo record](https://zenodo.org/records/24706287)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 The 2-loops in the counting argument of Houston, Pantone and Vatter [1, Theorem 2] form exactly 10,068 disjoint covers of the 120 cyclic classes of permutations on six symbols, with 24 loops in each cover. Once an entry permutation is chosen, the traversal of a loop fixes its exit.
