@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705168](https://doi.org/10.5281/zenodo.24705168) · [Zenodo record](https://zenodo.org/records/24705168)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the four-number lottery problem tabulated by Gründlingh [1, Table 3.1(i), footnote q], the Johnson graph domination numbers on 4, 5, 6, 7, 8, 9 points are 1, 1, 3, 4, 6, 9, respectively. We establish the small exclusions by neighborhood enumeration and the eight- and nine-point exclusions by DRAT certificates verified by drat-trim; the eight-point proof ships with this record, and the 400-megabyte nine-point proof is identified by its digest and its recorded check.
