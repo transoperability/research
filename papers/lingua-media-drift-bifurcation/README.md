@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_lingua-media-drift-bifurcation.pdf](https://zenodo.org/records/24704783/files/Jung_2026_lingua-media-drift-bifurcation.pdf?download=1) | 125891 | `c44958b75921660ca0cd1dc251dba8396612aec7d3eebc01e1945786ef4ce978` |
 | [lingua-media-drift-bifurcation-1.0.0.zip](https://zenodo.org/records/24704783/files/lingua-media-drift-bifurcation-1.0.0.zip?download=1) | 145877 | `4b12ce9b52296c42f9452d627d27d61843a9caad54f42133f18d8de3f644b987` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #ComputationalLinguistics
