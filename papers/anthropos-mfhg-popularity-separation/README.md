@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706083](https://doi.org/10.5281/zenodo.24706083) · [Zenodo record](https://zenodo.org/records/24706083)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the strong-popularity problem studied by Matan Gilboa in Theorem 1.2 and Section 8, the unit-weight three-vertex path has a strongly popular partition only under fractional utilities, and the four-vertex paw has one only under modified fractional utilities [1]. These sizes are minimal in their respective directions for both symmetric binary and symmetric {−1, 0, 1} weights.
