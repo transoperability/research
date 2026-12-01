@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704845](https://doi.org/10.5281/zenodo.24704845) · [Zenodo record](https://zenodo.org/records/24704845)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Dominik Peters asked whether Proportional Approval Voting and the Method of Equal Shares can both fail core stability on one approval profile [1, Section 7]. We give four profiles with voter, seat and candidate counts (130, 26, 38), (66, 33, 51), (87, 29, 43) and (90, 30, 44) on which every outcome of either rule is blocked under both the Hare and Droop quotas.
