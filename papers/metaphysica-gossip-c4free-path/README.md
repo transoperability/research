@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24710254](https://doi.org/10.5281/zenodo.24710254) · [Zenodo record](https://zenodo.org/records/24710254)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For two-way epistemic gossip under the call rule of Cooper, Herzig, Maffre, Maris and Régnier [1, §2 and Proposition 2], let each agent initially know only its own secret, at every depth. From this repeated-owner state the minimum number of calls is 1 + (d + 1)(n − 2) on paths with n = 4, 5 vertices at depths d = 1, 2, 3 and with n = 6 at depths d = 1, 2; at depth three the paths on four and five vertices need 9 and 13 calls.
