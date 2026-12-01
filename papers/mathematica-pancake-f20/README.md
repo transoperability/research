@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706621](https://doi.org/10.5281/zenodo.24706621) · [Zenodo record](https://zenodo.org/records/24706621)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In Jacob E. Goodman’s pancake sorting problem (Problem E2569), five explicit stacks of 20 pancakes require exactly 23 prefix reversals to sort [2, § 1].
