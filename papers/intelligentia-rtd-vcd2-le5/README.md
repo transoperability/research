@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704009](https://doi.org/10.5281/zenodo.24704009) · [Zenodo record](https://zenodo.org/records/24704009)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Chen, Cheng and Tang give the upper bound 6 for the recursive teaching dimension of finite binary concept classes of VC dimension two [1, Theorem 3]. Warmuth’s class gives the lower bound 3 [2, Figure 1].
