@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704923](https://doi.org/10.5281/zenodo.24704923) · [Zenodo record](https://zenodo.org/records/24704923)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the single-deletion single-substitution ball intersections in Remark 7 of Song, Cai, and Quek [1], pairs of deletion outputs at Hamming distance one contribute at most 3q − 1 common reads over an alphabet of size q ≥ 2. The inputs have length at least four, Hamming distance at least three, and disjoint single-deletion sets.
