@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704785](https://doi.org/10.5281/zenodo.24704785) · [Zenodo record](https://zenodo.org/records/24704785)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Yokoyama, Iwamasa and Kimura’s separations for L-extendability in Examples 1 and 3 [1] have integer-valued counterparts finite on boxes of 27 and 12 lattice points, respectively. The 27-point function admits a half-grid extension finite at 125 points and fails D-convexity on the unit cube at the origin.
