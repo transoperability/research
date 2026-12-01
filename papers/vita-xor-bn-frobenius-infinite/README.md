@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704928](https://doi.org/10.5281/zenodo.24704928) · [Zenodo record](https://zenodo.org/records/24704928)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the directed regular XOR Boolean networks defined by Fok, Wong, and Ching [1, Definition 3.5], every order from 6 through 60 admits a degree-five network controllable from one node. The 55 witnesses consist of 47 circulants and eight matrices specified by their rows.
