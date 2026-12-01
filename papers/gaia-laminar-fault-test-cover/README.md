@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705155](https://doi.org/10.5281/zenodo.24705155) · [Zenodo record](https://zenodo.org/records/24705155)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the sensor placement problem under erroneous readings posed by Sela Perelman, Abbas, Koutsoukos and Amin [1, § 8], the minimum number of upstream measurements on k ≥ 2 disjoint candidate branches with suﬀicient capacity is D +(k −2)⌈D/2⌉ for separation at Hamming distance D, and D + (k − 1)⌈D/2⌉ for joint detection and separation with a shared trunk. The two lightest branches give the bounds, and cancellation along common paths gives a weighted placement recurrence using O(nD 2 ) operations on an n-vertex tree.
