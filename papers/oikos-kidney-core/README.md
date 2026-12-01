@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705629](https://doi.org/10.5281/zenodo.24705629) · [Zenodo record](https://zenodo.org/records/24705629)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In Gergely Csáji and Thanh Nguyen’s pairwise kidney exchange model [1, Definitions 2.1–2.4], four unions of triangles and five-vertex cliques on 21, 42, 63, 84 vertices require exactly 1, 3, 5, 7 altruistic donors, respectively, for a nonempty supplemented weak core. Exhaustive enumeration combines the transplant counts attainable in separate cliques and compares the resulting outcomes with the exchanges available to coalitions.
