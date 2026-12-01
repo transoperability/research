@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706782](https://doi.org/10.5281/zenodo.24706782) · [Zenodo record](https://zenodo.org/records/24706782)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the common-step Nyquist criterion of Eyer and Bartholdi [1, Section 2, Eq. (1)], the repeating window {0, 6, 7, 13} modulo 15 needs four slots to withstand one deletion, while three suﬀice on the full grid.
