@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705162](https://doi.org/10.5281/zenodo.24705162) · [Zenodo record](https://zenodo.org/records/24705162)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 The Jupiter relation proposed by Freeth et al. for the Antikythera Mechanism, 315 synodic cycles in 344 years, is the only one of 42 eligible reduced period pairs that can match a Mars year-gear tooth count at a fixed tooth count common to Mars and Saturn [1, Supplementary Discussion S3, §3.4 and Table S6].
