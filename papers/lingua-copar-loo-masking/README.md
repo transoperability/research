@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704777](https://doi.org/10.5281/zenodo.24704777) · [Zenodo record](https://zenodo.org/records/24704777)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Blum and List identify co-occurring irregular words as a limitation of leave-one-out detection in cognate alignments [1, § 5]. For a fixed correspondence pattern, some single-word deletion restores compatibility at a site exactly when at most one doculect conflicts with the pattern.
