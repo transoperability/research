@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706047](https://doi.org/10.5281/zenodo.24706047) · [Zenodo record](https://zenodo.org/records/24706047)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 The two-qubit bound-magic region of Kitzinger, Eisert and Kunjwal equals the two-qubit stabilizer polytope, and the convex hull of the outputs of entanglement-breaking Pauli channels equals the same polytope, as asserted by their Conjecture 4 for two qubits [1, Proposition 1 and Conjecture 4]. We enumerate the channel vertices and stabilizer facet normals by following rational tangent-cone edges modulo Clifford symmetry.
