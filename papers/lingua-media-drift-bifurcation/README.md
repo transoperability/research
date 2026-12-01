@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704783](https://doi.org/10.5281/zenodo.24704783) · [Zenodo record](https://zenodo.org/records/24704783)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Oliver Zheng and Mason A. Porter’s complete-graph cluster equation [1, Eq.
