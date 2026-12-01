@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706117](https://doi.org/10.5281/zenodo.24706117) · [Zenodo record](https://zenodo.org/records/24706117)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For AME(8, 4), the eight-ququart existence case identified by Shi, Zhang, Zhao and Li after their seven-party classification, the MacWilliams equations force the weight vector (1, 0, 0, 0, 0, 840, 4,620, 21,000, 39,075) [1, Theorem 1 and Conclusion]. Rational Gaussian elimination gives the unique vectors for seven parameter pairs, including AME(11, 3), and integer matrix multiplication checks the local symplectic algebra on the eight nonzero qutrit labels.
