@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706123](https://doi.org/10.5281/zenodo.24706123) · [Zenodo record](https://zenodo.org/records/24706123)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the target-free clique conjecture of Curto, Geneson and Morrison [1, Conjecture 1.2], only the bidirected clique among the 9,608 five-vertex digraph classes admits a linearly stable full-support fixed point at legal parameters. Two eigenvalue tests and a row comparison exclude 8,922 noncliques, and polynomial inequalities in two real parameters exclude the remaining 685 in the region left by Geneson’s parameter bound.
