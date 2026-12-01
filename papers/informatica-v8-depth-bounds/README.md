@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704755](https://doi.org/10.5281/zenodo.24704755) · [Zenodo record](https://zenodo.org/records/24704755)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Jonathan Cremer’s combined selection weight [1, Theorem 5] is at most the Kraft weight of a correct comparison tree truncated at any depth k between zero and its depth budget b, and the truncated weight is at most 2b . The proof adds the two outcome weights at each comparison and counts the positions occupied by early leaves at depth k.
