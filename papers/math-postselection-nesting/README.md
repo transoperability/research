@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704673](https://doi.org/10.5281/zenodo.24704673) · [Zenodo record](https://zenodo.org/records/24704673)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the sampled halting-postselection oracles posed by Farhat and Didehvar in Section 6.1, a block rule for replies with two possible biases, one of them zero, gives the alternating signed sum (−1)c /2c+3 after c positions of positive bias and uses total initial weight below 5/8. A randomized sign flip cancels the signed weight that advances past a positive bias without counting a detection, and a rescaling recovers Farhat and Didehvar’s alternating weights.
