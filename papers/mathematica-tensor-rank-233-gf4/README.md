@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704794](https://doi.org/10.5281/zenodo.24704794) · [Zenodo record](https://zenodo.org/records/24704794)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Burichenko’s Theorem 1 gives tensor rank 15 for 2 × 3 by 3 × 3 matrix multiplication over every field [1]. Over the four-element field, we show that a putative fourteen-product decomposition would need at least nine active products in each of the 21 projective column directions.
