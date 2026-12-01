@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_informatica-v8-depth-bounds.pdf](https://zenodo.org/records/24704755/files/Jung_2026_informatica-v8-depth-bounds.pdf?download=1) | 142476 | `8ab4814b9c0433b4157c98bb60e3236cb0e7f989ef08319969d741429fad45b1` |
 | [informatica-v8-depth-bounds-1.0.0.zip](https://zenodo.org/records/24704755/files/informatica-v8-depth-bounds-1.0.0.zip?download=1) | 163248 | `c5eb9fc0d9cc91a33886e30f6fd8fea33847270b9533523a99ff8fa8bb10abac` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
