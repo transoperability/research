@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704801](https://doi.org/10.5281/zenodo.24704801) · [Zenodo record](https://zenodo.org/records/24704801)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Persi Diaconis’s torus shuffle [1, Chapter 4, §G, Problem 4] has shortest odd return of length n on every odd n × n board with n ≥ 3. At total variation threshold 1/4, the half-lazy shuffle mixes in 6 steps at size 2 and 23 at size 3, and the shuffle without holding mixes in 12 steps at size 3.
