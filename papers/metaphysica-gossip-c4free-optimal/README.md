@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705598](https://doi.org/10.5281/zenodo.24705598) · [Zenodo record](https://zenodo.org/records/24705598)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the bidirectional epistemic gossip problem of Cooper, Herzig, Maffre, Maris and Régnier [1, § 2 and Proposition 2], we determine 17 minimum call counts at depths one through three on graphs with four to six vertices. At depth two the paths on four, five and six vertices require 7, 10 and 13 calls, respectively, attaining the upper bound of their Proposition 2.
