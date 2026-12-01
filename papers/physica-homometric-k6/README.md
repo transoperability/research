@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706053](https://doi.org/10.5281/zenodo.24706053) · [Zenodo record](https://zenodo.org/records/24706053)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Jedrzejewski and Johnson tabulate six-point homometry classes modulo rotation and reflection through cyclic order 24 [JJ13, § 3, pp. 4–5 of the preprint].
