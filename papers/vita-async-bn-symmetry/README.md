@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705177](https://doi.org/10.5281/zenodo.24705177) · [Zenodo record](https://zenodo.org/records/24705177)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Mo and Bassler’s state-space symmetry problem for Boolean network families [1, § V] has the following finite census. All 16 labeled two-node wirings have only signed coordinate symmetries under single-node and general asynchronous updating, while 10 admit other symmetries under synchronous updating.
