@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704871](https://doi.org/10.5281/zenodo.24704871) · [Zenodo record](https://zenodo.org/records/24704871)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Dingjie Wu, Yaoyao Wang, Ruyi Wang, and Ye Wu ask in the Discussion of [1] how temporal correlations in the driving interact with network relaxation. For one reciprocal 16-vertex hierarchy at fixed integrated noise covariance, the lag-weighted squared asymmetry strictly decreases at Ornstein–Uhlenbeck correlation times 0.01, 0.2, 1, 3, 8.
