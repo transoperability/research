@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_intelligentia-alt-prm-stability.pdf](https://zenodo.org/records/24704763/files/Jung_2026_intelligentia-alt-prm-stability.pdf?download=1) | 147923 | `7763ef9666e6cc507f259f48d0de83c3eb272239e805aa19fc1f1f8f5afa7488` |
 | [intelligentia-alt-prm-stability-1.0.0.zip](https://zenodo.org/records/24704763/files/intelligentia-alt-prm-stability-1.0.0.zip?download=1) | 171363 | `a5310df576df61c2605af9cc4d47acd8eeaafeed3c32c72e02570274ffa3ef37` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #LearningTheory #VCDimension
