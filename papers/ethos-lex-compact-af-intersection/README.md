@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704642](https://doi.org/10.5281/zenodo.24704642) · [Zenodo record](https://zenodo.org/records/24704642)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the compact signature questions of Baumann, Dvořák, Linsbichler, Spanring, Strass and Woltran [1, § 6.2, after Proposition 39], the stable, semi-stable, preferred and stage signature collections coincide through four arguments, with 1, 2, 4, 11 classes up to relabelling. The five-argument computation gives the same 34 classes for each semantics on the supplied input, and a range check on the input masks completes the coverage argument.
