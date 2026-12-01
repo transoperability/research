@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706020](https://doi.org/10.5281/zenodo.24706020) · [Zenodo record](https://zenodo.org/records/24706020)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Bille, Buchstaber and Spodarev’s Conjecture 3 on the adjacency– degree character fails at every equal weight in (0, 1) for a pair of 44-vertex fullerene isomers, and 44 is the least order at which their duals can have the same signless Laplacian spectrum. Newton’s identities turn equality of 24 power traces into equality of spectra.
