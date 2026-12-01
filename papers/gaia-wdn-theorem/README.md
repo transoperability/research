@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24707168](https://doi.org/10.5281/zenodo.24707168) · [Zenodo record](https://zenodo.org/records/24707168)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the elastic water column pattern of van Gemert, Breschi, Yntema, Keesman and Lazar [1, Eq. (8)], a connected water distribution network of cycle rank c requires at least c + 1 outputs for strong structural observability.
