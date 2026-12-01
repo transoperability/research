@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_lingua-copar-loo-masking.pdf](https://zenodo.org/records/24704777/files/Jung_2026_lingua-copar-loo-masking.pdf?download=1) | 121472 | `320d396c440fdf2c28035f842f78e483ab488f0e08be5641be4836cdfa886efe` |
 | [lingua-copar-loo-masking-1.0.0.zip](https://zenodo.org/records/24704777/files/lingua-copar-loo-masking-1.0.0.zip?download=1) | 152914 | `f098a919eb6745b7a88a351134c32a6c5d7d8a6f5bc3248394bb34a9d745f4dd` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #ComputationalLinguistics
