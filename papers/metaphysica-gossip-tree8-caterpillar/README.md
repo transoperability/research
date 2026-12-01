@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705602](https://doi.org/10.5281/zenodo.24705602) · [Zenodo record](https://zenodo.org/records/24705602)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In the sequential epistemic gossip model of Cooper, Herzig, Maffre, Maris and Régnier [1, Section 2], each of the 20 eight-vertex caterpillars has a depth-two schedule of 19 calls, and each of the other three eightvertex trees has one of 20 calls. Satisfiability search gives the schedules, and alternating sweeps along the spine give a second construction on the caterpillars.
