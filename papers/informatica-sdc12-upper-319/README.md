@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706100](https://doi.org/10.5281/zenodo.24706100) · [Zenodo record](https://zenodo.org/records/24706100)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Sloane’s optimality conjecture predicts that 316 is the maximum size of a binary single-deletioncorrecting code of length 12 [1, Conjecture 2.6]. The zero-syndrome Varshamov–Tenengolts code attains 316 and its deletion sets partition the 2,048 binary words of length 11.
