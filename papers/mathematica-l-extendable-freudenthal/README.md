@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_mathematica-l-extendable-freudenthal.pdf](https://zenodo.org/records/24704785/files/Jung_2026_mathematica-l-extendable-freudenthal.pdf?download=1) | 108942 | `adf7189d0e0d95350bf3dba7b7055405f751a6c991c4d3ff86807d749b7203a8` |
 | [mathematica-l-extendable-freudenthal-1.0.0.zip](https://zenodo.org/records/24704785/files/mathematica-l-extendable-freudenthal-1.0.0.zip?download=1) | 128932 | `da3badcda413220441c25a5a747f4199d931691cd72fbfc80881ec7bd36e73a6` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
