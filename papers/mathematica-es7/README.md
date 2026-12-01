@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706795](https://doi.org/10.5281/zenodo.24706795) · [Zenodo record](https://zenodo.org/records/24706795)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 We replace the fourteen selectors per four-point subset in Dumitru’s Erdős–Szekeres encoding by one nonconvexity indicator. Parity of the four cyclic orientation signs distinguishes the realizable convex and nonconvex patterns.
