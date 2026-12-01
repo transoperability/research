@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706301](https://doi.org/10.5281/zenodo.24706301) · [Zenodo record](https://zenodo.org/records/24706301)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the Cartesian products of three complete graphs in Gledel and Jäger’s conjecture [1, §9], the metric dimension equals half the sum of the factor orders when the sum is even and three times the smallest order exceeds the sum of the other two. Wu and Peng proved this first: their Theorem 1.1 gives the lower bound, and Gledel and Jäger’s Theorem 14 gives the matching upper bound [2, 1].
