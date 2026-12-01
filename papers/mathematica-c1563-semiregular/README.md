@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706313](https://doi.org/10.5281/zenodo.24706313) · [Zenodo record](https://zenodo.org/records/24706313)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Gordon, Kuperberg and Patashnik record an upper bound of 31 for covering the 455 triples on 15 points by six-element blocks [1, Table I]. We prove that no 30-block covering is invariant under a 15-cycle.
