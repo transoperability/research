@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704906](https://doi.org/10.5281/zenodo.24704906) · [Zenodo record](https://zenodo.org/records/24704906)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Kandivalasa and Netto’s WSCC 9-bus Case 2B, with phasor measurement units at buses 1 and 2, has rank 147 in 147 columns at order three in two finite-field evaluations of the jointly prolonged Jacobian [1, Table I and Sec. V].
