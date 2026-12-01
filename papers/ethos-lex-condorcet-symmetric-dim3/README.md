@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705133](https://doi.org/10.5281/zenodo.24705133) · [Zenodo record](https://zenodo.org/records/24705133)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Charikar, Lassota, Ramakrishnan, Vetta, and Wang’s Conjecture 1 asks in particular whether three seats suﬀice in every ranked election. We prove that three seats suﬀice for elections on six to nine candidates invariant under any of fourteen specified permutation actions.
