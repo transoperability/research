@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706057](https://doi.org/10.5281/zenodo.24706057) · [Zenodo record](https://zenodo.org/records/24706057)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Kandivalasa and Netto’s IEEE 39-bus model [1, §V, Case 3] requires at least five phasor measurement units for full column rank under joint prolongation to depth three, and at least nine when measurements are confined to non-generator buses. Counting unknowns and equations gives a necessary placement inequality at every depth that is independent of the number of buses.
