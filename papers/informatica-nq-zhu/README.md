@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706678](https://doi.org/10.5281/zenodo.24706678) · [Zenodo record](https://zenodo.org/records/24706678)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the nonbinary deletion-ball problem in F. Zhu’s Question 1, Section 4, three ternary words of length seven share 18 outputs after three deletions and three quaternary words of length eight share 44 after four deletions.
