@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704933](https://doi.org/10.5281/zenodo.24704933) · [Zenodo record](https://zenodo.org/records/24704933)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the regular XOR Boolean networks of Fok, Wong, and Ching [1, Definition 3.5], one control node suﬀices for explicit degree-five networks of orders 11, 15, . .
