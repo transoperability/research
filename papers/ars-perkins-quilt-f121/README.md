@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705117](https://doi.org/10.5281/zenodo.24705117) · [Zenodo record](https://zenodo.org/records/24705117)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the Mrs. Perkins’s quilt problem of Croft, Falconer and Guy [1, Problem C3], we give an independent construction of a dissection of a square of side 121 into 20 squares whose integer side lengths have greatest common divisor 1.
