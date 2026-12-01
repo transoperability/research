@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_physica-isospectral-n9.pdf](https://zenodo.org/records/24704571/files/Jung_2026_physica-isospectral-n9.pdf?download=1) | 68219 | `1ff5c4a70a7e314a01744dbcd2479d6b38c18c8fb719f7462ceeb45d58b87db0` |
 | [physica-isospectral-n9-1.0.0.zip](https://zenodo.org/records/24704571/files/physica-isospectral-n9-1.0.0.zip?download=1) | 87881 | `edf41fa9aa4a3a542ec5243a8e30cb16dcd556d05778afafc3a3bbf6feed9db8` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #QuantumInformation #QuantumPhysics
