@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704752](https://doi.org/10.5281/zenodo.24704752) · [Zenodo record](https://zenodo.org/records/24704752)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Manning’s Therasia fits on the 1620–1540 BC radiocarbon calibration plateau [1, Table 1] motivate an integer model in which any two placements within a constant plateau have identical residual sums of squares for every sample count. For n determinations, if the curve and measurements depart from a common level by at most η and M , respectively, the difference is at most 4nη(M +η).
