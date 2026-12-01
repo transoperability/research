@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705088](https://doi.org/10.5281/zenodo.24705088) · [Zenodo record](https://zenodo.org/records/24705088)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Akhter and Farooq’s conjecture that every (3, 6)- and (4, 6)-fullerene has metric dimension 3 [1, §4, p. 102] fails for a 3-connected (3, 6)-fullerene on 40 vertices, which has metric dimension 4.
