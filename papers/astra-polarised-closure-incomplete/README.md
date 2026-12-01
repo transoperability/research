@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705125](https://doi.org/10.5281/zenodo.24705125) · [Zenodo record](https://zenodo.org/records/24705125)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the polarised Gaussian ring used by Kumar, Nityananda and Samuel in their study of source inference from closures [1, Sections 4(b) and 5], the six-parameter closure Jacobian on a specified six-antenna, twelve-baseline example motivated by theirs, with our own antenna positions, sampling and position-angle law, has numerical rank 4 at uniform electric-vector position angle and 6 at unit azimuthal twist. On the same twelve baselines, unrestricted, aligned-diagonal and unpolarised visibility assignments give numerical ranks 49, 26, 13 along their respective slices.
