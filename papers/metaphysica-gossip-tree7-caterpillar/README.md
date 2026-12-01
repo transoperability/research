@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704829](https://doi.org/10.5281/zenodo.24704829) · [Zenodo record](https://zenodo.org/records/24704829)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In the bidirectional gossip model of Cooper, Herzig, Maffre, Maris and Régnier [1, Sections 2–3, Propositions 1–2], 16 calls suﬀice at depth two on each of the ten seven-vertex caterpillars, and 17 calls suﬀice on the remaining seven-vertex tree, a spider with three arms of length two. Cooper et al.’s spanning edge order gives the caterpillar bound.
