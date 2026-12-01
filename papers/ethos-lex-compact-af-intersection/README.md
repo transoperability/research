@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_ethos-lex-compact-af-intersection.pdf](https://zenodo.org/records/24704642/files/Jung_2026_ethos-lex-compact-af-intersection.pdf?download=1) | 136971 | `f63121d13e6c21433bd8b04f46e3f1b0d1452aff7456fca0ae599b7cc3af2efc` |
 | [ethos-lex-compact-af-intersection-1.0.0.zip](https://zenodo.org/records/24704642/files/ethos-lex-compact-af-intersection-1.0.0.zip?download=1) | 189013 | `d244f543cdb527c7fe24837ec938989fe42d6941de39918755a877c16b91fd79` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
