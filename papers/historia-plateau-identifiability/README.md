@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_historia-plateau-identifiability.pdf](https://zenodo.org/records/24704752/files/Jung_2026_historia-plateau-identifiability.pdf?download=1) | 126404 | `6edb106207016a452d16b69cb672ed55c6dbbf590bf1236b3544f73cfe9446cd` |
 | [historia-plateau-identifiability-1.0.0.zip](https://zenodo.org/records/24704752/files/historia-plateau-identifiability-1.0.0.zip?download=1) | 230302 | `1b5b01a1d003730e2623a9e4287bc9aa599c83a8c9af5ae7afe668fdc7230fa4` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #HistoryOfScience #Archaeoastronomy
