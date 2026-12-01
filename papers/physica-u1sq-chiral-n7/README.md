@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704866](https://doi.org/10.5281/zenodo.24704866) · [Zenodo record](https://zenodo.org/records/24704866)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 2 The seven-fermion U (1) anomaly problem of Gripaios and Le Nguyen Nguyen [1, § 5, Eq. (39)] admits two polynomial charge families with all 21 column determinants nonzero, for integers p, q ≥ 1 and q ≥ 1, p ≥ 2q, respectively.
