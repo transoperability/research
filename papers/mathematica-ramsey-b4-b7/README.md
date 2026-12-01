@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706791](https://doi.org/10.5281/zenodo.24706791) · [Zenodo record](https://zenodo.org/records/24706791)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the four-page and seven-page books in Rousseau and Sheehan’s Ramsey problem [1], every red–blue coloring on 22 vertices avoiding a red four-page book and a blue seven-page book has a vertex whose red degree and two same-color neighborhood edge counts form one of sixteen triples. We derive the triples by retaining the slack in the book constraints in Goodman’s triangle identity.
