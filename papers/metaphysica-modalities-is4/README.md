@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704837](https://doi.org/10.5281/zenodo.24704837) · [Zenodo record](https://zenodo.org/records/24704837)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 The finite modality fragments in Leonardo Pacheco’s Theorems 6, 11, and 18 have 31 classes for negation and box in CS4, 24 for negation and diamond in IS4, and 35 for negation, box, and diamond in crisp GS4c , under equivalence in every model of the corresponding birelational frame classes [1]. For CS4 the counts also hold under provable equivalence.
