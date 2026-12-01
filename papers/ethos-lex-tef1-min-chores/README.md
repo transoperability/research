@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704658](https://doi.org/10.5281/zenodo.24704658) · [Zenodo record](https://zenodo.org/records/24704658)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Nicholas Teh’s two minimum-chore questions for three agents [1, Section 7] have the same answer for strictly positive additive costs. Nine chores are necessary for temporal envy-freeness up to one chore (TEF1) to fail and for optimal approximation factors to be unbounded across instances.
