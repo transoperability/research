@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706293](https://doi.org/10.5281/zenodo.24706293) · [Zenodo record](https://zenodo.org/records/24706293)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 On the 19-sensor graph of Huang, Jing, Zhao, and Song [1, §5], two sets of 36 angle cosines share 35 triples and both have Jacobian rank 34 at the benchmark’s rational placement. One set admits a non-similar rational placement with the same measured cosines, obtained by reflecting one edge direction across an adjacent edge direction.
