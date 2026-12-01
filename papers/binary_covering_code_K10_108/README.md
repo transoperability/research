@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24641256](https://doi.org/10.5281/zenodo.24641256) · [Zenodo record](https://zenodo.org/records/24641256)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Let K(n, 1) be the least size of a binary code of length n with covering radius 1. For n = 10 the bounds 107 ≤ K(10, 1) ≤ 120 have stood since 2004 (Bertolo, Östergård and Weakley) and 1991 (Östergård).
