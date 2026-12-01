@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706571](https://doi.org/10.5281/zenodo.24706571) · [Zenodo record](https://zenodo.org/records/24706571)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Alkassar, Fouz and Mehlhorn’s four-favorite construction [1, Lemma 5] has a prescribed-size obstruction at ten goods. An explicit profile of four additive agents with distinct designated favorites, allowing ties in value, has no EFX0 allocation of sizes 2, 2, 3, 3 that gives each agent its designated favorite.
