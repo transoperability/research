@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705094](https://doi.org/10.5281/zenodo.24705094) · [Zenodo record](https://zenodo.org/records/24705094)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the strict-core existence problem posed by Jörg Rothe and Ildikó Schlotter [1, Section 4], the smallest friendship graphs with empty strict core have three vertices under minimum equal treatment and five under minimum altruistic treatment. The three-vertex path and the butterfly attain these orders, and explicit stable partitions cover every smaller graph.
