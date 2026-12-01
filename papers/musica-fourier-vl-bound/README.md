@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705610](https://doi.org/10.5281/zenodo.24705610) · [Zenodo record](https://zenodo.org/records/24705610)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For Dmitri Tymoczko and Jason Yust’s zero-sum trichord glides [1, § 3], the sorted-gap Fourier zero locus has three rational branches, and the least squared Euclidean deviation from equal spacing at a zero is 2/3 in reduced-octave units. Two 18-tone equal-tempered trichord classes attain this value.
