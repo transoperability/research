@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704880](https://doi.org/10.5281/zenodo.24704880) · [Zenodo record](https://zenodo.org/records/24704880)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In the VC-dimension-two case of Simon and Zilles’s question on recursive teaching, every nonempty binary concept class of VC dimension at most two on at most eight points has recursive teaching dimension at most three. We reduce the bound to an eight-point satisfiability instance that requires every concept to need at least four labels.
