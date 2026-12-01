@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_intelligentia-rtd-vcd2-le5.pdf](https://zenodo.org/records/24704009/files/Jung_2026_intelligentia-rtd-vcd2-le5.pdf?download=1) | 73297 | `35b5fb7f05f81d4509f9642e0e2fcaaaed87a1f19e0406b80984ff3718090851` |
 | [intelligentia-rtd-vcd2-le5-1.0.0.zip](https://zenodo.org/records/24704009/files/intelligentia-rtd-vcd2-le5-1.0.0.zip?download=1) | 105000 | `8e32bd2f1793b35b614b982820ac0d11ed3c8f1c224dbbb27a3eb17a0d8857fe` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #LearningTheory #VCDimension
