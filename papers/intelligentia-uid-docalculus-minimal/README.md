@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_intelligentia-uid-docalculus-minimal.pdf](https://zenodo.org/records/24704772/files/Jung_2026_intelligentia-uid-docalculus-minimal.pdf?download=1) | 102599 | `e1a8fbace5120445b0212d1372b1c8aae4781a22258c4addb2fe0be8d42550c1` |
 | [intelligentia-uid-docalculus-minimal-1.0.0.zip](https://zenodo.org/records/24704772/files/intelligentia-uid-docalculus-minimal-1.0.0.zip?download=1) | 116047 | `5bfd8af66fdceddd28d1aebb8d136ce0168aa1545be08daaef967ea7c17eade0` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #LearningTheory #VCDimension
