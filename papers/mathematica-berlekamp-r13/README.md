@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24710057](https://doi.org/10.5281/zenodo.24710057) · [Zenodo record](https://zenodo.org/records/24710057)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Carlson and Stolarski determined the worst-case minimum number of lit lamps in the Gale–Berlekamp switching game through order 12, as recorded in Table 1 of Pellegrino and Raposo. We give boards of orders 13 through 21 whose exact minima are 62, 73, 85, 100, 110, 125, 142, 160, 172, respectively.
