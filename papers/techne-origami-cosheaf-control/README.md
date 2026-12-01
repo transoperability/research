@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704900](https://doi.org/10.5281/zenodo.24704900) · [Zenodo record](https://zenodo.org/records/24704900)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 In the facet-selection problem of Rongxuan Li and Gary P. T.
