@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704843](https://doi.org/10.5281/zenodo.24704843) · [Zenodo record](https://zenodo.org/records/24704843)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Jadoul et al.’s 1:1 rhythm-ratio half-bin expressions [1, § 6, Eqs. (23)– (24)] give the width-normalized quotient 12(4c2 − 5)/(5(8c2 − 15)), which decreases strictly to 6/5 as the rational endpoint ratio c = b/a ≥ 3/2 of the duration interval [a, b] increases.
