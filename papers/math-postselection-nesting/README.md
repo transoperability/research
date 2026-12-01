@@ -19,3 +19,7 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 | --- | ---: | --- |
 | [Jung_2026_math-postselection-nesting.pdf](https://zenodo.org/records/24704673/files/Jung_2026_math-postselection-nesting.pdf?download=1) | 131708 | `c08ce6ee32b834a5de1d40f9611228a30f3cf46fe37fc4351e051d60e2ede1be` |
 | [math-postselection-nesting-1.0.0.zip](https://zenodo.org/records/24704673/files/math-postselection-nesting-1.0.0.zip?download=1) | 154849 | `3eaaa07a97f6a4edbc0cde43dba1174512a2254bbbbcce171b64f1ab32ed2095` |
+
+## Tags
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
