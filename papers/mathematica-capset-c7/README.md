@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705590](https://doi.org/10.5281/zenodo.24705590) · [Zenodo record](https://zenodo.org/records/24705590)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 H. R.
