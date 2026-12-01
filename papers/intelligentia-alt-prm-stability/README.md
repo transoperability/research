@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704763](https://doi.org/10.5281/zenodo.24704763) · [Zenodo record](https://zenodo.org/records/24704763)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For the alternating predictive regret matching+ update studied by Nguyen, Anagnostides, Zhang, and Sandholm [NAZS, Proposition 6.1 and §9.1], the fixed-support characteristic cubic has a positive half-angle residual for every positive rational prediction multiplier λ and rational halfangle parameter. At gain 4/(1 + 2λ)2 , the sum of the outer coeﬀicients of the reduced Jury row is (2 + 8λ)/(1 + 2λ)4 .
