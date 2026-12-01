@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24704571](https://doi.org/10.5281/zenodo.24704571) · [Zenodo record](https://zenodo.org/records/24704571)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 For equilateral quantum graphs at a fixed common edge length, we give three nine-vertex graphs with the same exact vertex-scattering characteristic polynomial and distinct products of vertex degrees. This shows that screening by equality of the raw determinants can separate graphs with the same spectrum.
