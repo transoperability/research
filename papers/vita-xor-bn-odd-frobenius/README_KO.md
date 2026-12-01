@@ -1,0 +1,28 @@
+# Cyclic shifts and matching splits for one-node control of regular XOR Boolean networks
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24704933](https://doi.org/10.5281/zenodo.24704933) · [Zenodo record](https://zenodo.org/records/24704933)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+For the regular XOR Boolean networks of Fok, Wong, and Ching [1, Definition 3.5], one control node suﬀices for explicit degree-five networks of orders 11, 15, . .
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 1일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Jung_2026_vita-xor-bn-odd-frobenius.pdf](https://zenodo.org/records/24704933/files/Jung_2026_vita-xor-bn-odd-frobenius.pdf?download=1) | 103971 | `4384356cb15314be1757662732eac952a0ef2c7994ba262a83a19b6998004973` |
+| [vita-xor-bn-odd-frobenius-1.0.0.zip](https://zenodo.org/records/24704933/files/vita-xor-bn-odd-frobenius-1.0.0.zip?download=1) | 116873 | `1a075dbd1b51c05470e3868ab60214845d8d31a5f56c3729e9a3f6fcd5e1e726` |
+
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SystemsBiology #BooleanNetworks
