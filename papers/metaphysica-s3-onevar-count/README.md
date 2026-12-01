@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706034](https://doi.org/10.5281/zenodo.24706034) · [Zenodo record](https://zenodo.org/records/24706034)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Kowalski and Slaney proved that the one-variable strict implication fragment S3→ has finitely many equivalence classes and obtained a lower bound of 517 using algebras of order at most eight [4, §§ 3 and 5]. We obtain a lower bound of 773 by adjoining a ten-element subdirectly irreducible algebra to the twelve smaller factors and closing the generator tuple under implication.
