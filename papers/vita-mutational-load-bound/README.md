@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24706063](https://doi.org/10.5281/zenodo.24706063) · [Zenodo record](https://zenodo.org/records/24706063)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 The Gaussian fitness estimate of Galeota-Sprung, Sniegowski and Ewens [3, eqs. (12)–(13)] exceeds the mutation-free exponential reference exactly when the leading-order mean heterozygote count is below the square of the Gaussian tail multiplier.
