@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24705147](https://doi.org/10.5281/zenodo.24705147) · [Zenodo record](https://zenodo.org/records/24705147)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 At Chandramouleeswaran and Nimbhorkar’s six-good threshold for two agents [1, Lemmas 6.1 and 6.6], we give two monotone submodular valuations on classes of sizes 1, 2, 3, with integer values from 0 to 10. Of the 64 allocations, 23 are envy-free up to one good (EF1), and among these 17 are weakly Pareto optimal and none is Pareto optimal.
