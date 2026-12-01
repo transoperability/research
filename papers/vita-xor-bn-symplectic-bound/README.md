@@ -4,6 +4,8 @@
 
 [Version DOI: 10.5281/zenodo.24710260](https://doi.org/10.5281/zenodo.24710260) · [Zenodo record](https://zenodo.org/records/24710260)
 
+[한국어](README_KO.md)
+
 ## Research result and scope
 
 Fok, Wong, and Ching study the least number of control nodes of XOR Boolean networks with regular dependency graphs and construct directed networks controllable from one node [1, Definition 3.5 and Section 3]. Let A be the adjacency matrix over F2 of a simple undirected graph on n ≥ 3 vertices whose degrees all have the same parity c.
