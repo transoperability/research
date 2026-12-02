@@ -1,0 +1,25 @@
+# Nesting bounds and configurations of triple-lens critical curves
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24729918](https://doi.org/10.5281/zenodo.24729918) · [Zenodo record](https://zenodo.org/records/24729918)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+For the triple point-mass critical curves classified by Daněk and Heyrovský in their 2019 Table 1, winding bounds imply that a bounded positive loop encloses at most one lens pole and that two such loops with disjoint interiors cannot both enclose poles. The argument principle gives the bound because enclosing a pole costs at least three of the four finite shear zeros, counted with multiplicity.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 2일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_astra-triple-lens-census.pdf](https://zenodo.org/records/24729918/files/Jung_2026_astra-triple-lens-census.pdf?download=1) | 108530 | `1ce973305305dec4e27f2119529e7ea60b06fc100e921d92d0e8509fd52b653d` |
+| [astra-triple-lens-census-1.0.0.zip](https://zenodo.org/records/24729918/files/astra-triple-lens-census-1.0.0.zip?download=1) | 134939 | `f4d6e995e1a632cc51764aa696d9c0b834f4adfc944d9e9cfb4a359e1c036308` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #Astrophysics
