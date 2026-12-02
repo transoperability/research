@@ -1,8 +1,8 @@
-# Gale--Berlekamp switching bounds for boards of orders 13 through 21
+# Gale–Berlekamp switching bounds for boards of orders 13 through 21
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
 
-[Version DOI: 10.5281/zenodo.24710057](https://doi.org/10.5281/zenodo.24710057) · [Zenodo record](https://zenodo.org/records/24710057)
+[Version DOI: 10.5281/zenodo.24730487](https://doi.org/10.5281/zenodo.24730487) · [Zenodo record](https://zenodo.org/records/24730487)
 
 [한국어](README_KO.md)
 
@@ -14,13 +14,12 @@ Journal peer-review status has not been established in this catalogue. Claim-lev
 
 ## Public artifacts
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [Jung_2026_mathematica-berlekamp-r13.pdf](https://zenodo.org/records/24710057/files/Jung_2026_mathematica-berlekamp-r13.pdf?download=1) | 132020 | `121dda20a9a04db4e32eb26210e72c66bb0130c7eae5d2b2de777dbda7b40ced` |
-| [mathematica-berlekamp-r13-1.0.0.zip](https://zenodo.org/records/24710057/files/mathematica-berlekamp-r13-1.0.0.zip?download=1) | 198696 | `7176371acabefd1374997371822f2074a2b19825091d4cf52b402d9a176a4875` |
+| [Jung_2026_mathematica-berlekamp-r13.pdf](https://zenodo.org/records/24730487/files/Jung_2026_mathematica-berlekamp-r13.pdf?download=1) | 132020 | `121dda20a9a04db4e32eb26210e72c66bb0130c7eae5d2b2de777dbda7b40ced` |
+| [mathematica-berlekamp-r13-1.0.1.zip](https://zenodo.org/records/24730487/files/mathematica-berlekamp-r13-1.0.1.zip?download=1) | 196665 | `6432d6c5cae4b6a713889e024e861834878c141b237ac226461f105b96247b20` |
 
 ## Tags
 
