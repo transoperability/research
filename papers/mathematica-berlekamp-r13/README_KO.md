@@ -1,8 +1,8 @@
-# Gale--Berlekamp switching bounds for boards of orders 13 through 21
+# Gale–Berlekamp switching bounds for boards of orders 13 through 21
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
 
-[Version DOI: 10.5281/zenodo.24710057](https://doi.org/10.5281/zenodo.24710057) · [Zenodo record](https://zenodo.org/records/24710057)
+[Version DOI: 10.5281/zenodo.24730487](https://doi.org/10.5281/zenodo.24730487) · [Zenodo record](https://zenodo.org/records/24730487)
 
 [English](README.md)
 
@@ -16,13 +16,10 @@ Carlson and Stolarski determined the worst-case minimum number of lit lamps in t
 
 ## 공개 자료
 
-기록 수준의 라이선스는 CC-BY-4로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 1일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 2일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-berlekamp-r13.pdf](https://zenodo.org/records/24710057/files/Jung_2026_mathematica-berlekamp-r13.pdf?download=1) | 132020 | `121dda20a9a04db4e32eb26210e72c66bb0130c7eae5d2b2de777dbda7b40ced` |
-| [mathematica-berlekamp-r13-1.0.0.zip](https://zenodo.org/records/24710057/files/mathematica-berlekamp-r13-1.0.0.zip?download=1) | 198696 | `7176371acabefd1374997371822f2074a2b19825091d4cf52b402d9a176a4875` |
-
+| [Jung_2026_mathematica-berlekamp-r13.pdf](https://zenodo.org/records/24730487/files/Jung_2026_mathematica-berlekamp-r13.pdf?download=1) | 132020 | `121dda20a9a04db4e32eb26210e72c66bb0130c7eae5d2b2de777dbda7b40ced` |
+| [mathematica-berlekamp-r13-1.0.1.zip](https://zenodo.org/records/24730487/files/mathematica-berlekamp-r13-1.0.1.zip?download=1) | 196665 | `6432d6c5cae4b6a713889e024e861834878c141b237ac226461f105b96247b20` |
 ## 태그
 
 #B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
