@@ -1,8 +1,8 @@
 # A peak-pit Condorcet domain with 492 orders and the five-alternative abundance census
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
 
-[Version DOI: 10.5281/zenodo.24705129](https://doi.org/10.5281/zenodo.24705129) · [Zenodo record](https://zenodo.org/records/24705129)
+[Version DOI: 10.5281/zenodo.24729567](https://doi.org/10.5281/zenodo.24729567) · [Zenodo record](https://zenodo.org/records/24729567)
 
 [English](README.md)
 
@@ -16,13 +16,10 @@ Karpov, Markström, Riis and Zhou ask for the maximum size of a peak-pit Condorc
 
 ## 공개 자료
 
-기록 수준의 라이선스는 CC-BY-4로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 1일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 2일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-condorcet-h9.pdf](https://zenodo.org/records/24705129/files/Jung_2026_ethos-lex-condorcet-h9.pdf?download=1) | 111564 | `87d51a4be42485b3dfa2b908ef61c31ed5bae25510140df4170041b9a6ba1b7c` |
-| [ethos-lex-condorcet-h9-1.0.0.zip](https://zenodo.org/records/24705129/files/ethos-lex-condorcet-h9-1.0.0.zip?download=1) | 160390 | `328aea0c1a3c7525bf8e063855ad86543d203a709b74d1da1ea112a2b2b078ad` |
-
+| [Jung_2026_ethos-lex-condorcet-h9.pdf](https://zenodo.org/records/24729567/files/Jung_2026_ethos-lex-condorcet-h9.pdf?download=1) | 111566 | `3294d1b92c978cbc97b202239d28c1a756c072c8dea87afbbd7543f94f2179ec` |
+| [ethos-lex-condorcet-h9-1.0.1.zip](https://zenodo.org/records/24729567/files/ethos-lex-condorcet-h9-1.0.1.zip?download=1) | 157401 | `2d2316106e510548a201d68a184988114ae54594d615952f41d688f8e8964c09` |
 ## 태그
 
 #B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
