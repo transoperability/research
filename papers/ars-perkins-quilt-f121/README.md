@@ -1,8 +1,8 @@
-# A twenty-square Mrs.\ Perkins's quilt of side 121
+# A twenty-square Mrs. Perkins's quilt of side 121
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
 
-[Version DOI: 10.5281/zenodo.24705117](https://doi.org/10.5281/zenodo.24705117) · [Zenodo record](https://zenodo.org/records/24705117)
+[Version DOI: 10.5281/zenodo.24729522](https://doi.org/10.5281/zenodo.24729522) · [Zenodo record](https://zenodo.org/records/24729522)
 
 [한국어](README_KO.md)
 
@@ -14,13 +14,12 @@ Journal peer-review status has not been established in this catalogue. Claim-lev
 
 ## Public artifacts
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [Jung_2026_ars-perkins-quilt-f121.pdf](https://zenodo.org/records/24705117/files/Jung_2026_ars-perkins-quilt-f121.pdf?download=1) | 103105 | `529fa89be2d21952975490269d58736c2d17f247f89a4f631ca6aef5acc662be` |
-| [ars-perkins-quilt-f121-1.0.0.zip](https://zenodo.org/records/24705117/files/ars-perkins-quilt-f121-1.0.0.zip?download=1) | 128826 | `994841331bd4b91852e6be3612d7736cbee03534c16d24e1f212df2020cdd251` |
+| [Jung_2026_ars-perkins-quilt-f121.pdf](https://zenodo.org/records/24729522/files/Jung_2026_ars-perkins-quilt-f121.pdf?download=1) | 103102 | `0e3b45a6b465c720b1e1a83355033ac549e3bcd3cb7ae6b47b370c87f905d8f1` |
+| [ars-perkins-quilt-f121-1.0.1.zip](https://zenodo.org/records/24729522/files/ars-perkins-quilt-f121-1.0.1.zip?download=1) | 125307 | `2554d258f6410904d2545517319c4971ced58a0613f0dd499f6a9f6f7943ffab` |
 
 ## Tags
 
