@@ -1,8 +1,8 @@
 # A peak-pit Condorcet domain with 492 orders and the five-alternative abundance census
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
 
-[Version DOI: 10.5281/zenodo.24705129](https://doi.org/10.5281/zenodo.24705129) · [Zenodo record](https://zenodo.org/records/24705129)
+[Version DOI: 10.5281/zenodo.24729567](https://doi.org/10.5281/zenodo.24729567) · [Zenodo record](https://zenodo.org/records/24729567)
 
 [한국어](README_KO.md)
 
@@ -14,13 +14,12 @@ Journal peer-review status has not been established in this catalogue. Claim-lev
 
 ## Public artifacts
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [Jung_2026_ethos-lex-condorcet-h9.pdf](https://zenodo.org/records/24705129/files/Jung_2026_ethos-lex-condorcet-h9.pdf?download=1) | 111564 | `87d51a4be42485b3dfa2b908ef61c31ed5bae25510140df4170041b9a6ba1b7c` |
-| [ethos-lex-condorcet-h9-1.0.0.zip](https://zenodo.org/records/24705129/files/ethos-lex-condorcet-h9-1.0.0.zip?download=1) | 160390 | `328aea0c1a3c7525bf8e063855ad86543d203a709b74d1da1ea112a2b2b078ad` |
+| [Jung_2026_ethos-lex-condorcet-h9.pdf](https://zenodo.org/records/24729567/files/Jung_2026_ethos-lex-condorcet-h9.pdf?download=1) | 111566 | `3294d1b92c978cbc97b202239d28c1a756c072c8dea87afbbd7543f94f2179ec` |
+| [ethos-lex-condorcet-h9-1.0.1.zip](https://zenodo.org/records/24729567/files/ethos-lex-condorcet-h9-1.0.1.zip?download=1) | 157401 | `2d2316106e510548a201d68a184988114ae54594d615952f41d688f8e8964c09` |
 
 ## Tags
 
