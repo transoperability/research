@@ -1,0 +1,25 @@
+# Four polynomial signs for the spectral matching cutoff
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24790139](https://doi.org/10.5281/zenodo.24790139) · [Zenodo record](https://zenodo.org/records/24790139)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+Ma, Shan and Chen’s cutoff Mβ separates two families of graphs of maximum adjacency spectral radius at (fixed )edge count m and fixed matching number β, for β ≥ 5 and m > 2β+1 [1, Theorem 1.1(iii)(b)]. 2 For every integer β ≥ 5, the cubic in their candidate comparison is negative at the lower trial pair and positive at the upper trial pair, and the quadratic remainder has the opposite signs.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 3일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_mathematica-spectral-matching-threshold.pdf](https://zenodo.org/records/24790139/files/Jung_2026_mathematica-spectral-matching-threshold.pdf?download=1) | 118253 | `f271517d4e8698c51a8fbb920c06178200aea26e6544b2236f4b4c08b4942115` |
+| [mathematica-spectral-matching-threshold-1.0.0.zip](https://zenodo.org/records/24790139/files/mathematica-spectral-matching-threshold-1.0.0.zip?download=1) | 131502 | `a869d3d4d36d40524f1ed4f4acbbea71b5781451419a33c9710c21f956bc6575` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
