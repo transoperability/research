@@ -1,0 +1,25 @@
+# Surviving arms and finite covers in uniformly weighted spider burning
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24795528](https://doi.org/10.5281/zenodo.24795528) · [Zenodo record](https://zenodo.org/records/24795528)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+Abdoli Masinan, Ataiy, Mehrabiun, and Rahmani ask whether spiders with vertex delays satisfy the square-root burning bound they prove for graphs with a Hamiltonian path [1, Conclusion and open problems]. For a√spider with n vertices and common positive integer delay W , set R = ⌈ nW ⌉ and let s be the remainder of R modulo W .
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 3일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_informatica-weighted-spider-burning.pdf](https://zenodo.org/records/24795528/files/Jung_2026_informatica-weighted-spider-burning.pdf?download=1) | 92564 | `c95d2680077dabebdd23765681a4fe4175e367a6ef2907c6e044575a0f81f8b7` |
+| [informatica-weighted-spider-burning-1.0.0.zip](https://zenodo.org/records/24795528/files/informatica-weighted-spider-burning-1.0.0.zip?download=1) | 102794 | `590315ff7f9fe00678faf758e252f57c964589fc9103112849b280d992072f43` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
