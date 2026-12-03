@@ -1,0 +1,25 @@
+# Enzyme sharing and nonconvergence in substrate transformation cycles
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24761152](https://doi.org/10.5281/zenodo.24761152) · [Zenodo record](https://zenodo.org/records/24761152)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+Joshi and Nguyen conjectured that a substrate transformation cycle can fail to converge to its positive steady state exactly when some enzyme catalyzes at least two reactions and fewer than all of them. We prove this criterion for one-intermediate Henri–Michaelis–Menten modules, including enzyme-free reactions.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 3일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_alchemica-substrate-cycle-hopf-conj.pdf](https://zenodo.org/records/24761152/files/Jung_2026_alchemica-substrate-cycle-hopf-conj.pdf?download=1) | 122527 | `feb86938bf43a2e62e50559cfa82ed544d585a876974d7b6ba323a5fb541b430` |
+| [alchemica-substrate-cycle-hopf-conj-1.0.0.zip](https://zenodo.org/records/24761152/files/alchemica-substrate-cycle-hopf-conj-1.0.0.zip?download=1) | 138836 | `17ee14f9e29b51f2921c5aff23aaface18c6d2e868985be0552e14fecdf9c710` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #ChemicalGraphTheory #Fullerenes
