@@ -1,0 +1,25 @@
+# Minimum seed spaces for square binary Toeplitz hashing through matrix size 14
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-05 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24864733](https://doi.org/10.5281/zenodo.24864733) · [Zenodo record](https://zenodo.org/records/24864733)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+Krawczyk’s irreducible recurrences [1, 2] give exactly the linear seed spaces of dimension d for which a square binary Toeplitz hash of size d gives uniform output on every nonzero input difference, for 2 ≤ d ≤ 14. We express uniformity as exclusion of polynomial products from the annihilator of the seed space and enumerate its echelon bases by discarding extensions that contain a forbidden product.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 5일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_square-binary-toeplitz-seeds.pdf](https://zenodo.org/records/24864733/files/Jung_2026_square-binary-toeplitz-seeds.pdf?download=1) | 92031 | `4a03480c5c657c401143b543175d132796dcbad42934653c22d859a696f4f698` |
+| [square-binary-toeplitz-seeds-1.0.0.zip](https://zenodo.org/records/24864733/files/square-binary-toeplitz-seeds-1.0.0.zip?download=1) | 127214 | `eda9150a68a3e7dd29ab5038df9c415492042ca1d3c23ac54c34ef250e312eb6` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
