@@ -1,0 +1,25 @@
+# Binary branch numbers of the AES-like MixColumns circulant
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24881028](https://doi.org/10.5281/zenodo.24881028) · [Zenodo record](https://zenodo.org/records/24881028)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+The MixColumns circulant with initial row (2, 3, 1, 1) over GF(8) falls outside Wang, Zhao, Liu and Sun’s block-MDS lower bound in Theorem 1 [1]. It has four singular square submatrices of order three, while its binary expansion and the transpose of that expansion each have branch number 6.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 6일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_binary-branch-numbers-circulant.pdf](https://zenodo.org/records/24881028/files/Jung_2026_binary-branch-numbers-circulant.pdf?download=1) | 89700 | `55a03ce0080c7a1cf836dd867b97f6ee91f2baaed89ba727fd96cd93c4c636e9` |
+| [binary-branch-numbers-circulant-1.0.0.zip](https://zenodo.org/records/24881028/files/binary-branch-numbers-circulant-1.0.0.zip?download=1) | 101665 | `ec9a4706840856a425eeec4c8c372276436807cd2e6b5ac7240a97e105e7f6a5` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
