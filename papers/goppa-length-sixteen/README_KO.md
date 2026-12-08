@@ -1,0 +1,25 @@
+# A binary irreducible Goppa code of length sixteen and Patterson decoding, reproduced
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-08 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24966722](https://doi.org/10.5281/zenodo.24966722) · [Zenodo record](https://zenodo.org/records/24966722)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+A binary irreducible Goppa code over the field of sixteen elements is constructed and decoded here in exact arithmetic. With the full support and the quadratic Goppa polynomial g(z) = z 2 + z + α3 , the parity-check matrix is expandable over F2 into eight rows, the code has dimension eight, and enumerating all 256 codewords gives minimum distance five with twenty-four words of that weight.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 8일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_goppa-length-sixteen.pdf](https://zenodo.org/records/24966722/files/Jung_2026_goppa-length-sixteen.pdf?download=1) | 71767 | `0bc4f756e0bbec85de3dcf3b5e79da5116886ebb848207a1ab2298822eac5fad` |
+| [goppa-length-sixteen-1.0.0.zip](https://zenodo.org/records/24966722/files/goppa-length-sixteen-1.0.0.zip?download=1) | 11290 | `0b632c236baaef0cec2d900f540ed6096f2b27fdcfd2f124a73c34a2769cf0c1` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
