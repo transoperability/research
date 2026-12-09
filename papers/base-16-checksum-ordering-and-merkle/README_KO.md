@@ -1,0 +1,25 @@
+# Base-16 checksum ordering and Merkle membership verification
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24986392](https://doi.org/10.5281/zenodo.24986392) · [Zenodo record](https://zenodo.org/records/24986392)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+An exact digit-ordering lemma for the three-digit checksum underlying base-16 Winternitz encodings. A separate SHA-256 Merkle membership example checks every leaf position and rejects altered paths.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 9일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_base-16-checksum-ordering-and-merkle.pdf](https://zenodo.org/records/24986392/files/Jung_2026_base-16-checksum-ordering-and-merkle.pdf?download=1) | 40514 | `36636169ee1ab366a78a0f5b69cffd5b63e580e2f0fffb154b52cb08ecdc5dd9` |
+| [base-16-checksum-ordering-and-merkle-1.0.0.zip](https://zenodo.org/records/24986392/files/base-16-checksum-ordering-and-merkle-1.0.0.zip?download=1) | 3449 | `10f26c882fcb1d72d03e426d372f15725e1990753c532175ac67b7577adf5480` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
