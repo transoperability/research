@@ -1,0 +1,25 @@
+# Four-bin Legendre laws with prescribed uniform moments
+
+**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+
+[Version DOI: 10.5281/zenodo.24982518](https://doi.org/10.5281/zenodo.24982518) · [Zenodo record](https://zenodo.org/records/24982518)
+
+[English](README.md)
+
+## 연구 결과와 범위
+
+In a prescribed-moment variant of the convex regression problem studied by Simchowitz, Jamieson, Suchow and Griﬀiths [6], four signed Legendre perturbations give 16 probability laws per degree, with the moments of the uniform law through order one for degree two and through order three for degree four. Legendre orthogonality cancels the moment perturbations, and a degree-two sign flip separates the two responses by h3 /30 in L1 on a bin of width h.
+
+한글판 초록은 한글판 논문이 제작되면 이 자리에 추가됩니다. 위 영문은 공개된 원문 초록의 발췌입니다.
+
+이 카탈로그에서 학술지 동료 심사 여부는 확인되지 않았습니다. 주장 수준의 독립적인 수학 검증은 여기서 단언하지 않습니다.
+
+## 공개 자료
+
+기록 수준의 라이선스는 CC-BY-4.0로 보고돼 있습니다. 아래 파일 크기와 SHA-256은 판본별 공개 다운로드에서 계산해 2026년 12월 9일 Zenodo MD5와 대조한 값입니다. 파일 동일성 확인이며 증명 감사가 아닙니다.
+
+| [Jung_2026_four-bin-legendre-laws.pdf](https://zenodo.org/records/24982518/files/Jung_2026_four-bin-legendre-laws.pdf?download=1) | 117479 | `46c5aaf77583de761614d3a6d4e495d77893bbfee99744e734ef5b2a5c2a82e9` |
+| [four-bin-legendre-laws-1.0.0.zip](https://zenodo.org/records/24982518/files/four-bin-legendre-laws-1.0.0.zip?download=1) | 11707 | `e30d3257ae3ed5a1f257940d447f9dd300b7c36dd83f519930676be00637a898` |
+## 태그
+
+#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
