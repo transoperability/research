@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hyphens]{xurl}
+\setlength{\emergencystretch}{3em}
+\hbadness=10000\vbadness=10000
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\rot}{\mathrm{rot}}
+\newcommand{\grad}{\mathrm{grad}}
+\newcommand{\unw}{\mathrm{unw}}
+
+\title{Hodge vorticity of phase flows on small graphs, checked in exact arithmetic}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Research note\\ December 2026}
+
+\hypersetup{pdfkeywords={Hodge decomposition, graph Laplacian, leverage scores, phase oscillators, vorticity, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079346}{\nolinkurl{doi:10.5281/zenodo.25079346}}\end{center}
+
+\begin{abstract}
+Nartallo-Kaluarachchi, Beers, Guzm\'an and Deco introduced Hodge vorticity to measure how much of the phase-difference flow of an oscillator network circulates rather than descends a potential. We record exact rational checks of four groups of identities for this measure and for its null level $Q(G,D_2)$, the rotational share of the weighted edge trace, with triangle-degree edge weights. For $n=3$ and $5\le n\le 30$, three-cluster phase configurations give flows on $K_n$ that are purely rotational with every wrapped difference strictly inside $(-\tfrac12,\tfrac12)$; at $n=4$ the admissible range of cluster sizes is empty. On seven test graphs $Q$ equals one minus the weight-averaged leverage, and the books $B_k$ ($2\le k\le 12$) satisfy $Q=(4k-1)/(9k)$, below the equal-weight value. On uniform phase grids, odd $q$ reproduce $Q$ exactly, while even $q$ add an orientation-dependent bias: $4/9$ against $Q=1/3$ on the cyclically oriented triangle at $q=4$. Averaging over all vertex permutations splits the energy ratio into a phase factor times $Q$. A single Python program checks every case with fractions. Proofs for all graphs are open.
+\end{abstract}
+
+\section{Introduction}
+
+Rotating waves and spirals are among the most recognisable patterns in oscillator media, from chemical reactions to cortex. On a lattice one can point at a vortex core; on a network with no geometry there is nowhere to point. Nartallo-Kaluarachchi, Beers, Guzm\'an and Deco~\cite{NBGD} gave the network version: take the phase differences along the edges as a flow, split it with the discrete Hodge decomposition into a gradient part, which comes from a potential on the vertices, and a rotational part, which circulates, and measure how much of the flow is rotational. Their Hodge vorticity applies to any undirected network and is aimed at coupled-oscillator and neuronal data.
+
+A measure of this kind raises two plain questions. Which phase configurations make the flow purely rotational, so that the vorticity takes its largest value? And what value should one expect when nothing rotates on purpose, so that an observed vorticity can be read against a baseline? The second question has a natural candidate answer, a trace $Q(G,D_2)$ that depends only on the graph and its edge weights.
+
+This note records exact checks on small graphs that bear on both questions. On the complete graphs $K_n$ with $n=3$ and $5\le n\le 30$ we exhibit purely rotational phase flows that stay away from the antipodal boundary, built from three clusters of phases; at $n=4$ the construction has no admissible cluster size. For the baseline, $Q$ equals one minus a weighted mean of edge leverages, and on uniform phase grids and under random relabelling of the vertices the expected rotational share reduces to $Q$, either exactly or up to explicit factors. Every statement below is a statement about the listed graphs and parameters, checked by one program in rational arithmetic; the general forms are in Section~\ref{sec:open}.
+
+The measure itself is due to~\cite{NBGD}; its abstract states none of the identities checked here, and we make no claim of priority. Section~\ref{sec:setting} fixes the objects, Sections~\ref{sec:complete}--\ref{sec:perm} give the checked statements, and Appendix~\ref{app:record} says how to replay them.
+
+\section{Phase flows, the two projections and the null level}\label{sec:setting}
+
+Let $G=(V,E)$ be a connected simple graph with $N$ vertices and $M$ edges, each edge oriented from a tail $u$ to a head $v$. The incidence matrix $B_1$ is the $N\times M$ matrix with entry $-1$ at the tail and $+1$ at the head of each edge. Edge weights form the diagonal matrix $D_2=\operatorname{diag}(w_e)$ with $W=\operatorname{tr}D_2=\sum_e w_e$. Unless stated otherwise we use \emph{triangle-degree weights}: $w_e$ is the number of triangles of $G$ that contain $e$, and $w_e=1$ for an edge in no triangle. On $K_n$ every edge gets $w_e=n-2$.
+
+Phases are measured in turns, $\theta\in[0,1)^N$. The \emph{wrapped flow} $X(\theta)\in\mathbb{Q}^M$ has $X_e$ equal to $\theta_v-\theta_u$ reduced modulo $1$ into $(-\tfrac12,\tfrac12]$. The weighted energy of a flow is $\|X\|_E^2=\sum_e w_e X_e^2$.
+
+With $L=B_1D_2B_1^\top$ the weighted Laplacian and $L^+$ its pseudoinverse, set
+\[
+\Pi_\grad=B_1^\top L^+B_1D_2,\qquad \Pi_\rot=I_M-\Pi_\grad .
+\]
+$\Pi_\grad$ projects onto gradient flows $B_1^\top\phi$, orthogonally for the inner product $x^\top D_2y$, and $\Pi_\rot$ keeps the part orthogonal to all gradients; in particular $\Pi_\rot B_1^\top=0$. In this note, as in the verifier of Appendix~\ref{app:record}, the Hodge vorticity is the number $V_H(G;\theta)\ge 0$ with
+\[
+V_H(G;\theta)^2=\frac{\|\Pi_\rot X(\theta)\|_E^2}{\|X(\theta)\|_E^2}.
+\]
+
+\begin{definition}
+The \emph{leverage} of edge $e$ is $p_e=(\Pi_\grad)_{ee}=w_e\,b_e^\top L^+b_e$, where $b_e$ is the column of $B_1$ for $e$. The \emph{null level} is
+\[
+Q(G,D_2)=\frac{\operatorname{tr}(D_2\Pi_\rot)}{\operatorname{tr}D_2}=1-\frac{1}{W}\sum_{e\in E}w_ep_e,
+\]
+and $Q_\unw(G)=(M-N+1)/M$ is its value for equal weights.
+\end{definition}
+
+The name explains itself once one asks what $V_H^2$ would be for a flow with no structure. If $X$ is random with $\mathbb{E}[XX^\top]=\sigma^2I_M$, then $\mathbb{E}\|\Pi_\rot X\|_E^2/\mathbb{E}\|X\|_E^2=\operatorname{tr}(D_2\Pi_\rot)/\operatorname{tr}D_2=Q$. Real phase flows are not of this form, since the differences around a triangle are linked; Sections~\ref{sec:grid} and~\ref{sec:perm} measure how far two natural phase nulls are from it.
+
+\section{Purely rotational flows on complete graphs}\label{sec:complete}
+
+A flow is purely rotational, $V_H=1$, exactly when its gradient part vanishes. On $K_n$ the weights are all equal, so this happens exactly when the wrapped flow has zero net flow at every vertex. The difficulty is the wrap: a phase configuration spread around the circle produces such balanced flows easily, but the pairs that sit half a turn apart have wrapped difference exactly $\tfrac12$, on the boundary of $(-\tfrac12,\tfrac12]$, where a small perturbation flips the sign of the edge. We ask for flows with every $|X_e|<\tfrac12$.
+
+The smallest case shows the idea. On $K_3$ put the phases at $0$, $\tfrac13$ and $-\tfrac13$: each edge carries $\pm\tfrac13$ around the triangle, every vertex sends out as much as it receives, and $V_H(K_3;\theta)=1$. On $K_4$ the analogous regular configuration $0,\tfrac14,\tfrac12,\tfrac34$ puts the two diagonals at exactly $\tfrac12$.
+
+\begin{proposition}\label{prop:clusters}
+Let $n\in\{3\}\cup\{5,6,\dots,30\}$ and let $c$ be any integer with $n/4<c<n/2$. Place $n-2c$ vertices of $K_n$ at phase $0$, $c$ vertices at $c/n$ and $c$ vertices at $-c/n$. The wrapped flow is nonzero, satisfies $|X_e|<\tfrac12$ on every edge and has zero net flow at every vertex; hence $V_H(K_n;\theta)=1$.
+\end{proposition}
+
+\begin{proof}[Check]
+The verifier runs over every listed $n$ and every admissible $c$, computes all $\binom n2$ wrapped differences as fractions, and confirms the three properties.
+\end{proof}
+
+For $n=4$ the condition $1<c<2$ has no integer solution, so the construction does not apply. The verifier also confirms the following finite fact about $K_4$.
+
+\begin{proposition}\label{prop:k4}
+Among the $3^6=729$ vectors $y\in\{-1,0,1\}^{E(K_4)}$, exactly $14$ are nonzero with $B_1y=0$ (the $8$ directed triangles and the $6$ directed $4$-cycles), and for each of them some triangle of $K_4$ has an oriented sum of $y$ not divisible by $4$.
+\end{proposition}
+
+\begin{proof}[Check]
+Direct enumeration of all $729$ vectors in integer arithmetic.
+\end{proof}
+
+Proposition~\ref{prop:k4} does not by itself exclude interior purely rotational flows on $K_4$; the case $n=4$ is listed in Section~\ref{sec:open}.
+
+\section{The null level as a weighted leverage average}\label{sec:leverage}
+
+The leverages $p_e$ lie in $[0,1]$ and add up to $N-1$ (Foster's identity), so $\sum_e w_ep_e$ is a weighted count of ``gradient-like'' edges. When heavy weights sit on high-leverage edges, more of the trace goes to gradients and $Q$ drops below $Q_\unw$; the covariance form below says exactly this. Because $\sum_ew_ep_e$ is a weighted sum with coefficients in $[0,1]$ adding up to $N-1$, it lies between the sums of the $N-1$ smallest and the $N-1$ largest weights, which gives the sorted-weight bounds.
+
+\begin{proposition}\label{prop:foster}
+For each of the graphs in Table~\ref{tab:q}, with triangle-degree weights, the following hold exactly: $0\le p_e\le 1$ for every edge and $\sum_ep_e=N-1$;
+\[
+Q(G,D_2)=1-\frac{\sum_ew_ep_e}{W},\qquad
+Q(G,D_2)-Q_\unw(G)=-\frac{\operatorname{Cov}_E(w,p)}{\bar w},
+\]
+where $\bar w=W/M$, $\bar p=(N-1)/M$ and $\operatorname{Cov}_E(w,p)=\frac1M\sum_e(w_e-\bar w)(p_e-\bar p)$; and with sorted weights $w_{(1)}\le\dots\le w_{(M)}$,
+\[
+1-\frac1W\sum_{i=1}^{N-1}w_{(M+1-i)}\;\le\;Q(G,D_2)\;\le\;1-\frac1W\sum_{i=1}^{N-1}w_{(i)} .
+\]
+The values of $Q$ are those in Table~\ref{tab:q}.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrcc}
+\hline
+graph & $N$ & $M$ & $Q(G,D_2)$ & $Q_\unw(G)$\\
+\hline
+diamond ($K_4$ minus an edge) & 4 & 5 & $7/18$ & $2/5$\\
+$3\times3$ grid & 9 & 12 & $1/3$ & $1/3$\\
+$K_4$ & 4 & 6 & $1/2$ & $1/2$\\
+Petersen graph & 10 & 15 & $2/5$ & $2/5$\\
+path $P_5$ & 5 & 4 & $0$ & $0$\\
+$K_4$ with a pendant edge & 5 & 7 & $6/13$ & $3/7$\\
+$K_5$ minus an edge & 5 & 9 & \multicolumn{2}{c}{identities checked, value not tabulated}\\
+\hline
+\end{tabular}
+\caption{Null levels of the seven test graphs of Proposition~\ref{prop:foster}. The grid, the Petersen graph and the path have no triangles, so all their weights are $1$ and $Q=Q_\unw$.}
+\label{tab:q}
+\end{table}
+
+\begin{proof}[Check]
+The verifier builds $B_1$, $L$, $\Pi_\grad$ and $\Pi_\rot$ in fractions, computes $Q$ directly as $1-\operatorname{tr}(B_1^\top L^+B_1D_2^2)/W$, and compares it with the leverage, covariance and sorted-weight expressions.
+\end{proof}
+
+Two families show that the weighted null level can sit on either side of the equal-weight value. The $k$-book $B_k$ consists of $k$ triangles sharing one spine edge, so $N=k+2$ and $M=2k+1$; the spine carries weight $k$ and the other $2k$ edges weight $1$. The pendant clique $K_r^+$ is $K_r$ with one extra vertex joined to a single vertex of $K_r$; the clique edges carry weight $r-2$ and the pendant edge weight $1$.
+
+\begin{proposition}\label{prop:families}
+For $2\le k\le 12$,
+\[
+Q(B_k,D_2)=\frac{4k-1}{9k},\qquad Q(B_k,D_2)-Q_\unw(B_k)=-\frac{(k-1)^2}{9k(2k+1)}<0,
+\]
+with $Q(B_2,D_2)=7/18$ for the diamond. For $3\le r\le 12$,
+\[
+Q(K_r^+,D_2)=\frac{(r-1)(r-2)^2}{r(r-1)(r-2)+2},\qquad
+Q(K_r^+,D_2)-Q_\unw(K_r^+)=\frac{2(r-1)(r-2)(r-3)}{(r^2-r+2)\bigl(r(r-1)(r-2)+2\bigr)},
+\]
+which is $0$ for $r=3$ and positive for $4\le r\le 12$.
+\end{proposition}
+
+\begin{proof}[Check]
+For each $k$ and $r$ in range the verifier computes $Q$ from the projections and compares it with the closed forms.
+\end{proof}
+
+\section{Phase grids: odd $q$ agree with $Q$, even $q$ do not}\label{sec:grid}
+
+A simple way to sample phases with no preferred pattern is to give each vertex an independent uniform phase from the grid $\{0,\tfrac1q,\dots,\tfrac{q-1}q\}$. In units of $1/q$ the edge flow is then an integer difference reduced modulo $q$ into $(-q/2,q/2]$. Write $Q_{\mathrm{grid}}(G,D_2;q)=\mathbb{E}\|\Pi_\rot X\|_E^2/\mathbb{E}\|X\|_E^2$ over this grid.
+
+For odd $q$ the reduced difference is symmetric about $0$, and the flows on different edges turn out to be uncorrelated even around a triangle, so the grid behaves like the white-noise null of Section~\ref{sec:setting}. For even $q$ the interval $(-q/2,q/2]$ includes $q/2$ but not $-q/2$, every edge flow has mean $\tfrac12$, and the all-ones flow enters the covariance. How much of the all-ones flow is rotational depends on the orientation of the edges.
+
+\begin{proposition}\label{prop:oddq}
+For $K_3$ with $q\in\{3,5,7,9\}$ and for the diamond and the $4$-cycle $C_4$ with $q\in\{3,5,7\}$,
+\[
+\mathbb{E}\bigl[X X^\top\bigr]=\frac{q^2-1}{12}\,I_M
+\qquad\text{and}\qquad Q_{\mathrm{grid}}(G,D_2;q)=Q(G,D_2).
+\]
+On $K_3$ with $q=9$, the sum of $X_{01}^2$ over all $9^3$ phase assignments is $9^3\cdot\frac{80}{12}=4{,}860$.
+\end{proposition}
+
+\begin{proposition}\label{prop:evenq}
+For $K_3$ in a cyclic and an acyclic orientation with $q\in\{4,6,8\}$, and for the diamond in two orientations with $q\in\{4,6\}$,
+\[\begin{aligned}
+\mathbb{E}\bigl[X X^\top\bigr]&=\frac{q^2-1}{12}\,I_M+\frac14\,\mathbf 1_M\mathbf 1_M^\top,
+\\
+Q_{\mathrm{grid}}(G,D_2;q)-Q(G,D_2)&=\frac{3}{q^2+2}\left(\frac{\mathbf 1_M^\top D_2\Pi_\rot\mathbf 1_M}{\operatorname{tr}D_2}-Q(G,D_2)\right).
+\end{aligned}\]
+The bias is positive for the cyclic triangle and for the first diamond orientation, and negative for the acyclic triangle and the second diamond orientation, at every listed $q$.
+\end{proposition}
+
+\begin{proof}[Check of Propositions~\ref{prop:oddq} and~\ref{prop:evenq}]
+Translating all phases by one grid step does not change any wrapped difference, so the verifier fixes the phase of vertex $0$ and enumerates the remaining $q^{N-1}$ assignments, accumulating $\sum XX^\top$ in integers and comparing every entry and both energies with the formulas.
+\end{proof}
+
+\begin{example}
+Orient the triangle cyclically, $0\to1\to2\to0$. All weights are $1$, each leverage is $2/3$, and $Q(K_3)=1/3$. The all-ones flow is a circulation, so $\mathbf 1^\top\Pi_\rot\mathbf 1/3=1$, and at $q=4$ the bias is $\frac{3}{18}\bigl(1-\tfrac13\bigr)=\tfrac19$. The verifier finds $Q_{\mathrm{grid}}=4/9$ by enumerating all $16$ assignments, so the odd-$q$ identity fails at $q=4$.
+\end{example}
+
+\section{Averaging over vertex permutations}\label{sec:perm}
+
+A second null keeps the observed phases and destroys only their placement: relabel the vertices by a uniformly random permutation $\sigma$ and recompute the flow. This needs the wrapped differences to be skew-symmetric, so we call $\theta$ \emph{eligible} if it is not constant and no two phases are exactly half a turn apart. For an antipodal pair the wrap sends both $\theta_1-\theta_0$ and $\theta_0-\theta_1$ to $+\tfrac12$, and skew-symmetry breaks.
+
+For eligible $\theta$ let $d_{ij}$ be the wrapped difference $\theta_j-\theta_i$, let $\mu_2(\theta)$ be the mean of $d_{ij}^2$ over ordered pairs $i\neq j$, and let $\tau(\theta)$ be the mean of $d_{ij}d_{jk}$ over ordered triples of distinct $i,j,k$. After averaging over relabellings, the covariance of the flow can only depend on whether two edges are equal, share a vertex, or are disjoint, which is why it is a combination of $I_M$ and $B_1^\top B_1$. Since $\Pi_\rot B_1^\top=0$, the $B_1^\top B_1$ term contributes nothing to the rotational energy, and the ratio splits into a factor that sees only the multiset of phases and the factor $Q$ that sees only the graph.
+
+\begin{proposition}\label{prop:perm}
+Let $G$ be one of: the diamond with triangle-degree weights, the diamond with weights $(5,2,3,7,1)$ on the edges $01,02,12,03,13$, $K_4$ with a pendant edge, the house graph (a $4$-cycle $0123$ with chord $02$ and a roof vertex $4$ joined to $2$ and $3$), and the $5$-cycle $C_5$. Let $\theta$ be one of the eligible phase vectors
+\[
+N=4:\ \bigl(0,\tfrac1{11},\tfrac2{11},\tfrac4{11}\bigr),\ \bigl(0,\tfrac27,\tfrac47,\tfrac67\bigr);\qquad
+N=5:\ \bigl(0,\tfrac1{13},\tfrac2{13},\tfrac3{13},\tfrac5{13}\bigr),\ \bigl(0,\tfrac19,\tfrac39,\tfrac69,\tfrac79\bigr),\ \bigl(0,\tfrac15,\tfrac25,\tfrac35,\tfrac45\bigr).
+\]
+With the average taken over all $N!$ permutations $\sigma$ of the vertices,
+\[
+\mathbb{E}_\sigma\bigl[X(\sigma\theta)X(\sigma\theta)^\top\bigr]=\bigl(\mu_2(\theta)+2\tau(\theta)\bigr)I_M-\tau(\theta)B_1^\top B_1
+\]
+and
+\[
+\frac{\mathbb{E}_\sigma\|\Pi_\rot X(\sigma\theta)\|_E^2}{\mathbb{E}_\sigma\|X(\sigma\theta)\|_E^2}
+=\Bigl(1+\frac{2\tau(\theta)}{\mu_2(\theta)}\Bigr)Q(G,D_2)
+=\frac{N}{N-2}\,V_H(K_N;\theta)^2\,Q(G,D_2).
+\]
+\end{proposition}
+
+\begin{proof}[Check]
+For each of the $13$ pairs $(G,\theta)$ the verifier enumerates all $24$ or $120$ permutations, averages $XX^\top$ and both energies in fractions, and compares them with the right-hand sides; it computes $V_H(K_N;\theta)$ separately on the complete graph.
+\end{proof}
+
+The phase factor $\frac{N}{N-2}V_H(K_N;\theta)^2$ ranges over both ends in these cases. The two vectors that fit in an open semicircle, $(0,\tfrac1{11},\tfrac2{11},\tfrac4{11})$ and $(0,\tfrac1{13},\dots,\tfrac5{13})$, have $V_H(K_N;\theta)=0$, and the permutation null is $0$: phases that never go around the circle cannot circulate however they are placed. The regular pentagon has $V_H(K_5;\theta)=1$, and the permutation null is $\tfrac53\,Q(G,D_2)$, larger than the white-noise value $Q$.
+
+\section{Open questions}\label{sec:open}
+
+Each statement above concerns finitely many graphs and parameters. The general forms that these checks are consistent with have no proof in this note.
+\begin{enumerate}
+\item Does the three-cluster configuration of Proposition~\ref{prop:clusters} give an interior purely rotational flow on $K_n$ for every $n\ge 5$, and does $K_4$ admit no phase configuration with $V_H=1$ and all $|X_e|<\tfrac12$? Together these would say that, with weights $w_e=n-2$, $K_n$ ($n\ge3$) admits a strictly interior phase flow with $V_H=1$ if and only if $n\neq4$. How Proposition~\ref{prop:k4} enters the second half is part of the question.
+\item Do the leverage form, the covariance law and the sorted-weight bounds of Proposition~\ref{prop:foster} hold for every connected graph and every positive weighting, and the formulas of Proposition~\ref{prop:families} for all $k\ge2$ and $r\ge3$?
+\item Do Propositions~\ref{prop:oddq} and~\ref{prop:evenq} hold for every finite connected graph, every orientation, every positive $D_2$ and every odd, respectively even, $q\ge3$?
+\item Does Proposition~\ref{prop:perm} hold for every connected graph on $N\ge3$ vertices, every positive $D_2$ and every eligible $\theta$, so that the permutation null always lies in $\bigl[0,\frac{N}{N-2}Q(G,D_2)\bigr]$, with $0$ attained whenever $\theta$ lies in an open semicircle?
+\end{enumerate}
+The verifier cannot settle these by itself: the grid enumeration grows like $q^{N-1}$ and the permutation average like $N!$, so a proof has to use the structure of the wrap rather than more cases.
+
+\paragraph{Acknowledgements.}
+We thank Ram\'on Nartallo-Kaluarachchi, David Beers, Elvira G.~Guzm\'an and Gustavo Deco for defining Hodge vorticity on general networks in~\cite{NBGD}; every quantity in this note is a question about their measure.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{NBGD}
+R.~Nartallo-Kaluarachchi, D.~Beers, E.~G.~Guzm\'an and G.~Deco,
+\emph{Vortex-like patterns in coupled-oscillator networks and neuronal networks},
+arXiv:2611.41630, 2026.
+\href{https://doi.org/10.48550/arXiv.2611.41630}{doi:10.48550/arXiv.2611.41630}.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\paragraph{Reproduction}
+Check the archive with \texttt{shasum -a 256 -c SHA256SUMS}. Run the accompanying program in Python 3.9 or newer, using \texttt{python3 -I -B verification/verify.py} from the unpacked archive root.
+
+\paragraph{What each check establishes.}
+\begin{center}
+\begin{tabular}{p{.22\linewidth}p{.69\linewidth}}
+\hline
+output label & statement\\
+\hline
+Positive control 1 & Propositions~\ref{prop:clusters} and~\ref{prop:k4}\\
+Positive control 2 & Proposition~\ref{prop:foster} and Table~\ref{tab:q}\\
+Positive control 3 & Proposition~\ref{prop:families}\\
+Positive control 4 & Proposition~\ref{prop:oddq}\\
+Positive control 5 & Proposition~\ref{prop:evenq}\\
+Positive control 6 & Proposition~\ref{prop:perm}, including the endpoint cases\\
+Positive control 7 & the program's source contains no floating-point literal, no \texttt{float} call and no \texttt{assert}\\
+Negative control 1 & at $n=4$ no admissible $c$ exists and the regular square has $\max|X_e|=\tfrac12$\\
+Negative control 2 & cyclic $K_3$ at $q=4$ gives $Q_{\mathrm{grid}}=4/9\neq Q=1/3$\\
+Negative control 3 & an antipodal pair gives $d_{01}=d_{10}=\tfrac12$, so it is excluded\\
+\hline
+\end{tabular}
+\end{center}
+POSITIVE\_CONTROL 1 also tabulates, over the $729$ vectors of Proposition~\ref{prop:k4}, a histogram of an auxiliary integer quantity and compares it with a stored list; no statement of this note rests on that comparison. Each check is an exact comparison of rationals, so a pass means equality, not agreement to a tolerance.
+
+\paragraph{Statements without a checked proof.}
+The four general statements of Section~\ref{sec:open} have no proof in this note and no formal or certified check; the verifier tests them only on the finite cases of Propositions~\ref{prop:clusters}--\ref{prop:perm}. What is missing in each case is an argument valid for every graph, every $n$, every $q$ and every eligible $\theta$ respectively.
+
+\paragraph{Literature scope.}
+The comparison with~\cite{NBGD} covered its abstract only; its full text, and later work citing it, were not compared with the statements of this note.
+
+\end{document}

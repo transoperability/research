@@ -30,8 +30,11 @@ from fractions import Fraction
 from itertools import product
 
 MUT = 0
-if len(sys.argv) >= 3 and sys.argv[1] == "--mutate":
+if len(sys.argv) == 3 and sys.argv[1] == "--mutate" and sys.argv[2] in ("1", "2", "3", "4", "5"):
     MUT = int(sys.argv[2])
+elif len(sys.argv) != 1:
+    sys.stderr.write("usage: check_independent_distributed_estimation.py [--mutate {1,2,3,4,5}]\n")
+    sys.exit(2)
 
 RESULTS = []
 

@@ -1,26 +1,46 @@
 # Affinely inequivalent primitive orbit covers with isomorphic nerves
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24765320](https://doi.org/10.5281/zenodo.24765320) · [Zenodo record](https://zenodo.org/records/24765320)
+[Version DOI: 10.5281/zenodo.24981754](https://doi.org/10.5281/zenodo.24981754) · [All versions: 10.5281/zenodo.24765319](https://doi.org/10.5281/zenodo.24765319) · [Zenodo record](https://zenodo.org/records/24981754) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** orbit covers, simplicial nerves, cyclic Haar graphs, affine equivalence, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Two primitive orbit covers can have isomorphic nerves even when their defining sets are aﬀinely inequivalent. We construct such pairs at order 8t for every integer t ≥ 2 and at order m3 for every odd integer m ≥ 3.
+Two primitive orbit covers can have isomorphic nerves even when their defining sets are affinely inequivalent. We construct such pairs at order 8t for every integer t≥2 and at order m^3 for every odd integer m≥3. The smallest odd-order example given here has five-element defining sets on 27 points. The even family uses a piecewise half-period shift, and the odd family uses a multiplication on quotients within residue classes. These constructions disprove the only-if direction of Corollary 4.1 in Drew Flieder's A Theory of Scales and Orbit Covers. Lean 4 verifies the even construction's modular identities and the order-27 example. An exact enumeration gives 16 as the smallest order for a primitive pair.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_musica-orbit-cover-nonaffine.pdf](Jung_2026_musica-orbit-cover-nonaffine.pdf) | 113,820 | `md5:150513f553f9a7e98fddeb3d5743dcc3` | [Zenodo](https://zenodo.org/records/24981754/files/Jung_2026_musica-orbit-cover-nonaffine.pdf?download=1) |
+| musica-orbit-cover-nonaffine-1.0.1.zip | 133,833 | `md5:cad9e287783cbef4b3d633604f035219` | [Zenodo](https://zenodo.org/records/24981754/files/musica-orbit-cover-nonaffine-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_musica-orbit-cover-nonaffine.pdf](https://zenodo.org/records/24765320/files/Jung_2026_musica-orbit-cover-nonaffine.pdf?download=1) | 107829 | `7ee781c50bf544c0e2a68b0c0871f12ff4244c557482ba8efc22f3076c8be826` |
-| [musica-orbit-cover-nonaffine-1.0.0.zip](https://zenodo.org/records/24765320/files/musica-orbit-cover-nonaffine-1.0.0.zip?download=1) | 127963 | `a5efea8476d346618bfdde6d5164373e67f55a1db4adb5d71ffa4466406c4597` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #MathematicalMusicTheory #MusicTheory
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981754](https://doi.org/10.5281/zenodo.24981754) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24765320](https://doi.org/10.5281/zenodo.24765320) |
+
+## Cite
+
+```bibtex
+@misc{jung24765319,
+  author = {Jung, Henry Chan},
+  title = {Affinely inequivalent primitive orbit covers with isomorphic nerves},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981754}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

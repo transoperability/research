@@ -1,0 +1,92 @@
+\documentclass[10pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026\\[2pt] {\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24987721}{doi:10.5281/zenodo.24987721}}}
+\title{Durable Consumption for Concurrent One-Use Resources}
+\hypersetup{pdfkeywords={durable state, at-most-once use, concurrency, restart safety, B2AGI, Transoperability}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A durable ready-to-consumed transition before dispatch guarantees at-most-once use of a resource when concurrent workers share a linearizable store. We prove the invariant despite failed attempts and worker restarts, describe the resulting failure windows, and exhaust a small abstract transition model.
+\end{abstract}
+\section{Introduction}
+A threshold signature lets a group of signers produce one ordinary Schnorr
+signature without any of them holding the whole signing key. Chelsea Komlo
+and Ian Goldberg's FROST protocol does this in two rounds \cite{kg}, and
+RFC~9591 by Deirdre Connolly, Chelsea Komlo, Ian Goldberg and Christopher
+A.~Wood standardizes it \cite{frost}. In the first round each signer
+commits to a fresh pair of secret nonces; in the second it uses them to
+compute its signature share. The RFC requires that a signer delete the
+nonce after signing and never use it as input to signing more than once
+\cite[Sec.~5.2]{frost}, and its section on nonce reuse attacks describes replay attacks
+by other participants that allow complete recovery of the key
+\cite[Sec.~7.3]{frost}.
+
+The rule is easy to state and easy to break in a running service, where
+requests are retried, workers restart, and two workers may pick up the same
+stored nonce. This note isolates a storage discipline that keeps it: a
+nonce may be used only after a durable transition from ready to consumed in
+a shared linearizable store. Section~\ref{sec:model} states the model,
+Section~\ref{sec:safety} proves at most one use across retries and restarts
+and names the failures the discipline cannot prevent, and
+Section~\ref{sec:replay} describes the exhaustive check of a small model.
+
+\section{A persistent one-use resource}\label{sec:model}
+RFC 9591 requires each nonce to be used at most once as input to
+signing and requires deletion after signing \cite[Sec.~5.2]{frost}.
+Here the object of study is a generic availability versus safety
+choice at the implementation boundary. A token label identifies a
+single-use resource. A durable store records each provisioned label as
+ready or consumed and never makes a consumed label ready again.
+Provisioning itself must not reuse a label. Workers share a
+linearizable compare-and-set on these states.
+
+A worker may start the protected operation only after it receives a
+successful durable transition of that label from ready to consumed.
+A failed or uncertain transition yields no authorization to start.
+A worker that loses the authorization on restart does not recreate it
+from a consumed entry. The authorization permits one operation start.
+Crash recovery retains the durable state and discards lost worker
+authorizations.
+
+\section{Safety and failure windows}\label{sec:safety}
+For each label, at most one ready-to-consumed transition can succeed:
+linearizability orders all transitions and the first success removes
+the precondition of all later attempts. Every operation start has a
+unique preceding successful transition and each transition authorizes
+at most one start. Thus the scheme satisfies at-most-once execution
+across retries and restarts.
+
+A crash before the transition leaves the resource ready if nothing
+committed. A crash after durable consumption and before operation start
+may lose the operation. A crash after the start may lose the reply.
+Neither case justifies rearming the resource. The model distinguishes
+safety from delivery progress. Durable store rollback and duplicate
+provisioning are outside its assumptions and need separate controls.
+
+\section{Replay}\label{sec:replay}
+The checker explores all reachable states of two workers and two
+resources with durable consumption, operation starts and crashes.
+An independent invariant checks both authorization ownership and
+whether every recorded operation has a consumed resource. Restore
+from an invented older state is also tested as a deliberately invalid
+transition. The checker models abstract resource use and contains no
+protocol messages or signing code.
+
+\paragraph*{Acknowledgements.}
+We thank Chelsea Komlo and Ian Goldberg for the two-round FROST protocol \cite{kg}, and Deirdre Connolly, Chelsea Komlo, Ian Goldberg and Christopher A.~Wood for RFC~9591, whose single-use nonce requirement in Section~5.2 is the rule modelled here and whose Section~7.3 describes the key-recovery risk behind it.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{frost} D. Connolly, C. Komlo, I. Goldberg and C. A. Wood. The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures. RFC 9591, IRTF, June 2024. \href{https://doi.org/10.17487/RFC9591}{doi:10.17487/RFC9591}; \url{https://www.rfc-editor.org/rfc/rfc9591.html}.
+\bibitem{kg} C. Komlo and I. Goldberg. FROST: Flexible Round-Optimized Schnorr Threshold Signatures. In \emph{Selected Areas in Cryptography -- SAC 2020}, Lecture Notes in Computer Science, pp.~34--65. Springer, 2021. \href{https://doi.org/10.1007/978-3-030-81652-0_2}{doi:10.1007/978-3-030-81652-0\_2}; Cryptology ePrint Archive 2020/852.
+\end{thebibliography}
+\end{document}

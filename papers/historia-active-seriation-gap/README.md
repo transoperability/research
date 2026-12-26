@@ -1,26 +1,46 @@
 # A five-item obstruction to uniform separation in active seriation
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.24737564](https://doi.org/10.5281/zenodo.24737564) · [Zenodo record](https://zenodo.org/records/24737564)
+[Version DOI: 10.5281/zenodo.24980979](https://doi.org/10.5281/zenodo.24980979) · [All versions: 10.5281/zenodo.24737563](https://doi.org/10.5281/zenodo.24737563) · [Zenodo record](https://zenodo.org/records/24980979) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Active seriation, Robinson matrices, iterative insertion, uniform separation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In Cheshire and Issartel’s extension of active seriation by iterative insertion [1, Theorem 4.6], a five-item strict Robinson matrix passes the four tolerance tests in the supplied-bracket trace at tolerance 1 with exact similarities and the true interior bracket supplied. The retained set has minimum separation 1/100, both under their printed gap formula and over all triples.
+In Cheshire and Issartel's extension of active seriation by iterative insertion, a five-item strict Robinson matrix passes the four tolerance tests in the supplied-bracket trace at tolerance 1 with exact similarities and the true interior bracket supplied. The retained set has minimum separation 1/100, both under their printed gap formula and over all triples. The acceptance tests omit the triple that attains this minimum, and the archived verifier checks the matrix and the trace in rational arithmetic. Cheshire and Issartel's Proposition D.1(i) guarantees the correctness of a non-null local decision when the three absolute estimation errors are each at most one quarter of the tolerance. The worst-case query cost of certifying separation of the retained set remains open here.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_historia-active-seriation-gap.pdf](Jung_2026_historia-active-seriation-gap.pdf) | 106,060 | `md5:051c0e18171287ad7b7827b1286c18e4` | [Zenodo](https://zenodo.org/records/24980979/files/Jung_2026_historia-active-seriation-gap.pdf?download=1) |
+| historia-active-seriation-gap-1.0.1.zip | 116,633 | `md5:6a1751ce7b50ad9949033e6393d2d374` | [Zenodo](https://zenodo.org/records/24980979/files/historia-active-seriation-gap-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_historia-active-seriation-gap.pdf](https://zenodo.org/records/24737564/files/Jung_2026_historia-active-seriation-gap.pdf?download=1) | 102960 | `8162a1d46a402223f17a78b8fa6e963c6246b663fa99c7af694f97a5b0587825` |
-| [historia-active-seriation-gap-1.0.0.zip](https://zenodo.org/records/24737564/files/historia-active-seriation-gap-1.0.0.zip?download=1) | 113839 | `9df0a0232aad81489b19c38702409ff472b2dac3479dfcce5ab096d44be27b8d` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #HistoryOfScience #Archaeoastronomy
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980979](https://doi.org/10.5281/zenodo.24980979) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24737564](https://doi.org/10.5281/zenodo.24737564) |
+
+## Cite
+
+```bibtex
+@misc{jung24737563,
+  author = {Jung, Henry Chan},
+  title = {A five-item obstruction to uniform separation in active seriation},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980979}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Clipped Continuous and Integer-Budget Optima for a Stylized Storage-Aware Compression Surrogate}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Clipped Continuous and Integer-Budget Optima for a Stylized Storage-Aware Compression Surrogate},pdfkeywords={Resource allocation, Discrete optimization, JPEG, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079304}{\nolinkurl{doi:10.5281/zenodo.25079304}}\end{center}
+
+\begin{abstract}
+Lee, Kim, Park, and Ko~\cite{lee2026storage} conducted an empirical exploratory study of on-device learning under fixed storage budgets using JPEG compression, showing that dataset quantity and per-sample compression quality interact strongly and that uniform sample dropping or one-size-fits-all extreme compression is suboptimal. Motivated by that empirical setting, this note analyzes a strictly conditional, stylized variance--distortion surrogate $\mathcal{E}(r) = \alpha r + \lambda(1-r)^2$ on a closed feasible compression interval $[r_{\min}, 1]$ with $\alpha, \lambda > 0$ and $0 < r_{\min} < 1$. We prove the exact clipped continuous optimum $r^* = \max(r_{\min}, 1 - \alpha/(2\lambda))$, characterize both interior and lower-boundary regimes, and prove a separate exact theorem for integer sample budgets $N \in \mathbb{Z}$ under $r(N) = N_0/N$: when the continuous optimum $N^* = N_0 / r_{\mathrm{unc}}$ falls strictly inside the feasible integer range and is non-integer, the integer minimizer switches from $\lfloor N^* \rfloor$ to $\lceil N^* \rceil$ at the harmonic mean $H(\lfloor N^* \rfloor, \lceil N^* \rceil)$ rather than at the arithmetic midpoint. All numerical illustrations are synthetic, and no empirical transfer to real JPEG codecs or neural-network training curves is claimed.
+\end{abstract}
+
+\section{Published Context, Modeling Boundary, and Opening Example}
+
+On-device machine learning must operate within a fixed local storage capacity $B$. In an empirical exploratory study on JPEG-compressed image datasets, Lee, Kim, Park, and Ko~\cite{lee2026storage} trained convolutional neural networks across combinations of dataset size (quantity) and JPEG quality factor (quality) under fixed storage budgets. Their empirical findings demonstrate that quantity and quality are interdependent: retaining fewer uncompressed samples or aggressively compressing all samples uniformly can both degrade accuracy, and individual samples differ in their sensitivity to compression. Their work is empirical and exploratory; it does not posit or solve a closed-form analytical optimization model.
+
+The boundary studied in this note is narrow and explicitly conditional. Rather than attempting to model real JPEG rate--distortion curves or neural-network generalization empirically, we isolate a stylized uniform-compression surrogate under a fixed storage budget $B > 0$ and uncompressed per-sample size $s_0 > 0$. Write $N_0 := B / s_0 > 0$ for the uncompressed sample capacity. If every stored sample is compressed uniformly to size $s = r s_0$ with compression ratio $r \in [r_{\min}, 1]$ (where $0 < r_{\min} < 1$ is a codec- or system-imposed minimum feasible ratio), the continuous sample count permitted by the budget is $N(r) = B / (r s_0) = N_0 / r$. Assuming a stylized $O(1/N)$ sampling-variance term $A / N(r) = \alpha r$ (with $\alpha := A / N_0 > 0$) and a quadratic compression-distortion penalty $\lambda (1 - r)^2$ (with $\lambda > 0$), we obtain the surrogate objective
+\begin{equation}\label{eq:surrogate}
+\mathcal{E}(r) := \alpha r + \lambda (1 - r)^2, \qquad r \in [r_{\min}, 1].
+\end{equation}
+We address two precise mathematical questions conditional on~\eqref{eq:surrogate}:
+\begin{enumerate}
+\item What is the exact minimizer of $\mathcal{E}(r)$ on $[r_{\min}, 1]$, including boundary regimes when the unconstrained minimizer falls outside $[r_{\min}, 1]$?
+\item When the stored sample count is restricted to integers $N \in \mathbb{Z}$ with per-sample ratio $r(N) = N_0 / N \in [r_{\min}, 1]$, what is the exact integer-budget minimizer of $F(N) := \mathcal{E}(N_0 / N)$?
+\end{enumerate}
+
+\begin{example}[Synthetic interior-regime benchmark]\label{ex:synthetic}
+Consider the synthetic parameters $\alpha = \frac{1}{5}$ and $\lambda = \frac{1}{4}$ on any feasible interval $[r_{\min}, 1]$ with $r_{\min} \le \frac{3}{5}$ (for example, $r_{\min} = \frac{1}{10}$). Rewriting~\eqref{eq:surrogate} by completing the square gives
+\[
+\mathcal{E}(r) = \frac{1}{4}\!\left(r - \frac{3}{5}\right)^2 + \frac{4}{25}.
+\]
+The unique minimizer is $r^* = \frac{3}{5}$ (a $40\%$ per-sample storage reduction, corresponding to a continuous sample-count multiplier of $1/r^* = \frac{5}{3}$), attaining $\mathcal{E}(3/5) = \frac{4}{25}$. Relative to the uncompressed endpoint $\mathcal{E}(1) = \frac{1}{5}$, this yields a relative surrogate reduction of
+\[
+\frac{\mathcal{E}(1) - \mathcal{E}(3/5)}{\mathcal{E}(1)} = \frac{1/5 - 4/25}{1/5} = \frac{1}{5} = 20\%.
+\]
+Relative to the idealized extreme-compression limit $\mathcal{E}(0^+) = \lim_{r \to 0^+} \mathcal{E}(r) = \frac{1}{4}$, the relative surrogate reduction is
+\[
+\frac{\mathcal{E}(0^+) - \mathcal{E}(3/5)}{\mathcal{E}(0^+)} = \frac{1/4 - 4/25}{1/4} = \frac{9}{25} = 36\%.
+\]
+All values in this example are synthetic and hold only inside the surrogate model~\eqref{eq:surrogate}.
+\end{example}
+
+\section{Modeling Assumptions and Conditional Scope}
+
+Because~\eqref{eq:surrogate} is an analytical abstraction of the empirical trade-off in~\cite{lee2026storage}, we list its assumptions explicitly:
+\begin{itemize}
+\item \emph{Uniform compression:} all stored samples share a single ratio $r \in [r_{\min}, 1]$, omitting the sample-wise adaptive compression highlighted in~\cite{lee2026storage}.
+\item \emph{Budget linearity:} per-sample storage scales linearly as $r s_0$, ignoring container headers, metadata overhead, and discrete quantization tables.
+\item \emph{Separable variance--distortion form:} statistical estimation error scales as $A/N = \alpha r$ and distortion bias scales as $\lambda(1-r)^2$ with fixed constants $\alpha, \lambda > 0$.
+\end{itemize}
+Every theorem below is a deductive consequence of~\eqref{eq:surrogate} under these assumptions. No claim is made that real JPEG classification error follows a quadratic law in $(1-r)$ or that the synthetic constants correspond to measured datasets.
+
+\section{Clipped Continuous Optimum on a Feasible Interval}
+
+We first solve the continuous problem on a closed feasible interval $[r_{\min}, 1]$ and document the boundary behavior.
+
+\begin{theorem}[Clipped continuous optimum]\label{thm:cont}
+Let $\alpha > 0$, $\lambda > 0$, and $0 < r_{\min} < 1$, and define
+\[
+r_{\mathrm{unc}} := 1 - \frac{\alpha}{2\lambda}.
+\]
+Then $\mathcal{E}(r) = \alpha r + \lambda(1-r)^2$ is strictly convex on $\mathbb{R}$ and admits the unique minimizer on $[r_{\min}, 1]$ given by the clipped continuous optimum
+\begin{equation}\label{eq:clipped}
+r^* = \operatorname{clip}_{[r_{\min}, 1]}(r_{\mathrm{unc}}) = \max\!\left(r_{\min},\, 1 - \frac{\alpha}{2\lambda}\right).
+\end{equation}
+More specifically:
+\begin{enumerate}
+\item \emph{Upper boundary never active.} Because $\alpha > 0$ and $\lambda > 0$, $r_{\mathrm{unc}} < 1$ always, so $r = 1$ is never a minimizer of $\mathcal{E}$ on $[r_{\min}, 1]$.
+\item \emph{Interior regime ($\alpha < 2\lambda(1 - r_{\min})$).} We have $r^* = r_{\mathrm{unc}} \in (r_{\min}, 1)$, with minimum value
+\[
+\mathcal{E}(r^*) = \alpha - \frac{\alpha^2}{4\lambda} = \alpha\!\left(1 - \frac{\alpha}{4\lambda}\right).
+\]
+The relative reductions against the uncompressed endpoint $\mathcal{E}(1) = \alpha$ and the idealized limit $\mathcal{E}(0^+) = \lambda$ are
+\[
+\frac{\mathcal{E}(1) - \mathcal{E}(r^*)}{\mathcal{E}(1)} = \frac{\alpha}{4\lambda}, \qquad
+\frac{\mathcal{E}(0^+) - \mathcal{E}(r^*)}{\mathcal{E}(0^+)} = \left(1 - \frac{\alpha}{2\lambda}\right)^2 = (r^*)^2.
+\]
+\item \emph{Lower-boundary clipped regime ($\alpha \ge 2\lambda(1 - r_{\min})$).} We have $r_{\mathrm{unc}} \le r_{\min}$, so $\mathcal{E}$ is strictly increasing on $[r_{\min}, 1]$ and attains its unique minimum at $r^* = r_{\min}$ with value $\mathcal{E}(r_{\min}) = \alpha r_{\min} + \lambda(1 - r_{\min})^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $\mathcal{E}(r)$ and completing the square yields, for all $r \in \mathbb{R}$,
+\begin{align}
+\mathcal{E}(r)
+&= \lambda r^2 - (2\lambda - \alpha)r + \lambda \nonumber\\
+&= \lambda\!\left(r - \left(1 - \frac{\alpha}{2\lambda}\right)\right)^2 + \lambda - \lambda\!\left(1 - \frac{\alpha}{2\lambda}\right)^2 \nonumber\\
+&= \lambda (r - r_{\mathrm{unc}})^2 + \alpha - \frac{\alpha^2}{4\lambda}. \label{eq:square}
+\end{align}
+Since $\lambda > 0$, $\mathcal{E}(r)$ is a strictly convex quadratic in $r$ whose unique global minimizer on $\mathbb{R}$ is $r_{\mathrm{unc}} = 1 - \alpha/(2\lambda)$. Because $\alpha > 0$ and $\lambda > 0$, we have $\alpha/(2\lambda) > 0$, hence $r_{\mathrm{unc}} < 1$.
+
+By~\eqref{eq:square}, $\mathcal{E}(r)$ is strictly decreasing on $(-\infty, r_{\mathrm{unc}}]$ and strictly increasing on $[r_{\mathrm{unc}}, \infty)$. If $r_{\mathrm{unc}} > r_{\min}$ (equivalently $\alpha < 2\lambda(1 - r_{\min})$), then $r_{\mathrm{unc}} \in (r_{\min}, 1)$ is the unique minimizer on $[r_{\min}, 1]$, with value $\mathcal{E}(r_{\mathrm{unc}}) = \alpha - \alpha^2/(4\lambda)$. Substituting $\mathcal{E}(1) = \alpha$ and $\mathcal{E}(0^+) = \lambda$ gives
+\[
+\frac{\alpha - (\alpha - \alpha^2/(4\lambda))}{\alpha} = \frac{\alpha}{4\lambda}, \qquad
+\frac{\lambda - (\alpha - \alpha^2/(4\lambda))}{\lambda} = 1 - \frac{\alpha}{\lambda} + \frac{\alpha^2}{4\lambda^2} = \left(1 - \frac{\alpha}{2\lambda}\right)^2 = (r^*)^2.
+\]
+If instead $r_{\mathrm{unc}} \le r_{\min}$ (equivalently $\alpha \ge 2\lambda(1 - r_{\min})$), then $[r_{\min}, 1] \subseteq [r_{\mathrm{unc}}, \infty)$, on which $\mathcal{E}$ is strictly increasing; hence the unique minimizer on $[r_{\min}, 1]$ is $r^* = r_{\min}$. Combining both cases gives~\eqref{eq:clipped}.
+\end{proof}
+
+\begin{remark}[Half-open feasible interval]\label{rem:open}
+If one drops the lower feasibility bound $r_{\min} > 0$ and considers $r \in (0, 1]$, then for $\alpha \ge 2\lambda$ we have $r_{\mathrm{unc}} \le 0$, so $\mathcal{E}$ is strictly increasing on $(0, 1]$ and attains no minimum in $(0, 1]$ (its infimum is $\lambda$, approached as $r \to 0^+$ with $N(r) \to \infty$). Imposing $r_{\min} > 0$ is therefore necessary to guarantee an attainable optimum across all $\alpha, \lambda > 0$.
+\end{remark}
+
+\section{Exact Result for Integer Sample Budgets}
+
+In practice, a device stores an integer number of samples $N \in \mathbb{Z}_{\ge 1}$. Under a fixed storage budget $B > 0$ and uncompressed sample size $s_0 > 0$ with $N_0 = B/s_0 > 0$, storing $N$ equal-sized samples assigns each sample the compression ratio $r(N) = N_0 / N$. The feasibility constraint $r(N) \in [r_{\min}, 1]$ is equivalent to
+\[
+N \in \mathcal{N} := \bigl\{N \in \mathbb{Z} : N_{\min} \le N \le N_{\max}\bigr\},
+\qquad
+N_{\min} := \lceil N_0 \rceil, \quad N_{\max} := \lfloor N_0 / r_{\min} \rfloor.
+\]
+Assume $\mathcal{N} \neq \emptyset$ (equivalently $N_{\min} \le N_{\max}$), and define the discrete objective
+\[
+F(N) := \mathcal{E}\!\left(\frac{N_0}{N}\right) = \alpha \frac{N_0}{N} + \lambda\!\left(1 - \frac{N_0}{N}\right)^2, \qquad N \in \mathcal{N}.
+\]
+Because $r(N) = N_0/N$ is a nonlinear (reciprocal) map of $N$, minimizing $F(N)$ over $\mathcal{N}$ is not equivalent to rounding the continuous sample count $N^* = N_0/r_{\mathrm{unc}}$ to the nearest integer. The exact threshold is governed by the harmonic mean.
+
+\begin{theorem}[Exact integer-budget optimum]\label{thm:int}
+Let $\alpha > 0$, $\lambda > 0$, $0 < r_{\min} < 1$, and $N_0 > 0$ with $\mathcal{N} = \{N_{\min}, \dots, N_{\max}\} \neq \emptyset$. Set $r_{\mathrm{unc}} = 1 - \alpha/(2\lambda)$.
+\begin{enumerate}
+\item If $r_{\mathrm{unc}} \le r_{\min}$, then $F$ is strictly decreasing on $\mathcal{N}$ and its unique minimizer is $N_{\mathrm{int}}^* = N_{\max}$.
+\item If $r_{\mathrm{unc}} > r_{\min}$, set $N^* := N_0 / r_{\mathrm{unc}} > N_0$.
+  \begin{enumerate}
+  \item If $N^* \ge N_{\max}$, then $N_{\mathrm{int}}^* = N_{\max}$ uniquely.
+  \item If $N^* \le N_{\min}$, then $N_{\mathrm{int}}^* = N_{\min}$ uniquely.
+  \item If $N_{\min} < N^* < N_{\max}$ and $N^* \in \mathbb{Z}$, then $N_{\mathrm{int}}^* = N^*$ uniquely.
+  \item If $N_{\min} < N^* < N_{\max}$ and $N^* \notin \mathbb{Z}$, let $N_- := \lfloor N^* \rfloor$, $N_+ := \lceil N^* \rceil = N_- + 1$, and let
+  \[
+  H(N_-, N_+) := \frac{2 N_- N_+}{N_- + N_+}
+  \]
+  denote their harmonic mean. Then every minimizer of $F$ on $\mathcal{N}$ belongs to $\{N_-, N_+\}$, and
+  \begin{align}
+  F(N_+) < F(N_-) &\iff N^* > H(N_-, N_+), \notag\\
+  F(N_+) = F(N_-) &\iff N^* = H(N_-, N_+). \label{eq:harmonic}
+  \end{align}
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $N \mapsto r(N) = N_0/N$ is strictly decreasing on $(0, \infty)$ and $\mathcal{E}(r)$ is strictly decreasing on $(-\infty, r_{\mathrm{unc}}]$ and strictly increasing on $[r_{\mathrm{unc}}, \infty)$, the composition $F(N) = \mathcal{E}(N_0/N)$ satisfies the reversed monotonicity:
+\begin{itemize}
+\item if $r_{\mathrm{unc}} \le r_{\min}$, then $r(N) \ge r_{\min} \ge r_{\mathrm{unc}}$ for all $N \in \mathcal{N}$, so $F(N)$ is strictly decreasing on $\mathcal{N}$, giving $N_{\mathrm{int}}^* = N_{\max}$;
+\item if $r_{\mathrm{unc}} > r_{\min}$, then $r(N) \ge r_{\mathrm{unc}} \iff N \le N^*$ and $r(N) \le r_{\mathrm{unc}} \iff N \ge N^*$, so $F(N)$ is strictly decreasing for $N \le N^*$ and strictly increasing for $N \ge N^*$.
+\end{itemize}
+This unimodality immediately establishes cases 2(a), 2(b), and 2(c), and shows in case 2(d) that any minimizer on $\mathcal{N}$ must lie in $\{N_-, N_+\} \subseteq \mathcal{N}$.
+
+To compare $F(N_+)$ and $F(N_-)$ in case 2(d), write $r_+ := N_0/N_+$ and $r_- := N_0/N_-$, so $r_+ < r_{\mathrm{unc}} < r_-$. By~\eqref{eq:square},
+\begin{align*}
+F(N_+) - F(N_-)
+&= \lambda\!\left[(r_+ - r_{\mathrm{unc}})^2 - (r_- - r_{\mathrm{unc}})^2\right]\\
+&= \lambda (r_+ - r_-)(r_+ + r_- - 2 r_{\mathrm{unc}}).
+\end{align*}
+Because $\lambda > 0$ and $r_+ - r_- < 0$, the sign of $F(N_+) - F(N_-)$ is opposite to the sign of $r_+ + r_- - 2r_{\mathrm{unc}}$. Substituting $r_+ = N_0/N_+$, $r_- = N_0/N_-$, and $r_{\mathrm{unc}} = N_0/N^*$ with $N_0 > 0$ gives
+\begin{align*}
+r_+ + r_- - 2 r_{\mathrm{unc}} > 0
+&\iff \frac{1}{N_+} + \frac{1}{N_-} > \frac{2}{N^*}\\
+&\iff \frac{N_- + N_+}{N_- N_+} > \frac{2}{N^*}\\
+&\iff N^* > \frac{2 N_- N_+}{N_- + N_+} = H(N_-, N_+).
+\end{align*}
+and likewise with equality. This proves~\eqref{eq:harmonic}.
+\end{proof}
+
+Because $H(N_-, N_+) < \frac{1}{2}(N_- + N_+)$ for all distinct positive integers $N_-, N_+$, Theorem~\ref{thm:int} shows that whenever $H(N_-, N_+) < N^* < N_- + \frac{1}{2}$, the exact integer optimum is $N_+ = \lceil N^* \rceil$ even though $N^*$ is closer to $N_- = \lfloor N^* \rfloor$.
+
+\begin{example}[Synthetic integer-budget illustrations]\label{ex:int}
+Table~\ref{tab:int} records three synthetic integer-budget cases verified by exact rational arithmetic (assuming $r_{\min} \le 1/2$ so all candidates are feasible).
+\begin{enumerate}
+\item With synthetic parameters $\alpha = \frac{1}{5}, \lambda = \frac{1}{4}$ ($r_{\mathrm{unc}} = \frac{3}{5}$) and $N_0 = 30$, $N^* = 50$ is already an integer, so $N_{\mathrm{int}}^* = 50$ achieves the continuous bound $\frac{4}{25}$.
+\item With the same $\alpha = \frac{1}{5}, \lambda = \frac{1}{4}$ and $N_0 = 10$, we have $N^* = \frac{50}{3} \approx 16.67$, $N_- = 16$, $N_+ = 17$, and $H(16,17) = \frac{544}{33} \approx 16.48 < N^*$, so $N_{\mathrm{int}}^* = 17$ ($F(17) = \frac{185}{1156} < \frac{41}{256} = F(16)$).
+\item \emph{Divergence from nearest-integer rounding:} with synthetic parameters $\alpha = \frac{3}{10}, \lambda = \frac{1}{2}$ ($r_{\mathrm{unc}} = \frac{7}{10}$) and $N_0 = 1$, we have $N^* = \frac{10}{7} \approx 1.429 < 1.5$ (so nearest-integer rounding selects $1$), yet $H(1,2) = \frac{4}{3} \approx 1.333 < \frac{10}{7} = N^*$. By Theorem~\ref{thm:int}, $N_{\mathrm{int}}^* = 2$ strictly beats $N = 1$, with $F(2) = \frac{11}{40} = 0.275 < \frac{3}{10} = 0.300 = F(1)$.
+\end{enumerate}
+\end{example}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cccccccl}
+\hline
+Synthetic $(\alpha,\lambda)$ & $N_0$ & $N^*$ & $(N_-, N_+)$ & $H(N_-,N_+)$ & $F(N_-)$ & $F(N_+)$ & $N_{\mathrm{int}}^*$ \\
+\hline
+$(1/5,\, 1/4)$ & $30$ & $50$    & $(50,50)$ & $50$       & $4/25$   & $4/25$     & $50$ \\
+$(1/5,\, 1/4)$ & $10$ & $50/3$  & $(16,17)$ & $544/33$   & $41/256$ & $185/1156$ & $17$ \\
+$(3/10,\, 1/2)$ & $1$ & $10/7$  & $(1,2)$   & $4/3$      & $3/10$   & $11/40$    & $2$  \\
+\hline
+\end{tabular}
+\caption{Synthetic integer-budget cases illustrating Theorem~\ref{thm:int}. In the third row, $N^* = 10/7 < 3/2$ yet $N^* > H(1,2) = 4/3$, so $N_{\mathrm{int}}^* = 2$ strictly beats nearest-integer rounding.}
+\label{tab:int}
+\end{table}
+
+\section{General Proofs versus Small Machine Replay}
+
+To maintain clear evidential boundaries, we separate three layers:
+\begin{enumerate}
+\item \emph{Empirical source~\cite{lee2026storage}.} Provides the storage-constrained on-device JPEG learning problem and empirical evidence that quantity and quality are interdependent. It does not assert~\eqref{eq:surrogate}.
+\item \emph{General conditional theorems (Theorems~\ref{thm:cont} and~\ref{thm:int}).} Hold for all positive parameters $\alpha, \lambda, N_0 > 0$ and all $r_{\min} \in (0,1)$ strictly within the stylized model~\eqref{eq:surrogate}, proved algebraically without numerical approximation.
+\item \emph{Finite exact-rational replay.} The illustrative calculation uses the single synthetic point $(\alpha, \lambda) = (1/5, 1/4)$ and gives $r^* = 3/5$, sample multiplier $5/3$, minimum value $4/25$, and relative reductions $1/5$ and $9/25$. The bundled exact-rational replay checks that synthetic benchmark and the integer-budget values in Table~\ref{tab:int}; the integer rule is also checked on a separate finite grid. Such finite checks verify arithmetic instances only and do not establish empirical validity of~\eqref{eq:surrogate} on real image datasets.
+\end{enumerate}
+
+\paragraph{Acknowledgements.} The author thanks Lee, Kim, Park, and Ko for their empirical study of the trade-off between dataset size and JPEG quality under a fixed storage budget~\cite{lee2026storage}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{lee2026storage}
+K.~Lee, S.~Kim, J.~Park, and J.~Ko,
+\emph{Towards storage-aware learning with compressed data: an empirical exploratory study on JPEG},
+ICT Express \textbf{12} (2026), no.~1, 50--54;
+arXiv:2508.12833v2 [cs.LG], revised Dec.~2025,
+\url{https://arxiv.org/abs/2508.12833}.
+
+\end{thebibliography}
+
+\end{document}

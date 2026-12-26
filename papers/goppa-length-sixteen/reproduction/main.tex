@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{A binary irreducible Goppa code of length sixteen and Patterson decoding, reproduced}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 8 December 2026}
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={A Binary Irreducible Goppa Code of Length Sixteen and Patterson Decoding},pdfkeywords={Goppa codes, Patterson decoding, Classic McEliece, exact arithmetic, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24966722}{\nolinkurl{doi:10.5281/zenodo.24966722}}\end{center}
+
+\begin{abstract}
+A binary irreducible Goppa code over the field of sixteen elements is constructed and decoded here in exact arithmetic. With the full support and the quadratic Goppa polynomial $g(z)=z^{2}+z+\alpha^{3}$, the parity-check matrix is expandable over $\mathbb F_{2}$ into eight rows, the code has dimension eight, and enumerating all $256$ codewords gives minimum distance five with twenty-four words of that weight. Patterson's decoding algorithm, implemented from the $1975$ description with exact square roots in $\mathbb F_{2^{8}}$, corrects all $137$ binary error patterns of weight at most two. Nothing here is new: the distance doubling for binary irreducible Goppa codes and Patterson's algorithm are classical, and the small parameters are chosen so that every step can be checked by exhaustion. The kernel certifies the numerical parameters and the doubling inequality only; the decoding itself rests on the checker.
+\end{abstract}
+
+\section{The code}
+
+Let $\mathbb F_{16}=\mathbb F_{2}[x]/(x^{4}+x+1)$ with $\alpha$ the class of $x$, let the support be the whole field, $L=\mathbb F_{16}$ and $n=16$, and let
+\[
+ g(z)=z^{2}+z+\alpha^{3}\in\mathbb F_{16}[z],\qquad t=\deg g=2 .
+\]
+Evaluating $g$ at every element of $L$ gives a nonzero value in each case, so the support condition of a Goppa code holds; this is checked in the reproduction and is also the second negative control when $g$ is replaced by the reducible $z^{2}+z$.
+
+For $a\in L$ write $(z-a)^{-1}=c_{0}(a)+c_{1}(a)z$ for the inverse taken modulo $g$. Reading the eight coefficients of $c_{0}(a)$ and $c_{1}(a)$ over $\mathbb F_{2}$ as a column gives a binary matrix $H\in\mathbb F_{2}^{8\times 16}$ whose kernel is the code. Row reduction of $H$ over $\mathbb F_{2}$ has rank eight, hence the dimension is $k=16-8=8$. The general row count yields the lower bound $k\ge n-mt$; equality here follows from the computed full row rank.
+
+\begin{proposition}\label{prop:orth}
+The reduction of $H$ has rank eight, the code $\ker H$ has dimension eight, and the reproduction exhibits a generator matrix $G\in\mathbb F_{2}^{8\times 16}$ with $HG^{\mathsf T}=0$.
+\end{proposition}
+
+\begin{proof}
+The rank and the dimension are obtained by Gaussian elimination over $\mathbb F_{2}$; a basis of $\ker H$ read from the reduced matrix is the generator, and orthogonality is immediate from $HG^{\mathsf T}=0$ by construction of the basis vectors as kernel elements.
+\end{proof}
+
+\section{Minimum distance by enumeration}
+
+\begin{theorem}\label{thm:dist}
+The code of Section~1 has minimum distance $d=5$. Its weight enumerator is
+\begin{align*}
+&A_{0}=1,\quad A_{5}=24,\quad A_{6}=44,\quad A_{7}=40,\quad A_{8}=45,\\
+&A_{9}=40,\quad A_{10}=28,\quad A_{11}=24,\quad A_{12}=10,
+\end{align*}
+and all other weights are zero.
+\end{theorem}
+
+\begin{proof}
+Enumerating the $2^{8}=256$ codewords in exact integer arithmetic and counting nonzero coordinates gives the listed distribution; the smallest nonzero index is five.
+\end{proof}
+
+For binary irreducible Goppa codes the classical bound improves from $d\ge t+1$ to $d\ge 2t+1$~\cite{goppa,mceliece}. On these parameters the statement is verified, not proved: the general doubling is a theorem of the literature, and what the enumeration confirms is the instance.
+
+\section{Patterson decoding}
+
+For an error vector $e$ supported on $E\subseteq L$ the syndrome is
+\[
+ S(z)=\sum_{a\in E}\frac{1}{z-a}\bmod g(z).
+\]
+Patterson's algorithm~\cite{patterson} proceeds from $S$ as follows, all operations exact in $\mathbb F_{16}[z]$:
+\begin{enumerate}
+\item if $S=0$, return the zero error;
+\item set $T=S^{-1}\bmod g$ and $\tau=(T+z)^{2^{7}}\bmod g$, the square root in the ring $\mathbb F_{16}[z]/(g)\cong\mathbb F_{2^{8}}$;
+\item run the extended Euclidean algorithm on $(g,\tau)$ and stop at the first remainder $a$ of degree at most $t/2=1$, keeping the cofactor $b$ with $a\equiv b\tau\pmod g$;
+\item form $\sigma(z)=a(z)^{2}+z\,b(z)^{2}$ as an ordinary polynomial over $\mathbb F_{16}$ and take the elements of $L$ at which $\sigma$ vanishes as the error positions.
+\end{enumerate}
+The exponent $2^{7}$ is correct because the quotient ring has $2^{8}$ elements, so squaring is a bijection with inverse $x\mapsto x^{2^{7}}$. Two implementation points matter and both were reproduced: the remainders in step~3 are ordinary polynomial remainders and must not be reduced modulo $g$, and the locator in step~4 must be evaluated as a polynomial and not reduced modulo $g$ either, since $\sigma$ is the object whose roots are wanted.
+
+\begin{theorem}\label{thm:patterson}
+With $g$, $L$ as above, the algorithm of this section decodes every binary error pattern of weight at most two. There are $1+\binom{16}{1}+\binom{16}{2}=137$ such patterns, and all $137$ are corrected to the transmitted codeword.
+\end{theorem}
+
+\begin{proof}
+Exhaustive execution checks the zero error, the sixteen single errors, and the $120$ double errors. The returned support equals the error support in each case. Since $Hc^{\mathsf T}=0$ for every codeword $c$, the syndrome of $c+e$ equals that of $e$. Thus the 137 checks cover all $256\cdot137=35{,}072$ codeword--error pairs. Their received words are distinct: two codewords within distance two of the same word would lie at distance at most four.
+\end{proof}
+
+The radius agrees with $d=5$, since a code of minimum distance five corrects two errors uniquely; the content of the theorem is that the algebraic decoder attains the radius on every pattern, not merely that the radius exists.
+
+\section{Negative controls}
+
+Three controls are run beside the reproduction and each fails in the intended way.
+The first applies the decoder to a weight-three error, beyond the radius $t=2$; it does not recover the error, and the checker prints \texttt{decoded\_wt=0 != 3} in its NEGCTRL-1 line.
+The second replaces $g$ by the reducible $z^{2}+z$, which vanishes at $0$ and $1$, so the support condition fails and the construction is void.
+The third corrupts the syndrome by adding one; the recovered support differs from the true one.
+
+\section{What the kernel certifies}
+
+The Lean~4 file contains two theorems, both closed without \texttt{sorry}: the parameter arithmetic $2^{4}=16$, $16-4\cdot 2=8$, $2\cdot 2+1=5$, $1+16+\binom{16}{2}=137$ together with the Hamming bound $137\le 2^{8}$, and the inequality $t+1<2t+1$ for all $t\ge 1$. The first theorem is axiom-free; the second uses \texttt{propext} and \texttt{Quot.sound} through \texttt{omega}. Field arithmetic, the parity-check expansion, the weight enumeration and Patterson's algorithm are outside the kernel and are covered only by the checker.
+
+\paragraph*{Acknowledgements.}
+We thank the authors of the Classic McEliece specification for the parameter conventions, and N.~J.~Patterson and V.~D.~Goppa for the algorithm and the code family reproduced here.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{patterson}
+N.~J.~Patterson.
+\emph{The algebraic decoding of Goppa codes}.
+IEEE Transactions on Information Theory 21(2), pp.~203--207, 1975.
+\href{https://doi.org/10.1109/TIT.1975.1055350}{doi:10.1109/TIT.1975.1055350}.
+
+\bibitem{goppa}
+V.~D.~Goppa.
+\emph{A new class of linear correcting codes}.
+Problemy Peredachi Informatsii 6(3), pp.~24--30, 1970.
+
+\bibitem{mceliece}
+R.~J.~McEliece.
+\emph{A public-key cryptosystem based on algebraic coding theory}.
+DSN Progress Report 42-44, Jet Propulsion Laboratory, pp.~114--116, 1978.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:record}
+
+The companion archive contains the source, both Python checkers, the Lean file and the recorded outputs. From the extracted directory run:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B -O verify_goppa_patterson_exact.py
+python3 -I -B -O check_distance.py
+lean -DwarningAsError=true GoppaPattersonKernel.lean
+\end{verbatim}
+The first checker reproduces the 137 decoding cases and three controls. The second constructs each parity-check column independently using
+\[
+(z+a)(z+a+1)\equiv g(a)\pmod{g(z)}
+\]
+and enumerates all $65{,}536$ binary words. It reproduces the weight distribution, finds $256$ distinct syndromes overall, and certifies that the $137$ patterns of weight at most two have distinct syndromes. Lean checks parameter arithmetic and the numerical comparison between the two designed-distance bounds. The two Python checkers cover the field and code computations.
+
+\end{document}

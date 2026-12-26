@@ -1,24 +1,24 @@
 # Mean–MAD–Variance Tail Probability Envelopes on the Line, Bounded-Support Attainment, and the Factor-of-Two Unimodality Sharpening
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.6 · 2026-12-26 · Preprint · 4 pages
+Version 1.0.7 · 2026-12-26 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.25645409](https://doi.org/10.5281/zenodo.25645409) · [All versions: 10.5281/zenodo.25639364](https://doi.org/10.5281/zenodo.25639364) · [Zenodo record](https://zenodo.org/records/25645409)
+[Version DOI: 10.5281/zenodo.25650868](https://doi.org/10.5281/zenodo.25650868) · [All versions: 10.5281/zenodo.25639364](https://doi.org/10.5281/zenodo.25639364) · [Zenodo record](https://zenodo.org/records/25650868)
 
 **Keywords:** mean-MAD-variance, tail probability, unimodality, Khinchine representation, Cantelli inequality, B2AGI, Transoperability, Theory of Transoperability, ToT, mean--MAD--variance
 
 ## Abstract
 
-How large can ℙ(Y ≥ μ + Δ) be when the mean μ, the mean absolute deviation d and the variance σ² of Y are all known? We give the answer for every Δ > 0 on the real line. For Δ > d it is (σ^2-d^2)/(σ^2+Δ^2-2dΔ) while the variance is below (dΔ^2)/(2Δ-d), and the MAD–Markov bound (d)/(2Δ) from there on; the latter is the large-threshold value in the bounded-support mean–MAD problem of Roos, Brekelmans, van Eekelen, den Hertog and van Leeuwaarden. For Δ ≤ d it is min12(1+√(1-d^2/σ^2)),(d)/(2Δ). The first formula is Cantelli’s inequality applied to |Y − μ|. On [0, 1] the same values remain upper bounds; we give sufficient conditions for attainment there, and do not determine the bounded-support value when they fail. For a unimodal law on [0, 1] with mode at most μ, Khinchine’s representation gives, at x = μ + Δ, the bound (d)/(4Δ) for μ<x≤(1+μ)/(2) (that is, Δ≤(1-μ)/(2)), half the MAD bound, and (1-x)/((1-μ)^2)d above that point. An exact rational example attains both bounds at the same mean, MAD and variance, with ratio two.
+How large can ℙ(Y ≥ μ + Δ) be when the mean μ, the mean absolute deviation d and the variance σ² of Y are all known? We give the answer for every Δ > 0 on the real line. For Δ > d it is (σ^2-d^2)/(σ^2+Δ^2-2dΔ) while the variance is below (dΔ^2)/(2Δ-d), and the MAD–Markov bound (d)/(2Δ) from there on; the latter is the large-threshold value in the bounded-support mean–MAD problem of Roos, Brekelmans, van Eekelen, den Hertog and van Leeuwaarden. For Δ ≤ d it is min12(1+√(1-d^2/σ^2)),(d)/(2Δ). The first formula is Cantelli’s inequality applied to |Y − μ|. On [0, 1] the same values remain upper bounds; we give sufficient conditions for attainment there, which are necessary and sufficient in the (d)/(2Δ) regime. For a unimodal law on [0, 1] with mode at most μ, Khinchine’s representation gives, at x = μ + Δ, the bound (d)/(4Δ) for μ<x≤(1+μ)/(2) (that is, Δ≤(1-μ)/(2)), half the MAD bound, and (1-x)/((1-μ)^2)d above that point. An exact rational example attains both bounds at the same mean, MAD and variance, with ratio two.
 
-Open question. Theorem (in the paper) settles mean, MAD and variance without a shape condition. What is the largest ℙ(Y ≥ x) over unimodal laws when all three are fixed? Theorem (in the paper) gives the value only when the variance can be reached with every point of Z above μ at z^(⋆). A first step is μ=12, m_0=12, x=710: find the range of σ² in which (d)/(4Δ) is attained, and the value just outside it.
+Open question. (1) At μ=m_0=12, x=710, what is the closed-form unimodal maximum of ℙ(Y ≥ x) when σ² lies outside [(4d)/(15(2-5d)),(3d)/(10)]? (2) Where are the necessity boundaries for the first and third cases of Corollary (in the paper)? (3) How does Theorem (in the paper)’s two-regime structure change when m₀ > μ? Start here. Verify the rational checkpoints with python3 -I -S -B -W error verification/verify_release.py –mode=self and extend the script at d=15, μ=m_0=12, x=710, testing σ^2=(1)/(16)>(3)/(50) and σ^2=(1)/(20)<(4)/(75).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_bounded-support-mean-mad-variance-tail.pdf](Jung_2026_bounded-support-mean-mad-variance-tail.pdf) | 132,894 | `ed9e1c37d0367bac2551962b87f65acd281556e1141cba15a7075734c03dcd58` | [Zenodo](https://zenodo.org/records/25645409/files/Jung_2026_bounded-support-mean-mad-variance-tail.pdf?download=1) |
-| bounded-support-mean-mad-variance-tail-reproduction-1.0.6.zip | 165,797 | `4ffc3d04d02a0ddd37967a0a184eb637d0bb800e7f6ab6fed61b35196159ce2c` | [Zenodo](https://zenodo.org/records/25645409/files/bounded-support-mean-mad-variance-tail-reproduction-1.0.6.zip?download=1) |
+| [Jung_2026_bounded-support-mean-mad-variance-tail.pdf](Jung_2026_bounded-support-mean-mad-variance-tail.pdf) | 143,269 | `aa238676ae2bfce2dae383c1253e878250ea1d97ec23ed15a0e6010adb03af0b` | [Zenodo](https://zenodo.org/records/25650868/files/Jung_2026_bounded-support-mean-mad-variance-tail.pdf?download=1) |
+| bounded-support-mean-mad-variance-tail-reproduction-1.0.7.zip | 177,922 | `e746b0fad3f6306744fb57af9b3946f607a13f5bf107b6031d7523ce6b9a088d` | [Zenodo](https://zenodo.org/records/25650868/files/bounded-support-mean-mad-variance-tail-reproduction-1.0.7.zip?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.7 | 2026-12-26 | [10.5281/zenodo.25650868](https://doi.org/10.5281/zenodo.25650868) |
 | 1.0.6 | 2026-12-26 | [10.5281/zenodo.25645409](https://doi.org/10.5281/zenodo.25645409) |
 | 1.0.5 | 2026-12-26 | [10.5281/zenodo.25643833](https://doi.org/10.5281/zenodo.25643833) |
 | 1.0.4 | 2026-12-26 | [10.5281/zenodo.25642005](https://doi.org/10.5281/zenodo.25642005) |
@@ -46,9 +47,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Mean–MAD–Variance Tail Probability Envelopes on the Line, Bounded-Support Attainment, and the Factor-of-Two Unimodality Sharpening},
   year = {2026},
-  version = {1.0.6},
+  version = {1.0.7},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25645409}
+  doi = {10.5281/zenodo.25650868}
 }
 ```
 

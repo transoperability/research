@@ -1,26 +1,46 @@
 # Support and Quantitative Bounds for Finite Kernel Windows
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24873867](https://doi.org/10.5281/zenodo.24873867) · [Zenodo record](https://zenodo.org/records/24873867)
+[Version DOI: 10.5281/zenodo.24984345](https://doi.org/10.5281/zenodo.24984345) · [All versions: 10.5281/zenodo.24873866](https://doi.org/10.5281/zenodo.24873866) · [Zenodo record](https://zenodo.org/records/24984345) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** finite Markov kernels, support propagation, entrywise bounds, stationary laws, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
 We characterize entrywise support of a product of finite nonnegative kernels and give a separate quantitative condition for a nearly uniform transition window to remain nearly uniform after composition. Examples show why support alone cannot certify a lower bound close to uniform and why the right kernel must preserve the reference distribution.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_finite-kernel-windows.pdf](Jung_2026_finite-kernel-windows.pdf) | 45,004 | `md5:523b27544ef80b2f86718f2c2192fb26` | [Zenodo](https://zenodo.org/records/24984345/files/Jung_2026_finite-kernel-windows.pdf?download=1) |
+| finite-kernel-windows-1.0.1.zip | 49,488 | `md5:d47d02c9cc38b3da042f9610d0831add` | [Zenodo](https://zenodo.org/records/24984345/files/finite-kernel-windows-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_finite-kernel-windows.pdf](https://zenodo.org/records/24873867/files/Jung_2026_finite-kernel-windows.pdf?download=1) | 43439 | `f36a35e63dacd64e9af1fede50fabf0221d523813feb3a2d74105d8fc648d82b` |
-| [finite-kernel-windows-1.0.0.zip](https://zenodo.org/records/24873867/files/finite-kernel-windows-1.0.0.zip?download=1) | 48130 | `85446258fa16441ccfedb7ca1ce9f78edeec75c95ab38adc2e3b11cd94bc8809` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984345](https://doi.org/10.5281/zenodo.24984345) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24873867](https://doi.org/10.5281/zenodo.24873867) |
+
+## Cite
+
+```bibtex
+@misc{jung24873866,
+  author = {Jung, Henry Chan},
+  title = {Support and Quantitative Bounds for Finite Kernel Windows},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984345}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

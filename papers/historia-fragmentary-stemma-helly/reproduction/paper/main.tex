@@ -1,0 +1,308 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\title{Unbounded minimal obstructions in fragmentary stemmata}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 2 December 2026)}
+\hypersetup{pdfkeywords={stemmatology, partial splits, minimal incompatibility, cutting planes, B2AGI, Transoperability}}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24981042}{\nolinkurl{doi:10.5281/zenodo.24981042}}\end{center}
+
+\begin{abstract}
+In Christophe Jurczak's model of fragmentary stemmata \cite[Section~2.3]{jurczak}, for every integer \(k\geq 3\) there is an explicit set of \(k\) partial families with no joint completion and with a completion after every single deletion, on \(k+1\) rooted or \(k+2\) unrooted witnesses. Successive overlaps force nested clades, and deleting one family leaves a completion by at most two chains of intervals. The Lean~4 kernel checks the incompatibility and the deletion constructions in both settings. Shutters, Vakati and Fern\'andez-Baca obtained these obstruction sizes and witness counts for rooted triplets and unrooted quartets \cite[Theorem~14 and Corollary~7]{shutters}. Exhaustive enumeration reproduces Jurczak's \(200\) minimal unrooted triples on five witnesses and gives \(180\) minimal obstructions of size five on six. A checked unit-weight collation on \(17\) witnesses has an empty pairwise conflict graph and successive cut optima \(12,11,10,9\). A finite support reduction determines the form of the fixed-size exponential growth, leaving the rate as a function of size and larger minimum witness numbers open.
+\end{abstract}
+
+\section{Joint completion in fragmentary stemmata}
+
+A critical edition rests on a stemma, the family tree of the surviving manuscripts of a text. Christophe Jurczak turns the editor's own reasoning into an exact optimisation \cite[Sections~2.1--2.2 and Equation~(1)]{jurczak}. Each shared reading proposes a family of witnesses, weighted by the readings that support it, and the stemma is a heaviest collection of proposed families that one tree can display. Every branch then comes with the readings that support and challenge it. With this evidence map he reads back the editors' own apparatus for the passion of Donatus of Arezzo, for fourteen texts of the Monumenta Germaniae Historica and for B\'edier's \emph{Lai de l'Ombre} \cite[Sections~3--4]{jurczak}.
+
+Damaged manuscripts complicate the picture. When a reading is missing, its witness can lie on either side of the proposed family. Jurczak observes that two such partial families which do not cross where both are observed can always be completed together, while three need not be: he finds \(200\) pairwise consistent but jointly incompatible triples on five unrooted witnesses and none on four \cite[Section~2.3]{jurczak}. His cutting-plane method therefore optimises over the pairwise conflict graph, tests the optimum for joint completion with CP-SAT, and adds a constraint forbidding the simultaneous selection of an incompatible subset, until the optimum can be completed. Anyone running this loop meets a practical question: how many loci can a single such constraint have to involve?
+
+Steel proves that deciding quartet compatibility is NP-complete \cite[Theorem~1]{steel}. Shutters, Vakati and Fern\'andez-Baca prove that a minimally incompatible quartet set on five labels has size at most three \cite[Theorem~3]{shutters}. Their Theorem~14 gives a minimally incompatible set of \(n-2\) quartets sharing a leaf on \(n\geq 4\) labels, and their Corollary~7 gives a minimally incompatible set of \(n-1\) rooted triplets on \(n\geq 3\) labels using the correspondence of Theorem~11 \cite{shutters}. These constructions already imply that cuts forbidding incompatible subsets in Jurczak's formulation can require arbitrarily many loci.
+
+Table~\ref{tab:triple} shows the mechanism on four rooted witnesses. The top and middle clades share witness \(1\), and the middle clade contains witness \(2\), which the top clade excludes. The middle clade must therefore contain the top one and hence all of \(0,1,2\). The bottom clade contains \(2,3\) and excludes \(0\), while the middle clade excludes \(3\). These last two clades overlap and neither contains the other. Deleting the middle row allows the disjoint clades \(\{0,1\}\) and \(\{2,3\}\).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{ccc}
+Row & Required in the clade & Excluded from the clade\\
+\hline
+\(0\) & \(0,1\) & \(2,3\)\\
+\(1\) & \(1,2\) & \(3\)\\
+\(2\) & \(2,3\) & \(0\)
+\end{tabular}
+\caption{Three rooted partial clades on four witnesses. Any two rows admit a joint completion.}
+\label{tab:triple}
+\end{table}
+
+In Jurczak's model the answer is that no number suffices. For every \(k\geq3\) we give \(k\) partial families on \(k+1\) rooted or \(k+2\) unrooted witnesses that have no joint completion, while every \(k-1\) of them do (Theorem~\ref{thm:cascade}); Table~\ref{tab:triple} is the case \(k=3\). The cascade uses the rooted and unrooted obstruction sizes of Shutters, Vakati and Fern\'andez-Baca \cite{shutters} in the completion model of Jurczak \cite{jurczak}, and its proof gives explicit interval completions after each deletion, which the Lean~4 kernel checks. Section~\ref{sec:definitions} fixes the model. Section~3 proves the cascade. Section~4 counts minimal obstructions on four to six witnesses, reproducing Jurczak's \(200\) triples and finding \(180\) obstructions of size five on six witnesses. Section~5 builds a \(17\)-witness collation, using a six-witness quartet family of Shutters, Vakati and Fern\'andez-Baca, whose pairwise conflict graph is empty and whose optima fall from \(12\) to \(9\) as larger cuts are added. Section~6 treats larger unrooted counts. Appendix~\ref{app:verification} records the scope of the comparison and the checks.
+
+\section{Partial clades and partial splits}\label{sec:definitions}
+
+A stemma is a tree whose leaves are labelled by a set \(X\) of manuscript witnesses. In a rooted stemma a clade is the set of leaves descended from a vertex. In an unrooted stemma a split is the partition of the leaves obtained by removing an edge. In Jurczak's model a locus with missing readings gives the observed sides of a proposed family \cite[Sections~2.2--2.3]{jurczak}.
+
+A rooted partial clade is an ordered pair \((A,B)\) of disjoint subsets of \(X\) with \(|A|\geq 2\) and \(|B|\geq 1\). A full clade \(C\subseteq X\) extends it if \(A\subseteq C\) and \(C\cap B=\varnothing\). A rooted completion chooses one full extension for each partial clade so that the chosen clades are laminar, meaning that any two are disjoint or one contains the other.
+
+An unrooted partial split is an unordered pair \(A\mid B\) of disjoint subsets of \(X\) with \(|A|,|B|\geq 2\). A full split extends it if the observed sides lie on opposite sides of the full partition of \(X\). Witnesses outside \(A\cup B\) can be placed on either side. By Buneman's criterion, two full splits are compatible if at least one of the four intersections between their sides is empty \cite{buneman}. An unrooted completion chooses pairwise compatible full extensions. A laminar collection of full clades or a compatible collection of full splits can be displayed on one tree \cite[Section~2.2]{jurczak}.
+
+For the pairwise test, record the two observed sides as Boolean states. The rooted case forbids the simultaneous presence of $(1,1),(1,0),(0,1)$; the unrooted case also requires $(0,0)$ for a conflict. If a required pair is absent among fully observed labels, fill each missing entry so that this pair stays absent. This gives the observed conflict test used in the collation graph.
+
+A minimal obstruction of size \(k\) is a set of \(k\) partial families with no joint completion and with a completion after each single deletion. Every proper subset then has a completion. The Helly number is the least uniform bound, over all witness sets, on the size of an incompatible subset needed to detect noncompletability. We write \(\infty\) if no finite bound exists.
+
+\section{A cascade of every obstruction size}
+
+For an integer \(k\geq 3\), take rooted witnesses \(0,\ldots,k\). For \(0\leq j\leq k-1\), let \(F_j=(A_j,B_j)\), where
+\[
+\begin{aligned}
+ A_j &= \{j,j+1\},\\
+ B_j &=
+ \begin{cases}
+   \{j+2,\ldots,k\}, & 0\leq j\leq k-2,\\
+   \{0\}, & j=k-1.
+ \end{cases}
+\end{aligned}
+\]
+Write \(\mathcal F_k=\{F_0,\ldots,F_{k-1}\}\). To form \(\mathcal U_k\), add a reference witness \(\omega=k+1\) and replace each \(F_j\) by \(A_j\mid(B_j\cup\{\omega\})\). This uses Jurczak's reference-witness convention \cite[Section~2.2]{jurczak}. The rooted-to-unrooted correspondence for quartets sharing a label is due to Shutters, Vakati and Fern\'andez-Baca \cite[Theorem~11]{shutters}.
+
+Restricting each row of \(\mathcal U_k\) to four observed witnesses gives the quartet family \(Q_{2,k}\) of Shutters, Vakati and Fern\'andez-Baca \cite[Lemmas~2--3]{shutters}. For \(0\leq j\leq k-2\), retain \(k\) and \(\omega\) on the exclusion side, giving \(\{j,j+1\}\mid\{k,\omega\}\). The last row stays \(\{k-1,k\}\mid\{0,\omega\}\). The ordered label lists for \(Q_{2,k}\) are \((\omega,k)\) and \((0,\ldots,k-1)\).
+
+All \(k\) families are needed to prevent completion. Successive overlaps force increasingly large clades containing \(0\), until the last row excludes \(0\). Deleting any row breaks the chain. Table~\ref{tab:triple} gives \(\mathcal F_3\), and adjoining \(4\) to each exclusion set gives \(\mathcal U_3\).
+
+\begin{theorem}\label{thm:cascade}
+For every integer \(k\geq 3\), \(\mathcal F_k\) on \(k+1\) rooted witnesses and \(\mathcal U_k\) on \(k+2\) unrooted witnesses are minimal obstructions of size \(k\). The Helly number is \(\infty\) in both settings.
+\end{theorem}
+
+\begin{proof}
+We force successive rooted extensions to be initial intervals and exhibit interval completions after deletion. Orienting the splits away from the reference witness transfers both arguments to the unrooted setting.
+
+Suppose a laminar collection of full clades \(C_j\) extends the rooted cascade. The observed sides of \(F_0\) force \(C_0=\{0,1\}\). For \(1\leq j\leq k-2\), suppose \(C_{j-1}=\{0,\ldots,j\}\). Both \(C_{j-1}\) and \(C_j\) contain \(j\), and only \(C_j\) contains \(j+1\). Laminarity forces \(C_{j-1}\subseteq C_j\). The exclusion set \(B_j\) therefore gives \(C_j=\{0,\ldots,j+1\}\).
+
+The clades \(C_{k-2}\) and \(C_{k-1}\) both contain \(k-1\). Only \(C_{k-2}\) contains \(0\), and only \(C_{k-1}\) contains \(k\). The two clades violate laminarity.
+
+Now delete row \(r\), where \(0\leq r\leq k-1\). For each remaining index \(j\), choose
+\[
+ C_j^{(r)}=
+ \begin{cases}
+   \{1,\ldots,j+1\}, & r=0,\\
+   \{0,\ldots,j+1\}, & r>0,\ j<r,\\
+   \{r+1,\ldots,j+1\}, & r>0,\ j>r.
+ \end{cases}
+\]
+Every interval contains \(j,j+1\) and ends at \(j+1\). If the last row remains, its interval excludes \(0\). These intervals therefore extend their partial clades. For \(r=0\) they form one inclusion chain. For \(r>0\) the intervals with \(j<r\) and those with \(j>r\) form chains on disjoint witness sets. This gives a rooted completion.
+
+For a full split extending a row of \(\mathcal U_k\), call its side away from \(\omega\) the positive side. The sides containing \(\omega\) intersect, so Buneman compatibility requires the positive sides to be disjoint or nested. The positive sides also satisfy the rooted extension conditions. A completion of \(\mathcal U_k\) would thus give a completion of \(\mathcal F_k\). Conversely, each \(C_j^{(r)}\) gives the positive side of a full split extending the corresponding row, with \(\omega\) in its complement. The disjointness and nesting of the intervals imply compatibility of the splits. Since \(k\) is arbitrary, the Helly number in each setting is infinite.
+\end{proof}
+
+The Lean~4 kernel checks the incompatibility and the interval completions in \nolinkurl{FragmentaryStemmaHelly.lean}. The theorems \nolinkurl{cascade_unsat} and \nolinkurl{unrooted_cascade_unsat} rule out full completions, and \nolinkurl{cascade_loo_sat} and \nolinkurl{unrooted_cascade_loo_sat} check the construction for every deletion index. Appendix~\ref{app:verification} gives the correspondence between the formal predicates and the tree model.
+
+\section{Censuses on four to six witnesses}
+
+Write \(n=|X|\). The enumeration treats the witnesses as labelled and counts each unrooted split once regardless of the order of its sides. A maximal tree in the enumeration is an inclusion-maximal compatible collection of full clades or splits satisfying the corresponding side-size conditions. Write \(N_k(n)\) for the number of minimal obstructions of size \(k\) in the setting under discussion.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcrrrrr@{}}
+Setting & \(n\) & \shortstack{Partial\\families} &
+\shortstack{Maximal\\trees} & \(N_3(n)\) & \(N_4(n)\) & \(N_5(n)\)\\
+\hline
+Rooted   & \(4\) & \(22\)  & \(15\)  & \(92\)       & \(0\)        & \(\cdot\)\\
+Rooted   & \(5\) & \(105\) & \(105\) & \(7{,}900\)  & \(14{,}490\) & \(0\)\\
+Unrooted & \(5\) & \(25\)  & \(15\)  & \(200\)      & \(0\)        & \(\cdot\)\\
+Unrooted & \(6\) & \(130\) & \(105\) & \(20{,}760\) & \(81{,}990\) & \(180\)
+\end{tabular}
+\caption{Counts of minimal obstructions by enumeration of maximal trees. A dot marks a size outside the enumeration range for that row.}
+\label{tab:census}
+\end{table}
+
+The enumeration lists maximal cliques in the compatibility graph on full clades or splits. For each partial family it marks the maximal trees containing at least one full extension. A compatible collection of full extensions lies in a maximal tree, and a tree marked by each of several partial families supplies compatible extensions for all of them. Thus the intersection of the marked tree sets is empty exactly when those partial families have no joint completion. The count uses an empty full intersection and nonempty intersections after every single deletion. An observed crossing persists in every completion, so a candidate of size at least three that contains a crossing pair cannot be minimal.
+
+The \(200\) unrooted triples on five witnesses reproduce Jurczak's count \cite[Section~2.3]{jurczak}. On three rooted witnesses each admissible clade has two elements and distinct clades conflict in pairs. Table~\ref{tab:census} therefore puts the minimum rooted witness counts at four for size three and five for size four. On four unrooted witnesses distinct admissible splits also conflict in pairs. The unrooted minima for sizes three and four are five and six, respectively.
+
+\begin{example}\label{ex:s5}
+Write \(ab\mid cd\) for the quartet with observed sides \(\{a,b\}\) and \(\{c,d\}\). On witnesses \(0,\ldots,5\), the family
+\[
+ S_5=\{01\mid23,\ 01\mid24,\ 23\mid05,\ 24\mid05,\ 13\mid45\}
+\]
+is a minimal obstruction with no witness observed in all five splits. It is the family \(Q_{3,3}\) of Shutters, Vakati and Fern\'andez-Baca with ordered label triples \((1,0,5)\) and \((3,2,4)\) \cite[Lemmas~2--3]{shutters}. Deleting each split in the displayed order leaves \(1,1,1,1,9\) completing maximal trees, respectively. The associated CNF has a DRAT refutation verified by \texttt{drat-trim}. Appendix~\ref{app:verification} specifies the scope of the certificate check.
+\end{example}
+
+Six is the minimum witness count for an unrooted obstruction of size five, even among partial splits with arbitrary observed sides. A tree displays a partial split exactly when it displays every quartet formed by choosing two witnesses from each observed side \cite[Ch.~3]{semple-steel}. If an edge displays the split, the paths joining the chosen pairs lie on opposite sides of that edge. Conversely, every such pair of paths is disjoint if the tree displays all the quartets \cite{shutters}. Each subtree spanned by an observed side is the union of the paths joining its pairs, so the two spanning subtrees are disjoint. An edge between them separates the observed sides.
+
+On at most five witnesses, an incompatible set of expanded quartets contains an incompatible subset of at most three quartets by the bound of Shutters, Vakati and Fern\'andez-Baca \cite[Theorem~3]{shutters}. The partial splits supplying those quartets already form an incompatible subset of at most three splits. Example~\ref{ex:s5} attains size five on six witnesses.
+
+\section{Four distinct cut optima on seventeen witnesses}
+
+In Jurczak's formulation, a collation supplies proposed families from loci, and the pairwise conflict graph joins loci whose observed families cross \cite[Equation~(1) and Section~2.3]{jurczak}. For an incompatible set \(I\) of loci, let \(x_i\in\{0,1\}\) indicate whether locus \(i\) is selected. The cut for \(I\) is
+\[
+ \sum_{i\in I}x_i\leq |I|-1.
+\]
+With unit weights, \(W_{\mathrm{pair}}\) is the maximum size of an independent set in the pairwise graph. For an integer \(d\geq 2\), let \(W_{\leq d}\) be the maximum size under the pairwise constraints and all cuts involving at most \(d\) loci. Let \(W_{\mathrm{exact}}\) be the maximum size of a jointly completable selection.
+
+\begin{example}\label{ex:hierarchy}
+The collation \(M_{\mathrm{hier}}\) has \(17\) witnesses and \(12\) binary partial loci of weight \(1\). It places \(\mathcal U_3\), \(\mathcal U_4\) and \(S_5\) on disjoint blocks of \(5\), \(6\) and \(6\) witnesses, respectively. Each split gives one locus, and witnesses outside its block are unobserved at that locus. The pairwise conflict graph has \(12\) vertices and \(0\) edges. The optima are
+\[
+ W_{\mathrm{pair}}=12 > W_{\leq 3}=11 > W_{\leq 4}=10 > W_{\mathrm{exact}}=9.
+\]
+\end{example}
+
+A completion restricts to a completion on each block. Conversely, fix a witness in each block and orient each local full split away from that witness. Extend each split by putting all outside witnesses on the side containing the fixed witness. Within one block, this enlarges only the intersection of two sides that already contain the fixed witness, so compatibility is preserved. Across blocks, the sides away from the fixed witnesses are disjoint.
+
+By Theorem~\ref{thm:cascade} and Example~\ref{ex:s5}, the three full blocks are precisely the minimal obstructions in the collation. Pairwise constraints allow all \(12\) loci. Cuts through size three require one deletion from \(\mathcal U_3\). Cuts through size four also require one from \(\mathcal U_4\). Exact completion requires one deletion from each of the three blocks, and one from each suffices.
+
+For a selection of weight nine, label the blocks \(0,\ldots,4\), \(5,\ldots,10\) and \(11,\ldots,16\) in order. Delete row \(0\) in each cascade and the last quartet of \(S_5\). The displayed sides, paired with their complements in \(0,\ldots,16\), give full extensions in locus order within each block.
+\[
+\begin{array}{@{}cl@{}}
+\text{Block} & \text{One side of each full split}\\
+\hline
+\mathcal U_3 & \{1,2\},\ \{1,2,3\}\\
+\mathcal U_4 & \{6,7\},\ \{6,7,8\},\ \{6,7,8,9\}\\
+S_5 & \{11,12\},\ \{11,12\},\ \{13,14,15\},\ \{13,14,15\}
+\end{array}
+\]
+The archived program checks these full extensions and the empty conflict graph, and computes the four optima by enumerating selections under the block constraints. Appendix~\ref{app:verification} gives the replay command.
+
+The single block \(\mathcal U_k\) gives a unit-weight instance in which cuts through size \(k-1\) leave all \(k\) loci feasible, while the exact optimum is \(k-1\). Cuts that forbid incompatible subsets can therefore require arity \(n-2\) on \(n=k+2\) unrooted witnesses. The common-leaf quartet construction of Shutters, Vakati and Fern\'andez-Baca gives the same arity bound \cite[Theorem~14]{shutters}.
+
+\section{Unrooted counts and minimum witness numbers}
+
+The next unrooted census is on seven labelled witnesses. For
+fixed $k$, order and orient the $k$ rows and write the observations
+as an array of columns in $\{+,-,?\}^k$. Compatibility of the rows
+and of their deletions depends only on the set of distinct
+columns. Indeed, restricting a Boolean completion to one
+representative of each column preserves compatibility.
+Conversely, copying each representative's Boolean assignment
+to its identical columns preserves the absence of a side pair
+for each pair of rows. In this support calculation allow
+singleton sides after restriction. In the original array,
+the condition that each observed side have size at least two
+is met when each support column occurs at least twice.
+
+Let $r_k$ be the largest support size of an admissible minimal
+obstruction. This is a finite search at fixed $k$, over subsets
+of $\{+,-,?\}^k$. An individual support of size $s$ gives at most
+$s^n$ arrays. For a support of size $r_k$ that realizes a minimal
+obstruction, the arrays in which each column occurs at least
+twice number $r_k^n-O(n(r_k-1)^n)$. Every such array gives an
+obstruction, and forgetting the row order and orientation
+changes counts by at most $2^k k!$. Consequently
+$N_k(n)=\Theta(r_k^n)$ for fixed $k$. Determining $r_k$ as a function
+of $k$ remains open.
+
+For arbitrary unrooted partial splits, the minimum number of witnesses for an obstruction of size \(k\geq 6\) is also open. The common-reference construction gives the upper bound \(k+2\). The quartet family \(Q_{s,t}\) of Shutters, Vakati and Fern\'andez-Baca gives an upper bound of \(s+t\) witnesses at obstruction size \((s-1)(t-1)+1\) for integers \(s,t\geq 2\) \cite[Lemmas~2--3]{shutters}. In particular, \(Q_{3,t}\) gives size \(2t-1\) on \(t+3\) witnesses for \(t\geq 3\), without a common reference witness. Its case \(t=3\) is \(S_5\).
+
+\paragraph{Acknowledgements.}
+We thank Christophe Jurczak for the formulation of stemma reconstruction as an exact weighted compatibility problem, for treating fragmentary witnesses by joint completion with cutting planes, and for the count of \(200\) minimal triples on five witnesses that our census reproduces. We thank Brad Shutters, Sudheer Vakati and David Fern\'andez-Baca for the quartet families \(Q_{s,t}\) of their Lemmas~2--3, which give the six-witness block of the seventeen-witness collation, and for the correspondence between quartets sharing a label and rooted triplets in their Theorem~11, which our passage from rooted to unrooted witnesses follows.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{jurczak}
+C.~Jurczak.
+\newblock Testing stemmata against the evidence: Exact optimisation, evidence maps and B\'edier's question.
+\newblock \href{https://arxiv.org/abs/2611.37754v1}{arXiv:2611.37754v1}, 2026.
+
+\bibitem{steel}
+M.~Steel.
+\newblock The complexity of reconstructing trees from qualitative characters and subtrees.
+\newblock \emph{Journal of Classification}, 9(1), 91--116, 1992.
+\newblock \href{https://doi.org/10.1007/BF02618470}{doi:10.1007/BF02618470}.
+
+\bibitem{shutters}
+B.~Shutters, S.~Vakati and D.~Fern\'andez-Baca.
+\newblock Incompatible quartets, triplets, and characters.
+\newblock \emph{Algorithms for Molecular Biology}, 8, article 11, 2013.
+\newblock \href{https://doi.org/10.1186/1748-7188-8-11}{doi:10.1186/1748-7188-8-11}.
+
+\bibitem{buneman}
+P.~Buneman.
+\newblock The recovery of trees from measures of dissimilarity.
+\newblock In F.~R.~Hodson, D.~G.~Kendall and P.~T\u{a}utu, eds.,
+\emph{Mathematics in the Archaeological and Historical Sciences},
+387--395. Edinburgh University Press, 1971.
+\newblock \href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{Chapter record}.
+
+\bibitem{semple-steel}
+C.~Semple and M.~Steel.
+\newblock \emph{Phylogenetics}. Oxford University Press, 2003.
+\newblock \href{https://academic.oup.com/book/53370/chapter-abstract/422055169}{Chapter 3, Trees and splits}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\paragraph{Archive files and digests.}
+The supplementary ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24981042}{\nolinkurl{doi:10.5281/zenodo.24981042}}) contains the files for these commands. Its \nolinkurl{SHA256SUMS} gives the SHA-256 values for \nolinkurl{certificates/REPORT.md} and the Lean source, correspondence document, replay program, generator \nolinkurl{raw/build_stemma_certs.py}, both compressed data files and all six CNF and DRAT files named below.
+
+\paragraph{Kernel check.}
+Lean~4.35.0 checked the four theorems in namespace \nolinkurl{FragmentaryStemma} in \nolinkurl{verification/FragmentaryStemmaHelly.lean}, with \texttt{Init} as the library dependency. With that toolchain selected, run
+\begin{verbatim}
+lean -DwarningAsError=true \
+  verification/FragmentaryStemmaHelly.lean
+\end{verbatim}
+The command exited with status zero and printed the axiom dependencies of the four theorems. The incompatibility declarations list \nolinkurl{propext} and \nolinkurl{Quot.sound}. The deletion declarations additionally list \nolinkurl{Classical.choice}. None lists \nolinkurl{sorryAx}.
+
+In the formalization, \verb|Fin n| is the set of witness labels \(0,\ldots,n-1\). The fields \verb|pos| and \verb|neg| of \verb|PartialFamily| indicate the observed sides. The predicate \verb|Extends| requires truth on \verb|pos| and falsity on \verb|neg|. In the unrooted model this fixes the orientation of a full split by its observed sides. \verb|RootedCompat| allows disjointness or either inclusion, and \verb|UnrootedCompat| requires one of the four Boolean pairs to be absent.
+
+For every \(k\geq 3\), \verb|cascade_unsat| quantifies over all Boolean extensions of \verb|cascade| on \(k+1\) witnesses and rules out \verb|RootedCompat| holding for every distinct pair. The theorem \verb|cascade_loo_sat| takes a deletion index \(r\) in \verb|Fin k| and checks extension and compatibility of \verb|looWitness| on the remaining rows. The function \verb|pinRoot| puts the extra witness on the negative side. The theorem \verb|unrooted_cascade_unsat| rules out compatible full extensions of the pinned rows on \(k+2\) witnesses. The theorem \verb|unrooted_cascade_loo_sat| checks the same intervals with Boolean value false at the extra witness.
+
+The side-size conditions follow from extension of the observed sides of the cascades. The step from compatible full families to their display on a tree uses the tree criteria in Section~\ref{sec:definitions}. The finite census, collation enumeration and DRAT replays are outside the kernel check. The archive documents the correspondence in \nolinkurl{verification/mapping_stemma_helly.md}.
+
+\paragraph{Census and collation replay.}
+The program \nolinkurl{verification/verify_stemma_helly.py} recomputed Table~\ref{tab:census} from the full compatibility graphs and checked the unrooted deletion completions for \(3\leq k\leq 8\). The deletion counts for the displayed \(S_5\) are tabulated in \nolinkurl{certificates/REPORT.md}. For \(M_{\mathrm{hier}}\) the program tested every pair of observed splits for crossing and evaluated the block constraints on all \(4{,}095\) nonempty selections. The empty selection contributes weight zero, giving an exhaustive calculation over the \(2^{12}=4{,}096\) subsets. The program also tested the weight-nine completion for extension and Buneman compatibility. The compressed data files are \nolinkurl{verification/stemma_certs.json.gz} and \nolinkurl{witnesses/stemma_certs.json.gz}.
+
+For the combined replay, place \texttt{drat-trim} on the
+shell's executable search path. Python~3.9.6 and its standard
+library replayed the checks with
+\begin{verbatim}
+python3 -I -B verification/verify_stemma_helly.py
+\end{verbatim}
+The completion line gives the four census rows, the cascade
+range $3$ through $8$, the optima $12>11>10>9$, three matched
+CNF inputs, three verified proofs, and three negative controls.
+The SHA-256 of the replayed \texttt{drat-trim} executable is
+recorded in \nolinkurl{certificates/REPORT.md}.
+
+\paragraph{DRAT replay and encoding scope.}
+Kissat ran with \texttt{--plain} on \nolinkurl{verification/s5_unrooted.cnf}, \nolinkurl{verification/u4_unrooted.cnf} and \nolinkurl{verification/u5_unrooted.cnf}. Their refutations are \nolinkurl{verification/s5_unrooted.drat}, \nolinkurl{verification/u4_unrooted.drat} and \nolinkurl{verification/u5_unrooted.drat}, respectively. With \texttt{drat-trim} on the shell's search path, run
+\begin{verbatim}
+cd verification
+drat-trim s5_unrooted.cnf s5_unrooted.drat
+drat-trim u4_unrooted.cnf u4_unrooted.drat
+drat-trim u5_unrooted.cnf u5_unrooted.drat
+\end{verbatim}
+Each invocation returned \texttt{s VERIFIED}, certifying unsatisfiability of its input formula.
+
+A reference encoding uses \(m\) rows on \(n\) witnesses numbered from zero. Give the membership bit \(x_{iv}\) for witness \(v\) in row \(i\) variable number \(1+in+v\). For an observed row \(A_i\mid B_i\), use the unit clause \(x_{iv}\) for \(v\in A_i\) and \(\neg x_{iv}\) for \(v\in B_i\). Exchanging the sides of a full split preserves compatibility, so each full extension can be oriented this way.
+
+For each pair \(i<j\), let \(q\) be its zero-based rank in lexicographic order. Give \(d_{ij}^{ab}\) variable number \(mn+4q+4-2a-b\), in descending pattern order, for \(a,b\in\{0,1\}\). A true value declares the pattern \((a,b)\) absent. Write \(\ell_1(x)=x\) and \(\ell_0(x)=\neg x\). For each pair use the clause
+\[
+ d_{ij}^{00}\vee d_{ij}^{01}\vee d_{ij}^{10}\vee d_{ij}^{11},
+\]
+and for each witness and each pattern use
+\[
+ \neg d_{ij}^{ab}\vee\neg\ell_a(x_{iv})\vee\neg\ell_b(x_{jv}).
+\]
+A completion satisfies the formula by orienting the full splits, assigning their membership bits and setting \(d_{ij}^{ab}\) true for the absent patterns. Conversely, a satisfying assignment extends the observed sides and omits at least one pattern for each pair. The observed side sizes guarantee valid full splits. The rules impose no further symmetry constraints.
+
+The replay invokes \nolinkurl{encode_unrooted_cnf} from the bundled generator to regenerate all three formulas from the recorded splits and the cascade definition. It compares their bytes to the archived inputs before checking the matching DRAT proofs. The stemmatic incompatibilities follow from Theorem~\ref{thm:cascade} for \(\mathcal U_4,\mathcal U_5\) and from the quartet construction of Shutters, Vakati and Fern\'andez-Baca for \(S_5\).
+
+\paragraph{Sources compared.}
+The comparison on 1 December 2026 covered the full text of Jurczak's 27 November 2026 preprint, including the completion model and triple count in Sections~2.2--2.3 \cite{jurczak}. For Shutters, Vakati and Fern\'andez-Baca it covered the quartet constructions, the five-label bound and the rooted correspondence in the published record, including Theorems~2, 3, 11 and 14 and Corollary~7 \cite{shutters}. The families \(Q_{s,t}\) used here come from their Lemmas~2--3. Jurczak's accompanying technical report and code and data deposit, a full-text comparison with Shutters, Vakati and Fern\'andez-Baca, and literature beyond the sources examined fell outside that comparison.
+
+\end{document}

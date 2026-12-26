@@ -1,26 +1,47 @@
 # Bandwidth Overlap and Parameter Identifiability in Strained Strontium Ruthenate
 
-**Jung, Henry Chan · Version 1.0.1 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24980706](https://doi.org/10.5281/zenodo.24980706) · [Zenodo record](https://zenodo.org/records/24980706)
+[Version DOI: 10.5281/zenodo.24980706](https://doi.org/10.5281/zenodo.24980706) · [All versions: 10.5281/zenodo.24979567](https://doi.org/10.5281/zenodo.24979567) · [Zenodo record](https://zenodo.org/records/24980706) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** strontium ruthenate, flexoelectricity, bandwidth, identifiability, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In an anchor-based bandwidth model for single-layer SrRuO3 heterostructures, the two anchor bandwidths labelled Sr and Ca lie 0.4 eV apart and cannot be distinguished by band­ width alone when each carries a closed ±0.2 eV interval. We calculate the exact overlap and the angular sensitivity implied by a cosine-squared model.
+In an anchor-based bandwidth model for single-layer SrRuO3 heterostructures, the two anchor bandwidths labelled Sr and Ca lie 0.4 eV apart and cannot be distinguished by bandwidth alone when each carries a closed ±0.2 eV interval. We calculate the exact overlap and the angular sensitivity implied by a cosine-squared model. A separate local inverse problem shows why a quadratic Curie-temperature trend identifies only the sum of two contributions, and when an additional bandwidth measurement can separate them.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
+Use of AI tools: AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_ruthenate-bandwidth-identifiability.pdf](Jung_2026_ruthenate-bandwidth-identifiability.pdf) | 73,165 | `md5:5f77285d54d56e20a382ef8bb0a532cd` | [Zenodo](https://zenodo.org/records/24980706/files/Jung_2026_ruthenate-bandwidth-identifiability.pdf?download=1) |
+| ruthenate-bandwidth-identifiability-1.0.1.zip | 6,074 | `md5:81b485eceeb41505a323cfcd442d1445` | [Zenodo](https://zenodo.org/records/24980706/files/ruthenate-bandwidth-identifiability-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ruthenate-bandwidth-identifiability.pdf](https://zenodo.org/records/24980706/files/Jung_2026_ruthenate-bandwidth-identifiability.pdf?download=1) | 73165 | `f2dbe12987086647281e9d83a42d8050cc01a38e18d5d8804734ebc0f56b3314` |
-| [ruthenate-bandwidth-identifiability-1.0.1.zip](https://zenodo.org/records/24980706/files/ruthenate-bandwidth-identifiability-1.0.1.zip?download=1) | 6074 | `aae967e3c1422a8e74010b2f890965031a1bb91885a9bd325313bad710960649` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`Identities.lean`, `README.md`, `REPLAY.txt`, `SHA256SUMS`, `manuscript.md`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980706](https://doi.org/10.5281/zenodo.24980706) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24979568](https://doi.org/10.5281/zenodo.24979568) |
+
+## Cite
+
+```bibtex
+@misc{jung24979567,
+  author = {Jung, Henry Chan},
+  title = {Bandwidth Overlap and Parameter Identifiability in Strained Strontium Ruthenate},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980706}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,6 +1,6 @@
 # Exact Constants, Parity Sharpness, and Reference-Scaling Analysis for Interaction Growth Complexity in Product-Reference Discrete Diffusion
 
-Version: 1.0.0 (December 24, 2026)
+Version: 1.0.2 (December 24, 2026)
 Author: Henry Chan Jung (B2AGI · TRANSOPERABILITY, ORCID: 0009-0007-6512-3326)
 Websites: https://www.transoperability.com/ | https://www.transoperability.org/
 
@@ -16,4 +16,4 @@ Websites: https://www.transoperability.com/ | https://www.transoperability.org/
 - Ensemble A/B expansions are formal leading-order asymptotics (no rigorous remainder proofs; candidate `delta^(3/2)` term unchecked).
 - Repetition-code lower bound `c_DTC >= 1` is recorded as numerical evidence only.
 
-Paper and reproduction archive: https://doi.org/10.5281/zenodo.25589899
+Paper and reproduction archive: https://doi.org/10.5281/zenodo.25649937

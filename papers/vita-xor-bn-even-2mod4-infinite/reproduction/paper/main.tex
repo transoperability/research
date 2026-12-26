@@ -1,0 +1,311 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{One-node control of loopless degree-six XOR networks\\
+at orders 14, 18, 22 and beyond}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={Boolean networks, XOR, controllability, circulant matrices, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 3 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24981775}{\nolinkurl{doi:10.5281/zenodo.24981775}}\end{center}
+
+\begin{abstract}
+For the higher-degree XOR Boolean networks considered by Fok, Wong and Ching in Section~6 of their paper, we construct a loopless network of indegree and outdegree six that is controllable from one node at every order \(n\equiv2\pmod4\) with \(n\geq14\)~\cite{FWC}. Exchanging two inputs in a circulant preserves the degrees and, at every order \(n\equiv2\pmod4\) with \(n\geq22\), gives an order-independent cofactor that reduces the proof to \(341\) modular evaluations; the orders \(14\) and \(18\) are checked directly. The Lean~4 kernel checks the circulant squaring identity, the periodic nonvanishing test, and the boundary cases at orders \(14\) and \(18\), and exact polynomial arithmetic checked the determinant and cofactor formulas at four orders. Fok, Wong and Ching give one-node constructions at degree four, and the best-case bound of Fok, Sun, Akutsu and Ching gives at most five control nodes at degree six in the model allowing loops~\cite{FWC,FSAC}. Uniform rank-one constructions at degrees \(k\equiv2\pmod4\) with \(k\geq10\), and one-node control at degree six for orders divisible by four, remain open here.
+\end{abstract}
+
+\section{One-node bounds and the exchange at order fourteen}
+\label{sec:example}
+
+Boolean networks were introduced by Kauffman as models of gene regulatory networks, as Fok, Wong and Ching recall, and a basic question about any such model is how few nodes must be driven from outside to steer the whole network from any state to any other~\cite{FWC}. When every node updates by XOR, the question becomes linear algebra over the field of two elements. Christopher H. Fok, Chi-Wing Wong and Wai-Ki Ching study it for regular networks. Their Corollary~3.16 shows that one control node suffices at degree four for every order \(n>4\), and the concluding Section~6 of their paper leaves degrees \(k\geq5\) for further study~\cite{FWC}. We settle one part of the degree-six case: a loopless network of degree six on \(n\) nodes can be controlled from a single node for every \(n\equiv2\pmod4\) with \(n\geq14\).
+
+In the notation of Fok, Wong and Ching, a \(k\)-\(k\)-XOR-BN is a Boolean network in which each node reads \(k\) distinct nodes and is read by \(k\) nodes. At each update a node takes the XOR of the states it reads. A control node also adds a freely chosen bit by XOR. One node controls the network if a sequence of its control bits can drive any initial state to any target state. In a loopless network, each node reads only other nodes.
+
+Fok, Wong and Ching give a one-node construction at degree \(n-1\) for odd orders \(n\geq3\) and use a transposition to obtain one-node control at degree three for orders \(n>3\) relatively prime to \(3\)~\cite{FWC}. An algebraic precedent is the cyclic construction in equations (32)--(33) of their paper. With \(A\) denoting their update matrix, \(I\) the identity and \(P\) the cyclic shift, that construction includes an identity term in \(A\) and uses \(A^2+I=P^2\)~\cite{FWC}.
+
+In the model allowing loops, Fok, Sun, Akutsu and Ching give a best-case upper bound of \(k-1\) control nodes for \(n>k\geq2\)~\cite{FSAC}. Their one-node construction for orders \(n\geq4\) that are powers of two assumes odd \(k\) with \(3\leq k\leq n-1\). The restatement by Fok, Wong and Ching omits the odd-degree hypothesis~\cite{FSAC,FWC}. Sun, Ching and Akutsu give a best-case upper bound of \(k+1\) control nodes for odd \(k\geq3\) and \(n\) a multiple of \(k+1\)~\cite{SCA}.
+
+At order \(14\), begin with each node reading the nodes at offsets \(1,2,4,7,9,11\), with indices taken modulo \(14\). Node \(0\) gives up input \(4\) and takes input \(5\), while node \(1\) gives up input \(5\) and takes input \(4\). In rows \(0,1\) and columns \(4,5\), the update matrix changes as follows.
+\[
+\begin{pmatrix}1&0\\0&1\end{pmatrix}
+\quad\longmapsto\quad
+\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Each affected row and column keeps its weight. The exchange raises the Krylov rank from node \(0\)---the dimension of the span of \(e_0,Me_0,\ldots,M^{n-1}e_0\), where \(M\) is the update matrix and \(e_0\) the coordinate vector at node \(0\)---from \(10\) to \(14\), so the contributions of fourteen successive control bits span the state space. Section~\ref{sec:degree-six} gives the quotient obstruction for the unmodified circulant. The same exchange gives one-node control at orders \(18,22,26,\ldots\).
+
+The contribution here is a loopless degree-six construction for this progression and a row cofactor that is independent of the order from \(22\) onward. The squaring relation used in the degree-four precedent extends to commuting perturbations with a square-zero factor. Section~2 recalls the Krylov criterion and proves the squaring identity, Section~3 gives the construction and its fixed cofactor, Section~4 reports the finite and higher-degree checks, and Section~5 states the open cases. Appendix~\ref{app:verification} gives the scope of the comparison with earlier work and the checks for the construction.
+
+\section{Krylov rank and the square of the circulant}
+
+Write \(\mathbb F_2\) for the field of two elements. Index an \(n\)-node update matrix \(M\) by \(0,\ldots,n-1\), with \(M_{ij}=1\) when node \(i\) reads node \(j\). Let \(e_j\) denote the coordinate vector at node \(j\). By the linear-algebraic criterion of Fok, Sun, Akutsu and Ching, node \(0\) controls the network precisely when the Krylov vectors
+\[
+e_0,\ Me_0,\ \ldots,\ M^{n-1}e_0
+\]
+span \(\mathbb F_2^n\)~\cite{FSAC}. In polynomial form, with \(x\) an indeterminate, the maximal minors of \([\,M+xI\mid e_0\,]\) must generate the unit ideal in \(\mathbb F_2[x]\). These minors are the determinant of \(M+xI\) and its row-\(0\) cofactors \(\operatorname{cof}_{0,j}(x)\), obtained by deleting row \(0\) and column \(j\). One cofactor coprime to the determinant suffices.
+
+For an integer \(r\geq1\), write \(\mathbb F_2[\mathbb Z_{2r}]\) for the vector space indexed by the cyclic group of order \(2r\). Let \(P\) shift coordinates by \((Pw)_i=w_{i+1\bmod 2r}\) for \(w\) in this space, and put \(H_r=I+P^r\). A commuting term with a factor \(H_r\) leaves the square of \(P+I\) unchanged. The half-turn \(P^r\) squares to \(I\), so \(H_r\) squares to zero in characteristic two. At \(r=1\), the resulting square is zero since \(P^2=I\).
+
+\begin{theorem}\label{thm:square}
+For every integer \(r\geq1\) and every \(\mathbb F_2\)-linear operator \(B\) that commutes with \(P\) and \(H_r\), the operator
+\[
+M_A=P+I+BH_r
+\]
+satisfies \(M_A^2=P^2+I\).
+\end{theorem}
+
+\begin{proof}
+Since \(P^{2r}=I\), we have \(H_r^2=0\). The summands of \(M_A\) commute, so their mixed terms cancel in characteristic two. The term \((BH_r)^2=B^2H_r^2\) vanishes, leaving \(P^2+I\).
+\end{proof}
+
+The Lean~4 kernel checks Theorem~\ref{thm:square} in the declaration identified in Appendix~\ref{app:verification}. Write \(y=x+1\), \(T=y^r\), and \(D=T^2+1\). The square of \(M_A+xI\) is \(P^2+y^2I\). Multiplying that square by the finite geometric sum in \(P^2\) gives \(DI\). Thus over \(\mathbb F_2(x)\) we have
+\begin{equation}\label{eq:green}
+\begin{aligned}
+(M_A+xI)^{-1}&=\frac{W}{D},\\
+W&=(P+yI+H_rB)\sum_{\ell=0}^{r-1}y^{2(r-1-\ell)}P^{2\ell}.
+\end{aligned}
+\end{equation}
+
+\section{The degree-six exchange and its fixed cofactor}
+\label{sec:degree-six}
+
+Let \(k\geq2\) be even and let \(r\) be odd. Consider a degree-\(k\) circulant with offsets \(1,r\) and the pairs \(2s_j,r+2s_j\) for \(1\leq j\leq m\), where \(m=(k-2)/2\), the \(s_j\) are integers, and all offsets are distinct modulo \(2r\). Distinctness already forces \(r\geq3\), since \(r=1\) identifies \(1\) and \(r\), and it bounds the degree by \(2\leq k\leq2r\): the \(m\) even offsets \(2s_j\) are distinct and nonzero among the \(r-1\) even residues other than \(0\). Let \(A(z)\) be the sum of the corresponding powers of an indeterminate \(z\), with exponents represented by integers from \(0\) to \(2r-1\). When \(k\equiv2\pmod4\), both the number \(k\) of terms and the number \(m+2\) of odd exponents are even. Thus \(A(1)=A'(1)=0\). The identification
+\[
+ w\longmapsto\sum_{i=0}^{2r-1}w_i z^{-i}
+ \quad\text{in }\mathbb F_2[z]/(z^{2r}-1)
+\]
+sends \(P\) to multiplication by \(z\) and the circulant update to multiplication by \(A(z)\). Since \((z+1)^2\) divides both \(A(z)\) and \(z^{2r}-1\), the induced update on the two-dimensional quotient by \((z+1)^2\) is zero. One control input spans at most one direction in this quotient.
+
+At degree six, take \(s_1=1\) and \(s_2=2\), so \(B=I+P^2+P^4\) and the offsets of \(M_A\) are \(1,2,4,r,r+2,r+4\). Put \(u=e_0+e_1\) and \(v=e_4+e_5\). The exchange changes the update to
+\begin{equation}\label{eq:swap}
+ M=M_A+uv^{\mathsf T},
+\end{equation}
+where \({\mathsf T}\) denotes transpose. This one exchange suffices throughout the progression. At every odd \(r\geq11\), the inverse in~\eqref{eq:green} gives a cofactor that is independent of the order, so one period of modular evaluations suffices for coprimality; the orders \(14\) and \(18\) (\(r=7,9\)) are checked directly.
+
+\begin{theorem}\label{thm:six}
+For every odd \(r\geq7\), the matrix \(M\) in~\eqref{eq:swap} defines a loopless \(6\)-\(6\)-XOR-BN on \(2r\) nodes controllable from node \(0\). In particular, such a network exists at every order \(n\equiv2\pmod4\) with \(n\geq14\).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The six offsets are distinct and nonzero for odd \(r\geq7\). The exchange deletes entries \((0,4)\) and \((1,5)\) and inserts entries \((0,5)\) and \((1,4)\). Each affected row and column loses one entry and gains one. The diagonal remains zero.
+
+For odd \(r\geq11\), we compute the determinant and two cofactors from~\eqref{eq:green}, then use the cofactor for column \(2\) to reduce coprimality to a finite-field test. The boundary orders use the Krylov criterion directly.
+
+The permutation \(P^2\) has two cycles of length \(r\), one on each parity class of coordinates. Each cycle contributes \(y^{2r}+1\) to \(\det(P^2+y^2I)\). Hence \(\det(M_A+xI)^2=D^2\), which gives \(\det(M_A+xI)=D\) in \(\mathbb F_2[x]\). Set \(S=v^{\mathsf T}Wu\). The matrix determinant lemma and the rank-one adjugate identity give
+\begin{equation}\label{eq:rank-one}
+\begin{aligned}
+ \det(M+xI)&=D+S,\\
+ D\operatorname{cof}_{0,j}(x)
+   &=(D+S)W_{j,0}+(Wu)_j(v^{\mathsf T}W)_0.
+\end{aligned}
+\end{equation}
+
+Write \(w_d=W_{a,b}\) when \(d=a-b\) modulo \(2r\), and put \(Q=1+y^2+y^4\). In~\eqref{eq:green} a term involving \(P^p\) contributes to \(w_d\) when \(p\equiv-d\pmod{2r}\). For the entries used in~\eqref{eq:rank-one}, this gives
+\[
+\begin{array}{c|l}
+d & w_d\\
+\hline
+0 & T^2(y^{-1}+y^{-2})+1+y^2\\
+1 & 1+Ty^{-1}Q\\
+2 & y+Q\\
+3 & y^2+TyQ\\
+4 & y^3+y^2Q\\
+5 & y^4+Ty^3Q
+\end{array}
+\]
+In particular, \(S=w_3+w_5=(1+y^2)(y^2+TyQ)\), since the two occurrences of \(w_4\) cancel. Substitution into \(D+S\) gives
+\begin{equation}\label{eq:chi}
+\chi_M(x,T)
+ =T^2+(x^7+x^6+x^5+x^4+x^3+x^2)T+(x^4+x^2+1),
+\end{equation}
+with \(\det(M+xI)=\chi_M(x,(x+1)^r)\).
+
+For \(j=1,2\), we have \(W_{j,0}=w_j\), \((Wu)_j=w_j+w_{j-1}\), and \((v^{\mathsf T}W)_0=w_4+w_5\). Put \(L_0=y^2+y^3+y^2Q\) and \(R_0=y^3+y^4+y^2Q\), the constant coefficients in \(T\) of \(w_3+w_4\) and \(w_4+w_5\), respectively. The cofactor equation becomes
+\[
+ D\operatorname{cof}_{0,j}(x)
+ =Dw_j+(L_0+TyQ)w_j+(R_0+Ty^3Q)w_{j-1}.
+\]
+For \(j=2\), the coefficient of \(T\) is
+\[
+ yQ(y+Q)+R_0y^{-1}Q+y^3Q=0.
+\]
+The constant contribution of the last two terms is \(L_0(y+Q)+R_0=y^2Q^2\), equal to their coefficient of \(T^2\). Thus the entire numerator is \((1+T^2)(y+Q+y^2Q^2)\), and division by \(D\) gives
+\begin{equation}\label{eq:cof-two}
+ \operatorname{cof}_{0,2}(x)=x^{10}+x^8+x^6+x+1.
+\end{equation}
+The cofactor for column \(1\), which enters only the exact-arithmetic cross-check, is derived in Appendix~\ref{app:verification} and recorded there as~\eqref{eq:cof-one}.
+
+The entries in the table involve only the six offsets and no exponent wraps for \(r\geq9\), so the formulas~\eqref{eq:chi}--\eqref{eq:cof-two} hold for every odd \(r\geq9\). Order \(18\) (\(r=9\)) is checked directly in addition. At order \(22\) (\(r=11\)), the determinant uses \(T=(x+1)^{11}\), while the cofactor for column \(2\) has the value in~\eqref{eq:cof-two}.
+
+Put \(f=x^{10}+x^8+x^6+x+1\). The Rabin conditions for \(f\) are verified by
+\[
+ x^{1024}\equiv x\pmod f,\qquad
+ \gcd(f,x^4+x)=1,\qquad \gcd(f,x^{32}+x)=1.
+\]
+Thus \(f\) is irreducible over \(\mathbb F_2\). Encode a binary polynomial as the integer whose bit in position \(i\) is its coefficient of \(x^i\), with position \(0\) the least significant bit. The remainders of \((x+1)^{11}\), \((x+1)^{31}\), and \((x+1)^{341}\) modulo \(f\) have encodings \(202\), \(889\), and \(1\), respectively. Since \(341=11\cdot31\), the class of \(x+1\) has order \(341\).
+
+The Lean~4 kernel checks that none of the \(341\) period representatives makes \(\chi_M(x,T)\) vanish modulo \(f\). Every exponent has a representative in that period, so
+\[
+ \gcd\bigl(\chi_M(x,(x+1)^r),f\bigr)=1
+ \qquad\text{for every odd }r\geq11.
+\]
+The determinant and the cofactor for column \(2\) therefore generate the unit ideal.
+
+At \(r=7\) and \(r=9\), the Lean~4 kernel checks looplessness, row and column weights six, and Krylov ranks \(14\) and \(18\), respectively. Exact polynomial arithmetic also gives joint gcd \(1\) for the determinant and the row-\(0\) cofactors at both orders.
+\end{proof}
+
+\section{Finite degree-six matrices and modular tests at higher degrees}
+
+\begin{example}[The \(70\) matrices of orders \(14\) through \(290\)]
+For the matrices in~\eqref{eq:swap} at orders \(n=14,18,\ldots,290\), the Python verifier checked that every diagonal entry is zero, that every row and column has weight six, and that the Krylov rank from node \(0\) is \(n\).
+\end{example}
+
+\begin{example}[Two higher-degree modular vanishing tests]\label{ex:vanishing}
+The degree-ten test uses paired-offset indices \(1,3,4,5\) and exchanges inputs \(6,7\) in rows \(0,1\). The degree-fourteen test uses paired-offset indices \(1,\ldots,6\) and exchanges inputs \(2,5\) in rows \(0,3\). Baby-step giant-step calculations in binary extension fields located the test exponents by treating \(T\) as a power of the class of \(x+1\). At the orders below, the Python verifier checked that the characteristic expression and the specified row-\(0\) cofactor expressions vanish modulo the corresponding test polynomial.
+
+\begin{center}
+\begin{tabular}{r r r l}
+Degree & \(r\) & Order \(2r\) & Cofactor columns\\
+\hline
+\(10\) & \(8{,}137\) & \(16{,}274\) & \(0,\ldots,11\)\\
+\(14\) & \(39{,}930{,}839\) & \(79{,}861{,}678\) & \(0,\ldots,9\)
+\end{tabular}
+\end{center}
+\end{example}
+
+The degree-six argument uses a single cofactor to rule out a common root. Establishing rank deficiency by a common root requires vanishing of the determinant and every row-\(0\) cofactor at that root. The modular computations in Example~\ref{ex:vanishing} concern the expressions in the table.
+
+\section{Higher degrees and orders divisible by four}
+
+An explicit rank-one construction that avoids common roots for every degree \(k\equiv2\pmod4\) with \(k\geq10\) and every order \(n\equiv2\pmod4\) with \(n\geq2k+2\) remains open. One-node control at degree six for orders divisible by four also remains open here.
+
+\paragraph*{Acknowledgements.}
+We thank Christopher H. Fok, Chi-Wing Wong and Wai-Ki Ching for posing the controllability question for degrees five and above, and for the degree-four one-node construction whose identity \(A^2+I=P^2\) in their equations (32)--(33) the squaring relation of Section~2 extends. We thank Christopher H. Fok, Liangjie Sun, Tatsuya Akutsu and Wai-Ki Ching for the linear-algebraic controllability criterion and the best-case bounds that frame the degree-six case.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{FWC}
+C.~H. Fok, C.-W. Wong, and W.-K. Ching.
+\newblock On the Minimal Controllability of Boolean Networks With \(k\)-Regular Dependency Graphs.
+\newblock \href{https://arxiv.org/abs/2611.08101v1}{arXiv:2611.08101v1}, 2026.
+
+\bibitem{FSAC}
+C.~H. Fok, L.~Sun, T.~Akutsu, and W.-K. Ching.
+\newblock On the Number of Control Nodes of Threshold and XOR Boolean Networks.
+\newblock \href{https://arxiv.org/abs/2509.16077v1}{arXiv:2509.16077v1}, 2025.
+
+\bibitem{SCA}
+L. Sun, W.-K. Ching, and T. Akutsu.
+\newblock On the Number of Control Nodes in Boolean Networks With Degree Constraints.
+\newblock \emph{IEEE Transactions on Cybernetics} \textbf{56}(4), 1859--1871, 2026.
+\newblock \href{https://doi.org/10.1109/TCYB.2026.3665161}{doi:10.1109/TCYB.2026.3665161}.
+\newblock \href{https://arxiv.org/abs/2502.03839v2}{arXiv:2502.03839v2}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\paragraph*{Kernel checks for the circulant and the degree-six exchange.}
+The Lean~4.35.0 kernel checked the following declarations in the namespace \nolinkurl{VitaXorBnEven2Mod4} of \nolinkurl{VitaXorBnEven2Mod4.lean}. The three entries in \nolinkurl{verification/mapping_vita_even_2mod4.md} match the declarations to the following statements.
+
+\begin{itemize}
+\item \nolinkurl{even_2mod4_green_sq_universal} corresponds to the square of \(P+I+BH_r\) in Theorem~\ref{thm:square}, with the unit shift \(P\) and the operator \(H_r=I+P^r\).
+\item \nolinkurl{k6_cof2_period_safe} corresponds to the test that \(\chi_M(x,(x+1)^a)\) has nonzero remainder modulo \(f\) for each \(a=1,\ldots,341\). In the polynomial encoding used for the corresponding arithmetic check, \(f\) has code \(1{,}347\), \(x+1\) has code \(3\), and the coefficients of~\eqref{eq:chi} in ascending powers of \(T\) have codes \(21,252,1\). The test substitutes the \(a\)-th power of the class of \(x+1\) for \(T\) in that quadratic.
+\item \nolinkurl{k6_n14_verified} corresponds to \(r=7\), and \nolinkurl{k6_n18_verified} corresponds to \(r=9\). In each case the matrix in the mapping is the circulant with shifts \(1,2,4,r,r+2,r+4\), with rows \(0,1\) toggled in columns \(4,5\) as in~\eqref{eq:swap}. The mapped Krylov basis starts at the coordinate vector \(e_0\) and takes successive images under that exchanged matrix, through \(M^{13}e_0\) and \(M^{17}e_0\), respectively. The declarations check looplessness, row and column weights six, and full rank through dual-basis certificates.
+\end{itemize}
+
+The file used \texttt{Init}, and the checked declarations had no \texttt{sorryAx} dependency. The uniform determinant and cofactor calculation, the irreducibility and exact order calculations, and the application of the maximal-minor criterion were outside the kernel check.
+
+\paragraph*{Column-1 cofactor.}
+With \(D\), \(Q=1+y^2+y^4\), \(L_0\) and \(R_0\) as in the proof of Theorem~\ref{thm:six}, and \(y=x+1\), multiply the numerator computed from~\eqref{eq:rank-one} for \(j=1\) by \(y\):
+\[
+\begin{aligned}
+ &D(y+TQ)+(L_0+TyQ)(y+TQ)
+       +(R_0+Ty^3Q)\bigl(T^2(1+y^{-1})+y+y^3\bigr)\\
+ &\qquad=(1+T^2)\bigl(y^9+y^6+y^3+y
+                         +(y^7+y^6+y^5+y^3+1)T\bigr).
+\end{aligned}
+\]
+After cancelling \(D\) and substituting \(y=x+1\), this gives
+\begin{equation}\label{eq:cof-one}
+ (x+1)\operatorname{cof}_{0,1}(x)
+ =
+ \left.
+ \begin{aligned}
+ &(x^7+x^4+x^2+x+1)T\\
+ &\quad{}+x^9+x^8+x^6+x^4+x^3+x
+ \end{aligned}
+ \right|_{T=(x+1)^r}.
+\end{equation}
+The verifier compares the left side with the Bareiss determinant of the matrix with row \(1\) and column \(1\) deleted, multiplied by \(x+1\).
+
+\paragraph*{Exact polynomial and matrix checks.}
+The Python~3 standard-library verifier checked \(M_A^2=P^2+I\) at degree six for \(r=7,9,11\), at degree ten for \(r=11,13\), and at degree fourteen for \(r=15,17\). At \(r=11,13,15,17\) it computed \(\det(M+xI)\) and the two row-\(0\) minors using exact Bareiss determinants over \(\mathbb F_2[x]\) and compared them with~\eqref{eq:chi}, \eqref{eq:cof-two}, and~\eqref{eq:cof-one}, including the factor \(x+1\) for column \(1\). It checked the Rabin conditions for \(f\), found order \(341\) for the class of \(x+1\) modulo \(f\), and counted zero vanishing evaluations in that period. At \(r=7,9\), it computed joint gcd \(1\) for the determinant and the row-\(0\) cofactors.
+
+The verifier checked the \(70\) exchanged matrices by counting row and column weights, inspecting the diagonal, and eliminating the Krylov vectors over \(\mathbb F_2\). Both positive controls passed the regularity and full-rank tests. These were the degree-four circulant at order \(14\) with paired-offset index \(1\), and the degree-six exchange in rows \(0,3\) and columns \(2,5\) at order \(18\). The four negative control classes gave the expected outcomes. The unmodified degree-six circulants at orders \(14,18,22\) had deficient Krylov rank, and flipping entry \((2,7)\) of the exchanged matrix at order \(14\) violated regularity. The two remaining classes were the modular vanishing tests in Example~\ref{ex:vanishing}.
+
+\paragraph*{Moduli for the higher-degree tests.}
+The verifier checked irreducibility of the degree-ten test modulus, whose binary coefficient encoding is \(4{,}215\), and of the degree-fourteen modulus below. The degree-fourteen test used the modulus
+\[
+ g_{14}=x^{26}+x^{24}+x^{22}+x^{20}+x^{18}+x^{16}+x^3+x^2+1.
+\]
+Its Rabin conditions are \(x^{2^{26}}\equiv x\pmod{g_{14}}\) and \(\gcd(g_{14},x^{2^{13}}+x)=\gcd(g_{14},x^4+x)=1\); the verifier reproduced all three.
+The modular tests replayed the two exponents obtained from the baby-step giant-step period calculations. For an entry at row \(a\) and column \(b\), the symbolic calculation uses \(d=a-b\) and the shift index \(s\) in \(B\), including \(s=0\) for the identity term. In the bivariate entries of \(W\), the powers of \(y\) with exponents \(-d-1\) and \(2s-d-2\) can be negative after powers of \(T\) are taken out. The verifier used \(y^{50}W\) to clear these negative powers, divided each scaled cofactor numerator exactly by \(T^2+1\), and removed the common power of \(y\) from each nonzero expression. Both moduli take value \(1\) at \(x=1\), so powers of \(y=x+1\) are units in the respective residue rings. The tests evaluated the resulting expressions at \(T=(x+1)^r\) in those rings. Full augmented-matrix rank was outside the scope of both higher-degree tests.
+
+\paragraph*{Files and replay commands.}
+The replay files are collected as the archive \texttt{vita-xor-bn-even-2mod4-infinite-1.0.0.zip}, attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24981775}{\nolinkurl{doi:10.5281/zenodo.24981775}}). The record assigns the version DOI and lists the archive checksum when it is issued; the archive name fixes the version, and the \texttt{SHA256SUMS} manifest inside it fixes the artifacts. Before replay, extract the archive and verify the SHA-256 digests of the files below against that manifest. A checksum of the archive itself is not printed here, since embedding it would alter the archive it describes.
+
+\begin{itemize}
+\item \nolinkurl{certificates/vita_even_2mod4_proof.md}
+\item \nolinkurl{proof_files/VitaXorBnEven2Mod4.lean}
+\item \nolinkurl{verification/mapping_vita_even_2mod4.md}
+\item \nolinkurl{verification/verify_vita_even_2mod4.py}
+\item \nolinkurl{witnesses/vita_even_2mod4_witnesses.json}
+\end{itemize}
+
+Run the following commands from the extracted ZIP directory, with Lean~4.35.0 selected. The Python verifier keeps its explicit conditional checks active under \texttt{-O}.
+{\footnotesize
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  proof_files/VitaXorBnEven2Mod4.lean
+env -i PATH=/usr/bin:/bin /usr/bin/python3 -I -B -O \
+  verification/verify_vita_even_2mod4.py
+test -f certificates/vita_even_2mod4_proof.md \
+  && echo CERT_DOC_OK
+\end{verbatim}
+}
+The manifest check prints \texttt{OK} for each file, and Lean exits successfully without warnings. The Python success line starts with \nolinkurl{EVEN_2MOD4_VERIFIED} and gives \texttt{nsq=7}, \texttt{ord=341}, \texttt{census=70/70}, \texttt{posctrl=2/2}, and \texttt{negctrl=4/4}, followed by the elapsed time. The last command prints \texttt{CERT\_DOC\_OK}.
+
+To inspect the axiom dependencies without modifying the proof file, append the four commands on standard input.
+{\scriptsize
+\begin{verbatim}
+cat proof_files/VitaXorBnEven2Mod4.lean - <<'LEAN' |
+  "$HOME/.elan/bin/lean" -DwarningAsError=true --stdin
+
+#print axioms VitaXorBnEven2Mod4.even_2mod4_green_sq_universal
+#print axioms VitaXorBnEven2Mod4.k6_cof2_period_safe
+#print axioms VitaXorBnEven2Mod4.k6_n14_verified
+#print axioms VitaXorBnEven2Mod4.k6_n18_verified
+LEAN
+\end{verbatim}
+}
+Expect one axiom-dependency diagnostic per declaration. A declaration with no axiom dependencies is identified as such. Any dependency list printed for these declarations is expected to omit \texttt{sorryAx}.
+
+\paragraph*{Scope of the prior-work comparison.}
+For the degree-six progression and the cofactor independent of the order, the comparison on 3 December 2026 covered the arXiv abstracts by Fok, Wong and Ching, Fok, Sun, Akutsu and Ching, and Sun, Ching and Akutsu~\cite{FWC,FSAC,SCA}. The comparison did not establish whether either result appears elsewhere in the full texts, including the journal article by Sun, Ching and Akutsu, or in works outside those three sources.
+
+\end{document}

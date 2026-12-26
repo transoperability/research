@@ -1,0 +1,509 @@
+\documentclass[11pt]{article}
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\makeatletter
+\@ifundefined{UrlBreaks}{}{\g@addto@macro\UrlBreaks{\do\_\do\.\do\-}}
+\makeatother
+\Urlmuskip=0mu plus 1mu
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\rng}{\operatorname{range}}
+\newcommand{\Args}{\operatorname{Args}}
+\newcommand{\sem}{\mathrm{sem}}
+\newcommand{\stb}{\mathrm{stb}}
+\newcommand{\stg}{\mathrm{stg}}
+\newcommand{\prf}{\mathrm{prf}}
+
+\title{Twelve arguments suffice for a semi-stable-compact argumentation framework without stable extensions}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={abstract argumentation, semi-stable semantics, stable semantics, compact argumentation frameworks, realizability, signatures, B2AGI, Transoperability}}
+\date{Version 1.0.0 $\cdot$ 9 December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24990322}{\nolinkurl{doi:10.5281/zenodo.24990322}}\end{center}
+
+\begin{abstract}
+Baumann, Dvo\v{r}\'ak, Linsbichler, Spanring, Strass and Woltran (Artificial Intelligence 241, 2016) prove Theorem~36(6) with Example~11, a family of extensions on 21 arguments whose compact semi-stable realization has no stable extension. We give a semi-stable-compact framework on 12 arguments, with 48 attacks and a rotation symmetry of order three, that has no stable extension; with the earlier preprint result that admissible-compact frameworks on at most nine arguments have a stable extension, the least such size is 10, 11 or 12. Its seven semi-stable extensions are the stable extensions of another compact framework, so the comparison with Example~11 is one of size. We show that an argument $a$ outside a semi-stable extension $E$ that shares a semi-stable extension with every member of $E$ excludes stable extensions, forces $|E|\ge 2$ for nonempty $E$, and forces an attacker of $a$ outside the range of $E$ with no attack to or from $E$. The Lean~4 kernel checks Theorem~\ref{thm:gate} and the framework's compactness and absence of a stable extension; the exactness of the seven sets, the case $E=\emptyset$ of Theorem~\ref{thm:gate}(3) and the absence of a B-gate pair rest on hand arguments, listed in Appendix~\ref{app:unchecked}. In the family of Example~11, the members on 7 and 14 arguments have no compact semi-stable realization: the first by a short proof, the second by a CNF translation argued by hand and DRAT refutations verified by drat-trim. Whether 12 is least stays open.
+\end{abstract}
+
+\section{Introduction}
+
+In 2016 Baumann, Dvo\v{r}\'ak, Linsbichler, Spanring, Strass and Woltran~\cite{BDLSSW16} asked how much an argumentation semantics can express. A semantics picks out, from a network of arguments and attacks, the sets of arguments that can be accepted together. Which collections of sets can it produce at all, if no argument may be rejected by every chosen set? They called such networks compact, and in Section~6.2 of their paper they compared the resulting classes of collections for the preferred, semi-stable, stable and stage semantics. Their Theorem~36 settles most of the comparisons. Item~(6) needed an explicit construction, Example~11 with Figure~25: a collection on 21 arguments that semi-stable and preferred semantics produce compactly and stable and stage semantics cannot produce at all. The decisive step is one observation in their text: one of the extensions can be enlarged by a further argument without conflict, and the enlarged set ``obviously has a bigger range''. After Proposition~39 they stated a conjecture on how the four classes are arranged; it is still open.
+
+Semi-stable and stable semantics can differ only on a framework with no stable extension at all, since otherwise they agree. The compact framework of Example~11 is of this kind. This raises a question their paper does not ask: how few arguments does a semi-stable-compact framework without stable extensions need? An earlier preprint~\cite{CJ26} shows that nine arguments are not enough. Example~11 gives 21.
+
+We find such a framework on twelve arguments. It has 48 attacks and a symmetry that rotates its arguments in groups of three. It contains two directed triangles that no conflict-free set can bring into its range together, yet each of its twelve arguments is accepted by one of seven semi-stable extensions. The least size is therefore 10, 11 or 12. Its seven semi-stable extensions can also be produced compactly by stable semantics (Remark~\ref{rem:notsep}), so the framework does not separate signatures as Example~11 does; the comparison between the two is one of size only. The size question touches the conjecture at its lower end: every compact semi-stable realization of a counterexample has no stable extension (Appendix~\ref{app:unchecked}) and therefore has at least 10 arguments.
+
+We also turn the step of Example~11 into a general statement about frameworks whose semi-stable extensions contain such an enlargeable pair, and we show that the collections of which Example~11 is the member with three indices cannot be shortened to one or two indices. Section~\ref{sec:setting} fixes the definitions, Section~\ref{sec:F12} gives the twelve-argument framework, Section~\ref{sec:gate} the general statement, and Section~\ref{sec:Sk} the result on the family. Each result names the evidence behind it. Appendix~\ref{app:record} lists the replay commands and transcribes the Lean statements that each result rests on.
+
+\subsection*{The question in the notation of Baumann et al.}
+
+Writing $\Sigma^c_\sigma$ for the compact $\sigma$-signature (Section~\ref{sec:setting}), Theorem~36(6) of~\cite{BDLSSW16} states
+\[
+(\Sigma^c_{\prf}\cap\Sigma^c_{\sem})\setminus(\Sigma^c_{\stb}\cup\Sigma^c_{\stg})\neq\emptyset ,
+\]
+and the conjecture after their Proposition~39 reads
+\[
+\Sigma^c_{\prf}\cap\Sigma^c_{\stg}\subset\Sigma^c_{\stb},
+\qquad
+\Sigma^c_{\sem}\cap\Sigma^c_{\stg}=\Sigma^c_{\stb}.
+\]
+Example~11 uses seven letters $v,w,x,y,r,s,t$, each carrying an index from $\{1,2,3\}$; the extension $\{v_i,w_j,r_i,t_j\}$ is the one that can be enlarged by some $s_k$.
+
+Once a framework has a stable extension, each of its semi-stable extensions has full range and is therefore stable (Lean theorem \nolinkurl{adm_implies_not_strict_below_stb}); conversely every stable extension is semi-stable.
+
+The difficulty is visible on three arguments. In the cycle $a\to b\to c\to a$ no set is stable, but no nonempty set defends itself either, so the only semi-stable extension is $\emptyset$ and the cycle is far from compact. Odd cycles remove stable extensions, and they tend to remove their own members from every extension at the same time. A compact example needs odd cycles whose members are still accepted.
+
+The bound on the least size stands as follows.
+
+\begin{center}
+\small
+\begin{tabular}{p{1.1cm}p{2.9cm}p{6.4cm}}
+\hline
+bound & source & what it uses\\
+\hline
+$\le 21$ & \cite{BDLSSW16}, Example~11 & a compact semi-stable realization of $S_3$, with Remark~\ref{rem:ex11}\\
+$\ge 10$ & \cite{CJ26} & admissible-compact frameworks on at most 9 arguments have a stable extension\\
+$\le 12$ & Theorem~\ref{thm:F12} & the framework $F_{12}$\\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent Every semi-stable extension is admissible, so a semi-stable-compact framework is admissible-compact, and~\cite{CJ26} gives the lower end. That result rests on proof certificates checked by a certificate checker in~\cite{CJ26}; it is not re-proved here.
+
+Lemma~\ref{lem:Bgate} generalises the argument of~\cite[Example~11]{BDLSSW16}, and the credit for it is theirs. Theorem~\ref{thm:gate}(1) and Proposition~\ref{prop:reduct} follow from general facts about semi-stable extensions and are not claimed as new. We compared the framework $F_{12}$, Theorem~\ref{thm:gate}(2)--(3) and Proposition~\ref{prop:Sk} with Section~6.2, Theorem~36, Example~11 with Figure~25, Lemmas~37--38 and the conjecture after Proposition~39 of~\cite{BDLSSW16}, and with~\cite{CJ26}, and did not find them there. We did not compare against other work, including other papers on compact frameworks and on realizability, and we make no claim of priority.
+
+\section{Frameworks, ranges and compact signatures}\label{sec:setting}
+
+We take the definitions of the four semantics as stated in~\cite{BDLSSW16} and do not cite their original sources separately. A framework is a pair $F=(A,R)$ with $A$ finite and $R\subseteq A\times A$; $a$ attacks $b$ when $(a,b)\in R$. A set $E\subseteq A$ is conflict-free if no member of $E$ attacks a member of $E$, and admissible if it is conflict-free and attacks every attacker of each of its members. The range of $E$ is
+\[
+\rng_F(E)=E\cup\{b\in A: a \text{ attacks } b \text{ for some } a\in E\}.
+\]
+A stable extension is a conflict-free set with range $A$. A semi-stable extension is an admissible set $E$ for which no admissible $T$ has $\rng_F(E)\subsetneq\rng_F(T)$; a stage extension is a conflict-free set with the same maximality among conflict-free sets. We write $\sigma(F)$ for the set of $\sigma$-extensions, $\sigma\in\{\stb,\sem,\stg,\prf\}$.
+
+A framework is $\sigma$-compact if every argument lies in some $\sigma$-extension, and $\Sigma^c_\sigma=\{\sigma(F): F\ \sigma\text{-compact}\}$. For a family $\mathcal S$ of finite sets write $\Args(\mathcal S)=\bigcup\mathcal S$. A compact $\sigma$-realization of $\mathcal S$ is a framework $F$ with argument set $\Args(\mathcal S)$ and $\sigma(F)=\mathcal S$; such an $F$ is $\sigma$-compact, and $\mathcal S\in\Sigma^c_\sigma$ exactly when one exists.
+
+\begin{definition}
+Let $\mathcal S$ be a family of sets of arguments. A pair $(E,a)$ is a \emph{B-gate pair} in $\mathcal S$ if $E\in\mathcal S$, $a\in\Args$ with $a\notin E$, and for every $e\in E$ some $E'\in\mathcal S$ contains both $e$ and $a$.
+\end{definition}
+
+The letter B records that the pattern is taken from~\cite[Example~11]{BDLSSW16}. The definition allows $E=\emptyset$, in which case the last condition is empty; most statements below exclude this case. For $k\ge1$ and $[k]=\{1,\dots,k\}$ let
+\[
+S_k=\bigl\{\{v_i,y_j,r_i,s_j\},\ \{w_i,x_j,t_i,s_j\},\ \{v_i,w_j,r_i,t_j\} : i,j\in[k]\bigr\},
+\]
+a family on $7k$ arguments; $S_3$ is the family of Example~11.
+
+\begin{example}\label{ex:gate}
+Take $k=1$ and drop the indices. Then
+\[
+S_1=\bigl\{\{v,y,r,s\},\ \{w,x,t,s\},\ \{v,w,r,t\}\bigr\}
+\]
+on the seven arguments $v,w,x,y,r,s,t$. The pair $(\{v,w,r,t\},s)$ is a B-gate pair: $v$ and $r$ meet $s$ in $\{v,y,r,s\}$, and $w$ and $t$ meet $s$ in $\{w,x,t,s\}$. For every $k$ the same reading shows that
+\[
+(\{v_i,w_j,r_i,t_j\},\,s_m)
+\]
+is a B-gate pair in $S_k$ for all $i,j,m\in[k]$, so every $S_k$ contains a B-gate pair with $E\neq\emptyset$.
+\end{example}
+
+\section{Twelve arguments and two triangles}\label{sec:F12}
+
+The framework $F_{12}$ has arguments $0,\dots,11$ and the 48 attacks of Table~\ref{tab:F12}. The permutation $(0\,1\,2)(3\,4\,5)(6\,7\,8)(9\,10\,11)$ maps attacks to attacks, so the table is determined by the rows of $0,3,6,9$. The arguments $3,4,5$ are the source of 21 of the 48 attacks and take part in 33 of them; $6\to8\to7\to6$ and $9\to10\to11\to9$ are directed triangles.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{cl@{\qquad}cl}
+\hline
+$u$ & $u$ attacks & $u$ & $u$ attacks\\
+\hline
+0 & 3, 4, 5, 6 & 6 & 0, 2, 8\\
+1 & 3, 4, 5, 7 & 7 & 0, 1, 6\\
+2 & 3, 4, 5, 8 & 8 & 1, 2, 7\\
+3 & 0, 1, 2, 4, 5, 9, 11 & 9 & 4, 10\\
+4 & 0, 1, 2, 3, 5, 9, 10 & 10 & 5, 11\\
+5 & 0, 1, 2, 3, 4, 10, 11 & 11 & 3, 9\\
+\hline
+\end{tabular}
+\caption{The attacks of $F_{12}$, as in the file \texttt{witness\_Z3.json} of the archive.}\label{tab:F12}
+\end{table}
+
+The theorem says that the two triangles do not stop their members from being accepted, while no conflict-free set reaches every argument. The idea can be seen on $\{1,6\}$: argument $6$ is attacked by $0$ and $7$, and $\{1,6\}$ answers $0$ with $6$ and $7$ with $1$; the range of $\{1,6\}$ is $\{0,\dots,8\}$, and the second triangle stays out of reach.
+
+\begin{theorem}\label{thm:F12}
+No argument of $F_{12}$ attacks itself and every argument is attacked. The seven sets
+\[
+\{0,1,2\},\ \{1,6\},\ \{2,7\},\ \{0,8\},\ \{5,9\},\ \{3,10\},\ \{4,11\}
+\]
+are semi-stable extensions of $F_{12}$, and their union is $\{0,\dots,11\}$; hence $F_{12}$ is semi-stable-compact. The framework $F_{12}$ has no stable extension. This is checked by the Lean~4 kernel (file \nolinkurl{CompactAFSem12Inf.lean}, theorems \nolinkurl{base12_irrefl_and_no_unattacked}, \nolinkurl{base12_sem_compact} and \nolinkurl{base12_no_stable}).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The Lean file stores the attacks as twelve outgoing rows: bit $v$ of $\mathrm{attMask12}(u)$ is $1$ exactly when $u$ attacks $v$. The masks are $120$, $184$, $312$, $2615$, $1583$, $3103$, $261$, $67$, $134$, $1040$, $2080$, $520$ for $u=0,\dots,11$; row $0$, for instance, is $2^3+2^4+2^5+2^6=120$. That these masks encode exactly the 48 attacks of \nolinkurl{witness_Z3.json} is checked by the program \nolinkurl{af_witness_check.py}, not by Lean. Subsets of $\{0,\dots,11\}$ are 12-bit masks, and the file defines conflict-freeness, admissibility, range, stability and semi-stability on them (transcribed in Appendix~\ref{app:lean}). The seven sets are the masks $7$, $66$, $132$, $257$, $544$, $1032$, $2064$. Each of the three theorems is a Boolean statement over at most all $4096$ masks and is proved by \texttt{decide}, so the kernel evaluates it in full.
+
+The absence of stable extensions also has a short hand proof. A conflict-free set $T$ contains at most one argument of a directed triangle. Each argument of $\{6,7,8\}$ has one attacker inside the triangle and its other attackers in $\{0,1,2\}$. A triangle argument in $T$ covers itself and the one argument it attacks, so the third argument of the triangle needs an attacker from $\{0,1,2\}$ in $T$; with no triangle argument in $T$, all three do. So if $\{6,7,8\}\subseteq\rng(T)$, then $T$ meets $\{0,1,2\}$. In the same way, the attackers of $\{9,10,11\}$ outside the triangle lie in $\{3,4,5\}$, so if $\{9,10,11\}\subseteq\rng(T)$, then $T$ meets $\{3,4,5\}$. Each of $3,4,5$ attacks all of $0,1,2$. Hence no conflict-free set has both triangles in its range, and $F_{12}$ has no stable extension.
+\end{proof}
+
+\begin{proposition}\label{prop:F12exact}
+The seven sets of Theorem~\ref{thm:F12} are all the semi-stable extensions of $F_{12}$. This is checked by a program only: \nolinkurl{af_witness_check.py} enumerates all subsets of the framework in \nolinkurl{witness_Z3.json}. It is not part of the Lean file and is not needed for compactness.
+\end{proposition}
+
+Table~\ref{tab:ext} reads the ranges of the seven extensions off Table~\ref{tab:F12}. Each range has nine elements, and each extension leaves exactly one triangle outside it.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrll}
+\hline
+extension & mask & range & outside the range\\
+\hline
+$\{0,1,2\}$ & 7 & $\{0,\dots,8\}$ & $\{9,10,11\}$\\
+$\{1,6\}$ & 66 & $\{0,\dots,8\}$ & $\{9,10,11\}$\\
+$\{2,7\}$ & 132 & $\{0,\dots,8\}$ & $\{9,10,11\}$\\
+$\{0,8\}$ & 257 & $\{0,\dots,8\}$ & $\{9,10,11\}$\\
+$\{5,9\}$ & 544 & $\{0,\dots,5\}\cup\{9,10,11\}$ & $\{6,7,8\}$\\
+$\{3,10\}$ & 1032 & $\{0,\dots,5\}\cup\{9,10,11\}$ & $\{6,7,8\}$\\
+$\{4,11\}$ & 2064 & $\{0,\dots,5\}\cup\{9,10,11\}$ & $\{6,7,8\}$\\
+\hline
+\end{tabular}
+\caption{The semi-stable extensions of $F_{12}$, their masks in the Lean file, and their ranges.}\label{tab:ext}
+\end{table}
+
+\begin{remark}
+By Proposition~\ref{prop:F12exact} and Table~\ref{tab:ext}, each semi-stable extension leaves exactly one of the two triangles outside its range; by the proof of Theorem~\ref{thm:F12}, no conflict-free set has both triangles in its range. The rotation $(0\,1\,2)(3\,4\,5)(6\,7\,8)(9\,10\,11)$ permutes the first four rows of Table~\ref{tab:ext} among $\{1,6\},\{2,7\},\{0,8\}$ and fixes $\{0,1,2\}$; it permutes the last three rows.
+\end{remark}
+
+\begin{remark}\label{rem:notsep}
+The collection $\sem(F_{12})$ does not separate signatures. Two arguments occur together in one of the seven sets exactly for the pairs $\{0,1\}$, $\{0,2\}$, $\{1,2\}$, $\{1,6\}$, $\{2,7\}$, $\{0,8\}$, $\{5,9\}$, $\{3,10\}$, $\{4,11\}$, and the seven sets are exactly the maximal sets in which every two arguments form such a pair. Let $G$ be the framework on $\{0,\dots,11\}$ in which $u$ attacks $v$ exactly when $u\neq v$ and no one of the seven sets contains both. The conflict-free sets of $G$ are the sets whose arguments pairwise occur together, and such a set attacks an outside argument $v$ exactly when adding $v$ breaks this property; so the stable extensions of $G$ are the seven sets, and $G$ is stable-compact. With Proposition~\ref{prop:F12exact}, $\sem(F_{12})\in\Sigma^c_{\stb}$, so $F_{12}$ bears neither on Theorem~36(6) nor on the conjecture of~\cite{BDLSSW16} directly. The list of pairs also shows that $\sem(F_{12})$ contains no B-gate pair: no argument outside one of the seven sets occurs together with all its members. For $\{0,1,2\}$ the outside partners $8$, $6$, $7$ of $0$, $1$, $2$ are distinct, so none of them meets more than one member; in each of the other six sets some member occurs with no argument outside it. So the absence of stable extensions in $F_{12}$ does not come from a B-gate pair; by Theorem~\ref{thm:gate}(1) such a pair is sufficient for that absence, and $F_{12}$ shows it is not necessary.
+\end{remark}
+
+\section{What a gate pair in the semi-stable extensions forces}\label{sec:gate}
+
+In Example~11 the B-gate pair is what keeps $S_3$ out of stable and stage semantics. We use the same pair to read off the shape of any framework whose semi-stable extensions contain one. The next lemma generalises the argument of~\cite[Example~11]{BDLSSW16}; we restate it because Theorem~\ref{thm:gate} builds on its proof.
+
+\begin{lemma}[generalising {\cite[Example~11]{BDLSSW16}}]\label{lem:Bgate}
+Let $F$ be a framework and $\mathcal S$ a family of conflict-free sets of $F$. If $(E,a)$ is a B-gate pair in $\mathcal S$, then no member of $E$ attacks $a$ or is attacked by $a$, and $a\notin\rng_F(E)$. If in addition $E\neq\emptyset$, then $E$ is neither a stable nor a stage extension of $F$. In particular, a family containing a B-gate pair $(E,a)$ with $E\neq\emptyset$ is the set of stable extensions of no framework and the set of stage extensions of no framework. Checked by the Lean~4 kernel (file \nolinkurl{BaumannV02bLemmaG.lean}, theorems \nolinkurl{b_gate_no_conflict_with_E} and \nolinkurl{b_gate_not_stb_and_not_stg}).
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Each $e\in E$ lies with $a$ in a conflict-free $E'\in\mathcal S$, so there is no attack between $e$ and $a$; as $a\notin E$, this gives $a\notin\rng_F(E)$, so $E$ is not stable. Taking $e_0\in E$, the set $E'$ containing $e_0$ and $a$ shows that $a$ does not attack itself. Then $E\cup\{a\}$ is conflict-free and its range contains $\rng_F(E)$ and $a$, so $E$ is not a stage extension. For the last sentence, apply this to any framework $G$ with $\stb(G)=\mathcal S$ or $\stg(G)=\mathcal S$, whose members are then conflict-free in $G$.
+\end{proof}
+
+When the family is $\sem(F)$ itself, the pair says more about $F$. The idea behind parts (2) and (3) is the one in Lemma~\ref{lem:Bgate}: build a set with a strictly larger range than $E$ and show that it is admissible, which contradicts semi-stability of $E$. Part (1) instead uses that a stable extension of $F$ would be its only semi-stable extension.
+
+\begin{theorem}\label{thm:gate}
+Let $F$ be a finite framework and $(E,a)$ a B-gate pair in $\sem(F)$.
+\begin{enumerate}
+\item[(1)] $F$ has no stable extension.
+\item[(2)] If $E\neq\emptyset$, then $E$ has at least two elements.
+\item[(3)] $a\notin\rng_F(E)$, and if $E\ne\emptyset$\footnote{The hypothesis $E\neq\emptyset$ is kept in (3) to match the Lean statement. When $E=\emptyset$, an unattacked $a$ would make $\{a\}$ admissible with a range larger than $\rng_F(\emptyset)=\emptyset$, so $a$ has an attacker, and the other conditions on $x$ hold trivially.} there is an attacker $x$ of $a$ that lies outside $\rng_F(E)$ and has no attack to or from any member of $E$.
+\end{enumerate}
+Checked by the Lean~4 kernel for frameworks on $\{0,\dots,n-1\}$ with arbitrary $n$ (file \nolinkurl{BaumannV02bLemmaG.lean}, theorems \nolinkurl{lemma_G_1_no_stable}, \nolinkurl{lemma_G_2_two_elements} and \nolinkurl{lemma_G_3_attacker_outside}).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:Bgate} with $\mathcal S=\sem(F)$, no member of $E$ is in conflict with $a$ and $a\notin\rng_F(E)$.
+
+(1) This is a corollary of the fact recalled in the introduction: if $F$ had a stable extension, the semi-stable extension $E$ would have full range, but $a\notin\rng_F(E)$.
+
+(2) Suppose $E=\{e_0\}$. Some $E'\in\sem(F)$ contains $e_0$ and $a$. Its range contains $\rng_F(E)$, since $e_0\in E'$, and contains $a$, so the admissible set $E'$ has a strictly larger range than $E$, a contradiction.
+
+(3) Suppose every attacker of $a$ is attacked by $E$. Then $E\cup\{a\}$ is conflict-free ($a$ does not attack itself, by Lemma~\ref{lem:Bgate}), it defends $a$ by assumption and the members of $E$ by admissibility of $E$, and its range strictly contains $\rng_F(E)$, a contradiction. So some attacker $x$ of $a$ is not attacked by $E$. If $x$ were in $E$, then $a\in\rng_F(E)$; so $x\notin\rng_F(E)$. If $x$ attacked a member of $E$, admissibility would make $E$ attack $x$.
+\end{proof}
+
+\begin{remark}
+The argument for (3) gives a little more, by hand and outside the Lean statement: if every attacker of $a$ were attacked by $E\cup\{a\}$, the same set $E\cup\{a\}$ would be admissible; so for $E\neq\emptyset$ the attacker $x$ can be chosen to be attacked by neither $E$ nor $a$.
+\end{remark}
+
+The last statement of the Lean file does not use the gate pair at all. It holds for every semi-stable extension, and we state it separately; it is a form of a reduct property of admissible sets and is not claimed as new.
+
+\begin{proposition}\label{prop:reduct}
+Let $E\in\sem(F)$ and let $F'$ be the restriction of $F$ to $A\setminus\rng_F(E)$. Then $\emptyset$ is the only admissible set of $F'$. Checked by the Lean~4 kernel (file \nolinkurl{BaumannV02bLemmaG.lean}, theorem \nolinkurl{lemma_G_4i_reduct_no_nonempty_adm}).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Let $T$ be a nonempty admissible set of $F'$. No member of $E$ attacks a member of $T$, since $T$ avoids $\rng_F(E)$; and if a member $t$ of $T$ attacked a member of $E$, then $E$ would attack $t$. So $E\cup T$ is conflict-free. An attacker $y$ of a member of $T$ is not in $E$; if $y\in\rng_F(E)$ then $E$ attacks $y$, and otherwise $y$ is an argument of $F'$ and $T$ attacks it. Hence $E\cup T$ is admissible with range strictly containing $\rng_F(E)$, a contradiction.
+\end{proof}
+
+The Lean statements assume no further hypothesis on $F$; self-attacks are allowed. For $F_{12}$, Proposition~\ref{prop:reduct} says for instance that the triangle $\{9,10,11\}$ left outside the range of $\{0,1,2\}$ has no nonempty admissible set, which is the three-cycle of the introduction.
+
+\begin{remark}\label{rem:ex11}
+Baumann et al.\ give a compact semi-stable realization $F$ of $S_3$~\cite[Example~11, Figure~25]{BDLSSW16}, on 21 arguments. By Example~\ref{ex:gate}, $\sem(F)=S_3$ contains a B-gate pair, so $F$ has no stable extension by Theorem~\ref{thm:gate}(1). This is the bound 21 in the table of the introduction.
+\end{remark}
+
+\section{The Example 11 family for one and two indices}\label{sec:Sk}
+
+Example~11 uses three values for each index. The family $S_k$ makes sense for every $k$, and by Example~\ref{ex:gate} every $S_k$ contains a B-gate pair, so by Theorem~\ref{thm:gate}(1) every compact semi-stable realization of $S_k$ has no stable extension. A realization of $S_1$ (7 arguments) or $S_2$ (14 arguments) would therefore be smaller than Example~11 (21 arguments); only $S_1$ lies below the 12 arguments of $F_{12}$. Proposition~\ref{prop:Sk} shows that neither exists.
+
+\begin{proposition}\label{prop:Sk}
+\begin{enumerate}
+\item[(a)] $S_1\notin\Sigma^c_{\sem}$: no framework on $\Args(S_1)$ has $S_1$ as its set of semi-stable extensions.
+\item[(b)] $S_2\notin\Sigma^c_{\sem}$. This part is computer-assisted, assuming the CNF translation described below; it rests on a DRAT certificate verified by drat-trim.
+\end{enumerate}
+Since $S_3\in\Sigma^c_{\sem}$ by~\cite[Example~11]{BDLSSW16}, $k=3$ is the least index in the family with a compact semi-stable realization.
+\end{proposition}
+
+\begin{proof}[Proof of (a)]
+Suppose $\sem(F)=S_1$ for a framework $F$ on $\{v,w,x,y,r,s,t\}$. By Example~\ref{ex:gate}, $(\{v,w,r,t\},s)$ is a B-gate pair in $\sem(F)$ with nonempty $E$, so by Theorem~\ref{thm:gate}(3) the argument $s$ has an attacker. But each of the six other arguments lies together with $s$ in a member of $S_1$, and members of $S_1$ are conflict-free; and $s$ itself lies in a member, so it does not attack itself. Hence $s$ is unattacked, a contradiction. A DRAT refutation of the corresponding formula for $S_1$ is verified by drat-trim as a cross-check of the encoding below.
+\end{proof}
+
+\begin{proof}[Proof sketch of (b)]
+Suppose $F=(\Args(S_2),R)$ has $\sem(F)=S_2$. Then $R$ satisfies the following conditions.
+\begin{enumerate}
+\item[(i)] Members of $S_2$ are conflict-free; so there are no self-attacks and no attack in either direction between two arguments that occur together in a member of $S_2$.
+\item[(ii)] Every member of $S_2$ is admissible in $F$.
+\item[(iii)] No two members $E,E'$ of $S_2$ have $\rng_F(E)\subsetneq\rng_F(E')$.
+\item[(iv)] For every set $T\subseteq\Args(S_2)$ with $T\notin S_2$: either $T$ is not admissible, or $\rng_F(T)\subsetneq\rng_F(E)$ for some $E\in S_2$.
+\end{enumerate}
+Condition (iii) holds because both sets are semi-stable. Condition (iv) holds because an admissible $T\notin\sem(F)$ is not semi-stable, so some admissible set has strictly larger range, and an admissible set of largest range above it is semi-stable, hence lies in $S_2$. The formula contains (i)--(iii) and clauses (iv) for a finite list of sets $T$, added one at a time as counterexamples to candidate attack relations returned by the solver, until the formula became unsatisfiable. Each such clause is a necessary condition, so unsatisfiability of the final formula excludes $F$. The final formula has $13{,}882$ variables and $37{,}092$ clauses; for $S_1$ the same construction gives $325$ variables and $681$ clauses. drat-trim verifies a DRAT refutation of each.
+\end{proof}
+
+The certificates establish only that the two CNF files are unsatisfiable. That the files express conditions (i)--(iv) is a reading of the program \nolinkurl{cegar.py}, which writes them; it is not formalised. We give that reading here, complete enough to check against the program.
+
+\medskip\noindent\emph{Variables.} For every ordered pair $(i,j)$ with $i\neq j$ that occurs together in no member of $S_k$ the program creates one attack variable; every other pair, a self-attack or a pair inside a member of $S_k$, gets no variable and is false in every model. Condition (i) is thus imposed by the choice of variables and costs no clause. For a set $X$ and an argument $y\notin X$ an auxiliary $A(X,y)$ is made equivalent to ``some member of $X$ attacks $y$'' by the clauses $A(X,y)\to\bigvee_{t\in X}(t,y)$ and $(t,y)\to A(X,y)$ for each $t\in X$. The literal for $y\in\rng(X)$ is $A(X,y)$, and it is the constant true when $y\in X$.
+
+\medskip\noindent\emph{(ii).} For each $E\in S_k$, each $y\notin E$ and each $e\in E$: $\neg(y,e)\vee A(E,y)$.
+
+\medskip\noindent\emph{(iii).} For sets $X,Y$ the program uses two one-sided auxiliaries: $N(X,Y)$, which implies that some argument lies in $\rng(X)\setminus\rng(Y)$, and $S(X,Y)$, which implies $\rng(X)\subseteq\rng(Y)$ through the clauses $\neg S(X,Y)\vee\neg(y\in\rng(X))\vee(y\in\rng(Y))$ for each $y$. For each pair $E_1,E_2\in S_k$ it adds $N(E_1,E_2)\vee S(E_2,E_1)$ and $N(E_2,E_1)\vee S(E_1,E_2)$. Together these forbid that neither range contains the other and allow equal ranges.
+
+\medskip\noindent\emph{(iv).} For each set $T$ the program adds one clause whose disjuncts are: an attack between two members of $T$; for each $y\notin T$ that attacks a member of $T$, an auxiliary that implies ``$y$ attacks a member of $T$ and $T$ does not attack $y$''; and for each $E\in S_k$ an auxiliary that implies $\rng(T)\subsetneq\rng(E)$.
+
+\medskip\noindent\emph{No other clauses.} Every clause of the final file is one of the above or a definition of its auxiliary. The program adds no symmetry breaking and no clause of any other kind.
+
+\medskip\noindent\emph{Completeness.} The $A$ variables are defined on both sides, and $N$ and $S$ are used only in their implication direction. So every attack relation $R$ that satisfies (i)--(iv) extends to a satisfying assignment of the file: set the attack variables by $R$, the $A$ variables by their definition, and each of $N,S$ true exactly when its implication holds, a witnessing argument of $\rng(X)\setminus\rng(Y)$ being available whenever $N(X,Y)$ is set true. Unsatisfiability of the final file therefore excludes every $R$, not only those the loop had blocked.
+
+\medskip\noindent\emph{What is not recorded.} The sets $T$ of (iv) are not archived as a list; their clauses are in the final CNF, which is archived and re-checked by drat-trim independently of the program. The loop is deterministic for a fixed solver, but this paper does not claim that the same list is reproduced from scratch.
+
+\medskip\noindent\emph{Controls.} The positive controls are thirteen families known to be realizable: $\sem(F_{12})$ and twelve semi-stable families of randomly generated frameworks on 5 to 10 arguments that cover all their arguments and have at least two members. The program returned SAT for all thirteen and the exact enumeration re-confirmed $\sem(F)=S$ for each. A control on the other side of the encoding is not recorded: the $S_1$ formula is unsatisfiable by the hand proof of (a), so its UNSAT cannot detect over-constraint, and $S_3$, the natural satisfiable control, did not find a realization within 55 seconds.
+
+\section{Open questions}
+
+\begin{enumerate}
+\item Is there a semi-stable-compact framework without stable extensions on 10 or 11 arguments, that is, is the bound 12 tight? Local searches on 10 to 18 arguments (random, $\mathbb Z_3$-symmetric, and with a fixed skeleton) found no example on 10 or 11 arguments; such searches do not exclude one. The search programs are in the archive, but this paper gives neither the sample sizes nor the time budgets of these searches, so the searches are reported without a measure of their reach.
+\item Is there a semi-stable-compact framework $F$ on fewer than 21 arguments whose semi-stable extensions contain a B-gate pair $(E,a)$ with $E\neq\emptyset$? By Lemma~\ref{lem:Bgate}, $\sem(F)$ would lie in $\Sigma^c_{\sem}\setminus(\Sigma^c_{\stb}\cup\Sigma^c_{\stg})$ on fewer arguments than Example~11, and if also $\sem(F)=\prf(F)$ it would be a smaller witness for Theorem~36(6). This is the question of this paper that bears on Theorem~36(6); $F_{12}$ does not answer it, since $\sem(F_{12})$ contains no B-gate pair (Remark~\ref{rem:notsep}). The local searches above found no such framework on 10 to 18 arguments. By Theorem~\ref{thm:gate}(2)--(3), such a framework has $|E|\ge2$ and an attacker of $a$ outside $\rng_F(E)$ with no attack to or from $E$.
+\item The conjecture of Baumann et al.\ after Proposition~39 of~\cite{BDLSSW16} remains open; Appendix~\ref{app:unchecked} states how semi-stable-compact frameworks without stable extensions bear on it.
+\end{enumerate}
+
+What transfers from this paper is the use of the B-gate pair as a constraint on a framework rather than only as a separating example: one semi-stable extension and one compatible outside argument exclude stable extensions, force a second member, and force an attacker of the outside argument that $E$ neither reaches nor touches. The non-realizability method shows that $S_1$ and $S_2$ fail; it cannot apply to $S_3$, which Example~11 realizes, and on $S_3$ the counterexample loop timed out after 55 seconds without finding that realization.
+
+\paragraph{Acknowledgements.}
+We thank Ringo Baumann, Wolfgang Dvo\v{r}\'ak, Thomas Linsbichler, Christof Spanring, Hannes Strass and Stefan Woltran for Example~11 of~\cite{BDLSSW16} and its argument with $s_k$, which Lemma~\ref{lem:Bgate} and Theorem~\ref{thm:gate} generalise, and for the conjecture after their Proposition~39, whose counterexamples, if any exist, lie in $\Sigma^c_{\sem}\cap\Sigma^c_{\stg}$ outside $\Sigma^c_{\stb}$, so that every compact semi-stable realization of one has no stable extension (Appendix~\ref{app:unchecked}).
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{BDLSSW16}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, C.~Spanring, H.~Strass, S.~Woltran,
+On rejected arguments and implicit conflicts: The hidden power of argumentation semantics,
+\emph{Artificial Intelligence} 241 (2016) 244--284,
+\href{https://doi.org/10.1016/j.artint.2016.09.004}{doi:10.1016/j.artint.2016.09.004}.
+
+\bibitem{CJ26}
+H.~Chan Jung,
+Admissible-compact argumentation frameworks on at most nine arguments have a stable extension,
+Zenodo preprint, 2026,
+\href{https://doi.org/10.5281/zenodo.24981343}{doi:10.5281/zenodo.24981343}.
+\end{thebibliography}
+
+\appendix
+\sloppy
+\section{Verification record}\label{app:record}
+
+\subsection{Archive and replay}
+
+The archive contains the finite witness, proof files and checker sources. All commands below start at the unpacked root. The root manifest lists SHA-256 digests for the archived files.
+At the root, the command
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+checks the digests of the files listed there.
+
+Toolchain: Lean 4.35.0 with its core library only; the two Lean files import nothing beyond the built-in prelude, so no Mathlib and no lake manifest are involved. The enumerations of this section were replayed with Python 3.14.7; \nolinkurl{af_witness_check.py} imports nothing outside the standard library, \nolinkurl{cegar.py} and the search programs also use \nolinkurl{numpy} and \nolinkurl{python-sat}'s \texttt{Cadical153}. The refutations were re-solved with \texttt{kissat} 4.0.4 (exit status 20) and checked with a \texttt{drat-trim} binary whose SHA-256 digest begins \texttt{bb37b55681acf15c}.
+
+\medskip\noindent\emph{Theorem~\ref{thm:F12}.} Expected: exit status 0; the \texttt{\#print axioms} lines for the three theorems named in Theorem~\ref{thm:F12} list \texttt{propext} only, and no line mentions \texttt{sorryAx}.
+\begin{verbatim}
+lean -DwarningAsError=true \
+  "$(find . -name CompactAFSem12Inf.lean)"
+\end{verbatim}
+The recorded kernel output is \nolinkurl{LEAN_CompactAFSem12Inf.log}.
+
+\medskip\noindent\emph{Table~\ref{tab:F12}, the Lean masks, and Proposition~\ref{prop:F12exact}.}
+\begin{verbatim}
+python3 -I -B -O \
+  "$(find . -name af_witness_check.py)" \
+  "$(find . -name witness_Z3.json)"
+python3 -I -B -O \
+  "$(find . -name af_witness_check.py)" \
+  "$(find . -name witness_Z3.json)" \
+  120,184,312,2615,1583,3103,261,67,134,1040,2080,520
+\end{verbatim}
+The program enumerates all subsets of $F_{12}$; given the mask list, it also compares the masks with the witness. Expected for the first command, six lines:
+{\footnotesize
+\begin{verbatim}
+n 12 attacks 48 self_attacks 0 unattacked 0
+cf 80 adm 11 stb 0 sem 7 stg 21 prf 7
+sem_ext [[0, 1, 2], [0, 8], [1, 6], [2, 7], [3, 10], [4, 11], [5, 9]]
+stb_ext []
+stb_eq_sem False stg_eq_sem False
+sem_compact True sem_eq_prf True sem_eq_stg False
+\end{verbatim}}
+and for the second the same six lines followed by
+\begin{verbatim}
+lean_attMask12_match True
+\end{verbatim}
+The recorded output is \nolinkurl{RUN_v02_f12_check.log}. The script contains no \texttt{assert} statement, so the flag \texttt{-O} does not change what it computes; both forms were run for this record and printed the same lines.
+
+\medskip\noindent\emph{Lemma~\ref{lem:Bgate}, Theorem~\ref{thm:gate} and Proposition~\ref{prop:reduct}.} Expected: exit status 0; \nolinkurl{lemma_G_1_no_stable} depends on no axioms, the other theorems on axioms among \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and no line mentions \texttt{sorryAx}.
+\begin{verbatim}
+lean -DwarningAsError=true \
+  "$(find . -name BaumannV02bLemmaG.lean)"
+\end{verbatim}
+The recorded kernel output is \nolinkurl{LEAN_BaumannV02bLemmaG.log}.
+
+\medskip\noindent\emph{Proposition~\ref{prop:Sk}.} Expected: \texttt{s VERIFIED} for each pair.
+\begin{verbatim}
+drat-trim "$(find . -name final_S1.cnf)" \
+  "$(find . -name final_S1.drat)"
+drat-trim "$(find . -name final_S2.cnf)" \
+  "$(find . -name final_S2.drat)"
+\end{verbatim}
+The recorded drat-trim output is \nolinkurl{RUN_v02c_drat.log}. The counterexample loop that writes the formulas is \nolinkurl{cegar.py}, with recorded output \nolinkurl{RUN_v02c_cegar.log}; the positive controls are \nolinkurl{posctrl.py} and \nolinkurl{posctrl.log}.
+
+\subsection{The Lean statements behind each result}\label{app:lean}
+
+We transcribe the Lean definitions and statements into mathematical notation, symbol for symbol; a set is a Boolean function, ``$S\,u$'' abbreviates \texttt{S u = true}, and curried implications are written with $\wedge$.
+
+\paragraph{File \nolinkurl{BaumannV02bLemmaG.lean}.} A framework \texttt{AF n} has arguments \texttt{Fin n} and an attack relation $\mathit{att}$ with values in \texttt{Bool}; $n$ is arbitrary and self-attacks are allowed. Write $\mathrm{AS}$ for \texttt{attacksSet} and $\mathrm{IR}$ for \texttt{inRange}. The basic definitions are:
+\begin{align*}
+\mathrm{cf}\,F\,S &:\Leftrightarrow \forall u\,v,\ S\,u\wedge S\,v\to \mathit{att}\,u\,v=\mathit{false},\\
+\mathrm{AS}\,F\,S\,x &:\Leftrightarrow \exists u,\ S\,u\wedge \mathit{att}\,u\,x,\\
+\mathrm{IR}\,F\,S\,x &:\Leftrightarrow S\,x\vee \mathrm{AS}\,F\,S\,x.
+\end{align*}
+Admissible and stable sets:
+\begin{align*}
+\mathrm{adm}\,F\,S &:\Leftrightarrow \mathrm{cf}\,F\,S\\
+&\qquad\wedge\ \forall u\,y,\ S\,u\wedge \mathit{att}\,y\,u\to\mathrm{AS}\,F\,S\,y,\\
+\mathrm{stb}\,F\,S &:\Leftrightarrow \mathrm{cf}\,F\,S\\
+&\qquad\wedge\ \forall x,\ S\,x=\mathit{false}\to\mathrm{AS}\,F\,S\,x.
+\end{align*}
+The strict range inclusion ($\mathrm{RSS}$, for \texttt{rangeStrictSub}):
+\begin{align*}
+\mathrm{RSS}\,F\,S\,T &:\Leftrightarrow (\forall x,\ \mathrm{IR}\,F\,S\,x\to\mathrm{IR}\,F\,T\,x)\\
+&\qquad\wedge\ \exists x,\ \mathrm{IR}\,F\,T\,x\wedge\neg\,\mathrm{IR}\,F\,S\,x.
+\end{align*}
+Semi-stability and the gate pair:
+\begin{align*}
+\mathrm{sem}\,F\,E &:\Leftrightarrow \mathrm{adm}\,F\,E\\
+&\qquad\wedge\ \forall T,\ \mathrm{adm}\,F\,T\to\neg\,\mathrm{RSS}\,F\,E\,T,\\
+\mathrm{BGatePair}\,\mathcal S\,E\,a &:\Leftrightarrow \mathcal S\,E\wedge E\,a=\mathit{false}\\
+&\qquad\wedge\ \forall e,\ E\,e\to\exists E',\ \mathcal S\,E'\wedge E'\,e\wedge E'\,a .
+\end{align*}
+Stage extensions $\mathrm{stg}$ are defined as $\mathrm{sem}$ with $\mathrm{cf}$ in place of $\mathrm{adm}$. Admissibility in the restriction of $F$ to the arguments outside $\rng_F(E)$ is \texttt{reductAdm}:
+\begin{align*}
+\mathrm{reductAdm}\,F\,E\,T &:\Leftrightarrow (\forall t,\ T\,t\to\neg\,\mathrm{IR}\,F\,E\,t)\\
+&\qquad\wedge\ (\forall u\,v,\ T\,u\wedge T\,v\to\mathit{att}\,u\,v=\mathit{false})\\
+&\qquad\wedge\ \bigl(\forall t\,y,\ T\,t\wedge\neg\,\mathrm{IR}\,F\,E\,y\wedge\mathit{att}\,y\,t\\
+&\qquad\qquad\to\exists t',\ T\,t'\wedge\mathit{att}\,t'\,y\bigr).
+\end{align*}
+
+\noindent Statements, with the result of this paper that each one carries. Write $H_{\mathrm{cf}}$ for $\forall X,\ \mathcal S\,X\to\mathrm{cf}\,F\,X$, $H_{\mathrm{gate}}$ for $\mathrm{sem}\,F\,E\wedge\mathrm{BGatePair}\,(\mathrm{sem}\,F)\,E\,a$, and $H_{\ne}$ for $\exists e_0,\ E\,e_0$.
+\begin{itemize}
+\item Lemma~\ref{lem:Bgate}, \nolinkurl{b_gate_no_conflict_with_E}: from $H_{\mathrm{cf}}$ and $\mathrm{BGatePair}\,\mathcal S\,E\,a$ follow
+\begin{gather*}
+\forall e,\ E\,e\to\mathit{att}\,e\,a=\mathit{false}\wedge\mathit{att}\,a\,e=\mathit{false},\\
+\neg\,\mathrm{IR}\,F\,E\,a.
+\end{gather*}
+\item Lemma~\ref{lem:Bgate}, \nolinkurl{b_gate_not_stb_and_not_stg}: the same hypotheses and $H_{\ne}$ give $\neg\,\mathrm{stb}\,F\,E\wedge\neg\,\mathrm{stg}\,F\,E$.
+\item Introduction, \nolinkurl{adm_implies_not_strict_below_stb}: from $\mathrm{sem}\,F\,E$ and $\mathrm{stb}\,F\,T$ follows $\neg\,\exists a,\ \neg\,\mathrm{IR}\,F\,E\,a$; that is, if $F$ has a stable extension, every semi-stable extension has full range.
+\item Theorem~\ref{thm:gate}(1), \nolinkurl{lemma_G_1_no_stable}: $H_{\mathrm{gate}}\to\forall T,\ \neg\,\mathrm{stb}\,F\,T$.
+\item Theorem~\ref{thm:gate}(2), \nolinkurl{lemma_G_2_two_elements}: from $H_{\mathrm{gate}}$ and $H_{\ne}$ follows
+\[
+\exists e_0\,e_1,\ E\,e_0\wedge E\,e_1\wedge e_0\neq e_1 .
+\]
+\item Theorem~\ref{thm:gate}(3), \nolinkurl{lemma_G_3_attacker_outside}: $H_{\mathrm{gate}}$ and $H_{\ne}$ give $\neg\,\mathrm{IR}\,F\,E\,a$ and an $x$ with
+\begin{gather*}
+\mathit{att}\,x\,a,\qquad \neg\,\mathrm{AS}\,F\,E\,x,\qquad \neg\,\mathrm{IR}\,F\,E\,x,\\
+\forall e,\ E\,e\to\mathit{att}\,x\,e=\mathit{false}\wedge\mathit{att}\,e\,x=\mathit{false}.
+\end{gather*}
+\item Proposition~\ref{prop:reduct}, \nolinkurl{lemma_G_4i_reduct_no_nonempty_adm}: from $\mathrm{sem}\,F\,E$ and $\mathrm{reductAdm}\,F\,E\,T$ follows $\forall t,\ T\,t=\mathit{false}$.
+\end{itemize}
+The hypothesis $\mathrm{sem}\,F\,E$ in $H_{\mathrm{gate}}$ is implied by the gate pair; the Lean statements carry it explicitly. The theorem names with suffixes 1, 2, 3 and 4i number Theorem~\ref{thm:gate}(1)--(3) and Proposition~\ref{prop:reduct}; no further part is stated or claimed under these names. The file also contains a theorem \nolinkurl{non_tight_clique_cf}, which this paper does not use.
+
+\paragraph{File \nolinkurl{CompactAFSem12Inf.lean}.} Sets of arguments of $F_{12}$ are masks $m<4096$.
+\begin{itemize}
+\item $\mathrm{baseAtt}\,u\,v$ holds when bit $v$ of $\mathrm{attMask12}(u)$ is $1$, i.e.\ $u$ attacks $v$ (outgoing rows).
+\item $\mathrm{outMask12}(m)$ is the bitwise OR of $\mathrm{attMask12}(u)$ over the bits $u$ of $m$, the set attacked by $m$; $\mathrm{range12}(m)=m\mathbin{|}\mathrm{outMask12}(m)$.
+\item $\mathrm{isCF12}(m)$ holds when $m\mathbin{\&}\mathrm{outMask12}(m)=0$.
+\item $\mathrm{isAdm12}(m)$ holds when $\mathrm{isCF12}(m)$ and, for all $u\in m$ and $v<12$, $\mathrm{baseAtt}\,v\,u$ implies $v\in\mathrm{outMask12}(m)$.
+\item $\mathrm{isStb12}(m)$ holds when $\mathrm{isCF12}(m)$ and $\mathrm{range12}(m)=4095$.
+\item $\mathrm{isSem12}(m)$ holds when $\mathrm{isAdm12}(m)$ and, for every $m_2<4096$, writing $\rho=\mathrm{range12}$,
+\begin{gather*}
+\neg\,\mathrm{isAdm12}(m_2)\ \vee\ \rho(m_2)\mathbin{\&}\rho(m)\neq\rho(m)\\
+\vee\ \rho(m_2)=\rho(m);
+\end{gather*}
+that is, no admissible $m_2$ has a range strictly containing that of $m$.
+\end{itemize}
+Statements:
+\begin{itemize}
+\item \nolinkurl{base12_irrefl_and_no_unattacked}:
+\[
+(\forall i<12,\ \neg\,\mathrm{baseAtt}\,i\,i)\ \wedge\ (\forall j<12\ \exists i<12,\ \mathrm{baseAtt}\,i\,j).
+\]
+\item \nolinkurl{base12_no_stable}: $\forall m<4096,\ \neg\,\mathrm{isStb12}(m)$.
+\item \nolinkurl{base12_sem_compact}: each of $7,66,132,257,544,1032,2064$ satisfies $\mathrm{isSem12}$, their bitwise OR is $4095$, and bit $0$ of $7$ is set (a trivial conjunct).
+\end{itemize}
+The theorems \nolinkurl{lift_irrefl} and \nolinkurl{lift_no_unattacked} in the same file concern padded frameworks on more arguments and are not used here.
+
+\subsection{Statements without a check of their own}\label{app:unchecked}
+
+\begin{itemize}
+\item \emph{Relation to the conjecture of~\cite{BDLSSW16}.} A stable-compact framework with at least one argument has a stable extension, and a framework with a stable extension has $\sem(F)=\stb(F)$ and $\stg(F)=\stb(F)$; hence $\Sigma^c_{\stb}\subseteq\Sigma^c_{\sem}\cap\Sigma^c_{\stg}$. Any counterexample $\mathcal S$ to $\Sigma^c_{\sem}\cap\Sigma^c_{\stg}=\Sigma^c_{\stb}$ therefore lies in $(\Sigma^c_{\sem}\cap\Sigma^c_{\stg})\setminus\Sigma^c_{\stb}$, and every compact semi-stable realization and every compact stage realization of $\mathcal S$ has no stable extension: otherwise its semi-stable (respectively stage) extensions would be its stable extensions and $\mathcal S\in\Sigma^c_{\stb}$. With the lower end 10, every compact semi-stable realization of such an $\mathcal S$ has at least 10 arguments. This hand argument has no machine check; the Lean theorem \nolinkurl{adm_implies_not_strict_below_stb} covers only the full range of semi-stable extensions once a stable extension exists.
+\item \emph{The lower end 10.} It is the result of~\cite{CJ26}, applied through the inclusion of semi-stable in admissible extensions; it is not re-proved in this archive.
+\item \emph{Further counts for $F_{12}$.} The search programs give $\sem(F_{12})=\prf(F_{12})$ and 21 stage extensions of $F_{12}$. Neither value is checked by a second program or by Lean, and no result of this paper uses them.
+\item \emph{Lemma~G, part 4(ii).} By hand, Proposition~\ref{prop:reduct} combined with Theorem~\ref{thm:gate}(3) gives, for a B-gate pair $(E,a)$ in $\sem(F)$ with $E\neq\emptyset$, that the restriction to $A\setminus\rng_F(E)$ contains $a$ and an attacker of $a$. The earlier form of this item added that the restriction contains at least three arguments and an odd cycle; the first of these is false when self-attacks are admitted. A framework on eight arguments, recorded in the archive with the enumeration that checks it, has $E=\{e_1,e_2\}$ semi-stable, $a$ sharing a semi-stable extension with $e_1$ and with $e_2$, restriction $\{a,x\}$ of two arguments, and no stable extension. The odd cycle in that example is the self-loop at $x$, so the second clause survives there but is not established in general. This step is not in the Lean file and is not used in this paper.
+\item \emph{$S_3$ under the encoding of Section~\ref{sec:Sk}.} $S_3$ is realizable by~\cite[Example~11]{BDLSSW16}; the counterexample loop did not find a realization within 55 seconds.
+\end{itemize}
+
+\subsection{Predictions recorded before each run}
+
+Each prediction was written to a file before the run it predicts; the prediction files are in the archive. The table gives the leading 12 hexadecimal digits of each file's SHA-256 digest. Rows marked $\dagger$ were written after earlier runs of the same session had been seen; the three files for the gate-pair searches carry no such mark in the record, and they were written in sequence, so the last of them may have been written after the first of them had been read; the row of the third file is marked $\dagger$ on that ground, and the hit it records for the score stalling at $n-3$ is the hit of a prediction made with part of the session already seen. A digest identifies the content of a file but not the time it was written, and the archive contains no external timestamp for these files. A hit on a prediction that a search finds nothing (marked $*$) records only that the search found nothing. In the gate-pair rows, $n$ is the number of arguments of the frameworks searched, and the score of a framework is the number of arguments covered by its semi-stable extensions, less 100 when it has a stable extension; the searches maximise it. The two negative controls are the three-argument directed cycle, which has no stable extension, one semi-stable extension and is not compact, and the two-argument framework with $a\leftrightarrow b$, which is stable and compact.
+
+\begin{center}
+\small
+\begin{tabular}{p{2.4cm}p{6.0cm}p{1.9cm}}
+\hline
+digest prefix & prediction & outcome\\
+\hline
+\texttt{4514537468bb} & a semi-stable-compact framework without stable extension on at most 15 arguments, by random search & missed\\
+ & none on 10 arguments, by local search & hit$^*$\\
+ & two negative controls & 2 of 2\\
+\texttt{df80870eae26}$^\dagger$ & $S_2$ has a compact semi-stable realization & missed\\
+ & $S_1$ has none & hit\\
+\texttt{a3aa211b3692}$^\dagger$ & a $\mathbb Z_3$-symmetric such framework on 12, 15 or 18 arguments & hit (12)\\
+ & the framework passes a recheck & hit\\
+\texttt{077dad82bbfb}$^\dagger$ & such a framework on 11 arguments & missed\\
+ & none on 10 arguments, by local search & hit$^*$\\
+\texttt{d9d550b9c737}, \texttt{7145237c7101}, \texttt{1ba4a0315272} & a framework on at most 18 arguments whose semi-stable extensions contain a B-gate pair (one prediction per file) & missed (each)\\
+ & in the third file: the search score stalls at $n-3$ & hit\\
+\texttt{948737659617}, \texttt{ca8b4415e7f0} & the $S_1$ formula is unsatisfiable; the $S_2$ formula is unsatisfiable; the $S_3$ formula is satisfiable (two files for one run) & hit; hit; undecided in 55\,s\\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}

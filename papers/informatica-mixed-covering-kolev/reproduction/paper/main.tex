@@ -1,0 +1,509 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 2mu\relax
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{A local two-edge proof for a mixed covering split, with Lean checks}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={mixed covering codes, Hamming balls, ternary packings, B2AGI, Transoperability}}
+\date{Version 1.0.3, 9 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24984676}{doi:10.5281/zenodo.24984676}\end{center}
+
+\begin{abstract}
+An earlier spanning-forest argument excluded the \(20+25\) split in a \(45\)-word radius-one covering of one binary and five ternary coordinates. We give a second proof using the local configurations of two edges of the conflict graph of the smaller half. For twenty centers the four cases bound the union by \(217\), \(216\), \(216\) or \(215\), respectively, below the \(218\) required for a covering at this split. We replay selected coordinate, graph and arithmetic steps in Lean~4. The packing input \(A_3(5,3)=18\) is also checked using a separately encoded SAT instance and a DRAT refutation. The two other size-\(45\) splits remain unresolved in this note.
+\end{abstract}
+
+\section{Introduction}
+
+In a radius-one covering code every word must differ from some codeword
+in at most one coordinate. In the football pool interpretation, a
+codeword is a ticket and the aim is to guarantee a ticket with at most
+one incorrect prediction. Write \(K(b,t)\) for the minimum size of such
+a code with \(b\) binary and \(t\) ternary coordinates. Emil Kolev's
+Table~1 \cite{Kolev2016} gives \(45\leq K(1,5)\leq54\) and
+\(60\leq K(3,4)\leq72\), and he observes that the exact value is already
+unknown for one binary and five ternary coordinates. K\'eri's radius-one table
+credits Bertolo, \"Osterg{\aa}rd and Weakley with the lower bound \(45\)
+and Lang, Quistorff and Schneider with the lower bound \(60\)
+\cite[pp.~1 and~3]{Keri}\cite{BOW}. Kolev obtains the upper bound \(54\)
+by adjoining one free binary and one free ternary coordinate to a
+nine-word ternary Hamming code \cite[discussion following Table~1]{Kolev2016}.
+
+The binary coordinate divides the \(486\) words into two halves of
+\(243\). A codeword covers eleven words in its own half and one in the
+other. If the smaller half contains \(20\) codewords and the larger
+contains \(25\), then counting with multiplicity gives \(20\cdot11+25=245\)
+incidences in the smaller half. Three repeated incidences suffice to
+rule out the split. For example, the radius-one ternary balls centered at
+\(00000\) and \(11000\) share \(10000\) and \(01000\), accounting for two
+repeated incidences.
+
+Kolev uses counts within fixed binary slices to prove \(K(2,4)=36\)
+\cite[Section~2]{Kolev1995}. His 2016 article also uses slice counts
+in the proof of Proposition~1 and gives a size-\(36\) construction with
+a non-Hamming slice in Proposition~2 \cite{Kolev2016}.
+Jung~\cite[\S3]{K15} previously excluded the \(20+25\) split by selecting a spanning forest of the conflict graph and counting at least two overlaps on each forest edge. The earlier method bounds the union of twenty balls by \(220-4=216\). Here the packing bound forces two edges, and we use their local configurations to obtain the case bounds in Table~\ref{tab:union}. That proof gives the same split exclusion with the weaker common bound \(217\) and explicitly accounts for ternary triple intersections. The contribution of this note is the local proof and the accompanying Lean checks. The splits \((21,24)\) and \((22,23)\) remain possible under these bounds. Section~2 bounds the union of twenty ternary balls, Section~3 checks the packing input \(A_3(5,3)=18\), and Section~4 explains what the two remaining splits would require. Appendix~\ref{app:verification} states the scope of the checks and gives runnable commands.
+
+\section{The union of twenty ternary balls}
+
+Write a mixed word as \((i,x)\), where \(i\in\{0,1\}\) and
+\(x\in\mathbb F_3^5\), with \(\mathbb F_3\) the field of three elements.
+The Hamming distance \(d\) counts the coordinates in which two words
+differ \cite[Section~1]{Kolev2016}. For \(x\in\mathbb F_3^5\), put
+\[
+B(x)=\{y\in\mathbb F_3^5:d(x,y)\leq1\}.
+\]
+For a mixed code \(C\) and \(i\in\{0,1\}\), put
+\(C_i=\{x:(i,x)\in C\}\) and \(c_i=|C_i|\). We label the halves so that
+\(c_0\leq c_1\).
+
+With \(25\) codewords across the split, the \(20\) balls in the smaller
+half would have to cover at least \(218\) points. We bound their union
+by grouping the balls around close pairs of centers. The two balls
+centered at \(00000\) and \(10000\), for instance, share \(00000\),
+\(10000\), and \(20000\), so they cover only \(19\) points between them.
+
+\begin{theorem}\label{thm:splits}
+For every \(20\)-element set \(S\subseteq\mathbb F_3^5\),
+\[
+\left|\bigcup_{x\in S}B(x)\right|\leq217.
+\]
+If \(C\) is a radius-one covering of \(\{0,1\}\times\mathbb F_3^5\)
+with at most \(45\) words, then \(c_0\geq20\). At total size \(45\),
+the only possible ordered splits \((c_0,c_1)\) are \((21,24)\) and
+\((22,23)\).
+\end{theorem}
+
+\begin{proof}
+We count coverage in the smaller half to obtain three candidate splits.
+The ternary packing bound then gives two close pairs in every set of
+twenty centers. Pair and triple intersections give a bound for each
+possible arrangement of those pairs.
+
+Each ball \(B(x)\) contains its center and two variants in each of
+the five coordinates, hence has size \(11\). A word \((1,x)\) covers
+just \((0,x)\) in the other half. A covering with \(c_0+c_1\leq45\)
+therefore satisfies
+\begin{align*}
+\mathbb F_3^5&=\left(\bigcup_{x\in C_0}B(x)\right)\cup C_1,\\
+243&\leq 11c_0+c_1\leq 10c_0+45.
+\end{align*}
+Thus \(c_0\geq20\). At \(c_0+c_1=45\), the ordering gives
+\(c_0\leq22\), leaving the arithmetic possibilities
+\[
+(20,25),\qquad (21,24),\qquad (22,23).
+\]
+
+For centers at distance one, a common point must agree with the centers
+in their four shared coordinates, and the remaining coordinate can take
+any of the three symbols. The intersection has size three. For centers
+at distance two, a common point agrees with the centers on their shared
+coordinates and takes one symbol from each center on the two differing
+coordinates. The intersection has size two. At distance at least three
+the triangle inequality gives disjoint balls.
+
+Three centers \(u,v,w\) at pairwise distance two have at most one common
+point. Suppose there are two distinct common points \(z,z'\). They
+are the two points of \(B(u)\cap B(v)\) and differ in precisely the
+coordinates where \(u\) and \(v\) differ. Applying the distance-two
+description to \(w\in B(z)\cap B(z')\), we find that \(w\) takes a
+symbol from \(z\) or \(z'\) in every coordinate, hence from \(u\) or \(v\).
+But then
+\[
+d(u,w)+d(v,w)=d(u,v)=2,
+\]
+whereas both terms on the left are two.
+
+Let \(A_3(n,\delta)\) denote the maximum size of a ternary code of
+length \(n\) in which distinct words have Hamming distance at least
+\(\delta\). Brouwer, H\"am\"al\"ainen, \"Osterg{\aa}rd and Sloane give
+\(A_3(5,3)=18\) \cite[Table~I]{BHOS}. On \(S\), join distinct centers
+at distance one or two. An independent set is a set of vertices
+with no edges between them, so in this graph it is a distance-three
+packing and has at most \(18\) vertices. With no edges, all \(20\)
+vertices would be independent. With one edge, deleting one endpoint
+would leave \(19\) independent vertices. There are at least two
+distinct edges.
+
+If a pair is at distance one, its two balls cover \(19\) points.
+Otherwise, all edges join centers at distance two. Two disjoint edges
+then give two groups of balls with union size \(20\) each. If two
+edges share an endpoint, the outer centers have distance at least three
+or distance two. In the former case the outer balls are disjoint, and
+each meets the middle ball in two points. The three balls cover
+\(33-2-2=29\) points. In the latter case all three pair intersections
+have size two, and inclusion--exclusion with the triple-intersection
+bound gives at most \(33-2-2-2+1=28\) points.
+Table~\ref{tab:union} adds at most eleven points per center outside
+the selected groups.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{.48\linewidth}r@{}}
+Selected configuration & Upper bound\\
+\hline
+One distance-one pair & \(19+18\cdot11=217\)\\
+Two disjoint distance-two edges & \(20+20+16\cdot11=216\)\\
+Two incident distance-two edges with disjoint outer balls
+  & \((33-2-2)+17\cdot11=216\)\\
+Three centers at pairwise distance two
+  & \((33-2-2-2+1)+17\cdot11=215\)
+\end{tabular}
+\caption{Upper bounds on the number of distinct points covered by twenty ternary balls.}
+\label{tab:union}
+\end{table}
+
+The largest bound is \(217\). Under the split \((20,25)\), the larger
+half can cover at most \(25\) further points in the smaller half.
+This gives at most \(217+25=242<243\) covered points in that half.
+\end{proof}
+
+\section{An eighteen-word ternary packing}
+
+The exact value \(18\) is the length-five, distance-three entry in
+Brouwer, H\"am\"al\"ainen, \"Osterg{\aa}rd and Sloane's Table~I
+\cite{BHOS}. In their mixed-code notation, \(N(b,t,\delta)\) is the
+maximum size with \(b\) binary coordinates, \(t\) ternary coordinates,
+and pairwise distance at least \(\delta\). Thus \(N(0,5,3)=A_3(5,3)\).
+Litjens's Table~1 gives semidefinite improvements for other parameters,
+including \(N(2,5,3)\leq65\) in place of the earlier upper bound \(66\)
+\cite{Litjens}.
+
+\begin{example}\label{ex:packing}
+The following \(18\) ternary words attain the published bound.
+\[
+\begin{array}{rrrrrr}
+00000&00112&01120&01211&02021&02202\\
+10121&10210&11001&11222&12012&12100\\
+20022&20201&21010&21102&22111&22220
+\end{array}
+\]
+The Python verifier checked all \(153\) unordered pairs for distance
+at least three. The pair \(00000,00112\) attains distance three.
+\end{example}
+
+\section{The two remaining splits at size forty-five}
+
+For \((21,24)\), the union of the \(21\) ternary balls in the smaller
+half must contain at least \(243-24=219\) points. For \((22,23)\), the
+corresponding requirement is \(243-23=220\). The argument based on two
+close pairs allows upper bounds of \(228\) and \(239\), respectively,
+by adding eleven points per extra center to the bounds in
+Table~\ref{tab:union}. Ruling out either split requires a stronger
+restriction on overlap or on how the other half covers the omitted
+points. A covering with at most \(53\) words would improve the upper
+bound for \(K(1,5)\). The exact values in the intervals
+\(45\leq K(1,5)\leq54\) and \(60\leq K(3,4)\leq72\) remain open here.
+
+\paragraph*{Acknowledgements.}
+We thank Emil Kolev for the bounds on \(K(1,5)\) in Table~1 of his
+2016 article, for the counting within binary slices in his proof of
+\(K(2,4)=36\), which our half-by-half count follows, and for the three
+ternary blocks of his Proposition~2, which give the size-\(36\) witness
+in Appendix~\ref{app:verification}. We thank Riccardo Bertolo, Patric
+R.~J. \"Osterg{\aa}rd and William D. Weakley for the lower bound
+\(K(1,5)\geq45\), A.~E. Brouwer, H.~O. H\"am\"al\"ainen, P.~R.~J.
+\"Osterg{\aa}rd and N.~J.~A. Sloane for the value \(18\) in their
+Table~I used in Section~3, and G.~K\'eri for the covering tables from
+which these attributions are read.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{K15}
+H.~C. Jung.
+A DRAT certificate for \(A_3(5,3)=18\) and exclusion of the \(20+25\) split in \(K(1,5)\).
+Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.24705569}{doi:10.5281/zenodo.24705569}.
+
+\bibitem{Kolev2016}
+E.~Kolev.
+Mixed binary/ternary covering codes.
+\emph{Bull. Hellenic Math. Soc.} \textbf{59} (2016), 83--90.
+\href{https://eigen-space.org/bhms/vol/59/59-83-90.pdf}{Full text}.
+
+\bibitem{Keri}
+G.~K\'eri.
+Tables for covering codes.
+\href{https://old.sztaki.hu/~keri/codes/mixed_tables.pdf}{Mixed ternary/binary tables},
+\href{https://old.sztaki.hu/~keri/codes/index.htm}{index and updates}.
+
+\bibitem{BOW}
+R.~Bertolo, P.~R.~J.~\"Osterg{\aa}rd, and W.~D.~Weakley.
+An updated table of binary/ternary mixed covering codes.
+\emph{J. Combin. Des.} \textbf{12} (2004), 157--176.
+\href{https://doi.org/10.1002/jcd.20008}{DOI 10.1002/jcd.20008}.
+
+\bibitem{Kolev1995}
+E.~Kolev.
+Mixed covering codes with two binary and four ternary coordinates.
+In \emph{Applied Algebra, Algebraic Algorithms and Error-Correcting Codes},
+Lecture Notes in Computer Science \textbf{948}, Springer, 1995, 312--322.
+\href{https://doi.org/10.1007/3-540-60114-7_23}{DOI 10.1007/3-540-60114-7\_23}.
+
+\bibitem{BHOS}
+A.~E.~Brouwer, H.~O.~H\"am\"al\"ainen, P.~R.~J.~\"Osterg{\aa}rd, and N.~J.~A.~Sloane.
+Bounds on mixed binary/ternary codes.
+\emph{IEEE Trans. Inform. Theory} \textbf{44} (1998), 140--161.
+\href{https://doi.org/10.1109/18.651001}{DOI 10.1109/18.651001}.
+
+\bibitem{Litjens}
+B.~Litjens.
+Semidefinite bounds for mixed binary/ternary codes.
+\emph{Discrete Math.} \textbf{341} (2018), 1740--1748.
+\href{https://doi.org/10.1016/j.disc.2018.03.013}{DOI 10.1016/j.disc.2018.03.013},
+\href{https://arxiv.org/abs/1606.06930v2}{arXiv:1606.06930v2}.
+
+\bibitem{Kolev1993}
+E.~Kolev.
+Codes over \(\mathrm{GF}(3)\) of length \(5\), \(27\) codewords, and covering radius \(1\).
+\emph{J. Combin. Des.} \textbf{1} (1993), 265--275.
+\href{https://doi.org/10.1002/jcd.3180010402}{DOI 10.1002/jcd.3180010402}.
+
+\bibitem{sinz}
+C.~Sinz.
+\newblock Towards an optimal CNF encoding of Boolean cardinality constraints.
+\newblock In \emph{CP 2005}, pp.~827--831, Springer, 2005.
+\newblock \href{https://doi.org/10.1007/11564751_73}{doi:10.1007/11564751\_73}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Lean declarations for the split exclusion}
+
+The Lean~4.35.0 kernel checked the declarations below in
+\nolinkurl{verification/MixedCoveringBounds.lean} using only
+\nolinkurl{Init}. The names are relative to the namespace
+\nolinkurl{MixedCoveringBounds}. The correspondence with the hand proof
+is given in \nolinkurl{proof_files/mapping_mixed_covering.md}.
+
+\begin{itemize}
+\item \nolinkurl{half_cut_c0_ge_20} used the coverage inequality
+  \(11c_0+c_1\geq243\) and the bound \(c_0+c_1\leq45\) to deduce
+  \(c_0\geq20\) for natural numbers \(c_0,c_1\).
+  \nolinkurl{half_cut_splits_45} gave the three arithmetic splits
+  under the coverage inequality, total size \(45\), and \(c_0\leq c_1\).
+\item \nolinkurl{allV5_length}, \nolinkurl{ballSize_zero},
+  \nolinkurl{inter_zero_e1}, and \nolinkurl{inter_zero_e12} counted the
+  space, the ball at zero, and the representative pair intersections.
+  \nolinkurl{inter_d1_agrees_elsewhere} and
+  \nolinkurl{inter_d2_confined} checked the universal coordinate
+  restrictions. \nolinkurl{ball_disjoint_of_dist_ge_3} and
+  \nolinkurl{triple_d2_unique_point} checked disjointness at distance
+  at least three and uniqueness of a common point for three centers
+  at pairwise distance two.
+\item \nolinkurl{two_conflict_edges_of_alpha_le_18} gave two distinct
+  edges in a symmetric loopless relation on \(20\) vertices under the
+  hypothesis that every \(19\)-element subset contains an edge.
+  \nolinkurl{two_edges_classify} gave the four alternatives used in
+  Table~\ref{tab:union}.
+\item \nolinkurl{union_cap_d1_20}, \nolinkurl{union_cap_2disj_20},
+  \nolinkurl{union_cap_path2_20}, and \nolinkurl{union_cap_tri2_20}
+  proved the four numerical bounds were less than \(218\).
+  \nolinkurl{split_20_25_shortfall} proved \(217+25<243\).
+\end{itemize}
+
+The hand proof supplies the mixed-space covering identity, the
+universal cardinality formulas for the nonempty ball intersections,
+the application of the published packing bound to the graph, and the
+finite-set counting that connects the geometric and numerical bounds.
+Translation carries every ternary ball to the ball at zero, and
+coordinate and symbol permutations carry every pair at distance one
+or two to its corresponding representative.
+
+From the directory containing \nolinkurl{SHA256SUMS}, run
+\begin{verbatim}
+lean -DwarningAsError=true \
+  verification/MixedCoveringBounds.lean
+\end{verbatim}
+Lean exits successfully and prints the requested axiom lists, with
+no occurrence of \nolinkurl{sorryAx}.
+
+\subsection{Covering witnesses and intersection counts}
+
+The program \nolinkurl{verification/verify_mixed_covering.py} checked
+Example~\ref{ex:packing} and the five coverings in
+\nolinkurl{witnesses/mixed_covering_witnesses.json}. It counted the
+words in each covering and tested every point in its ambient space.
+
+\begin{center}
+\small
+\begin{tabular}{@{}crrr@{}}
+\((b,t)\) & Codewords & Points tested & Uncovered\\
+\hline
+\((0,4)\) & \(9\)  & \(81\)  & \(0\)\\
+\((1,4)\) & \(18\) & \(162\) & \(0\)\\
+\((2,4)\) & \(36\) & \(324\) & \(0\)\\
+\((0,5)\) & \(27\) & \(243\) & \(0\)\\
+\((1,5)\) & \(54\) & \(486\) & \(0\)
+\end{tabular}
+\end{center}
+
+The sizes \(9,18,36,27\) reproduce the exact entries in Kolev's
+Table~1, and the size-\(54\) covering attains the upper bound given
+there. The lower bound \(K(2,4)\geq36\) comes from Kolev's 1995 chapter
+\cite[Section~2]{Kolev1995}. In Kolev's terminology, appending
+coordinates allows a copy of the perfect length-four ternary Hamming
+code in each slice, with the copies allowed to be equivalent codes
+under Hamming isometries. Its radius-one balls partition the
+length-four ternary space. Kolev's Proposition~1 gives the appended
+form for every optimal \((1,4)\) covering. His 2016 article also
+attributes the appended form of an optimal ternary length-five
+covering to his 1993 paper \cite[Table~1 and Section~2]{Kolev2016}
+\cite{Kolev1993}.
+
+The size-\(36\) witness uses the three blocks from Kolev's
+Proposition~2 \cite{Kolev2016}. Put
+\[
+A=\{000,111,222\},\qquad
+B=\{012,120,201\},\qquad
+D=\{021,210,102\}.
+\]
+Kolev denotes the third block by \(C\). An entry in the array gives
+the three suffixes to append to the binary pair in its row and the
+ternary symbol in its column.
+\[
+\begin{array}{c|ccc}
+   &0&1&2\\ \hline
+00 & A&B&B\\
+01 & D&D&A\\
+10 & B&A&D\\
+11 & B&A&D
+\end{array}
+\]
+The \(00\)-slice contains \(1012\) and \(2012\), at distance one.
+Each fixed binary slice of an appended Hamming code at these
+parameters has minimum distance three. The displayed witness
+therefore realizes the non-appended form of Proposition~2.
+
+With one center fixed at zero, the program tested \(10\) pairs at
+distance one, \(40\) pairs at distance two, and \(192\) pairs at distance
+at least three. It tested the \(260\) triples containing zero whose
+centers are pairwise at distance two, counting the other two centers
+as an unordered pair. Translation brings a chosen center to zero.
+The pair intersections had the stated sizes and every triple
+intersection had at most one point.
+
+\subsection{DRAT refutation and replay}
+
+Kissat with \nolinkurl{--plain} produced a DRAT refutation of
+\nolinkurl{certificates/a3_5_3_19.cnf}, a formula with \(54{,}451\)
+variables and \(114{,}510\) clauses. The archive of \cite{K15} uses a separate input with \(54{,}675\) variables and \(122{,}248\) clauses. Both inputs address the same packing decision. With the ternary words numbered
+lexicographically starting at one, the Python verifier checked that
+the formula contained all \(6{,}075\) clauses forbidding the selection
+of two words at distance one or two. It also checked the clause count
+and the unit clause selecting zero. Translation carries any nonempty
+packing to one containing zero.
+
+The refutation in \nolinkurl{certificates/a3_5_3_19.drat} was verified by
+\nolinkurl{drat-trim}. Its core used \(67{,}036\) of \(153{,}825\)
+lemmas and \(5{,}683{,}154\) resolution steps, with zero RAT lemmas in
+the core. The recorded solver time for this formula was \(3.916\)
+seconds, and the checker transcript gives \(2.669\) seconds. The
+replay command prints \nolinkurl{s VERIFIED}.
+\begin{verbatim}
+drat-trim certificates/a3_5_3_19.cnf \
+          certificates/a3_5_3_19.drat
+\end{verbatim}
+
+Run Python~3.9.6 or later with the standard library and
+\nolinkurl{drat-trim} on the executable search path.
+\begin{verbatim}
+python3 -I -B verification/verify_mixed_covering.py
+\end{verbatim}
+The verifier regenerates the entire CNF byte for byte, including
+all counter clauses, before passing the archived pair to the
+proof checker.
+The success line begins with \nolinkurl{VERIFIED_OK} and includes
+\nolinkurl{posctrl=5/5}, \nolinkurl{a3_18_dist>=3},
+\nolinkurl{cnf_exact=True}, \nolinkurl{drat_verified=True}, \nolinkurl{triple_d2=260},
+\nolinkurl{conflicts=6075}, and \nolinkurl{negctrl=4/4}.
+The four controls checked that deleting a word from the \(18\)-word
+covering left uncovered points, moving a packing word to a neighbor
+of another produced a pair at distance one, truncating the DRAT file
+caused proof verification to fail, and the split deficit was
+\(217+25-243=-1\).
+Kissat~4.0.4 is available for generating new proofs. The replay
+does not invoke a solver.
+
+\paragraph{Linking the refutation to the packing bound.}
+Index the 243 words lexicographically by $i=1,\ldots,243$.
+Variable $x_i$ selects word $i$. Ternary translation preserves
+distance and lets any nonempty packing include the all-zero
+word. The unit clause selects that word. A binary negative
+clause forbids each pair of words at distance at most two.
+
+To require at least 19 selected words, apply Sinz's sequential
+counter \cite[Sect.~2]{sinz} to the omitted-word bits $\neg x_i$
+with cap 224. Its bit $s_{ij}$, numbered $243+224(i-1)+j$, can be
+assigned true exactly when at least $j$ words among the first
+$i$ are omitted, for $i=1,\ldots,242$ and $j=1,\ldots,224$.
+This assignment satisfies the initialization and carry clauses.
+Each overflow clause is satisfied because even the full prefix
+of 243 words has at most 224 omissions. Thus every 19-word
+packing would extend to a satisfying assignment of the exact
+CNF replayed above. The verified refutation excludes it.
+
+\subsection{Unresolved splits}
+
+Kissat with \nolinkurl{--plain} returned \nolinkurl{s UNKNOWN} for
+\((21,24)\) and \((22,23)\) under a \(5\)-second limit. Each instance
+had \(11{,}376\) variables and \(22{,}706\) clauses. Each split still
+requires a covering witness or a proof of impossibility.
+
+\subsection{Archive digests}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24984676}{doi:10.5281/zenodo.24984676}) includes the files below.
+
+The file \nolinkurl{SHA256SUMS} gives their SHA-256 digests.
+
+\begin{itemize}
+\item \nolinkurl{certificates/a3_5_3_19.cnf}
+\item \nolinkurl{certificates/a3_5_3_19.drat}
+\item \nolinkurl{proof_files/mapping_mixed_covering.md}
+\item \nolinkurl{verification/MixedCoveringBounds.lean}
+\item \nolinkurl{verification/verify_mixed_covering.py}
+\item \nolinkurl{witnesses/mixed_covering_witnesses.json}
+\end{itemize}
+
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+
+\subsection{Sources for the split and packing bounds}
+
+The 2 December 2026 check for the \((20,25)\) exclusion covered
+Kolev's 2016 article, the binary-slice proof in his 1995 chapter,
+Jung's spanning-forest proof in \cite[\S3]{K15}, and the radius-one entries in K\'eri's mixed-code tables
+\cite{Kolev2016,Kolev1995,Keri}. K\'eri's table supplies the
+attribution of the lower bound \(45\). The abstract of Bertolo,
+\"Osterg{\aa}rd and Weakley describes a general radius-one lower
+bound. Whether their full argument restricts the split at equality
+for \(K(1,5)\) remains unchecked \cite{BOW}.
+
+For the packing bound, the sources were Table~I of Brouwer,
+H\"am\"al\"ainen, \"Osterg{\aa}rd and Sloane and Table~1 of Litjens.
+The former gives \(18\) and the latter lists no improvement for
+\(N(0,5,3)\) \cite{BHOS,Litjens}. The bibliographic record of Kolev's
+1993 paper identifies the \(27\)-word length-five covering problem,
+and the 2016 article cites its structural result. Whether the 1993
+paper itself proves the lower bound \(27\) remains unchecked
+\cite{Kolev1993,Kolev2016}.
+
+\end{document}

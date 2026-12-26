@@ -1,26 +1,44 @@
 # The weight distribution and syndrome decoding of the binary Golay code of length 23
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24888576](https://doi.org/10.5281/zenodo.24888576) · [Zenodo record](https://zenodo.org/records/24888576)
+[Version DOI: 10.5281/zenodo.24888576](https://doi.org/10.5281/zenodo.24888576) · [All versions: 10.5281/zenodo.24888575](https://doi.org/10.5281/zenodo.24888575) · [Zenodo record](https://zenodo.org/records/24888576) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** binary Golay code, perfect codes, weight distribution, syndrome decoding, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For M. J.
+For M. J. E. Golay's perfect binary [23,12,7] code, we verify orthogonality of an explicit generator and parity-check matrix pair, the weight distribution of all 4,096 codewords, and the bijection between error patterns of weight at most 3 and the 2,048 syndromes. The bijection gives exact decoding through weight 3, and minimum distance 7 forces the syndrome-table decoder to return a codeword at distance 7 from the transmitted word for every weight-4 error. An exact integer Python calculation checks the matrices, enumerates the weights and syndromes, and passes 776 recovery trials, 100 miscorrection trials, and three negative controls. Golay's original code attains the Hamming sphere-packing bound at radius 3. The calculation is a reproducible account of the classical length-23 code.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_binary-golay23-syndrome-decoding.pdf](Jung_2026_binary-golay23-syndrome-decoding.pdf) | 96,552 | `md5:473c20e9047a913818083022f1814ec3` | [Zenodo](https://zenodo.org/records/24888576/files/Jung_2026_binary-golay23-syndrome-decoding.pdf?download=1) |
+| binary-golay23-syndrome-decoding-1.0.0.zip | 102,210 | `md5:9138fa25107d09aaf247e6469d802f41` | [Zenodo](https://zenodo.org/records/24888576/files/binary-golay23-syndrome-decoding-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_binary-golay23-syndrome-decoding.pdf](https://zenodo.org/records/24888576/files/Jung_2026_binary-golay23-syndrome-decoding.pdf?download=1) | 96552 | `23bb145c5a199ef1d9964a3127c02157f8189c6ff2b86f513d87032c9a2bc380` |
-| [binary-golay23-syndrome-decoding-1.0.0.zip](https://zenodo.org/records/24888576/files/binary-golay23-syndrome-decoding-1.0.0.zip?download=1) | 102210 | `6589c6787eb5ec6e82219194b1a269c5f6626859f238a69ee0997d32ece4c411` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24888576](https://doi.org/10.5281/zenodo.24888576) |
+
+## Cite
+
+```bibtex
+@misc{jung24888575,
+  author = {Jung, Henry Chan},
+  title = {The weight distribution and syndrome decoding of the binary Golay code of length 23},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24888576}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,26 +1,46 @@
 # Quadratic coercivity and a positive-drift ray in a two-species switch network
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24792061](https://doi.org/10.5281/zenodo.24792061) · [Zenodo record](https://zenodo.org/records/24792061)
+[Version DOI: 10.5281/zenodo.24985190](https://doi.org/10.5281/zenodo.24985190) · [All versions: 10.5281/zenodo.24792060](https://doi.org/10.5281/zenodo.24792060) · [Zenodo record](https://zenodo.org/records/24985190) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** stochastic reaction networks, M-matrices, quadratic drift, exit times, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Motivated by the several-copy-number problem posed in Open Problem 1 of Peng, Deng and Zou, we consider a two-species quadratic switch with positive net clearance coeﬀicients d1 , d2 and positive cross-catalysis coeﬀicients b12 , b21 [1]. A positive weighting gives coercive quadratic dissipation when d1 d2 > b12 b21 , and both species have positive quadratic drift along an explicit ray when d1 d2 < b12 b21 .
+Motivated by the several-copy-number problem posed in Open Problem 1 of Peng, Deng and Zou, we consider a two-species quadratic switch with positive net clearance coefficients d_1,d_2 and positive cross-catalysis coefficients b_(12),b_(21). A positive weighting gives coercive quadratic dissipation when d_1d_2>b_(12)b_(21), and both species have positive quadratic drift along an explicit ray when d_1d_2
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_alchemica-multispecies-mmatrix-dichotomy.pdf](Jung_2026_alchemica-multispecies-mmatrix-dichotomy.pdf) | 96,578 | `md5:2c118afc0a9e0c75b7007a7e2ba56c46` | [Zenodo](https://zenodo.org/records/24985190/files/Jung_2026_alchemica-multispecies-mmatrix-dichotomy.pdf?download=1) |
+| alchemica-multispecies-mmatrix-dichotomy-1.0.1.zip | 105,694 | `md5:b4596b1316ac5f9e4595ee5bb3790552` | [Zenodo](https://zenodo.org/records/24985190/files/alchemica-multispecies-mmatrix-dichotomy-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_alchemica-multispecies-mmatrix-dichotomy.pdf](https://zenodo.org/records/24792061/files/Jung_2026_alchemica-multispecies-mmatrix-dichotomy.pdf?download=1) | 91987 | `20daeeb0fc1920f1557c41fa1823f7934803f2f2c84c34939420ac6378331ae9` |
-| [alchemica-multispecies-mmatrix-dichotomy-1.0.0.zip](https://zenodo.org/records/24792061/files/alchemica-multispecies-mmatrix-dichotomy-1.0.0.zip?download=1) | 101183 | `87cb7ca29b2b94ad3377192d0af64359f9b3408656d26901da0871e9476b2d90` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #ChemicalGraphTheory #Fullerenes
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985190](https://doi.org/10.5281/zenodo.24985190) |
+| 1.0.0 | 2026-12-04 | [10.5281/zenodo.24792061](https://doi.org/10.5281/zenodo.24792061) |
+
+## Cite
+
+```bibtex
+@misc{jung24792060,
+  author = {Jung, Henry Chan},
+  title = {Quadratic coercivity and a positive-drift ray in a two-species switch network},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985190}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

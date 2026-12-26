@@ -1,26 +1,46 @@
 # Covering Radius of a Body-Centred Lattice in a Diagonal Metric
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24869724](https://doi.org/10.5281/zenodo.24869724) · [Zenodo record](https://zenodo.org/records/24869724)
+[Version DOI: 10.5281/zenodo.24985549](https://doi.org/10.5281/zenodo.24985549) · [All versions: 10.5281/zenodo.24869722](https://doi.org/10.5281/zenodo.24869722) · [Zenodo record](https://zenodo.org/records/24985549) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** lattice covering, diagonal metrics, deep holes, subset sum, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For a body-centred lattice with a positive diagonal metric, we determine the squared covering radius and all folded deep holes by a weighted subset-sum calculation. Each candidate is a cube edge intersected by the equal-distance plane, and the optimal squared distance is one eighth of the total weight minus the smallest edge penalty.
+For a body-centred lattice with a positive diagonal metric, we determine the squared covering radius and all folded deep holes by a weighted subset-sum calculation. Each candidate is a cube edge intersected by the equal-distance plane, and the optimal squared distance is one eighth of the total weight minus the smallest edge penalty. Attaining the upper bound is weakly NP-complete for positive integer weights even if their ratio is restricted to any fixed value strictly greater than one. For positive integer weights given in binary, a pseudo-polynomial exact algorithm gives a fully polynomial approximation scheme for the squared radius. Exact rational replay checks 461 edge instances, 922 approximation instances and 209 partition reductions.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_weighted-body-centered-covering.pdf](Jung_2026_weighted-body-centered-covering.pdf) | 79,435 | `md5:e76460e5b468f055263a7f5b2b84f510` | [Zenodo](https://zenodo.org/records/24985549/files/Jung_2026_weighted-body-centered-covering.pdf?download=1) |
+| weighted-body-centered-covering-1.0.1.zip | 84,372 | `md5:20476ff5b3be61f5963818dc89ae8f75` | [Zenodo](https://zenodo.org/records/24985549/files/weighted-body-centered-covering-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_weighted-body-centered-covering.pdf](https://zenodo.org/records/24869724/files/Jung_2026_weighted-body-centered-covering.pdf?download=1) | 76345 | `8599e965996790afb657eb56ea2a45932bbe3f63517c73b0ccd26b01ffee4b5b` |
-| [weighted-body-centered-covering-1.0.0.zip](https://zenodo.org/records/24869724/files/weighted-body-centered-covering-1.0.0.zip?download=1) | 81059 | `cabf433f3db9c2caf347f36c964799d295642633218fa755f2e062cc3e289fe7` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985549](https://doi.org/10.5281/zenodo.24985549) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24869724](https://doi.org/10.5281/zenodo.24869724) |
+
+## Cite
+
+```bibtex
+@misc{jung24869722,
+  author = {Jung, Henry Chan},
+  title = {Covering Radius of a Body-Centred Lattice in a Diagonal Metric},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985549}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

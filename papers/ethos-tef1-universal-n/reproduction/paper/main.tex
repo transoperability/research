@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hyphens]{xurl}
+\setlength{\emergencystretch}{3em}
+\hbadness=10000\vbadness=10000
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{statement}{Statement}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+\title{TEF1 allocations of chores with few chores or monotone arrival costs}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Research note \quad December 2026}
+
+\hypersetup{pdfkeywords={temporal fair division, chores, envy-freeness up to one item, TEF1, Round-Robin, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079044}{\nolinkurl{doi:10.5281/zenodo.25079044}}\end{center}
+
+\begin{abstract}
+Nicholas Teh~\cite{Teh} showed that temporal envy-freeness up to one chore (TEF1) can fail: with three agents, nine chores arriving one by one suffice to make every allocation violate TEF1 at some moment. This note records three statements about where TEF1 still holds. The first says that for $n \ge 3$ agents and at most $n+3$ chores with strictly positive additive costs a TEF1 allocation always exists, given by a closed-form rule with six branches; any counterexample then needs at least $n+4$ chores. The second allows $n+t+1$ chores when $t \le n-1$ agents can each be matched to a distinct cheapest chore among the first $n$. The third says that plain Round-Robin is TEF1 when every agent's costs are monotone along the arrival order, in either direction, and that least-loaded greedy is TEF1 for identical costs. An exact integer test script in the archive runs 11{,}000 sampled instances against these rules and confirms by exhaustive search that the nine-chore instance has no TEF1 allocation. The three constructive arguments appear in Section~\ref{sec:proofs}.
+\end{abstract}
+
+\section{Introduction}
+
+In temporal fair division the items arrive in a fixed order and each must be given to an agent at once; fairness is asked of every prefix, not only of the final allocation. The model is set out in~\cite{TFD}. For chores the natural target is TEF1: at every moment, no agent should envy another by more than the cost of one chore in its own bundle. Teh~\cite{Teh} closed several gaps for chores, and among his results is a small instance with three agents and nine chores in which no sequence of choices keeps TEF1 at all times. That instance turns a guarantee into a counting question: how many chores must arrive before TEF1 can be forced to fail, and which cost patterns keep it alive for any number of chores?
+
+We give three constructive guarantees and test their implementations in exact arithmetic. Statement~\ref{st:n3} puts the threshold at no fewer than $n+4$ chores for every $n \ge 3$; for $n=3$ our earlier exact result already establishes the threshold of nine~\cite{Jung3}. The new bound applies to arbitrary $n$ and its substantive new range starts at four agents. Statements~\ref{st:match} and~\ref{st:mono} give conditions on the costs under which simple rules succeed. Section~\ref{sec:tests} says what the test script establishes, and Appendix~\ref{app:ver} says what supports each statement and what is still missing.
+
+\section{TEF1 along an arrival order}
+
+There are $n$ agents and $m$ chores, numbered $1,\dots,m$ in order of arrival. Agent $i$ has cost $c_{ik} > 0$ for chore $k$, and costs are additive: $c_i(S) = \sum_{k \in S} c_{ik}$. The arrival order and all costs are known in advance. A temporal allocation is an irrevocable sequence $a_1,\dots,a_m$ of agents; after $k$ arrivals agent $i$ holds $A_i^k = \{\ell \le k : a_\ell = i\}$.
+
+\begin{definition}
+The sequence is \emph{TEF1} if for every $k \le m$ and all agents $i \ne j$ with $A_i^k \ne \emptyset$,
+\[ c_i(A_i^k) - \max_{\ell \in A_i^k} c_{i\ell} \;\le\; c_i(A_j^k). \]
+\end{definition}
+
+The chores $1,\dots,n$ are the \emph{opening chores}. Because costs are positive, an agent holding two chores while another holds none already violates TEF1, so the opening chores go to distinct agents in any TEF1 sequence. The interesting decisions begin with chore $n+1$.
+
+\begin{example}\label{ex:rr}
+Take three agents and six chores with cost rows $(10,1,1,10,1,1)$, $(1,10,1,1,10,1)$, $(1,1,10,1,1,10)$. Round-Robin gives agent~1 chores $1$ and $4$. After chore~$4$, agent~1's bundle without its dearest chore still costs it $10$, while agent~2's bundle $\{2\}$ costs agent~1 only $1$. TEF1 fails. Agent~1's row rises and falls; Statement~\ref{st:mono} below says that this is the only way Round-Robin can fail.
+\end{example}
+
+\section{Three statements}
+
+The first statement covers every cost matrix once the number of chores is small. The rule behind it gives each agent one opening chore and assigns the three late chores according to how many distinct cheapest opening chores the agents have: three or more (one branch), exactly two (one branch, compared through the sums $c_{ck_1}+c_{c,n+1}$ and $c_{ck_2}+c_{c,n+2}$ of a third agent $c$), or one shared cheapest chore (four branches, split by whether some agent prefers that chore plus chore $n+1$ to its second cheapest opening chore, and by whether second choices coincide).
+
+\begin{statement}\label{st:n3}
+For every $n \ge 3$ and every strictly positive $n \times m$ cost matrix with $m \le n+3$, a TEF1 allocation exists and the six-branch rule computes one in $O(n^2)$ time, including the opening row minima. Hence any instance with no TEF1 allocation has at least $n+4$ chores.
+\end{statement}
+
+The second statement replaces the fixed budget of three late chores by one that grows with how far the agents' favourite opening chores can be spread out.
+
+\begin{statement}\label{st:match}
+Let $n \ge 2$ and $1 \le t \le n-1$, and suppose there are distinct agents $a_1,\dots,a_t$ and distinct opening chores $k_1,\dots,k_t$ with $k_s \in \arg\min_{k \le n} c_{a_s k}$ for each $s$. Then the $n \times (n+t+1)$ instance admits a TEF1 allocation, computable in $O(n^2+t\log(t+1))$ time given the matching. If all $n$ agents can be matched in this way, every $n \times 2n$ instance admits a TEF1 allocation.
+\end{statement}
+
+The third statement drops any bound on $m$ and restricts the shape of the costs instead.
+
+\begin{statement}\label{st:mono}
+Let $n, m \ge 1$ and $c_{ik} > 0$.
+\begin{enumerate}
+\item[(a)] If each agent's sequence $(c_{i1},\dots,c_{im})$ is non-increasing or non-decreasing, with the direction chosen separately for each agent, then Round-Robin $a_k = ((k-1) \bmod n)+1$ is TEF1.
+\item[(b)] If $c_{ik} = c_k$ for all $i$, then giving each chore $k$ to an agent minimising $c(A_i^{k-1})$ is TEF1.
+\end{enumerate}
+\end{statement}
+
+Part~(a) relates to the unimodal chore preferences for which~\cite{TFD} reports TEF1, and part~(b) to the agreement-after-scaling setting of~\cite{MM}, which contains identical costs. How far those results already contain Statement~\ref{st:mono} is discussed in Appendix~\ref{app:ver}; for Statements~\ref{st:n3} and~\ref{st:match} we have found no counterpart in~\cite{Teh,TFD,MM,SG}, and we make no claim of priority.
+
+\section{Constructive proofs}\label{sec:proofs}
+Write $d_i(S)=c_i(S)$ and $R_i(A^t)=c_i(A_i^t)-\max_{k\in A_i^t}c_{ik}$ for a nonempty bundle, and set $R_i(A^t)=0$ for an empty one. Only the recipient's comparisons can worsen when one chore arrives. The recipient's remainder at that arrival is no larger than its own total just before the arrival.
+\subsection{Few chores}
+For \(m \le n\), any assignment to distinct agents gives
+\(R_i(A^t) = 0\). Since deleting trailing chores preserves TEF1, it
+suffices to prove the theorem for \(m = n + 3\). For each agent
+\(i \in [n]\), fix a cheapest opening chore
+\(k^*(i) \in \arg\min_{k \in [n]} c_{ik}\), and let
+\(S = \{k^*(i) : i \in [n]\}\). In every branch below, unassigned agents
+and unassigned opening chores in \([n]\) are paired arbitrarily.
+
+\textbf{Branch 1 (\(|S| \ge 3\)).} Pick three distinct agents
+\(a_1, a_2, a_3\) with pairwise distinct cheapest opening chores
+\(k_1, k_2, k_3 \in [n]\). Assign opening chore \(k_s\) to \(a_s\)
+(\(s = 1, 2, 3\)), and assign chores \(n + 1, n + 2, n + 3\) to
+\(a_1, a_2, a_3\) respectively. At arrival \(n + s\),
+\(R_{a_s} \le c_{a_s, k_s} \le c_{a_s, k_\ell} \le d_{a_s}(A_\ell^{n+s})\)
+for every \(\ell \neq a_s\).
+
+\textbf{Branch 2 (\(|S| = 2\)).} Pick two distinct agents \(a_1, a_2\)
+with distinct cheapest opening chores \(k_1, k_2\), and pick any third
+agent \(c \notin \{a_1, a_2\}\). Relabeling \((k_1, a_1)\) and
+\((k_2, a_2)\) if necessary, assume \(c_{c, k_1} \le c_{c, k_2}\). Let
+\(k_3 \in \arg\min_{k \in [n] \setminus \{k_1, k_2\}} c_{c, k}\), and
+set \(X = c_{c, k_1} + c_{c, n+1}\) and \(Y = c_{c, k_2} + c_{c, n+2}\).
+- If \(X \ge c_{c, k_3}\) and \(Y \ge c_{c, k_3}\): assign
+\((k_1, a_1)\), \((k_2, a_2)\), \((k_3, c)\) in \([n]\), and
+\((n+1, a_1)\), \((n+2, a_2)\), \((n+3, c)\). Agents \(a_1, a_2\)
+receive their cheapest opening chores; at arrival \(n + 3\),
+\(R_c \le c_{c, k_3}\), which is at most \(X = d_c(A_{a_1})\), at most
+\(Y = d_c(A_{a_2})\), and at most \(c_{c, k_\ell}\) for all
+\(\ell \notin \{a_1, a_2, c\}\). - If \(X \le Y\) and
+\(X < c_{c, k_3}\): assign \((k_1, c)\) and \((k_2, a_2)\) in \([n]\),
+and \((n+1, c)\), \((n+2, a_2)\), \((n+3, c)\). At arrival \(n + 1\),
+\(c_{c, k_1} \le c_{c, k_2}\) and
+\(c_{c, k_1} < X < c_{c, k_3} \le c_{c, k_\ell}\), so \(c\) passes. At
+arrival \(n + 2\), \(a_2\) has its cheapest opening chore. At arrival
+\(n + 3\), \(R_c \le X \le Y = d_c(A_{a_2})\) and
+\(X < c_{c, k_3} \le c_{c, k_\ell}\). - Otherwise (\(Y < X\) and
+\(Y < c_{c, k_3}\)): assign \((k_1, a_1)\) and \((k_2, c)\) in \([n]\),
+and \((n+1, a_1)\), \((n+2, c)\), \((n+3, c)\). At arrival \(n + 1\),
+\(a_1\) has its cheapest opening chore. At arrival \(n + 2\),
+\(R_c \le c_{c, k_2} < Y < X = d_c(A_{a_1})\) and
+\(c_{c, k_2} < Y < c_{c, k_3} \le c_{c, k_\ell}\). At arrival \(n + 3\),
+\(R_c \le Y < X = d_c(A_{a_1})\) and
+\(Y < c_{c, k_3} \le c_{c, k_\ell}\).
+
+\textbf{Branch 3 (\(|S| = 1\), all agents share \(k_1\)).} For each
+\(i \in [n]\), let
+\(k_2(i) \in \arg\min_{k \in [n] \setminus \{k_1\}} c_{i, k}\). -
+\textbf{Subbranch 3a (some \(i \in [n]\) satisfies
+\(c_{i, k_1} + c_{i, n+1} \le c_{i, k_2(i)}\)):} Pick any \(j \neq i\).
+- If \(c_{j, k_1} + c_{j, n+1} + c_{j, n+2} \ge c_{j, k_2(j)}\): assign
+\((k_1, i)\) and \((k_2(j), j)\) in \([n]\), and \((n+1, i)\),
+\((n+2, i)\), \((n+3, j)\). Agent \(i\) passes at \(n + 1\)
+(\(R_i \le c_{i, k_1}\)) and at \(n + 2\)
+(\(R_i \le c_{i, k_1} + c_{i, n+1} \le c_{i, k_2(i)} \le c_{i, k_\ell}\)
+for all \(\ell \neq i\)). Agent \(j\) passes at \(n + 3\)
+(\(R_j \le c_{j, k_2(j)} \le d_j(A_i^{n+3})\) and
+\(c_{j, k_2(j)} \le c_{j, k_\ell}\) for all \(\ell \notin \{i, j\}\)). -
+If \(c_{j, k_1} + c_{j, n+1} + c_{j, n+2} < c_{j, k_2(j)}\): assign
+\((k_1, j)\) in \([n]\) and give ALL THREE chores
+\(n + 1, n + 2, n + 3\) to \(j\). Then at every arrival
+\(t \in \{n+1, n+2, n+3\}\),
+\(R_j(A^t) \le c_{j, k_1} + c_{j, n+1} + c_{j, n+2} < c_{j, k_2(j)} \le c_{j, k_\ell}\)
+for every \(\ell \neq j\). - \textbf{Subbranch 3b (every \(i \in [n]\)
+satisfies \(c_{i, k_1} + c_{i, n+1} > c_{i, k_2(i)}\), and two agents
+\(a, b \in \{1, 2, 3\}\) have \(k_2(a) \neq k_2(b)\)):} Let \(c\) be the
+third agent in \(\{1, 2, 3\}\). Assign \((k_1, c)\), \((k_2(a), a)\),
+\((k_2(b), b)\) in \([n]\), and \((n+1, c)\), \((n+2, a)\),
+\((n+3, b)\). Agent \(c\) has its cheapest opening chore; agent \(a\)
+passes at \(n + 2\) because
+\(R_a \le c_{a, k_2(a)} < c_{a, k_1} + c_{a, n+1} = d_a(A_c)\) and
+\(c_{a, k_2(a)} \le c_{a, k_\ell}\) for \(\ell \notin \{a, c\}\); agent
+\(b\) passes at \(n + 3\) because
+\(R_b \le c_{b, k_2(b)} < c_{b, k_1} + c_{b, n+1} = d_b(A_c)\) and
+\(c_{b, k_2(b)} \le c_{b, k_\ell} \le d_b(A_\ell)\) for
+\(\ell \notin \{b, c\}\). - \textbf{Subbranch 3c (every \(i \in [n]\)
+has \(c_{i, k_1} + c_{i, n+1} > c_{i, k_2(i)}\), and
+\(k_2(1) = k_2(2) = k_2(3) =: k_2\)):} Put \(c = 1\),
+\(k_3 \in \arg\min_{k \in [n] \setminus \{k_1, k_2\}} c_{1, k}\),
+\(X = c_{1, k_1} + c_{1, n+1}\), and \(Y = c_{1, k_2} + c_{1, n+2}\). -
+If \(X \ge c_{1, k_3}\) and \(Y \ge c_{1, k_3}\): assign \((k_1, 2)\),
+\((k_2, 3)\), \((k_3, 1)\) in \([n]\), and \((n+1, 2)\), \((n+2, 3)\),
+\((n+3, 1)\). Agent \(2\) has \(k_1\); agent \(3\) has \(k_2 = k_2(3)\)
+with \(c_{3, k_2} < c_{3, k_1} + c_{3, n+1} = d_3(A_2)\); agent \(1\)
+has \(R_1 \le c_{1, k_3} \le \min(X, Y, c_{1, k_\ell})\). - If
+\(X \le Y\) and \(X < c_{1, k_3}\): assign \((k_1, 1)\), \((k_2, 2)\) in
+\([n]\), and \((n+1, 1)\), \((n+2, 2)\), \((n+3, 1)\). Agent \(1\)
+passes at \(n + 1\) (\(k_1\) cheapest); agent \(2\) passes at \(n + 2\)
+(\(c_{2, k_2} < c_{2, k_1} + c_{2, n+1} = d_2(A_1)\)); agent \(1\)
+passes at \(n + 3\) (\(R_1 \le X \le Y = d_1(A_2)\) and
+\(X < c_{1, k_3} \le c_{1, k_\ell}\)). - Otherwise (\(Y < X\) and
+\(Y < c_{1, k_3}\)): assign \((k_1, 2)\), \((k_2, 1)\) in \([n]\), and
+\((n+1, 2)\), \((n+2, 1)\), \((n+3, 1)\). Agent \(2\) passes at
+\(n + 1\); agent \(1\) passes at \(n + 2\)
+(\(c_{1, k_2} < X = d_1(A_2)\) and \(c_{1, k_2} \le c_{1, k_\ell}\)) and
+at \(n + 3\) (\(R_1 \le Y < X = d_1(A_2)\) and
+\(Y < c_{1, k_3} \le c_{1, k_\ell}\)).
+
+Every branch produces a valid TEF1 allocation after at most \(O(n^2)\)
+arithmetic operations including the opening scans. \(\square\)
+
+\subsection{A matching of cheapest chores}
+For \(t = n\), assign \((k_s, a_s)\) in \([n]\) and give chore \(n + s\)
+to \(a_s\) for \(s = 1, \dots, n\); each agent \(a_s\) has
+\(R_{a_s} \le c_{a_s, k_s} \le c_{a_s, k_\ell} \le d_{a_s}(A_\ell)\).
+
+Now suppose \(1 \le t \le n - 1\). Pick any remaining agent
+\(d \notin \{a_1, \dots, a_t\}\). Sort the matched pairs so that
+\[c_{d, k_1} \;\le\; c_{d, k_2} \;\le\; \dots \;\le\; c_{d, k_t},\] and
+let
+\(k_{t+1} \in \arg\min_{k \in [n] \setminus \{k_1, \dots, k_t\}} c_{d, k}\).
+For each \(s \in [t]\), define \(X_s = c_{d, k_s} + c_{d, n+s}\). -
+\textbf{Case 1 (\(\min_{1 \le s \le t} X_s \ge c_{d, k_{t+1}}\)):}
+Assign \((k_s, a_s)\) for \(s \in [t]\) and \((k_{t+1}, d)\) in \([n]\)
+(filling the rest arbitrarily), then assign \((n+s, a_s)\) for
+\(s \in [t]\) and \((n+t+1, d)\). Each \(a_s\) holds its cheapest
+opening chore, and at arrival \(n + t + 1\),
+\(R_d \le c_{d, k_{t+1}} \le X_s = d_d(A_{a_s})\) for all \(s \in [t]\)
+and \(c_{d, k_{t+1}} \le c_{d, k_\ell}\) for all
+\(\ell \notin \{a_1, \dots, a_t, d\}\). - \textbf{Case 2
+(\(\min_{1 \le s \le t} X_s < c_{d, k_{t+1}}\)):} Choose
+\(r^* \in \arg\min_{1 \le s \le t} X_s\). Assign \((k_{r^*}, d)\) and
+\((k_s, a_s)\) for \(s \in [t] \setminus \{r^*\}\) in \([n]\) (filling
+the rest arbitrarily), then assign \((n+r^*, d)\), \((n+s, a_s)\) for
+\(s \neq r^*\), and \((n+t+1, d)\). - Each \(a_s\) (\(s \neq r^*\))
+receives its cheapest opening chore \(k_s\) and passes at \(n + s\). -
+At arrival \(n + r^*\), \(R_d \le c_{d, k_{r^*}}\): against any
+\(s < r^*\), \(a_s\) already holds \(\{k_s, n+s\}\) and
+\(c_{d, k_{r^*}} < X_{r^*} \le X_s = d_d(A_{a_s})\); against any
+\(s > r^*\), \(a_s\) holds \(k_s\) and \(c_{d, k_{r^*}} \le c_{d, k_s}\)
+by the sorting order; against any
+\(\ell \notin \{a_1, \dots, a_t, d\}\),
+\(c_{d, k_{r^*}} < X_{r^*} < c_{d, k_{t+1}} \le c_{d, k_\ell}\). - At
+arrival \(n + t + 1\),
+\(R_d \le c_{d, k_{r^*}} + c_{d, n+r^*} = X_{r^*} \le X_s = d_d(A_{a_s})\)
+for every \(s \neq r^*\), and
+\(X_{r^*} < c_{d, k_{t+1}} \le c_{d, k_\ell}\) for every
+\(\ell \notin \{a_1, \dots, a_t, d\}\). \(\square\)
+
+\subsection{Monotone and identical costs}
+\textbf{(1)} Fix any agent \(i \in [n]\) and any arrival
+\(t = (r - 1)n + i\) (\(r \ge 1\)) at which agent \(i\) receives its
+\(r\)-th chore under Round-Robin. If \(r = 1\), \(R_i(A^t) = 0\).
+Suppose \(r \ge 2\), so \(A_i^t = \{i, n+i, \dots, (r-1)n+i\}\). Fix any
+\(j \neq i\): - \emph{If \(i\)'s costs are non-increasing:} Disregarding
+\(i\)'s largest chore \(i\) gives
+\(R_i(A^t) = \sum_{s=1}^{r-1} c_{i, sn + i}\). Every other agent
+\(j \neq i\) already holds at least the \(r - 1\) chores
+\(j, n+j, \dots, (r-2)n+j\). For every \(s \in \{1, \dots, r-1\}\), we
+have \((s-1)n + j < sn + i\) (since \(j - i < n\)), hence
+\(c_{i, (s-1)n + j} \ge c_{i, sn + i}\). Summing over
+\(s = 1, \dots, r - 1\) gives \(R_i(A^t) \le d_i(A_j^t)\). - \emph{If
+\(i\)'s costs are non-decreasing:} Disregarding \(i\)'s largest chore
+\((r-1)n + i\) gives \(R_i(A^t) = \sum_{s=0}^{r-2} c_{i, sn + i}\). - If
+\(j < i\), agent \(j\) already holds \(r\) chores
+\(\{j, n+j, \dots, (r-1)n+j\}\), and for every
+\(s \in \{0, \dots, r-2\}\), \(sn + i < (s+1)n + j\), so
+\(c_{i, sn+i} \le c_{i, (s+1)n+j}\). Summing over
+\(s = 0, \dots, r - 2\) gives
+\(R_i(A^t) \le \sum_{s=0}^{r-2} c_{i, (s+1)n+j} < d_i(A_j^t)\). - If
+\(j > i\), agent \(j\) holds \(r - 1\) chores
+\(\{j, n+j, \dots, (r-2)n+j\}\), and for every
+\(s \in \{0, \dots, r-2\}\), \(sn + i < sn + j\), so
+\(c_{i, sn+i} \le c_{i, sn+j}\). Summing gives
+\(R_i(A^t) \le d_i(A_j^t)\).
+
+Because agent \(i\)'s TEF1 inequalities depend only on row \(i\), agents
+with non-increasing and non-decreasing arrival costs coexist freely
+under plain Round-Robin.
+
+\textbf{(2)} At arrival \(k\), let
+\(i = a_k \in \arg\min_{\ell \in [n]} d(A_\ell^{k-1})\). Since
+\(\max_{r \in A_i^k} c_r \ge c_k\), we have
+\(R_i(A^k) = d(A_i^{k-1}) + c_k - \max_{r \in A_i^k} c_r \le d(A_i^{k-1}) \le d(A_j^{k-1}) = d(A_j^k)\)
+for all \(j \neq i\). \(\square\)
+
+\section{What the tests show}\label{sec:tests}
+
+The script in the archive works in exact integer arithmetic and checks TEF1 at every prefix of every sequence it produces. It runs the six-branch rule on $6{,}000$ instances with $n \in \{3,4,5,6,8,10\}$ and $m = n+3$, drawn so that all ten leaf cases of the rule occur; the rule of Statement~\ref{st:match} on $2{,}500$ instances with $4 \le n \le 8$ and $1 \le t \le n-1$, and $500$ more with $m = 2n$; and the rules of Statement~\ref{st:mono} on $1{,}000$ instances each, with $m \in \{n, n+3, 2n, 3n\}$. Every sequence is TEF1. Three negative controls confirm that the checker detects failures: Example~\ref{ex:rr}; a $3 \times 6$ instance on which the two-favourite branch fails if its ordering step is dropped; and the nine-chore instance of~\cite{Teh}, where an exhaustive search over all $3^9 = 19{,}683$ sequences finds no TEF1 allocation.
+
+These tests sample the statements; they do not prove them. They do show that the rules as written contain no error on small, adversarially shaped inputs.
+
+\section{Open questions}
+
+For four or more agents the exact threshold for TEF1 nonexistence remains open. It would also be useful to characterize when opening assignments can exploit a larger matching without precomputing the remaining cost comparisons.
+
+\paragraph{Acknowledgements.} We thank Nicholas Teh for~\cite{Teh}, whose nine-chore instance with three agents posed the threshold question studied here and serves as the reference case in our tests.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Jung3} H.~C.~Jung, \emph{Nine chores are necessary for TEF1 nonexistence and unbounded approximation with three agents}, Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.24704658}{doi:10.5281/zenodo.24704658}.
+\bibitem{Teh} N.~Teh, \emph{Closing Gaps in Temporal Fair Division for Chores}, arXiv:\href{https://arxiv.org/abs/2611.25892}{2611.25892}, 2026.
+\bibitem{TFD} \emph{Temporal Fair Division of Indivisible Items}, arXiv:\href{https://arxiv.org/abs/2410.14593}{2410.14593}, 2024.
+\bibitem{MM} \emph{Temporal Fair Division of Indivisible Mixed Manna: Tractable Settings}, arXiv:\href{https://arxiv.org/abs/2608.20033}{2608.20033}, 2026.
+\bibitem{SG} \emph{Temporal Fair Division: Simultaneous Guarantees for Goods and Chores}, arXiv:\href{https://arxiv.org/abs/2611.23782}{2611.23782}, 2026.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:ver}
+
+\paragraph{Reproduction}
+Check the archive with \texttt{shasum -a 256 -c SHA256SUMS}. Run the accompanying program in Python 3.9 or newer, using \texttt{python3 -I -B verification/verify.py} from the unpacked archive root.
+
+\paragraph{Computations without an independent check.}
+\begin{itemize}
+\item The proofs of the three statements are given in Section~\ref{sec:proofs} in ordinary mathematics.
+\item Statement~\ref{st:match} is tested only with the matching $a_s = k_s = s$, and its case $t = n$ only for the sequence giving agent $i$ chores $i$ and $n+i$.
+\item All running times count exact arithmetic operations and include scanning the opening cost rows.
+\item The $3 \times 9$ cost matrix in the script was not compared against the full text of~\cite{Teh}.
+\end{itemize}
+
+\paragraph{Literature.} The comparison with~\cite{Teh,TFD,MM,SG} rests on their abstracts; their full texts have not yet been compared with this note. The abstract of~\cite{TFD} reports TEF1 for unimodal chore preferences; whether its notion of unimodality and its algorithm cover agents whose costs are monotone in opposite directions, as in Statement~\ref{st:mono}(a), is not settled. The abstract of~\cite{MM} gives an existence guarantee under agreement after scaling, which covers identical costs; whether its rule reduces to least-loaded greedy, as in Statement~\ref{st:mono}(b), is not settled. None of the four abstracts states the $n+3$ bound or a condition in terms of cheapest opening chores.
+
+\end{document}

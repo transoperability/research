@@ -119,6 +119,9 @@ typedef struct {
     int n_total;
     int n_ge2;
     int n_le1;
+    uint64_t surv_keys[16];
+    int surv_v[16];
+    int n_surv;
     uint64_t h;
 } SkelEnum;
 
@@ -139,7 +142,16 @@ static void gen_skels_rec(SkelEnum *E, int pos, int start_idx) {
         int lp = 0;
         for (int i = 0; i < E->e_cnt; ++i) if (edges[i].a == edges[i].b) lp++;
         E->n_total++;
-        if (lp >= 2) E->n_ge2++; else E->n_le1++;
+        if (lp >= 2) {
+            E->n_ge2++;
+        } else {
+            E->n_le1++;
+            if (E->n_surv < 16) {
+                E->surv_v[E->n_surv] = E->v_cnt;
+                E->surv_keys[E->n_surv] = key;
+                E->n_surv++;
+            }
+        }
         E->h = fnv_mix(E->h, (uint64_t)(E->v_cnt * 17 + lp));
         return;
     }
@@ -520,6 +532,32 @@ int main(int argc, char **argv) {
     if (E.n_total != 15 || E.n_ge2 != 7 || E.n_le1 != 8) {
         printf("FAIL: CHECK1_SKELS %d %d %d\n", E.n_total, E.n_ge2, E.n_le1);
         return 1;
+    }
+    {
+        int matched[16];
+        memset(matched, 0, sizeof(matched));
+        int ok_set = (E.n_surv == 8);
+        for (int s = 0; s < 8 && ok_set; ++s) {
+            Pair se[6];
+            for (int i = 0; i < SKELS[s].e; ++i) {
+                se[i].a = SKELS[s].u[i];
+                se[i].b = SKELS[s].w[i];
+            }
+            uint64_t skey = canon_multi_key(SKELS[s].v, se, SKELS[s].e);
+            int found_idx = -1;
+            for (int j = 0; j < E.n_surv; ++j) {
+                if (!matched[j] && E.surv_v[j] == SKELS[s].v && E.surv_keys[j] == skey) {
+                    found_idx = j;
+                    break;
+                }
+            }
+            if (found_idx < 0) ok_set = 0;
+            else matched[found_idx] = 1;
+        }
+        if (!ok_set) {
+            printf("FAIL: CHECK1_SKEL_SET_MISMATCH\n");
+            return 1;
+        }
     }
 
     /* CHECK 2: Theorem 1 disjointness grid */

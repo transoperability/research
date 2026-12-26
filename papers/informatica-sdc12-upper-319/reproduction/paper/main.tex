@@ -1,0 +1,450 @@
+\documentclass[10pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{6.8in}
+\setlength{\textheight}{9.7in}
+\setlength{\oddsidemargin}{-0.15in}
+\setlength{\evensidemargin}{-0.15in}
+\setlength{\topmargin}{-0.7in}
+\setlength{\columnsep}{0.25in}
+\setlength{\emergencystretch}{2em}
+\urlstyle{tt}
+
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\/\do\.\do\-}
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\@title\par}
+    \medskip
+    {\large\begin{tabular}[t]{c}\@author\end{tabular}\par}
+    \smallskip
+    {\small\@date\par}
+    {\small Research note\par}
+  \end{center}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{An upper bound of 319 for binary single-deletion-correcting codes of length 12}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.5, 8 December 2026}
+\hypersetup{pdfkeywords={deletion-correcting codes, Varshamov--Tenengolts codes, weight profiles, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24974418}{\nolinkurl{doi:10.5281/zenodo.24974418}}\end{center}
+
+\begin{abstract}
+We prove \(A_2(12,1)\leq319\) for binary codes correcting one
+deletion, improving the upper bound \(320\) of No
+\cite[\S3.2]{no}. We reduce a hypothetical \(320\)-word code to
+a code containing both constant words. Exact certificates exclude
+twelve orbits under reversal and complementation and reduce the
+weight counts to one remaining profile. A split by deletion fees
+then excludes that profile. The accompanying Python verifier
+replays the case reductions and their integer certificates without
+an optimization solver. A separate exact-rational implementation
+checks the bounds in all \(79\) outer-module leaf certificates.
+Lean~4 checks the arithmetic cover of \(33{,}856\) ordered profiles
+under the weight caps. The zero-syndrome Varshamov--Tenengolts code
+has \(316\) words at length \(12\). The existence of a \(317\)-word
+code remains open.
+\end{abstract}
+
+\small
+\section{Introduction}
+
+A deletion is the error in which a symbol is lost and the receiver is not told where. Deleting the first symbol of \(010\) and the second symbol of \(110\) both leave \(10\), so a receiver who sees \(10\) cannot tell which of the two words was sent. A code that corrects one deletion must therefore choose its words so that no two of them can be shortened to the same word. In 1965 Varshamov and Tenengolts defined binary codes by a single congruence on the weighted sum of positions, to correct asymmetric errors \cite{vt}. A year later Levenshtein showed that the same codes correct one deletion or one insertion \cite{lev}. These codes are still the basis of single-deletion correction, and whether any code is larger than theirs is still not known.
+
+Sloane collected what was known in 2002 and conjectured that the zero-syndrome Varshamov--Tenengolts code is the largest single-deletion-correcting code at every length \cite[Conjecture~2.6]{sloane}. The exact maximum is known only for short lengths. The most recent case is length \(11\), where Nakasho, Hagiwara, Anderson and Nation proved that \(172\) words cannot be exceeded \cite{nakasho}. At length \(12\) the zero-syndrome code has \(316\) words, and the best upper bound was No's \(320\), obtained by adding integrality conditions to a linear programming relaxation \cite[\S3.2]{no}. Weindel and Heckel's recent table records the same gap, \(316\) to \(320\) \cite[Table~1]{wh}.
+
+This note narrows the gap by one: no single-deletion-correcting code of length \(12\) has \(320\) words, so \(A_2(12,1)\leq 319\). We first show that such a code may be assumed to contain both constant words, and then exclude its possible weight profiles one by one with exact certificates that a reader can replay without an optimization solver. Section~\ref{sec:vt316} describes the \(316\)-word code, Section~\ref{sec:excl320} excludes \(320\) words, and Appendix~\ref{app:verification} gives the replay. Whether a \(317\)-word code exists, the case that would decide Sloane's conjecture at length \(12\), remains open.
+
+\section{Definitions and earlier bounds}
+
+For a binary word \(x\), let \(D_1(x)\) be the set of words obtained
+by deleting one coordinate. A binary code of length \(n\) corrects
+one deletion if the sets \(D_1(x)\) of its codewords are pairwise
+disjoint. Write \(A_2(n,1)\) for the largest size of such a code
+\cite[Definition~1.1]{sloane}.
+
+The general bound of Kulkarni and Kiyavash gives \(372\) at length
+\(12\) \cite{kk}. No's linear programming relaxation gives \(321\),
+and imposing integrality on \(15\) variables lowers the bound to
+\(320\) \cite[\S3.2]{no}. The construction below gives the lower bound \(316\). Table~\ref{tab:history} collects the bounds at length \(12\).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llcc}
+Year & Source & Lower & Upper\\\hline
+1965--66 & Varshamov--Tenengolts code, one-deletion correction by Levenshtein \cite{vt,lev} & \(316\) & \\
+2002 & Sloane's conjecture: the zero-syndrome code is optimal \cite{sloane} & & \\
+2013 & Kulkarni--Kiyavash general bound \cite{kk} & & \(372\)\\
+2019 & No, linear programming relaxation \cite{no} & & \(321\)\\
+2019 & No, with integrality on \(15\) variables \cite[\S3.2]{no} & & \(320\)\\
+2026 & Weindel--Heckel, Table~1 \cite{wh} & \(316\) & \(320\)\\
+2026 & This note & \(316\) & \(319\)\\
+\end{tabular}
+\caption{Bounds on \(A_2(12,1)\). At length \(11\) the exact value \(172\) is known \cite{nakasho}.}\label{tab:history}
+\end{table}
+
+\section{The 316-word zero-syndrome class}\label{sec:vt316}
+
+For a binary word \(x=(x_1,\ldots,x_{12})\), the code
+\[
+ \mathrm{VT}_0(12)=
+ \left\{x\in\{0,1\}^{12} :
+       \sum_{i=1}^{12} i x_i\equiv 0\pmod{13}\right\}
+\]
+uses positions counted from the left. For \(b\in\{0,1\}\),
+write \(b^j\) for the word of \(j\) copies of \(b\). The word
+\(0^{12}\) belongs to the class and has the single deletion output
+\(0^{11}\). In general, different deletions within one word can
+give the same output. A collision between two codewords is what
+prevents decoding.
+
+\begin{example}
+The explicit code \(\mathrm{VT}_0(12)\) has \(316\) words. The
+enumeration and deletion test in Appendix~\ref{app:verification}
+check that its deletion sets partition \(\{0,1\}^{11}\).
+Thus \(A_2(12,1)\geq316\).
+\end{example}
+
+Varshamov's cardinality formula also gives
+\((2^{12}+12)/13=316\)
+\cite[Corollary~2.3(i) and Remark~2.4]{sloane}. Every output is
+already used, so adding a word to this class creates a collision.
+A larger code would have to use a different packing. Excluding
+\(317\) words would settle Sloane's conjecture at length \(12\),
+since every larger code contains a \(317\)-word subcode.
+
+\section{Excluding a code of size 320}\label{sec:excl320}
+
+\begin{theorem}\label{thm:upper}
+Every binary single-deletion-correcting code of length \(12\)
+has at most \(319\) words.
+\end{theorem}
+
+\begin{proof}
+If a code has at least \(320\) words, retain \(320\).
+Insert \(0^{12}\) if necessary, replacing the unique word whose
+deletion set contains \(0^{11}\) when there is one, and removing
+any nonconstant word otherwise. The same operation inserts
+\(1^{12}\) while preserving \(0^{12}\). The code remains
+deletion-correcting and its size is unchanged.
+
+The certificate replay excludes twelve word orbits in succession.
+Each exclusion uses only the earlier exclusions, as well as the
+restriction to codes containing the two constant words. The weight
+caps and ordered profile cover of Appendix~\ref{app:verification}
+give four cases. After complementation if needed, the mixed-profile
+and global certificates exclude all profiles except
+\((n_2,n_{10};n_3,n_9)=(7,7;15,15)\).
+
+In that profile the low-weight side and the complemented high-weight
+side each have fee \(20\), \(21\) or \(22\). The fee-\(22\) certificates
+exclude either side with that fee. The remaining fee pairs
+\((20,20),(20,21),(21,21)\) are excluded by exact certificates for
+their local cases. Complementation exchanges the two fees, so
+\((21,20)\) is excluded as well. The case checks and the integer
+inequality used to bound each leaf are specified in
+Appendix~\ref{app:verification}. Thus no code of size \(320\)
+exists.
+\end{proof}
+
+\paragraph*{Acknowledgements.}
+We thank N.~J.~A. Sloane for the survey and the optimality conjecture that frame this note; Albert No for the integer programming bound of \(320\) at length \(12\), which this note improves by one; and K.~Nakasho, M.~Hagiwara, A.~Anderson and J.~B. Nation for settling length \(11\), which showed how far exact methods could reach.
+
+\begingroup
+\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+
+\bibitem{sloane}
+N.~J.~A. Sloane, On single-deletion-correcting codes,
+\emph{Codes and Designs}, de Gruyter, 2002, 273--291.
+\href{https://arxiv.org/abs/math/0207197}{arXiv:math/0207197}.
+
+\bibitem{vt}
+R.~R. Varshamov and G.~M. Tenengolts, Code correcting single
+asymmetric errors, \emph{Avtomatika i Telemekhanika} \textbf{26}
+(1965), 288--292.
+
+\bibitem{lev}
+V.~I. Levenshtein, Binary codes capable of correcting deletions,
+insertions, and reversals, \emph{Soviet Phys.\ Dokl.} \textbf{10}
+(1966), 707--710.
+
+\bibitem{kk}
+A.~A. Kulkarni and N.~Kiyavash, Nonasymptotic upper bounds for
+deletion correcting codes, \emph{IEEE Trans.\ Inform.\ Theory}
+\textbf{59} (2013), 5115--5130.
+\href{https://doi.org/10.1109/TIT.2013.2257917}{DOI}.
+
+\bibitem{no}
+A.~No, Nonasymptotic upper bounds on binary single deletion codes
+via mixed integer linear programming, \emph{Entropy} \textbf{21}
+(2019), 1202. \href{https://doi.org/10.3390/e21121202}{DOI}.
+
+\bibitem{nakasho}
+K.~Nakasho, M.~Hagiwara, A.~Anderson, and J.~B.~Nation,
+The tight upper bound for the size of single deletion error
+correcting codes of length 11, \emph{Proc.\ ISITA} (2024), 389--394.
+\href{https://doi.org/10.23919/ISITA60732.2024.10858234}{DOI}.
+
+\bibitem{wh}
+F.~Weindel and R.~Heckel, LLM-guided search for deletion-correcting
+codes, \emph{Trans.\ Mach.\ Learn.\ Res.} (2026).
+\href{https://arxiv.org/abs/2504.00613}{arXiv:2504.00613}.
+
+\end{thebibliography}
+\endgroup
+
+\appendix
+\twocolumn[\section{Verification record}\label{app:verification}]
+\footnotesize
+\raggedbottom
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+
+\paragraph*{Syndrome enumeration.}
+The archive
+\path{informatica-sdc12-upper-319-1.0.3.zip}
+is attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24974418}{\nolinkurl{doi:10.5281/zenodo.24974418}}).
+Its \path{SHA256SUMS} gives the SHA-256 values of
+\path{witnesses/vt0_12.txt},
+\path{verification/verify_vt0_lower.py},
+\path{verification/VT319OuterCover.lean},
+\path{verification/VT12_WEIGHT_CAP_REPLAY_v1.1.zip},
+\path{verification/VT12_WEIGHT_CAP_REPLAY_v1.2.zip},
+\texttt{verification/check\_fee\_profiles\_independent.py},
+and \path{certificates/VT320_UPPER_319_FULL.zip}.
+From the extracted ZIP, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verification/verify_vt0_lower.py
+\end{verbatim}
+The Python command keeps assertions enabled. The checker
+enumerated the \(4{,}096\) length-\(12\) words, checked the
+syndrome-class size and deletion disjointness, and printed
+\texttt{VT\_0(12) PASS: 316 codewords, 2048 distinct covered
+deletion outputs}.
+
+\paragraph*{Constant words and the weight caps.}
+Take a \(320\)-word subcode of any code of size at least \(320\).
+If \(0^{12}\) is absent and \(0^{11}\) has a parent, replace that
+unique parent by \(0^{12}\). If \(0^{11}\) is unused, replace a
+nonconstant word by \(0^{12}\). Apply the same argument to insert
+\(1^{12}\). The parent of \(1^{11}\) cannot be \(0^{12}\), and
+a nonconstant word is available if \(1^{11}\) is unused.
+
+Let \(n_j\) count codewords of weight \(j\), where weight is the
+number of ones. The new checker builds the disjointness relation by deleting
+each bit of each length-\(12\) word. Among the \(66\) weight-two
+words, it finds \(324\) compatible sets of size eight and no
+set of size nine.
+
+The output prices \(q(y)\) for binary words \(y\) of length
+\(11\) are as follows. Every weight-two output has price one,
+increased to two if its ones are adjacent. There are five
+additional outputs of price one, namely the integers
+\(7\cdot2^i\) for \(i=0,2,4,6,8\) in binary. All other prices
+are zero. The total price is \(55+10+5=70\).
+For a word \(x\), its fee is
+\(f(x)=\sum_{y\in D_1(x)}q(y)\), with each output counted once.
+Disjoint deletion outputs imply a total fee at most \(70\).
+
+Enumerating the \(k\)-word weight-two sets gives minimum fees
+\(F_k\) as below. Every weight-three word has fee at least
+three, checked directly over all \(220\) words. Thus
+\(n_3\le\lfloor(70-F_k)/3\rfloor\). At \(k=8\) the checker
+also rules out an extension by fourteen weight-three words,
+using the same budget recursion as for the fee families.
+\[
+\setlength{\arraycolsep}{2pt}
+\begin{array}{c|rrrrrrrrr}
+ k   &0&1&2&3&4&5&6&7&8\\ \hline
+ F_k &0&1&4&7&10&13&16&20&25\\
+ u_k &23&23&22&21&20&19&18&16&13
+\end{array}
+\]
+Complementation yields the same bounds for the corresponding
+upper-weight layers.
+
+\paragraph*{Coverage of the weight profiles.}
+Write \((a,b;c,d)=(n_2,n_{10};n_3,n_9)\). Bit complementation
+commutes with deletion and exchanges the profile with
+\((b,a;d,c)\). The split uses this symmetry to order the outer
+pair. For example, \((8,7;13,15)\) becomes \((7,8;15,13)\)
+and fits the third row.
+\[
+\setlength{\arraycolsep}{3pt}
+\begin{array}{@{}ll@{}}
+(a,b)\text{ condition}&(c,d)\text{ condition}\\ \hline
+\min(a,b)\leq6 & \text{Any}\\
+(8,8) & \text{Any}\\
+(7,8) &
+  \begin{aligned}[t]
+  &c=16\ \lor\ d\leq12\\
+  &{}\lor\ (c\leq15\ \land\ d=13)
+  \end{aligned}\\
+(7,7) &
+  \begin{aligned}[t]
+  &c=16\ \lor\ d=16\\
+  &{}\lor\ \min(c,d)\leq14\\
+  &{}\lor\ (c=15\ \land\ d=15)
+  \end{aligned}
+\end{array}
+\]
+
+\begin{theorem}
+There are \(33{,}856\) integer profiles with
+\(0\leq a,b\leq8\), \(0\leq c\leq u_a\), and
+\(0\leq d\leq u_b\). Each satisfies a row in at least one
+orientation.
+\end{theorem}
+
+\begin{proof}
+The count is
+\(\bigl(\sum_{k=0}^{8}(u_k+1)\bigr)^2=184^2=33{,}856\).
+If both outer counts exceed six, exchange the sides when needed
+to arrange \(a\leq b\). The pair \((8,8)\) satisfies the second
+row. For \((7,8)\), the caps give \(c\leq16\) and \(d\leq13\).
+If \(c\ne16\) and \(d>12\), then \(c\leq15\) and \(d=13\).
+For \((7,7)\), both inner counts are at most \(16\). If neither
+equals \(16\) and their minimum exceeds \(14\), both equal \(15\).
+A profile with either outer count at most six satisfies the first
+row.
+\end{proof}
+
+The count and coverage are checked by the Lean~4.35 kernel in
+\path{VT319OuterCover.lean}, in \path{outer_count},
+\path{outer_cover}, and \path{outer_profile_covered}.
+\begin{verbatim}
+lean -DwarningAsError=true \
+  verification/VT319OuterCover.lean
+\end{verbatim}
+The expected exit status is zero. The first two declarations have
+empty axiom lists. The quantified coverage uses \texttt{propext}
+and \texttt{Quot.sound} and takes the caps as hypotheses.
+
+\paragraph*{Independent state enumeration at the last profile.}
+For the profile \((7,7;15,15)\), let \(F\) be the fee of the
+seven weight-two words on one side. On the upper side use
+their complements. The budget gives \(20\le F\le25\). After
+choosing a compatible set of weight-two words, the search
+keeps the unused positive-price outputs and eligible
+weight-three words. It starts with \(15\) slots and excess
+budget \(25-F\). For a chosen unused output \(y\), a valid
+completion either selects a single eligible parent \(x\)
+of \(y\) or leaves \(y\) unused. The parent branch removes
+all incompatible words, marks all its priced outputs as
+used, and charges \(f(x)-3\). The unused branch excludes
+all its parents and charges \(q(y)\). These cases are
+disjoint. After either branch the remaining output price
+equals three times the remaining slots plus the remaining
+excess budget. A branch with insufficient candidates or
+negative excess budget cannot complete. Thus the recursion
+counts each compatible completion once.
+
+\[
+\begin{array}{c|rrrrrr}
+ F&20&21&22&23&24&25\\\hline
+ \text{states}&144384&43186&782&0&0&0
+\end{array}
+\]
+Run the independent script from the unpacked archive with Python 3.10 or newer:
+\begin{verbatim}
+python3 -I -B \
+  verification/check_fee_profiles_independent.py
+\end{verbatim}
+It regenerates both layers and prints
+\nolinkurl{INDEPENDENT_VT319_LOCAL_PASS}, the cap list and
+the six state counts. The table applies separately to each
+side.
+
+\paragraph*{Replaying the upper-bound certificates.}
+The verifier in \nolinkurl{certificates/VT320_UPPER_319_FULL.zip}
+replays the twelve orbit exclusions, the global reductions, and
+the four fee modules. Use
+\nolinkurl{verification/replay_sdc12_companion.py} from the
+extracted release ZIP with Python~3.10 or newer.
+\begin{verbatim}
+python3 -u -S -B \
+  verification/replay_sdc12_companion.py
+\end{verbatim}
+This checks the archive digests and runs the six components in order
+with assertions enabled. The final line reports that a code of size
+\(320\) is impossible. The transcript is
+\nolinkurl{certificates/sdc12_companion_replay.log}.
+The earlier weight-cap archives record the preceding cap and
+local-state checks.
+
+At a terminal certificate, let \(F_1\) be the word variables
+fixed to one, let \(J\) be the unfixed variables, and write
+the adjusted row bound as
+\(b_i'=b_i-\sum_{j\in F_1}a_{ij}\).
+With positive integer scale \(Q\), nonnegative integer row
+multipliers \(p_i\), and \(A_j=\sum_i p_i a_{ij}\),
+\[
+ Q\sum_j t_jx_j
+ \le Q\sum_{j\in F_1}t_j
+ +\sum_i p_i b_i'
+ +\sum_{j\in J}\max\{0,Qt_j-A_j\}.
+\]
+Here \(t_j=1\) for word variables and \(t_j=0\) for
+auxiliaries. The last term uses \(0\le x_j\le1\).
+An upper numerator strictly less than \(320Q\) excludes
+that terminal case under its row hypotheses. The companion
+reports \(319{,}996{,}245{,}445/10^9\) for fee \(22\).
+A second independent implementation,
+\nolinkurl{verification/audit_sdc12_independent.py}, regenerates
+the deletion sets and compatible packings. It computes the
+maximum compatible weight-three extension for all \(324\)
+eight-word weight-two packings and obtains \(u_8=13\).
+It reproduces the nine caps, the \(33{,}856\) outer count
+tuples and the six local fee-family counts above.
+With Python 3.10 or newer, run
+\begin{verbatim}
+python3 -I -B verification/audit_sdc12_independent.py
+\end{verbatim}
+The success marker is \nolinkurl{SDC12_INDEPENDENT_AUDIT_PASS}.
+The archive's \texttt{SHA256SUMS} identifies the source.
+A separate implementation in
+\nolinkurl{certificates/audit_sdc12_global_three_independent.py}
+checks seven positional caps, \(48\) profile and odd certificates,
+and \(189{,}048\) rows in \(79\) outer-module leaf certificates.
+It obtains the largest of these rational bounds as
+\(39{,}999{,}888{,}291/125{,}000{,}000<320\).
+Run the script with Python~3.10 or newer; its expected output is in
+\nolinkurl{certificates/sdc12_independent_audit.log}.
+This calculation checks the rows and dual bounds under their stated
+hypotheses. The preceding companion replay checks the sequential
+orbit exclusions and the case assignments that establish those
+hypotheses. The pin covers for the last three fee pairs can also be
+checked with \nolinkurl{certificates/check_sdc12_fee_cover.py};
+\nolinkurl{certificates/sdc12_fee_cover.log} includes a negative check
+in which removing a leaf leaves an uncovered assignment.
+Lean checks the profile cover under supplied caps.
+
+\paragraph*{Length-\(12\) comparisons.}
+No's Section~3.2 gives an integer programming upper bound of
+\(320\) \cite{no}. Weindel and Heckel's Table~1 gives the
+length-\(12\) upper bound \(320\) and a \(316\)-word
+single-deletion code. Nakasho et al. determine the maximum
+\(172\) at length \(11\) \cite{wh,nakasho}.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

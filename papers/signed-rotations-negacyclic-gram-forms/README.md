@@ -1,26 +1,44 @@
 # Signed rotations and Gram forms over negacyclic rings
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24983172](https://doi.org/10.5281/zenodo.24983172) · [Zenodo record](https://zenodo.org/records/24983172)
+[Version DOI: 10.5281/zenodo.24983172](https://doi.org/10.5281/zenodo.24983172) · [All versions: 10.5281/zenodo.24983171](https://doi.org/10.5281/zenodo.24983171) · [Zenodo record](https://zenodo.org/records/24983172) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** negacyclic rings, lattice Gram forms, signed rotations, norm-one units, unimodular matrices, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Over the integral negacyclic ring in any positive degree, the elements whose product with their involution is one are precisely the signed powers of the generator. These elements preserve the Gram form of any ring-linear map in coeﬀicient coordinates.
+Over the integral negacyclic ring in any positive degree, the elements whose product with their involution is one are precisely the signed powers of the generator. These elements preserve the Gram form of any ring-linear map in coefficient coordinates. A family of three-shear products gives determinant-one Gram forms. Independent integer computations verify the basis determinants, Gram determinants and every signed rotation in degrees eight, sixteen and thirty-two.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_signed-rotations-negacyclic-gram-forms.pdf](Jung_2026_signed-rotations-negacyclic-gram-forms.pdf) | 66,060 | `md5:f7b1ebdd7e4eda109e58a0a4a38192d8` | [Zenodo](https://zenodo.org/records/24983172/files/Jung_2026_signed-rotations-negacyclic-gram-forms.pdf?download=1) |
+| signed-rotations-negacyclic-gram-forms-1.0.0.zip | 69,018 | `md5:7466cc19e9b1d03ae4397d4d5c5ea994` | [Zenodo](https://zenodo.org/records/24983172/files/signed-rotations-negacyclic-gram-forms-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_signed-rotations-negacyclic-gram-forms.pdf](https://zenodo.org/records/24983172/files/Jung_2026_signed-rotations-negacyclic-gram-forms.pdf?download=1) | 66060 | `6849f7e2db49a16f4722c05ed4ec3babda3220e53e6927403cdfe0d4c40a7bf9` |
-| [signed-rotations-negacyclic-gram-forms-1.0.0.zip](https://zenodo.org/records/24983172/files/signed-rotations-negacyclic-gram-forms-1.0.0.zip?download=1) | 69018 | `5841ff149330e9ef3e3faea10e32bdffd332ca075e0f7d071afadc1d580697cc` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24983172](https://doi.org/10.5281/zenodo.24983172) |
+
+## Cite
+
+```bibtex
+@misc{jung24983171,
+  author = {Jung, Henry Chan},
+  title = {Signed rotations and Gram forms over negacyclic rings},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24983172}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

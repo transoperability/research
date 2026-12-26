@@ -1,7 +1,7 @@
-# An Omega(n / eps^{2/3}) Lower Bound for Distributed Estimation of Set-Disjointness (v1.0.0)
+# An Omega(n / eps^{2/3}) Lower Bound for Distributed Estimation of Set-Disjointness (v1.0.1)
 
 Author: Henry Chan Jung (B2AGI · TRANSOPERABILITY, ORCID 0009-0007-6512-3326)
-Status: Preprint (Version 1.0.0)
+Status: Preprint (Version 1.0.1)
 
 ## Overview
 - Target problem: Gopalan, Meka, Raghavendra, Singhal, and Wigderson, *The communication complexity of distributed estimation*, arXiv:2511.21015v2 (FOCS 2026), Section 1.4 bullet 1 (PDF p. 11 / printed p. 9).
@@ -25,4 +25,4 @@ Status: Preprint (Version 1.0.0)
   python3 verification/check_independent_distributed_estimation.py
   ```
 
-Paper and reproduction archive: https://doi.org/10.5281/zenodo.25595179
+Paper and reproduction archive: https://doi.org/10.5281/zenodo.25652172

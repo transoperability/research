@@ -1,0 +1,215 @@
+\documentclass[10pt]{article}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{7in}
+\setlength{\textheight}{9.8in}
+\setlength{\oddsidemargin}{-0.25in}
+\setlength{\evensidemargin}{-0.25in}
+\setlength{\topmargin}{-0.65in}
+\setlength{\emergencystretch}{2em}
+
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{AES MixColumns branch numbers and finite XOR exclusion margins\\[3pt]
+  {\large Research note}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 8 December 2026)}
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={AES MixColumns branch numbers and finite XOR exclusion margins},pdfkeywords={AES, MixColumns, binary branch number, XOR circuits, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24985662}{\nolinkurl{doi:10.5281/zenodo.24985662}}\end{center}
+
+\begin{abstract}
+Wang, Zhao, Liu and Sun's Theorem~3 gives a \(60\)-gate XOR lower bound for AES MixColumns \cite{wang}. Its binary matrix and transpose both have branch number \(6\), as do the corresponding circulants over \(\mathbb F_{2^3}\) and \(\mathbb F_{2^4}\). Both branch numbers are \(4\) over \(\mathbb F_{2^2}\). Enumeration by input weight checks these values. At parameter \(5\), the threshold \(s+1=6\) set by these branch numbers, Python scans in binary dimensions \(12,16,20,32\) stop at lengths \(25,33,41,65\), respectively. Eight endpoint pairs of Wang et al.'s Table~II are checked separately, over \(s=5,\dots,8\). A Lean~4 evaluation also checks every nonnegative length through \(65\) in dimension \(32\). Whether the binary branch hypotheses suffice for circuit exclusion in these dimensions remains open, as does the exact AES gate count.
+\end{abstract}
+
+\small
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+
+\section{Introduction}
+
+A lower bound on the number of two-input XOR gates that a linear map needs must hold for every circuit, however cleverly partial sums are reused, and that is what makes such bounds hard to prove. Jianhua Wang, Chunhuan Zhao, Zhen Liu and Siwei Sun found a way to prove them for block-MDS matrices. They write the defining equations of a shortest circuit as a linear system, set the auxiliary values to zero, and count how the input and output coordinates must fall into classes. For four blocks of eight bits their Theorem~3 gives \(60\) gates, which applies to AES MixColumns. For five to eight blocks their Section~VII and Appendix~A refine the count class by class, and Table~II lists, for each number of blocks and block size, the first circuit length that the refined count cannot exclude \cite{wang}.
+
+The MDS property enters that count through weight inequalities on blocks (their Lemma~1), and the refined recurrence is written in terms of the binary dimension, the product of the number of blocks and the block size. Two questions follow. How do the MixColumns circulant and its transpose behave when weight is measured in bits rather than bytes, over the fields of order \(4\), \(8\), \(16\) and \(256\)? And what does the refined recurrence give when the binary dimension is set free and the block threshold \(6\) at five blocks is read as a bit-level branch number?
+
+Both binary branch numbers are \(6\) over the fields of order \(8\), \(16\) and \(256\), and \(4\) over the field of order \(4\). With five blocks and the dimension set free, the margin of the recurrence is positive at every length below \(25\), \(33\), \(41\) and \(65\) in dimensions \(12\), \(16\), \(20\) and \(32\), respectively, and is first nonpositive at those lengths. The value \(41\) in dimension \(20\) is the entry of Table~II for five blocks of four bits. These are margins of a recurrence, not circuit bounds: whether the bit-level branch numbers suffice to turn them into exclusions remains open, as does the exact gate count of AES MixColumns. Section~\ref{sec:circ} gives the branch numbers and a fourteen-gate circuit over the field of order \(4\), Section~\ref{sec:margins} the recurrence and its margins, and the appendix the replay and the scope of the Lean evaluation.
+
+\section{The four-block bound and the binary circulants}\label{sec:circ}
+
+Theorem~3 of Wang et al.\ treats AES MixColumns through its four-by-four block-MDS representation with eight-bit blocks \cite{wang}. Each XOR gate adds two available bits over \(\mathbb F_2\), and its output can be reused. For positive integers \(s,k\), an \(s\times s\) array of \(k\times k\) binary blocks is block-MDS if each nonzero input and its image have at least \(s+1\) nonzero blocks between them. Wang et al.\ write \(f(s,k)\) for the minimum gate count over such matrices and their circuits, with \(f(s,k)=+\infty\) for an empty class. They give
+\[
+ f(s,k)\ge \left\lceil\frac{9s^2k}{4(s+1)}\right\rceil
+ \quad(s\ge5),\qquad
+ f(4,k)\ge \left\lceil\frac{36k+8}{5}\right\rceil
+ \quad(k\ge4).
+\]
+The second inequality gives \(31\) at \(k=4\).
+
+Let \(A\) be the binary matrix of \(\operatorname{circ}(2,3,1,1)\) over \(\mathbb F_{2^m}\), with dimension \(n=4m\) and rows of field entries given by successive right shifts of \((2,3,1,1)\). In the polynomial basis, \(2\) and \(3\) denote \(t\) and \(t+1\). Bits are ordered from the constant coefficient upwards. The moduli, written from leading to constant coefficient, are \texttt{111}, \texttt{1011}, \texttt{10011} and \texttt{100011011} for \(m=2,3,4,8\), respectively. For an invertible binary matrix \(B\) of dimension \(n\), let
+\[
+ D(B)=\min_{0\ne x\in\mathbb F_2^n}
+       \bigl(\operatorname{wt}(x)+\operatorname{wt}(Bx)\bigr),
+\]
+where \(\operatorname{wt}\) counts nonzero bits. The unit input at the constant coefficient of the initial AES byte maps to hexadecimal bytes \texttt{02}, \texttt{01}, \texttt{01}, \texttt{03}. The input and output together have bit weight \(6\) and byte weight \(5\).
+
+The byte-weight example attains the threshold, and the lower bound comes from the same matrix over \(\mathbb F_{2^8}\). All sixty-nine nonempty square minors of \(\operatorname{circ}(2,3,1,1)\) are nonzero modulo \texttt{0x11B}. Suppose a nonzero input supported on \(r\) bytes produced \(r\) zero output bytes. The \(r\times r\) submatrix indexed by the support and by those zero positions would carry a nonzero input vector into the zero vector, contradicting invertibility of that minor. An input and its image therefore share at least \(5\) nonzero bytes, which is the block-MDS premise at \(s=4\), \(k=8\); Theorem~3 then gives \(\lceil 296/5\rceil=60\).
+
+\begin{example}
+The rank and support enumeration in Appendix~\ref{sec:verification} checks
+\(D(A)=D(A^{\mathsf T})=4\) at \(m=2\) and
+\(D(A)=D(A^{\mathsf T})=6\) at \(m=3,4,8\), where \(A^{\mathsf T}\) is the binary transpose.
+\end{example}
+
+The program constructs the matrices in the stated bases and checks rank \(n\). For each matrix and its transpose, it visits supports in order of input weight. At the next weight \(w\), invertibility gives a combined weight of at least \(w+1\), so the search stops once that floor reaches the minimum already attained.
+
+Over \(\mathbb F_4\) the same matrix in the stated bit order is realized by fourteen XOR gates with no fan-out. Numbering inputs \(0\) to \(7\), gates \(8\) to \(21\) XOR the pairs \((3,6)\), \((4,8)\), \((1,9)\), \((2,10)\), \((5,10)\), \((7,11)\), \((6,13)\), \((0,14)\), \((12,15)\), \((3,15)\), \((5,17)\), \((4,18)\), \((13,19)\), \((11,18)\), and the outputs are read at indices \((11,19,20,14,16,12,17,21)\). The map is binary linear, so agreement on the eight unit inputs fixes it everywhere; all eight rows of the matrix agree.
+
+\section{Finite margins with independent binary dimension}\label{sec:margins}
+
+We write \(\Delta_{s,n}(c)\) for the implemented margin at nonnegative integer length \(c\). We replace \(sk\) by \(n\) in the objective, domain and recurrences of Section~VII and Appendix~A of Wang et al.\ \cite{wang} and take \(n\) as an independent positive integer. In their block-MDS setting, positivity rules out \(c\) as the length of a shortest representation. We call a candidate retained when its margin is nonpositive and the test leaves its status unresolved. The parameter is fixed at \(s=5\), the only value that satisfies both constraints at once: the closed form (40) starts at \(s=5\), while the block-MDS premise needs \(s+1\) nonzero blocks, and \(s+1=6\) is exactly the binary branch number of \(A\) and \(A^{\mathsf T}\). Positivity of \(\Delta_{5,n}\) is what the proposed transfer would convert into circuit exclusion; the transfer itself is left open below.
+
+The variables entering the domain are the number \(d\) of deficient columns, its split \(d_{\mathrm I},d_{\mathrm{II}},d_{\mathrm{III}},d_{\mathrm C}\) among the four classes, the shift count \(t\), the residual free budget \(M\), the pinned budget \(E\), the number \(n_F\) of free classes, the number \(N_P\) of pinned classes, and the flag count \(b\) spent on free classes. The objective charges the flags and the free classes and credits the pinned ones, so each candidate is a trade between spending flags early and leaving classes pinned.
+
+In the implementation all domain variables are integers. The outer minimum ranges over the following choices, with any interval whose lower endpoint exceeds its upper endpoint treated as empty:
+\[
+\begin{aligned}
+ \max(0,c-2n)\le d&\le
+ \min\left(c-n,\ c-2n+\left\lfloor\frac{2n}{s+1}\right\rfloor,\
+             \left\lfloor\frac{(s+1)c-(2s+1)n}{s}\right\rfloor\right),\\
+ d_{\mathrm I}+d_{\mathrm{II}}+d_{\mathrm{III}}+d_{\mathrm C}&=d,
+ \qquad d_{\mathrm I},d_{\mathrm{II}},d_{\mathrm{III}},d_{\mathrm C}\ge0,
+ \qquad 0\le t\le c-n,\\
+ M&=2n-c+d\ge0,\qquad E=n+t-d_{\mathrm{III}}-d_{\mathrm{II}}\ge d_{\mathrm C},\\
+ (s+1)M\le n_F&\le\min(2n-E,c-n-t+M),\qquad n_F=0\ \text{if }M=0,\qquad
+ N_P=2n-n_F-E .
+\end{aligned}
+\]
+The objective at each choice is
+\[
+ 2(s+2)t+8n_F+4d_{\mathrm{II}}
+ +\min_{0\le b\le d_{\mathrm I}}\bigl(U_F(n_F,M,b)+U_P(N_P,d_{\mathrm C},d_{\mathrm I}-b)\bigr)
+ -2(8-s)n-(4s+6)d_{\mathrm{III}}-(6s+4)d_{\mathrm{II}}-(7s-3)d_{\mathrm C}.
+\]
+An empty minimum has value \(+\infty\). In the following gains, \(z_+=\max(z,0)\) and \(g(\ell)\) is \(0\) for \(\ell=0\), \(2s\) for odd \(\ell\), and \(2(s-1)\) for positive even \(\ell\). The calculation uses the four-fold gain inside the class gains (71) and (73), in the \(s\ge5\) range of (40), with no separate domain constraint from (40). Define
+\[
+\begin{gathered}
+ F(\ell)=\max\!\left(0,4(s+1)(\ell-1)-4\left\lfloor\ell^2/4\right\rfloor-2s\ell,g(\ell)\right),
+ \qquad \tau=8a-4s+4+(3s+1)\rho,\\
+ h(a)=
+ \begin{cases}g(a)&a\le2,\\0&a>2,\end{cases}
+ \qquad
+ P(a,\rho,\epsilon)=
+ \begin{cases}
+ (s+3)\rho & a=0,\\
+ \max(0,2a(s+1-a),g(a))+\tau_+ & a>0,\ \rho=0,\ \epsilon=0,\\
+ (\tau+g(a))_+ & a>0,\ \rho>0,\ \epsilon=0,\\
+ h(a)+\tau_+ & a>0,\ \rho=0,\ \epsilon=1,\\
+ (\tau+h(a))_+ & a>0,\ \rho>0,\ \epsilon=1.
+ \end{cases}
+\end{gathered}
+\]
+For nonnegative indices \(N,M,R,b\), \(U_F(N,0,b)\) is \(0\) at \(N=0\) and \(+\infty\) otherwise. For \(M>0\), minimize
+\((1-\epsilon)F(\ell)+U_F(N-\ell,M-1,b-\epsilon)\)
+over \(s+1\le\ell\le N-(s+1)(M-1)\) and \(\epsilon\in\{0,1\}\) with \(\epsilon\le b\).
+The base value \(U_P(0,R,b)\) is \((s+3)R\). For \(N>0\), minimize
+\(P(a,\rho,\epsilon)+U_P(N-a,R-\rho,b-\epsilon)\)
+over \(1\le a\le N\), \(0\le\rho\le R\) and \(\epsilon\in\{0,1\}\) with \(\epsilon\le b\), requiring \(a+\rho\ge2\) if \(\epsilon=1\).
+
+\begin{example}
+At \(s=5,n=32,c=64\), take \(d_{\mathrm I}=d_{\mathrm{II}}=d_{\mathrm{III}}=d_{\mathrm C}=t=n_F=0\). Then \(M=0\), \(E=32\) and \(N_P=32\). The evaluated class terms are \(U_F(0,0,0)=0\) and \(U_P(32,0,0)=216\), giving objective \(216-192=24\). The free-class term is empty at \(n_F=0\), so the whole class cost is the pinned-class recursion over 32 pinned units. The complete margins at the displayed lengths and the stopping points of the Python scans are
+\[
+\begin{array}{r|c|r}
+ n & \text{scan window at }s=5 & \text{retained length}\\ \hline
+ 12 & 24\text{--}25 & 25\\
+ 16 & 31\text{--}33 & 33\\
+ 20 & 39\text{--}41 & 41\\
+ 32 & 61\text{--}65 & 65
+\end{array}
+\qquad
+\begin{array}{r|rrrrrr}
+ c&61&62&63&64&65&66\\ \hline
+ \Delta_{5,32}(c)&100&72&48&24&0&-24
+\end{array}.
+\]
+The Python stopping points refer to the indicated windows. At \(n=32\), the Lean evaluation gives positive margins for every nonnegative \(c<65\) and zero at \(65\).
+
+The windows start where the implementation first evaluates a candidate, and positivity below them follows from the recurrence. Map a feasible choice at \(c\) to one at \(c+1\) by raising \(d\) and \(d_{\mathrm I}\) by one. Then \(M=2n-c+d\), \(E=n+t-d_{\mathrm{III}}-d_{\mathrm{II}}\) and \(N_P=2n-n_F-E\) keep their values, the upper endpoint \(\min(2n-E,c-n-t+M)\) of \(n_F\) rises by one, and the budget \(b\le d_{\mathrm I}\) expands. Every choice available at \(c\) therefore reappears at \(c+1\) with the same objective or a smaller one, since the flags and the free-class charge can only fall. The margin is nonincreasing in \(c\), so a positive margin at the first evaluated length of a window, \(c=24\) at \(n=12\) and \(c=31\) at \(n=16\), gives positivity at every earlier nonnegative length. The same comparison covers the step from \(c+1\) to \(c+2\) inside a window.
+\end{example}
+
+The full text of Wang et al.\ gives the \(n=20\) stopping point in Table~II at \((s,k)=(5,4)\) \cite{wang}. The calculations at \(n=12,16,32\) use dimensions outside their \(s=5\) block parameterization. The open transfer question is whether the binary weight inequalities suffice for the class count in those dimensions. The exact minimum for AES MixColumns is open.
+
+\paragraph{Acknowledgements.}
+We thank Jianhua Wang, Chunhuan Zhao, Zhen Liu and Siwei Sun for the class-sensitive inequalities and recurrences of their Section~VII and Appendix~A, which this note evaluates with the binary dimension set free; for the endpoint margins of their Table~II, which the evaluation here reproduces at eight endpoints; and for Theorem~3, which gives the \(60\)-gate bound for AES MixColumns.
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+The intended replay archive is the ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24985662}{\nolinkurl{doi:10.5281/zenodo.24985662}}). Its \texttt{SHA256SUMS} records the SHA-256 digests of the listed files. From the directory containing that manifest, the replay commands are
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B -O verification/verify.py
+lean -DwarningAsError=true verification/MixColD6Lemma1Transfer.lean
+lean -DwarningAsError=true verification/MixColDeltaPort.lean
+\end{verbatim}
+The manifest covers the public replay files. Run the Python verifier in isolated mode and look for \texttt{ALL PASS} and exit status zero. The branch and counting modules in the \texttt{raw} directory are reference inputs, and the verifier loads the counting module relative to its own file. The four stopping points are \(25,33,41,65\) and the dimension-\(32\) margins at \(61,\ldots,66\) are \(100,72,48,24,0,-24\). The branch data and unit input are in \path{witnesses/branch_witness.txt}. The dimension-\(32\) margin witnesses are in \path{witnesses/delta_n32.txt}.
+
+At \(n=sk\), our index \((s,sk)\) corresponds to Wang et al.'s index \((s,k)\). The entries below are \((c,\Delta_{s,sk}(c),\Delta_{s,sk}(c+1))\) from \path{witnesses/calibration_endpoints.txt}. Each margin at \(c\) matched Table~II and each successor margin was nonpositive.
+\[
+\begin{array}{c|rr}
+s & k=4 & k=8\\ \hline
+5 & (40,16,-8) & (81,4,-20)\\
+6 & (50,4,-26) & (100,4,-26)\\
+7 & (59,20,-16) & (118,36,0)\\
+8 & (68,40,-2) & (137,36,-6)
+\end{array}
+\]
+The controls in \path{witnesses/transfer_and_negctrl.txt} force \(s=5\) over \(\mathbb F_4\), where both branch numbers are \(4\), and obtain a stopping point of \(17\). The comparison \(17>14\) uses the fourteen-gate circuit listed in Section~1: that gate list reproduces the binary matrix on all eight unit inputs, so the count \(14\) is checked in the same gate model rather than quoted. At \(n=32\), the controls show that \(s=6\) changes the stopping point and \(s=4\) changes the margin at \(c=64\). The out-of-range \(s=4\) scan stops at \(62\). Wang et al.\ use a separate coefficient count in Theorem~3 to obtain \(60\). Changing the Table~II reference margin from \(16\) to \(17\) causes the calibration comparison to fail.
+
+Both Lean~4 commands exited with status \(0\). In the first file the kernel checked arithmetic consequences of assumed weight inequalities, including \path{binary_lemma1_eval_bound} and \path{binary_lemma1_no_short_identity}. In the second file, \path{delta_s5_n32_positive_below_65} and \path{delta_s5_n32_at_65} evaluate the encoded recurrence using \texttt{native\_decide}, with the native compiler in the trust base. The theorem \path{lb65_from_bridge} takes as a hypothesis that a positive margin rules out \(c\) as the length of a shortest representation. See \path{verification/lean_scope.md} for the scope of the Lean declarations.
+
+In the displayed and calibrated ranges, \(5\le s\le8\), \(2n\le128\), and the loop indices \(d,t,R\) are at most \(138\). Each finite class gain is nonnegative and less than \(10{,}000\) by the displayed formulas. Each recursive step consumes at least one coordinate, so each table value has at most \(129\) finite summands, including its base value. The sum of two finite table values is therefore less than \(2{,}600{,}000\). The remaining terms in the outer objective have total absolute value less than \(30{,}000\) on this domain. Finite sums thus stay below the Lean sentinel \(10^9\). The code propagates that sentinel in the table additions and skips an infeasible gain before forming the outer objective. If every candidate is infeasible, the outer minimum returns the positive sentinel directly. Thus the encoding preserves both positivity and equality to zero in these ranges.
+
+An independent recomputation on 8 December 2026 used a separate implementation with field arithmetic reduced modulo \texttt{0x11B}: \(69\) of \(69\) minors nonzero, \(D(A)=D(A^{\mathsf T})=6\) at \(m=3,4,8\) and \(4\) at \(m=2\), the unit input mapping to \texttt{02 01 01 03}, and the fourteen-gate circuit agreeing with the matrix on all eight unit inputs.
+
+The 6 December 2026 arXiv comparison used Wang et al.'s full text and abstract \cite{wang}. It leaves IACR ePrint and the full texts of the small-scale AES and straight-line program papers outside its scope \cite{small,shorter}. The \(88\)-gate upper-bound construction is attributed to Jérémy Jean in a secondary account; the primary preprint was not located, so that attribution is reported as unverified. Priority of an earlier bit-level branch-number count for the same matrix is left open: the derivation above and the enumeration are independent of it.
+
+\subsection*{Open transfer question}
+
+\textit{Proof sketch.}
+For invertible \(A\) with \(D(A),D(A^{\mathsf T})\ge6\), the proposal retains the bit-weight parts of (5) and (6) of Wang et al.'s Lemma~1 at \(s=5\) and frees the binary dimension \cite{wang}. The first inequality is the bound on the combined bit weight of a nonzero input and its image. For a nontrivial identity \(a^{\mathsf T}x+b^{\mathsf T}Ax=0\) for all binary inputs \(x\), where \(a,b\in\mathbb F_2^n\) are the coefficient vectors, coefficient comparison gives \(a=A^{\mathsf T}b\). Nontriviality forces \(b\ne0\), so the dual branch bound gives \(\operatorname{wt}(a)+\operatorname{wt}(b)\ge6\).
+
+The proposed circuit lower bounds \(25,33,65\) in dimensions \(12,16,32\) require a proof that these bit inequalities suffice for the class-sensitive count (82) and the domain restrictions (86)--(89), and that the implemented recurrence gives the resulting exclusion margin. The finite arithmetic checks leave this implication open.
+
+\begin{thebibliography}{9}
+
+\bibitem{wang}
+Jianhua Wang, Chunhuan Zhao, Zhen Liu and Siwei Sun.
+\emph{Bounds on the Binary Addition Sequence Length of Block MDS Matrices}.
+\href{https://arxiv.org/abs/2612.03031v1}{arXiv:2612.03031v1},
+2 December 2026.
+
+\bibitem{small}
+C.~Cid, S.~Murphy and M.~J.~B. Robshaw.
+\emph{Small Scale Variants of the AES}.
+Fast Software Encryption 2005, Lecture Notes in Computer Science, pp.~145--162.
+\href{https://doi.org/10.1007/11502760_10}{doi:\nolinkurl{10.1007/11502760_10}}.
+
+\bibitem{shorter}
+T.~Kranz, G.~Leander, K.~Stoffelen and F.~Wiemer.
+\emph{Shorter Linear Straight-Line Programs for MDS Matrices}.
+IACR Transactions on Symmetric Cryptology 2017(4), 188--211.
+\href{https://doi.org/10.46586/tosc.v2017.i4.188-211}{doi:10.46586/tosc.v2017.i4.188-211}.
+
+\end{thebibliography}
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

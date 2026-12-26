@@ -1,0 +1,341 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\DeclareMathOperator{\Res}{Res}
+
+\title{One-node control of directed degree-five XOR networks at every odd order at least eleven}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={Boolean networks, controllability, circulant matrices, matching splits, polynomial resultants, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 4 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24984991}{\nolinkurl{doi:10.5281/zenodo.24984991}}\end{center}
+
+\begin{abstract}
+For the regular XOR Boolean networks of Fok, Wong and Ching \cite[Definition~3.5 and Section~6]{FWC}, we construct a directed degree-five network controllable from one node at every odd order \(n\ge11\). Splitting five edges of a circulant reduces the controllability test to two bivariate resultants in each odd congruence class, together with cofactor checks and a zero-root check in each class. The Lean~4 kernel checks the resultant arithmetic, and exact determinants handle the small orders. Fok, Wong and Ching establish one-node control at degree four for every order greater than four and at degree \(n-1\) for odd \(n\ge3\). For degrees divisible by four, paired circulant shifts separate the values at the roots of \(x^r+1\) and give a derivative cancellation identity checked in Lean~4. Exact polynomial gcd tests establish full rank for explicit degree-\(k\) circulants at orders \(2r\), for \(k=4,8,12\) and odd \(k+1\le r\le499\). Uniform matching splits at higher odd degrees and a bound on the least successful shift for odd \(r\) with arbitrarily many small cyclotomic prime factors remain open.
+\end{abstract}
+
+\section{Introduction}
+
+Boolean networks model gene regulation and other switching systems: each node is on or off, and at every step it recomputes its state from the states of a few other nodes. In an XOR network the new state is the sum of the inputs modulo two, so one step is a linear map over the two-element field, and the question of how many nodes must be driven from outside to reach every state becomes a question of linear algebra. Christopher H. Fok, Chi-Wing Wong and Wai-Ki Ching asked it for networks in which every node reads exactly \(k\) nodes and is read by exactly \(k\) \cite{FWC}. They showed that one driven node suffices at degree four for every order above four (Corollary~3.16) and at degree \(n-1\) for every odd order \(n\ge3\) (Theorem~3.12), and in Section~6 they named degrees \(k\ge5\) as the next step. Christopher H. Fok, Liangjie Sun, Tatsuya Akutsu and Wai-Ki Ching had already reached degree five at the orders \(8,16,32,\ldots\) (Theorem~4.39 of \cite{FSAK}).
+
+We give a directed degree-five XOR network that is controllable from one node at every odd order \(n\ge11\). Each network starts from a circulant on \(n-1\) nodes and splices one added node into five of its edges, which keeps every in-degree and out-degree at five. Controllability then reduces to two resultants in each residue class of \(n\) modulo four, checked by the Lean~4 kernel, with exact determinants for the small orders. For degrees divisible by four, a paired-shift construction gives one-node-controllable circulants at the orders \(2r\) for odd \(r\) up to \(499\). Section~\ref{sec:fixed} sets up the problem and the order-eleven example, Section~\ref{sec:odd} proves the odd orders, Section~\ref{sec:frobenius} treats twice an odd order, and Appendix~\ref{sec:verification} gives the replay.
+
+\section{The fixed-degree question for regular XOR networks}\label{sec:fixed}
+
+Fok, Wong and Ching define \(k\)-\(k\)-XOR Boolean networks in Definition~3.5 of \emph{On the Minimal Controllability of Boolean Networks With \(k\)-Regular Dependency Graphs} \cite{FWC}. Each node takes the XOR of \(k\) distinct inputs and supplies an input to \(k\) updates. One-node control asks that inputs at a single designated node steer any initial state to any target state; the Krylov rank test used below is the criterion for that property. The dependency matrix \(M\) has entries in the two-element field \(\Ftwo\), with \(M_{ij}=1\) when node \(i\) takes node \(j\) as an input. Each row and each column have weight \(k\). We allow directed dependencies and self-loops.
+
+Theorem~3.15 of \cite{FWC} is the matrix Krylov statement, and Corollary~3.16 gives the degree-four networks. Theorem~4.39 of Fok, Sun, Akutsu and Ching \cite{FSAK} gives one-node control at order \(2^m\) for \(m\ge2\) and odd \(3\le k\le 2^m-1\). This includes degree five at orders \(8,16,32,\ldots\). Case~2 uses a circulant with shifts \(0,1,2,r+1\) at order \(2r\) for odd \(r\ge3\), with the orientation of their cyclic shift. The degree-five construction below keeps the degree fixed as the odd order grows.
+
+At order eleven, start with a ten-node circulant of shifts \(0,1,2,5,7\), that is \(I+P+P^2+P^5+P^7\). In rows \(0,1,2,3,4\), replace the inputs from columns \(2,1,3,8,4\), respectively, with an input from an added node. Give the added node the five displaced inputs. Each old node keeps its input and output counts, and the added node has five of each. The two column lists in Theorem~\ref{thm:odd} extend this operation to every odd order \(n\ge11\).
+
+The two degree-five split lists and the paired-shift derivative identity are absent from the abstract, Definition~3.5, the constructions in Section~3, and the conclusions in Section~6 of Fok, Wong and Ching \cite{FWC}. The paired shifts at degree four give particular circulants in their existence range. The order-six example independently verifies the Krylov rank of their circulant, up to cyclic orientation: at \(k=4\) and \(r=3\) the only pair distinct from both fixed shifts \(1\) and \(3\) is \((2,5)\), and it fails the derivative gcd test, so the construction produces no order-six case of its own. Appendix~\ref{sec:verification} gives the determinant data and the commands for checking both constructions.
+
+\section{Matching splits in the two odd congruence classes}\label{sec:odd}
+
+We index nodes from zero and write \(e_j\) for the coordinate vector at node \(j\). A control input \(u\in\Ftwo\) at node zero changes the state \(z\) to \(Mz+ue_0\). Controllability means that a sequence of inputs steers any initial state to any target state. By the Krylov criterion for XOR networks \cite{FWC}, controllability at order \(n\) is equivalent to rank \(n\) for
+\[
+ [e_0,\ Me_0,\ \ldots,\ M^{n-1}e_0].
+\]
+
+Let \(R\ge5\) be an integer and put \(N=2R\). Let \(P\) be the cyclic shift with a one in column \(i+1\) of row \(i\), with indices taken modulo \(N\). With \(I\) denoting an identity matrix of the required order, set
+\[
+ M_0=I+P+P^2+P^R+P^{R+2}.
+\]
+Choose distinct columns \(C=(c_0,\ldots,c_4)\) with \((M_0)_{i,c_i}=1\) for \(0\le i\le4\). The matching split deletes \((i,c_i)\) and inserts \((i,N)\) and \((N,c_i)\) for each \(i\). The old rows and columns retain weight five, and the added row and column also have weight five.
+
+The matching split gives one controllable network at each order in the theorem. Squaring the shifted circulant cancels a nilpotent summand, so the inverse entries needed for the rank test depend polynomially on a fixed pair of variables after clearing denominators. The smallest order uses \(R=5\) and \(C=(2,1,3,8,4)\).
+
+\begin{theorem}\label{thm:odd}
+For each odd \(n\ge11\), the matching split of \(M_0\) with the indicated column list is a directed degree-five XOR network controllable from node zero.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}l@{\qquad}c}
+ n & R & C & \text{Integer range}\\ \hline
+ 4t+1 & 2t   & (1,3,2,4,5) & t\ge3\\
+ 4t+3 & 2t+1 & (2,1,3,R+3,4) & t\ge2
+\end{array}
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The Popov--Belevitch--Hautus rank test reduces the problem to a characteristic determinant and two selected cofactors. We use the inverse on the old cycle to express them as determinants of orders six and seven. For \(t\ge5\), resultants rule out common roots of the three polynomials. Direct determinants handle the smaller orders.
+
+Let \(M\) be the split matrix, let \(c_p(x)=\det(M+xI)\), and let \(c_{0,j}(x)\) be the cofactor obtained by deleting row zero and column \(j\) of \(M+xI\). Expansion along \(e_0\) gives \(c_p\) and the row-zero cofactors as the maximal minors of \([M+xI\mid e_0]\). A unit gcd of \(c_p\) and two of these cofactors suffices for full rank at every \(x\) in the algebraic closure of \(\Ftwo\).
+
+Set \(A=M_0+xI\) and \(D=x^{2R}+1\). The summands in
+\[
+ M_0=P+(I+P^2)(I+P^R)
+\]
+commute, and \((I+P^R)^2=0\). Hence \(A^2=P^2+x^2I\). Put
+\[
+ S=\sum_{\ell=0}^{R-1}x^{2R-2-2\ell}P^{2\ell},
+ \qquad G=AS.
+\]
+The geometric sum gives \(AG=DI\), so \(A^{-1}=G/D\) over \(\Ftwo(x)\). Also \(A^2=(P+xI)^2\) and \(\det(P+xI)=D\), giving \(\det A=D\).
+
+For the Weinstein--Aronszajn reduction, let \(U\) have columns \(e_0,\ldots,e_4\) on the old cycle and let \(V\) have columns \(e_{c_0},\ldots,e_{c_4}\). Write \(h\) for the column of five ones and put \(L=V^{\mathsf T}A^{-1}U\). Eliminating \(I_5\) in
+\[
+ \begin{pmatrix}
+ A & 0 & U\\
+ h^{\mathsf T}V^{\mathsf T} & x & 0\\
+ V^{\mathsf T} & h & I_5
+ \end{pmatrix}
+\]
+gives \(M+xI\). Eliminating \(A\) and placing the five auxiliary indices before the added-node index gives
+\[
+ \frac{c_p}{D}
+ =\det\begin{pmatrix}
+ I_5+L & h\\
+ h^{\mathsf T}L & x
+ \end{pmatrix}.
+\]
+For \(c_{0,j}/D\), border \(M+xI\) with column \(e_0\), row \(e_j^{\mathsf T}\), and a zero corner before eliminating \(A\). Above the corner, the reduced border column consists of \(V^{\mathsf T}A^{-1}e_0\) and the sum of its entries. The reduced border row, including the corner, is
+\[
+ \begin{cases}
+ (e_j^{\mathsf T}A^{-1}U,\ 0,\ e_j^{\mathsf T}A^{-1}e_0),&0\le j<N,\\
+ (0,\ 1,\ 0),&j=N.
+ \end{cases}
+\]
+Adding row zero of the reduced matrix to the border row cancels the entry in the added-node column when \(j=N\).
+
+For \(t\ge5\), the needed offsets on the old cycle have the form \(c+\epsilon R\), with \(|c|\le5\) and \(\epsilon\in\{0,1\}\). Write the terms of \(A\) as \(wP^{a+bR}\), with
+\[
+ (a,b,w)\in\{(0,0,x+1),(1,0,1),(2,0,1),(0,1,1),(2,1,1)\}.
+\]
+For each triple put \(d=c-a\) and take \(\eta\in\{0,1\}\) congruent to \(\epsilon-b\) modulo two. The least nonnegative residue of \(d+\eta R\) modulo \(2R\) is \(d+R\) if \(\eta=1\), \(d\) if \(\eta=0\) and \(d\ge0\), and \(d+2R\) if \(\eta=0\) and \(d<0\). The term contributes to the coefficient of \(G\) at offset \(c+\epsilon R\) exactly when this residue is even.
+
+Let \(T\) be an indeterminate, \(K=16\), \(W=x^K\), and \(\Delta=1+T^2\). Define \(g(c,\epsilon)\) by summing over the triples with \(d+\eta R\) even, using the summand
+\[
+ w x^{K-2-d}
+ \begin{cases}
+ T,&\eta=1,\\
+ T^2,&\eta=0,\ d\ge0,\\
+ 1,&\eta=0,\ d<0.
+ \end{cases}
+\]
+Each family fixes the parity of \(R\). At \(T=x^R\), the sum gives the coefficient of \(WG\) at offset \(c+\epsilon R\).
+
+For old indices \(a,b\) in the reduced matrices, write \(g_{ab}=g(c,\epsilon)\) for the offset \(b-a\equiv c+\epsilon R\pmod{2R}\). For the \(4t+1\) family we fix the representative once: every required entry uses \(c=b-a\) and \(\epsilon=0\). The choice matters at \(t=5\), where \(R=10\) and the offset of \(g_{5,0}\) admits both \((-5,0)\) and \((5,1)\). The formula gives \(x^{20}\) for the first and \(x^{10}T\) for the second; with the second, the coefficient of \(T^0\) in the remainder of \(\det(B_6)/W^5\) after division by \(\Delta^4\) contains \(x^7\), so the asserted exact division fails for that representative. The first choice reproduces the quotients of the table, and the direct determinant check independently gives a unit gcd at order \(21\). Put
+\[
+ G_C=(g_{c_i,\ell})_{0\le i,\ell\le4},
+ \qquad B=W\Delta I_5+G_C,
+ \qquad v=(g_{c_i,0})_{0\le i\le4}^{\mathsf T},
+\]
+where \(v\) is a column. Let \(b_0\) be row zero of \(B\), let \(v_0\) be the initial entry of \(v\), and for \(j<N\) let \(a_j=(g_{j,0},\ldots,g_{j,4})\). The matrices after clearing denominators are
+\[
+ B_6=
+ \begin{pmatrix}
+ B & Wh\\
+ h^{\mathsf T}G_C & Wx
+ \end{pmatrix},
+ \qquad
+ B_7(j)=
+ \left(\begin{array}{ccc}
+ B & Wh & v\\
+ h^{\mathsf T}G_C & Wx & h^{\mathsf T}v\\
+ \multicolumn{3}{c}{\rho_j}
+ \end{array}\right),
+\]
+with final row
+\[
+ \rho_j=
+ \begin{cases}
+ (b_0+a_j,\ W,\ v_0+g_{j,0}),&j<N,\\
+ (b_0,\ 0,\ v_0),&j=N.
+ \end{cases}
+\]
+In \(\rho_j\), the entries in the initial and final columns differ by \(W\Delta\), since column zero of \(U\) and the border column both use \(e_0\).
+
+At \(T=x^R\), the clearing factors are \(WD\) for the five auxiliary columns and the border column when present, and \(W\) for the added-node column. With \(\det A=D\) accounted for, the symbolic determinant divisions are
+\[
+ \det B_6=W^5\Delta^4 F,\qquad
+ \det B_7(N)=W^6\Delta^5 H,\qquad
+ \det B_7(j)=W^6\Delta^5 J,
+\]
+where \(j=4\) for \(n=4t+1\) and \(j=3\) for \(n=4t+3\). The quotients \(F,H,J\) specialize to \(x^{16}c_p,x^{16}c_{0,N},x^{16}c_{0,j}\), respectively. The coefficient table in Appendix~\ref{sec:verification} gives the output of exact polynomial elimination.
+
+For a nonnegative integer \(a\), let \([a]\) be the polynomial whose coefficient of \(x^i\) is binary digit \(i\) of \(a\), starting at digit zero. Write \(q=x^2+x+1=[7]\). The two resultant columns give the resultants with respect to \(T\) after removal of all powers of \(x\).
+\[
+\begin{array}{c@{\quad}c@{\qquad}r@{\qquad}r@{\qquad}c}
+ n & j & \Res_T(F,H) & \Res_T(F,J) & \gcd(\Res_T(F,H),\Res_T(F,J))\\ \hline
+ 4t+1 & 4 & [27{,}947] & [327] & 1\\
+ 4t+3 & 3 & [2{,}383] & [4{,}081] & q
+\end{array}
+\]
+One normalization shows how the column is read: the entry \(27{,}947\) is the binary-polynomial encoding of \(\Res_T(F,H)\) after removal of all powers of \(x\), namely \(x^{14}+x^{13}+x^{11}+x^{10}+x^{8}+x^{5}+x^{3}+x+1\), and \(327\) reads \(x^{8}+x^{6}+x^{2}+x+1\); their gcd is \(1\), as the binary Euclid check below confirms. A nonzero common root of the three minors would make both resultants vanish, since the specialized polynomials would have the common \(T\)-value \(x^R\). The unit gcd excludes this for \(n=4t+1\). For \(n=4t+3\), a common root would have to satisfy \(q=0\). Yet \(J\equiv x+1\pmod q\) independently of \(T\), and \(x+1\) is nonzero at either root of \(q\). At \(x=0\), the coefficient table gives \(c_{0,N}(0)=1\) for \(n=4t+1\) and \(c_p(0)=1\) for \(n=4t+3\). In each calculation, terms of positive \(T\)-degree contribute nothing to \(x^{16}\) after substitution. The Lean~4 kernel checks the resultant arithmetic and the coefficient tests specified in Appendix~\ref{sec:verification}.
+
+Direct polynomial determinants give unit gcds at orders \(11,13,15,17,19\). At order eleven, the gcd uses \(c_p\) and \(c_{0,0}\).
+\end{proof}
+
+\begin{example}[Krylov ranks of matching splits]\label{ex:splits}
+Binary elimination and row and column weight tests check full rank at node zero and degree five for the following \(96\) matrices in Theorem~\ref{thm:odd}.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+ n & \text{Values of }t & \text{Orders}\\ \hline
+ 4t+1 & 3,\ldots,50 & 13,17,\ldots,201\\
+ 4t+3 & 2,\ldots,49 & 11,15,\ldots,199
+\end{array}
+\]
+At order \(111\), the list \((2,1,3,58,4)\) gives rank \(111\), while \((55,1,59,4,6)\) gives rank \(105\). At order \(1{,}351\equiv3\pmod4\), the list \((1,3,2,4,5)\) gives rank \(1{,}341\).
+\end{example}
+
+\section{Frobenius pairs at twice an odd order}\label{sec:frobenius}
+
+Let \(k\) be a positive multiple of four, put \(m=(k-2)/2\), and take \(n=2r\) with \(r\) odd. For a positive integer \(s\), take shifts \(1,r\) together with the \(m\) Frobenius pairs
+\[
+ \bigl(2(s+j),\,r+2(s+j)\bigr),\qquad 0\le j<m.
+\]
+Let \(A_s(x)\) be the sum of \(x^d\) over these shifts \(d\) with exponents as displayed. The corresponding circulant is \(A_s(P)\), with \(P\) now the cyclic shift at order \(2r\). Distinct shift residues modulo \(2r\) give weight \(k\) in every row and column.
+
+At any root \(\alpha\) of \(x^r+1\), the terms of each pair cancel, so \(A_s(\alpha)=\alpha+1\). Translation by \(1\) is a bijection from these roots to their images, which therefore have no collisions. Let \(A_s'\) be the formal derivative and set \(Q(x)=\sum_{j=0}^{m-1}x^{2j}\). Only the odd exponent \(r+2(s+j)\) in each pair contributes to the derivative. With \(p_s=1+x+x^{2s}Q\), we obtain
+\[
+ xA_s'(x)\equiv p_s(x)\pmod{x^r+1}.
+\]
+The number of shifts is even and \(m\) is odd, so \(A_s(1)=0\) and \(A_s'(1)=1\). The root at \(1\) is simple, removing the obstruction from \((x+1)^2\).
+
+The identity below confines common zeros of the derivative representatives for shifts one and two to \(1\). Multiplication by \(x^2\) aligns the terms involving \(Q\). At degree four, \(Q=1\) and the representatives are \(1+x+x^2\) and \(1+x+x^4\).
+
+\begin{theorem}\label{thm:diff}
+For any \(Q\in\Ftwo[x]\), the polynomials \(p_s=1+x+x^{2s}Q\) for \(s=1,2\) satisfy the identity
+\[
+ x^2p_1+p_2=(x+1)^3
+\]
+in \(\Ftwo[x]\).
+\end{theorem}
+
+\begin{proof}
+The two copies of \(x^4Q\) cancel, leaving \(x^2+x^3+1+x=(x+1)^3\). The Lean~4 kernel checks the cancellation for every binary polynomial encoding of \(Q\) by the declaration given in Appendix~\ref{sec:verification}.
+\end{proof}
+
+\paragraph{Rank from the derivative test.}
+The cyclic basis generated by \(P\) from \(e_0\) identifies the state space with \(\Ftwo[x]/(x^{2r}+1)\). The Krylov vectors of \(A_s(P)\) then correspond to powers of \(A_s(x)\). Since \(r\) is odd, \(x^r+1\) has simple roots and \(x^{2r}+1=(x^r+1)^2\). If \(\gcd(p_s,x^r+1)=1\), then \(A_s'(\alpha)\ne0\) at each root \(\alpha\) of \(x^r+1\). A nonzero polynomial that annihilates \(A_s\) in the quotient must therefore vanish to order at least two at each of the distinct values \(\alpha+1\). Its degree is at least \(2r\), proving independence of the \(2r\) Krylov vectors.
+
+\begin{example}[Full-rank paired-shift circulants]\label{ex:paired}
+For each pair \((k,r)\) in the table, take the least positive \(s\) with distinct shift residues modulo \(2r\) and \(\gcd(p_s,x^r+1)=1\). Exact polynomial arithmetic checks that this shift belongs to \(1,\ldots,8\) for each of the \(738\) pairs. The derivative test gives full Krylov rank for each resulting circulant.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}r}
+ k & \text{Values of }r & \text{Number of circulants}\\ \hline
+ 4 & 5,7,\ldots,499 & 248\\
+ 8 & 9,11,\ldots,499 & 246\\
+ 12 & 13,15,\ldots,499 & 244
+\end{array}
+\]
+At order six, direct Krylov elimination checks rank six for the degree-four circulant with shifts \((0,1,2,4)\). This is the order-six circulant of Fok, Wong and Ching up to cyclic orientation \cite[Theorem~3.15, case~2]{FWC}.
+\end{example}
+
+Two other degree-four circulants illustrate the obstructions. At order \(10\), the shifts \((0,1,2,7)\) give rank \(9\) and a derivative that vanishes at \(1\). At order \(14\), the shifts \((1,3,2,9)\) give rank \(10\) and equal polynomial values at distinct roots of \(x^7+1\).
+
+\section{Higher odd degrees and the least successful shift}
+
+The degree-five construction covers odd orders starting at eleven. Orders seven and nine lie outside its range. An unconditional matching-split construction for each odd degree \(k\ge7\) across admissible odd orders remains open. For degrees divisible by four, Theorem~\ref{thm:diff} excludes a common derivative obstruction for shifts one and two at any root of \(x^r+1\), since \(p_1(1)=p_2(1)=1\). Different cyclotomic factors can obstruct different shifts. A bound on the least successful shift when \(r\) has arbitrarily many small prime factors contributing such divisors remains open.
+
+\paragraph{Acknowledgements.}
+We thank Christopher H. Fok, Chi-Wing Wong and Wai-Ki Ching for the \(k\)-\(k\)-XOR networks of Definition~3.5, for the Krylov criterion of Theorem~3.15, on which every rank test here rests, for the order-six circulant of its case~2, which Example~\ref{ex:paired} rechecks, and for naming degrees \(k\ge5\) in Section~6. We thank Christopher H. Fok, Liangjie Sun, Tatsuya Akutsu and Wai-Ki Ching for Theorem~4.39, which gives degree-five networks at the orders \(2^m\) against which the odd orders here can be compared.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{1}
+\bibitem{FWC}
+C.~H. Fok, C.-W. Wong, and W.-K. Ching.
+\newblock On the Minimal Controllability of Boolean Networks With \(k\)-Regular Dependency Graphs.
+\newblock \href{https://arxiv.org/abs/2611.08101v1}{arXiv:2611.08101v1}, 2026.
+
+\bibitem{FSAK}
+C.~H. Fok, L. Sun, T. Akutsu, and W.-K. Ching.
+\newblock On the Number of Control Nodes of Threshold and XOR Boolean Networks.
+\newblock \href{https://doi.org/10.48550/arXiv.2509.16077}{arXiv:2509.16077}, 2025.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+Run the determinant and rank checks from \nolinkurl{vita-xor-bn-schur-infinite-1.0.0.zip}, the archive of this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24984991}{\nolinkurl{doi:10.5281/zenodo.24984991}}); the version-specific DOI of that record is printed under the title of the released PDF and, in the released copy, in this sentence as well. The tools used were Lean~4.35.0 (arm64-apple-darwin24.6.0) and CPython~3.9.6. The checksum command below reads \nolinkurl{SHA256SUMS} to validate the SHA-256 digest of each of the following files.
+\begin{itemize}
+ \item \nolinkurl{proof_files/mapping_vita_schur_infinite.md}
+ \item \nolinkurl{verification/VitaXorBnSchurInfinite.lean}
+ \item \nolinkurl{verification/verify_vita_schur_infinite.py}
+ \item \nolinkurl{witnesses/vita_schur_witnesses.json}
+\end{itemize}
+
+\paragraph{Green coefficients and determinant quotients.}
+The standard-library Python~3 verifier formed \(G\) on the old cycle for \(t=5,6,7,8\) in each family. It checked \(AG=(x^{2R}+1)I\) and matched the symbolic Green coefficients with the cycle coefficients for every offset \(|c|\le5\) and both values of \(\epsilon\), at each of \(t=5,6,7,8\) in both families; offsets with \(|c|>5\) enter only through the last row \(\rho_j\) of \(B_7\) and were not compared entry by entry. The failed weight check at order \(13\) is the tampered split with \(C=(1,3,2,4,5)\) and the hub incoming edge of row \(0\) deleted: row \(0\) then has weight four, and the weight test rejects it. It computed the order-six and order-seven determinants by exact Bareiss elimination over \(\Ftwo[x,T]\), compared the quotient coefficients with the witness data, and computed the two resultant gcds. The table gives the integer encodings of the coefficients of \(F,H,J\).
+\[
+\begin{array}{c@{\qquad}c@{\qquad}r@{\qquad}r@{\qquad}r}
+ n & \text{Quotient} & T^0 & T^1 & T^2\\ \hline
+ 4t+1 & F & 11{,}010{,}048 & 675{,}840 & 237{,}056\\
+      & H & 13{,}303{,}808 & 1{,}253{,}376 & 0\\
+      & J & 17{,}956{,}864 & 3{,}850{,}240 & 0\\[2pt]
+ 4t+3 & F & 3{,}997{,}696 & 509{,}952 & 158{,}208\\
+      & H & 1{,}769{,}472 & 477{,}184 & 0\\
+      & J & 6{,}291{,}456 & 1{,}982{,}464 & 0
+\end{array}
+\]
+For \(t=3,4,5\), direct determinant elimination over \(\Ftwo[x]\) gave unit gcds for \(c_p,c_{0,N},c_{0,4}\) in the \(4t+1\) family and for \(c_p,c_{0,N},c_{0,3}\) in the \(4t+3\) family. It gave a unit gcd for \(c_p,c_{0,0}\) at \(t=2\) in the \(4t+3\) family. At \(t=5\) in both families, it matched the full-size determinants with the quotient polynomials after substituting \(T=x^R\) and dividing by \(x^{16}\).
+
+\paragraph{Binary ranks and derivative gcds.}
+The verifier checked Krylov rank and row and column weight for the \(96\) degree-five matrices in Example~\ref{ex:splits}. It also checked the smaller ranks for the other split lists at orders \(111\) and \(1{,}351\) and for the degree-four circulants at orders \(10\) and \(14\). A degree-five split at order \(13\) with a removed edge into the added column failed the weight test. For Example~\ref{ex:paired}, the verifier checked distinct residues and derivative gcds over the three ranges and applied direct Krylov elimination at the smallest thirty orders in each range and at order six. Rank at the other orders follows from the derivative argument.
+
+\paragraph{Lean kernel checks.}
+The Lean~4 source uses \texttt{Init}. For the \(4t+1\) family, the kernel checked \nolinkurl{thm_4t1_res1_exact}, \nolinkurl{thm_4t1_res2_exact}, \nolinkurl{thm_4t1_res_gcd_one}, and \nolinkurl{thm_4t1_nondeg_and_x0}. These declarations give the normalized resultants, their unit gcd, coprimality of the two \(T\)-coefficients of each cofactor quotient after stripping powers of \(x\), and the coefficient of \(x^{16}T^0\) in \(H\). For the \(4t+3\) family, \nolinkurl{thm_4t3_res_gcd_and_f4} checks the normalized resultants and their gcd, coefficient coprimality for \(J\) after stripping powers of \(x\), the residue of \(J\) modulo \(q\), and the coefficient of \(x^{16}T^0\) in \(F\). The kernel computations start with the encoded quotient coefficients. The six rows of the table map to Lean constants as follows: \(F,H,J\) in the \(4t+1\) family are \nolinkurl{cp4t1}, \nolinkurl{cn1_4t1}, \nolinkurl{c4_4t1}, and in the \(4t+3\) family \nolinkurl{cp4t3}, \nolinkurl{cn1_4t3}, \nolinkurl{c3_4t3}, each a tuple or pair of binary polynomial encodings of the \(T\)-coefficients shown. The encoded domain is \(\Ftwo[x]\) as natural-number bit patterns, with products, gcds, stripping of powers of \(x\) and the two-variable resultant carried by \nolinkurl{f2Mul}, \nolinkurl{f2Gcd}, \nolinkurl{f2StripX} and \nolinkurl{f2Res21}, whose products are capped at eighty bits. The finite gcd operands are the stripped resultants \(27{,}947\) and \(327\) in the first family and \(2{,}383\) and \(4{,}081\) in the second. At this build the axiom listings are \texttt{[propext]} for \nolinkurl{thm_4t1_res_gcd_one}, \nolinkurl{thm_4t1_nondeg_and_x0}, \nolinkurl{thm_4t3_res_gcd_and_f4} and \nolinkurl{thm_4divk_deriv_coprime_k4_to_12}, and \texttt{[propext, Quot.sound]} for \nolinkurl{thm_4divk_universal_diff}; \nolinkurl{thm_4t1_res1_exact} and \nolinkurl{thm_4t1_res2_exact} are checked by \texttt{decide} without an axiom listing in the file. The matching split, the identification of the symbolic minors for general \(t\), and the application of the rank test are given by the argument of Theorem~\ref{thm:odd}.
+
+The kernel checked \nolinkurl{thm_4divk_universal_diff} for every encoded polynomial \(Q\) and \nolinkurl{thm_4divk_deriv_coprime_k4_to_12} for the gcds of the derivative representatives at degrees \(4,8,12\). The reduction of the circulant derivatives to those representatives and the implication for Krylov rank use the polynomial argument in the text.
+
+\paragraph{Replay commands.}
+\begingroup
+\small
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  verification/VitaXorBnSchurInfinite.lean
+/usr/bin/python3 -I -B \
+  verification/verify_vita_schur_infinite.py
+\end{verbatim}
+\endgroup
+The checksum command prints \texttt{OK} for each file, and Lean exits with status zero in 0.25 s. The Python verifier contains no \texttt{assert} statement, so the interpreter optimisation flag does not alter its tests; the recorded run leaves assertions enabled, exits with status zero in 1.12 s, and prints a line beginning with \nolinkurl{SCHUR_INFINITE_VERIFIED_OK}. The line includes \nolinkurl{res_4t1_gcd=1} and \nolinkurl{res_4t3_gcd=7_f4_closed=True}. The latter records the gcd \(q\) and the remainders \(x+1\) and \(0\) of the constant and linear coefficients of \(J\) modulo \(q\). The line also gives \(48\) orders per odd-order family and the paired-shift counts \texttt{(248,246,244)}.
+
+The archived verifier searches shifts one through nineteen. The following command checks the cutoff of eight in Example~\ref{ex:paired} using the same polynomial gcd routine. It prints \texttt{738 paired shifts}, to be read as 738 parameter pairs with a successful shift through eight.
+\begingroup
+\small
+\begin{verbatim}
+/usr/bin/python3 -I -B - <<'PY'
+from runpy import run_path
+
+path = "verification/verify_vita_schur_infinite.py"
+gcd = run_path(path)["poly_gcd"]
+count = 0
+for k in (4, 8, 12):
+    for r in range(k + 1, 500, 2):
+        for s in range(1, 9):
+            even = [2 * (s + j) for j in range((k - 2) // 2)]
+            shifts = [1, r] + [
+                d % (2 * r) for e in even for d in (e, r + e)
+            ]
+            derivative = 3
+            for e in even:
+                derivative ^= 1 << (e % r)
+            if len(set(shifts)) == k and gcd(
+                derivative, (1 << r) ^ 1
+            ) == 1:
+                count += 1
+                break
+        else:
+            raise SystemExit(f"No shift through 8 for {k=}, {r=}")
+print(f"{count} paired shifts")
+PY
+\end{verbatim}
+\endgroup
+
+\paragraph{Passages used for attribution.}
+The comparison used the abstract, Definition~3.5, the constructions in Section~3, and Section~6 of the 5 November 2026 version of Fok, Wong and Ching \cite{FWC}. The order-six attribution uses Theorem~3.15, case~2. Priority for the split lists and the derivative identity beyond this preprint remains unchecked.
+
+\end{document}

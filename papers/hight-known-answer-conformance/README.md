@@ -1,26 +1,44 @@
 # Byte Order and Inverse Replay for the Public HIGHT Known-Answer Tests
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.25007506](https://doi.org/10.5281/zenodo.25007506) · [Zenodo record](https://zenodo.org/records/25007506)
+[Version DOI: 10.5281/zenodo.25007506](https://doi.org/10.5281/zenodo.25007506) · [All versions: 10.5281/zenodo.25007505](https://doi.org/10.5281/zenodo.25007505) · [Zenodo record](https://zenodo.org/records/25007506) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** HIGHT, known-answer tests, byte order, reference conformance, reproducibility, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-This reproducibility note verifies the two public full-round HIGHT known-answer vectors under an explicit byte convention. It derives the inverse from modular byte addition, bitwise exclusive-or and a lane rotation.
+This reproducibility note verifies the two public full-round HIGHT known-answer vectors under an explicit byte convention. It derives the inverse from modular byte addition, bitwise exclusive-or and a lane rotation. Exact replay checks both encryption and decryption for the published vectors, rejects two altered expected ciphertexts, and checks 256 deterministic round trips. These are elementary conformance tests for the stated vectors and implementation.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_hight-known-answer-conformance.pdf](Jung_2026_hight-known-answer-conformance.pdf) | 40,993 | `md5:96ff943bd3d0b1b9136cea5fc8d2698e` | [Zenodo](https://zenodo.org/records/25007506/files/Jung_2026_hight-known-answer-conformance.pdf?download=1) |
+| hight-known-answer-conformance-1.0.0.zip | 44,344 | `md5:7ced2b20a528a91a94f22ac0ad267251` | [Zenodo](https://zenodo.org/records/25007506/files/hight-known-answer-conformance-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 10 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_hight-known-answer-conformance.pdf](https://zenodo.org/records/25007506/files/Jung_2026_hight-known-answer-conformance.pdf?download=1) | 40993 | `c1feb65f54ad80db7e359e0c6ddbf359296cdf4f4246c0f3fa415fc3354f85c3` |
-| [hight-known-answer-conformance-1.0.0.zip](https://zenodo.org/records/25007506/files/hight-known-answer-conformance-1.0.0.zip?download=1) | 44344 | `60fde26d84069f402fa75edafa9bbb193c56401d37cdca775d0a56bec724e326` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.25007506](https://doi.org/10.5281/zenodo.25007506) |
+
+## Cite
+
+```bibtex
+@misc{jung25007505,
+  author = {Jung, Henry Chan},
+  title = {Byte Order and Inverse Replay for the Public HIGHT Known-Answer Tests},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25007506}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

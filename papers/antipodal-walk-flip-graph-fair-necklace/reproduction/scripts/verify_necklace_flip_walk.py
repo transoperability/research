@@ -122,7 +122,7 @@ def run_negative_controls():
         print("NEG_TRAP3_CHECK3: CAUGHT | N_1 walk rejected at cap r=4 (" + reason + ")")
         caught += 1
 
-    # Trap 4: corrupt k=3 cut cap to r=3 on a known G_3-failing necklace aabbccbb? Wait: use a^2 b^2 c^2 b^2? Check n=8 k=3 first failing necklace.
+    # Trap 4: falsely require an antipodal walk in G_3 on the k=3, n=8 necklace aabbacca
     n3_fail = [0, 0, 1, 1, 0, 2, 2, 0]
     if not has_antipodal_walk(n3_fail, 3, 3):
         print("NEG_TRAP4_CHECK4: CAUGHT | k=3 n=8 necklace aabbacca fails in G_3")

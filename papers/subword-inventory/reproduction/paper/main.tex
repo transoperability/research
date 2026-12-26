@@ -1,0 +1,138 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=23mm,top=18mm,bottom=18mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Combinatorial Inventory Bounds for Idealized and Partial Stem--Affix Decomposition versus Modern Hangul Encodings}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \url{https://www.transoperability.com/} $\cdot$ \url{https://www.transoperability.org/}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Combinatorial Inventory Bounds for Idealized and Partial Stem-Affix Decomposition versus Modern Hangul Encodings},pdfkeywords={subword units, Hangul, Gallai edge cover, bipartite matching, combinatorial models, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25141037}{\nolinkurl{doi:10.5281/zenodo.25141037}}\end{center}
+
+
+\begin{abstract}
+Kim, Park, Kim, and Lee~\cite{kim2024kombo} introduced KOMBO, a Korean pretrained language model framework that decomposes each Hangul syllable character into three positional subcharacter (jamo) units---initial consonant, medial vowel, and final consonant (with an explicit empty-coda token when no final consonant is present)---leaving subword-level morphological extensions for future work. Under explicit alphabet and injectivity assumptions for a Cartesian stem--affix paradigm $\mathcal{S} \times \mathcal{A}$ with $|\mathcal{S}| = S$ and $|\mathcal{A}| = A$, full admissibility ($G = K_{S,A}$) yields inventory compression $\rho(S,A) = SA/(S+A)$ and atomic lookup coverage ceilings $\max(S,A)/(SA) = 1/\min(S,A)$ on minimal support-covering sets and $(S+A-1)/(SA)$ on minimal connected spanning-tree designs. Extending the analysis to any known bipartite admissibility graph $G \subseteq \mathcal{S} \times \mathcal{A}$ without isolated vertices via Gallai's classical edge-cover theorem, the minimum sample exposing every unit is $S + A - \nu(G)$, where $\nu(G)$ is the maximum matching size. Thus, while complete $3 \times 3$ admissibility requires $3$ pairs, the disjoint union of a $1 \times 2$ star and a $2 \times 1$ star requires $4$ pairs and admits no connected edge cover; moreover, observing every unit does not identify an unknown admissibility graph. For $(S,A) = (200,20)$, the modeled instance gives $4{,}000$ surface forms, $220$ compositional entries, ratio $200/11$, and connected-design lookup coverage $219/4{,}000$ ($5.475\%$). Throughout, we separate modeled combinatorial inventories from modern Unicode Hangul encodings ($11{,}172$ precomposed blocks) and from empirical tokenizer performance.
+\end{abstract}
+
+\par\noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, subword units, Hangul, Gallai edge cover, bipartite matching, combinatorial models.
+
+\section{Published Context, Question, and Opening Example}
+
+In KOMBO~\cite{kim2024kombo}, Kim, Park, Kim, and Lee build character-level representations for Korean pretrained language models by decomposing every Hangul syllable into three positional jamo slots (initial consonant \emph{choseong}, medial vowel \emph{jungseong}, and final consonant \emph{jongseong}, using a dedicated empty token when no coda is present) and merging them via neural combination layers. Empirically, KOMBO outperformed the compared Korean language-model baseline by an average of $2.11\%$ across five Korean natural language understanding tasks. As the authors note in their concluding discussion, their framework operates up to the character level and does not yet model subword-level morphological composition across syllable boundaries.
+
+Motivated by that stated boundary, this note examines a purely combinatorial question for cross-boundary agglutination: given disjoint finite inventories of $S \ge 1$ stems $\mathcal{S}$ and $A \ge 1$ affixes $\mathcal{A}$ whose admissible pairs form a bipartite graph $G = (\mathcal{S} \sqcup \mathcal{A}, E)$ realized injectively as surface forms $\Phi \colon E \to \mathcal{W}$, what inventory reduction and minimal sample sizes hold when $G$ is complete ($G = K_{S,A}$) versus when $G$ is a known partial admissibility graph, and what fails when $G$ is unknown?
+
+\begin{example}[A small Cartesian paradigm]\label{ex:small}
+Let $S = 4$ stems $\mathcal{S} = \{s_1, s_2, s_3, s_4\}$ and $A = 3$ affixes $\mathcal{A} = \{a_1, a_2, a_3\}$ combine injectively into $SA = 12$ distinct surface forms. A compositional inventory storing $\mathcal{S}$ and $\mathcal{A}$ separately requires $S + A = 7$ entries, yielding a compression ratio of $12/7$. Consider the anchor-cross training subset $D = (\mathcal{S} \times \{a_1\}) \cup (\{s_1\} \times \mathcal{A})$, which contains $|D| = S + A - 1 = 6$ observed pairs and spans every stem and every affix in a single connected tree. Compositional recombination of the observed stems and affixes generates all $12$ surface forms ($100\%$ modeled coverage), whereas an atomic lookup table memorizing only $\Phi(D)$ covers $6/12 = 50\%$ of the paradigm.
+\end{example}
+
+\section{Modeling Assumptions and Three-Layer Separation}
+
+We work under four explicit assumptions:
+\begin{enumerate}
+\item \emph{Disjoint finite alphabets:} $\mathcal{S}$ and $\mathcal{A}$ are finite sets with $|\mathcal{S}| = S \ge 1$, $|\mathcal{A}| = A \ge 1$, and $\mathcal{S} \cap \mathcal{A} = \emptyset$.
+\item \emph{Admissibility graph and injectivity:} Admissible pairs form a bipartite graph $G = (\mathcal{S} \sqcup \mathcal{A}, E)$ with no isolated vertices, and the surface realization map $\Phi \colon E \to \mathcal{W}$ is injective. Under \emph{full admissibility}, $E = \mathcal{S} \times \mathcal{A}$ ($G = K_{S,A}$).
+\item \emph{Exact compositional recovery:} A compositional representation observes $(s,a) \in D \subseteq E$ and can generate $\Phi(s,a)$ for any $(s,a) \in E$ whose stem $s$ and affix $a$ each appear in $D$.
+\item \emph{Atomic surface-form lookup:} A non-decomposing surface tokenizer treats each $\Phi(s,a)$ as an indivisible unit and therefore recognizes only $\Phi(D) \subseteq \Phi(E)$.
+\end{enumerate}
+
+Three distinct categories must not be equated:
+\begin{itemize}
+\item \emph{Modeled combinatorial inventories:} Exact set cardinalities such as $|E|$ versus $S + A$ under injectivity.
+\item \emph{Modern Hangul encodings:} In Unicode (\texttt{U+AC00}--\texttt{U+D7A3}), $L = 19$ initial consonants, $V = 21$ medial vowels, and $T = 28$ final states ($27$ codas plus $\varnothing$) yield $19 \times 21 \times 28 = 11{,}172$ precomposed blocks, versus $67$ non-empty positional jamo or $68$ units with $\varnothing$~\cite{kim2024kombo} ($11{,}172/68 = 2{,}793/17 \approx 164.29$). This is a fixed orthographic code-point space, not a morphological lexicon.
+\item \emph{Actual empirical token coverage:} Real Korean corpora exhibit heavy-tailed frequencies, irregular stem alternations, contraction, unattested pairs, and corpus-trained subword merges (BPE/Unigram). Consequently, these combinatorial bounds do not predict empirical OOV rates or downstream tokenizer performance.
+\end{itemize}
+
+\section{Complete vs.\ Partial Admissibility Bounds}
+
+\begin{proposition}[Complete-inventory compression ratio]\label{prop:comp}
+Under full admissibility ($G = K_{S,A}$) and injectivity, $|\Phi(\mathcal{S} \times \mathcal{A})| = SA$, $|\mathcal{S} \cup \mathcal{A}| = S + A$, and $\rho(S,A) := SA/(S+A)$ equals half the harmonic mean of $S$ and $A$, satisfying
+\begin{equation}\label{eq:comp-bounds}
+\frac{1}{2}\min(S,A) \le \rho(S,A) < \min(S,A)
+\end{equation}
+for all integers $S, A \ge 1$, with equality on the left if and only if $S = A$.
+\end{proposition}
+
+\begin{proof}
+Since $\frac{1}{\rho(S,A)} = \frac{1}{S} + \frac{1}{A}$, writing $m = \min(S,A)$ and $M = \max(S,A)$ gives $\frac{1}{m} < \frac{1}{m} + \frac{1}{M} \le \frac{2}{m}$, with equality on the right if and only if $S = A$. Taking reciprocals yields~\eqref{eq:comp-bounds}.
+\end{proof}
+
+What does the full-admissibility assumption $G = K_{S,A}$ guarantee? First, $K_{S,A}$ has maximum matching size $\nu(K_{S,A}) = \min(S,A)$, so exposing every stem and affix requires only $\max(S,A)$ pairs. Second, $K_{S,A}$ is connected, so a spanning tree of size $S+A-1$ always exists to identify additive or bilinear stem--affix effects across the entire grid up to a single global shift. When admissibility is only partial ($G \subsetneq K_{S,A}$), both guarantees can fail. We record the exact sample threshold for any known $G$ as a direct application of Gallai's classical edge-cover theorem (not as a new graph theorem).
+
+\begin{theorem}[Known partial admissibility via Gallai's edge-cover theorem]\label{thm:gallai}
+Suppose the admissible pairs form a known bipartite graph $G = (\mathcal{S} \sqcup \mathcal{A}, E)$ with no isolated vertices, and let $\nu(G)$ be its maximum matching size.
+\begin{enumerate}
+\item The minimum sample $D \subseteq E$ exposing every stem in $\mathcal{S}$ and every affix in $\mathcal{A}$ has cardinality
+\[
+|D|_{\min} = S + A - \nu(G).
+\]
+In particular, complete admissibility $G = K_{S,A}$ has $\nu(K_{S,A}) = \min(S,A)$ and recovers $|D|_{\min} = S + A - \min(S,A) = \max(S,A)$.
+\item \emph{Partial-inventory counterexample and disconnection:} Two $3 \times 3$ inventories can require different sample sizes. For $S = A = 3$, $K_{3,3}$ requires $3$ pairs ($\nu = 3$), whereas the disjoint union of a $1 \times 2$ star and a $2 \times 1$ star, $G_* = K_{1,2} \sqcup K_{2,1}$, has $\nu(G_*) = 2$, requires $4$ pairs, and has \emph{no connected edge cover}.
+\item \emph{Non-identifiability of an unknown admissibility graph:} Observing every unit in $\mathcal{S} \sqcup \mathcal{A}$ via $D$ does not identify an unknown admissibility graph $G$: the $4$-edge set $D = E(G_*)$ exposes all $6$ units in both $G_*$ and $K_{3,3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~1, extend a maximum matching $M$ of size $\nu(G)$ by choosing one incident edge in $E$ at each of the $(S + A) - 2\nu(G)$ unmatched vertices (possible because $G$ has no isolated vertices); this yields an edge cover of size $\nu(G) + (S + A - 2\nu(G)) = S + A - \nu(G)$. Conversely, every inclusion-minimal edge cover $D$ is a disjoint union of stars, since any edge joining two vertices of degree at least two in $D$ could be removed without uncovering any vertex. Picking one edge per star gives a matching of size $S + A - |D|$, so $|D| \ge S + A - \nu(G)$.
+
+For part~2, let $\mathcal{S} = \{s_1, s_2, s_3\}$, $\mathcal{A} = \{a_1, a_2, a_3\}$, and $E(G_*) = \{(s_1, a_1), (s_1, a_2), (s_2, a_3), (s_3, a_3)\}$. Then $G_*$ has two connected components $\{s_1, a_1, a_2\}$ and $\{s_2, s_3, a_3\}$, maximum matching size $\nu(G_*) = 2$, and minimum edge cover size $3 + 3 - 2 = 4 > 3$. Because $G_*$ itself is disconnected, no subset $D \subseteq E(G_*)$ can form a connected edge cover. Part~3 follows immediately since $E(G_*) \subsetneq E(K_{3,3})$ and both have the same vertex set $\mathcal{S} \sqcup \mathcal{A}$.
+\end{proof}
+
+\begin{corollary}[Connected spanning designs and $(200,20)$ evaluation]\label{cor:eval}
+For $G = K_{S,A}$, any connected spanning subgraph $G_D$ requires $|D| \ge S + A - 1$ edges, giving atomic lookup coverage $\mathrm{Cov}_{\mathrm{conn}}(S,A) = (S+A-1)/(SA)$ versus $\mathrm{Cov}_{\min}(S,A) = \max(S,A)/(SA) = 1/\min(S,A)$. At $(S,A) = (200,20)$, $SA = 4{,}000$, $S+A = 220$, $\rho(200,20) = 200/11$, $\mathrm{Cov}_{\mathrm{conn}}(200,20) = 219/4{,}000 = 5.475\%$, and $\mathrm{Cov}_{\min}(200,20) = 1/20 = 5.00\%$.
+\end{corollary}
+
+\section{General Proofs versus Finite Machine Replay}
+
+Three evidential layers remain strictly separate:
+\begin{enumerate}
+\item \emph{Published neural PLM study~\cite{kim2024kombo}:} Establishes character-level subcharacter composition (KOMBO) and empirical NLU gains on Korean benchmarks; does not prove subword combinatorial bounds.
+\item \emph{General combinatorial results (Proposition~\ref{prop:comp}, Theorem~\ref{thm:gallai}, Corollary~\ref{cor:eval}):} Hold for all $S, A \ge 1$ under the stated bipartite admissibility, injectivity, and lookup assumptions, without extrapolating to empirical tokenizer performance.
+\item \emph{Finite exact-rational replay:} The bundled verifier checks $(S,A) = (200,20)$ and Unicode Hangul ratios in exact \texttt{Fraction} arithmetic, verifies complete-grid covering and spanning-tree thresholds on $16$ small pairs ($1 \le S, A \le 4$), exhaustively verifies $|D|_{\min} = S + A - \nu(G)$ across all $327$ labeled bipartite graphs without isolated vertices on $1 \le S, A \le 3$, and checks the $3 \times 3$ star-union counterexample and non-identifiability negative controls.
+\end{enumerate}
+
+\paragraph{Acknowledgements.} The author thanks Kim, Park, Kim, and Lee for the positional jamo representation in KOMBO, which motivated the comparison with an idealized stem--affix inventory~\cite{kim2024kombo}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and takes responsibility for the mathematical claims and the final text.
+
+\appendix
+\section{Verification Record}\label{app:record}
+
+The standalone verifier \texttt{verification/verify\_subword\_inventory.py} uses only the Python standard library with zero floating-point literals, zero \texttt{assert} statements, and zero \texttt{ast.Div} nodes. From the archive root, run:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verification/verify_subword_inventory.py
+python3 -I -B -O verification/verify_subword_inventory.py
+\end{verbatim}
+Both execution modes produce identical output ending in \texttt{SUBWORD\_INVENTORY\_PASS checks=8}.
+
+
+\begin{thebibliography}{9}
+\bibitem{kim2024kombo}
+S.~Kim, J.~Park, Y.~Kim, and S.~Lee,
+\emph{KOMBO: Korean character representations based on the combination rules of subcharacters},
+in \emph{Findings of the Association for Computational Linguistics: ACL 2024},
+Bangkok, Thailand, Aug.~2024, pp.~5102--5119,
+doi:\,\href{https://doi.org/10.18653/v1/2024.findings-acl.302}{10.18653/v1/2024.findings-acl.302};
+also arXiv:2604.23948v1 [cs.CL], Apr.~2026,
+\url{https://arxiv.org/abs/2604.23948}.
+\end{thebibliography}
+
+\end{document}

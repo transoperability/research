@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Fixed-Point Stability, Threshold Ties, and Feedback Assumptions in a Scalar Co-Evolving Test-and-Candidate Model}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Fixed-Point Stability, Threshold Ties, and Feedback Assumptions in a Scalar Co-Evolving Test-and-Candidate Model},pdfkeywords={Majority voting, Closed-loop iteration, Code evaluation, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079396}{\nolinkurl{doi:10.5281/zenodo.25079396}}\end{center}
+
+\begin{abstract}
+Lee, Yoon, Song, Wang, Chen, and Ok (\texttt{arXiv:2609.12489v1}, 2026) introduced Confidence-Gated Transductive Test Generation (CoTT) for defensive LLM code reranking, combining an inductive expected-output procedure with a confidence-gated transductive fallback while noting in their limitations that they do not extend CoTT into an iterative co-evolving code-and-test loop. Motivated by that open architectural direction, we analyze a stylized one-dimensional probabilistic feedback model for iterative majority-voted test quality. Under explicitly stated assumptions of conditional independence across $M$ gated tests, symmetric binary correctness, and unit-gain round-to-round coupling, the odd-$M$ update map is the Condorcet majority polynomial $P_M(q)$ (specifically $P_3(q) = 3q^2 - 2q^3$ for $M = 3$). We prove that for every odd $M \ge 3$, $P_M$ has exactly three fixed points on $[0,1]$: superattracting equilibria at $0$ and $1$ separated by an unstable repelling threshold at $q^* = 1/2$. We also characterize the exact limit cases ($M = 1$, $q_0 \in \{0, 1/2, 1\}$), resolve even-$M$ tie-breaking semantics (including $P_{2m, 1/2} \equiv P_{2m-1}$), and quantify how common-mode test correlation attenuates amplification. All results are properties of the assumed scalar probability model for defensive test quality; no measured reranking benefit is claimed. The accompanying exact-arithmetic verification illustrates the proved thresholds.
+\end{abstract}
+
+\section{Published Lineage and Exact Boundary of Study}
+
+Lee et al.~\cite{lee2026cott} proposed Confidence-Gated Transductive Test Generation (CoTT) to synthesize reliable test cases for evaluating and reranking candidate programs produced by a single large language model. CoTT first estimates expected outputs inductively and invokes input-specific transductive program generation only when inductive output agreement indicates low confidence, improving test-time compute allocation on code reranking benchmarks~\cite{lee2026cott}. In their discussion of limitations and future work, the authors note that they ``do not explore integrating CoTT with code generation to develop a co-evolving code-and-test generation mechanism''~\cite{lee2026cott}.
+
+The present note does not evaluate CoTT empirically, claim measured reranking gains, or model software exploitation. Instead, we study a purely abstract scalar probability model of defensive test-quality co-evolution: \emph{if each round aggregates $M$ confidence-gated tests by majority vote and feeds the resulting correctness probability back into the next round, under what exact conditions does iterative feedback amplify correctness toward $1$ versus collapse it toward $0$, how do exact threshold ties and even-$M$ ties behave, and what happens when conditional independence fails?}
+
+\subsection*{A Leading Concrete Example ($M = 3$)}
+
+Under $M = 3$ conditionally independent binary tests of accuracy $q \in [0,1]$, the probability that at least two tests agree on the correct expected output is
+\[
+    P_3(q) = \binom{3}{2} q^2 (1 - q) + \binom{3}{3} q^3 = 3q^2 - 2q^3.
+\]
+Iterating $q_{t+1} = P_3(q_t)$ from three rational starting points illustrates the sharp separation around $q^* = 1/2$:
+\begin{itemize}
+    \item \textbf{Above threshold ($q_0 = 3/4 > 1/2$).} One round yields $q_1 = P_3(3/4) = 3(9/16) - 2(27/64) = 27/32 = 0.84375$, and a second iteration yields
+    \[
+        q_2 = P_3\!\left(\frac{27}{32}\right) = 3\left(\frac{27}{32}\right)^2 - 2\left(\frac{27}{32}\right)^3 = \frac{15309}{16384} \approx 0.9344,
+    \]
+    converging rapidly toward $1$.
+    \item \textbf{Below threshold ($q_0 = 1/3 < 1/2$).} One round yields $q_1 = P_3(1/3) = 3(1/9) - 2(1/27) = 7/27 \approx 0.2593$, and a second iteration drops to $q_2 = 3283/19683 \approx 0.1668$, collapsing toward $0$.
+    \item \textbf{Exact threshold tie ($q_0 = 1/2$).} $P_3(1/2) = 3/4 - 1/4 = 1/2$, so the trajectory remains stationary at $1/2$ for all $t \ge 0$.
+\end{itemize}
+
+\section{Explicit Scalar Feedback Model and Assumptions}
+
+\begin{definition}[Scalar majority-vote co-evolution model]
+Let $q_t \in [0, 1]$ denote the scalar probability that a single confidence-gated test generated at round $t \in \mathbb{Z}_{\ge 0}$ produces the correct expected output. We adopt four explicit modeling assumptions:
+\begin{enumerate}
+    \item[\textbf{(A1)}] \emph{Conditional independence:} Given $q_t$, the $M \ge 1$ gated test indicators $Y_1^{(t)}, \dots, Y_M^{(t)} \in \{0,1\}$ are conditionally independent $\mathrm{Bernoulli}(q_t)$ random variables.
+    \item[\textbf{(A2)}] \emph{Binary symmetric aggregation:} A test either produces the true expected output ($Y_j^{(t)} = 1$) or a single competing incorrect output ($Y_j^{(t)} = 0$), aggregated by majority vote (with tie-breaking probability $\theta \in [0,1]$ in favor of the correct output if $M$ is even and exactly $M/2$ tests are correct).
+    \item[\textbf{(A3)}] \emph{Unit-gain closed-loop feedback:} The next round's single-test accuracy equals the current round's majority-vote accuracy: $q_{t+1} = \mathbb{P}(\text{round-$t$ majority correct} \mid q_t)$.
+    \item[\textbf{(A4)}] \emph{Round stationarity:} The vote size $M$ and conditional-independence structure are constant across $t \ge 0$.
+\end{enumerate}
+Under (A1)--(A4), for odd $M = 2m + 1$ ($m \in \mathbb{Z}_{\ge 0}$), the update map is
+\begin{equation}
+\label{eq:PM}
+    P_M(q) := \sum_{k = m + 1}^{2m + 1} \binom{2m + 1}{k} q^k (1 - q)^{2m + 1 - k}, \qquad q \in [0, 1].
+\end{equation}
+\end{definition}
+
+Assumptions (A1)--(A4) are strong idealizations: in real defensive code-reranking pipelines, generated tests from the same LLM can share correlated failure modes, candidate outputs are multi-valued rather than binary, and reranking accuracy need not transfer with unit gain into next-round test synthesis. Section~\ref{sec:ties} examines how relaxing tie parity and conditional independence alters the dynamics.
+
+\section{Fixed-Point Stability and Exact Limit Cases}
+
+\begin{theorem}[Fixed-point classification, stability, and global basins for odd $M$]
+\label{thm:odd}
+Let $M = 2m + 1$ be an odd integer and let $q_{t+1} = P_M(q_t)$ be the iteration of~\eqref{eq:PM} on $[0,1]$.
+\begin{enumerate}
+    \item \textbf{Degenerate limit ($M = 1$):} $P_1(q) \equiv q$ is the identity map; every $q_0 \in [0,1]$ is a neutrally stable fixed point ($q_t = q_0$ for all $t \ge 0$).
+    \item \textbf{Derivative and symmetry ($M = 2m + 1 \ge 3$):} For every $q \in [0,1]$,
+    \begin{equation}
+    \label{eq:deriv}
+        P_M'(q) = M \binom{2m}{m} q^m (1 - q)^m, \qquad P_M(1 - q) = 1 - P_M(q).
+    \end{equation}
+    In particular, $P_M$ is strictly increasing on $[0,1]$, with $P_M'(0) = P_M'(1) = 0$ and
+    \[
+        P_M'\!\left(\frac{1}{2}\right) = \frac{2m + 1}{4^m}\binom{2m}{m} > 1.
+    \]
+    \item \textbf{Exact fixed points and stability ($M \ge 3$):} On $[0,1]$, $P_M(q) = q$ holds if and only if $q \in \{0, 1/2, 1\}$. The boundary points $0$ and $1$ are superattracting fixed points ($P_M'(0) = P_M'(1) = 0$), while $q^* = 1/2$ is a strictly repelling fixed point ($P_M'(1/2) > 1$).
+    \item \textbf{Global basin partition ($M \ge 3$):}
+    \begin{itemize}
+        \item If $q_0 \in (1/2, 1]$, then $P_M(q) > q$ on $(1/2, 1)$ and $q_t \uparrow 1$ as $t \to \infty$ (constant $q_t \equiv 1$ if $q_0 = 1$). Near $1$, the error $\varepsilon_t := 1 - q_t$ contracts at order $m + 1$; for $M = 3$, $\varepsilon_{t+1} = 3\varepsilon_t^2 - 2\varepsilon_t^3 \le 3\varepsilon_t^2$.
+        \item If $q_0 = 1/2$, then $q_t = 1/2$ for all $t \ge 0$.
+        \item If $q_0 \in [0, 1/2)$, then $P_M(q) < q$ on $(0, 1/2)$ and $q_t \downarrow 0$ as $t \to \infty$ (constant $q_t \equiv 0$ if $q_0 = 0$).
+    \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is immediate since $P_1(q) = \binom{1}{1} q^1 (1-q)^0 = q$.
+
+For (2), differentiating~\eqref{eq:PM} termwise gives a telescoping sum:
+\begin{align*}
+    P_M'(q)
+    &= \sum_{k=m+1}^{2m+1} k\binom{2m+1}{k} q^{k-1}(1-q)^{2m+1-k}
+       - \sum_{k=m+1}^{2m} (2m+1-k)\binom{2m+1}{k} q^k(1-q)^{2m-k} \\
+    &= M\sum_{k=m+1}^{2m+1} \binom{2m}{k-1} q^{k-1}(1-q)^{2m+1-k}
+       - M\sum_{k=m+1}^{2m} \binom{2m}{k} q^k(1-q)^{2m-k} \\
+    &= M\binom{2m}{m} q^m (1-q)^m.
+\end{align*}
+Symmetry $P_M(1 - q) = 1 - P_M(q)$ holds because the number of zeros among $2m + 1$ bits is $\ge m + 1$ if and only if the number of ones is $\le m$. At $q = 1/2$, writing $a_m := \frac{2m+1}{4^m}\binom{2m}{m}$, we have $a_1 = 3/2 > 1$ and $\frac{a_{m+1}}{a_m} = \frac{(2m+3)(2m+2)(2m+1)}{4(2m+1)(m+1)^2} = \frac{2m+3}{2m+2} > 1$, so $a_m > 1$ for every $m \ge 1$.
+
+For (3)--(4), set $g(q) := P_M(q) - q$. Then $g(0) = g(1/2) = g(1) = 0$. Since $q^m(1 - q)^m$ is strictly increasing on $[0, 1/2]$ and strictly decreasing on $[1/2, 1]$ with maximum value $4^{-m}$ at $q = 1/2$, $g'(q) = P_M'(q) - 1$ changes sign from negative to positive at a unique point $c_- \in (0, 1/2)$ and from positive to negative at $c_+ = 1 - c_- \in (1/2, 1)$. Consequently, $g$ is strictly negative on $(0, 1/2)$ (decreasing on $(0, c_-)$ and increasing on $(c_-, 1/2)$ to $g(1/2) = 0$) and strictly positive on $(1/2, 1)$. Thus $\{0, 1/2, 1\}$ are the sole fixed points of $P_M$ on $[0,1]$. For $q_0 \in (1/2, 1)$, strict monotonicity of $P_M$ implies $1/2 < q_0 < q_1 < \dots < 1$; the monotone bounded sequence $(q_t)$ converges to a fixed point $q_\infty \in (1/2, 1]$, forcing $q_\infty = 1$. By symmetry, $q_0 \in (0, 1/2)$ implies $q_t \downarrow 0$. Finally, for $M = 3$, $1 - P_3(1 - \varepsilon) = P_3(\varepsilon) = 3\varepsilon^2 - 2\varepsilon^3 \le 3\varepsilon^2$.
+As $\varepsilon\downarrow0$, the smallest exponent in the binomial tail is $m+1$. By symmetry,
+\[
+1-P_M(1-\varepsilon)=P_M(\varepsilon)
+=\binom{2m+1}{m+1}\varepsilon^{m+1}+O(\varepsilon^{m+2}).
+\]
+\end{proof}
+
+\section{Even-$M$ Tie Semantics and Conditional-Independence Relaxation}
+\label{sec:ties}
+
+\begin{proposition}[Even-$M$ tie-breaking and common-mode correlation]
+\label{prop:even-corr}
+\begin{enumerate}
+    \item \textbf{Even $M = 2m$ with tie-breaking probability $\theta \in [0, 1]$:} Under (A1)--(A4) with tie-breaking probability $\theta$, the one-step update map is
+    \[
+        P_{2m, \theta}(q) := \sum_{k=m+1}^{2m} \binom{2m}{k} q^k (1 - q)^{2m - k} + \theta \binom{2m}{m} q^m (1 - q)^m.
+    \]
+    At symmetric random tie-breaking ($\theta = 1/2$), the $2m$-test map collapses identically to the $(2m - 1)$-test odd map:
+    \begin{equation}
+    \label{eq:even-odd}
+        P_{2m, 1/2}(q) = P_{2m - 1}(q) \qquad \text{for all } q \in [0, 1] \text{ and } m \ge 1.
+    \end{equation}
+    In particular, for $M = 2$: $P_{2, 1/2}(q) \equiv q$ (no amplification), $P_{2, 1}(q) = 2q - q^2$ (every $q_0 \in (0,1]$ converges to $1$), and $P_{2, 0}(q) = q^2$ (every $q_0 \in [0,1)$ converges to $0$).
+    \item \textbf{Common-mode correlation mixture:} Suppose that with probability $\gamma \in [0,1]$ all $M = 2m + 1 \ge 3$ tests share a single common $\mathrm{Bernoulli}(q)$ correctness outcome (perfect correlation) and with probability $1 - \gamma$ they are conditionally independent. Then
+    \[
+        P_M^{(\gamma)}(q) := (1 - \gamma) P_M(q) + \gamma q
+    \]
+    retains the fixed points $\{0, 1/2, 1\}$ for all $\gamma \in [0, 1)$, with repelling derivative $(P_M^{(\gamma)})'(1/2) = (1 - \gamma) P_M'(1/2) + \gamma > 1$ and boundary derivatives $(P_M^{(\gamma)})'(0) = (P_M^{(\gamma)})'(1) = \gamma$ (downgrading convergence from superlinear to linear at rate $\gamma$ whenever $\gamma > 0$). At $\gamma = 1$, $P_M^{(1)}(q) \equiv q$ and amplification vanishes entirely.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), condition on the first $2m - 1$ tests, which contain $S_{2m-1} \in \{0, \dots, 2m - 1\}$ correct outcomes. If $S_{2m-1} \ge m + 1$, the $2m$-test majority is correct regardless of the $2m$-th test; if $S_{2m-1} \le m - 2$, it is incorrect regardless; if $S_{2m-1} = m$, the $2m$-test outcome is correct with probability $q \cdot 1 + (1 - q)\cdot \frac{1}{2} = \frac{1 + q}{2}$; and if $S_{2m-1} = m - 1$, it is correct with probability $q \cdot \frac{1}{2} + (1 - q)\cdot 0 = \frac{q}{2}$. Since $\mathbb{P}(S_{2m-1} = m) = \binom{2m-1}{m} q^m (1-q)^{m-1}$ and $\mathbb{P}(S_{2m-1} = m - 1) = \binom{2m-1}{m-1} q^{m-1}(1-q)^m$, their combined contribution to $P_{2m, 1/2}(q)$ is
+\[
+    \binom{2m-1}{m} q^{m-1}(1-q)^{m-1}\left[q\cdot\frac{1+q}{2} + (1-q)\cdot\frac{q}{2}\right]
+    = \binom{2m-1}{m} q^m (1-q)^{m-1} = \mathbb{P}(S_{2m-1} = m),
+\]
+matching $P_{2m-1}(q)$ identically. The $M = 2$ cases follow directly from $P_{2,\theta}(q) = q^2 + 2\theta q(1-q)$.
+
+For (2), $P_M^{(\gamma)}(q) - q = (1 - \gamma)(P_M(q) - q)$, so for $\gamma \in [0, 1)$ the sign structure and fixed points match Theorem~\ref{thm:odd}, while differentiating yields $(P_M^{(\gamma)})'(q) = (1 - \gamma)P_M'(q) + \gamma$, giving the stated boundary and threshold derivatives.
+\end{proof}
+
+Table~\ref{tab:traj} compares the exact rational two-round trajectories for $M = 3$ under conditional independence ($\gamma = 0$) and under $M = 2$ tie-breaking rules.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational iterates of the scalar co-evolution map across regimes and tie rules.}
+\label{tab:traj}
+\small
+\begin{tabular}{lccc}
+\hline
+Map & $q_0$ & $q_1$ & $q_2$ \\
+\hline
+$P_3(q) = 3q^2 - 2q^3$ (odd $M=3$) & $3/4$ & $27/32 = 0.84375$ & $15309/16384 \approx 0.9344$ \\
+$P_3(q) = 3q^2 - 2q^3$ (odd $M=3$) & $1/2$ & $1/2 = 0.5000$ & $1/2 = 0.5000$ \\
+$P_3(q) = 3q^2 - 2q^3$ (odd $M=3$) & $1/3$ & $7/27 \approx 0.2593$ & $3283/19683 \approx 0.1668$ \\
+$P_{2, 1/2}(q) = q$ (even $M=2$, random tie) & $3/4$ & $3/4 = 0.7500$ & $3/4 = 0.7500$ \\
+$P_{2, 0}(q) = q^2$ (even $M=2$, pessimistic tie) & $3/4$ & $9/16 = 0.5625$ & $81/256 \approx 0.3164$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Exact Examples and Model Scope}
+
+The accompanying checker reproduces four rational evaluations of $P_3$ and three negative controls. General convergence, tie-breaking, and correlation statements are proved above for the specified feedback model.
+
+Finally, this note remains strictly within the assumed scalar probability model for normal defensive test quality: it makes no empirical claims about CoTT's reranking performance on benchmarks~\cite{lee2026cott}, no claims about multi-class output distributions, and no claims about automated code exploitation.
+
+\paragraph{Acknowledgements.} The author thanks Lee and colleagues for identifying joint test and candidate generation as a direction for future work, which motivated the scalar feedback model~\cite{lee2026cott}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{lee2026cott}
+S.~Lee, Y.~Yoon, S.~Song, S.~Wang, W.~Chen, and J.~Ok,
+\emph{Confidence-Gated Transductive Test Generation for Code Reranking},
+arXiv:2609.12489v1 [cs.AI], September 11, 2026,
+\url{https://arxiv.org/abs/2609.12489v1}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,3 @@
+# Scope and source locators
+
+[Joshi and Nguyen, arXiv:2611.02523v1](https://arxiv.org/html/2611.02523v1): Theorems 1.1–1.3 cover steady states, convergence without shared enzymes, and the shortest oscillating transformation cycles. Propositions 7.1–7.3 give the base equilibria and crossings. Proposition 7.4 treats one enzyme catalyzing every reaction. Conjecture 9.1 concerns nonconvergence for arbitrary unary cycles; Appendix D reports numerical instabilities in eleven four-reaction assignments. The accompanying manuscript gives a hand proof of the conjecture and exact checks of particular rational parameters.

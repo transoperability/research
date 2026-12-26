@@ -1,27 +1,47 @@
-# Domination numbers of the Johnson graphs $J(n,4)$ through nine points and bounds through twelve
+# Domination numbers of the Johnson graphs J(n,4) through nine points and bounds through twelve
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.24705168](https://doi.org/10.5281/zenodo.24705168) · [Zenodo record](https://zenodo.org/records/24705168)
+[Version DOI: 10.5281/zenodo.24983052](https://doi.org/10.5281/zenodo.24983052) · [All versions: 10.5281/zenodo.24705167](https://doi.org/10.5281/zenodo.24705167) · [Zenodo record](https://zenodo.org/records/24983052) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Johnson graphs, domination numbers, lotto designs, satisfiability, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the four-number lottery problem tabulated by Gründlingh [1, Table 3.1(i), footnote q], the Johnson graph domination numbers on 4, 5, 6, 7, 8, 9 points are 1, 1, 3, 4, 6, 9, respectively. We establish the small exclusions by neighborhood enumeration and the eight- and nine-point exclusions by DRAT certificates verified by drat-trim; the eight-point proof ships with this record, and the 400-megabyte nine-point proof is identified by its digest and its recorded check.
+For the four-number lottery problem tabulated by Gründlingh, the Johnson graph domination numbers on 4,5,6,7,8,9 points are 1,1,3,4,6,9, respectively. We establish the small exclusions by neighborhood enumeration and the eight- and nine-point exclusions by DRAT certificates verified by drat-trim; the eight-point proof ships with this record, and the 400-megabyte nine-point proof is identified by its digest and its recorded check. A direct intersection test checks the dominating families, including families of sizes 14,19,26 on 10,11,12 points. Gründlingh gives the ten-point optimum as 14. A refutation at budget ten verifies the exclusion for a symmetry-restricted formula, with its graph consequence conditional on the representative property of the restriction. An unrestricted refutation at budget thirteen would certify the published optimum, and budgets eighteen and twenty-five test the optimality of the two larger families.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_johnson-jn4-gamma.pdf](Jung_2026_johnson-jn4-gamma.pdf) | 133,132 | `md5:85f36a6d01515441008f345392311e3d` | [Zenodo](https://zenodo.org/records/24983052/files/Jung_2026_johnson-jn4-gamma.pdf?download=1) |
+| johnson-jn4-gamma-1.0.2.zip | 600,015 | `md5:742460b054bb908a5cf9c891330378d0` | [Zenodo](https://zenodo.org/records/24983052/files/johnson-jn4-gamma-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_johnson-jn4-gamma.pdf](https://zenodo.org/records/24705168/files/Jung_2026_johnson-jn4-gamma.pdf?download=1) | 128971 | `78d17db4cddda42653d0bfb88e042eb852b19db7ca75c8c7e0d38cf1095a2a9a` |
-| [johnson-jn4-gamma-1.0.0.zip](https://zenodo.org/records/24705168/files/johnson-jn4-gamma-1.0.0.zip?download=1) | 587646 | `9c908fb9e3a003e5d21d99587c3a92a7a4488cd3a56dd8f1ff2de6933ff45fc0` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `proof_files`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24983052](https://doi.org/10.5281/zenodo.24983052) |
+| 1.0.1 | 2026-12-05 | [10.5281/zenodo.24837364](https://doi.org/10.5281/zenodo.24837364) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24705168](https://doi.org/10.5281/zenodo.24705168) |
+
+## Cite
+
+```bibtex
+@misc{jung24705167,
+  author = {Jung, Henry Chan},
+  title = {Domination numbers of the Johnson graphs J(n,4) through nine points and bounds through twelve},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24983052}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

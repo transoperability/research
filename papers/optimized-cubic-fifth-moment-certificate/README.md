@@ -1,26 +1,47 @@
 # Optimizing a Cubic Fifth-Moment Certificate
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24872440](https://doi.org/10.5281/zenodo.24872440) · [Zenodo record](https://zenodo.org/records/24872440)
+[Version DOI: 10.5281/zenodo.25012735](https://doi.org/10.5281/zenodo.25012735) · [All versions: 10.5281/zenodo.24872439](https://doi.org/10.5281/zenodo.24872439) · [Zenodo record](https://zenodo.org/records/25012735) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** moment inequalities, cubic majorants, bounded distributions, exact arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-A cubic tangent majorizes the fifth power on a bounded positive interval. We optimize the contact point using signed moment bounds.
+A cubic tangent majorizes the fifth power on a bounded positive interval. We optimize the contact point using signed moment bounds. The minimum is obtained by clipping a ratio of two linear combinations of the supplied moments to the support interval. We give the resulting exact-moment formula, characterize equality for a specified contact, and distinguish bounds for separate subfamilies from bounds for their union. A rational replay checks the coefficient identity, the optimizer and controls for missing lower moments.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_optimized-cubic-fifth-moment-certificate.pdf](Jung_2026_optimized-cubic-fifth-moment-certificate.pdf) | 70,323 | `md5:541129803583e3891a64bc012f83bf29` | [Zenodo](https://zenodo.org/records/25012735/files/Jung_2026_optimized-cubic-fifth-moment-certificate.pdf?download=1) |
+| optimized-cubic-fifth-moment-certificate-1.0.2.zip | 74,288 | `md5:93aa9509c82e32ebdf78271608b621f7` | [Zenodo](https://zenodo.org/records/25012735/files/optimized-cubic-fifth-moment-certificate-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_optimized-cubic-fifth-moment-certificate.pdf](https://zenodo.org/records/24872440/files/Jung_2026_optimized-cubic-fifth-moment-certificate.pdf?download=1) | 44651 | `4da9a06cbd0ce395369dcd3f1e7783f72222849373dd3971cd565fa720e6127a` |
-| [optimized-cubic-fifth-moment-certificate-1.0.0.zip](https://zenodo.org/records/24872440/files/optimized-cubic-fifth-moment-certificate-1.0.0.zip?download=1) | 48474 | `ff75c43f63fe2e7299f6c82b3993b7dfa06c426cd15235e3be166301e3d88887` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.25012735](https://doi.org/10.5281/zenodo.25012735) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984242](https://doi.org/10.5281/zenodo.24984242) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24872440](https://doi.org/10.5281/zenodo.24872440) |
+
+## Cite
+
+```bibtex
+@misc{jung24872439,
+  author = {Jung, Henry Chan},
+  title = {Optimizing a Cubic Fifth-Moment Certificate},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25012735}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

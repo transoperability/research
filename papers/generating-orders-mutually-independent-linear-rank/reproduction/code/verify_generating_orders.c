@@ -1,5 +1,5 @@
 /*
- * Exact Integer ISO C99 Verifier for Resolution of Open Problem 4 (Section 8)
+ * Exact Integer ISO C99 Verifier for Existential answer to Open Problem 4 within enumerated generating-order classes (Section 8)
  * of Berczi, Geher, Imolay, Lovasz, Padro, and Schwarcz (arXiv:2507.10709v2).
  *
  * Strictly integer-only arithmetic; zero non-integer types or libraries.
@@ -317,14 +317,14 @@ int main(int argc, char **argv) {
         printf("FAIL: FANO_WITNESSES\n");
         return 2;
     }
-    printf("PART2_FANO_C99_PASS: psi1(R=8)=-1 psi2(R=6)=-1 sh=679/679 S7_perms=%d/%d exhaustive_subing=%lld/64016001 (0 viol)\n",
+    printf("PART2_FANO_C99_PASS: psi1(R=8)=-1 psi2(R=6)=-1 sh=680/680 (679+empty) S7_perms=%d/%d exhaustive_subing=%lld/64016001 (0 viol)\n",
            perms7, perms7, sub7);
 
     if (!verify_mk4_witnesses(0, 0, &sh10, &sm10)) {
         printf("FAIL: MK4_WITNESSES\n");
         return 2;
     }
-    printf("PART3_MK4_C99_PASS: W1(R=7)=-1 W2(R=5)=-1 sh=%lld/11531 S3_perms=6/6 exhaustive_le2_subing=%lld/2205225 (0 viol)\n",
+    printf("PART3_MK4_C99_PASS: W1(R=7)=-1 W2(R=5)=-1 sh=%lld/11531 (11530+empty) S3_perms=6/6 exhaustive_le2_subing=%lld/2205225 (0 viol)\n",
            sh10, sm10);
 
     printf("ALL PASS\n");

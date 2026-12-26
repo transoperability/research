@@ -1,26 +1,46 @@
 # Scalar local minimax by gradient bracketing
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24974519](https://doi.org/10.5281/zenodo.24974519) · [Zenodo record](https://zenodo.org/records/24974519)
+[Version DOI: 10.5281/zenodo.24979331](https://doi.org/10.5281/zenodo.24979331) · [All versions: 10.5281/zenodo.24974517](https://doi.org/10.5281/zenodo.24974517) · [Zenodo record](https://zenodo.org/records/24979331) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** local minimax, gradient oracle, interval bisection, calmness, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Chae, Kim, and Kim ask whether a gradient method can converge only to local minimax points [1, Sections 1.1 and 2.1]. We give a scalar bracketing argument using a supplied box and a supplied uniform Lipschitz bound for the outer partial derivative in the inner variable.
+A scalar gradient bracketing method under a supplied box, a single inner derivative crossing, and a uniform Lipschitz bound. The method converges to a local minimax point. The query estimate uses quantitative separation and response assumptions. Exact rational examples accompany the proof.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_scalar-local-minimax-bracketing.pdf](Jung_2026_scalar-local-minimax-bracketing.pdf) | 106,507 | `md5:f9cfdf16f411d1576a703bf5e247a9ae` | [Zenodo](https://zenodo.org/records/24979331/files/Jung_2026_scalar-local-minimax-bracketing.pdf?download=1) |
+| scalar-local-minimax-bracketing-1.0.1.zip | 9,204 | `md5:0850e657ff33e26a58b4e9f9a7bc72ad` | [Zenodo](https://zenodo.org/records/24979331/files/scalar-local-minimax-bracketing-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_scalar-local-minimax-bracketing.pdf](https://zenodo.org/records/24974519/files/Jung_2026_scalar-local-minimax-bracketing.pdf?download=1) | 105348 | `20f3937e5098bbb831775597fa8b3ad16a8ece478e9a8f2b2e84a0b633ab97c7` |
-| [scalar-local-minimax-bracketing-1.0.0.zip](https://zenodo.org/records/24974519/files/scalar-local-minimax-bracketing-1.0.0.zip?download=1) | 8831 | `725653f86412e85d71c91780bf0cc91e1e42977c23b69bb2b81ecd6b00b847f8` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24979331](https://doi.org/10.5281/zenodo.24979331) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24974519](https://doi.org/10.5281/zenodo.24974519) |
+
+## Cite
+
+```bibtex
+@misc{jung24974517,
+  author = {Jung, Henry Chan},
+  title = {Scalar local minimax by gradient bracketing},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24979331}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

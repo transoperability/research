@@ -1,26 +1,44 @@
 # The One-Percent Boundary in a Six-Step Scalar CKKS Error Model
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-08 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-08 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24968274](https://doi.org/10.5281/zenodo.24968274) · [Zenodo record](https://zenodo.org/records/24968274)
+[Version DOI: 10.5281/zenodo.24968274](https://doi.org/10.5281/zenodo.24968274) · [All versions: 10.5281/zenodo.24968273](https://doi.org/10.5281/zenodo.24968273) · [Zenodo record](https://zenodo.org/records/24968274) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** CKKS, approximate homomorphic encryption, error propagation, exact rational arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the six-step scalar recurrence E 7→ 2E + E 2 /∆ + 1/2 starting at E0 = 1, we determine the first power of two for which the quadratic term raises the final value by less than one percent compared with E 7→ 2E + 1/2. The first scale is 213 .
+For a six-step scalar error model motivated by CKKS rescaling, the first power of two at which the quadratic term raises the final value by less than one percent is 8192. The ratios at scales 4096 and 8192 round to 1.010976 and 1.005469. A positive-coefficient polynomial argument proves monotonicity, and its first coefficient alone excludes 4096. Exact rational calculations certify the two sides of the boundary. The threshold pertains to the specified scalar model.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_ckks-scalar-threshold.pdf](Jung_2026_ckks-scalar-threshold.pdf) | 57,151 | `md5:ead1f2f860821f43890723f9a1420f77` | [Zenodo](https://zenodo.org/records/24968274/files/Jung_2026_ckks-scalar-threshold.pdf?download=1) |
+| ckks-scalar-threshold-1.0.0.zip | 6,427 | `md5:463121fdb3a0687aae4840676dc52d5f` | [Zenodo](https://zenodo.org/records/24968274/files/ckks-scalar-threshold-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ckks-scalar-threshold.pdf](https://zenodo.org/records/24968274/files/Jung_2026_ckks-scalar-threshold.pdf?download=1) | 57151 | `f271309e8aaba4743a01051c40076fee488ede43d6d0f9a0ac8eb228e21cd622` |
-| [ckks-scalar-threshold-1.0.0.zip](https://zenodo.org/records/24968274/files/ckks-scalar-threshold-1.0.0.zip?download=1) | 6427 | `7807328a79a7914291bf4ba398f8ddd5b9e1728d75129edb2e02b79551756900` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`LEAN.log`, `README.md`, `REPLAY.log`, `SHA256SUMS`, `Threshold.lean`, `main.tex`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-08 | [10.5281/zenodo.24968274](https://doi.org/10.5281/zenodo.24968274) |
+
+## Cite
+
+```bibtex
+@misc{jung24968273,
+  author = {Jung, Henry Chan},
+  title = {The One-Percent Boundary in a Six-Step Scalar CKKS Error Model},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24968274}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

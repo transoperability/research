@@ -1,26 +1,44 @@
 # Directional privacy profiles as rescaled stop-loss transforms
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24960214](https://doi.org/10.5281/zenodo.24960214) · [Zenodo record](https://zenodo.org/records/24960214)
+[Version DOI: 10.5281/zenodo.24960214](https://doi.org/10.5281/zenodo.24960214) · [All versions: 10.5281/zenodo.24960213](https://doi.org/10.5281/zenodo.24960213) · [Zenodo record](https://zenodo.org/records/24960214) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** differential privacy, privacy profiles, likelihood ratios, stop-loss transforms, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Balle and Wang’s characterization of differential privacy by privacy-loss tails [1, Theorem 5] gives a directional profile that, for a likelihood ratio supported on [a, b] with 0 < a < b, is b−a times the stop-loss transform of the likelihood ratio normalized to [0, 1] at the correspondingly normalized threshold. The identity follows from positive homogeneity of the positive part.
+Balle and Wang's characterization of differential privacy by privacy-loss tails gives a directional profile that, for a likelihood ratio supported on [a,b] with 0
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_directional-privacy-stop-loss-profiles.pdf](Jung_2026_directional-privacy-stop-loss-profiles.pdf) | 70,582 | `md5:c996faf08c7f3965d7be52c4e52c8258` | [Zenodo](https://zenodo.org/records/24960214/files/Jung_2026_directional-privacy-stop-loss-profiles.pdf?download=1) |
+| directional-privacy-stop-loss-profiles-1.0.0.zip | 74,321 | `md5:ad8c2ae9a58be3147affb4bbc635853a` | [Zenodo](https://zenodo.org/records/24960214/files/directional-privacy-stop-loss-profiles-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_directional-privacy-stop-loss-profiles.pdf](https://zenodo.org/records/24960214/files/Jung_2026_directional-privacy-stop-loss-profiles.pdf?download=1) | 70582 | `9a1488e66b60f3f480f8682d232bfd22041b0ad69ade34ef6cdeb9bcf9446008` |
-| [directional-privacy-stop-loss-profiles-1.0.0.zip](https://zenodo.org/records/24960214/files/directional-privacy-stop-loss-profiles-1.0.0.zip?download=1) | 74321 | `4e0be1a6b279e4c8e3bb8a4aa9ead118b841f32dc30877da7db94c41dad5347a` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24960214](https://doi.org/10.5281/zenodo.24960214) |
+
+## Cite
+
+```bibtex
+@misc{jung24960213,
+  author = {Jung, Henry Chan},
+  title = {Directional privacy profiles as rescaled stop-loss transforms},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24960214}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

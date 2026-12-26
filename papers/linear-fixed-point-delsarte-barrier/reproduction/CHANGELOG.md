@@ -1,20 +1,26 @@
 # Changelog
 
+## Version 1.0.3 (December 2026)
+
+Following post-release review of Version 1.0.2 (`doi:10.5281/zenodo.25616810`):
+
+- **Author block & build record**: Added `www.transoperability.org` alongside `www.transoperability.com` on page 1 of `paper/main.tex` and aligned `RUN_RECORD.md` directly with the deposited PDF build.
+- **Section 5 primal/dual distinction**: Corrected the `C_4` summary in Section 5 to distinguish primal `A_3(C_4) = 40` from dual `A_3(C_4^perp) = 75 = n_4`.
+- **Theorem 3.3 boundary**: Made explicit the `k = 0` trivial case and `3 <= w_max(C) <= n - 2` hypothesis before invoking Eq. (1).
+- **Open-question provenance**: Clarified in the Abstract and Introduction that the companion analysis (`doi:10.5281/zenodo.25301409`) already breaks rate `1/2` in `L_3` without projectivity and reaches `13/30` with Eq. (1) enforced, and that the question resolved here is the simultaneous imposition of `A_3(C^perp) >= n_+` and Eq. (1) at rate approaching `1/2`.
+- **Refinements & verifier**: Added the explicit digon-free `F_7 = Simplex(7)` oriented-graph realization (and verified it in `verification/verify_delsarte_barrier.py`), upgraded Lemma 3.2 to exact equality `k = #(pi-components)`, stated distinct-pivot counting and rank `n - k` in Theorem 4.1, tightened the Figure 1 caption, added minimizing dual indices `(r = 4, 7, 18)` to Table 2, standardized on `SHA256SUMS.txt`, and added `--mutate 1|2` controls to `verification/verify_delsarte_barrier.py`.
+
 ## Version 1.0.2 (December 2026)
 
 Following post-release review of Version 1.0.1 (`doi:10.5281/zenodo.25548693`):
 
-- **Theorem 3.1 (Finite-order LP feasibility)**: Replaced the overclaimed "exact sharp boundary / last order at `n = 16`" phrasing with the exact proved statement that the multi-degree Delsarte–Farkas LP fails to eliminate `k = floor(n/2)` at `n = 17` and `n = 18` (making no unproved monotonicity claim for `n >= 19`), and added Open Question 6.3.
-- **Theorem 3.3 (Actual-code 3/5 ceiling) & Lemma 3.2**: Separated the LP relaxation witnesses from the systematic-basis `3/5` ceiling (which applies to actual linear fixed-point codes `Fix(A)` via `w_max(C) >= k`), added Open Question 6.4 on the asymptotic ceiling of the LP relaxation itself, and added Lemma 3.2 closing the codimension-1 (`w_max(C) = n - 1`) boundary case directly (`d^+(v) = 0`, full-support exclusion, and `k <= floor((n - 1)/3) <= floor((3n - 3)/5)`).
-- **Attribution, definitions, and proofs**: Cited the companion series works (`doi:10.5281/zenodo.25301409`, `doi:10.5281/zenodo.25313004`, `doi:10.5281/zenodo.25314022`, `doi:10.5281/zenodo.25314046`) for Eq. (1) and finite-order exclusions; replaced the Aracena/Gadouleau attribution for `d_min(C) >= 3` and `1 notin C` with a self-contained proof; defined `F_7 = Simplex(7)`; added the one-line justification of `d^+(v) = 2` under full support in Theorem 4.1; and clarified digon-free pivot covering in Open Question 6.1.
-- **Verifier (`verification/verify_delsarte_barrier.py`)**: Strengthened `verify_family_Ca` to check exact divisibility `(n1 * (n1 - 7)) % 12 == 0` and exact equality `A3_total == n_a`, added verification of the `c = 1` inequality across `4 <= n <= 500`, removed the contradictory `argument-free` wording, and stated `1 <= k < n` explicitly in Section 5.
-- **Packaging & metadata**: Unified the manifest filename to `SHA256SUMS` across all documentation, added both `www.transoperability.com` and `www.transoperability.org` on page 1, and aligned house Acknowledgments and Use of AI tools statements.
+- Refined Theorem 3.1, added Lemma 3.2, strengthened `verify_delsarte_barrier.py`, and cited companion series papers.
 
 ## Version 1.0.1 (December 2026)
 
 Following post-release review of Version 1.0.0 (`doi:10.5281/zenodo.25314322`):
 
-- Corrected the parenthetical `n >= 12` simplification in Theorem 3.2 (now Theorem 3.3) to record the unique exception `n = 14`, added the elementary branch-comparison proof, and extended `verification/verify_delsarte_barrier.py` with an exact `12 <= n <= 500` scan and `--negative` control mode.
+- Recorded the unique `n = 14` exception for `n >= 12` in Theorem 3.3 and added `--negative` control mode.
 
 ## Version 1.0.0 (December 2026)
 

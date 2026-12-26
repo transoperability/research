@@ -36,6 +36,28 @@ def check1_polynomial_kernels(negative=False):
         h3 = h_kernel(3, a, Fraction(3, 4))
         if h3 < cubic_lo or h3 > Fraction(1, 1):
             return False, f"h3({a})={h3} outside [{cubic_lo}, 1]"
+
+    # Exact integer proof of h3(alpha*) = (62 - 13*sqrt(13))/27 > 14/25:
+    # 25*(62 - 13*sqrt(13)) > 378  <=>  1172 > 325*sqrt(13)  <=>  1172^2 > 325^2 * 13
+    lhs_sq = 1172 * 1172
+    rhs_sq = 325 * 325 * 13
+    if lhs_sq != 1373584 or rhs_sq != 1373125 or lhs_sq <= rhs_sq:
+        return False, f"cubic minimum integer check failed: {lhs_sq} vs {rhs_sq}"
+
+    # Verify sharp kernel constant K3 = 27/(62 - 13*sqrt(13)) rounds to 1.78479:
+    # Check 1784785/1000000 < K3 < 1784795/1000000 via exact integer squares
+    # K3 > r  <=>  27 > r*(62 - 13*sqrt(13))  <=>  13*r*sqrt(13) > 62*r - 27
+    lo_r = Fraction(1784785, 1000000)
+    hi_r = Fraction(1784795, 1000000)
+    lo_a = 13 * lo_r
+    lo_b = 62 * lo_r - 27
+    if lo_b <= 0 or 13 * lo_a * lo_a <= lo_b * lo_b:
+        return False, "sharp cubic constant lower bracket failed"
+    hi_a = 13 * hi_r
+    hi_b = 62 * hi_r - 27
+    if hi_b <= 0 or 13 * hi_a * hi_a >= hi_b * hi_b:
+        return False, "sharp cubic constant upper bracket failed"
+
     # Minimax check: xi=1/2 has h2(1/2)=17/24 < 3/4, xi=5/6 has ratio h2(1)/h2(3/7) > 4/3
     if h_kernel(2, Fraction(1, 2), Fraction(1, 2)) >= Fraction(3, 4):
         return False, "minimax check failed at xi=1/2"
@@ -43,7 +65,10 @@ def check1_polynomial_kernels(negative=False):
                 h_kernel(2, Fraction(3, 7), Fraction(5, 6)))
     if r_hi <= Fraction(4, 3):
         return False, f"minimax check failed at xi=5/6: {r_hi}"
-    return True, "h2(2/3) in [3/4,1] (ratio 4/3), h3(3/4) in [14/25,1] (ratio 25/14)"
+    return True, (
+        "h2(2/3) in [3/4,1] (ratio 4/3); h3(3/4) in [14/25,1] "
+        "(1172^2=1373584 > 1373125=325^2*13, sharp 1.78479 < 25/14)"
+    )
 
 
 def check2_phi_c_lower_bound_family(negative=False):
@@ -107,7 +132,23 @@ def check2_phi_c_lower_bound_family(negative=False):
         return False, f"negative trap caught: Phi_c minimizer ratio={r0} != {expected_r0}"
     if r2 != Fraction(1, 1):
         return False, f"Phi^(2/3) minimizer ratio={r2} != 1"
-    return True, f"d=2,L=2(n=7): Phi_c unique min ratio={r0} (>4/3), Phi^(2/3) ratio={r2} (exact PNE)"
+
+    # Verify Proposition 3 branch inequality Phi_c(L, L+3) > Phi_c(L+4, L+2)
+    # at threshold L = 15*d for d = 2..6 in exact integer arithmetic:
+    for deg in range(2, 7):
+        ell = 15 * deg
+        # (d+1) * (Phi_c(L, L+3) - Phi_c(L+4, L+2))
+        diff = (
+            4 * ((ell + 3) ** (deg + 1) - (ell + 2) ** (deg + 1))
+            - ((ell + 4) ** (deg + 1) - ell ** (deg + 1))
+        )
+        if diff <= 0:
+            return False, f"Prop 3 threshold check failed at d={deg}, L={ell}"
+
+    return True, (
+        f"d=2,L=2(n=7): Phi_c unique min ratio={r0} (>4/3), "
+        f"Phi^(2/3) ratio={r2} (exact PNE); Prop 3 L=15d checks pass (d=2..6)"
+    )
 
 
 def check3_q89_nopne_and_q1_control(negative=False):

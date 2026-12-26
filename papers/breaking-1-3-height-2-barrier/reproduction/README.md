@@ -3,8 +3,8 @@
 **Author:** Henry Chan Jung  
 **Affiliation:** B2AGI · TRANSOPERABILITY (`https://www.transoperability.com/` · `https://www.transoperability.org/`)  
 **ORCID:** `0009-0007-6512-3326`  
-**Version:** `1.0.4` | **DOI:** `doi:10.5281/zenodo.25570923` | **Previous version:** `doi:10.5281/zenodo.25557636` (v1.0.3; concept: `doi:10.5281/zenodo.25472165`) | **License:** CC-BY-4.0  
-**Manuscript:** `exacthalf_1.0.4.pdf` (16 pages, A4, pdfTeX, 0 warnings, 0 overfull boxes, 532844 bytes)
+**Version:** `1.0.5` | **Previous version:** `doi:10.5281/zenodo.25570923` (v1.0.4; concept: `doi:10.5281/zenodo.25472165`) | **License:** CC-BY-4.0  
+**Manuscript:** `exacthalf_1.0.5.pdf` (16 pages, A4, pdfTeX, 0 warnings, 0 overfull boxes, 535226 bytes)
 
 ## Overview
 
@@ -15,9 +15,9 @@ This repository package contains the manuscript, LaTeX source, vector figure, an
 - **Even and Odd Non-Multiplicity Height-4 Families (Theorems 4.3 and 4.5):** Scale-5 non-multiplicity families with `mu(S) = m - 1 < m` (`m in MinGen(S)`) achieving `t(S) - e(S) = 2q^2 - 1 = (d^2 - 12d + 34) / 2` for even `d = 2q + 6 >= 12` (strictly beating the height-2 ceiling for all even `d >= 24`) and `t(S) - e(S) = 2q^2 + 2q - 1 = (d^2 - 12d + 33) / 2` for odd `d = 2q + 7 >= 11` (strictly beating the height-2 ceiling for all odd `d >= 25`), with unique `C* = 6m + sigma` and all-`K` fixed-drop lifting.
 - **Exact Universal Limit 1/2 (Corollary 4.6):** Squeezes all four normalized extremal functions (`non-mult mingen`, `non-mult`, `mingen`, and unrestricted `T_max(d)/d^2`) to the exact limit `1/2`.
 
-## Changes from Version 1.0.3
+## Changes from Version 1.0.4
 
-Following post-release review, Version 1.0.4 adds the complete unique-center `C* = 6m + sigma` exclusion proof to Theorem 4.3 (handling `H(m - 1) = 0` at both `k = 6, c != sigma` and `k != 6`), expands all Kunz closure cases and the `x' - x != L` separation argument for `sigma - X + 1` decomposability, justifies the `-12` initial lifting window shift, promotes the odd-`d` non-multiplicity construction into full Definition 4.4 and Theorem 4.5 (`d = 2q + 7 >= 11`), adds verified odd-`d` rows to Table 2 and `build_h4_nm_odd` plus non-multiplicity uniqueness checks to `verify_exacthalf.py`, adds verified Zenodo concept DOIs to the cited series works, corrects the concept DOI to `doi:10.5281/zenodo.25472165`, tightens the title and Abstract, and updates Version 1.0.4 metadata and checksums.
+Following post-release review, Version 1.0.5 explicitly labels every Zenodo DOI in the bibliography as a concept DOI or version/concept pair, narrows the Version 1.0.4 changelog wording to reflect that the twelve published series works carry Zenodo DOIs while the unpublished Subsum-Exclusion Ceiling manuscript remains `Preprint, 2026`, updates Open Question 3 to cite the subsequent height-3 resolution (`doi:10.5281/zenodo.25472342`, concept DOI), aligns the PDF build record and `SHA256SUMS.txt` manifest filename across `README.md`, `RUN_RECORD.md`, and the archive, adds `www.transoperability.org` to the page-1 author block, narrows `pdfkeywords` and `Acknowledgments`, and clarifies Table 2's caption.
 
 ## Verification
 
@@ -40,4 +40,4 @@ sha256sum -c SHA256SUMS.txt
 
 AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
 
-Paper and reproduction archive: https://doi.org/10.5281/zenodo.25570923
+Paper and reproduction archive: https://doi.org/10.5281/zenodo.25649198

@@ -1,0 +1,4 @@
+# Predictions & Open Horizon (`C3 OPEN`)
+
+1. **Tight Value $f(20) = 23$ vs $24$:** Based on the empirical jump intervals of $a(n) - n$ in `A058986` ($+0$ on $n=3..5$, $+1$ on $n=6..10$, $+2$ on $n=11..18$, $+3$ starting at $n=19$) and the failure of all `+4`-waste block packings (`4+4+4+4+4`, `4+1+4+1+4+1+5`, `6+1+6+1+6`, `7+1+6+6`, `EX11+12+B_8`), we conjecture $f(20) = 23$, leaving global $f(20) \le 23$ certification (or a rare `+4`-waste counterexample) as the open frontier.
+2. **Block-Interaction Cancellation in `EX11 + B_8`:** Our exhaustive $P_{11}$ antipodes (`EX11_0..EX11_5`) do not additively stack with `B_8` (`0` hits at $d \ge 23$ across `960` bridge combinations), predicting that worst-case $n \ge 20$ lower bounds above `(15/14)n` require bridge-isolated value-disjoint `B_6`/`B_7` cores rather than modular residue interleavings concatenated sequentially.

@@ -1,0 +1,560 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{hidelinks, pdftitle={Remembering only the last question: size-one memory Mastermind and the price of forgetting}, pdfauthor={Henry Chan Jung}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{definition}{Definition}
+
+\title{Remembering only the last question:\\ size-one memory Mastermind and the price of forgetting}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI · TRANSOPERABILITY, Seoul, Republic of Korea}\\ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.3, 9 December 2026 (first published 26 November 2026)}
+
+\hypersetup{pdfkeywords={Mastermind, memory-restricted search, size-one memory, black-peg Mastermind, search games, Lean 4, DRAT, price of forgetting, bounded memory, B2AGI, Transoperability}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24987086}{\nolinkurl{doi:10.5281/zenodo.24987086}}\end{center}
+
+\begin{abstract}
+Jäger and Peczarski asked whether a Mastermind codebreaker that keeps only its last question and the answer to it
+ever needs more questions in the worst case than a codebreaker with unbounded memory. They settled two pegs in
+black-white Mastermind and up to three pegs in black-peg Mastermind, and left eight small cases open. We settle the eight cases and go further: for every entry of their published black-white
+table of optimal worst-case values (54 entries, of which 38 were already covered by their results or are trivial), and for each black-peg pair marked `$=$' in Table~\ref{tab:bp}, a
+size-one-memory strategy attains the unbounded-memory optimum. For black-peg Mastermind with four pegs we prove
+$b_1(4,c)=c+3$ for every number of colours $c\ge 5$; this equals their value $b(4,c)$ and extends their
+three-peg theorem on size-one memory by one peg. Along the way we determine the black-peg values
+$b(5,5)=8$ and $b(6,5)=9$, previously known to lie between $8$ and $9$ and between $8$ and $10$, and the black-peg values $b(p,2)$ for $9\le p\le 14$. On the
+classic board (4 pegs, 6 colours) size-one memory also attains both known average optima, $5625/1296$ without and
+$5626/1296$ with the five-question limit. In the deterministic last-pair model, a memory restriction
+can increase average cost: on four pegs and three colours we determine the gap for an entire family of biased priors.
+A turn-parity bit restores the full-history optimum throughout that family. For a weighted distribution on
+three pegs and four colours the full-history optimum is $646/216$, the best
+last-pair strategy needs $647/216$ even when it knows the turn number, and a single remembered bit restores $646/216$.
+Every finite upper bound is an explicit table that a short program replays on all secrets, and the all-colour theorem is
+proved by an induction whose finite inputs are checked by a program; the impossibility claims rest on exhaustive searches with separately checked refutation certificates, on DRAT proofs, or on exact recurrences; the eight original tables are in addition checked in Lean by evaluating the tables
+(\texttt{native\_decide}, so Lean's compiled evaluation is part of the trust base). The worst-case question remains open; the next unresolved case in our two-colour
+sequence is black-peg Mastermind with 15 pegs.
+\end{abstract}
+
+\section{Introduction}
+
+A Mastermind codebreaker usually chooses each question from everything it has heard so far. How much of that
+history does it need? Doerr and Winzen introduced memory-restricted codebreakers \cite{dw}, and Jäger and
+Peczarski took the most forgetful case that still makes sense: a codebreaker that keeps only its last question
+and the answer to it \cite{jp14,jp15}. They proved that with two pegs in the black-white game, and with up to
+three pegs in the black-peg game, this codebreaker needs no more questions in the worst case than one with
+unbounded memory. Their computer search over strategies that ask only questions consistent with all answers so
+far left eight small boards undecided, the classic board of four pegs and six colours among them. They asked
+whether forgetting ever costs a question, and named black-white Mastermind with four pegs and four colours and
+black-peg Mastermind with four pegs and three colours as the first candidates \cite[§7]{jp15}, \cite{iwoca}.
+
+The difficulty is that one last pair can occur in histories that need different continuations. Knuth's
+five-question strategy for the classic board \cite{knuth}, read as in Section~\ref{sec:eight}, asks $1223$ and
+receives one black and one white peg on two different paths; it then asks $1114$ when the secret is $1112$ and
+$4512$ when the secret is $1412$. A codebreaker that sees only this pair cannot follow Knuth's tree. It needs
+another tree in which no question--answer pair is asked to mean two things.
+
+On all eight boards such a tree exists: a codebreaker that remembers only the last question and its answer does
+as well as one that remembers everything (Theorem~\ref{thm:eight}), so neither named candidate is harder. The
+same holds on all 54 entries of their black-white table \cite[Table~1]{jp09}, and in black-peg Mastermind with
+four pegs for every number of colours: $b_1(4,c)=c+3$ for all $c\ge5$ (Theorem~\ref{thm:four}). Whether forgetting
+ever costs a question in the worst case remains open. In weighted average cost it can: on a board with three pegs
+and four colours the best last-pair strategy needs $647/216$ questions on average against $646/216$ with full
+memory, and one remembered bit closes the gap (Section~\ref{sec:forgetting}).
+
+Section~\ref{sec:model} states the
+memory model and the replay that checks a table of next questions against every secret; every upper bound in
+this paper is such a table. Sections~\ref{sec:eight} to~\ref{sec:four} give the worst-case results,
+Sections~\ref{sec:avg} to~\ref{sec:forgetting} the average case, the comparison with zero memory and the weighted
+boards, and Section~\ref{sec:open} the open cases.
+
+\paragraph{Definitions and earlier values.}
+In Generalized Mastermind with $p$ pegs and $c$ colours the codemaker chooses a secret in $[c]^p$ (repeated colours
+allowed). The codebreaker asks codes; each answer gives the number of black pegs (right colour, right position) and,
+in the black-white variant, the number of white pegs (right colour, wrong position). The game ends when the codebreaker
+asks the secret, and that question counts. Let $f(p,c)$ and $b(p,c)$ be the optimal worst-case numbers of questions for
+the black-white and black-peg variants. Knuth showed $f(4,6)=5$ \cite{knuth}; Koyama and Lai found the optimal average
+$5625/1296$ \cite{koyama}. Jäger and Peczarski tabulated 54 values of $f(p,c)$ with $p\le 8$, $c\le 10$ \cite{jp09} and values of $b(p,c)$ for small $p$ and $c$ \cite{jp11}, the latter with some entries given only as upper bounds.
+
+A size-one-memory codebreaker keeps only its
+last question and its answer. Write $f_1$ and $b_1$ for the corresponding optima; trivially $f_1\ge f$, $b_1\ge b$.
+In this notation Jäger and Peczarski proved $f_1(2,c)=f(2,c)$ and $b_1(p,c)=b(p,c)$ for $p\le 3$ \cite{jp14,jp15}. Their computer search
+restricted to P-strategies (questions always consistent with the answers so far; write $f_0$, $b_0$ for the optima over them) left the eight pairs of Table~\ref{tab:main} open (the ten pairs of their §6 with no optimal P-strategy, less the two two-peg pairs covered by their Theorem~1); the two candidates of \cite[§7]{jp15} are among them.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item The eight open pairs: $f_1=f$, resp.\ $b_1=b$, in all cases (Theorem~\ref{thm:eight}).
+\item Four pegs, every number of colours: $b_1(4,c)=b(4,c)=c+3$ for all $c\ge5$ (Theorem~\ref{thm:four}).
+\item The tables: $f_1=f$ on all 54 entries of \cite[Table~1]{jp09}; $b_1=b$ for each black-peg pair of
+\cite[Table~1]{jp11} marked `$=$' in Table~\ref{tab:bp}; new exact values $b(5,5)=8$, $b(6,5)=9$ and $b(p,2)$ for $9\le p\le14$
+(Theorem~\ref{thm:tables}).
+\item Average case: size-one memory attains $5625$ and $5626$ total questions on the classic board
+(Proposition~\ref{prop:avg}).
+\item The price of forgetting: two weighted results distinguish a bit of turn information from a bit of an earlier
+reply (Propositions~\ref{prop:646} and~\ref{prop:biased}).
+\end{enumerate}
+
+\section{Size-one memory and distinct-question trees}\label{sec:model}
+
+\begin{definition}
+A \emph{size-one-memory strategy} is a first question $q_0$ and a partial map $g$ from (question, answer) pairs to questions, defined on the pairs that occur; the final question, which submits the secret, is counted.
+After asking $q$ and receiving a non-winning answer $a$ the codebreaker asks $g(q,a)$. It wins within $k$ if for every
+secret the sequence $q_0, g(q_0,a_0), \dots$ reaches the secret within $k$ questions.
+\end{definition}
+
+For a fixed labelled tree, consider its reachable edges with non-winning replies. Each such edge requests
+a next question for the pair consisting of its source question and its reply. A last-pair policy plays this
+tree exactly if all requests with the same pair agree. Necessity follows from the policy being a function.
+For sufficiency, set the transition table to the common requested question on each pair. Induction on the
+number of questions shows that the policy follows the tree on every secret.
+
+\begin{lemma}[distinct-question trees]\label{lem:distinct}
+Let $\mathcal T$ be a strategy tree of worst-case depth at most $k$. Replace every subtree with a single consistent secret by one question that asks this secret. Suppose that
+any two reachable non-winning edges that leave nodes with at least two consistent secrets and carry the same
+(question, answer) pair request the same next question. Then a last-pair policy wins within $k$.
+In particular, this holds if the nodes with at least two consistent secrets ask pairwise different questions.
+\end{lemma}
+
+\begin{proof}
+Discard unreachable edges and replace each singleton subtree by the question of its sole secret.
+The depth cannot increase, and the remaining singleton nodes have only winning edges. All reachable
+non-winning requests now agree wherever their input pair agrees, so the fixed-tree criterion applies.
+\end{proof}
+
+\paragraph{Memory model and order of updates.}
+Jäger and Peczarski describe two rules in Section~1, p.~56 of \cite{jp15}. In their description of
+Doerr and Winzen's selective rule, a stored pair first determines the next question. Upon receiving its
+reply, the codebreaker can see the old and newly formed pairs and selects one to keep. The next question
+is then determined by that retained pair. Under their stricter rule, the codebreaker reads the old question
+and reply to choose the new question, discards the old pair when issuing the new question, and completes
+the new pair when its reply arrives. Section~7, p.~65 poses the worst-case comparison.
+We use the strict last-pair rule for the weighted lower bounds. Each exhibited last-pair policy also works
+when selective retention is allowed. The extensions with a turn counter, turn parity or a latched
+first-reply bit have only the additional information specified in the respective propositions.
+Peczarski's posterior-state recurrence \cite{pecz18} computes uniform expected cost with full memory.
+Our weighted recurrence charges the mass of the current posterior set for each question.
+
+\paragraph{Stationary selective retention.}
+Suppose both the question and the retention choice are deterministic functions of their stated inputs,
+with no clock or auxiliary state. Keeping the old pair after a non-winning reply returns the policy
+to exactly the same state for the same secret. It asks the same question, receives the same reply
+and makes the same retention choice indefinitely. Thus every terminating policy of this form keeps
+the new pair at each reachable non-winning update. This argument uses stationarity. The timed
+last-pair claim in Section~\ref{sec:forgetting} fixes the stored pair to be the newest one.
+
+P-strategies satisfy the hypothesis \cite[Prop.~1]{jp15}. The lemma also allows inconsistent questions and reuse of a
+question at nodes whose answer sets do not collide; our constructions use both freedoms.
+
+\paragraph{Constructions.} (i) Greedy distinct-question trees (Knuth-style, skipping used questions, limited
+backtracking). (ii) SAT over all size-one-memory tables (CaDiCaL). (iii) For black-peg boards an exact search: a
+memoised minimax over consistent sets, canonical under position permutations and per-position colour permutations
+(nauty), decides solvability; a depth-first construction then picks, at every node, only questions that keep all answer
+classes solvable within the remaining budget, never claims a (question, answer) pair twice, and backtracks on failure.
+Whatever the construction, the claim rests only on the replay below.
+
+\paragraph{Verification.} A short standard-library checker reads a table, recounts black and white pegs
+directly, plays every secret using only $g(\text{last question},\text{last answer})$ and reports the worst case and the
+distribution. Every table in this paper passes it. The accompanying package also includes a locally runnable
+Lean~4.35 replay of the eight upper witnesses. It computes directly from the board rules and table entries, proves
+the statement for every legal secret, and reports the axioms used. The computation uses
+\texttt{native\_decide}; its compiler evaluation is part of the trust base. The scoring function \texttt{reply} is checked by \texttt{decide} on hand-computed pairs, among them $1223$ against $1112$ (one black, one white). The lower bounds are
+supplied by the arguments and citations given for each theorem. The definitions and the statement, as in the
+file \texttt{lean/Model.lean} (line breaks shortened) (a table row \texttt{(q, a, next)} says: after question \texttt{q} with answer
+\texttt{a}, ask \texttt{next}):
+\begin{quote}\footnotesize\ttfamily
+def memoryKey (p q a : Nat) : Nat := q * (p+1)\^{}2 + a\\
+def policy (b : Board) : Std.HashMap Nat Nat :=\\
+\hspace*{2em}b.moves.foldl\\
+\hspace*{4em}(fun table (q,a,next) => table.insert (memoryKey b.pegs q a) next) \{\}\\
+def wins (b : Board) (table : Std.HashMap Nat Nat) (secret : Nat) : Nat $\to$ Nat $\to$ Bool\\
+\hspace*{2em}| 0, \_ => false\\
+\hspace*{2em}| fuel+1, q => if q $\ge$ b.colours \^{} b.pegs then false else\\
+\hspace*{4em}if q == secret then true else\\
+\hspace*{4em}match table[memoryKey b.pegs q\\
+\hspace*{8em}(reply b.pegs b.colours b.blackWhite q secret)]? with\\
+\hspace*{4em}| none => false | some next => wins b table secret fuel next\\
+def boardChecks (b : Board) : Bool :=\\
+\hspace*{2em}let table := policy b\\
+\hspace*{2em}table.size == b.moves.size \&\&\\
+\hspace*{2em}(List.range (b.colours \^{} b.pegs)).all (fun s => wins b table s b.budget b.first)\\[3pt]
+theorem replay\_is\_total\_on\_board \{b : Board\} (h : boardChecks b = true)\\
+\hspace*{2em}(secret : Nat) (legal : secret < b.colours \^{} b.pegs) :\\
+\hspace*{2em}wins b (policy b) secret b.budget b.first = true
+\end{quote}
+Here \texttt{reply} is the standard answer (black pegs, and in the black-white game black$\cdot(p+1)+$white, so the key \texttt{memoryKey} is injective on legal answers $0\le a<(p+1)^2$), and secrets and questions are numbered in base $c$. The size check
+in \texttt{boardChecks} says that no two rows share a key, so the next question is a function of the last question
+and its answer only: this is the size-one memory condition. \texttt{wins} follows that function from the first
+question and counts every question asked, the final one included, so each board's theorem \texttt{*\_wins} states that
+every legal secret is found within the budget $k$. The Lean theorems give the upper bounds only; the lower bounds are the cited unbounded-memory values.
+
+\section{The eight open cases}\label{sec:eight}
+
+\begin{theorem}\label{thm:eight}
+For the eight pairs of Table~\ref{tab:main}, $f_1=f$ resp.\ $b_1=b$. In particular $f_1(4,6)=5$.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llccccl}
+\toprule
+variant & $(p,c)$ & $f$ or $b$ & P-strategy & size-one (here) & construction & Lean (upper)\\
+\midrule
+black-peg & (4,3) & 5 & 9 & \textbf{5} & distinct tree & proved\\
+black-peg & (4,4) & 6 & 10 & \textbf{6} & distinct tree & proved\\
+black-peg & (5,2) & 5 & 6 & \textbf{5} & distinct tree & proved\\
+black-peg & (5,3) & 6 & 9 & \textbf{6} & distinct tree & proved\\
+black-peg & (6,2) & 6 & 7 & \textbf{6} & distinct tree & proved\\
+black-white & (3,6) & 5 & 6 & \textbf{5} & SAT & proved\\
+black-white & (4,4) & 4 & 5 & \textbf{4} & distinct tree & proved\\
+black-white & (4,6) & 5 & 6 & \textbf{5} & distinct tree & proved\\
+\bottomrule
+\end{tabular}
+\caption{The eight pairs left open in \cite[§6]{jp15}; $f$, $b$ and the P-strategy bounds are from \cite{jp15}. The lower bounds are these unbounded-memory values; the new part is the size-one column.}
+\label{tab:main}
+\end{table}
+
+For classic Mastermind the first question is $1122$ and the tree uses 417 distinct questions at its non-leaf nodes; secrets found
+at questions $1,\dots,5$: $1,6,57,566,666$. Knuth's own tree is not a size-one-memory strategy: in the five-question table hosted by Knuth
+(\url{https://cs.stanford.edu/~knuth/mm.txt}), reading its five groups as black-peg scores $0,\dots,4$ and, within a group, the white-peg score descending from
+$4-b$ to $0$ (among the readings we tested, the only one under which all $1{,}296$ secrets replay consistently), $123$ (question, answer)
+pairs need different next questions at different nodes. For instance the reachable pair ($1223$, one black and
+one white) requires next question $1114$ for secret $1112$ and $4512$ for secret $1412$.
+
+\paragraph{The first question.} Up to symmetry there are five first questions, $1111$, $1112$, $1122$, $1123$, $1234$ \cite[§2.4]{jp09}. For black-white $(4,4)$ with a first question of four different colours (and also with $1122$, $1112$ or $1111$), even a codebreaker with unbounded memory cannot win within 4: an exhaustive minimax
+over all strategies shows this (\texttt{first\_question/unbounded\_minimax.py}). With first question $1123$ a
+size-one-memory strategy wins within 4. So on this board the opening, not the size of the memory, decides which first questions can reach four questions; the optimum itself is unchanged, $f_1(4,4)=f(4,4)=4$. As a cross-check for the
+size-one game with first question $1234$, the SAT encoding (specification in the supplement) is unsatisfiable; CaDiCaL 3.0.1 produced a DRAT proof that drat-trim verifies. With the same encoding the instances with first
+question $1123$ ($k=4$) and $1234$ ($k=5$) are satisfiable and their decoded tables pass the replay.
+
+\section{The published tables}
+
+\begin{theorem}\label{thm:tables}
+(a) For every entry $(p,c)$ of \cite[Table~1]{jp09} ($p\le 8$, $c\le 10$, 54 entries) $f_1(p,c)=f(p,c)$.
+(b) $b_1(p,c)=b(p,c)$ for each black-peg pair marked `$=$' in the size-one column of Table~\ref{tab:bp}.
+(c) $b(5,5)=b_1(5,5)=8$, $b(6,5)=b_1(6,5)=9$, and $b(p,2)=b_1(p,2)$ equals $7,8,8,8,9,9$ for $p=9,\dots,14$.
+\end{theorem}
+
+\begin{proof}
+Upper bounds: explicit tables, replayed. (a) values compared entry by entry with \cite[Table~1]{jp09}. Of the 54
+entries, those with $p=1$ or $c=1$ are trivial, those with $p=2$ are \cite[Thm.~1]{jp15}, and twelve further pairs were
+settled by the P-strategy search of \cite[§6]{jp15}; the other sixteen, including the three black-white pairs left open there (these three are also in Theorem~\ref{thm:eight}), are new.
+Lower bounds in (b) are the values of \cite[Table~1]{jp11} and \cite[Thm.~8]{jp11}. For (c): $b(5,5)\ge 8$ is
+\cite[Thm.~8(e)]{jp11}. For $b(6,5)$: an explicit size-one table
+wins within 9 on all 15{,}625 secrets (2{,}246 need the ninth question), and a refutation certificate of 212 histories (the first question included; at each history every one of the 15{,}625 questions, up to symmetry, is refuted: it repeats a question without new information, or some answer leaves more candidates than the remaining questions can separate (the immediate win counted as one outcome), or some answer leads to another refuted history), checked by a program separate from the search, shows that even unbounded memory cannot guarantee 8; the
+lower bound $b(6,c)\ge c+3=8$ of \cite[Thm.~8(f)]{jp11} is therefore not attained. For two colours,
+two independent exact searches show that $k-1$ questions do not suffice for $p=9,10,11$ (for $p=9$ and $p=11$ this also follows by monotonicity, from $b(8,2)=7$ \cite[Thm.~7, Table~1]{jp11} and from $b(10,2)=8$, part (c)); for $p=10$ and $p=13$ a refutation certificate with its own checker (\texttt{binary/}) also confirms it. The remaining lower bounds follow from monotonicity:
+$b(p+1,c)\ge b(p,c)$, because fixing the last peg of the secret turns any $(p+1)$-peg strategy into a $p$-peg strategy with no more questions (drop the last peg of each question and add one to the score when that peg has the fixed colour) \cite[Thm.~7]{jp11}; this gives $b(12,2)\ge b(11,2)=8$ and $b(14,2)\ge b(13,2)=9$.
+\end{proof}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccl}
+\toprule
+$(p,c)$ & $b$ & $b_1$ (here) & note\\
+\midrule
+$(p,c)$, $p\le 3$, $c\ge 2$ & $c+p-1$ & = & \cite{jp15}\\
+(4,2) & 5 & = & \cite{jp15}\\
+(4,3), (4,4) & 5, 6 & = & Theorem~\ref{thm:eight}\\
+(4,5), \dots, (4,10) & 8, \dots, 13 & = & exact search; Thm.~\ref{thm:four}\\
+(5,2), (5,3) & 5, 6 & = & Theorem~\ref{thm:eight}\\
+(5,4) & 7 & = & \\
+(5,5) & \textbf{8} (was 8--9) & = & new value\\
+(6,2) & 6 & = & Theorem~\ref{thm:eight}\\
+(6,3), (6,4) & 6, 8 & = & \\
+(6,5) & \textbf{9} (was 8--10) & = & new value\\
+(7,2), (7,3), (8,2), (8,3) & 6, 7, 7, 7 & = & \\
+$(p,2)$, $9\le p\le 14$ & \textbf{7, 8, 8, 8, 9, 9} & = & new values\\
+\bottomrule
+\end{tabular}
+\caption{Black-peg pairs. Values of $b$ are from \cite[Table~1]{jp11} except where marked new.}
+\label{tab:bp}
+\end{table}
+
+\section{Four pegs, every number of colours}\label{sec:four}
+
+\begin{theorem}\label{thm:four}
+For every $c\ge 5$, $b_1(4,c)=b(4,c)=c+3$.
+\end{theorem}
+
+The lower bound $b(4,c)\ge c+3$ and the value $b(4,c)=c+3$ are \cite[Thm.~8(d,h)]{jp11}; the new part is a size-one-memory strategy with $c+3$ questions for every $c$. For $c=2,3,4$ the equality is in Tables~\ref{tab:main} and~\ref{tab:bp}. Their three-peg method builds P-strategies, which do not reach $b(4,c)$ in general: their search found $b_0(4,3)=9>5$ and $b_0(4,4)=10>6$, and they note that the approach cannot be extended to more pegs \cite[§6--7]{jp15}. Their upper bound $b(4,c)\le c+3$ \cite[§2, Lemma~6, Thm.~8(g)]{jp11} first asks the $c-1$ one-colour questions $00\dots0,11\dots1,\dots$ and then uses all their answers (the colour counts of the secret); the last pair alone does not determine these counts, so that strategy is not, as given, a last-pair strategy.
+
+\begin{proof}[Proof outline]
+The first question is $0000$. A positive first answer is handled by local candidate strategies, chosen by the first
+two answers (second question $1000$ or $0100$), plus a chain of diagonal probes $Q_j=(j+1,j,j,j)$. In each
+symbolic subproblem, after the indicated relabelling, colours outside the fixed probe alphabet contribute identically
+to the answers to the fixed probes, so such a colour can be replaced by one symbol $H$. In each family of local subproblems let $t$ be the number of colours
+represented by $H$; thus $c=5+t$ for the first-two-answer families, whereas the relabelled diagonal families use $m=3+t$
+or $m=5+t$. A scan leaf with $a+bt$ candidates fits a budget of $\beta+t$ for every $t\ge 0$ exactly when $a\le\beta$ and
+$b\le 1$, which is a finite check, carried out by computer for every branch; rectangular leaves are checked separately. Within a candidate-only subtree, the latest
+question--answer pair suffices \cite[Prop.~1]{jp15}; the finitely many non-candidate probes are checked to give
+consistent instructions.
+The answer $0$ to $0000$ leaves the $(4,c-1)$ game on the positive colours. Its strategy is transplanted from the
+previous colour count by four per-coordinate colour bijections, chosen so that the only positive questions of the
+other branches, the diagonal probes $Q_j$, are images of questions with no reachable non-winning transition in the
+old strategy. The needed $c-2$
+such questions are taken along one anti-diagonal of a grid of three-letter prefixes and fourth colours, indexed by
+their order of appearance; each step loses at most one cell of its anti-diagonal (step $n$ reads only cells of index sum $n-1$, and the cells newly occupied at birth number $n$ have index sums $2n$ and $2n-1$, so each is requested once, at step $2n+1$ or $2n$), so the induction continues for all $c$, starting from an explicit
+five-colour table.
+\end{proof}
+
+\paragraph{Verification.} The finite symbolic checks, the base tables and the seed are checked by a stand-alone
+program. The companion archive replays the constructed strategies for $c=5,\dots,17$ ($327{,}015$ games). A separate program in it (\texttt{all\_colours/check\_induction.py}) confirms on each archived table the facts used by the induction step: the branch after a score $0$ is an exact copy of the previous table under four coordinate bijections, every $Q_j$ was free there, and no other all-positive question and no word $000x$ besides $0000$, $0001$ has an instruction; and, following the schedule of the supplement from the seed axes, each anti-diagonal taken in order has at most one occupied cell, its newest-column cell is free and goes to $Q_1$, exactly one cell is discarded, and the new column meets no occupied old row. The full proof, with all branch
+tables, is in the supplement (\texttt{all\_colours/PROOF\_ALL\_COLOURS.md}). The replay covers the stated finite cases. The supplement proves the induction for all $c$ by hand.
+
+\section{Average case}\label{sec:avg}
+
+\begin{proposition}\label{prop:avg}
+On the classic board there are size-one-memory strategies with total number of questions over the 1296 secrets
+$5625$ (worst case 6, one secret) and $5626$ (worst case 5). These equal the optimal totals of Koyama and Lai for
+unbounded memory without and with the five-question limit \cite{koyama}.
+\end{proposition}
+
+The numbers of secrets solved with $1,\dots,6$ questions are $1,8,89,650,547,1$ and $1,8,89,648,550$.
+
+\begin{proposition}\label{prop:avg2}
+For black-white Mastermind with two pegs and $n$ colours, $3\le n\le 24$, there is a size-one-memory strategy whose total
+number of questions equals the unbounded-memory optimum, which is $(8n^3+51n^2-74n+48)/24$ for even $n$ and
+$(8n^3+51n^2-80n+69)/24$ for odd $n$ (Chen and Lin \cite{chenlin}; proved in \cite{pecz18}).
+\end{proposition}
+
+For $n\le 14$ the optimum was also recomputed by exact dynamic programming and agrees with the formula. For every
+$n$ listed, the size-one table (first question $01$) is replayed on all $n^2$ secrets by programs written independently of
+the search, and its total equals the formula. The tables for $15\le n\le 24$ were built from an optimal skeleton by assigning
+questions so that no (question, answer) pair is reached twice. For odd $n\ge5$ the tables shown use one question more than
+the worst-case optimum $\lfloor n/2\rfloor+2$; for $n=3$ and for even $n$ they meet it. This is a property of these tables, not a
+proof that the two optima cannot be met together. Whether the statement holds for every $n$ is open.
+
+\section{Zero, one and unbounded memory}
+
+In the zero-memory comparison, the codebreaker fixes its black-peg questions in advance. Its
+optimum $s(p,c)$ (the fixed questions plus one final question) is the metric dimension of the Hamming graph
+$K_c^{\,p}$ plus one \cite{jd20}. Known values are $s(2,c)=\lceil(4c-1)/3\rceil$ \cite{caceres,jaeger16} and
+$s(3,c)=\lfloor 3c/2\rfloor+1$ for $c\ge 2$ \cite{jd20}. Table~\ref{tab:ladder} sets them beside $b$ and $b_1$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+$(p,c)$ & $s$ (static) & $b_1$ (memory $1$) & $b$ (unbounded)\\
+\midrule
+$(2,c)$, $c\ge 2$ & $\lceil(4c-1)/3\rceil$ & $c+1$ & $c+1$\\
+$(3,c)$, $c\ge 2$ & $\lfloor 3c/2\rfloor+1$ & $c+2$ & $c+2$\\
+$(4,c)$, $c\ge6$ & ? & $c+3$ & $c+3$\\
+$(4,2)$, $(4,3)$ & $5$, $6$ & $5$, $5$ & $5$, $5$\\
+$(4,4)$, $(4,5)$ & $8$, $\le 9$ & $6$, $8$ & $6$, $8$\\
+$(5,2)$, $(5,3)$, $(6,2)$ & $5$, $6$, $6$ & $5$, $6$, $6$ & $5$, $6$, $6$\\
+\bottomrule
+\end{tabular}
+\caption{The memory ladder for black-peg Mastermind. Rows $(2,c)$, $(3,c)$: \cite{jaeger16,jd20,jp15}. The static
+values for $p\ge4$ are previously known metric dimensions of Hamming graphs, with the final question added under our
+convention: the hypercubes $Q_4,Q_5,Q_6$ \cite{caceres,mkkc}, and $K_3^{\,4}$, $K_4^{\,4}$, $K_3^{\,5}$
+\cite{bailey}. The row $(4,c)$ starts at $c=6$ because $(4,5)$ has its own row. For $(4,5)$ only an upper bound is given: $K_5^{\,4}$ has a resolving set of size $8$, found by the heuristic search of \cite{mkkc}. For $(4,2)$, $(4,3)$, $(4,4)$, $(5,2)$, $(6,2)$ we recomputed the values independently (resolving set replayed,
+size one smaller refuted). No other static value is claimed.}
+\label{tab:ladder}
+\end{table}
+
+With two colours and up to six pegs, forgetting everything costs nothing. With more colours it does: about $c/3$
+extra questions for two pegs and $c/2$ for three, and two extra questions at $(4,4)$. Keeping only the last question and its answer removes this cost in
+the rows of Table~\ref{tab:ladder} with known adaptive values.
+
+\section{The price of forgetting}\label{sec:forgetting}
+
+\begin{proposition}\label{prop:646}
+Three pegs, four colours, black-white answers. The last-pair policies are deterministic; at the next
+decision they use the newest question and reply, together with the exact turn number or the latched
+bit only when specified. Give colours $0,1,2,3$ the weights $(1,1,2,2)$ at the first peg,
+$(2,1,1,2)$ at the second and $(1,2,2,1)$ at the third; a secret has the product weight (total 216). Minimising the
+weighted total number of questions:
+full history $646$; last pair with the exact turn number $647$; last pair alone $647$; last pair and one bit,
+latched from the first answer (whether it was $(0,2)$), $646$.
+\end{proposition}
+
+\begin{proof}
+The recurrence in Appendix~\ref{app:weighted} gives full-history total $646$, attained with first
+question $220$ or $313$. The next distinct opening total is $649$. The cost is additive over
+subtrees, and every secret has positive weight, so a strategy of total $646$ must be optimal at
+every reached node. The following table gives the unique optimal second and third questions
+along four reachable histories. An answer $(x,y)$ means $x$ black and $y$ white pegs.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+first question & answer & unique second & answer & unique third\\
+\midrule
+$220$ & $(0,2)$ & $302$ & $(1,1)$ & $012$\\
+$220$ & $(2,0)$ & $302$ & $(1,1)$ & $200$\\
+$313$ & $(2,0)$ & $231$ & $(1,1)$ & $311$\\
+$313$ & $(0,2)$ & $231$ & $(1,1)$ & $130$\\
+\bottomrule
+\end{tabular}
+\end{center}
+After the first reply, the optimal and next distinct totals in the resulting posterior are
+$40$ and $42$ for $(0,2)$, and $52$ and $53$ for $(2,0)$, at either opening. The final posterior
+in each row is the singleton containing the indicated third question. For each opening, both
+histories have the same second question, reply and turn number, and their unique optimal third
+questions differ. A last-pair policy with a clock must choose the same third question in both
+histories. Weighted totals are integers, so its total is at least $647$. A replayed last-pair
+table attains $647$. A second replayed table opens with $220$ and attains $646$ by remembering whether the
+opening answer was $(0,2)$.
+\end{proof}
+
+\begin{proposition}[A biased first peg]\label{prop:biased}
+Consider black-white Mastermind with four pegs and three colours. A deterministic last-pair policy
+uses the newest pair, with turn parity only when specified. Give each of the $81$ secrets the weight
+of its first peg, with colour weights $(a,b,b)$ and $a,b>0$. Let $Z=27a+54b$ be the total weight.
+If $b\ge a$, put $t=b/a-1$. In units of $a$, the minimum weighted totals for full history and last-pair
+memory, respectively, are
+\[
+246+153t
+\qquad\text{and}\qquad
+246+153t+\min(t,1).
+\]
+If $a\ge b$, put $u=a/b-1$. In units of $b$, both minimum totals are $246+71u+\min(u,1)$.
+In units of $a$ the excess for $b>a$ is $\min(t,1)$, that is $\min(b-a,a)$ in the original weights, so the excess expected cost is $\min(b-a,a)/Z$ for $b>a$, and zero for $a\ge b$.
+Giving the last-pair policy the parity of the turn recovers the full-history optimum for every $a,b$.
+\end{proposition}
+
+\begin{proof}
+Write $U$ for the sum of the depths of all $81$ secrets, $L$ for that of the $27$ starting with colour $0$,
+and $V=U-L$. The recurrence in Appendix~\ref{app:weighted} gives the separate lower bounds
+$U\ge246$, $L\ge71$, $V\ge153$ over all strategies. For the last two bounds one may tell the player in
+advance which subset contains the secret.
+
+At $(a,b)=(1,2)$ a full-history witness attains $(U,V)=(246,153)$. In units of $a$ the weighted
+cost is $U+tV$. Since the two separate lower bounds are attained together, for every $t>0$
+the optimal full-history strategies are exactly those attaining both bounds. In particular,
+every such strategy has total $399$ at $(1,2,2)$. At these weights the optimal openings form
+one orbit under the weight-preserving symmetries in Appendix~\ref{app:weighted}, so we may take
+$1012$. The table in that appendix verifies uniqueness of every subsequent optimal question
+along two positive-weight histories. Both histories end in the pair $(2211,(1,1))$ and
+require different next questions. This rules out total $399$ with last-pair memory. For every
+last-pair strategy, integrality of $U$ and $V$ then gives $U\ge247$ or $V\ge154$.
+Replayed last-pair tables attain $(U,V)=(247,153)$ and $(246,154)$, proving the claimed envelope.
+
+At $(a,b)=(2,1)$ the full-history recurrence gives $U+L\ge318$, so any strategy has $U\ge247$ or $L\ge72$.
+The cost in units of $b$ is $U+uL$, and last-pair tables with $(U,L)=(247,71)$ and $(246,72)$ attain
+the two branches of the envelope. These arguments apply to real weights because $U,L,V$ are integer
+sums of depths. When $b>a$, the parity-indexed table replays the full-history witness $(246,153)$ on all
+$81$ secrets. When $a\ge b$, the last-pair tables already attain the full-history optimum.
+\end{proof}
+
+\paragraph{A boundary of the timed argument.}
+After the opening $220$, both first replies in the table force $302$ on turn two. If the memory
+update is allowed to select a pair and read the turn number, one can keep $(220,(0,2))$ on the
+first history and keep $(302,(1,1))$ on the second history. At turn three these records are distinct
+and admit the required choices $012$ and $200$. This is a local example at the two histories.
+The optima above concern their stated policies. The worst-case problem of \cite{jp15} remains open.
+
+\section{Open questions}\label{sec:open}
+
+\begin{conjecture}
+$f_1(p,c)=f(p,c)$ and $b_1(p,c)=b(p,c)$ for all $p,c$.
+\end{conjecture}
+
+The next unresolved case in our two-colour sequence is black-peg with $p=15$: $9\le b(15,2)\le b_1(15,2)\le 10$ (the upper bound by the size-one table \texttt{binary/size\_one\_15\_2\_k10.json}, replayed on all $32{,}768$ secrets). For a specific
+size-one table we found that every repair keeping its first six questions leaves at least 460 secrets that need a
+tenth question, so a 9-question strategy, if it exists, must differ early. Theorem~\ref{thm:four} settles four pegs; five pegs and every $c$ is the natural next case.
+
+\paragraph{Data availability.}
+The accompanying package identifies the mathematical statement, witness and replay command for
+each claim (\texttt{VERIFY\_MAP.md}, by section of this paper; grades and files in \texttt{CLAIM\_STATUS.md}). Its SHA-256 manifest identifies the files in the bundle. The index gives the commands and
+input hashes for the larger proof companion, together with the scope of the archived checks.
+
+\paragraph*{Acknowledgements.}
+We thank Gerold Jäger and Marcin Peczarski for the question this paper answers in part, for the eight boards
+their search left open, and for the black-white and black-peg tables \cite[Table~1]{jp09}, \cite[Table~1]{jp11}
+with which every value here is compared. We thank Benjamin Doerr and Carola Winzen for the memory-restricted
+model of \cite{dw}; Marcin Peczarski also for the posterior-state recurrence of \cite{pecz18}, whose uniform
+two-peg value our weighted recurrence reproduces; and Lorenzo Caputi for the public strategy trees \cite{caputi}
+from which our mean-optimal tables for the classic board started.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature
+and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{99}
+\bibitem{knuth} D.~E. Knuth, The computer as master mind, \emph{J. Recreational Math.} 9 (1976--77) 1--6.
+\bibitem{koyama} K.~Koyama, T.~W. Lai, An optimal Mastermind strategy, \emph{J. Recreational Math.} 25 (1993) 251--256.
+\bibitem{dw} B.~Doerr, C.~Winzen, Playing Mastermind with constant-size memory, \emph{Theory Comput. Syst.} 55 (2014) 658--684. \url{https://doi.org/10.1007/s00224-012-9438-8}.
+\bibitem{jp09} G.~Jäger, M.~Peczarski, The number of pessimistic guesses in Generalized Mastermind, \emph{Inform. Process. Lett.} 109 (2009) 635--641. \url{https://doi.org/10.1016/j.ipl.2009.02.016}.
+\bibitem{jp11} G.~Jäger, M.~Peczarski, The number of pessimistic guesses in Generalized Black-peg Mastermind, \emph{Inform. Process. Lett.} 111 (2011) 933--940. \url{https://doi.org/10.1016/j.ipl.2011.06.009}.
+\bibitem{jp14} G.~Jäger, M.~Peczarski, Playing several variants of Mastermind with constant-size memory is not harder than with unbounded memory, IWOCA 2014, LNCS 8986 (2015) 188--199. \url{https://doi.org/10.1007/978-3-319-19315-1_17}.
+\bibitem{iwoca} G.~Jäger, M.~Peczarski, When is Size-One Memory Mastermind harder than original Mastermind?, IWOCA Problems section, 1 December 2014, \url{https://tomasz-radzik.github.io/IWOCA/problems/Jaeger2014.pdf}.
+\bibitem{jaeger16} G.~Jäger, An optimal strategy for Static Black-Peg Mastermind with two pegs, in: \emph{COCOA 2016}, LNCS 10043, Springer, 2017, 670--682, doi:10.1007/978-3-319-48749-6\_48.
+\bibitem{jd20} G.~Jäger, F.~Drewes, The metric dimension of $Z_n\times Z_n\times Z_n$ is $\lfloor 3n/2\rfloor$, \emph{Theoret. Comput. Sci.} 806 (2020) 344--362. \url{https://doi.org/10.1016/j.tcs.2019.05.042}.
+\bibitem{pecz18} M.~Peczarski, Algorithm to prove formulas for the expected number of questions in Mastermind games, arXiv:1808.03849 (2018). \url{https://arxiv.org/abs/1808.03849}.
+\bibitem{jp15} G.~Jäger, M.~Peczarski, Bounding memory for Mastermind might not make it harder, \emph{Theoret. Comput. Sci.} 596 (2015) 55--66. \url{https://doi.org/10.1016/j.tcs.2015.06.039}.
+\bibitem{chenlin} S.~T. Chen, S.~S. Lin, Optimal algorithms for $2\times n$ Mastermind games---a graph-partition approach, \emph{Comput. J.} 47 (2004) 602--611. \url{https://doi.org/10.1093/comjnl/47.5.602}.
+\bibitem{caceres} J.~C\'aceres, C.~Hernando, M.~Mora, I.~M.~Pelayo, M.~L.~Puertas, C.~Seara, D.~R.~Wood, On the metric dimension of Cartesian products of graphs, \emph{SIAM J. Discrete Math.} 21 (2007) 423--441. \url{https://doi.org/10.1137/050641867}.
+\bibitem{mkkc} N.~Mladenovi\'c, J.~Kratica, V.~Kova\v{c}evi\'c-Vuj\v{c}i\'c, M.~\v{C}angalovi\'c, Variable neighborhood search for metric dimension and minimal doubly resolving set problems, \emph{European J. Oper. Res.} 220 (2012) 328--337, doi:10.1016/j.ejor.2012.02.019. 
+\bibitem{bailey} R.~F. Bailey, The metric dimension of small distance-regular and strongly regular graphs, \emph{Australas. J. Combin.} 62(1) (2015) 18--34. \url{https://ajc.maths.uq.edu.au/pdf/62/ajc_v62_p018.pdf}.
+\bibitem{caputi} L.~Caputi, \emph{mastermind-solvers} (software, MIT licence), commit f8c5b55, \url{https://github.com/lorenzocaputi/mastermind-solvers}, 2026.
+\end{thebibliography}
+
+\appendix
+\section{Weighted strategy checks}\label{app:weighted}
+
+For a posterior set $S$, let $W(S)$ be its total weight. A question $q$ partitions $S$ by reply.
+With $S_r(q)$ denoting the nonempty, non-winning classes, the weighted total remaining cost is
+\[
+F(S)=W(S)+\min_{q}\sum_r F(S_r(q)),\qquad F(\{x\})=W(\{x\}).
+\]
+The empty family has cost zero. In the minimum, omit questions that leave the whole state unchanged on a
+non-winning reply. A full-history strategy can skip such a question. This applies to the full-history recurrence only: in a last-pair policy such a question can still help, because it changes the stored pair. Questions that identify a secret but
+do not guess it still incur its final submission cost. All $81$ questions are considered before this
+omission on the four-peg board. For the three-peg board of Proposition~\ref{prop:646} there are $64$ questions.
+
+At weights $(1,2,2)$, the $12$ optimal openings are the orbit of $1012$ under permutations of the last
+three positions and interchange of colours $1$ and $2$. In the following table each row fixes a
+positive-weight history. The recurrence compares all $81$ questions at each resulting posterior
+and finds the indicated unique optimum. The last column gives the least higher total among
+questions that progress or win.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+History & Unique optimum & Cost & Next cost\\
+\midrule
+$1012\ (3,0)$ & $2211$ & $31$ & $32$\\
+$1012\ (3,0)\ \to\ 2211\ (1,1)$ & $1010$ & $4$ & $5$\\
+$1012\ (1,2)$ & $1220$ & $67$ & $68$\\
+$1012\ (1,2)\ \to\ 1220\ (1,2)$ & $2211$ & $4$ & $5$\\
+$1012\ (1,2)\ \to\ 1220\ (1,2)\ \to\ 2211\ (1,1)$ & $0021$ & $1$ & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+Rows two and five give the same last pair on turns of opposite parity. The replay confirms
+compatibility of the parity table over all reachable histories of its witness.
+
+\paragraph{Smaller boards.} For black-white Mastermind with three colours and first-peg
+weights $(a,b,b)$, $b>a>0$, the same separate-minimum argument also fixes the optimal openings
+with two or three pegs. With $U$ the sum of depths of all secrets and $V$ the sum over secrets
+starting with colours $1$ or $2$, exact posterior enumeration gives the following cases.
+For two pegs, the uniform total $21$ reproduces Peczarski's value \cite[Table~1]{pecz18}.
+We obtain the lower bound on $V$ by telling the player that the secret starts with colour $1$ or $2$.
+In both rows, $\min(U+V)=\min U+\min V$. Thus for every $t=b/a-1>0$ the optimal
+full-history trees are exactly the trees optimal at $t=1$.
+\begin{center}
+\begin{tabular}{@{}crrrl@{}}
+\toprule
+Pegs & $\min U$ & $\min V$ & $\min(U+V)$ & Optimal openings for $b>a$\\
+\midrule
+$2$ & $21$ & $13$ & $34$ & $10,\ 12,\ 20,\ 21$\\
+$3$ & $73$ & $45$ & $118$ & $101,\ 110,\ 202,\ 220$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the average-cost and weighted witnesses, the supplied Python programs \texttt{check.py} and
+\texttt{check\_clock.py} recompute the integer recurrences and replay the relevant tables. The
+mean-optimal classic tables used public strategy trees by Caputi \cite{caputi} as starting points under the MIT licence.
+
+\section{A question outside the remaining candidate set}
+
+In a five-question witness for the classic board, the history with questions $0011$, $2234$, $5535$
+and replies $(0,0)$, $(0,1)$, $(1,2)$ leaves $3355$, $3553$, $5353$. The next question $0305$,
+which is outside that set, gives $(2,0)$, $(0,2)$, $(1,1)$, respectively. Submitting the indicated
+secret wins on question five. This witness has weighted total $5778$ under unit weights.
+The two mean-optimal witnesses are those in Proposition~\ref{prop:avg}.
+
+\end{document}

@@ -1,0 +1,5 @@
+# Claim to evidence mapping
+
+- The graph vertex orders and edges in the paper determine the edge lists. The Python verifier rebuilds both lists and compares the JSON label, generator and edge lists to the Lean source. In the cyclic case Lean adds a trivial first coordinate. The Lean kernel checks the two specific degree-seven host witnesses.
+- The source gives the coverage proof for the Hermite row-lattice enumeration. Each rejection uses an equality in the integer span of the chosen cycle and involution relations, hence in the kernel of every host realizing the choices. The Python verifier recomputes the twelve table rows across degrees three through six. The single integer lemma in Lean represents only arithmetic on two zero relations. It does not formalize the enumeration or its coverage theorem.
+- For a nontrivial tree, the leaf, its two subdivided complete graphs, and the path to a second neighbor form the induced graph B'. The singleton case is H. This supplies the degree lower bound in the paper. Lean checks the deficit arithmetic and strict improvement, and Python compares both numerical Erdős–Kelly floors with all four necessary inequalities.

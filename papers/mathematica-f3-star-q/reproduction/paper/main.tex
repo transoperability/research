@@ -1,0 +1,340 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\Urlmuskip}{0mu plus 1mu}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\-}
+\makeatother
+
+\newtheorem{proposition}{Proposition}
+
+\title{Three-lie pathological liar games through sixteen questions and opening bounds through thirty-five}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={pathological liar game, three lies, Berlekamp weight, fictitious play, B2AGI, Transoperability}}
+\date{Version 1.0.1, 9 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24980894}{doi:10.5281/zenodo.24980894}\end{center}
+
+\begin{abstract}
+For the R\'enyi--Ulam pathological liar game studied by Ellis, Ponomarenko and Yan \cite[Theorems~3, 9 and~14 and Table~1]{EPY}, we determine the least winning populations with three lies for one through sixteen questions, ending at \(96\), and the least populations meeting the three-question weight requirement for seventeen through thirty-five questions, ending at \(4{,}788{,}148\). The latter thresholds are lower bounds for the full game. A recursion minimizes the number of elements with no lies left, and a depth-three search tests the weights after the opening questions. A standalone Python program checks both tables and verifies that \(1{,}209\) ten-round positions are winning at exact sphere weight. Ellis, Ponomarenko and Yan determined the one- and two-lie thresholds and bounded the additive excess over the sphere bound for each fixed lie allowance. A uniform winning continuation from the three-question threshold remains open.
+\end{abstract}
+
+\section{Introduction}
+
+In the R\'enyi--Ulam liar game a questioner looks for a hidden element with yes--no questions while the responder may lie a fixed number of times, and a winning strategy is an adaptive code that corrects that many errors \cite{Deppe}. Robert B. Ellis, Vadim Ponomarenko and Catherine H. Yan studied the dual, pathological game, in which the questioner wins when at least one element survives rather than at most one. They tied winning strategies to coverings of the discrete hypercube by relaxed Hamming balls, determined the thresholds for one and two lies exactly, and showed that for each fixed number of lies the threshold stays within an additive constant of the sphere bound \cite[Theorems~3, 9 and~14 and Table~1]{EPY}. Three lies is the next case. This paper computes its thresholds through sixteen questions; at sixteen questions Paul needs \(96\) elements.
+
+In the game, Paul asks whether an element belongs to a chosen subset of the surviving population. Carole answers yes or no, and each element inconsistent with her answer receives a lie. An element is removed when its lie count exceeds the allowance. For \(q\) questions and an allowance of \(k\) lies, \(F_k^*(q)\) is the least starting population for which Paul can keep at least one element alive against every sequence of answers.
+
+A single element survives any three questions when three lies are allowed. Over four questions, Carole can give a lone element four lies. With two elements, Paul can ask a question that separates them. Either answer leaves one of them with all three lies available for the remaining questions. Thus \(F_3^*(4)=2\).
+
+For nonnegative integers \(k,r\), write
+\[
+W_k(r)=\sum_{i=0}^{k}\binom{r}{i},
+\qquad \binom{r}{i}=0\quad\text{if }i>r.
+\]
+Ellis, Ponomarenko and Yan's Theorem~3 gives, for sufficiently large \(q\),
+\[
+\frac{2^q}{W_k(q)}
+\le F_k^*(q)
+\le \frac{2^q}{W_k(q)}+C_k^*,
+\]
+where \(C_k^*\) depends only on \(k\). Their Theorem~9 gives the criterion for a starting population \(n\) to suffice for one lie,
+\[
+2^q\le n(q+1)-(n\bmod 2)(q-1).
+\]
+With at most one question, one element suffices in the two-lie game. For \(q\ge2\), their Theorem~14 gives the two-lie criterion
+\begin{align*}
+2^q\le {}& nW_2(q)-(n\bmod 2)\binom{q-1}{2}\\
+         & {}-B(n,q)\binom{q-2}{1},
+\end{align*}
+where
+\[
+B(n,q)=
+\begin{cases}
+0,             & n\equiv0\pmod4,\\
+2(q\bmod2),    & n\equiv1\pmod4,\\
+(1-q^3)\bmod4, & n\equiv2\pmod4,\\
+(1+q^3)\bmod4, & n\equiv3\pmod4.
+\end{cases}
+\]
+Their proof uses exhaustive computation for \(1\le q\le24\), with values in Table~1. For \(q\ge25\), it balances the opening two questions and uses elements with two lies to halve the weight in subsequent rounds.
+
+Deppe \cite[Tables~1--2 and Proposition~19]{Deppe} analyzes the opening three questions of the original three-lie game. The questioner in that game minimizes the largest weight at the opening leaves. In the pathological game Paul maximizes the smallest. We determine the full-game thresholds through sixteen questions and the three-question lower bounds for seventeen through thirty-five questions. Three questions are the first point at which pennies can appear. At \(q=16\), the opening needs \(95\) elements, while winning the whole game needs \(96\). The ten-round positions at exact weight give endpoints for a possible continuation.
+
+Our two-lie calculation through fourteen questions reproduces Ellis, Ponomarenko and Yan's Table~1. We found neither the three-lie pathological threshold tables given here nor the ten-round family in the results examined in their 2010 arXiv revision and Deppe's 2000 article. Section~2 sets up weights and answer branches, Section~3 gives the exact thresholds through sixteen questions, Section~4 the three-question lower bounds through thirty-five questions, Section~5 the ten-round positions at exact sphere weight, and Section~6 the supply of pennies after three questions. Appendix~\ref{app:record} gives the scope of the comparison and the details of the checks.
+
+\section{Weight and answer branches}
+
+Following Ellis, Ponomarenko and Yan \cite[Sections~2--3]{EPY}, let \(x=(x_0,x_1,x_2,x_3)\) be a position, with \(x_i\) survivors carrying \(i\) lies. A question \(a=(a_0,a_1,a_2,a_3)\) chooses \(a_i\) elements from class \(i\), with \(0\le a_i\le x_i\). Write \(Y\) for yes and \(N\) for no. A yes answer assigns a lie to each unchosen element, and a no answer assigns a lie to each chosen element. The successors are
+\begin{align*}
+Y(x,a)
+ &=\bigl(a_0,\ x_0-a_0+a_1,\ x_1-a_1+a_2,\\
+ &\qquad x_2-a_2+a_3\bigr),\\
+N(x,a)
+ &=\bigl(x_0-a_0,\ a_0+x_1-a_1,\ a_1+x_2-a_2,\\
+ &\qquad a_2+x_3-a_3\bigr).
+\end{align*}
+The starting position is \((n,0,0,0)\). The Berlekamp weight with \(r\) rounds left is
+\[
+\operatorname{wt}_r(x)=\sum_{i=0}^{3}x_i W_{3-i}(r).
+\]
+An element with three lies is called a penny because its weight is one at every remaining length. Berlekamp's conservation identity \cite[Lemma~4]{EPY} gives, for \(r\ge1\),
+\begin{equation}\label{eq:conservation}
+\begin{aligned}
+&\operatorname{wt}_{r-1}\bigl(Y(x,a)\bigr)
+ +\operatorname{wt}_{r-1}\bigl(N(x,a)\bigr)\\
+&\qquad=\operatorname{wt}_r(x).
+\end{aligned}
+\end{equation}
+If the weight is below \(2^r\), Carole can choose a successor of weight below \(2^{r-1}\). Repeating that choice leaves terminal weight zero. By Ellis, Ponomarenko and Yan's sphere bound \cite[Lemma~5]{EPY}, the starting population must be at least
+\[
+S(q)=\left\lceil\frac{2^q}{W_3(q)}\right\rceil.
+\]
+
+For \(q\ge3\), let \(L_3(q)\) be the least starting population from which Paul can ensure that every position reached after three questions has weight at least \(2^{q-3}\) with \(q-3\) rounds remaining. The light-branch argument gives \(F_3^*(q)\ge L_3(q)\). Both winning and meeting the opening weight requirement are monotone in the starting population. Paul can follow a strategy on the original elements, and any extra survivors contribute nonnegative weight.
+
+\section{Minimum winning populations through sixteen questions}
+
+Once Paul fixes the question on elements with lies still available, the two answer branches each require a minimum supply of pennies. Paul can send any existing penny to either branch. With one round left, two pennies suffice by sending one to each branch, while a single element that has accumulated at most two lies survives either answer on its own.
+
+\begin{proposition}\label{prop:exact}
+The minimum-penny computation gives the full-game thresholds in Table~\ref{tab:exact}.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{r r @{\qquad} r r}
+\(q\) & \(F_3^*(q)\) & \(q\) & \(F_3^*(q)\)\\ \hline
+1 & 1 & 9  & 6\\
+2 & 1 & 10 & 8\\
+3 & 1 & 11 & 10\\
+4 & 2 & 12 & 16\\
+5 & 2 & 13 & 24\\
+6 & 2 & 14 & 36\\
+7 & 2 & 15 & 58\\
+8 & 4 & 16 & 96
+\end{tabular}
+\caption{Minimum starting populations for winning the full game.}
+\label{tab:exact}
+\end{table}
+
+\begin{proof}[Proof sketch]
+Let \(m_r(b)\) be the minimum number of pennies needed to win with \(r\) rounds left and non-penny counts \(b=(x_0,x_1,x_2)\). At \(r=0\), the minimum is zero if \(x_0+x_1+x_2>0\) and one otherwise. For \(r\ge1\), let \(\mathcal A(b)\) be the set of integer triples \(a'=(a_0,a_1,a_2)\) with \(0\le a_i\le x_i\). For a fixed \(a'\), apply the question to \((x_0,x_1,x_2,0)\) with \(a_3=0\). For each answer \(\sigma\in\{Y,N\}\), let \(b^\sigma\) be the successor's non-penny counts and \(p_\sigma\) the number of pennies created by that answer. The branch needs
+\[
+d_\sigma(a')=\max\{0,m_{r-1}(b^\sigma)-p_\sigma\}
+\]
+pennies from the existing supply. The pennies can be allocated arbitrarily between the branches, so
+\[
+m_r(b)=\min_{a'\in\mathcal A(b)}
+       \bigl(d_Y(a')+d_N(a')\bigr).
+\]
+Any smaller total for a fixed \(a'\) leaves one branch short. Ellis, Ponomarenko and Yan's proof of Theorem~14 \cite{EPY} performs minimax on full states for two lies. Here the recurrence computes the least penny supply for the fixed horizon.
+
+The implementation retains the lexicographically smaller of \(a'\) and \(b-a'\), retaining their common value once at a fixed point. The same rule applies to the three-question search.
+
+For a capped call with budget \(c\), let \(w\) be the weight before adding existing pennies. The state lower bound is \(\max(0,2^r-w)\). The search starts with a cutoff \(T=c\) and lowers it to one less than each feasible improvement. If \(\Delta\) is the difference of the successor weights before allocating existing pennies, a question within the cutoff requires \(|\Delta|\le w-2^r+2T\). The bound follows by requiring both branches to have weight at least \(2^{r-1}\) after allocating the pennies. Coordinate bounds use the maximum contribution available from the remaining coordinates.
+
+For branch \(\sigma\), let \(w_\sigma\) be its weight including the \(p_\sigma\) new pennies, and put \(\ell_\sigma=\max(0,2^{r-1}-w_\sigma)\). Skip a question if \(\ell_Y+\ell_N>T\). The yes call has cap \(T-\ell_N+p_Y\). If it produces a feasible \(d_Y\), the no call has cap \(T-d_Y+p_N\). A return above the cap certifies infeasibility at that cap. The memo stores exact optima or lower bounds. For each listed \(n\), the program accepts the full game at \(n\) and rejects it at \(n-1\). Monotonicity gives the threshold.
+\end{proof}
+
+The archived Paul trees give explicit strategies at the listed populations for \(1\le q\le10\). The checker starts each tree at the specified horizon and population. At Paul nodes it checks the question, recomputes both successors, checks conservation and follows both answers. It checks survival at all \(2{,}046\) leaves. It also checks explicit Carole refutations at
+\[
+(q,n)\in\{(4,1),(8,3),(9,5),(10,7)\}.
+\]
+At each Carole node the checker enumerates the legal four-coordinate questions, including allocations of existing pennies, and compares the list with the certificate. It uses the lexicographic complement rule in all four coordinates. For every representative it recomputes the successor of the recorded answer and checks its refutation. The \(484\) terminal branches end at an empty position with no questions left or at a position whose weight is below the survival requirement.
+
+\section{Weight after the opening three questions}
+
+The opening threshold measures the population needed to keep both branches heavy enough through three successive splits. Conservation bounds the permissible weight difference at each split. At \(q=3\), the test is terminal survival, so \(L_3(3)=1\). At \(q=21\), a population of \(1{,}343\) has weight \(2^{21}+614\). Its odd size forces the two weights after the opening question to differ by at least \(\binom{20}{3}=1{,}140\). The lighter successor has weight below \(2^{20}\).
+
+\begin{proposition}\label{prop:opening}
+For \(17\le q\le35\), the three-question search gives the thresholds in Table~\ref{tab:opening}. Each entry is a lower bound on \(F_3^*(q)\).
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{r r @{\qquad} r r}
+\(q\) & \(L_3(q)\) & \(q\) & \(L_3(q)\)\\ \hline
+17 & \(158\)      & 27 & \(40{,}624\)\\
+18 & \(266\)      & 28 & \(72{,}886\)\\
+19 & \(452\)      & 29 & \(131{,}266\)\\
+20 & \(777\)      & 30 & \(237{,}240\)\\
+21 & \(1{,}344\)  & 31 & \(430{,}186\)\\
+22 & \(2{,}339\)  & 32 & \(782{,}469\)\\
+23 & \(4{,}096\)  & 33 & \(1{,}427{,}374\)\\
+24 & \(7{,}217\)  & 34 & \(2{,}610{,}924\)\\
+25 & \(12{,}778\) & 35 & \(4{,}788{,}148\)\\
+26 & \(22{,}734\) &    &
+\end{tabular}
+\caption{Least populations meeting the weight requirement on every branch after three questions.}
+\label{tab:opening}
+\end{table}
+
+\begin{proof}[Proof sketch]
+The search rejects a position of weight below \(2^r\), where \(r\) is the remaining length. At depth three it accepts a position meeting the weight requirement. At smaller depths it seeks a legal question whose two successors both pass the remaining tests.
+
+Before each of the three questions, \(x_3=0\) because an element needs three lies to become a penny. The yes weight minus the no weight is
+\[
+\Delta=\sum_{i=0}^{2}(2a_i-x_i)\binom{r-1}{3-i}.
+\]
+By \eqref{eq:conservation}, both successors have weight at least \(2^{r-1}\) exactly when
+\[
+|\Delta|\le \operatorname{wt}_r(x)-2^r.
+\]
+The search restricts the question coordinates by this inequality and considers one representative of each complementary pair. At each length, the program accepts the listed population and rejects the population one smaller. Monotonicity gives minimality.
+\end{proof}
+
+The archive records \(192\) cubic expressions for a candidate opening deficit, with coefficients indexed by \((n\bmod 8,q\bmod 24)\). The table uses \(24=\operatorname{lcm}(8,3)\) as its index period in the question count. At nine lengths from \(24\) through \(35\), evaluating the expressions at the threshold and its predecessor gives the same boundary decisions as the direct search. Appendix~\ref{app:record} specifies the evaluations.
+
+\section{Ten-round positions at exact sphere weight}
+
+Ellis, Ponomarenko and Yan \cite[Lemma~16]{EPY} use Spencer's fictitious play to win the two-lie game from weight \(2^r\) with \(r\ge23\) rounds left and at least \(r^2\) pennies. Fictitious play chooses a penny allocation algebraically to halve the weight exactly, allowing negative counts in the calculation. Sufficient penny supply makes the allocation a legal question. With ten rounds left in the three-lie game, the minimum-penny recursion tests legal play directly. From \((0,0,0,1{,}024)\), for example, Paul halves the penny count at each question and leaves one survivor.
+
+\begin{proposition}\label{prop:base}
+The minimum-penny computation checks that Paul wins from each of the \(1{,}209\) nonnegative integer positions \(u=(u_0,u_1,u_2,u_3)\) with ten rounds left and
+\begin{gather*}
+u_0\le1,\qquad u_0+u_1\le9,\qquad u_3\ge8,\\
+\operatorname{wt}_{10}(u)=1{,}024.
+\end{gather*}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+At ten rounds the non-penny weights are \(176,56,11\). For each allowed \(u_0,u_1\), the enumeration takes every integer \(u_2\) with
+\[
+0\le u_2\le
+\left\lfloor\frac{1{,}016-176u_0-56u_1}{11}\right\rfloor
+\]
+and determines \(u_3\) from the weight equation. This gives \(700\) positions with \(u_0=0\) and \(509\) with \(u_0=1\). For each position the program evaluates \(m_{10}((u_0,u_1,u_2))\) with a cap of \(u_3\) and obtains \(u_3\). The available pennies therefore suffice at exact weight.
+\end{proof}
+
+\section{Penny supply after three questions}
+
+A matching upper bound requires an opening from which every leaf admits a winning continuation. Proposition~\ref{prop:base} supplies endpoints for a continuation that halves the weight at every question and reaches the required ten-round counts.
+
+For \(q\ge33\), the proposed construction seeks the following penny supply after the opening and weight reduction
+\begin{equation}\label{eq:penny}
+P(q)=\left\lfloor\frac{S(q)}{8}\right\rfloor
+      -\bigl(2q^2+W_3(q-3)\bigr).
+\end{equation}
+The proposed reduction follows the greedy removal in Ellis, Ponomarenko and Yan's proof of Theorem~14 \cite{EPY}. At each step it discards an element of the largest weight that fits the current excess. This construction needs bounds that keep each allocation legal and bring every ten-round endpoint into Proposition~\ref{prop:base}. The finite vertex tests for these bounds appear in Appendix~\ref{app:record}.
+
+The next length beyond Table~\ref{tab:opening} is \(q=36\). For \(q\ge36\), a concrete question is whether Paul can open with \(L_3(q)\) elements so that every leaf reduces to weight \(2^{q-3}\) while retaining at least \(P(q)\) pennies. The identity \(F_3^*(q)=L_3(q)\) for all \(q\ge17\) and the validity of the residue-indexed deficit expressions at general lengths remain open.
+
+\paragraph*{Acknowledgements.}
+We thank Robert B. Ellis, Vadim Ponomarenko and Catherine H. Yan for the two-lie thresholds in Table~1 and the exact-weight continuation in Lemma~16, and Christian Deppe for the opening weight-loss tables for the original three-lie game.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{EPY}
+R.~B. Ellis, V.~Ponomarenko and C.~H. Yan,
+The R\'enyi--Ulam pathological liar game with a fixed number of lies,
+\emph{J. Combin. Theory Ser. A} \textbf{112} (2005), 328--336.
+\href{https://doi.org/10.1016/j.jcta.2005.02.003}{\nolinkurl{10.1016/j.jcta.2005.02.003}}.
+The theorem and lemma numbers follow the 2010 revision,
+\href{https://arxiv.org/abs/math/0407504v2}{\nolinkurl{arXiv:math/0407504v2}}.
+
+\bibitem{Deppe}
+C.~Deppe,
+Solution of Ulam's searching game with three lies or an optimal adaptive
+strategy for binary three-error-correcting codes,
+\emph{Discrete Math.} \textbf{224} (2000), 79--98.
+\href{https://doi.org/10.1016/S0012-365X(00)00109-6}{\nolinkurl{10.1016/S0012-365X(00)00109-6}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\paragraph*{Archive files and replay.}
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24980894}{doi:10.5281/zenodo.24980894}) includes
+\nolinkurl{SHA256SUMS}, which records the SHA-256 digests for
+\nolinkurl{verification/verify_three_lie_thresholds.py}
+and its input \nolinkurl{witnesses/threshold_witnesses.json}.
+The program targets Python~3.9 and uses only the standard library. Run this command from the directory containing the manifest.
+\begin{quote}
+\small
+\noindent
+\texttt{python3 -I -B \textbackslash}\\
+\hspace*{1em}\nolinkurl{verification/verify_three_lie_thresholds.py}
+\end{quote}
+A successful run ends with
+\begin{quote}
+\small
+\texttt{ALL STANDALONE VERIFICATIONS PASSED}
+\end{quote}
+
+\paragraph*{Strategy trees and finite searches.}
+The program checked \(2{,}046\) Paul-tree leaves and \(484\) terminal branches of the Carole trees. It verified the full-game thresholds for \(1\le q\le16\), evaluated the minimum penny count for the \(1{,}209\) ten-round positions, and verified each opening threshold for \(4\le q\le35\) by testing the stated population and its predecessor. It reproduced the two-lie thresholds for \(1\le q\le14\) from Ellis, Ponomarenko and Yan's Table~1 by assigning one lie to each starting element of the three-lie game. At \(q=8\) and \(q=14\), for example, it obtained \(8\) and \(156\), respectively.
+
+\paragraph*{Residue-indexed deficit coefficients.}
+The program counted \(192\) coefficient entries. For
+\[
+q\in\{24,25,27,29,30,32,33,34,35\},
+\]
+it retrieved rational coefficients \(c_3,c_2,c_1,c_0\) indexed by
+\((n\bmod 8,q\bmod 24)\) and evaluated
+\begin{align*}
+D(n,q)={}&c_3\binom{q-1}{3}+c_2\binom{q-2}{2}\\
+         &{}+c_1\binom{q-3}{1}+c_0.
+\end{align*}
+At \(n=L_3(q)\), it checked that \(D(n,q)\) was integral and that \(nW_3(q)-D(n,q)\ge2^q\). At \(n=L_3(q)-1\), it checked that \(nW_3(q)-D(n,q)<2^q\) by rational comparison. These tests verify agreement of the two threshold decisions. Determining the deficit itself would require the optimal minimum leaf weight \(M\) and the identity \(D(n,q)=nW_3(q)-8M\).
+
+\paragraph*{Simplex vertex inequalities.}
+For the proposed penny bound \eqref{eq:penny}, the program put \(r=q-3\) and \(R=2^r-P(q)\). The simplex consists of nonnegative real counts of types with \(\ell=0,1,2,3\) lies remaining, with weight \(2^r\) and at least \(P(q)\) pennies. Its all-penny vertex has \(2^r\) pennies. Each other vertex has \(P(q)\) pennies and places all remaining weight in one non-penny type. For \(10\le j<r\), put \(d=r-j\). Write \(\mathbf{1}_{\{j=10\}}\) for the indicator equal to one at \(j=10\) and zero elsewhere. The comparison level was
+\[
+E_j=\binom{j}{3}+2\binom{j}{2}+3j+3
+       +8\mathbf{1}_{\{j=10\}},
+\]
+and the three vertex values, indexed by \(\ell=1,2,3\), were
+\[
+V_\ell(j)=2^{-d}
+   \left(P(q)+\frac{R}{W_\ell(r)}\binom{d}{\ell}\right).
+\]
+The all-penny vertex gives \(2^j\), which is at least each listed value because \(\binom{d}{\ell}\le W_\ell(r)\). With \(h=r-10\), the program tested
+\begin{gather*}
+\min_{1\le\ell\le3}V_\ell(j)\ge E_j
+       \qquad (10\le j<r),\\[2pt]
+\frac{R}{W_3(r)2^h}<1,\\[2pt]
+\max\left\{
+ \frac{R}{W_2(r)2^h},
+ \frac{R(1+h)}{W_3(r)2^h}
+\right\}\le7.
+\end{gather*}
+The first inequality compares the fictitious penny supply with the reserve in the proposed rounding and allocation argument. The other two bound the fictitious count of elements with zero accumulated lies and the combined count with at most one accumulated lie at ten rounds. The tests used exact rational arithmetic and passed for \(33\le q\le54\) and \(q=100\). The minimum of \(V_\ell(j)-E_j\) over the indicated \(j\) and \(\ell\), rounded to two decimal places, was \(7.05\) at \(q=33\) and \(462.16\) at \(q=100\).
+
+\paragraph*{Continuation past the opening.}
+For \(17\le q\le35\), the opening replay rules out \(L_3(q)-1\). Equality with the full-game threshold requires a winning continuation from at least one opening at \(L_3(q)\). The standalone checks of the two-lie control end at \(q=14\).
+
+The short-length opening thresholds are
+\begingroup
+\small
+\begin{gather*}
+\begin{array}{c|rrrrrrr}
+q      &4&5&6&7&8&9&10\\ \hline
+L_3(q) &2&2&2&2&4&5&7
+\end{array}\\[4pt]
+\begin{array}{c|rrrrrr}
+q      &11&12&13&14&15&16\\ \hline
+L_3(q) &10&14&22&36&58&95
+\end{array}.
+\end{gather*}
+\endgroup
+Comparing these values with Table~\ref{tab:exact}, the positive differences \(F_3^*(q)-L_3(q)\) for \(4\le q\le16\) are \(1,1,2,2,1\) at \(q=9,10,12,13,16\), respectively.
+
+A general residue law requires a proof for the unchecked coefficient cases and beyond the tested lengths. The proposed continuation also requires a proof that some opening at \(L_3(q)\) retains the penny supply in \eqref{eq:penny} after weight reduction on every branch.
+
+\paragraph*{Sources for the comparison.}
+The comparison covered the fixed-lie bound, the two-lie table and the fictitious-play argument in Ellis, Ponomarenko and Yan's 2010 arXiv revision, and Deppe's analysis of opening weight loss in the original three-lie game \cite{EPY,Deppe}. Whether Deppe's loss tables imply any of the pathological-game residue coefficients remains undetermined. Priority beyond these two works remains open.
+
+\end{document}

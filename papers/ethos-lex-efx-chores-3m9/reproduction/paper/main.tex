@@ -1,0 +1,191 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{proposition}{Proposition}
+
+\title{A certificate proof of EFX existence for seven chores and three agents}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={fair division, indivisible chores, EFX, Farkas certificates, DRAT, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24981096}{\nolinkurl{doi:10.5281/zenodo.24981096}}\end{center}
+
+\begin{abstract}
+Zhang's Theorem~1.1 \cite{zhang} states that seven indivisible chores can be allocated among three agents with nonnegative additive costs so that the allocation is envy-free up to any chore (EFX). We recover this result by encoding a counterexample in each of 63 normalized order regimes and refuting the resulting formulas using rational conflicts between cost comparisons. The replay checks \(117{,}340\) exact rational duals and 63 DRAT refutations with \nolinkurl{drat-trim}, and the Lean~4 kernel checks the finite coverage conditions. Zhang's SMT argument also establishes existence for eight chores. The same certificate construction covers two specified eight-chore order prefixes and one nine-chore prefix. Complete DRAT and rational certificate coverage for eight and nine chores remains open.
+\end{abstract}
+
+\section{Seven and eight chores in Zhang's theorems}
+
+Dividing indivisible chores fairly is harder than it looks. Envy-freeness, which asks that no agent prefer another agent's set of chores to its own, can be impossible: for four chores of unit cost to three agents it would require three sets of equal size. The relaxation EFX asks only that the envy disappear once any one chore is removed from the agent's own set. An allocation is EFX when each agent, after removing any one of their own chores, evaluates the chores left in their own set at a cost at most that of each other agent's set. For the four unit chores, an allocation of sizes \(2,1,1\) is EFX. Either deletion from the two-chore set leaves cost one, and deletion from a singleton leaves cost zero. Whether EFX allocations always exist is a standing open problem for both goods and chores \cite{kms}, and for chores with additive costs and four or more agents, counterexamples of He and Tao show that they need not exist \cite[\S1]{zhang}.
+
+For three agents with additive costs, the question has been settled one number of chores at a time. Kobayashi, Mahara and Sakamoto establish EFX existence when the number of chores is at most twice the number of agents, which gives six chores for three agents \cite{kms,zhang}. Xinkai Zhang then proved existence for seven and for eight chores \cite[Theorems~1.1 and~1.2]{zhang}. After sorting each agent's costs, nonexistence becomes a formula of linear real arithmetic with one clause per allocation, and the SMT solvers Z3 and cvc5 show that it is unsatisfiable. Zhang's seven-chore formula \(\Phi_7\) has \(2{,}187\) allocation clauses. The eight-chore formula \(\Phi_8\) has \(6{,}561\) allocation clauses under the disjoint-cheapest-chore hypothesis. Zhang treats shared cheapest chores in Lemmas~4 and~5. Table~1 of Zhang's preprint gives Z3 and cvc5 times of \(485.669\) and \(399.756\) seconds for \(\Phi_7\), and \(606.183\) and \(3{,}156.109\) seconds for \(\Phi_8\), respectively \cite{zhang}. Zhang leaves nine chores open \cite[Section~6]{zhang}.
+
+Version~2 of Zhang's preprint verifies \(\Phi_7\) through those SMT runs. We give a replayable certificate proof of the same seven-chore theorem. The costs are split into \(63\) order regimes by the positions of the cheapest chores; within each regime, every conflict between cost comparisons is certified by an exact rational dual, and the regime closes with a DRAT refutation. In all, the replay checks \(117{,}340\) rational duals and \(63\) refutations. The two eight-chore refutations recover special cases of Zhang's Theorem~1.2. The nine-chore refutation covers one specified order prefix. The public description of \emph{Nine chores for three agents} gives a candidate for complete nine-chore coverage using exact arithmetic and Boolean refutations \cite{nine}. Section~2 builds the clauses that a counterexample would satisfy, Section~3 covers the seven-chore regimes, Section~4 treats the three prefixes at eight and nine chores, and Section~5 states what full coverage at those sizes would need. Appendix~\ref{sec:verification} gives the scope and commands for the checks and identifies the sources used for these comparisons.
+
+\section{Cost comparisons forced by a counterexample}
+\label{sec:clauses}
+
+Let \(m\) be the number of chores, \(G=\{0,\ldots,m-1\}\) their labels, and \(I=\{0,1,2\}\) the agent set. Agent \(i\in I\) has cost \(c_i(j)\in\mathbb{R}_{\geq 0}\) for \(j\in G\), extended to sets by \(c_i(S)=\sum_{j\in S}c_i(j)\) for \(S\subseteq G\). An allocation \(A=(A_0,A_1,A_2)\) is a partition of \(G\) into three labelled, possibly empty sets. In Zhang's notation \cite{zhang}, it is EFX when
+\[
+  c_i(A_i\setminus\{e\})\leq c_i(A_k)
+  \qquad (i,k\in I,\ e\in A_i).
+\]
+
+We relabel the chores so that \(c_0(0)\leq\cdots\leq c_0(m-1)\). For \(i\in\{1,2\}\), the labels \(p_i,q_i,r_i\), when specified, are the cheapest, second-cheapest and third-cheapest chores in a nondecreasing order of \(c_i\). Ties can be resolved in any order. A prefix fixes the listed positions and leaves the order of the remaining chores free.
+
+For \(S,T\subseteq G\), the Boolean variable \(G_i(S,T)\) is true when \(c_i(S)>c_i(T)\). Suppose no allocation is EFX. For every partition in a selected list, at least one strict comparison witnesses a violation, so the disjunction of its candidate comparisons holds. A set of size at most one contributes no candidate because its only possible residual set is empty. For a larger set, deleting a cheapest chore gives the largest residual cost. The clause uses the least label for agent~0 and the earliest prefix label present in the set for agent~1 or~2. If no prefix label is present for agent~1 or~2, the clause includes every possible deletion.
+
+For agent~0, the clause omits a comparison if the residual set has at most as many chores as the target set in every tail \(\{j,\ldots,m-1\}\), for \(j\in G\). To see why, weight the tail counts by the successive differences in \(c_0\), with the tail starting at zero weighted by \(c_0(0)\). The weighted counts give the cost of each set, and all the weights are nonnegative. The resulting residual cost is at most the target cost. Among the comparisons that receive variables, the formula also excludes simultaneous truth of opposite strict comparisons and includes the implication from \(G_i(S,T)\) to \(G_i(S',T')\) whenever \(S\subseteq S'\) and \(T'\subseteq T\). Both conditions follow from the cost definition.
+
+For one agent, let \(D\) have a row for each order inequality and each selected comparison, and let \(x\) be the column vector of that agent's chore costs. The order rows have right-hand side zero, and the row for \(G_i(S,T)\) compares \(c_i(T)-c_i(S)\) strictly with zero. For the dual check, define \(b\) with entry zero for each order row and entry \(-1\) for each strict comparison row. The checker verifies a nonnegative rational multiplier vector \(y\) satisfying
+\[
+\begin{aligned}
+  y^{\mathsf T}D &\geq 0 && \text{entrywise},\\
+  y^{\mathsf T}b &< 0.
+\end{aligned}
+\]
+The second inequality requires positive weight on at least one strict comparison row. If all the selected comparisons held, summing the rows with these weights would give \(y^{\mathsf T}Dx<0\). The first inequality and \(x\geq 0\) give \(y^{\mathsf T}Dx\geq 0\). Thus the clause that negates the conjunction of the selected comparisons holds throughout the regime. The argument uses strict inequalities over the reals and applies to costs with zero entries.
+
+For example, take agent~0 and chores \(0,1,2,3\). The comparisons \(G_0(\{0,1\},\{2\})\) and \(G_0(\{2\},\{1,3\})\) give the rows \(c_0(2)-c_0(0)-c_0(1)\) and \(c_0(1)+c_0(3)-c_0(2)\), each strictly below zero, and the order rows \(c_0(0)-c_0(1)\), \(c_0(1)-c_0(2)\) and \(c_0(2)-c_0(3)\) are at most zero. With weight one on all five rows, every column sum is zero and \(y^{\mathsf T}b=-2\). In words, adding the two strict comparisons gives \(c_0(0)>c_0(3)\), which the sorted order forbids. Every instance in the regime therefore satisfies the clause \(\neg G_0(\{0,1\},\{2\})\vee\neg G_0(\{2\},\{1,3\})\), which is why conflict clauses consist of negated comparisons.
+
+Every counterexample would satisfy the partition clauses, the comparison implications and exclusions, and the rational conflict clauses. A DRAT refutation of this conjunction therefore suffices even when only a subset of the partitions contributes clauses. Appendix~\ref{sec:verification} describes how the verifier rebuilds this conjunction from each certificate record.
+
+\section{The 63 seven-chore order regimes}
+
+For seven chores, sorting agent~0's costs and interchanging agents~1 and~2 reduces the coverage question to the labels of the cheapest chores, with a second label for agent~1 in two of the cases. Each choice fixes the order constraints used by its refutation. For example, \(p_1=1\) and \(p_2=2\) determine a regime with three distinct cheapest chores, independently of the later positions in either order.
+
+\begin{proposition}
+Every instance of seven chores and three agents with nonnegative additive costs admits an EFX allocation.
+\end{proposition}
+
+\begin{proof}
+After sorting, label \(0\) is a cheapest chore for agent~0. Interchanging agents~1 and~2 when necessary gives \(p_1\leq p_2\). The following four cases exhaust the resulting choices.
+\[
+\begin{array}{@{}lr@{}}
+  \text{Prefix conditions} & \text{Regimes}\\ \hline
+  1\leq p_1<p_2\leq 6 & 15\\
+  p_1=p_2=0,\quad q_1\ne 0 & 6\\
+  p_1=0<p_2\leq 6 & 6\\
+  1\leq p_1=p_2\leq 6,\quad q_1\ne p_1 & 36
+\end{array}
+\]
+In the two cases with \(p_1=p_2\), choose a second chore for agent~1. Its label has six possible values distinct from \(p_1\). The distinct positive minima \(1\leq p_1<p_2\leq 6\) give \(\binom{6}{2}=15\) choices, and the case \(p_1=0<p_2\) gives six. The order conditions of each regime are weak inequalities, so an instance with tied cheapest chores satisfies the conditions of more than one regime, and in particular the distinct-label regimes also contain instances whose sets of cheapest chores overlap. Any one regime containing the instance suffices.
+
+The replay checks for a record at each of the 63 prefixes and reconstructs its Boolean formula. It checks \(117{,}340\) rational duals in total, and \nolinkurl{drat-trim} verifies a DRAT refutation for each formula. By Section~\ref{sec:clauses}, a counterexample in any listed regime would satisfy its refuted formula. Undoing the relabelling gives an EFX allocation in the original instance.
+\end{proof}
+
+\section{Three order prefixes at eight and nine chores}
+
+The same implication from a Boolean refutation to EFX existence applies when more positions in each order are fixed. For instance, in the second row of Table~\ref{tab:prefixes}, agent~1's order starts with \(1,0,2\). For an assigned set consisting of chores \(0\) and \(2\), deleting chore \(0\) leaves the larger residual cost, with equality allowed.
+
+\begin{table}[ht]
+\centering
+\caption{Order prefixes and sizes of the refutations. A dash marks an unspecified position. The partition column counts the selected allocation clauses.}
+\label{tab:prefixes}
+\small
+\begin{tabular}{@{}c c c r r@{}}
+\hline
+\(m\) & \((p_1,q_1,r_1)\) & \((p_2,q_2,r_2)\) & Partitions & Duals\\
+\hline
+\(8\) & \((6,5,-)\) & \((7,4,-)\) & \(49\) & \(532\)\\
+\(8\) & \((1,0,2)\) & \((2,0,-)\) & \(306\) & \(12{,}917\)\\
+\(9\) & \((7,6,4)\) & \((8,5,3)\) & \(1\) & \(4\)\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{proposition}
+The three explicit Boolean formulas reconstructed from the certificate records in Table~\ref{tab:prefixes} are unsatisfiable.
+\end{proposition}
+
+\begin{proof}
+The replay reconstructs the allocation clauses and order rows for each record. It checks the \(13{,}453\) rational duals across the three formulas, and \nolinkurl{drat-trim} verifies each DRAT refutation.
+\end{proof}
+
+With agent~0's costs sorted by label, every instance satisfying either listed eight-chore prefix or the listed nine-chore prefix admits an EFX allocation. For each row, a counterexample within its pair of prefixes would satisfy that row's formula by the argument in Section~\ref{sec:clauses}.
+
+The nine-chore formula uses the comparisons from a single partition, \((A_0,A_1,A_2)=(\{0,1,2\},\{4,6,7\},\{3,5,8\})\), and the order argument can be read directly. Agent~0 receives its three cheapest chores, and its largest residual set \(\{1,2\}\) is dominated chore by chore: \(c_0(1)\leq c_0(4)\) and \(c_0(2)\leq c_0(6)\), and likewise \(c_0(1)\leq c_0(3)\) and \(c_0(2)\leq c_0(5)\). Agent~1 receives exactly its prefix chores \(7,6,4\), and deleting chore \(7\) leaves \(\{4,6\}\). Since \(c_1(6)\) is at most the cost of any chore other than \(7\), and \(c_1(4)\) is at most the cost of any chore outside \(\{4,6,7\}\), the residual cost is at most the cost of two chores from either other set, and so at most that set's cost. The same argument with the prefix \(8,5,3\) applies to agent~2. The formula records this as one clause with four comparisons for agents~1 and~2, each excluded by a single rational conflict; agent~0's comparisons are omitted by the tail rule.
+
+\section{The remaining eight- and nine-chore orderings}
+
+At eight chores, a complete certificate proof along the route of Zhang's \(\Phi_8\) requires coverage of the \(21\) distinct-minimum pairs and a formal treatment of the shared-cheapest-chore insertion used in Zhang's Lemmas~4 and~5, which rest on a lemma of Kobayashi, Mahara and Sakamoto \cite{kms} cited there as Lemma~4.2. Here, as in the seven-chore proof, label \(0\) is a cheapest chore for agent~0 and agents~1 and~2 are exchanged when necessary, so the distinct-minimum pairs are the \(\binom{7}{2}=21\) choices \(1\leq p_1<p_2\leq 7\). Their order conditions are weak inequalities, so these regimes also contain instances with overlapping sets of cheapest chores. The two eight-chore rows in Table~\ref{tab:prefixes} impose order constraints beyond the cheapest labels. At nine chores, a complete replay requires coverage of the \(\binom{8}{2}=28\) distinct-minimum pairs \(1\leq p_1<p_2\leq 8\) and the shared-minimum cases. An independent replay of the complete nine-chore candidate in \cite{nine} also remains open.
+
+\paragraph{Acknowledgements.}
+We thank Xinkai Zhang for the reduction of the seven- and eight-chore cases to formulas with one clause per allocation after sorting the costs, which our clauses follow, for the treatment of shared cheapest chores in Lemmas~4 and~5, and for naming nine chores as the next open case. We thank Yusuke Kobayashi, Ryoga Mahara and Souta Sakamoto for the theorem on at most twice as many chores as agents, which covers three agents with up to six chores.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{zhang}
+X.~Zhang.
+\newblock EFX allocations for three agents and seven or eight chores.
+\newblock \href{https://arxiv.org/abs/2609.10585v2}{arXiv:2609.10585v2}, 2026.
+
+\bibitem{kms}
+Y.~Kobayashi, R.~Mahara, and S.~Sakamoto.
+\newblock EFX allocations for indivisible chores: Matching-based approach.
+\newblock \href{https://arxiv.org/abs/2305.04168}{arXiv:2305.04168}, 2023.
+
+\bibitem{nine}
+\emph{Nine chores for three agents}.
+\newblock Zenodo, 2026.
+\newblock \href{https://doi.org/10.5281/zenodo.24981096}{doi:10.5281/zenodo.24981096},
+\href{https://zenodo.org/records/23234194}{record 23234194}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{sec:verification}
+
+\paragraph{Rational and Boolean replay.}
+The standard-library Python~3 verifier reconstructed the formulas in conjunctive normal form and evaluated the duals using \nolinkurl{fractions.Fraction}. Kissat generated a DRAT trace for each reconstructed formula, and \nolinkurl{drat-trim} returned \texttt{s VERIFIED} for each of the 66 traces. The control enumerated all 81 allocations of four chores of unit cost to every agent. It gave zero ordinary envy-free allocations, which compare the full assigned sets, and 36 EFX allocations. The verifier rejected a missing seven-chore regime, a corrupted rational multiplier, and deletion of a partition from the tested core. The verifier also rejects an out-of-range comparison variable number. The run that included \nolinkurl{drat-trim} did not record the Python, Kissat or \nolinkurl{drat-trim} releases or the hardware. A second run on 2 December 2026, with Python~3.9.6 and Kissat~4.0.4 on an Apple M4 machine with 24~GB of memory, used the verifier's own reconstruction and the same exact dual check. It confirmed the 63-regime coverage, all \(117{,}340+13{,}453=130{,}793\) duals, the four-chore control and the missing-regime control, and Kissat reported all 66 formulas unsatisfiable and the formula with a deleted partition satisfiable. \nolinkurl{drat-trim} was not installed on that machine, so that run did not check DRAT traces.
+
+\paragraph{Reconstruction of each formula.}
+Each certificate record lists the prefix labels, the selected partitions as three bit masks over \(G\), a table assigning a Boolean variable number to each comparison \((i,S,T)\), and the conflict certificates. The verifier builds the order rows from the prefix labels alone. For agent~0 they are \(c_0(j-1)-c_0(j)\leq 0\) for \(1\leq j\leq m-1\). For a seven-chore record, agent~1 has \(c_1(p_1)-c_1(j)\leq 0\) for \(j\ne p_1\) and, when \(q_1\) is given, \(c_1(q_1)-c_1(j)\leq 0\) for \(j\notin\{p_1,q_1\}\); agent~2 has \(c_2(p_2)-c_2(j)\leq 0\) for \(j\ne p_2\). For a record in Table~\ref{tab:prefixes}, if agent \(i\in\{1,2\}\) has listed labels \(\ell_1,\ldots,\ell_k\), the rows are \(c_i(\ell_t)-c_i(\ell_{t+1})\leq 0\) for \(t<k\) and \(c_i(\ell_k)-c_i(j)\leq 0\) for every unlisted \(j\). The coverage check compares the triples \((p_1,p_2,q_1)\) of the seven-chore records with the 63 rows of the proof of Proposition~1, and each record's order rows come from its own triple. The verifier checks that each selected partition is a partition of \(G\) into three sets, generates its clause by the rules of Section~\ref{sec:clauses}, and stops if a required comparison has no variable or a clause is empty. It then adds the exclusion and implication clauses for every pair of variables in the table. For a conflict certificate naming agent \(i\) and variables \(v_1,\ldots,v_k\), the rows are agent \(i\)'s order rows followed by one comparison row \(c_i(T)-c_i(S)\) with right-hand side \(-1\) for each \(v_t\); the verifier checks that every \(v_t\) belongs to agent \(i\), that every listed multiplier is a positive rational, that the column sums are nonnegative and that the weighted right-hand side is negative, and then adds the clause \(\neg v_1\vee\cdots\vee\neg v_k\). It writes the resulting formula in DIMACS form, runs Kissat with a DRAT trace, and requires Kissat's exit status 20 (unsatisfiable) and the output \texttt{s VERIFIED} from \nolinkurl{drat-trim} on that formula and trace. These steps are the functions \nolinkurl{build_base_cnf_and_rows} and \nolinkurl{verify_farkas_and_drat} in \nolinkurl{verify_efx_chores.py}. The verifier requires the comparison table to be a bijection onto \(1,\ldots,n\).
+
+\paragraph{Scope of the Lean check.}
+The Lean~4.35.0 kernel checked the following declarations in \nolinkurl{EfxChoresSoundness.lean}, which uses \texttt{Init}.
+
+\begin{itemize}
+\item \nolinkurl{m7_all_distinct_and_shared_covered} checks the four implications for the bounded coverage predicate. \nolinkurl{m7_regime_count_eq_63} checks the sum of the four regime counts.
+\item \nolinkurl{scale_nonneg_le} checks preservation of a weak inequality under multiplication over the natural numbers.
+\item \nolinkurl{zero_cost_insert_self_ok} checks addition of zero to an existing residual cost. \nolinkurl{zero_cost_insert_other_ok} checks increasing the cost of the target set. Both statements use natural numbers. Deleting the inserted chore itself would require a comparison using the recipient's entire original set.
+\item \nolinkurl{farkas_dot_contradiction} checks the final order contradiction over the integers.
+\end{itemize}
+
+Section~\ref{sec:clauses} supplies the real-cost argument, including the treatment of zero costs, and the implication from an allocation counterexample to a satisfying Boolean assignment. The Python and DRAT replay checks the rational multipliers and the refutations.
+
+\paragraph{Archive and commands.}
+The verification archive is deposited with this record. It contains \nolinkurl{certificates/REPORT.md} and, in the folder \nolinkurl{verification}, the files \nolinkurl{mapping_efx_chores.md}, \nolinkurl{EfxChoresSoundness.lean}, \nolinkurl{verify_efx_chores.py}, \nolinkurl{m7_full_63_certs.json.gz} and \nolinkurl{m8_m9_regime_certs.json.gz}. The manifest \nolinkurl{witnesses/SHA256SUMS} lists the SHA-256 digest of each of these six files by its path in the archive. The digests of the verifier, the two certificate files and the Lean file are as follows.
+{\footnotesize
+\begin{verbatim}
+verification/verify_efx_chores.py
+  fa0e4fea39e1db3bce1354c1d2077b4088c2efaf740082f7d37d12037b57468a
+verification/m7_full_63_certs.json.gz
+  08086d5818ff548ef1588468f842c4fc1aaf87261570d23aa863c34563f03e9a
+verification/m8_m9_regime_certs.json.gz
+  57599d603af005a73c8ffb284913f7fd6f2281db84241198aa043803a9ec38b4
+verification/EfxChoresSoundness.lean
+  9fde03c31fcc6b292d56c8de8ef8a77e89af8b9533f97d9b1586d067849f6490
+\end{verbatim}
+}
+The DRAT traces are not archived. The verifier regenerates each trace with Kissat during the replay and passes it to \nolinkurl{drat-trim}, so all 66 formulas are rebuilt and checked on every run. The verifier reads the two certificate files from its own folder and signals any failed check by raising an exception rather than by assertions. With Lean~4.35.0, Python~3, Kissat and \nolinkurl{drat-trim} on the executable search path, run the following commands from the top level of the extracted archive.
+\begin{verbatim}
+lean verification/EfxChoresSoundness.lean
+python3 -I -B verification/verify_efx_chores.py
+\end{verbatim}
+The Lean command prints the six declarations' axiom dependencies, drawn from \nolinkurl{propext} and \nolinkurl{Quot.sound}. The Python summary includes \nolinkurl{m7_regimes=63/63}, \nolinkurl{m7_farkas_duals=117340}, \nolinkurl{m8_m9_regimes=3/3}, \nolinkurl{m8_m9_duals=13453}, and \nolinkurl{drat=66/66}. It also includes \nolinkurl{posctrl=(ef=0,efx=36)} and \nolinkurl{negctrl=4/4}.
+
+\paragraph{Sources for the certificate comparison.}
+For the comparison dated 1 December 2026, we read the full text of version~2 of Zhang's preprint \cite{zhang}. We used Zhang's account of the matching-based result \cite{kms} and the public description of the nine-chore candidate \cite{nine}. A comparison with the full statement and hypotheses of the insertion lemma in the matching-based paper remains pending. For the nine-chore candidate, the comparison leaves the archived certificate formats, ordering coverage and replay to be checked against the files.
+
+\end{document}

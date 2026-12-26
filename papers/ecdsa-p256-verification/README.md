@@ -1,26 +1,44 @@
 # Public verification of two P-256 signature vectors
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24967161](https://doi.org/10.5281/zenodo.24967161) · [Zenodo record](https://zenodo.org/records/24967161)
+[Version DOI: 10.5281/zenodo.24967161](https://doi.org/10.5281/zenodo.24967161) · [All versions: 10.5281/zenodo.24967160](https://doi.org/10.5281/zenodo.24967160) · [Zenodo record](https://zenodo.org/records/24967161) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** ECDSA, NIST P-256, signature verification, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We replay public verification of two NIST P-256 ECDSA signatures from RFC 6979. Both signatures verify with SHA-256.
+An OpenSSL replay of the two SHA-256 signatures on the NIST P-256 curve published in RFC 6979 Appendix A.2.5. Both public signatures verify. A one-bit message change and a zero first signature coordinate are rejected for each case. The archive contains only public verification inputs.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_ecdsa-p256-verification.pdf](Jung_2026_ecdsa-p256-verification.pdf) | 46,906 | `md5:140c357fe5bd1ea5bdc5542016e295a9` | [Zenodo](https://zenodo.org/records/24967161/files/Jung_2026_ecdsa-p256-verification.pdf?download=1) |
+| ecdsa-p256-verification-1.0.0.zip | 3,693 | `md5:a977d699f39791a444a7ededce5f5e04` | [Zenodo](https://zenodo.org/records/24967161/files/ecdsa-p256-verification-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ecdsa-p256-verification.pdf](https://zenodo.org/records/24967161/files/Jung_2026_ecdsa-p256-verification.pdf?download=1) | 46906 | `5e91f73cb8ca85b47311f8f5eb51455185f12d120eae402bf85ecf4de603c5b3` |
-| [ecdsa-p256-verification-1.0.0.zip](https://zenodo.org/records/24967161/files/ecdsa-p256-verification-1.0.0.zip?download=1) | 3693 | `7b3c1c6c6f38c6168e9ee9127bd89f82d773285135d4ecef1d9364567654495f` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24967161](https://doi.org/10.5281/zenodo.24967161) |
+
+## Cite
+
+```bibtex
+@misc{jung24967160,
+  author = {Jung, Henry Chan},
+  title = {Public verification of two P-256 signature vectors},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24967161}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

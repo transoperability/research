@@ -1,26 +1,46 @@
 # AES MixColumns branch numbers and finite XOR exclusion margins
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-08 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24971235](https://doi.org/10.5281/zenodo.24971235) · [Zenodo record](https://zenodo.org/records/24971235)
+[Version DOI: 10.5281/zenodo.24985662](https://doi.org/10.5281/zenodo.24985662) · [All versions: 10.5281/zenodo.24971234](https://doi.org/10.5281/zenodo.24971234) · [Zenodo record](https://zenodo.org/records/24985662) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** AES, MixColumns, binary branch number, XOR circuits, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Wang, Zhao, Liu and Sun’s Theorem 3 gives a 60-gate XOR lower bound for AES MixColumns [1]. Its binary matrix and transpose both have branch number 6, as do the corresponding circulants over F23 and F24 .
+This research note computes exact binary branch numbers for AES MixColumns and smaller-field analogues and checks a finite XOR exclusion-margin recurrence against eight endpoints published by Wang, Zhao, Liu and Sun. The dimension-32 arithmetic stops at 65. The implication from the binary branch hypotheses to a 65-gate circuit lower bound remains open. The cited work proves a 60-gate lower bound. The archive supplies Python and Lean replay commands with a scoped description of the formal checks.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_aes-mixcolumns-branch-numbers.pdf](Jung_2026_aes-mixcolumns-branch-numbers.pdf) | 93,300 | `md5:84b917d7dd75e18dd1ad029f852ffc39` | [Zenodo](https://zenodo.org/records/24985662/files/Jung_2026_aes-mixcolumns-branch-numbers.pdf?download=1) |
+| aes-mixcolumns-branch-numbers-1.0.1.zip | 22,213 | `md5:a69615d41d9eb47494cd7de2b20615e5` | [Zenodo](https://zenodo.org/records/24985662/files/aes-mixcolumns-branch-numbers-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_aes-mixcolumns-branch-numbers.pdf](https://zenodo.org/records/24971235/files/Jung_2026_aes-mixcolumns-branch-numbers.pdf?download=1) | 89589 | `77f687701611f9207c2aaf5c91dc33c38cbb6d33352b456a789e6202e4a203e1` |
-| [aes-mixcolumns-branch-numbers-1.0.0.zip](https://zenodo.org/records/24971235/files/aes-mixcolumns-branch-numbers-1.0.0.zip?download=1) | 21289 | `dd3ce51fcee4ab244390972e7ab1d93e7ad4f9c7f644066fa64b792410216ed6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `evidence_minors_and_gf4_circuit.py`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985662](https://doi.org/10.5281/zenodo.24985662) |
+| 1.0.0 | 2026-12-08 | [10.5281/zenodo.24971235](https://doi.org/10.5281/zenodo.24971235) |
+
+## Cite
+
+```bibtex
+@misc{jung24971234,
+  author = {Jung, Henry Chan},
+  title = {AES MixColumns branch numbers and finite XOR exclusion margins},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985662}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

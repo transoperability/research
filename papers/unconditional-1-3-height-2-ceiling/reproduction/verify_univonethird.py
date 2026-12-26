@@ -8,7 +8,7 @@ Standalone exact rational and integer verifier for:
 Zero external dependencies (Python 3 standard library only: fractions, sys).
 Zero floating-point arithmetic. Zero assert statements.
 Supports:
-  default / -I -S -B : fast exact verification of all core theorems
+  default / -I -S -B : fast exact verification of finite instances and inequalities
   --full             : extended sweep across families, lifting, and Case B bounds
   --negative         : runs 4 mathematical trap tests; exits with status 2
 """
@@ -45,8 +45,9 @@ def build_odd_erdos_turan_sidon(q):
     return p, B
 
 
-def build_midpoint_hybrid(h, q, K=0, non_mult=False, M_B_override=None, corrupt_mode=None):
-    """Build midpoint-augmented Sidon-interval hybrid H^*_{h,q}(K) (or non-mult variant).
+def build_midpoint_hybrid(h, q, K=0, non_mult=False, M_B_override=None, corrupt_mode=None, include_midpoint=True):
+    """Build midpoint-augmented Sidon-interval hybrid H^*_{h,q}(K) (include_midpoint=True)
+    or even-core hybrid H^{even}_{h,q}(K) (include_midpoint=False), or non-mult variant.
     When q >= 1: M_B = 4*max(B_q) + 6 + 2*K (even).
     When q == 0: M_B = 10 + 2*K (even), unless M_B_override is given (e.g. 8 for h=2).
     """
@@ -70,7 +71,8 @@ def build_midpoint_hybrid(h, q, K=0, non_mult=False, M_B_override=None, corrupt_
         H[a] = 1
     for a in Asym:
         H[a] = 1
-    H[mid] = 1
+    if include_midpoint:
+        H[mid] = 1
     if non_mult:
         H[m - 1] = 0
         H[m - 2] = 1
@@ -164,6 +166,10 @@ def compute_e_t_exact(m, H):
 
 def compute_exact_drop_and_gap(m, H):
     w = [H[r] * m + r for r in range(m)]
+    return compute_drop_and_gap_from_apery(m, w)
+
+
+def compute_drop_and_gap_from_apery(m, w):
     max_c = 2 * max(w)
     counts = [0] * (max_c + 1)
     for i in range(m):
@@ -186,6 +192,64 @@ def compute_exact_drop_and_gap(m, H):
             sec_cnt = v
             sec_C = c
     return m - best_cnt, best_C, best_cnt, sec_C, sec_cnt, best_cnt - sec_cnt
+
+
+def compute_semigroup_invariants(gens, m):
+    """Exact Apery set, embedding dimension, type, and drop for S = <gens> relative to m in S."""
+    mu = min(gens)
+    # Dijkstra over residues mod m to get exact Apery set Ap(S, m)
+    dist = [None] * m
+    dist[0] = 0
+    visited = [False] * m
+    for _ in range(m):
+        u = -1
+        best = None
+        for r in range(m):
+            if not visited[r] and dist[r] is not None:
+                if best is None or dist[r] < best:
+                    best = dist[r]
+                    u = r
+        if u == -1:
+            break
+        visited[u] = True
+        du = dist[u]
+        for g in gens:
+            v = (u + g) % m
+            cand = du + g
+            if dist[v] is None or cand < dist[v]:
+                dist[v] = cand
+    # Minimal generators: g in gens not expressible as sum of smaller elements in S
+    max_w = max(dist)
+    in_S = [False] * (max_w + max(gens) + 1)
+    in_S[0] = True
+    for x in range(len(in_S)):
+        if in_S[x]:
+            for g in gens:
+                if x + g < len(in_S):
+                    in_S[x + g] = True
+    # Check minimal generators directly
+    msg = []
+    for g in sorted(gens):
+        decomp = False
+        for x in range(1, g):
+            if in_S[x] and in_S[g - x]:
+                decomp = True
+                break
+        if not decomp:
+            msg.append(g)
+    e = len(msg)
+    # Maximal elements of Ap(S, m) under <=_S correspond to PF(S) + m
+    t = 0
+    for w in dist:
+        maximal = True
+        for g in msg:
+            if w + g == dist[(w + g) % m]:
+                maximal = False
+                break
+        if maximal:
+            t += 1
+    d_m, best_C, _, _, _, gap = compute_drop_and_gap_from_apery(m, dist)
+    return mu, e, t, d_m, best_C, gap
 
 
 def exact_ceiling(d):
@@ -224,13 +288,11 @@ def run_negative_tests():
     else:
         lines.append("TRAP-3 FAIL")
 
-    # Trap 4: Asymmetric R2 (removing one residue from R2 into R1 without its reflection) still obeys (d^2 - d + 1)/3
-    # Build H^*_{2,1} and corrupt one non-symmetric residue r=5 into R1, then verify (R1+R1) cap R2 <= (d^2 - d + 1)/3
+    # Trap 4: Asymmetric R2 (removing one residue from R2 into R1 without its reflection) still obeys (d^2 - d - 2)/3
     _, _, _, _, _, m4, _, _, H4 = build_midpoint_hybrid(2, 1, K=0, non_mult=False)
     H4[5] = 1
     d4, _, _, _, _, _ = compute_exact_drop_and_gap(m4, H4)
     _, e4, t4 = compute_e_t_exact(m4, H4)
-    # Claiming it exceeds (d4^2 - d4 - 2)/3 must fail
     bound4 = Fraction(d4 * d4 - d4 - 2, 3)
     if Fraction(t4 - e4, 1) <= bound4 and d4 == 8:
         traps += 1
@@ -248,19 +310,17 @@ def run_verification(full_mode=False):
     defects = 0
     print("=== VERIFY UNIVONETHIRD (EXACT INTEGER + FRACTION) ===")
 
-    # 1. Theorem 1 (Unconditional Case A & Case B algebraic inequality check)
+    # 1. Theorem 2.1 (Unconditional Case A & Case B algebraic inequality check)
     max_d_ineq = 120 if full_mode else 60
     for d in range(2, max_d_ineq + 1):
         n = d - 1
         rhs = Fraction(n * n + n + 1, 3)
-        # Case A: 0 <= h <= n, k = n - h
         for h in range(0, n + 1):
             k = n - h
             lhs_a = Fraction(h + h * k, 1) + Fraction(k * k, 4)
             if lhs_a > rhs:
                 print(f"DEFECT Case A d={d} h={h}: {lhs_a} > {rhs}")
                 defects += 1
-        # Case B: 1 <= h <= n - 1, k = n - h >= 1
         for h in range(1, n):
             k = n - h
             lhs_b = Fraction(k * k + k, 4) + Fraction(2 * h - 1, 1)
@@ -269,13 +329,13 @@ def run_verification(full_mode=False):
                 defects += 1
     print(f"[CHECK 1] Unconditional Case A & Case B 1/3 ceiling inequalities d=2..{max_d_ineq}: PASS")
 
-    # 2. Theorem 2: Exact O(m^2) drop, gap, e, t for midpoint-augmented H^*_{s, s-1} (d = 3s)
+    # 2. Theorem 3.3: Exact O(m^2) drop, gap, e, t for midpoint-augmented H^*_{s, s-1} (d = 3s)
     small_s = [2, 3, 4]
     for s in small_s:
         h, q = s, s - 1
         d_exp = 3 * s
         ceil_exp = exact_ceiling(d_exp)
-        p, B, M_B, sigma, mid, m, A, Asym, H = build_midpoint_hybrid(h, q, K=0, non_mult=False)
+        p, B, M_B, sigma, mid, m, A, Asym, H = build_midpoint_hybrid(h, q, K=0, non_mult=False, include_midpoint=True)
         ok_cl, _ = verify_apery_closure(m, H)
         mu, e, t = compute_e_t_exact(m, H)
         d_m, bC, bcnt, sC, scnt, gap = compute_exact_drop_and_gap(m, H)
@@ -284,13 +344,12 @@ def run_verification(full_mode=False):
             defects += 1
         print(f"  H*_{{{h},{q}}} (d={d_m}): p={p} m={m} e={e} t={t} t-e={t-e} == floor((d^2-4d+1)/3)={ceil_exp}, gap={gap}")
 
-    # Larger s (e, t, closure exact check)
     large_s = [5, 6, 8, 10] if full_mode else [5, 6]
     for s in large_s:
         h, q = s, s - 1
         d_exp = 3 * s
         ceil_exp = exact_ceiling(d_exp)
-        p, B, M_B, sigma, mid, m, A, Asym, H = build_midpoint_hybrid(h, q, K=0, non_mult=False)
+        p, B, M_B, sigma, mid, m, A, Asym, H = build_midpoint_hybrid(h, q, K=0, non_mult=False, include_midpoint=True)
         ok_cl, _ = verify_apery_closure(m, H)
         mu, e, t = compute_e_t_exact(m, H)
         if (not ok_cl) or mu != m or (t - e) != ceil_exp:
@@ -299,8 +358,7 @@ def run_verification(full_mode=False):
         print(f"  H*_{{{h},{q}}} (d={d_exp}): p={p} m={m} e={e} t={t} t-e={t-e} == {ceil_exp}, ratio={Fraction(t-e, d_exp*d_exp)}")
     print("[CHECK 2] Midpoint-augmented H^*_{s,s-1} exact ceiling attainment for d=3s: PASS")
 
-    # 3. Theorem 3: Non-multiplicity midpoint-only family H^{*,nm}_{h,0} (including minimal d=7 witness!)
-    # Minimal hand-checkable witness: h=2, q=0, M_B=8 -> m=22, mu=21, e=15, t=16, d_m=7, t-e=1, gap=1
+    # 3. Theorem 4.1: Non-multiplicity midpoint-only family H^{*,nm}_{h,0} (including minimal d=7 witness)
     _, _, _, _, mid_min, m_min, _, _, H_min = build_midpoint_hybrid(2, 0, K=0, non_mult=True, M_B_override=8)
     ok_min, _ = verify_apery_closure(m_min, H_min)
     mu_min, e_min, t_min = compute_e_t_exact(m_min, H_min)
@@ -321,7 +379,7 @@ def run_verification(full_mode=False):
             defects += 1
     print(f"[CHECK 3] Non-multiplicity midpoint-only family H^{{*,nm}}_{{h,0}} h=1..{max_h_nm} (d=6..{5+max_h_nm}): PASS")
 
-    # 4. Corollary 4: All-K fixed-drop lifting for H^*_{2,1}(K) (d=6) and H^{*,nm}_{2,0}(K) (d=7)
+    # 4. Corollary 4.4: All-K fixed-drop lifting for H^*_{2,1}(K) (d=6) and H^{*,nm}_{2,0}(K) (d=7)
     lift_Ks = [0, 1, 2, 3, 4] if full_mode else [0, 1, 2]
     for label, h, q, nm, exp_d, exp_exc, exp_gap in [
         ("H*_{2,1}(K)", 2, 1, False, 6, 4, 4),
@@ -359,6 +417,45 @@ def run_verification(full_mode=False):
             print(f"DEFECT All-d optimality d={d}: ach={ach} != ceil={ceil_val}")
             defects += 1
     print(f"[CHECK 5] All-d exact integer optimality d=4..{max_d_all} (all 3 residues mod 3): PASS")
+
+    # 6. Even-core realization H^{even}_{s+1, s-1}(0) for s = 2..5 (full O(m^2) drop and gap)
+    even_s = [2, 3, 4, 5]
+    for s in even_s:
+        h, q = s + 1, s - 1
+        d_exp = 3 * s
+        ceil_exp = exact_ceiling(d_exp)
+        gap_exp = 2 * q + 1
+        p, B, M_B, sigma, mid, m, A, Asym, H = build_midpoint_hybrid(h, q, K=0, non_mult=False, include_midpoint=False)
+        ok_cl, _ = verify_apery_closure(m, H)
+        mu, e, t = compute_e_t_exact(m, H)
+        if s <= 4 or full_mode:
+            d_m, bC, _, _, _, gap = compute_exact_drop_and_gap(m, H)
+            if (not ok_cl) or mu != m or d_m != d_exp or (t - e) != ceil_exp or bC != 5 * m + h or gap != gap_exp:
+                print(f"DEFECT H^even s={s}: ok={ok_cl} d={d_m}/{d_exp} exc={t-e}/{ceil_exp} gap={gap}/{gap_exp}")
+                defects += 1
+            print(f"  H^even_{{{h},{q}}} (d={d_m}): p={p} m={m} e={e} t={t} t-e={t-e} == {ceil_exp}, gap={gap}")
+        else:
+            d_m, bC, _, _, _, gap = compute_exact_drop_and_gap(m, H)
+            if (not ok_cl) or mu != m or d_m != d_exp or (t - e) != ceil_exp or bC != 5 * m + h or gap != gap_exp:
+                print(f"DEFECT H^even s={s}: ok={ok_cl} d={d_m}/{d_exp} exc={t-e}/{ceil_exp} gap={gap}/{gap_exp}")
+                defects += 1
+            print(f"  H^even_{{{h},{q}}} (d={d_m}): p={p} m={m} e={e} t={t} t-e={t-e} == {ceil_exp}, gap={gap}")
+    print("[CHECK 6] Even-core H^{even}_{s+1,s-1}(0) exact ceiling and gap 2q+1 for s=2..5: PASS")
+
+    # 7. Section 6 sporadic non-multiplicity positive-excess examples (d = 3, 4, 5, 6)
+    sporadic_cases = [
+        ([9, 10, 12, 13], 13, 3, 9, 4, 5),
+        ([9, 10, 12, 13], 10, 4, 9, 4, 5),
+        ([12, 13, 15, 17, 18], 13, 5, 12, 5, 7),
+        ([11, 12, 13, 14, 18], 12, 6, 11, 5, 6),
+    ]
+    for gens, m_val, exp_d, exp_mu, exp_e, exp_t in sporadic_cases:
+        mu, e, t, d_m, bC, gap = compute_semigroup_invariants(gens, m_val)
+        if mu != exp_mu or e != exp_e or t != exp_t or d_m != exp_d or not (mu < m_val and t > e):
+            print(f"DEFECT sporadic {gens} m={m_val}: mu={mu} e={e} t={t} d={d_m}")
+            defects += 1
+        print(f"  Sporadic <{','.join(str(g) for g in gens)}> m={m_val}: mu={mu} d_m={d_m} e={e} t={t} t-e={t-e} C*={bC} gap={gap}")
+    print("[CHECK 7] Section 6 sporadic non-multiplicity examples d=3..6: PASS")
 
     print(f"VERIFICATION COMPLETE: defects={defects}")
     return defects == 0

@@ -1,26 +1,46 @@
 # Vector Annihilators for Direct-Sum Krylov Spaces
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24898141](https://doi.org/10.5281/zenodo.24898141) · [Zenodo record](https://zenodo.org/records/24898141)
+[Version DOI: 10.5281/zenodo.24984547](https://doi.org/10.5281/zenodo.24984547) · [All versions: 10.5281/zenodo.24898140](https://doi.org/10.5281/zenodo.24898140) · [Zenodo record](https://zenodo.org/records/24984547) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Krylov spaces, polynomial modules, cyclic vectors, direct sums, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The vector annihilator of a direct-sum operator at a pair of vectors is the least common multiple of the two individual vector annihilators. We identify the resulting dimension loss and characterize which residue pairs can share a single polynomial representative.
+The vector annihilator of a direct-sum operator at a pair of vectors is the least common multiple of the two individual vector annihilators. We identify the resulting dimension loss and characterize which residue pairs can share a single polynomial representative. Exact ranks and residue enumeration test both formulas.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_direct-sum-krylov-annihilators.pdf](Jung_2026_direct-sum-krylov-annihilators.pdf) | 54,763 | `md5:1b4a620b16f7ef8879c672bd97558919` | [Zenodo](https://zenodo.org/records/24984547/files/Jung_2026_direct-sum-krylov-annihilators.pdf?download=1) |
+| direct-sum-krylov-annihilators-1.0.1.zip | 56,855 | `md5:321e32beeec9c4afe8d483e1b85e9fe7` | [Zenodo](https://zenodo.org/records/24984547/files/direct-sum-krylov-annihilators-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_direct-sum-krylov-annihilators.pdf](https://zenodo.org/records/24898141/files/Jung_2026_direct-sum-krylov-annihilators.pdf?download=1) | 52357 | `5522eb1c2c725c3b4e9c5cf25ee73dfaf374366dfffdf2342ba0502f0f032ea7` |
-| [direct-sum-krylov-annihilators-1.0.0.zip](https://zenodo.org/records/24898141/files/direct-sum-krylov-annihilators-1.0.0.zip?download=1) | 54771 | `bf9b94babba3a32a1ab8f8c8c66d6121732c8c6d9eda66bf92eb2776b986884f` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984547](https://doi.org/10.5281/zenodo.24984547) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24898141](https://doi.org/10.5281/zenodo.24898141) |
+
+## Cite
+
+```bibtex
+@misc{jung24898140,
+  author = {Jung, Henry Chan},
+  title = {Vector Annihilators for Direct-Sum Krylov Spaces},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984547}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

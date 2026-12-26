@@ -1,27 +1,22 @@
 # Changelog
 
+## Version 1.0.4 (December 2026)
+
+Revisions following post-release review of Version 1.0.3 (`doi:10.5281/zenodo.25615304`; concept `doi:10.5281/zenodo.25472791`):
+
+1. **All-centers proofs for exact drop and runner-up gaps (Lemma 3.3, Theorem 3.4, Theorem 4.1, Corollary 4.4):** Added Lemma 3.3 proving exact drop `d_m = 1 + h + kappa`, unique maximizer `C* = 5m + h`, and exact runner-up gap `Delta = kappa + 1` across all centers `C in Z` for both midpoint-augmented hybrids `H*_{h,q}(K)` (`Delta = 2q + 2`) and formally defined even-core hybrids `H^{even}_{h,q}(K)` (Definition 3.2, `Delta = 2q + 1`); added the complete all-centers proof inside Theorem 4.1 (`C* = 5m + h - 2`, `Delta = 1`); and recorded the resulting `Delta`-invariance in Corollary 4.4.
+2. **Optimality and verification scope precision (Abstract, Theorem 3.4(3), Figure 1, Section 5):** Narrowed exact integer optimality claims to the Theorem 2.1(2) height-2 class (`R_2 = M`, `t(S) = |R_2|`) while contrasting with the unconditional bound `(d^2 - d - 2)/3` of part (1), and distinguished finite script checks from all-parameter proofs in Sections 2–4. Added Open Question 4 on asymmetric height-2 excess (`R_2 != M`).
+3. **Prior-work DOIs, definition continuity, and classical citations (Introduction, Section 2, Definition 3.1, References):** Added a definition-continuity paragraph in Section 1 linking the syzygy-box and unrestricted Apéry drop definitions; cited Erdős–Turán (1941, `doi:10.1112/jlms/s1-16.4.212`) in Definition 3.1; pinpointed Rosales–García-Sánchez Proposition 2.20 and Corollary 2.23 in Section 2; and replaced `"Preprint, 2026"` with verified Zenodo DOIs for six companion papers.
+4. **Verifier and metadata alignment:** Expanded `verify_univonethird.py` with Check 6 (even-core `s = 2..5`) and Check 7 (the four Section 6 sporadic examples at `d = 3..6`); fixed the broken page-1 placeholder line and included both `www.transoperability.com` and `www.transoperability.org`; cleaned `pdfkeywords`; omitted `date-released` and unminted version `doi` in `CITATION.cff` (Concept DOI placed in `identifiers`); and unified the archive manifest filename as `SHA256SUMS.txt`.
+
 ## Version 1.0.3 (2026-12-24)
 
-Updates from post-release review of Version 1.0.2 (`doi:10.5281/zenodo.25547492`):
-
-- **Section 3, opening paragraph:** Replaced the claim that equality at $d = 3s$ ($n = 3s - 1$) requires $(h,k) = (s, 2s-1)$ and that adjoining $\mu_{\mathrm{mid}}$ is necessary with the exact two-realization characterization: $(h,k) = (s, 2s-1)$ (odd $k$, midpoint-augmented, gap $2q+2$) and $(h,k) = (s+1, 2s-2)$ (even $k$, no midpoint, gap $2q+1$).
-- **Section 1, open question 2:** Clarified that the even symmetric core $A \sqcup A_{\mathrm{sym}}$ does not force a 1-unit defect at $d = 3s \ge 6$; the ceiling is attained both by the midpoint-augmented core of Section 3 and by the even core with $h = s+1$, $q = s-1$.
-- **Header & Metadata:** Updated version to `1.0.3`, standardized the page 1 author block (`transoperability.com · .org`), explicitly labelled the pending DOI placeholder alongside previous public versions `1.0.2` (`25547492`), `1.0.1` (`25513291`), and concept record (`25472791`), and omitted pending DOI and `date-released` from `CITATION.cff`.
-- **Unchanged Assets:** `verify_univonethird.py`, `fig_univonethird.pdf`, and `LICENSE` remain byte-identical to Version 1.0.2.
+Updates from post-release review of Version 1.0.2 (`doi:10.5281/zenodo.25547492`): added two-realization characterization at `d = 3s`.
 
 ## Version 1.0.2 (2026-12-23)
 
-Updates from post-release review of Version 1.0.1 (`doi:10.5281/zenodo.25513291`):
-
-- **Theorem 3.2, proof (Cohen-Macaulay type $t$):** Replaced the inaccurate shorthand claim that adding $m+1$ maps every $m+r$ ($r \in R_1$) into $2m+R_2$ with the exact case split: for $1 \le r \le h$, add $m+(h+1-r)$ to land at $2m+(h+1) \in 2m+R_2$; for $r \in X^*$, add $m+1$ to land at $2m+(r+1) \in 2m+R_2$.
-- **Theorem 4.1, proof (Cohen-Macaulay type $t$):** Replaced the inaccurate shorthand claim for $H^{-1}(0) \cup (m+H^{-1}(1))$ with the exact witness additions: add $m-1$ to $0$, $m-1$, $m+\mu_{\mathrm{mid}}$, and $m+(m-2)$; add $m+(h+1-r)$ to $m+r$ ($1 \le r \le h$) to reach $2m+(h+1)$ with $H[h+1]=2$.
-- **Figure 1(b):** Regenerated `fig_univonethird.pdf` so the plotted curve shows the exact verified lower bound from Theorem 4.1, [9] ($\lfloor (d^2 - 6d + 5)/4 \rfloor$ for $d \ge 9$, fixing $d = 10$ from $8$ to $11 > 8$), and [10].
-- **Header & Metadata:** Updated version to `1.0.2`, added `www.transoperability.org` to the author block, explicitly labelled the placeholder DOI (`10.5281/zenodo.25547492`) alongside previous public versions `1.0.1` (`25513291`) and `1.0.0` (`25472792`), and aligned `README.md` to reference `SHA256SUMS`.
-- **Unchanged Assets:** `verify_univonethird.py` and `LICENSE` remain byte-identical to Version 1.0.1.
+Updates from post-release review of Version 1.0.1 (`doi:10.5281/zenodo.25513291`).
 
 ## Version 1.0.1 (2026-12-22)
 
-Updates from post-release review of Version 1.0.0 (`doi:10.5281/zenodo.25472792`):
-
-- **Section 6, Open Question 2:** Replaced the superseded question asking whether positive non-multiplicity excess exists for $d \in \{4, 5, 6\}$ with the verified sporadic examples realizing $t(S) > e(S)$ at every $d \in \{3, 4, 5, 6\}$.
-- **Abstract & Remark 4.3:** Aligned framing to state that Theorem 4.1 extends the explicit family-based range to $d \ge 7$, with $d \in \{3,4,5,6\}$ covered by the sporadic examples in Section 6.
+Updates from post-release review of Version 1.0.0 (`doi:10.5281/zenodo.25472792`).

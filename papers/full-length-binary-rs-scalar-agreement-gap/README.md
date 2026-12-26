@@ -1,26 +1,46 @@
 # A scalar agreement gap for full-length Reed–Solomon codes over binary fields
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24887374](https://doi.org/10.5281/zenodo.24887374) · [Zenodo record](https://zenodo.org/records/24887374)
+[Version DOI: 10.5281/zenodo.24942269](https://doi.org/10.5281/zenodo.24942269) · [All versions: 10.5281/zenodo.24887373](https://doi.org/10.5281/zenodo.24887373) · [Zenodo record](https://zenodo.org/records/24942269) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Reed–Solomon codes, proximity gaps, correlated agreement, subspace polynomials, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the binary-field Reed–Solomon proximity-gap problem studied by Dao, Kominers, Thaler, and Zheng in ECCC TR26-237, we give a fulllength construction over F2m for every pair of integers d ≥ 2 and m ≥ d+1. d d−1 In the code of dimension k = 2d−2 +1, the evaluations of x2 and x2 can d−1 agree with their respective codewords on at most 2 shared positions.
+For the binary-field Reed–Solomon proximity-gap problem studied by Dao, Kominers, Thaler, and Zheng in ECCC TR26-237, we give a full-length construction over F_(2^m) for every pair of integers d≥ 2 and m≥ d+1. In the code of dimension k=2^(d-2)+1, the evaluations of x^(2^d) and x^2^(d-1) can agree with their respective codewords on at most 2^(d-1) shared positions. For 100% of the 2^m-1 nonzero scalars α, the evaluation of x^(2^d)+α x^2^(d-1) has a codeword witness agreeing on exactly 2^d=4k-4 positions. The polynomial root bound controls shared agreement, and scaling one subspace sets the required coefficient in its vanishing polynomial. Exact field evaluation checked the witnesses for every nonzero scalar in 14 parameter pairs. Dao et al. established counterexamples beyond the Johnson bound over binary fields. The witness agreement fraction here exceeds the rate-based Johnson threshold √ρ, with ρ=k/q, exactly when m=d+1 with d≥3, and lies below it for every m≥ d+2. The beyond-Johnson part of the family therefore runs along the diagonal m=d+1, one code for each d≥3, at rate ρ→1/8. Tight proximity-gap thresholds for arbitrary binary-field Reed–Solomon codes remain open.
+Version note. Packaging cleanup: internal working labels and file paths were removed from the replay archive and file names. The mathematical content, certificates and verification results are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_full-length-binary-rs-scalar-agreement-gap.pdf](Jung_2026_full-length-binary-rs-scalar-agreement-gap.pdf) | 108,658 | `md5:6e8eb3131f617a365a2f23b3906f5839` | [Zenodo](https://zenodo.org/records/24942269/files/Jung_2026_full-length-binary-rs-scalar-agreement-gap.pdf?download=1) |
+| full-length-binary-rs-scalar-agreement-gap-1.0.0.zip | 116,765 | `md5:5894bc5115d2a0fda1e1976dab0a188c` | [Zenodo](https://zenodo.org/records/24942269/files/full-length-binary-rs-scalar-agreement-gap-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_full-length-binary-rs-scalar-agreement-gap.pdf](https://zenodo.org/records/24887374/files/Jung_2026_full-length-binary-rs-scalar-agreement-gap.pdf?download=1) | 107760 | `2063c3eea5df49eef94b7d3d7aa1f499296a621cf9c4ba028990d05a85324cf1` |
-| [full-length-binary-rs-scalar-agreement-gap-1.0.0.zip](https://zenodo.org/records/24887374/files/full-length-binary-rs-scalar-agreement-gap-1.0.0.zip?download=1) | 116670 | `8f89297b9578a1bb0dc32cf6f0cb5a63e4c9c8deb534d1ef9a6b3c2485c80649` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24942269](https://doi.org/10.5281/zenodo.24942269) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24887374](https://doi.org/10.5281/zenodo.24887374) |
+
+## Cite
+
+```bibtex
+@misc{jung24887373,
+  author = {Jung, Henry Chan},
+  title = {A scalar agreement gap for full-length Reed–Solomon codes over binary fields},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24942269}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

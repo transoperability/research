@@ -1,26 +1,43 @@
 # Stable realizations of preferred extension families on eight arguments
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24779908](https://doi.org/10.5281/zenodo.24779908) · [Zenodo record](https://zenodo.org/records/24779908)
+[Version DOI: 10.5281/zenodo.24984834](https://doi.org/10.5281/zenodo.24984834) · [All versions: 10.5281/zenodo.24779906](https://doi.org/10.5281/zenodo.24779906) · [Zenodo record](https://zenodo.org/records/24984834) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** abstract argumentation, compact signatures, stable semantics, LRAT, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the compact signatures in Section 6.2 of On Rejected Arguments and Implicit Conflicts by Baumann, Dvořák, Linsbichler, Spanring, Strass, and Woltran, the preferred extension family of a preferred-compact framework on eight arguments has a compact stable realization whenever the framework has a stable extension. We take as a hypothesis, not proved here, that every preferred-compact framework on eight arguments has a stable extension; the author’s earlier record [5] reports this for one through eight arguments.
+For the compact signatures in Section 6.2 of On Rejected Arguments and Implicit Conflicts by Baumann, Dvořák, Linsbichler, Spanring, Strass, and Woltran, the preferred extension family of a preferred-compact framework on eight arguments has a compact stable realization whenever the framework has a stable extension. We take as a hypothesis, not proved here, that every preferred-compact framework on eight arguments has a stable extension; the author's earlier record reports this for one through eight arguments. Under this hypothesis the compact preferred signature of order eight is included in the compact stable signature, the stable and semi-stable compact signatures coincide, and at order eight the preferred-stage intersection is included in the stable signature and the semi-stable-stage intersection equals it, as conjectured in that section. Properness of that inclusion is not established. The proof fixes one stable extension and reduces the cases left by symmetric completion and explicit directed realizations to 53 propositional formulas. The Lean 4 kernel checks the structural lemmas, and a Python program replays LRAT certificates of propositional unsatisfiability for the 53 formulas and checks 62 directed witness records. The preferred-to-stable inclusion extends an earlier unpublished order-seven calculation by the author. This work does not resolve the preferred-stage assertion at orders nine and above.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_ethos-lex-compact-af-sec62-n8.pdf](Jung_2026_ethos-lex-compact-af-sec62-n8.pdf) | 124,298 | `md5:7adbb36b55fa2578f005707f52b2ab2c` | [Zenodo](https://zenodo.org/records/24984834/files/Jung_2026_ethos-lex-compact-af-sec62-n8.pdf?download=1) |
+| ethos-lex-compact-af-sec62-n8-1.0.2.zip | 201,631,242 | `md5:135d7ef55396e81ebefdac9660555713` | [Zenodo](https://zenodo.org/records/24984834/files/ethos-lex-compact-af-sec62-n8-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Versions
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-compact-af-sec62-n8.pdf](https://zenodo.org/records/24779908/files/Jung_2026_ethos-lex-compact-af-sec62-n8.pdf?download=1) | 121181 | `6b9e6aa3212bb74f3cd106bdcb81696513ab9f84314b54ccf1fb6dbb98554d46` |
-| [ethos-lex-compact-af-sec62-n8-1.0.0.zip](https://zenodo.org/records/24779908/files/ethos-lex-compact-af-sec62-n8-1.0.0.zip?download=1) | 201628867 | `3604e0100263d0e9720cf6a9777759d61d3ffaf9bb6e01e61bf2524115ea7223` |
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24984834](https://doi.org/10.5281/zenodo.24984834) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24945765](https://doi.org/10.5281/zenodo.24945765) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24779908](https://doi.org/10.5281/zenodo.24779908) |
 
-## Tags
+## Cite
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+```bibtex
+@misc{jung24779906,
+  author = {Jung, Henry Chan},
+  title = {Stable realizations of preferred extension families on eight arguments},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984834}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

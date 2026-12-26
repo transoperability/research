@@ -1,26 +1,46 @@
 # Temperature-preserving reflection and invariant curves in the nonsmooth Stommel two-box model
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.24767004](https://doi.org/10.5281/zenodo.24767004) · [Zenodo record](https://zenodo.org/records/24767004)
+[Version DOI: 10.5281/zenodo.24981858](https://doi.org/10.5281/zenodo.24981858) · [All versions: 10.5281/zenodo.24767003](https://doi.org/10.5281/zenodo.24767003) · [Zenodo record](https://zenodo.org/records/24981858) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Stommel two-box model, nonsmooth systems, structural identifiability, L-SERC, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In the nonsmooth Stommel two-box model of Stechlinski, Eisa and Abdelfattah [1, Eq. (33a)–(33b)], reflection of salinity about temperature preserves the full temperature trace when salinity damping is one and the forcing difference is constant.
+In the nonsmooth Stommel two-box model of Stechlinski, Eisa and Abdelfattah, reflection of salinity about temperature preserves the full temperature trace when salinity damping is one and the forcing difference is constant. The reflection preserves the absolute difference in both equations, and a separate tangency calculation gives three positive parameter triples with a common temperature rate on their invariant graphs. The Lean 4 kernel checks the integer identities for reflection, tangency, branch elimination and the switching jump. Exact rational arithmetic verifies agreement of the temperature coefficients through degree 40 for a reflected pair and for the three positive triples. The temperature-coefficient Jacobian has rank five at one tuple in each example. Stechlinski, Eisa and Abdelfattah obtained local identifiability on a smooth subinterval by their rank-five L-SERC calculation. A classification of higher-order rational invariant curves and switching-induced ambiguity under arbitrary piecewise-smooth forcing remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_gaia-stommel-global-identifiability.pdf](Jung_2026_gaia-stommel-global-identifiability.pdf) | 101,745 | `md5:d85d0615ecf42a37a93521c1ea42fc9c` | [Zenodo](https://zenodo.org/records/24981858/files/Jung_2026_gaia-stommel-global-identifiability.pdf?download=1) |
+| gaia-stommel-global-identifiability-1.0.1.zip | 121,738 | `md5:e2e9305ada4a92b227bdfd983eccd227` | [Zenodo](https://zenodo.org/records/24981858/files/gaia-stommel-global-identifiability-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_gaia-stommel-global-identifiability.pdf](https://zenodo.org/records/24767004/files/Jung_2026_gaia-stommel-global-identifiability.pdf?download=1) | 97993 | `0ce00f177734c65051e28f0a5b6d0e6a1a65c881024c229e7417e7c497b857f2` |
-| [gaia-stommel-global-identifiability-1.0.0.zip](https://zenodo.org/records/24767004/files/gaia-stommel-global-identifiability-1.0.0.zip?download=1) | 117994 | `587466581db405cc881c845f393df68f9fa9b0e1e24decc289013643a7975841` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #StructuralObservability #SensorPlacement
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981858](https://doi.org/10.5281/zenodo.24981858) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24767004](https://doi.org/10.5281/zenodo.24767004) |
+
+## Cite
+
+```bibtex
+@misc{jung24767003,
+  author = {Jung, Henry Chan},
+  title = {Temperature-preserving reflection and invariant curves in the nonsmooth Stommel two-box model},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981858}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

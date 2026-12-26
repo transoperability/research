@@ -1,26 +1,44 @@
 # Two inverse identities for a Feistel round
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24976272](https://doi.org/10.5281/zenodo.24976272) · [Zenodo record](https://zenodo.org/records/24976272)
+[Version DOI: 10.5281/zenodo.24976272](https://doi.org/10.5281/zenodo.24976272) · [All versions: 10.5281/zenodo.24976271](https://doi.org/10.5281/zenodo.24976271) · [Zenodo record](https://zenodo.org/records/24976272) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Feistel networks, finite permutations, Lean, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We formalize the two inverse identities for a Feistel round with an arbitrary function on an additive group. A separate finite replay checks both directions for all round functions on the two-bit alphabet.
+A formal check of both inverse identities for one Feistel round on an additive group. Exhaustive verification on two-bit halves checks 256 round functions and 8192 round-trip identities. The result establishes structural invertibility for the stated map.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_feistel-round-inverse.pdf](Jung_2026_feistel-round-inverse.pdf) | 49,102 | `md5:a253e3430e6cf3ba5afecf756aa88888` | [Zenodo](https://zenodo.org/records/24976272/files/Jung_2026_feistel-round-inverse.pdf?download=1) |
+| feistel-round-inverse-1.0.0.zip | 3,285 | `md5:d4c9703f55fb3f1549d42c1299647d81` | [Zenodo](https://zenodo.org/records/24976272/files/feistel-round-inverse-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_feistel-round-inverse.pdf](https://zenodo.org/records/24976272/files/Jung_2026_feistel-round-inverse.pdf?download=1) | 49102 | `7810edbc4c3d499e30fdb8405ffdabeb383096916f91c148260caa1db37716fe` |
-| [feistel-round-inverse-1.0.0.zip](https://zenodo.org/records/24976272/files/feistel-round-inverse-1.0.0.zip?download=1) | 3285 | `f8875ceb0fd67053bc4fcb9fda109963cd9059b16f70cd48844e9cd8c3136a72` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`InvertRound.lean`, `README.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24976272](https://doi.org/10.5281/zenodo.24976272) |
+
+## Cite
+
+```bibtex
+@misc{jung24976271,
+  author = {Jung, Henry Chan},
+  title = {Two inverse identities for a Feistel round},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24976272}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

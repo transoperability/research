@@ -1,0 +1,42 @@
+\documentclass[10pt]{article}
+\usepackage[top=.62in,bottom=.6in,left=.85in,right=.85in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{pdftitle={Public verification of two P-256 signature vectors},pdfauthor={Henry Chan Jung}}
+\title{Public verification of two P-256 signature vectors}
+\author{Henry Chan Jung\\[2pt]\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.0 $\cdot$ 9 December 2026\\[2pt] {\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24967161}{doi:10.5281/zenodo.24967161}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We replay public verification of two NIST P-256 ECDSA signatures from RFC~6979. Both signatures verify with SHA-256. Two message changes and two invalid signature-coordinate checks are rejected by the same verification interface.
+\end{abstract}
+
+Thomas Pornin's RFC~6979 defines a deterministic way to generate DSA and ECDSA signatures: the per-signature value is derived from the key and the message, so signers no longer need a source of high-quality randomness, while the signatures stay verifiable by unmodified verifiers \cite{rfc}. The RFC publishes test vectors so that independent implementations can be compared. This note replays the verification side of two of them, for the NIST P-256 curve with SHA-256: both published signatures are accepted, and four altered inputs are rejected.
+
+\section{Verification inputs}
+Appendix~A.2.5 of RFC~6979 specifies a P-256 public point and SHA-256 signatures for the ASCII messages \texttt{sample} and \texttt{test} \cite{rfc}. We encode the public point as a DER SubjectPublicKeyInfo with the named P-256 curve and encode the published pair \((r,s)\) as a DER sequence of two positive integers. Each is passed to the OpenSSL verification interface with the exact ASCII message and the SHA-256 digest selection. No signing operation is used.
+
+\section{Replay results}
+For each vector we also change the lowest bit of the first message byte and test the original signature. In a separate check we keep the original message and replace \(r\) with zero, outside the valid positive range for a signature coordinate. The two called verification results are unchanged by test order because the inputs are rewritten before each invocation.
+
+\begin{center}
+\begin{tabular}{lrr}
+Input & Accepted & Rejected\\\hline
+Public RFC vector & 2 & 0\\
+One-bit message change & 0 & 2\\
+Zero first coordinate & 0 & 2
+\end{tabular}
+\end{center}
+The archive contains the public point and signatures, the isolated replay command and the expected counts. This checks verification behavior for these inputs. Deterministic nonce generation, implementation timing and protocol security are outside the tested scope.
+
+\paragraph{Acknowledgements.}
+We thank Thomas Pornin for the deterministic signature procedure of RFC~6979 and for the public P-256 test vectors of its Appendix~A.2.5, on which this replay rests.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{rfc} T. Pornin. \emph{Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA)}. RFC 6979, 2013, Appendix A.2.5. \url{https://www.rfc-editor.org/rfc/rfc6979.html}
+\end{thebibliography}
+\end{document}

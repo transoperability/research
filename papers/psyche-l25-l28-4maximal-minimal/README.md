@@ -1,26 +1,47 @@
 # Intersection links and planar realizations of neural codes with four maximal codewords
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.24764396](https://doi.org/10.5281/zenodo.24764396) · [Zenodo record](https://zenodo.org/records/24764396)
+[Version DOI: 10.5281/zenodo.24984720](https://doi.org/10.5281/zenodo.24984720) · [All versions: 10.5281/zenodo.24764395](https://doi.org/10.5281/zenodo.24764395) · [Zenodo record](https://zenodo.org/records/24984720) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** neural codes, open convexity, local obstructions, maximal codewords, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We classify open convexity for neural codes of nerve L27 and for minimal codes of nerves L25 and L26, using the nerve labels of Ahmed and coauthors [1]. For L27, open convexity, absence of local obstructions, and max-intersection-completeness are equivalent.
+We classify open convexity for neural codes of nerve L27 and for minimal codes of nerves L25 and L26, using the nerve labels of Ahmed and coauthors. For L27, open convexity, absence of local obstructions, and max-intersection-completeness are equivalent. For minimal L25 and L26, open convexity is equivalent to the absence of sprockets and to the absence of wheels. The finite part of the latter result uses 96 rational polygon arrangements in a census of 1,032 Venn-mask orbits. For L28, we exhibit a seven-neuron minimal code with no wheel and no open convex realization, giving a counterexample in that nerve to Amzi Jeffs's Conjecture 1.1 as stated by Ahmed and coauthors. The proof combines an explicit rational realization with a simplex-cover and supporting-hyperplane argument. Lean 4 checks the L27 incidences and finite code identities, and the accompanying exact-arithmetic program verifies the arrangements and wheel classes.
+Version note. This version restores the DOI of a record cited in the paper, which the previous version had replaced by this record's own DOI by mistake. The text, proofs and replay files are otherwise unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_psyche-l25-l28-4maximal-minimal.pdf](Jung_2026_psyche-l25-l28-4maximal-minimal.pdf) | 121,479 | `md5:2434ee6905821c13142eff6c2e7d0c9a` | [Zenodo](https://zenodo.org/records/24984720/files/Jung_2026_psyche-l25-l28-4maximal-minimal.pdf?download=1) |
+| psyche-l25-l28-4maximal-minimal-1.0.2.zip | 149,938 | `md5:75ca631cffe706c49df7c3bed298091b` | [Zenodo](https://zenodo.org/records/24984720/files/psyche-l25-l28-4maximal-minimal-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_psyche-l25-l28-4maximal-minimal.pdf](https://zenodo.org/records/24764396/files/Jung_2026_psyche-l25-l28-4maximal-minimal.pdf?download=1) | 118373 | `2f3b75461bc90426780a7c14f225809e61b0f2b6e60fba75b92eabd1d2a5b8ef` |
-| [psyche-l25-l28-4maximal-minimal-1.0.0.zip](https://zenodo.org/records/24764396/files/psyche-l25-l28-4maximal-minimal-1.0.0.zip?download=1) | 146875 | `94dbcdc941ae2bee5fd48fa29f4bc19709f3608cd40cbb39e7b03d5ef753a7c1` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `REPORT.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DynamicalSystems #NeuralNetworks
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24984720](https://doi.org/10.5281/zenodo.24984720) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24983329](https://doi.org/10.5281/zenodo.24983329) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24764396](https://doi.org/10.5281/zenodo.24764396) |
+
+## Cite
+
+```bibtex
+@misc{jung24764395,
+  author = {Jung, Henry Chan},
+  title = {Intersection links and planar realizations of neural codes with four maximal codewords},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984720}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

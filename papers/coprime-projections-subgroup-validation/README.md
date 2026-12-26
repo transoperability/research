@@ -1,26 +1,46 @@
 # Coprime Projections and Subgroup Validation
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24896577](https://doi.org/10.5281/zenodo.24896577) · [Zenodo record](https://zenodo.org/records/24896577)
+[Version DOI: 10.5281/zenodo.24984486](https://doi.org/10.5281/zenodo.24984486) · [All versions: 10.5281/zenodo.24896576](https://doi.org/10.5281/zenodo.24896576) · [Zenodo record](https://zenodo.org/records/24984486) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** finite abelian groups, subgroup validation, coprime decomposition, projections, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For a finite abelian group annihilated by a product of two coprime integers, a scalar idempotent projects onto the kernel of either factor. We compare a projection fixed-point test with validation of nonidentity elements in the full subgroup kernel.
+For a finite abelian group annihilated by a product of two coprime integers, a scalar idempotent projects onto the kernel of either factor. We compare a projection fixed-point test with validation of nonidentity elements in the full subgroup kernel. Exact checks on 44 small product groups distinguish validation of an input from normalization by projection.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_coprime-projections-subgroup-validation.pdf](Jung_2026_coprime-projections-subgroup-validation.pdf) | 48,442 | `md5:b0f54c753f42a84f4853a695b1c35cea` | [Zenodo](https://zenodo.org/records/24984486/files/Jung_2026_coprime-projections-subgroup-validation.pdf?download=1) |
+| coprime-projections-subgroup-validation-1.0.1.zip | 51,189 | `md5:2f75e713f334c6e712a89096f479b70d` | [Zenodo](https://zenodo.org/records/24984486/files/coprime-projections-subgroup-validation-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_coprime-projections-subgroup-validation.pdf](https://zenodo.org/records/24896577/files/Jung_2026_coprime-projections-subgroup-validation.pdf?download=1) | 42624 | `839b3442088191b90ccde41f17ef167c60d577394e135bc738de04f189db8da6` |
-| [coprime-projections-subgroup-validation-1.0.0.zip](https://zenodo.org/records/24896577/files/coprime-projections-subgroup-validation-1.0.0.zip?download=1) | 45965 | `cb87bbed7a1b574ecf04f09cca39f9f6c503e4611bb0fa715f51363d37dd8b85` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984486](https://doi.org/10.5281/zenodo.24984486) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24896577](https://doi.org/10.5281/zenodo.24896577) |
+
+## Cite
+
+```bibtex
+@misc{jung24896576,
+  author = {Jung, Henry Chan},
+  title = {Coprime Projections and Subgroup Validation},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984486}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

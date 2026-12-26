@@ -1,0 +1,334 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{3em}
+\Urlmuskip=0mu plus 1mu
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Paired circulant identities and finite witnesses for regular XOR Boolean networks}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={Boolean networks, XOR, single-node controllability, circulant matrices, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 3 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24981466}{\nolinkurl{doi:10.5281/zenodo.24981466}}\end{center}
+
+\begin{abstract}
+Fok, Wong and Ching construct degree-four regular XOR Boolean networks controllable from one vertex at every size \(n\geq5\) \cite[Theorem~3.15 and Corollary~3.16]{FWC26}, and pose the higher-degree question in Section~6. We prove squaring and shift reconstruction identities for paired circulants of both degree parities and give explicit one-vertex control witnesses at degree five for \(6\leq n\leq39\) and in a table of \(288\) degree--size pairs. Half-period pairs cancel on squaring in characteristic two, allowing the cyclic shift to be recovered as a polynomial in the circulant. Consequently the paired circulants of degrees \(2m\) and \(2m+1\) on \(4t\) vertices, \(1\leq m\leq t\), are controllable from one vertex, so every degree \(k\geq5\) has a regular XOR network controllable from one vertex at every size divisible by four and at least \(2k\). The Lean~4 kernel checks the ring identities, and binary elimination checks the Krylov rank of each specified matrix and input. The degree-five witnesses at sizes \(8\), \(16\) and \(32\) give instances of the power-of-two existence result of Fok, Sun, Akutsu and Ching \cite{TX25}. Existence throughout \(n\geq6\) at degree five and the sharp vertex threshold at higher degrees remain open here.
+\end{abstract}
+
+\section{The degree-four construction and a six-vertex network}
+
+Imagine \(n\) switches, each reset at every tick to the exclusive or of \(k\) switches it watches, and each watched by \(k\) others. One switch also receives an outside bit. Can that single input bring the whole network from any pattern to any other? Fok, Sun, Akutsu and Ching turned this into linear algebra over the field with two elements and showed that, when \(n\) is a power of two, one input suffices at every odd degree \(k\) from \(3\) to \(n-1\) \cite{TX25}. Their construction covers degree five at sizes \(8\), \(16\) and \(32\), with an explicit matrix at size \(8\). Fok, Wong and Ching settled degree four at every size: four circulant constructions give one-vertex controllability for every \(n\geq5\) \cite[Theorem~3.15 and Corollary~3.16]{FWC26}. In Section~6 they ask about degrees \(k\geq5\). At a given degree and size, the question is whether some regular network has a vertex whose control input can steer any initial state to any target state.
+
+For every degree \(k\geq5\), we answer yes at every size divisible by four and at least \(2k\). In characteristic two, two shifts half a period apart cancel when squared, and a circulant built from such pairs gives back the cyclic shift as a polynomial in itself; the input at vertex \(0\) can then be carried around the whole cycle. At degree five we also give explicit witnesses at every size from \(6\) to \(39\).
+
+Let \(\mathbb F_2\) be the field with two elements. Number the \(n\) vertices from \(0\) to \(n-1\) and write the state as a column of \(n\) bits. The dependency matrix \(A\) has entry \(A_{ij}=1\) when the bit at vertex \(j\) contributes to the XOR update at vertex \(i\). In a \(k\)-in, \(k\)-out regular XOR network each row and column of \(A\) has \(k\) ones \cite[Definitions~2.1--2.2]{FWC26}. Control at vertex \(i\) adds a freely chosen bit in the direction of the standard basis vector \(e_i\) at each update. The contributions of \(n\) input bits are the columns of the Krylov matrix
+\[
+  [\,e_i,\ Ae_i,\ \ldots,\ A^{n-1}e_i\,]
+\]
+in reverse time order. If this matrix has rank \(n\), the input bits can supply any difference between the target state and the state reached with zero inputs.
+
+A degree-five network on six vertices has one omitted position in each row of its dependency matrix. Our witness omits the following columns and has ones in every other position.
+\[
+\begin{array}{c|rrrrrr}
+\text{Row} & 0 & 1 & 2 & 3 & 4 & 5\\ \hline
+\text{Omitted column} & 1 & 3 & 2 & 4 & 5 & 0
+\end{array}
+\]
+Exchanging the omissions in rows \(1\) and \(2\) of the one-step cyclic shift gives this list. Each column is omitted once, and the Krylov matrix for input \(e_0\) has rank six.
+
+The half-period matrix of Fok, Wong and Ching \cite[Theorem~3.15]{FWC26} is the one-pair case of our even-degree expression. We allow an arbitrary number of half-period pairs and give shift reconstruction formulas in both degree parities. Proposition~\ref{prop:witnesses} specifies the tested matrices and inputs, including witnesses for the three degree-five power-of-two sizes covered by Fok, Sun, Akutsu and Ching \cite{TX25}. Section~2 proves the squaring and reconstruction identities, Section~\ref{sec:finite} gives the finite witnesses, and Section~4 states what remains of the threshold question. Appendix~\ref{app:verification} records the scope of the source comparison and the checks.
+
+\section{Shift reconstruction in characteristic two}
+
+Let \(m,t\) be positive integers. In a commutative ring of characteristic two, take \(P\) with \(P^{4t}=1\), where \(1\) is the multiplicative identity. In the matrix construction, \(P\) is the cyclic shift on \(4t\) vertices with its one in column \(i+1\) modulo \(4t\) in row \(i\). We use the commutative matrix algebra generated by \(P\), where the multiplicative identity is the identity matrix \(I\). Put \(R=P^2\) and define
+\[
+  S=\sum_{j=1}^{m-1}\bigl(R^j+R^{t+j}\bigr),\qquad
+  A_{2m,4t}=1+P+S,\qquad
+  A_{2m+1,4t}=1+P+P^{2t}+S .
+\]
+In the matrix construction the shifts are distinct when \(m\leq t\). The exponents \(2j\) lie between \(2\) and \(2t-2\), and the exponents \(2t+2j\) lie between \(2t+2\) and \(4t-2\). Both ranges exclude \(0,1,2t\). Each shift has one entry in every row and column, so the degree is the first subscript.
+
+The identities recover the cyclic shift from the corresponding circulant by using the equality of the squares of two powers that differ by a half-period in their exponents. The smallest nonempty sum occurs at \(m=2\) and consists of \(P^2+P^{2t+2}\). In the even expression this gives Fok, Wong and Ching's \(I+P+P^2+P^{r+2}\) with \(r=2t\) \cite[Theorem~3.15]{FWC26}.
+
+\begin{theorem}\label{thm:shift}
+Under \(P^{4t}=1\), the squaring and reconstruction identities are
+\[
+\begin{aligned}
+  A_{2m,4t}^{\,2}   &= 1+R, &
+  P &= A_{2m,4t}+1+S,\\
+  A_{2m+1,4t}^{\,2} &= R, &
+  P &= A_{2m+1,4t}+1+R^t+S .
+\end{aligned}
+\]
+In each case \(P\) is a polynomial in the corresponding circulant.
+\end{theorem}
+
+\begin{proof}
+The square of a sum of commuting terms in characteristic two is the sum of their squares. The terms \(P^{2j}\) and \(P^{2t+2j}\) have equal squares by \(P^{4t}=1\), so each pair contributes zero. The square of \(1+P\) is \(1+R\). In the odd expression \(P^{2t}\) also occurs, and its square cancels the constant term.
+
+For reconstruction, \(R^j=P^{2j}\) and \(R^{t+j}=P^{2t+2j}\), so adding \(S\) cancels the paired terms. Adding \(1\) cancels the constant term. In the odd expression, adding \(R^t=P^{2t}\) cancels the half-period term. The squaring identities express \(R\) as a polynomial in the corresponding circulant.
+\end{proof}
+
+The Lean~4 kernel checks the four ring identities in \nolinkurl{VitaXorBnAllK.lean}. Appendix~\ref{app:verification} identifies the declarations and gives the replay command.
+
+\begin{proposition}\label{prop:circulant-control}
+For every $t\ge1$ and $1\le m\le t$, each of $A_{2m,4t}$ and $A_{2m+1,4t}$ is controllable from vertex~$0$.
+\end{proposition}
+\begin{proof}
+For either matrix $A$, the span of $\{A^j e_0:j\ge0\}$ contains $e_0$ and is invariant under every polynomial in $A$. It is therefore invariant under $P$ by Theorem~\ref{thm:shift}. The orbit of $e_0$ under the cyclic shift contains every standard basis vector, so the span is the full state space. The XOR controllability criterion then applies. This is the shift argument of Fok, Wong and Ching, applied to both paired families. \cite[Theorem~3.3 and Proposition~3.11]{FWC26}
+\end{proof}
+The kernel checks the reconstruction identities. The matrix specialization and orbit argument are given in the proof, and the finite instances are independently replayable.
+
+\section{Finite networks with full Krylov rank}\label{sec:finite}
+
+The degree-five witnesses through size \(17\) use input \(e_0\). At size six the witness uses the omissions given above. For \(7\leq n\leq17\), row \(i\) has ones in the columns obtained by adding the listed shifts to \(i\) modulo \(n\).
+\[
+\begin{array}{r|l@{\qquad}r|l}
+ n & \text{Shifts} & n & \text{Shifts}\\ \hline
+ 7 & 1,2,3,4,5 & 13 & 0,1,2,3,4\\
+ 8 & 0,1,2,3,5 & 14 & 0,1,2,7,9\\
+ 9 & 0,1,2,3,4 & 15 & 1,2,3,6,7\\
+10 & 0,1,2,3,5 & 16 & 0,1,2,8,10\\
+11 & 0,1,2,3,4 & 17 & 0,1,2,3,4\\
+12 & 0,1,2,6,8 &    &
+\end{array}
+\]
+At larger tested sizes divisible by four, the matrix is \(A_{5,4t}\) with input \(e_0\). For the other tested sizes, write \(n=4t+c\) with \(c\in\{1,2,3\}\) and start with \(A_{5,4t}\). Each ordered list \(C\) gives the deleted column \(C_i\) in row \(i\), starting at row zero. The vertical bars delimit groups, numbered from zero.
+\[
+\begin{array}{c|l}
+c & (C_i)_i \\ \hline
+1 & 1,\ 2t+3,\ 4,\ 3,\ 2t+4\\
+2 & 2t+2,\ 1,\ 2t+4\ \mid\ 5,\ 2t+6,\ 6\\
+3 & 1,\ 2\ \mid\ 3,\ 2t+3\ \mid\ 6,\ 5
+\end{array}
+\]
+A row in group \(g\) loses its one at \(C_i\) and gains a one in column \(4t+g\). Added row \(4t+g\) receives a one at each column removed from its group. For \(c=2\) and \(c=3\) all entries among the added vertices are ones, including the diagonal; for \(c=1\) the added diagonal entry is zero, so the added row and column have weight five. The input is \(e_{4t}\).
+
+The wider-degree tests use \(A_{k,4t}\) with input \(e_0\) at sizes divisible by four. At the other sizes, the construction uses a block \(H_m\) of size \(m\) with row and column weight \(k\) and sets \(4t=n-m\). In the block diagonal matrix with blocks \(A_{k,4t}\) and \(H_m\), it moves the ones at \((0,1)\) and \((4t,4t+h)\) to \((0,4t+h)\) and \((4t,1)\). Here \(h\) is a column with a one in row \(0\) of \(H_m\). This switch preserves the row and column weights. The input is \(e_{4t}\).
+
+The table gives the choices \((m,D,h)\). A set \(D\) omits columns \(i+d\bmod m\) for \(d\in D\) in row \(i\) of an otherwise all-ones block. The entry \(\mathrm{sw}\) omits shift \(1\) after exchanging its omissions in rows \(1\) and \(2\). Where used, \(r=m/2\). At odd \(m\), let \(o\) be the multiplicative order of \(2\) modulo \(m\). Set \(a=3\) for odd \(o\) and \(a=2^{o/2}\bmod m\) for even \(o\). Put \(D_3=\{1,2,a\}\) and \(D_4=\{0,1,2,a\}\).
+\[
+\begin{array}{c|ccc}
+ k\bmod4 & n\bmod4=1 & n\bmod4=2 & n\bmod4=3\\ \hline
+0 &(k+1,\{1\},0)&(k+2,\{1,r\},3)&(k+3,D_3,*)\\
+1 &(k+4,D_4,*)&(k+1,\mathrm{sw},0)&(k+2,\{0,1\},2)\\
+2 &(k+3,D_3,*)&(k+4,\{1,2,r,r+1\},0)&(k+1,\{1\},2)\\
+3 &(k+2,\{0,1\},3)&(k+3,\{0,1,r\},3)&(k+4,D_4,*)
+\end{array}
+\]
+An asterisk means that the verifier inverts \(\lambda_0 I+H_m\) over \(\mathbb F_2\), where \(\lambda_0=1\) for even \(k\) and \(\lambda_0=0\) for odd \(k\). It chooses the least \(h\) for which \((H_m)_{0h}=1\) and entry \((h,0)\) of the inverse is \(1\). The verifier requires this inverse and such a column for each tested choice.
+
+The degree-six witness at size \(23\) joins blocks of sizes \(16\) and \(7\). The auxiliary omissions in local coordinates are \(1,2,3,4,5,6,0\) in row order. With \(h=2\), the switch moves the ones at \((0,1)\) and \((16,18)\) to \((0,18)\) and \((16,1)\). Binary elimination gives rank \(23\) for input \(e_{16}\).
+
+Let \(L(k)=4\lceil k/2\rceil\) be the smallest circulant size used in the wider-degree test. For \(c\in\{1,2,3\}\), let \(m_c\) be the auxiliary block size chosen for residue class \(c\). The test window starts at \(W(k)\), the maximum of \(L(k)\) and the three values \(L(k)+m_c\). At a size \(n\) in residue class \(c\ne0\), the verifier requires \(n-m_c\) to be a multiple of four at least \(L(k)\). The endpoints in the table are included.
+\[
+\begin{array}{r|rr@{\qquad}r|rr}
+ k & W(k) & \text{Last size} & k & W(k) & \text{Last size}\\ \hline
+ 5 & 21 & 36 & 15 & 51 & 66\\
+ 6 & 22 & 37 & 16 & 51 & 66\\
+ 7 & 27 & 42 & 17 & 57 & 72\\
+ 8 & 27 & 42 & 18 & 58 & 73\\
+ 9 & 33 & 48 & 19 & 63 & 78\\
+10 & 34 & 49 & 20 & 63 & 78\\
+11 & 39 & 54 & 50 & 154 & 161\\
+12 & 39 & 54 & 51 & 159 & 166\\
+13 & 45 & 60 & 52 & 159 & 166\\
+14 & 46 & 61 & 53 & 165 & 172
+\end{array}
+\]
+
+\begin{proposition}\label{prop:witnesses}
+For each \(n\) from \(6\) through \(39\), the specified degree-five matrix has row and column weight five and Krylov rank \(n\) for its specified input. For each of the \(288\) degree--size pairs in the table, the specified matrix has row and column weight \(k\) and Krylov rank \(n\) for its specified input.
+\end{proposition}
+
+\begin{proof}
+The program \nolinkurl{verify_vita_all_k_20261203.py} checks each specified matrix and input. It counts the ones in every row and column and eliminates successive Krylov vectors over \(\mathbb F_2\). The rank check requires \(n\) independent vectors for each matrix and input. Appendix~\ref{app:verification} gives the loop ranges, replay command and expected output.
+\end{proof}
+
+The even-degree boundary \(k=n-1\) at odd sizes is covered by Fok, Wong and Ching \cite[Theorem~3.12]{FWC26}. Those sizes lie below the corresponding test windows.
+
+\section{The least vertex threshold}
+
+For a fixed degree \(k\geq5\), let \(N_{\min}(k)\), when it exists, be the least size from which a \(k\)-regular XOR Boolean network controllable from one vertex exists at every size. At degree five the witnesses cover \(6\leq n\leq39\), and existence throughout \(n\geq6\) remains open here. For \(k\geq6\), determining the sharp onset calls for resolving small sizes starting at \(k+1\), particularly the nonzero residue classes modulo four below the proposed block-construction threshold. The shift identities concern the circulant alone. At the other residues the rank condition depends on its coupling to the auxiliary block.
+
+\begin{thebibliography}{9}
+
+\bibitem{FWC26}
+Christopher H. Fok, Chi-Wing Wong and Wai-Ki Ching.
+\newblock \emph{On the Minimal Controllability of Boolean Networks With \(k\)-Regular Dependency Graphs}.
+\newblock \href{https://arxiv.org/abs/2611.08101v1}{arXiv:2611.08101v1}, 2026.
+
+\bibitem{TX25}
+Christopher H. Fok, Liangjie Sun, Tatsuya Akutsu and Wai-Ki Ching.
+\newblock \emph{On the Number of Control Nodes of Threshold and XOR Boolean Networks}.
+\newblock \href{https://arxiv.org/abs/2509.16077}{arXiv:2509.16077}, 2025.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Replay of the ring identities and network witnesses}
+
+The accompanying ZIP contains a \path{SHA256SUMS} manifest. It lists the Lean module \nolinkurl{verification/VitaXorBnAllK.lean}, the declaration map \nolinkurl{verification/mapping_vita_all_k.md}, the Python verifier \nolinkurl{verification/verify_vita_all_k_20261203.py} and the witness file \nolinkurl{witnesses/vita_all_k_witnesses_20261203.json}.
+
+Select Lean~4.35.0 through Elan and run the following commands from the extracted ZIP. The Python replay used CPython~3.9.6 and uses only the standard library.
+\begin{footnotesize}
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean -DwarningAsError=true verification/VitaXorBnAllK.lean
+python3 -I -B -O verification/verify_vita_all_k_20261203.py
+\end{verbatim}
+\end{footnotesize}
+\begin{footnotesize}
+\begin{verbatim}
+VITA_ALL_K_VERIFIED_OK ast_clean=True k5_all_6_to_39=True \
+pbh_4t123_zero_hits=True a_k4t_checked=45 all_k_cases=288 \
+posctrl=3 negctrl=5/5 witness_json=True
+\end{verbatim}
+\end{footnotesize}
+Lean completes without warnings and the axiom listings contain no \nolinkurl{sorryAx}. The Python success line begins with \nolinkurl{VITA_ALL_K_VERIFIED_OK} and prints
+\nolinkurl{ast_clean=True},
+\nolinkurl{k5_all_6_to_39=True},
+\nolinkurl{pbh_4t123_zero_hits=True},
+\nolinkurl{a_k4t_checked=45},
+\nolinkurl{all_k_cases=288},
+\nolinkurl{posctrl=3},
+\nolinkurl{negctrl=5/5}, and
+\nolinkurl{witness_json=True}.
+The Python program used the standard library and exact arithmetic for the mathematical tests. Its syntax-tree scan found zero assertions, forbidden imports, explicit \texttt{float} calls and host-path literals of the form tested.
+
+The degree-five loop generated one matrix and input for each of the \(34\) sizes from \(6\) through \(39\). The wider-degree loop took \(16\) consecutive sizes at each degree from \(5\) through \(20\), and \(8\) at each degree from \(50\) through \(53\), starting at \(W(k)\). Each loop iteration required \(n\) rows, checked all row and column weights and required rank \(n\). The extension branches checked their sizes against \(n\). The wider-degree extension branch also checked the split against the circulant minimum. A failed requirement stopped the program before the success line. The two collections overlap at some degree-five sizes and each loop tested its own constructions there.
+
+The verifier generated the matrices and inputs directly. The companion JSON check covered the target identifier and the stored rank \(777\) for the matching-column example.
+
+\subsection{Kernel-checked ring identities, binary cases and modular powers}
+
+The Lean~4 module used \nolinkurl{Init}. In the namespace \nolinkurl{VitaXorBnAllK}, the kernel checked the four equations of Theorem~\ref{thm:shift} in
+\nolinkurl{thm_A_even_sq},
+\nolinkurl{thm_A_even_reconstruct},
+\nolinkurl{thm_A_odd_sq}, and
+\nolinkurl{thm_A_odd_reconstruct}.
+The Frobenius and half-period cancellation steps were checked in
+\nolinkurl{frob_sq_add},
+\nolinkurl{sumF_frob_sq}, and
+\nolinkurl{frob_pair_half_sq}.
+In \nolinkurl{rank1_bridge_alpha_split}, the kernel checked that if \(a,b\) are bits, \(b=0\), and \(\alpha=a\mathbin{\mathrm{XOR}}b\), then either \(\alpha=a=0\) or \(\alpha=a=1\). In \nolinkurl{s4_weight_bound_pigeonhole}, it checked the numerical inequality \(5+3+3<m-1\) for every natural number \(m\geq13\). This is the arithmetic step applied after bounding the sizes of the three support intervals.
+
+The kernel checked modular powers with polynomial coefficients encoded as natural-number bitmasks. Bit \(j\) gives the coefficient of \(x^j\). The last two columns give an exponent at which the indicated power equals \(1\) and an exponent at which it differs from \(1\), respectively.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}r@{\qquad}r}
+\text{Modulus mask} & \text{Base} & \text{Return} & \text{Nonreturn} \\ \hline
+\mathtt{0x169} & x   & 255     & 15\\
+\mathtt{0x1f}  & x^2 & 5       & 1\\
+\mathtt{0xe5}  & x^2 & 127     & 1\\
+\mathtt{0x688d}& x^2 & 5{,}461 & 1
+\end{array}
+\]
+The declarations for the top three rows are \nolinkurl{old_4t1_t196_negctrl}, \nolinkurl{permB_4t1_res_ord5}, and \nolinkurl{c4t2_factor_ord127}, respectively. For \(\mathtt{0x688d}\), the return comes from the repeated-square and product calculations ending in \nolinkurl{f2Mod14_check_ord5461}, and the nonreturn is in \nolinkurl{c4t3_factors_orders}. The prime returns give exact orders \(5\) and \(127\). For \(\mathtt{0x688d}\), the kernel calculations give an order dividing \(5{,}461\) and greater than one. Sequential iteration gave the exact orbit length in the Python test. For \(\mathtt{0x169}\), the kernel calculations give an order dividing \(255\) and exclude every divisor of \(15\).
+
+\subsection{Schur determinants and reduced minors}
+
+For the degree-five extensions on \(4t+c\) vertices, the Python program compared \(24\) selected scaled inverse entries of the circulant at \(t=4\) over \(\mathbb F_{2^8}\) with modulus mask \(\mathtt{0x11b}\). It compared the scaled Schur determinant with the full determinant at \(t=4,5,6\) in each of the three nonzero residue classes. The determinant comparisons used masks \(\mathtt{0x11b}\) and \(\mathtt{0x11d}\), with \(x\) evaluated at its residue class in each representation.
+
+For the Popov--Belevitch--Hautus rank test, \nolinkurl{build_B_sq} constructed a bivariate matrix over \(\mathbb F_2[x,u]\), with \(u\) intended to specialize to \(x^{2t}\). The program deleted the column associated with the added vertex numbered \(4t\). Write \(M_{c,i}\) for the determinant formed by then deleting row \(i\), with rows numbered from zero.
+
+\paragraph{Entries and index sets of the compressed test matrix.}
+For \(c\in\{1,2,3\}\), the matrix \(B_c\) has order \(m+c\), with \(m=5\) for \(c=1\) and \(m=6\) for \(c=2,3\). Indices \(0,\ldots,m-1\) form the main block. Write \(C_j\) for the \(j\)-th shift-list entry in the two-component representation passed to the verifier. With \(a_{i,j}=\texttt{Ainv\_sc}(C_j,(0,i))\), the top entries are
+\[
+ B_{i,j}=x\,a_{i,j}+x^{25}(u^2+1)\delta_{ij}\quad (j<m),
+ \qquad B_{i,g(i)}=x^{25}(u^2+1).
+\]
+Here \(g(i)=m\) for \(c=1\), \(g(i)=m+\lfloor i/3\rfloor\) for \(c=2\), and \(g(i)=m+\lfloor i/2\rfloor\) for \(c=3\). All other top entries in the added block are zero. Row \(m+r\) has ones in the main columns with \(g(i)=m+r\) and zeros in other main columns. It has \(x+1\) on its own added diagonal for \(c=1,3\) and \(x\) for \(c=2\), with ones in the other added columns. The code represents coefficients as binary masks, so constants \texttt{2} and \texttt{3} there denote \(x\) and \(x+1\), respectively. The factor \(x^{25}\) belongs to the diagonal correction and the group column. The actual common power stripped from each minor is the smallest \(x\)-exponent among its nonzero coefficients.
+The entry generator and the exponent removal are \nolinkurl{build_B_sq} and \nolinkurl{bv_strip_x} in \nolinkurl{verification/verify_vita_all_k_20261203.py}.
+
+The following are the divisions carried out by \nolinkurl{bv_div_u2p1} and \nolinkurl{bv_strip_x}. For each row,
+\[
+  M_{c,i}=x^a(u^2+1)^bQ_{c,i},
+  \qquad Q_{c,i}=q_0+q_1u+q_2u^2,
+\]
+where \(a,b\) are the removed exponents and the coefficients \(q_0,q_1,q_2\) are given as hexadecimal masks.
+\[
+\begin{array}{c|r|rr|rrr}
+c&i&b&a & \multicolumn{1}{c}{q_0}&
+           \multicolumn{1}{c}{q_1}&\multicolumn{1}{c}{q_2}\\ \hline
+1&0&3&96 &\mathtt{1f0}&\mathtt{37}&\mathtt{11}\\
+1&1&3&96 &\mathtt{0}&\mathtt{70}&\mathtt{1f}\\
+1&2&3&97 &\mathtt{3e0}&\mathtt{fe}&\mathtt{9}\\
+1&3&3&100&\mathtt{0}&\mathtt{4}&\mathtt{1}\\
+1&4&3&98 &\mathtt{1f0}&\mathtt{77}&\mathtt{7}\\
+1&5&4&121&\mathtt{0}&\mathtt{70}&\mathtt{1b}\\ \hline
+2&0&4&119&\mathtt{0}&\mathtt{394}&\mathtt{85}\\
+2&1&4&120&\mathtt{1ca0}&\mathtt{784}&\mathtt{6f}\\
+2&2&4&122&\mathtt{0}&\mathtt{1ca}&\mathtt{15}\\
+2&3&4&121&\mathtt{3940}&\mathtt{5e4}&\mathtt{15}\\
+2&4&4&123&\mathtt{0}&\mathtt{394}&\mathtt{7}\\
+2&5&4&123&\mathtt{e50}&\mathtt{208}&\mathtt{7}\\
+2&6&5&146&\mathtt{0}&\mathtt{394}&\mathtt{2d}\\
+2&7&5&148&\mathtt{0}&\mathtt{0}&\mathtt{7}\\ \hline
+3&0&4&116&\mathtt{b600}&\mathtt{31f8}&\mathtt{937}\\
+3&1&4&118&\mathtt{2580}&\mathtt{3be2}&\mathtt{3a7}\\
+3&2&4&120&\mathtt{3940}&\mathtt{3a7}&\mathtt{59}\\
+3&3&4&120&\mathtt{3f40}&\mathtt{ba7}&\mathtt{76}\\
+3&4&4&120&\mathtt{6d00}&\mathtt{35ed}&\mathtt{70}\\
+3&5&4&122&\mathtt{3190}&\mathtt{681}&\mathtt{10}\\
+3&6&5&144&\mathtt{12c0}&\mathtt{d33}&\mathtt{1bf}\\
+3&7&5&144&\mathtt{59c0}&\mathtt{1d6d}&\mathtt{ff}\\
+3&8&5&146&\mathtt{3d20}&\mathtt{ea1}&\mathtt{38}
+\end{array}
+\]
+
+Let \(G_c\) be the monic greatest common divisor of the nonzero pairwise resultants \(\operatorname{Res}_u(Q_{c,i},Q_{c,j})\) for \(i<j\), computed as Sylvester determinants before discarding powers of \(x\) and \(x+1\). Write \(p_s\) for the polynomial with hexadecimal mask \(s\).
+\[
+\begin{array}{c|c|l}
+c &\text{Mask of }G_c & \text{Factorization of }G_c\\ \hline
+1&\mathtt{0x7c0}    &x^6p_{\mathtt{1f}}\\
+2&\mathtt{0x150440} &x^6p_{\mathtt{e5}}^{\,2}\\
+3&\mathtt{0x75ec290}&x^4p_{\mathtt{1f}}^{\,2}p_{\mathtt{688d}}
+\end{array}
+\]
+The three polynomials \(p_s\) in the table are irreducible over \(\mathbb F_2\). The program discarded powers of \(x\) and \(x+1\) from each nonzero resultant before taking the greatest common divisor used in the orbit tests. Repeated factors give the same candidate roots as their squarefree counterparts. At \(u=1\), it checked that the greatest common divisor of the \(Q_{c,i}(x,1)\), after removing powers of \(x\) and \(x+1\), was \(1\) in each residue class.
+
+At a common zero of the reduced minors, every pairwise Sylvester determinant vanishes at the specialized value of \(x\). Away from \(x=0,1\), a common zero must therefore lie over a factor \(p_s\) in the table. To test \(u=x^{2t}\), the verifier started with \(1\) modulo that factor and multiplied successively by \(x^2\). It evaluated the reduced minors at every residue through the return to \(1\). It found zero simultaneous zeros on the period-\(5\) orbit for \(c=1\), the period-\(127\) orbit for \(c=2\), and the period-\(5\) and period-\(5{,}461\) orbits for \(c=3\). The factorization routine used seed \(123{,}456{,}789\). Division by \(u^2+1\) preserves the zero test away from \(u=1\). At \(u=1\), the reduced minors give the greatest common divisor calculation above.
+
+\subsection{Direct rank tests and finite adjugate evaluations}
+
+At each exceptional spectral value \(\lambda\in\{0,1\}\), the Python program checked the full augmented matrix for the Popov--Belevitch--Hautus rank condition at \(t=7,8\) in each nonzero residue class. All twelve augmented matrices had full rank.
+
+For each degree from \(4\) through \(18\), the program checked the three smallest shift parameters used by the wider-degree generator. These \(45\) tests checked distinct shifts, row and column weights and full Krylov rank. At the smallest tested parameter for each degree from \(4\) through \(10\), the program evaluated entry \((1,0)\) of \(\operatorname{adj}(xI+A)\), where \(\operatorname{adj}\) denotes the adjugate and \(A\) is the paired circulant at that degree and parameter. Each of the seven evaluations at the residue class of \(x\) modulo \(\mathtt{0x11b}\) gave \(1\). For every odd auxiliary size \(m\) from \(13\) through \(35\), the program applied the four-shift expression with shifts \(D_4\) to the indicator of each nonempty subset of \(\{0,-1,-2,-a\}\), with positions taken modulo \(m\). Each output had Hamming weight at most \(11\) and strictly less than \(m-1\).
+
+The five negative controls gave the specified rank deficiencies. The degree-five extension with \(t=196\), \(n=785\), matching columns \(1,3,2,2t+5,2t+4\), and input \(e_0\) had rank \(777\), a deficit of \(8\). The complement of the cyclic shift on six vertices with input \(e_0\) had rank \(5\). A degree-six circulant with shifts \(0,1,2,10,4,13\) on \(16\) vertices had rank below \(16\) for input \(e_0\). The coupling with \(h=0\) in the \(23\)-vertex degree-six construction and the coupling with \(h=3\) in the \(31\)-vertex degree-seven construction with auxiliary omissions \(\{0,1,2,10\}\) each had rank below its size.
+
+\subsection{Computations without an independent check}
+
+\paragraph{Degree five at every size.}
+The proposed conclusion is existence throughout \(n\geq6\). For the three nonzero residue classes the argument uses the Schur determinant, bivariate elimination of the minors and a rank reduction into four zones at \(\lambda=0,1\). The reduction from the full rank condition to the bivariate minors for arbitrary \(t\), including the specialization \(u=1\), lacks an independent check. Its three hypotheses are that the specialization \(u=x^{2t}\) is injective on the residue classes tested, that a common zero of the reduced minors is a common zero of the specialized minors, and that the four-zone split at \(\lambda=0,1\) covers the whole spectrum. None of the three has been proved beyond the tested sizes. The general four-zone argument also lacks an independent check. The determinant evaluations, reduced-minor orbit calculations and direct rank tests have the scopes given above.
+
+\paragraph{The eventual threshold for all degrees.}
+The proposed block construction gives a network controllable from one vertex at every size \(n\geq N_0(k)\), with \(N_0(k)\leq3k+6\) for every \(k\geq5\). It uses the polynomial identity
+\[
+  \operatorname{adj}(xI+A_{k,4t})_{1,0}=1
+\]
+and the seven auxiliary families in Section~\ref{sec:finite}. They comprise five fixed omission rules, the shift with two omissions exchanged, and the rule defined by the order of \(2\), which has three-shift and four-shift versions.
+
+The polynomial adjugate identity at arbitrary parameters, the general inverse derivations for the auxiliary blocks and the coupled rank argument lack an independent check. The binary split and the numerical inequality used in the argument are checked by the Lean~4 kernel. The adjugate evaluations, support tests and block extensions were tested on the specified finite instances. For \(k\geq6\), the proposed threshold leaves the sizes \(k+1\) through \(N_0(k)-1\) in the sharp-onset question, particularly those in the nonzero residue classes modulo four.
+
+\subsection{Degree and size coverage in the two preprints}
+
+The comparison with Fok, Wong and Ching \cite{FWC26} used the degree-four constructions in Theorem~3.15, the one-vertex control statement in Corollary~3.16 and the higher-degree question in Section~6. For Fok, Sun, Akutsu and Ching \cite{TX25}, it used the abstract for the scope of the linear-algebraic criterion and the power-of-two construction and size-eight example for the stated overlap. Whether the paired reconstruction identities occur elsewhere and whether further constructions in the two preprints cover additional entries of the witness tables remain unchecked.
+
+\paragraph*{Acknowledgements.}
+We thank Christopher H. Fok, Chi-Wing Wong and Wai-Ki Ching for the higher-degree question of their Section~6 and for the half-period matrix of Theorem~3.15, the one-pair case of the paired circulants studied here. We thank Christopher H. Fok, Liangjie Sun, Tatsuya Akutsu and Wai-Ki Ching for the linear-algebraic criterion for XOR control and the power-of-two constructions that the degree-five witnesses at sizes \(8\), \(16\) and \(32\) instantiate.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

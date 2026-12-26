@@ -158,14 +158,19 @@ def check_eddington_margin_nu7(e):
 
 
 def main():
-    if "--negative" in sys.argv[1:]:
+    args = sys.argv[1:]
+    if args and args != ["--negative"]:
+        sys.stderr.write("VERIFY_CLI_ERROR: unknown argument(s): " + " ".join(args) + "\n")
+        sys.exit(2)
+    if args == ["--negative"]:
         # Adversarial control: duplicate pair product yields singular determinant (0 mod 65537)
         k0 = Fraction(85, 56)
         k2 = Fraction(1625, 928)
         prods_dup = [Fraction(-1, 16), Fraction(-1, 16)] + [-Fraction(j, 16) for j in range(3, 12)]
         det_dup = second_plane_design_det(k0, k2, prods_dup)
         if det_dup == 0:
-            sys.stderr.write("NEGATIVE_CONTROL_DETECTED: duplicate pair product yields det=0 mod 65537\n"); sys.exit(2)
+            sys.stderr.write("NEGATIVE_CONTROL_DETECTED: duplicate pair product yields det=0 mod 65537\n")
+            sys.exit(2)
         fail("negative control unexpectedly nonsingular")
     first = triple_from_ab(Fraction(1, 2), Fraction(1, 4))
     second = triple_from_ab(Fraction(3, 4), Fraction(1, 8))

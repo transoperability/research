@@ -1,26 +1,46 @@
 # Uniform components and midpoint stop-loss gaps under moment constraints
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24891075](https://doi.org/10.5281/zenodo.24891075) · [Zenodo record](https://zenodo.org/records/24891075)
+[Version DOI: 10.5281/zenodo.24942283](https://doi.org/10.5281/zenodo.24942283) · [All versions: 10.5281/zenodo.24891074](https://doi.org/10.5281/zenodo.24891074) · [Zenodo record](https://zenodo.org/records/24942283) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** moment problems, uniform mixtures, stop-loss transforms, quadrature, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Bertsimas and Popescu study sharp payoffs at a prescribed strike in Theorem 3 of [1], where they credit Lo for the mean–variance bound. For laws on [0, 1] with mean 0 < m ≤ 1/2 and variance √ 0 < v < m(1 − m), the maximum product of a uniform component’s mass and interval length is min{2m, 2 3v, 6(m(1 − m) − v)}.
+Bertsimas and Popescu study sharp payoffs at a prescribed strike in Theorem 3 of, where they credit Lo for the mean–variance bound. For laws on [0,1] with mean 0
+Version note. Packaging cleanup: internal working labels and file paths were removed from the replay archive and file names. The mathematical content, certificates and verification results are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_uniform-components-midpoint-stop-loss.pdf](Jung_2026_uniform-components-midpoint-stop-loss.pdf) | 96,765 | `md5:912dc13d826a7b0b636eec2f9975c248` | [Zenodo](https://zenodo.org/records/24942283/files/Jung_2026_uniform-components-midpoint-stop-loss.pdf?download=1) |
+| uniform-components-midpoint-stop-loss-1.0.0.zip | 111,583 | `md5:6face2c9a5b954b8624e302d94435917` | [Zenodo](https://zenodo.org/records/24942283/files/uniform-components-midpoint-stop-loss-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_uniform-components-midpoint-stop-loss.pdf](https://zenodo.org/records/24891075/files/Jung_2026_uniform-components-midpoint-stop-loss.pdf?download=1) | 96140 | `3d3801b03c5f5c4183ab859e395b20fb27debde85985591fd050b849899d5b68` |
-| [uniform-components-midpoint-stop-loss-1.0.0.zip](https://zenodo.org/records/24891075/files/uniform-components-midpoint-stop-loss-1.0.0.zip?download=1) | 111491 | `e1c5f3481c94835c8bb38116eb54c218592f33ec65cdd0b502bc4acd3fda41e2` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24942283](https://doi.org/10.5281/zenodo.24942283) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24891075](https://doi.org/10.5281/zenodo.24891075) |
+
+## Cite
+
+```bibtex
+@misc{jung24891074,
+  author = {Jung, Henry Chan},
+  title = {Uniform components and midpoint stop-loss gaps under moment constraints},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24942283}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

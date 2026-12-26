@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{pdftitle={Exact counts of static Janggi configurations with captures and facing kings},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Janggi, Korean chess, state-space complexity, combinatorial enumeration, exact counting, endgame graph, B2AGI, Transoperability}}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+\title{Exact counts of static Janggi configurations with captures and facing kings}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 10 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079291}{\nolinkurl{doi:10.5281/zenodo.25079291}}\end{center}
+
+\begin{abstract}
+Donghwi Park evaluated the state space of Korean chess (Janggi) by a staged placement count and printed the result, a 45-digit integer, at the end of Section~III of \cite{Par15}. We count static placements on the 90 intersections under explicitly stated placement rules, with any pieces other than the two kings allowed to be absent. For each of the 324 capture signatures of guards and pawns, a five-region multinomial formula agrees with a dynamic program over the intersections; with no guard or pawn captured, kings, guards and pawns have 1,457,601,002,568,716,544 placements. Allowing any subset of the 16 major pieces gives $N_{\mathrm{full}}\approx 2.8701\times 10^{45}$ configurations, $3.581970$ times the capture-free count $N_{32}\approx 8.0127\times 10^{44}$; both are given as exact integers. Facing kings occur in $2.4638\%$ of all configurations and in $2.1117\%$ of capture-free ones. In the endgame of two kings and one chariot without facing kings, the 8,676 legal states with a side to move split into two mirror sets of 4,257 states, each closed under play, and 162 screened-check states with no predecessor inside the endgame. One standard-library Python program computes every value in exact arithmetic. How Park's placement rules differ from ours remains open.
+\end{abstract}
+
+\section{Introduction}
+
+In 2015 Donghwi Park published the one count of the Janggi state space that we know of \cite{Par15}, treating Chinese chess (Xiangqi) alongside it. Park adopts the measure of state-space complexity from page~158 of L.~V.~Allis's thesis \cite{All94}, the number of legal positions reachable from the initial position \cite[abstract and Section~I]{Par15}, and evaluates it for Janggi by a staged placement count built by hand. In the first stage each side places its advisors, elephants, king and soldiers; cross terms then account for soldiers that have advanced into the opponent's half; a seventeen-term sequence $s(0),\dots,s(16)$ over the remaining pieces completes the count. Section~III of \cite{Par15} closes with one integer of 45 digits, approximately $2.35\times 10^{44}$. Because the construction is printed in full next to the number, a reader can follow every factor and ask which placements each stage admits. For the wider setting of game complexity Park also cites the survey of solved games by van den Herik, Uiterwijk and van Rijswijck \cite{HUR02}.
+
+That is where our questions begin. A placement count depends on its placement rules, and a single total does not show them. If any set of pieces other than the two kings may have been captured, how many placements are there under rules stated in full, and how much larger is that number than the count with all 32 pieces on the board? Two kings on one file with nothing between them face each other (\emph{bikjang}). Our main count admits such placements; we also treat the outright ban on facing kings, the rule of Chinese chess, as a named modelling convention, the \emph{no-facing convention}, and ask how many placements it removes. Finally, how far does a count of placements exceed what play can produce? This is visible with three pieces. Put king~A low in its palace, king~B high in its palace on the same file, and a chariot of side~A on that file between them, with side~B to move. The chariot screens the kings from each other and gives check to king~B. Under the no-facing convention no legal move within the two-kings-and-chariot endgame leads to this position: the last move of A, by the chariot or by king~A, would have been made with the kings facing or with king~B already in check.
+
+We answer the first two questions with exact integers and the third for this smallest endgame. Static placements with any combination of captures number a 46-digit integer, $3.58$ times the number with no piece captured, and $2.46\%$ of them have facing kings. Under the no-facing convention the legal states of the two-kings-and-chariot endgame fall into two mirror sets, each closed under play and each consisting of the states with one strict order of the kings' files, together with exactly 162 screened-check states of the kind just described.
+
+Park's total and ours count different objects: Park counts positions reachable from the initial position, we count static placements, which include placements that play never produces. The two numbers are therefore not compared as rival values of one quantity. Our capture-free count $N_{32}$ is more than three times Park's total, although Park's sum runs over captured pieces as well, so Park's stages admit fewer placements than the rules of Section~\ref{sec:board}. One visible difference is that Park's first stage places the elephants together with the advisors, king and soldiers, whereas our rules let an elephant stand on any intersection; we have not established stage by stage which restriction accounts for the difference. Park's paper \cite{Par15}, the one prior Janggi count we read in full, gives staged formulas and one total; it states no count by capture signature, no count of facing-king placements and no analysis of a small endgame graph. We have not found these values in \cite{Par15} and make no claim of priority beyond that source.
+
+Section~\ref{sec:board} fixes the board and the placement rules. Section~\ref{sec:signature} counts kings, guards and pawns by capture signature, Section~\ref{sec:full} adds the major pieces, Section~\ref{sec:face} counts facing kings, and Section~\ref{sec:kkr} treats the endgame. Section~\ref{sec:open} states what remains. Every number is printed by one Python program in the ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.25079291}{\nolinkurl{doi:10.5281/zenodo.25079291}}). Appendix~\ref{app:record} gives the program's SHA-256 digest, the command, its expected output and the hand checks a reader can do.
+
+\section{The board, the pieces and the placement rules}\label{sec:board}
+
+The board has $9$ files and $10$ ranks, $90$ intersections in all. We write an intersection as $(f,r)$ with $0\le f\le 8$ and $0\le r\le 9$. The palace $P_A$ of side~A consists of files $3$--$5$ on ranks $0$--$2$; the palace $P_B$ of side~B consists of files $3$--$5$ on ranks $7$--$9$. Each palace has $9$ intersections.
+
+Each side has one king, two guards (Park's advisors), five pawns (Park's soldiers), and two each of chariots, cannons, horses and elephants. We call these last eight pieces per side the \emph{major pieces}; across both sides they form $8$ pairs. Pieces of the same type and side are indistinguishable. The placement rules are:
+\begin{itemize}
+\item each king and each guard stands in its own palace;
+\item a pawn of side~A stands on a rank $3\le r\le 9$, a pawn of side~B on a rank $0\le r\le 6$;
+\item a major piece may stand on any intersection;
+\item no two pieces share an intersection, and both kings are present.
+\end{itemize}
+We do not cite a published Janggi rules text; every count below is exact for the rules as stated here and in Section~\ref{sec:kkr}. A \emph{static configuration} is a placement obeying these rules. It records which piece stands where; it does not record the side to move and need not arise in play. Facing kings are allowed in a static configuration; Section~\ref{sec:face} counts them separately.
+
+\begin{definition}
+The \emph{capture signature} of a configuration is $\sigma=(a_A,s_A,a_B,s_B)$, where $a_A,a_B\in\{0,1,2\}$ are the numbers of guards and $s_A,s_B\in\{0,\dots,5\}$ the numbers of pawns of sides~A and~B on the board; side~A's guards and pawns are listed first. There are $3\cdot 3\cdot 6\cdot 6 = 324$ signatures. We write $|\sigma|=a_A+s_A+a_B+s_B$, and every function of a signature below takes its arguments in this order.
+\end{definition}
+
+\section{Kings, guards and pawns by capture signature}\label{sec:signature}
+
+The rules for kings, guards and pawns cut the board into five disjoint regions, and each rule above allows a union of them (Table~\ref{tab:regions}). A pawn of side~$X$ stands in the enemy palace, in the enemy wing or in the middle.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{l p{3.4cm} c p{4.0cm}}
+\hline
+Region & Intersections & Size & May hold \\
+\hline
+$P_A$ & files 3--5, ranks 0--2 & 9 & king A, guards A, pawns B \\
+$P_B$ & files 3--5, ranks 7--9 & 9 & king B, guards B, pawns A \\
+wing of A & ranks 0--2 outside $P_A$ & 18 & pawns B \\
+wing of B & ranks 7--9 outside $P_B$ & 18 & pawns A \\
+middle & ranks 3--6 & 36 & pawns A and B \\
+\hline
+\end{tabular}
+\caption{The five regions; their sizes add to $90$. Pawns of A may use $36+18+9=63$ intersections, the seven ranks $3$--$9$.}
+\label{tab:regions}
+\end{table}
+
+Write $s_X=p_X+q_X+r_X$ for the numbers of pawns of side~$X$ in the enemy palace, the enemy wing and the middle. For palace capacities $m_A,m_B$ and middle capacity $m$ we define
+\begin{multline*}
+P'(\sigma;m_A,m_B,m)
+=\sum_{\substack{p_A+q_A+r_A=s_A\\ p_B+q_B+r_B=s_B}}
+\binom{m_A}{a_A}\binom{m_A-a_A}{p_B}\binom{m_B}{a_B}\binom{m_B-a_B}{p_A}\\
+\cdot\binom{18}{q_A}\binom{18}{q_B}\binom{m}{r_A}\binom{m-r_A}{r_B}.
+\end{multline*}
+It counts guards and pawns once the kings stand on fixed intersections, with $m_A$ and $m_B$ intersections of $P_A$ and $P_B$ and $m$ of the middle still available. In each palace the king takes one of $9$ intersections, leaving $8$; hence the number of placements of kings, guards and pawns with signature $\sigma$ is
+\[
+P(\sigma)=81\,P'(\sigma;8,8,36).
+\]
+The smallest case shows the shape: with every guard and pawn captured, only the kings remain and $P(0,0,0,0)=9\cdot 9=81$.
+
+To test the formula we compare it with a computation that does not use the regions. A dynamic program visits the $90$ intersections rank by rank and, within a rank, file by file. Its state is the six-tuple of numbers placed so far: kings of A and of B (at most $1$ each), guards of A and of B (at most $2$ each) and pawns of A and of B (at most $5$ each). At each intersection it either leaves it empty or places one piece allowed there, discarding tuples that exceed a bound. At the end, the entry with both kings placed and the counts of $\sigma$ is the number of placements with that signature.
+
+\begin{proposition}[computational]\label{prop:signature}
+For each of the $324$ capture signatures, the five-region formula $P$ and the dynamic program over the $90$ intersections give the same integer, 324/324. With no guard or pawn captured,
+\begin{center}
+$P(2,5,2,5)=$ 1,457,601,002,568,716,544.
+\end{center}
+\end{proposition}
+
+\noindent\emph{How it is checked.} The program evaluates both computations in exact integer arithmetic for the $324$ signatures, compares them, and compares $P(2,5,2,5)$ with the integer above. It prints \texttt{matches=324/324}.
+
+\section{Captures of any kind: the static total}\label{sec:full}
+
+Major pieces have no placement restriction. Once kings, guards and pawns occupy $2+|\sigma|$ intersections, the major pieces see $F=88-|\sigma|$ free ones. Each of the $8$ pairs is absent, present once, or present twice. Placing $m$ distinguishable pieces on $F$ intersections can be done in $F^{\underline m}=F(F-1)\cdots(F-m+1)$ ways, and a pair present twice halves the count. Hence the number of ways to place any selection of major pieces on $F$ free intersections is
+\[
+W(F)=\sum_{m=0}^{16} c_m\,F^{\underline m},\qquad
+\sum_{m=0}^{16}c_m x^m=\Bigl(1+x+\tfrac{x^2}{2}\Bigr)^{8}.
+\]
+The top coefficient is $c_{16}=2^{-8}$, so the term with all sixteen major pieces is $F^{\underline{16}}/2^8$.
+
+\begin{proposition}[computational]\label{prop:full}
+The number of static configurations, summed over the $324$ capture signatures,
+\[
+N_{\mathrm{full}}=\sum_{\sigma} P(\sigma)\,W(88-|\sigma|),
+\]
+is the integer
+\begin{center}\small
+$N_{\mathrm{full}}=$ 2,870,116,040,986,980,773,201,799,732,849,914,138,750,908,392,
+\end{center}
+approximately $2.8701\times 10^{45}$. The number of configurations with no piece captured, $N_{32}=P(2,5,2,5)\cdot 74^{\underline{16}}/2^8$, is the integer
+\begin{center}\small
+$N_{32}=$ 801,267,571,137,601,712,921,706,423,912,057,030,623,232,000,
+\end{center}
+and $N_{\mathrm{full}}/N_{32}=3.581970$ to six decimals.
+\end{proposition}
+
+\noindent\emph{How it is checked.} The program computes the coefficients $c_m$ as exact fractions, confirms that each $W(F)$ used is an integer, and sums the products with the values of $P$ cross-checked in Proposition~\ref{prop:signature}. It compares $N_{32}$ with the integer above. It prints $N_{\mathrm{full}}$ and the ratio; the integer displayed for $N_{\mathrm{full}}$ is the printed value, and the program holds no stored constant to compare it with.
+
+The count does not record the side to move; with it, the number is $2N_{\mathrm{full}}$. The excess over $N_{32}$ comes from configurations with pieces missing: each capture frees an intersection, there are $324$ choices of how many guards and pawns remain, and $3^8$ choices of how many pieces of each major pair remain.
+
+\section{Configurations with facing kings}\label{sec:face}
+
+The two kings \emph{face} each other when they stand on the same file and every intersection between them is empty. Both kings stand in palaces, so this happens only on files $3$, $4$ and $5$.
+
+\begin{example}
+Kings at $(4,1)$ and $(4,8)$ face each other exactly when the six intersections $(4,2),(4,3),\dots,(4,7)$ are empty. One of these lies in $P_A$, one in $P_B$ and four in the middle region.
+\end{example}
+
+In general, let king~A stand at $(f,\rho_A)$ and king~B at $(f,\rho_B)$ with $\rho_A\in\{0,1,2\}$ and $\rho_B\in\{7,8,9\}$. The $d=\rho_B-\rho_A-1$ intersections between them comprise $2-\rho_A$ in $P_A$, $\rho_B-7$ in $P_B$ and $4$ in the middle, and none in a wing. Removing them leaves $8-(2-\rho_A)=6+\rho_A$ intersections of $P_A$ and $15-\rho_B$ of $P_B$ besides the kings, and $32$ in the middle. The count depends on the file $f$ only through these numbers: the placement rules depend only on which region an intersection belongs to, and the removed intersections fall into the regions in the same numbers on each of the three files. Therefore
+\begin{multline*}
+N_{\mathrm{face}}=3\sum_{\rho_A=0}^{2}\ \sum_{\rho_B=7}^{9}\ \sum_{\sigma}
+P'\bigl(\sigma;\,6+\rho_A,\,15-\rho_B,\,32\bigr)\\
+\cdot W\bigl(88-d-|\sigma|\bigr),
+\end{multline*}
+the inner sum running over the $324$ signatures. The capture-free facing count $N_{\mathrm{face},32}$ is the same sum restricted to $\sigma=(2,5,2,5)$, with $W$ replaced by its term with all sixteen major pieces, $(74-d)^{\underline{16}}/2^8$. The count without facing kings is obtained by subtraction, $N_{\mathrm{noface}}=N_{\mathrm{full}}-N_{\mathrm{face}}$, and rests on the same two computations.
+
+\begin{proposition}[computational]\label{prop:face}
+The number of static configurations with facing kings is
+\begin{center}\small
+$N_{\mathrm{face}}=$ 70,714,231,586,104,403,743,658,604,908,785,479,393,211,131,
+\end{center}
+which is $2.4638\%$ of $N_{\mathrm{full}}$. The number of static configurations without facing kings is
+\begin{center}\small
+$N_{\mathrm{noface}}=N_{\mathrm{full}}-N_{\mathrm{face}}=$ 2,799,401,809,400,876,369,458,141,127,941,128,659,357,697,261.
+\end{center}
+Among configurations with no piece captured, the number with facing kings is
+\begin{center}\small
+$N_{\mathrm{face},32}=$ 16,920,328,849,755,149,584,502,257,044,752,571,575,232,000,
+\end{center}
+which is $2.1117\%$ of $N_{32}$.
+\end{proposition}
+
+\noindent\emph{How it is checked.} The program evaluates the displayed sum over the nine pairs $(\rho_A,\rho_B)$ and the $324$ signatures in exact integer arithmetic and prints $N_{\mathrm{face}}$, $N_{\mathrm{noface}}$, $N_{\mathrm{face},32}$ and the two percentages. It also confirms $0<N_{\mathrm{face}}<N_{\mathrm{full}}$ and $N_{32}<N_{\mathrm{noface}}$. These inequalities are consistency checks; the facing count is computed by this one formula. Appendix~\ref{app:record} gives a hand check of the formula's region bookkeeping against the endgame of Section~\ref{sec:kkr}.
+
+Under the no-facing convention, $N_{\mathrm{noface}}$ is the static count. Only facing kings are excluded: a configuration in which a king is attacked by any other enemy piece is still counted. Table~\ref{tab:counts} collects the static counts.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{l p{3.8cm} l p{2.4cm}}
+\hline
+Count & Configurations counted & Value & Share \\
+\hline
+$N_{32}$ & no piece captured & $8.0127\times 10^{44}$ & \\
+$N_{\mathrm{face},32}$ & no piece captured, kings facing & $1.6920\times 10^{43}$ & $2.1117\%$ of $N_{32}$ \\
+$N_{\mathrm{full}}$ & any captures, facing allowed & $2.8701\times 10^{45}$ & \\
+$N_{\mathrm{face}}$ & any captures, kings facing & $7.0714\times 10^{43}$ & $2.4638\%$ of $N_{\mathrm{full}}$ \\
+$N_{\mathrm{noface}}$ & any captures, no-facing convention & $2.7994\times 10^{45}$ & \\
+\hline
+\end{tabular}
+\caption{Static counts rounded to five significant digits; the exact integers are in Propositions~\ref{prop:full} and~\ref{prop:face}.}
+\label{tab:counts}
+\end{table}
+
+\section{Two kings and a chariot: two mirror sets closed under play}\label{sec:kkr}
+
+A static count includes placements that play does not reach. With three pieces this can be measured exactly: king~A, king~B and one chariot of side~A. We adopt the no-facing convention, and no move may leave the mover's own king in check. Captures of the chariot leave this endgame and are omitted, so a king may not step onto the chariot; such captures only remove edges out of the set of three-piece states, so Proposition~\ref{prop:kkr} is unchanged by omitting them. Passing a turn is not modelled; a remark after the proposition shows that allowing it changes nothing below.
+
+\paragraph{States and moves.} The four \emph{palace diagonal lines} are
+\[
+\begin{gathered}
+\{(3,0),(4,1),(5,2)\},\quad \{(5,0),(4,1),(3,2)\},\\
+\{(3,7),(4,8),(5,9)\},\quad \{(5,7),(4,8),(3,9)\}.
+\end{gathered}
+\]
+In each palace, two intersections are \emph{palace neighbours} when they are orthogonally adjacent inside the palace, or when one is the centre and the other a corner. A \emph{state} is a quadruple $(k_A,k_B,c,t)$ with $k_A\in P_A$, $k_B\in P_B$, the chariot at $c\notin\{k_A,k_B\}$, and the side to move $t\in\{A,B\}$. The chariot \emph{attacks} king~B when $c$ and $k_B$ lie on one file or one rank with no king strictly between them, or when both lie on one palace diagonal line and are not its two ends with king~A on its centre. The kings \emph{face} when $k_A$ and $k_B$ lie on one file and $c$ is not strictly between them. A state is \emph{legal} when the kings do not face and, if $t=A$, the chariot does not attack king~B. The moves are:
+\begin{itemize}
+\item $t=A$: king~A moves to a palace neighbour other than $c$; or the chariot moves along a rank, a file or a palace diagonal line through $c$, to any intersection before the first occupied one. The result has $t=B$.
+\item $t=B$: king~B moves to a palace neighbour other than $c$. The result has $t=A$.
+\end{itemize}
+A move is legal when its result is a legal state. This encodes both rules: for side~A, a move is forbidden exactly when it produces facing kings; for side~B, exactly when it produces facing kings or leaves king~B attacked by the chariot. The search runs breadth first on the full set of states, follows every legal move, and uses no symmetry reduction.
+
+The static count is easy to see by hand: $9\cdot 9$ king placements times $88$ chariot intersections gives 7,128. The kings share a file in $27$ of the $81$ king placements, and for each such pair the chariot breaks the facing only from one of the $d$ intersections between them. Summing $d$ over the nine pairs on one file gives $54$, so $3\cdot 54=162$ placements have the chariot screening two kings on a file, and $27\cdot 88-162=2{,}214$ placements have facing kings. In each of the $162$ screened placements the chariot attacks king~B, so only the state with B to move is legal.
+
+\begin{proposition}[computational]\label{prop:kkr}
+In this endgame there are 7,128 static configurations, of which 4,914 have non-facing kings, and 8,676 legal states. Breadth-first search from the states with A to move, king~A at $(4,1)$, the chariot at $(0,0)$ and king~B at $(3,8)$ or at $(5,8)$ reaches two disjoint sets of 4,257 states each, mirror images of each other. Each set contains every legal successor of each of its states, and in neither set does a king cross the other king's file. The remaining $162$ legal states have B to move, with both kings and the chariot on one file and the chariot between the kings, and none of them has a legal predecessor within this endgame.
+\end{proposition}
+
+\noindent\emph{How it is checked.} The run confirms that the static count is 7,128, that both seeds are legal states, that the two visited sets are disjoint with 4,257 states each, that each of the $162$ legal states outside them has B to move with king~A, the chariot and king~B on one file in that order of ranks, and that $4{,}257+4{,}257+162=8{,}676$ is the number of legal states. It prints the non-facing count 4,914, which equals $7{,}128-2{,}214$ from the hand count above. The remaining statements follow from these facts.
+
+\emph{Closed under play.} Breadth-first search adds every legal successor of every state it visits, so each searched set contains all legal successors of its states. We make no claim that every state of a set can reach every other.
+
+\emph{No predecessor.} Each of the $162$ states has B to move, so a predecessor would be a legal state with A to move. Every legal state with A to move lies in one of the two searched sets, and those sets are closed under legal moves, so a legal predecessor would place the state itself in a searched set.
+
+\emph{File order.} By the hand count above there are exactly $162$ legal states in which the kings share a file, all with B to move; the $162$ states outside the searched sets have this form, so they are exactly these. Hence in every state of the searched sets the kings stand on different files. A king changes file by at most one per move, so along any path inside a searched set the strict order of the two kings' files never changes. The seeds have $\mathrm{file}(K_B)<\mathrm{file}(K_A)$ and $\mathrm{file}(K_A)<\mathrm{file}(K_B)$ respectively; since the two sets and the $162$ states exhaust the legal states, each searched set is exactly the set of legal states with its file order.
+
+\emph{Mirror.} The reflection $f\mapsto 8-f$ maps each palace onto itself, exchanges its two diagonal lines and preserves files and ranks as lines, so it maps legal states to legal states and moves to moves. It exchanges the two file orders, and therefore maps one searched set bijectively onto the other.
+
+\emph{Passing.} A pass leaves the configuration unchanged. A pass into one of the $162$ states would start from the same configuration with A to move, in which king~B is attacked, which is not a legal state; and a pass keeps the file order. So allowing passes neither reaches the $162$ states nor joins the two sets.
+
+The two sets are not separated as components of the whole legal-state graph: a screened state can lead into both. With king~A on file~$4$, the chariot at $(4,7)$ and king~B at $(4,8)$, king~B may step to $(3,8)$ or to $(5,8)$, entering the two sets. The precise statement is the one proved above: once the kings stand on different files, their strict file order is invariant under play in this endgame.
+
+\begin{example}\label{ex:capture}
+The screened state with kings at $(4,1)$, $(4,8)$ and the chariot at $(4,4)$ has a legal predecessor once a fourth piece is present. Put king~A at $(4,1)$, king~B at $(4,8)$, a pawn of side~B at $(4,4)$ (allowed, since B's pawns stand on ranks $0$--$6$) and A's chariot at $(0,4)$, with A to move. The pawn screens the kings, and the chariot does not attack king~B. The chariot captures the pawn on $(4,4)$, and the result is the screened state with B to move. We do not claim that this four-piece position is reachable from the initial position, and the example concerns this one state only.
+\end{example}
+
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item \emph{Reachable positions under stated rules.} $N_{\mathrm{full}}$ and $N_{\mathrm{noface}}$ still count placements in which a king is in check by a piece other than the enemy king, and placements that may not arise from the initial position. Section~\ref{sec:kkr} measures how far a placement count exceeds the states reachable inside a closed three-piece endgame; it does not exhibit positions unreachable from the initial position. An exact count of positions reachable from the initial position, with the treatment of facing kings and the placement rules stated as in Section~\ref{sec:board}, remains open.
+\item \emph{Park's placement rules.} The integer printed at the end of Section~III of \cite{Par15} is
+\begin{center}\small
+$M_{\mathrm{Park}}=$ 235,103,954,659,801,304,018,684,123,148,785,542,989,018,468,
+\end{center}
+less than a third of $N_{32}$, although Park's sum $s(0),\dots,s(16)$ includes captured pieces. Park's stages therefore admit fewer placements than Section~\ref{sec:board}. Which stage does so is unresolved; the first stage, where the elephants are placed together with the advisors, king and soldiers, is the evident place to look. Listing Park's restrictions stage by stage against Section~\ref{sec:board} would say exactly which placement set $M_{\mathrm{Park}}$ counts and allow a direct comparison with the counts here.
+\end{enumerate}
+
+\paragraph*{Acknowledgements.}
+We thank Donghwi Park for printing in \cite{Par15} the staged formulas together with the complete 45-digit integer; a count given in full, with its construction, is what let us ask which placements a Janggi count contains.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{HUR02}
+\bibitem[All94]{All94}
+L.~V. Allis, \emph{Searching for Solutions in Games and Artificial Intelligence}, PhD thesis, University of Limburg, Maastricht, 1994. Cited for page~158 as in \cite{Par15}. \url{https://project.dke.maastrichtuniversity.nl/games/files/phd/SearchingForSolutions.pdf}
+
+\bibitem[HUR02]{HUR02}
+H.~J. van den Herik, J.~W.~H.~M. Uiterwijk and J.~van Rijswijck, \emph{Games solved: now and in the future}, Artificial Intelligence \textbf{134} (2002), 277--311. \href{https://doi.org/10.1016/S0004-3702(01)00152-7}{doi:10.1016/S0004-3702(01)00152-7}. Cited as in \cite{Par15}.
+
+\bibitem[Par15]{Par15}
+D.~Park, \emph{Space-state complexity of Korean chess and Chinese chess}, arXiv preprint, version~1, 23 July 2015, \href{https://arxiv.org/abs/1507.06401}{arXiv:1507.06401}.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\paragraph{Files.} The ZIP attached to this paper's Zenodo record contains twelve files, and \nolinkurl{SHA256SUMS} at its top directory lists one SHA-256 digest for each of them.
+\begin{itemize}
+\item \nolinkurl{verification/verify_janggi_exact_complexity.py}, 18,325 bytes, the program that computes every number in the paper; its digest is \nolinkurl{990842bd297e1d221b8e7952fe66a03acc4ca8630aab51dfc5c715bf173b8e58}.
+\item \nolinkurl{witnesses/RUN_verify_janggi_exact_complexity.log}, 974 bytes, the output of a run of that program; its digest is \nolinkurl{283fbc002908c76e8bf36f3a06998f0dd1f6afc3bf655fa8b94a8a6eff46c83e}.
+\item four further files that record how the result was produced and checked: the manuscript source \nolinkurl{paper/main.tex}, the run record \nolinkurl{RUN_RECORD.md}, and the original computation report \nolinkurl{raw/INFORMATICA_JANGGI_EXACT_COMPLEXITY_REPORT.md} with its checksum list \nolinkurl{raw/SHA256SUMS}.
+\end{itemize}
+The two printed digests were measured on the program and the log replayed for this paper, so a reader who obtains any copy of the archive can tell whether it is the one these numbers come from. From the top directory of the unpacked ZIP, the files are checked against the list with
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+
+\paragraph{Replay.} The program uses only the Python standard library (Python 3.9 or later), with integers and exact fractions and no floating-point arithmetic; a run takes well under a second. From the top directory of the unpacked ZIP:
+\begin{verbatim}
+cd verification
+python3 -I -B -O verify_janggi_exact_complexity.py
+\end{verbatim}
+On success it ends with the line
+\begin{verbatim}
+JANGGI_EXACT_COMPLEXITY_PASS positive_control=7/7 negative_control=3/3
+\end{verbatim}
+If a comparison fails, the program prints it and exits with status~$1$. The comparisons are explicit tests, not \texttt{assert} statements, so the \texttt{-O} flag does not remove them. The counter \texttt{positive\_control} counts seven groups of tests: two for Propositions~\ref{prop:signature} and~\ref{prop:full} (agreement on the $324$ signatures and the stated $P(2,5,2,5)$; the polynomial, the integrality of $W$, the stated $N_{32}$ and $N_{\mathrm{full}}>N_{32}$), two for Proposition~\ref{prop:face} ($0<N_{\mathrm{face}}<N_{\mathrm{full}}$ and $N_{32}<N_{\mathrm{noface}}$), one for the arithmetic on $M_{\mathrm{Park}}$ listed below, and two for Proposition~\ref{prop:kkr}. The counter \texttt{negative\_control} counts three further assertions: $N_{32}<N_{\mathrm{noface}}<N_{\mathrm{full}}$, $M_{\mathrm{Park}}\bmod P(2,5,2,5)\neq 0$, and that the $162$ states lie outside the two searched sets, which are disjoint. These three are consistency checks on statements already tested in the positive groups; the run contains no deliberately perturbed input that the program must reject. The program does not compare $N_{\mathrm{full}}$, $N_{\mathrm{face}}$, $N_{\mathrm{noface}}$, $N_{\mathrm{face},32}$ or the endgame non-facing count with stored constants; the integers in Propositions~\ref{prop:full}--\ref{prop:kkr} are its printed values.
+
+The program prints integers without separators. The following excerpt lists the values it prints, in the form \texttt{name = value} rather than verbatim:
+{\footnotesize
+\begin{verbatim}
+matches            = 324/324
+P(2,5,2,5)         = 1457601002568716544
+N_32               = 801267571137601712921706423912057030623232000
+N_full             = 2870116040986980773201799732849914138750908392
+N_full/N_32        = 3.581970
+N_face             = 70714231586104403743658604908785479393211131
+N_face/N_full      = 2.4638%
+N_noface           = 2799401809400876369458141127941128659357697261
+N_face_32          = 16920328849755149584502257044752571575232000
+N_face_32/N_32     = 2.1117%
+KKR static         = 7128
+KKR non-facing     = 4914
+KKR legal states   = 8676 = 4257 + 4257 + 162
+\end{verbatim}
+}
+
+\paragraph{What the run establishes.}
+\begin{itemize}
+\item Proposition~\ref{prop:signature}: the region formula and the intersection-by-intersection dynamic program, two separately written computations, agree on the $324$ signatures, and $P(2,5,2,5)$ equals the stated integer 1,457,601,002,568,716,544.
+\item Proposition~\ref{prop:full}: $(1+x+x^2/2)^8$ has degree $16$ and top coefficient $2^{-8}$; each $W(F)$ used is an integer; $N_{32}$ equals the stated integer; $N_{\mathrm{full}}$ and the ratio are printed.
+\item Proposition~\ref{prop:face}: $N_{\mathrm{face}}$ and $N_{\mathrm{face},32}$ are computed by the sum of Section~\ref{sec:face}, $N_{\mathrm{noface}}$ by subtraction; the values and percentages are printed with the two inequalities.
+\item Proposition~\ref{prop:kkr}: the assertions listed after the proposition. The closure, predecessor, file-order, mirror and passing statements follow from them by the arguments in Section~\ref{sec:kkr}.
+\end{itemize}
+
+\paragraph{Hand checks.} Several printed values have a second computation a reader can do by hand.
+\begin{itemize}
+\item Endgame counts: $81\cdot 88=7{,}128$ static configurations; $27\cdot 88-162=2{,}214$ with facing kings, so $7{,}128-2{,}214=4{,}914$ non-facing, as printed. Every non-facing configuration gives a legal state with B to move, and one with A to move unless the chariot attacks king~B; the printed $8{,}676=2\cdot 4{,}914-1{,}152$ therefore says that the chariot attacks king~B in 1,152 non-facing configurations. This last number is not computed separately.
+\item Region bookkeeping of the facing sum: specialising the sum of Section~\ref{sec:face} to $\sigma=(0,0,0,0)$, where $P'=1$, and to one fixed major piece on the $88-d$ free intersections gives $3\sum_{\rho_A,\rho_B}(88-d)=3\,(9\cdot 88-54)=2{,}214$, the number of facing placements of two kings and one chariot counted directly above.
+\item $N_{32}=P(2,5,2,5)\cdot 74^{\underline{16}}/2^8$ can be recomputed from the value of Proposition~\ref{prop:signature} with any exact-integer tool; the program computes it the same way, so this checks the arithmetic, not the formula.
+\end{itemize}
+
+\paragraph{Computations without an independent check.} Proposition~\ref{prop:signature} rests on two separately written computations inside the program. The totals $N_{\mathrm{full}}$ and $N_{\mathrm{face}}$, and the two sets of 4,257 states in Proposition~\ref{prop:kkr}, are computed once, by this program; what is missing for them is a second computation, for instance a dynamic program over the intersections that imposes the facing condition directly, or a separately written move generator for the endgame. The program also computes $M_{\mathrm{Park}}\bmod P(2,5,2,5)=$ 1,439,861,521,686,080,868 and $\gcd\bigl(M_{\mathrm{Park}},P(2,5,2,5)\bigr)=108$, with $M_{\mathrm{Park}}$ entered digit for digit as printed at the end of Section~III of \cite{Par15}. These values would bear on Park's total only if it were $P(2,5,2,5)$ times an integer; that product form has not been established from Park's construction, and Park counts reachable positions rather than static placements, so no statement of this paper rests on them.
+
+\paragraph{Sources.} The prior-work statements rest on the full text of \cite{Par15}. The works \cite{All94,HUR02} are cited as Park cites them and were not read for this paper.
+
+\end{document}

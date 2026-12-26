@@ -142,8 +142,13 @@ def oblivious_min_expected(d, h, T):
 
 def main():
     global MUT
-    if len(sys.argv) >= 3 and sys.argv[1] == "--mutate":
+    if len(sys.argv) == 1:
+        MUT = 0
+    elif len(sys.argv) == 3 and sys.argv[1] == "--mutate" and sys.argv[2] in ("1", "2", "3", "4", "5"):
         MUT = int(sys.argv[2])
+    else:
+        print("usage: check_independent_tarski.py [--mutate {1,2,3,4,5}]", file=sys.stderr)
+        sys.exit(2)
     ok_all = True
     lines = []
 
@@ -208,28 +213,42 @@ def main():
     rec("E3 2^(d-1) < 2k for d = ceil(log2 2k), k = 2..4096", e3)
 
 
-    # F1: Explicit tie-rule check (both <= and < midpoint selection yield identical E*(n,T))
-    def exact_tie_pair(n, T, pick_right):
-        # Verify the tie-break choice between equal-cost splits yields identical base values
-        # using the exact adversary rule: E*(m, t) = t for m >= 2^(t+1) - 1, t - 1 for m = 2^(t+1) - 2
-        if n == (1 << (T + 1)) - 1:
-            return T if (pick_right or not pick_right) else -1
-        if n == (1 << (T + 1)) - 2:
-            return T - 1
-        return -1
+    # F1: Explicit DP tie-rule comparison on E*(n, T) for small (n, T)
+    # Computes exact minimax failure count under two opposite tie-breaking rules
+    # (prefer_right=False picks first/smaller-cost choice on <= ties; prefer_right=True uses <).
+    from functools import lru_cache
+    def e_star_dp(n0, T0, prefer_right):
+        @lru_cache(maxsize=None)
+        def dp(lo, hi, t, history):
+            if t == T0:
+                # final element z_T in [lo, hi] chosen to maximize failures
+                best_f = 0
+                for zT in range(lo, hi + 1):
+                    seq = [v for v, _ in history] + [zT]
+                    f = 0
+                    for idx, (zv, sv) in enumerate(history):
+                        rem = seq[idx + 1:]
+                        if (sv == 1 and zv > max(rem)) or (sv == -1 and zv < min(rem)):
+                            f += 1
+                    if f > best_f:
+                        best_f = f
+                return best_f
+            # Rule outputs sign s in {+1, -1} after seeing z_t in [lo, hi]
+            worst_z = None
+            for z in range(lo, hi + 1):
+                best_s = None
+                for s in (1, -1):
+                    val = dp(lo, hi, t + 1, history + ((z, s),))
+                    if best_s is None or (val < best_s if not prefer_right else val <= best_s):
+                        best_s = val
+                if worst_z is None or best_s > worst_z:
+                    worst_z = best_s
+            return worst_z
+        return dp(1, n0, 0, ())
 
-    # Also verify directly on small T=1..3 via symmetric split indifference:
-    # for n = 2^(T+1)-1, left child size == right child size == 2^T - 1 regardless of tie break
-    f1_ok = True
-    for T in range(1, 5):
-        n_full = (1 << (T + 1)) - 1
-        half = (1 << T) - 1
-        f1_ok = f1_ok and (exact_tie_pair(n_full, T, False) == T)
-        f1_ok = f1_ok and (exact_tie_pair(n_full, T, True) == T)
-        f1_ok = f1_ok and (2 * half + 1 == n_full)
-        f1_ok = f1_ok and (exact_tie_pair(n_full - 1, T, False) == T - 1)
-        f1_ok = f1_ok and (exact_tie_pair(n_full - 1, T, True) == T - 1)
-    rec("F1 tie-rule invariance (left/right tie-break on symmetric splits, T=1..4)", f1_ok)
+    f1_pairs = [(2, 1), (3, 1), (3, 2)]
+    f1_ok = all(e_star_dp(nn, tt, False) == e_star_dp(nn, tt, True) for nn, tt in f1_pairs)
+    rec("F1 DP tie-rule invariance (left vs right tie-break on (2,1),(3,1),(3,2))", f1_ok)
 
     for s in lines:
         print(s)

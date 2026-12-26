@@ -1,0 +1,39 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\title{A field-and-counter uniqueness contract for AES-GCM IV allocation}
+\author{Henry Chan Jung\\B2AGI \(\cdot\) TRANSOPERABILITY\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.0 \(\cdot\) 9 December 2026}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24975667}{\nolinkurl{doi:10.5281/zenodo.24975667}}\end{center}
+\begin{abstract}
+An injectivity proof and small exact replay for fixed-field and counter-field IV allocation. Disjoint counter leases prevent reuse across crashes under explicit durable-state and device-identity assumptions.
+\end{abstract}
+
+\section{Construction and invariant}
+NIST SP~800-38D, Section~8.2.1, distinguishes a fixed field and an invocation field in the deterministic IV construction~\cite{primary}. For an illustrative 96-bit instance, allocate 32 bits to a fixed namespace $d$ and 64 bits to a local counter $c$. Encode in big-endian order as $\operatorname{IV}(d,c)=2^{64}d+c$. Each namespace is allocated to at most one issuer per key. Each issuer reserves disjoint half-open counter intervals in a single linearizable store whose committed high-water marks survive restarts. The issuer releases values only after the reservation commits, emits an interval member at most once, and abandons unused interval members after a crash. Exhaustion halts allocation. The store and namespace registry must prevent rollback or state cloning under the same key.
+
+\section{Proof}
+If two encodings agree, reduction modulo $2^{64}$ yields equal counters; division by $2^{64}$ yields equal namespaces. Equal namespaces refer to the same allocation stream for a key. Atomic forward-only reservations make its intervals disjoint. Within an interval, each value is emitted at most once; a restarted process resumes only with a fresh reservation. Therefore equality can occur only for an identical issuance. A reservation that is lost before use only creates a gap.
+
+\section{Replay and limits}
+The checker exhausts a small encoding and tests partial consumption, restarts and exhaustion across the stated small lease widths and partial-consumption schedules. A deliberately overlapping lease is rejected by the checker. The replay checks allocation arithmetic and a serial schedule model. Deployments still need a durable storage protocol, a correctly bound key and namespace registry, and all applicable GCM usage limits.
+
+\section*{Reproduction}
+Unpack the attached archive. Run the following commands from its root:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verify.py
+\end{verbatim}
+Python 3.9 or later is required.
+\paragraph*{Acknowledgements.} We thank Morris Dworkin, whose NIST SP 800-38D separates the fixed field from the invocation field in the deterministic IV construction of Section 8.2.1; the allocation contract here is one concrete reading of that construction.
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+\begin{thebibliography}{9}
+\bibitem{primary} M. Dworkin, Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC, NIST SP 800-38D, 2007, Sec. 8.2.1. \href{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf}{Source}.
+\end{thebibliography}
+\end{document}

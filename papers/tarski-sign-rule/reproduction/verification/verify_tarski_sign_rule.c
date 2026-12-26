@@ -462,8 +462,14 @@ static int run_all(int neg_mode) {
 
 int main(int argc, char **argv) {
     int neg = 0;
-    if (argc >= 3 && strcmp(argv[1], "--negative") == 0) {
+    if (argc == 1) {
+        neg = 0;
+    } else if (argc == 3 && strcmp(argv[1], "--negative") == 0 &&
+               (strcmp(argv[2], "1") == 0 || strcmp(argv[2], "2") == 0 || strcmp(argv[2], "3") == 0)) {
         neg = atoi(argv[2]);
+    } else {
+        fprintf(stderr, "usage: verify_tarski_sign_rule [--negative {1,2,3}]\n");
+        return 2;
     }
     return run_all(neg);
 }

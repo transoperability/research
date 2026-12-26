@@ -1,27 +1,46 @@
-# Six-point homometry classes in cyclic groups through order $28$
+# Six-point homometry classes in cyclic groups through order 28
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24706053](https://doi.org/10.5281/zenodo.24706053) · [Zenodo record](https://zenodo.org/records/24706053)
+[Version DOI: 10.5281/zenodo.24975793](https://doi.org/10.5281/zenodo.24975793) · [All versions: 10.5281/zenodo.24706052](https://doi.org/10.5281/zenodo.24706052) · [Zenodo record](https://zenodo.org/records/24975793) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** homometry, cyclic groups, interval vectors, Fourier powers, unit stabilizers, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Jedrzejewski and Johnson tabulate six-point homometry classes modulo rotation and reflection through cyclic order 24 [JJ13, § 3, pp. 4–5 of the preprint].
+Jedrzejewski and Johnson tabulate six-point homometry classes modulo rotation and reflection through cyclic order 24. The census through order 28 gives no nontrivial classes at orders 6 through 11, 15 complement pairs at order 12, and 1,393 non-complementary classes at orders 13 through 28. Grouping one representative per dihedral orbit by its integer interval vector gives the census. A standalone recount checks the totals and multiplicities, and the archive checker verifies exact interval-vector equality within every stored class. The census recovers the tabulated totals and splits the 275 classes at order 24 into 270 pairs and five classes of size four. The unit stabilizer acts intransitively on a majority of the non-complementary classes, with 100% intransitivity at ten orders. None of the five classes of size four contains a direct sum of a two-point set and a three-point set. A compact arithmetic parameterization at orders 29 and higher, with formulas for the stabilizer orbits, remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_physica-homometric-k6.pdf](Jung_2026_physica-homometric-k6.pdf) | 114,223 | `md5:fde5b3b4b9506060d712a99131902248` | [Zenodo](https://zenodo.org/records/24975793/files/Jung_2026_physica-homometric-k6.pdf?download=1) |
+| physica-homometric-k6-1.0.1.zip | 146,587 | `md5:d12c7fbcb1337fe3a7ec8691be02cf3b` | [Zenodo](https://zenodo.org/records/24975793/files/physica-homometric-k6-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_physica-homometric-k6.pdf](https://zenodo.org/records/24706053/files/Jung_2026_physica-homometric-k6.pdf?download=1) | 111710 | `23ff1faad8550e901f48317df8ce87d5a8a4f85ec5154c2086a617b999c72a5f` |
-| [physica-homometric-k6-1.0.0.zip](https://zenodo.org/records/24706053/files/physica-homometric-k6-1.0.0.zip?download=1) | 143983 | `9fcd9995c10a03a14af37b1207ae44403500036b36e1d97e9d83736d73333556` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #QuantumInformation #QuantumPhysics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24975793](https://doi.org/10.5281/zenodo.24975793) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24706053](https://doi.org/10.5281/zenodo.24706053) |
+
+## Cite
+
+```bibtex
+@misc{jung24706052,
+  author = {Jung, Henry Chan},
+  title = {Six-point homometry classes in cyclic groups through order 28},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24975793}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

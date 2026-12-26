@@ -2,7 +2,7 @@
 """
 Exact integer verifier for:
   "Uniqueness, Grid Capacity, and Balanced Root Words for Halving-Pseudoline
-   Substitution Constructions"
+   Substitution Constructions" (Version 1.0.1)
 
 Reference framework:
   A. F. Holmsen and D. Lee, "A polynomial lower bound for halving pseudolines",
@@ -335,28 +335,43 @@ def run_verification(negative_mode=False):
     h_state = [14695981039346656037]
     S = "0101" + "101" + ("1001" * 3) + "101" + "1010"
 
-    # 1. Exhaustive search in narrower box and full Lemma 3.2(ii) box
-    pairs = ((2, 1), (2, 3), (2, 5), (2, 7), (4, 1), (4, 3), (4, 5))
+    # 1. Exhaustive search over all 9 pairs (a even >= 2, b odd >= 1, C = 2a + b <= 13)
+    pairs = (
+        (2, 1),
+        (2, 3),
+        (2, 5),
+        (2, 7),
+        (2, 9),
+        (4, 1),
+        (4, 3),
+        (4, 5),
+        (6, 1),
+    )
     expected_full_counts = {
         (2, 1): 0,
         (2, 3): 5,
         (2, 5): 14,
         (2, 7): 40,
+        (2, 9): 117,
         (4, 1): 0,
         (4, 3): 20,
         (4, 5): 227,
+        (6, 1): 0,
     }
     narrow_nodes_lt13 = 0
+    narrow_nodes_c13 = 0
     narrow_c13_sols = []
-    narrow_c13_nodes = 0
+    full_total = 0
     full_k1_all_i2_free = True
     full_k2_survivors = {}
 
     for a, b in pairs:
+        C = 2 * a + b
         s_nar, n_nar = search_segment_words(a, b, False)
-        if (a, b) == (4, 5):
-            narrow_c13_sols = s_nar
-            narrow_c13_nodes = n_nar
+        if C == 13:
+            narrow_nodes_c13 += n_nar
+            for w in s_nar:
+                narrow_c13_sols.append(((a, b), w))
         else:
             if len(s_nar) != 0:
                 fail("Unexpected narrower-box word for C < 13")
@@ -365,6 +380,7 @@ def run_verification(negative_mode=False):
         s_full, _ = search_segment_words(a, b, True)
         if len(s_full) != expected_full_counts[(a, b)]:
             fail("Full-box count mismatch for (%d,%d)" % (a, b))
+        full_total += len(s_full)
         surv = []
         for w in s_full:
             h1, _, _ = first_i2_violation(w)
@@ -376,20 +392,31 @@ def run_verification(negative_mode=False):
         full_k2_survivors[(a, b)] = surv
 
     expected_c13_count = 2 if negative_mode else 1
-    if len(narrow_c13_sols) != expected_c13_count or narrow_c13_sols[0] != S:
+    if len(narrow_c13_sols) != expected_c13_count or narrow_c13_sols[0] != ((4, 5), S):
         fail("Narrower-box C=13 uniqueness failed", code=2 if negative_mode else 1)
+    if full_total != 423:
+        fail("Full-box total mismatch: expected 423")
     if not full_k1_all_i2_free:
         fail("Full-box k=1 I2-freeness failed")
-    for pair in pairs[:-1]:
-        if len(full_k2_survivors[pair]) != 0:
-            fail("Unexpected k=2 survivor for C < 13")
-    if full_k2_survivors[(4, 5)] != [S]:
-        fail("Full-box k=2 uniqueness of S at (4,5) failed")
+    for a, b in pairs:
+        if (a, b) == (4, 5):
+            if full_k2_survivors[(a, b)] != [S]:
+                fail("Full-box k=2 uniqueness of S at (4,5) failed")
+        else:
+            if len(full_k2_survivors[(a, b)]) != 0:
+                fail("Unexpected k=2 survivor at (%d,%d)" % (a, b))
 
     emit(
         h_state,
-        "CHECK1_UNIQUENESS narrow_lt13_nodes=%d narrow_c13_sols=%d narrow_c13_nodes=%d full_c13_cand=%d full_c13_k2_surv=%d status=PASS"
-        % (narrow_nodes_lt13, len(narrow_c13_sols), narrow_c13_nodes, expected_full_counts[(4, 5)], len(full_k2_survivors[(4, 5)])),
+        "CHECK1_UNIQUENESS pairs=%d narrow_lt13_nodes=%d narrow_c13_nodes=%d narrow_c13_sols=%d full_total=%d full_c13_k2_surv=%d status=PASS"
+        % (
+            len(pairs),
+            narrow_nodes_lt13,
+            narrow_nodes_c13,
+            len(narrow_c13_sols),
+            full_total,
+            len(full_k2_survivors[(4, 5)]),
+        ),
     )
 
     # 2. Direct B_1, B_2, table (3.2), visit table, and shorter-template k=2 failures

@@ -1,0 +1,276 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[proposition]{Example}
+
+\title{Single-line swing transients and a five-node nodal Braess cascade}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 2 December 2026)}
+\hypersetup{pdfkeywords={swing equation, cascading failures, nodal Braess paradox, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24982937}{\nolinkurl{doi:10.5281/zenodo.24982937}}\end{center}
+
+\begin{abstract}
+For the single-line power step of \(0.93\) in Brandner et al.~\cite[Eq.~(10) and Figs.~1e--f]{brandner}, at inertia \(10\) and damping \(0.1\), the nonlinear trajectory gives a sampled peak load of \(2.000000\). Their linear formula gives \(1.575889\), a deficit of \(21.2\%\). The undamped potential gives a saddle-escape threshold of \(0.724611354\), and the linear step response gives the peak frequency at and beyond critical damping and an inertia cutoff for line overload. Brandner et al.~\cite[Fig.~3]{brandner} illustrated the nodal Braess effect within a \(100\)-node network. On the five-node test network, fixed-step fourth-order Runge--Kutta runs with relays checked at step boundaries give \(2\), \(8\), and \(3\) secondary trips over \(40\) seconds at frequency tolerances of \(0.02\), \(0.04\), and \(0.50\) Hz. The counts agree at steps of \(0.002\) and \(0.001\) seconds. The dependence of expected cascade size on frequency tolerance in grids with voltage and reactive-power dynamics remains open.
+\end{abstract}
+
+\section{Frequency tolerance and line overload}
+
+Large blackouts are rarely single failures. They are cascades, in which one tripped line or generating unit shifts power flows and swings onto the rest of the grid. Nubius Brandner, Frank Hellmann, Hans W\"urfel, J\"urgen Kurths, Anton Plietzsch and Anna B\"uttner built a model in which node and line protection act inside the oscillator dynamics of grid synchronization \cite{brandner}. They found two effects that run against intuition. High inertia can enlarge cascades unless damping is adjusted with it. Making each node more tolerant of frequency excursions can also enlarge them, a nodal form of Braess's paradox, in which strengthening a part weakens the whole.
+
+Brandner et al.~\cite[\S II.3 and Figs.~2--3]{brandner} showed that widening frequency tolerances can increase the mean number of failures in a power grid with coupled nodal and line protection. Figure~2 gives this behavior for an ensemble of \(32\) Watts--Strogatz networks with \(100\) nodes and \(200\) lines each, and for the RTS-GMLC test system with \(73\) nodes and \(108\) lines. In their Fig.~3, a grid-forming unit trips early under the narrow tolerance. The resulting phase excursion is smaller, and three nearby lines stay in service. Table~\ref{tab:counts} shows the same mechanism on a specified five-node graph. With the narrowest tolerance, two units trip and all five surviving lines stay in service.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{c|rrr}
+Tolerance (Hz) & Nodal trips & Additional line trips & Total\\
+\hline
+\(0.02\) & 2 & 0 & 2\\
+\(0.04\) & 5 & 3 & 8\\
+\(0.50\) & 0 & 3 & 3
+\end{tabular}
+\caption{Trips over \(40\) seconds on the five-node network after opening line \((2,3)\). The two integration steps give the same counts.}
+\label{tab:counts}
+\end{table}
+
+Bergen and Hill retain the network topology and frequency-dependent loads in their structure-preserving model~\cite{bergen}. Sch\"afer et al.\ show how transient overloads propagate a cascade after a line outage~\cite{schaefer}. In the oscillator networks of Witthaut and Timme, adding a line can impair synchronization~\cite{witthaut}. In the nodal effect of Brandner et al., the pre-fault graph and initiating outage are held fixed as the frequency tolerance varies.
+
+Brandner et al.\ give the underdamped load and frequency peaks in Eqs.~(10)--(11) and compare fixed \(D/I\) with fixed \(D^2/I\) in \S II.2.2 and Supplementary Fig.~4. They find that both scalings suppress inertia-induced overloads in their simulations, with fixed \(D/I\) giving fewer failures. We use their \(0.93\) step to quantify the discrepancy between the linear and nonlinear peak loads, and their linear model to identify the critical and overdamped frequency peaks and the inertia at which the line rating is reached. The five-node graph gives a deterministic instance of their nodal effect.
+
+For their \(0.93\) step the linear estimate of the peak load is \(1.575889\), while the nonlinear trajectory reaches the full load \(2\), a shortfall of \(21.2\%\). On five nodes the tolerances \(0.02\), \(0.04\) and \(0.50\) Hz give \(2\), \(8\) and \(3\) trips. Section~2 treats the saddle barrier and the \(0.93\) step, Section~3 the frequency peak at and beyond critical damping, Section~4 the inertia at which a line reaches its rating, Section~5 the five-node network, and Section~6 the questions that remain.
+
+In the June 2026 version of Brandner et al., the single-line analysis in \S\S II.2 and IV.5 does not give the conservative barrier value, the critical and overdamped peak formula, or the explicit cutoff in inertia derived here. Their Fig.~3 and Supplementary Figs.~6--8 give larger-network examples and ensemble curves, with no instance of the five-node graph and trip counts in Table~\ref{tab:counts}. Appendix~\ref{sec:verification} gives the checks and the scope of the source coverage.
+
+\section{The saddle barrier for a step from rest}
+
+Consider a swing node connected by a unit-coupling line to a slack node whose phase is fixed at zero. Let \(t\) be time, \(\theta\) the relative phase, \(I>0\) the inertia, \(D\geq 0\) the damping, and \(P=\Delta P>0\) the step in power injection. A dot denotes differentiation with respect to \(t\). With the line kept in service, the swing equation and the apparent load magnitude \(\lvert S(\theta)\rvert\) are
+\begin{equation}
+ I\ddot\theta+D\dot\theta+\sin\theta=P,\qquad
+ \theta(0)=\dot\theta(0)=0,\qquad
+ \lvert S(\theta)\rvert=2\lvert\sin(\theta/2)\rvert .
+ \label{eq:swing}
+\end{equation}
+These are the unit-coupling forms of the swing equation and line load used by Brandner et al.~\cite[Eqs.~(2) and (5), \S IV.5]{brandner}.
+
+For \(0<P<1\), the saddle to the right of the stable equilibrium separates bounded oscillation in the initial well from forward escape in the undamped equation. The conservative rest energy lies below the saddle at \(P=0.50\) and above it at \(P=0.93\). The threshold \(P_{\mathrm{crit}}\) is the step at which those energies agree.
+
+\begin{proof}[Proof sketch]
+At \(D=0\), the conserved energy is \(I\dot\theta^2/2+V(\theta)\), where
+\[
+ V(\theta)=1-\cos\theta-P\theta .
+\]
+The initial energy is zero. The saddle is at \(\theta_u=\pi-\arcsin P\). Khan, Shahzad and Shwehdi apply the equal-area criterion to mechanical input steps \cite{khan-shwehdi}. For the step from zero here, the accelerating and decelerating contributions of \(P-\sin\theta\) between \(0\) and \(\theta_u\) cancel at the threshold. Evaluating the potential there gives
+\begin{equation}
+ 1+\sqrt{1-P_{\mathrm{crit}}^2}
+ -P_{\mathrm{crit}}\bigl(\pi-\arcsin P_{\mathrm{crit}}\bigr)=0 .
+ \label{eq:barrier}
+\end{equation}
+The left-hand side decreases strictly with $P$, with derivative $-(\pi-\arcsin P)$, and takes opposite signs at $0$ and $1$. Its unique root is \(P_{\mathrm{crit}}\simeq0.724611354\). For \(P_{\mathrm{crit}}<P<1\), the conservative trajectory passes the saddle.
+\end{proof}
+
+The apparent load reaches \(2\) at \(\theta=\pi\). With positive damping, the benchmark tests whether the phase travels that far despite energy loss. For \(D>0\), write \(\eta=4I/D^2\). At the \(0.93\) step from Figs.~1e--f of Brandner et al., the choice \(I=10\), \(D=0.1\) gives \(\eta=4{,}000\). Their Eq.~(10) then gives the estimate
+\[
+ S_{\mathrm{lin}}
+ =2\sin\!\left(\frac{P}{2}
+             \left[1+\exp\!\left(-\frac{\pi}{\sqrt{\eta-1}}\right)\right]\right).
+\]
+
+\begin{proposition}[The \(0.93\) step]
+For \(P=0.93\), \(I=10\), and \(D=0.1\), fourth-order Runge--Kutta (RK4) integration of Eq.~\eqref{eq:swing} with step \(0.002\) seconds through \(30\) seconds gives a sampled phase above \(\pi\). The sampled peak load \(S_{\mathrm{NL}}\) rounds to \(2.000000\). The linear estimate \(S_{\mathrm{lin}}\) rounds to \(1.575889\), and \((S_{\mathrm{NL}}-S_{\mathrm{lin}})/S_{\mathrm{NL}}\) is \(21.2\%\) to one decimal place.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The archived Python program integrates Eq.~\eqref{eq:swing} from rest and records the largest sampled absolute phase and apparent load. It compares the latter with the value from Brandner et al.'s Eq.~(10). The checks and numerical tolerances are given in Appendix~\ref{sec:verification}.
+\end{proof}
+
+\section{The frequency peak at and beyond critical damping}
+
+Replacing \(\sin\theta\) by \(\theta\) in Eq.~\eqref{eq:swing} gives the linear step equation of Brandner et al.~\cite[Eq.~(21)]{brandner}. Let \(f=\dot\theta/(2\pi)\) be the frequency deviation in hertz and \(f_{\max}\) the maximum of \(\lvert f\rvert\) over the linear response. At and beyond critical damping, velocity starts at zero, rises to a peak, and decays to zero as the phase approaches \(P\). For instance, \(I=1\) and \(D=2\) give critical damping. The real characteristic roots give the continuation of Brandner et al.'s underdamped Eq.~(11) to \(0<\eta\leq1\):
+\begin{equation}
+ f_{\max}=\frac{P}{2\pi\sqrt I}
+ \begin{cases}
+ \displaystyle
+ \exp\!\left(-\frac{\operatorname{arcosh}(\eta^{-1/2})}
+                  {\sqrt{1-\eta}}\right), & 0<\eta<1,\\[6pt]
+ e^{-1}, & \eta=1 .
+ \end{cases}
+ \label{eq:peak-frequency}
+\end{equation}
+
+\begin{proof}
+Set \(a=D/(2I)\) and \(b=\sqrt{D^2-4I}/(2I)\). The velocity \(v=\dot\theta\) obeys \(I\ddot v+D\dot v+v=0\) for positive time, with \(v(0)=0\) and \(\dot v(0)=P/I\). The roots \(-a+b\) and \(-a-b\) give
+\[
+ v(t)=\frac{P}{I}e^{-at}
+ \begin{cases}
+ \sinh(bt)/b, & b>0,\\
+ t, & b=0 .
+ \end{cases}
+\]
+Both expressions are positive for \(t>0\) and tend to zero. Setting \(\dot v(t_*)=0\) for the peak time \(t_*\) gives the unique stationary point through \(\tanh(bt_*)=b/a\) for \(b>0\), or \(at_*=1\) for \(b=0\). In the former case,
+\[
+ \cosh(bt_*)=\frac{a}{\sqrt{a^2-b^2}}=\eta^{-1/2},
+ \qquad
+ \frac{\sinh(bt_*)}{b}=\frac{1}{\sqrt{a^2-b^2}}=\sqrt I .
+\]
+Substitution of these identities and \(b/a=\sqrt{1-\eta}\) into \(v(t_*)/(2\pi)\) gives the overdamped value. In the repeated-root case, \(a=1/\sqrt I\), so \(t_*=\sqrt I\) and the exponential factor is \(e^{-1}\).
+\end{proof}
+
+\begin{example}[Three linear step responses]
+For \(P=0.2\) and \(I=1\), the damping values \(D=2,\ 2.5,\ 4\) give \(\eta=1,\ 0.64,\ 0.25\), respectively. The archived Python program compares Eq.~\eqref{eq:peak-frequency} with the three sampled RK4 frequency peaks. The largest absolute difference is \(4.17\times10^{-10}\) Hz.
+\end{example}
+
+At a fixed positive ratio \(D/I\), \(\eta\) decreases in proportion to \(I^{-1}\). Once \(\eta\leq1\), positivity of the linear velocity implies a monotone approach to \(P\). As \(\eta\) tends to zero, the exponential factor in Eq.~\eqref{eq:peak-frequency} is asymptotic to \(\sqrt{\eta}/2\). Thus \(f_{\max}\) is asymptotic to \(P/(2\pi D)\) and is of order \(I^{-1}\) at fixed \(D/I\). Holding \(D^2/I\) fixed keeps \(\eta\) fixed and preserves the linear damping regime.
+
+\begin{example}[Two damping scalings at inertia \(50\)]
+For the nonlinear step \(P=0.50\) at \(I=50\), the sampled peak loads over \(20\) seconds are \(0.2695\) at \(D/I=0.5\) and \(0.3864\) at \(D^2/I=4\). The corresponding sampled frequency peaks are \(0.002720\) and \(0.004141\) Hz. The archived program checks the ordering of both pairs for this step.
+\end{example}
+
+\section{Inertia at the linear line rating}
+
+Let \(\alpha\), with \(0<\alpha<2\), be the apparent load rating for unit coupling. The smallest positive phase that reaches the rating is \(\theta_{\mathrm{trip}}=2\arcsin(\alpha/2)\). If \(P<\theta_{\mathrm{trip}}<2P\), overload in the linear response occurs once inertia raises the transient peak above \(\theta_{\mathrm{trip}}\). With \(D=1\), \(P=0.50\), and \(\alpha=0.7\), the trip phase is \(0.7151422073\) to the displayed precision. The corresponding inertia cutoff is
+\begin{equation}
+ I_{\mathrm{line}}=\frac{D^2}{4}
+ \left[
+ 1+\left(
+   \frac{\pi}{\log\!\bigl(P/(\theta_{\mathrm{trip}}-P)\bigr)}
+ \right)^2
+ \right].
+ \label{eq:cutoff}
+\end{equation}
+
+\begin{proof}[Proof sketch]
+For critical and overdamped responses the linear phase approaches \(P\) monotonically. In the underdamped regime the peak phase \(P[1+\exp(-\pi/\sqrt{\eta-1})]\) from Brandner et al.~\cite[Eq.~(28)]{brandner} increases strictly with \(\eta\). Equating that peak to \(\theta_{\mathrm{trip}}\) and solving for \(I\) at fixed \(D>0\) gives Eq.~\eqref{eq:cutoff}. Equality reaches the rating, and strict exceedance occurs for \(I>I_{\mathrm{line}}\).
+\end{proof}
+
+\begin{example}[A line rating of \(0.7\)]
+At \(D=1\), \(P=0.50\), and \(\alpha=0.7\), Eq.~\eqref{eq:cutoff} gives \(I_{\mathrm{line}}\simeq3.719496\). The analytic phase maxima at \(I=2.5\) and \(I=5.5\) round to \(0.675460\) and \(0.751906\), respectively. The archived program evaluates the cutoff and checks that the sampled linear RK4 peaks also bracket the trip phase.
+\end{example}
+
+\section{Three frequency tolerances on five nodes}
+\label{sec:five-node}
+
+Let \(G_5\) be the network with vertices \(0,1,2,3,4\) and undirected lines
+\[
+ (0,1),\quad (1,2),\quad (2,3),\quad (3,4),\quad (4,0),\quad (1,3).
+\]
+Each line has coupling \(K=3\) and apparent load rating \(\alpha K\), with \(\alpha=0.7\). At vertex \(k\), let \(P_k^{\mathrm{GFM}}\) and \(P_k^{\mathrm{GFL}}\) be the grid-forming and grid-following injections. Let \(\theta_k\) be its phase and \(\omega_k\) its angular frequency deviation while its grid-forming unit is active. Initially all grid-forming units are active and all \(\omega_k\) are zero. The phases and injections are
+\begin{center}
+\begin{tabular}{r|r|r|r}
+\(k\) & \(\theta_k(0)\) & \(P_k^{\mathrm{GFM}}\) & \(P_k^{\mathrm{GFL}}\)\\
+\hline
+0 & \(-0.10\) & \(0\)    & \(-0.1495627421284495\)\\
+1 & \(0\)     & \(0\)    & \( 0.6735048030642306\)\\
+2 & \(0.22\)  & \(0.9\)  & \( 1.3735850154445157\)\\
+3 & \(-0.35\) & \(-0.5\) & \(-2.743597560953445\)\\
+4 & \(-0.15\) & \(-0.4\) & \( 0.8460704845731486\)
+\end{tabular}
+\end{center}
+
+Write \(A\) for the active line set and \(\boldsymbol{\theta}\) for the vector of nodal phases. The active power leaving vertex \(k\) is
+\[
+ C_k(\boldsymbol{\theta})=\sum_{j:\{k,j\}\in A}K\sin(\theta_k-\theta_j).
+\]
+While its grid-forming unit is active, vertex \(k\) follows
+\[
+ \dot\theta_k=\omega_k,\qquad
+ I\dot\omega_k=P_k^{\mathrm{GFM}}+P_k^{\mathrm{GFL}}
+              -D\omega_k-C_k(\boldsymbol{\theta}),\qquad I=12,\quad D=1 .
+\]
+Let \(f_b\) be the common frequency tolerance in hertz. A nodal trip occurs when \(\lvert\omega_k\rvert/(2\pi)>f_b\). The phase is retained, the grid-forming injection and inertia are removed, and the vertex follows
+\[
+ \tau\dot\theta_k=P_k^{\mathrm{GFL}}-C_k(\boldsymbol{\theta}),\qquad \tau=1 .
+\]
+An active line \((k,j)\) is removed when \(2K\lvert\sin((\theta_k-\theta_j)/2)\rvert>\alpha K\). These are the node and line rules of Brandner et al.~\cite[Eqs.~(1)--(9)]{brandner}.
+
+Open line \((2,3)\) at time zero. For an RK4 step \(h\), let \(F_h(f_b)\) count nodal trips and additional line trips during the \(40\)-second run, with relays tested at step boundaries. Early nodal trips can reduce a phase excursion by changing the local injection and removing inertia. At \(h=0.001\) seconds and \(f_b=0.02\) Hz, nodes \(2\) and \(3\) trip at \(1.013\) and \(1.067\) seconds and all five surviving lines stay in service. At both wider tolerances, the first secondary event is the opening of line \((1,3)\) at \(2.777\) seconds.
+
+\begin{proposition}[The five-node cascade]
+For each \(h\in\{0.002,0.001\}\) seconds, the specified network and relay rule give
+\[
+ F_h(0.02)=2,\qquad F_h(0.04)=8,\qquad F_h(0.50)=3 .
+\]
+The respective pairs of nodal and additional line counts are \((2,0)\), \((5,3)\), and \((0,3)\). Both wider tolerances produce more trips than \(0.02\) Hz.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The archived Python program checks the nodal balances and line ratings on the intact graph. After the initiating outage, the program tests the active line relays and then the active nodal relays at each step boundary. It holds the resulting lines and node modes fixed throughout the four RK4 stages. Each switch or additional line removal contributes one trip. Summing those events gives the entries checked in Table~\ref{tab:counts}.
+\end{proof}
+
+\section{Relay order and expected cascade size}
+
+On \(G_5\), changing the tolerance changes which kind of relay acts earliest. The next case is to locate the tolerance values at which that event order changes in continuous time. Establishing the corresponding continuous-time counts requires bounds on integration errors and relay crossing times. For heterogeneous AC grids with reactive power, voltage-magnitude dynamics, and load-shedding relays, it remains open to characterize the tolerance intervals on which expected cascade size increases or decreases for a specified distribution of initiating outages.
+
+\paragraph{Acknowledgements.}
+We thank Nubius Brandner, Frank Hellmann, Hans W\"urfel, J\"urgen Kurths, Anton Plietzsch, and Anna B\"uttner for the coupled node and line failure rules of their Eqs.~(1)--(9), which define the five-node run; for the single-line swing equation and load of Eqs.~(2) and~(5); for the underdamped peak formulas of Eqs.~(10), (11) and~(28), which Sections~2--4 compare and continue; and for the \(0.93\) step of Figs.~1e--f.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{brandner}
+N.~Brandner, F.~Hellmann, H.~W\"urfel, J.~Kurths, A.~Plietzsch, and A.~B\"uttner.
+\newblock Nodal Braess's paradox and inertia destabilization with dynamic node and line failures in power grids.
+\newblock \href{https://arxiv.org/abs/2606.20060v1}{arXiv:2606.20060v1}, June 2026.
+
+\bibitem{bergen}
+A.~R. Bergen and D.~J. Hill.
+\newblock A structure preserving model for power system stability analysis.
+\newblock \emph{IEEE Transactions on Power Apparatus and Systems},
+PAS-100(1), 25--35, 1981.
+\newblock \href{https://doi.org/10.1109/TPAS.1981.316883}{doi:10.1109/TPAS.1981.316883}.
+
+\bibitem{schaefer}
+B.~Sch\"afer, D.~Witthaut, M.~Timme, and V.~Latora.
+\newblock Dynamically induced cascading failures in power grids.
+\newblock \emph{Nature Communications}, 9, 1975, 2018.
+\newblock \href{https://doi.org/10.1038/s41467-018-04287-5}{doi:10.1038/s41467-018-04287-5}.
+
+\bibitem{witthaut}
+D.~Witthaut and M.~Timme.
+\newblock Braess's paradox in oscillator networks, desynchronization and power outage.
+\newblock \emph{New Journal of Physics}, 14, 083036, 2012.
+\newblock \href{https://doi.org/10.1088/1367-2630/14/8/083036}{doi:10.1088/1367-2630/14/8/083036}.
+
+\bibitem{khan-shwehdi}
+A.~Z. Khan, F.~Shahzad, and M.~H. Shwehdi.
+\newblock Step-change in generator mechanical power: comprehensive analysis.
+\newblock \emph{IEEE Trans. Power Syst.}, 12(2):869--874, 1997.
+\newblock \href{https://doi.org/10.1109/59.589736}{doi:10.1109/59.589736}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{sec:verification}
+
+\paragraph{Archive and replay.}
+The supplementary ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24982937}{\nolinkurl{doi:10.5281/zenodo.24982937}}) includes \path{SHA256SUMS} with the SHA-256 digests of \path{raw/REPORT.md}, \path{verification/verify_gaia_braess_20261201.py}, and \path{witnesses/gaia_braess_witnesses_20261201.json}. The replay ran under CPython~3.9.6 and used only the standard library. Run this command from the unpacked archive.
+\begin{verbatim}
+python3 -I -B verification/verify_gaia_braess_20261201.py
+\end{verbatim}
+On success the program exits with status zero. Its output includes the barrier root \(0.724611354\), the nonlinear peak \(2.000000\), the linear estimate \(1.575889\), the peak-frequency discrepancy \(4.17\times10^{-10}\) Hz, the cutoff \(3.719496\), the load comparison \(0.2695<0.3864\), and the cascade totals \(2,8,3\) in increasing order of tolerance.
+
+\paragraph{Scalar checks.}
+At \(P=0.7246113537767085\), the absolute residual of Eq.~\eqref{eq:barrier} was \(2.22\times10^{-16}\). For the \(0.93\) step, the nonlinear integration used step \(0.002\) seconds and horizon \(30\) seconds. The program required the sampled absolute phase to exceed \(\pi\), the sampled load peak to exceed \(1.9999\), and the relative deficit of Eq.~(10) of Brandner et al.\ to exceed \(20\%\). The linear integrations used step \(0.001\) seconds and horizon \(20\) seconds. For each of the three damping values, the program required the sampled frequency peak to be within \(10^{-8}\) Hz of Eq.~\eqref{eq:peak-frequency} and the sampled phase to stay at or below \(P+10^{-9}\). It evaluated the inertia cutoff and checked the sampled phase bracket at \(I=2.5\) and \(I=5.5\). The nonlinear scaling runs used step \(0.002\) seconds through \(20\) seconds at inertias \(1\), \(10\), and \(50\). At \(I=50\) the program checked that both sampled peaks were lower at \(D/I=0.5\) than at \(D^2/I=4\).
+
+\paragraph{Network checks.}
+On the intact graph the program required each absolute nodal balance residual to be below \(10^{-12}\) and each apparent line load to lie more than \(10^{-6}\) below its rating. The supplied inputs specify steps of \(0.002\) and \(0.001\)
+seconds with a \(40\)-second horizon. The program checks all three
+count triples at both steps. At the finer step it checks the first
+relay identities and step indices against the archived inputs.
+The times in Section~\ref{sec:five-node} are the corresponding
+relay test times. Bounds for the exact relay crossing times remain open.
+
+\paragraph{Sources and scope.}
+For Brandner et al.~\cite{brandner}, the passages used were Eqs.~(1)--(11), Figs.~1--3, \S IV.5, and the supplementary figures on damping and nodal tolerance. Sch\"afer et al.~\cite{schaefer} supplied the comparison with transient line overloads, and Witthaut and Timme~\cite{witthaut} supplied the comparison with line addition. The abstract of Bergen and Hill~\cite{bergen} supplied the structure-preserving energy context. Whether their full energy analysis contains an equivalent single-node saddle criterion remains undetermined. Occurrence of the scalar formulas or the same five-node example in other works remains undetermined.
+
+\end{document}

@@ -1,0 +1,44 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\title{Byte Order and Inverse Replay for the Public HIGHT Known-Answer Tests}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 9 December 2026}
+\begin{document}
+\raggedright
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25007506}{\nolinkurl{doi:10.5281/zenodo.25007506}}\end{center}
+\begin{abstract}
+This reproducibility note verifies the two public full-round HIGHT known-answer vectors under an explicit byte convention. It derives the inverse from modular byte addition, bitwise exclusive-or and a lane rotation. Exact replay checks both encryption and decryption for the published vectors, rejects two altered expected ciphertexts, and checks 256 deterministic round trips. These are elementary conformance tests for the stated vectors and implementation.
+\end{abstract}
+
+\section{Byte convention}
+HIGHT is a 64-bit block cipher with a 128-bit key. We follow the public KISA description and the 32-round algorithm in Sections~3 and~5 of the expired IETF Internet-Draft of Han, Lee, Jeong and Won. That document writes byte strings high index first: a plaintext block starts with $P_7$, and a master key starts with $MK_{15}$. The verifier accepts that printed order. It reverses the public input strings once for low-index-first internal arrays and reverses the output block back. Additions in the implementation are taken modulo $256$.
+
+\section{Inverse}
+The input and output whitening steps affect even-numbered lanes, whose operations are addition and XOR. Let $U_i$ be the four odd-lane updates of round $i$, written before the byte rotation, and let $R$ send $(x_0,\ldots,x_7)$ to $(x_7,x_0,\ldots,x_6)$. Each $U_i$ leaves every even lane fixed. Its four byte updates are therefore independently invertible: use modular subtraction in the two additive lanes and the same XOR in the two XOR lanes, with the same functions of the fixed even lanes. For the first 31 rounds the forward map is $R\circ U_i$, with inverse $U_i^{-1}\circ R^{-1}$. The last round is $U_{32}$ and omits the rotation. Invert the final whitening first, then the rounds in descending order, then the initial whitening. This also shows algebraically why the round trip holds for every key and block under the given convention.
+
+\section{Exact replay}
+From the extracted archive root, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verification/verify_hight_vectors.py
+\end{verbatim}
+The expected ciphertexts, in published display order, are
+\nolinkurl{00f418aed94f03f2} and \nolinkurl{23ce9f72e543e6d8}.
+For each vector the checker compares encryption to the published ciphertext and decryption of that ciphertext to the published plaintext. Each altered ciphertext is formed by flipping one bit of the published output and is checked against the original plaintext. The 256 round trips exercise inputs with deterministic byte patterns. They are consistency checks with a shared implementation, while the two ciphertext comparisons use external expected outputs.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{2}
+\bibitem{KISA} Korea Internet and Security Agency.
+\href{https://seed.kisa.or.kr/kisa/algorithm/EgovHightInfo.do}{HIGHT algorithm description}.
+\bibitem{IETF} D. Han, B. Lee, Y. Jeong and D. Won.
+\href{https://datatracker.ietf.org/doc/html/draft-kisa-hight-00}{The HIGHT Encryption Algorithm}.
+Internet-Draft draft-kisa-hight-00, 2011, Sections~3 and~5.
+\end{thebibliography}
+\end{document}

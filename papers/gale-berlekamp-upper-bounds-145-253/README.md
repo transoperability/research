@@ -1,26 +1,47 @@
 # Gale–Berlekamp upper bounds at orders 145 and 253
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.24892545](https://doi.org/10.5281/zenodo.24892545) · [Zenodo record](https://zenodo.org/records/24892545)
+[Version DOI: 10.5281/zenodo.24985646](https://doi.org/10.5281/zenodo.24985646) · [All versions: 10.5281/zenodo.24892544](https://doi.org/10.5281/zenodo.24892544) · [Zenodo record](https://zenodo.org/records/24985646) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Gale–Berlekamp switching game, Hadamard matrices, Sylvester construction, Farkas multipliers, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the Gale–Berlekamp switching game, the minimum over boards of the maximum switching score is at most 1,751 at order 145 and 4,037 at order 253. We construct the boards by deleting three rows and columns from Propus and Sylvester Hadamard matrices.
+For the Gale–Berlekamp switching game, the minimum over boards of the maximum switching score is at most 1,751 at order 145 and 4,037 at order 253. We construct the boards by deleting three rows and columns from Propus and Sylvester Hadamard matrices. Orthogonality expresses the score as a budget for nonnegative integer residual costs, and exact Farkas certificates exclude all larger scores that fit the budget. An independent reconstruction checks both certificates for each order. The corresponding simple Hadamard norm bounds are 1,763 and 4,047 after odd-score parity.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
+Open question. The exact value of $R_{13}$ remains open. Applying the exclusion argument at order 153 (tolerance 3, budget 15, $T=1{,}901$) requires an infeasibility certificate for each sign on a specified deletion; the orders 121 and 153 thresholds ($\approx 1.00450789$ and $1.00448850$ after division by $n^{3/2}$) are upper bounds strictly below the earlier values. First challenge: order 153 with $c_0=12$: produce the sign-by-sign infeasibility certificate on the specified deletion that would push the bound below $1{,}901$ Start from: verification/verify_berlekamp_v22.py, verification/verify_farkas_independent.py, witnesses/n253_farkas_4037.json
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_gale-berlekamp-upper-bounds-145-253.pdf](Jung_2026_gale-berlekamp-upper-bounds-145-253.pdf) | 116,029 | `md5:7d08e884d5e40ced11dfd97890afe836` | [Zenodo](https://zenodo.org/records/24985646/files/Jung_2026_gale-berlekamp-upper-bounds-145-253.pdf?download=1) |
+| gale-berlekamp-upper-bounds-145-253-1.0.1.zip | 131,981 | `md5:889c65b3ca91021b151cdc2a68b12abd` | [Zenodo](https://zenodo.org/records/24985646/files/gale-berlekamp-upper-bounds-145-253-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_gale-berlekamp-upper-bounds-145-253.pdf](https://zenodo.org/records/24892545/files/Jung_2026_gale-berlekamp-upper-bounds-145-253.pdf?download=1) | 109702 | `2911e202def1c15ba3e91e9cc3bc4614f9cfab6888eeb10f68772f002c2c27e6` |
-| [gale-berlekamp-upper-bounds-145-253-1.0.0.zip](https://zenodo.org/records/24892545/files/gale-berlekamp-upper-bounds-145-253-1.0.0.zip?download=1) | 125977 | `6971ff40c16cedd11c1e93b62480afa76d45ff49a452295c3ac40f4d9c95a601` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985646](https://doi.org/10.5281/zenodo.24985646) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24892545](https://doi.org/10.5281/zenodo.24892545) |
+
+## Cite
+
+```bibtex
+@misc{jung24892544,
+  author = {Jung, Henry Chan},
+  title = {Gale–Berlekamp upper bounds at orders 145 and 253},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985646}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,27 +1,47 @@
 # Simultaneous Hare and Droop core failures of Proportional Approval Voting and Equal Shares
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-08 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.24704845](https://doi.org/10.5281/zenodo.24704845) · [Zenodo record](https://zenodo.org/records/24704845)
+[Version DOI: 10.5281/zenodo.24978591](https://doi.org/10.5281/zenodo.24978591) · [All versions: 10.5281/zenodo.24704844](https://doi.org/10.5281/zenodo.24704844) · [Zenodo record](https://zenodo.org/records/24978591) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** approval-based committee elections, Hare core, Droop core, Proportional Approval Voting, Method of Equal Shares, priceability, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Dominik Peters asked whether Proportional Approval Voting and the Method of Equal Shares can both fail core stability on one approval profile [1, Section 7]. We give four profiles with voter, seat and candidate counts (130, 26, 38), (66, 33, 51), (87, 29, 43) and (90, 30, 44) on which every outcome of either rule is blocked under both the Hare and Droop quotas.
+Dominik Peters asked whether Proportional Approval Voting and the Method of Equal Shares can both fail core stability on one approval profile. We give four profiles with voter, seat and candidate counts (130,26,38), (66,33,51), (87,29,43) and (90,30,44) on which every outcome of either rule is blocked under both the Hare and Droop quotas. We combine disjoint adaptations of separate counterexamples by Peters and by Peters and Skowron. Exact rational calculations check the optimal seat splits, payments and blocking proposals. Peters's earlier Hare-core guarantees cover every one-swap optimum through seven seats and at least one global winner at eight seats. With three voters, we give a unique twelve-seat harmonic-score winner outside both cores and a nine-seat, seventeen-candidate Equal Shares example whose Hare-core membership depends on tie-breaking. Whether maximizing the harmonic score among priceable committees guarantees Hare-core membership remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_oikos-abc-pav-mes.pdf](Jung_2026_oikos-abc-pav-mes.pdf) | 99,457 | `md5:cdf7540b12a06e09c7cd8632088f5643` | [Zenodo](https://zenodo.org/records/24978591/files/Jung_2026_oikos-abc-pav-mes.pdf?download=1) |
+| oikos-abc-pav-mes-1.0.2.zip | 117,275 | `md5:2204ed1df93bb4080d6edf41d89ac7f4` | [Zenodo](https://zenodo.org/records/24978591/files/oikos-abc-pav-mes-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_oikos-abc-pav-mes.pdf](https://zenodo.org/records/24704845/files/Jung_2026_oikos-abc-pav-mes.pdf?download=1) | 93217 | `e07e064715c7a92035931ac3a187c4eef913ad0063657670159469dc63cbe48d` |
-| [oikos-abc-pav-mes-1.0.0.zip](https://zenodo.org/records/24704845/files/oikos-abc-pav-mes-1.0.0.zip?download=1) | 110732 | `ddf4787cf7d0a2e117f3cd38eb00281258e5a64015f8378913e15f3c946b3ecd` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-08 | [10.5281/zenodo.24978591](https://doi.org/10.5281/zenodo.24978591) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24934639](https://doi.org/10.5281/zenodo.24934639) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704845](https://doi.org/10.5281/zenodo.24704845) |
+
+## Cite
+
+```bibtex
+@misc{jung24704844,
+  author = {Jung, Henry Chan},
+  title = {Simultaneous Hare and Droop core failures of Proportional Approval Voting and Equal Shares},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24978591}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

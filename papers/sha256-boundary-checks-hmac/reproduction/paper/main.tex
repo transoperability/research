@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+\title{SHA-256 Boundary Checks and HMAC Message Authentication}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 6 December 2026)}
+\hypersetup{pdfkeywords={SHA-256, HMAC, message authentication, padding, standards}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24984164}{\nolinkurl{doi:10.5281/zenodo.24984164}}\end{center}
+\begin{abstract}
+We check SHA-256 stream consistency and length padding for every byte length from zero through 200. Standard HMAC-SHA-256 matches RFC 4231 test case 1, and the verifier rejects a changed message under the old tag in each of 201 tests. A Lean file verifies the byte-padding arithmetic.
+\end{abstract}
+\section{Hash processing and authentication}
+SHA-256 appends a marker byte, the necessary zeros, and an eight-byte
+length encoding for byte-aligned messages~\cite{sha}. Including the
+marker, the byte count modulo 64 determines how many zeros to use.
+For length \(L\), the zero count is the least nonnegative value
+congruent to \(56-(L+1)\) modulo 64, giving a multiple of 64 bytes
+after the length field. The replay covers every length from 0 to
+200, including the transitions at 55, 56, 63, 64, 119 and 120.
+
+\begin{proposition}
+In the stated byte model the padding formula always makes the total
+length divisible by 64.
+\end{proposition}
+\begin{proof}
+Adding the marker and the zero count leaves remainder 56, and
+adding the eight length bytes leaves remainder zero.
+\end{proof}
+
+\section{Defensive verification}
+Merkle--Damg{\aa}rd hash outputs should be treated as public
+digests. Use a standard message-authentication construction such
+as HMAC for authenticating requests, with complete message binding
+and a constant-time tag comparison~\cite{hmac}. The fixture tests
+the RFC 4231 known answer and reuses the old tag only to confirm
+rejection when the test message changes. Joux's result on the
+multicollision behavior of iterated constructions provides background
+for distinguishing authentication guarantees from properties of an
+unkeyed digest~\cite{joux}. The experiment covers the supplied
+positive and negative fixtures.
+\section*{Reproduction}
+Run from the extracted archive:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B -O verification/verify_hash_and_hmac.py
+lean -DwarningAsError=true verification/MdJouxKernel.lean
+\end{verbatim}
+\paragraph{AI assistance.}
+AI tools assisted with computation, drafting and verification. The
+accompanying source supports independent replay.
+\begin{thebibliography}{9}
+\bibitem{sha} NIST, \emph{Secure Hash Standard}, FIPS 180-4, 2015. \url{https://doi.org/10.6028/NIST.FIPS.180-4}.
+\bibitem{hmac} H. Krawczyk, M. Bellare and R. Canetti, \emph{HMAC}, RFC 2104; M. Nystrom, \emph{Identifiers and Test Vectors for HMAC-SHA}, RFC 4231. \url{https://www.rfc-editor.org/rfc/rfc4231}.
+\bibitem{joux} A. Joux, \emph{Multicollisions in Iterated Hash Functions}, CRYPTO 2004. \href{https://doi.org/10.1007/978-3-540-28628-8_19}{Proceedings version}.
+\end{thebibliography}
+\end{document}

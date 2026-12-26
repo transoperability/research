@@ -1,0 +1,5 @@
+# Spectral limits and finite Routh witnesses
+
+The manuscript's section on insertion of fast modules proves the nonconvergence criterion of [Joshi and Nguyen, Conjecture 9.1](https://arxiv.org/html/2611.02523v1). On the reduced compatibility class, rescale an inserted substrate and intermediate by epsilon and epsilon squared. The bounded pencil reduces to the three-reaction pencil by forwarding the predecessor flux. Its determinant is multiplied by 2500 for each inserted module. The separate spectral scales epsilon times lambda and epsilon squared times lambda each contribute one group with rescaled limit -50. The stable manifold argument gives nonconvergent trajectories from the hyperbolic unstable equilibria.
+
+The rational verifier checks the two base examples, all 18 four-reaction classes, the 11 finite four-reaction instability witnesses, the four two-kinase rates, three longer witnesses, and two finite coefficient comparisons. A simple transverse crossing near a base critical parameter follows analytically by continuation. The sign of the first Lyapunov coefficient for enlarged cycles remains an open question.

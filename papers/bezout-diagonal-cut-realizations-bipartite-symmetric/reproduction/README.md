@@ -1,29 +1,29 @@
-# Bezout Diagonal Cut Realizations of Bipartite-Symmetric Lorentzian Matrices (Version 1.0.4)
+# Bezout Diagonal Cut Realizations of Bipartite-Symmetric Lorentzian Matrices (Version 1.0.5)
 
 - **Author:** Henry Chan Jung (`B2AGI · TRANSOPERABILITY`, ORCID `0009-0007-6512-3326`)
 - **Official URLs:** `https://www.transoperability.com/` · `https://www.transoperability.org/`
-- **Version:** `1.0.4` (`December 2026`, `doi:10.5281/zenodo.25574242`)
-- **Previous Version:** `doi:10.5281/zenodo.25561735` (v1.0.3; concept DOI: `doi:10.5281/zenodo.25404542`)
+- **Version:** `1.0.5` (`December 2026`)
+- **Previous Version:** `doi:10.5281/zenodo.25574242` (v1.0.4; concept DOI: `doi:10.5281/zenodo.25404542`)
 
 ## Bundle Contents
 
-All 8 tracked files in `bipartite_lorentzian_dcut_1.0.4/` are listed in `SHA256SUMS.txt` (which excludes itself):
+All 8 tracked files in `bipartite_lorentzian_dcut_1.0.5/` are listed in `SHA256SUMS.txt` (which excludes itself):
 
 | File | Role | Size (bytes) |
 | --- | --- | ---: |
-| `bipartite_lorentzian_dcut_1.0.4.pdf` | Compiled 11-page A4 manuscript | 450,627 |
-| `bipartite-lorentzian-dcut.tex` | LaTeX source (`pdflatex`, 0 warnings) | 42,405 |
-| `verify_bipartite_dcut.py` | Pure-rational stdlib verifier with `--negative` control | 14,857 |
-| `README.md` | Package overview and reproduction instructions | — |
-| `RUN_RECORD.md` | Exact verification and build record | — |
-| `CHANGELOG.md` | Revision history through Version 1.0.4 | — |
-| `CITATION.cff` | Machine-readable citation metadata (concept DOI `10.5281/zenodo.25404542`) | — |
+| `bipartite_lorentzian_dcut_1.0.5.pdf` | Compiled 11-page A4 manuscript | 450,964 |
+| `bipartite-lorentzian-dcut.tex` | LaTeX source (`pdflatex`, 0 warnings) | 42,553 |
+| `verify_bipartite_dcut.py` | Pure-rational stdlib verifier with `--negative` control (unchanged from v1.0.4) | 14,857 |
+| `RUN_RECORD.md` | Exact verification and build record | 2,365 |
+| `CHANGELOG.md` | Revision history through Version 1.0.5 | 2,275 |
+| `CITATION.cff` | Machine-readable citation metadata (concept DOI `10.5281/zenodo.25404542`) | 717 |
 | `LICENSE` | CC-BY-4.0 / MIT license text | 1,072 |
-| `SHA256SUMS.txt` | SHA-256 manifest for the 8 tracked bundle files | — |
+| `README.md` | Package overview and reproduction instructions | (this file) |
+| `SHA256SUMS.txt` | SHA-256 manifest for the 8 tracked bundle files | (manifest) |
 
 ## Verification & Reproduction
 
-Run from inside the unpacked `bipartite_lorentzian_dcut_1.0.4/` directory:
+Run from inside the unpacked `bipartite_lorentzian_dcut_1.0.5/` directory:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
@@ -42,4 +42,4 @@ Expected outcomes:
 
 AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
 
-Paper and reproduction archive: https://doi.org/10.5281/zenodo.25574242
+Paper and reproduction archive: https://doi.org/10.5281/zenodo.25649283

@@ -1,26 +1,46 @@
 # Open convexity of the six-neuron L24 extensions and counterexamples to Jeffs' conjecture
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24733706](https://doi.org/10.5281/zenodo.24733706) · [Zenodo record](https://zenodo.org/records/24733706)
+[Version DOI: 10.5281/zenodo.24981235](https://doi.org/10.5281/zenodo.24981235) · [All versions: 10.5281/zenodo.24733705](https://doi.org/10.5281/zenodo.24733705) · [Zenodo record](https://zenodo.org/records/24981235) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** neural codes, open convexity, local obstructions, wheels, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The six-neuron code C24 of Ahmed et al. [1, Example 3.22] has 262,144 extensions with the same simplicial complex, of which exactly 245,760 are open convex.
+The six-neuron code C_(24) of Ahmed et al. has 262,144 extensions with the same simplicial complex, of which exactly 245,760 are open convex. These are the extensions containing at least one of 1,124,36,56, where juxtaposed digits denote a set of neurons. The extension by 35 and its seven-neuron lift D_(28)∪{357} have no local obstructions and no wheels, yet neither is open convex, refuting Amzi Jeffs' Conjecture 1.1 in. Explicit polyhedra give the positive cases, and a planar slice gives two incompatible boundary inequalities for the exclusions. Exact rational checks verify the polyhedra, Lean checks the integer contraction calculation, and finite trunk tests and interval realizations exclude wheels in the two counterexamples. Ahmed et al. had proved convexity for the extensions containing 1 and left those omitting 1 undecided. The extension by 124 has minimum open embedding dimension two or three.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged. The replay commands no longer pass -O to Python, so the checkers' assertions run.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_psyche-l24-conj11-disproof.pdf](Jung_2026_psyche-l24-conj11-disproof.pdf) | 134,628 | `md5:b9cf0d03550f97c959e0b96b8651d505` | [Zenodo](https://zenodo.org/records/24981235/files/Jung_2026_psyche-l24-conj11-disproof.pdf?download=1) |
+| psyche-l24-conj11-disproof-1.0.1.zip | 186,256 | `md5:81fcbb504f76e4fb2e84de0d762ce321` | [Zenodo](https://zenodo.org/records/24981235/files/psyche-l24-conj11-disproof-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_psyche-l24-conj11-disproof.pdf](https://zenodo.org/records/24733706/files/Jung_2026_psyche-l24-conj11-disproof.pdf?download=1) | 131044 | `9900d4d2470576c5d451bafa4f9869987b5a6c85cefae5254d062c19a3a6b978` |
-| [psyche-l24-conj11-disproof-1.0.0.zip](https://zenodo.org/records/24733706/files/psyche-l24-conj11-disproof-1.0.0.zip?download=1) | 183039 | `ff6a12b88833247dcd1c9fb0da39cd36e6c799b251859ff33b0308e25cb10f68` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DynamicalSystems #NeuralNetworks
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981235](https://doi.org/10.5281/zenodo.24981235) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24733706](https://doi.org/10.5281/zenodo.24733706) |
+
+## Cite
+
+```bibtex
+@misc{jung24733705,
+  author = {Jung, Henry Chan},
+  title = {Open convexity of the six-neuron L24 extensions and counterexamples to Jeffs' conjecture},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981235}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

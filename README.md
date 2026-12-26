@@ -9,7 +9,9 @@ This repository is the research catalogue and reproducibility companion to [tran
 ## Explore
 
 - [Research catalogue](CONTENTS.md) — research families, manuscripts and supporting evidence.
-- [Research register](research.json) — machine-readable source for the catalogue and website.
+- [Research register](research.json) — machine-readable source for the catalogue and website. Pilot register: these five families are worked examples of the full record format; the complete list is catalog.json and papers.jsonl.
+- Full list — [catalog.json](catalog.json) (latest version of each paper), [papers.jsonl](papers.jsonl) (every public version, one per line) and [CONTENTS.md](CONTENTS.md) (table, newest first).
+- Per-version materials — `papers/<slug>/` holds every version's DOI, files and hashes ([papers/README.md](papers/README.md)).
 - [Papers](papers/README.md) — versioned manuscript material.
 - [Proofs](proofs/README.md) — formal proofs, computational evidence and scope.
 - [Reproducibility](reproducibility/README.md) — verification instructions.
@@ -21,7 +23,7 @@ This repository is the research catalogue and reproducibility companion to [tran
 
 Publication status and verification status are separate. A preprint with a DOI is not necessarily peer reviewed. A successful proof checker verifies the encoded statement; correspondence with the intended mathematical claim must also be established.
 
-This catalogue mirrors the public Zenodo records of the author: 1475 papers (synced 2026-12-26).
+This catalogue mirrors the public Zenodo records of the author: 1407 papers with 2737 public versions (synced 2026-12-26).
 
 For citation, use the manuscript's authors, title, version and DOI when available. See [citation guidance](CITATION.md) and the [release policy](PUBLICATION_POLICY.md).
 

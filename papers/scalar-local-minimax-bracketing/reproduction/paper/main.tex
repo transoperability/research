@@ -1,0 +1,153 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{7in}
+\setlength{\oddsidemargin}{-0.25in}
+\setlength{\evensidemargin}{-0.25in}
+\setlength{\textheight}{9.75in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\emergencystretch}{2em}
+
+\title{Scalar local minimax by gradient bracketing}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1 $\cdot$ 8 December 2026\\[2pt] {\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24979331}{doi:10.5281/zenodo.24979331}}}
+\hypersetup{pdfauthor={Henry Chan Jung},pdfkeywords={local minimax, gradient oracle, interval bisection, calmness, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chae, Kim, and Kim ask whether a gradient method can converge only to local minimax points \cite[Sections~1.1 and~2.1]{chae23}. We give a scalar bracketing argument using a supplied box and a supplied uniform Lipschitz bound for the outer partial derivative in the inner variable. The inner derivative crosses zero once from positive to negative. The optimized payoff has finitely many stationary points and negative and positive derivatives at the left and right endpoints, respectively. Inner bisection certifies an outer derivative sign and gives a contraction factor of at most \(3/4\). For a finite stationary set \(Z\) with a supplied \(M\ge|Z|\), a supplied uniform Lipschitz bound, and quantitative separation and response exponents, the argument gives \(O(\log^2(1/\epsilon))\) queries to reach maximum-norm error \(\epsilon\). Turning the estimate into a stopping test needs those exponents, which the method does not use, and Appendix~\ref{app:proofs} states what certification requires. A degenerate, noncalm polynomial family has response radius of order \(\delta^{m/r}\) for positive odd integers \(m<r\). Exact rational replay checks \(36\) contractions per instance in \(18\) polynomial instances and one instance with several outer stationary points. Hu and Simchi-Levi treat nondegenerate calm points \cite[Theorems~5.1--5.2]{hu}. Multivariable games and games with several inner local maxima remain open.
+\end{abstract}
+
+\section{The sequential optimum and the scalar bracket}
+
+Gradient descent reliably finds local minima of a function, but no first-order method is known that converges only to local optima of a minimax problem \(\min_x\max_y f(x,y)\). Jiseok Chae, Kyuwon Kim and Donghwan Kim posed this as an open problem at COLT 2023 and explained why it matters in practice: when training a generative adversarial network lands on an optimum of the maximin problem instead of the minimax problem, mode collapse becomes likely, and the generator covers only part of the data \cite[Section~1]{chae23}. Chi Jin, Praneeth Netrapalli and Michael Jordan gave the notion of local optimality that respects who moves first, and showed that two-timescale gradient descent ascent converges only to strict local minimax points under a condition \cite{jin}. Chae, Kim and Kim then found that a two-timescale extragradient method reaches some non-strict ones as well \cite{chae24}.
+
+Their COLT question concerns a game in which the minimizer moves first and the maximizer may respond nearby \cite[Section~1.1]{chae23}. The last paragraph of their Section~2.1 identifies the gap between second-order necessary conditions and actual local minimax optimality. In the definition of Jin, Netrapalli, and Jordan \cite{jin}, \(y_*\) locally maximizes \(f(x_*,\cdot)\). For every sufficiently small \(\delta>0\) and every \(|x-x_*|\le\delta\), some \(|y-y_*|\le h(\delta)\) satisfies \(f(x,y)\ge f(x_*,y_*)\), where \(h(\delta)\to0\). Calmness requires that such a radius can be chosen with \(h(\delta)=O(\delta)\) \cite{ma}.
+
+This note treats the simplest case of their question, with one outer and one inner coordinate. Given a box, a Lipschitz bound and a single crossing of the inner derivative, a bisection inside a bisection brackets the local minimax point using gradients alone. Each certified outer step shrinks the bracket by a factor of at most \(3/4\), and under the quantitative assumptions of Appendix~\ref{app:proofs} the method reaches error \(\epsilon\) within \(O(\log^2(1/\epsilon))\) gradient queries. It also reaches degenerate, noncalm points, such as a polynomial family whose response radius is of order \(\delta^{m/r}\). Exact rational replay checks \(36\) contractions in each of \(18\) polynomial instances and in one instance with several outer stationary points.
+
+The COLT paper discusses the extragradient preprint published at ICLR \cite{chae23,chae24}. The global conclusion in Section~6 of the ICLR paper uses a Minty variational inequality and further conditions, including convergence of the iterates and exclusion of non-strict non-minimax points. Hu and Simchi-Levi's Theorems~5.1--5.2 use gradient and comparison oracles for nondegenerate calm points, and their Section~7 leaves degeneracy and lack of calmness for further work \cite{hu}. The bracketing argument starts from a supplied scalar box, queries gradients alone, and admits degenerate, noncalm solutions.
+
+Ma, Yao, Ye, and Zhang's Example~3.1 has a cube-root response radius and constant optimized payoff \cite{ma}. The polynomial family below pairs a strict minimum of the optimized payoff with a single inner derivative crossing and response exponents \(m/r\). The query bound concerns coordinate error within a supplied bracket. Lu and Wang use a local Kurdyka--\L{}ojasiewicz condition, and Daskalakis, Skoulakis, and Zampetakis address the complexity of constrained min-max optimization \cite{lu,daskalakis}.
+
+\section{Certifying the outer derivative sign}
+
+Let \(f\) be continuously differentiable on a neighborhood of a supplied closed box \(I\times J\subset\mathbb R^2\). For each \(x\in I\), suppose that \(\partial_y f(x,y)\) is positive below a unique interior zero \(b(x)\) and negative above it. Set \(G(x)=f(x,b(x))\). Assume that \(Z=\{x\in I:G'(x)=0\}\) is finite and that \(G'\) is negative at the left endpoint and positive at the right endpoint, using one-sided derivatives there. Let \(L>0\) be a supplied uniform Lipschitz bound for \(\partial_x f\) in \(y\) throughout the box.
+
+If an inner sign bracket contains \(b(x)\) and has midpoint \(u\) and half-width \(\rho\), the envelope identity \(G'(x)=\partial_x f(x,b(x))\) gives
+\[
+|\partial_x f(x,u)-G'(x)|\le L\rho.
+\]
+Thus \(|\partial_x f(x,u)|>L\rho\) certifies the sign of \(G'(x)\). For the payoff with \((m,r)=(1,3)\) below, \(\partial_x f(1/8,0)=-1/4\) while \(G'(1/8)\ge5/16\). At \(x=1/8\), the inner derivative has opposite signs at the endpoints of \([73/128,75/128]\). With \(L=39\), the outer partial derivative at its midpoint \(37/64\) exceeds \(39/128\). The positive sign certificate makes \(1/8\) the right endpoint of the outer bracket. A single inner crossing makes the bisection valid. Games with several inner local maxima and extensions to several coordinates remain open.
+
+\paragraph*{Acknowledgements}
+We thank Jiseok Chae, Kyuwon Kim, and Donghwan Kim for posing the gradient convergence question, for specifying the gap between second-order stationarity and local minimax optimality, and for their two-timescale extragradient results, which showed that non-strict local minimax points can be reached. We thank Chi Jin, Praneeth Netrapalli and Michael Jordan for the definition of local minimax points that this note uses.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{7}
+\small
+\setlength{\itemsep}{0pt}
+
+\bibitem{chae23}
+J.~Chae, K.~Kim, and D.~Kim (2023).
+\href{https://proceedings.mlr.press/v195/chae23a/chae23a.pdf}{Open Problem: Is There a First-Order Method that Only Converges to Local Minimax Optima?}
+\emph{Proceedings of Machine Learning Research} 195, 5957--5964.
+
+\bibitem{chae24}
+J.~Chae, K.~Kim, and D.~Kim (2024).
+\href{https://openreview.net/pdf?id=6CIGhcJYJH}{Two-timescale Extragradient for Finding Local Minimax Points}.
+ICLR.
+
+\bibitem{hu}
+Hu and Simchi-Levi (2026).
+\href{https://arxiv.org/html/2611.38362v1}{Beyond Second-Order Stationarity: Finding Local Minimax Points with Gradient and Comparison Oracles}.
+arXiv:2611.38362v1.
+
+\bibitem{jin}
+Jin, Netrapalli, and Jordan (2019).
+\href{https://arxiv.org/abs/1902.00618}{What Is Local Optimality in Nonconvex-Nonconcave Minimax Optimization?}
+arXiv:1902.00618.
+
+\bibitem{ma}
+Ma, Yao, Ye, and Zhang (2023).
+\href{https://arxiv.org/abs/2306.17443}{Calm Local Optimality for Nonconvex-Nonconcave Minimax Problems}.
+arXiv:2306.17443.
+
+\bibitem{lu}
+Lu and Wang (2025).
+\href{https://arxiv.org/abs/2507.01932}{A First-Order Method for Nonconvex-Nonconcave Minimax Problems under a Local Kurdyka--\L{}ojasiewicz Condition}.
+arXiv:2507.01932. DOI \href{https://doi.org/10.1137/25M1774458}{10.1137/25M1774458}.
+
+\bibitem{daskalakis}
+Daskalakis, Skoulakis, and Zampetakis (2020).
+\href{https://arxiv.org/abs/2009.09623}{The Complexity of Constrained Min-Max Optimization}.
+arXiv:2009.09623.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:proofs}
+
+\paragraph*{Exact rational replay.}
+The archive is the file \nolinkurl{replay.zip} attached to this paper's Zenodo record. The version is identified here by the archive file name, the digest of its manifest
+\begin{quote}\small\path{SHA256SUMS}\end{quote}
+and the digest of \texttt{verification/verify.py} listed there. With Python \(3.9\) or later and its standard library, use the directory containing that manifest.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B -O verification/verify.py
+\end{verbatim}
+The polynomial instances are those of the family specified in Section~2, with \((m,r)\) ranging over \((1,3)\), \((1,7)\), \((1,11)\), \((3,5)\), \((3,9)\), \((5,9)\) and the shift over \(0\), \(1/40\), \(-1/32\), eighteen instances in all. The additional multi-well instance is the one whose inner derivative is \(-4(y-x)^3\). Table~\ref{tab:kaist} records the supplied box and the supplied Lipschitz bound \(L=3mr\,2^{r-1}+3m\), and the script requires \(36\) successful contractions in every instance.
+
+What the verifier checks is the outer contraction ratio at most \(3/4\) at each step, removal of the listed minimizer from the bracket, inner contraction to width at most \(4/2^{k}\), the inner sign bracketing at the two bracket ends, and the final coordinate error below \(1/4096\). What it takes as an argument rather than verifies is the Lipschitz bound, the set of \(M\) probes, and the separation and response exponents. Two controls test a misleading outer partial derivative and a nonmaximizing inner stationary point.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{l c c}
+\hline
+instance & box \((x,y)\) & \(L\)\\
+\hline
+\((m,r)\), shift \(s\) & \([-1/5+s,1/4+s]\times[-2,2]\) & \(3mr\,2^{r-1}+3m\)\\
+multi-well & \([-1,1]\times[-2,2]\) & \(108\)\\
+\hline
+\end{tabular}
+\caption{Instance specification. Every polynomial instance uses outer bracket width tolerance \(1/4096\), shift \(s\in\{0,1/40,-1/32\}\), and \(36\) contractions.}\label{tab:kaist}
+\end{table}
+
+The bound \(3mr\,2^{r-1}+3m\) evaluates to \(39,1347,33795,729,20745,34575\) for the six parameter pairs in the order above.
+
+In the additional instance, the inner derivative is \(-4(y-x)^3\), so \(b(x)=x\). Substituting \(y=x\) into the supplied outer partial derivative gives \(G'(x)=4x(x^2-1/4)\), with distinct zeros \(-1/2,0,1/2\). The log records one aggregate line. The contraction count per instance follows from the loop in the script, and the three zeros follow from the displayed factorization. The expected output is
+{\small
+\begin{verbatim}
+KAIST_LOCAL_MINIMAX_REPLAY_PASS polynomial=18 multiwell=1 gradient_queries=99454 negctrl=2
+\end{verbatim}
+}
+
+\paragraph*{Scope of verification and attribution.}
+The replay checks finite instances. The general convergence argument, the asymptotic query bound, and the polynomial radius law are established by the hand arguments below. The comparison on 7 December 2026 covered Chae, Kim, and Kim's COLT Sections~1.1 and~2.1 and ICLR Section~6, Hu and Simchi-Levi's Theorems~5.1--5.2 and Section~7, and Ma, Yao, Ye, and Zhang's Example~3.1 \cite{chae23,chae24,hu,ma}. For the query bound it compared the local coordinate-error target with Lu and Wang's local Kurdyka--\L{}ojasiewicz setting and the constrained complexity problem of Daskalakis, Skoulakis, and Zampetakis \cite{lu,daskalakis}. Priority for the scalar convergence argument, its query bound, and the polynomial radius law remains undetermined.
+
+\paragraph*{Proof sketch for convergence.}
+Compactness of \(J\) and uniqueness of the maximizing response give continuity of \(b\): every subsequential limit of \(b(x_n)\) for \(x_n\to x\) maximizes \(f(x,\cdot)\). The payoff increments at \(b(x)\) and \(b(x+h)\) bound the increment of \(G\) from below and above. Continuity of \(\partial_x f\) and \(b\) then gives the envelope identity and continuity of \(G'\).
+
+With a bound \(M\) on \(|Z|\), use \(M+1\) distinct probes in the middle half of the current outer bracket and bisect each inner bracket once per round. An exact inner zero gives radius zero. Some probe lies outside \(Z\), so its radius eventually satisfies \(2L\rho<|G'(x)|\) and the sign test succeeds. With \(M\) unknown, add a probe at a distinct rational proportion in the middle half each round and refine all accumulated brackets. Finiteness of \(Z\) again gives a certified sign in finite time.
+
+Replacing the endpoint of matching sign preserves the endpoint signs and contracts the bracket by a factor at most \(3/4\). The nested brackets converge to an interior zero \(x_*\). Both endpoints approach \(x_*\) from opposite sides and retain their signs. Finiteness of \(Z\) then implies \(G'<0\) just to its left and \(G'>0\) just to its right, so \(G\) has a strict local minimum there. With \(y_*=b(x_*)\), the radius \(h(\delta)=\max_{|x-x_*|\le\delta}|b(x)-y_*|+\delta\) tends to zero and contains the maximizing response for each such \(x\). This gives the local minimax condition. At stage \(k\), output the outer midpoint and its response approximated by \(k\) inner bisections. The outputs converge to \((x_*,y_*)\) using only exact gradient queries.
+
+\paragraph*{Proof sketch for the query bound.}
+For an outer bracket \([a,a+w]\) of width \(w\), use probes \(a+w(1/4+i/(2(M+2)))\) for \(1\le i\le M+1\). Their spacing puts at most one probe within \(w/(5(M+2))\) of each zero. If \(|G'(x)|\ge c\,\operatorname{dist}(x,Z)^p\) off \(Z\) for \(c,p>0\), some probe has \(|G'(x)|\ge c(w/(5(M+2)))^p\). Halving its inner radius until twice \(L\) times that radius is below this bound guarantees certification. The width ratio is at least \(1/4\) and at most \(3/4\), so stage \(k\) costs \(O(k)\) rounds. For fixed \(M\), the cumulative cost, including output bisections, is \(O(k^2)\). The outer coordinate error is \(O((3/4)^k)\). If \(|b(x)-b(x_*)|\le H|x-x_*|^\alpha\) locally for \(H,\alpha>0\), the inner error is \(O((3/4)^{\alpha k}+2^{-k})\). Thus for fixed \(M\) a stage output is guaranteed to have maximum-norm error at most \(\epsilon\) within \(O(\log^2(1/\epsilon))\) queries as \(\epsilon\downarrow0\). The method runs without \(c,p,H,\alpha\). Certifying a stopping stage from these estimates requires quantitative information.
+
+\paragraph*{Proof sketch for the polynomial family.}
+For positive odd integers \(m<r\), set
+\[
+f_{m,r}(x,y)=-x^{2m}+3x^my^r-y^{2r}+x^{3m}y
+\qquad ((x,y)\in[-1,1]\times[-2,2]).
+\]
+For \(x>0\), the inner derivative is positive on \(y\le0\). For \(y>0\), its quotient by \(y^{r-1}\) is \(3rx^m-2ry^r+x^{3m}/y^{r-1}\), strictly decreasing from positive values to a negative value at \(2\). At \(x=0\) the inner derivative is \(-2ry^{2r-1}\), and reflection gives the crossing for \(x<0\). For \(x>0\), the response equation gives \(b(x)^r>3x^m/2\). Using that inequality in the same equation gives \(b(x)^r=O(x^m)\) as \(x\downarrow0\). Substitution in the outer partial derivative gives \(G'(x)\ge(5m/2)x^{2m-1}\). The reflection symmetry \(f(-x,-y)=f(x,y)\) makes \(G\) even and its derivative odd. This gives \(Z=\{0\}\), with \(p=2m-1\) and \(\alpha=m/r\) in the query bound. The Hessian at the origin is \(\operatorname{diag}(-2,0)\) for \(m=1\) and zero for \(m\ge3\).
+
+Let \(R(\delta)\) be the infimum of radii \(s\ge0\) for which each \(|x|\le\delta\) admits \(|y|\le s\) with \(f_{m,r}(x,y)\ge f_{m,r}(0,0)\). Choose \(c_0>0\) with \(3c_0^r\le1/4\). For \(|y|\le c_0\delta^{m/r}\), the payoff at \(x=\delta\) is at most \(-3\delta^{2m}/4+c_0\delta^{3m+m/r}<0\) for sufficiently small \(\delta\). The maximizing response gives an upper bound of the same order because \(G\) has a local minimum at zero and \(|b(x)|=O(|x|^{m/r})\). Hence \(R(\delta)=\Theta(\delta^{m/r})\), which rules out calmness. The exponent \(m/r\) can be arbitrarily close to zero.
+
+\end{document}

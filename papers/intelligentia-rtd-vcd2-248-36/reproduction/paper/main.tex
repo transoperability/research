@@ -1,0 +1,347 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\TS}{\operatorname{TS}_{\min}}
+\newcommand{\RTD}{\operatorname{RTD}}
+\newcommand{\VCD}{\operatorname{VCD}}
+
+\title{Minimum projection fibers and teaching obstructions on at most eight coordinates}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={recursive teaching dimension, VC dimension, binary concept classes, projection fibers, Lean, LRAT, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24983202}{doi:10.5281/zenodo.24983202}\end{center}
+
+\begin{abstract}
+On four through eight coordinates, ten LRAT certificates rule out
+binary concept classes under two different sets of hypotheses.
+The first has at most seven patterns per triple, minimum teaching-set
+size at least four, and a distance-one pair in a smallest nonempty
+three-coordinate fiber. The second has at most six patterns per triple,
+minimum teaching-set size at least three, and a distance-one pair in a
+smallest nonempty two-coordinate fiber. For every nonempty class on at
+least three coordinates satisfying the six-pattern cap and the teaching
+threshold of three, a separate structural argument gives at least
+\(5m+4\) rows, where \(m\) is the size of a smallest nonempty
+two-coordinate fiber. Lean~4 checks local exchange, pattern, and
+propagation lemmas. The ten finite refutations replay against the
+ordered formulas generated from the numbered clauses.
+\end{abstract}
+
+\section{Introduction}
+
+In recursive teaching, a teacher identifies a concept, a binary row, by showing some of its labels. The rows are taught in rounds, and each round removes the rows that are easiest to identify among those still present. The recursive teaching dimension is the largest number of labels this process ever needs. Simon and Zilles asked whether it is bounded by a linear function of the VC dimension; Lunjia Hu, Ruihan Wu, Tianhong Li and Liwei Wang recorded the question and proved a quadratic bound \cite{HWLW}. Before them, Xi Chen, Yu Cheng and Bo Tang had shown that the recursive teaching dimension is at most \(d\,2^{d+1}\) for VC dimension \(d\), removing the dependence on the size of the class \cite[Theorem~3]{CCT}. They also wrote the existence of small extremal classes as satisfiability problems and solved them for up to eight coordinates; beyond eight, they report, the solvers were no longer feasible \cite[Section~3 and Figure~3]{CCT}.
+
+In Figure~3 of \emph{On the Recursive Teaching Dimension of VC Classes}, Chen, Cheng and Tang give a negative entry for \((2,4,7)\), where the parameters are a VC dimension bound, a recursive teaching dimension threshold, and the number of coordinates. Their table leaves \((2,4,8)\) without an entry. An eight-coordinate obstruction would be a set of binary rows that misses a pattern on every triple and in which every row shares its labels on every triple with another row. The rows that share a fixed pattern form a fiber. We exclude such an obstruction whenever a smallest nonempty three-coordinate fiber contains two rows that differ in exactly one coordinate. \cite[Figure~3]{CCT}
+
+A \((3,6)\)-class realizes at most six patterns on any triple. Moran, Shpilka, Wigderson and Yehudayoff prove the upper bound three for these classes, as discussed by Hu, Wu, Li and Wang \cite[Lemma~1.7]{MSWY}. The four rows \(000,011,101,110\) illustrate the lower bound. Fixing one label leaves two possible rows, and fixing any two identifies the row. At the other end, if every row of a \((3,6)\)-class needs at least three labels to distinguish it, we show that a smallest nonempty two-coordinate fiber of size \(m\) forces at least \(5m+4\) rows. Four disjoint fibers outside the original fiber each have size at least \(m+1\). \cite[Section~4]{HWLW}
+
+The smallest-fiber arguments of Chen, Cheng and Tang and Hu, Wu, Li and Wang give the starting point for our coordinate exchange. Here the exchange is stated as a Lean implication and used to justify clauses in the finite refutations. The seven-pattern certificates for four through seven coordinates cover restricted instances of the earlier exclusion, and the eight-coordinate certificate covers the prescribed-pair case of the missing entry. Kudriashov's abstract announces an unrestricted upper bound of two for \((3,6)\)-classes and describes a SAT exclusion through eight coordinates. Our six-pattern certificates refute the prescribed-pair cases within that range. Kara's fixed-\(r=5\) verification provides a comparison for reverse unit propagation. Here the Lean kernel checks a single inference rule, and the Python program replays the ten traces. Section~2 sets up teaching sets and fibers, Sections~3 and~4 prove the exchange and the \(5m+4\) bound, Section~5 states the ten refutations, Section~6 computes the teaching parameters of four explicit classes, and Section~7 describes the case of the eight-coordinate entry that the certificates leave. Appendix~\ref{app:verification} gives the scope of the checks and identifies the comparisons that remain to be made. \cite{CCT,HWLW,Kud,Kara}
+
+\section{Teaching sets and projection fibers}
+
+For a positive integer \(n\), put \([n]=\{1,\ldots,n\}\). A binary concept class is a set \(C\subseteq\{0,1\}^n\), whose elements we call rows. For \(S\subseteq[n]\), write \(c|_S\) for the restriction of \(c\) to \(S\) and \(C|_S=\{c|_S:c\in C\}\) for the projection. The fiber of \(p\in\{0,1\}^S\) is
+\[
+ F_C(S,p)=\{c\in C:c|_S=p\}.
+\]
+A smallest nonempty \(r\)-coordinate fiber minimizes the cardinality over all pairs \(S,p\) with \(|S|=r\) and \(F_C(S,p)\ne\varnothing\). A coordinate \(d\notin S\) splits the fiber if both labels occur at \(d\) among its rows.
+
+A teaching set for \(c\in C\) is a coordinate set \(S\) with \(F_C(S,c|_S)=\{c\}\). For nonempty \(C\), let \(\TS(C)\) be the smallest size of a teaching set over all rows of \(C\). The recursive teaching dimension \(\RTD(C)\) is the least possible maximum teaching-set size along an ordering that teaches each row within the class still present at its step. We set \(\RTD(\varnothing)=0\). \cite{CCT}
+
+In any such ordering, the earliest row in a nonempty subclass \(D\subseteq C\) retains its teaching set in \(D\). The maximum size along the ordering is therefore at least \(\TS(D)\). Conversely, removing a row with a smallest teaching set at each step gives an ordering whose maximum is at most the largest of the subclass minima. Hence
+\[
+ \RTD(C)=\max_{\varnothing\ne D\subseteq C}\TS(D)
+ \qquad(C\ne\varnothing).
+\]
+For \(0\le r\le n\), a teaching set of size at most \(r\) extends to one of size \(r\). Thus \(\TS(C)\ge r+1\) holds exactly when every nonempty \(r\)-coordinate fiber of \(C\) contains at least two rows.
+
+A coordinate set \(S\) is shattered if \(C|_S=\{0,1\}^S\). The VC dimension \(\VCD(C)\) of a nonempty class is the largest size of a shattered set. For \(1\le t\le n\), put
+\[
+ P_t(C)=\max_{\substack{S\subseteq[n]\\ |S|=t}}\bigl|C|_S\bigr|,
+\]
+where \(\bigl|C|_S\bigr|\) is the size of the projection. For \(n\ge3\), the condition \(\VCD(C)\le2\) is equivalent to \(P_3(C)\le7\). By the definition of Hu, Wu, Li and Wang, a \((3,6)\)-class realizes at most six patterns on every set of at most three coordinates. For \(n\ge3\), this is equivalent to \(P_3(C)\le6\), since a pair has at most four patterns. Both projection caps pass to subclasses. \cite{CCT}\cite[Definition~3]{HWLW}
+
+\section{Exchanging a coordinate in a smallest fiber}
+
+A split of a smallest fiber forces rows outside that fiber. If every row in the replacement fiber retained the label on the dropped coordinate, the replacement fiber would be a proper subset of the original. For \(r=1\), suppose a smallest fiber fixes label \(0\) on one coordinate and splits on another. Then label \(1\) on the original coordinate occurs with both labels on the splitting coordinate.
+
+\begin{theorem}\label{thm:split}
+Let \(1\le r<n\) and let \(C\subseteq\{0,1\}^n\) be nonempty with \(\TS(C)\ge r+1\). Every smallest nonempty \(r\)-coordinate fiber \(F_C(S,p)\) has a splitting coordinate \(d\notin S\). For every such \(d\), every \(i\in S\), and each \(\epsilon\in\{0,1\}\), there is a row \(w\in C\) with
+\[
+ w|_{S\setminus\{i\}}=p|_{S\setminus\{i\}},\qquad
+ w(d)=\epsilon,\qquad w(i)=1-p(i).
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The original fiber contains two distinct rows, which differ at some coordinate outside \(S\). Fix a splitting coordinate \(d\), a coordinate \(i\in S\), and a label \(\epsilon\). Put \(S'=(S\setminus\{i\})\cup\{d\}\) and choose rows \(c_0,c_1\) from the original fiber with labels \(\epsilon\) and \(1-\epsilon\) on \(d\), respectively.
+
+If the required row is absent, every row in \(F_C(S',c_0|_{S'})\) has label \(p(i)\) on \(i\). The replacement fiber is then contained in the original, contains \(c_0\), and omits \(c_1\). This contradicts minimality. The Lean~4 kernel checks the conditional exchange implication in \path{RtdVcd2FiberSymmetry.lean}, declaration \path{exists_split_witness}. Its hypotheses are listed in Appendix~\ref{app:verification}.
+\end{proof}
+
+\section{Opposite patterns in six-pattern classes}
+
+Splitting a smallest two-coordinate fiber uses all six allowed patterns on the resulting triple. If the fiber has pattern \(00\) on the first two coordinates, the split and exchange give
+\[
+ 000,\quad 001,\quad 010,\quad 011,\quad 100,\quad 101.
+\]
+Either extension of \(11\) would give a seventh pattern. Thus a nonempty fiber whose opposite pattern occurs must be larger than a smallest fiber. The opposite of a two-coordinate pattern is obtained by complementing both bits.
+
+\begin{theorem}\label{thm:six}
+Let \(C\subseteq\{0,1\}^n\), with \(n\ge3\), be a nonempty \((3,6)\)-class with \(\TS(C)\ge3\). Let \(m\) be the size of a smallest nonempty two-coordinate fiber, on coordinates \(a,b\). Flip labels on \(a,b\) as needed to give the fiber pattern \(00\), and let \(d\) split it. The pattern \(11\) on \((a,b)\) is absent. For each \(\epsilon\in\{0,1\}\), the fibers
+\[
+ G_\epsilon=\{c\in C:c(a)=1,\ c(d)=\epsilon\},
+ \qquad
+ H_\epsilon=\{c\in C:c(b)=1,\ c(d)=\epsilon\}
+\]
+each have size at least \(m+1\). Consequently \(|C|\ge5m+4\ge14\).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+On \((a,b,d)\), the split gives \(00\epsilon\), and Theorem~\ref{thm:split} gives \(01\epsilon\) and \(10\epsilon\) for both labels \(\epsilon\). A row with pattern \(11\) on \((a,b)\) would violate the six-pattern cap. Every smallest nonempty two-coordinate fiber splits, so the same argument excludes the opposite pattern of each such fiber.
+
+The exchange witnesses make each \(G_\epsilon\) and \(H_\epsilon\) nonempty. For fixed \(\epsilon\), the original fiber contains a row with label \(1-\epsilon\) on \(d\). It realizes \((0,1-\epsilon)\) on both \((a,d)\) and \((b,d)\), opposite to the pattern \((1,\epsilon)\) of the corresponding fibers. If either fiber had size \(m\), its opposite pattern would be absent. Thus each of the four fibers has size at least \(m+1\).
+
+The label on \(d\) separates the two \(G\) fibers and the two \(H\) fibers. The absence of \(11\) on \((a,b)\) separates each \(G\) fiber from each \(H\) fiber. The original \(00\) fiber is disjoint from all four. Their sizes sum to at least \(m+4(m+1)=5m+4\), and the teaching-set condition gives \(m\ge2\). The Lean~4 kernel checks the conditional opposite-pattern exclusion, the strict-growth implication, and the bound of \(14\) under the hypotheses in Appendix~\ref{app:verification}.
+\end{proof}
+
+\section{Refutations with two prescribed rows}
+
+The Hamming distance between two rows is the number of coordinates on which they differ. Permuting coordinates and flipping fixed columns preserve Hamming distances, projection sizes, and teaching-set sizes. When two rows of a smallest \(r\)-coordinate fiber differ only at a splitting coordinate, these operations send them to \(0^n\) and \(e_{r+1}\), where \(0^n\) is the all-zero row and \(e_j\) has a one only at coordinate \(j\). The coordinates defining the fiber become \(1,\ldots,r\). On four coordinates, every split of a three-coordinate fiber supplies such a pair because the fiber has only one free coordinate.
+
+\begin{proposition}[Computational]\label{prop:refutations}
+For each \(n\in\{4,5,6,7,8\}\), LRAT certificates verified by \path{verify_rtd_vcd2.py} exclude a nonempty class \(C\subseteq\{0,1\}^n\) satisfying either of the following conditions.
+\begin{enumerate}
+ \item \(P_3(C)\le7\) and \(\TS(C)\ge4\), with two rows at Hamming distance one in some smallest nonempty three-coordinate fiber.
+ \item \(P_3(C)\le6\) and \(\TS(C)\ge3\), with two rows at Hamming distance one in some smallest nonempty two-coordinate fiber.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+We use row membership and pattern occurrence variables from the satisfiability formulation of Chen, Cheng and Tang. The normalized pair supplies two unit clauses. The exchange and size bounds supply further clauses on the coordinates of the fiber and its split. A hypothetical class gives a satisfying assignment through its row memberships, projection patterns, and prefix counts. The certificate for each formula derives the empty clause. \cite{CCT}
+
+Let \(x_c\) record membership of \(c\in\{0,1\}^n\). For a three-element set \(T\subseteq[n]\) and \(b\in\{0,1\}^T\), let \(y_{T,b}\) record occurrence of \(b\) on \(T\). Each row \(c\) with \(c|_T=b\) contributes \(\neg x_c\lor y_{T,b}\). For a projection cap \(u\in\{6,7\}\), each subset of \(u+1\) pattern variables on \(T\) gives a clause requiring at least one of them to be false. Membership in \(C\) and occurrence in \(C|_T\) satisfy these clauses.
+
+For each \(r\)-element set \(S\subseteq[n]\) and each row \(c\), the formula contains
+\[
+ \neg x_c\ \lor\
+ \bigvee_{\substack{c'\in\{0,1\}^n,\ c'\ne c\\ c'|_S=c|_S}}x_{c'}.
+\]
+A selected row must have a companion on every \(S\), as required by \(\TS(C)\ge r+1\). The formulas use \(r=3\) for \(u=7\) and \(r=2\) for \(u=6\).
+
+The two normalized rows satisfy their unit clauses. For cap seven, put \(U=\{1,2,3,4\}\) with its coordinates in increasing order. Theorem~\ref{thm:split} supplies a selected row in each of the six clauses
+\[
+ \bigvee_{\substack{c\in\{0,1\}^n\\c|_U=b}}x_c
+ \qquad
+ \bigl(b\in\{1000,0100,0010,1001,0101,0011\}\bigr).
+\]
+For cap six, Theorem~\ref{thm:six} gives \(\neg x_c\) for every row with pattern \(11\) on \((1,2)\). At \(n=7,8\), the formulas also require at least three selected rows for each of the patterns \(010,011,100,101\) on \((1,2,3)\). With \(11\) absent on \((1,2)\), the selected rows in these four lists form \(H_0,H_1,G_0,G_1\), respectively. Each fiber has size at least \(m+1\ge3\).
+
+The generator orders each candidate list by its integer encoding, with coordinate \(1\) as the least significant bit. For a list of length \(L\), let \(z_i\) be the membership variable for entry \(i\). For \(1\le i\le L\) and \(1\le j\le3\), the variable \(q_{i,j}\) records whether at least \(j\) entries through position \(i\) are selected. The initial conditions and terminal requirement are
+\[
+ q_{1,1}\leftrightarrow z_1,\qquad
+ \neg q_{1,2},\qquad \neg q_{1,3},\qquad q_{L,3}.
+\]
+For \(2\le i\le L\), the transitions are
+\[
+ \begin{aligned}
+ q_{i,1}&\leftrightarrow(q_{i-1,1}\lor z_i),\\
+ q_{i,j}&\leftrightarrow
+   \bigl(q_{i-1,j}\lor(q_{i-1,j-1}\land z_i)\bigr)
+   &&(j=2,3).
+ \end{aligned}
+\]
+The generator uses two clauses for the initial equivalence, three for each transition with \(j=1\), and four for each transition with \(j=2,3\). The prefix counts satisfy the initialization and transitions. The lower bound of three selected rows satisfies the terminal clause.
+
+The replay program reconstructs each formula and checks clause additions by reverse unit propagation. With every literal of the proposed clause assumed false, the listed hints must force a conflict in the current clause database. Every satisfying assignment of the database therefore satisfies the added clause. A deletion preserves satisfaction of the retained clauses. The derivation of the empty clause excludes the assignment obtained from the hypothetical class. Appendix~\ref{app:verification} gives the replay commands and expected counts.
+\end{proof}
+
+The five-coordinate even-parity class illustrates the distance-one condition. Every three-coordinate fiber consists of two rows that differ at both free coordinates. Three labels leave two rows, whereas four labels determine the fifth, so the minimum teaching-set size is four. The class contains \(16\) rows, realizes all \(16\) patterns on each quadruple and all eight on each triple, and has VC dimension four.
+
+\section{Teaching parameters of four explicit classes}
+
+The program \path{verify_rtd_vcd2.py} checks the explicit row lists in Table~\ref{tab:witnesses} by enumerating projections and testing for singleton fibers. Their projection counts determine their VC dimensions.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrccc}
+\hline
+Coordinates & Rows & VC dimension & \(P_3(C)\) & \(\TS(C)\)\\
+\hline
+\(3\) & \(4\)  & \(2\) & \(4\) & \(2\)\\
+\(5\) & \(10\) & \(2\) & \(7\) & \(3\)\\
+\(7\) & \(36\) & \(3\) & \(8\) & \(\ge4\)\\
+\(8\) & \(40\) & \(3\) & \(8\) & \(\ge4\)\\
+\hline
+\end{tabular}
+\caption{Projection counts and minimum teaching-set sizes of the four explicit classes.}
+\label{tab:witnesses}
+\end{table}
+
+The three-coordinate witness is the even-parity class \(000,011,101,110\). Every pair of coordinates distinguishes the four rows, so two labels teach any row within any nonempty subclass. The full class has \(\TS(C)=2\), and hence \(\RTD(C)=2\).
+
+With coordinate \(1\) as the least significant bit, the five-coordinate witness is
+\[
+ 0,\quad 1,\quad 11,\quad 12,\quad 15,\quad
+ 18,\quad 21,\quad 23,\quad 26,\quad 28.
+\]
+The coordinates \(\{1,2,3\}\) isolate the zero row, giving \(\TS(C)\le3\). Every nonempty two-coordinate fiber contains at least two rows, giving the reverse inequality. Each of the ten triples realizes exactly seven patterns, and
+coordinates \(\{1,2\}\) realize all four pair patterns. This is
+Warmuth's example in Chen, Cheng and Tang's Figure~2(a) \cite{CCT}.
+In the figure's order, flip old coordinates \(4,5\) and read the
+old coordinates in order \(2,4,5,3,1\). The result gives exactly
+the ten rows printed above.
+
+The seven- and eight-coordinate lists each shatter a triple and have maximum four-coordinate projection size \(15\), giving VC dimension three. Every nonempty three-coordinate fiber in either list contains at least two rows. Each class therefore has minimum teaching-set size at least four at VC dimension three.
+
+\section{The projected split at eight coordinates}
+
+For the missing entry in Figure~3 of Chen, Cheng and Tang, Proposition~\ref{prop:refutations} leaves the case in which every smallest nonempty three-coordinate fiber lacks a distance-one pair. Choose one row on each side of a split of such a fiber. Put the three fixed coordinates in positions \(1,2,3\) and the splitting coordinate in position \(4\). Flip columns to send the chosen row on one side to \(0^n\). The row on the other side then has prefix \(0001\). Theorem~\ref{thm:split} supplies the same six exchange clauses on these four coordinates. \cite[Figure~3]{CCT}
+
+The projected split permits a weaker formula. Keep the unit clause for \(0^n\) and replace the unit clause for \(e_4\) with a disjunction over the rows with prefix \(0001\). A refutation of this formula would settle the unrestricted eight-coordinate case. The same projected split applies at nine coordinates, beyond the range of the certificates here.
+
+\section*{Acknowledgements}
+
+We thank Xi Chen, Yu Cheng and Bo Tang for the satisfiability table of their Figure~3, whose missing eight-coordinate entry is the case studied here, for Warmuth's class in their Figure~2, and for the smallest-fiber argument from which our coordinate exchange starts. We thank Lunjia Hu, Ruihan Wu, Tianhong Li and Liwei Wang for the corresponding argument and for recording the bounds for \((3,6)\)-classes in their Section~4, and Shay Moran, Amir Shpilka, Avi Wigderson and Amir Yehudayoff for the bound of their Lemma~1.7.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{CCT}
+X.~Chen, Y.~Cheng and B.~Tang.
+On the recursive teaching dimension of VC classes.
+\emph{Advances in Neural Information Processing Systems} 29 (2016), 2164--2171.
+\href{https://proceedings.neurips.cc/paper_files/paper/2016/file/69a5b5995110b36a9a347898d97a610e-Paper.pdf}{Proceedings paper}.
+
+\bibitem{HWLW}
+L.~Hu, R.~Wu, T.~Li and L.~Wang.
+Quadratic upper bound for recursive teaching dimension of finite VC classes.
+\emph{Proceedings of Machine Learning Research} 65 (2017), 1147--1156.
+\href{https://proceedings.mlr.press/v65/hu17a.html}{Proceedings paper},
+\href{https://arxiv.org/abs/1702.05677}{arXiv:1702.05677}.
+
+\bibitem{MSWY}
+S.~Moran, A.~Shpilka, A.~Wigderson and A.~Yehudayoff.
+Teaching and compressing for low VC-dimension.
+\href{https://arxiv.org/abs/1502.06187}{arXiv:1502.06187}.
+
+\bibitem{Kud}
+A.~Kudriashov.
+The \((3,6)\) cell of recursive teaching dimension: \(f(3,6)=2\).
+2026.
+\href{https://rstation.ai/problems/machine_learning/papers/1}{Preprint}.
+
+\bibitem{Kara}
+R.~Kara.
+Machine verification of the fixed \(r=5\) case of Erd\H{o}s Problem 617.
+2026.
+\href{https://github.com/RamazanKara/erdos-617-r5-formal-verification}{Preprint and formal verification files}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Lean declarations and their hypotheses}
+
+The Lean~4.35.0 kernel accepted \path{verification/RtdVcd2FiberSymmetry.lean} with warnings treated as errors. The file used only the \texttt{Init} library.
+
+\begin{itemize}
+ \item \path{proj3AtMost_subset} established inheritance of the triple projection cap. \path{not_rtd_lt_of_exists_tsminGe} showed that a nonempty subclass meeting a minimum teaching-set threshold contradicts a recursive teaching dimension strictly below that threshold.
+ \item \path{agreesOn_applySym} established that agreement on the image of a coordinate list implies agreement on that list after applying the coordinate map and bit flips. For a permutation, applying this implication to the inverse relabeling gives the reverse direction. Preservation of projection sizes in the reduction follows from the induced bijections on patterns.
+ \item \path{exists_split_witness} used two rows agreeing on the original coordinates and differing at the splitting coordinate. The replacement list had to contain the retained coordinates and the splitting coordinate. The declaration assumed that the original fiber had size at most that of the replacement fiber. In Theorem~\ref{thm:split}, the split supplies the two rows and minimality supplies the size comparison.
+ \item \path{opposite_pattern_empty_of_36_min2} used two split rows, four exchange witnesses, and the cap of six on the ordered triple. \path{split_fiber_strict_gt} assumed that size at most \(m\) would force the opposite pattern to be absent. Given a row with that pattern, it established that the fiber has size at least \(m+1\). Theorem~\ref{thm:six} supplies the implication for each \(G_\epsilon\) and \(H_\epsilon\) and derives \(5m+4\) by disjointness. \path{card_lb_five_m_plus_four} checked the conclusion \(|C|\ge14\) from \(m\ge2\), the five individual fiber bounds, and the hypothesis that \(|C|\) was at least the sum of their sizes.
+ \item \path{rupStep_cl_sound} showed that a positive-hint reverse unit propagation step accepted by the Lean function entails the proposed clause from the current database. \path{rupStep_empty_unsat} proved that a database is unsatisfiable when such a step accepts the empty clause. The class-to-formula argument is in Proposition~\ref{prop:refutations}. Formula generation, trace parsing, database updates, and replay of the concrete refutations were performed by the Python program.
+\end{itemize}
+
+From the extracted ZIP directory, run
+\begin{verbatim}
+lean -DwarningAsError=true \
+  verification/RtdVcd2FiberSymmetry.lean
+\end{verbatim}
+The command exited with status zero. The axiom output listed no axioms for \path{proj3AtMost_subset} and only \texttt{propext} for \path{opposite_pattern_empty_of_36_min2}. The lists for \path{exists_split_witness}, \path{split_fiber_strict_gt}, and \path{rupStep_empty_unsat} contained \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The printed declarations used zero instances of \texttt{sorryAx}.
+
+\subsection{Certificate inputs and replay}
+
+\begin{flushleft}
+Download \nolinkurl{rtd-vcd2-248-36-1.0.0.zip} from this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24983202}{doi:10.5281/zenodo.24983202}).
+\end{flushleft}
+
+The archive contains the ten traces in Table~\ref{tab:traces}, \path{verification/RtdVcd2FiberSymmetry.lean}, and \path{verification/verify_rtd_vcd2.py}. The statement-to-code correspondence is in \path{raw/SPEC_MAPPING.txt}, and \path{certificates/REPORT.md} gives the replay totals. The file \path{witnesses/witnesses_rtd_vcd2.json} contains the four row lists and the expected clause-addition counts. The SHA-256 values of these files and the ten traces are in the archive's \path{SHA256SUMS}.
+
+For each table row, the program generated a conjunctive normal form from the coordinate count \(n\), triple projection cap \(u\), and teaching-set threshold \(k\). Each formula used two prescribed rows. The formulas with \(u=6\) and \(n=7,8\) also used the four cardinality constraints in the proof of Proposition~\ref{prop:refutations}. The ordered clauses generated in memory form the input to the
+corresponding trace. The checker verifies the SHA-256 of each ordered
+DIMACS input. Its ASCII serialization has a \texttt{p cnf} header,
+space-delimited literals, a zero terminator per clause, and LF line
+endings. The ten digests are in \path{witnesses/witnesses_rtd_vcd2.json}
+and \path{certificates/REPORT.md}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrlr@{}}
+\hline
+\(n\) & \(u\) & \(k\) & Compressed LRAT trace & Additions\\
+\hline
+\(4\) & \(7\) & \(4\) & \path{certificates/cert_24_n4.lrat.gz} & \(1\)\\
+\(5\) & \(7\) & \(4\) & \path{certificates/cert_24_n5.lrat.gz} & \(35\)\\
+\(6\) & \(7\) & \(4\) & \path{certificates/cert_24_n6.lrat.gz} & \(320\)\\
+\(7\) & \(7\) & \(4\) & \path{certificates/cert_24_n7.lrat.gz} & \(4{,}110\)\\
+\(8\) & \(7\) & \(4\) & \path{certificates/cert_24_n8.lrat.gz} & \(158{,}806\)\\
+\(4\) & \(6\) & \(3\) & \path{certificates/cert_36_n4.lrat.gz} & \(17\)\\
+\(5\) & \(6\) & \(3\) & \path{certificates/cert_36_n5.lrat.gz} & \(162\)\\
+\(6\) & \(6\) & \(3\) & \path{certificates/cert_36_n6.lrat.gz} & \(2{,}595\)\\
+\(7\) & \(6\) & \(3\) & \path{certificates/cert_36_n7.lrat.gz} & \(6{,}682\)\\
+\(8\) & \(6\) & \(3\) & \path{certificates/cert_36_n8.lrat.gz} & \(138{,}185\)\\
+\hline
+\end{tabular}
+\caption{Generated formula parameters and clause additions in the matching traces.}
+\label{tab:traces}
+\end{table}
+
+Kissat used \texttt{--plain} to produce the refutations, and \path{drat-trim} used \texttt{-L} to convert them to LRAT. Replay used the Python~3.9.6 standard library. The solver and converter versions, hardware class, time limits, and random seeds were unspecified. From the extracted ZIP directory, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verification/verify_rtd_vcd2.py
+\end{verbatim}
+The checksum command gives \texttt{OK} for each listed file. The replay success line contains \verb|lrat_proofs=10 total_steps=310913|. The cap-seven formulas accounted for \(163{,}272\) clause additions and the cap-six formulas for \(147{,}641\). At eight coordinates the compressed traces occupy \(12{,}054{,}925\) bytes for cap seven and \(11{,}962{,}812\) bytes for cap six.
+
+\subsection{Clause replay and witness tests}
+
+The replay program numbered the generated clauses consecutively from one and skipped blank trace lines. A deletion removed the listed identifiers through the zero delimiter or the end of the line. An absent identifier left the database unchanged. On an addition line, the program read the proposed clause through its zero delimiter, required a trailing zero after the hints, and put the clause's literals in a set of literals assumed false. Each hint processed before conflict had to be a positive identifier present in the current database.
+
+For each hinted clause, the program counted literal occurrences outside the falsified set. A count of zero gave a conflict. A count of one caused the program to insert the negation of the remaining literal into the set. Repeating a satisfied unit hint, such as \((x)\) after \(x\) was forced true, repeated the insertion. The program rejected a hint with more than one occurrence outside the set, even if the clause contained a true literal. It also rejected exhaustion of the hints before conflict.
+
+The program stored each accepted addition under its supplied identifier, replacing any entry with that identifier. It required an accepted empty-clause addition and matched the number of accepted additions to the expected count. The acceptance conditions used explicit exceptions and remained in force under \texttt{-O}.
+
+The five-coordinate list contained ten distinct rows, had maximum triple projection size seven, and had no singleton nonempty two-coordinate fiber. The seven- and eight-coordinate lists contained \(36\) and \(40\) distinct rows, respectively. Each had maximum projection size eight on triples and \(15\) on quadruples, and every nonempty three-coordinate fiber contained at least two rows. The three-coordinate list contained four distinct rows and four triple patterns. Each nonempty one-coordinate fiber contained at least two rows, and some two-coordinate fiber was a singleton.
+
+Replay passed the four witness tests and rejected five altered inputs. Removing the final row from the five-coordinate or eight-coordinate list exposed a singleton fiber on two or three coordinates, respectively. Adding the rows encoded by \(1,2,4\) to the parity list raised its triple count to seven. Removing the final addition from the five-coordinate trace for cap seven prevented an empty-clause derivation. Replacing the initial addition's hint list by the single identifier \(1\) prevented the propagation conflict.
+
+\subsection{Computations without an independent check}
+
+Finite-domain calculations with CaDiCaL addressed the VC-dimension-two case at eight coordinates and the six-pattern case at seven coordinates. Establishing the scope of those calculations requires matching the formula inputs to the unrestricted class predicates and replaying the corresponding DRAT refutations.
+
+For nine coordinates and row counts \(14,15,16\), a CP-SAT run
+was reported to return \texttt{INFEASIBLE} for a lexicographically
+restricted model. The models, logs, and justification that each
+admissible class is represented are required to turn those statuses
+into exclusions. Theorem~\ref{thm:six} excludes smaller row counts
+by its structural hypotheses.
+
+\subsection{Sources for the exchange argument and the refutations}
+
+Figure~3 of Chen, Cheng and Tang supplies the seven-coordinate benchmark, and Figure~2 identifies Warmuth's example for the comparison with the five-coordinate witness. Their smallest-fiber argument and the corresponding argument of Hu, Wu, Li and Wang supply the setting for the exchange. The explicit relabeling in the witness section was checked against all ten rows of Figure~2(a). \cite{CCT,HWLW}
+
+The comparison with Kudriashov uses the claims in his abstract, which include the unrestricted bound, a SAT exclusion through eight coordinates, and an exclusion through \(13\) concepts. The unrestricted proof, the relation between the exact fiber implications and his minimum-cell argument, and the correspondence between the SAT inputs, symmetry constraints, and traces remain to be checked. The comparison with Kara uses the description of reverse unit propagation for the fixed-\(r=5\) problem. Relating its Lean replay to the positive-hint step theorem here requires comparing the declarations, their treatment of hints, and their proof dependencies. \cite{Kud,Kara}
+
+\end{document}

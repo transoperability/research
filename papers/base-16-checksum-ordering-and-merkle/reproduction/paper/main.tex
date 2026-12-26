@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\title{Base-16 checksum ordering and Merkle membership verification}
+\author{Henry Chan Jung\\B2AGI \(\cdot\) TRANSOPERABILITY\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24986392}{\nolinkurl{doi:10.5281/zenodo.24986392}}\end{center}
+\begin{abstract}
+An exact digit-ordering lemma for the three-digit checksum underlying base-16 Winternitz encodings. A separate SHA-256 Merkle membership example checks every leaf position and rejects altered paths.
+\end{abstract}
+
+\section{Why the checksum needs three digits}
+A SHA-256 digest consists of \(64\) base-16 digits. RFC~8391 \cite{source}
+computes the checksum \(C(x)=960-\sum_i x_i\) by adding the decrement
+\(15-x_i\) for every digit. Its range is \([0,960]\), so precisely
+three base-16 digits suffice when padded to a common length. If each
+digit of \(y\) is at least that of \(x\), and one digit is larger, then
+\(C(y)<C(x)\). Coordinatewise dominance of the three checksum digits
+would imply \(C(y)\ge C(x)\), because the three positional weights are
+positive. Thus no two distinct full encodings are ordered
+coordinatewise. The script also tests twelve exhaustive small
+checksum families and \(64\) one-position changes in a fixed digit vector.
+
+\section{Membership in a separate tree}
+In the fixed height-four example, hash a leaf with byte prefix \(0\)
+and an ordered pair of child digests with byte prefix \(1\).
+Reconstruction starts at the leaf and uses the four bits of its index
+to decide which sibling goes on the left at each level. An induction
+on the level shows that the reconstructed digest equals the digest of
+the ancestor for an honest path. The verifier checks all sixteen paths
+and rejects a changed leaf, a changed sibling, and an incorrect index
+for every path. The tree is a standalone SHA-256 example. It tests
+membership arithmetic and the checksum property. It does not implement
+the RFC's WOTS+ or XMSS signing algorithms.
+
+\section*{Replay}
+From the root of the unpacked ZIP, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verify.py
+\end{verbatim}
+\paragraph*{Acknowledgements.} We thank Andreas Huelsing, Denis Butin, Stefan-Lukas Gazdag, Joost Rijneveld and Aziz Mohaisen, authors of RFC 8391, whose WOTS+ specification (Section 3.1) fixes the base-16 checksum and chain conventions replayed here.
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+\begin{thebibliography}{9}
+\bibitem{source} Huelsing et al., XMSS: eXtended Merkle Signature Scheme, RFC 8391, Sec. 3.1. \href{https://www.rfc-editor.org/rfc/rfc8391.html#section-3.1}{Source}.
+\end{thebibliography}
+\end{document}

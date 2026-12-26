@@ -1,26 +1,46 @@
 # Canonical Context Binding Before Envelope Dispatch
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-07 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24900505](https://doi.org/10.5281/zenodo.24900505) · [Zenodo record](https://zenodo.org/records/24900505)
+[Version DOI: 10.5281/zenodo.24984529](https://doi.org/10.5281/zenodo.24984529) · [All versions: 10.5281/zenodo.24900504](https://doi.org/10.5281/zenodo.24900504) · [Zenodo record](https://zenodo.org/records/24984529) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** authenticated context, canonical encoding, dispatch, input policy, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We study a dispatch boundary whose expected protocol, version and message type are authenticated before application parsing. A canonical length encoding binds these values to an unambiguous context.
+We study a dispatch boundary whose expected protocol, version and message type are authenticated before application parsing. A canonical length encoding binds these values to an unambiguous context. We state the exact authentication assumption and check 15625 context pairs with an ideal verifier.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_canonical-context-binding-envelope-dispatch.pdf](Jung_2026_canonical-context-binding-envelope-dispatch.pdf) | 41,986 | `md5:c69715ce5df4f1342f0eaa0febe6fd9b` | [Zenodo](https://zenodo.org/records/24984529/files/Jung_2026_canonical-context-binding-envelope-dispatch.pdf?download=1) |
+| canonical-context-binding-envelope-dispatch-1.0.1.zip | 45,241 | `md5:98f4622d8a93493b618605ccc272604e` | [Zenodo](https://zenodo.org/records/24984529/files/canonical-context-binding-envelope-dispatch-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_canonical-context-binding-envelope-dispatch.pdf](https://zenodo.org/records/24900505/files/Jung_2026_canonical-context-binding-envelope-dispatch.pdf?download=1) | 36333 | `39f0069e2f33d93da983a967e1349a7705800eca514343dc2ed3cb80e00c205f` |
-| [canonical-context-binding-envelope-dispatch-1.0.0.zip](https://zenodo.org/records/24900505/files/canonical-context-binding-envelope-dispatch-1.0.0.zip?download=1) | 40209 | `d1e7a213da22fb9aa308169f88797e75723f26b95a13d5d839f4f56fb70a0891` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984529](https://doi.org/10.5281/zenodo.24984529) |
+| 1.0.0 | 2026-12-07 | [10.5281/zenodo.24900505](https://doi.org/10.5281/zenodo.24900505) |
+
+## Cite
+
+```bibtex
+@misc{jung24900504,
+  author = {Jung, Henry Chan},
+  title = {Canonical Context Binding Before Envelope Dispatch},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984529}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

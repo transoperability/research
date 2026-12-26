@@ -598,8 +598,13 @@ def run_all(neg_mode):
 
 def main():
     neg = 0
-    if len(sys.argv) >= 3 and sys.argv[1] == "--negative":
+    if len(sys.argv) == 1:
+        pass
+    elif len(sys.argv) == 3 and sys.argv[1] == "--negative" and sys.argv[2] in ("1", "2", "3"):
         neg = int(sys.argv[2])
+    else:
+        print("usage: verify_tarski_sign_rule.py [--negative {1,2,3}]", file=sys.stderr)
+        sys.exit(2)
     sys.exit(run_all(neg))
 
 

@@ -1,0 +1,250 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\adm}{adm}
+\DeclareMathOperator{\sem}{sem}
+\DeclareMathOperator{\stb}{stb}
+
+\title{Admissible ranges and stable extensions in compact argumentation frameworks of order ten}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 5 December 2026)}
+\hypersetup{pdfkeywords={argumentation frameworks, compact signatures, admissible ranges, stable semantics, directed odd cycles, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24985302}{\nolinkurl{doi:10.5281/zenodo.24985302}}\end{center}
+
+\begin{abstract}
+For the compact-signature comparison of Baumann et al.~\cite[Section~6.2, Theorem~36(2)]{hidden}, no framework of order ten separates the semi-stable and the stable signature. In every finite loopless framework without a stable extension, each admissible set leaves at least three arguments outside its range, and at least four when the framework has no directed triangle. The Lean~4 kernel checks both bounds. Seven formulas, one per directed odd-cycle condition on ten arguments, are refuted by \texttt{kissat} and \texttt{drat-trim}. Hence the least order at which the two compact signatures can differ is at least \(11\). The exact least order remains open.
+\end{abstract}
+
+\section{Introduction}
+
+In an abstract argumentation framework the arguments attack one
+another, and a semantics selects the sets of arguments that can be
+accepted together. Baumann, Dvo\v{r}\'ak, Linsbichler, Strass and
+Woltran asked what each semantics can express when every argument is
+accepted by at least one extension, a property they called compactness.
+In Proposition~16 of their conference paper every family of extensions
+realized compactly under stable semantics is also realized compactly
+under semi-stable semantics \cite{compact}. With Spanring they showed
+in the journal version that the converse fails: Example~11 and
+Figure~25 give a \(21\)-argument framework whose semi-stable
+extensions cover every argument, while no compact framework realizes
+that family under stable semantics
+\cite[Section~6.2, Theorem~36(2)]{hidden}.
+
+Their example uses twenty-one arguments, and it is natural to ask how
+few arguments a separating family needs. We show that ten do not
+suffice: every admissible-compact framework on ten arguments has a
+stable extension, and on such a framework the semi-stable and stable
+extensions coincide. The least order at which the two compact
+signatures differ is therefore at least \(11\). The tool is a counting
+fact about any finite loopless framework without a stable extension,
+compact or not: each admissible set leaves at least three arguments outside its range,
+and at least four when the framework has no directed triangle. It
+comes from Richardson's theorem that a finite digraph without directed
+odd cycles has a kernel.
+
+Richardson's theorem supplies the odd cycles used in the computation \cite{richardson}. The kernel results of S\'anchez-L\'opez and of Galeana-S\'anchez, Rojas-Monroy, and S\'anchez-L\'opez concern extensions of that obstruction \cite{infinite,extensions}. Dunne, Spanring, Linsbichler, and Woltran consider joint realizability of two prescribed families in a single framework \cite{joint}. The contribution here is to check two admissible-range bounds in Lean~4 and use them to settle the order-ten case of Baumann et al.'s comparison. Section~\ref{sec:range} proves the range bounds, Section~\ref{sec:seven} reduces order ten to seven propositional formulas, Section~\ref{sec:equal} draws the consequence for the two signatures, and Appendix~\ref{app:verification} records the checks and the scope of the comparison with prior work.
+
+\section{Arguments outside an admissible range}\label{sec:range}
+
+Following Baumann et al.~\cite{compact,hidden}, an \emph{argumentation framework} \(F=(A,R)\) consists of a finite set \(A\) of arguments and an attack relation \(R\subseteq A\times A\). The framework has order \(|A|\) and is loopless when \((a,a)\notin R\) for each \(a\in A\). A set \(S\subseteq A\) is conflict-free if it contains no pair linked by an attack. It is admissible if it is conflict-free and, for each attack on a member of \(S\), a member of \(S\) attacks the attacker. Write \(\adm(F)\) for the family of admissible sets and
+\[
+ S_F^+=S\cup\{b\in A:(a,b)\in R\text{ for some }a\in S\}
+\]
+for the range of \(S\). A stable extension is a conflict-free set with range \(A\). A semi-stable extension is an admissible set whose range is inclusion-maximal among admissible ranges. Write \(\stb(F)\) and \(\sem(F)\) for the respective families.
+
+Let \(C_k\) denote a directed cycle on \(k\) distinct arguments. A framework is \(C_3\)-free if it contains no directed triangle, including a triangle with attacks in the reverse directions. The range bounds count the arguments that an admissible set neither contains nor attacks. If the framework induced by those arguments had a stable extension, it would complete the original admissible set to a stable extension of the whole framework. For example, the empty admissible set on a directed triangle with only its cycle arcs misses all three arguments. Stability would require membership to alternate around the triangle, since each argument has a single attacker.
+
+\begin{theorem}\label{thm:range}
+Let \(F=(A,R)\) be finite and loopless, with \(\stb(F)=\varnothing\), and let \(S\in\adm(F)\). Then \(|A\setminus S_F^+|\geq 3\). If \(F\) is \(C_3\)-free, then \(|A\setminus S_F^+|\geq 4\).
+\end{theorem}
+
+\begin{proof}
+Put \(U=A\setminus S_F^+\). Every attack with tail in \(S\) has head in \(S_F^+\), so \(S\) does not attack \(U\). If some \(u\in U\) attacked a member \(s\in S\), admissibility of \(S\) would give \(s'\in S\) attacking \(u\), which puts \(u\) in \(S_F^+\); hence \(U\) does not attack \(S\) either.
+
+Suppose that \(T\) is a stable extension of the framework \(F[U]\) induced by \(U\). The set \(S\cup T\) is conflict-free, because \(S\) and \(T\) are conflict-free and there is no attack between \(S\) and \(U\). Its range contains \(S_F^+\) and the range of \(T\) in \(F[U]\), which is \(U\). Thus its range is all of \(A\). Then \(S\cup T\) would be a stable extension of \(F\), contradicting \(\stb(F)=\varnothing\). Therefore \(F[U]\) has no stable extension.
+
+Richardson's theorem states that every finite irreflexive digraph with no directed odd cycle has a kernel \cite{richardson}. A kernel in the usual absorbing convention is independent and receives an arc from every vertex outside it. Apply the theorem to the converse of \(F[U]\), which has the same directed cycle lengths. A kernel of that converse is conflict-free and attacks every outside vertex in \(F[U]\), so it is a stable extension of \(F[U]\). The absence of such an extension implies that \(F[U]\) contains a directed odd cycle. Looplessness gives \(|U|\geq 3\). When \(F\) is \(C_3\)-free, so is \(F[U]\), and a directed odd cycle on three arguments is a directed triangle; the cycle therefore has at least four vertices and \(|U|\geq 4\).
+\end{proof}
+
+The Lean~4 kernel checks both bounds in Theorem~\ref{thm:range}. The files and declarations are identified in Appendix~\ref{app:verification}.
+
+\section{Seven directed-cycle cases on ten arguments}\label{sec:seven}
+
+For \(\sigma\in\{\adm,\sem,\stb\}\), a framework is \(\sigma\)-compact if every argument belongs to a member of \(\sigma(F)\). Since every admissible set is conflict-free, admissible compactness implies looplessness.
+
+Suppose a ten-argument admissible-compact framework has no stable extension. A directed odd cycle fixes the initial labels, and a choice of admissible set through each argument supplies the membership variables. For a triangle with one reverse arc, a rotation places that arc at the prescribed pair of labels. The same idea handles a triangle with two reverse arcs by placing its unique absent reverse arc.
+
+\begin{proposition}\label{prop:ten}
+Every loopless admissible-compact argumentation framework on ten arguments has a stable extension. The exclusion of frameworks without one rests on seven DRAT refutations verified by \texttt{drat-trim}.
+\end{proposition}
+
+\begin{proof}
+We show that any counterexample supplies a satisfying assignment to one of the seven final formulas. The proof uses the cycle labels to fix the attack variables, then extends the assignment to the admissible-set variables and to the clauses that exclude stable sets.
+
+\paragraph{Cycle conditions and vertex labels.}
+Richardson's theorem gives a directed odd cycle. If the framework contains a directed triangle, select one and assign its vertices the initial labels in cyclic order. There are four possibilities for the number of reverse arcs. The rotations described above realize the prescribed reverse-arc pattern in every case. If there is no directed triangle, select a directed cycle of length \(5\), \(7\), or \(9\). Its arcs are prescribed, while the triangle-free clauses forbid both cyclic orientations on each triple of arguments. Chords are permitted subject to those clauses. The three triangle-free cases may overlap.
+
+The formula has an attack variable for each ordered pair of distinct arguments. For every vertex outside the selected cycle, its incidences to and from the ordered cycle vertices form a Boolean vector. Relabel the outside vertices so that these vectors are in lexicographic order. In each comparison, assign the auxiliary indicators according to whether the corresponding prefixes are equal. The comparison clauses require the left entry to be at most the right entry whenever the preceding prefixes agree, which holds under the chosen relabeling.
+
+\paragraph{Admissibility and the range bounds.}
+For each argument, choose an admissible set containing it and assign the corresponding membership variables. The conflict clauses hold because the chosen sets are conflict-free. The auxiliary conjunctions indicate that a particular member attacks a particular argument, and their disjunction indicates that the argument is attacked by the chosen set. The defense clauses require this disjunction for every attacker of a member, so they hold by admissibility.
+
+Assign the indicators for omitted arguments according to whether the argument is both outside the chosen set and unattacked by it. For each initial segment of these indicators, the cardinality variables record which count thresholds the segment reaches. The count is at least a given threshold if the previous segment already reached it or the current indicator is true and the previous segment reached the preceding threshold. This assignment satisfies the cardinality clauses with their empty-prefix initialization. Theorem~\ref{thm:range} gives the required final threshold of three in the triangle cases and four in the triangle-free cases.
+
+\paragraph{Clauses excluding stable sets.}
+During formula construction, each candidate attack relation was searched for stable extensions. For each set found, the script added a disjunction of its possible internal attacks and indicators for omitted arguments outside the set. Each such indicator implies that no member of the set attacks the argument it represents. In the hypothetical counterexample the set is nonstable. If it has an internal attack, that attack satisfies the disjunction and all omitted-argument indicators for the block can be set to false. Otherwise it leaves an argument outside its range. Set the indicator for that argument to true and the others to false. Each block uses its own auxiliary variables, so the same attack relation extends to an assignment satisfying every block.
+
+Thus the counterexample would satisfy one of the final formulas. Each of those formulas has a verified refutation. The branch sizes and replay command are given in Appendix~\ref{app:verification}.
+\end{proof}
+
+\section{Equality at order ten and the least separating order}\label{sec:equal}
+
+For \(\sigma\in\{\sem,\stb\}\), write \(\Sigma^{\sigma}_{\mathrm{CAF}}(n)\) for the families of extensions realized by \(\sigma\)-compact frameworks on \(n\) arguments. The least separating order is
+\[
+ n_{\min}=\min\bigl\{n\geq 1:
+ \Sigma^{\sem}_{\mathrm{CAF}}(n)\setminus
+ \Sigma^{\stb}_{\mathrm{CAF}}(n)\ne\varnothing\bigr\}.
+\]
+Whenever a stable extension exists, \(A\) is the unique maximal admissible range and \(\sem(F)=\stb(F)\) \cite{compact,hidden}. Every order-ten semi-stable-compact framework is admissible-compact, so Proposition~\ref{prop:ten} gives a stable extension. The same framework therefore realizes its semi-stable family compactly under stable semantics. This proves
+\[
+ \Sigma^{\sem}_{\mathrm{CAF}}(10)\subseteq \Sigma^{\stb}_{\mathrm{CAF}}(10).
+\]
+The reverse inclusion follows from the same agreement of the two semantics on every stable-compact framework of positive order.
+
+An admissible-compact framework of smaller order can be padded to order ten with isolated arguments. The padded framework is still admissible-compact, and a stable extension in it restricts to a stable extension of the original framework. This excludes a compact signature separation below order ten as well, giving \(n_{\min}\geq 11\). The next case is order \(11\). The range bounds hold there, but the seven refutations concern the formulas for ten arguments.
+
+\begin{thebibliography}{9}
+
+\bibitem{compact}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, H.~Strass, and S.~Woltran.
+Compact argumentation frameworks.
+In \emph{Proceedings of the 21st European Conference on Artificial Intelligence},
+pp.~69--74, 2014.
+\href{https://doi.org/10.3233/978-1-61499-419-0-69}{DOI}.
+\href{https://arxiv.org/abs/1404.7734}{arXiv:1404.7734}.
+
+\bibitem{hidden}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, C.~Spanring, H.~Strass, and S.~Woltran.
+On rejected arguments and implicit conflicts: The hidden power of argumentation semantics.
+\emph{Artificial Intelligence}, 241:244--284, 2016.
+\href{https://doi.org/10.1016/j.artint.2016.09.004}{DOI}.
+
+\bibitem{richardson}
+M.~Richardson.
+Solutions of irreflexive relations.
+\emph{Annals of Mathematics}, 58(3):573--590, 1953.
+\href{https://doi.org/10.2307/1969755}{DOI}.
+
+\bibitem{joint}
+P.~E. Dunne, C.~Spanring, T.~Linsbichler, and S.~Woltran.
+Investigating the relationship between argumentation semantics via signatures.
+In \emph{Proceedings of the Twenty-Fifth International Joint Conference on Artificial Intelligence},
+pp.~1051--1056, 2016.
+\href{https://ijcai.org/proceedings/2016/153}{Proceedings entry}.
+
+\bibitem{infinite}
+R.~S\'anchez-L\'opez.
+Infinite kernel perfect digraphs.
+\emph{AKCE International Journal of Graphs and Combinatorics}, 14(2):165--171, 2017.
+\href{https://doi.org/10.1016/j.akcej.2017.02.005}{DOI}.
+
+\bibitem{extensions}
+H.~Galeana-S\'anchez, R.~Rojas-Monroy, and R.~S\'anchez-L\'opez.
+Extensions of Richardson's theorem for infinite digraphs and
+\((\mathcal A,\mathcal B)\)-kernels.
+\emph{AKCE International Journal of Graphs and Combinatorics}, 17(3):1014--1020, 2020.
+\href{https://doi.org/10.1016/j.akcej.2019.12.020}{DOI}.
+
+\bibitem{experiment}
+R.~Berghammer and M.~Kulczynski.
+Experimental investigation of sufficient criteria for relations to have kernels.
+In \emph{Relational and Algebraic Methods in Computer Science},
+LNCS 13027, pp.~72--89, 2021.
+\href{https://doi.org/10.1007/978-3-030-88701-8_5}{DOI}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Lean declarations for the range bounds}
+
+The reproduction files are in \nolinkurl{compact-af-sec62-n10-1.0.0.zip}, the archive on this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24985302}{\nolinkurl{doi:10.5281/zenodo.24985302}}). From the extracted directory, run the manifest check below. It prints \texttt{OK} for each matching file.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+The file \path{SHA256SUMS} gives the reference SHA-256 digests for the Lean sources, the replay script, the declaration map, the certificate summary, and the execution log.
+
+The Lean~4.35.0 kernel checked the bound of three in \path{raw/ResidualGate.lean}, declaration \path{ResidualGate.adm_misses_three_of_no_stb}, and the bound of four in \path{raw/C3FreeResidualGate.lean}, declaration \path{ResidualGate.c3free_adm_misses_four_of_no_stb}. The second module imports the first, and the library dependencies are confined to \texttt{Init}. The correspondence between declarations and bounds is recorded in \path{verification/lean_mapping.md}. Both declarations take the looplessness of \(F\), the absence of a stable extension, and the admissibility of \(A\) as hypotheses; the triangle-free module adds the hypothesis that \(F\) contains no directed triangle. Their conclusions assert the existence of three, respectively four, distinct arguments below \(n\) outside the range of \(A\). These are the hypotheses and conclusions of Theorem~\ref{thm:range} with \(n=|A|\), and \path{verification/lean_mapping.md} records the name and bound of each declaration.
+
+The replay prints, for every declaration, the transitive list of axioms it uses. Both declarations use only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and neither depends on \texttt{sorryAx}.
+
+To replay, build the imported module before checking the triangle-free bound.
+\begin{verbatim}
+cd raw
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  -o ResidualGate.olean ResidualGate.lean
+LEAN_PATH=. "$HOME/.elan/bin/lean" -DwarningAsError=true \
+  C3FreeResidualGate.lean
+\end{verbatim}
+Both invocations should exit successfully, and the printed axiom lists for the two declarations should contain no \texttt{sorryAx}.
+
+\subsection{Refutations and satisfiable controls}
+
+\paragraph{Target property.} The formulas concern loopless frameworks on the ten arguments \(0,\dots,9\), that is, attack relations \(R\subseteq\{(i,j):i\neq j\}\). An admissible-compact framework of this kind without a stable extension falls into one of the seven branches: a directed triangle with \(0\), \(1\), \(2\), or \(3\) reverse arcs, or a directed \(5\)-, \(7\)-, or \(9\)-cycle with no directed triangle. Proposition~\ref{prop:ten} shows that such a framework satisfies the final formula of its branch. The assignment uses the selected cycle for the labels \(0,\dots,k-1\) and relabels the remaining arguments in lexicographic order of their incidence vectors; relabelling permutes attack variables and preserves both admissible compactness and the existence of a stable extension, so the formula may assume that the cycle alone carries the prescribed labels. Admissible compactness supplies an admissible set through each argument, which is what the membership and cardinality clauses require; looplessness is the only restriction on the attack relation.
+
+Table~\ref{tab:formulas} records the seven final formulas. The script ran Kissat with \texttt{--plain -q} for each final refutation and passed the formula and proof to \texttt{drat-trim}, with a \(300\)-second limit per solver or checker call. The archived run took approximately \(13\) minutes. The branch data are in \path{certificates/N10_DRAT_CERTIFICATE_20261204.md}, and the execution output is in \path{witnesses/seal_n10_all_drat_node2_20261204.log}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Cycle condition & Minimum omitted & Variables & Clauses\\
+\hline
+\(C_3\), no reverse arcs       & 3 & \(2{,}986\) & \(12{,}674\)\\
+\(C_3\), one reverse arc       & 3 & \(3{,}547\) & \(15{,}193\)\\
+\(C_3\), two reverse arcs      & 3 & \(3{,}850\) & \(16{,}625\)\\
+\(C_3\), three reverse arcs    & 3 & \(3{,}926\) & \(16{,}826\)\\
+\(C_5\), no directed triangle  & 4 & \(2{,}879\) & \(12{,}441\)\\
+\(C_7\), no directed triangle  & 4 & \(2{,}378\) & \(10{,}105\)\\
+\(C_9\), no directed triangle  & 4 & \(2{,}131\) & \(8{,}890\)\\
+\hline
+\end{tabular}
+\caption{Cycle conditions and sizes of the final order-ten formulas.}
+\label{tab:formulas}
+\end{table}
+
+With \texttt{kissat} and \texttt{drat-trim} on the command path, run the following from the extracted directory.
+\begin{verbatim}
+/usr/bin/python3 -I -B -O raw/seal_n10_all_drat.py
+\end{verbatim}
+The run should end with the following line.
+\begin{verbatim}
+ALL 7/7 DRAT s VERIFIED + 2/2 POSCTRL SAT COMPLETE!
+\end{verbatim}
+The two positive controls are the base formulas for \(C_3\) with one reverse arc and for \(C_5\) with no directed triangle. Each control is the final formula of its branch with two clause groups deleted: the range cardinality clauses and the clauses that exclude stable sets. It keeps the cycle clauses, the loopless restrictions, the admissibility clauses, and the compactness clauses that require every argument to lie in some admissible set; it imposes no lower bound on the number of arguments outside an admissible range. A satisfying assignment of a control is therefore a loopless ten-argument framework whose selected odd cycle carries a compact admissibility witness. Such a framework may possess a stable extension, which is exactly the condition that the final formulas forbid, and the control does not test whether the range bound is correct. Kissat returned \texttt{SAT} with exit code \(10\) for each control: the encoding is satisfiable once the excluded property is dropped, so the refutations of the final formulas do not rest on an unsatisfiable base. The bound itself is established by the Lean declarations and by Theorem~\ref{thm:range}.
+
+\subsection{Prior work and the upper endpoint}
+
+The comparison on 5 December 2026 used Baumann et al.'s compact-signature statements and the account of joint realizability by Dunne et al., which address the surrounding realizability questions without giving this order-ten exclusion \cite{compact,hidden,joint}. The abstracts of S\'anchez-L\'opez and of Galeana-S\'anchez, Rojas-Monroy, and S\'anchez-L\'opez place the residual argument in the setting of Richardson's kernel theorem, while overlap with their full treatments or with the finite kernel experiments of Berghammer and Kulczynski remains unchecked \cite{infinite,extensions,experiment}.
+
+The exclusion of order ten gives the lower bound \(n_{\min}\geq 11\) by the padding argument in Section~4. Example~11 of \cite{hidden} supplies the 21-argument comparison. The seven refutations concern ten arguments, and the order-eleven case remains open here.
+
+\paragraph*{Acknowledgements.}
+We thank Ringo Baumann, Wolfgang Dvo\v{r}\'ak, Thomas Linsbichler, Christof Spanring, Hannes Strass, and Stefan Woltran for the comparison of compact signatures in Section~6.2 of \cite{hidden}, whose Theorem~36(2) and the \(21\)-argument family of Example~11 pose the least-order question studied here, and for Proposition~16 of \cite{compact}, the inclusion that the separation refines.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

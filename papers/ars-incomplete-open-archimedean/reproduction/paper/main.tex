@@ -1,0 +1,352 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+
+\title{Incomplete open polyhedra under rotations and full symmetry}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={polyhedra, edge subsets, orbit enumeration, chirality, B2AGI, Transoperability}}
+\date{Version 1.0.1, 9 December 2026 (first published 1 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24978774}{\nolinkurl{doi:10.5281/zenodo.24978774}}\end{center}
+
+\begin{abstract}
+For the tetrahedron, cube and octahedron in Mikael Vejdemo-Johansson's enumeration of incomplete open Platonic solids, the indexed edge models give \(6\), \(122\) and \(185\) rotation classes and \(5\), \(77\) and \(118\) full-symmetry classes, respectively \cite[Table~1]{vj}. The truncated and triakis tetrahedron models give the corresponding pairs \((6{,}028,3{,}140)\) and \((20{,}597,10{,}738)\). We count connected, noncoplanar, nonempty proper edge selections by retaining the least mask in each orbit. A direct Python enumeration recomputed both tallies for eight indexed inputs with at most \(18\) edges. Their geometric interpretation depends on the correspondence of the indexed edges, plane masks and symmetry permutations with those of the named solids. Vejdemo-Johansson extends Sol LeWitt's cube enumeration to all five Platonic solids under rotations. Both counts for the hexagonal antiprism remain open here.
+\end{abstract}
+
+\section{LeWitt's cubes and the Platonic counts}
+
+In \emph{Variations of Incomplete Open Cubes} Sol LeWitt set out every way of keeping some, but not all, of the twelve edges of a cube so that the frame stays in one piece and is not flat, and found \(122\) of them \cite{lewitt}\cite[Abstract]{vj}. LeWitt identifies cube frames related by rotations. A frame and its mirror image are then counted twice whenever no rotation carries one to the other, and the left and right hands matter: Rozhkovskaya and Reb confirm the count of \(122\) rotation classes and show that entries 10/4 and 10/5 in LeWitt's chart depict the same class, leaving its mirror class absent \cite[Figs.~14--16]{rr}.
+
+Mikael Vejdemo-Johansson extends LeWitt's enumeration to all five Platonic solids, with the edge-selection rule in Section~2 and the rotation counts in Table~1 \cite{lewitt,vj}. The rule retains a connected frame that uses a proper subset of the solid's edges and spans three dimensions. On a tetrahedron, the three edges meeting at a vertex form such a frame. The three edges around a face lie in a plane and are excluded. Vejdemo-Johansson gives \(6\), \(122\), \(185\), \(2{,}423{,}206\) and \(16{,}096{,}166\) rotation classes for the tetrahedron, cube, octahedron, dodecahedron and icosahedron, respectively \cite[Table~1]{vj}, and notes that, while several projects had revisited the cube, no such enumeration had been published for another solid of interest \cite[Abstract]{vj}.
+
+Two questions follow. How many frames remain when a mirror image is allowed to count as the same frame, and how many frames are their own mirror image? And what do the counts look like on solids beyond the Platonic five? Allowing all symmetries identifies the two hands of a chiral frame, so the rotation count \(R\) and the full-symmetry count \(F\) together give the number \(2F-R\) of mirror-symmetric frames and the number \(R-F\) of mirror pairs. The tetrahedron is the smallest case: in its indexed model the \(6\) rotation classes become \(5\) under full symmetry, so exactly one pair of its frames are mirror images of each other. On the indexed cube model the \(122\) rotation classes become \(77\): \(32\) frames equal their mirror image and \(45\) come in mirror pairs (Table~\ref{tab:counts}). The same scan gives both counts for the octahedron and for indexed models of the truncated and triakis tetrahedra, two prisms and an antiprism, with at most \(18\) edges. These tallies are computed from supplied lists of edges, planes and symmetries; reading them as counts for the named solids assumes that the lists match the solids, as set out in Appendix~\ref{app:replay}.
+
+Kagey and Keehn use Burnside's lemma to count unrestricted edge selections on the cube and octahedron in their treatment of face tilings \cite[Corollary~6 and Example~6]{kk}. With the term \(8\cdot2^3\) printed in Example~6, the fixed-point sum is \(5{,}168\). Substituting \(8\cdot2^4\) from Corollary~6 gives \(5{,}232\), hence \(5{,}232/24=218\) unrestricted rotation classes for each solid. Example~6 uses \(218\) and the known admissible counts to obtain \(96\) excluded classes for the cube and \(33\) for the octahedron.
+
+The Platonic rotational tallies reproduce Vejdemo-Johansson's values. In the full texts of Vejdemo-Johansson's \emph{Incomplete Open Platonic Solids} and Kagey and Keehn's \emph{Escher's Cubes}, we find neither a full-symmetry table for the five Platonic solids nor paired rotation and full-symmetry counts for the admissible edge sets of the non-Platonic solids considered here \cite{vj,kk}. Section~\ref{sec:mirror} defines admissible edge sets and the mirror split, Section~\ref{sec:scan} gives the enumeration and Table~\ref{tab:counts}, and Section~\ref{sec:antiprism} describes the open case of the hexagonal antiprism. Appendix~\ref{app:verification} gives the scope of the enumeration and the literature coverage.
+
+\section{Admissible edge sets and mirror pairs}\label{sec:mirror}
+
+Following Vejdemo-Johansson, call a nonempty proper subset of the edges of a convex polyhedron \(P\) \emph{admissible} if its edges and their endpoints form a connected graph and the selected segments do not all lie in one affine plane \cite[\S~2]{vj}. Write \(G_{\mathrm{rot}}(P)\) for the rotations preserving \(P\) and \(G_{\mathrm{full}}(P)\) for all Euclidean symmetries preserving \(P\). Each group acts on the admissible sets. An incomplete open configuration is an orbit under the specified group.
+
+For an integer \(n\geq3\), let \(P_n\) be the prism with regular \(n\)-gonal bases and \(n\) square side faces. Let \(A_n\) be the antiprism with regular \(n\)-gonal bases and \(2n\) equilateral triangular side faces.
+
+Each Platonic solid has a reflection plane through its centre, a face centre and an edge midpoint of that face. The truncation giving the truncated tetrahedron and the rectification giving the cuboctahedron commute with such reflections. Their Catalan duals inherit the reflections in centred polar realizations. For \(P_n\) and \(A_n\), take the plane through the common axis and an upper base vertex. Relative to the radial direction of that vertex, the upper base angles are \(2k\pi/n\) for integers \(0\leq k<n\). The lower base angles are \(2k\pi/n\) for \(P_n\) and \((2k+1)\pi/n\) for \(A_n\). Negation modulo \(2\pi\) preserves each list.
+
+Thus \(G_{\mathrm{rot}}(P)\) has index two in \(G_{\mathrm{full}}(P)\) for these solids. The orientation-reversing coset acts as an involution on rotation classes. Write \(R\) and \(F\) for the numbers of rotation and full-symmetry classes. Let \(a\) count the achiral rotation classes fixed by the involution and \(c\) count the pairs exchanged by it. Each fixed class contributes one to both counts. Each exchanged pair contributes two to \(R\) and one to \(F\). Consequently,
+\[
+\begin{aligned}
+R &= a+2c, & F &= a+c,\\
+a &= 2F-R, & c &= R-F.
+\end{aligned}
+\]
+
+\section{Direct enumeration through eighteen edges}\label{sec:scan}
+
+For an input with \(E\) indexed edges, encode a selection as an integer whose bit \(i\) is set when edge \(i\) is selected, for \(0\leq i<E\) \cite[\S\S~3.1--3.3]{vj}. An input supplies endpoint pairs, plane masks and two lists of edge permutations. A plane mask represents edges in a single affine plane. To implement the geometric coplanarity test, these masks must cover every coplanar selection by containment, including selections in nonsupporting planes.
+
+Write \(\widehat R\) and \(\widehat F\) for the tallies using the lists designated rotational and full. Put \(\widehat a=2\widehat F-\widehat R\) and \(\widehat c=\widehat R-\widehat F\). The four tallies give \(R,F,a,c\) when the lists encode the indexed edges, coplanarity predicate and complete symmetry actions of the solid.
+
+The direct scan counts a class by retaining its least mask. All members of an orbit have the same set of images under the complete action, so one representative suffices. For example, the four three-edge stars of the tetrahedron form one rotation class, and only the least of their masks survives the permutation test. A reflection fixing a vertex preserves its star, so this class is achiral.
+
+\begin{proposition}[Computational]
+For the eight indexed inputs in Table~\ref{tab:counts}, direct Python enumeration verifies the displayed values of \(\widehat R\) and \(\widehat F\) using the supplied endpoint pairs, plane masks and permutation lists.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The scan visits the masks from \(1\) to \(2^E-2\). For each listed permutation, it sends every selected bit to its image and rejects the mask if the resulting integer is smaller. Under a complete action, the least mask in an orbit passes this test, and each other mask has an image equal to the least one.
+
+The scan rejects a surviving mask when a supplied plane mask contains it. It then builds an adjacency list on the endpoints of the selected edges and traverses the graph from one endpoint. The mask contributes to the tally exactly when the traversal reaches every endpoint. The program applies these tests with each permutation list and compares the resulting integers with the archived values. Appendix~\ref{app:replay} gives the replay command and expected output.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\hline
+Indexed solid & \(E\) & \(\widehat R\) & \(\widehat F\) &
+\(\widehat a\) & \(\widehat c\) \\
+\hline
+Tetrahedron           &  6 & \(6\)       & \(5\)       & \(4\)   & \(1\) \\
+Cube                  & 12 & \(122\)     & \(77\)      & \(32\)  & \(45\) \\
+Octahedron            & 12 & \(185\)     & \(118\)     & \(51\)  & \(67\) \\
+Truncated tetrahedron & 18 & \(6{,}028\) & \(3{,}140\) & \(252\) & \(2{,}888\) \\
+Triakis tetrahedron   & 18 & \(20{,}597\)& \(10{,}738\)& \(879\) & \(9{,}859\) \\
+\(P_3\)               &  9 & \(64\)      & \(42\)      & \(20\)  & \(22\) \\
+\(P_5\)               & 15 & \(1{,}519\) & \(827\)     & \(135\) & \(692\) \\
+\(A_4\)               & 16 & \(6{,}868\) & \(3{,}525\) & \(182\) & \(3{,}343\) \\
+\hline
+\end{tabular}
+\caption{Tallies from direct enumeration, with the last two columns obtained by arithmetic. The three Platonic rotation tallies agree with Vejdemo-Johansson's Table~1 \cite{vj}.}
+\label{tab:counts}
+\end{table}
+
+For the cube input, the split is \(122=32+2\cdot45\) under rotations and \(77=32+45\) under full symmetry. For the two \(18\)-edge dual inputs, the triakis tetrahedron has \(20{,}597/6{,}028\) times the rotational tally of the truncated tetrahedron. The triakis tetrahedron also has the larger full-action tally.
+
+\section{The hexagonal antiprism and axial half-turns}\label{sec:antiprism}
+
+Both counts for the hexagonal antiprism \(A_6\) remain open here. It has \(24\) edges, as do the cuboctahedron and the rhombic dodecahedron. The least-mask scan applies once the indexed endpoints, plane masks and edge actions are specified. For \(P_n\) it visits \(2^{3n}-2\) masks, and for \(A_n\) it visits \(2^{4n}-2\).
+
+For an even base size \(n=2m\), with \(m\geq2\), the half-turn about the common axis acts on the admissible selections in each family. Counting selections fixed by this half-turn as a function of \(m\) would isolate one term of the rotational Burnside sum without scanning every edge subset.
+
+\paragraph{Acknowledgements.}
+This paper starts from Sol LeWitt's \emph{Variations of Incomplete Open Cubes}, whose \(122\) frames set the question. We thank Mikael Vejdemo-Johansson for the edge-selection rule of his Section~2, the bitmask encoding of his Sections~3.1--3.3 used here, and the Platonic rotation counts of his Table~1, which our rotation tallies reproduce; Natasha Rozhkovskaya and Michael Reb for their confirmation of the \(122\) cube classes and for finding the duplicated entry in LeWitt's chart, which shows why mirror images need separate care; and Peter Kagey and William Keehn for the Burnside count of unrestricted cube and octahedron selections in their Example~6.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{lewitt}
+S.~LeWitt, \emph{Variations of Incomplete Open Cubes},
+exhibition poster, John Weber Gallery, New York, 1974.
+\href{https://www.si.edu/object/chndm_1999-45-16}{Cooper Hewitt, accession 1999-45-16}.
+
+\bibitem{rr}
+N.~Rozhkovskaya and M.~Reb,
+Is the List of Incomplete Open Cubes Complete?,
+\emph{Nexus Network Journal} \textbf{17} (2015), 913--925.
+\href{https://doi.org/10.1007/s00004-015-0254-8}{doi:10.1007/s00004-015-0254-8}.
+
+\bibitem{vj}
+M.~Vejdemo-Johansson, \emph{Incomplete Open Platonic Solids},
+23 February 2026.
+\href{https://arxiv.org/abs/2602.20425v1}{arXiv:2602.20425v1}.
+
+\bibitem{kk}
+P.~Kagey and W.~Keehn, \emph{Escher's Cubes: Tiling the Faces of Polyhedra},
+20 June 2026.
+\href{https://arxiv.org/abs/2606.26140v1}{arXiv:2606.26140v1}.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+\subsection{Replay and geometric input conditions}
+\label{app:replay}
+
+The files below ship in the archive accompanying this record, which contains the indexed inputs \nolinkurl{archimedean_spec.json}, the tally entries \nolinkurl{ars_counts.json}, the Python scripts \nolinkurl{verify_ars.py} and \nolinkurl{verify_ars_v2.py}, and the logs \nolinkurl{arch_24_out.txt}, \nolinkurl{arch_30_out.txt} and \nolinkurl{ars_burnside_out.txt}. The archive's \nolinkurl{SHA256SUMS} gives the SHA-256 digest of each of the seven files.
+
+The version~2 script ran under Python~3 and recomputed both tallies for every row of Table~\ref{tab:counts}. From the top level of the archive, run
+\begin{quote}
+\raggedright
+\texttt{python3} \nolinkurl{verification/verify_ars_v2.py}
+\end{quote}
+The expected final line is shown with display breaks.
+\begin{quote}
+\raggedright\small
+\nolinkurl{ARS_EXACT_VERIFIED_V2_PASS:}\\
+\texttt{8 solids E<=18 + 4 Fix(g) exact sums}\\
+\texttt{+ 6 Burnside shares confirmed}
+\end{quote}
+The six shares include two calculated from fixed-mask totals taken from the Burnside log.
+
+The script used the supplied lists as data. We have not carried out the following comparisons, so the identification of the tallies with geometric counts for the named solids remains conditional. Exact indexed realizations would permit them.
+
+\begin{enumerate}
+\item Enumerate the planes through noncollinear vertex triples for which all vertices lie in one closed half-space. Deduplicate these supporting planes and take the convex polygon in each. Verify that the listed vertices are distinct hull vertices and that the polygon sides give the indexed endpoint pairs.
+
+\item Centre the coordinates at the vertex centroid and choose three linearly independent centred vertex vectors. For each ordered triple of possible vertex images, form the linear map determined by those images. Retain the orthogonal maps that permute the vertex set. Every symmetry fixes the centroid and is determined by the images of the chosen vectors. Compare the induced edge permutations with the full list and those of determinant \(+1\) maps with the rotation list, using each permutation once. A symmetry that fixes every edge fixes every vertex, since each vertex is the only common point of two of its incident edges, so distinct symmetries induce distinct edge permutations.
+
+\item Form the edge mask of every plane through a noncollinear vertex triple, including nonsupporting planes. Verify that every supplied mask has coplanar endpoints and every generated nonempty mask is contained in a supplied mask. A line contains at most two hull vertices, so a selection with at least three distinct endpoints supplies a noncollinear triple. Verify single-edge coverage separately. In particular, one supplied mask must cover all four equatorial edges of the octahedron, and hence each path of three consecutive equatorial edges.
+\end{enumerate}
+
+The orbit interpretation uses permutation lists of distinct permutations containing the identity, closed under composition and inverse, and preserving incidence and plane-mask rejection, with the rotation list of index two in the full list. The archived scripts do not test these conditions. The values \(\widehat R\) and \(\widehat F\) are therefore least-mask tallies for the supplied lists; their reading as orbit counts, as mirror splits and as Burnside shares holds when the lists satisfy these conditions. The geometric comparisons would establish them. The Burnside sum uses each rotation once.
+
+\subsection{Computations without an independent check}
+
+\paragraph{Five larger inputs.}
+A ten-thread C++ enumerator used 8-bit lookup tables. Table~\ref{tab:larger} gives its outputs from \nolinkurl{arch_24_out.txt} for the \(20\)- and \(24\)-edge inputs and from \nolinkurl{arch_30_out.txt} for the \(30\)-edge inputs. The last two columns follow by arithmetic. The C++ source, build commands and worker ranges are not part of this record, so these values are logged outputs and are not claimed as verified. Reproducing those runs requires the C++ source, compiler version and flags, build and run commands, and worker ranges. Verification of the outputs requires an enumeration whose ranges cover every candidate exactly once, whose filters implement the subset, coplanarity and connectivity tests, and whose symmetry test retains precisely the least masks. The worker subtotals must sum to the output for each action.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.26\linewidth}rrrrr@{}}
+\hline
+Indexed solid & \(E\) & \(\widehat R\) & \(\widehat F\) &
+\(\widehat a\) & \(\widehat c\) \\
+\hline
+Dodecahedron         & 30 & \(2{,}423{,}206\)  & \(1{,}213{,}864\) & \(4{,}522\)  & \(1{,}209{,}342\) \\
+Icosahedron          & 30 & \(16{,}096{,}166\) & \(8{,}060{,}180\) & \(24{,}194\) & \(8{,}035{,}986\) \\
+Cuboctahedron        & 24 & \(488{,}809\)      & \(245{,}626\)     & \(2{,}443\)  & \(243{,}183\) \\
+Rhombic dodecahedron & 24 & \(338{,}073\)      & \(170{,}037\)     & \(2{,}001\)  & \(168{,}036\) \\
+\(A_5\)              & 20 & \(76{,}123\)       & \(38{,}419\)      & \(715\)      & \(37{,}704\) \\
+\hline
+\end{tabular}
+\caption{Logged C++ tallies and the arithmetic mirror splits. The geometric interpretation requires verified tallies and the input correspondence described in Appendix~\ref{app:replay}.}
+\label{tab:larger}
+\end{table}
+
+The two \(30\)-edge rotational outputs agree with Vejdemo-Johansson's Table~1 \cite{vj}. He observes that the octahedron has more rotation classes than the cube and that the icosahedron has more than the dodecahedron \cite[\S~4]{vj}. In the \(24\)-edge logs, the cuboctahedron rotational tally is \(488{,}809/338{,}073\) times the rhombic dodecahedron tally. The cuboctahedron input also has the larger full-action tally.
+
+The logged elapsed times for the dodecahedron and icosahedron were \(6.07\) and \(8.11\) seconds. Vejdemo-Johansson also used 8-bit lookup tables. On a dedicated 32-core Ubuntu server, his rotational enumerations after input export took \(107\) minutes and \(4.362\) seconds for the dodecahedron and \(109\) minutes and \(5.067\) seconds for the icosahedron \cite[\S~3.3]{vj}. A comparison of elapsed times requires the hardware class and timed stages of the ten-thread runs.
+
+\paragraph{The hexagonal prism.}
+For \(P_6\), which has \(18\) edges, \nolinkurl{ars_counts.json} gives \(\widehat R=7{,}375\) and \(\widehat F=3{,}850\). These entries give \(\widehat a=325\) and \(\widehat c=3{,}525\). Both archived Python programs omit \(P_6\) from their direct counts. No run record accompanies these entries, so we report them as stored values only and do not include \(P_6\) in Table~\ref{tab:counts}. This row requires a run record or direct enumeration, together with the input correspondence for a geometric interpretation.
+
+\paragraph{Rotational edge cycles for three dual pairs.}
+The pairs were the cube and octahedron, the truncated and triakis tetrahedra, and the cuboctahedron and rhombic dodecahedron. The Python program found matching histograms for each pair when it grouped edge permutations by the number of cycles. For instance, the cycle types \((3,1)\) and \((2,2)\) both enter the two-cycle bucket. Equality of full cycle types for the archived actions requires matching rotations and comparing the cycle lengths. An indexed duality verification would use the face-to-dual-vertex correspondence and its induced edge bijection. For each matched rotation and each edge, the dual index of the rotated edge must equal the rotated index of the dual edge. The Lean declarations below concern separate literal models.
+
+\paragraph{Nonidentity fixed-mask sums.}
+For \(g\in G_{\mathrm{rot}}(P)\), let \(\operatorname{Fix}_P(g)\) be the admissible selections fixed by \(g\), and write \(1\) for the identity rotation. Define
+\[
+S(P)=\sum_{\substack{g\in G_{\mathrm{rot}}(P)\\g\ne1}}
+       \bigl|\operatorname{Fix}_P(g)\bigr|.
+\]
+By Burnside's lemma, the total fixed-set sum including the identity term is \(|G_{\mathrm{rot}}(P)|R\). The nonidentity share is \(S(P)\) divided by this total.
+
+For an indexed input, let \(q\) be the length of the rotation list and \(\widehat S\) the sum of the fixed-mask counts for its nonidentity entries. Table~\ref{tab:burnside} gives \(100\widehat S/(q\widehat R)\), expressed as percentages. For the cube input the exact fraction before conversion is \(562/(24\cdot122)\). The geometric interpretation requires the input correspondence in Appendix~\ref{app:replay} and correct fixed-mask and orbit tallies.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Indexed solid & \(q\) & \(\widehat S\) & Four decimals & Three decimals \\
+\hline
+Cube                  & \(24\) & \(562\)      & \(19.1940\%\) & \(19.194\%\) \\
+Octahedron            & \(24\) & \(813\)      & \(18.3108\%\) & \(18.311\%\) \\
+Truncated tetrahedron & \(12\) & \(1{,}186\)  & \(1.6396\%\)  & \(1.640\%\) \\
+Triakis tetrahedron   & \(12\) & \(3{,}061\)  & \(1.2384\%\)  & \(1.238\%\) \\
+Cuboctahedron         & \(24\) & \(26{,}671\) & \(0.2273\%\)  & \(0.227\%\) \\
+Rhombic dodecahedron  & \(24\) & \(18{,}719\) & \(0.2307\%\)  & \(0.231\%\) \\
+\hline
+\end{tabular}
+\caption{Nonidentity fixed-mask totals and their shares of the total fixed-mask sum. The last two totals come from \nolinkurl{ars_burnside_out.txt}.}
+\label{tab:burnside}
+\end{table}
+
+The version~2 script recomputed the four \(12\)- and \(18\)-edge totals and verified the rounded ratios for all six inputs. The two \(24\)-edge totals and the orbit tallies in their denominators are logged values without an independent check, so for these two rows the percentages are ratios of reported tallies. The following proposed replay enumerates the unions of cycles of each nonidentity permutation, since a fixed mask contains either all or none of the edges in any cycle. It filters these unions using the archived endpoint pairs and plane masks.
+
+\begingroup
+\small
+\begin{verbatim}
+python3 - <<'PY'
+import json
+
+with open("inputs/archimedean_spec.json") as source:
+    models = json.load(source)
+
+def cycle_unions(permutation):
+    seen = set()
+    masks = [0]
+    for start in range(len(permutation)):
+        if start in seen:
+            continue
+        cycle = 0
+        edge = start
+        while edge not in seen:
+            seen.add(edge)
+            cycle |= 1 << edge
+            edge = permutation[edge]
+        masks += [mask | cycle for mask in masks]
+    return masks
+
+def connected(edges, mask):
+    adjacency = {}
+    for edge, (u, v) in enumerate(edges):
+        if mask & (1 << edge):
+            adjacency.setdefault(u, []).append(v)
+            adjacency.setdefault(v, []).append(u)
+    root = next(iter(adjacency))
+    seen = {root}
+    stack = [root]
+    while stack:
+        for vertex in adjacency[stack.pop()]:
+            if vertex not in seen:
+                seen.add(vertex)
+                stack.append(vertex)
+    return len(seen) == len(adjacency)
+
+for name in ("cuboctahedron", "rhombic_dodecahedron"):
+    model = models[name]
+    edge_count = model["E"]
+    complete = (1 << edge_count) - 1
+    identity = list(range(edge_count))
+    total = 0
+    for index, perm in enumerate(model["rot_eperms"]):
+        if perm == identity:
+            continue
+        count = 0
+        for mask in cycle_unions(perm):
+            if mask == 0 or mask == complete:
+                continue
+            if any((mask & pm) == mask
+                   for pm in model["planes"]):
+                continue
+            if connected(model["edges"], mask):
+                count += 1
+        print(index, perm, count)
+        total += count
+    print(name, total)
+PY
+\end{verbatim}
+\endgroup
+
+The targets are \(26{,}671\) for the cuboctahedron and \(18{,}719\) for the rhombic dodecahedron. The command also gives a tally for each nonidentity permutation. For the dodecahedron and icosahedron, the corresponding open calculation would measure how much of the nonidentity sum on nonempty proper selections is lost when coplanar selections are removed and then when disconnected selections are removed.
+
+\subsection{Lean declarations for six coordinate models}
+
+For six literal coordinate models of the three dual pairs, the Lean~4 kernel checked that the specified dual edge bijections intertwine the listed actions and preserve full cycle types. The numerical declarations checked agreement of computed fixed-mask totals and Burnside quotients with the specified bucket sums and rounded percentages. Connecting the literal coordinates, rotation actions, plane masks and orbit counts with the archived inputs, and showing that the enumeration computes the geometrically defined counts, require separate proofs.
+
+The executable was \texttt{lean}. The source files, individual filenames and toolchain version needed for replay are not part of this record. The declaration names below are listed for reference, and no claim in this paper rests on them. The axiom list is \(\{\texttt{propext}\}\) for the following declarations.
+\begin{quote}
+\raggedright\small
+\nolinkurl{C3.cube_octahedron_edge_actions}\par
+\nolinkurl{C3.truncated_triakis_edge_actions}\par
+\nolinkurl{C3.cuboctahedron_rhombic_edge_actions}.
+\end{quote}
+For each stem \nolinkurl{cube}, \nolinkurl{octahedron},
+\nolinkurl{truncated}, \nolinkurl{triakis}, \nolinkurl{cuboctahedron}
+and \nolinkurl{rhombic}, the two declarations in namespace \nolinkurl{C3}
+formed by appending \nolinkurl{_model_certificate} and
+\nolinkurl{_enumerated_burnside} have the axiom list
+\(\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}\).
+The following declarations have empty axiom lists.
+\begin{quote}
+\raggedright\small
+\nolinkurl{C3.signed_rotations_complete}\par
+\nolinkurl{C3.tetrahedral_rotations_complete}\par
+\nolinkurl{C3.reported_histograms_and_fix_sums}\par
+\nolinkurl{C3.reported_percentages}\par
+\nolinkurl{C3.truncated_orbit_count_interval}\par
+\nolinkurl{C3.triakis_orbit_count_interval}.
+\end{quote}
+
+\subsection{Predictions for the enumeration}
+
+The prediction record carried the time label 02:58 Korea Standard Time on 27 November 2026 and the following SHA-256 digest.
+\begin{center}
+\footnotesize
+\nolinkurl{3a32b0b2f7543633890ffb4286c88e2554b5dc0ddd8c176618e30d2642bc3a27}
+\end{center}
+The prediction file and independent timestamp evidence are outside the public archive.
+
+\begin{enumerate}
+\item The five Platonic rotational tallies were predicted to match Vejdemo-Johansson's Table~1. All five displayed values match \cite{vj}.
+
+\item The triakis tetrahedron was predicted to have more than \(3/2\) times the rotational tally of the truncated tetrahedron. The quotient \(20{,}597/6{,}028\) from Table~\ref{tab:counts} exceeds \(3/2\). The suggested role of degree-six vertices requires a separate argument.
+
+\item The cuboctahedron and rhombic dodecahedron rotational tallies were predicted to differ, with either ordering allowed. The logs give \(488{,}809>338{,}073\). The suggested role of clustering and vertex degrees requires a separate argument.
+\end{enumerate}
+
+\subsection{Coverage of the cube and polyhedral enumeration literature}
+
+The full texts read on 27 November 2026 were version~1 of Vejdemo-Johansson's \emph{Incomplete Open Platonic Solids} and version~1 of Kagey and Keehn's \emph{Escher's Cubes} \cite{vj,kk}. Vejdemo-Johansson tabulates the Platonic rotation classes. Kagey and Keehn count unrestricted cube and octahedron selections and use the known admissible counts to compute the exclusions. The fixed-mask shares for admissible selections in Table~\ref{tab:burnside} do not appear in these two versions.
+
+The use of Rozhkovskaya and Reb concerns their confirmation of \(122\) cube rotation classes and their identification of the duplicate in LeWitt's chart \cite[Figs.~14--16]{rr}. Earlier appearances of the cube count \(77=32+45\) under full symmetry, the other full-symmetry counts, the paired non-Platonic counts and the admissible fixed-mask comparisons remain unresolved beyond the sources specified here.
+
+\end{document}

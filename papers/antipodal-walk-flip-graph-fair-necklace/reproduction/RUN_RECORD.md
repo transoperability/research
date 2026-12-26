@@ -1,7 +1,8 @@
-# RUN RECORD — Version 1.0.0
+# RUN RECORD — Version 1.0.1
 
-- **Version:** `1.0.0`
-- **DOI:** `doi:10.5281/zenodo.25577844`
+- **Version:** `1.0.1`
+- **DOI:** `doi:10.5281/zenodo.25651005`
+- **Previous version:** `doi:10.5281/zenodo.25577844` (v1.0.0; concept: `doi:10.5281/zenodo.25577843`)
 - **Environment:** Python 3.11.2; gcc (Debian 12.2.0-14+deb12u1) 12.2.0; pdfTeX 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian)
 
 ## 1. Python Verifier (`scripts/verify_necklace_flip_walk.py`)
@@ -15,13 +16,13 @@
 - `--negative` -> exit `2`
 
 ## 3. Typesetting & Visual Inspection
-- 3-pass `pdflatex` on `main.tex` -> `necklace_flip_graph_antipodal_walk_1.0.0.pdf` (8 pages, A4, 419825 bytes, 0 warnings, 0 errors, 0 overfull boxes)
-- Visual PNG inspection via `pdftoppm -png -r 140` verified Page 1 title/header block (single `December 2026`, both official URLs), Table 1 (Page 6), Table 2 (Page 7), and Section 6 Open Question + References (Page 8).
+- 3-pass `pdflatex` on `main.tex` -> `necklace_flip_graph_antipodal_walk_1.0.1.pdf` (9 pages, A4, 424617 bytes, SHA-256 `bbe06d66584e810a606e47f3a56be081a32d981e4433b7e8c3dc90f5e81b15d9`, 0 warnings, 0 errors, 0 overfull boxes)
+- Visual PNG inspection via `pdftoppm -png -r 150` verified Page 1 title/header block (single `December 2026`, previous & concept DOIs, both official URLs), Table 1 (Page 6), Table 2 & Section 6 Open Question (Pages 7–8), Changes from Version 1.0.0 (Pages 8–9), and Acknowledgments + References (Page 9).
 
 ## 4. Integrity
-- `sha256sum -c SHA256SUMS.txt` -> all 7 tracked files `OK` (excluding `SHA256SUMS.txt` itself)
+- `sha256sum -c SHA256SUMS.txt` -> all 8 tracked files `OK` (excluding `SHA256SUMS.txt` itself)
 
 ## Release build
 
-- Released version: 1.0.0, https://doi.org/10.5281/zenodo.25577844
+- Released version: 1.0.1, https://doi.org/10.5281/zenodo.25651005
 - The deposited PDF was typeset again from the same paper source with Tectonic (XeTeX engine) to print the DOI on page 1; its PDF creation date is the release date. The checks above describe the submitted candidate and were re-run on the released archive.

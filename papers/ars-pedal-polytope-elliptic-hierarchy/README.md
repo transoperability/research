@@ -1,26 +1,46 @@
 # A rational invariant for axial tetrahedra and two four-step pedal returns
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.24749588](https://doi.org/10.5281/zenodo.24749588) · [Zenodo record](https://zenodo.org/records/24749588)
+[Version DOI: 10.5281/zenodo.24981499](https://doi.org/10.5281/zenodo.24981499) · [All versions: 10.5281/zenodo.24749587](https://doi.org/10.5281/zenodo.24749587) · [Zenodo record](https://zenodo.org/records/24981499) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** pedal polytopes, axial tetrahedra, QRT maps, elliptic curves, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The normalized pedal recurrence for Michał Zwierzyński’s axial tetrahedra in Section 3, Table 1 of When Pedal Shapes Come Back: a Complex Story [1] preserves a rational function with minimum 16 on positive pairs whose product is less than 1. Clearing denominators gives the conservation identity, and a sum of squares gives the minimum.
+The normalized pedal recurrence for Michał Zwierzyński's axial tetrahedra in Section 3, Table 1 of When Pedal Shapes Come Back: a Complex Story preserves a rational function with minimum 16 on positive pairs whose product is less than 1. Clearing denominators gives the conservation identity, and a sum of squares gives the minimum. The Lean 4 kernel checks the underlying polynomial identities and the six-state orbit modulo 7 that excludes the second regular pair on the level of Zwierzyński's example. Exact rational Sturm calculations give zero off-center roots of the regular-return equation at steps 1 through 7 and one at step 8. Exact rational facet calculations give four-step dilation factors 12/1,729 and 4/403 for the product and free sum of a regular tetrahedron and a segment, respectively. Zwierzyński's Table 1 gives a regular tetrahedron with an irregular fourth pedal, and his Proposition 4.2 gives a four-step formula for centered boxes. The classification of periodic and returning pedal polytopes in three dimensions remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_ars-pedal-polytope-elliptic-hierarchy.pdf](Jung_2026_ars-pedal-polytope-elliptic-hierarchy.pdf) | 115,758 | `md5:b6d72054e2165278039bf4ca4db3274e` | [Zenodo](https://zenodo.org/records/24981499/files/Jung_2026_ars-pedal-polytope-elliptic-hierarchy.pdf?download=1) |
+| ars-pedal-polytope-elliptic-hierarchy-1.0.1.zip | 136,053 | `md5:0278c732ea5d6d6ec6a64d8c7522be78` | [Zenodo](https://zenodo.org/records/24981499/files/ars-pedal-polytope-elliptic-hierarchy-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ars-pedal-polytope-elliptic-hierarchy.pdf](https://zenodo.org/records/24749588/files/Jung_2026_ars-pedal-polytope-elliptic-hierarchy.pdf?download=1) | 110991 | `f1cc28f6d4b62094c09bbb67090e2b1828f7ce9f73c083ffb7b5036672dea0e0` |
-| [ars-pedal-polytope-elliptic-hierarchy-1.0.0.zip](https://zenodo.org/records/24749588/files/ars-pedal-polytope-elliptic-hierarchy-1.0.0.zip?download=1) | 131569 | `08906d3c75bfc8c6a46e6bccfc2d78eedbd0d150ee6383e37d769e30e68e9566` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteGeometry #Tiling
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981499](https://doi.org/10.5281/zenodo.24981499) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24749588](https://doi.org/10.5281/zenodo.24749588) |
+
+## Cite
+
+```bibtex
+@misc{jung24749587,
+  author = {Jung, Henry Chan},
+  title = {A rational invariant for axial tetrahedra and two four-step pedal returns},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981499}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

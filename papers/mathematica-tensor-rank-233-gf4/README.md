@@ -1,27 +1,47 @@
-# Column restrictions for \texorpdfstring{$2\times3$ by $3\times3$ matrix multiplication over $\F$
+# Column restrictions for 2 by 3 times 3 by 3 matrix multiplication over the four-element field
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-08 · Preprint · 17 pages
 
-[Version DOI: 10.5281/zenodo.24704794](https://doi.org/10.5281/zenodo.24704794) · [Zenodo record](https://zenodo.org/records/24704794)
+[Version DOI: 10.5281/zenodo.24976606](https://doi.org/10.5281/zenodo.24976606) · [All versions: 10.5281/zenodo.24704793](https://doi.org/10.5281/zenodo.24704793) · [Zenodo record](https://zenodo.org/records/24976606) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** tensor rank, matrix multiplication, finite fields, column restrictions, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Burichenko’s Theorem 1 gives tensor rank 15 for 2 × 3 by 3 × 3 matrix multiplication over every field [1]. Over the four-element field, we show that a putative fourteen-product decomposition would need at least nine active products in each of the 21 projective column directions.
+Burichenko's Theorem 1 gives tensor rank 15 for 2×3 by 3×3 matrix multiplication over every field. Over the four-element field, we show that a putative fourteen-product decomposition would need at least nine active products in each of the 21 projective column directions. A product is active if its left form survives restriction to matrices whose rows lie in the given direction. With eight active products, contraction against an output basis confines their projected right forms to a space of dimension at most two. The remaining six products would then compute a four-dimensional right-input restriction of rank at least seven. A hand argument valid over every field gives the restriction bounds, finite rank-one extension tests check them over the four-element field, and the Lean 4 kernel checks all 324 coefficients of an explicit fifteen-product decomposition. Wang's ternary proof treats the cases of six and seven active products. It remains open whether capacities and column restrictions suffice to exclude every fourteen-point profile over the five-element field.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-tensor-rank-233-gf4.pdf](Jung_2026_mathematica-tensor-rank-233-gf4.pdf) | 167,312 | `md5:e23568da03585fa26f1e8dc5c73d9576` | [Zenodo](https://zenodo.org/records/24976606/files/Jung_2026_mathematica-tensor-rank-233-gf4.pdf?download=1) |
+| mathematica-tensor-rank-233-gf4-1.0.2.zip | 1,233,164 | `md5:5846af926789413549f32fe374e013ba` | [Zenodo](https://zenodo.org/records/24976606/files/mathematica-tensor-rank-233-gf4-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-tensor-rank-233-gf4.pdf](https://zenodo.org/records/24704794/files/Jung_2026_mathematica-tensor-rank-233-gf4.pdf?download=1) | 159859 | `2d0f9b8a58d14ccae8e0a1979dcd8903809133ff48ca8897857c61bf780c8d63` |
-| [mathematica-tensor-rank-233-gf4-1.0.0.zip](https://zenodo.org/records/24704794/files/mathematica-tensor-rank-233-gf4-1.0.0.zip?download=1) | 1226031 | `177b39859e679e5937b06d948d38b5cb4a2b0672ee21ede26121d5340c1d11ad` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-08 | [10.5281/zenodo.24976606](https://doi.org/10.5281/zenodo.24976606) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24934505](https://doi.org/10.5281/zenodo.24934505) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704794](https://doi.org/10.5281/zenodo.24704794) |
+
+## Cite
+
+```bibtex
+@misc{jung24704793,
+  author = {Jung, Henry Chan},
+  title = {Column restrictions for 2 by 3 times 3 by 3 matrix multiplication over the four-element field},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24976606}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

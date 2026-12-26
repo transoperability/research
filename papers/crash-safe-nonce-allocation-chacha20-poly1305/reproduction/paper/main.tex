@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\title{Crash-Safe Nonce Allocation for ChaCha20--Poly1305}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 6 December 2026)}
+\hypersetup{pdfkeywords={authenticated encryption, nonce allocation, crash recovery, state invariant, Lean, B2AGI, Transoperability}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25014446}{\nolinkurl{doi:10.5281/zenodo.25014446}}\end{center}
+
+\begin{abstract}
+RFC 8439 requires a distinct nonce for every ChaCha20--Poly1305 encryption under the same key. We specify a counter allocator that persists the exclusive upper endpoint of a grant before issuing any nonce from it. Restart discards the volatile grant and resumes at the persisted endpoint. An invariant proves freshness and capacity for every modeled execution. An injective encoding separates sender namespaces. Lean checks the invariant and encoding, and a separate finite replay explores 967 states and 2,281 transitions, including exhaustion and stale-state controls. The guarantee assumes atomic, durable persistence and distinct sender identifiers per key.
+\end{abstract}
+
+
+\section{Introduction}
+
+RFC~8439 \cite[Sec.~2.8]{rfc8439} defines the AEAD construction with a 96-bit nonce that has to differ for every invocation under one key, and Sec.~2.3 of the same document shows where those 96 bits sit in the ChaCha block state. RFC~5116 \cite[Sec.~3.1]{rfc5116} puts the same requirement on the deployment: devices that share a key must coordinate so that nonces never repeat. Its Sec.~3.2 recommends a fixed field followed by a counter field, a fixed field distinct per device, and it allows counter values to be skipped, which is the room a range grant needs.
+
+Neither document says when a counter becomes spent. A program that reads the next counter, keeps it in memory, and writes it down afterwards can stop between those two steps. After a restart the same counter is read again, under the same key, so the same nonce encrypts a second message and Poly1305's one-time key is used twice. Forgery and key recovery then follow without any cryptanalysis of ChaCha20.
+
+This note makes the spent moment explicit. A counter is spent at the instant it is handed out, even if the caller fails afterwards, and a grant of $g$ counters is safe only when its exclusive upper endpoint is durable before any counter in that range leaves the process. Under a durable high-water mark $h$, a volatile lease $[a,b)$, and a restart that returns to $h$, the invariant below keeps every issued counter fresh and bounds the total supply at $H=2^{64}$ counters per sender identifier. For every execution of that model the invariant holds. Lean checks the invariant and the injectivity of the encoding $sH+n$; a finite replay walks every reachable state at capacities one through seven, 967 states and 2,281 transitions with 466 issue steps, and covers exhaustion, an uncommitted lease and a stale durable mark. Section~\ref{s:encoding} fixes the encoding, Section~\ref{s:model} the transitions, Section~\ref{s:invariant} the theorem, and Section~\ref{s:reproduction} the commands that re-check it.
+
+\section{Key-scoped allocation}\label{s:encoding}
+
+RFC 8439 \cite[Secs.~2.3 and 2.8]{rfc8439} specifies a 96-bit AEAD nonce, distinct for each encryption invocation under the same key. It describes partitioning the nonce into a sender-specific 32-bit field and a 64-bit counter. RFC 5116 \cite[Secs.~3.1--3.2]{rfc5116} gives the fixed-field and counter construction and describes checkpointing ahead. We specify a state model and prove the freshness invariant for that recovery rule.
+
+For a fixed encryption key, assign each independent allocator a distinct
+sender identifier $s$ with $0\le s<2^{32}$. The counter $n$ ranges over
+$0\le n<H=2^{64}$. Encode the pair with four big-endian bytes for $s$
+followed by eight big-endian bytes for $n$. As an integer this is $sH+n$.
+The remainder modulo $H$ is $n$ and the quotient is $s$; consequently the
+encoding is injective. The protocol must use its specified byte convention
+consistently. If two workers share a sender identifier under the same key,
+they must coordinate through one allocator and its serialized state.
+
+\section{Persistence model}\label{s:model}
+
+The durable high-water mark $h$ is an exclusive endpoint. The volatile
+lease comprises the next counter $a$ and the exclusive limit $b$; $S$
+is the set of all counters already issued in the model. The set $S$ is
+proof state. It requires no implementation storage once the allocator
+satisfies the transition assumptions. The initial state has
+$h=a=b=0$ and $S=\varnothing$.
+
+\begin{itemize}
+\item \emph{Reserve.} For length $g>0$ with $h+g\le H$, durably commit
+the new high-water mark $h+g$ before exposing the lease $[h,h+g)$.
+This replaces any previous lease and may skip unused values.
+\item \emph{Issue.} When $a<b$, atomically consume and return $a$ and
+increment $a$. A counter becomes used when it is handed out, even if the
+caller later fails. The model adds it to $S$.
+\item \emph{Restart.} Recover the committed $h$ and discard the
+volatile lease by setting $a=b=h$. The next successful reservation
+starts there.
+\end{itemize}
+
+If a failure occurs before the durable commit, no value from the new lease
+has been exposed; the previous high-water mark remains adequate. If it
+occurs after the commit but before local lease installation, restarting at
+the new endpoint safely skips the intervening range. At $h=H$ the allocator
+cannot reserve another counter for that sender under that key. The value
+$H$ is a state sentinel and has no nonce encoding.
+
+\section{Invariant and freshness}\label{s:invariant}
+
+\begin{theorem}
+In every execution of the above model, every issue emits an in-range
+counter that has never been issued by the allocator under the same key.
+Distinct sender identifiers in the same key namespace cannot produce
+the same encoded nonce.
+\end{theorem}
+\begin{proof}
+Maintain
+\[
+ 0\le a\le b\le h\le H,
+ \qquad
+ n<h\ \text{and}\ (n<a\ \text{or}\ b\le n)\quad(n\in S).
+\]
+The initial state satisfies these conditions. On a reservation all old
+used values are strictly below the start of the new lease, and the
+capacity check bounds its committed end. During a legal issue, the
+counter $a$ lies in the active lease and therefore cannot belong to $S$.
+After advancing $a$, the new used counter lies below the updated cursor;
+the old used values stay outside the lease. A restart empties the lease
+and preserves the durable bound on every used value. Induction proves
+the first assertion. The injective encoding proves the cross-sender
+assertion when identifiers are distinct.
+\end{proof}
+
+A deployment needs a linearizable reservation step, durable-before-use
+acknowledgment, and serialized issue for a live lease. Restoring an old
+snapshot of the allocator or cloning its sender identifier breaks the
+model assumptions. Recovery may continue with the same key only if the
+allocator can recover an authoritative high-water mark and exclude stale
+leases. Otherwise new encryption requires a fresh key. An encryption retry
+takes a fresh counter if it invokes encryption again.
+
+\section{Reproduction}\label{s:reproduction}
+
+The Lean declarations establish the invariant for all reachable states,
+the freshness and capacity checks for issue, and injectivity of the
+integer encoding. The Python replay explores every reachable state at
+capacities one through seven, counts 466 issue transitions, and checks
+the packed 96-bit encoding at boundary values. Its six controls include
+exhaustion, an uncommitted lease, and a stale durable mark. Formal and
+finite checks concern this abstract allocator; the application must
+test persistence, coordination, failover and its key lifecycle in its
+own environment.
+
+From the extracted archive, using Python 3.14.3 and Lean 4.35.0:
+\begin{verbatim}
+python3 -I -B -O verification/verify_nonce_reservation.py
+lean -DwarningAsError=true verification/NonceReservation.lean
+\end{verbatim}
+
+
+\paragraph*{Acknowledgements.}
+We thank Y.~Nir and A.~Langley for RFC~8439: Sec.~2.8 states the per-invocation nonce requirement this allocator serves, and Sec.~2.3 locates the 96 nonce bits in the ChaCha20 state whose block function produces the Poly1305 one-time key. We thank D.~McGrew for RFC~5116: Sec.~3.1 turns nonce distinctness into a coordination duty for devices that share a key, and the fixed-field and counter format of Sec.~3.2, together with its permission to skip counter values, is the shape our lease takes.
+
+\begin{thebibliography}{9}
+\bibitem{rfc8439}
+Y.~Nir and A.~Langley. \emph{ChaCha20 and Poly1305 for IETF Protocols}.
+RFC 8439, Internet Research Task Force, June 2018.
+\href{https://doi.org/10.17487/RFC8439}{\nolinkurl{doi:10.17487/RFC8439}}.
+\bibitem{rfc5116}
+D.~McGrew. \emph{An Interface and Algorithms for Authenticated Encryption}.
+RFC 5116, Network Working Group, January 2008.
+\href{https://doi.org/10.17487/RFC5116}{\nolinkurl{doi:10.17487/RFC5116}}.
+\end{thebibliography}
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+\end{document}

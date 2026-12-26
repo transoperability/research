@@ -5,8 +5,11 @@
           (arXiv:2610.19179v1, Section 6 Open Problem on Finite Buffer Scaling)
 
   Pure Init Lean 4.35.0 mechanization (0 imports, -DwarningAsError=true, 0 sorryAx).
-  Proves all 12 core theorems establishing the Single-Queue vs. Multi-Queue Finite-Buffer
-  Overprovisioning Dichotomy:
+  Scope (not executed in v1.0.1; no Lean CLI in this environment): arithmetic shells
+  thm01--thm04 (drift/regret inequalities assumed as hypotheses), birth--death algebra
+  thm05--thm08, Bernoulli bound thm09, exponential bounds thm10a (rational-root
+  hypothesis) and thm10b (single inequality under 4(K+1)(1-lam)lam^K <= 1),
+  separation arithmetic thm11, and concrete witnesses thm12:
     - Multi-queue finite-buffer Lyapunov negative drift for ALL B >= 1 (Thm 1);
     - Multi-queue buffer-invariance lower bound: alpha = 1/(1 - lambda_max) under Sec. 2.3
       arbitrary tie-breaking (Thm 2) and alpha_rand = (2 - lambda_max)/(2*(1 - lambda_max))

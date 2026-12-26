@@ -1,0 +1,311 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\setlength{\emergencystretch}{2em}
+
+\title{Twenty-four poses and complementary faces in a sampled quarter-turn model of the magic photo cube}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={magic photo cube, piano hinges, quarter-turn graphs, face exposure, separating axis theorem, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24981524}{doi:10.5281/zenodo.24981524}\end{center}
+
+\begin{abstract}
+Ergun Akleman's eight-cube magic photo cube mechanism \cite[Sect.~4 and Eqs.~(21)--(22)]{akleman} has \(24\) reachable poses up to proper lattice rigid motion under the sampled quarter-turn rule. Its initial compact pose reaches the other compact pose in six steps, and the two poses expose complementary sets of \(24\) material faces. Breadth-first search counts the poses, and an outward normal test identifies their exterior faces. The Python verifier checks integer endpoints and uses exact rational separating-axis tests at three angles per move. At zero gap, four cube pairs coincide at the midpoint of the modeled red stage of Route B, as an exact calculation in \(\mathbb Q[\sqrt{2}]\) shows. Akleman's floating-point calculation compares the terminal poses of Routes A and B \cite[Eq.~(24)]{akleman}. The classification under continuously admissible quarter-turns remains open; reversing both red angles in the specified zero-gap interpolation gives a collision-free red stage with the same labeled endpoint up to proper lattice rigid motion.
+\end{abstract}
+
+\section{The two compact displays}
+
+The magic photo cube is an assembly of eight cubes joined by eight edge hinges. Folded one way it shows six pictures on its faces; folded another way it shows six different ones. Ergun Akleman models such piano-hinged solids as edge-connected non-manifold cell complexes, in which each cube keeps its identity and local frame while the hinge axes are carried along by rigid motions \cite{akleman}. With this model he reconstructs two three-stage folding routes of the magic photo cube, Eqs.~(21) and~(22), which end in compact cubes at different places and orientations, and shows numerically that the two end states are the same labeled, oriented assembly up to one proper rotation. Among his future directions he names collision-aware motion planning, which would separate configurations that are geometrically compatible from folding paths that are physically realizable \cite[Sect.~10.4]{akleman}.
+
+Two concrete questions follow. How many poses can the eight cubes reach by quarter-turns about hinge lines, and does a specified route ever push solid cubes through each other? Under a sampled quarter-turn rule there are \(24\) poses up to proper lattice rigid motion, the two compact displays are six steps apart, and they expose complementary halves of the \(48\) material faces. At zero gap, the red stage of Route~B with the specified signs makes four cube pairs coincide at its midpoint, while reversing both red angles gives a collision-free motion to the same labeled endpoint.
+
+His alignment is precise. A proper quarter-turn and translation align the eight labeled centers and local frames of the two terminal assemblies in his numerical exports. The root-mean-square center residual is below \(10^{-12}\) in model units, and the maximum frame-entry discrepancy is below \(10^{-12}\) \cite[Sect.~6, Eqs.~(23) and~(24)]{akleman}. His stage graph records the two routes, and his gallery assigns six images to each of the two complementary compact displays, with four square patches per image \cite[Sects.~7--8]{akleman}.
+
+Label each cube by its initial position, using \(0\) for the lower and \(1\) for the higher position along each coordinate axis. Cube \(000\), for instance, starts with its three negative coordinate faces on the outside. These faces retain their labels as the cube turns. A face-by-face comparison of the compact poses gives the display in which each of the \(48\) patches is visible.
+
+Akleman's Sections~4--8 and the stage controls of his companion geometric simulator describe the hinge assembly, selected routes, and display geometry. We find neither the count of \(24\) poses nor the six-step distance for the sampled rule in those sources \cite{akleman,simulator}. The face calculation gives complementary masks for the eight labeled cubes. The collision calculation concerns the interior of the red stage of Eq.~(22) with the axis and turn signs specified in Section~\ref{sec:red-collision}. Section~\ref{sec:cuts} sets up quarter-turn cuts along hinge lines, Section~3 counts the poses, Section~4 partitions the faces, Sections~5 and~6 follow the red and green turns of the two routes, and Section~7 treats continuous motions. Appendix~\ref{app:verification} gives the checks.
+
+\section{Quarter-turn cuts along hinge lines}\label{sec:cuts}
+
+A piano hinge joins two material edges and permits relative rotation about their common line \cite{frederickson}. Akleman's hinge graph is a cycle \(C_8\) on eight cubes with two red, two green, and four blue hinges \cite[Sects.~3.5 and~4.2]{akleman}. We write \(i=(i_x,i_y,i_z)\in\{0,1\}^3\) for a cube label and \(S_0\) for the initial \(2\times2\times2\) block. In doubled coordinates, a unit cube has half-width \(1\). At \(S_0\), the local axes agree with the assembly axes, and the center of cube \(i\) is
+\[
+ (2i_x-1,\;2i_y-1,\;2i_z-1).
+\]
+Table~\ref{tab:hinges} specifies the paired material edges.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hinge endpoints in doubled coordinates at \(S_0\).}
+\label{tab:hinges}
+\begin{tabular}{@{}lccc@{}}
+Family & Cubes & \multicolumn{2}{c@{}}{Endpoints} \\
+\hline
+Green & \(000,100\) & \((0,-2,-2)\) & \((0,0,-2)\) \\
+Green & \(001,101\) & \((0,-2,2)\) & \((0,0,2)\) \\
+Blue  & \(000,010\) & \((-2,0,-2)\) & \((-2,0,0)\) \\
+Blue  & \(001,011\) & \((-2,0,0)\) & \((-2,0,2)\) \\
+Blue  & \(100,110\) & \((2,0,-2)\) & \((2,0,0)\) \\
+Blue  & \(101,111\) & \((2,0,0)\) & \((2,0,2)\) \\
+Red   & \(010,011\) & \((-2,2,0)\) & \((0,2,0)\) \\
+Red   & \(110,111\) & \((0,2,0)\) & \((2,2,0)\)
+\end{tabular}
+\end{table}
+
+A lattice pose assigns each cube \(i\) an integer center \(c_i\) and a proper signed permutation matrix \(Q_i\) carrying its local axes into the assembly frame. The group \(SE(3,\mathbb Z)\) consists of these rotations followed by integer translations. We identify poses related by a common element of this group. A hinge is closed when its two incident cubes carry each material endpoint to the same point.
+
+We group the transported hinge segments by their supporting lines. A line is specified by its coordinate direction and by the point whose coordinate in that direction is zero. A cut selects one line carrying at least two hinges or two distinct parallel lines carrying hinges. Deleting every hinge on the selected lines must leave two to four connected groups of cubes. Each group stays fixed or turns by \(90^\circ\) in either direction about the line of a deleted hinge joining it to another group. At least one group moves and at least one stays fixed. The moving groups turn through the same angle magnitude.
+
+At \(S_0\), center coordinates are odd and hinge endpoint coordinates are even. A quarter-turn exchanges the transverse offsets from the pivot line and changes the sign of one of them. As the transverse coordinates of the pivot line are even, the turn preserves the two parities. Subtracting the center of cube \(000\) and applying its inverse frame makes every center coordinate even in the canonical representative. Two distinct endpoint centers therefore differ by at least \(2\) along some coordinate axis, which suffices for disjoint cube interiors.
+
+A cut and turn assignment gives a directed edge if the endpoint has closed hinges and distinct centers and if all cube pairs have disjoint interiors at the three angle magnitudes with cosine and sine pairs
+\begin{equation}
+\label{eq:samples}
+ \left(\frac{12}{13},\frac{5}{13}\right),\qquad
+ \left(\frac{20}{29},\frac{21}{29}\right),\qquad
+ \left(\frac{5}{13},\frac{12}{13}\right).
+\end{equation}
+Simultaneous turns count as one step. A pose is compact if its bounding box measures \(2\times2\times2\) in cube side lengths.
+
+\section{The 24 poses reached from the initial block}
+
+Distinct arrangements of labels and frames can have the same bounding box. Putting cube \(000\) at the origin with identity orientation fixes a representative up to proper lattice rigid motion.
+
+At \(S_0\), cutting the red line through \((0,2,0)\) parallel to the positive \(x\) axis leaves the two slabs \(i_z=0\) and \(i_z=1\). Turn the lower slab by \(+90^\circ\) and keep the upper slab fixed. In the lower slab, each point starts with \(y-2\leq0\) and \(z\leq0\). At angle \(\theta\) its new \(z\)-coordinate is \((y-2)\sin\theta+z\cos\theta\), which is nonpositive for \(0\leq\theta\leq90^\circ\). The upper slab lies in \(z\geq0\), and both cut hinges lie on the pivot. This turn gives one directed edge.
+
+\begin{proposition}\label{prop:graph}
+For the hinge assembly in Table~\ref{tab:hinges}, the archived Python verifier computes \(24\) reachable poses from \(S_0\) in the sampled quarter-turn graph modulo \(SE(3,\mathbb Z)\). The unique compact pose distinct from \(S_0\), denoted by \(S_{\mathrm{inv}}\), is at directed distance \(6\) from \(S_0\). Each bounding-box dimension is one plus half the span of the corresponding center coordinates in doubled coordinates. The three entries in each tuple are in nondecreasing order.
+\begin{center}
+\small
+\begin{tabular}{@{}lc@{}}
+Dimensions & Poses \\
+\hline
+\(2\times2\times2\) & \(2\) \\
+\(2\times2\times3\) & \(8\) \\
+\(2\times2\times4\) & \(8\) \\
+\(1\times2\times4\) & \(4\) \\
+\(2\times3\times3\) & \(2\)
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The verifier queues \(S_0\). At each dequeued pose it tries every eligible single line and every unordered pair of parallel lines. For each cut it finds the connected groups and forms the Cartesian product of their turn choices. It skips the all-fixed and all-moving assignments. For each remaining assignment it computes the integer endpoint and tests hinge closure and distinctness of centers.
+
+At each angle in \eqref{eq:samples}, the separating-axis test uses the face normals of the two cubes and the nonzero cross products of their edge directions. An axis separates their open interiors if the projected center distance is at least the sum of the projected half-widths. The signed rational sines and cosines in \eqref{eq:samples} give rational centers and frame columns. For a candidate axis \(u\), a cube's projected half-width is \(\sum_{j=1}^3 |u\cdot Qe_j|\) in doubled coordinates. Leaving the axes unnormalized keeps the comparisons rational.
+
+The key of an accepted endpoint is the tuple, in binary label order, of the pairs
+\[
+ \bigl(Q_{000}^{\mathsf T}Q_i,\;
+ Q_{000}^{\mathsf T}(c_i-c_{000})\bigr).
+\]
+The verifier queues each key on discovery and tests the outgoing moves of each discovered pose. Breadth-first order gives the shortest directed distance. Appendix~\ref{app:displays} gives the layer sizes and a six-step path.
+\end{proof}
+
+\section{The partition of the 48 material faces}
+
+In a compact pose, a face lies on the exterior exactly when the neighboring cube position along its outward normal is vacant. At \(S_0\), the positive \(x\) face of cube \(000\) meets cube \(100\), and the negative \(x\) face lies on the boundary. The same local face labels apply in the other pose.
+
+\begin{proposition}\label{prop:faces}
+The archived Python verifier checks that \(S_0\) and \(S_{\mathrm{inv}}\) expose disjoint sets of \(24\) material faces each. Every one of the \(48\) material faces is exterior in exactly one of these poses.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Following Akleman, we track a material face by its cube label and signed local outward unit normal \(n\), which becomes \(Q_i n\) in the assembly frame \cite[Sect.~7]{akleman}. By center parity and axis alignment, a cube shares this face exactly when its center is \(c_i+2Q_i n\). The verifier records the face as exterior if that center is vacant. For the two compact representatives it checks the sizes, intersection, and union of the two sets. Appendix~\ref{app:displays} lists both masks.
+\end{proof}
+
+\section{Sampled red and green turns from Route A}
+
+Akleman writes \(R\), \(G\), and \(B\) for turns of the red, green, and blue hinge families. His prescriptions give the following stage orders \cite[Eqs.~(21) and~(22)]{akleman}.
+\[
+\begin{array}{c@{\qquad}ccc}
+ & \text{Stage 1} & \text{Stage 2} & \text{Stage 3}\\
+ \text{Route A} & R(-90^\circ) & G(-180^\circ) & B(-180^\circ)\\
+ \text{Route B} & B(-180^\circ) & R(-90^\circ) & G(90^\circ)
+\end{array}
+\]
+In the Route A red trial, the \(i_z=0\) and \(i_z=1\) slabs turn about the positive \(x\) line through \((0,2,0)\) by \(+90^\circ\) and \(-90^\circ\), respectively. Both slabs move in this trial. At its endpoint the green hinge segments share a line.
+
+\begin{example}\label{ex:route-a}
+The archived Python verifier checks pairwise interior disjointness at the three angles in \eqref{eq:samples} for the opening red trial and for a green quarter-turn trial from its endpoint. It checks hinge closure and distinctness of centers at the red endpoint. In the green trial, the four cubes with \(i_x=1\) turn together by \(+90^\circ\) about the positive \(z\) line through \((0,4,0)\), carrying the red hinge between \(110\) and \(111\) with them. The other four cubes stay fixed.
+\end{example}
+
+\section{Collision for the specified red signs}\label{sec:red-collision}
+
+Write \(S_B\) and \(S_{BR}\) for the start and end of the modeled red stage at zero gap. The preceding blue half-turn moves the two wings with \(i_y=1\) about the positive \(z\) lines through \((-2,0,0)\) and \((2,0,0)\). Akleman's red stage acts on the original layers \(Z_0=\{i:i_z=0\}\) and \(Z_1=\{i:i_z=1\}\) \cite[Sect.~5.2]{akleman}. We orient the transported red line through \((0,-2,0)\) along the positive assembly \(x\) axis. For the specified interpolation at zero gap, the angles of \(Z_0\) and \(Z_1\) about this line are \(+\theta\) and \(-\theta\), respectively, with \(0\leq\theta\leq90^\circ\). Both endpoints have closed hinges and disjoint cube interiors. The opposite rotations bring corresponding cubes in the two layers together. Cubes \(010\) and \(011\), for example, coincide at the midpoint.
+
+\begin{example}\label{ex:route-b}
+At \(\theta=45^\circ\) and zero gap, each cube of \(Z_0\) occupies the same solid as the cube of \(Z_1\) with the same \(i_x\) and \(i_y\). All four pairs coincide. At the middle rational sample \((20/29,21/29)\) in \eqref{eq:samples}, cubes \(010\) and \(011\) have overlapping interiors.
+\end{example}
+
+\begin{proof}[Proof sketch]
+Apply the rigid blue half-turn with matrix \(\operatorname{diag}(-1,-1,1)\) to the two wings. Apply the signed red rotations about the transported line to the resulting centers and frames. At the midpoint the cosine and unsigned sine both equal \(1/\sqrt{2}\). Comparing the resulting centers in \(\mathbb Q[\sqrt{2}]\) gives equality within each pair. The sets of frame columns also agree up to signs and order, so the two cubes in each pair occupy the same solid.
+
+At the rational sample, the centers of \(010\) and \(011\) are \((-3,-17/29,1/29)\) and \((-3,-17/29,-1/29)\). Over the nonzero candidate axes of the unnormalized separating-axis test, the maximum projected center distance minus the sum of projected half-widths is \(-82/841\). An \(x\)-directed cross product of length \(41/841\) attains this maximum. Its negative sign means that every candidate axis gives overlapping interior projections.
+\end{proof}
+
+\section{Continuously admissible motions}
+
+The sampled graph gives a six-step route between its compact poses, and the face partition identifies the change in the display. Classifying continuously admissible quarter-turns requires hinge closure and separation over the whole angle interval, together with a description of which moves must be considered. The collision above concerns the specified interpolation at zero gap. The sign-reversed interpolation gives a distinct continuous motion.
+
+\begin{proposition}
+Starting at \(S_B\), the angles \(-\theta\) on \(Z_0\) and \(+\theta\) on \(Z_1\), for \(0\leq\theta\leq90^\circ\), keep the hinges closed and all cube interiors disjoint. At \(90^\circ\) the labeled endpoint agrees with \(S_{BR}\) up to proper lattice rigid motion.
+\end{proposition}
+
+\begin{proof}
+After the blue half-turn, every point of either slab has \(y'=y+2\geq0\), and the slabs lie in \(z\leq0\) and \(z\geq0\), respectively. The rotations preserve rigid separation within each slab. For the reverse signs, the world \(z\)-coordinates become
+\[
+ -y'\sin\theta+z\cos\theta \quad\text{on }Z_0,\qquad
+  y'\sin\theta+z\cos\theta \quad\text{on }Z_1 .
+\]
+They stay nonpositive and nonnegative, respectively, so the interiors cannot overlap. The only hinges between slabs are the red hinges on the common rotation line, where both rotations fix the material endpoints. At a quarter-turn the signed angles differ from their original counterparts by a half-turn about that line, the same proper rigid motion for both groups.
+\end{proof}
+
+Both red interpolations move both slabs. The sampled graph requires one group to stay fixed, so neither is an edge of that graph.
+
+\begin{thebibliography}{9}
+
+\bibitem{akleman}
+E.~Akleman.
+\emph{Representing and Animating Piano-Hinged Solids as Non-Manifold Cell Complexes: The Magic Photo Cube}.
+2026.
+\href{https://arxiv.org/abs/2611.33505}{arXiv:2611.33505}.
+
+\bibitem{simulator}
+E.~Akleman.
+\emph{Magic Photo Cube}.
+\href{https://people.tamu.edu/~ergun/software/magic_cube/magic_cube/index.html}{Interactive geometric simulator}, 2026.
+
+\bibitem{frederickson}
+G.~N. Frederickson.
+\emph{Piano-Hinged Dissections: Time to Fold!}.
+A K Peters, 2006.
+\href{https://www.cs.purdue.edu/homes/gnf/book3.html}{Book description}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Replay of the pose, face, and separation checks}
+
+\begin{sloppypar}
+The ZIP \nolinkurl{ars-magic-photo-cube-kinetic-space-1.0.0.zip} attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24981524}{doi:10.5281/zenodo.24981524}) contains the following files and lists their SHA-256 values in \nolinkurl{SHA256SUMS}.
+\par\end{sloppypar}
+
+\begin{itemize}
+\item \nolinkurl{verification/verify_magic_cube_20261202.py}
+\item \nolinkurl{witnesses/magic_cube_witnesses_20261202.json}
+\item \nolinkurl{inputs/REPORT.md}
+\item \nolinkurl{inputs/TARGET_NOTE.md}
+\end{itemize}
+
+The verifier used the Python standard library and supports Python \(3.9\) or later. It read the Pythagorean triples and expected counts from the JSON file. It used integers for endpoint enumeration and face exposure and \texttt{Fraction} arithmetic for sampled rotations and projections. It used neither floating-point arithmetic nor Python assertions.
+
+Run these commands from the extracted directory.
+{\footnotesize
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+/usr/bin/python3 -I -B -O verification/verify_magic_cube_20261202.py
+\end{verbatim}
+}
+The checksum command should print \texttt{OK} for each file listed in \nolinkurl{SHA256SUMS}. The verifier should exit with status \(0\) and print a status line with the following fields.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+Field & Expected value \\
+\hline
+Checks & \(14\) \\
+Failures & \(0\) \\
+Reachable poses & \(24\) \\
+Compact poses & \(2\) \\
+Distance to the other compact pose & \(6\) \\
+Face partition & \(24+24=48\) \\
+Display-gap arithmetic bounds passed & \texttt{True} \\
+Positive controls & \(3\) \\
+Negative controls & \(4\)
+\end{tabular}
+\end{center}
+
+The positive controls were the two sampled separation checks and the red endpoint check of Example~\ref{ex:route-a}. The negative controls used a nonorthogonal blue-stage matrix for the red-after-blue input, a displacement that broke a hinge, boxes with overlapping interiors, and a triple that failed the Pythagorean identity. In the red-after-blue control the blue-stage matrix had two columns of length \(2\). Example~\ref{ex:route-b} uses the rigid blue half-turn specified in its proof sketch. To reproduce its rational comparison with the archived separating-axis routine, form the blue endpoint with \verb|rot_rat((0, 0, 1), -1, 0)| and then apply the signed red rotations at the middle sample. The midpoint calculation substitutes the exact algebraic sine and cosine in the same pose transformations.
+
+For the display gap \(g=3/100\) in cube side lengths, the verifier squared the rational bounds to check
+\[
+ \frac{14{,}142}{10{,}000}<\sqrt{2}<\frac{14{,}143}{10{,}000}.
+\]
+With the lower bound it checked that the proposed midpoint separation \(g/\sqrt{2}\) along the \(z\) axis was smaller than \(1/20\) and than the proposed projection width \(\sqrt{2}\). The display-gap field records these inequalities.
+
+\subsection{Breadth-first layers and compact representatives}
+\label{app:displays}
+
+The breadth-first layers at distances \(0\) through \(6\) have sizes \(1,4,6,2,2,4,5\). Before the status line, the checker emits the exact canonical key of the second compact pose, its first discovery depth and whether the search queue was exhausted. The table gives the canonical centers and frames of \(S_{\mathrm{inv}}\). The three signs are the diagonal entries of the frame matrix. Each mask lists the faces in local normal order \(-x,+x,-y,+y,-z,+z\), with \(1\) for an exterior face.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccrr@{}}
+Cube & Center in \(S_{\mathrm{inv}}\) & Frame &
+\multicolumn{1}{c}{\(S_0\)} & \multicolumn{1}{c@{}}{\(S_{\mathrm{inv}}\)}\\
+\hline
+\(000\) & \((0,0,0)\)    & \((+,+,+)\) & \texttt{101010} & \texttt{010101}\\
+\(001\) & \((0,-2,0)\)   & \((+,-,-)\) & \texttt{101001} & \texttt{010110}\\
+\(010\) & \((-2,0,0)\)   & \((-,-,+)\) & \texttt{100110} & \texttt{011001}\\
+\(011\) & \((-2,-2,0)\)  & \((-,+,-)\) & \texttt{100101} & \texttt{011010}\\
+\(100\) & \((0,0,-2)\)   & \((-,+,-)\) & \texttt{011010} & \texttt{100101}\\
+\(101\) & \((0,-2,-2)\)  & \((-,-,+)\) & \texttt{011001} & \texttt{100110}\\
+\(110\) & \((-2,0,-2)\)  & \((+,-,-)\) & \texttt{010110} & \texttt{101001}\\
+\(111\) & \((-2,-2,-2)\) & \((+,+,+)\) & \texttt{010101} & \texttt{101010}
+\end{tabular}
+\end{center}
+
+The six-step path uses the canonical frame at the start of each step. The axis column gives the positive coordinate direction. The lines listed for a step constitute its cut, turns in the same step are simultaneous, and unlisted cubes stay fixed. Canonicalize each endpoint before taking the next step.
+
+\begin{center}
+\small
+\begin{tabular}{@{}cccrl@{}}
+Step & Axis & Point & Turn & Moving cubes \\
+\hline
+\(1\) & \(x\) & \((0,3,1)\)  & \(-90^\circ\) & \(001,011,101,111\)\\
+\(2\) & \(x\) & \((0,3,1)\)  & \(-90^\circ\) & \(001,011,101,111\)\\
+\(3\) & \(y\) & \((1,0,-1)\) & \(+90^\circ\) & \(100,101,110,111\)\\
+\(4\) & \(y\) & \((1,0,-1)\) & \(+90^\circ\) & \(100,101,110,111\)\\
+\(5\) & \(z\) & \((-1,1,0)\) & \(-90^\circ\) & \(000,100\)\\
+\(5\) & \(z\) & \((-1,5,0)\) & \(+90^\circ\) & \(001,101\)\\
+\(6\) & \(z\) & \((-1,1,0)\) & \(-90^\circ\) & \(000,100\)\\
+\(6\) & \(z\) & \((-5,1,0)\) & \(+90^\circ\) & \(001,101\)
+\end{tabular}
+\end{center}
+
+\subsection{Computations without an independent check}
+
+\paragraph{Continuous quarter-turn graph.}
+Extending the count \(24\) and the distance \(6\) to continuously admissible quarter-turns requires checks of hinge closure and pairwise separation throughout the motions and a proof that the cuts cover the admissible moves. Identifying \(S_{\mathrm{inv}}\) with Akleman's simulator endpoint requires matching the eight material-edge pairings and comparing the labeled centers and frames exactly.
+
+\paragraph{Full Route A.}
+The red and green stages require separation checks over their full angle ranges. The final blue stage requires a separation check of its own.
+
+\paragraph{Route B with a display gap.}
+The proposed interpenetration above \(97.8\%\) at \(g=3/100\) requires a volume calculation for the rigid poses with the gap in place.
+
+\paragraph{Route B after the red turn.} The separation result for the reverse red signs concerns only that stage. The final green stage remains outside the continuous checks.
+
+\subsection{Sources for the comparison}
+
+The comparison on 2 December 2026 used Akleman's hinge, route, alignment, and display sections and the stage controls of his geometric simulator \cite[Sects.~4--8]{akleman,simulator}. Frederickson's book description supplied the context for piano-hinged dissections \cite{frederickson}. The comparison leaves priority beyond these sources and the correspondence between the simulator's red-angle signs and the assembly-frame signs unchecked.
+
+\paragraph{Acknowledgements.}
+We thank Ergun Akleman for the hinge cycle with its red, green and blue hinge families, which defines the moves counted in Section~3; for the two folding routes of Eqs.~(21) and~(22), whose stages Sections~5 and~6 sample and test; for the face-by-face display assignment of his Sections~7 and~8, which Section~4 follows; and for the geometric simulator, whose stage controls show the selected routes stage by stage.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

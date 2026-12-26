@@ -1,26 +1,47 @@
 # Minimum projection fibers and teaching obstructions on at most eight coordinates
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24742897](https://doi.org/10.5281/zenodo.24742897) · [Zenodo record](https://zenodo.org/records/24742897)
+[Version DOI: 10.5281/zenodo.24983202](https://doi.org/10.5281/zenodo.24983202) · [All versions: 10.5281/zenodo.24742896](https://doi.org/10.5281/zenodo.24742896) · [Zenodo record](https://zenodo.org/records/24983202) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** recursive teaching dimension, VC dimension, binary concept classes, projection fibers, Lean, LRAT, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-On four through eight coordinates, ten LRAT certificates rule out binary concept classes under two different sets of hypotheses. The first has at most seven patterns per triple, minimum teaching-set size at least four, and a distance-one pair in a smallest nonempty three-coordinate fiber.
+On four through eight coordinates, ten LRAT certificates rule out binary concept classes under two different sets of hypotheses. The first has at most seven patterns per triple, minimum teaching-set size at least four, and a distance-one pair in a smallest nonempty three-coordinate fiber. The second has at most six patterns per triple, minimum teaching-set size at least three, and a distance-one pair in a smallest nonempty two-coordinate fiber. For every nonempty class on at least three coordinates satisfying the six-pattern cap and the teaching threshold of three, a separate structural argument gives at least 5m+4 rows, where m is the size of a smallest nonempty two-coordinate fiber. Lean 4 checks local exchange, pattern, and propagation lemmas. The ten finite refutations replay against the ordered formulas generated from the numbered clauses.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_rtd-vcd2-248-36.pdf](Jung_2026_rtd-vcd2-248-36.pdf) | 128,276 | `md5:5e664890a634a30c649b3d6cb386e4b5` | [Zenodo](https://zenodo.org/records/24983202/files/Jung_2026_rtd-vcd2-248-36.pdf?download=1) |
+| rtd-vcd2-248-36-1.0.2.zip | 24,869,196 | `md5:32bf419cefc06d112128d402a42ec17b` | [Zenodo](https://zenodo.org/records/24983202/files/rtd-vcd2-248-36-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_intelligentia-rtd-vcd2-248-36.pdf](https://zenodo.org/records/24742897/files/Jung_2026_intelligentia-rtd-vcd2-248-36.pdf?download=1) | 124290 | `271bb2b2508f7cf40d626abfccce4bafac92f104d8ef2e7b3839f5df3c03b94a` |
-| [intelligentia-rtd-vcd2-248-36-1.0.0.zip](https://zenodo.org/records/24742897/files/intelligentia-rtd-vcd2-248-36-1.0.0.zip?download=1) | 24866204 | `b61277eac6ec3ceb263eb22ca72c5e5b8451e970fa6c474fb9fe62fd0cfd3cc6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #LearningTheory #VCDimension
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24983202](https://doi.org/10.5281/zenodo.24983202) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24936763](https://doi.org/10.5281/zenodo.24936763) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24742897](https://doi.org/10.5281/zenodo.24742897) |
+
+## Cite
+
+```bibtex
+@misc{jung24742896,
+  author = {Jung, Henry Chan},
+  title = {Minimum projection fibers and teaching obstructions on at most eight coordinates},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24983202}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

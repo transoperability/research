@@ -1,0 +1,252 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\byte}[1]{\mathtt{#1}}
+\newcommand{\EDP}{\operatorname{EDP}}
+\newcommand{\MEDP}{\operatorname{MEDP}}
+\setlength{\emergencystretch}{2em}
+
+\title{Exact probabilities for eight two-round AES column pairs and a five-round trail prefix}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 6 December 2026}
+\hypersetup{pdfkeywords={AES, expected differential probability, differential trails, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24886780}{\nolinkurl{doi:10.5281/zenodo.24886780}}\end{center}
+
+\begin{abstract}
+Keliher and Sui determined the two-round AES maximum expected differential probability \(53\cdot 2^{-34}\) and listed column pairs attaining it \cite{KS}. Under independent uniform round keys, we evaluate eight explicit column pairs, one of them from their list, In units of \(2^{-35}\), the probabilities are \(106\) for one \(1\to4\) pair, \(49\) for one \(4\to1\) pair, and \(106,81,81,81,80,80\) for six \(2\to3\) pairs, where the arrows connect the numbers of active input and output bytes. A five-round trail from the hexadecimal byte difference \(\byte{73}\) to \(\byte{7e}\) has \(26\) active S-boxes and probability \(2^{-170}\). Summing all trails with its two-round prefix and the same endpoints gives a lower bound of \(863{,}673\cdot2^{-177}\) for the expected differential probability. The column evaluations each sum over one free byte, and the prefix sum factors by column after the last S-box input difference is fixed. A program checks these evaluations in exact rational arithmetic. The six inverse \(3\to2\) support cases and a dedicated five-round upper bound below \(2^{-113.09}\) remain open here.
+\end{abstract}
+
+\section{The two-round benchmark and the five-round gap}
+
+Keliher and Sui computed the exact maximum expected differential probability of two-round AES and derived a four-round upper bound of approximately \(2^{-113.09}\) \cite{KS}. Their reduced two-round calculation follows differences through two layers of byte substitution separated by MixColumns. A nonzero byte difference is called active. When a column starts with one active byte, the difference at that byte after substitution determines the four differences after MixColumns. When a column ends with one active byte, the inverse mixing operation gives a corresponding reduction from the output side.
+
+Keliher and Sui list the \(1\to4\) pairing evaluated here among their maximizing pairs \cite{KS}. The eight evaluations reproduce that entry and give exact probabilities for seven further specified pairs, among them the \(2\to3\) pairing with active input rows \(1,2\) and inactive output row \(3\), which reaches the same maximum. In particular, the displayed \(4\to1\) pair has smaller probability than the displayed \(1\to4\) pair, even though both evaluations use a sum over one byte.
+
+Dinur records that estimate as the standing limit of dedicated analyses under independent round keys, and observes that stronger bounds are known only when the number of rounds reaches into the thousands \cite{Dinur}. Boura, Derbez and Germon account for the key schedule in their evaluations of related-key AES trails \cite{BDG}. Wang et al.\ exclude impossible differentials for five-round AES under their uniform-round-key assumption \cite{Wang}. Here the five-round calculation gives an exact weight for a specified trail and for the family obtained by fixing its first two substitution layers. The family gives a lower bound for that endpoint pair in the independent-round-key model. Appendix~\ref{sec:verification} gives the replay commands and the scope of the source comparison.
+
+\section{AES byte differences under independent round keys}
+
+Let \(F=\mathbb F_{2^8}\) be the AES byte field, represented using the polynomial \(X^8+X^4+X^3+X+1\) over \(\mathbb F_2\). Write \(F^\times\) for its nonzero elements and \(\oplus\) for field addition. Typewriter byte values are hexadecimal. The AES S-box \(S\) takes the field inverse, with zero mapped to zero, and XORs that byte with its cyclic left rotations by one, two, three, and four bits and with \(\byte{63}\). For byte differences \(a,b\in F\), let
+\[
+ D(a,b)=\#\{u\in F:S(u)\oplus S(u\oplus a)=b\},
+ \qquad
+ p(a,b)=\frac{D(a,b)}{256}.
+\]
+Here \(D\) is the difference distribution table, and \(p(a,b)\) is the substitution transition probability for a uniform input byte. The support of a difference is its set of active positions.
+
+Rows and columns of an AES state are indexed by \(0,1,2,3\). ShiftRows moves the byte at row \(i\), column \(c\) to row \(i\), column \(c-i\) modulo \(4\). MixColumns multiplies each column by
+\[
+ M=\begin{pmatrix}
+ \byte{02}&\byte{03}&\byte{01}&\byte{01}\\
+ \byte{01}&\byte{02}&\byte{03}&\byte{01}\\
+ \byte{01}&\byte{01}&\byte{02}&\byte{03}\\
+ \byte{03}&\byte{01}&\byte{01}&\byte{02}
+ \end{pmatrix}.
+\]
+InvMixColumns multiplies each column by \(M^{-1}\).
+
+We use the expected differential probability model of Keliher and Sui \cite{KS}. The first state entering the initial substitution is uniform, and the paired state differs from it by the prescribed input difference. Round keys are independent and uniform, and both states use the same key at each key addition. Conditional on the preceding differences, the fresh round key makes the first state entering the next substitution layer uniform. Thus a trail, which specifies the sequence of intermediate differences, has probability equal to the product of its byte transition probabilities.
+
+For nonzero state differences \(a,b\) and a positive integer \(r\), write \(\EDP_r(a,b)\) for the probability of difference \(b\) immediately after substitution layer \(r\), given input difference \(a\), averaged over the initial state and the round keys. This is the sum of the probabilities of the trails with those endpoints. Write \(\MEDP_r\) for the maximum of \(\EDP_r(a,b)\) over nonzero endpoint pairs.
+
+\section{One-byte sums for eight column pairs}
+
+Use the reduced column calculation of Keliher and Sui \cite{KS}, with the input positions incorporating the byte permutation before MixColumns. For columns \(a=(a_i)_{i=0}^3\) and \(b=(b_i)_{i=0}^3\), write \(P_2(a,b)\) for the expected differential probability in this calculation. The column difference \(y\) immediately before MixColumns gives
+\begin{equation}
+ P_2(a,b)=\sum_{y\in F^4}\prod_{i=0}^3
+ p(a_i,y_i)\,p\bigl((My)_i,b_i\bigr).
+ \label{eq:column}
+\end{equation}
+For each pair in Table~\ref{tab:column}, the endpoint supports leave one free byte in this sum. For example, with active input rows \(1,2\) and inactive output row \(3\), the two relevant coefficients of \(M\) are both \(\byte{01}\). The output constraint then forces the two active bytes of \(y\) to be equal.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cllr@{}}
+\hline
+Active bytes & Input \(a\) & Output \(b\) & Numerator\\
+\hline
+\(1\to4\) & \((\byte{75},0,0,0)\) &
+  \((\byte{f7},\byte{d8},\byte{d8},\byte{b7})\) & \(106\)\\
+\(4\to1\) & \((\byte{da},\byte{65},\byte{08},\byte{0c})\) &
+  \((\byte{2b},0,0,0)\) & \(49\)\\
+\(2\to3\) & \((0,\byte{75},\byte{75},0)\) &
+  \((\byte{f7},\byte{d8},\byte{b7},0)\) & \(106\)\\
+\(2\to3\) & \((\byte{da},0,0,\byte{65})\) &
+  \((\byte{39},\byte{c1},\byte{39},0)\) & \(81\)\\
+\(2\to3\) & \((0,\byte{8d},0,\byte{01})\) &
+  \((\byte{2f},\byte{98},\byte{a3},0)\) & \(81\)\\
+\(2\to3\) & \((0,0,\byte{8d},\byte{01})\) &
+  \((\byte{9e},\byte{2f},\byte{2f},0)\) & \(81\)\\
+\(2\to3\) & \((\byte{8d},\byte{7b},0,0)\) &
+  \((\byte{97},\byte{97},\byte{73},0)\) & \(80\)\\
+\(2\to3\) & \((\byte{8d},0,\byte{7b},0)\) &
+  \((\byte{d1},\byte{22},\byte{97},0)\) & \(80\)\\
+\hline
+\end{tabular}
+\caption{Endpoint bytes in row order and probabilities in units of \(2^{-35}\). The first numerator of \(106\) reproduces a maximizing pair of Keliher and Sui \cite{KS}; the second is evaluated here and reaches the same value.}
+\label{tab:column}
+\end{table}
+
+\begin{proposition}
+For each explicit pair \((a,b)\) in Table~\ref{tab:column}, \(P_2(a,b)\) equals the listed numerator times \(2^{-35}\). The program in Appendix~\ref{sec:verification} checks the eight evaluations in exact rational arithmetic.
+\end{proposition}
+
+\begin{proof}
+Since \(S\) is bijective, a byte transition of positive probability preserves activity. For the \(1\to4\) pair, a contributing difference is \(y=(u,0,0,0)^{\mathsf T}\) with \(u\in F^\times\). The entries of \(My\) are \(u\) times \((\byte{02},\byte{01},\byte{01},\byte{03})\). For the \(4\to1\) pair, the output support restricts \(My\) to \((u,0,0,0)^{\mathsf T}\). The entries of \(y\) are then \(u\) times \((\byte{0e},\byte{09},\byte{0d},\byte{0b})\), the entries of column zero of \(M^{-1}\).
+
+For a \(2\to3\) pair with active input rows \(r_1,r_2\), only \(y_{r_1}\) and \(y_{r_2}\) can be nonzero. Inactive output row \(3\) forces \((My)_3=0\), hence
+\[
+ y_{r_2}=(M_{3r_2})^{-1}M_{3r_1}y_{r_1},
+ \qquad y_{r_1}\in F^\times.
+\]
+MixColumns commutes with cyclic row rotation. Rotating the inactive output row to row \(3\) leaves six choices of input support, representing the \(24\) support pairs up to rotation.
+
+The program constructs \(D\) from the \(256\) S-box values and substitutes the indicated differences into \eqref{eq:column}. For each endpoint pair it sums over the \(255\) possible values of the free byte, including terms of weight zero, and compares the resulting fraction with the corresponding table entry.
+\end{proof}
+
+\section{The contribution of a five-round prefix}
+
+Consider endpoints with sole active position \((0,0)\). Let \(a=\byte{73}\) and \(b=\byte{7e}\) denote their active bytes before the initial substitution and after the fifth substitution, respectively. A single trail specifies one sequence of intermediate differences. Fixing its first two substitution layers leaves a family of trails whose weights can be added.
+
+Let \(x\) be the initial substitution output difference at \((0,0)\). In the second substitution, the active bytes occupy column zero. Write its output in that column as \(v=(v_0,v_1,v_2,v_3)\), with \(v_j\) in row \(r_j\), where \((r_0,r_1,r_2,r_3)=(0,3,2,1)\). ShiftRows moves \(v_j\) to column \(j\). We fix the prefix
+\[
+ (x,v)=\bigl(\byte{ec},(\byte{4d},\byte{76},\byte{ad},\byte{ad})\bigr).
+\]
+By bijectivity of \(S\), the fifth substitution input has a single nonzero byte \(z\) at \((0,0)\). Applying InvMixColumns and undoing ShiftRows places one active byte at position \((c,c)\) for each \(c\) at the fourth substitution output. Let \(t_c\) be the corresponding fourth substitution input difference. Fixing \(z\) makes the four choices of \(t_c\) enter separate column sums. One completion takes
+\[
+ (t_0,t_1,t_2,t_3)=(\byte{40},\byte{40},\byte{f6},\byte{fc}),
+ \qquad z=\byte{de}.
+\]
+
+\begin{proposition}
+Under independent uniform round keys, the displayed completion has \(26\) active S-boxes and probability \(2^{-170}\). The sum of the probabilities of all completions of the specified prefix with the given endpoints is \(863{,}673\cdot2^{-177}\). Consequently,
+\[
+ \EDP_5(\byte{73},\byte{7e})\ge 863{,}673\cdot2^{-177},
+\]
+where the byte arguments denote states supported at \((0,0)\). The program in Appendix~\ref{sec:verification} checks the trail and the prefix sum.
+\end{proposition}
+
+\begin{proof}
+The first two substitution layers contribute the factor
+\[
+ A=p(a,x)\prod_{j=0}^3 p(M_{r_j0}x,v_j).
+\]
+For row \(i\) and column \(c\), put \(j=(c+i)\bmod 4\). The third substitution input at \((i,j)\) is \(u_{ic}=M_{i,r_j}v_j\). The fourth substitution input in column \(c\) has sole active byte \(t_c\) in row \(c\). Applying InvMixColumns to this column and undoing ShiftRows gives the required third substitution output \((M^{-1})_{ic}t_c\) at \((i,j)\). Reversing the fourth linear layer from the fifth substitution input gives the fourth substitution output \((M^{-1})_{c0}z\) at \((c,c)\).
+
+For the displayed completion, the program checks the linear transitions and the \(1,4,16,4,1\) active S-boxes in the five layers. Twelve active transitions have difference distribution table entry \(4\), and fourteen have entry \(2\). Their product is \((4/256)^{12}(2/256)^{14}=2^{-170}\).
+
+The endpoint support forces every completion to have the stated form. Each tuple \((t_0,t_1,t_2,t_3,z)\) fixes the intermediate differences, so distinct tuples specify disjoint trail events. Their probabilities sum to
+\begin{equation}
+ A\sum_{z\in F^\times}p(z,b)
+ \prod_{c=0}^3
+ \left[
+   \sum_{t_c\in F^\times}
+   p\bigl(t_c,(M^{-1})_{c0}z\bigr)
+   \prod_{i=0}^3 p\bigl(u_{ic},(M^{-1})_{ic}t_c\bigr)
+ \right].
+ \label{eq:prefix}
+\end{equation}
+For fixed \(z\), each bracket contains one \(t_c\), and expanding the product counts each tuple once. Infeasible tuples have weight zero. Exact rational evaluation gives \(863{,}673\cdot2^{-177}\). The family contributes a subset of the terms in \(\EDP_5(a,b)\).
+\end{proof}
+
+The prefix contributes \(27{,}637{,}536\cdot2^{-182}\approx2^{-157.2799}\). Its negative base-two logarithm is approximately \(12.72\) bits smaller than that of the displayed trail.
+
+\section{Inverse column supports and the five-round maximum}
+
+The six \(3\to2\) support cases for the InvMixColumns calculation remain open here. For five rounds, the upper-bound question is whether \(\MEDP_5<2^{-113.09}\) under independent uniform round keys, with the exponent taken from Keliher and Sui's four-round estimate \cite{KS,Dinur}. Equation~\eqref{eq:prefix} factors the sum using the supports forced by one prefix and one endpoint pair. Bounding the maximum requires control of the full trail sum for every nonzero endpoint pair. The exact expected probability of an optimal five-round trail with both encryptions using the same AES key under the AES key schedule also remains open here \cite{BDG}.
+
+\paragraph*{Acknowledgements.}
+We thank Liam Keliher and Jiayuan Sui for publishing the reduced two-round calculation and the maximizing endpoint pairs reproduced here.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{KS}
+Liam Keliher and Jiayuan Sui.
+\newblock Exact maximum expected differential and linear probability for two-round Advanced Encryption Standard.
+\newblock \emph{IET Information Security}, 1(2), 53--57, 2007.
+\newblock \href{https://doi.org/10.1049/iet-ifs:20060161}{DOI 10.1049/iet-ifs:20060161}.
+
+\bibitem{Dinur}
+Itai Dinur.
+\newblock New Techniques for Analyzing Differentials with Application to AES.
+\newblock \emph{Advances in Cryptology -- EUROCRYPT 2026}, LNCS 16546, 211--242.
+\newblock \href{https://doi.org/10.1007/978-3-032-25333-0_8}{DOI 10.1007/978-3-032-25333-0\_8}.
+\newblock \href{https://eprint.iacr.org/2025/1326}{Cryptology ePrint Archive, paper 2025/1326}.
+
+\bibitem{BDG}
+Christina Boura, Patrick Derbez, and Baptiste Germon.
+\newblock Extending the Quasidifferential Framework: From Fixed-Key to Expected Differential Probability.
+\newblock \emph{IACR Transactions on Symmetric Cryptology}, 2025(1), 515--541, 2025.
+\newblock \href{https://doi.org/10.46586/tosc.v2025.i1.515-541}{DOI 10.46586/tosc.v2025.i1.515-541}.
+
+\bibitem{Wang}
+Senpeng Wang, Dengguo Feng, Tairong Shi, Bin Hu, Jie Guan, Kai Zhang, and Ting Cui.
+\newblock New Methods for Bounding the Length of Impossible Differentials of SPN Block Ciphers.
+\newblock \emph{IEEE Transactions on Information Theory}, 70(12), 9165--9178, 2024.
+\newblock \href{https://doi.org/10.1109/TIT.2024.3473940}{DOI 10.1109/TIT.2024.3473940}.
+\newblock \href{https://eprint.iacr.org/2023/316}{Cryptology ePrint Archive, paper 2023/316}.
+
+\bibitem{BGL}
+Zhenzhen Bao, Jian Guo, and Eik List.
+\newblock Extended Truncated-differential Distinguishers on Round-reduced AES.
+\newblock \emph{IACR Transactions on Symmetric Cryptology}, 2020(3), 197--261, 2020.
+\newblock \href{https://doi.org/10.46586/tosc.v2020.i3.197-261}{DOI 10.46586/tosc.v2020.i3.197-261}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{sec:verification}
+
+\subsection{Archive integrity and rational replay}
+
+The replay files are in the ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24886780}{\nolinkurl{doi:10.5281/zenodo.24886780}}). Its \path{SHA256SUMS} manifest covers \path{DISCOVERY.md}, \path{GIANTS.md}, the Python verifier, and the four C++17 sources identified below. To check the SHA-256 digests from the extracted directory, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+Each entry should end in \texttt{OK}.
+
+The verifier used Python 3.9 and \texttt{fractions.Fraction} for the probability arithmetic. Its failure branches remained active with optimization enabled. Run
+\begin{verbatim}
+/usr/bin/python3 -I -B -O \
+  verification/verify_aes_2r_asymmetry_and_5r_trail.py
+\end{verbatim}
+The expected line starts with \verb|AES_2R_ASYMMETRY_5R_CLUSTER_PASS| and includes \verb|negctrl=3|. Its \verb|medp2_| fields give the probabilities of the displayed pairs. In the three negative controls, the relevant equality failed after changing the last \(1\to4\) output byte from \(\byte{b7}\) to \(\byte{b6}\), replacing \(M^{-1}\) with \(M\) in the \(4\to1\) calculation, or changing the trail output byte from \(\byte{7e}\) to \(\byte{7f}\).
+
+\subsection{Computations without an independent check}
+
+The C++17 integer branch-and-bound searches in \path{verification/aes_medp2_exact.cpp} and \path{verification/aes_medp2_4to1_exact.cpp} used domains of \(255\times255^4\) tuples and returned candidate support maxima \(53\cdot2^{-34}\) and \(49\cdot2^{-35}\), respectively, with ratio \(106/49\approx2.163\) and a separation of approximately \(1.113\) bits. For output support \(\{0,1,2\}\), \path{verification/aes_medp2_2to3_exact.cpp} returned candidate maxima with numerators \(106,81,81,81,80,80\) in units of \(2^{-35}\), in table order, putting the five supports other than \(\{1,2\}\) at or below \(81\cdot2^{-35}\), approximately \(0.388\) bits below \(53\cdot2^{-34}\) on the base-two logarithmic scale. The support-specific optimality claims returned by these searches require an independent check of domain coverage and pruning.
+
+For the same five-round endpoints under independent uniform round keys, \path{verification/aes_5r_cluster_921439.cpp} accumulated weights for \(921{,}439\) prefixes and returned the candidate lower bound
+\[
+ \frac{2{,}486{,}669{,}413{,}020}{2^{182}}
+ =
+ \frac{621{,}667{,}353{,}255}{2^{180}}
+ \approx 2^{-140.8226}.
+\]
+Distinct prefixes specify disjoint trail families, and applying this argument to the computed bound requires an independent check of the enumerated prefix list and its accumulated weights against \eqref{eq:prefix}. The enumeration restricts prefixes with two free bytes in the second layer to those whose first-layer transition has weight \(2\), together with the first eight active first-layer differences as a sample; prefixes with two free bytes elsewhere are omitted, so the reported value is a partial sum over the enumerated subset and remains a lower bound for that reason as well. The supplied replay command is
+\begin{verbatim}
+c++ -O3 -std=c++17 verification/aes_5r_cluster_921439.cpp \
+  -o /tmp/aes_5r_921439 && /tmp/aes_5r_921439
+\end{verbatim}
+
+\subsection{Scope of the cited comparisons}
+
+The comparisons used Keliher and Sui's maximizing pairs, Dinur's discussion of the four-round bound, Boura, Derbez and Germon's related-key AES calculations, and the exclusion of five-round impossible differentials by Wang et al.\ \cite{KS,Dinur,BDG,Wang}. Whether passages outside those comparisons or the five-round truncated-differential analysis of Bao, Guo and List give any of the six other column evaluations or either of the specified five-round weights remains unchecked \cite{BGL}.
+
+\end{document}

@@ -1,26 +1,46 @@
 # Composing Conditional Response Equality in Finite Traces
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24898651](https://doi.org/10.5281/zenodo.24898651) · [Zenodo record](https://zenodo.org/records/24898651)
+[Version DOI: 10.5281/zenodo.24984512](https://doi.org/10.5281/zenodo.24984512) · [All versions: 10.5281/zenodo.24898650](https://doi.org/10.5281/zenodo.24898650) · [Zenodo record](https://zenodo.org/records/24984512) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** total variation, coupling, public observations, response contracts, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We prove a sharp product bound on the total-variation separation of finite public traces under a perround conditional response contract. The sequential coupling allows an adaptive client.
+We prove a sharp product bound on the total-variation separation of finite public traces under a per-round conditional response contract. The sequential coupling allows an adaptive client. Exact synthetic examples verify sharpness and exercise history-dependent response contracts.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_conditional-response-equality-traces.pdf](Jung_2026_conditional-response-equality-traces.pdf) | 52,002 | `md5:1ca44fbc86a4495144068b05aafaaaa4` | [Zenodo](https://zenodo.org/records/24984512/files/Jung_2026_conditional-response-equality-traces.pdf?download=1) |
+| conditional-response-equality-traces-1.0.1.zip | 54,322 | `md5:254bbf89b7e006fa6f767419243411dc` | [Zenodo](https://zenodo.org/records/24984512/files/conditional-response-equality-traces-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_conditional-response-equality-traces.pdf](https://zenodo.org/records/24898651/files/Jung_2026_conditional-response-equality-traces.pdf?download=1) | 46447 | `b688306962a5849a20ac50e58c5de143459e16f00cd2c960d1df6a9a1791b49e` |
-| [conditional-response-equality-traces-1.0.0.zip](https://zenodo.org/records/24898651/files/conditional-response-equality-traces-1.0.0.zip?download=1) | 49456 | `cd259d59af339a0cd8431a47fe4db1be67c9b993e10dd6f9400d25b0853e95bb` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984512](https://doi.org/10.5281/zenodo.24984512) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24898651](https://doi.org/10.5281/zenodo.24898651) |
+
+## Cite
+
+```bibtex
+@misc{jung24898650,
+  author = {Jung, Henry Chan},
+  title = {Composing Conditional Response Equality in Finite Traces},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984512}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

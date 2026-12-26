@@ -1,0 +1,270 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Equality in the spanning-tree weight bound for \(T\)-Robinson balls}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 3 December 2026)}
+\hypersetup{pdfkeywords={T-Robinson spaces, hypertrees, spanning trees, Lean 4, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24981835}{\nolinkurl{doi:10.5281/zenodo.24981835}}\end{center}
+
+\begin{abstract}
+For the ball hypergraphs of Asenjo, Cavero, Soto-Gomez and Thraves Caro \cite[Theorem~2]{asenjo}, weight each spanning-tree edge by the number of balls containing both endpoints. The total weight is at most the sum of the ball sizes minus the number of balls, with equality exactly when each ball of size \(s\) contains \(s-1\) tree edges. At equality, each ball has a unique minimum-depth vertex and every other vertex has its parent in the ball. We count edge--ball incidences and assign each internal edge to its child. For arbitrary finite lists of nonempty subsets, the Lean~4 kernel checks the edge bound, the incidence double count, the simultaneous equality criterion and the one-step parent statement; uniqueness of the minimum-depth vertex and termination of parent iteration rest on the paper proof. Asenjo et al.\ gave an \(O(Kn^2)\) recognizer, where \(n\) is the number of points and \(K\) is the number of minimum spanning trees for the original dissimilarities. Asenjo et al.\ ask for faster recognition in general; \(O(n^2\log n)\) and \(O(n^2)\) time are targets we leave for future work.
+\end{abstract}
+
+\section{The ball hypergraph and the recognition problem}
+
+Seriation asks for an order of objects in which similar objects sit close together. A Robinson ordering makes this exact: along the line, dissimilarities never decrease as one moves away from the diagonal of the matrix. Patricio Asenjo, Sergio Cavero, Mauricio Soto-Gomez and Christopher Thraves Caro replaced the line by a tree, so that data with branching structure can be represented in the same spirit \cite{asenjo}. In a compatible tree, the endpoints of each path are at least as dissimilar as any pair of vertices on that path, and a space with a compatible tree is \(T\)-Robinson. A ball about a point contains all points whose dissimilarity from it is at most the radius. Asenjo et al.\ show that a compatible tree exists exactly when the ball hypergraph is a hypertree, meaning that some tree on the points induces a connected subtree on each ball; the same theorem gives equivalent forms through dually chordal level graphs and other hypergraphs \cite[Theorem~2]{asenjo}. Every compatible tree is a minimum spanning tree under the original dissimilarities by their Lemma~9, and their Theorem~3 gives an \(O(Kn^2)\) recognition bound on \(n\) points, where \(K\) counts those minimum spanning trees \cite[Lemma~9 and Theorem~3]{asenjo}. Brucker's hypertree recognition algorithm takes \(O(n^3|E|)\) time on \(n\) vertices with hyperedge family \(E\), giving an \(O(n^5)\) bound for the ball hypergraph \cite{brucker}.
+
+The four-point dissimilarity matrix in Equation~(2) of Asenjo et al.\ illustrates the constraint. The radius-one ball about vertex \(1\) is \(\{0,1,2\}\). The star centered at \(0\) connects these three vertices inside the ball. In the path with vertex order \(1,0,3,2\), the path from \(0\) to \(2\) goes through \(3\), outside the ball \cite[Equation~(2)]{asenjo}.
+
+Asenjo et al.\ name faster recognition of \(T\)-Robinson spaces as an important open question in their section on future work, noting that their algorithm relies on enumerating minimum spanning trees \cite[Section~8]{asenjo}. The number \(K\) grows quickly even for simple data. The twin-pair matrices of Section~5 have a center joined to \(m\) pairs of leaves, and their minimum spanning trees number \(3^m\), which is \(847{,}288{,}609{,}443\) at \(m=25\).
+
+This paper looks at the balls instead of the trees. Weight each spanning-tree edge by the number of balls containing both its endpoints. The total weight is at most the sum of the ball sizes minus the number of balls, with equality exactly when each ball of size \(s\) contains \(s-1\) tree edges, that is, when the tree is connected on every ball (Theorem~\ref{thm:weight}). At equality each ball has a unique vertex of minimum depth, and every other vertex of the ball has its parent in it. Together with Theorem~2 of Asenjo et al., the equality says that a spanning tree is compatible exactly when it attains the bound, so recognition can compare one maximum-weight spanning tree with the target, with no factor \(K\). Appendix~\ref{sec:verification} sketches that route and states which of its steps lie outside the formal checks.
+
+Section~2 fixes balls and tree weights. Section~3 proves the bound and the parent condition; the Lean~4 kernel checks the bound, the double count and the equality criterion for arbitrary finite lists of nonempty subsets. Section~4 reproduces path counts on the four-point examples of Asenjo et al., Section~5 compares the maximum-weight tree with a direct search on generated and twin-pair matrices, and Section~6 discusses near-quadratic targets and the maximization of Robinson paths. The tree-support problem of Klemz, Mchedlidze and N\"ollenburg is a related setting \cite{tree-supports}.
+
+\section{Dissimilarity balls and tree weights}
+
+Let \(X\) be a nonempty finite set of \(n\) points, and let \(D\colon X\times X\to\mathbb{R}_{\geq 0}\) be symmetric with zero diagonal. A path is Robinson if the dissimilarity between the endpoints of each subpath is at least the dissimilarity between any two vertices of that subpath \cite[Definition~1]{asenjo}. For a spanning tree \(T\) on \(X\), let \(PR_D(T)\) count the unordered pairs of distinct vertices whose path in \(T\) is Robinson. The tree \(T\) is compatible with \(D\) if \(PR_D(T)=\binom{n}{2}\). The space \((X,D)\) is \(T\)-Robinson if it admits a compatible tree.
+
+For \(x\in X\) and \(d\geq 0\), write \(B_d(x)=\{z\in X:D(x,z)\leq d\}\). The list of attained-radius balls has one entry for each center and each distinct value in its row of \(D\). Equal sets at different entries contribute separately.
+
+Let \(\mathcal B\) be any finite list of nonempty subsets of \(X\). For distinct \(u,v\in X\), let \(w(u,v)\) count the entries of \(\mathcal B\) containing both vertices. Write \(E(T)\) for the edge set of \(T\) and \(e_T(S)\) for the number of tree edges with both endpoints in \(S\). Define the tree weight and its target by
+\[
+ W(T)=\sum_{\{u,v\}\in E(T)} w(u,v),
+ \qquad
+ \tau(\mathcal B)=\sum_{S\in\mathcal B} (|S|-1).
+\]
+
+\section{The parent condition at equality}
+
+A tree attains the target precisely when each set contains the largest possible number of internal tree edges. Assigning each internal edge to its child bounds that number because a vertex of minimum depth in the set cannot receive an edge. For the three-vertex ball about \(1\) in Equation~(2) of Asenjo et al., the center star contributes two internal edges and the path \(1,0,3,2\) contributes one \cite[Equation~(2)]{asenjo}.
+
+\begin{theorem}\label{thm:weight}
+Root \(T\) and assign its vertices depths that decrease strictly from each nonroot vertex to its parent. For every nonempty \(S\subseteq X\),
+\[
+ e_T(S)\leq |S|-1.
+\]
+At equality, \(S\) has a unique vertex of minimum depth, and every other vertex of \(S\) is nonroot and has its parent in \(S\). For the list \(\mathcal B\),
+\[
+ W(T)=\sum_{S\in\mathcal B}e_T(S)\leq\tau(\mathcal B).
+\]
+Equality \(W(T)=\tau(\mathcal B)\) holds if and only if \(e_T(S)=|S|-1\) for every entry \(S\) in \(\mathcal B\).
+\end{theorem}
+
+\begin{proof}
+Choose a vertex \(a\) of minimum depth in \(S\). Count each edge with both endpoints in \(S\) at its child. Each vertex receives at most one count. The vertex \(a\) receives none, since it is either the root or has a parent of smaller depth outside \(S\). This gives the edge bound.
+
+At equality, every vertex in \(S\) other than \(a\) receives a count and hence has its parent in \(S\). Each such parent has smaller depth than its child, so only \(a\) can have minimum depth in \(S\). Following parents from any member of \(S\) until reaching \(a\) stays inside \(S\), since the depths strictly decrease and \(a\) is the only member without a parent in \(S\).
+
+An incidence between a tree edge and a list entry containing both endpoints contributes one to \(W(T)\). Counting the same incidences by list entry gives \(\sum_{S\in\mathcal B}e_T(S)\). Each summand is at most \(|S|-1\), so equality in the sum holds exactly when each summand attains its bound.
+\end{proof}
+
+The Lean~4 kernel checks the edge bound, double count and equality criterion in \nolinkurl{TRobinsonON3.lean}. The declaration \nolinkurl{tree_ball_weight_eq_target_iff} checks the simultaneous equality criterion, and \nolinkurl{connected_ball_contains_ancestors} checks the single parent step from every member other than the minimum-depth vertex. Appendix~\ref{sec:verification} lists the declarations and their hypotheses.
+
+\section{Robinson paths on four points}
+
+In vertex order \(0,1,2,3\), Figure~1 and Equation~(2) of Asenjo et al.\ give the dissimilarity matrices below \cite[Figure~1 and Equation~(2)]{asenjo}.
+\[
+\begin{array}{c@{\qquad}c}
+\text{Figure~1} & \text{Equation~(2)}\\[3pt]
+\begin{pmatrix}
+0&1&2&3\\
+1&0&1&1\\
+2&1&0&2\\
+3&1&2&0
+\end{pmatrix}
+&
+\begin{pmatrix}
+0&1&1&1\\
+1&0&1&2\\
+1&1&0&1\\
+1&2&1&0
+\end{pmatrix}.
+\end{array}
+\]
+
+\begin{example}\label{ex:four}
+The Lean~4 kernel checks the five path counts below. The last two rows use shortest-path dissimilarity on the four-cycle \(C_4\), with vertices \(0,1,2,3\) in cyclic order.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+Dissimilarity & Tree & \(PR_D(T)\)\\
+\hline
+Figure~1 & Star centered at \(1\) & \(6\)\\
+Equation~(2) & Star centered at \(0\) & \(6\)\\
+Equation~(2) & Path \(1,0,3,2\) & \(5\)\\
+Four-cycle & Path \(0,1,2,3\) & \(5\)\\
+Four-cycle & Star centered at \(0\) & \(4\)
+\end{tabular}
+\end{center}
+On the matrix in Equation~(2), the star and the path both use three edges of dissimilarity \(1\). They are both minimum spanning trees for the original dissimilarities, and the path counts distinguish their compatibility.
+\end{example}
+
+\section{Maximum ball weight on finite test sets}
+
+\begin{example}\label{ex:generated}
+On \(480\) generated matrices, the integer checker \nolinkurl{verify_t_robinson_o_n3.py} compares the recognition decision obtained from a maximum-weight spanning tree with a direct search for a compatible spanning tree. It also compares the weights and target computed from row ranks with those computed by explicit ball enumeration. All comparisons agree. For each of the \(296\) accepted matrices, the selected tree has \(PR_D(T)=\binom{n}{2}\).
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+Matrix order & \(4\) & \(5\) & \(6\)\\
+\hline
+Weighted tree distances & \(54\) & \(54\) & \(54\)\\
+Sampled off-diagonal entries & \(106\) & \(106\) & \(106\)\\
+Total & \(160\) & \(160\) & \(160\)
+\end{tabular}
+\end{center}
+\end{example}
+
+\begin{example}\label{ex:twins}
+A twin-pair matrix has a center \(0\) and \(m\) pairs of leaves \((2i-1,2i)\) for \(1\leq i\leq m\). The dissimilarity from the center to any leaf and between the leaves of each pair is \(1\). Between different pairs it is \(3\) if both leaves are second in their pairs and \(2\) otherwise.
+
+For \(m\in\{2,3,5,10,15,25\}\), the integer checker verifies that the selected tree is the star centered at \(0\), that it attains the ball target and that every path in it is Robinson. On each tested matrix, replacing \(\{0,1\}\) by \(\{1,2\}\) gives another minimum spanning tree under the original dissimilarities, since both edges have dissimilarity \(1\). The checker finds a failure of the Robinson inequalities on each tree obtained by this replacement. The largest matrix tested has \(51\) vertices.
+\end{example}
+
+\section{Near-quadratic recognition and path maximization}
+
+Asenjo et al.\ ask for faster recognition of \(T\)-Robinson spaces without naming a target bound \cite[Section~8]{asenjo}. We take \(O(n^2\log n)\) and \(O(n^2)\) time as targets for future work and do not claim either as a known open status. For linear Robinson spaces, Pr\'ea and Fortin gave an \(O(n^2)\) recognizer using PQ-trees \cite{prea-fortin}. The weight equality in Theorem~\ref{thm:weight} characterizes simultaneous attainment of the individual ball edge bounds. It leaves the separate question of whether maximizing \(PR_D(T)\) over spanning trees is polynomial-time solvable or NP-hard, which Asenjo et al.\ list as unknown \cite[Section~8]{asenjo}.
+
+\paragraph{Acknowledgements.}
+We thank Patricio Asenjo, Sergio Cavero, Mauricio Soto-Gomez and Christopher Thraves Caro for the ball-hypergraph characterization of \(T\)-Robinson spaces in their Theorem~2, which turns our weight equality into a compatibility test; for Lemma~9 and the recognition bound it supports; for the dissimilarities in Figure~1 and Equation~(2), on which Section~4 computes; and for the questions on faster recognition and on maximizing Robinson paths in their Section~8.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{asenjo}
+P.~Asenjo, S.~Cavero, M.~Soto-Gomez and C.~Thraves Caro.
+\(T\)-Robinson spaces: structure, recognition, and applications to real data.
+\href{https://arxiv.org/abs/2608.21248v1}{\nolinkurl{arXiv:2608.21248v1}},
+21 August 2026.
+
+\bibitem{brucker}
+F.~Brucker.
+From hypertrees to arboreal quasi-ultrametrics.
+\emph{Discrete Applied Mathematics} \textbf{147} (2005), 3--26.
+\href{https://doi.org/10.1016/j.dam.2004.06.017}{\nolinkurl{10.1016/j.dam.2004.06.017}}.
+
+\bibitem{dually-chordal}
+A.~Brandst\"adt, F.~Dragan, V.~Chepoi and V.~Voloshin.
+Dually chordal graphs.
+\emph{SIAM Journal on Discrete Mathematics} \textbf{11} (1998), 437--455.
+\href{https://doi.org/10.1137/s0895480193253415}{\nolinkurl{10.1137/s0895480193253415}}.
+
+\bibitem{tree-supports}
+B.~Klemz, T.~Mchedlidze and M.~N\"ollenburg.
+Minimum tree supports for hypergraphs and low-concurrency Euler diagrams.
+In \emph{Algorithm Theory -- SWAT 2014}, Lecture Notes in Computer Science
+\textbf{8503} (2014), 265--276.
+\href{https://doi.org/10.1007/978-3-319-08404-6_23}{\nolinkurl{10.1007/978-3-319-08404-6_23}}.
+
+\bibitem{prea-fortin}
+P.~Pr\'ea and D.~Fortin.
+An optimal algorithm to recognize Robinsonian dissimilarities.
+\emph{Journal of Classification} \textbf{31} (2014), 351--385.
+\href{https://doi.org/10.1007/s00357-014-9150-2}{\nolinkurl{10.1007/s00357-014-9150-2}}.
+
+\bibitem{tarjan-yannakakis}
+R.~E. Tarjan and M.~Yannakakis.
+Simple linear-time algorithms to test chordality of graphs, test acyclicity of hypergraphs, and selectively reduce acyclic hypergraphs.
+\emph{SIAM J. Comput.}, 13(3):566--579, 1984.
+\href{https://doi.org/10.1137/0213035}{\nolinkurl{10.1137/0213035}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\subsection{Parent edges and finite path counts}
+
+Lean~4.35.0 checked \nolinkurl{verification/TRobinsonON3.lean} using only \nolinkurl{Init}, with warnings treated as errors. The type \nolinkurl{RootedTree} specifies a global root whose label is below \(n\). Each other vertex labeled below \(n\) has a parent labeled below \(n\) at strictly smaller depth. Boolean predicates represent subsets of the labels \(0,\ldots,n-1\). The predicate \nolinkurl{inSubEdge} counts an edge at a nonroot child when both the child and its parent satisfy the subset predicate. The declarations below belong to the namespace \nolinkurl{TRobinsonON3}.
+
+\begin{itemize}
+\item \nolinkurl{tree_edges_in_sub_le_card_minus_one} assumes that the subset contains a label below \(n\) and bounds the internal parent-edge count by its cardinality minus one.
+\item \nolinkurl{treeWeight_eq_sum_edgesInS} gives the double count for any finite list of predicates. Both sums count repeated entries with multiplicity.
+\item \nolinkurl{tree_ball_weight_le_target} assumes that each list entry contains a label below \(n\) and bounds the tree weight by the target.
+\item \nolinkurl{tree_ball_weight_eq_target_iff} uses the same nonemptiness hypothesis. The tree weight equals the target exactly when each entry has one fewer internal edge than vertices.
+\item \nolinkurl{connected_ball_contains_ancestors} assumes nonemptiness and equality for one subset. It gives a member of minimum depth and states that every other member is nonroot and has its parent in the subset. The ordinary tree argument in Theorem~\ref{thm:weight} uses strict depth decrease to derive uniqueness and termination of parent iteration at that member.
+\end{itemize}
+
+The kernel evaluated the five counts in Example~\ref{ex:four} by \nolinkurl{decide} in \nolinkurl{fig1_t_robinson_6_of_6}, \nolinkurl{eq2_star_6_of_6_vs_path_5_of_6} and \nolinkurl{c4_not_t_robinson_lt_6}. The last declaration concerns the two displayed trees on the four-cycle matrix. The module used no \nolinkurl{sorry}, and the printed dependencies contain no \nolinkurl{sorryAx}.
+
+\subsection{Matrix generation and controls}
+
+The checker used the Python~3 standard library and exact integer arithmetic. The recorded run and an independent replay used CPython~3.9.6 at \nolinkurl{/usr/bin/python3}. A single \nolinkurl{random.Random(20261203)} stream supplied all draws. The outer loop visited orders \(4,5,6\) in sequence, and the inner loop visited trials \(0,\ldots,159\) at each order. On trials divisible by three, the generator drew each parent with \nolinkurl{randint(0,i-1)} in increasing order of the child \(i\), then drew the edge weights with \nolinkurl{randint(1,3)} in the same order. The matrix consisted of the resulting tree distances. On the remaining trials, the generator visited upper-triangular positions by increasing row and then increasing column. It drew each entry with \nolinkurl{randint(0,4)} on even trials or \nolinkurl{randint(1,5)} on odd trials and reflected it across the zero diagonal.
+
+The direct search visited \((n-1)\)-edge subsets of the complete graph and skipped disconnected candidates. It stopped at a compatible tree for a positive decision and exhausted the candidates for a negative one. Its path test compared the endpoint dissimilarity of each subpath with that of each pair of distinct vertices on the subpath. Each of the \(480\) checks required agreement of the recognition decisions, pair weights and targets, as well as a full Robinson path count on any returned tree for an accepted matrix.
+
+All \(492\) checks passed. They covered the \(480\) generated matrices, the six twin-pair matrices in Example~\ref{ex:twins} and the following six controls.
+
+\begin{itemize}
+\item On Figure~1, the selected tree attained the target and had path count \(6\).
+\item On Equation~(2), the selected tree was the star centered at \(0\) and had path count \(6\).
+\item On the four-cycle matrix with rows \((0,1,2,1)\), \((1,0,1,2)\), \((2,1,0,1)\) and \((1,2,1,0)\), every pair weight is \(6\), so every spanning tree weighs \(18\) against the target \(20\); the checker rejected the matrix.
+\item On Equation~(2), the path \(1,0,3,2\) had weight strictly below the target and path count \(5\).
+\item At \(m=3\), replacing \(\{0,1\}\) by \(\{1,2\}\) in the center star gave a tree with weight strictly below the target.
+\item The checker rejected the asymmetric matrix with rows \((0,1,2)\), \((2,0,1)\) and \((2,1,0)\).
+\end{itemize}
+
+The checker used explicit failure conditions and an exit status. Its tests also ran with the \nolinkurl{-O} flag.
+
+\subsection{Computations without an independent check}
+
+\paragraph{Recognition by row ranks.}
+The general claim is that recognition and construction of a compatible tree when one exists take \(O(n^3)\) time and \(O(n^2)\) working space. The cost model counts each exact comparison of dissimilarities and each operation on \(O(\log n)\)-bit words as one step, with read access to the input matrix; the space bound counts working words. An explicit-incidence route reaches the same time: the attained-radius list has at most \(n^2\) balls and \(O(n^3)\) incidences, acyclicity of the dual hypergraph is tested in time linear in that size \cite{tarjan-yannakakis}, and a join tree of the dual is a compatible tree on the points. The row-rank method differs in space, since it accumulates pair weights in \(O(n^2)\) words without storing the incidences. The end-to-end argument for arbitrary finite dissimilarity spaces lacks an independent check. Row-rank accumulation, maximum-weight spanning-tree selection, the application of the ball characterization and the resource analysis are outside the Lean declarations. The integer checks cover the finite instances described above.
+
+\begin{proof}[Proof sketch]
+For each center \(x\), let \(d_{x,1}<\cdots<d_{x,m_x}\) be the distinct values in its row of \(D\), and let \(r_x(u)\) be the rank of \(D(x,u)\) in that list, starting at one. A ball at rank \(j\) contains both \(u\) and \(v\) exactly when \(j\geq\max\{r_x(u),r_x(v)\}\). Thus the list \(\mathcal B\) of attained-radius balls gives
+\[
+\begin{aligned}
+ w(u,v)&=\sum_{x\in X}\bigl(m_x+1-\max\{r_x(u),r_x(v)\}\bigr),\\
+ \tau(\mathcal B)&=\sum_{x\in X}\sum_{j=1}^{m_x}
+             \bigl(|B_{d_{x,j}}(x)|-1\bigr).
+\end{aligned}
+\]
+Every ball of positive radius equals the ball at the largest attained value at most that radius. The zero-radius ball is also realized at a sufficiently small positive radius. Repeated entries impose the same connectivity condition.
+
+Each ball induces a forest in a tree. This forest is connected exactly when its edge count is one less than its vertex count. By the ball characterization of Asenjo et al.\ and Theorem~\ref{thm:weight}, a compatible tree attains the target, and a tree at the target is compatible. Consequently, comparing the weight of one maximum-weight spanning tree with the target decides compatibility and returns a compatible tree at equality \cite[Theorem~2]{asenjo}.
+
+With exact dissimilarity comparisons and arithmetic on \(O(\log n)\)-bit words, sorting the rows and assigning ranks takes \(O(n^2\log n)\) time. Prefix counts give the ball sizes. Accumulating all pair weights over the rows takes \(O(n^3)\) time and \(O(n^2)\) space in words. Prim's algorithm on the dense weight matrix takes \(O(n^2)\) time. The resource count has no factor \(K\).
+\end{proof}
+
+\paragraph{Minimum spanning tree counts for the twin-pair matrices.}
+The count for the original dissimilarities is \(3^m\), giving \(847{,}288{,}609{,}443\) at \(m=25\). The checker does not enumerate these minimum spanning trees or determine how many compatible trees the matrix admits. Its checks concern the center star and the specified replacement.
+
+\begin{proof}[Proof sketch]
+The center star has \(2m\) edges of dissimilarity \(1\), attaining the lower bound of \(2m\) on total dissimilarity. Every minimum spanning tree therefore uses only edges of dissimilarity \(1\). These edges form \(m\) triangles meeting only at \(0\). A spanning tree chooses two edges in each triangle, independently across triangles, giving \(3^m\) choices.
+\end{proof}
+
+\subsection{Sources for the weight criterion}
+
+The abstract of Asenjo et al.\ described the ball-hypergraph characterization and the recognition bound depending on the number of minimum spanning trees. The bibliographic entry for Klemz, Mchedlidze and N\"ollenburg identified the related tree-support problem \cite{asenjo,tree-supports}. The question of whether the same co-occurrence criterion or the minimum-depth parent statement appears in these works, in Brucker's treatment of hypertrees or in Brandst\"adt et al.'s treatment of dually chordal graphs remains outside the full-text comparison. The sources consulted also leave unchecked whether a comparable recognition bound or a formal proof of the criterion appears in those works \cite{asenjo,tree-supports,brucker,dually-chordal}.
+
+\subsection{Replay of the weight and path checks}
+
+The replay files are in the archive \nolinkurl{historia-t-robinson-on3-1.0.0.zip} deposited with this version of the paper. The manifest \nolinkurl{SHA256SUMS} gives the SHA-256 digests for the source listing \nolinkurl{inputs/SOURCES.md}, the recognition argument \nolinkurl{raw/REPORT.md}, the Lean module \nolinkurl{verification/TRobinsonON3.lean}, the declaration transcript \nolinkurl{verification/lean_scope.md}, the integer checker \nolinkurl{verification/verify_t_robinson_o_n3.py} and the example data \nolinkurl{witnesses/t_robinson_witnesses.json}.
+
+With Lean~4.35.0 selected and Python~3 on the command path (the recorded run used CPython~3.9.6), run these commands from the directory containing the manifest.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean -DwarningAsError=true verification/TRobinsonON3.lean
+python3 -I -B -O verification/verify_t_robinson_o_n3.py
+\end{verbatim}
+The checksum command prints \nolinkurl{OK} for each file. Lean prints the dependencies recorded in \nolinkurl{verification/lean_scope.md}. The Python summary contains the fields below, split across two lines here.
+\begin{verbatim}
+checks=492 fails=0 bf480_true=296
+exp_k_max_n=51 posctrl=2 negctrl=4
+\end{verbatim}
+
+\end{document}

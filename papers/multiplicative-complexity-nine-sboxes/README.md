@@ -1,26 +1,46 @@
 # Multiplicative Complexity of Nine S-Boxes and the Cyclic Chi Map
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-07 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.24908874](https://doi.org/10.5281/zenodo.24908874) · [Zenodo record](https://zenodo.org/records/24908874)
+[Version DOI: 10.5281/zenodo.24984540](https://doi.org/10.5281/zenodo.24984540) · [All versions: 10.5281/zenodo.24908873](https://doi.org/10.5281/zenodo.24908873) · [Zenodo record](https://zenodo.org/records/24984540) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** multiplicative complexity, AND gate, S-box, chi, Keccak, Ascon, PRINCE, nonlinear span, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The multiplicative complexity of a vectorial Boolean function is the least number of AND gates in a circuit over AND, XOR and the constant one. The dimension of the output span modulo aﬀine functions gives a lower bound.
+The multiplicative complexity of a vectorial Boolean function is the least number of AND gates in a circuit over AND, XOR and the constant one. The dimension of the output span modulo affine functions gives a lower bound. If the degree-at-least-three projection is nonzero, one plus its dimension gives another. Combined with programs checked on all inputs, the two bounds give the exact gate counts of nine small S-boxes. For the cyclic χ_n map the n quadratic output monomials are independent. Therefore its defining n-gate circuit is optimal for every n≥3.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_multiplicative-complexity-nine-sboxes.pdf](Jung_2026_multiplicative-complexity-nine-sboxes.pdf) | 103,067 | `md5:334d5a64a4e68d7b1b72951085bb4eb2` | [Zenodo](https://zenodo.org/records/24984540/files/Jung_2026_multiplicative-complexity-nine-sboxes.pdf?download=1) |
+| multiplicative-complexity-nine-sboxes-1.0.1.zip | 118,072 | `md5:cfca406cca4c9056733085abd067b92c` | [Zenodo](https://zenodo.org/records/24984540/files/multiplicative-complexity-nine-sboxes-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 7 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_multiplicative-complexity-nine-sboxes.pdf](https://zenodo.org/records/24908874/files/Jung_2026_multiplicative-complexity-nine-sboxes.pdf?download=1) | 101399 | `3e23cef71cb896662590916d892054fb4c1462cf2387202028db1b8ce9385193` |
-| [multiplicative-complexity-nine-sboxes-1.0.0.zip](https://zenodo.org/records/24908874/files/multiplicative-complexity-nine-sboxes-1.0.0.zip?download=1) | 116661 | `cac1796a4428215f72144d57ad0916219bc1df20d64d0be540981acbdf56dc8e` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `SboxMcExact.lean`, `paper`, `verification`, `verify_sbox_mc_exact.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984540](https://doi.org/10.5281/zenodo.24984540) |
+| 1.0.0 | 2026-12-07 | [10.5281/zenodo.24908874](https://doi.org/10.5281/zenodo.24908874) |
+
+## Cite
+
+```bibtex
+@misc{jung24908873,
+  author = {Jung, Henry Chan},
+  title = {Multiplicative Complexity of Nine S-Boxes and the Cyclic Chi Map},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984540}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6 (December 2026)
+- Corrected Section 7 stratification display: defined $\mathcal{E}_{2k}$, removed undefined $\mathcal{B}_{2k}$ and $\mathcal{Z}_{2k}^{\mathrm{par}}$, and replaced the erroneous general parallelotope lower bound with the exact limit statement for $\{P(Z_{2k}(\varepsilon)) : 0 < \varepsilon \ll 1\}$.
+- Expanded equality-propagation step in Theorem 5.1 and slack-vanishing step in Theorem 3.1.
+- Added Zenodo DOI `10.5281/zenodo.25404637` for `Jung26Odd` and Schoenberg's 1938 Trans. AMS primary reference in `Sch40`.
+- Cleaned `pdfkeywords`, unified archive manifest filename as `SHA256SUMS.txt`, and corrected inertia tuple ordering `(n_+, n_0, n_-) = (2, 0, 4)` in `RUN_RECORD.md`.
+
 ## 1.0.5 (2026-12-24)
 
 - Following post-release review of Version 1.0.4 (`doi:10.5281/zenodo.25586201`):

@@ -1,26 +1,46 @@
 # Binary codes for a circular pair and two further erasures
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24880933](https://doi.org/10.5281/zenodo.24880933) · [Zenodo record](https://zenodo.org/records/24880933)
+[Version DOI: 10.5281/zenodo.24985554](https://doi.org/10.5281/zenodo.24985554) · [All versions: 10.5281/zenodo.24880932](https://doi.org/10.5281/zenodo.24880932) · [Zenodo record](https://zenodo.org/records/24985554) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** binary linear codes, mixed erasures, circular adjacency, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In the mixed-erasure block-code setting of Bhatnagar, Chakraborty and Kumar [1, Section II], explicit binary matrices with five and six parity checks give codes of lengths 6 and 12, respectively, that correct a circularly adjacent pair and any two further erasures. Erasure correction is equivalent to independence of the erased columns.
+In the mixed-erasure block-code setting of Bhatnagar, Chakraborty and Kumar, explicit binary matrices with five and six parity checks give codes of lengths 6 and 12, respectively, that correct a circularly adjacent pair and any two further erasures. Erasure correction is equivalent to independence of the erased columns. A Python test checks all permitted quartets in each matrix by testing their nonempty subset sums. The projection used by Bhatnagar, Chakraborty and Kumar in Theorem 2 gives upper bounds of 9 and 17 for these redundancies. The verification record describes the searches between the constructions and those bounds.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_circular-mixed-erasures.pdf](Jung_2026_circular-mixed-erasures.pdf) | 73,072 | `md5:a5f120d3f706de50618efa4369eb4c0a` | [Zenodo](https://zenodo.org/records/24985554/files/Jung_2026_circular-mixed-erasures.pdf?download=1) |
+| circular-mixed-erasures-1.0.1.zip | 80,504 | `md5:e766af9fa5d543639dc8fb860596c5ea` | [Zenodo](https://zenodo.org/records/24985554/files/circular-mixed-erasures-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_circular-mixed-erasures.pdf](https://zenodo.org/records/24880933/files/Jung_2026_circular-mixed-erasures.pdf?download=1) | 71274 | `69ea5b50968dc5c576ec6cc8f59f46b17ff89d92d6cf81bebc798e5be23305d1` |
-| [circular-mixed-erasures-1.0.0.zip](https://zenodo.org/records/24880933/files/circular-mixed-erasures-1.0.0.zip?download=1) | 78777 | `2a507442aebbcb4d789d398d4e97850fcda4f730e5765afc31112a6afade61ec` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985554](https://doi.org/10.5281/zenodo.24985554) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24880933](https://doi.org/10.5281/zenodo.24880933) |
+
+## Cite
+
+```bibtex
+@misc{jung24880932,
+  author = {Jung, Henry Chan},
+  title = {Binary codes for a circular pair and two further erasures},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985554}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

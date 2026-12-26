@@ -1,4 +1,4 @@
-"""Pure Python 3.9+ Verifier for Resolution of Open Problem 4 (Section 8)
+"""Pure Python 3.9+ Verifier for Existential answer to Open Problem 4 within enumerated generating-order classes (Section 8)
 of Berczi, Geher, Imolay, Lovasz, Padro, and Schwarcz (arXiv:2507.10709v2).
 
 Checks:

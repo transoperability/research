@@ -1,26 +1,47 @@
 # Squared Walsh Kernels and Centered Moment Bounds
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24872235](https://doi.org/10.5281/zenodo.24872235) · [Zenodo record](https://zenodo.org/records/24872235)
+[Version DOI: 10.5281/zenodo.25011959](https://doi.org/10.5281/zenodo.25011959) · [All versions: 10.5281/zenodo.24872234](https://doi.org/10.5281/zenodo.24872234) · [Zenodo record](https://zenodo.org/records/25011959) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** transition kernels, finite probability, exact arithmetic, moment bounds, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For a permutation of bit strings, the squared normalized Walsh table is a doubly stochastic kernel. Removing its trivial row and column leaves a uniform stationary mode.
+For a permutation of bit strings, the squared normalized Walsh table is a doubly stochastic kernel. Removing its trivial row and column leaves a uniform stationary mode. We show how centering removes that mode and how a trace of an even positive matrix power controls the remaining operator norm. The centered fifth moment of a capped row is a separate pointwise bound. It does not determine a composed matrix entry, because composition also depends on alignment. Exact tests on a small permutation and rational kernels replay the identities and the separation.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_squared-walsh-centered-moment-bounds.pdf](Jung_2026_squared-walsh-centered-moment-bounds.pdf) | 68,132 | `md5:5cc92750ab1b970e221b1443e7da0151` | [Zenodo](https://zenodo.org/records/25011959/files/Jung_2026_squared-walsh-centered-moment-bounds.pdf?download=1) |
+| squared-walsh-centered-moment-bounds-1.0.2.zip | 72,306 | `md5:3e16934e13292698e683e6f8a01a9d9b` | [Zenodo](https://zenodo.org/records/25011959/files/squared-walsh-centered-moment-bounds-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_squared-walsh-centered-moment-bounds.pdf](https://zenodo.org/records/24872235/files/Jung_2026_squared-walsh-centered-moment-bounds.pdf?download=1) | 58223 | `961ea2f359193d58102f60de279b948e19834889d97fc145f0dd9ce35b1295d9` |
-| [squared-walsh-centered-moment-bounds-1.0.0.zip](https://zenodo.org/records/24872235/files/squared-walsh-centered-moment-bounds-1.0.0.zip?download=1) | 61642 | `f8107cbb22b8a5909c9018ef7a28518b06646d1bd6ec2b21264e04d0796086e4` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.25011959](https://doi.org/10.5281/zenodo.25011959) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984234](https://doi.org/10.5281/zenodo.24984234) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24872235](https://doi.org/10.5281/zenodo.24872235) |
+
+## Cite
+
+```bibtex
+@misc{jung24872234,
+  author = {Jung, Henry Chan},
+  title = {Squared Walsh Kernels and Centered Moment Bounds},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25011959}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

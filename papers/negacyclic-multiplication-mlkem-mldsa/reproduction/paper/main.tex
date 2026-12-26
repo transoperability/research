@@ -1,0 +1,217 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\br}{br}
+\setlength{\emergencystretch}{2em}
+
+\title{Exact checks of negacyclic multiplication for ML-KEM and ML-DSA}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 6 December 2026}
+\hypersetup{pdfkeywords={number-theoretic transforms, negacyclic convolution, ML-KEM, ML-DSA, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24961819}{\nolinkurl{doi:10.5281/zenodo.24961819}}\end{center}
+
+\begin{abstract}
+In the degree-\(256\) polynomial rings specified by the National Institute of Standards and Technology in FIPS~203 for ML-KEM and FIPS~204 for ML-DSA, the computed number-theoretic transform products agree coefficient by coefficient with schoolbook negacyclic convolution on ten specified input pairs per ring. FIPS~203 uses seven transform layers followed by multiplication modulo \(128\) quadratic factors, and FIPS~204 uses eight layers followed by \(256\) pointwise products. A Python program checks the products against one schoolbook routine, recovers the left input of every pair by a forward--inverse round trip, and passes three negative controls. Trial division establishes primality of \(3{,}329\) and \(8{,}380{,}417\), and modular powers give orders \(256\) and \(512\) for \(17\) and \(1{,}753\) in the respective fields. Earlier work by Hwang et al.\ verifies NTT multiplication routines for Kyber, SABER, and NTRU. Direct polynomial evaluation independently checks the forward coordinates and both operands and products in transform space. The scope is functional arithmetic.
+\end{abstract}
+
+\section{Negacyclic multiplication in the two standards}
+
+The National Institute of Standards and Technology (NIST) specifies number-theoretic transforms (NTTs) for polynomial multiplication in FIPS~203 for ML-KEM and FIPS~204 for ML-DSA \cite{fips203,fips204}. In both rings, \(X^{255}\) times \(X\) is the constant \(-1\), since \(X^{256}=-1\). Direct convolution applies this sign rule when a coefficient product crosses degree \(255\). The transforms compute the same ring operation in coordinates given by the factors of \(X^{256}+1\). An ML-KEM coordinate has two coefficients, and an ML-DSA coordinate is a single field element.
+
+Lyubashevsky and Seiler describe partial splitting in cyclotomic rings in \emph{NTTRU}, where their transform ends at cubic factors \cite{nttru}. Hwang et al.\ used CryptoLine to verify NTT multiplication routines for Kyber, SABER, and NTRU on AVX2 and Cortex-M4 \cite{verifiedntt}. Almeida et al.\ proved functional correctness of Jasmin implementations of Kyber against an EasyCrypt specification. Their lemma \texttt{mul\_comm\_ntt} states that the Kyber transform carries polynomial multiplication to base multiplication in the transform domain \cite{kybercorrectness}.
+
+The comparison with FIPS~203, FIPS~204, and \emph{NTTRU} concerns the choice of factors and the resulting multiplication in each component \cite{fips203,fips204,nttru}. The contribution here is a finite check of exact coefficient arithmetic and the bit-reversed residues on ten deterministic pairs per ring, with one schoolbook routine for both sets of coefficient comparisons. Appendix~\ref{sec:verification} gives the commands and the scope of the checks.
+
+\section{Quadratic and linear factor decompositions}
+
+For a prime \(q\), put \(N=256\) and write
+\[
+R_q=(\mathbb Z/q\mathbb Z)[X]/(X^N+1),
+\]
+using the notation of the two standards \cite{fips203,fips204}. We represent a polynomial in \(R_q\) by its \(N\) coefficients in increasing degree. Negacyclic convolution is multiplication in \(R_q\). Schoolbook convolution adds a coefficient product at the sum of its degrees if that sum is less than \(N\). For a sum of at least \(N\), it subtracts the product at the degree obtained by subtracting \(N\) from the sum. This takes \(O(N^2)\) coefficient operations.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters and factor degrees in the two standards. The order is the multiplicative order of the root \(\zeta\) modulo \(q\).}
+\begin{tabular}{@{}lrrrrl@{}}
+\hline
+Scheme & Modulus \(q\) & Root \(\zeta\) & Order & Layers & Factors \\
+\hline
+ML-KEM & \(3{,}329\) & \(17\) & \(256\) & \(7\) & \(128\) quadratic \\
+ML-DSA & \(8{,}380{,}417\) & \(1{,}753\) & \(512\) & \(8\) & \(256\) linear \\
+\hline
+\end{tabular}
+\end{table}
+
+For ML-KEM, \(q-1=2^8\cdot13\), so \(256\mid(q-1)\) and \(512\nmid(q-1)\). For a positive integer \(b\) and an integer \(0\leq i<2^b\), let \(\br_b(i)\) reverse the \(b\) bits of \(i\). The seven layers of the FIPS~203 transform give remainders modulo \(X^2-\gamma_i\), where \(\gamma_i=\zeta^{2\br_7(i)+1}\) for \(0\leq i<128\) \cite{fips203}. Each \(\gamma_i\) has order \(256\) because its exponent is odd. A square root of \(\gamma_i\) would have order \(512\), which does not divide \(q-1\). Thus the \(128\) quadratic factors are irreducible.
+
+In the factor at index \(i\), FIPS~203 multiplies two remainders \(a_0+a_1X\) and \(b_0+b_1X\) by replacing \(X^2\) with \(\gamma_i\). The constant and linear coefficients of the product, denoted \(c_0\) and \(c_1\), are
+\[
+\begin{aligned}
+c_0 &= a_0b_0+\gamma_i a_1b_1,\\
+c_1 &= a_0b_1+a_1b_0
+\end{aligned}
+\qquad\pmod q.
+\]
+The inverse transform uses seven layers and scales by the inverse of \(128\) modulo \(q\) \cite{fips203}.
+
+For ML-DSA, \(q-1=2^{13}\cdot1{,}023\) is divisible by \(512\). The polynomial \(X^{256}+1\) splits into \(256\) linear factors. The eight layers of the FIPS~204 forward transform give the evaluation at \(\zeta^{2\br_8(i)+1}\) in entry \(i\), for \(0\leq i<256\). Multiplication consists of \(256\) pointwise products. The inverse transform uses eight layers and scales by the inverse of \(256\) modulo \(q\) \cite{fips204}.
+
+The factors in each decomposition are pairwise coprime. By the Chinese remainder theorem, the tuple of remainders determines the polynomial in \(R_q\), and the remainders of a product are the products of the corresponding remainders. This explains why reconstructing the product from its transform coordinates gives the same coefficients as convolution with the sign rule.
+
+\section{Coefficient equality on the specified pairs}
+
+The input generator starts from an integer seed. To produce each coefficient, it multiplies its state by \(1{,}103{,}515{,}245\), adds \(12{,}345\), and takes the remainder modulo \(2^{31}\) as its new state. It reduces that state modulo \(q\) to obtain the coefficient. The seeds for the pair indexed by \(j=1,\ldots,10\) are
+\[
+\begin{array}{@{}lcc@{}}
+\hline
+ & \text{Left seed} & \text{Right seed}\\
+\hline
+\text{ML-KEM} & 1{,}000+7j & 2{,}000+13j\\
+\text{ML-DSA} & 3{,}000+11j & 4{,}000+19j\\
+\hline
+\end{array}
+\]
+
+The comparison tests whether the two routes to the product give the same \(256\) coefficients. The factor decompositions account for the expected agreement. For example, the ML-KEM pair at \(j=1\) uses seed \(1{,}007\) for the left input and \(2{,}013\) for the right input. The left input also supplies the round-trip test at that index.
+
+\begin{proposition}
+For the ten specified pairs in each ring, the transform product agrees in every coefficient with the schoolbook negacyclic product. The inverse transform applied to the forward transform of each left input recovers that input. The Python program in Appendix~\ref{sec:verification} checks both equalities on these inputs.
+\end{proposition}
+
+\begin{proof}
+For the round trip, we apply the forward and inverse routines to the left input and compare the resulting vector with the input vector. For the product, we transform both inputs, multiply the corresponding quadratic remainders for ML-KEM or the corresponding field elements for ML-DSA, and apply the inverse routine.
+
+The schoolbook routine accumulates the coefficient products using the sign rule. Both routes return the \(256\) coefficients in increasing degree, represented by their least nonnegative residues modulo the same \(q\). Equality of these vectors establishes equality in \(R_q\). The program found equality in all ten product comparisons and all ten left-input round trips for each ring.
+\end{proof}
+
+\section{Scope of the checks}
+
+The programs compare exact arithmetic in the stated algebraic model. Hardware masking, leakage, and fault behavior require a separate implementation analysis.
+
+\begin{thebibliography}{9}
+
+\bibitem{fips203}
+National Institute of Standards and Technology.
+\emph{Module-Lattice-Based Key-Encapsulation Mechanism Standard}.
+FIPS~203, August 2024.
+\href{https://doi.org/10.6028/NIST.FIPS.203}{doi:10.6028/NIST.FIPS.203}.
+
+\bibitem{fips204}
+National Institute of Standards and Technology.
+\emph{Module-Lattice-Based Digital Signature Standard}.
+FIPS~204, August 2024.
+\href{https://doi.org/10.6028/NIST.FIPS.204}{doi:10.6028/NIST.FIPS.204}.
+
+\bibitem{nttru}
+V.~Lyubashevsky and G.~Seiler.
+\emph{NTTRU: Truly Fast NTRU Using NTT}.
+IACR Transactions on Cryptographic Hardware and Embedded Systems,
+2019(3), 180--201.
+\href{https://eprint.iacr.org/2019/040}{Cryptology ePrint Archive, Report 2019/040}.
+
+\bibitem{verifiedntt}
+V.~Hwang, J.~Liu, G.~Seiler, X.~Shi, M.-H.~Tsai, B.-Y.~Wang, and B.-Y.~Yang.
+\emph{Verified NTT Multiplications for NISTPQC KEM Lattice Finalists:
+Kyber, SABER, and NTRU}.
+IACR Transactions on Cryptographic Hardware and Embedded Systems,
+2022(4), 718--750.
+\href{https://doi.org/10.46586/tches.v2022.i4.718-750}{doi:10.46586/tches.v2022.i4.718-750}.
+
+\bibitem{kybercorrectness}
+J.~B.~Almeida, M.~Barbosa, G.~Barthe, B.~Gr\'egoire, V.~Laporte,
+J.-C.~L\'echenet, T.~Oliveira, H.~Pacheco, M.~Quaresma, P.~Schwabe,
+A.~S\'er\'e, and P.-Y.~Strub.
+\emph{Formally verifying Kyber: Episode IV: Implementation correctness}.
+IACR Transactions on Cryptographic Hardware and Embedded Systems,
+2023(3), 164--193.
+\href{https://doi.org/10.46586/tches.v2023.i3.164-193}{doi:10.46586/tches.v2023.i3.164-193}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\paragraph{Archive and replay.}
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24961819}{\nolinkurl{doi:10.5281/zenodo.24961819}}) contains
+\nolinkurl{verification/verify_release.py},
+
+The digest of the replay program is recorded in \texttt{SHA256SUMS}.
+In the directory containing that manifest, the first command below prints
+\texttt{OK} for each matching SHA-256 digest. The second command checks the
+two sets of inputs, the modular parameters, and the three controls.
+{\footnotesize
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+/usr/bin/python3 -I -B -O verification/verify_release.py
+\end{verbatim}
+}
+The Python~3.9 run printed one line, shown here with line breaks for display.
+The elapsed time varies between runs.
+{\footnotesize
+\begin{verbatim}
+PQC_NTT_CERT_PASS fips203_q3329_z17_7layer=10/10
+fips204_q8380417_z1753_8layer=10/10 negctrl=3 time=0.30s
+\end{verbatim}
+}
+The checks used integer arithmetic and raised explicit exceptions on failure
+under \texttt{-O}. Floating-point arithmetic was used to measure and display
+the elapsed time.
+
+\paragraph{Primality and root orders.}
+The archived program used Miller--Rabin with bases
+\(2,3,5,7,11,13,17,19,23,29,31,37\). Trial division checked every
+candidate divisor from \(2\) through the integer square root of each
+ring modulus and of the control modulus \(3{,}323\). Every composite
+integer greater than one has a divisor in that interval. The command
+below repeats the trial division.
+{\footnotesize
+\begin{verbatim}
+/usr/bin/python3 -I -B -O - <<'PY'
+from math import isqrt
+
+for q in (3323, 3329, 8380417):
+    limit = isqrt(q)
+    print(q, limit, all(q % d != 0 for d in range(2, limit + 1)))
+PY
+\end{verbatim}
+}
+It prints
+{\footnotesize
+\begin{verbatim}
+3323 57 True
+3329 57 True
+8380417 2894 True
+\end{verbatim}
+}
+For each specified root, modular exponentiation gave \(1\) at the stated
+order and \(-1\) at half that order. Since both stated orders are powers
+of two, every proper divisor of the stated order divides its half.
+The two residues therefore give the exact order.
+
+\paragraph{Negative controls.}
+For the prime \(3{,}323\), the program checked \(256\nmid 3{,}322\),
+which excludes an element of order \(256\). Replacing \(17\) by
+\(289=17^2\), of order \(128\) modulo \(3{,}329\), gave a product that
+disagreed with direct convolution on the pair with seeds \(1{,}007\)
+and \(2{,}013\). For the left input of that pair, adding one modulo
+\(3{,}329\) to transform entry zero caused the round-trip equality to fail.
+
+\paragraph{Direct component check.}
+For a polynomial \(f=f_0(X^2)+Xf_1(X^2)\), Horner evaluation of \(f_0,f_1\) at each bit-reversed odd power of \(17\) gives its two coefficients modulo the corresponding quadratic. Horner evaluation at the bit-reversed odd powers of \(1753\) directly gives the linear components. The verifier compares both operands to these independent evaluations, compares transform-domain products to the independently evaluated schoolbook product, and checks inverse recovery of each operand and product. This is a finite comparison at the standardized coordinates.
+
+\paragraph{Acknowledgements.}
+We thank the National Institute of Standards and Technology for specifying
+the ring parameters and transform arithmetic used in the coefficient checks.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

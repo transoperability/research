@@ -1,26 +1,44 @@
 # Thirty-five unsigned angles fix the Laman framework L19 at a rational configuration
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 15 pages
 
-[Version DOI: 10.5281/zenodo.25000848](https://doi.org/10.5281/zenodo.25000848) · [Zenodo record](https://zenodo.org/records/25000848)
+[Version DOI: 10.5281/zenodo.25000848](https://doi.org/10.5281/zenodo.25000848) · [All versions: 10.5281/zenodo.25000847](https://doi.org/10.5281/zenodo.25000847) · [Zenodo record](https://zenodo.org/records/25000848) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** angle rigidity, unsigned angles, Laman graphs, angle-based network localization, global uniqueness, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Huang, Jing, Zhao and Song proved that the minimally angle-fixable graphs are exactly the Laman graphs (Theorem 19 of arXiv:2611.02764), gave a reduced set of 4n − 9 unsigned angles, and asked for minimal angle sets. For their 19-vertex example L19 at an explicit rational configuration we give an angle-fixable set of 35 = 2n − 3 angles, where their reduced set has 67, from which no single angle can be removed, and a 36-angle set whose angle Jacobian has full rank 34 but which admits a non-similar realization.
+Huang, Jing, Zhao and Song proved that the minimally angle-fixable graphs are exactly the Laman graphs (Theorem 19 of arXiv:2611.02764), gave a reduced set of 4n-9 unsigned angles, and asked for minimal angle sets. For their 19-vertex example L19 at an explicit rational configuration we give an angle-fixable set of 35=2n-3 angles, where their reduced set has 67, from which no single angle can be removed, and a 36-angle set whose angle Jacobian has full rank 34 but which admits a non-similar realization. For K_(2,k)+e at explicit rational configurations, a cycle-star set of 2n-3 angles is angle fixable for k=2,…,8; no set of 2n-4 angles is for k=2,3; and for k=4 no connected set in which every vertex lies in at least three angles is. For K_4-e there is a configuration at which all 70 four-angle sets fail, and at 19 of 1,000 random rational configurations the minimum is five. Each failure of global uniqueness is shown by an explicit second configuration checked in exact arithmetic, 45 of them also by the Lean 4 kernel; sets that fail already at the infinitesimal level are rank-deficient, and for those no second configuration exists to show. Whether 34 angles fix L19 is open.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_unsigned-angle-cycle-star-l19-35.pdf](Jung_2026_unsigned-angle-cycle-star-l19-35.pdf) | 139,610 | `md5:d20377b86415e15eee5a17847d06770f` | [Zenodo](https://zenodo.org/records/25000848/files/Jung_2026_unsigned-angle-cycle-star-l19-35.pdf?download=1) |
+| unsigned-angle-cycle-star-l19-35-1.0.0.zip | 233,540 | `md5:84523a23267c730de396d911e8994e30` | [Zenodo](https://zenodo.org/records/25000848/files/unsigned-angle-cycle-star-l19-35-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 10 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_unsigned-angle-cycle-star-l19-35.pdf](https://zenodo.org/records/25000848/files/Jung_2026_unsigned-angle-cycle-star-l19-35.pdf?download=1) | 139610 | `65c85c37885c18e20c3ed619cdce6370edf02a4bf900cc8f908b934585ad16ac` |
-| [unsigned-angle-cycle-star-l19-35-1.0.0.zip](https://zenodo.org/records/25000848/files/unsigned-angle-cycle-star-l19-35-1.0.0.zip?download=1) | 233540 | `4ec1bbbca66a0046b597abef8a6801998c973383ce7c47d6f5e6c8d0af965562` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `lean-toolchain`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.25000848](https://doi.org/10.5281/zenodo.25000848) |
+
+## Cite
+
+```bibtex
+@misc{jung25000847,
+  author = {Jung, Henry Chan},
+  title = {Thirty-five unsigned angles fix the Laman framework L19 at a rational configuration},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25000848}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

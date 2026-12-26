@@ -1,0 +1,307 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Hamming distances and uniform sampling for group isotopes of orders 3, 4, and 5}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 3 December 2026)}
+\hypersetup{pdfkeywords={Cayley-table completion, group isotopy, Latin squares, Hamming distance, uniform sampling, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24981276}{\nolinkurl{doi:10.5281/zenodo.24981276}}\end{center}
+
+\begin{abstract}
+For Dongsung Huh's Cayley-table completion problem \cite[Section~4, Open Problem~2]{huh}, the labeled group isotopes of orders \(3\), \(4\), and \(5\) number \(12\), \(576\), and \(17{,}280\), with minimum Hamming distances \(6\), \(4\), and \(10\), respectively. At orders \(3\) and \(5\), \(24\) and \(60\) independent uniform cell draws, respectively, determine the target among group isotopes with probability greater than \(1-1/1{,}000\). We enumerate row, column, and output relabelings and sum the probabilities that individual competitors agree with the sample. A Python verifier checks the enumerations and evaluates the two union bounds in exact rational arithmetic; its summary labels the class sizes z3, z4, v4, and z5, and a second script checks the order-\(4\) intercalate census. Huh, Horesh, and Jeong identify group isotopes as the Latin squares attaining the fully observed sensitivity floor \(3n^2\) at order \(n\) \cite{compression}. Whether minimizing Huh's empirical objective recovers the target with high probability remains open, including at these small orders.
+\end{abstract}
+
+\section{The sensitivity floor and the completion problem}
+
+Suppose a few entries of a group's multiplication table are revealed. How many must be seen before the rest is forced? Dongsung Huh proposes this Cayley-table completion problem as the algebraic counterpart of matrix completion \cite{huh}. In matrix completion a low rank lets a few entries fix the rest, but a group table has full rank, so the standard rank bounds say nothing below \(n^2\) entries \cite[Section~4]{huh}. The structure to exploit is the group law itself. Huh, Horesh, and Jeong showed that a continuous objective can see it: for a factorization model of the table, the least possible parameter sensitivity under exact reconstruction is attained, among Latin squares, exactly by the tables that come from groups \cite{compression}.
+
+Building on this, Huh asks whether a global minimizer of the flatness-regularized empirical objective recovers a group table of order \(n\) with high probability from \(O(n\log n)\) uniformly sampled entries \cite[Section~4, Open Problem~2]{huh}. Sampling can leave two tables indistinguishable even when both have the structure favored by the objective. In addition modulo \(3\), exchanging output labels \(0\) and \(1\) changes six cells and leaves the three cells with output \(2\) unchanged. A sample containing only those three cells agrees with both tables.
+
+Let \(Q=\{0,\ldots,n-1\}\) be the label set. A table is a binary operation \(\circ\colon Q\times Q\to Q\). It is a Latin square if every label occurs once in each row and once in each column. A group isotope is obtained from a group multiplication table by independently relabeling its rows, columns, and outputs \cite{defining,compression}. The Hamming distance between two tables is the number of cells where their outputs differ.
+
+Following Huh, Horesh, and Jeong \cite[Section~2.2]{compression}, write \(\delta_{abc}=1\) if \(a\circ b=c\) and \(\delta_{abc}=0\) otherwise, for \(a,b,c\in Q\). The support \(\operatorname{supp}(\delta)\) consists of the triples with \(\delta_{abc}=1\). For an \(n\times n\) complex matrix \(M\), let \(\operatorname{tr}_n(M)=\operatorname{Tr}(M)/n\) and \(\|M\|_n^2=\operatorname{tr}_n(M^*M)\), where \(M^*\) is the conjugate transpose. The parameters \(\Theta=(A,B,C)\) are three families of \(n\times n\) matrices indexed by \(Q\), and the model output is \(T_{abc}(\Theta)=\operatorname{tr}_n(A_aB_bC_c)\). The fully observed sensitivity and its constrained infimum are
+\[
+\begin{aligned}
+\mathcal H(\Theta)
+ &= \sum_{(a,b,c)\in\operatorname{supp}(\delta)}
+       \bigl(\|B_bC_c\|_n^2+\|C_cA_a\|_n^2+\|A_aB_b\|_n^2\bigr),\\
+\mathcal H_{\inf}(\delta)
+ &= \inf\bigl\{\mathcal H(\Theta):
+       T_{abc}(\Theta)=\delta_{abc}
+       \text{ for all }(a,b,c)\in Q^3\bigr\}.
+\end{aligned}
+\]
+Exact reconstruction imposes zero outputs on the triples outside the support. Huh, Horesh, and Jeong prove the lower bound \(\mathcal H_{\inf}(\delta)\geq 3n^2\) for binary operations and characterize equality among Latin squares by group isotopy \cite[Theorems~7 and~10]{compression}. Huh uses this floor as the starting point for the sampling problem \cite[Sections~3 and~4]{huh}. Within the class of group isotopes, a sample determines the target exactly when it hits a disagreement cell for every competitor.
+
+Huh, Horesh, and Jeong describe the enumeration of reduced Latin squares and use the order-\(5\) and order-\(6\) loop isomorphism classes in their experiments \cite[Section~5.1 and Appendix~A.1]{compression}. Donovan, Oates-Williams, and Praeger study how agreement between group multiplication tables reflects subgroup structure \cite{distance}. Bedford, Johnson, and Ollis study defining sets of chosen entries for group-based Latin squares \cite{defining}. McKay, Meynert, and Myrvold enumerate Latin-square classes, quasigroups, and loops through order \(10\) \cite{census}, and McKay and Wanless give the number of Latin squares at order \(11\) \cite{latin}. Here we count independently relabeled tables at orders \(3\), \(4\), and \(5\), and obtain uniqueness bounds for uniform draws at orders \(3\) and \(5\). We find neither the \(24\)-draw nor the \(60\)-draw bound in Huh's discussion of flatness and recovery or in Huh, Horesh, and Jeong's sensitivity analysis and small-order enumeration \cite[Sections~3 and~4]{huh}\cite[Sections~4 and~5 and Appendix~A.1]{compression}.
+
+Huh's question has a combinatorial half and an analytic half: whether the sampled cells single out the target among group isotopes, and whether the objective then selects a group isotope. We answer the first half at orders \(3\) and \(5\): \(24\) and \(60\) uniform draws, respectively, leave a distinct group isotope consistent with the sample with probability below \(1/1{,}000\). At order \(4\) we give the class sizes and distances for both groups. Section~2 counts the classes and their minimum distances, Section~3 turns the distances into sampling bounds, and Section~4 states what recovery by minimization still requires. Appendix~\ref{sec:verification} gives the scope of the source comparison and the checks.
+
+\section{Distances within and between the cyclic and Klein classes}
+
+Write \(C_n\) for the cyclic group of order \(n\) and \(V_4\) for the Klein four group. At orders \(3\) and \(5\), there is one group-isotopy class at each order. At order \(4\), there are two. The class sizes count the possible labeled targets, and the minimum distances measure how few cells can distinguish two of them. Applying one triple of row, column, and output permutations to both tables preserves distance; the three permutations are chosen independently, and each family acts on its own coordinate. A single multiplication table therefore suffices as the reference for each comparison. For example, swapping outputs \(0\) and \(1\) in addition modulo \(3\) produces a competitor at distance \(6\).
+
+\begin{proposition}\label{prop:census}
+The isotopy classes of the indicated multiplication tables have the following sizes and minimum Hamming distances between distinct members:
+\[
+\begin{array}{c|r|r}
+\text{Group} & \text{Class size} & \text{Within-class minimum}\\ \hline
+C_3 & 12 & 6\\
+C_4 & 432 & 7\\
+V_4 & 144 & 8\\
+C_5 & 17{,}280 & 10
+\end{array}
+\]
+The \(C_4\) and \(V_4\) classes are disjoint and have minimum cross-class distance \(4\). The \(C_3\) multiplication table has \(9\) competitors at distance \(6\), and the \(C_5\) multiplication table has \(30\) at distance \(10\).
+\end{proposition}
+
+\begin{proof}
+The verifier represents a relabeled entry as \(h(f(x)g(y))\), where \(x,y\in Q\), the maps \(f,g\) are bijections from \(Q\) to the group, and \(h\) is a bijection from the group to \(Q\). Let \(a=f(0)\) and \(b=g(0)\). Replacing \(f(x)\) by \(a^{-1}f(x)\), \(g(y)\) by \(g(y)b^{-1}\), and \(h(z)\) by \(h(azb)\) preserves every entry and sends both input labels \(0\) to the group identity. The verifier enumerates these normalized triples and stores each resulting table once.
+
+A triple that sends one member of a pair to its group's multiplication table also acts on the other member, preserving its class and the pair's distance. Comparing against each multiplication table therefore suffices for the within-class minima. Comparing the \(C_4\) multiplication table against the \(V_4\) class suffices for the cross-class minimum. The verifier also checks disjointness at order \(4\) and counts the competitors at each distance from the cyclic reference tables of orders \(3\) and \(5\). Appendix~\ref{sec:replay} gives the replay commands and the distance counts.
+\end{proof}
+
+\begin{example}\label{ex:tables}
+For each \(3\leq n\leq 8\), the Python verifier checks that addition modulo \(n\) and the table obtained by exchanging outputs \(0\) and \(1\) differ in exactly \(2n\) cells. It also checks that the array
+\[
+\begin{pmatrix}
+0&1&2&3&4\\
+1&0&3&4&2\\
+2&3&4&0&1\\
+3&4&1&2&0\\
+4&2&0&1&3
+\end{pmatrix}
+\]
+is a Latin square outside the \(C_5\) isotopy class. Its upper-left block is an intercalate, a \(2\times2\) subsquare with equal opposite entries. Independent relabelings preserve intercalates. For distinct rows \(a,b\) and distinct columns \(u,v\) in addition modulo \(5\), an intercalate would give \(a+u=b+v\) and \(a+v=b+u\). These equalities imply \(2(a-b)=0\) modulo \(5\), which forces \(a=b\).
+\end{example}
+
+\section{Uniform samples at orders 3 and 5}
+
+A competitor survives the sample when each draw lands in a cell where it agrees with the target. At order \(3\), the output-swapped competitor survives only if every draw lands in its three agreement cells. The minimum distance bounds the survival probability of each competitor, and the class size bounds how many survival events enter the union bound.
+
+\begin{proposition}\label{prop:sampling}
+Let the target be a group isotope of order \(n\in\{3,5\}\). After \(m=4n\lceil\log_2 n\rceil\) independent uniform cell draws with replacement, the probability that a distinct group isotope agrees with every sampled entry is less than \(1/1{,}000\). The sample sizes are \(24\) at order \(3\) and \(60\) at order \(5\).
+\end{proposition}
+
+\begin{proof}
+A competitor at distance \(d\) survives with probability \((1-d/n^2)^m\). The class sizes and minimum distances in Proposition~\ref{prop:census} give the respective bounds
+\[
+11(1/3)^{24}<1/1{,}000,
+\qquad
+17{,}279(3/5)^{60}<1/1{,}000.
+\]
+The verifier also sums the survival probabilities using the full distance counts. Applying the same triple of permutations to the target and its competitors preserves the distances and the uniform distribution of the sampled cells, so the same bounds hold for every target in each of the two classes.
+\end{proof}
+
+\section{Recovery by empirical minimization}
+
+Proposition~\ref{prop:sampling} gives uniqueness among group isotopes. To deduce recovery by global minimization, one needs to show that the empirical objective selects a completion in that class \cite[Section~4, Open Problem~2]{huh}. The fully observed equality characterization applies after specifying the entire table. Establishing the corresponding link for sampled entries remains open at orders \(3\) and \(5\). Appendix~\ref{sec:asymptotic} records the proposed arbitrary-order argument, which treats near and distant competitors as separate contributions.
+
+Polynomial-time convergence of gradient descent to a global minimizer remains open. Huh's broader separation problem asks which classes, including those defined by non-group algebraic axioms and those represented by finite automata, admit polynomial guarantees from algorithmic compression when geometric bounds are vacuous \cite[Section~4, Open Problem~1]{huh}.
+
+\paragraph{Acknowledgements.}
+We thank Dongsung Huh for Open Problem~2, which asks for exact recovery from \(O(n\log n)\) sampled cells and explains why rank-based bounds cannot give it. We thank Dongsung Huh, Lior Horesh, and Halyun Jeong for the sensitivity floor \(3n^2\) and its characterization by group isotopy in their Theorems~7 and~10, which make the group isotopes the right class in which to count competitors.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{huh}
+Dongsung Huh.
+\newblock Open Problem: Separating Geometric and Algorithmic Compression via Cayley-Table Completion.
+\newblock 2026. \href{https://arxiv.org/abs/2605.29885v1}{arXiv:2605.29885v1}.
+
+\bibitem{compression}
+Dongsung Huh, Lior Horesh, and Halyun Jeong.
+\newblock Functional Compression as Occam's Razor: Algebraic Complexity from Sensitivity Minimization.
+\newblock 2025, revised 2026. \href{https://arxiv.org/abs/2511.23152v5}{arXiv:2511.23152v5}.
+
+\bibitem{distance}
+Diane Donovan, Sheila Oates-Williams, and Cheryl E. Praeger.
+\newblock On the distance between distinct group Latin squares.
+\newblock \emph{Journal of Combinatorial Designs}, 5(4), 235--248, 1997.
+\href{https://doi.org/10.1002/(SICI)1520-6610(1997)5:4\%3C235::AID-JCD1\%3E3.0.CO;2-G}{DOI}.
+\href{https://research-repository.uwa.edu.au/en/publications/on-the-distance-between-distinct-group-latin-squares/}{Article record}.
+
+\bibitem{defining}
+David Bedford, Matthew Johnson, and M.~A. Ollis.
+\newblock Defining sets for Latin squares given that they are based on groups.
+\newblock \emph{European Journal of Combinatorics}, 24(1), 129--135, 2003.
+\href{https://doi.org/10.1016/S0195-6698(02)00115-4}{DOI}.
+
+\bibitem{pyber}
+L\'aszl\'o Pyber.
+\newblock Enumerating finite groups of given order.
+\newblock \emph{Annals of Mathematics}, 137(1), 203--220, 1993.
+\href{https://doi.org/10.2307/2946623}{DOI}.
+
+\bibitem{census}
+Brendan~D. McKay, Alison Meynert, and Wendy Myrvold.
+\newblock Small Latin squares, quasigroups, and loops.
+\newblock \emph{Journal of Combinatorial Designs}, 15(2), 98--119, 2007.
+\href{https://doi.org/10.1002/jcd.20105}{DOI}.
+
+\bibitem{latin}
+Brendan~D. McKay and Ian~M. Wanless.
+\newblock On the number of Latin squares.
+\newblock \emph{Annals of Combinatorics}, 9(3), 335--344, 2005.
+\href{https://doi.org/10.1007/s00026-005-0261-7}{DOI}.
+
+\bibitem{testing}
+Michael Ben-Or, Don Coppersmith, Mike Luby, and Ronitt Rubinfeld.
+\newblock Non-Abelian homomorphism testing, and distributions close to their self-convolutions.
+\newblock \emph{Random Structures \& Algorithms}, 32(1), 49--70, 2008.
+\href{https://doi.org/10.1002/rsa.20182}{DOI}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\subsection{Replay of the table enumeration}\label{sec:replay}
+
+The accompanying ZIP contains the two Python verifiers, the Lean module, its declaration map, and a \path{SHA256SUMS} manifest covering the archived files.
+
+From the top directory of the extracted ZIP, with Lean~4.35.0 selected and Python~3 available, run the following commands. They verify the archive hashes, print all four Lean axiom dependency reports, and replay the exact enumerations and order-four intercalate bound.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean -DwarningAsError=true \
+  verification/CayleySampleComplexity.lean
+python3 -I -B -O \
+  verification/verify_cayley_completion_20261203.py
+python3 -I -B -O \
+  verification/verify_klein_intercalates_20261203.py
+\end{verbatim}
+The enumeration used Python~3 and evaluates all twelve conditions through an explicit failure counter, so no condition depends on an assertion that optimization removes; both scripts exit with status 1 when a check fails. That summary contains \nolinkurl{checks=12},
+\nolinkurl{fails=0}, \nolinkurl{z3=12}, \nolinkurl{z4=432},
+\nolinkurl{v4=144}, \nolinkurl{z5=17280}, \nolinkurl{dmin3=6},
+\nolinkurl{dmin4_cross=4}, \nolinkurl{dmin5=10},
+\nolinkurl{dmin4_c4=7}, \nolinkurl{dmin4_v4=8},
+the two distance histograms \nolinkurl{hist3=6:9,9:2} and \nolinkurl{hist5=} followed by the fifteen counts of the table above, and the two exact sums \nolinkurl{ub3=1/31381059609} and \nolinkurl{ub5=} followed by the fraction displayed above.
+
+The verifier used \nolinkurl{fractions.Fraction} to sum the survival probabilities at orders \(3\) and \(5\). Let \(N_d\) denote the number of competitors at distance \(d\) from the cyclic reference table. The nonzero counts at order \(3\) are
+\[
+\begin{array}{c|rr}
+d   & 6 & 9\\ \hline
+N_d & 9 & 2
+\end{array}
+\]
+and those at order \(5\) are
+\[
+\begin{array}{c|rrrrr}
+d   & 10 & 12 & 13 & 14 & 15\\ \hline
+N_d & 30 & 100 & 100 & 450 & 60\\[3pt]
+d   & 16 & 17 & 18 & 19 & 20\\ \hline
+N_d & 675 & 1{,}500 & 900 & 2{,}800 & 2{,}940\\[3pt]
+d   & 21 & 22 & 23 & 24 & 25\\ \hline
+N_d & 2{,}800 & 2{,}000 & 2{,}100 & 600 & 224
+\end{array}
+\]
+The exact sum \(\sum_d N_d(1-d/n^2)^m\) is
+\(1/31{,}381{,}059{,}609\) at order \(3\). At order \(5\), it is
+\[
+\frac{
+\scriptstyle 44149850842186140264420938178866279601629184435958075717819598650393511
+}{
+\scriptstyle 30092655381050560203999655352889489352157838253365440550624043680727481842041015625
+}.
+\]
+The script compares both sums with \(1/1{,}000\). Its summary prints the class sizes and selected minima.
+
+\subsection{Arithmetic implications checked by Lean}
+
+The Lean~4 kernel checks the following declarations in
+\nolinkurl{verification/CayleySampleComplexity.lean}.
+\begin{theorem}
+For natural numbers, the module establishes these implications:
+\begin{itemize}
+\item \nolinkurl{maj_stability_pigeonhole}: \(6b<n\) implies \(0<n-6b\).
+\item \nolinkurl{kernel_trivial_from_image_gt_half}: \(ki=n\), \(n<2i\), and \(0<k\) imply \(k=1\).
+\item \nolinkurl{error_amplification_bound}: \(6d\geq kn\) implies \(kn\leq 6d\).
+\item \nolinkurl{transposition_diff_exact}: \(2\leq n\) implies \(2n\leq n^2\).
+\end{itemize}
+\end{theorem}
+
+The module compiled with warnings treated as errors using Lean's initialization library. Every declaration has a proof term without \nolinkurl{sorry}. The axiom listings for the pigeonhole and kernel declarations contain only \nolinkurl{propext} and \nolinkurl{Quot.sound}, and the other two listings are empty. The group-theoretic construction of the majority sets, the bound on exceptional inputs, and the exact transposition cell count lie outside the arithmetic formalization.
+\begin{verbatim}
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  verification/CayleySampleComplexity.lean
+\end{verbatim}
+The expected output consists of the four axiom listings.
+
+\subsection{Computations beyond the main verifier}\label{sec:asymptotic}
+
+\paragraph{Ambiguity after \(32\) draws from the Klein four table.}
+The Python verifier evaluates probability sums only at orders \(3\) and \(5\). The order-\(4\) lower bound below carries its own check in \nolinkurl{verification/verify_klein_intercalates_20261203.py}: the script enumerates the twelve intercalates of the Klein four table, confirms that every switched table is a cyclic-group isotope at distance \(4\), and counts the pairwise intersections of the changed supports as \(18\) disjoint pairs, \(48\) pairs meeting in one cell, and none meeting in two. Its summary line is \nolinkurl{KLEIN_INTERCALATES checks=5 fails=0 count=12 distinct=12 dmin=4 z4_isotopes=12 pairs=66 disjoint=18 meet1=48 meet2=0 union_min=7 ... value=0.00120476}.
+
+\paragraph{Proof sketch.}
+View \(V_4\) as pairs of bits under coordinatewise addition modulo \(2\). For each of the three nonzero differences, there are two row pairs and two column pairs with that difference. Each of the resulting twelve subsquares is an intercalate. Switching its two symbols changes four cells and gives a cyclic-group isotope.
+
+Choose the first coordinate direction along the selected difference. Translate the rows and columns independently so that the chosen row and column pairs each have second bit zero. Write the inputs as \((a,b)\) and \((c,d)\), with bit arithmetic modulo \(2\). The switch adds \((1+b)(1+d)\) to the first output bit, giving the output
+\[
+\bigl(a+c+1+b+d+bd,\ b+d\bigr).
+\]
+Independent relabelings absorb the terms \(b\), \(d\), and \(1\) in the first bit. The remaining term \(bd\) is the carry into that bit when adding modulo \(4\) with \(b\) and \(d\) as the units bits.
+
+The change sets for the same difference are disjoint. For different differences, each pair of row pairs and each pair of column pairs meets in at most one label, so two change sets share at most one cell. A sample of \(32\) draws misses a single change set with probability \((3/4)^{32}\). It misses two given change sets with probability at most \((9/16)^{32}\), since their union contains at least seven cells. The two-term inclusion-exclusion bound puts the ambiguity probability at least at
+\[
+12(3/4)^{32}-66(9/16)^{32}
+  \;\approx\;0.00120476
+  \;>\;1/1{,}000.
+\]
+
+\paragraph{Sampling at arbitrary order.}
+The proposed \(\Theta(n\log n)\) argument concerns uniqueness among group isotopes. The coupon-collector estimate and the nearby and distant competitor bounds have no independent check in the archive. A recovery result for the empirical objective also needs a proof linking uniqueness in the fully observed minimum-score class to empirical global minimization.
+
+\paragraph{Proof sketch.}
+The lower-bound argument uses output labels that never appear in the sample. For the upper bound, a count of all group isotopes controls distant competitors. Nearby competitors are counted by the size of the set on which their relabelings depart from an isomorphism.
+
+Let \(\delta^*\) be the multiplication table of a group of order \(n\geq2\), and let \(m\) be the number of independent uniform cell draws with replacement. Each output appears in \(n\) cells. Swapping two output labels gives a group isotope at distance \(2n\). Let \(X\) count the unseen labels. Then \(\mathbb E[X]=n(1-1/n)^m\), and two specified labels are both unseen with probability \((1-2/n)^m\). Since \(1-2/n\leq(1-1/n)^2\), the absence indicators have nonpositive pairwise covariances, so \(\operatorname{Var}(X)\leq\mathbb E[X]\). For fixed \(0<\epsilon<1/2\) and \(m\leq(\tfrac12-\epsilon)n\ln n\), the mean diverges as \(n\) grows. Chebyshev's inequality gives \(\Pr(X<2)=o(1)\). Swapping two unseen outputs preserves every sampled entry and gives a second completion with fully observed score \(3n^2\).
+
+For the upper bound, take \(m=\lceil Cn\ln n\rceil\) with \(C>0\), and write \(d\) for the distance of a competitor from \(\delta^*\). If \(d>n^2/60\), the competitor survives with probability at most \((1-1/60)^m\). Let \(g(n)\) be the number of group isomorphism types of order \(n\). The enumeration bound quoted by Huh, Horesh, and Jeong \cite[Appendix~F]{compression}, taken from Pyber \cite{pyber}, gives \(\log g(n)=O((\log n)^3)\). Three independent relabelings per type bound the number of labeled group isotopes by
+\[
+(n!)^3g(n)=\exp\bigl(3n\ln n+o(n\ln n)\bigr).
+\]
+The resulting union bound for distant competitors tends to zero for \(C>180\).
+
+For \(d\leq n^2/60\), let \(G_1\) and \(G_2\) be the target and competitor groups. Write \(f,g,h\colon G_1\to G_2\) for the bijections such that agreement at \((a,b)\) means \(f(a)g(b)=h(ab)\). Put \(\alpha=d/n^2\). The mean, over cells, of the sum of the corresponding row and column error rates is \(2\alpha\). Restricting the average to agreeing cells gives an agreeing cell \((a_0,b_0)\) whose two rates sum to at most \(2\alpha/(1-\alpha)\). Set \(F=f(a_0)\) and \(B=g(b_0)\). Use the shifted bijections
+\[
+\begin{aligned}
+ f_1(x)&=F^{-1}f(a_0x),&
+ g_1(y)&=g(yb_0)B^{-1},\\
+ h_1(z)&=F^{-1}h(a_0zb_0)B^{-1}.
+\end{aligned}
+\]
+These bijections send the identity of \(G_1\) to the identity of \(G_2\). The anchor column and row give the rates at which \(f_1\) and \(g_1\) agree with \(h_1\), respectively. For independent uniform \(x,y\in G_1\), the multiplicativity error \(\eta=\Pr(h_1(x)h_1(y)\ne h_1(xy))\) is at most \(\alpha+2\alpha/(1-\alpha)<1/12\).
+
+For fixed \(x\), put \(r_x(y)=h_1(xy)h_1(y)^{-1}\). For independent uniform \(y,z\), the multiplicativity tests at \((xy,z)\) and \((y,z)\) give \(r_x(y)=r_x(yz)\) with probability at least \(1-2\eta\). Since \(y\) and \(yz\) are independent and uniform, this collision probability is at most the probability mass of the most frequent value of \(r_x\). Let \(\psi(x)\) be the majority value. For fixed \(x,w\), the events that \(r_x(wy)\), \(r_w(y)\), and \(r_{xw}(y)\) equal their majority values intersect with probability at least \(1-6\eta>0\). On that intersection the identity
+\[
+r_{xw}(y)=r_x(wy)r_w(y)
+\]
+gives \(\psi(xw)=\psi(x)\psi(w)\). If \(h_1(x)\ne\psi(x)\), the multiplicativity test with left input \(x\) fails on at least a \(1-2\eta\) fraction of right inputs. Thus \(h_1\) and \(\psi\) disagree on at most an \(\eta/(1-2\eta)\) fraction of \(G_1\). Since \(h_1\) is bijective, the image of \(\psi\) contains more than half the elements of \(G_2\). By Lagrange's theorem it equals \(G_2\), so \(\psi\) is an isomorphism.
+
+Use \(\psi\) to identify the groups, making \(f_1,g_1,h_1\) permutations of \(G_1\). Each differs from the identity on fewer than \(n/6\) elements, by the bounds \(\eta/(1-2\eta)<1/10\) and \(2\alpha/(1-\alpha)\leq2/59\). Let \(k\) be the size of the union of their disagreement supports. Fixing an exceptional row argument, column argument, or product argument forces at least \(2n/3\) errors along its \(n\) cells. Indeed, the other two arguments range bijectively over \(G_1\) and together exclude at most \(n/3\) cells. Each family of slices partitions the table. Summing over the three families counts each error at most three times and gives \(kn\leq6d\).
+
+There are at most \(n^2\) anchors. Given the anchor and the \(k\)-element support union, the three permutations act within that union. Undoing the anchor shift after identifying the groups recovers the competitor table from those permutations. Thus the stratum has at most \(n^2\binom{n}{k}(k!)^3\leq n^{2+3k}\) tables. The case \(k=0\) gives the target, and a permutation cannot move exactly one element, so a competitor has \(k\geq2\). The nearby contribution is bounded by
+\[
+\sum_{k\geq2} n^{2+3k-Ck/6},
+\]
+which tends to zero for \(C>24\).
+
+\subsection{Sources for the recovery question and related estimates}
+
+The source comparison used Sections~3 and~4 of Huh's problem statement \cite{huh} and the sensitivity analysis and enumeration discussion in version~5 of Huh, Horesh, and Jeong \cite{compression}. For Donovan, Oates-Williams, and Praeger, Bedford, Johnson, and Ollis, and Ben-Or, Coppersmith, Luby, and Rubinfeld, it used article records or abstracts \cite{distance,defining,testing}. A full-text comparison with those three works remains to be made for the small-order distance minima under independent relabeling, the relation between defining sets and uniform sampling, and the quantitative majority-vote estimates, respectively.
+
+\end{document}

@@ -1,0 +1,9 @@
+# Rank-3 Order-27 Real Counterexample to Bapat-Sunder Conjecture 3 (`v2`)
+
+World: MATH · Owner: · Updated: 2026-12-03T11:16:00
+
+## What was found (one paragraph, exact statements)
+We exhibit and certify an explicit integer Gram factor $V_{27} \in [-10, 10]^{3\times 27}$ ($\det V_{:,1..3}=-46\neq 0$, rank `3`) and zero-sum direction $w_c \in \mathbb{Z}^{27}$ strictly violating Drury's real Bapat–Sunder **Conjecture 3** ($\lambda_1(F_A) \le \operatorname{per}(A)$) with Rayleigh ratio $> 1.00318$, while every single-column deletion (`27/27`, order `26`) satisfies $\lambda_1(F_{A'}) < \frac{123}{125}\operatorname{per}(A')$ via fraction-free Bareiss elimination (`C_{123,125} \succ 0`). We additionally certify an explicit integer rank-2 entrywise-positive Hadamard factor $B = 10^{70} J + w_c w_c^{\mathsf{T}}$ violating $\operatorname{per}(A \circ B) \le \operatorname{per}(A)\prod B_{ii}$, a trace-`2693` `30`-mode real orthogonal interferometer embedding ($\gamma = 1/5386$), and `Init`-only Lean 4 algebraic identities including projective invariance, rank-1 uniformity, direct-sum padding, and an equivalent Fock-curl reformulation $w^{\mathsf{T}} F_A w = n\|H_w\|_{\mathrm{Fock}}^2$ on the real rank-2 class (resolved globally by `blueberryvertigo` Corollary 7.3 and Pitchford et al.).
+
+## Where the giants stopped and what this adds
+Bapat–Sunder (1986) proved $n \le 3$; Lavi (2026, Theorem 3.1) resolved order `n = 4`; `blueberryvertigo` (Theorem 1.1 & Corollary 7.3) and Pitchford et al. settled real rank $\le 2$ for all orders; Chalmers (`arXiv:2611.23269v1`) refuted real rank `4`, order `32`; and Pitchford et al. independently exhibited an exact `(3, 27)` witness and $\frac{1}{2}\log n$ growth. Leaving orders **`5 <= n <= 26`** unresolved, our bundle provides a compact `[-10,10]^{3\times 27}` witness with `27/27` Bareiss `C_{123,125}` deletion minimality, explicit big-int Hadamard and `30`-mode certificates, and `Init`-only Lean formalization.

@@ -1,26 +1,44 @@
 # A conformance check for HMAC-SHA-256
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-08 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-08 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24971658](https://doi.org/10.5281/zenodo.24971658) · [Zenodo record](https://zenodo.org/records/24971658)
+[Version DOI: 10.5281/zenodo.24971658](https://doi.org/10.5281/zenodo.24971658) · [All versions: 10.5281/zenodo.24971657](https://doi.org/10.5281/zenodo.24971657) · [Zenodo record](https://zenodo.org/records/24971658) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** HMAC, SHA-256, message authentication, test vectors, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We check HMAC-SHA-256 against all seven reference vectors in RFC 4231. A standardlibrary HMAC implementation and a direct evaluation of the RFC 2104 formula agree with each reference vector.
+A repeatable interoperability check for the seven HMAC-SHA-256 reference cases in RFC 4231, including the truncated tag. Two calculation paths agree on all seven vectors. Altered and shortened tags are rejected in all seven cases.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_hmac-sha256-conformance.pdf](Jung_2026_hmac-sha256-conformance.pdf) | 47,088 | `md5:8b861d860f9279842ffbed7a8915f055` | [Zenodo](https://zenodo.org/records/24971658/files/Jung_2026_hmac-sha256-conformance.pdf?download=1) |
+| hmac-sha256-conformance-1.0.0.zip | 4,282 | `md5:01a2202b7044de9bbd44ed2ff9152d96` | [Zenodo](https://zenodo.org/records/24971658/files/hmac-sha256-conformance-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_hmac-sha256-conformance.pdf](https://zenodo.org/records/24971658/files/Jung_2026_hmac-sha256-conformance.pdf?download=1) | 47088 | `b9a9b2379923e29328d21ec136e92e8c3f51141a94d833595730e619172dbbdd` |
-| [hmac-sha256-conformance-1.0.0.zip](https://zenodo.org/records/24971658/files/hmac-sha256-conformance-1.0.0.zip?download=1) | 4282 | `a4dc7d2bb6525927d7133d324982a18acedb1b3a189cf4725c0be9973f8f80a8` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-08 | [10.5281/zenodo.24971658](https://doi.org/10.5281/zenodo.24971658) |
+
+## Cite
+
+```bibtex
+@misc{jung24971657,
+  author = {Jung, Henry Chan},
+  title = {A conformance check for HMAC-SHA-256},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24971658}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

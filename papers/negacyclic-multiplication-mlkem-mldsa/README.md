@@ -1,26 +1,44 @@
 # Exact checks of negacyclic multiplication for ML-KEM and ML-DSA
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24961819](https://doi.org/10.5281/zenodo.24961819) · [Zenodo record](https://zenodo.org/records/24961819)
+[Version DOI: 10.5281/zenodo.24961819](https://doi.org/10.5281/zenodo.24961819) · [All versions: 10.5281/zenodo.24961818](https://doi.org/10.5281/zenodo.24961818) · [Zenodo record](https://zenodo.org/records/24961819) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** number-theoretic transforms, negacyclic convolution, ML-KEM, ML-DSA, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In the degree-256 polynomial rings specified by the National Institute of Standards and Technology in FIPS 203 for ML-KEM and FIPS 204 for ML-DSA, the computed number-theoretic transform products agree coefficient by coeﬀicient with schoolbook negacyclic convolution on ten specified input pairs per ring. FIPS 203 uses seven transform layers followed by multiplication modulo 128 quadratic factors, and FIPS 204 uses eight layers followed by 256 pointwise products.
+In the degree-256 polynomial rings specified by the National Institute of Standards and Technology in FIPS 203 for ML-KEM and FIPS 204 for ML-DSA, the computed number-theoretic transform products agree coefficient by coefficient with schoolbook negacyclic convolution on ten specified input pairs per ring. FIPS 203 uses seven transform layers followed by multiplication modulo 128 quadratic factors, and FIPS 204 uses eight layers followed by 256 pointwise products. A Python program checks the products against one schoolbook routine, recovers the left input of every pair by a forward–inverse round trip, and passes three negative controls. Trial division establishes primality of 3,329 and 8,380,417, and modular powers give orders 256 and 512 for 17 and 1,753 in the respective fields. Earlier work by Hwang et al. verifies NTT multiplication routines for Kyber, SABER, and NTRU. Direct polynomial evaluation independently checks the forward coordinates and both operands and products in transform space. The scope is functional arithmetic.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_negacyclic-multiplication-mlkem-mldsa.pdf](Jung_2026_negacyclic-multiplication-mlkem-mldsa.pdf) | 93,154 | `md5:87a754b74991b3856d63497e23810b7f` | [Zenodo](https://zenodo.org/records/24961819/files/Jung_2026_negacyclic-multiplication-mlkem-mldsa.pdf?download=1) |
+| negacyclic-multiplication-mlkem-mldsa-1.0.0.zip | 100,807 | `md5:795ff6370cfa560069a8f69b59a3ab84` | [Zenodo](https://zenodo.org/records/24961819/files/negacyclic-multiplication-mlkem-mldsa-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_negacyclic-multiplication-mlkem-mldsa.pdf](https://zenodo.org/records/24961819/files/Jung_2026_negacyclic-multiplication-mlkem-mldsa.pdf?download=1) | 93154 | `e391f2e04bb9138a53f67bcefb6b05b85e82e7fdbf44a29a99bc5183cbc1c1b0` |
-| [negacyclic-multiplication-mlkem-mldsa-1.0.0.zip](https://zenodo.org/records/24961819/files/negacyclic-multiplication-mlkem-mldsa-1.0.0.zip?download=1) | 100807 | `422bdef40a7f672efdb517ed393b8f2f79bcfaff2fbac1c6441816a80981ace6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24961819](https://doi.org/10.5281/zenodo.24961819) |
+
+## Cite
+
+```bibtex
+@misc{jung24961818,
+  author = {Jung, Henry Chan},
+  title = {Exact checks of negacyclic multiplication for ML-KEM and ML-DSA},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24961819}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

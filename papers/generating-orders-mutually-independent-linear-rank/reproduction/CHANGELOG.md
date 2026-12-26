@@ -1,5 +1,16 @@
 # Changelog
 
+## Version 1.0.2
+
+- Inserted explicit fill-inequality derivations for $\mathrm{NF}_7$ (from $X_6$ and equations (7.6)--(7.11) of `arXiv:2507.10709v2`) in Theorem 1 and for $\mathrm{O}_0$ (from Claims 7.10 and 7.11) in Section 4.1, and corrected Section 4.1 step 2 closure justification to use triangles `{e_1,e_2,e_6}` and `{e_1,e_3,e_5}`.
+- Replaced the unproven equality-forcing sentence in Section 5.1 with the exhaustive BFS result over all `8,389` simple rank-3 matroids on 7 labeled points (`(-1,-1):1` for `F_7^-`, `(0,0):7`, positive otherwise; `U_{2,7}` gives `(2,2)` for `8,390` rank-<=3 total), confirming zero separators.
+- Corrected subset-Ingleton counts and added one-line reductions for degenerate cases (`A=B`, `C=D`, empty sets) in Section 3.2 (`64,016,001 = 8,001^2`, `8,001 = C(127,2)`) and Section 4.2 (`2,205,225 = 1,485^2`, `1,485 = C(55,2)`).
+- Fixed `pdftitle` in `main.tex` to remove stray macro text before `arXiv:2507.10709v2`, verified via `pdfinfo`.
+- Qualified Open Question 2 (`E_min in {8,...,14}` among simple rank-3 separators; degenerate `E=7` cases not certified here).
+- Added `www.transoperability.org` to the page-1 author block, cleaned `pdfkeywords`, updated version header to `1.0.2`, pointed previous version to `10.5281/zenodo.25616413` (`v1.0.1`), and removed the outdated placeholder label in `README.md`.
+- Updated verifier headers (`Existential answer to Open Problem 4 within enumerated generating-order classes`), unified Shannon check counts (`679 + 1 empty = 680`; `11,530 + 1 empty = 11,531`), and added the Helgason empty-block attribution note in Section 5.2.
+- Note: The two 7-variable continuous-LP optima (`-2/13`, `-1/5`) were independently checked with HiGHS (`scipy.optimize.linprog`); the four LP optima remain outside the shipped float-free integer verifiers.
+
 ## Version 1.0.1
 
 - Post-release review revision addressing scope precision, normalization, sign exposition, and verifier documentation.
@@ -9,8 +20,8 @@
 - Fixed the sign statement for `U(r)` in Section 5.1 (`U(r) <= 0` with `i`-th summand `-I(A_i; B_i | D) in [-1, 0]`, giving `U(r) >= -3` and `2r(D) - 3 >= -1` when `r(D) = 1`).
 - Narrowed the 7-variable singleton matroid claim to simple rank-3 matroids (degenerate cases not certified here).
 - Added a one-line equivalence note for `64,016,001` unordered pairs of nonempty subsets in Section 3.2.
-- Split Section 6 verification narrative accurately between Python 3 and ISO C99, and fixed `pdftitle` typo (`textttarXiv:2507.10709v2` -> `arXiv:2507.10709v2`).
-- Updated page-1 author block to list both `www.transoperability.com` and `www.transoperability.org`, cleaned `pdfkeywords`, replaced DOI banner with `Previous version (v1.0.0)`, and updated `CITATION.cff` (`version: 1.0.1`, placeholder DOI `10.5281/zenodo.25616413`, `license: "CC-BY-4.0"`, omitted `date-released`).
+- Split Section 6 verification narrative accurately between Python 3 and ISO C99, and noted `pdftitle` stray macro fix (`arXiv:2507.10709v2`, completed in v1.0.2).
+- Updated page-1 author block to list both `www.transoperability.com` and `www.transoperability.org`, cleaned `pdfkeywords`, replaced DOI banner with `Previous version (v1.0.0)`, and updated `CITATION.cff` (`version: 1.0.1`, DOI `10.5281/zenodo.25616413`, `license: "CC-BY-4.0"`, omitted `date-released`).
 
 ## Version 1.0.0
 

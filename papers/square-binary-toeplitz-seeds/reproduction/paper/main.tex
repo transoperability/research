@@ -1,0 +1,192 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\newtheorem{proposition}{Proposition}
+\setlength{\emergencystretch}{2em}
+
+\title{Minimum seed spaces for square binary Toeplitz hashing through matrix size \(14\)}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 5 December 2026)}
+\hypersetup{hidelinks,pdfkeywords={Toeplitz hashing, Hankel matrices, irreducible polynomials, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25003096}{\nolinkurl{doi:10.5281/zenodo.25003096}}\end{center}
+
+\begin{abstract}
+Krawczyk's irreducible recurrences \cite{kraw94,kraw95} give exactly the linear seed spaces of dimension \(d\) for which a square binary Toeplitz hash of size \(d\) gives uniform output on every nonzero input difference, for \(2\le d\le14\). We express uniformity as exclusion of polynomial products from the annihilator of the seed space and enumerate its echelon bases by discarding extensions that contain a forbidden product. The replay enumerates sizes \(2\) through \(9\) in Python and sizes \(10\) through \(14\) in C, checking recurrence form and obtaining \(1{,}161\) spaces at size \(14\). Meshulam's Hankel rank construction gives spaces of the corresponding dimension whose nonzero matrices are invertible \cite{meshulam}. The supplied lists at sizes \(15\) and \(16\) match the \(2{,}182\) and \(4{,}080\) degree-specific irreducibles. The archive replay exhausts sizes through \(14\). The converse in arbitrary dimension remains open.
+\end{abstract}
+
+\section{The converse to Krawczyk's construction}
+
+Krawczyk's LFSR-based hashing \cite{kraw94,kraw95} builds a square binary Toeplitz hash of size \(d\) from a degree-\(d\) irreducible polynomial: the diagonals follow the recurrence that the polynomial imposes, so a seed of \(d\) bits determines the whole matrix. A square hash with \(d\) output bits cannot do with fewer than \(d\) random seed bits: on a fixed nonzero input difference the seed-to-output map must be surjective. The construction reaches that bound for every such difference, because an irreducible polynomial of degree \(d\) divides no product of two nonzero polynomials of smaller degree. At \(d=2\) the polynomial \(z^2+z+1\) gives the smallest case: each diagonal bit after the second is the sum of the two before it.
+
+That settles that a minimum seed space exists at every size. It does not settle the converse, which is what a user of the hash needs: is every seed space of the minimum dimension obtained from an irreducible recurrence? For \(2\le d\le 14\) this note answers yes, exhaustively. Two further constructions reach the same bound from other directions. Meshulam's Hankel rank spaces \cite{meshulam}, with matrix size and rank threshold both equal to \(d\), give a \(d\)-dimensional space whose nonzero members are invertible; his Theorem~1(2) proves the optimal dimension by the trace pairing, without classifying the spaces that attain it in the Toeplitz coordinates of the hash. Hayashi and Tsurumaru obtain shorter seeds for privacy amplification through finite-field multiplication \cite{hayashi}.
+
+The classification here rests on one equivalence. Uniform output on every nonzero input difference is the same as requiring that the annihilator of the seed space contain no product \(DQ\) of two polynomials of degree less than \(d\) (Section~\ref{sec:products}). The reduced echelon bases of such spaces can then be searched level by level, because one forbidden product removes every extension of a partial basis. The search enumerates all minimum spaces for \(2\le d\le 14\): their numbers are \(1,2,3,6,9,18,30,56,99,186,335,630\) and \(1{,}161\), one for each degree-\(d\) irreducible polynomial (Proposition~\ref{prop:classification}, Table~\ref{tab:counts}). In each dimension the count equals the number of degree-\(d\) irreducibles, and the supplied lists at sizes \(15\) and \(16\) match the \(2{,}182\) and \(4{,}080\) irreducibles. What remains open is the same statement in arbitrary dimension, and Section~\ref{sec:shift} states it as a single shift-closure step.
+
+Section~\ref{sec:products} proves the equivalence, Section~\ref{sec:classification} gives the search and the counts, Section~\ref{sec:shift} isolates the step that a general proof needs, and Appendix~\ref{sec:verification} records the replay: checksums, the two enumeration programs, and the two recorded searches.
+
+\section{Uniform output as polynomial product avoidance}\label{sec:products}
+
+Let \(d\ge2\) be an integer. For a positive integer \(m\), let \(\mathbb F_2[z]_{<m}\) denote the space of polynomials of degree less than \(m\) over the two-element field, including zero. A seed \(s=(s_0,\ldots,s_{2d-2})\) specifies the Toeplitz matrix \(T_s\) by
+\[
+T_s[i,j]=s_{i+d-1-j},\qquad 0\le i,j<d.
+\]
+Reversing the columns gives a Hankel matrix, whose entries are constant along each antidiagonal. We draw \(s\) uniformly from a linear subspace \(S\) of \(\mathbb F_2^{2d-1}\). For a fixed nonzero input difference \(x\in\mathbb F_2^d\), the linear map \(s\mapsto T_sx\) gives uniform output exactly when it is surjective. This requires \(\dim S\ge d\). We take \(\dim S=d\).
+
+Identify a polynomial with its coefficient vector in increasing degree and let \(W=S^\perp\) be the annihilator under coefficient pairing in \(\mathbb F_2[z]_{<2d-1}\). Then \(\dim W=d-1\). Read the coordinates of \(x\) in reverse order as the coefficients of a polynomial \(D\), and the coordinates of an output functional in their given order as the coefficients of a polynomial \(Q\). By the formula for \(T_s[i,j]\), applying the functional to \(T_sx\) gives the coefficient pairing of \(s\) with \(DQ\). Surjectivity is equivalent to the absence of a nonzero functional that annihilates the image. Thus uniformity for every nonzero \(x\) is equivalent to requiring that \(W\) contain no nonzero product \(DQ\) with \(D,Q\in\mathbb F_2[z]_{<d}\).
+
+In Krawczyk's construction, the coefficient vectors of successive shifts of a degree-\(d\) irreducible polynomial \(f\) impose the recurrence on the seed \cite{kraw94,kraw95}. Their span is \(f\mathbb F_2[z]_{<d-1}\). Since \(f\) is irreducible of
+degree \(d\), it cannot divide a product of two nonzero polynomials both
+of degree less than \(d\). This proves feasibility in every dimension.
+
+\section{The product-avoiding spaces through matrix size \(14\)}\label{sec:classification}
+
+The classification says that one irreducible polynomial determines the whole annihilator. Product avoidance forces the high coefficients of the reduced echelon basis to be the coordinate unit vectors, so the search varies only the low coefficients. At \(d=2\), the annihilator is the line spanned by \(z^2+z+1\).
+
+\begin{proposition}[Computational classification]
+\label{prop:classification}
+For \(2\le d\le14\), the \((d-1)\)-dimensional subspaces \(W\) of \(\mathbb F_2[z]_{<2d-1}\) containing no nonzero product \(DQ\) with \(D,Q\in\mathbb F_2[z]_{<d}\) are exactly
+\[
+W=f\mathbb F_2[z]_{<d-1},
+\qquad f\in\mathbb F_2[z]\text{ irreducible of degree }d.
+\]
+The exhaustive enumeration gives, in order of increasing \(d\),
+\[
+1,2,3,6,9,18,30,56,99,186,335,630,1{,}161.
+\]
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rr@{\qquad}rr@{}}
+\hline
+\(d\) & Spaces & \(d\) & Spaces \\
+\hline
+\(2\) & \(1\)  & \(9\)  & \(56\) \\
+\(3\) & \(2\)  & \(10\) & \(99\) \\
+\(4\) & \(3\)  & \(11\) & \(186\) \\
+\(5\) & \(6\)  & \(12\) & \(335\) \\
+\(6\) & \(9\)  & \(13\) & \(630\) \\
+\(7\) & \(18\) & \(14\) & \(1{,}161\) \\
+\(8\) & \(30\) &        & \\
+\hline
+\end{tabular}
+\caption{Numbers of product-avoiding annihilators, equivalently minimum-dimensional seed spaces giving uniform output on every nonzero input difference.}
+\label{tab:counts}
+\end{table}
+
+\begin{proof}
+Taking one factor to be \(1\) gives \(W\cap\mathbb F_2[z]_{<d}=\{0\}\). Projection onto the coefficients of degrees \(d\) through \(2d-2\) is therefore injective on \(W\). The domain and codomain both have dimension \(d-1\), so each admissible \(W\) has a unique basis of the form
+\[
+w_k=z^{d+k}+r_k,\qquad
+r_k\in\mathbb F_2[z]_{<d},\qquad 0\le k\le d-2.
+\]
+
+The search traversed these bases in order of increasing \(k\), trying the low coefficients of \(w_k\) at each level. Adding \(w_k\) augments the existing span by a single coset. The search rejected an extension when that coset contained a nonzero product of two polynomials of degree less than \(d\), since every continuation would contain the same product. Each nonzero element of a completed span entered in one of the tested cosets. Thus the surviving bases enumerate precisely the required subspaces, each once.
+
+For each completed basis, the search took \(f=w_0\) and tested whether the span contained \(f,zf,\ldots,z^{d-2}f\). The shifts have distinct leading degrees, so they form a basis whenever they all belong to \(W\). Every completed basis passed this test. Trial division gave the set of degree-\(d\) irreducibles, and each occurred exactly once as the generator of a completed basis. Table~\ref{tab:counts} records the counts by size.
+\end{proof}
+
+\section{Shift closure in arbitrary dimension}\label{sec:shift}
+
+For a product-avoiding space \(W\) of the specified dimension, the open step is to determine whether \(zp\in W\) whenever \(p\in W\) has degree at most \(2d-3\). Such closure would put all the required shifts of \(w_0\) in \(W\). The enumeration tests their membership separately for each completed basis. The general converse requires deriving it directly from product avoidance.
+
+\paragraph{Acknowledgements.}
+We thank H.~Krawczyk for the irreducible-recurrence construction and for the argument that it meets the \(d\)-bit seed bound, and R.~Meshulam for the trace-pairing construction of Hankel spaces of maximum rank (Theorem~1(2)), which supplies the spaces classified in Proposition~\ref{prop:classification}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{kraw94}
+H.~Krawczyk.
+LFSR-based hashing and authentication.
+In \emph{Advances in Cryptology -- CRYPTO '94}.
+\href{https://doi.org/10.1007/3-540-48658-5_15}{doi:10.1007/3-540-48658-5\_15}.
+
+\bibitem{kraw95}
+H.~Krawczyk.
+New hash functions for message authentication.
+In \emph{Advances in Cryptology -- EUROCRYPT '95}.
+\href{https://doi.org/10.1007/3-540-49264-X_24}{doi:10.1007/3-540-49264-X\_24}.
+
+\bibitem{meshulam}
+R.~Meshulam.
+Spaces of Hankel matrices over finite fields.
+\emph{Linear Algebra and its Applications} 218 (1995), 73--76.
+\href{https://doi.org/10.1016/0024-3795(93)00158-V}{doi:10.1016/0024-3795(93)00158-V}.
+
+\bibitem{hayashi}
+M.~Hayashi and T.~Tsurumaru.
+More efficient privacy amplification with less random seeds via dual universal hash function.
+\href{https://arxiv.org/abs/1311.5322}{arXiv:1311.5322}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{sec:verification}
+
+\subsection{Enumeration of the reduced echelon bases}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.25003096}{\nolinkurl{doi:10.5281/zenodo.25003096}}) contains the replay and its inputs. From the directory containing \path{SHA256SUMS}, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B -O verification/verify.py
+\end{verbatim}
+The checksum command verifies the SHA-256 digest recorded for each listed file. The replay enumerated \(2\le d\le9\) directly in Python~3. It compiled \path{verification/hankel_spread2.c} with \texttt{clang -O3} and enumerated \(10\le d\le14\) with one worker. The C search used a bitset with \(2^{2d-1}\) positions for the product set and a fixed list of non-product candidates at each basis level. The expected last line from each enumeration range is
+\begin{verbatim}
+PY d=9 found=56 PASS
+C d=14 found=1161 PASS
+\end{verbatim}
+
+The generator table is \path{witnesses/W_d2_14.txt}, the log for sizes \(11\) through \(14\) is \path{raw/run_d11_14.log}, and the replay log is \path{verification/VERIFY.log}. The ZIP also contains the C implementation \path{verification/hankel_spread.c}.
+
+\subsection{Recorded searches at sizes \(15\) and \(16\)}
+
+The archive includes \path{raw/d15_W.txt}, \path{raw/d16_W.txt}, and
+the corresponding worker log \path{raw/run_d15_16.log}. After the
+enumerations the replay compares the two recorded generator lists
+against the sets of irreducibles and checks that no row is duplicated
+or flagged as a nonrecurrence. The expected final lines are
+\begin{verbatim}
+REC d=15 found=2182 PASS
+REC d=16 found=4080 PASS
+ALL PASS
+\end{verbatim}
+The last two sizes are reported search records. The replay at those
+sizes verifies the lists, leaving exhaustiveness of the reported
+searches outside the replay. The finite classification in
+Proposition~\ref{prop:classification} therefore ends at \(d=14\).
+
+\subsection{The Hankel product table}
+
+\begin{proof}[A division algebra from the Hankel table]
+For fixed \(x\ne0\), the map \(s\mapsto T_sx\) between spaces of dimension \(d\) is bijective exactly when its kernel is trivial. Requiring this for every nonzero \(x\) is equivalent to requiring that every nonzero \(T_s\) be invertible. Reversing columns preserves invertibility, so the resulting \(d\)-dimensional space of Hankel matrices with invertible nonzero members is a Hankel spread set.
+
+Let \(\psi\) be the coefficient-pairing map from \(\mathbb F_2[z]_{<2d-1}\) onto the dual space \(S^*\), with kernel \(W\). The vectors \(e_i=\psi(z^i)\) for \(0\le i<d\) form a basis because \(W\cap\mathbb F_2[z]_{<d}=\{0\}\). Define a bilinear product on this basis by
+\[
+e_i\circ e_j=\psi(z^{i+j}),\qquad 0\le i,j<d.
+\]
+Evaluating the table at a seed \(s\) gives the entries of its Hankel matrix. The table is symmetric, and product avoidance in \(W\) gives the division property. The basis element \(e_0\) acts as an identity. Thus the product defines
+a commutative semifield of order \(2^d\), a vector space with a commutative bilinear multiplication for which multiplication by each nonzero element is bijective.
+
+A proper factorization of \(f=w_0\) would express \(f\in W\) as a product of two polynomials of positive degree less than \(d\). Hence \(f\) is irreducible. If \(T\) is the companion matrix of \(f\) in the basis \(e_0,\ldots,e_{d-1}\), the open shift condition amounts to \(\psi(z^{k+1})=T\psi(z^k)\) for \(d\le k\le2d-3\).
+\end{proof}
+
+\subsection{Counts and prior construction}
+
+The generator counts were compared with the irreducible-polynomial count
+\(d^{-1}\sum_{e\mid d}\mu(e)2^{d/e}\). This numerical comparison provides a
+second check on counts. The echelon-basis search establishes completeness
+through size \(14\). Meshulam's Theorem~1(2) gives the trace construction
+and optimal rank-space dimension. Its full text does not classify the
+spaces attaining that dimension \cite{meshulam}.
+
+\end{document}

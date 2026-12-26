@@ -1,22 +1,47 @@
-# The odd-sum case of the Gledel–Jäger conjecture on the metric dimension of K_a □ K_b □ K_c, with four further even-sum values
+# The odd-sum case of the Gledel-Jaeger conjecture on the metric dimension of Ka x Kb x Kc, with four further even-sum values
 
-**Jung, Henry Chan · Version 1.0.1 · 2026-11-27 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-13 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.24584311](https://doi.org/10.5281/zenodo.24584311) · [Zenodo record](https://zenodo.org/records/24584311)
+[Version DOI: 10.5281/zenodo.25141038](https://doi.org/10.5281/zenodo.25141038) · [All versions: 10.5281/zenodo.24553338](https://doi.org/10.5281/zenodo.24553338) · [Zenodo record](https://zenodo.org/records/25141038)
 
-## Research result and scope
+**Keywords:** metric dimension, Hamming graphs, Mastermind, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-The preprint reports a proof of the odd-sum case and four further even-sum values. The odd-sum case and four specified even-sum cases; the general even-sum case remains open.
+## Abstract
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+Parity forces a collision in any proposed shorter resolving list for three complete graph factors with odd total order at least five. This revision gives a two-case collision argument, a worked example and a finite cross-check. Four additional even-sum instances have value eleven. Large certificates remain in the linked dataset.
 
-## Public artifacts
+## Files of this version
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were reported from version-specific public downloads checked against Zenodo MD5 and file lengths on 28 November 2026. This is a file-identity check, not a proof audit; the catalogue editor did not independently repeat the downloads.
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_gledel-jaeger-odd-sum.pdf](Jung_2026_gledel-jaeger-odd-sum.pdf) | 139,467 | `md5:11d7fcf863a230bd52f1ddd60d1cd982` | [Zenodo](https://zenodo.org/records/25141038/files/Jung_2026_gledel-jaeger-odd-sum.pdf?download=1) |
+| gledel-jaeger-odd-sum-reproduction-1.0.3.zip | 310,720 | `md5:f0acf6b493100cdc2b5a00b910b11c27` | [Zenodo](https://zenodo.org/records/25141038/files/gledel-jaeger-odd-sum-reproduction-1.0.3.zip?download=1) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_gledel-jaeger-odd-sum.pdf](https://zenodo.org/records/24584311/files/Jung_2026_gledel-jaeger-odd-sum.pdf?download=1) | 135314 | `199229e623235bfb542dfe475d4656f7c186a07d3e43923865abdf4e286d6ac5` |
-| [gledel-jaeger-odd-sum-1.0.1.zip](https://zenodo.org/records/24584311/files/gledel-jaeger-odd-sum-1.0.1.zip?download=1) | 305280 | `a1ce947699387103272a37b8d8b887b48a0146c176f736339a97bd4a62faedcd` |
+## Reproduction
 
-[Certificate companion](https://doi.org/10.5281/zenodo.24553510) supplements [version 1.0.0](https://doi.org/10.5281/zenodo.24553339). Compatibility with version 1.0.1 and separate dataset bytes were outside this check.
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`Audit.lean`, `CHANGELOG.md`, `CITATION.cff`, `CLAIM_STATUS.md`, `ENCODING.md`, `GJReview`, `GJReview.lean`, `LICENSE`, `README.md`, `REPLAY_SCOPE.md`, `REPRODUCE.md`, `RUN_RECORD.md` …). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-13 | [10.5281/zenodo.25141038](https://doi.org/10.5281/zenodo.25141038) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24986354](https://doi.org/10.5281/zenodo.24986354) |
+| 1.0.1 | 2026-11-27 | [10.5281/zenodo.24584311](https://doi.org/10.5281/zenodo.24584311) |
+| 1.0.0 | 2026-11-26 | [10.5281/zenodo.24553339](https://doi.org/10.5281/zenodo.24553339) |
+
+## Cite
+
+```bibtex
+@misc{jung24553338,
+  author = {Jung, Henry Chan},
+  title = {The odd-sum case of the Gledel-Jaeger conjecture on the metric dimension of Ka x Kb x Kc, with four further even-sum values},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25141038}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

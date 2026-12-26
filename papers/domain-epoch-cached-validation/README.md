@@ -1,26 +1,46 @@
 # Domain and Epoch Binding for Cached Validation
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24898125](https://doi.org/10.5281/zenodo.24898125) · [Zenodo record](https://zenodo.org/records/24898125)
+[Version DOI: 10.5281/zenodo.24984554](https://doi.org/10.5281/zenodo.24984554) · [All versions: 10.5281/zenodo.24898124](https://doi.org/10.5281/zenodo.24898124) · [Zenodo record](https://zenodo.org/records/24984554) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** input validation, policy epochs, typed boundaries, cache soundness, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We model cached validation with a canonical encoding, a domain tag and an immutable policy epoch. We prove that successful validation is preserved by positive cache hits when all three components are bound.
+We model cached validation with a canonical encoding, a domain tag and an immutable policy epoch. We prove that successful validation is preserved by positive cache hits when all three components are bound. Exhaustive checks on abstract policies include negative controls for stale and cross-domain cache entries.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_domain-epoch-cached-validation.pdf](Jung_2026_domain-epoch-cached-validation.pdf) | 45,294 | `md5:7cff15f9d6db247445b4f0279eea6ef9` | [Zenodo](https://zenodo.org/records/24984554/files/Jung_2026_domain-epoch-cached-validation.pdf?download=1) |
+| domain-epoch-cached-validation-1.0.1.zip | 48,083 | `md5:1d10b2ba7838c4706b81c91b2c7580b8` | [Zenodo](https://zenodo.org/records/24984554/files/domain-epoch-cached-validation-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_domain-epoch-cached-validation.pdf](https://zenodo.org/records/24898125/files/Jung_2026_domain-epoch-cached-validation.pdf?download=1) | 42824 | `f41d1844d1b266096191b44f4ce43b6e0dc4acb438187939559a436d96b02bd8` |
-| [domain-epoch-cached-validation-1.0.0.zip](https://zenodo.org/records/24898125/files/domain-epoch-cached-validation-1.0.0.zip?download=1) | 45891 | `6190737d73ce7a93f07f6abdc5b75ce348e9c641eb4db5832f566f4c340c4ee1` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984554](https://doi.org/10.5281/zenodo.24984554) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24898125](https://doi.org/10.5281/zenodo.24898125) |
+
+## Cite
+
+```bibtex
+@misc{jung24898124,
+  author = {Jung, Henry Chan},
+  title = {Domain and Epoch Binding for Cached Validation},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984554}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

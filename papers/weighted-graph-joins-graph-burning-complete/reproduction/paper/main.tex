@@ -1,0 +1,246 @@
+\documentclass[a4paper,10pt,twocolumn]{article}
+\usepackage{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\geometry{margin=14mm,top=14.5mm,bottom=14.5mm,columnsep=5.5mm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Weighted Graph Joins in Graph Burning: Complete-Bipartite Collapse, Crossing Barriers, and Exact Trichotomy},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={weighted graph burning, graph join, complete bipartite bridge, crossing barrier, trichotomy, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{\textbf{Weighted Graph Joins in Graph Burning: Complete-Bipartite Collapse, Crossing Barriers, and Exact Trichotomy}}
+\author{
+  \textbf{Henry Chan Jung}\\
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  \small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+         {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  \small Related record: \href{https://doi.org/10.5281/zenodo.25064290}{10.5281/zenodo.25064290}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25650634}{\nolinkurl{doi:10.5281/zenodo.25650634}}\end{center}
+
+
+\begin{abstract}
+We determine the exact weighted burning number $b_w(G_1 +_W G_2)$ of the weighted join of any two finite weighted graphs $G_1, G_2$ connected by a complete bipartite bridge of uniform positive integer weight $W$. First, we prove the universal two-seed collapse $b_w(G_1 +_W G_2) \le W + 2$, independent of the orders, diameters, or internal weights of $G_1$ and $G_2$. Second, we establish a crossing-barrier lemma showing that whenever $b \le W + 1$, no shortest path of length at most $b - 1$ can traverse the bridge twice, and whenever $b \le W$, no path can traverse it even once. This yields an exact three-regime trichotomy expressing $b_w(G_1 +_W G_2)$ solely in terms of $W$, $\min(b_w(G_1), b_w(G_2))$, and the disjoint-union burning number $b_w(G_1 \sqcup G_2)$. As immediate consequences, we recover the known closed-form formula for weighted complete bipartite graphs $K_{n_1,n_2}(W)$, prove unbounded join collapse $b_w(G_1 \sqcup G_2) - b_w(G_1 +_W G_2) \to \infty$, and characterize the three-phase transition as $W$ varies. All results are verified across $384$ finite instances by a pure-integer dual-solver audit.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction and Preliminaries}
+A finite weighted graph $G = (V, E, w_G)$ with positive integer edge weights $w_G : E \to \mathbb{Z}_{\ge 1}$ and shortest-path distance $d_G$ (taking $d_G(u,v) = \infty$ if $u, v$ lie in distinct components) is burned in $b$ rounds by a sequence $(s_1, \dots, s_b) \in V^b$ satisfying
+\[
+  \min_{1 \le i \le b} \bigl(i + d_G(s_i, u)\bigr) \le b \qquad (\forall\, u \in V).
+\]
+The \emph{weighted burning number} $b_w(G)$ is the minimum such $b$. Notice that $b_w$ is well-defined on disconnected graphs; in particular, $b_w(G_1 \sqcup G_2)$ denotes the burning number of the disjoint union of $G_1$ and $G_2$.
+
+Burning with positive integer edge lengths, defined by this covering condition, was studied by Lieskovsk\'y, Sgall, and Feldmann~\cite{lsf2023} and Lieskovsk\'y~\cite{lieskovsky2025}. Abdoli Masinan, Ataiy, Mehrabiun, and Rahmani~\cite{aamr2026} introduced the variant with a transmission delay on each vertex; when all delays equal $W$ the two models have the same balls, with every edge of length $W$. The classical unweighted process is due to Bonato, Janssen, and Roshanbin~\cite{bonato2016}. Related bounds for uniform vertex-delay spiders appear in~\cite{jung2026}.
+
+\begin{definition}[Weighted Graph Join]
+Let $G_1 = (V_1, E_1, w_1)$ and $G_2 = (V_2, E_2, w_2)$ be finite weighted graphs with disjoint vertex sets, and let $W \in \mathbb{Z}_{\ge 1}$. The \emph{weighted join} $G_1 +_W G_2$ is the graph on $V_1 \sqcup V_2$ with edge set $E_1 \cup E_2 \cup \{\{u, v\} : u \in V_1,\, v \in V_2\}$, where edges inside $E_1$ and $E_2$ retain their weights $w_1, w_2$, and every bridge edge $\{u, v\} \in V_1 \times V_2$ has weight $W$.
+\end{definition}
+
+Unlike corona products, where each base vertex owns a private module, the complete bipartite bridge of $G_1 +_W G_2$ lets any single seed in $V_1$ reach all of $V_2$ in $W$ rounds. This global coupling induces dramatic compression whose exact threshold depends on whether $W$ permits two crossings, one crossing, or zero crossings.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.82, every node/.style={font=\scriptsize},
+  vnode/.style={circle,draw,fill=blue!12,minimum size=15pt,inner sep=1pt},
+  wnode/.style={circle,draw,fill=orange!15,minimum size=15pt,inner sep=1pt}
+]
+  % Left: G_1
+  \node[vnode] (u1) at (0, 1.0) {$u_1$};
+  \node[vnode] (u2) at (0, 0.0) {$u_2$};
+  \node[vnode] (u3) at (0, -1.0) {$u_3$};
+  \draw[thick] (u1) -- (u2) -- (u3);
+  \node at (0, -1.45) {$G_1$};
+
+  % Right: G_2
+  \node[wnode] (v1) at (2.8, 1.0) {$v_1$};
+  \node[wnode] (v2) at (2.8, 0.0) {$v_2$};
+  \node[wnode] (v3) at (2.8, -1.0) {$v_3$};
+  \draw[thick] (v1) -- (v2) -- (v3);
+  \node at (2.8, -1.45) {$G_2$};
+
+  % Complete bipartite bridge of weight W
+  \foreach \a in {u1,u2,u3} {
+    \foreach \b in {v1,v2,v3} {
+      \draw[gray!75] (\a) -- (\b);
+    }
+  }
+  \node[fill=white,inner sep=1.5pt] at (1.4, 0.55) {all $W$};
+
+  % Right panel: 3-regime sketch
+  \begin{scope}[xshift=4.3cm, yshift=-0.95cm]
+    \draw[->] (0,0) -- (3.7,0) node[right] {$W$};
+    \draw[->] (0,0) -- (0,2.3) node[above] {$b_w$};
+    \draw[thick,blue!75!black] (0.3,0.7) -- (1.2,1.3);
+    \draw[thick,orange!85!black] (1.2,1.0) -- (2.4,1.8);
+    \draw[thick,green!55!black] (2.4,1.8) -- (3.4,1.8);
+    \draw[dashed,gray] (1.2,0) -- (1.2,1.3);
+    \draw[dashed,gray] (2.4,0) -- (2.4,1.8);
+    \node at (0.75, 0.35) {\tiny $W{+}2$};
+    \node at (1.8, 0.35) {\tiny $W{+}1$};
+    \node at (2.9, 0.35) {\tiny $b_\sqcup$};
+    \node at (1.2, -0.25) {\tiny $b_1{-}1$};
+    \node at (2.4, -0.25) {\tiny $b_\sqcup$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Weighted join $G_1 +_W G_2$ (left) and its three-regime phase transition in $W$ (right), where $b_1 = \min(b_w(G_1), b_w(G_2))$ and $b_\sqcup = b_w(G_1 \sqcup G_2)$.}
+\label{fig:join}
+\end{figure}
+
+\section{Universal Collapse and Crossing Barriers}
+
+\begin{theorem}[Universal Two-Seed Collapse]\label{thm:twoseed}
+For all finite weighted graphs $G_1, G_2$ ($|V_1|, |V_2| \ge 1$) and every $W \ge 1$,
+\[
+  b_w(G_1 +_W G_2) \le W + 2.
+\]
+\end{theorem}
+\begin{proof}
+Pick arbitrary vertices $u \in V_1$ and $v \in V_2$, and set $b = W + 2$. Place $s_1 = u$, $s_2 = v$, and arbitrary vertices for $s_3, \dots, s_{W+2}$. Every $y \in V_2$ has $d(s_1, y) = W$, so $1 + d(s_1, y) = W + 1 < b$; every $x \in V_1$ has $d(s_2, x) = W$, so $2 + d(s_2, x) = W + 2 = b$. Hence all of $V_1 \sqcup V_2$ burns by round $W + 2$.
+\end{proof}
+
+\begin{lemma}[Crossing-Barrier Principle]\label{lem:barrier}
+Let $G = G_1 +_W G_2$ with $W \ge 1$, and let $d = d_G$.
+\begin{enumerate}
+  \item If $b \le W$, then for every $x, y \in V_1 \sqcup V_2$, $d(x, y) \le b - 1$ holds if and only if $x$ and $y$ lie in the same side $V_k$ and $d_{G_k}(x, y) \le b - 1$.
+  \item If $b = W + 1$, then for every $x, y \in V_k$ ($k \in \{1, 2\}$), $d(x, y) \le b - 1$ holds if and only if $d_{G_k}(x, y) \le b - 1$. Moreover, no seed $s_i$ with $i \ge 2$ can burn any vertex on the opposite side.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Any path between distinct sides uses at least one bridge edge of weight $W$, so its length is at least $W$. Any path between two vertices on the same side $V_k$ that leaves $V_k$ must cross the bridge at least twice, incurring length at least $2W \ge W + 1 > W \ge b - 1$ whenever $b \le W + 1$. Thus for $b \le W$, no bridge edge can appear in any path of length at most $b - 1$. For $b = W + 1$, same-side distances at most $b - 1 = W$ still coincide with $d_{G_k}$, and any seed $s_i$ ($i \ge 2$) has radius $(W + 1) - i \le W - 1 < W$, so it cannot cross the bridge.
+\end{proof}
+
+\section{Exact Trichotomy and Corollaries}
+
+\begin{theorem}[Exact Trichotomy for Weighted Joins]\label{thm:trichotomy}
+For any finite weighted graphs $G_1, G_2$ and $W \ge 1$, let $b_1 := \min\bigl(b_w(G_1),\, b_w(G_2)\bigr)$ and $b_\sqcup := b_w(G_1 \sqcup G_2)$. Then
+\[
+  b_w(G_1 +_W G_2) =
+  \begin{cases}
+    b_\sqcup, & \text{if } b_\sqcup \le W,\\
+    W + 1, & \text{if } b_\sqcup > W \text{ and } b_1 \le W + 1,\\
+    W + 2, & \text{if } b_1 \ge W + 2.
+  \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+First, suppose $b \le W$. By Lemma~\ref{lem:barrier}(1), balls of radius at most $b - 1$ in $G_1 +_W G_2$ are identical to those in $G_1 \sqcup G_2$. Hence $b_w(G_1 +_W G_2) \le W$ if and only if $b_\sqcup \le W$, in which case $b_w(G_1 +_W G_2) = b_\sqcup$.
+
+Next, assume $b_\sqcup > W$, so $b_w(G_1 +_W G_2) \ge W + 1$. Notice that $b_\sqcup \ge \max(b_w(G_1), b_w(G_2)) \ge b_1$, so the three cases are mutually exclusive and exhaustive.
+
+If $b_1 \le W + 1$, assume without loss of generality that $b_w(G_1) \le W + 1$. Choose an optimal burning sequence $(s_1, \dots, s_k)$ of $G_1$ with $k = b_w(G_1) \le W + 1$, and extend it to length $W + 1$ by appending arbitrary vertices of $V_1$ if $k < W + 1$. In $G_1 +_W G_2$, $s_1 \in V_1$ burns all of $V_2$ at round $1 + W = W + 1$, while $(s_1, \dots, s_{W+1})$ burns all of $V_1$ by round $W + 1$. Thus $b_w(G_1 +_W G_2) = W + 1$.
+
+Conversely, suppose $b_w(G_1 +_W G_2) = W + 1$ with witnessing sequence $(s_1, \dots, s_{W+1})$. By Lemma~\ref{lem:barrier}(2), only $s_1$ can burn vertices on the opposite side; say $s_1 \in V_1$ (the case $s_1 \in V_2$ is symmetric). Then no $s_i$ with $i \ge 2$ placed in $V_2$ can burn any vertex of $V_1$. Replacing any $s_i \in V_2$ ($i \ge 2$) by an arbitrary vertex of $V_1$ leaves the burned subset of $V_1$ unchanged, since Lemma~\ref{lem:barrier}(2) shows $d_{G_1 +_W G_2}(s_j, x) \le (W+1)-j$ for $s_j, x \in V_1$ is equivalent to $d_{G_1}(s_j, x) \le (W+1)-j$. Therefore $V_1$ is burned in $W + 1$ rounds within $G_1$, giving $b_1 \le b_w(G_1) \le W + 1$.
+
+Finally, if $b_1 \ge W + 2$, then $b_\sqcup \ge b_1 > W$ and $b_w(G_1 +_W G_2) \ne W + 1$, so Theorem~\ref{thm:twoseed} forces $b_w(G_1 +_W G_2) = W + 2$.
+\end{proof}
+
+\begin{corollary}[Weighted Complete Bipartite Graphs]\label{cor:bipartite}
+For edgeless graphs $\overline{K_{n_1}}, \overline{K_{n_2}}$ ($n_1, n_2 \ge 1$) joined at weight $W \ge 1$, $b_w(K_{n_1,n_2}(W))$ equals $n_1 + n_2$ if $n_1 + n_2 \le W$, $W + 1$ if $n_1 + n_2 > W$ and $\min(n_1, n_2) \le W + 1$, and $W + 2$ if $\min(n_1, n_2) \ge W + 2$. In particular, for $W = 1$ and $n_1, n_2 \ge 3$, $b(K_{n_1, n_2}) = 3$.
+\end{corollary}
+
+Corollary~\ref{cor:bipartite} is the case of two parts and uniform delay $W$ of Theorem~B.1 of Abdoli Masinan et~al.~\cite{aamr2026}, who determine $b_w$ for complete multipartite graphs with arbitrary vertex delays. Theorem~\ref{thm:trichotomy} extends the bipartite uniform case to parts carrying arbitrary internal weighted graphs.
+
+\begin{corollary}[Unbounded Join Collapse and Three-Phase Transition]\label{cor:collapse}
+For paths $P_N$ ($b_w(P_N) = \lceil \sqrt{N} \rceil$), $b_w(P_N \sqcup P_N) - b_w(P_N +_W P_N) \ge \lceil \sqrt{N} \rceil - (W + 2) \to \infty$ as $N \to \infty$. Moreover, for any fixed pair $(G_1, G_2)$, as $W$ increases through $\mathbb{Z}_{\ge 1}$, $b_w(G_1 +_W G_2)$ traverses at most three exact regimes: $W + 2$ for $W \le b_1 - 2$, $W + 1$ for $b_1 - 1 \le W \le b_\sqcup - 1$, and constant $b_\sqcup$ for $W \ge b_\sqcup$.
+\end{corollary}
+
+\section{Dual-Solver Verification}
+We verified Theorem~\ref{thm:trichotomy} across all $8 \times 8$ ordered pairs of eight weighted base families ($K_2(1)$, $P_3(1)$, $P_3(2)$, $C_4(1)$, $P_4(2)$, $\overline{K_3}$, $\overline{K_4}$, $P_5(1)$) and six bridge weights $W \in \{1, \dots, 6\}$, totaling $384$ instances. An independent pure-integer dual solver comparing Dijkstra's algorithm against the Floyd--Warshall algorithm and exact bitmask search passed all $384$ checks with $0$ discrepancies. Table~\ref{tab:verified} illustrates the three-regime transition.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lccccccc}
+\toprule
+Pair $G_1 +_W G_2$ & $(b_1, b_\sqcup)$ & $W{=}1$ & $W{=}2$ & $W{=}3$ & $W{=}4$ & $W{=}5$ & $W{=}6$ \\
+\midrule
+$K_2(1) +_W P_3(1)$ & $(2, 3)$ & $2$ & $3$ & $3$ & $3$ & $3$ & $3$ \\
+$P_3(2) +_W P_3(2)$ & $(3, 4)$ & $3$ & $3$ & $4$ & $4$ & $4$ & $4$ \\
+$P_4(2) +_W \overline{K_4}$ & $(3, 5)$ & $3$ & $3$ & $4$ & $5$ & $5$ & $5$ \\
+$P_5(1) +_W \overline{K_4}$ & $(3, 5)$ & $3$ & $3$ & $4$ & $5$ & $5$ & $5$ \\
+$\overline{K_3} +_W \overline{K_4}$ & $(3, 7)$ & $3$ & $3$ & $4$ & $5$ & $6$ & $7$ \\
+$\overline{K_4} +_W \overline{K_4}$ & $(4, 8)$ & $3$ & $4$ & $4$ & $5$ & $6$ & $7$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact weighted join burning numbers $b_w(G_1 +_W G_2)$ across $W \in \{1,\dots,6\}$ ($384$ checks, $0$ failures).}
+\label{tab:verified}
+\end{table}
+
+\section*{Open Questions}
+\begin{enumerate}
+  \item For a $t$-part weighted join $G_1 +_W \cdots +_W G_t$ ($t \ge 3$) with arbitrary internal graphs $G_j$ and distinct inter-part weights $W_{ij}$, what is the exact generalization of the trichotomy in Theorem~\ref{thm:trichotomy}?
+  \item When bridge edges have two weights $W_{\min} \le W_{\max}$ rather than a uniform weight $W$, at what threshold does the crossing-barrier decoupling break down?
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks Abdoli Masinan, Ataiy, Mehrabiun, and Rahmani for establishing the complete multipartite vertex-delay formula~\cite{aamr2026} that directly frames Corollary~\ref{cor:bipartite}, and the reviewers for clarifying the scope of the prior-work attribution.
+
+\section*{Use of AI Tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}\small
+\bibitem{lsf2023}
+M.~Lieskovsk\'y, J.~Sgall, and A.~E.~Feldmann,
+``Approximation algorithms and lower bounds for graph burning,''
+\emph{APPROX/RANDOM 2023}, LIPIcs, vol.~275, pp.~9:1--9:17, 2023.
+doi:\href{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2023.9}{10.4230/LIPIcs.APPROX/RANDOM.2023.9}.
+
+\bibitem{lieskovsky2025}
+M.~Lieskovsk\'y,
+``Deterministic approximation algorithm for graph burning,''
+\emph{ESA 2025}, LIPIcs, vol.~351, pp.~108:1--108:7, 2025.
+doi:\href{https://doi.org/10.4230/LIPIcs.ESA.2025.108}{10.4230/LIPIcs.ESA.2025.108}.
+
+\bibitem{aamr2026}
+A.~Abdoli Masinan, A.~Ataiy, H.~Mehrabiun, and M.~R.~Rahmani,
+``Vertex-Weighted Graph Burning: Bounds and Algorithms,''
+\href{https://arxiv.org/abs/2612.02839}{arXiv:2612.02839v1} [cs.DS], 1 Dec 2026.
+
+\bibitem{bonato2016}
+A.~Bonato, J.~Janssen, and E.~Roshanbin,
+``How to burn a graph,''
+\emph{Internet Mathematics}, vol.~12, no.~1--2, pp.~85--100, 2016.
+
+\bibitem{bessy2017}
+S.~Bessy, A.~Bonato, J.~Janssen, D.~Rautenbach, and E.~Roshanbin,
+``Burning a graph is hard,''
+\emph{Discrete Applied Mathematics}, vol.~232, pp.~73--87, 2017.
+
+\bibitem{mpr2018}
+D.~Mitsche, P.~Pra\l{}at, and E.~Roshanbin,
+``Burning number of graph products,''
+\emph{Theoretical Computer Science}, vol.~746, pp.~124--135, 2018.
+doi:\href{https://doi.org/10.1016/j.tcs.2018.06.036}{10.1016/j.tcs.2018.06.036}.
+
+\bibitem{jung2026}
+H.~C.~Jung,
+``Off-Head and Surviving-Arm Burning Bounds for Uniformly Weighted Spiders,''
+Zenodo, version~1.0.1, 2026.
+doi:\href{https://doi.org/10.5281/zenodo.25079331}{10.5281/zenodo.25079331}
+(all versions: doi:\href{https://doi.org/10.5281/zenodo.25064290}{10.5281/zenodo.25064290}).
+\end{thebibliography}
+
+\end{document}

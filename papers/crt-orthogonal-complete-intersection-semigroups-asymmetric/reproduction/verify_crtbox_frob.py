@@ -560,6 +560,47 @@ def suite_3_universal_gcd_lower_bound():
             % (str(a_tup), g_plus, str(d_leave), d_max, len(mults_in_win), total_holes_sub, V_perm, d_max)
         )
 
+    non_ci_strict_cases = [
+        ((4, 15, 25), 70, [5, 1, 1], 5, 10, [0, 0, 22, 31, 16, 14, 12, 8, 4, 0, 0, 0]),
+        ((5, 18, 24), 84, [6, 1, 1], 6, 12, [0, 0, 12, 26, 24, 8, 8, 8, 6, 4, 2, 0, 0, 0]),
+    ]
+    for a_tup, exp_g, exp_d, exp_dmax, exp_vperm, exp_curve in non_ci_strict_cases:
+        s = len(a_tup)
+        check(gcd_list(a_tup) == 1, "Not coprime: %r" % (a_tup,))
+        d_leave = [gcd_list([a_tup[i] for i in range(s) if i != j]) for j in range(s)]
+        check(d_leave == exp_d, "d_leave mismatch for %r: %r" % (a_tup, d_leave))
+        d_max = max(d_leave)
+        check(d_max == exp_dmax, "d_max mismatch for %r" % (a_tup,))
+        _, g_plus = apery_g_plus(a_tup)
+        check(g_plus == exp_g, "g_+ mismatch for %r: %d" % (a_tup, g_plus))
+        Sigma = sum(a_tup)
+        L = g_plus + 1
+        curve = []
+        for V_val in range(1, len(exp_curve) + 1):
+            Rv = (V_val + 1) * Sigma - g_plus - 1
+            if Rv < L:
+                curve.append(0)
+            else:
+                Sv = sumset_box(a_tup, (V_val,) * s)
+                curve.append(sum(1 for n in range(L, Rv + 1) if n not in Sv))
+        check(curve == exp_curve, "H_a(V) curve mismatch for %r: %r" % (a_tup, curve))
+        V_sub = d_max - 1
+        R_sub = (V_sub + 1) * Sigma - g_plus - 1
+        S_sub = sumset_box(a_tup, (V_sub,) * s)
+        mults_in_win = [n for n in range(L, R_sub + 1) if n % d_max == 0]
+        check(len(mults_in_win) >= 1, "Expected multiples at d_max-1 for %r" % (a_tup,))
+        for m_val in mults_in_win:
+            check(m_val not in S_sub, "Forbidden multiple %d appeared in S_%d(%r)" % (m_val, V_sub, a_tup))
+        total_holes_sub = curve[V_sub - 1]
+        for V_chk in range(exp_vperm, exp_vperm + 6):
+            Rv = (V_chk + 1) * Sigma - g_plus - 1
+            Sv = sumset_box(a_tup, (V_chk,) * s)
+            check(all(n in Sv for n in range(L, Rv + 1)), "Hole at V=%d for %r" % (V_chk, a_tup))
+        print(
+            "  a=%-12s g_+=%3d d_leave=%-10s max_d=%d mults=%2d holes(d-1)=%2d V_perm=%2d (> %d, non-CI) [OK]"
+            % (str(a_tup), g_plus, str(d_leave), d_max, len(mults_in_win), total_holes_sub, exp_vperm, d_max)
+        )
+
 
 def suite_4_asymmetric_cut_cone_lifting():
     """Suite 4: Theorem 4.1(1) — Asymmetric box-cap cut-cone chamber lifting (s=3, s=4)."""

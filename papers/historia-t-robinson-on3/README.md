@@ -1,26 +1,46 @@
 # Equality in the spanning-tree weight bound for T-Robinson balls
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24773524](https://doi.org/10.5281/zenodo.24773524) · [Zenodo record](https://zenodo.org/records/24773524)
+[Version DOI: 10.5281/zenodo.24981835](https://doi.org/10.5281/zenodo.24981835) · [All versions: 10.5281/zenodo.24773523](https://doi.org/10.5281/zenodo.24773523) · [Zenodo record](https://zenodo.org/records/24981835) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** T-Robinson spaces, hypertrees, spanning trees, Lean 4, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the ball hypergraphs of Asenjo, Cavero, Soto-Gomez and Thraves Caro [1, Theorem 2], weight each spanning-tree edge by the number of balls containing both endpoints. The total weight is at most the sum of the ball sizes minus the number of balls, with equality exactly when each ball of size s contains s − 1 tree edges.
+For the ball hypergraphs of Asenjo, Cavero, Soto-Gomez and Thraves Caro, weight each spanning-tree edge by the number of balls containing both endpoints. The total weight is at most the sum of the ball sizes minus the number of balls, with equality exactly when each ball of size s contains s-1 tree edges. At equality, each ball has a unique minimum-depth vertex and every other vertex has its parent in the ball. We count edge–ball incidences and assign each internal edge to its child. For arbitrary finite lists of nonempty subsets, the Lean 4 kernel checks the edge bound, the incidence double count, the simultaneous equality criterion and the one-step parent statement; uniqueness of the minimum-depth vertex and termination of parent iteration rest on the paper proof. Asenjo et al. gave an O(Kn^2) recognizer, where n is the number of points and K is the number of minimum spanning trees for the original dissimilarities. Asenjo et al. ask for faster recognition in general; O(n^2 log n) and O(n^2) time are targets we leave for future work.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_historia-t-robinson-on3.pdf](Jung_2026_historia-t-robinson-on3.pdf) | 117,941 | `md5:76602447a7e793243a6e44c67d0ebc9d` | [Zenodo](https://zenodo.org/records/24981835/files/Jung_2026_historia-t-robinson-on3.pdf?download=1) |
+| historia-t-robinson-on3-1.0.1.zip | 138,521 | `md5:34e6cd19b4054e2112b55e10d0aa1c1e` | [Zenodo](https://zenodo.org/records/24981835/files/historia-t-robinson-on3-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_historia-t-robinson-on3.pdf](https://zenodo.org/records/24773524/files/Jung_2026_historia-t-robinson-on3.pdf?download=1) | 114156 | `561691a83ef6ca28da4cd4dbcb17153f375c8c49d4c427460f772cb9cf7cbf4c` |
-| [historia-t-robinson-on3-1.0.0.zip](https://zenodo.org/records/24773524/files/historia-t-robinson-on3-1.0.0.zip?download=1) | 134854 | `02aab77a591eda554cfc9cde820a3869ec52a970b4c155cae9632a2b9bfd71e5` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #HistoryOfScience #Archaeoastronomy
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981835](https://doi.org/10.5281/zenodo.24981835) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24773524](https://doi.org/10.5281/zenodo.24773524) |
+
+## Cite
+
+```bibtex
+@misc{jung24773523,
+  author = {Jung, Henry Chan},
+  title = {Equality in the spanning-tree weight bound for T-Robinson balls},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981835}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

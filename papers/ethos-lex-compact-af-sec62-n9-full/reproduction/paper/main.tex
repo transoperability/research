@@ -1,0 +1,563 @@
+\documentclass[11pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newcommand{\sig}[2]{\Sigma^{\mathrm{#1}}_{\mathrm{CAF}}(#2)}
+\newcommand{\semantics}[1]{\mathrm{#1}}
+
+\title{Stable realizability of preferred and stage families on nine arguments with a chosen stable extension}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 4 December 2026)}
+\hypersetup{pdfkeywords={abstract argumentation, compact realizability, preferred semantics, stage semantics, stable semantics, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24985221}{\nolinkurl{doi:10.5281/zenodo.24985221}}\end{center}
+
+\begin{abstract}
+Baumann et al.\ \cite[Section~6.2, p.~45 of the technical report]{Baumann2016}
+ask whether an extension family with compact preferred and stage realizations
+also has a compact stable realization. On nine arguments, we prove the
+conditional implication: if a family in the intersection of the compact
+preferred and stage signatures has a compact preferred realization with a
+stable extension, then it has a compact stable realization. We divide the
+cases by the size of that chosen stable extension and use maximal cliques in
+the co-occurrence graph to constrain both realizations. The Lean~4 kernel
+checks the structural reductions, an explicit Python verifier replays the
+\(1{,}605\) finite refutations from the branch manifest recorded in
+Section~\ref{app:record}, and three explicit nine-argument families place the
+compact preferred signature outside the compact stage and stable signatures.
+The theorem leaves the unconditional preferred--stage inclusion and
+the semi-stable--stage equality at order nine unresolved.
+\end{abstract}
+
+\section{Introduction}
+
+Phan Minh Dung reduced a debate to a set of arguments and a relation
+saying which argument attacks which; a semantics then says which sets
+of arguments can be accepted together \cite{Dung1995}. Different
+semantics read the same framework differently, and one way to compare
+them is by what they can express: the families of extension sets they
+can produce, their signatures. Ringo Baumann, Wolfgang Dvo\v{r}\'ak,
+Thomas Linsbichler, Hannes Strass and Stefan Woltran asked this for
+compact frameworks, in which every argument belongs to some extension
+\cite{Baumann2014}. With Christof Spanring they compared the compact
+signatures of stable, preferred, semi-stable and stage semantics
+\cite{Baumann2016}.
+
+One question in that comparison stayed open. Suppose a family of sets
+is the preferred family of one compact framework and the stage family
+of another, on the same arguments. Is it the stable family of some
+third compact framework? Baumann et al.\ conjecture that it is, and
+that with semi-stable in place of preferred semantics the intersection
+equals the compact stable signature
+\cite[Section~6.2]{Baumann2016}; Linsbichler's thesis records both
+conjectures \cite[Section~3.3]{Linsbichler2017}. The three frameworks
+may attack in entirely different ways. Only the family itself ties
+them together, so a proof has to reason from the family alone.
+
+On nine arguments we prove the first conjecture for every family that
+has a compact preferred realization with a stable extension
+(Theorem~\ref{thm:main}). The proof splits on the size of that stable
+extension and uses maximal cliques of the graph that joins two
+arguments when some extension contains both. Example~\ref{ex:preferred}
+shows the mechanism: in a preferred family containing \(\{4,8\}\),
+\(\{0,4,7\}\) and \(\{2,3,7,8\}\), argument \(7\) occurs with both
+\(4\) and \(8\), so \(\{4,8\}\) is not a maximal clique and the family
+has no compact stage realization. The remaining cases become
+propositional formulas whose \(1{,}605\) refutations are replayed from
+LRAT certificates by an explicit Python verifier, and Lean~4 checks
+the structural reductions. The unconditional preferred--stage
+inclusion and the semi-stable--stage equality at order nine remain
+open. Section~\ref{sec:conjectures} gives the definitions,
+Section~\ref{sec:cliques} the clique restrictions,
+Section~\ref{sec:exclusion} the proof, and Section~\ref{sec:beyond}
+the questions beyond nine arguments; Appendix~\ref{app:record} records
+the checks.
+
+\section{Compact signatures and the two conjectures}
+\label{sec:conjectures}
+
+Compactness requires every argument to
+occur in at least one extension, so all three realizations must use the
+same argument set. The preferred--stage conjecture is a containment. Their
+semi-stable--stage conjecture is an equality because a compact stable
+realization already gives the same family under semi-stable and stage
+semantics.
+\cite[Section~6.2, p.~45 of the technical report]{Baumann2016}%
+\cite[Section~3.3, pp.~63 and 69]{Linsbichler2017}
+
+An argumentation framework (AF) is a pair \(F=(V,R)\), where \(V\) is a
+finite set of arguments and \(R\subseteq V\times V\) is its attack relation.
+A set \(X\subseteq V\) is conflict-free if no attack has both endpoints in
+\(X\). Its range \(X_F^+\) consists of \(X\) and the arguments attacked by
+members of \(X\). An admissible set is conflict-free and attacks every
+argument that attacks one of its members. A preferred extension is an
+inclusion-maximal admissible set. A stage extension is a conflict-free set
+whose range is inclusion-maximal among ranges of conflict-free sets.
+Semi-stable semantics maximizes the range among admissible sets. A
+conflict-free set is stable if its range is \(V\).
+\cite{Baumann2014,Baumann2016}
+
+We write \(\sigma(F)\) for the extension family of \(F\) under semantics
+\(\sigma\), with labels \(\semantics{prf}\), \(\semantics{stg}\),
+\(\semantics{sem}\) and \(\semantics{stb}\) for preferred, stage, semi-stable
+and stable semantics, respectively. Following Baumann et al., \(F\) is
+compact for \(\sigma\) if \(\sigma(F)\) covers \(V\). We write
+\(\sig{\sigma}{n}\) for the families \(\sigma(F)\) of compact realizations
+on \(V=\{0,\ldots,n-1\}\). Such a realization has no self-attacks, since
+every argument occurs in a conflict-free extension.
+A stable extension is preferred in its framework \cite[Lemma~15]{Dung1995}.
+A preferred family of that framework may contain additional extensions.
+The compact stable and preferred signatures compare whole families.
+Baumann et al.\ show in Example~10 that compact stable realizability
+does not imply compact preferred realizability in general.
+The preferred--stage conjecture asks for containment in the compact
+stable signature \cite[Section~6.2 and Example~10]{Baumann2016}.
+
+We found no exclusion by stable-extension size at order nine in the
+compact-signature treatments of Baumann et al.\ and Linsbichler.
+Baumann and Heine study the related problem of stable labelling
+realizability, with the argument set fixed by the labellings.
+Proposition~39 of Baumann et al.\ concerns a family with compact
+preferred and stage realizations that lacks a compact stable realization.
+For such a counterexample, the preferred and stage frameworks differ,
+and the preferred realization is non-analytic. The scope
+of the comparisons and the checks is given in Appendix~\ref{app:record}.
+\cite{Baumann2014,Baumann2016,Linsbichler2017,BaumannHeine2026}
+
+\section{Maximal cliques in a stage realization}
+\label{sec:cliques}
+
+Let \(S\) be an extension family covering \(V\). Its co-occurrence graph
+\(P\) has vertex set \(V\) and joins distinct arguments if some member of
+\(S\) contains both. Thus an edge of \(P\) forbids attacks in either
+direction in a realization of \(S\). Every member of \(S\) is a clique of
+\(P\). If \(S\) has a compact stage realization, each member is a maximal
+clique. Indeed, a vertex that extends the clique neither conflicts with
+the member nor belongs to its range. Adding the vertex gives a
+conflict-free set with strictly larger range.
+
+\begin{example}
+\label{ex:preferred}
+The nine-argument preferred family in the last row of
+Table~\ref{tab:preferred} contains \(\{4,8\}\), \(\{0,4,7\}\) and
+\(\{2,3,7,8\}\). The last two sets make \(7\) adjacent to both \(4\) and
+\(8\) in \(P\). This extends the clique \(\{4,8\}\) and rules out a
+compact stage realization. The preferred realization has the stable
+extension \(\{0,1\}\). The three families in the table have compact
+preferred realizations and lie outside both the compact stable and
+compact stage signatures, as checked in Appendix~\ref{app:record}. Each of
+the three is an explicit framework on nine arguments: its nine outgoing
+attack rows are printed in Appendix~\ref{app:record}, so the separation at
+order nine needs no deletion argument.
+\end{example}
+
+Let \(W\) consist of the maximal cliques of \(P\) outside \(S\). If all
+members of \(S\) are maximal cliques and \(W=\varnothing\), putting attacks
+in both directions on every nonedge of \(P\) realizes \(S\) under stable
+semantics. The case of one missing clique uses the condition
+\begin{equation}
+\label{eq:condition}
+\begin{gathered}
+\text{There is an \(M\in W\) such that for every \(b\in V\setminus M\)}\\
+\text{there is an \(E\in S\) with \(b\notin E\) and with each}\\
+\text{member of \(E\setminus M\) adjacent to \(b\) in \(P\).}
+\end{gathered}
+\tag{A}
+\end{equation}
+When the members of \(S\) are maximal cliques, \(|W|=1\), and
+\eqref{eq:condition} fails, the Lean-checked construction gives a compact
+stable realization. Thus a compact stage family without a compact stable
+realization either satisfies \eqref{eq:condition} or has \(|W|\geq 2\).
+
+Suppose \(H\) realizes that family under stage semantics. If \(H\) has a
+stable extension, its range is \(V\). Every maximal range is then \(V\),
+so the stage extensions of \(H\) are precisely the stable extensions of
+\(H\). Thus \(H\) would realize \(S\) under stable semantics.
+Hence \(H\) has no stable extension. Every conflict-free set in \(H\)
+has its range contained in the range of some member of \(S\). This
+applies to singletons and to any two distinct cliques in \(W\), because
+co-occurrence edges forbid attacks between their members. For the two
+cliques the finite check uses the weaker condition that each clique is
+contained in the range of a member of \(S\).
+
+\section{Exclusion by the size of a stable extension}
+\label{sec:exclusion}
+
+The theorem concerns one family and allows its preferred, stage and stable
+realizations to use different attacks. A stable extension in the preferred
+realization fixes a block of arguments, and the stage realization constrains
+the co-occurrence cliques. At the endpoint where the chosen stable extension
+contains all nine arguments, the family consists of that extension alone
+and the framework with no attacks realizes it under stable semantics.
+
+\begin{theorem}
+\label{thm:main}
+Let \(S\in\sig{prf}{9}\cap\sig{stg}{9}\). If some compact preferred
+realization of \(S\) has a stable extension, then \(S\in\sig{stb}{9}\).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Let \(G\) be such a preferred realization and \(E_0\) a stable extension
+of \(G\). Write \(t=|E_0|\) and relabel the arguments so that
+\(E_0=\{0,\ldots,t-1\}\). A stable extension of a nonempty framework
+cannot be empty, since it must attack every outside argument. The case
+\(t=9\) is the endpoint above. For
+the other sizes the proof first restricts the co-occurrence graph, then
+uses direct refutations for \(t=6,7,8\) and two classes of formulas for
+\(1\leq t\leq5\).
+
+Where the formulas impose lexicographic constraints, the relabelling
+group is \(S_t\times S_{9-t}\), the product of the permutation groups on
+the two blocks. A representative satisfying the adjacent-swap
+constraints exists by descent in the strict upper-triangular edge word:
+each improving adjacent swap within a block decreases that word and
+preserves \(E_0\).
+
+The direct formulas require that the preferred extensions of \(G\) are
+\(S\) and that \(E_0\) is stable in \(G\). They require that at least
+one member of \(S\) is not stable in \(G\); otherwise all preferred
+extensions of \(G\) are stable, and every stable extension is preferred,
+so \(G\) already realizes \(S\) under stable semantics.
+They also require an obstruction to using the symmetric complement of
+\(P\) as a stable realization. For
+\(t=6,7\), the formulas impose maximality of the cliques in \(S\) and
+require a maximal clique outside \(S\). For \(t=8\), the formula permits
+either a member of \(S\) that extends to a larger clique or a maximal
+clique outside \(S\). These conditions are necessary for a counterexample
+by Section~\ref{sec:cliques}. If \(W=\varnothing\), the symmetric complement of \(P\) realizes \(S\)
+under stable semantics by Section~\ref{sec:cliques}, so no counterexample
+arises there and the refutations below concern the cases with \(|W|\geq 1\).
+
+For \(1\leq t\leq5\), the formulas either impose \eqref{eq:condition}
+or require at least two missing cliques together with the conditions on
+the stage realization \(H\) from Section~\ref{sec:cliques}. In the
+second class, a clause can exclude a recorded family once its explicit
+framework is checked to realize exactly that family under stable
+semantics. The witness counts are
+\[
+\begin{array}{c|rrrrr}
+t & 1 & 2 & 3 & 4 & 5\\ \hline
+\text{Stable witnesses} & 245 & 111 & 4{,}766 & 407 & 24 .
+\end{array}
+\]
+Only four entries for \(t=1\) have at least two missing cliques.
+
+The partitioned formulas split on Boolean variables in binary trees.
+Each internal node covers both truth values of its split variable, so
+every assignment follows a path to a leaf. At a leaf, a family exclusion
+can be omitted if that family contradicts a path literal on its
+membership variables or the edges of its co-occurrence graph. The
+finite exclusions rest on LRAT refutations of the direct and leaf
+formulas, checked by reverse unit propagation in the Python verifier.
+The two alternatives for \(1\leq t\leq5\), together with the direct
+refutations and the endpoint, cover every size of the chosen stable
+extension. Appendix~\ref{app:record} gives the scope of the kernel and
+certificate checks.
+\end{proof}
+
+\section{The intersection questions beyond nine arguments}
+\label{sec:beyond}
+
+At order ten and above, the preferred--stage question asks whether
+\(\sig{prf}{n}\cap\sig{stg}{n}\) contains a family outside
+\(\sig{stb}{n}\). The semi-stable--stage question asks whether
+\(\sig{sem}{n}\cap\sig{stg}{n}=\sig{stb}{n}\).
+The clique and range restrictions apply at arbitrary order. The
+refutations in Theorem~\ref{thm:main} concern only the formulas on nine
+arguments with a chosen stable extension.
+\cite[Section~6.2, p.~45 of the technical report]{Baumann2016}
+
+\paragraph{Acknowledgements.}
+We thank Ringo Baumann, Wolfgang Dvo\v{r}\'ak, Thomas Linsbichler, Christof
+Spanring, Hannes Strass and Stefan Woltran for the comparison of compact
+signatures and the two conjectures of Section~6.2, which this paper tests
+on nine arguments; Thomas Linsbichler for the account of compact
+signatures in Section~3.3 of his thesis; and Phan Minh Dung for
+Lemma~15 of his framework paper, by which every stable extension is
+preferred.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Dung1995}
+P.~M.~Dung.
+On the acceptability of arguments and its fundamental role in nonmonotonic
+reasoning, logic programming and n-person games.
+\emph{Artificial Intelligence} 77(2) (1995), 321--357.
+\href{https://doi.org/10.1016/0004-3702(94)00041-X}{doi:10.1016/0004-3702(94)00041-X}.
+
+\bibitem{Baumann2014}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, H.~Strass and S.~Woltran.
+Compact Argumentation Frameworks.
+\emph{Proceedings of the 21st European Conference on Artificial Intelligence},
+pp.~69--74, 2014.
+\href{https://doi.org/10.3233/978-1-61499-419-0-69}{doi:10.3233/978-1-61499-419-0-69}.
+\href{https://arxiv.org/abs/1404.7734}{arXiv:1404.7734}.
+
+\bibitem{Baumann2016}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, C.~Spanring, H.~Strass and S.~Woltran.
+On rejected arguments and implicit conflicts: The hidden power of argumentation semantics.
+\emph{Artificial Intelligence} 241 (2016), 244--284.
+\href{https://doi.org/10.1016/j.artint.2016.09.004}{doi:10.1016/j.artint.2016.09.004}.
+\href{https://www.dbai.tuwien.ac.at/research/report/dbai-tr-2016-102.pdf\#page=47}{Technical report DBAI-TR-2016-102}.
+
+\bibitem{Linsbichler2017}
+T.~Linsbichler.
+\emph{Advances in Abstract Argumentation: Expressiveness and Dynamics}.
+PhD thesis, Vienna University of Technology, 2017.
+\href{https://doi.org/10.34726/hss.2017.25682}{doi:10.34726/hss.2017.25682}.
+
+\bibitem{BaumannHeine2026}
+R.~Baumann and A.-M.~Heine.
+Towards a Characterization of Stable Labelling Realizability:
+The Problem of Inherent Non-Determinism.
+\emph{Proceedings of the 24th International Workshop on Nonmonotonic Reasoning},
+CEUR Workshop Proceedings 4239, 2026.
+\href{https://ceur-ws.org/Vol-4239/paper-Baumann-23.pdf}{Proceedings paper}.
+
+\bibitem{DunneEtAl2016}
+P.~E.~Dunne, C.~Spanring, T.~Linsbichler and S.~Woltran.
+Investigating the Relationship between Argumentation Semantics via Signatures.
+\emph{Proceedings of the Twenty-Fifth International Joint Conference on Artificial Intelligence},
+pp.~1051--1056, 2016.
+\href{https://ijcai.org/proceedings/2016/0153.pdf}{Proceedings paper}.
+
+\bibitem{LinsbichlerPuehrerStrass2016}
+T.~Linsbichler, J.~P\"uhrer and H.~Strass.
+Characterizing Realizability in Abstract Argumentation.
+\href{https://arxiv.org/abs/1603.09545}{arXiv:1603.09545}, 2016.
+
+\bibitem{OsorioNieves2016}
+M.~Osorio and J.~C.~Nieves.
+Range-based argumentation semantics as 2-valued models.
+\href{https://arxiv.org/abs/1602.08903}{arXiv:1602.08903}, 2016.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:record}
+
+\paragraph{Lean reductions.}
+The Lean~4.35.0 kernel checked the structural reductions in
+\nolinkurl{proof_files/CompactAFSec62N9Full.lean}. The source imported
+only \texttt{Init} and used no \texttt{sorryAx}.
+The existence of an adjacent-swap lexicographic representative for a
+two-block partition was checked by \nolinkurl{pLexLeader_exists}.
+The maximal-clique obstruction for stage extensions was checked by
+\nolinkurl{one_blocker_not_stg}, and the stable realization for one
+missing clique when \eqref{eq:condition} fails was checked by
+\nolinkurl{w1_notA_realizable_stb}.
+The empty stable family and range-domination properties of the stage
+realization were checked by \nolinkurl{stg_empty_stb_of_nonstb} and
+\nolinkurl{stg_dom_exists_of_cf}.
+Exhaustiveness of the binary partitions was checked by
+\nolinkurl{cubeTree_exhaustive}.
+The mathematical reductions and the clause construction in the replay
+program supply the link from the extension conditions to the
+propositional formulas. The finite replay runs in Python.
+
+\paragraph{Finite checks.}
+The verifier used the Python~3.9 or later standard library. It rebuilt
+the clauses, checked each listed binary partition and verified that a
+leaf could omit an active family exclusion only when a path literal
+contradicted that family. For each of the \(5{,}553\) explicit frameworks,
+it checked that the framework was loopless and compared the stable
+extensions obtained by enumerating conflict-free sets with the stored
+family. The direct and leaf certificates comprised \(1{,}605\) LRAT
+refutations with \(19{,}190{,}611\) reverse unit propagation steps. The
+refutations used the reconstructed clauses without clauses from a
+symmetry-breaking preprocessor.
+
+The verifier also checked six separate LRAT refutations for the
+explicit families in Table~\ref{tab:preferred}, one ruling out a stable
+realization and one ruling out a stage realization for each family.
+The four negative controls tested a changed witness, an incomplete
+binary partition, a truncated refutation and a formula with a clause
+removed. The verifier rejected all four.
+
+\paragraph{Explicit preferred families.}
+An argument set is encoded as a bit mask with bit \(j\) denoting argument
+\(j\), starting with bit \(0\) as the least significant bit. The attack
+rows encode out-neighbours in the same way. From argument \(0\) to
+argument \(8\), the rows of the three preferred realizations are
+\[
+\begin{array}{r@{\qquad}l}
+t & \text{Attack rows}\\ \hline
+5 & (128,256,384,96,448,14,24,61,50)\\
+4 & (64,256,464,160,140,10,169,90,36)\\
+2 & (364,208,81,48,14,73,134,34,1).
+\end{array}
+\]
+Enumeration of the admissible sets and retention of the
+inclusion-maximal members gives the preferred families in the table.
+In each row they cover the nine arguments. The displayed stable
+extension in each family has mask \(2^t-1\).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{r@{\qquad}l}
+\(t\) & Preferred extension masks\\ \hline
+5 & \(31,49,65,194,448\)\\
+4 & \(15,17,37,82,385\)\\
+2 & \(3,145,270,272,294,328,396\)
+\end{tabular}
+\caption{Preferred families of the three explicit nine-argument frameworks.}
+\label{tab:preferred}
+\end{table}
+
+\paragraph{Boolean encodings.}
+Both finite formulas use the same attack grid. Variables \(G_{i,j}\) and
+\(H_{i,j}\) for \(0\leq i,j\leq 8\) carry the attack bit from \(i\) to \(j\),
+numbered row by row, so that \(G_{i,j}\) has index \(9i+j+1\); the unit
+clauses \(\neg G_{i,i}\) and \(\neg H_{i,i}\) forbid self-attacks. For the
+stable formula, let \(m\) range over the \(511\) nonempty masks. If a mask is
+a member of \(S\), the formula adds \(\neg G_{a,b}\) for every distinct
+\(a,b\) in \(m\) and, for every \(b\notin m\), the clause
+\(\bigvee_{a\in m}G_{a,b}\). If a mask is not a member, then for every
+\(b\notin m\) a fresh variable \(u_{m,b}\) satisfies
+\(\neg u_{m,b}\vee\neg G_{a,b}\) for each \(a\in m\), and one clause requires
+\(\bigvee_{a\ne b,\,a,b\in m}G_{a,b}\vee\bigvee_{b\notin m}u_{m,b}\). Thus a
+stable realization of \(S\) satisfies the formula and conversely. For the
+stage formula, \(c_m\) is equivalent to the conjunction of the
+literals \(\neg H_{a,b}\) with \(a\ne b\) in \(m\). The variables \(r_{m,b}\)
+are equivalent to \(b\in m\) or \(\bigvee_{a\in m}H_{a,b}\).
+For each \(E\in S\) the formula requires \(c_E\). It uses comparison
+variables for both differences of the ranges of \(E\) and \(m\).
+It excludes a conflict-free \(m\) if the range of \(E\) is contained in
+the range of \(m\) and the latter has an additional argument.
+This condition is necessary for a stage realization of \(S\).
+
+\paragraph{Replay procedure.}
+Initial clauses are numbered from \(1\) in generation order. Each step line
+has the form \texttt{cid lits 0 hints 0}; the literals are checked by reverse
+unit propagation against the active clauses named in the hints, a deletion
+line \texttt{cid d ids 0} removes clauses, a step that would need a deleted
+clause is rejected, and a resolution step of RAT type is rejected because the
+verifier accepts pure reverse unit propagation only. The verifier stops with
+an error unless the empty clause is derived, and it raises an exception on
+every rejection path rather than relying on an assertion. The branch manifest
+records, for each leaf, its unit literals and the name of its compressed
+refutation; the verifier imposes the unit literals as unit clauses, rebuilds
+the formula, and replays the named file.
+
+\paragraph{Orbit records and the branch mapping.}
+The witness file stores \(5{,}553\) records, one for each structurally
+reduced candidate: \(245,111,4{,}766,407,24\) for chosen stable sizes
+\(t=1,\dots,5\). Each record lists the family \(S\) as masks and a stable
+realization \(G_{\mathrm{stb}}\) as nine outgoing row masks; the verifier
+enumerates the conflict-free sets of \(G_{\mathrm{stb}}\), checks that its
+stable extensions are exactly \(S\). The manifest maps each branch to its
+refutation file and its unit literals. For each active record in the two-or-more-clique cases, the verifier
+requires a family exclusion in every leaf consistent with its membership
+and co-occurrence bits. At \(t=1\) it retains only the records with at
+least two missing cliques. Each full Boolean assignment follows exactly one leaf.
+The partition roots are the condition-\eqref{eq:condition} cases for
+\(t=2,\dots,5\) and the two-or-more-clique cases for \(t=1,\dots,5\);
+the condition-\eqref{eq:condition} case for \(t=1\) is checked directly. The counter
+\texttt{orbits=5553} is the number of these records, not a count of
+isomorphism classes of frameworks. The four negative controls are a record
+with a changed attack row, a partition with a missing sibling branch, a refutation with its
+last step removed and a formula with one initial clause deleted; the verifier
+rejects all four.
+
+\paragraph{Release files and replay.}
+The public archive directory
+\nolinkurl{upload_ethos-lex-compact-af-sec62-n9-full-1.0.0} holds the
+ZIP file \nolinkurl{ethos-lex-compact-af-sec62-n9-full-1.0.0.zip} and the PDF
+\nolinkurl{Jung_2026_ethos-lex-compact-af-sec62-n9-full.pdf}, together with
+the upload checksums and the public build record for the release. The ZIP
+carries the Lean source \nolinkurl{proof_files/CompactAFSec62N9Full.lean}, the
+certificate description
+\nolinkurl{certificates/compact_af_sec62_n9_full_proof.md}, the implementation
+description \nolinkurl{verification/mapping_compact_af_sec62_n9_full.md}, the
+verifier \nolinkurl{verification/verify_compact_af_sec62_n9_full.py}, the orbit
+records \nolinkurl{witnesses/sec62_n9_asym_orbits.json.xz}, the manifest
+\nolinkurl{raw/manifest.json} and the orbit program
+\nolinkurl{verification/verify_n9_orbits_20261203.py}. The archive's
+\nolinkurl{SHA256SUMS} lists their digests. The file
+\nolinkurl{verification/n9_full_input_SHA256SUMS.txt} gives the digests of the
+\(1{,}611\) compressed files used by the full replay, including six
+refutations for the explicit families. The \(1{,}611\) compressed
+refutations and the branch units occupy \(4.52\)\,GB. The inputs are in the
+\href{https://doi.org/10.5281/zenodo.24802064}{companion dataset}, which
+includes assembly and integrity instructions. The branch manifest
+fixes the file names, units and compressed sizes for the \(1{,}601\)
+partition leaves. The verifier names the four direct and six witness
+refutations separately. Replay of the finite part therefore requires
+these inputs in \nolinkurl{raw}, and the run reported here used them in place.
+The manifest lists \(1{,}601\) leaf branches and their unit sets; with the
+four direct refutations the run replays \(1{,}605\) certificates. The shipped
+orbit program needs no refutation input: it re-derives the stable extensions
+of the \(5{,}553\) records and validates the manifest structure, and prints
+the line below. The full replay line after it is the one recorded with the
+inputs in place.
+
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  proof_files/CompactAFSec62N9Full.lean
+env -i PATH=/usr/bin:/bin /usr/bin/python3 -I -B \
+  verification/verify_n9_orbits_20261203.py
+(cd raw && shasum -a 256 -c \
+  ../verification/n9_full_input_SHA256SUMS.txt)
+env -i PATH=/usr/bin:/bin /usr/bin/python3 -I -B \
+  verification/verify_compact_af_sec62_n9_full.py
+\end{verbatim}
+
+The orbit program prints
+\begin{verbatim}
+SEC62_N9_ORBITS_VERIFIED orbits=5553 stb_exact=5553
+manifest_refs=1601 labelled=5312 negctrl=2/2
+\end{verbatim}
+with the same line under \texttt{-O}. It runs in about a second.
+
+Lean exits with status \(0\) and prints one axiom report per declaration. With
+the refutation inputs in place, the Python success line is
+\begin{verbatim}
+SEC62_N9_FULL_VERIFIED orbits=5553 lrat_proofs=1605
+lrat_steps=19190611 negctrl=4/4
+\end{verbatim}
+The line breaks in that quotation are added for the page width. The plain and
+\texttt{-O} invocations print the same line.
+
+\paragraph{Scope of the finite claim.}
+The theorem is conditional on a compact preferred realization that has a
+stable extension. To deduce the unconditional preferred--stage containment
+at order nine from this argument, it would suffice to show that every family in the
+intersection has a compact preferred realization with a stable extension.
+The reverse containment is a separate question about whether every
+compact stable family at that order has a compact preferred realization. The preferred--stable equalities
+through order eight, the semi-stable--stable equality at order nine and the
+interval \([10,21]\) for the least order at which the compact semi-stable and
+stable signatures differ are not claimed in this paper.
+
+\paragraph{Sources for the comparison.}
+The comparison of 3 December 2026 used the titles and abstracts of
+\emph{Compact Argumentation Frameworks} and the 2016 journal article,
+together with the conjecture statements in Section~6.2 of the technical
+report and Section~3.3 of Linsbichler's thesis. Baumann and Heine's
+proceedings paper supplies the connection to stable labellings.
+\cite{Baumann2014,Baumann2016,Linsbichler2017,BaumannHeine2026}
+
+Dunne et al.\ study pairs of extension families realized in one
+framework. Linsbichler, P\"uhrer and Strass give a constructive method
+for realizability, and Osorio and Nieves characterize stage and
+semi-stable extensions through two-valued models. Whether these
+arguments yield the single-clique or range-domination reductions under
+the compactness constraint requires a comparison with their full
+proofs.
+\cite{DunneEtAl2016,LinsbichlerPuehrerStrass2016,OsorioNieves2016}
+
+\end{document}

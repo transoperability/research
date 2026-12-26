@@ -1,26 +1,44 @@
 # A binary irreducible Goppa code of length sixteen and Patterson decoding, reproduced
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-08 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-08 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24966722](https://doi.org/10.5281/zenodo.24966722) · [Zenodo record](https://zenodo.org/records/24966722)
+[Version DOI: 10.5281/zenodo.24966722](https://doi.org/10.5281/zenodo.24966722) · [All versions: 10.5281/zenodo.24966721](https://doi.org/10.5281/zenodo.24966721) · [Zenodo record](https://zenodo.org/records/24966722) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Goppa codes, Patterson decoding, error correction, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-A binary irreducible Goppa code over the field of sixteen elements is constructed and decoded here in exact arithmetic. With the full support and the quadratic Goppa polynomial g(z) = z 2 + z + α3 , the parity-check matrix is expandable over F2 into eight rows, the code has dimension eight, and enumerating all 256 codewords gives minimum distance five with twenty-four words of that weight.
+An exact reproduction for a binary error-correcting code of length 16 and dimension 8. Independent enumeration of all 65,536 words gives minimum distance 5 with 24 words of weight 5. The 137 error patterns of weight at most two have distinct syndromes, and direct decoding replays all 137 cases. The results apply to the stated small, known code.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_goppa-length-sixteen.pdf](Jung_2026_goppa-length-sixteen.pdf) | 71,767 | `md5:002aa4cb6aeba6575f93aad1cff33091` | [Zenodo](https://zenodo.org/records/24966722/files/Jung_2026_goppa-length-sixteen.pdf?download=1) |
+| goppa-length-sixteen-1.0.0.zip | 11,290 | `md5:9ecac6121506f0cab74fa6ffed132ac1` | [Zenodo](https://zenodo.org/records/24966722/files/goppa-length-sixteen-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_goppa-length-sixteen.pdf](https://zenodo.org/records/24966722/files/Jung_2026_goppa-length-sixteen.pdf?download=1) | 71767 | `0bc4f756e0bbec85de3dcf3b5e79da5116886ebb848207a1ab2298822eac5fad` |
-| [goppa-length-sixteen-1.0.0.zip](https://zenodo.org/records/24966722/files/goppa-length-sixteen-1.0.0.zip?download=1) | 11290 | `0b632c236baaef0cec2d900f540ed6096f2b27fdcfd2f124a73c34a2769cf0c1` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`GoppaPattersonKernel.lean`, `README.md`, `REPLAY.txt`, `SHA256SUMS`, `check_distance.py`, `main.tex`, `verify_goppa_patterson_exact.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-08 | [10.5281/zenodo.24966722](https://doi.org/10.5281/zenodo.24966722) |
+
+## Cite
+
+```bibtex
+@misc{jung24966721,
+  author = {Jung, Henry Chan},
+  title = {A binary irreducible Goppa code of length sixteen and Patterson decoding, reproduced},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24966722}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

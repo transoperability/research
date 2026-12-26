@@ -1,26 +1,44 @@
 # Consecutive secret sharing in windows of eight and nine sites
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24889295](https://doi.org/10.5281/zenodo.24889295) · [Zenodo record](https://zenodo.org/records/24889295)
+[Version DOI: 10.5281/zenodo.24889295](https://doi.org/10.5281/zenodo.24889295) · [All versions: 10.5281/zenodo.24889294](https://doi.org/10.5281/zenodo.24889294) · [Zenodo record](https://zenodo.org/records/24889295) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** consecutive secret sharing, information ratio, Shannon inequalities, Farkas certificates, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the consecutive access structures of Herranz and Sáez [1, Theorem 10], the Shannon lower bounds on the information ratio are 27/14, 2, and 84,736/43,979 for runs of three, four, and five on circles of length at least 10, 9, and 10, respectively. These bounds depend on the feasibility of rational multipliers for windows of eight and nine sites.
+For the consecutive access structures of Herranz and Sáez, the Shannon lower bounds on the information ratio are 27/14, 2, and 84,736/43,979 for runs of three, four, and five on circles of length at least 10, 9, and 10, respectively. These bounds depend on the feasibility of rational multipliers for windows of eight and nine sites. Summing the weighted inequalities over window placements gives the same limit-inferior bounds on lines and a finite-length correction. Periodic contraction extends the cyclic bounds to integer multiples of both parameters. Floating-point simplex selected the bases, exact rational arithmetic tests multiplier feasibility, and Lean 4 checks the cleared-denominator comparisons. Herranz and Sáez give cyclic lower bounds of 5/3, 7/4, and 9/5 when the circle length exceeds twice the run length. The window argument requires an extra site on the circle to rule out runs across the ends of a window.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_consecutive-secret-sharing-eight-nine-windows.pdf](Jung_2026_consecutive-secret-sharing-eight-nine-windows.pdf) | 83,590 | `md5:5cb1dda229f927dbca2affb9fd209592` | [Zenodo](https://zenodo.org/records/24889295/files/Jung_2026_consecutive-secret-sharing-eight-nine-windows.pdf?download=1) |
+| consecutive-secret-sharing-eight-nine-windows-1.0.0.zip | 94,583 | `md5:ce363cdf30c3d23ebd8ad8b643dee618` | [Zenodo](https://zenodo.org/records/24889295/files/consecutive-secret-sharing-eight-nine-windows-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_consecutive-secret-sharing-eight-nine-windows.pdf](https://zenodo.org/records/24889295/files/Jung_2026_consecutive-secret-sharing-eight-nine-windows.pdf?download=1) | 83590 | `33636cbfc85d4a74b55bc6080d5db357f72458036a9b06f5de73428c856f8a2b` |
-| [consecutive-secret-sharing-eight-nine-windows-1.0.0.zip](https://zenodo.org/records/24889295/files/consecutive-secret-sharing-eight-nine-windows-1.0.0.zip?download=1) | 94583 | `63c7195e9871de35a9b40cbed3da22fed3fdeddad1296ea2c447227e527ee10b` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `shift_farkas_w9_exact.json`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24889295](https://doi.org/10.5281/zenodo.24889295) |
+
+## Cite
+
+```bibtex
+@misc{jung24889294,
+  author = {Jung, Henry Chan},
+  title = {Consecutive secret sharing in windows of eight and nine sites},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24889295}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

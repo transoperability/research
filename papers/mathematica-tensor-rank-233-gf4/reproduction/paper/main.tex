@@ -1,0 +1,593 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\F}{\mathbb{F}_4}
+\newcommand{\PG}{\operatorname{PG}}
+\newcommand{\PGL}{\operatorname{PGL}}
+\newcommand{\rk}{\mathbf{R}}
+
+\title{Column restrictions for
+  \texorpdfstring{\(2\times3\) by \(3\times3\) matrix multiplication over \(\F\)}
+  {2 by 3 times 3 by 3 matrix multiplication over the four-element field}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 1 December 2026}
+\hypersetup{pdfkeywords={tensor rank, matrix multiplication, finite fields, column restrictions, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24976606}{\nolinkurl{doi:10.5281/zenodo.24976606}}\end{center}
+
+\begin{abstract}
+Burichenko's Theorem~1 gives tensor rank \(15\) for \(2\times3\) by \(3\times3\) matrix multiplication over every field \cite{Burichenko}. Over the four-element field, we show that a putative fourteen-product decomposition would need at least nine active products in each of the \(21\) projective column directions. A product is active if its left form survives restriction to matrices whose rows lie in the given direction. With eight active products, contraction against an output basis confines their projected right forms to a space of dimension at most two. The remaining six products would then compute a four-dimensional right-input restriction of rank at least seven. A hand argument valid over every field gives the restriction bounds, finite rank-one extension tests check them over the four-element field, and the Lean~4 kernel checks all \(324\) coefficients of an explicit fifteen-product decomposition. Wang's ternary proof treats the cases of six and seven active products \cite{WangProfiles}. It remains open whether capacities and column restrictions suffice to exclude every fourteen-point profile over the five-element field.
+\end{abstract}
+
+\section{Introduction}
+
+Multiplying a \(2\times3\) matrix by a \(3\times3\) matrix in the schoolbook way takes \(18\) products of an entry of one matrix with an entry of the other. Hopcroft and Kerr showed in 1971 that \(15\) such products suffice if the algorithm may first add entries together. Their bound for \(p\times2\) by \(2\times n\) multiplication is \(\lceil(3pn+\max\{p,n\})/2\rceil\), which gives \(15\) at \(p=n=3\), and they proved it optimal over \(\mathbb F_2\) \cite{HopcroftKerr}. Over other fields, Bl\"aser's general lower bound of 1999 gives \(14\) for this format, one short of the algorithm \cite{Blaser}. Burichenko closed the gap. His Theorem~1 gives bilinear complexity \(15\) over every nonzero commutative ring with identity for multiplication of a \(3\times2\) matrix by a \(2\times3\) matrix \cite{Burichenko}. Over a field, cycling the factors of the matrix multiplication tensor gives the same rank for \(2\times3\) by \(3\times3\) multiplication.
+
+Burichenko's proof is an argument written for this one format. A second route proves lower bounds by finite computation over a fixed field. Wang sorts the subspaces of left inputs into orbits under the symmetries of the tensor and bounds the rank of multiplication restricted to each of them \cite{WangBounds}. D'Ambrosio's capacity inequality turns these bounds into limits on how many left factors of a short decomposition can lie in each subspace \cite{DAmbrosio}. Wang used both to prove rank \(15\) for \(2\times3\) by \(3\times3\) multiplication over \(\mathbb F_3\): three profiles of fourteen left factors survive the search, and short arguments about columns exclude them \cite{WangProfiles}. This paper asks how far the same method reaches over the four-element field \(\F\), where the plane of column directions has \(21\) points instead of \(13\).
+
+Consider a left input with only its leftmost column filled. The output is the outer product of that column and the top row of the right input. If a fourteen-product algorithm uses exactly eight products on such inputs, setting the top row of the right input to zero and imposing at most two further linear conditions kills all eight. The six remaining products would have to compute a restriction of rank at least seven. Over \(\F\) this argument applies in each of the \(21\) column directions, including when some left forms have rank-two coefficient matrices. It is the main step of this paper: a fourteen-product decomposition over \(\F\) would need at least nine active products in each of the \(21\) projective column directions (Proposition~\ref{prop:column}). Wang's column argument covers six and seven active products; the step above adds eight.
+
+For positive integers \(l,m,n\), write \(\langle l,m,n\rangle\) for the tensor of \(l\times m\) by \(m\times n\) matrix multiplication and \(\rk_K\) for tensor rank over a field \(K\) \cite[\S1]{WangProfiles}. Bl\"aser's bound \(lm+mn+l-m+n-3\) for \(n\geq l\geq2\) gives \(14\) for \(\langle2,3,3\rangle\) and \(10\) for \(\langle2,2,3\rangle\). The bound over algebraically closed fields applies over arbitrary fields because extension to an algebraic closure cannot increase tensor rank \cite{Blaser}\cite[\S1.1]{WangProfiles}. Two later rectangular bounds give \(15\) at \(m=3\) in the cyclically equivalent format. Yang's Theorem~1 gives \(\rk_K(\langle3,2,m\rangle)\geq\lceil(24m+2)/5\rceil\) for \(m\geq3\). Theorem~1 of Tsyganov, Parkina, Samsonov and Rakhuba gives \(\rk_K(\langle3,2,m\rangle)>24m/5\) for \(m\geq1\) \cite{Yang,TsyganovEtAl}. Table~\ref{tab:history} collects these bounds.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llcc}
+Year & Source & Fields & Bound\\
+\hline
+1971 & Hopcroft--Kerr algorithm \cite{HopcroftKerr} & all & \(\leq15\)\\
+1971 & Hopcroft--Kerr optimality \cite{HopcroftKerr} & \(\mathbb F_2\) & \(\geq15\)\\
+1999 & Bl\"aser's general bound \cite{Blaser} & all & \(\geq14\)\\
+2024 & Burichenko, Theorem~1 \cite{Burichenko} & all & \(\geq15\)\\
+2026 & Wang, capacities and column restrictions \cite{WangProfiles} & \(\mathbb F_3\) & \(\geq15\)\\
+2026 & Yang; Tsyganov et al., \(\langle3,2,m\rangle\) at \(m=3\) \cite{Yang,TsyganovEtAl} & all & \(\geq15\)\\
+\end{tabular}
+\caption{Bounds on the rank of \(\langle2,3,3\rangle\), equivalently of \(\langle3,2,3\rangle\).}
+\label{tab:history}
+\end{table}
+
+D'Ambrosio used ranks of restrictions to constrain the profiles of left factors and obtained rank \(20\) for \(\langle2,3,4\rangle\) over \(\mathbb F_2\) \cite{DAmbrosio}\cite[\S1.1]{WangProfiles}. In Wang's proof over \(\mathbb F_3\) at length fourteen, Table~2 gives capacity zero to rank-two left factors, and Lemma~4.1 and Corollary~4.2 supply the column restrictions that exclude the three surviving profile orbits in the proof of Theorem~1.2. His \S5 identifies separate replay of the profile searches as a verification problem. The field-independent equality posed in his \S1.2 already follows from Burichenko's Theorem~1 \cite[Table~2 and \S\S4--5]{WangProfiles}\cite[Theorem~1]{Burichenko}.
+
+The contribution over \(\F\) is the restriction table and the nine-product condition obtained by combining Wang's column argument with the rank bound for four-dimensional right-input restrictions. Wang's two papers supply the orbit and restriction methods, and Tomar's Lemma~9.1 gives a related projection argument for binary square multiplication. We make no priority claim for the eight-product contraction. The rank equality follows separately from the results of Burichenko, Yang, and Tsyganov et al.\ \cite{HopcroftKerr,WangBounds,WangProfiles,Tomar,Burichenko,Yang,TsyganovEtAl}
+
+Section~\ref{sec:upper} gives the fifteen products, with binary coefficients. Section~\ref{sec:capacities} computes the restriction bounds over \(\F\), Section~\ref{sec:right} bounds the four- and five-dimensional right-input restrictions, and Section~\ref{sec:column} proves the nine-product condition. Section~\ref{sec:profiles} describes the search over profiles of fourteen left factors, whose remaining coverage conditions the appendix lists; the rank over \(\F\) rests on Burichenko's theorem. Section~\ref{sec:f5} states the open case of the five-element field. Appendix~\ref{app:record} gives the scope of the checks.
+
+\section{Fifteen products with binary coefficients}
+\label{sec:upper}
+
+Write \(\F=\mathbb F_2[t]/(t^2+t+1)\) and let \(\omega\) be the class of \(t\), so that \(\omega^2=\omega+1\) and \(\omega^3=1\). Put \(T=\langle2,3,3\rangle\). Its left and right inputs are \(A=\F^{2\times3}\) and \(B=\F^{3\times3}\), and its output is \(C=\F^{2\times3}\). We identify input forms with coefficient matrices by the entrywise pairing. A simple tensor \(U\otimes V\otimes W\), with \(U\in A^*\), \(V\in B^*\) and \(W\in C\), contributes \(U(X)V(Y)W\) on inputs \(X\in A\) and \(Y\in B\). Tensor rank is the least number of simple tensors whose sum gives the multiplication map.
+
+An integer in Table~\ref{tab:products} encodes a matrix by its binary digits, from the least significant bit, in row order. Matrix indices start at zero. For example, \((18,350,48)\) multiplies \(X_{01}+X_{11}\) by \(Y_{01}+Y_{02}+Y_{10}+Y_{11}+Y_{20}+Y_{22}\) and adds the product to output entries \((1,1)\) and \((1,2)\). Evaluating the sum on pairs of matrix units determines the bilinear map.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrr@{\qquad}rrr@{\qquad}rrr}
+\(U\)&\(V\)&\(W\)&\(U\)&\(V\)&\(W\)&\(U\)&\(V\)&\(W\)\\
+\hline
+18&350&48 &54&325&1  &63&389&5\\
+3 &7  &18 &40&54 &24 &2 &23 &54\\
+5 &5  &3  &27&390&16 &58&51 &53\\
+50&378&49 &4 &133&7  &32&126&56\\
+56&55 &45 &59&385&21 &48&63 &9
+\end{tabular}
+\caption{Binary masks for the fifteen products, read down each group of three columns.}
+\label{tab:products}
+\end{table}
+
+\begin{theorem}\label{thm:upper}
+The triples in Table~\ref{tab:products} decompose \(T\) over \(\F\). In particular, \(\rk_{\F}(T)\leq15\).
+\end{theorem}
+
+\begin{proof}
+Let \(U_s,V_s,W_s\) denote the matrices for the \(s\)-th triple. The coefficient of \(X_{ij}Y_{j'k}\) in output entry \((i',k')\) is
+\[
+ \sum_{s=1}^{15}(U_s)_{ij}(V_s)_{j'k}(W_s)_{i'k'}.
+\]
+The required coefficient is \(1\) when \(i=i'\), \(j=j'\), and \(k=k'\), and \(0\) otherwise. The Lean~4 kernel checks all \(6\cdot9\cdot6=324\) coefficient identities in \nolinkurl{hk15_valid_233_gf4} in \nolinkurl{TensorRank233GF4.lean}. Appendix~\ref{app:kernel} gives the replay command.
+\end{proof}
+
+The decomposition attains Hopcroft and Kerr's upper bound. Burichenko's lower bound gives \(\rk_{\F}(T)=15\) \cite{HopcroftKerr}\cite[Theorem~1]{Burichenko}.
+
+\section{Capacities from left-input restrictions}
+\label{sec:capacities}
+
+For a linear subspace \(S\subseteq A\), let \(T_S\) denote the restriction of multiplication to left inputs in \(S\). Following Wang, let \(L(S)\leq\rk_{\F}(T_S)\) be a lower bound on its rank. A profile records the projective lines of the nonzero left factors of a decomposition, with multiplicity. For \(E\subseteq A^*\), write \(E^\perp\) for its annihilator in \(A\), and let \(m(E)\) count the profile points represented in \(E\), with multiplicity. Restricting the input to \(E^\perp\) removes those products. For a decomposition of length \(r\), D'Ambrosio's capacity inequality is
+\begin{equation}\label{eq:cap}
+ m(E)\leq r-L(E^\perp).
+\end{equation}
+The right side is the capacity of \(E\) at length \(r\) \cite{DAmbrosio}\cite[Lemma~2.1]{WangProfiles}.
+
+Write \(\PG(d,4)\) for the set of one-dimensional subspaces of \(\F^{d+1}\), and \(\PGL_j(\F)\) for the group of invertible \(j\times j\) matrices modulo scalars. The group \(G=\PGL_2(\F)\times\PGL_3(\F)\) acts on subspaces by changes of row and column coordinates, which preserve restriction ranks. Its order is \(60\cdot60{,}480=3{,}628{,}800\). The \(565{,}722\) subspaces of dimensions zero through five comprise the zero subspace and \(29\) orbits of nonzero proper subspaces. Table~\ref{tab:dist} gives the bounds used in \eqref{eq:cap}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{crrp{0.46\linewidth}}
+\(\dim S\)&Orbits&Subspaces&\(L(S)\) (count)\\
+\hline
+0&1&\(1\)&\(0\ (1)\)\\
+1&2&\(1{,}365\)&\(3\ (105),\ 6\ (1{,}260)\)\\
+2&7&\(93{,}093\)&\(6\ (4{,}326),\ 9\ (88{,}767)\)\\
+3&11&\(376{,}805\)&\(9\ (75{,}710),\ 12\ (301{,}095)\)\\
+4&7&\(93{,}093\)&\(10\ (21),\ 12\ (89{,}985),\ 13\ (3{,}087)\)\\
+5&2&\(1{,}365\)&\(13\ (1{,}365)\)
+\end{tabular}
+\caption{Lower bounds on the rank of multiplication with the left input restricted to \(S\).}
+\label{tab:dist}
+\end{table}
+
+\begin{proof}[Proof sketch]
+Adjoin projective points to representatives of the preceding dimension and take the closure of each resulting seed under the row and column generators. For each representative, flattenings and hyperplane restrictions supply the initial bounds. Rank-one extension tests strengthen selected bounds in dimensions two and three. A span test on defining forms supplies one of the dimension-four bounds of \(13\). Appendix~\ref{app:orbits} gives the representatives and rank targets \cite{WangBounds}\cite[\S3]{WangProfiles}.
+
+A flattening regards the tensor as a linear map from the dual of one factor into the product of the other two factors. For \(d=\dim S\), let \(d_{\rm row}\) and \(d_{\rm col}\) be the dimensions of the spans of the rows and columns of the matrices in \(S\). The flattening ranks of \(T_S\) are \(d\), \(3d_{\rm row}\), and \(3d_{\rm col}\). Setting the right input to the identity recovers the left input. The other two flattenings give three copies of the row and column spans. In particular, a line generated by a rank-one matrix has bound \(3\), and a line generated by a rank-two matrix has bound \(6\).
+
+For \(\dim S>0\), let \(\mathcal H(S)\) be the set of hyperplanes of \(S\). Then
+\begin{equation}\label{eq:hyper}
+ \rk_{\F}(T_S)\geq
+ \max\left\{\max_{H\in\mathcal H(S)} L(H),\
+              1+\min_{H\in\mathcal H(S)}L(H)\right\}.
+\end{equation}
+The maximum over \(H\) follows by restriction. Taking the kernel of any nonzero left form removes at least one product and gives the second bound. The left forms span \(S^*\), since taking the right input to be the identity recovers \(S\). If the forms whose kernels have bound below \(12\) span a proper subspace of \(S^*\), some left form has a kernel of bound at least \(12\). Restriction to that kernel gives the bound \(13\).
+
+Evaluating the right input on the nine matrix units of \(B\) gives slices with span \(D\subseteq M=\F^{d\times6}\). The rank of \(T_S\) is the least dimension of a subspace spanned by rank-one matrices and containing \(D\) \cite[Proposition~3.1]{WangProfiles}. For a target \(r\) with \(0\leq r-\dim D\leq2\), the candidates in \(M/D\) comprise the zero subspace, points represented by nonzero images of rank-one matrices, and projective lines through two such points, up to the allowed dimension. A candidate supplies an extension if the rank-one matrices projecting into it span its full inverse image.
+\end{proof}
+
+Both five-dimensional orbits have bound \(13\). Consequently every one-dimensional \(E\subseteq A^*\) has capacity one at length fourteen, and all points of a fourteen-term profile are distinct. In Wang's ternary table the annihilator of a rank-two point has bound \(14\), so its capacity at length fourteen is zero \cite[Table~2]{WangProfiles}.
+
+\begin{example}\label{ex:basis}
+Let \(E_{ij}\) denote the matrix unit at position \((i,j)\). The space
+\[
+ S_0=\left\{\begin{pmatrix}a&b&c\\d&a&a+c\end{pmatrix}
+       \ \middle|\ a,b,c,d\in\F\right\}
+\]
+has the rank-one basis
+\[
+ \begin{pmatrix}1&\omega+1&\omega\\\omega&1&\omega+1\end{pmatrix},
+ \qquad E_{01},\qquad E_{02}+E_{12},\qquad E_{10}.
+\]
+The bottom row of the displayed matrix is \(\omega\) times its top row. Each of the other matrices has a single nonzero row or column. All four belong to \(S_0\). The top-left entry singles out the displayed matrix, and the other three have disjoint supports. For a basis matrix \(uv^{\mathsf T}\), the coordinate of \(X\) along that matrix multiplies each of the three entries of \(v^{\mathsf T}Y\). The four basis matrices therefore give a twelve-product algorithm for \(T_{S_0}\).
+
+The hyperplane \(d=0\) gives a matching lower bound. Left and right multiplication by
+\[
+ P=\begin{pmatrix}1&0\\1&1\end{pmatrix},
+ \qquad Q=\begin{pmatrix}1&0&1\\1&1&0\\0&0&1\end{pmatrix}
+\]
+send \(\bigl(\begin{smallmatrix}a&b&c\\0&a&a+c\end{smallmatrix}\bigr)\) to
+\(\bigl(\begin{smallmatrix}a+b&b&a+c\\b&a+b&0\end{smallmatrix}\bigr)\).
+The image has the encoded basis \((257,68,16)\) of Table~\ref{tab:orbits}, with bound \(12\). Thus the rank is \(12\) on the orbit of \(S_0\), which has \(60{,}480\) subspaces. The Lean~4 kernel checks the rank-one calculation, and the Python witness checker tests the four ranks and linear independence. See Appendix~\ref{app:kernel}.
+\end{example}
+
+\section{Four- and five-dimensional right-input restrictions}
+\label{sec:right}
+
+For a subspace \(H\subseteq\F^{2\times3}\), let \(T'_H\) denote \(\langle2,2,3\rangle\) with right input restricted to \(H\). If \(H\) is the four-dimensional space of matrices with last column zero, the restriction is \(2\times2\) multiplication with a zero output column. To exclude short algorithms for this example and the other restrictions, we ask whether the output slices fit in a space generated by six or seven rank-one matrices.
+
+\begin{proposition}\label{prop:right}
+For subspaces \(H\subseteq\F^{2\times3}\),
+\begin{equation}\label{eq:small}
+ \begin{aligned}
+ \dim H=4 &\quad\Longrightarrow\quad \rk_{\F}(T'_H)\geq7,\\
+ \dim H=5 &\quad\Longrightarrow\quad \rk_{\F}(T'_H)\geq8.
+ \end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The argument uses no property of \(\F\). Suppose \(\dim H=4\). For \(z\in\F^3\) let \(f_z\colon H\to\F^2\) be the map \(Y\mapsto Yz\), and let \(U\) be the space of these maps. The output entry in position \((i,k)\) pairs row \(i\) of the left input with column \(k\) of the right input. Viewed as linear maps from \(H\) to the dual of the left input, the output slices therefore span \(U\oplus U\), one summand for each row of the left input. A product \(\alpha(X)\beta(Y)\) gives the map \(Y\mapsto\beta(Y)\alpha\), of rank at most one.
+
+If \(\dim U<3\), some nonzero \(z\) satisfies \(Yz=0\) for every \(Y\in H\). The matrices with \(Yz=0\) form a four-dimensional space, which therefore equals \(H\). An invertible change of the right-input columns sending \(z\) to the third coordinate vector turns \(T'_H\) into \(2\times2\) multiplication with a zero output column. Its rank is at least \(7\) by Bl\"aser's bound for \(\langle2,2,2\rangle\) \cite{Blaser}.
+
+If \(\dim U=3\), the slice space has dimension six. A decomposition with at most six products would give at most six maps of rank at most one spanning \(U\oplus U\). Their components in the first summand have rank at most one and span \(U\), so three of them form a basis \(f_{z_1},f_{z_2},f_{z_3}\) of \(U\). Since \(z\mapsto f_z\) is injective, \(z_1,z_2,z_3\) is a basis of \(\F^3\). Choose a nonzero row vector \(w_i\) annihilating the image of the rank-one map \(f_{z_i}\). The forms \(Y\mapsto w_iYz_i\) on \(\F^{2\times3}\) are linearly independent, because \(Yz_1\), \(Yz_2\), and \(Yz_3\) can be prescribed independently. All three vanish on \(H\), whose annihilator has dimension two. This contradiction gives the first bound.
+
+Suppose \(\dim H=5\) and \(T'_H\) has a decomposition with at most seven products. Some product has a right form \(\beta\) that is nonzero on \(H\). Restricting the right input to the four-dimensional space \(H\cap\ker\beta\) removes that product and leaves at most six products, contrary to the first bound.
+
+The rank-one extension tests give a separate computational check over \(\F\). Row and column changes in the right input preserve rank, so the test uses one representative per orbit. It excludes rank at most \(6\) for the seven four-dimensional orbits, covering \(93{,}093\) subspaces, and rank at most \(7\) for the two five-dimensional orbits, covering \(1{,}365\) subspaces. The test treats the output slices as matrices of left and right input coefficients. The zero-last-column example has slice dimension four and requires extensions through quotient dimension two. All eight other representatives have slice dimension six. Their targets permit quotient dimension zero when \(\dim H=4\) and at most one when \(\dim H=5\). Appendix~\ref{app:orbits} gives the slice formula and candidate enumeration.
+\end{proof}
+
+\section{Nine active products in each column direction}
+\label{sec:column}
+
+For nonzero \(z\in\F^3\), define
+\[
+ S_z=\{vz^{\mathsf T}:v\in\F^2\}\subseteq A,
+ \qquad H_z=\{zq^{\mathsf T}:q\in\F^3\}\subseteq B^*.
+\]
+Multiplication on \(S_z\) sends \((v,Y)\) to \(v(z^{\mathsf T}Y)\). These outer products span \(C\), so the output flattening has rank six. The annihilator \(H_z^\perp\subseteq B\) is the six-dimensional space defined by \(z^{\mathsf T}Y=0\). A basis change in the common matrix dimension identifies multiplication on \(H_z^\perp\) with \(\langle2,2,3\rangle\) with two unused left-input coordinates.
+
+For a decomposition with factors \(U_s,V_s,W_s\), product \(s\) is active in direction \(z\) if \(U_sz\ne0\). Write \(I_z=\{s:U_sz\ne0\}\) and \(a(z)=|I_z|\). The count depends only on the projective direction of \(z\). At \(z=(1,0,0)^{\mathsf T}\), for example, eight of the left masks in Table~\ref{tab:products} have a nonzero entry in the leftmost column. At length fourteen, the six-dimensional span of the active output factors limits the number of further equations needed to eliminate the active terms on \(H_z^\perp\).
+
+\begin{proposition}\label{prop:column}
+In a fourteen-term decomposition of \(T\) over \(\F\), every direction in \(\PG(2,4)\) satisfies
+\[
+ a(z)\geq9,\qquad \#\{s:U_sz=0\}\leq5.
+\]
+The condition applies to both rank-one and rank-two left factors.
+\end{proposition}
+
+\begin{proof}
+The output flattening on \(S_z\) excludes \(a(z)\leq5\) and shows that the active output factors span \(C\). Let \(\pi_z:B^*\to B^*/H_z\) be the quotient map.
+
+For \(a(z)=6\), Wang's tight restriction argument gives \(\pi_z(V_s)=0\) for every active product \cite[Lemma~4.1(1)]{WangProfiles}. Restriction to \(H_z^\perp\) leaves at most \(14-6=8\) products for \(\langle2,2,3\rangle\), whose rank is at least \(10\) by Bl\"aser's bound \cite{Blaser}.
+
+For \(a(z)=7\), the one-excess argument expresses the six projected simple tensors belonging to a basis of output factors as multiples of the seventh \cite{DAmbrosio}\cite[Lemma~4.1(2)]{WangProfiles}. The active left forms on \(S_z\) are nonzero, so the projected right forms span at most one dimension. Their common annihilator in \(H_z^\perp\) contains a five-dimensional subspace. At most \(14-7=7\) products remain there, contrary to \eqref{eq:small}.
+
+Suppose \(a(z)=8\). For \(s\in I_z\) put \(u_s=U_sz\), the coefficient vector of the left form on \(S_z\). Choose a basis \(W_{s_1},\ldots,W_{s_6}\) of active output factors with dual basis \(\lambda_1,\ldots,\lambda_6\), and denote the remaining active indices by \(s_7,s_8\). Put \(\alpha_j=\lambda_j(W_{s_7})\) and \(\beta_j=\lambda_j(W_{s_8})\). The right-input support of multiplication on \(S_z\) lies in \(H_z\). Projecting by \(\pi_z\) and contracting against \(\lambda_j\) gives
+\[
+ \begin{aligned}
+ u_{s_j}\otimes\pi_z(V_{s_j})
+ ={}&-\alpha_j u_{s_7}\otimes\pi_z(V_{s_7})\\
+    &-\beta_j u_{s_8}\otimes\pi_z(V_{s_8}),
+ \qquad 1\leq j\leq6.
+ \end{aligned}
+\]
+Applying a linear functional taking value one on \(u_{s_j}\) shows that \(\pi_z(V_{s_j})\) belongs to the span of \(\pi_z(V_{s_7})\) and \(\pi_z(V_{s_8})\). Thus the common annihilator of the eight projected forms in \(H_z^\perp\) has codimension at most \(8-6=2\). On a four-dimensional subspace of that annihilator, at most \(14-8=6\) products remain. This contradicts the rank bound \(7\) in \eqref{eq:small}.
+\end{proof}
+
+\section{Starting pairs and exclusions for fourteen-point profiles}
+\label{sec:profiles}
+
+The \(1{,}365\) points of \(\PG(5,4)\) comprise \(105\) rank-one points and \(1{,}260\) rank-two points. The column and row lines of a rank-one matrix give the parametrization \(\PG(1,4)\times\PG(2,4)\). The row and column action is transitive on rank-two points, so any profile containing one can be moved to a profile containing the line of \(E_{00}+E_{11}\). In the point order of Appendix~\ref{app:pairs}, five least starting pairs have spans of capacity at least two.
+
+A partial profile is excluded if it exceeds the capacity of a subspace or contains six matrices that kill the same column direction. Adding points preserves either violation. A partial profile also fails to reach fourteen if its remaining candidate list is too short. Under lexicographic comparison of sorted lists, every prefix of a least profile is least in its orbit. This gives the starting-pair reduction for profiles containing a rank-two point. The archived traces give local exclusions for profiles with and without rank-two points. Appendix~\ref{app:trace} specifies the replay checks \cite[Appendix~A, Lemma~A.2]{WangProfiles}.
+
+\section{Profile exclusions over the five-element field}
+\label{sec:f5}
+
+It remains to determine whether subspace capacities and column inequalities suffice to exclude every fourteen-point profile over \(\mathbb F_5\). The proof of Proposition~\ref{prop:right} gives the right-input bounds over every field, so the corresponding argument requires a restriction table over that field and a profile search. A projective line over \(\mathbb F_5\) has six points, so the five-point dimension filter in the quotient test over \(\F\) requires adaptation. Burichenko's theorem already gives the rank over \(\mathbb F_5\), all other finite fields, and algebraically closed fields \cite[Theorem~1]{Burichenko}.
+
+\section*{Acknowledgements}
+
+We thank V.~P. Burichenko for Theorem~1 of his paper, which proves that fifteen products are needed over every nonzero commutative ring and on which the rank equality here rests. We thank J.~E. Hopcroft and L.~R. Kerr for the fifteen-product algorithm that Table~\ref{tab:products} realizes over \(\F\), and M.~Bl\"aser for the lower bound for \(\langle2,2,3\rangle\) that closes the case of six active products. We thank Chengu Wang for the orbit framework behind Table~\ref{tab:dist} and for Lemma~4.1 and Corollary~4.2 of his ternary proof, whose cases of six and seven active products Proposition~\ref{prop:column} extends to eight, and Ian D'Ambrosio for the capacity inequality~\eqref{eq:cap}.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Burichenko}
+V.~P. Burichenko.
+On bilinear complexity of multiplication of a \(3\times2\) matrix by a \(2\times3\) matrix.
+\emph{Diskretnaya Matematika} 36(1), 15--45, 2024.
+\href{https://doi.org/10.4213/dm1804}{DOI 10.4213/dm1804}.
+
+\bibitem{HopcroftKerr}
+J.~E. Hopcroft and L.~R. Kerr.
+On minimizing the number of multiplications necessary for matrix multiplication.
+\emph{SIAM Journal on Applied Mathematics} 20(1), 30--36, 1971.
+\href{https://doi.org/10.1137/0120004}{DOI 10.1137/0120004}.
+
+\bibitem{Blaser}
+M.~Bl\"aser.
+Lower bounds for the multiplicative complexity of matrix multiplication.
+\emph{Computational Complexity} 8(3), 203--226, 1999.
+\href{https://link.springer.com/article/10.1007/s000370050028}{DOI 10.1007/s000370050028}.
+
+\bibitem{Yang}
+J.~Yang.
+New lower bounds on tensor rank of \((n,2,m)\) matrix multiplication with GPT-6.
+\href{https://arxiv.org/html/2609.14393v3}{arXiv:2609.14393v3}, 2026.
+
+\bibitem{TsyganovEtAl}
+A.~Tsyganov, U.~Parkina, S.~Samsonov, and M.~Rakhuba.
+A lower bound for \(\langle3,2,m\rangle\) matrix multiplication.
+\href{https://arxiv.org/html/2609.22054v1}{arXiv:2609.22054v1}, 2026.
+
+\bibitem{DAmbrosio}
+I.~D'Ambrosio.
+The exact \(\mathbb F_2\)-rank of \(2\times3\) by \(3\times4\) matrix multiplication.
+Zenodo preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.24976606}{DOI 10.5281/zenodo.24976606} (all versions), as cited by Wang \cite[reference~6]{WangProfiles}; version record \href{https://doi.org/10.5281/zenodo.21895176}{DOI 10.5281/zenodo.21895176}.
+
+\bibitem{WangBounds}
+C.~Wang.
+Automated lower bounds for bilinear complexity over finite fields.
+\href{https://arxiv.org/html/2603.07280v11}{arXiv:2603.07280v11}, 2026.
+
+\bibitem{WangProfiles}
+C.~Wang.
+A lower bound of \(21\) for \(3\times3\) matrix multiplication over \(\mathbb F_2\).
+\href{https://arxiv.org/html/2609.06725v2}{arXiv:2609.06725v2}, 2026.
+
+\bibitem{Tomar}
+T.~S. Tomar.
+The rank of \(3\times3\) matrix multiplication over \(\mathbb F_2\) is \(23\).
+\href{https://arxiv.org/html/2610.11823v3}{arXiv:2610.11823v3}, 2026.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:record}
+
+The following files ship in the archive accompanying this record, and its \nolinkurl{SHA256SUMS} gives their SHA-256 digests:
+\nolinkurl{TensorRank233GF4.lean},
+\nolinkurl{mapping_tensor_rank_233.md},
+\nolinkurl{gf4_15term_witness.json},
+\nolinkurl{verify_tensor_rank_233_v1.py},
+\nolinkurl{gf4_pts_meta.txt},
+\nolinkurl{gf4_trace_rk1.txt.gz},
+\nolinkurl{gf4_trace_rk2.txt.gz}, and
+\nolinkurl{tensor_rank_233_gf4_proof.md}.
+Run the commands from the directory obtained by unpacking the archive. The Python commands use the source with assertions enabled. The inline invocation in Appendix~\ref{app:orbits} imports the archived verifier, so it checks the printed table against the same implementation rather than against an independent one. The supplementary search and enumeration described at the end of this appendix are not part of the archive, and their figures are reported without a replay.
+
+\subsection{Coefficients, field identities and contraction arithmetic}
+\label{app:kernel}
+
+The finite-field development used Lean~4.35.0 and imported only \nolinkurl{Init}. The kernel checked the finite-field axioms and the identities \(\omega^2=\omega+1\) and \(\omega^3=1\). It checked the coefficient equalities in \nolinkurl{hk15_valid_233_gf4}, the rank-one calculation for the four matrices of Example~\ref{ex:basis} in \nolinkurl{d4_oi5_all_basis_rank1}, the census sum \(565{,}722\), and the arithmetic in \nolinkurl{az_obstruction_bounds}, including \(8-6=2\). The following command should exit successfully.
+\begin{verbatim}
+lean proof_files/TensorRank233GF4.lean
+\end{verbatim}
+To display the declarations and their axiom dependencies, run
+\begingroup\small
+\begin{verbatim}
+(cat proof_files/TensorRank233GF4.lean; cat <<'LEAN'
+
+#print hk15_valid_233_gf4
+#print axioms hk15_valid_233_gf4
+#print d4_oi5_all_basis_rank1
+#print axioms d4_oi5_all_basis_rank1
+#print az_obstruction_bounds
+#print axioms az_obstruction_bounds
+LEAN
+) | lean --stdin
+\end{verbatim}
+\endgroup
+The axiom listings contain no \nolinkurl{sorryAx}. Proposition~\ref{prop:column} uses the hand contraction argument and Proposition~\ref{prop:right}. The orbit enumeration, rank tests, and trace replay use Python. The Python witness check evaluated all \(324\) coefficients from the archived JSON masks and tested rank one and linear independence for the four matrices of Example~\ref{ex:basis}.
+
+\subsection{Orbit representatives and quotient rank targets}
+\label{app:orbits}
+
+A \(2\times3\) matrix is encoded by \(\sum_{j=0}^5 x_j4^j\), where the digits \(0,1,2,3\) represent \(0,1,\omega,\omega+1\) and entries are read in row order. Table~\ref{tab:orbits} gives bases in reduced row echelon form. From each representative in the preceding dimension, the orbit routine adjoined every projective vector normalized to leading entry one, retaining the extensions that increased dimension. Every subspace of positive dimension has a hyperplane that can be moved to an orbit representative, so the extensions supply a seed for each orbit.
+
+The row generators interchanged the rows, added the bottom row to the top row, and scaled the top row by \(\omega\). The column generators interchanged the leftmost two columns, cycled the columns, added the middle column to the leftmost column, and scaled the leftmost column by \(\omega\). Permutations and conjugation by scalings give the elementary changes of basis. Row reduction identified equal subspaces.
+
+\begin{table}[p]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{clrrl}
+\(\dim S\)&Basis of representative&Orbit size&\(L(S)\)&Method\\
+\hline
+1 & \((1)\)                & \(105\)       & 3  & F\\
+1 & \((68)\)               & \(1{,}260\)   & 6  & F\\[2pt]
+2 & \((1,4)\)              & \(105\)       & 6  & F,H\\
+2 & \((68,16)\)            & \(25{,}200\)  & 9  & F,H\\
+2 & \((1,64)\)             & \(21\)        & 6  & F,H\\
+2 & \((4,64)\)             & \(4{,}200\)   & 6  & Q\\
+2 & \((1,68)\)             & \(1{,}575\)   & 9  & Q\\
+2 & \((273,68)\)           & \(60{,}480\)  & 9  & F,H\\
+2 & \((385,68)\)           & \(1{,}512\)   & 9  & Q\\[2pt]
+3 & \((1,4,16)\)           & \(5\)         & 9  & F,H\\
+3 & \((1,68,16)\)          & \(1{,}575\)   & 12 & Q\\
+3 & \((65,68,16)\)         & \(6{,}720\)   & 9  & Q\\
+3 & \((257,68,16)\)        & \(100{,}800\) & 12 & Q\\
+3 & \((321,68,16)\)        & \(67{,}200\)  & 9  & Q\\
+3 & \((385,68,16)\)        & \(120{,}960\) & 12 & Q\\
+3 & \((1025,68,16)\)       & \(18{,}900\)  & 12 & Q\\
+3 & \((1,4,64)\)           & \(525\)       & 9  & F,H\\
+3 & \((257,4,64)\)         & \(1{,}260\)   & 9  & F,H\\
+3 & \((1,272,64)\)         & \(1{,}260\)   & 12 & Q\\
+3 & \((1345,68,1104)\)     & \(57{,}600\)  & 12 & Q\\[2pt]
+4 & \((1,4,16,64)\)        & \(105\)       & 12 & H\\
+4 & \((257,4,16,64)\)      & \(25{,}200\)  & 12 & H\\
+4 & \((1,4,272,64)\)       & \(1{,}575\)   & 13 & D\\
+4 & \((1,260,272,64)\)     & \(4{,}200\)   & 12 & H\\
+4 & \((1,1540,272,64)\)    & \(1{,}512\)   & 13 & H\\
+4 & \((1281,4,1040,64)\)   & \(60{,}480\)  & 12 & H\\
+4 & \((1,4,64,256)\)       & \(21\)        & 10 & H\\[2pt]
+5 & \((1,4,16,64,256)\)    & \(105\)       & 13 & H\\
+5 & \((1,1028,16,64,256)\) & \(1{,}260\)   & 13 & H
+\end{tabular}
+\caption{Nonzero proper subspace orbits. F denotes flattening, H the hyperplane bounds, D the span test on defining forms of hyperplanes, and Q the quotient test for a rank-one extension.}
+\label{tab:orbits}
+\end{table}
+
+The hyperplane enumeration normalized each defining form to leading coefficient one and row-reduced its kernel. Table~\ref{tab:hyper} gives the distributions for the four representatives with bound \(13\). In each of \((1,4,272,64)\) and \((1,4,16,64,256)\), the third coordinate form is the sole projective form whose kernel has bound below \(12\). For \((1,4,272,64)\), a general matrix is \(\bigl(\begin{smallmatrix}a&b&c\\d&c&0\end{smallmatrix}\bigr)\), so its exceptional kernel is \(c=0\). Every hyperplane of either remaining representative has bound at least \(12\).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrr}
+Representative & \(L(H)=9\) & \(L(H)=10\) & \(L(H)=12\) & \(L(H)=13\)\\
+\hline
+\((1,4,272,64)\)       & 1 & 0 & \(84\)  & 0\\
+\((1,1540,272,64)\)    & 0 & 0 & \(85\)  & 0\\
+\((1,4,16,64,256)\)    & 0 & 1 & \(325\) & 15\\
+\((1,1028,16,64,256)\) & 0 & 0 & \(330\) & 11
+\end{tabular}
+\caption{Hyperplane bounds for the representatives with bound \(13\).}
+\label{tab:hyper}
+\end{table}
+
+For a left-input representative with basis \(X_1,\ldots,X_d\), the slice at the matrix unit of \(B\) in position \((j,k)\) has entry \((X_s)_{ij}\) at row \(s-1\) and column \(3i+k\), with zeros in the columns for the other output column indices. For \(T'_H\) with basis \(Y_1,\ldots,Y_h\) of \(H\), where \(h=\dim H\), the slice at output position \((i,k)\) is a \(4\times h\) matrix with entry \((Y_s)_{jk}\) at row \(2i+j\) and column \(s-1\). Its two rows for the other output row are zero. Row reduction gives the slice space \(D\) in each case.
+
+The quotient routine enumerated rank-one matrices \(uv^{\mathsf T}\) using leading-one vectors of the appropriate lengths. Reduction modulo \(D\) grouped the matrices by projective quotient image. Let \(Z\subseteq D\) be the span of the zero-image class. For quotient dimension zero the test asked whether \(Z=D\). For dimension one it checked each nonzero class. For dimension two, independent quotient representatives \(p,q\) give a line with five points represented by
+\[
+ p,\quad q,\quad p+q,\quad p+\omega q,\quad p+(\omega+1)q.
+\]
+Each candidate line had at least two represented points. The contribution of a class is the dimension modulo \(Z\) of the span of all rank-one matrices in that class. The routine sorted the nonzero classes by decreasing contribution, breaking ties by a fixed order of the classes. It visited a line from its pair of represented points that come first in this order and skipped the pair whenever another represented point of the line came earlier than the second point of the pair. Every line with at least two represented points is therefore visited exactly once. The early exits use only that the remaining points on a visited line have contribution at most that of the second point. For quotient dimension \(k\), the sum of the contributions had to reach \(\dim D+k-\dim Z\). For candidates meeting this bound, the routine reduced the class bases and the combinations of normalized representatives whose quotient images cancel. It accepted exactly when these vectors, together with \(Z\), span \(D\), that is, when the rank-one matrices projecting into the candidate span its full inverse image of dimension \(\dim D+k\).
+
+The Q rows of Table~\ref{tab:orbits} have slice dimension and target rank \((6,8)\) in dimension two and \((9,11)\) in dimension three. The slices for \((4,64)\), \((65,68,16)\), and \((321,68,16)\) spanned spaces generated by rank-one matrices. The tests excluded the target for every other Q row. For \(T'_H\), the representative \((1,4,64,256)\) had slice dimension four and admitted no extension through quotient dimension two. The eight representatives with slice dimension six failed at quotient dimension zero, and the two five-dimensional ones also failed at quotient dimension one.
+
+The command in Appendix~\ref{app:trace} recomputes the orbit counts and the distribution in Table~\ref{tab:dist} and runs the nine right-input rank tests. The following invocation uses the same source to check the literal representatives in Table~\ref{tab:orbits}. It tests their orbit sizes and bounds, disjointness, the subspace census, the quotient rank targets, and the hyperplane counts of Table~\ref{tab:hyper}. The expected final line is \verb|29 orbits, 565722 subspaces, 20 rank tests|.
+\begingroup\small
+\begin{verbatim}
+python3 -I - <<'PY'
+from collections import Counter, deque
+from runpy import run_path
+
+v = run_path("verification/verify_tensor_rank_233_v1.py")
+bounds = v["build_orbits_and_L"]()
+key = v["rref6_key_only"]
+basis = v["unpack12"]
+generators = v["GEN12"]
+rows = [
+    ((1,), 105, 3), ((68,), 1260, 6),
+    ((1,4), 105, 6), ((68,16), 25200, 9),
+    ((1,64), 21, 6), ((4,64), 4200, 6),
+    ((1,68), 1575, 9), ((273,68), 60480, 9),
+    ((385,68), 1512, 9),
+    ((1,4,16), 5, 9), ((1,68,16), 1575, 12),
+    ((65,68,16), 6720, 9), ((257,68,16), 100800, 12),
+    ((321,68,16), 67200, 9), ((385,68,16), 120960, 12),
+    ((1025,68,16), 18900, 12), ((1,4,64), 525, 9),
+    ((257,4,64), 1260, 9), ((1,272,64), 1260, 12),
+    ((1345,68,1104), 57600, 12),
+    ((1,4,16,64), 105, 12), ((257,4,16,64), 25200, 12),
+    ((1,4,272,64), 1575, 13), ((1,260,272,64), 4200, 12),
+    ((1,1540,272,64), 1512, 13),
+    ((1281,4,1040,64), 60480, 12), ((1,4,64,256), 21, 10),
+    ((1,4,16,64,256), 105, 13),
+    ((1,1028,16,64,256), 1260, 13),
+]
+covered = {0}
+for rep, size, lower in rows:
+    seed = key(list(rep))
+    assert tuple(basis(seed)) == rep
+    orbit = {seed}
+    queue = deque([seed])
+    while queue:
+        current = basis(queue.popleft())
+        for g in generators:
+            image = key([g[x] for x in current])
+            if image not in orbit:
+                orbit.add(image)
+                queue.append(image)
+    assert len(orbit) == size and covered.isdisjoint(orbit), rep
+    assert all(bounds[x] == lower for x in orbit), rep
+    covered.update(orbit)
+assert covered == set(bounds)
+counts = Counter(x & 15 for x in covered)
+for d in range(6):
+    numerator = denominator = 1
+    for i in range(d):
+        numerator *= 4**(6-i) - 1
+        denominator *= 4**(d-i) - 1
+    assert counts[d] * denominator == numerator
+
+left_targets = {
+    (4,64): (8,6), (1,68): (8,9), (385,68): (8,9),
+    (1,68,16): (11,12), (65,68,16): (11,9),
+    (257,68,16): (11,12), (321,68,16): (11,9),
+    (385,68,16): (11,12), (1025,68,16): (11,12),
+    (1,272,64): (11,12), (1345,68,1104): (11,12),
+}
+for rep, (target, expected) in left_targets.items():
+    assert v["modeB_233"](list(rep), target) == expected, rep
+
+for rep, _, _ in rows:
+    if len(rep) in (4, 5):
+        target = len(rep) + 2
+        assert v["modeB_223"](list(rep), target) == target + 1, rep
+
+hyperplanes = {
+    (1,4,272,64): {9: 1, 12: 84},
+    (1,1540,272,64): {12: 85},
+    (1,4,16,64,256): {10: 1, 12: 325, 13: 15},
+    (1,1028,16,64,256): {12: 330, 13: 11},
+}
+for rep, expected in hyperplanes.items():
+    d = len(rep)
+    distribution = Counter()
+    for form in range(1, 4**d):
+        if v["canon_gen"](form, d) != form:
+            continue
+        entries = [(form >> (2*i)) & 3 for i in range(d)]
+        pivot = entries.index(1)
+        kernel = [rep[i] ^ v["SCALE12"][entries[i]][rep[pivot]]
+                  for i in range(d) if i != pivot]
+        lower = bounds[key(kernel)]
+        distribution[lower] += 1
+        if lower < 12:
+            assert form == 16, rep
+    assert distribution == expected, rep
+print("29 orbits, 565722 subspaces, 20 rank tests")
+PY
+\end{verbatim}
+\endgroup
+
+\subsection{The five least eligible starting pairs}
+\label{app:pairs}
+
+In \nolinkurl{gf4_pts_meta.txt}, point \(0\) represents \(E_{00}+E_{11}\). The other rank-two points follow in increasing encoding order, followed by the rank-one points in increasing encoding order. Representatives have leading entry one. A \texttt{P} record gives a point index and its matrix encoding. A \texttt{Z} record gives a direction index and the three field digits of its representative. The directions appear in increasing encoding order.
+
+For each least unused pair \(\{0,p\}\), the pair enumeration applied the seven generators to both points, normalized the images, and took the closure on unordered pairs. The counts of pairs through \(0\) sum to \(1{,}364\). The capacity is \(14-L(E^\perp)\), where \(E\) is the span of the pair.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrr}
+Least \(p\)&Pair orbit size&Pairs containing \(0\)&Capacity\\
+\hline
+1    & \(9{,}450\)   & 15  & 1\\
+2    & \(12{,}600\)  & 20  & 2\\
+3    & \(7{,}560\)   & 12  & 1\\
+4    & \(7{,}560\)   & 12  & 1\\
+5    & \(604{,}800\) & 960 & 2\\
+64   & \(151{,}200\) & 240 & 2\\
+1260 & \(25{,}200\)  & 20  & 2\\
+1261 & \(6{,}300\)   & 5   & 1\\
+1265 & \(100{,}800\) & 80  & 2
+\end{tabular}
+\caption{Orbits of unordered pairs containing a rank-two point.}
+\label{tab:pairs}
+\end{table}
+
+The eligible rows contain \(1{,}320\) pairs through \(0\). Their five least representatives have second points \(2,5,64,1260,1265\). Transitivity implies that a lexicographically least profile containing a rank-two point begins at \(0\). Its starting pair is least in its orbit and has capacity at least two \cite[Appendix~A, Lemma~A.2]{WangProfiles}.
+
+\subsection{Local tests on the profile traces}
+\label{app:trace}
+
+The rank-one trace concerns selections from the \(105\) rank-one points. The trace for profiles with a rank-two point uses the list of \(1{,}365\) points and begins with pairs through point \(0\). The verifier uses the Python standard library. With Python~3.12, run
+\begin{verbatim}
+python3 -I verification/verify_tensor_rank_233_v1.py --all
+\end{verbatim}
+The expected summary includes the following fields.
+\begin{verbatim}
+rk15=1 orbits=29 subspaces=565722
+rk1_nodes=6806 rk2_nodes=10573 rk1_sol=0 rk2_sol=0
+\end{verbatim}
+The rank-one count excludes the empty root. The solution fields count explicit solution records.
+
+For symmetry records, the verifier tested invertibility of the two matrices and checked that their action on the selected points decreased the specified order. For capacity records it row-reduced the supplied basis of \(E\), computed \(E^\perp\), and compared occupancy with \(14-L(E^\perp)\). Candidate deletions checked membership in \(E\) and excess occupancy after addition. Column exclusions checked that more than five selected matrices annihilated the specified direction. The directions are the \(21\) records \nolinkurl{Z} in \nolinkurl{gf4_pts_meta.txt}. The verifier does not test these records itself. A direct reading of the file shows that they are nonzero, have leading coordinate one, and represent the \(21\) distinct points of the projective plane over \(\F\). Closing tests counted the available candidates and checked the accounted-for initial segment where a record specified a split.
+
+\subsection{Computations without an independent check}
+
+\paragraph{Exhaustive coverage of the traces.}
+The rank-one comparator sorts the block indices, obtained by dividing each position by five and rounding down. It breaks ties with the sorted positions. Its point order is the \texttt{ORDER} record, which can be read with
+\begin{verbatim}
+gzip -dc certificates/gf4_trace_rk1.txt.gz | sed -n '/^ORDER /p'
+\end{verbatim}
+An exhaustive exclusion requires a prefix argument for this comparator and the archived point order.
+
+Increasing encoding order illustrates why the choice of order matters. In that order, rank-one positions \(20\) and \(21\) have encodings \(61\) and \(64\). Their row lines are generated by \((1,\omega+1,\omega+1)\) and \((1,0,0)\), respectively. The pair \(\{E_{01},E_{10}\}\) occupies positions \((1,21)\), has capacity two, and has distinct row lines and distinct column lines. Both distinctness conditions are invariant under \(G\). Positions \(0\) through \(20\) share a column line, so a pair in this orbit needs a point in block \(4\) or later. Its least block list is \((0,4)\). A pair beginning at position \(0\) with that block list has its second point in positions \(20,\ldots,24\). Position \(20\) shares its column line, and positions \(21\) through \(24\) share its row line. Thus \((1,21)\) is least in the grouped order for this example, while interchanging the leftmost columns sends its singleton prefix \((1)\) to \((0)\). The archived order requires its own coverage argument \cite[Appendix~A, Lemma~A.2]{WangProfiles}.
+
+Exhaustive coverage also requires checking the exact rank-one root set and the valid disposition of every pair through point \(0\) in the other trace. Each successor needs a legal next candidate, a fresh identifier, and the correct candidate suffix. A tail split needs an index within that suffix and must account for the candidates preceding it. A short record needs the deficit for the entire remaining list. Every reachable selection of length fourteen must be detected, including a selection with an empty candidate list. The handled-candidate test is vacuous for such a list, and the solution counter reflects explicit records. The local replay leaves these coverage conditions, including the grouped symmetry argument, without an independent check. The rank equality in Section~\ref{sec:upper} uses Burichenko's lower bound.
+
+\paragraph{Search below prefixes of length three.}
+The supplementary search with symmetry pruning disabled from depth three gives \(1{,}566{,}470\) nodes, \(31.61\) seconds, and zero solutions. Replay of these figures requires the starting prefixes or their generator and the source and invocation for \nolinkurl{gf4_all1365_nosym.cpp}. Coverage through depth two is a condition on the starting prefixes.
+
+\paragraph{Capacity control at length fifteen.}
+The fifteen-product witness has minimum \(a(z)=8\). The supplementary enumeration gives \(15,87,227,235,56\) distinct proper nonzero spans in dimensions one through five, respectively, and zero capacity failures among the \(620\) spans at length fifteen, counting occupancy with multiplicity. The Python command checks the tensor coefficients. Replay of the span and occupancy counts requires the supplementary enumeration.
+
+\subsection{Sources on rank bounds and column restrictions}
+
+The sources read in November 2026 included the full texts of Burichenko's rank proof, the rectangular bounds of Yang and of Tsyganov et al., Wang's two finite-field papers, and Tomar's binary square multiplication paper. The scope of the comparison was the rank equality, orbit-based restrictions, and projection of active forms. Priority for the eight-product argument beyond these works remains undetermined \cite{Burichenko,Yang,TsyganovEtAl,WangBounds,WangProfiles,Tomar}.
+
+The attribution to D'Ambrosio follows Wang's Lemma~2.1 and \S4.2. A full-text comparison with D'Ambrosio's note and a termwise comparison of Table~\ref{tab:products} with Hopcroft and Kerr's original construction remain unchecked. Wang and Tomar give identifiers ending in \(21895175\) and \(21895176\), respectively, for D'Ambrosio's title. The relationship between the identifiers remains unverified \cite{DAmbrosio,WangProfiles,Tomar,HopcroftKerr}.
+
+\end{document}

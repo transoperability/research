@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=24mm}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Exact Algebraic Identities, Global CSTR-vs.-PFR Crossover, Pure-Rational Kinetic Inversion, and Steady-State Gain Sign Reversal in the Van de Vusse Reaction Network},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Van de Vusse network, sum-of-squares deficit, reactor selectivity, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Exact Algebraic Identities, Global CSTR-vs.-PFR Crossover, Pure-Rational Kinetic Inversion, and Steady-State Gain Sign Reversal in the Van de Vusse Reaction Network}}
+\author{Henry Chan Jung\thanks{ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}. Websites: \href{https://www.transoperability.com/}{www.transoperability.com} and \href{https://www.transoperability.org/}{www.transoperability.org}.}\\
+\small B2AGI $\cdot$ TRANSOPERABILITY}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25141135}{\nolinkurl{doi:10.5281/zenodo.25141135}}\end{center}
+
+
+\begin{abstract}
+Why can a backmixed continuous stirred-tank reactor (CSTR) outperform a plug-flow reactor (PFR) in the isothermal Van de Vusse reaction network ($A \to B \to C$ coupled with $2A \to D$), and when does that advantage reverse globally as conversion increases? We establish four exact algebraic and differential-comparison theorems for the ideal isothermal constant-density network across all positive rate ratios $\alpha = k_2/k_1 > 0$ and $\beta = 2k_3 C_{A0}/k_1 > 0$. First, parameterizing $\alpha = p^2$ and $1+\beta = q^2$ yields a closed-form sum-of-squares (SOS) CSTR yield deficit around the unique peak $u^* = p/(p+q)$ and an exact reciprocal-odds iso-yield pairing law $w_1 w_2 = (w^*)^2$. Second, integral CSTR selectivity $S_{\mathrm{CSTR}}$ bifurcates at $\alpha = \beta$: for $\alpha \ge \beta$ it stays strictly below $1/(1+\beta)$, whereas for $\beta > \alpha$ it attains an interior SOS maximum at $u_S^* = \sqrt{\alpha/\beta} > u^*$. Strengthening local low-conversion asymptotics via an integrating-factor comparison of the CSTR and PFR yield differential equations, we prove that $Y_{\mathrm{CSTR}} < Y_{\mathrm{PFR}}$ on the entire open conversion interval $(0,1)$ whenever $\beta \le \alpha$ (including the boundary $\beta = \alpha$), whereas for $\beta > \alpha$ the two yield curves intersect at a unique interior conversion $X_\times \in (1-\sqrt{\alpha/\beta}, 1)$. Third, a rational observable linearizes $(\alpha,\beta)$ for unconditional 2-point pure-rational kinetic inversion ($\Delta_{12} > 0$) and yields an exact 3-point ideal-mixing residual $E_3 = 0$. Fourth, we factor the steady-state input-output gain $\mathrm{d}Y_{\mathrm{CSTR}}/\mathrm{d}\theta$ to locate its exact sign reversal at $u^*$ and quantify exact rational gaps to pure-consecutive and pure-parallel ceilings. A 7-gate pure-rational Python verifier (\texttt{verify\_van\_de\_vusse\_cstr.py}) confirms all selected algebraic identities and AST constraints with zero floating-point operations.
+
+\medskip
+\noindent\textbf{Keywords:} B2AGI; Transoperability; Theory of Transoperability; ToT; Van de Vusse network; sum-of-squares deficit; reactor selectivity.
+\end{abstract}
+
+\section{Introduction and Model Scope}
+
+The Van de Vusse reaction network---comprising consecutive first-order steps $A \xrightarrow{k_1} B \xrightarrow{k_2} C$ coupled with parallel second-order dimerization $2A \xrightarrow{k_3} D$---is a canonical benchmark in chemical reaction engineering for reactor selection and process control \cite{denbigh1944,vandevusse1964,levenspiel1999,hillestad2004,thornhill2008}. Van de Vusse \cite{vandevusse1964} demonstrated that a backmixed CSTR can achieve higher intermediate yield than a PFR at low conversion when second-order dimerization dominates consecutive degradation, because dilution in a CSTR suppresses the quadratic $2A \to D$ pathway relative to the linear $A \to B$ step.
+
+In this work, we provide a unified pure-algebraic and global differential-comparison treatment of the ideal isothermal constant-density steady-state CSTR and PFR network. Let $C_{A0} > 0$ denote the pure-$A$ feed concentration ($C_{B0} = 0$), $\tau > 0$ the mean residence time, $u = C_A / C_{A0} \in (0,1)$ the unconverted reactant fraction, $X = 1 - u \in (0,1)$ the reactant conversion, and $Y = C_B / C_{A0}$ the intermediate yield. With dimensionless kinetic ratios $\alpha = k_2 / k_1 > 0$ and $\beta = 2 k_3 C_{A0} / k_1 > 0$ and first Damk\"ohler number $\theta = k_1 \tau > 0$, the steady-state CSTR material balances are:
+\begin{align}
+  \frac{1 - u}{\theta} &= u(1 + \beta u) \implies \theta(u) = \frac{1 - u}{u(1 + \beta u)}, \qquad \frac{\mathrm{d}\theta}{\mathrm{d}u} = -\frac{1 + \beta u(2 - u)}{u^2(1 + \beta u)^2} < 0, \label{eq:theta}\\
+  Y(1 + \alpha\theta) &= \theta u \implies Y_{\mathrm{CSTR}}(u) = \frac{u(1 - u)}{D(u)}, \qquad S_{\mathrm{CSTR}}(u) = \frac{Y_{\mathrm{CSTR}}(u)}{1 - u} = \frac{u}{D(u)}, \label{eq:ycstr}
+\end{align}
+where $D(u) := \alpha(1 - u) + u + \beta u^2 = \alpha + (1 - \alpha)u + \beta u^2 > 0$ on $u \in (0,1)$.
+
+\section{Main Theorems and Proofs}
+
+\begin{theorem}[Peak CSTR Yield, SOS Deficit, and Iso-Yield Reciprocal-Odds Pairing]
+\label{thm:a63_1}
+Parameterize $\alpha = p^2$ ($p > 0$) and $1 + \beta = q^2$ ($q > 1$, so $\beta = q^2 - 1 > 0$). Then:
+\begin{enumerate}
+  \item \textbf{Unique Global Maximum:} On $u \in (0,1)$, $Y_{\mathrm{CSTR}}(u)$ attains its unique global maximum at
+  \[
+    u^* = \frac{p}{p + q} = \frac{\sqrt{\alpha}}{\sqrt{\alpha} + \sqrt{1+\beta}}, \qquad X^* = \frac{q}{p+q}, \qquad \theta^* = \frac{p+q}{p(1+pq)},
+  \]
+  with exact peak yield $Y_{\mathrm{CSTR,max}} = \bigl(p^2 + 2pq + 1\bigr)^{-1} = \bigl(1 + \alpha + 2\sqrt{\alpha(1+\beta)}\bigr)^{-1}$.
+  \item \textbf{Exact SOS Yield Deficit:} For every $u \in (0,1)$,
+  \[
+    Y_{\mathrm{CSTR,max}} - Y_{\mathrm{CSTR}}(u) = \frac{\bigl((p + q)u - p\bigr)^2}{(p^2 + 2pq + 1)\, D(u)} \ge 0,
+  \]
+  with equality if and only if $u = u^*$.
+  \item \textbf{Iso-Yield Reciprocal-Odds Pairing:} In terms of the unconverted-to-converted odds ratio $w = u/(1-u) \in (0,\infty)$ (with $w^* = p/q$),
+  \[
+    \frac{1}{Y_{\mathrm{CSTR}}(u)} = (1 + p^2) + \frac{p^2}{w} + q^2 w.
+  \]
+  Two distinct states $u_1 \neq u_2 \in (0,1)$ produce $Y_{\mathrm{CSTR}}(u_1) = Y_{\mathrm{CSTR}}(u_2)$ if and only if $w_1 w_2 = \alpha/(1+\beta) = (w^*)^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding the numerator of $Y_{\mathrm{CSTR,max}} - Y_{\mathrm{CSTR}}(u)$ over $(p^2 + 2pq + 1)D(u) > 0$ gives
+\[
+  D(u) - (p^2 + 2pq + 1)(u - u^2) = (p^2 + 2pq + q^2)u^2 - 2p(p+q)u + p^2 = \bigl((p+q)u - p\bigr)^2 \ge 0,
+\]
+vanishing iff $u = u^*$. Substituting $u^*$ into \eqref{eq:theta} gives $1 + \beta u^* = q(1+pq)/(p+q)$ and $\theta^* = (p+q)/(p(1+pq))$. Dividing $D(u)$ by $u(1-u)$ and substituting $1/u = 1 + 1/w$, $1/(1-u) = 1 + w$, and $u/(1-u) = w$ yields $1/Y_{\mathrm{CSTR}}(u) = (1+p^2) + p^2/w + q^2 w$. Subtracting at $w_1 \neq w_2$ gives $(w_1 - w_2)\bigl(q^2 - p^2/(w_1 w_2)\bigr) = 0 \iff w_1 w_2 = p^2/q^2$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_van_de_vusse.pdf}
+  \caption{(a) CSTR yield $Y_{\mathrm{CSTR}}(X)$ for $\alpha = 1$, $\beta = 3$ ($p = 1$, $q = 2$), showing the exact peak $(X^*, Y_{\max}) = (2/3, 1/6)$ and an iso-yield reciprocal-odds pair ($w_1 w_2 = 1/4$ at $X_1 = 4/5$, $X_2 = 1/2$). (b) Global CSTR-vs.-PFR yield comparison: for $\beta > \alpha$ ($\alpha = 1/4, \beta = 9/16$) the curves cross at a unique interior conversion $X_\times \approx 0.46$, whereas for $\beta \le \alpha$ ($\alpha = \beta = 1$) $Y_{\mathrm{CSTR}}(X) < Y_{\mathrm{PFR}}(X)$ holds on all of $(0,1)$.}
+  \label{fig:1}
+\end{figure}
+
+\begin{theorem}[Integral Selectivity Bifurcation and Global CSTR-vs.-PFR Yield Crossover]
+\label{thm:a63_2}
+Let $\alpha, \beta > 0$ and $X = 1 - u \in (0,1)$.
+\begin{enumerate}
+  \item \textbf{Consecutive-Dominated Regime ($\alpha \ge \beta > 0$):} On $u \in (0,1)$, $S_{\mathrm{CSTR}}(u)$ is strictly bounded below its zero-conversion limit $S_0 = 1/(1+\beta)$ with exact rational deficit
+  \[
+    \frac{1}{1+\beta} - S_{\mathrm{CSTR}}(u) = \frac{(1 - u)(\alpha - \beta u)}{(1+\beta)\, D(u)} > 0.
+  \]
+  \item \textbf{Parallel-Dimerization-Dominated Regime ($0 < \alpha < \beta$):} With $\alpha = r^2$ and $\beta = s^2$ ($0 < r < s$), $S_{\mathrm{CSTR}}(u)$ attains a unique interior maximum at $u_S^* = r/s = \sqrt{\alpha/\beta} \in (0,1)$ with
+  \[
+    S_{\mathrm{CSTR,max}} = \frac{1}{1 - r^2 + 2rs} > \frac{1}{1+\beta}, \qquad S_{\mathrm{CSTR,max}} - S_{\mathrm{CSTR}}(u) = \frac{(su - r)^2}{(1 - r^2 + 2rs)\, D(u)} \ge 0,
+  \]
+  and the selectivity peak strictly precedes the yield peak in conversion: $0 < u^* < u_S^* < 1$ (i.e., $0 < X_S^* < X^* < 1$).
+  \item \textbf{Global CSTR-vs.-PFR Comparison and Unique Crossing:} Let $F(X) := Y_{\mathrm{CSTR}}(1-X)$ and let $P(X) := Y_{\mathrm{PFR}}(1-X)$ solve the isothermal PFR balance $P'(X) = \frac{u - \alpha P}{u(1+\beta u)}$ with $P(0) = 0$. Define $W(X) := F(X) - P(X)$.
+  \begin{itemize}
+    \item If $\beta \le \alpha$, then $W(X) < 0$ ($Y_{\mathrm{CSTR}} < Y_{\mathrm{PFR}}$) on the entire open interval $X \in (0,1)$.
+    \item If $\beta > \alpha$, then there exists a unique crossing conversion $X_\times \in \bigl(1 - \sqrt{\alpha/\beta},\, 1\bigr)$ such that $W(X) > 0$ on $(0, X_\times)$, $W(X_\times) = 0$, and $W(X) < 0$ on $(X_\times, 1)$.
+  \end{itemize}
+  Locally as $X \to 0^+$, $W(X) = \frac{\beta - \alpha}{2(1+\beta)^2} X^2 + O(X^3)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~1, $D(u) - (1+\beta)u = (1-u)(\alpha - \beta u) > 0$ for $\alpha \ge \beta > 0$ and $u \in (0,1)$. For Part~2, $D(u) - (1 - r^2 + 2rs)u = (su - r)^2 \ge 0$, with $1 - r^2 + 2rs = 1 + r(2s-r) > 1$ and $(1+s^2) - (1-r^2+2rs) = (s-r)^2 > 0$. Comparing $u^*$ and $u_S^*$, $1/u^* - 1/u_S^* = 1 + (\sqrt{1+\beta} - \sqrt{\beta})/\sqrt{\alpha} > 1$, so $u^* < u_S^* < 1$.
+
+For Part~3, write $C(X) := S_{\mathrm{CSTR}}(1-X) = u/D$ and $F(X) = X C(X)$, where $u = 1 - X$. Direct algebra gives
+\[
+  \frac{u - \alpha F}{u(1+\beta u)} = \frac{u(D - \alpha X)}{u(1+\beta u)D} = \frac{u(u + \beta u^2)}{u(1+\beta u)D} = \frac{u}{D} = C(X), \qquad C'(X) = \frac{\beta u^2 - \alpha}{D^2}.
+\]
+Since $F'(X) = C(X) + X C'(X)$, subtracting $P'(X) = (u - \alpha P)/[u(1+\beta u)]$ yields the exact linear differential equation
+\[
+  W'(X) + \frac{\alpha}{u(1+\beta u)}\, W(X) = X C'(X), \qquad W(0) = 0.
+\]
+Multiplying by the strictly positive integrating factor $I(X) = \exp\!\bigl(\int_0^X \frac{\alpha\,\mathrm{d}s}{(1-s)(1+\beta(1-s))}\bigr) > 0$ gives $(I W)'(X) = I(X) X C'(X)$ with $(I W)(0) = 0$.
+\begin{itemize}
+  \item When $\beta \le \alpha$, $\beta u^2 - \alpha < \beta - \alpha \le 0$ for every $u \in (0,1)$, so $C'(X) < 0$ on $(0,1)$. Hence $(I W)' < 0$ on $(0,1)$, implying $W(X) < 0$ on all of $(0,1)$ (including the boundary $\beta = \alpha$).
+  \item When $\beta > \alpha$, $C'(X) > 0$ for $X \in (0, X_c)$ and $C'(X) < 0$ for $X \in (X_c, 1)$, where $X_c := 1 - \sqrt{\alpha/\beta} \in (0,1)$. Thus $I(X)W(X)$ increases strictly from $0$ on $(0, X_c]$ (so $W > 0$ on $(0, X_c]$) and decreases strictly on $[X_c, 1)$. Suppose for contradiction that $W(X) \ge 0$ on all of $(0,1)$. Then $P(X) \le F(X)$ implies $P'(X) = \frac{u - \alpha P}{u(1+\beta u)} \ge \frac{u - \alpha F}{u(1+\beta u)} = C(X) > 0$ on $(0,1)$, so $P(X)$ is strictly increasing and satisfies $P(X) \ge \int_0^{X_c} C(s)\,\mathrm{d}s > 0$ for all $X \ge X_c$, contradicting $F(X) \to 0$ as $X \to 1^-$. By continuity and strict monotonicity of $I(X)W(X)$ on $[X_c, 1)$, $W(X)$ vanishes at a unique $X_\times \in (X_c, 1)$, with $W > 0$ on $(0, X_\times)$ and $W < 0$ on $(X_\times, 1)$.
+\end{itemize}
+Expanding $C(X) = 1/(1+\beta) + \frac{\beta-\alpha}{(1+\beta)^2} X + O(X^2)$ and $P'(0) = 1/(1+\beta)$, $P''(0) = \frac{\beta-\alpha}{(1+\beta)^2}$ yields $W(X) = \frac{\beta-\alpha}{2(1+\beta)^2} X^2 + O(X^3)$.
+\end{proof}
+
+\begin{theorem}[2-Point Pure-Rational Kinetic Inversion and 3-Point Residual]
+\label{thm:a63_3}
+Define the rational CSTR observable $R(u) := u(1-u)/Y_{\mathrm{CSTR}}(u) - u = \alpha(1-u) + \beta u^2$. For any two distinct states $(u_1, Y_1, \tau_1)$ and $(u_2, Y_2, \tau_2)$ with $0 < u_1 < u_2 < 1$:
+\begin{enumerate}
+  \item \textbf{Unconditional Non-Singularity:} $\Delta_{12} := (1-u_1)u_2^2 - (1-u_2)u_1^2 = (u_2 - u_1)\bigl(1 - (1-u_1)(1-u_2)\bigr) > 0$.
+  \item \textbf{Pure-Rational Recovery:} $\alpha = (u_2^2 R_1 - u_1^2 R_2)/\Delta_{12}$, $\beta = \bigl((1-u_1)R_2 - (1-u_2)R_1\bigr)/\Delta_{12}$, $k_1 = (1-u_1)/(\tau_1 u_1(1+\beta u_1))$, $k_2 = \alpha k_1$, and $k_3 = \beta k_1 / (2 C_{A0})$.
+  \item \textbf{3-Point Consistency Diagnostic:} Any third point $(u_3, Y_3)$ satisfies $E_3 := R_3 - \bigl(\alpha(1-u_3) + \beta u_3^2\bigr) = 0$ identically under ideal isothermal CSTR operation.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $u(1-u)/Y_{\mathrm{CSTR}}(u) = D(u)$, subtracting $u$ gives $R(u) = \alpha(1-u) + \beta u^2$. For $0 < u_1 < u_2 < 1$, both $(1-u_1)$ and $(1-u_2)$ lie in $(0,1)$, so $\Delta_{12} > 0$ unconditionally. Cramer's rule and \eqref{eq:theta} yield $(\alpha, \beta, k_1, k_2, k_3)$.
+\end{proof}
+
+\begin{theorem}[Steady-State Gain Sign Reversal and Pure-Pathway Ceiling Gaps]
+\label{thm:a63_4}
+With $\alpha = p^2$ ($p > 0$) and $1 + \beta = q^2$ ($q > 1$):
+\begin{enumerate}
+  \item \textbf{Steady-State Gain Sign Reversal:} The steady-state input-output sensitivity factors rationally as
+  \[
+    \frac{\mathrm{d}Y_{\mathrm{CSTR}}}{\mathrm{d}\theta} = \frac{u^2 (1+\beta u)^2 \bigl((p+q)u - p\bigr)\bigl(p(1-u) + qu\bigr)}{D(u)^2 \bigl(1 + \beta u(2-u)\bigr)}.
+  \]
+  Hence $\mathrm{d}Y_{\mathrm{CSTR}}/\mathrm{d}\theta > 0$ on $(u^*,1)$ ($\theta < \theta^*$), vanishes at $u = u^*$ ($\theta = \theta^*$), and reverses sign to $\mathrm{d}Y_{\mathrm{CSTR}}/\mathrm{d}\theta < 0$ on $(0, u^*)$ ($\theta > \theta^*$).
+  \item \textbf{Pure-Pathway Ceiling Gaps:} Defining $Y_{\mathrm{cons}}(u) = \frac{u(1-u)}{\alpha+(1-\alpha)u}$ ($\beta = 0$) and $Y_{\mathrm{par}}(u) = \frac{1-u}{1+\beta u}$ ($\alpha = 0$),
+  \[
+    Y_{\mathrm{cons}}(u) - Y_{\mathrm{CSTR}}(u) = \frac{\beta u^3 (1-u)}{(\alpha + (1-\alpha)u) D(u)} > 0, \quad Y_{\mathrm{par}}(u) - Y_{\mathrm{CSTR}}(u) = \frac{\alpha (1-u)^2}{(1 + \beta u) D(u)} > 0,
+  \]
+  with crossover
+  \[
+    Y_{\mathrm{cons}}(u) - Y_{\mathrm{par}}(u) = \frac{(1-u)(\beta u^2 - \alpha(1-u))}{(\alpha+(1-\alpha)u)(1+\beta u)}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Differentiating \eqref{eq:ycstr} gives $\mathrm{d}Y_{\mathrm{CSTR}}/\mathrm{d}u = -\bigl((p+q)u - p\bigr)\bigl(p(1-u) + qu\bigr)/D(u)^2$. Dividing by $\mathrm{d}\theta/\mathrm{d}u$ from \eqref{eq:theta} cancels the minus sign and yields the stated factorization; since $p(1-u)+qu > 0$ and $1+\beta u(2-u) > 0$ on $(0,1)$, the sign is governed solely by $(p+q)u - p$. Part~2 follows by direct subtraction over common denominators.
+\end{proof}
+
+\begin{remark}[Static Gain Reversal vs.\ Dynamic Transfer-Function Zeros]
+While steady-state gain sign reversal at $u^*$ is a hallmark of input-multiplicity regimes in the Van de Vusse CSTR, the sign flip of $\mathrm{d}Y_{\mathrm{CSTR}}/\mathrm{d}\theta$ alone does not establish a right-half-plane zero of the dynamic transfer function. Characterizing dynamic non-minimum-phase behavior (inverse response) requires linearizing the full time-dependent ODE system around the operating point.
+\end{remark}
+
+\section{Model Boundary, Verification, and Reproduction}
+
+Theorems~\ref{thm:a63_1}--\ref{thm:a63_4} hold unconditionally within the ideal isothermal constant-density mass-action model. Real reactors with non-ideal mixing, thermal excursions, or catalyst decay deviate from ideal CSTR behavior and can be diagnosed via $E_3 \neq 0$ in Theorem~\ref{thm:a63_3}.
+
+All selected rational identities, ODE differential checks, kinetic inversion tests, and a five-condition AST audit (verifying zero \texttt{float}, zero \texttt{assert}, zero \texttt{ast.Div}, and zero \texttt{eval}/\texttt{exec}) are implemented in \texttt{verify\_van\_de\_vusse\_cstr.py}. From the unpacked archive root, run:
+\begin{verbatim}
+python3 -I -B verify_van_de_vusse_cstr.py
+python3 -I -B -O verify_van_de_vusse_cstr.py
+sha256sum -c SHA256SUMS
+\end{verbatim}
+Both Python modes output identical gate summaries (\texttt{7 of 7 gates passed}).
+
+\medskip
+\noindent\textbf{Use of AI Tools.} AI assistance was used for manuscript drafting, LaTeX typesetting, figure generation, and authoring the pure-rational Python verification script. All mathematical derivations, theorem statements, and executed verification outputs were reviewed for consistency, while local execution of \texttt{verify\_van\_de\_vusse\_cstr.py} covers selected rational test instances and AST hygiene rather than an automated proof assistant. The author assumes full responsibility for the final content.
+
+\par\smallskip\noindent\textbf{Acknowledgments.} We are grateful to Van de Vusse for the reactor comparison that motivates this analysis.
+
+\begin{thebibliography}{9}
+\bibitem{denbigh1944} K.~G. Denbigh, ``Velocity and yield in continuous reaction systems,'' \emph{Trans. Faraday Soc.} \textbf{40}, 352--373 (1944).
+\bibitem{vandevusse1964} J.~G. van de Vusse, ``Plug-flow type reactor versus tank reactor,'' \emph{Chem. Eng. Sci.} \textbf{19}(12), 994--996 (1964), doi:10.1016/0009-2509(64)85109-5.
+\bibitem{levenspiel1999} O. Levenspiel, \emph{Chemical Reaction Engineering}, 3rd ed., Ch.~6 (Wiley, 1999).
+\bibitem{hillestad2004} M. Hillestad, ``A systematic generation of reactor designs I: Isothermal conditions,'' \emph{Comput. Chem. Eng.} \textbf{28}(12), 2717--2726 (2004).
+\bibitem{thornhill2008} N.~F. Thornhill, S.~C. Patwardhan, and S.~L. Shah, ``A continuous stirred tank heater simulation model with applications,'' \emph{J. Process Control} \textbf{18}(3), 347--360 (2008).
+\end{thebibliography}
+
+\end{document}

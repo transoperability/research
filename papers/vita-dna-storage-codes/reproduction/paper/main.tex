@@ -1,0 +1,307 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\word}[1]{\mathtt{#1}}
+\newcommand{\del}[2]{#1^{\setminus #2}}
+\newcommand{\ds}{B_{1,1}^{\mathrm{D,S}}}
+\newcommand{\hs}{d_{\mathrm H}}
+\newcommand{\ls}{d_{\mathrm L}}
+
+\title{Three wildcard lines in single-deletion single-substitution ball intersections}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={sequence reconstruction, deletion, substitution, Hamming balls, B2AGI, Transoperability}}
+\date{Version 1.0.1, 1 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24976847}{\nolinkurl{doi:10.5281/zenodo.24976847}}\end{center}
+
+\begin{abstract}
+For the single-deletion single-substitution ball intersections in Remark~7 of Song, Cai, and Quek~\cite{scq2}, pairs of deletion outputs at Hamming distance one contribute at most $3q-1$ common reads over an alphabet of size $q\ge2$. The inputs have length at least four, Hamming distance at least three, and disjoint single-deletion sets. Endpoint comparisons between the two deletion orders reduce the Remark~7 bound from $4q+32$ to $3q+31$. Two explicit cores give $3q+9$ common reads, and common padding gives at least that many at every length from eight for $q\ge3$ and from ten for $q=2$. The Lean~4 kernel checks the endpoint implications, the bound arithmetic, and the ternary and binary core counts. The journal abstract of Song, Cai, and Quek gives the stronger upper bound $3q+11$ for the whole intersection~\cite{scqj}. Whether $3q+9$ is the sharp length-independent upper bound remains open.
+\end{abstract}
+
+\section{Common reads under two distance constraints}
+
+In DNA data storage the same stored word comes back as many reads, each possibly damaged, and the decoder must name the word from the distinct reads it sees. Song, Cai, and Quek place this in the sequence reconstruction problem that goes back to Levenshtein, where a word passes through many identical noisy channels, and note that DNA storage has drawn more attention to it in recent years~\cite[Section~I]{scq2}. In the January 2025 revision of their preprint they study a channel in which a read is obtained by deleting one symbol and changing at most one surviving symbol~\cite{scq2}. If two input words share $m$ reads, then $m+1$ distinct reads rule out at least one of those inputs, so the number of reads a decoder needs is governed by the largest number two admissible inputs can share. For example, \(\word{0001}\) and \(\word{1010}\) share the read \(\word{000}\). Delete the final bit of \(\word{0001}\), or delete the initial bit of \(\word{1010}\) and change the middle bit of the surviving word.
+
+For alphabet size \(q\ge2\) and word length \(n\), Theorem~1 of the preprint gives the upper bound \(2qn-3q-2-\delta_{q,2}\) for inputs at Hamming distance at least two when
+\[
+n\ge \max\left\{\frac{q+23}{2},\frac{5q+19}{q-1}\right\}.
+\]
+Here \(\delta_{q,2}\) equals one for \(q=2\) and zero otherwise. A pair at Hamming distance two attains the bound. Remark~7 imposes Hamming distance at least three and disjoint single-deletion sets. It gives the length-independent bound \(4q+32\), which is \(48\) for a four-symbol alphabet, and Song, Cai, and Quek ask for the sharp length-independent bound in Remark~7 and Section~V. The journal abstract gives \(3q+11\) under the two distance constraints and states that the gap to the sharp bound is at most two~\cite{scqj}.
+
+This note sharpens the part of the Remark~7 bound that grows with \(q\). Common reads that come from two deletion outputs at Hamming distance one lie on at most three wildcard lines, sets of \(q\) words that agree everywhere except at one free coordinate, and when there are three, two of them meet, so these reads number at most \(3q-1\) (Theorem~\ref{thm:lines}). This lowers the Remark~7 bound from \(4q+32\) to \(3q+31\). In the other direction, a core pair of length eight over three symbols and a binary core pair of length ten have exactly \(3q+9\) common reads over \(q\) symbols, for \(q\ge3\) and \(q=2\) respectively, and common padding keeps at least that many at every greater length (Theorem~\ref{thm:construction}). Whether \(3q+9\) is the sharp length-independent bound remains open.
+
+The refinement comes from counting distance-one deletion outputs jointly over the two deletion orders. Within Sections~I--V of the 19 January revision, we find the separate candidate lists in Claims~1.1--1.3 and their right-order counterparts, but no joint \(3q-1\) bound or occurrence of the two core pairs exhibited below~\cite{scq2}. The journal abstract supplies a bound on the full intersection and leaves the contribution from distance-one outputs and the attaining pairs unspecified~\cite{scqj}. Section~\ref{sec:reads} fixes notation, Section~\ref{sec:lines} proves the three-line bound, Section~\ref{sec:cores} gives the two cores, Section~\ref{sec:maxima} lists exhaustive maxima at short lengths, and Section~\ref{sec:open} states what remains for the distance-two reads. Appendix~\ref{sec:checks} records the scope of the source comparison and the replay of the endpoint and core checks.
+
+\section{Reads from deletion-output pairs}\label{sec:reads}
+
+Let \(\Sigma_q=\{0,\ldots,q-1\}\) and let \(x,x'\in\Sigma_q^n\), where \(q\ge2\) and \(n\ge4\) are integers. The Hamming distance \(\hs(x,x')\) counts the coordinates where the words differ. The Levenshtein distance \(\ls(x,x')\), in the equal-length convention of Song, Cai, and Quek, is \(n\) minus the length of a longest common subsequence~\cite[Section~II]{scq2}. Write \(\del{x}{j}\) for the word obtained by deleting coordinate \(j\) of \(x\), with coordinates numbered from one. Thus \(\ls(x,x')\ge2\) is equivalent to disjoint single-deletion sets. We call \((x,x')\) admissible if \(\hs(x,x')\ge3\) and \(\ls(x,x')\ge2\).
+
+Following Song, Cai, and Quek, write \(\ds(x)\) for the set of reads from \(x\), and \(\ds(x,x')=\ds(x)\cap\ds(x')\) for the common reads~\cite[Section~II]{scq2}. For \(\ell\in\{1,2\}\), let \(\Omega_\ell\) consist of the words within Hamming distance one of both members of some deletion-output pair \((\del{x}{j},\del{x'}{j'})\) at Hamming distance \(\ell\). Let \(\Omega_\ell^L\) and \(\Omega_\ell^R\) be the contributions from \(j\le j'\) and \(j\ge j'\), respectively~\cite[Section~III, Definition~1 and the ensuing union identities]{scq2}.
+
+At distance one, the common reads form a \emph{wildcard line}: they agree with both deletion outputs at every fixed coordinate, and the single differing coordinate ranges over all \(q\) symbols. At distance two, there are two common reads, each taking one of the differing coordinates from each output. Greater distances give no common reads~\cite[Remark~1]{scq2}. For an admissible pair there are no identical deletion outputs, so
+\[
+\ds(x,x')=\Omega_1\cup\Omega_2,\qquad
+\Omega_\ell=\Omega_\ell^L\cup\Omega_\ell^R
+\quad(\ell\in\{1,2\}).
+\]
+Let \(M_q(n)\) denote the maximum of \(|\ds(x,x')|\) over admissible pairs in \(\Sigma_q^n\).
+
+\section{At most three wildcard lines}\label{sec:lines}
+
+The wildcard lines account for the part of the upper bound that grows with \(q\). If both deletion orders give two candidate lines, an endpoint comparison forces the candidates in at least one order to coincide. For the binary pair \(\word{0001},\word{1010}\), the lines are \(\word{*00}\), \(\word{*01}\), and \(\word{0*0}\), where \(\word{*}\) marks the free coordinate. The lines \(\word{*00}\) and \(\word{0*0}\) meet at \(\word{000}\), so the union has five words. The distance-two outputs \(\word{001}\) and \(\word{010}\) supply the sixth read, \(\word{011}\). The two remaining binary words of length three, \(\word{110}\) and \(\word{111}\), are at distance at least two from both deletion outputs of \(\word{0001}\).
+
+\begin{theorem}\label{thm:lines}
+For every admissible pair, \(\Omega_1\) is a union of at most three distinct wildcard lines. If there are three, two meet. Consequently
+\[
+|\Omega_1|\le3q-1,\qquad |\ds(x,x')|\le3q+31.
+\]
+\end{theorem}
+
+\begin{proof}
+We use the candidate deletion pairs from Claims~1.1--1.3 and their right-order counterparts, compare the candidate lines at the two ends of the disagreement interval, and then apply Lemma~4(2) of Song, Cai, and Quek to the distance-two contribution~\cite{scq2}.
+
+Let \(i_1<\cdots<i_d\) be the disagreement positions, where \(d=\hs(x,x')\), and write \([a,b]\) for the integer interval from \(a\) to \(b\). Put
+\[
+I=[i_1+1,i_d],\quad
+T^L=\{i\in[2,n]:x_i\ne x'_{i-1}\},\quad
+T^R=\{i\in[2,n]:x_{i-1}\ne x'_i\}.
+\]
+Both \(T^L\cap I\) and \(T^R\cap I\) are nonempty by Claims~\(0\) and \(0'\) of Song, Cai, and Quek~\cite[Section~III-A]{scq2}.
+
+In the left order, Claim~1.1 can contribute a pair only if \(T^L\cap I\) lies in \([i_1+1,i_2]\), and Claim~1.3 can contribute a pair only if it lies in \([i_{d-1}+1,i_d]\). The two intervals are disjoint because \(d\ge3\). Each claim supplies at most one pair under these hypotheses. If two claims supply pairs, one is therefore Claim~1.2, which requires \(T^L\cap I=\{t_L\}\) and gives the central pair \((\del{x}{i_1},\del{x'}{i_d})\). The location of \(t_L\) determines the other pair~\cite[Section~III-B]{scq2}.
+\[
+\begin{array}{c@{\qquad}c}
+\text{Location of }t_L & \text{Other deletion-output pair}\\[2pt]
+[i_1+1,i_2] & (\del{x}{i_2},\del{x'}{i_d})\\
+{}[i_{d-1}+1,i_d] & (\del{x}{i_1},\del{x'}{i_{d-1}})
+\end{array}
+\]
+For the right order, exchange the words and use \(T^R\cap I=\{t_R\}\) when two claims supply pairs. In each row the two candidate lines contain the deletion output shared by the two pairs.
+
+If \(t_L=i_1+1\) in the left-end row, the central pair compares \(x_{i_1+1}\) with \(x'_{i_1}\) at output coordinate \(i_1\). The other pair compares \(x_{i_1}\) with \(x'_{i_1}\) there because \(i_2>i_1\) and \(i_d>i_1\). Both comparisons are mismatches. The two pairs are at distance one and share \(\del{x'}{i_d}\), so their lines have the same free coordinate and the same fixed symbols. Exchanging the words gives the right-order version. Reversing both words gives the right-end version, with free output coordinate \(i_d-1\) in the original words.
+
+Suppose both orders supply two candidates and both shifted mismatches lie in \([i_1+1,i_2]\). If \(i_2=i_1+1\), then \(t_L=t_R=i_1+1\). If \(i_2>i_1+1\), then \(x_{i_1+1}=x'_{i_1+1}\). Agreement in both shifted comparisons at \(i_1+1\) would give
+\[
+x_{i_1}=x'_{i_1+1}=x_{i_1+1}=x'_{i_1},
+\]
+contradicting the disagreement at \(i_1\). Thus at least one of \(t_L,t_R\) equals \(i_1+1\), and the two lines in that order coincide. Reversal handles the case in which both shifted mismatches lie in \([i_{d-1}+1,i_d]\).
+
+If \(t_L\) lies in \([i_1+1,i_2]\) and \(t_R\) lies in \([i_{d-1}+1,i_d]\), the right shifted comparison agrees at \(i_1+1\). When \(i_2>i_1+1\), this gives
+\[
+x_{i_1+1}=x'_{i_1+1}=x_{i_1}\ne x'_{i_1},
+\]
+so \(t_L=i_1+1\). When \(i_2=i_1+1\), the left-end interval already forces \(t_L=i_1+1\). Reversing both words gives \(t_R=i_d\). The two candidates coincide within each order. Exchanging the words covers the other assignment of opposite ends to the orders.
+
+There are therefore at most three distinct lines. If there are three, one order supplies two distinct lines that contain a common deletion output, so the union has at most \(3q-1\) words. With at most two lines, \(2q\le3q-1\). Since both shifted mismatch sets meet \(I\), Lemma~4(2) of Song, Cai, and Quek gives at most eight distinct distance-two deletion pairs per order~\cite[Section~IV]{scq2}. Each supplies two reads, so
+\[
+|\ds(x,x')|\le|\Omega_1|+|\Omega_2|\le3q+31<4q+32.
+\]
+\end{proof}
+
+\section{Two cores yielding \texorpdfstring{$3q+9$}{3q+9} common reads}\label{sec:cores}
+
+The length-eight ternary core gives \(18\) common reads, eight of them on three wildcard lines. A fourth alphabet symbol supplies one more read on each line, bringing the count to \(21\). Common padding embeds the core reads into longer intersections. For a binary alphabet the length-ten core supplies \(15\) reads by the same embedding.
+
+\begin{theorem}\label{thm:construction}
+For \(q\ge3\), take \((a,b)=(\word{21010220},\word{20101210})\). For \(q=2\), take \((a,b)=(\word{0001010101},\word{0101101001})\). In each case the core pair has exactly \(3q+9\) common reads over \(\Sigma_q\). For any words \(u,v\) over \(\Sigma_q\), the pair \((uav,ubv)\) is admissible and has at least \(3q+9\) common reads. Thus
+\[
+M_q(n)\ge3q+9 \quad(q\ge3,\ n\ge8),
+\qquad M_2(n)\ge15 \quad(n\ge10).
+\]
+\end{theorem}
+
+\begin{proof}
+The Lean~4 kernel checks the counts \(18\) and \(15\) for the unpadded cores over \(\Sigma_3\) and \(\Sigma_2\), respectively. The explicit pairs have Hamming distance five and disjoint single-deletion sets, as checked by the Python verifier in Appendix~\ref{sec:checks}. These distance conditions persist in every larger alphabet containing the core symbols.
+
+For the ternary core, the following deletion positions in \(a\) and \(b\) give three distinct lines. Theorem~\ref{thm:lines} bounds their number by three over every alphabet containing \(\Sigma_3\).
+\[
+\begin{array}{c@{\qquad}c}
+\text{Deletion positions} & \text{Wildcard pattern}\\
+\hline
+(2,7) & \word{2010*20}\\
+(2,5) & \word{20102*0}\\
+(5,2) & \word{21012*0}
+\end{array}
+\]
+The first two lines meet at \(\word{2010220}\), and the third is disjoint from both. Their union has size \(3q-1\). A common read containing a symbol outside \(\Sigma_3\) uses the substitution at that coordinate on both deletion outputs. The outputs agree everywhere else and are distinct by single-deletion disjointness. Hence the read lies on a wildcard line. Conversely, any extra symbol can fill the free coordinate of each of the three lines. The resulting reads are distinct because the symbol appears exactly once and the patterns are distinct. The count is \(18+3(q-3)=3q+9\).
+
+Common padding translates the five disagreement positions. The shifted comparisons from just after the earliest disagreement through the last disagreement are those of the core. Both shifted mismatch sets still meet that interval, so Claims~\(0\) and \(0'\) of Song, Cai, and Quek exclude a common single-deletion output~\cite[Section~III-A]{scq2}. The map \(r\mapsto urv\) is an injection from the common core reads into the common reads of \((uav,ubv)\).
+\end{proof}
+
+For the binary core the three patterns \(\word{0*0110101}\), \(\word{00*101001}\), and \(\word{0*0101001}\) cover five reads. Thus both cores attain the wildcard bound and have ten common reads outside the wildcard lines. For \(q=4\), the padded construction gives at least \(21\) common reads for every \(n\ge8\). Theorem~\ref{thm:lines} gives \(M_4(n)\le43\) for \(n\ge4\), compared with \(48\) in Remark~7.
+
+\section{Maxima at short lengths and counts with fixed padding}\label{sec:maxima}
+
+The verifier enumerates admissible pairs up to simultaneous alphabet relabeling. The binary maximum rises from \(13\) at length eight to \(15\) at length ten. The ternary maximum reaches \(18\) at length seven, one coordinate shorter than the ternary core in Theorem~\ref{thm:construction}. At \(q=4\), the maximum at length six is \(18\).
+
+\begin{proposition}\label{prop:maxima}
+For the fourteen alphabet-size and length combinations with numerical entries in Table~\ref{tab:maxima}, the entries are the values of \(M_q(n)\). The Python verifier computes and asserts each entry by exhaustive enumeration.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{c|rrrrrrr}
+ & \multicolumn{7}{c}{Length \(n\)}\\
+\(q\) & 4 & 5 & 6 & 7 & 8 & 9 & 10\\ \hline
+2 & 6 & 9 & 10 & 12 & 13 & 14 & 15\\
+3 & 10 & 13 & 16 & 18 & \textendash & \textendash & \textendash\\
+4 & 13 & 16 & 18 & \textendash & \textendash & \textendash & \textendash
+\end{tabular}
+\caption{Maxima from exhaustive enumeration. Dashes mark lengths outside the stated ranges.}
+\label{tab:maxima}
+\end{table}
+
+The same verifier checks exact counts for the two displayed cores with a prefix of \(p\) zeros and a suffix of \(p\) ones. For \(q=2\) and \(p\in\{0,1,3\}\), the count is \(15\) at each padding. For each \(q\in\{3,4,5,6,7,8\}\) and \(p\in\{0,1,2,4\}\), the count is \(3q+9\), giving \(18,21,24,27,30,33\) in order of increasing \(q\). These checks concern the specified padded pairs.
+
+\section{The remaining distance-two reads}\label{sec:open}
+
+The question is whether \(M_q(n)\le3q+9\) for all \(q\ge2\) and \(n\ge4\). This would give equality throughout the length ranges in Theorem~\ref{thm:construction}. For a given admissible pair the required inequality is
+\[
+|\Omega_2\setminus\Omega_1|\le3q+9-|\Omega_1|.
+\]
+The right side is ten when the wildcard bound is attained and is larger when the wildcard contribution is smaller. Whether the sufficient estimate \(|\Omega_2\setminus\Omega_1|\le10\) holds uniformly remains open. The distance-two bound used here counts the two deletion orders separately. The pair-dependent inequality calls for a count that accounts for common reads from both orders and reads already covered by wildcard lines.
+
+\begin{thebibliography}{9}
+
+\bibitem{scq2}
+W.~Song, K.~Cai, and T.~Q.~S.~Quek.
+\emph{Sequence Reconstruction for Single-Deletion Single-Substitution Channel}.
+\href{https://arxiv.org/abs/2501.03833v2}{arXiv:2501.03833v2},
+19 January 2025.
+
+\bibitem{scq4}
+W.~Song, K.~Cai, and T.~Q.~S.~Quek.
+\emph{Sequence Reconstruction for the Single-Deletion Single-Substitution Channel}.
+\href{https://arxiv.org/abs/2501.03833v4}{arXiv:2501.03833v4},
+13 February 2025.
+
+\bibitem{scqj}
+W.~Song, K.~Cai, and T.~Q.~S.~Quek.
+\emph{Sequence Reconstruction for the Single-Deletion Single-Substitution Channel}.
+IEEE Journal on Selected Areas in Information Theory \textbf{6} (2025), 232--247.
+\href{https://doi.org/10.1109/JSAIT.2025.3597013}{DOI 10.1109/JSAIT.2025.3597013}.
+\href{https://repository.sutd.edu.sg/esploro/outputs/journalArticle/Sequence-Reconstruction-for-the-Single-Deletion-Single-Substitution/9911063609846}{Journal abstract}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:checks}
+
+\subsection{Endpoint implications and core cardinalities}
+
+The Lean~4 kernel checked the following declarations in \nolinkurl{proof_files/DnaStorageDS11.lean}, which imports only Lean's initialization library. The declarations had no \nolinkurl{sorryAx} dependency.
+
+\begin{itemize}
+\item For Theorem~\ref{thm:lines}, \nolinkurl{l1_r1_collapse}, \nolinkurl{l2_r2_collapse}, and \nolinkurl{l1_r2_left_forced} checked the endpoint implications. The declaration \nolinkurl{omega1_and_improved_remark7_bound} checked the bound arithmetic, including \(3q+31<4q+32\) for \(q\ge2\). The use of Claims~1.1--1.3 and their right-order counterparts, the count of the resulting lines, and the application of Lemma~4(2) are mathematical steps in the proof.
+\item For Theorem~\ref{thm:construction}, \nolinkurl{q3_n8_extremal_witness_exact} and \nolinkurl{q2_n10_extremal_witness_exact} checked the unpadded counts \(18\) and \(15\) by \texttt{decide}. The declaration \nolinkurl{universal_3q_plus_9_lower_formula} checked \(18+3(q-3)=3q+9\) for \(q\ge3\). The three-line count, the extension to larger alphabets, the preservation of admissibility under padding, and the padding injection are established in the mathematical proof.
+\end{itemize}
+
+The types of the core-count declarations identify the read-set definitions in the Lean source. The proof correspondence in \nolinkurl{verification/mapping_dna_storage.md} maps the declarations to their proof steps and gives the two exact counts. Correspondence of the Lean read-set definitions with the mathematical ball definition requires inspection of those definitions.
+
+\subsection{Exhaustive enumeration and padding tests}
+
+The verifier generated every single-deletion output and every word within Hamming distance one of each output. It encoded fixed-length words as base-\(q\) integers and used sets to eliminate duplicates. In the computation for Proposition~\ref{prop:maxima}, it restricted the left input to words whose distinct symbols appear in the order \(0,1,\ldots\). Every word can be put in this form by labeling its distinct symbols in order of appearance and extending that labeling to a permutation of \(\Sigma_q\). Applying the same permutation to both words preserves both distances and the number of common reads. For each left input the verifier traversed all of \(\Sigma_q^n\) on the right, tested admissibility, and took the maximum of the intersection cardinalities. The assertions cover \(n=4,\ldots,10\) for \(q=2\), \(n=4,\ldots,7\) for \(q=3\), and \(n=4,\ldots,6\) for \(q=4\).
+
+For each padding instance in the main text, the verifier checked the Hamming distance of five, single-deletion disjointness, and the intersection count. The case \(p=0\) checks the respective core pairs. Exact equality for arbitrary common prefixes and suffixes requires a matching upper bound for those pairs.
+
+\subsection{Finite solver queries for wildcard lines}
+
+The verifier queried Z3 with its default settings at \(q=10\) and each \(n\in\{6,7,8\}\). Each query used a shared pair of input words, required at least three coordinate disagreements, and required unequal deletion outputs for every pair of deletion indices. For each requested line it used two deletion indices and a free output coordinate. The resulting deletion outputs had to differ at that coordinate and agree elsewhere. The pattern stored the common symbol at each fixed coordinate and \(-1\) at the free coordinate.
+
+The four-line query required every pair of patterns to differ in at least one entry. The three-line query required every pair to prescribe unequal symbols at some coordinate fixed by both, which is equivalent to disjointness. An admissible counterexample would give satisfying values for the input words, the chosen deletion positions, and all pattern coordinates. The verifier asserted the following solver outcomes.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+n & \text{Four distinct lines} & \text{Three pairwise disjoint lines}\\
+\hline
+6 & \texttt{unsat} & \texttt{unsat}\\
+7 & \texttt{unsat} & \texttt{unsat}\\
+8 & \texttt{unsat} & \texttt{unsat}
+\end{array}
+\]
+The archive contains the constraints in the Python verifier. The six outcomes have replay assertions and no separate unsatisfiability certificates.
+
+\subsection{Replay commands and SHA-256 digests}
+
+The following files ship in the archive accompanying this record, and its \nolinkurl{SHA256SUMS} contains the SHA-256 digest of each.
+
+\begin{itemize}
+\item \nolinkurl{inputs/2501.03833v2.txt}
+\item \nolinkurl{proof_files/DnaStorageDS11.lean}
+\item \nolinkurl{proof_files/dna_storage_ds11_proof.md}
+\item \nolinkurl{verification/mapping_dna_storage.md}
+\item \nolinkurl{verification/verify_dna_storage_v1.py}
+\item \nolinkurl{witnesses/dna_storage_ds11_witnesses.json}
+\end{itemize}
+
+The archive specifies Lean~4 and the Python verifier with Z3. Exact release numbers and hardware are unspecified; the version commands below print them for a replay. From the directory containing the manifest, run the following commands. The digest check should print \texttt{OK} for each entry, and a successful kernel check should print \nolinkurl{LEAN_OK}.
+
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean --version
+lean proof_files/DnaStorageDS11.lean && echo LEAN_OK
+\end{verbatim}
+
+The following commands display the statements and transitive axiom dependencies of the cited declarations using a temporary copy of the Lean file.
+
+\begin{verbatim}
+tmp=$(mktemp -d)
+cp proof_files/DnaStorageDS11.lean "$tmp/DnaStorageDS11.lean"
+cat >> "$tmp/DnaStorageDS11.lean" <<'LEAN'
+
+#check l1_r1_collapse
+#print axioms l1_r1_collapse
+#check l2_r2_collapse
+#print axioms l2_r2_collapse
+#check l1_r2_left_forced
+#print axioms l1_r2_left_forced
+#check omega1_and_improved_remark7_bound
+#print axioms omega1_and_improved_remark7_bound
+#check q3_n8_extremal_witness_exact
+#print axioms q3_n8_extremal_witness_exact
+#check q2_n10_extremal_witness_exact
+#print axioms q2_n10_extremal_witness_exact
+#check universal_3q_plus_9_lower_formula
+#print axioms universal_3q_plus_9_lower_formula
+LEAN
+lean "$tmp/DnaStorageDS11.lean"
+\end{verbatim}
+
+The statements identify the three endpoint implications, the bound arithmetic, the two exact core counts, and the alphabet-extension arithmetic. Each axiom dependency list should exclude \nolinkurl{sorryAx}.
+
+For the Python replay, install \nolinkurl{z3-solver} in a virtual environment. The version commands identify the Python and Z3 releases used for the replay.
+
+\begin{verbatim}
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install z3-solver
+python3 --version
+python3 -I -c "import z3; print(z3.get_version_string())"
+python3 -I verification/verify_dna_storage_v1.py
+\end{verbatim}
+
+After the fourteen maximum assertions, the padding assertions, and the six solver assertions pass, the verifier exits with status zero. Its summary contains \nolinkurl{q2_n10=15}, \nolinkurl{q3_n7=18}, \nolinkurl{q4_n6=18}, \nolinkurl{fam_q3_8=exact_3q9}, and \nolinkurl{z3_n6_8=unsat}, followed by the elapsed time.
+
+\subsection{Scope of the comparison with Song, Cai, and Quek}
+
+The 28 November 2026 source comparison covered Sections~I--V of the 19 January preprint revision in full, including Claims~\(0\)--2.6 and their right-order counterparts, Lemmas~1--4, Theorem~1, and Remark~7~\cite{scq2}. The comparison with the journal version used its abstract~\cite{scqj}. The length hypotheses of the journal theorem and the argument giving the gap of at most two require comparison with the journal proof. Whether that proof or the 13 February preprint revision contains the joint wildcard bound, either core pair, or the short-length maxima remains unchecked~\cite{scqj,scq4}.
+
+\subsection{Computations without an independent check}
+
+The witness file lists \(15\) as the binary maximum at length \(11\). The exhaustive replay ends at length \(10\). Theorem~\ref{thm:construction} supplies the lower bound \(M_2(11)\ge15\).
+
+\paragraph*{Acknowledgements}
+We thank Wentu Song, Kui Cai, and Tony Q.\ S.\ Quek for the decomposition of common reads by the distance between deletion outputs in Section~III; for Claims~\(0\)--1.3 and their right-order counterparts, the candidate deletion-output pairs on which the endpoint comparisons of Theorem~\ref{thm:lines} operate; for Lemma~4(2), which bounds the distance-two reads; and for asking in Remark~7 for the sharp length-independent bound.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

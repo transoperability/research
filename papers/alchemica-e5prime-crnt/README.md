@@ -1,26 +1,47 @@
 # A minimal counterexample to periodic-orbit preservation under E5' enlargement
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24729466](https://doi.org/10.5281/zenodo.24729466) · [Zenodo record](https://zenodo.org/records/24729466)
+[Version DOI: 10.5281/zenodo.24978953](https://doi.org/10.5281/zenodo.24978953) · [All versions: 10.5281/zenodo.24729465](https://doi.org/10.5281/zenodo.24729465) · [Zenodo record](https://zenodo.org/records/24978953) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** chemical reaction networks, mass action, Hopf bifurcation, Floquet multipliers, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Gutierrez, Leake, Rivas-Sobie, Lopez Garcia, and Shiu conjecture that an E5′ enlargement can destroy the capacity of a chemical reaction network to have a nondegenerate positive periodic orbit for some choice of positive rates [1, §§2.3 and 4]. At unit mass-action rates the network {A → D, B + D → 2B, 2A + B → 3A} has a supercritical Hopf bifurcation at total concentration 3, with cubic coeﬀicient −1/4.
+Gutierrez, Leake, Rivas-Sobie, Lopez Garcia, and Shiu conjecture that an E5' enlargement can destroy the capacity of a chemical reaction network to have a nondegenerate positive periodic orbit for some choice of positive rates. At unit mass-action rates the network {A→ D, B+D→ 2B, 2A+B→ 3A} has a supercritical Hopf bifurcation at total concentration 3, with cubic coefficient -1/4. Adding the reversible pair C+A C+B+D excludes nondegenerate positive periodic orbits for every choice of the five positive rate constants and every positive concentration of C. A weighted concentration sum drifts strictly when two rate products differ. When they agree, the sum is conserved and gives a second unit Floquet multiplier on any periodic orbit. Exact rational arithmetic checks the stoichiometric ranks and the cubic coefficient calculation. The base has the minimum species count, rank, and reaction count for a counterexample with zero stoichiometric rows for the added species. Banaji's preservation theorem requires full rank in those rows. For the partial flow additions satisfying the hypotheses of Cappelletti, Feliu, and Wiuf, an invariant affine slice gives preservation for a suitable choice of added rates.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_alchemica-e5prime-crnt.pdf](Jung_2026_alchemica-e5prime-crnt.pdf) | 123,002 | `md5:d54f96a3df99cd7a48be9463418c9032` | [Zenodo](https://zenodo.org/records/24978953/files/Jung_2026_alchemica-e5prime-crnt.pdf?download=1) |
+| alchemica-e5prime-crnt-1.0.2.zip | 139,193 | `md5:c584498132dc31da9c41b605daca4a0d` | [Zenodo](https://zenodo.org/records/24978953/files/alchemica-e5prime-crnt-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_alchemica-e5prime-crnt.pdf](https://zenodo.org/records/24729466/files/Jung_2026_alchemica-e5prime-crnt.pdf?download=1) | 115560 | `f9c5a6b596e04fe47a3e3218766a7dae323e5d29414d6432e4c37d8a48bf215c` |
-| [alchemica-e5prime-crnt-1.0.0.zip](https://zenodo.org/records/24729466/files/alchemica-e5prime-crnt-1.0.0.zip?download=1) | 131751 | `71a191dbf79136a9fff3af8222e2635a83cb078c29b2496b727cad450f246c0c` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #ChemicalGraphTheory #Fullerenes
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24978953](https://doi.org/10.5281/zenodo.24978953) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24935904](https://doi.org/10.5281/zenodo.24935904) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24729466](https://doi.org/10.5281/zenodo.24729466) |
+
+## Cite
+
+```bibtex
+@misc{jung24729465,
+  author = {Jung, Henry Chan},
+  title = {A minimal counterexample to periodic-orbit preservation under E5' enlargement},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24978953}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

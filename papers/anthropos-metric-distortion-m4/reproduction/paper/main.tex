@@ -1,0 +1,187 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\title{Uniform two-candidate lotteries in four-candidate elections: a \(29/10\) distortion bound under the one-third plurality cap}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.3, 9 December 2026 (first published 3 December 2026)}
+\hypersetup{pdfkeywords={metric distortion, social choice, uniform lotteries, Weighted Veto, B2AGI, Transoperability}}
+
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24984752}{\nolinkurl{doi:10.5281/zenodo.24984752}}\end{center}
+
+\begin{abstract}
+Cai, Gao, Ramakrishnan and Wang conjectured that some rule always selects a uniform lottery on at most two candidates with metric distortion \(3-\Omega(1)\), as stated by Seddighin and Seddighin \cite[Section~10, first open problem]{SS}. We study four candidates. When the maximum plurality share is at most \(1/3\), a polynomial-time selector chooses such a lottery with metric distortion at most \(29/10\). We obtain this bound by restricting cost comparisons to triples and evaluating seven star rays on each triple. The Lean~4 kernel checks the metric reduction, and a Python program verifies \(4{,}779\) integer Farkas certificates and replays the LRAT refutation. Seddighin and Seddighin give a below-three guarantee with possibly unequal probabilities on two candidates. Above the cap, a suitably chosen target distribution in their weighted veto lemma gives an equal-weight lottery with distortion at most \(1/r\) for \(r\leq(3-\sqrt5)/2\) and at most \(3-r\) for larger \(r\). Every four-candidate profile therefore has an equal-weight lottery with distortion strictly below \(3\), but the bound tends to \(3\) as \(r\) decreases to \(1/3\), so the four-candidate case of the conjecture remains open. Closing the interval just above \(1/3\), lowering \(29/10\) under the cap and treating five or more candidates remain open.
+\end{abstract}
+
+\section{Cai et al.'s equal-weight question}
+
+In metric voting, voters and candidates are points of an unknown metric space, and each voter reports only a ranking of the candidates from nearest to farthest. A rule sees the rankings and elects a candidate, possibly at random. Its distortion is the worst ratio, over all distances consistent with the rankings, between the expected social cost of the winner and the smallest social cost of any candidate. Every deterministic rule has distortion at least \(3\), while randomized rules can do better \cite{CGRW,SS}. Cai, Gao, Ramakrishnan and Wang asked how little randomness is needed. Their rule draws the winner uniformly from a deterministically chosen list of constant size and has distortion at most \(3-\varepsilon\) for an absolute constant \(\varepsilon>0\) \cite{CGRW}. They conjecture that a uniform lottery on at most two candidates can have metric distortion \(3-\Omega(1)\), as stated by Seddighin and Seddighin \cite[Sections~1 and~10]{SS}. The equal-weight condition lets the rule choose a candidate outright or toss a fair coin between two candidates.
+
+Seddighin and Seddighin proved that two candidates suffice when the coin may be biased: in every election, some lottery on two candidates has distortion at most \(3\) minus an absolute positive constant, and such a lottery can be computed in polynomial time \cite{SS}. They note that their probabilities are inversely proportional to deficiencies and may be very far from uniform, and they list the equal-weight conjecture first among their open problems \cite[Section~10]{SS}. A guarantee using four equiprobable slots is also known \cite{Coins}. The use of triples in stable voting rules concerns preferences over triples \cite{Stable}. The \((p,q)\)-veto core provides distortion bounds for weighted veto rules \cite{Veto}.
+
+We study four candidates. When no candidate is ranked first by more than one third of the vote weight, a polynomial-time selector chooses a fair coin between two candidates, or a single candidate, with distortion at most \(29/10\). Above that threshold the Weighted Veto bound of Seddighin and Seddighin applies \cite[Section~3.1, Theorem~3.2 and Lemma~3.3]{SS}. Together the bounds give every four-candidate profile an equal-weight lottery with distortion strictly below \(3\). Just above the threshold the bound is \(1/r\), which tends to \(3\) as \(r\) decreases to \(1/3\), so they do not give the uniform bound \(3-\Omega(1)\) that the conjecture asks for. In Seddighin and Seddighin's \emph{Beating Metric Distortion 3 by Randomizing over Two Candidates}, which gives the EC~2026 conjecture in Sections~1 and~10, we found neither the \(29/10\) estimate under the four-candidate plurality cap nor a per-profile equal-weight guarantee below \(3\) for four candidates \cite{SS}.
+
+Section~2 fixes the model. Section~3 proves the bound under the cap by reducing every cost comparison to three candidates, and Section~4 treats the profiles above the cap. Section~5 lists what remains open. Appendix~\ref{sec:verification} identifies the Lean declarations and the files for replaying the refutation.
+
+\section{Rankings and consistent metrics}
+
+Let the candidates be \(0,1,2,3\), and let \(S_4\) be the set of their \(24\) strict rankings. A profile is a vector \(w=(w_p)_{p\in S_4}\) in the simplex \(\Delta_{23}\) of nonnegative weights that sum to one. The plurality share \(r_c\) of candidate \(c\) is the total weight of rankings that place \(c\) at the top. Write \(r=\max_c r_c\).
+
+We use the consistent metric model of Seddighin and Seddighin \cite[Section~2]{SS}. A metric on voters and candidates is consistent with the rankings if each voter lists the candidates in nondecreasing order of distance from that voter. A candidate's social cost is the weighted mean of its distances from the voters. A lottery's cost is the expected social cost of its winner. At a given profile, a lottery guarantees distortion at most \(\gamma\) if in every consistent metric its cost is at most \(\gamma\) times the minimum candidate cost. A uniform lottery on at most two candidates is either a singleton or a pair with probability \(1/2\) on each member.
+
+\section{The \(29/10\) bound under the plurality cap}
+
+The selector uses the rankings to choose one lottery that works for every consistent metric. Each comparison with a candidate of minimum social cost involves at most three candidates, so bounds on triples suffice. For example, if all \(24\) rankings have weight \(1/24\), the maximum plurality share is \(1/4\). To test the fair pair \(\{0,1\}\) against candidate \(2\), we keep just the order of \(0,1,2\) in each ranking.
+
+\begin{theorem}\label{thm:cap}
+For every four-candidate profile \(w\in\Delta_{23}\) with \(r\leq 1/3\), a deterministic selector among the four singletons and six uniform pairs guarantees metric distortion at most \(29/10\).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+We restrict each cost comparison to a triple. The star representation of a three-candidate metric gives linear tests in the profile weights, and a refutation shows that some lottery passes all its tests.
+
+Fix a lottery and a comparison candidate. Choose a triple containing the support of the lottery and that candidate. Deleting the fourth candidate from each ranking gives the marginal profile on the triple. Restricting a consistent metric to the voters and the triple preserves every distance in the cost comparison and gives a metric consistent with that marginal profile.
+
+Set \(\gamma=29/10\). We test whether the lottery's cost minus \(\gamma\) times the comparison candidate's cost is nonpositive. A singleton satisfies this inequality against itself, leaving three comparisons. A pair has two comparisons against members and two against candidates outside the pair. With local candidate labels \(0,1,2\), write \(x_i\) for the distance from a voter to candidate \(i\). The three ray tables correspond to the following objectives.
+\[
+\begin{array}{cccc}
+\hline
+\text{Table} & \text{Lottery} & \text{Comparison} & \text{Objective}\\
+\hline
+\mathrm{A} & \{0\}   & 2 & x_0-\gamma x_2\\
+\mathrm{B} & \{0,1\} & 0 & (1/2-\gamma)x_0+x_1/2\\
+\mathrm{C} & \{0,1\} & 2 & (x_0+x_1)/2-\gamma x_2\\
+\hline
+\end{array}
+\]
+
+Write \(d_{ij}\) for the distance between distinct candidates \(i,j\) on the triple. The triangle inequalities give nonnegative star parameters \(u_0,u_1,u_2\) with \(2d_{ij}=u_i+u_j\). For each of the six orderings of the star parameters, the bounds for the six voter rankings express each objective's upper bound as a nonnegative combination of tabulated values on the seven binary rays \(\{0,1\}^3\setminus\{(0,0,0)\}\). The combination depends on the star parameters, which are common to the voters. After weighting by the marginal ranking frequencies, each ray gives a linear form in \(w\). If all these forms for a lottery are nonpositive, the cost inequality holds against every comparison candidate.
+
+Relabel the candidates so that \(r_0\geq r_1\geq r_2\geq r_3\). There are \(21\) ray forms for each singleton and \(28\) for each pair. The Boolean encoding uses one variable for the strict positivity of each of the \(252\) forms. Failure of a lottery's tests means that at least one of its forms is positive. Simultaneous failure of the ten lotteries therefore gives ten disjunctions.
+
+A Farkas certificate excludes a set of ray forms from being positive together. It gives nonnegative multipliers on the selected ray forms and on the plurality cap and ordering forms, with a positive sum of multipliers on the selected ray forms. The cap and ordering forms are nonnegative throughout the domain. If all the selected forms were positive, the weighted sum would be positive. The combined coefficient in each profile coordinate is nonpositive, so the nonnegativity of \(w\) gives a contradiction.
+
+The finite step rests on \(4{,}779\) exact integer Farkas certificates and an LRAT refutation verified by the archive's replay program. The refutation derives the empty clause from the ten disjunctions and the clauses that exclude the simultaneous positivities. Thus at least one lottery has every ray form nonpositive. We select such a lottery from the profile.
+\end{proof}
+
+\section{Weighted Veto above one third}
+
+The ray tests cover \(r=1/3\). For larger shares we choose the target distribution in the weighted veto lemma to balance the two costs at probability \(1/2\).
+
+\begin{theorem}[Equal-weight lotteries below \(3\) at each four-candidate profile]\label{thm:four}
+For every four-candidate profile \(w\in\Delta_{23}\), a polynomial-time rule selects a uniform lottery on at most two candidates that guarantees metric distortion at most \(29/10\) if \(r\leq1/3\), at most \(1/r\) if \(1/3<r\leq(3-\sqrt5)/2\), and at most \(3-r\) if \(r>(3-\sqrt5)/2\). In particular the distortion is strictly below \(3\) at every profile.
+\end{theorem}
+
+\begin{proof}
+For \(r\leq 1/3\), apply Theorem~\ref{thm:cap}. The selector evaluates a fixed collection of rational linear forms in the profile weights and chooses a lottery whose forms are all nonpositive. This takes polynomial time and gives distortion at most \(29/10<3\).
+
+For \(r=1\), choose the unanimous top candidate. Suppose \(1/3<r<1\) and let \(b\) have plurality share \(r\). Let \(U\) be its top-ranking voters. Define \(q=\max(0,3r-1-r^2)\). In Seddighin and Seddighin's weighted veto lemma, take the source distribution to be the profile. Take the target to allocate mass \(q\) to \(U\) and \(1-q\) to its complement, preserving the conditional profile weights on each set \cite[Section~3.1, Lemma~3.3]{SS}. Let \(a\) be the candidate given by the lemma.
+
+For an optimal candidate \(o\), let \(x\) and \(y\) be the contributions to its cost from \(U\) and its complement. The lemma bounds the excess cost of \(a\) by \(2qx/r+2(1-q)y/(1-r)\). The triangle inequality gives the excess cost of \(b\) at most \(2(1-r)x/r\): every voter in \(U\) ranks \(b\) at least as high as \(o\), so \(d(b,o)\leq2x/r\). The equally weighted lottery on \(a,b\) therefore has cost at most
+\[
+ \frac{1+q}{r}x+\left(1+\frac{1-q}{1-r}\right)y.
+\]
+If \(3r-1-r^2\leq0\), then \(q=0\), the second coefficient is at most \(1/r\), and \(1/r<3\). Otherwise \(0<q=3r-1-r^2<1\), and both coefficients equal \(3-r\). The cost inequality also holds when \(x+y=0\). If \(a=b\), the rule elects \(b\) deterministically.
+
+For rational profile weights, the weighted veto procedure uses rational target scores and source rates. At each step it advances to the next score exhaustion. There are at most four such events, and the arithmetic has polynomial bit complexity. The cost inequalities also apply to real weights in the profile simplex.
+\end{proof}
+
+\section{Sharper bounds and larger candidate sets}
+
+The bound of Theorem~\ref{thm:four} tends to \(3\) as \(r\) decreases to \(1/3\), so a uniform four-candidate bound below \(3\) remains open. Since \(1/r<29/10\) for \(r>10/29\), a ray-form refutation under the larger cap \(r\leq10/29\) would give the uniform bound \(29/10\) for four candidates. Can the four-candidate bound of \(29/10\) be lowered when \(r\leq 1/3\)? The coefficients of the ray forms and the refutation both use \(29/10\). The equal-weight guarantee below \(3\) also remains open for five or more candidates. A comparison between a lottery on at most two candidates and a candidate of minimum cost still involves at most three candidates, while the finite refutation uses the four-candidate profile space.
+
+\paragraph{Acknowledgements.}
+We thank Ziyi Cai, D.~D. Gao, Prasanna Ramakrishnan and Kangning Wang for the conjecture that a fair coin between two candidates beats distortion \(3\), and for showing that a uniform draw from a list of constant size already does. We thank Masoud Seddighin and Saeed Seddighin for the consistent metric model of their Section~2, used throughout, for the two-candidate guarantee that frames the equal-weight question, and for the Weighted Veto bound of their Theorem~3.2 and Lemma~3.3, which covers the profiles above the plurality threshold.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{CGRW}
+Ziyi Cai, D.~D. Gao, Prasanna Ramakrishnan and Kangning Wang,
+\emph{Distortion of Metric Voting with Bounded Randomness},
+EC~2026.
+\href{https://doi.org/10.48550/arXiv.2602.08871}{arXiv:2602.08871}.
+
+\bibitem{SS}
+Masoud Seddighin and Saeed Seddighin,
+\emph{Beating Metric Distortion 3 by Randomizing over Two Candidates},
+29 November 2026.
+\href{https://arxiv.org/abs/2611.39974v1}{arXiv:2611.39974v1}.
+
+\bibitem{Stable}
+Ziyi Cai, Fabian Frank, Jabari Hastings, Prasanna Ramakrishnan, Kangning Wang and Qilin Ye,
+\emph{Stable Voting Rules on the Edge of Optimal Metric Distortion},
+2026.
+\href{https://doi.org/10.48550/arXiv.2609.08259}{arXiv:2609.08259}.
+
+\bibitem{Veto}
+Ben Berger, Michal Feldman, Vasilis Gkatzelis and Xizhi Tan,
+\emph{Learning-Augmented Metric Distortion via \((p,q)\)-Veto Core},
+2023.
+\href{https://arxiv.org/abs/2307.07495v3}{arXiv:2307.07495v3}.
+
+\bibitem{Coins}
+Fangge Cui,
+\emph{Two Fair Coin Flips Suffice to Beat Distortion Three in Metric Voting},
+2026.
+\href{https://doi.org/10.5281/zenodo.24090606}{doi:10.5281/zenodo.24090606}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\paragraph{Metric restriction and star rays.}
+The Lean~4 kernel checked \nolinkurl{proof_files/M4Distortion.lean}, whose sole import was \texttt{Init}, without \nolinkurl{sorryAx}. In the \nolinkurl{M4Distortion} namespace, \nolinkurl{metric_restrict_3_sound} established restriction to a triple and \nolinkurl{m3_star_param} gave the star representation. The declarations \nolinkurl{m3_ray7_bound_tabA}, \nolinkurl{m3_ray7_bound_tabB} and \nolinkurl{m3_ray7_bound_tabC} established the objective bounds for the \(6\times 6\) ranking and star-ordering cases. The file also proved the inequalities that justify the Farkas clauses. In Theorem~\ref{thm:four}, \nolinkurl{c1_veto_bound_poly} checked the strict numerical inequality for \(r>1/3\). The proof above specializes Seddighin and Seddighin's weighted veto lemma to a target distribution for an equal lottery \cite[Section~3.1, Lemma~3.3]{SS}. The Python replay compares the resulting two coefficient bounds on eight rational shares.
+
+\paragraph{Integer tables and the empty clause.}
+The program \nolinkurl{verification/verify_m4_distortion.py} used Python~3 standard-library arithmetic to recompute the ray tables. It evaluated each objective on the feasible half-integer grid from \(0\) to \(3\) in each distance coordinate. The ray representatives used twice the distances in the half-sum convention of the proof. The program matched every entry, scaled by \(60\), against the certificate input. For each of the \(4{,}779\) Farkas certificates it checked nonnegativity of the multipliers, positivity of the sum on the selected ray forms and nonpositivity of the combined coefficient in each of the \(24\) profile coordinates. It then replayed the LRAT refutation over \(252\) Boolean variables through the empty clause. These finite checks ran outside Lean. The correspondence between the Lean declarations and the table and certificate checks is recorded in \nolinkurl{verification/mapping_m4_distortion.md}.
+
+At the uniform profile, the program verified that some lottery passed every ray test. It also evaluated the Weighted Veto bound at the eight shares \(5/12,6/12,\ldots,12/12\). It rejected a negative Farkas multiplier, a refutation with the empty-clause derivation removed and a Weighted Veto input at \(r=1/3\).
+
+\paragraph{Files and replay.}
+Run the commands from the directory holding \nolinkurl{SHA256SUMS} after unpacking the ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24984752}{\nolinkurl{doi:10.5281/zenodo.24984752}}). The first command uses that manifest to check the SHA-256 digest of each file listed below.
+
+\begin{quote}
+\small
+\noindent
+\nolinkurl{certificates/m4_distortion_proof.md}\\
+\nolinkurl{inputs/DISCOVERY.md}\\
+\nolinkurl{inputs/GIANTS.md}\\
+\nolinkurl{inputs/PREDICTIONS.md}\\
+\nolinkurl{proof_files/M4Distortion.lean}\\
+\nolinkurl{raw/m4_gamma29_all4_cores.json.xz}\\
+\nolinkurl{raw/m4_gamma29_all4_farkas.lrat.xz}\\
+\nolinkurl{verification/mapping_m4_distortion.md}\\
+\nolinkurl{verification/verify_m4_distortion.py}\\
+\nolinkurl{witnesses/m4_witnesses.json}
+\end{quote}
+
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+$HOME/.elan/bin/lean -DwarningAsError=true \
+  proof_files/M4Distortion.lean
+env -i PATH=/usr/bin:/bin /usr/bin/python3 -I -B -O \
+  verification/verify_m4_distortion.py
+test -f certificates/m4_distortion_proof.md && \
+  echo CERT_DOC_OK
+\end{verbatim}
+
+The checksum command prints \texttt{OK} for each matching file, and Lean exits with status zero on success. The refutation replay prints \nolinkurl{gamma=29/10} and \nolinkurl{farkas_cores=4779} along with the step count and elapsed time for that run. The final command prints \nolinkurl{CERT_DOC_OK} when the proof description is present.
+
+\paragraph{Computations without an independent check.}
+A mixed-integer computation with eight seed cuts suggested \(2.75\) under the four-candidate plurality cap. This estimate requires a certificate covering every profile under the cap and every consistent metric.
+
+\paragraph{Literature comparison.}
+The comparison dated 3 December 2026 used the full text of Seddighin and Seddighin \cite{SS}, including their account of the conjecture of Cai et al.\ in Sections~1 and~10. Four points remain to be checked against the full texts. They are whether the bounded-support construction of Cai et al.\ yields a two-entry guarantee for four candidates \cite{CGRW}, how the use of triples in stable voting rules relates to the metric projections \cite{Stable}, whether the weighted veto-core bounds give a strict improvement below \(3\) above the one-third threshold \cite{Veto}, and whether the four-slot certificates imply a two-slot guarantee or a sharper bound for restricted four-candidate profiles \cite{Coins}.
+
+\end{document}

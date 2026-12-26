@@ -1,0 +1,564 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\title{The zero-mutation boundary in the Gaussian model of mutational load}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 1 December 2026}
+\hypersetup{pdfkeywords={mutational load, functional fraction, Gaussian tail, diploid genome, dominance, B2AGI, Transoperability}}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24976499}{\nolinkurl{doi:10.5281/zenodo.24976499}}\end{center}
+
+\begin{abstract}
+The Gaussian fitness estimate of Galeota-Sprung, Sniegowski and Ewens \cite[eqs.~(12)--(13)]{gse} exceeds the mutation-free exponential reference exactly when the leading-order mean heterozygote count is below the square of the Gaussian tail multiplier. At a fixed fitness tolerance, the ratio of the Gaussian and mutation-free functional-fraction cutoffs is inversely proportional to the selection coefficient and independent of mutation rate and genome size. These comparisons follow by squaring positive exponents and clearing positive denominators. The resulting integer arithmetic is checked by the Lean~4 kernel. Graur used replacement fertility to place the functional fraction at \(15\%\) or less under his model assumptions \cite[Discussion]{graur}. In a numerical check of his corrected table, the stated genome size gives rounded errors above \(1.5\%\) in \(128\) of \(176\) cells, and \(6.144\times10^9\) diploid base pairs reproduce all \(176\) transcribed entries after rounding. The error of the Gaussian estimate for discrete sample maxima near the mutation-free ceiling remains open.
+\end{abstract}
+
+\section{Introduction}
+
+How much of the human genome can be functional? Dan Graur turned this question into arithmetic. If mutations at a functional site can lower fitness, every added functional site adds to the mutational load, and the fertility a population needs to keep its size rises with it. He relates the functional fraction to replacement fertility in equations~(3)--(4) and Table~1 of his 2017 article, with a revised equation~(3) and table in the 2019 Corrigendum \cite{graur,corr}. The corrected table covers deleterious mutation rates from \(4\times10^{-10}\) to \(10^{-8}\) per functional nucleotide per generation and marks replacement fertility above \(1.8\) as unrealistically high. Graur's discussion considers a maximum of \(2\) and places the functional fraction at \(15\%\) or less under his assumptions \cite[Discussion]{graur}.
+
+Graur's equation~(3) uses the mean fitness of the population; Galeota-Sprung, Sniegowski and Ewens looked at its fittest individuals. Their joint analysis estimates the fitness near the upper end of a sample of \(10^9\) individuals using a Gaussian tail. With their mutation rate, they put the upper limit under Graur's approach in the range \(2\%\) to \(10\%\), and their finite-population calculation permits larger fractions at some selection coefficients \cite[eqs.~(12)--(13), Table~1, and Summary and Conclusions]{gse}. The Gaussian tail can, however, overshoot. At their genome size and mutation rate, a functional fraction of \(0.001\) and a mutant homozygote fitness reduction of \(0.01\) give Gaussian relative fitness \(1.06529\) and mutation-free relative fitness \(1.03252\) in the exponential model. The Gaussian value is higher because the tail calculation assigns a negative number of heterozygous mutant loci to the fittest individual.
+
+This happens exactly when the leading-order mean heterozygote count \(m=4nu/s\) is below \(z^2\), the square of the Gaussian tail multiplier (Theorem~\ref{thm:tail}); in the example above \(m=6.4\) and \(z^2=25\). At a common fitness tolerance, the Gaussian functional-fraction cutoff divided by the mutation-free cutoff equals \(2\ln W_{\mathrm{tol}}/(z^2s)\), whatever the mutation rate and genome size (Theorem~\ref{thm:ratio}). Galeota-Sprung, Sniegowski and Ewens already distinguish diploid loci from diploid nucleotide counts and illustrate the factor of two with two entries in Graur's fertility table \cite[Comparison of Results]{gse}. We express their counting distinction as an exponent identity and evaluate all \(176\) corrected entries at two genome sizes: Graur's stated \(6.114\times10^9\) diploid base pairs leave \(128\) entries more than \(1.5\%\) away after rounding, while \(6.144\times10^9\) reproduces all \(176\) (Example~\ref{ex:graur}). The \(18\) Gaussian entries in their own table provide a separate reproduction of a published calculation. Using the \(8.2\%\) constraint estimate of Rands, Meader, Ponting and Lunter as the functional fraction gives a conditional exclusion of the rate \(10^{-8}\) at replacement fertility \(2\) \cite[Results]{rands}.
+
+In Graur's article and Corrigendum, the finite-population analysis of Galeota-Sprung, Sniegowski and Ewens, and the constraint study of Rands, Meader, Ponting and Lunter, we found neither the zero-count criterion nor the ratio of the uncapped cutoffs, and no comparison of the entire corrected fertility table at the two genome sizes considered here \cite{graur,corr,gse,rands}. Sections~\ref{sec:tail} and~\ref{sec:cutoffs} prove the two comparisons, Section~\ref{sec:diploid} treats the corrected table, Section~\ref{sec:rands} the \(8.2\%\) estimate, and Section~\ref{sec:dominance} intermediate dominance; Section~\ref{sec:max} names the discrete sample maximum as the open problem. Appendix~\ref{app:verification} gives the scope of the source and mathematical checks.
+
+\section{When the Gaussian tail crosses zero mutant loci}\label{sec:tail}
+
+We use the additive model of Galeota-Sprung, Sniegowski and Ewens \cite[eqs.~(3)--(5) and (11)--(13)]{gse}. Let \(g\) be the diploid genome size in base pairs and \(f\) the fraction at which mutations can reduce fitness. Each locus contains two homologous bases, so there are \(n=fg/2\) functional loci. Let \(u\) denote the forward deleterious mutation rate per functional base per generation and \(s\) the fitness reduction of a mutant homozygote. A heterozygote has fitness reduction \(s/2\). The loci share these parameters, are in linkage equilibrium, and contribute multiplicatively to fitness.
+
+Write \(A\) for the wild-type allele, \(M\) for the mutant allele, and \(q\) for the mutant allele frequency before selection. Under random mating the heterozygote frequency is \(2q(1-q)\). At rare-mutant mutation--selection balance, \(q\approx 2u/s\), so \(m=4nu/s\) is the leading term of the mean heterozygote count \(2nq(1-q)\). The Poisson approximation gives variance \(m\) for this count. Its Gaussian approximation has standard deviation \(\sqrt m\). The fitness estimate retains only the heterozygote contribution. Omitting mutant homozygotes is a modeling approximation: the expected homozygote count \(nq^2\) is of lower order in \(q\) than \(m\), but this ordering of mean counts gives no error bound for the upper tail. At \(f=1\) and \(s=10^{-4}\) in the published grid, \(q\approx10^{-4}\) and \(n=3.2\times10^9\), so the expected homozygote count is about \(32\).
+
+For a positive multiplier \(z\), we call \(m-z\sqrt m\) the Gaussian lower-tail count at multiplier \(z\). A value of \(z\) alone fixes neither a sample size nor an order-statistic quantile. The published grid uses \(z=5\); at \(N=10^9\) this level has about \(287\) expected draws beyond it, whereas the multiplier \(z_N\) defined in Example~\ref{ex:gauss} gives one expected exceedance. The crossing below holds for either multiplier, but its location depends on \(z^2\). With mean fitness normalized to one and only heterozygotes counted, an individual carrying the tail count has log relative fitness
+\[
+ -n\ln(1-2u)+(m-z\sqrt m)\ln(1-s/2).
+\]
+Linearizing both logarithms, \(-\ln(1-2u)\approx2u\) and \(\ln(1-s/2)\approx-s/2\), and substituting \(m=4nu/s\) gives
+\[
+ 2nu-\tfrac s2\bigl(m-z\sqrt m\bigr)=\tfrac s2\,z\sqrt{4nu/s}=z\sqrt{nus}.
+\]
+Setting the count to zero gives \(2nu\). The Gaussian estimate and the mutation-free exponential reference are therefore
+\[
+ w_{\mathrm{fin}}=\exp\!\bigl(z\sqrt{nus}\bigr),
+ \qquad
+ w_{\mathrm{ideal}}=\exp(2nu).
+\]
+The exponential reference in \cite[eq.~(13)]{gse} uses the linear term in the small-\(u\) log expansion of \((1-2u)^{-n}\). For \(0<u<1/2\), the log ratio of that reciprocal power to the exponential is
+\[
+ n[-\ln(1-2u)-2u]=2nu^2+O(nu^3)
+ \qquad (u\to0).
+\]
+The factor \(n\) controls how the single-locus approximation error accumulates in the log ratio.
+
+The two fitness estimates cross when the Gaussian tail reaches zero heterozygous mutant loci. Squaring their positive exponents reduces the comparison to one between \(m\) and \(z^2\). In the introductory example, \(m=6.4\) and the published multiplier \(z=5\) gives \(z^2=25\).
+
+\begin{theorem}\label{thm:tail}
+For \(n,u,s,z>0\),
+\[
+ w_{\mathrm{fin}}>w_{\mathrm{ideal}}
+ \quad\Longleftrightarrow\quad
+ 4nu<z^2s
+ \quad\Longleftrightarrow\quad
+ m-z\sqrt m<0.
+\]
+The estimates are equal exactly when \(4nu=z^2s\), equivalently \(m=z^2\).
+\end{theorem}
+
+\begin{proof}
+The exponential is strictly increasing and both exponents are positive. The squared comparison is
+\[
+ (2nu)^2<z^2nus.
+\]
+Cancelling \(nu>0\) gives \(4nu<z^2s\), and division by \(s>0\) gives \(m<z^2\). Since
+\[
+ m-z\sqrt m=\sqrt m\,(\sqrt m-z)
+\]
+and \(\sqrt m>0\), the last inequality is equivalent to a negative estimated count. The same operations with equality give the boundary.
+\end{proof}
+
+\begin{example}[The published Gaussian grid and four smaller fractions]\label{ex:gauss}
+The grid of Galeota-Sprung, Sniegowski and Ewens uses \(g=6.4\times10^9\), \(u=5\times10^{-9}\), and \(z=5\). For the \(18\) Gaussian cells, evaluations rounded to two decimal places agree with the published entries below within an absolute tolerance of \(0.01+10^{-9}\). The final column gives the published mutation-free entries \cite[Table~1]{gse}.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\hline
+\(f\) & \(s=10^{-4}\) & \(s=10^{-3}\) & \(s=10^{-2}\) & All loci \(AA\)\\
+\hline
+\(0.02\) & \(1.03\) & \(1.09\) & \(1.33\) & \(1.90\)\\
+\(0.05\) & \(1.05\) & \(1.15\) & \(1.56\) & \(4.95\)\\
+\(0.10\) & \(1.07\) & \(1.22\) & \(1.88\) & \(24.45\)\\
+\(0.25\) & \(1.11\) & \(1.37\) & \(2.72\) & \(3.0\times10^3\)\\
+\(0.50\) & \(1.15\) & \(1.56\) & \(4.11\) & \(8.9\times10^6\)\\
+\(1.00\) & \(1.22\) & \(1.88\) & \(7.39\) & \(7.9\times10^{13}\)\\
+\hline
+\end{tabular}
+\end{center}
+At \(f=0.10\), the published mutation-free entry is \(24.45\). At the stated inputs both \(\exp(2nu)\) and \((1-2u)^{-n}\) give \(24.53\) to two decimal places.
+
+The four inputs below use the same \(g,u,z\). Their squared-exponent comparisons are checked in exact rational arithmetic.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\hline
+\(f\) & \(s\) & \(m\) & \(w_{\mathrm{ideal}}\) & \(w_{\mathrm{fin}}\)\\
+\hline
+\(0.002\) & \(0.10\) & \(1.28\) & \(1.06609\) & \(1.32690\)\\
+\(0.001\) & \(0.01\) & \(6.4\) & \(1.03252\) & \(1.06529\)\\
+\(0.001\) & \(0.05\) & \(1.28\) & \(1.03252\) & \(1.15191\)\\
+\(0.005\) & \(0.01\) & \(32\) & \(1.17351\) & \(1.15191\)\\
+\hline
+\end{tabular}
+\end{center}
+The last two rows have the same product \(fs\), so they give the same Gaussian estimate. Their heterozygote means lie on opposite sides of \(z^2=25\).
+
+Let \(\Phi\) be the standard normal distribution function. For an integer sample size \(N>2\), let \(z_N\) satisfy \(1-\Phi(z_N)=1/N\). Then \(N\) standard normal draws give one expected exceedance of \(z_N\). At \(N=10^9\) the numerical value is \(z_N=5.9978\) to four decimal places. The published grid uses \(z=5\).
+\end{example}
+
+\section{Selection strength and the two functional-fraction cutoffs}\label{sec:cutoffs}
+
+Let \(W_{\mathrm{tol}}>1\) be a common tolerance for relative fitness. Write \(f_{\mathrm{fin}}\) and \(f_{\mathrm{ideal}}\) for the cutoffs from \(w_{\mathrm{fin}}\le W_{\mathrm{tol}}\) and \(w_{\mathrm{ideal}}\le W_{\mathrm{tol}}\), respectively, before imposing \(f\le1\). The ratio gives the relative size of the permitted fractions in the two calculations. Both cutoffs scale as \(1/(gu)\), leaving selection strength to determine their order at fixed tolerance and tail multiplier. For \(W_{\mathrm{tol}}=2\), \(z=5\), and \(s=0.01\), the Gaussian cutoff is \(5.5452\) times the mutation-free cutoff to four decimal places.
+
+\begin{theorem}\label{thm:ratio}
+For fixed \(W_{\mathrm{tol}}>1\) and \(z>0\), and for \(g,u>0\),
+\[
+ \frac{f_{\mathrm{fin}}}{f_{\mathrm{ideal}}}
+ =\frac{2\ln W_{\mathrm{tol}}}{z^2s}.
+\]
+The ratio is strictly decreasing in \(s>0\) and independent of \(u\) and \(g\). The cutoffs coincide at \(s=2\ln W_{\mathrm{tol}}/z^2\).
+\end{theorem}
+
+\begin{proof}
+Taking logarithms and substituting \(n=fg/2\) gives
+\[
+ z\sqrt{fgus/2}\le\ln W_{\mathrm{tol}},
+ \qquad
+ fgu\le\ln W_{\mathrm{tol}},
+\]
+respectively. Squaring the Gaussian inequality and solving both inequalities for \(f\) gives
+\[
+ f_{\mathrm{fin}}=\frac{2(\ln W_{\mathrm{tol}})^2}{z^2gus},
+ \qquad
+ f_{\mathrm{ideal}}=\frac{\ln W_{\mathrm{tol}}}{gu}.
+\]
+Their quotient cancels \(gu\) and one factor of \(\ln W_{\mathrm{tol}}\). The remaining numerator is positive and the denominator is strictly increasing in \(s\). Equating the quotient to one gives the stated selection coefficient.
+\end{proof}
+
+At \(u=0\) both fitness estimates equal one for every \(f\ge0\), and both tolerance inequalities hold throughout that domain.
+
+\begin{example}[Cutoff ratios at replacement tolerances \(1.8\) and \(2\)]\label{ex:ratio}
+For \(z=5\), the quotient of the separately evaluated cutoffs agrees with the simplified expression within \(10^{-12}\) at each of these ten inputs. The ratios are rounded to four decimal places.
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\hline
+\(s\) & \(W_{\mathrm{tol}}=1.8\) & \(W_{\mathrm{tol}}=2\)\\
+\hline
+\(0.0001\) & \(470.2293\) & \(554.5177\)\\
+\(0.001\) & \(47.0229\) & \(55.4518\)\\
+\(0.01\) & \(4.7023\) & \(5.5452\)\\
+\(2\ln 2/25\) & \(0.8480\) & \(1.0000\)\\
+\(0.1\) & \(0.4702\) & \(0.5545\)\\
+\hline
+\end{tabular}
+\end{center}
+At the selection coefficient where the two cutoffs coincide for tolerance \(2\), the Gaussian cutoff is smaller than the mutation-free cutoff for tolerance \(1.8\).
+\end{example}
+
+\section{Diploid loci and the corrected fertility table}\label{sec:diploid}
+
+Write \(\mu=\overline{\mu}_{\mathrm{del}}\) for Graur's mean deleterious mutation rate per functional nucleotide per generation. His corrected equation~(3) raises \(1-2\mu\) to the functional nucleotide count \(fg\), where \(g\) counts both copies of the genome. Replacement fertility is the reciprocal of mean fitness in equation~(4) \cite[Model and Genome Size]{graur}\cite[corrected eq.~(3)]{corr}.
+
+Write \(L=g/2\) for the number of diploid loci. Galeota-Sprung, Sniegowski and Ewens apply the Crow--Kimura additive single-locus mean fitness \(1-2u\), with \(u\) in the same units as \(\mu\), to \(fL\) loci \cite[eqs.~(5) and (13)]{gse}. In the rare-mutant regime \(2u/s\ll1\), where this single-locus approximation applies, and at the shared numerical rate \(u=\mu\), with one functional locus their mutation-free relative fitness is \((1-2\mu)^{-1}\) and Graur's corrected fertility factor is \((1-2\mu)^{-2}\). The factor of two in the exponents follows because both homologous bases enter the nucleotide count.
+
+\begin{theorem}\label{thm:diploid}
+Let \(u=\mu\). If \(fL>0\), \(g=2L\), and \(0<\mu<1/2\), the corrected fertility factor and the additive mutation-free expression satisfy the identity
+\begin{equation}\label{eq:diploid}
+ (1-2\mu)^{-fg}=\bigl[(1-2\mu)^{-fL}\bigr]^2.
+\end{equation}
+The linearized log-fertility exponents satisfy
+\[
+ 2\mu fg=4\mu fL=2(2\mu fL)>2\mu fL.
+\]
+\end{theorem}
+
+\begin{proof}
+Substituting \(g=2L\) gives \(fg=2fL\), which yields \eqref{eq:diploid} since \(1-2\mu>0\). The linear term of \(-\ln(1-2\mu)\) is \(2\mu\). Multiplying the two exponent counts by that term gives the second identity, and \(\mu fL>0\) gives the strict inequality.
+\end{proof}
+
+The identity is algebraic throughout \(0<\mu<1/2\). Reading \((1-2\mu)^{-fL}\) as the additive mutation-free factor requires the rare-mutant regime; at \(\mu=u=s=0.01\), for instance, the approximation \(q\approx2u/s\) gives \(2\) and does not apply.
+
+For either exponent count \(k\in\{fg,fL\}\), the log ratio of the reciprocal power to its linearized exponential is \(k[-\ln(1-2\mu)-2\mu]\), with leading term \(2k\mu^2\) as \(\mu\to0\).
+
+\begin{example}[Two genome sizes for the \(176\) corrected entries]\label{ex:graur}
+The comparison evaluates Graur's corrected expression \((1-2\mu)^{-fg}\) at the \(16\) mutation rates and \(11\) functional fractions in his corrected Table~1. Graur gives the diploid genome size as \(6.114\times10^9\) base pairs \cite[Genome Size]{graur}\cite[Table~1]{corr}. Appendix Table~\ref{tab:fertility} gives the \(176\) transcribed fertility values used in the comparison.
+
+Predictions below \(10\) or at least \(1{,}000\) are rounded to two significant digits. Predictions from \(10\) to below \(1{,}000\) are rounded to the nearest integer. Relative error is the absolute difference between a rounded prediction and the transcribed value divided by the transcribed value.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\hline
+\shortstack[l]{Diploid\\base pairs}
+  & \shortstack[r]{Entries with error\\above \(1.5\%\)}
+  & \shortstack[r]{Largest\\rounded error}\\
+\hline
+\(6.114\times10^9\) & \(128/176\) & \(43.64\%\)\\
+\(6.144\times10^9\) & \(0/176\) & \(0\%\)\\
+\hline
+\end{tabular}
+\end{center}
+At \(6.144\times10^9\) base pairs, all \(176\) rounded predictions equal the transcribed entries. At \(\mu=4\times10^{-10}\) and \(f=1\), the matching integer is \(136\). At \(\mu=9\times10^{-9}\) and \(f=1\), the stated genome size gives \(6.2\times10^{47}\) after rounding, and \(6.144\times10^9\) gives the transcribed \(1.1\times10^{48}\). At \(\mu=10^{-8}\) and \(f=1\), the unrounded prediction at the stated size differs from the transcribed \(2.3\times10^{53}\) by \(44.56\%\) to two decimal places.
+\end{example}
+
+\section{Fertility and load cutoffs at the \texorpdfstring{\(8.2\%\)}{8.2\%} constraint estimate}\label{sec:rands}
+
+Let \(C>0\) be the coefficient in the exponential log-fitness cost \(Cugf\), with \(C=1\) in the diploid additive convention. Load is the fractional reduction in mean fitness relative to a reference \cite[eq.~(1)]{graur}. A load tolerance of \(\widehat L\in(0,1)\) therefore permits reciprocal relative mean fitness up to \(1/(1-\widehat L)\). In this section \(f_{\mathrm{load}}\) is the uncapped cutoff from this load tolerance, and \(f_{\mathrm{ideal}}\) is the uncapped cutoff at replacement-fertility tolerance \(F_{\max}>1\), using the same \(C,u,g\).
+
+The common positive denominator of the two cutoffs makes their order depend only on the tolerances. E\H{o}ry, Halligan and Keightley estimate \(4.2\) deleterious mutations per genome per generation and a corresponding hominid load of approximately \(99\%\) under multiplicative fitness \cite[abstract]{eory}. Using \(0.99\) as a tolerance gives the logarithm \(\ln 100\), and fertility tolerance \(2\) gives \(\ln 2\).
+
+Rands, Meader, Ponting and Lunter estimate that \(8.2\%\) of human sequence, or \(253\) Mb, is under purifying selection with respect to insertions and deletions. The \(95\%\) confidence interval is \(7.1\%\) to \(9.2\%\) \cite[Results]{rands}. Taking the point estimate as \(f\) turns the fertility inequality into a rate bound.
+
+\begin{theorem}\label{thm:load}
+Model replacement fertility as \(\exp(Cugf)\), the reciprocal mean fitness relative to the mutation-free reference, and model the load tolerance by the same exponential cost. For every \(C,u,g>0\),
+\[
+ f_{\mathrm{load}}>f_{\mathrm{ideal}}
+ \quad\Longleftrightarrow\quad
+ \ln\!\left(\frac{1}{1-\widehat L}\right)>\ln F_{\max}.
+\]
+Under this model, with \(C=1\), \(g=6.114\times10^9\), and \(F_{\max}=2\), setting \(f=0.082\) excludes \(u=10^{-8}\) per functional base per generation.
+\end{theorem}
+
+\begin{proof}
+The two exponential constraints give
+\[
+ f_{\mathrm{load}}=\frac{\ln(1/(1-\widehat L))}{Cug},
+ \qquad
+ f_{\mathrm{ideal}}=\frac{\ln F_{\max}}{Cug}.
+\]
+Multiplication by \(Cug>0\) gives the equivalence. At \(C=1\) the fertility cutoff agrees with the mutation-free cutoff of Theorem~\ref{thm:ratio} at \(W_{\mathrm{tol}}=F_{\max}\). For \(f=0.082\), the fertility tolerance requires \(ugf\le\ln 2\). At the proposed rate,
+\[
+ \begin{aligned}
+ 10^7ugf
+   &=100\cdot82\cdot6{,}114\\
+   &=50{,}134{,}800\\
+   &>7{,}000{,}000\\
+   &>10^7\ln 2 .
+ \end{aligned}
+\]
+\end{proof}
+
+\begin{example}[Rate limits for the two tolerances]\label{ex:load}
+At \(\widehat L=0.99\) and \(F_{\max}=2\), the ratio of the uncapped cutoffs is exactly \(\ln 100/\ln 2\), or \(6.64386\) to five decimal places. With \(C=1\) and \(g=6.114\times10^9\), the uncapped load cutoff at \(u=4\times10^{-10}\) is \(25\) times its value at \(u=10^{-8}\). At \(f=0.082\), solving the two inequalities for \(u\) gives the following maximum rates per functional base per generation.
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\hline
+Tolerance & Maximum \(u\) (rounded)\\
+\hline
+\(F_{\max}=2\) & \(1.3826\times10^{-9}\)\\
+\(\widehat L=0.99\) & \(9.1856\times10^{-9}\)\\
+\hline
+\end{tabular}
+\end{center}
+\end{example}
+
+\section{Relative fitness variance at twelve dominance values}\label{sec:dominance}
+
+Galeota-Sprung, Sniegowski and Ewens obtain the same approximate genome-wide relative fitness variance, \(\exp(nus)-1\), in the additive and recessive cases \cite[eqs.~(8) and (15)]{gse}. For positive dominance \(h\), they use a mutant frequency of \(u/(hs)\) and obtain approximate genome-wide log-fitness variance \(2nuhs\) \cite[eqs.~(19)--(20)]{gse}. The deterministic single-locus recurrence can be evaluated at intermediate \(h\) using both heterozygote and mutant homozygote fitness.
+
+\begin{example}[A small variance at intermediate dominance]\label{ex:dominance}
+Let \(q\) be the mutant allele frequency before selection and \(p=1-q\). The genotypes \(AA,AM,MM\) have frequencies \(p^2,2pq,q^2\) and fitnesses \(1,1-hs,1-s\), respectively. Write \(\bar w\) for mean fitness, \(q_{\mathrm{sel}}\) for mutant frequency after selection, and \(q'\) for its value after forward mutation. The diploid recurrence is
+\begin{align*}
+ \bar w
+   &=p^2+2pq(1-hs)+q^2(1-s),\\
+ q_{\mathrm{sel}}
+   &=\frac{pq(1-hs)+q^2(1-s)}{\bar w},\\
+ q'&=q_{\mathrm{sel}}+u(1-q_{\mathrm{sel}}).
+\end{align*}
+At \(u=5\times10^{-9}\) and \(s=10^{-2}\), bisection of \(q'-q\) gives a numerical low-frequency equilibrium at each listed \(h\). The variance of genotype fitness divided by \(\bar w\), under the preselection genotype frequencies, is the relative fitness variance. Write \(R\) for this variance divided by \(us\).
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\hline
+\(h\) & Equilibrium \(q\) & \(R\)\\
+\hline
+\(0\)           & \(7.0711\times10^{-4}\) & \(1.00000\)\\
+\(0.0001\)      & \(6.5893\times10^{-4}\) & \(0.86841\)\\
+\(0.0005\)      & \(5.0017\times10^{-4}\) & \(0.50083\)\\
+\(0.001\)       & \(3.6618\times10^{-4}\) & \(0.26964\)\\
+\(0.002\)       & \(2.2483\times10^{-4}\) & \(0.10469\)\\
+\(0.005\)       & \(9.8095\times10^{-5}\) & \(0.02905\)\\
+\((u/s)^{1/3}\) & \(6.2512\times10^{-5}\) & \(0.02356\)\\
+\(0.01\)        & \(4.9757\times10^{-5}\) & \(0.02485\)\\
+\(0.05\)        & \(9.9982\times10^{-6}\) & \(0.10018\)\\
+\(0.25\)        & \(2.0000\times10^{-6}\) & \(0.50000\)\\
+\(0.5\)         & \(1.0000\times10^{-6}\) & \(1.00000\)\\
+\(1\)           & \(5.0000\times10^{-7}\) & \(2.00000\)\\
+\hline
+\end{tabular}
+\end{center}
+Among the twelve sampled values, the smallest variance occurs at \(h=(u/s)^{1/3}\), which rounds to \(0.007937\). The relative fitness variance there rounds to \(0.02356us\), less than one forty-second of \(us\). The recessive and additive rows both give \(R=1.00000\) to five decimal places.
+\end{example}
+
+\section{The discrete fitness maximum and the dominance minimum}\label{sec:max}
+
+Let \(W\) be the relative fitness of an individual drawn from the discrete equilibrium genotype distribution and let \(F(w)=\Pr(W\le w)\). For \(N\) independent draws, their maximum \(M_N\) satisfies
+\[
+ \Pr(M_N\le w)=F(w)^N.
+\]
+In the additive model with positive fitness reductions, a draw reaches the mutation-free ceiling exactly when it has no mutant alleles. If this has probability \(p_0\) for one draw, the probability mass at the ceiling for the sample maximum is \(1-(1-p_0)^N\). For \(N\) independent standard normal draws, \(z_N\) is the \((1-1/N)^N\) quantile of the maximum, with this quantile level tending to \(e^{-1}\). Theorem~\ref{thm:tail} locates the range where the Gaussian estimate exceeds the exponential reference. A remaining problem is to bound its error for the corresponding discrete quantile in terms of \(N,n,u,s\), including when the mass at the ceiling determines that quantile.
+
+The calculation in Example~\ref{ex:dominance} singles out intermediate dominance at one pair of \(u,s\). Locating the global minimum of per-site log-fitness variance along the low-frequency equilibrium branch in the joint limit \(s\to0\) and \(u/s\to0\) remains open.
+
+\begin{thebibliography}{9}
+
+\bibitem{graur}
+D.~Graur.
+An upper limit on the functional fraction of the human genome.
+\emph{Genome Biology and Evolution} \textbf{9} (2017), 1880--1885.
+\href{https://doi.org/10.1093/gbe/evx121}{\nolinkurl{doi:10.1093/gbe/evx121}}.
+
+\bibitem{corr}
+D.~Graur.
+Corrigendum to \emph{An Upper Limit on the Functional Fraction of the Human Genome}.
+\emph{Genome Biology and Evolution} \textbf{11} (2019), 3158.
+\href{https://doi.org/10.1093/gbe/evz231}{\nolinkurl{doi:10.1093/gbe/evz231}}.
+
+\bibitem{gse}
+B.~Galeota-Sprung, P.~Sniegowski and W.~Ewens.
+Mutational load and the functional fraction of the human genome.
+\emph{Genome Biology and Evolution} \textbf{12} (2020), 273--281.
+\href{https://doi.org/10.1093/gbe/evaa040}{\nolinkurl{doi:10.1093/gbe/evaa040}}.
+
+\bibitem{rands}
+C.~M. Rands, S.~Meader, C.~P. Ponting and G.~Lunter.
+\(8.2\%\) of the human genome is constrained: variation in rates of turnover across functional element classes in the human lineage.
+\emph{PLoS Genetics} \textbf{10} (2014), e1004525.
+\href{https://doi.org/10.1371/journal.pgen.1004525}{\nolinkurl{doi:10.1371/journal.pgen.1004525}}.
+
+\bibitem{eory}
+L.~E\H{o}ry, D.~L. Halligan and P.~D. Keightley.
+Distributions of selectively constrained sites and deleterious mutation rates in the hominid and murid genomes.
+\emph{Molecular Biology and Evolution} \textbf{27} (2010), 177--192.
+\href{https://doi.org/10.1093/molbev/msp219}{\nolinkurl{doi:10.1093/molbev/msp219}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Integer comparisons checked in Lean}
+
+The Lean~4.35.0 kernel checked the integer arithmetic in \nolinkurl{MutationalLoadBounds.lean}. The file imports only \nolinkurl{Init} and contains no admitted proofs. The declarations below belong to the namespace \nolinkurl{MutationalLoadBounds}.
+
+\begin{description}
+\item[Theorem~\ref{thm:tail}.]
+\nolinkurl{gaussian_overshoot_iff_negative_am} checked the strict comparison in squared and cleared form. \nolinkurl{boundary_equality_at_m_eq_z2} checked the corresponding equality.
+
+\item[Theorem~\ref{thm:ratio}.]
+\nolinkurl{finite_to_ideal_strictly_decreasing_in_s} checked the comparison at two selection coefficients after clearing positive denominators.
+
+\item[Theorem~\ref{thm:diploid}.]
+\nolinkurl{corrigendum_doubles_diploid_exponent} checked the linearized exponent identity and strict inequality for the doubled locus count.
+
+\item[Theorem~\ref{thm:load}.]
+\nolinkurl{obs_exceeds_ideal_iff_log_gt} checked the cutoff comparison with the common positive denominator cleared. \nolinkurl{rands_82_rules_out_high_deleterious_rate} checked \(7{,}000{,}000<50{,}134{,}800\).
+\end{description}
+
+The cleared statements, with all variables of type \nolinkurl{Int}, are as follows. The overshoot theorem assumes \(0<n\) and \(0<u\) and states \((2nu)(2nu)<z^2(nus)\iff 4nu<z^2s\). The boundary theorem assumes \(4nu=z^2s\) and states \(z^2(nus)=(2nu)(2nu)\). The diploid theorem assumes \(0<\mu\) and \(0<L\) and, with \(g=2L\), states \(2\mu L<2\mu g\) and \(2\mu g=2(2\mu L)\). The monotonicity theorem assumes \(0<L_W\) and \(s_1<s_2\) and states \(2L_Ws_1<2L_Ws_2\). The cutoff theorem assumes \(0<C,u,g\) and \(\ell_F<\ell_L\) and states \(0<Cug\) and \(\ell_F\,Cug<\ell_L\,Cug\), which is the direction used for \(f_{\mathrm{load}}>f_{\mathrm{ideal}}\); the converse follows by the same cancellation in the text. The rate theorem is the closed comparison \(7{,}000{,}000<100\cdot82\cdot6{,}114\). The file \nolinkurl{proof_files/mapping_vita_load.md} maps each declaration to the statement in the text.
+
+The proofs in the text supply the steps involving real powers, logarithms, exponentials, square roots, and \(\ln 2<0.7\). The biological model assumptions and numerical fixed-point calculations lie outside the kernel check.
+
+Run this command in the directory containing \nolinkurl{SHA256SUMS}.
+\begin{verbatim}
+lean proof_files/MutationalLoadBounds.lean && echo LEAN_OK
+\end{verbatim}
+The kernel accepted the file without diagnostics. The expected output is \texttt{LEAN\_OK}. To display the axiom dependencies of a declaration, append a \verb|#print axioms| command with its fully qualified name to a copy of the source and run Lean on that copy.
+
+\subsection{Recomputing the numerical examples}
+
+Python~3.12.13 ran \nolinkurl{verify_vita_load_v1.py} and compared the computed record with \nolinkurl{vita_mutational_load_witnesses.json}. For the fertility grid, the program evaluated \((1-2\mu)^{-fg}\) directly as a double-precision power, applied the rounding rule in Example~\ref{ex:graur} and counted relative errors strictly above \(0.015\). The maxima in that example refer to the rounded predictions. The unrounded comparison in the last row and column gives
+\[
+ \left|1-\frac{(1-2\times10^{-8})^{-6.114\times10^9}}
+                    {2.3\times10^{53}}\right|
+ \approx 0.4456 .
+\]
+
+For the \(18\) Gaussian entries in \cite[Table~1]{gse}, the program compared rounded evaluations with the encoded values using an absolute tolerance of \(0.01+10^{-9}\). It performed the four squared-exponent comparisons in Example~\ref{ex:gauss} with exact rational arithmetic. At the ten inputs in Example~\ref{ex:ratio}, it evaluated both cutoffs with \(g=6.4\times10^9\) and \(u=5\times10^{-9}\), so \(gu=32\), and required absolute agreement within \(10^{-12}\) between their quotient and the simplified ratio. Apart from the exact rational comparisons for Example~\ref{ex:gauss}, these evaluations use IEEE double precision; the record stores that every comparison passed, not the largest discrepancy. It also evaluated the load multiplier, the endpoint span, and the two mutation-rate thresholds in Example~\ref{ex:load}.
+
+For the normal quantile, the program bisected
+\[
+ \tfrac12\operatorname{erfc}(z/\sqrt2)=10^{-9},
+\]
+where \(\operatorname{erfc}\) is the complementary error function. It took \(80\) floating-point steps from \([5,7]\) and recorded the midpoint to four decimal places. At each of the twelve dominance values, it bisected \(q'(q)-q\) from \([0,1]\) for \(100\) floating-point steps. A positive midpoint residual replaced the lower endpoint, and every other midpoint residual replaced the upper one. The residual factors as
+\[
+ q'-q=\frac{(1-q)B(q)}{\bar w},
+ \qquad
+ B(q)=u-sh(1+u)q-s(1-2h)q^2.
+\]
+For \(0\le h\le1\) and \(0<q<1/2\), \(B'(q)=-sh(1+u)-2s(1-2h)q<s(h-1)\le0\) when \(h>1/2\), and \(B'(q)<0\) directly when \(h\le1/2\), so \(B\) is strictly decreasing there. Since \(B(0)=u>0\), \(B(1/2)=u-s/4-shu/2<0\) whenever \(u<s/4\), and \(\bar w>0\) for \(s<1\), the residual has exactly one root in \((0,1/2)\) at the tabulated inputs, positive below it and negative above it. The residual at \(q=1/2\) is therefore negative, the first step moved the bracket into the lower half of \([0,1]\), and the subsequent steps converge to that root. This identifies the low-frequency root even at \(h=1\), where there are two interior fixed points as well as \(q=1\). The record rounded \(q\) to five significant digits and \(R\) to five decimal places. These are floating-point evaluations at the listed inputs.
+
+With the companion JSON in place, run this command in the directory containing \nolinkurl{SHA256SUMS}.
+\begin{verbatim}
+python3 -I verification/verify_vita_load_v1.py
+\end{verbatim}
+The expected output is
+\begin{quote}
+\small
+\nolinkurl{VERIFIED_OK t1_6144=176/176 valley=0.02356 obs_ratio=6.64386}
+\end{quote}
+
+\subsection{Fertility inputs and file digests}
+
+Table~\ref{tab:fertility} gives the full transcription used by the numerical verification program. Its source is Table~1 of Graur's Corrigendum \cite{corr}. The publisher's table can be used to check the transcription. The distributed inputs are embedded in the program. The publisher's XML and HTML and a standalone source extract are outside the distributed files.
+
+\begin{table}[p]
+\centering
+\small
+\caption{Replacement-fertility inputs transcribed from Graur's corrected Table~1 \cite{corr}. Rows give the deleterious mutation rate \(\mu\) per functional nucleotide per generation. Columns give the functional fraction \(f\).}
+\label{tab:fertility}
+\medskip
+
+\begin{tabular}{@{}rrrrrrr@{}}
+\hline
+& \multicolumn{6}{c}{Functional fraction \(f\)}\\
+\(\mu\) & \(0.05\) & \(0.10\) & \(0.15\) & \(0.20\) & \(0.25\) & \(0.30\)\\
+\hline
+\(4\times10^{-10}\) & \(1.3\) & \(1.6\) & \(2.1\) & \(2.7\) & \(3.4\) & \(4.4\)\\
+\(5\times10^{-10}\) & \(1.4\) & \(1.8\) & \(2.5\) & \(3.4\) & \(4.6\) & \(6.3\)\\
+\(6\times10^{-10}\) & \(1.4\) & \(2.1\) & \(3.0\) & \(4.4\) & \(6.3\) & \(9.1\)\\
+\(7\times10^{-10}\) & \(1.5\) & \(2.4\) & \(3.6\) & \(5.6\) & \(8.6\) & \(13\)\\
+\(8\times10^{-10}\) & \(1.6\) & \(2.7\) & \(4.4\) & \(7.1\) & \(12\) & \(19\)\\
+\(9\times10^{-10}\) & \(1.7\) & \(3.0\) & \(5.3\) & \(9.1\) & \(16\) & \(28\)\\
+\(1\times10^{-9}\) & \(1.8\) & \(3.4\) & \(6.3\) & \(12\) & \(22\) & \(40\)\\
+\(2\times10^{-9}\) & \(3.4\) & \(12\) & \(40\) & \(136\) & \(466\) & \(1.6\times10^3\)\\
+\(3\times10^{-9}\) & \(6.3\) & \(40\) & \(252\) & \(1.6\times10^3\) & \(1.0\times10^4\) & \(6.4\times10^4\)\\
+\(4\times10^{-9}\) & \(12\) & \(136\) & \(1.6\times10^3\) & \(1.9\times10^4\) & \(2.2\times10^5\) & \(2.5\times10^6\)\\
+\(5\times10^{-9}\) & \(22\) & \(466\) & \(1.0\times10^4\) & \(2.2\times10^5\) & \(4.7\times10^6\) & \(1.0\times10^8\)\\
+\(6\times10^{-9}\) & \(40\) & \(1.6\times10^3\) & \(6.4\times10^4\) & \(2.5\times10^6\) & \(1.0\times10^8\) & \(4.0\times10^9\)\\
+\(7\times10^{-9}\) & \(74\) & \(5.4\times10^3\) & \(4.0\times10^5\) & \(3.0\times10^7\) & \(2.2\times10^9\) & \(1.6\times10^{11}\)\\
+\(8\times10^{-9}\) & \(136\) & \(1.9\times10^4\) & \(2.5\times10^6\) & \(3.5\times10^8\) & \(4.7\times10^{10}\) & \(6.4\times10^{12}\)\\
+\(9\times10^{-9}\) & \(252\) & \(6.4\times10^4\) & \(1.6\times10^7\) & \(4.0\times10^9\) & \(1.0\times10^{12}\) & \(2.6\times10^{14}\)\\
+\(1\times10^{-8}\) & \(466\) & \(2.2\times10^5\) & \(1.0\times10^8\) & \(4.7\times10^{10}\) & \(2.2\times10^{13}\) & \(1.0\times10^{16}\)\\
+\hline
+\end{tabular}
+
+\medskip
+
+\begin{tabular}{@{}rrrrrr@{}}
+\hline
+& \multicolumn{5}{c}{Functional fraction \(f\)}\\
+\(\mu\) & \(0.35\) & \(0.40\) & \(0.50\) & \(0.80\) & \(1.00\)\\
+\hline
+\(4\times10^{-10}\) & \(5.6\) & \(7.1\) & \(12\) & \(51\) & \(136\)\\
+\(5\times10^{-10}\) & \(8.6\) & \(12\) & \(22\) & \(136\) & \(466\)\\
+\(6\times10^{-10}\) & \(13\) & \(19\) & \(40\) & \(364\) & \(1.6\times10^3\)\\
+\(7\times10^{-10}\) & \(20\) & \(31\) & \(74\) & \(974\) & \(5.4\times10^3\)\\
+\(8\times10^{-10}\) & \(31\) & \(51\) & \(136\) & \(2.6\times10^3\) & \(1.9\times10^4\)\\
+\(9\times10^{-10}\) & \(48\) & \(83\) & \(252\) & \(7.0\times10^3\) & \(6.4\times10^4\)\\
+\(1\times10^{-9}\) & \(74\) & \(136\) & \(466\) & \(1.9\times10^4\) & \(2.2\times10^5\)\\
+\(2\times10^{-9}\) & \(5.4\times10^3\) & \(1.9\times10^4\) & \(2.2\times10^5\) & \(3.5\times10^8\) & \(4.7\times10^{10}\)\\
+\(3\times10^{-9}\) & \(4.0\times10^5\) & \(2.5\times10^6\) & \(1.0\times10^8\) & \(6.4\times10^{12}\) & \(1.0\times10^{16}\)\\
+\(4\times10^{-9}\) & \(3.0\times10^7\) & \(3.5\times10^8\) & \(4.7\times10^{10}\) & \(1.2\times10^{17}\) & \(2.2\times10^{21}\)\\
+\(5\times10^{-9}\) & \(2.2\times10^9\) & \(4.7\times10^{10}\) & \(2.2\times10^{13}\) & \(2.2\times10^{21}\) & \(4.8\times10^{26}\)\\
+\(6\times10^{-9}\) & \(1.6\times10^{11}\) & \(6.4\times10^{12}\) & \(1.0\times10^{16}\) & \(4.1\times10^{25}\) & \(1.0\times10^{32}\)\\
+\(7\times10^{-9}\) & \(1.2\times10^{13}\) & \(8.8\times10^{14}\) & \(4.8\times10^{18}\) & \(7.7\times10^{29}\) & \(2.3\times10^{37}\)\\
+\(8\times10^{-9}\) & \(8.8\times10^{14}\) & \(1.2\times10^{17}\) & \(2.2\times10^{21}\) & \(1.4\times10^{34}\) & \(4.9\times10^{42}\)\\
+\(9\times10^{-9}\) & \(6.5\times10^{16}\) & \(1.6\times10^{19}\) & \(1.0\times10^{24}\) & \(2.7\times10^{38}\) & \(1.1\times10^{48}\)\\
+\(1\times10^{-8}\) & \(4.8\times10^{18}\) & \(2.2\times10^{21}\) & \(4.8\times10^{26}\) & \(4.9\times10^{42}\) & \(2.3\times10^{53}\)\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+
+The following files ship in the archive accompanying this record, with their SHA-256 digests in \nolinkurl{SHA256SUMS}.
+
+\begin{itemize}
+\item \nolinkurl{proof_files/MutationalLoadBounds.lean}
+\item \nolinkurl{proof_files/mapping_vita_load.md}
+\item \nolinkurl{proof_files/vita_mutational_load_proof.md}
+\item \nolinkurl{verification/verify_vita_load_v1.py}
+\item \nolinkurl{witnesses/vita_mutational_load_witnesses.json}
+\end{itemize}
+
+The digest for \nolinkurl{verify_vita_load_v1.py} covers the embedded fertility transcription. A separate digest for the publisher's table is outside the distributed files.
+
+\subsection{Computations without an independent check}
+
+\paragraph{Dominance asymptotics.}
+The proposed small-frequency approximation to the deterministic recurrence in Example~\ref{ex:dominance} is
+\[
+ (1-2h)sq^2+hsq=u.
+\]
+In the joint limit \(s\to0\) and \(u/s\to0\), the proposed leading term for per-site log-fitness variance is \(us\) at \(h=0\) and \(h=1/2\), corresponding to equations~(15) and~(8) of \cite{gse}, and \(2uhs\) at fixed \(h>1/2\), corresponding to equation~(20). These follow from the per-site genotype log fitnesses: at \(h=0\), \(q^2\approx u/s\) and the variance is \(q^2(1-q^2)[\ln(1-s)]^2\approx us\); at \(h=1/2\), \(q\approx2u/s\) and the heterozygote term gives \(2q[\ln(1-s/2)]^2\approx us\). Small \(s\) alone does not suffice: along \(u=rs\) with fixed \(0<r<1\), the \(h=0\) ratio to \(us\) tends to \(1-r\). Extrapolating \(2uhs\) to \(h=0\) gives zero in place of the recessive leading term \(us\). The proposed intermediate-dominance asymptotics are
+\[
+ h_*\sim(u/s)^{1/3},
+ \qquad
+ \sigma^2_{\mathrm{site}}(u,s,h_*)\sim3(u/s)^{1/3}us
+ \qquad (s\to0,\ u/s\to0),
+\]
+where \(h_*\) is the conjectured minimizer along the low-frequency equilibrium branch and \(\sigma^2_{\mathrm{site}}\) is per-site log-fitness variance. The limit \(s\to0\) permits replacing the log-fitness decrement \(-\ln(1-s)\) by \(s\) at leading order. The ratio \(-\ln(1-s)/s\) persists at fixed \(s\). A uniform error bound for the equilibrium approximation and a proof locating the global minimum are missing. The twelve numerical evaluations measure relative fitness variance.
+
+\paragraph{The sign of the lognormal mean.}
+The proposed sign correction in the last paragraph of ``Generalization to \(\bar s\)'' in \cite{gse} concerns a mean-one lognormal relative fitness \(W\). Within that approximation,
+\[
+ 1=\mathbb E[W]
+  =\exp\!\left(\mathbb E[\ln W]+\tfrac12\operatorname{Var}(\ln W)\right).
+\]
+Taking the log-fitness variance to be approximately \(n\sum_i u_i s_i\) gives
+\[
+ \mathbb E[\ln W]\approx-\frac{n}{2}\sum_i u_i s_i,
+\]
+where \(u_i\) and \(s_i\) are the mutation rate and selection coefficient of mutant class \(i\). The minus sign follows within the lognormal approximation. An independent derivation with an error bound for the heterogeneous discrete model is missing.
+
+\paragraph{Capping the Gaussian quantile.}
+For \(N\) independent draws, the proposed approximation to the \((1-1/N)^N\) quantile of \(M_N\) is
+\[
+ w_{\max}^{\mathrm{phys}}
+ =\exp\!\bigl(\min\{2nu,\ z_N\sqrt{nus}\}\bigr).
+\]
+The discrete quantile at level \(a\in(0,1)\) is the smallest fitness \(w\) for which \(F(w)^N\ge a\). The formula caps the Gaussian estimate at the mutation-free exponential reference, and Theorem~\ref{thm:tail} determines where the two terms switch. An error bound relative to the discrete quantile is missing, including at levels within the probability mass at the ceiling.
+
+\subsection{Sources for the zero-count and fertility claims}
+
+The source coverage as of 27 November 2026 comprised the full texts of Graur's 2017 article and 2019 Corrigendum, the 2020 analysis of Galeota-Sprung, Sniegowski and Ewens, and the 2014 constraint study of Rands, Meader, Ponting and Lunter \cite{graur,corr,gse,rands}. The PubMed abstract of E\H{o}ry, Halligan and Keightley supplied the model-predicted load used as an illustrative tolerance \cite{eory}. Whether the body of that article contains a comparable cutoff or rate interval remains unchecked. Whether the zero-count criterion, cutoff ratio, or two-size comparison of all \(176\) cells appears in other publications remains open.
+
+\subsection{Predictions recorded before computation}
+
+The predictions below come from the author's dated private record, dated 27 November 2026, 22:10:36 (UTC+09:00). The record itself is not among the distributed files, and its chronology relative to the Lean and Python runs rests on the author's records; no independently dated commitment is supplied, and the list is not a prospective test. The SHA-256 digest of that record is printed on two lines.
+\begin{quote}
+\small
+\texttt{3eb7b944b75dfdefb20fbc85313366d67}\par
+\texttt{e7eb6fe5fb739a918786d0da7798719}
+\end{quote}
+
+\begin{enumerate}
+\item The predicted closer fit at \(6.144\times10^9\) than at \(6.114\times10^9\) diploid base pairs agrees with the rounded comparison in Example~\ref{ex:graur}. Theorem~\ref{thm:diploid} gives the predicted doubling of the linearized exponent when both homologous bases enter the exponent count.
+
+\item Theorems~\ref{thm:tail} and~\ref{thm:ratio} give the predicted zero-count boundary and cancellation of \(u\) and \(g\) in the cutoff ratio. The accuracy of the predicted capped quantile remains open.
+
+\item The predicted variance dip occurs at the sampled cube-root value of \(h\), where the relative fitness variance rounds to \(0.02356us\). The predicted global asymptotic minimum remains open. Example~\ref{ex:load} gives the predicted load multiplier and rate span, and Theorem~\ref{thm:load} gives the rate exclusion at \(8.2\%\).
+
+\item The Lean kernel checked the predicted cleared arithmetic for the Gaussian boundary, the diploid exponent, the cutoff comparisons, and the rate exclusion.
+\end{enumerate}
+
+\paragraph*{Acknowledgements}
+We thank Dan Graur for casting the functional fraction of the genome as a replacement-fertility calculation, and for the corrected Table~1 whose \(176\) entries Section~\ref{sec:diploid} recomputes; and Fei Yuan, who recalculated those entries for the Corrigendum \cite{graur,corr}. We thank Benjamin Galeota-Sprung, Paul Sniegowski and Warren Ewens for the Gaussian tail estimate of their eqs.~(12)--(13) and the Table~1 grid reproduced in Section~\ref{sec:tail}, and for separating diploid loci from nucleotide counts; Galeota-Sprung and Sniegowski also found the factor of two missing from Graur's equation~(3) \cite{gse,corr}. We thank Chris M. Rands, Stephen Meader, Chris P. Ponting and Gerton Lunter for the \(8.2\%\) constraint estimate used in Section~\ref{sec:rands} \cite{rands}.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

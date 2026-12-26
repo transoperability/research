@@ -1,0 +1,12 @@
+# Mapping: ALCHEMICA_FULLERENE_46_UNBOUNDED_DIM
+
+STATUS: COMPLETE
+
+Complete formal + computational bijection resolving `ALCHEMICA_FULLERENE_METRIC_DIM` `C4` (the `(4,6)`-fullerene half of Akhter & Farooq, EJGTA 2019, p. 102).
+
+| Claim | Mathematical Object | Code / Lean Symbol / Witness | Verification Signal |
+|---|---|---|---|
+| `C1` (`FORMALIZED`) | Infinite family `T_{4,6}(L)` (`L >= 2`, `V = 6L+2`) is strictly 3-connected spherical `(4,6)`-fullerene (`6` squares + `3(L-1)` hexagons, `Euler = 2`); `C_infty` offset blindness + disjoint `A_0..A_k` force `dim(T_{4,6}(L)) >= 2*(L//3)+2` for all `L >= 3`, matched by `W(L)` (`dim -> infinity` linearly in `V`) | `proof_files/fullerene_46_proof.md`, `verification/Fullerene46Unbounded.lean` (`fullerene_46_euler`, `window_disjoint_lower_bound`, `offset_single_landmark_blindness`), `verification/verify_fullerene_46_unbounded.py`, `witnesses/fullerene_46_witnesses.json` | `offset_single_landmark_blindness` (`0 sorryAx`), `ALCHEMICA_46_UNBOUNDED_VERIFIED exact_L3_18=16 extended_L19_45=27 ... negctrl=4/4` |
+| `C2` (`FORMALIZED`) | Minimal 3-connected `(4,6)` counterexample `T_{4,6}(3)` on `V = 20` vertices has exact metric dimension `dim = 4` (`[0, 1, 8, 10]` resolves; all `1,140` 3-subsets fail), verified against `L=2` (`V=14, dim=3`) and Truncated Octahedron (`V=24, dim=3`) `POSCTRLs` | `verification/Fullerene46Unbounded.lean` (`v20_cubic_and_symm`, `v20_dist_is_shortest_path`, `v20_witness_0_1_8_10_resolves`, `v20_no_three_resolve`), `verification/verify_fullerene_46_unbounded.py`, `witnesses/fullerene_46_witnesses.json` | `'Fullerene46Unbounded.v20_no_three_resolve' does not depend on any axioms`, `min_3conn_V=20_dim4 posctrl=2/2` |
+| `C3` (`WITNESS_VERIFIED`) | Complete boundary-closure planar triangulation enumeration for `V = 8..20` (`F = 6..12`, deg `(4^6, 6^(F-6))`): exact class counts `(1, 0, 1, 1, 1, 1, 3)` and exact metric dimensions `[3], [], [3], [3], [3], [3], [4, 3, 3]`, proving `V = 20` (`T_{4,6}(3)`) is uniquely minimal for `dim >= 4` | `certificates/enum_completeness_proof.md`, `verification/verify_fullerene_46_enum_v8_20.py`, `witnesses/enum_v8_20_witnesses.json` | `ALCHEMICA_46_ENUM_V8_20_VERIFIED classes=1_0_1_1_1_1_3 v16_18_dims=3_3 v20_dims=4_3_3 negctrl=3/3` |
+| `C4` (`OPEN`) | Sharp asymptotic constant `sup dim(G)/V >= 1/9` over all 3-connected `(4,6)`-fullerenes | `claim_ledger.json` (`C4`) | Open frontier |

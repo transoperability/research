@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent stdlib-only (-O immune) verifier for:
+"""Independent stdlib-only (-O immune, pure-computation) verifier for:
 1) Monotone submodular EF1+PO counterexamples at m=6,7,8 across all 2^m subsets,
 2) Exact R>=0 unbounded Farkas dual certificates and CNF consistency for all 13 refutations.
 """
@@ -7,12 +7,49 @@
 from fractions import Fraction
 import itertools
 import json
-import os
+from pathlib import Path
+import sys
+
+
+EXPECTED_WITNESSES = {
+    "m6_123_po_min": ((1, 2, 3), False),
+    "m6_222_po_min": ((2, 2, 2), False),
+    "m7_34_po_min": ((3, 4), False),
+    "m8_35_weak_pareto_example": ((3, 5), True),
+}
+
+EXPECTED_SYSTEMS = {
+    "m4_general_po": ((1, 1, 1, 1), False),
+    "m4_13_po": ((1, 3), False),
+    "m4_22_po": ((2, 2), False),
+    "m5_14_po": ((1, 4), False),
+    "m5_23_po": ((2, 3), False),
+    "m6_15_po": ((1, 5), False),
+    "m6_24_po": ((2, 4), False),
+    "m6_33_po": ((3, 3), False),
+    "m7_16_po": ((1, 6), False),
+    "m7_25_po": ((2, 5), False),
+    "m7_16_wpo": ((1, 6), True),
+    "m7_25_wpo": ((2, 5), True),
+    "m7_34_wpo": ((3, 4), True),
+}
 
 
 def fail(msg):
-    """Raise RuntimeError regardless of -O."""
-    raise RuntimeError("VERIFICATION_FAIL: " + msg)
+    """Exit with status 1 regardless of -O."""
+    print("VERIFICATION_FAIL: " + msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def parse_args(argv):
+    if len(argv) == 1:
+        return 0
+    if argv[1] == "--negative" and len(argv) == 2:
+        return 1
+    if argv[1] == "--mutate" and len(argv) == 3 and argv[2] in ("1", "2"):
+        return int(argv[2])
+    print("usage: verify_submod_ef1_po.py [--negative | --mutate 1|2]", file=sys.stderr)
+    sys.exit(2)
 
 
 def eval_grid(grid_str_dict, dims, mask):
@@ -202,14 +239,15 @@ def build_base_system(dims, weak_po):
     return nvars, base_A, base_b, n_bvars, clauses, lit_rows
 
 
-def verify_farkas_refutation(here, rec):
+def verify_farkas_refutation(here, rec, mutate_farkas=False):
+    here_path = Path(here)
     name = rec["name"]
     dims = tuple(rec["dims"])
     weak_po = rec["weak_po"]
     nvars, base_A, base_b, n_bvars, base_clauses, lit_rows = build_base_system(dims, weak_po)
 
     expected_clauses = list(base_clauses)
-    for conf in rec["conflicts"]:
+    for c_idx, conf in enumerate(rec["conflicts"]):
         kept = conf["kept_lits"]
         if conf["clause"] != [-l for l in kept]:
             fail(f"{name}: clause mismatch")
@@ -226,10 +264,12 @@ def verify_farkas_refutation(here, rec):
 
         col_sums = [Fraction(0)] * nvars
         rhs_sum = Fraction(0)
-        for row_idx, y_str in conf["farkas"]:
+        for m_idx, (row_idx, y_str) in enumerate(conf["farkas"]):
             y = Fraction(y_str)
+            if mutate_farkas and c_idx == 0 and m_idx == 0:
+                y = -y
             if y <= 0:
-                fail(f"{name}: negative Farkas multiplier {y}")
+                fail(f"{name}: non-positive Farkas multiplier {y}")
             row = A_min[row_idx]
             for j in range(nvars):
                 if row[j]:
@@ -239,54 +279,93 @@ def verify_farkas_refutation(here, rec):
         if any(c < 0 for c in col_sums) or rhs_sum >= 0:
             fail(f"{name}: exact Fraction Farkas check failed")
 
-    # Verify CNF file byte-for-byte clause agreement
-    cnf_path = os.path.join(here, rec["cnf"])
-    if not os.path.exists(cnf_path):
-        cnf_path = os.path.join(here, "certificates", os.path.basename(rec["cnf"]))
-    if not os.path.exists(cnf_path):
-        cnf_path = os.path.join(here, "..", "certificates", os.path.basename(rec["cnf"]))
-    with open(cnf_path, "r", encoding="utf-8") as fh:
-        lines = [ln.strip() for ln in fh if ln.strip() and not ln.startswith("c")]
+    # Verify CNF file clause-by-clause and terminator agreement
+    cnf_name = Path(rec["cnf"]).name
+    cnf_candidates = [
+        here_path / rec["cnf"],
+        here_path / "certificates" / cnf_name,
+        here_path.parent / "certificates" / cnf_name,
+    ]
+    cnf_path = None
+    for cand in cnf_candidates:
+        if cand.exists():
+            cnf_path = cand
+            break
+    if cnf_path is None:
+        fail(f"{name}: missing CNF file {rec['cnf']}")
+
+    lines = [
+        ln.strip()
+        for ln in cnf_path.read_text(encoding="utf-8").splitlines()
+        if ln.strip() and not ln.lstrip().startswith("c")
+    ]
     header = lines[0].split()
     if header != ["p", "cnf", str(n_bvars), str(len(expected_clauses))]:
         fail(f"{name}: CNF header mismatch {header}")
-    parsed = [[int(x) for x in ln.split()[:-1]] for ln in lines[1:]]
+    parsed = []
+    for ln in lines[1:]:
+        toks = ln.split()
+        if not toks or toks[-1] != "0":
+            fail(f"{name}: CNF clause missing 0 terminator: {ln}")
+        parsed.append([int(x, 10) for x in toks[:-1]])
     if parsed != expected_clauses:
         fail(f"{name}: CNF clause mismatch")
     return len(rec["conflicts"])
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    w_path = os.path.join(here, "submod_witnesses.json")
-    if not os.path.exists(w_path):
-        w_path = os.path.join(here, "..", "witnesses", "submod_witnesses.json")
-    f_path = os.path.join(here, "submod_farkas_certs.json")
-    with open(w_path, "r", encoding="utf-8") as fh:
-        wits = json.load(fh)
-    with open(f_path, "r", encoding="utf-8") as fh:
-        fark = json.load(fh)
+    mutate_id = parse_args(sys.argv)
+    here = Path(__file__).resolve().parent
+    w_path = here / "submod_witnesses.json"
+    if not w_path.exists():
+        w_path = here.parent / "witnesses" / "submod_witnesses.json"
+    f_path = here / "submod_farkas_certs.json"
+    wits = json.loads(w_path.read_text(encoding="utf-8"))
+    fark = json.loads(f_path.read_text(encoding="utf-8"))
+
+    if set(wits.keys()) != set(EXPECTED_WITNESSES.keys()):
+        fail(f"witness set mismatch: {sorted(wits.keys())}")
 
     res_w = {}
-    for nm in ("m6_123_po_min", "m6_222_po_min", "m7_34_po_min", "m8_35_weak_pareto_example"):
-        ef1, surv = verify_raw_witness(nm, wits[nm], require_fail=True)
+    for nm, (exp_dims, exp_wpo) in EXPECTED_WITNESSES.items():
+        rec = dict(wits[nm])
+        if tuple(rec["dims"]) != exp_dims or rec["weak_po"] is not exp_wpo:
+            fail(f"{nm}: witness metadata mismatch")
+        if mutate_id == 1 and nm == "m6_123_po_min":
+            rec = dict(rec, weak_po=True)
+        ef1, _ = verify_raw_witness(nm, rec, require_fail=True)
         res_w[nm] = ef1
 
-    # Tamper / negative control: check m6_123_po_min under weak_po=True HAS surviving EF1+wPO allocations!
-    tamper_rec = dict(wits["m6_123_po_min"])
-    tamper_rec["weak_po"] = True
-    _, surv_wpo = verify_raw_witness("m6_123_as_wpo_ctrl", tamper_rec, require_fail=False)
-    if surv_wpo == 0:
-        fail("Tamper control failed: m6_123_po_min unexpectedly violated EF1+wPO")
+    if res_w["m6_123_po_min"] != 23:
+        fail(f"m6_123_po_min expected 23 EF1 splits, got {res_w['m6_123_po_min']}")
 
+    # Built-in wPO control: m6_123_po_min under weak_po=True has exactly 17 surviving EF1+wPO splits
+    tamper_rec = dict(wits["m6_123_po_min"], weak_po=True)
+    _, surv_wpo = verify_raw_witness("m6_123_as_wpo_ctrl", tamper_rec, require_fail=False)
+    if surv_wpo != 17:
+        fail(f"m6_123_as_wpo_ctrl expected 17 surviving EF1+wPO splits, got {surv_wpo}")
+
+    refs = fark["refutations"]
+    seen_systems = {}
     total_conf = 0
-    for rec in fark["refutations"]:
-        total_conf += verify_farkas_refutation(here, rec)
+    for idx_r, rec in enumerate(refs):
+        nm = rec["name"]
+        if nm in seen_systems:
+            fail(f"duplicate refutation system: {nm}")
+        seen_systems[nm] = (tuple(rec["dims"]), rec["weak_po"])
+        total_conf += verify_farkas_refutation(
+            here, rec, mutate_farkas=(mutate_id == 2 and idx_r == 0)
+        )
+
+    if seen_systems != EXPECTED_SYSTEMS:
+        fail("refutation system identity set mismatch")
+    if total_conf != 2064:
+        fail(f"expected 2064 exact Farkas duals, got {total_conf}")
 
     print(
         f"ALL SUBMODULAR EF1+PO CHECKS PASSED (-O IMMUNE): "
         f"witnesses=4/4(m6_123_EF1={res_w['m6_123_po_min']},surv_under_wPO={surv_wpo}) "
-        f"farkas_refutations={len(fark['refutations'])}/13 total_exact_duals={total_conf}"
+        f"farkas_refutations={len(refs)}/13 total_exact_duals={total_conf}"
     )
 
 

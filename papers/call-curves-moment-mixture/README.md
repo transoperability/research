@@ -1,26 +1,44 @@
 # European call curves in normalized stop-loss coordinates
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24960910](https://doi.org/10.5281/zenodo.24960910) · [Zenodo record](https://zenodo.org/records/24960910)
+[Version DOI: 10.5281/zenodo.24960910](https://doi.org/10.5281/zenodo.24960910) · [All versions: 10.5281/zenodo.24960909](https://doi.org/10.5281/zenodo.24960909) · [Zenodo record](https://zenodo.org/records/24960910) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** European call prices, stop-loss transforms, moment bounds, adaptive recovery, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Kaas and Goovaerts studied fixed-moment bounds for the stop-loss payoff [1], which also defines the undiscounted European call curve. For a terminal asset price S supported on an interval with lower endpoint Smin and width W > 0, the call value at strike K equals W times the stop-loss transform of (S − Smin )/W at threshold (K − Smin )/W .
+Kaas and Goovaerts studied fixed-moment bounds for the stop-loss payoff, which also defines the undiscounted European call curve. For a terminal asset price S supported on an interval with lower endpoint S_(min ) and width W>0, the call value at strike K equals W times the stop-loss transform of (S-S_(min ))/W at threshold (K-S_(min ))/W. The equality holds pointwise before taking expectations, and a two-point law checks the strike and payoff scales by direct evaluation. Bertsimas and Popescu obtained option-price bounds by convex optimization. For a normalized mean of 1/2, variance 1/8 and third centered moment 3/160, an exact feasible distribution shows that the uniform-component weight can exceed 3/8.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_call-curves-moment-mixture.pdf](Jung_2026_call-curves-moment-mixture.pdf) | 73,701 | `md5:1a763e1a9325815899299e927a7b964d` | [Zenodo](https://zenodo.org/records/24960910/files/Jung_2026_call-curves-moment-mixture.pdf?download=1) |
+| call-curves-moment-mixture-1.0.0.zip | 76,461 | `md5:1e77466788b4e548fe16c87f8c6c609e` | [Zenodo](https://zenodo.org/records/24960910/files/call-curves-moment-mixture-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_call-curves-moment-mixture.pdf](https://zenodo.org/records/24960910/files/Jung_2026_call-curves-moment-mixture.pdf?download=1) | 73701 | `b2949ad70d793ebdf150a467ea559a1492292ab143e0fdaa64bb4482bd859a6e` |
-| [call-curves-moment-mixture-1.0.0.zip](https://zenodo.org/records/24960910/files/call-curves-moment-mixture-1.0.0.zip?download=1) | 76461 | `21ee022b9e2fcf05efd14a3623497743975f38d89bee7898530da95f52661b2e` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24960910](https://doi.org/10.5281/zenodo.24960910) |
+
+## Cite
+
+```bibtex
+@misc{jung24960909,
+  author = {Jung, Henry Chan},
+  title = {European call curves in normalized stop-loss coordinates},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24960910}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

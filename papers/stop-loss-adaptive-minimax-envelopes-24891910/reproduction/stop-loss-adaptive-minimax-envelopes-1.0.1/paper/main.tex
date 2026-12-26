@@ -1,0 +1,170 @@
+\documentclass[10pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textwidth}{7in}
+\setlength{\oddsidemargin}{-0.25in}
+\setlength{\textheight}{9.65in}
+\setlength{\topmargin}{-0.65in}
+\setlength{\emergencystretch}{2em}
+
+\title{Stop-loss recovery by dyadic midpoint queries}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 7 December 2026}
+\hypersetup{pdftitle={Stop-loss recovery by dyadic midpoint queries},pdfauthor={Henry Chan Jung},pdfkeywords={stop-loss transform, adaptive sampling, convex approximation, conditional value at risk, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small Research note\end{center}
+
+\begin{abstract}
+Simchowitz, Jamieson, Suchow and Griffiths bound the uniform error of noiseless adaptive convex interpolation by twice the midpoint secant-bias tolerance \cite[Algorithm~1 and Proposition~4.2]{SJJG}. For stop-loss curves on \([0,1]\), the largest secant radius is the exact minimax error for fixed sampled values, and the sum of the square roots of the radii on any partition is at most \(1/2\). The bound follows by telescoping neighboring slope differences. The same sum of slope differences gives a dyadic midpoint rule with uniform error at most \(9/(4q^2)\) for a known mean and \(q\ge 1\) interior queries. Uniform distance between stop-loss curves equals uniform distance between their integrated upper tails. A rational replay checks both distances against the secant gap for \(1{,}093\) pairs of laws on \(256\) grids. At mean \(1/2\) the worst-case error is at least \(1/[4(q+3)^2]\), giving the matching quadratic order.
+\end{abstract}
+
+\section{Secant envelopes from sampled strikes}
+
+Simchowitz, Jamieson, Suchow and Griffiths sample the midpoint of the interval with largest midpoint secant bias, where that bias is the chord value at the midpoint minus the curve value there; an interval whose midpoint is unqueried has infinite priority, and selecting an interval whose midpoint is already known instead bisects it and queries the midpoint of its left child. Their noiseless secant interpolant has uniform error at most twice the tolerance when the largest bias is within tolerance, at a number of queries that depends on the function \cite[Algorithm~1 and Proposition~4.2]{SJJG}. Rote proves quadratic convergence for four partition rules using values and supporting slopes \cite{Rote}. The rule below uses only sampled values. Kostrzewska and Socha study quadratic convergence for a convex-curve sandwich method in minimum-cost flow \cite{KS}. Plaskota and Samoraj study asymptotic error constants for adaptive piecewise-linear interpolation \cite{PS}. The bounds here concern the sum of the square roots of the fixed-sample radii over a stop-loss partition and the finite-budget coefficient \(9/4\) for dyadic midpoint queries. The verification record specifies the scope of the comparison with those three works.
+
+For a payoff \(X\) supported on \([0,1]\), its stop-loss curve is \(H(c)=\mathbb E[(X-c)_+]\), where \(c\in[0,1]\) and \(x_+=\max\{x,0\}\). It is convex, nonincreasing and \(1\)-Lipschitz. On a partition \(0=c_0<\cdots<c_N=1\), write \(h_i=c_i-c_{i-1}\) and \(s_i=(H(c_i)-H(c_{i-1}))/h_i\) for \(1\le i\le N\), with \(s_0=-1\) and \(s_{N+1}=0\).
+
+On the cell \([a,b]=[c_{i-1},c_i]\), the chord is the upper envelope. The maximum of \(H(a)+s_{i-1}(c-a)\) and \(H(b)+s_{i+1}(c-b)\) is the lower envelope. Convexity gives the interior secant bounds. At the domain endpoints, the lower bounds use the Lipschitz and monotonicity conditions. With only the endpoints sampled and mean \(1/2\), the equally weighted law on \(\{0,1\}\) and the point mass at \(1/2\) share both samples, and their envelope gap reaches \(1/4\) at strike \(1/2\).
+
+The gap is the minimum of \((s_i-s_{i-1})(c-a)\) and \((s_{i+1}-s_i)(b-c)\). Its maximum occurs where the two expressions agree. Half that maximum is the cell radius
+\[
+W_i=\frac{h_i}{2}\,
+\frac{(s_i-s_{i-1})(s_{i+1}-s_i)}{s_{i+1}-s_{i-1}},
+\]
+with \(W_i=0\) when the outer slopes coincide. Averaging the envelopes gives uniform error at most \(\max_i W_i\). The chord interpolant and the curve obtained by replacing a single chord by its lower envelope both fit the samples. Their nonnegative slope jumps, including the jumps from and to the boundary slopes, give the probability masses of their laws. A replacement on a cell attaining \(\max_i W_i\) gives two curves at distance \(2\max_i W_i\), so any estimate from the samples has error at least \(\max_i W_i\) on one of them.
+
+The arithmetic--geometric mean inequality gives \(W_i\le h_i(s_{i+1}-s_{i-1})/8\). The outer-slope differences sum to \(1+s_N-s_1\le 2\). Since the cell lengths sum to one, Cauchy--Schwarz gives
+\[
+\sum_{i=1}^{N}\sqrt{W_i}
+\le
+\left(\frac18
+  \left(\sum_{i=1}^{N}h_i\right)
+  \left(\sum_{i=1}^{N}(s_{i+1}-s_{i-1})\right)\right)^{1/2}
+\le \frac12 .
+\]
+For the uniform law on an equally spaced grid, the interior radii are \(1/(4N^2)\). Their contribution alone tends to \(1/2\) as \(N\) grows.
+
+\section{Dyadic midpoint queries at a fixed budget}
+\label{sec:dyadic}
+
+For \(m\in[0,1]\) and a positive integer \(q\), let \(A_q(m)\) be the infimum, over deterministic strategies using at most \(q\) adaptive interior queries, of the worst-case uniform error over laws supported on \([0,1]\) with mean \(m\). The returned estimate may be any real-valued function on \([0,1]\). The endpoint values \(H(0)=m\) and \(H(1)=0\) are known.
+
+For a tolerance \(\varepsilon>0\), assign cell \(i\) the score \(\Psi_i^2=h_i(s_{i+1}-s_{i-1})/8\), the computable upper bound on the cell radius \(W_i\) from the preceding section. In each round, score the current partition and bisect simultaneously every cell with \(\Psi_i^2>\varepsilon\), querying its midpoint. When no cell qualifies, return the average of the terminal envelopes. The initial score is \(1/8\), so at tolerance \(1/8\) the rule stops at the endpoint partition.
+
+Refining the neighbors of an intact cell can only raise its left outer secant slope and lower its right outer secant slope. A cell skipped in its initial scoring round therefore stays ineligible. Each noninitial cell that splits does so in the round immediately after its parent splits. Round \(j\), counted from zero, thus splits only cells of length \(2^{-j}\). Each of the \(k_j\) splits in that round uses more than \(8\cdot 2^j\varepsilon\) of the outer-slope sum. Consequently
+\[
+k_j\le \min\!\left(2^j,
+          \left\lfloor\frac{1}{4\cdot 2^j\varepsilon}\right\rfloor\right).
+\]
+Put \(x=1/(2\sqrt{\varepsilon})\). If \(x<1\), the initial cell is ineligible. Otherwise set \(k=\lfloor\log_2x\rfloor\). Summing \(2^j\) through round \(k\) and \(x^2/2^j\) thereafter gives at most \(2^{k+1}-1+x^2/2^k\le 3x-1\) queries, since \((x/2^k-1)(x/2^k-2)\le 0\). With \(\varepsilon=9/(4q^2)\), the rule uses at most \(q\) queries. Every terminal radius is at most \(\varepsilon\), giving \(A_q(m)\le 9/(4q^2)\). We next give a lower bound for all deterministic strategies at mean \(1/2\).
+
+
+\paragraph{Adaptive lower bound at mean \(1/2\).}
+Run any deterministic rule on the uniform law and sort its distinct interior strikes together with the endpoints. Let the resulting \(N\le q+1\) cell lengths be \(h_i\), with \(h_0=h_{N+1}=0\). Uniform-law secant slopes have differences
+\(s_i-s_{i-1}=(h_i+h_{i-1})/2\) and
+\(s_{i+1}-s_i=(h_i+h_{i+1})/2\), including the two boundary differences.
+Consequently
+\[
+W_i=\frac{h_i(h_i+h_{i-1})(h_i+h_{i+1})}{4(2h_i+h_{i-1}+h_{i+1})}
+\ge \frac{h_i\bigl(h_i+\min(h_{i-1},h_{i+1})\bigr)}8 .
+\]
+
+Set \(w=\max_i W_i>0\) and \(t_i=h_i/(2\sqrt{w})\), including the zero boundary entries. Then \(t_i(t_i+\min(t_{i-1},t_{i+1}))\le2\), so \(t_i\le\sqrt2\).
+For each \(t_i>1\), select a neighboring value \(v=\min(t_{i-1},t_{i+1})\). It satisfies \(v\le2/t_i-t_i<1\) and
+\[
+1-v\ge1+t_i-2/t_i\ge2(t_i-1),
+\]
+where the last inequality follows from \((t_i-1)(2-t_i)\ge0\).
+Charge \(t_i-1\) to that neighbor. Each neighbor can receive at most two charges, whose sum is at most its deficit \(1-v\). The two boundary deficits are one each. It follows that
+\(\sum_{i=1}^N(t_i-1)\le2\), or \(1/(2\sqrt{w})\le N+2\).
+
+The chord interpolant and its single-cell lower replacement at a cell maximizing \(W_i\) are stop-loss curves with mean \(1/2\) and share the uniform-law sample values. Each therefore follows exactly the same adaptive transcript and stopping decision. Their distance is \(2w\), so the common estimate has error at least \(w\) on one input. This proves
+\[
+ A_q(1/2)\ge \frac1{4(q+3)^2},
+ \qquad \liminf_{q\to\infty} q^2 A_q(1/2)\ge \frac14 .
+\]
+Together with the upper bound, this proves the \(q^{-2}\) rate at mean \(1/2\). The exact asymptotic coefficient remains open.
+
+\section{Witness pairs and integrated upper tails}
+
+Let \(T(t)\) be the payoff integrated over the largest \(t\) units of probability mass, splitting atoms as needed. For \(0<t\le 1\), this is \(t\) times the upper-tail conditional value at risk at confidence level \(1-t\). The transforms satisfy
+\[
+T(t)=\inf_{c\in[0,1]}\{H(c)+ct\},
+\qquad
+H(c)=\sup_{t\in[0,1]}\{T(t)-ct\}.
+\]
+The excess over a strike in the largest \(t\) units of mass is at most the total positive excess. For fixed \(t\), equality holds at a strike that separates those units of mass from the rest, allowing a split at an atom. For fixed \(c\), equality holds when \(t\) is the mass strictly above \(c\). Each transform is nonexpansive in the uniform norm, so the two uniform distances agree.
+
+For the uniform law, \(H(c)=(1-c)^2/2\). Adjoin the endpoints to each subset of \(1/10,\ldots,9/10\) of size zero through four. On each grid, pair the chord interpolant with each single-cell lower replacement. The endpoint grid pairs the equally weighted law on \(\{0,1\}\) with the point mass at \(1/2\), with both distances equal to \(1/4\). The replay checks, for each of the \(1{,}093\) pairs on the \(256\) grids, that both distances equal the chord gap at the intersection of the lower secant extensions. The stop-loss difference is linear between successive support points of the two laws. The integrated upper-tail difference is linear between successive breakpoints formed by zero and the cumulative upper-tail masses of the two laws. These finite sets suffice to compute the two maxima.
+
+\appendix
+\section{Verification record}
+
+\paragraph{Exact rational replay.}
+The source package contains \nolinkurl{verification/verify_alpha_rho_matching_upper.py}, whose SHA-256 digest is \texttt{d3bb202cdfe00055ef969544b7e90d09b8dcd55aacd25fea686bd13fd2a3fa34}, and the checksum manifest \texttt{SHA256SUMS} at the package root records that digest together with those of the four accompanying files. The script needs no file outside its own directory. The inputs are defined in the script, which uses standard-library rational arithmetic for the mathematical checks and is compatible with Python 3.9. From the directory containing the manifest, use
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+/usr/bin/python3 -I -B -O verification/verify_alpha_rho_matching_upper.py
+python3 -I -B -O verification/verify_adaptive_lower.py
+\end{verbatim}
+The expected success line includes \verb|(9_runs)|, \verb|(256_grids,1093_pairs)| and \verb|negctrl=6/6|. In addition to the witness distances, the grid checks evaluate the cellwise radius bound, the telescoping identity and the bound \(\sum_i\Psi_i^2\le 1/4\). The policy checks are finite. They test the terminal radius and query budget on three laws at each of three tolerances, and the geometric-sum estimate at tolerances \(4^{-1},\ldots,4^{-9}\).
+
+\paragraph{Stopping-rule inputs.}
+In the table, \(P\) is the point mass at \(1/2\), \(S\) assigns masses \(1/2,1/3,1/6\) to \(1/10,3/10,9/10\), respectively, and \(G\) puts mass \(1/32\) at each \((2i+1)/64\) for \(0\le i<32\). Each entry gives the split count and maximum terminal radius.
+\begin{center}
+\begin{tabular}{c|ccc}
+Tolerance & \(P\) & \(S\) & \(G\)\\ \hline
+\(1/64\)   & \((5,0)\)  & \((5,1/120)\)   & \((3,1/64)\)\\
+\(1/256\)  & \((9,0)\)  & \((10,3/800)\)  & \((7,1/256)\)\\
+\(1/1024\) & \((13,0)\) & \((22,3/3200)\) & \((15,1/1024)\)
+\end{tabular}
+\end{center}
+
+\paragraph{Negative controls.}
+The witness constructor rejects the values \((1/2,-1/2,0)\) at strikes \((0,1/2,1)\). On equal cells for the uniform law, the controls reject a slope-sum ceiling of \(7/4\) at \(16\) cells and radius ceilings of \(1/128\) at four cells and \(1/101\) at five cells. The finite geometric sum at \(\varepsilon=4^{-3}\) exceeds \(1/(2\sqrt{\varepsilon})\). The point mass at \(1/2\) requires a split at tolerance \(1/64\).
+
+\paragraph{Uniform-transcript replay.}
+The additional exact check reconstructs the half-gap radii on all \(2{,}048\) grids built from subsets of the eleven interior twelfth-points. It compares the radii to the bound proved for arbitrary deterministic transcripts. It prints \nolinkurl{ADAPTIVE_LOWER_CHECK_PASS}.
+
+\paragraph{Scope of the comparison.}
+Simchowitz, Jamieson, Suchow and Griffiths give the general noiseless secant guarantee. Kostrzewska and Socha analyze two sandwich rules, and Plaskota and Samoraj analyze asymptotic interpolation errors for smooth functions \cite{SJJG,KS,PS}. The bounds here use the slope constraints of stop-loss curves and apply to distributions with atoms.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{Rote}
+G.~Rote,
+\emph{The convergence rate of the Sandwich algorithm for approximating convex functions},
+Computing \textbf{48} (1992), 337--361.
+\href{https://page.mi.fu-berlin.de/rote/Papers/pdf/The+convergence+rate+of+the+Sandwich+algorithm+for+approximating+convex+functions.pdf}{page.mi.fu-berlin.de/rote}.
+
+\bibitem{SJJG}
+M.~Simchowitz, K.~Jamieson, J.~W.~Suchow and T.~L.~Griffiths,
+\emph{Adaptive Sampling for Convex Regression}, 2018.
+\href{https://arxiv.org/abs/1808.04523}{arXiv:1808.04523}.
+
+\bibitem{KS}
+M.~Kostrzewska and L.~Socha,
+\emph{Some Remarks on Application of Sandwich Methods in the Minimum Cost Flow Problem},
+American Journal of Operations Research \textbf{2} (2012), 22--35.
+\href{https://doi.org/10.4236/ajor.2012.21003}{doi:10.4236/ajor.2012.21003}.
+
+\bibitem{PS}
+L.~Plaskota and P.~Samoraj,
+\emph{Automatic approximation using asymptotically optimal adaptive interpolation},
+Numerical Algorithms \textbf{89} (2022), 277--302.
+\href{https://doi.org/10.1007/s11075-021-01114-9}{doi:10.1007/s11075-021-01114-9}.
+\end{thebibliography}
+
+\paragraph{Acknowledgements.}
+We thank Max Simchowitz, Kevin Jamieson, Jordan W.~Suchow and Thomas L.~Griffiths for publishing the noiseless midpoint rule and its uniform-error guarantee.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

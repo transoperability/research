@@ -1,26 +1,46 @@
 # Four polynomial signs for the spectral matching cutoff
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.24790139](https://doi.org/10.5281/zenodo.24790139) · [Zenodo record](https://zenodo.org/records/24790139)
+[Version DOI: 10.5281/zenodo.24984985](https://doi.org/10.5281/zenodo.24984985) · [All versions: 10.5281/zenodo.24790138](https://doi.org/10.5281/zenodo.24790138) · [Zenodo record](https://zenodo.org/records/24984985) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** adjacency spectral radius, matching number, extremal graphs, polynomial reflection, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Ma, Shan and Chen’s cutoff Mβ separates two families of graphs of maximum adjacency spectral radius at (fixed )edge count m and fixed matching number β, for β ≥ 5 and m > 2β+1 [1, Theorem 1.1(iii)(b)]. 2 For every integer β ≥ 5, the cubic in their candidate comparison is negative at the lower trial pair and positive at the upper trial pair, and the quadratic remainder has the opposite signs.
+Ma, Shan and Chen's cutoff M_β separates two families of graphs of maximum adjacency spectral radius at fixed edge count m and fixed matching number β, for β≥5 and m>C(2β+1,2). For every integer β≥5, the cubic in their candidate comparison is negative at the lower trial pair and positive at the upper trial pair, and the quadratic remainder has the opposite signs. Clearing denominators reduces the four signs to squared polynomial comparisons checked by the Lean 4 kernel. Ma, Shan and Chen give an interval of width β-2 for M_β and calculate M_5=59. Replacing the square root by a lower rational bound in the lower trial expression and an upper rational bound in the upper expression, then rounding each expression up, gives equal integers at 92 of the 96 parameters 5≤β≤100. Adding the cutoff formula's integer base to these common trial ceilings gives 59,86,117 at β=5,6,7, respectively. A transfer argument carries the four signs to the roots defining M_β, so the integer base plus the common ceiling is the exact cutoff wherever the two exact trial ceilings coincide. Where they differ, the comparison leaves two candidate integers one apart and does not decide between them.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-spectral-matching-threshold.pdf](Jung_2026_mathematica-spectral-matching-threshold.pdf) | 123,712 | `md5:757d3792b7b4a94eee237a2da2abeedb` | [Zenodo](https://zenodo.org/records/24984985/files/Jung_2026_mathematica-spectral-matching-threshold.pdf?download=1) |
+| mathematica-spectral-matching-threshold-1.0.1.zip | 136,700 | `md5:f5b70fc2284067055a8e6fc6d1187072` | [Zenodo](https://zenodo.org/records/24984985/files/mathematica-spectral-matching-threshold-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-spectral-matching-threshold.pdf](https://zenodo.org/records/24790139/files/Jung_2026_mathematica-spectral-matching-threshold.pdf?download=1) | 118253 | `f271517d4e8698c51a8fbb920c06178200aea26e6544b2236f4b4c08b4942115` |
-| [mathematica-spectral-matching-threshold-1.0.0.zip](https://zenodo.org/records/24790139/files/mathematica-spectral-matching-threshold-1.0.0.zip?download=1) | 131502 | `a869d3d4d36d40524f1ed4f4acbbea71b5781451419a33c9710c21f956bc6575` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984985](https://doi.org/10.5281/zenodo.24984985) |
+| 1.0.0 | 2026-12-04 | [10.5281/zenodo.24790139](https://doi.org/10.5281/zenodo.24790139) |
+
+## Cite
+
+```bibtex
+@misc{jung24790138,
+  author = {Jung, Henry Chan},
+  title = {Four polynomial signs for the spectral matching cutoff},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984985}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

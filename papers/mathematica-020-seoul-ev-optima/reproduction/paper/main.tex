@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\title{The time-of-use cost kink for charging electric buses at a depot with forty chargers}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 10 December 2026}
+
+\hypersetup{pdfkeywords={electric bus charging, depot charging, time-of-use tariff, charger capacity, piecewise linear cost, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079235}{\nolinkurl{doi:10.5281/zenodo.25079235}}\end{center}
+
+\begin{abstract}
+Qi, Lei, Jonsson and Niyato schedule electric bus charging when travel times, energy use and electricity prices are uncertain. Beneath such schedules sits one count: a depot with $M$ chargers and an off-peak window of $W$ hours offers $MW$ charger-hours at the low price, so, treating charger-hours as divisible, at most $N^\ast = MW/\tau$ buses needing $\tau$ hours each charge off peak. A short derivation shows that the charging bill is convex and piecewise linear in the number of buses, with slope $\tau c_{\mathrm{off}}$ up to $N^\ast$ and $\tau c_{\mathrm{peak}}$ beyond. For $40$ chargers, a $6$-hour window, $\tau = 6/5$ hours and prices $100$ and $250$ units per charger-hour, $N^\ast = 200$; the $201$st bus adds $300$ where the $200$th added $120$; with $250$ buses one fifth of the charging falls at peak and the average cost rises from $120$ to $156$, by $3/10$. Ten more chargers move the threshold to $250$ buses, so $250$ buses charge entirely off peak; a flat tariff removes the jump altogether. A standard-library Python program evaluates every depot value in exact rational arithmetic.
+\end{abstract}
+
+\section{Introduction}
+
+Qi, Lei, Jonsson and Niyato~\cite{QLJN} treat the charging of electric buses as a scheduling problem in which travel times, energy consumption and electricity prices are all uncertain, and they solve it with hierarchical deep reinforcement learning. Vales-Alonso and Alcaraz~\cite{VA} study how charging coordination emerges among many electric delivery vehicles operated together. A third line of work~\cite{EVCS} schedules depot charging under a limited grid connection and time-of-use tariffs while service operations stay flexible.
+
+Under every such schedule lies a number a depot manager can count by hand: the number of chargers times the length of the cheap night window. City buses typically return at night to a fixed set of chargers, so this number decides how many of them can be charged at the low price. We ask what that single number does to the charging bill as the number of buses grows, in the simplest model where nothing else interferes.
+
+The answer is a kink. The bill grows linearly until the off-peak charger-hours are used up and then grows with a slope larger by the ratio of peak to off-peak price. At a depot with $40$ chargers and a $6$-hour window, where one charge takes $72$ minutes, each charger serves exactly five buses, so $200$ buses fill the window. With a price ratio of $5/2$, the $201$st bus costs $5/2$ times as much as the $200$th, and with $250$ buses the average cost per bus sits $30\%$ above its value at $200$.
+
+The general shape is a case of a classical fact of linear-programming sensitivity analysis: the optimal value of a linear program is convex and piecewise linear in its right-hand side~\cite[Sec.~5.2]{BT}. Here the off-peak capacity $MW$ is that right-hand side, and $N^\ast$ is the breakpoint seen from the number of buses. Work on right-hand-side parametric linear programs~\cite{RHS} computes small approximation sets for the optimal solutions themselves, a different object from the value function. We therefore claim no priority for Lemma~\ref{lem:general}, which we prove in a few lines. We have not found the forty-charger instance of Proposition~\ref{prop:forty} in~\cite{QLJN}, \cite{VA}, \cite{EVCS} or~\cite{RHS}; Appendix~\ref{app:record} states how far these works were read. What this paper adds is that exact instance, derived by hand and checked with a single program command.
+
+Section~\ref{sec:model} sets out the model and proves the general threshold, slopes and average cost. Section~\ref{sec:forty} works out the forty-charger depot. Section~\ref{sec:controls} shows what more chargers and a flat tariff change. Section~\ref{sec:scope} says what is proved by hand and what the program evaluates. Appendix~\ref{app:record} gives the replay command and its expected output.
+
+\section{Number of buses against off-peak charger-hours}\label{sec:model}
+
+A depot has $M$ chargers, and the off-peak period lasts $W$ hours. Each of $N$ buses needs one charger for $\tau$ hours, so together they need $N\tau$ charger-hours. Charging costs $c_{\mathrm{off}}$ per charger-hour off peak and $c_{\mathrm{peak}}$ per charger-hour at peak, in arbitrary currency units, with $0 < c_{\mathrm{off}} \le c_{\mathrm{peak}}$; for a charger of fixed power these are the per-kWh prices times that power. Write $r = c_{\mathrm{peak}}/c_{\mathrm{off}}$ for the price ratio and $K_{\mathrm{off}} = MW$ for the off-peak capacity in charger-hours.
+
+Charging is placed off peak as far as this capacity allows and the remainder is charged at peak, so the bill is
+\begin{equation}\label{eq:cost}
+C(N) = c_{\mathrm{off}} \min(N\tau,\, K_{\mathrm{off}}) + c_{\mathrm{peak}} \max(0,\, N\tau - K_{\mathrm{off}}).
+\end{equation}
+Set
+\[
+N^\ast = \frac{K_{\mathrm{off}}}{\tau} = \frac{MW}{\tau}.
+\]
+
+The model makes six assumptions. Charger-hours are freely divisible within the window; every bus has the same charging time; each period has one price; every bus is present for the whole off-peak window; consecutive sessions on a charger need no changeover time; and peak-period capacity is not binding, that is, $N\tau - K_{\mathrm{off}}$ is at most $M$ times the length of the peak period. If sessions cannot be split, the number of buses that fit off peak is $M\lfloor W/\tau\rfloor$, which equals $N^\ast$ whenever $\tau$ divides $W$.
+
+\begin{lemma}\label{lem:general}
+In the model above, with $N$ a nonnegative real number:
+\begin{enumerate}
+\item[(a)] $C(N) = N\tau c_{\mathrm{off}}$ for $N \le N^\ast$, and $C(N) = K_{\mathrm{off}} c_{\mathrm{off}} + (N\tau - K_{\mathrm{off}}) c_{\mathrm{peak}}$ for $N \ge N^\ast$.
+\item[(b)] $C$ is convex and piecewise linear, with slope $\tau c_{\mathrm{off}}$ below $N^\ast$ and $\tau c_{\mathrm{peak}}$ above it; the slopes are in ratio $r$. If $N^\ast$ is an integer, then $C(N^\ast) - C(N^\ast - 1) = \tau c_{\mathrm{off}}$ and $C(N^\ast + 1) - C(N^\ast) = \tau c_{\mathrm{peak}}$.
+\item[(c)] For $N > 0$ the share of charging at peak is $\max(0,\, 1 - N^\ast/N)$, and the average cost per bus is
+\begin{equation}\label{eq:average}
+\frac{C(N)}{N} = \tau c_{\mathrm{off}} \Bigl(1 + (r-1)\max\Bigl(0,\, 1 - \frac{N^\ast}{N}\Bigr)\Bigr).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $N\tau \le K_{\mathrm{off}}$ exactly when $N \le N^\ast$, part (a) is~\eqref{eq:cost} read in its two cases. Using $\min(x, K) = x - \max(0, x - K)$, rewrite~\eqref{eq:cost} as
+\[
+C(N) = c_{\mathrm{off}} N\tau + (c_{\mathrm{peak}} - c_{\mathrm{off}}) \max(0,\, N\tau - K_{\mathrm{off}}).
+\]
+The first term is linear; the second is a nonnegative multiple of the maximum of two affine functions, hence convex and piecewise linear with its only break at $N^\ast$. The slopes on the two sides are $\tau c_{\mathrm{off}}$ and $\tau c_{\mathrm{off}} + \tau(c_{\mathrm{peak}} - c_{\mathrm{off}}) = \tau c_{\mathrm{peak}}$, and the two unit increments in (b) are these slopes over the intervals $[N^\ast - 1, N^\ast]$ and $[N^\ast, N^\ast + 1]$. For (c), the peak part of the demand is $\max(0, N\tau - K_{\mathrm{off}})$, and dividing by $N\tau$ gives $\max(0, 1 - N^\ast/N)$. Dividing the rewritten form of $C(N)$ by $N$ gives $\tau c_{\mathrm{off}} + \tau(c_{\mathrm{peak}} - c_{\mathrm{off}})\max(0, 1 - N^\ast/N)$, which is~\eqref{eq:average}.
+\end{proof}
+
+\section{Forty chargers and a six-hour window}\label{sec:forty}
+
+Take $M = 40$, $W = 6$ hours, $\tau = 6/5$ hours ($72$ minutes), $c_{\mathrm{off}} = 100$ and $c_{\mathrm{peak}} = 250$ units per charger-hour, so $r = 5/2$. The price levels are illustrative; their ratio is what shapes the kink. The reason for the threshold is visible on a single charger: six hours hold five sessions of $72$ minutes, so forty chargers hold $200$ buses, and $M\lfloor W/\tau\rfloor = MW/\tau$. At $250$ buses the $60$ peak charger-hours occupy the $40$ chargers for $1.5$ hours, so peak capacity does not bind for any number of buses used below. The proposition records the threshold, the averages on both sides of it, and the jump in the cost of one more bus.
+
+\begin{proposition}\label{prop:forty}
+For the depot with $M = 40$, $W = 6$, $\tau = 6/5$, $c_{\mathrm{off}} = 100$, $c_{\mathrm{peak}} = 250$ and cost~\eqref{eq:cost}:
+\begin{enumerate}
+\item[(a)] $N^\ast = 200$.
+\item[(b)] The peak share of charging is $0$ for $200$ buses and $1/5$, that is $20\%$, for $250$ buses.
+\item[(c)] $C(200)/200 = 120$ and $C(250)/250 = 156$, an increase of $(156-120)/120 = 3/10$.
+\item[(d)] $C(200) - C(199) = 120$ and $C(201) - C(200) = 300$; their ratio is $5/2$.
+\end{enumerate}
+The program \texttt{verify\_ev\_tou\_kink.py} evaluates each of these values in exact rational arithmetic and compares it with the stated value (Appendix~\ref{app:record}).
+\end{proposition}
+
+\begin{proof}
+Here $K_{\mathrm{off}} = 40 \cdot 6 = 240$ and $N^\ast = 240/(6/5) = 200$, which is (a). For $200$ buses the demand is $240 = K_{\mathrm{off}}$, all off peak, and $C(200) = 240 \cdot 100 = 24{,}000$. For $250$ buses the demand is $300$, of which $240$ is off peak and $60$, one fifth of $300$, at peak; this is (b), and $C(250) = 24{,}000 + 60 \cdot 250 = 39{,}000$. Dividing gives the averages $120$ and $156$ of (c). For $199$ buses the demand $1194/5$ fits off peak, so $C(199) = 23{,}880$; for $201$ buses the peak part is $6/5$, so $C(201) = 24{,}000 + 300 = 24{,}300$. This gives (d), in agreement with Lemma~\ref{lem:general}(b): $\tau c_{\mathrm{off}} = 120$ and $\tau c_{\mathrm{peak}} = 300$.
+\end{proof}
+
+Table~\ref{tab:bill} lists the bill around the threshold and at the two sizes used in Section~\ref{sec:controls}. All entries are exact rationals. The average stays at $120$ while every bus fits off peak and starts to rise with the $201$st bus, slowly at first, because the peak share $1 - 200/N$ is still small there.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+$N$ & demand $N\tau$ & off peak & peak & $C(N)$ & $C(N)/N$ \\ \hline
+$150$ & $180$ & $180$ & $0$ & $18{,}000$ & $120$ \\
+$199$ & $1194/5$ & $1194/5$ & $0$ & $23{,}880$ & $120$ \\
+$200$ & $240$ & $240$ & $0$ & $24{,}000$ & $120$ \\
+$201$ & $1206/5$ & $240$ & $6/5$ & $24{,}300$ & $8100/67$ \\
+$250$ & $300$ & $240$ & $60$ & $39{,}000$ & $156$ \\
+\end{tabular}
+\caption{Charger-hours and cost in currency units for the depot of Proposition~\ref{prop:forty}.}
+\label{tab:bill}
+\end{table}
+
+\section{More chargers move the threshold; a flat tariff removes the jump}\label{sec:controls}
+
+Lemma~\ref{lem:general} names the two ingredients of the kink: a finite off-peak capacity and a gap between the prices. Adding chargers enlarges the capacity and moves the break to a larger number of buses; only closing the price gap makes the two slopes equal. The proposition below evaluates one change of each kind at the forty-charger depot, together with a direct instance of convexity.
+
+\begin{proposition}\label{prop:controls}
+In the setting of Proposition~\ref{prop:forty}:
+\begin{enumerate}
+\item[(a)] With a flat tariff $c_{\mathrm{peak}} = c_{\mathrm{off}} = 100$, the $201$st bus adds $120$ to the bill, the same as the $200$th.
+\item[(b)] With $M = 50$ chargers, $N^\ast = 250$; then $250$ buses charge entirely off peak at an average of $120$ per bus.
+\item[(c)] $C(200) < \tfrac12\bigl(C(150) + C(250)\bigr)$.
+\end{enumerate}
+The same program evaluates and compares these three values.
+\end{proposition}
+
+\begin{proof}
+(a) With equal prices, $C(201) - C(200) = \tfrac65 \cdot 100 = 120$. (b) With $M = 50$, $K_{\mathrm{off}} = 300$ and $N^\ast = 300/(6/5) = 250$; the demand of $250$ buses is $300$, all off peak, so the bill is $30{,}000$ and the average is $120$. (c) From Table~\ref{tab:bill}, $\tfrac12(18{,}000 + 39{,}000) = 28{,}500 > 24{,}000$.
+\end{proof}
+
+With fifty chargers the jump is still present, fifty buses further along: by Lemma~\ref{lem:general}(b), $C(250) - C(249) = 120$ and $C(251) - C(250) = 300$, so $C(251) = 30{,}300$. Any finite number of chargers leaves a finite $N^\ast$ and the same ratio $5/2$ there; only $r = 1$ makes the cost linear. Part (b) gives the move of the threshold a price in hardware: ten extra chargers keep $250$ buses at the off-peak average of $120$, against $156$ with forty chargers.
+
+\section{What is proved and what the program evaluates}\label{sec:scope}
+
+Lemma~\ref{lem:general} holds for all parameters of the model, with the hand proof given in Section~\ref{sec:model}. Propositions~\ref{prop:forty} and~\ref{prop:controls} are statements about the listed parameter values; each is proved by hand and its values are also evaluated and compared by the program. The program does not cover Lemma~\ref{lem:general} in general, nor the fifty-charger increments $C(250) - C(249)$ and $C(251) - C(250)$ of Section~\ref{sec:controls}, which follow from the lemma. A Lean proof of Lemma~\ref{lem:general}, with a mapping from the formal statement to the model of Section~\ref{sec:model}, has not been written.
+
+\section*{Acknowledgements}
+We thank Jiaju Qi, Lei Lei, Thorsteinn Jonsson and Dusit Niyato for formulating depot charging of electric buses as a scheduling problem with uncertain travel times, energy consumption and electricity prices~\cite{QLJN}; our model keeps from that setting only a fixed set of chargers and two price levels, and asks what they alone do to the bill. We thank Javier Vales-Alonso and Juan J. Alcaraz for their study of charging coordination among many electric delivery vehicles~\cite{VA}, which keeps the number of vehicles in view as the quantity that grows.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{QLJN}
+J.~Qi, L.~Lei, T.~Jonsson and D.~Niyato,
+\emph{Optimizing electric bus charging scheduling with uncertainties using hierarchical deep reinforcement learning},
+preprint, 2025,
+\href{https://arxiv.org/abs/2505.10296}{arXiv:2505.10296}.
+
+\bibitem{VA}
+J.~Vales-Alonso and J.~J.~Alcaraz,
+\emph{Emergent charging coordination in electric delivery fleets},
+preprint, 2026,
+\href{https://arxiv.org/abs/2609.07689}{arXiv:2609.07689}.
+
+\bibitem{EVCS}
+P.~S. Klein and M.~Schiffer,
+\emph{Electric vehicle charge scheduling with flexible service operations},
+Transportation Science 57 (2024), 1605--1626; preprint \href{https://arxiv.org/abs/2201.03972}{arXiv:2201.03972}.
+
+\bibitem{RHS}
+L.~Nemesch, S.~Ruzika and A.~Wittmann,
+\emph{Approximation algorithms for right-hand-side parametric linear programming problems},
+preprint, 2026,
+\href{https://arxiv.org/abs/2611.09378}{arXiv:2611.09378}.
+
+\bibitem{BT}
+D.~Bertsimas and J.~N.~Tsitsiklis,
+\emph{Introduction to Linear Optimization},
+Athena Scientific, Belmont, 1997,
+\href{https://www.athenasc.com/linopt.html}{athenasc.com/linopt.html}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\paragraph{Archive.} The files named here ship in the ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.25079235}{\nolinkurl{doi:10.5281/zenodo.25079235}}).
+
+\paragraph{Program.} The program
+\begin{center}
+\nolinkurl{verification/verify_ev_tou_kink.py}
+\end{center}
+uses only the Python standard library and represents every quantity with the \texttt{Fraction} type, so each comparison it makes is between exact rationals; no value of this paper rests on rounded arithmetic. It evaluates~\eqref{eq:cost} at $N = 150, 199, 200, 201, 250$ for the depot of Proposition~\ref{prop:forty}, at $N = 200, 201$ with a flat tariff and at $N = 250$ with $M = 50$, and compares each item of Propositions~\ref{prop:forty} and~\ref{prop:controls} with the stated value. The program contains no \texttt{assert} statement: every comparison goes through an explicit test that raises \texttt{RuntimeError} on a mismatch, so the comparisons run under any interpreter flags. A reader can see a failure by changing one constant, for example setting the peak price to $300$, which makes the average for $250$ buses $168$ and stops the program with an error at the $N = 250$ comparison. Replay:
+\begin{verbatim}
+cd verification
+python3 -I -B verify_ev_tou_kink.py
+\end{verbatim}
+Expected output, printed as one line and shown here in three pieces:
+\begin{verbatim}
+EV_TOU_KINK_PASS n_star=200
+  sp250=1/5 avg200=120 avg250=156
+  avg_jump=3/10 mc_ratio=5/2 controls=2 convex=1
+\end{verbatim}
+The fields are $N^\ast$, the peak share for $250$ buses, the two averages, their relative increase, and the ratio of the two marginal costs in Proposition~\ref{prop:forty}(d). The last two fields count what holds in Proposition~\ref{prop:controls}: the two parameter changes (a) and (b), and the convexity comparison (c).
+
+\paragraph{Run log and digests.} The file
+\begin{center}
+{\scriptsize\nolinkurl{witnesses/RUN_SEOUL_EV_TOU_KINK__verify_ev_tou_kink.log}}
+\end{center}
+contains the output line above from a run of the program, with its SHA-256 and the interpreter and system used. The two values are
+{\footnotesize
+\begin{verbatim}
+SHA-256 verification/verify_ev_tou_kink.py
+  f89a990cb76f050884b5478f4ff205c8f06987c7c0b8245179359a8fce402c64
+SHA-256 witnesses/RUN_SEOUL_EV_TOU_KINK__verify_ev_tou_kink.log
+  5bb98fbb8401c2e47019ec19f8c46d055b8bd412d00b3c9fd3f13603cc19fe41
+\end{verbatim}
+}
+so a reader holding only this PDF can check the extracted program and log against them. The file \nolinkurl{witnesses/SHA256SUMS} lists SHA-256 digests of the other archived files, and \texttt{shasum -a 256 -c witnesses/SHA256SUMS}, run in the root of the archive, compares them with the extracted copies. Because these digests travel inside the same ZIP, they detect damage on extraction but not replacement of the archive as a whole.
+
+\paragraph{What is and is not covered.} One program and the hand evaluations in the proofs establish the values of Propositions~\ref{prop:forty} and~\ref{prop:controls}; there is no second program and no formal proof. Formula~\eqref{eq:average} is evaluated by the program only at the listed points. The price levels $100$ and $250$ and the depot size were not compared with a published tariff schedule or with the vehicle numbers used in~\cite{VA}.
+
+\paragraph{Sources compared.} The descriptions of~\cite{QLJN}, \cite{VA}, \cite{EVCS} and~\cite{RHS}, and the statement that the forty-charger instance does not appear in them, rest on their titles and abstracts. Two points need their full texts: whether~\cite{EVCS} varies the grid or charger capacity of the depot and identifies breakpoints of the optimal charging cost under time-of-use tariffs, and whether~\cite{RHS} states exact breakpoint results that apply when charger capacity enters a linear charging model as a right-hand-side parameter.
+
+\end{document}

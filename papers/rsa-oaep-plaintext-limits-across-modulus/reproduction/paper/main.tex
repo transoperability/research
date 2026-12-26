@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\title{RSA-OAEP plaintext limits across modulus and digest sizes}
+\author{Henry Chan Jung\\B2AGI \(\cdot\) TRANSOPERABILITY\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24996641}{\nolinkurl{doi:10.5281/zenodo.24996641}}\end{center}
+\begin{abstract}
+A reproducible conformance matrix for the RSAES-OAEP plaintext length bound in RFC 8017. Four modulus and digest combinations independently check the maximum accepted plaintext length and rejection of one extra byte.
+\end{abstract}
+
+\section{What fits in an OAEP block}
+RFC~8017 \cite{source} requires an encoded OAEP block of \(k\) octets,
+where \(k\) is the modulus length in octets. The encoding contains one
+leading zero octet, an \(h\)-octet masked seed, and a masked data block.
+The data block has an \(h\)-octet label digest, a possibly empty
+padding string, a one-octet delimiter and the message. Hence the message
+can occupy at most \(k-2h-2\) octets. At that length the padding string
+is empty. The bound concerns representable length, and application
+protocols can impose lower limits.
+
+\begin{center}
+\begin{tabular}{lrr}
+Modulus & SHA-256 limit & SHA-512 limit\\\hline
+2048 bits & 190 octets & 126 octets\\
+3072 bits & 318 octets & 254 octets
+\end{tabular}
+\end{center}
+
+\section{Conformance test}
+The script creates a temporary key at each of the two modulus sizes.
+For each row and hash it checks that a message at the tabulated boundary
+round-trips through a public-key encryption and private-key decryption.
+The hash for the MGF1 mask is set to the same hash as the OAEP digest.
+It also tests that the public encryption operation rejects a message one
+octet longer. The test uses OpenSSL 3.x and reports only counts. No test
+key or ciphertext is written to the archive.
+
+\section*{Replay}
+From the root of the unpacked ZIP, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verify.py
+\end{verbatim}
+\paragraph*{Acknowledgements.} We thank Kathleen M. Moriarty, Burt Kaliski, Jakob Jonsson and Andreas Rusch, authors of RFC 8017, whose RSAES-OAEP encryption operation (Section 7.1.1) states the message-length limit tabulated here.
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+\begin{thebibliography}{9}
+\bibitem{source} Moriarty et al., PKCS \#1: RSA Cryptography Specifications Version 2.2, RFC 8017, Sec. 7.1.1. \href{https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1.1}{Source}.
+\end{thebibliography}
+\end{document}

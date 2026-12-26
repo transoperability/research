@@ -242,10 +242,11 @@ static int run_negative_tests(void) {
 }
 
 int main(int argc, char **argv) {
-    for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--negative") == 0) {
-            return run_negative_tests();
-        }
+    if (argc == 2 && strcmp(argv[1], "--negative") == 0) {
+        return run_negative_tests();
+    } else if (argc != 1) {
+        fprintf(stderr, "Usage: %s [--negative]\n", argv[0]);
+        return 2;
     }
 
     uint64_t h = fnv1a_init();

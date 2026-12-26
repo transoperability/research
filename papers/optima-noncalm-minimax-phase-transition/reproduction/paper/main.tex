@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{pdfkeywords={minimax optimization, local minimax point, first-order oracle complexity, nonconvex-nonconcave games, B2AGI, Transoperability}}
+
+\theoremstyle{plain}
+\newtheorem{claim}{Claim}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem*{idea}{Idea}
+
+\title{Gradient-query counts for interval methods at non-calm local minimax points in two variables}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Research note\\ December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079381}{\nolinkurl{doi:10.5281/zenodo.25079381}}\end{center}
+
+\begin{abstract}
+Jin, Netrapalli and Jordan defined the local minimax point of a nonconvex-nonconcave game $\min_x\max_y f(x,y)$; Hu and Simchi-Levi obtained geometric convergence to such points under calmness and nondegeneracy, using gradient and comparison queries. For one variable per player, with $\alpha$ the H\"older exponent of the inner best response and $p$ the growth exponent of the outer derivative, this note states four results on gradient-query counts: carrying inner brackets across outer steps gives $\Theta(\log(1/\epsilon))$ queries when $p\le\alpha$; every deterministic first-order method needs $\Omega((p-\alpha)\log^2(1/\epsilon))$ queries when $p>\alpha$; derivatives at finitely many points cannot decide between two equal inner maxima; and the family $f_{m,r}$ has explicit two-sided best-response envelopes on $(0,1]$. These four are given with ideas and one proof sketch, not full proofs. What is proved here concerns specific objects, each computed in exact rational arithmetic: on a calm benchmark, 25 outer steps cost 686 gradient queries from a cold start and 52 with carried brackets; containment on two degenerate games; and the envelope signs at 24 points.
+\end{abstract}
+
+\section{Introduction}
+
+In 2019 Jin, Netrapalli and Jordan \cite{JNJ} asked what a local solution of $\min_x\max_y f(x,y)$ should mean once $f$ is neither convex in $x$ nor concave in $y$. Their answer, the local minimax point, respects the order of play: $y$ is a local maximiser of $f(x,\cdot)$, and $x$ is a local minimiser of what the second player can then reach. This gave algorithm design a definite target in sequential games, where earlier notions such as local Nash equilibria could miss the solution. Hu and Simchi-Levi \cite{HS} took up that target and showed how to find local minimax points with gradient queries supplemented by comparison queries, with geometric convergence at points that are nondegenerate and calm. Calmness means, roughly, that the inner maximiser moves at most linearly when $x$ moves.
+
+The question left by that work is what a method pays when calmness or nondegeneracy fails. The smallest case already shows why the question has teeth. For
+\[
+  f_{1,3}(x,y) = -x^{2} + 3x y^{3} - y^{6} + x^{3}y
+\]
+the inner maximiser at $x=0$ is $y=0$. Move $x$ to $\delta=\tfrac1{64}$: the value at $y=4\delta=\tfrac1{16}$ is
+\[
+  f_{1,3}\bigl(\tfrac1{64},\tfrac1{16}\bigr)
+  =\frac{1}{4096}\Bigl(-1+\frac{3}{64}+\frac{1}{1024}\Bigr)-\frac{1}{16^{6}}<0,
+\]
+and Claim~\ref{cl:envelope} below states that the maximiser then sits above $(3/2)^{1/3}\delta^{1/3}=(3/2)^{1/3}/4>\tfrac14$, sixteen times the move in $x$. A method that must locate the maximiser before it can read the sign of the outer derivative then searches a window that shrinks far more slowly than its outer interval.
+
+We put forward four statements that place a sharp line at $p=\alpha$, and we prove the computational facts that illustrate them. On an off-centre calm benchmark the method with carried brackets uses 52 gradient queries over 25 outer steps where the cold start uses 686, and from the third step on it never needs more than 4 queries per step. Section~\ref{sec:setting} fixes the exponents and the interval method; Section~\ref{sec:claims} states the four claims; Section~\ref{sec:runs} gives the proved statements about the benchmark and two degenerate games; Appendix~\ref{app:record} says how to replay every computation in under a second.
+
+We do not find any of Claims~\ref{cl:warm}--\ref{cl:envelope} in \cite{JNJ} or \cite{HS}, the two works this note builds on, and we make no claim of priority; Appendix~\ref{app:record} states what the comparison covered.
+
+\section{Two exponents and an interval method}\label{sec:setting}
+
+Let $f$ be continuously differentiable on $I\times J$, with $I=[a_0,d_0]$ and $J$ a closed interval. Write $b(x)$ for the inner best response, the maximiser of $f(x,\cdot)$ on $J$ (assumed unique), $G(x)=f(x,b(x))$ for the outer value, and $x^\ast$ for the minimiser of $G$ on $I$. A gradient query at $(x,y)$ returns $(\partial_x f(x,y),\partial_y f(x,y))$. Three constants describe an instance:
+\begin{itemize}
+  \item $L$ bounds the variation of $\partial_x f$ in $y$: $|\partial_x f(x,y)-\partial_x f(x,y')|\le L|y-y'|$;
+  \item the best response is $(H,\alpha)$-H\"older: $|b(x)-b(x')|\le H|x-x'|^{\alpha}$;
+  \item the outer derivative grows with exponent $p$: $|G'(x)|\ge c\,|x-x^\ast|^{p}$.
+\end{itemize}
+A calm nondegenerate local minimax point has $p=\alpha=1$.
+
+The inner search below reads only the sign of $\partial_y f$, so it needs that sign to point towards $b(x)$ everywhere on $J$:
+\begin{itemize}
+  \item[(U)] for every $x\in I$, $\partial_y f(x,y)>0$ for $y\in J$ with $y<b(x)$, and $\partial_y f(x,y)<0$ for $y\in J$ with $y>b(x)$.
+\end{itemize}
+Condition (U) says that $f(x,\cdot)$ is single-peaked on $J$ with peak $b(x)$, and it makes $b(x)$ the only zero of $\partial_y f(x,\cdot)$ there. A local minimax point at $x^\ast$ does not by itself give (U): the condition concerns all of $J$ and every $x\in I$, and Claim~\ref{cl:multimodal} below shows what a method cannot see when $f(x,\cdot)$ has two peaks.
+
+The method keeps an outer interval $[a,d]\ni x^\ast$. At each outer step it places two candidates at $a+\tfrac{5}{12}(d-a)$ and $a+\tfrac{7}{12}(d-a)$ and keeps a bracket $[b_{\mathrm{lo}},b_{\mathrm{hi}}]$ for $b(x)$ at each. Alternating between the candidates, it queries the bracket midpoint $y_{\mathrm{mid}}$, halves the bracket by the sign of $\partial_y f$, and reads $\partial_x f(x,y_{\mathrm{mid}})$. Under (U) the halved bracket still contains $b(x)$, so $|y_{\mathrm{mid}}-b(x)|\le\rho$ for the bracket radius $\rho$. Since $G'(x)=\partial_x f(x,b(x))$, a reading $\partial_x f>L\rho$ then certifies $G'(x)>0$ and the method sets $d=x$; a reading $\partial_x f<-L\rho$ sets $a=x$. The step ends at the first certificate. Without (U) the bracket may lose $b(x)$ and the certificate is not justified.
+
+A \emph{cold start} opens every inner bracket at $J$. A \emph{warm start} keeps the final brackets $[b_{\mathrm{lo}}(a),b_{\mathrm{hi}}(a)]$ and $[b_{\mathrm{lo}}(d),b_{\mathrm{hi}}(d)]$ at the current endpoints and opens the bracket at a candidate $x$ as $[\beta_{\mathrm{lo}}(x),\beta_{\mathrm{hi}}(x)]$ with
+\begin{align*}
+  \beta_{\mathrm{lo}}(x) &= \max\bigl\{\min J,\; b_{\mathrm{lo}}(a)-H(x-a)^{\alpha},\; b_{\mathrm{lo}}(d)-H(d-x)^{\alpha}\bigr\},\\
+  \beta_{\mathrm{hi}}(x) &= \min\bigl\{\max J,\; b_{\mathrm{hi}}(a)+H(x-a)^{\alpha},\; b_{\mathrm{hi}}(d)+H(d-x)^{\alpha}\bigr\}.
+\end{align*}
+Under (U) the carried brackets contain $b(a)$ and $b(d)$, and the H\"older bound then guarantees $b(x)\in[\beta_{\mathrm{lo}}(x),\beta_{\mathrm{hi}}(x)]$. All runs in Section~\ref{sec:runs} use $\alpha=1$ in these formulas.
+
+\section{A phase transition at \texorpdfstring{$p=\alpha$}{p = alpha}}\label{sec:claims}
+
+The four statements below are general and carry no full proof in this note; Section~\ref{sec:runs} proves what they predict on specific games.
+
+\begin{claim}[warm start when $p\le\alpha$]\label{cl:warm}
+Assume that $f$ satisfies (U) on $I\times J$ and that $b$ is $(H,\alpha)$-H\"older with the constants used in the warm start. If $p\le\alpha$, the warm-started method spends $O(1)$ gradient queries per outer step, against $\Theta(k)$ at step $k$ from a cold start, and so reaches outer accuracy $\epsilon$ with $\Theta(\log(1/\epsilon))$ gradient queries in place of $O(\log^2(1/\epsilon))$. This covers every calm nondegenerate local minimax point. On the benchmark of Proposition~\ref{prop:calm} ($L=10$, $H=\tfrac12$, $c=7$, $p=\alpha=1$), over 40 outer steps the warm start reduces the total number of gradient queries by more than a factor of $18$, with tail cost at most $4$ queries per step while the cold-start cost per step keeps growing.
+\end{claim}
+
+\begin{idea}
+At outer width $w$ the certificate needs inner radius of order $c\,w^{p}/L$, and the carried bracket already has width of order $H w^{\alpha}$. When $p\le\alpha$ the ratio of the two is bounded, so a bounded number of halvings suffices.
+\end{idea}
+
+\begin{claim}[lower bound when $p>\alpha$]\label{cl:lower}
+If $p>\alpha$, every deterministic first-order algorithm spends $\Omega((p-\alpha)k)$ gradient queries at dyadic outer scale $w_k=2^{-k}$ to locate $b(x)$ within $\pm|G'(x)|/L$, which is of order $w_k^{p}$, inside an ambiguity window of width $\Theta(w_k^{\alpha})$. Summed over scales this gives $\Omega((p-\alpha)\log^2(1/\epsilon))$ gradient queries.
+\end{claim}
+
+\begin{idea}
+A window of width $2Hw^{\alpha}$ holds of order $w^{\alpha-p}$ disjoint sub-intervals of width $2w^{p}$, and a binary decision tree that separates them has depth at least $(p-\alpha)\log_2(1/w)$. At $w=2^{-20}$ with $p=1$ and $\alpha=\tfrac13$ the ratio $w^{\alpha}/w^{p}=2^{40/3}$ already exceeds $2^{13}=8192$, so no constant number of halvings closes it.
+\end{idea}
+
+Claims~\ref{cl:warm} and \ref{cl:lower} together say that warm starting helps exactly up to $p=\alpha$, and that past that line the $\log^2$ cost of the cold start cannot be avoided by any deterministic first-order method.
+
+The third statement concerns a different obstacle: an inner problem with two maxima of equal height, where (U) fails.
+
+\begin{claim}[two equal inner maxima]\label{cl:multimodal}
+Let $g(y)=-(y^2-1)^2$ on $[-2,2]$, with two global maxima $g(-1)=g(1)=0$. For every finite set $Q\subset[-2,2]$ there are $C^2$ functions $\tilde g_{+}$ and $\tilde g_{-}$ whose derivatives agree with $g'$ on $Q$ and at $\pm1$, with $\tilde g_{+}(1)>\tilde g_{+}(-1)$ and $\tilde g_{-}(1)<\tilde g_{-}(-1)$. Hence no method that sees only derivatives at finitely many points can decide which inner maximum is global.
+\end{claim}
+
+The construction rests on one identity, which we prove.
+
+\begin{lemma}\label{lem:bump}
+For $h>0$ and $\varphi_h(t)=(t^2-h^2)^2$ on $[-h,h]$, $\varphi_h(\pm h)=\varphi_h'(\pm h)=0$ and $\int_{-h}^{h}\varphi_h(t)\,dt=\tfrac{16}{15}h^5$.
+\end{lemma}
+
+\begin{proof}
+$\varphi_h(\pm h)=0$ and $\varphi_h'(t)=4t(t^2-h^2)$ vanishes at $\pm h$. Expanding, $\varphi_h(t)=t^4-2h^2t^2+h^4$ has the odd antiderivative $F(t)=\tfrac15t^5-\tfrac23h^2t^3+h^4t$, and $F(h)-F(-h)=2F(h)=2h^5\bigl(\tfrac15-\tfrac23+1\bigr)=\tfrac{16}{15}h^5$.
+\end{proof}
+
+\begin{proof}[Proof sketch of Claim~\ref{cl:multimodal}]
+Choose an interval $(u-h,u+h)\subset(-1,1)$ disjoint from $Q$, and let $\varphi(y)=\varphi_h(y-u)$ on $[u-h,u+h]$ and $\varphi=0$ elsewhere. By Lemma~\ref{lem:bump}, $\varphi$ is $C^1$. Put $\tilde g_{\pm}(y)=g(y)\pm\varepsilon\int_{-2}^{y}\varphi(s)\,ds$ for small $\varepsilon>0$. The derivative changes only inside $(u-h,u+h)$, so it is unchanged on $Q$ and at $\pm1$, and $\tilde g_{\pm}(1)-\tilde g_{\pm}(-1)=\pm\tfrac{16}{15}\varepsilon h^5$.
+\end{proof}
+
+The fourth statement makes the exponents of Section~\ref{sec:setting} explicit for a family that contains the introductory example,
+\[
+  f_{m,r}(x,y)=-x^{2m}+3x^{m}y^{r}-y^{2r}+x^{3m}y ,
+\]
+with local minimax point at the origin and outer value $G_{m,r}(x)=f_{m,r}(x,b_{m,r}(x))$.
+
+\begin{claim}[envelopes for $f_{m,r}$]\label{cl:envelope}
+Let $m$ and $r$ be odd integers with $r>m\ge1$, let $J=[-2,2]$, and assume that for each $x\in(0,1]$ the function $f_{m,r}(x,\cdot)$ has a unique maximiser $b_{m,r}(x)$ on $J$. Then for all $x\in(0,1]$,
+\[
+  \bigl(\tfrac32\bigr)^{1/r}x^{m/r}<b_{m,r}(x)<\bigl(\tfrac32+\tfrac1{2r}\bigr)^{1/r}x^{m/r},
+  \qquad G'_{m,r}(x)\ge\tfrac{5m}{2}\,x^{2m-1}.
+\]
+\end{claim}
+
+This note gives no proof of Claim~\ref{cl:envelope}; Proposition~\ref{prop:envelope} checks the sign pattern behind it at $24$ points. As stated, the bounds hold on all of $(0,1]$, not only as $x\to0$, so at $x^\ast=0$ they would give $\alpha=m/r$ and $p=2m-1$ with explicit constants. Every pair checked in Section~\ref{sec:runs} lies on the side $p>\alpha$ of the transition:
+
+\begin{center}
+\small
+\begin{tabular}{cccc}
+$(m,r)$ & $\alpha=m/r$ & $p=2m-1$ & $p-\alpha$\\\hline
+$(1,3)$ & $1/3$ & $1$ & $2/3$\\
+$(1,5)$ & $1/5$ & $1$ & $4/5$\\
+$(1,7)$ & $1/7$ & $1$ & $6/7$\\
+$(3,5)$ & $3/5$ & $5$ & $22/5$\\
+$(3,7)$ & $3/7$ & $5$ & $32/7$\\
+$(5,7)$ & $5/7$ & $9$ & $58/7$
+\end{tabular}
+\end{center}
+
+For $f_{3,5}$ the Hessian vanishes at the origin, a point where second-order tests give no information.
+
+\section{Exact runs on a calm benchmark and on two degenerate games}\label{sec:runs}
+
+Every statement in this section is about one explicit game and is established by the program in the archive, which computes with exact rationals throughout; every sign the method reads is therefore exact. Appendix~\ref{app:record} gives the replay.
+
+\begin{example}[the calm benchmark]
+Take
+\[
+  f(x,y)=\bigl(x-\tfrac17\bigr)^2+10\bigl(x-\tfrac17\bigr)\bigl(y-\tfrac13\bigr)-10\bigl(y-\tfrac13\bigr)^2
+\]
+on $[-1,1]\times[-2,2]$. Setting $\partial_y f=0$ gives $b(x)=\tfrac13+\tfrac12(x-\tfrac17)$, and then $G'(x)=7(x-\tfrac17)$. So $L=10$, $H=\tfrac12$, $c=7$, $p=\alpha=1$ and $x^\ast=\tfrac17$, deliberately off the centre of $I$ so that no candidate ever lands on it. Condition (U) holds: $\partial_y f=10(x-\tfrac17)-20(y-\tfrac13)$ is strictly decreasing in $y$ and vanishes at $b(x)$, which lies in $[-\tfrac14,\tfrac34]\subset J$ for $x\in[-1,1]$.
+\end{example}
+
+\begin{proposition}\label{prop:calm}
+On the calm benchmark, with warm-start constant $H=\tfrac12$:
+\begin{enumerate}
+  \item over 25 outer steps the cold start uses exactly $686$ gradient queries and the warm start exactly $52$; from the third step on the warm start uses at most $4$ queries per step, and one of the last five cold-start steps uses at least $41$;
+  \item both final intervals contain $x^\ast=\tfrac17$, and the warm-start interval has width at most $2(3/4)^{25}$;
+  \item over 40 outer steps the warm start uses at most $90$ queries, still at most $4$ per step after the second, and the cold start at least $1{,}600$.
+\end{enumerate}
+\end{proposition}
+
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+outer steps & cold start & warm start & warm, per step from step 3 & ratio\\\hline
+25 & $686$ & $52$ & $\le 4$ & $>13$\\
+40 & $\ge 1{,}600$ & $\le 90$ & $\le 4$ & $>17$
+\end{tabular}
+\end{center}
+
+The bounds of item~3 alone give a ratio of at least $1600/90>17$; the factor above $18$ in Claim~\ref{cl:warm} comes from the exact 40-step counts, which the program prints together with their integer ratio. The growth is what Claim~\ref{cl:warm} predicts: the warm start adds a bounded cost per step, while the cold start pays a number of halvings that rises with the step index.
+
+The H\"older constant in the warm start cannot be taken smaller than the true one. With $H=\tfrac1{10}$ the benchmark violates the bound, since
+\[
+  |b(1)-b(-1)| = \Bigl|\tfrac12\bigl(1-\tfrac17\bigr)-\tfrac12\bigl(-1-\tfrac17\bigr)\Bigr| = 1 > \tfrac1{10}\cdot 2,
+\]
+so the carried bracket would no longer be guaranteed to contain $b(x)$.
+
+\begin{proposition}\label{prop:degenerate}
+On $[-1,1]\times[-2,2]$:
+\begin{enumerate}
+  \item for $f_{1,3}$, $|\partial_y\partial_x f_{1,3}|=|9y^2+3x^2|\le 39$, and the cold-start method with $L=39$ keeps $x^\ast=0$ strictly inside an outer interval of width at most $2(3/4)^{12}$ after 12 steps;
+  \item for $f_{3,5}$, $|\partial_y\partial_x f_{3,5}|=|45x^2y^4+9x^8|\le 729$, and the cold-start method with $L=729$ keeps $0$ strictly inside an outer interval of width at most $2(3/4)^{6}$ after 6 steps.
+\end{enumerate}
+\end{proposition}
+
+The bounds on the mixed derivative follow from $|x|\le1$ and $|y|\le2$: $36+3=39$ and $45\cdot16+9=729$. These two runs end with the origin strictly inside the outer interval at a non-calm point and at a zero-Hessian point. The certificate of Section~\ref{sec:setting} is justified for these games only where (U) holds on $[-1,1]\times[-2,2]$, which this note does not check; the runs also do not measure the cost that Claim~\ref{cl:lower} bounds.
+
+\begin{proposition}\label{prop:envelope}
+For each $(m,r)\in\{(1,3),(1,5),(3,5),(1,7),(3,7),(5,7)\}$ and each $x\in\{\tfrac1{16},\tfrac14,\tfrac12,1\}$, let $y_{-}$ be a rational at most $10^{-6}$ below $(\tfrac32)^{1/r}x^{m/r}$ and $y_{+}$ a rational at most $10^{-6}$ above $(\tfrac32+\tfrac1{2r})^{1/r}x^{m/r}$, each obtained from an integer $r$-th root. At all $24$ points $\partial_y f_{m,r}(x,y_{-})>0$ and $\partial_y f_{m,r}(x,y_{+})<0$, and $\partial_x f_{m,r}\ge\tfrac{5m}{2}x^{2m-1}$ holds at the rational just above $y_{-}$.
+\end{proposition}
+
+The sign change of $\partial_y f_{m,r}$ places a critical point of $f_{m,r}(x,\cdot)$ between $y_-$ and $y_+$, consistent with Claim~\ref{cl:envelope}; that this point is the maximiser $b_{m,r}(x)$ on $J$ is the uniqueness hypothesis of the claim. These are $24$ instances of a statement about a continuum of $x$ and infinitely many pairs, and the general claim needs its own proof.
+
+\section{Open questions}
+
+\begin{itemize}
+  \item Complete written proofs of Claims~\ref{cl:warm}, \ref{cl:lower} and \ref{cl:envelope} for all parameters, in particular the adversary that forces $\Omega((p-\alpha)k)$ queries at scale $2^{-k}$ in Claim~\ref{cl:lower}.
+  \item A proof that the construction of Claim~\ref{cl:multimodal} embeds into a game $f(x,y)$ so that the outer method, and not only the inner search, is misled.
+\end{itemize}
+
+\section*{Acknowledgements}
+We thank Chi Jin, Praneeth Netrapalli and Michael I.\ Jordan for the definition of local minimax point in \cite{JNJ}, the object every statement here is about, and Haichen Hu and David Simchi-Levi for \cite{HS}, whose result at calm nondegenerate points is the case from which this note measures the cost of degeneracy.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{JNJ19}
+\bibitem[HS26]{HS}
+H.~Hu and D.~Simchi-Levi,
+\emph{Beyond second-order stationarity: finding local minimax points with gradient and comparison oracles},
+preprint, 2026, \href{https://arxiv.org/abs/2611.38362}{arXiv:2611.38362}.
+
+\bibitem[JNJ19]{JNJ}
+C.~Jin, P.~Netrapalli and M.~I.~Jordan,
+\emph{What is local optimality in nonconvex-nonconcave minimax optimization?},
+preprint, 2019, \href{https://arxiv.org/abs/1902.00618}{arXiv:1902.00618}.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+\sloppy
+
+\paragraph{Reproduction}
+Check the archive with \texttt{shasum -a 256 -c SHA256SUMS}. Run the accompanying program in Python 3.9 or newer, using \texttt{python3 -I -B verification/verify.py} from the unpacked archive root.
+
+\paragraph{What each check establishes.}
+\begin{itemize}
+  \item \texttt{POSITIVE\_CONTROL-1}, \texttt{POSITIVE\_CONTROL-2}: Proposition~\ref{prop:calm} (the equalities $686$ and $52$, the bounds $\le4$, $\ge41$, $\le90$, $\ge1{,}600$, containment and width). The \texttt{POSITIVE\_CONTROL-2} line prints the 40-step counts and their integer ratio.
+  \item \texttt{POSITIVE\_CONTROL-3}: for $(p,\alpha)\in\{(1,\tfrac13),(3,\tfrac13),(5,\tfrac35),(1,\tfrac15)\}$ and $K=30$, the sum $\sum_{k=1}^{K}\lfloor(p-\alpha)k\rfloor$ is positive and at least $\lfloor(p-\alpha)K(K+1)/2\rfloor-K$. This is the summation step of Claim~\ref{cl:lower}, not the adversary.
+  \item \texttt{POSITIVE\_CONTROL-4}: Lemma~\ref{lem:bump} for $h\in\{\tfrac12,\tfrac1{10},\tfrac1{100}\}$.
+  \item \texttt{POSITIVE\_CONTROL-5}: Proposition~\ref{prop:envelope}.
+  \item \texttt{POSITIVE\_CONTROL-6}, \texttt{POSITIVE\_CONTROL-7}: Proposition~\ref{prop:degenerate}.
+  \item \texttt{NEGATIVE\_CONTROL-1}: $|b(1)-b(-1)|=1>\tfrac15$ on the benchmark, so $H=\tfrac1{10}$ is not a valid H\"older constant.
+  \item \texttt{NEGATIVE\_CONTROL-2}: $f_{1,3}(\tfrac1{64},\tfrac1{16})<0$, the example of the introduction.
+  \item \texttt{NEGATIVE\_CONTROL-3}: $2^{40}>8192^3$, the comparison in the idea behind Claim~\ref{cl:lower}.
+\end{itemize}
+The three \texttt{NEGATIVE\_CONTROL} lines verify fixed inequalities that exhibit a wrong constant or a non-calm reaction. They do not run the method on altered input and confirm that it is rejected.
+
+\paragraph{Computations and statements without an independent check.}
+\begin{itemize}
+  \item Claims~\ref{cl:warm}, \ref{cl:lower} and \ref{cl:envelope} are stated for all parameters; the note gives no full proof, and the program checks only the finite instances above.
+  \item Claim~\ref{cl:multimodal} rests on its proof sketch; the program checks Lemma~\ref{lem:bump}, not the full statement.
+  \item Condition (U) is verified above for the calm benchmark only, not for $f_{1,3}$ or $f_{3,5}$ on $[-1,1]\times[-2,2]$.
+  \item The factor above $18$ in Claim~\ref{cl:warm} is read from the exact counts the program prints; the program tests only the bounds $\le90$ and $\ge1{,}600$.
+  \item Propositions~\ref{prop:calm}--\ref{prop:envelope} are computed by one program; no second, separately written program reproduces them, and the archive contains no test that feeds altered input (a smaller $H$, a smaller $L$, a perturbed game) to the method and shows that it is caught.
+\end{itemize}
+
+\paragraph{Sources for the prior-work sentence.} The claims were compared with the titles and abstracts of \cite{JNJ} and \cite{HS}; the full texts, including the assumptions and query counts of \cite{HS} and whether its method reuses the maximiser's response across iterations, were not compared with Claims~\ref{cl:warm} and \ref{cl:lower}.
+
+\end{document}

@@ -1,26 +1,46 @@
 # Thirty-row binary covering arrays of strength three with 65 and 66 columns
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24729154](https://doi.org/10.5281/zenodo.24729154) · [Zenodo record](https://zenodo.org/records/24729154)
+[Version DOI: 10.5281/zenodo.24980947](https://doi.org/10.5281/zenodo.24980947) · [All versions: 10.5281/zenodo.24729153](https://doi.org/10.5281/zenodo.24729153) · [Zenodo record](https://zenodo.org/records/24980947) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** binary covering arrays, covering array numbers, Boolean satisfiability, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the binary strength-three covering array problem studied by Torres-Jimenez and Rodriguez-Tello [1, Table 4], we give explicit arrays with 30 rows and 65 and 66 columns. We obtained both arrays by fixing the same 29-row, 64-column subarray and solving Boolean satisfiability instances for the appended entries.
+For the binary strength-three covering array problem studied by Torres-Jimenez and Rodriguez-Tello, we give explicit arrays with 30 rows and 65 and 66 columns. We obtained both arrays by fixing the same 29-row, 64-column subarray and solving Boolean satisfiability instances for the appended entries. Exhaustive projection tests find all eight binary patterns on each of the 43,680 and 45,760 column triples, respectively. Both witnesses improve the 31-row bound obtained by deleting columns from the 68-column entry in the cited table snapshot. Roux doubling applied to a public 22-row witness also gives 30 rows at these widths. The minimum row counts at 65 and 66 columns and the existence of 30-row arrays at 67 and 68 columns remain open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_informatica-can-records.pdf](Jung_2026_informatica-can-records.pdf) | 94,909 | `md5:a942a8d4bd442ca84f45e8fdd59c42a6` | [Zenodo](https://zenodo.org/records/24980947/files/Jung_2026_informatica-can-records.pdf?download=1) |
+| informatica-can-records-1.0.1.zip | 7,539,430 | `md5:865897f10126762ef4708baa93efa5dd` | [Zenodo](https://zenodo.org/records/24980947/files/informatica-can-records-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_informatica-can-records.pdf](https://zenodo.org/records/24729154/files/Jung_2026_informatica-can-records.pdf?download=1) | 90942 | `9de628c12aee8d2ca234be76a50a50010ac2b9762780a76a2f6c92a36ea7fc99` |
-| [informatica-can-records-1.0.0.zip](https://zenodo.org/records/24729154/files/informatica-can-records-1.0.0.zip?download=1) | 7535802 | `c020e33ec4bb0b78dec94cb67951e81e2eeb6cfac3ab4372c76184a8e7c42b23` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980947](https://doi.org/10.5281/zenodo.24980947) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24729154](https://doi.org/10.5281/zenodo.24729154) |
+
+## Cite
+
+```bibtex
+@misc{jung24729153,
+  author = {Jung, Henry Chan},
+  title = {Thirty-row binary covering arrays of strength three with 65 and 66 columns},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980947}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Token-Efficiency and Risk-Adjusted Break-Even Thresholds for Dual-Mode Reasoning Models}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Token-Efficiency and Risk-Adjusted Break-Even Thresholds for Dual-Mode Reasoning Models},pdfkeywords={Decision theory, Accuracy–cost tradeoff, Reasoning models, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079270}{\nolinkurl{doi:10.5281/zenodo.25079270}}\end{center}
+
+\begin{abstract}
+The \emph{HyperCLOVA X THINK Technical Report}~\cite{naver2025hyperclovax} introduces a reasoning-focused Korean--English large language model pre-trained on roughly $6$ trillion tokens using a Peri-LN Transformer scaled with $\mu\mathrm{P}$, extended to a $128\mathrm{K}$-token context window, and post-trained with supervised fine-tuning and Reinforcement Learning with Verifiable Rewards (RLVR) to support both detailed-rationale and concise-answer inference modes. While the technical report presents the architecture and benchmark evaluations, it does not formalize an economic switching rule between the two modes. This note studies a strictly conditional two-mode decision model parameterized by query-level accuracy $a_m \in (0,1]$, expected output token length $L_m > 0$, marginal token cost $c_T > 0$, and per-error penalty $W \ge 0$. We prove exact thresholds for average token efficiency per correct answer ($\mathrm{TPCA}_m = L_m/a_m$), exact risk-adjusted break-even switching ($\tau_{\mathrm{BE}} = (L_d - L_c)/(a_d - a_c)$), and an algebraic identity showing that whenever detailed mode worsens average TPCA, the marginal break-even ratio strictly exceeds both modes' average TPCA ($\tau_{\mathrm{BE}} > \mathrm{TPCA}_d > \mathrm{TPCA}_c$). All numerical accuracies and token lengths used in examples are strictly synthetic and were not measured in~\cite{naver2025hyperclovax}.
+\end{abstract}
+
+\section{Published Context, Decision Boundary, and Opening Example}
+
+NAVER Cloud's HyperCLOVA X Team~\cite{naver2025hyperclovax} introduced HyperCLOVA X THINK, a reasoning-focused large language model pre-trained on approximately $6$ trillion Korean and English tokens (including targeted synthetic Korean data) with a compute-memory-balanced Peri-LN Transformer architecture scaled via $\mu\mathrm{P}$ and expanded through a three-stage curriculum to a $128\mathrm{K}$ context window. Post-training combines supervised fine-tuning, Reinforcement Learning with Verifiable Rewards (RLVR), reasoning length controllability, and RLHF so that a single deployed model can operate in either a \emph{detailed-rationale} mode or a \emph{concise-answer} mode. The technical report documents model design and empirical evaluations on Korean and bilingual benchmarks (such as KMMLU, CSAT, KoBALT-700, HAERAE-1.0, KoBigBench, and a vision-augmented KCSAT STEM evaluation).
+
+The boundary studied in this note is purely decision-theoretic and conditional on a two-mode cost model:
+\begin{quote}
+Given two inference modes---concise ($c$) and detailed ($d$)---with query-level accuracies $a_c, a_d \in (0,1]$ and expected output token lengths $L_c, L_d > 0$, (i) what length ratio $L_d/L_c$ preserves average token efficiency per correct answer, and (ii) for what ratio $W/c_T$ of error penalty to marginal token cost does detailed mode achieve strictly lower expected risk-adjusted cost than concise mode?
+\end{quote}
+
+\begin{example}[Synthetic two-mode comparison]\label{ex:synth}
+Consider the following \emph{synthetic} operating parameters (chosen purely to illustrate the decision model and \emph{not} measured in~\cite{naver2025hyperclovax}):
+\[
+a_c = \frac{3}{4},\quad L_c = 100 \text{ tokens};
+\qquad
+a_d = \frac{17}{20},\quad L_d = 500 \text{ tokens}.
+\]
+Here detailed mode uses $5\times$ as many output tokens ($L_d/L_c = 5$) to raise accuracy by $\Delta a = \frac{17}{20} - \frac{3}{4} = \frac{1}{10}$. The expected tokens per correct answer are
+\[
+\mathrm{TPCA}_c = \frac{100}{3/4} = \frac{400}{3} \approx 133.33,
+\qquad
+\mathrm{TPCA}_d = \frac{500}{17/20} = \frac{10{,}000}{17} \approx 588.24,
+\]
+so detailed mode inflates TPCA by a factor of $\frac{\mathrm{TPCA}_d}{\mathrm{TPCA}_c} = \frac{75}{17} \approx 4.41$. Preserving TPCA parity would permit a length ratio of at most $\frac{a_d}{a_c} = \frac{17}{15} = 1 + \frac{2}{15} \approx 1.1333$ ($+13.33\%$). Under linear token cost $c_T$ and per-error penalty $W$, detailed mode spends $\Delta L = 400$ extra tokens to prevent $\Delta a = \frac{1}{10}$ expected errors, so it lowers expected total cost if and only if
+\[
+\frac{W}{c_T} > \frac{\Delta L}{\Delta a} = \frac{400}{1/10} = 4{,}000.
+\]
+\end{example}
+
+\section{Modeling Assumptions, Denominators, and Non-Benchmark Scope}
+
+Because ratio metrics and cost thresholds depend sensitively on denominator definitions, we fix every quantity explicitly:
+\begin{itemize}
+\item \emph{Mode parameters:} For mode $m \in \{c, d\}$, let $a_m := \mathbb{P}(\text{correct}_m) \in (0,1]$ denote the query-level probability of a correct answer, and let $L_m := \mathbb{E}[\text{output tokens}_m] > 0$ denote the expected generated token count per query.
+\item \emph{Average token efficiency (TPCA):} We define
+\[
+\mathrm{TPCA}_m := \frac{L_m}{a_m} = \frac{\mathbb{E}[\text{output tokens}_m]}{\mathbb{E}[\mathbf{1}_{\text{correct}_m}]}.
+\]
+The denominator is the unconditional accuracy $a_m > 0$: $\mathrm{TPCA}_m$ measures expected total output tokens expended across all queries per expected correct answer (not the conditional token length given a correct answer).
+\item \emph{Linear risk-adjusted cost:} Let $c_T > 0$ denote a constant marginal cost per output token, and let $W \ge 0$ denote the expected loss incurred per incorrect answer. The expected total cost per query in mode $m$ is
+\begin{equation}\label{eq:cost}
+C(m) := c_T L_m + W (1 - a_m).
+\end{equation}
+Equivalently, if a correct answer yields utility $W$ and an incorrect answer yields $0$, the expected net utility is $U(m) := W a_m - c_T L_m = W - C(m)$, so minimizing $C(m)$ is algebraically identical to maximizing $U(m)$.
+\item \emph{Scope limitations:} Model~\eqref{eq:cost} abstracts away prompt-token prefill cost (which cancels between modes on the same prompt), quadratic attention or KV-cache latency nonlinearity at long contexts, heterogeneous error severities, and abstention options. All numerical values in Examples~\ref{ex:synth} and Table~\ref{tab:synth} are synthetic and carry no claim regarding actual HyperCLOVA X THINK benchmark scores or deployment costs.
+\end{itemize}
+
+\section{General Token-Efficiency and Break-Even Theorems}
+
+We now state and prove the general comparison results for arbitrary valid parameters.
+
+\begin{proposition}[TPCA ratio and length-parity bound]\label{prop:tpca}
+Let $a_c, a_d \in (0,1]$ and $L_c, L_d > 0$. Then
+\[
+\frac{\mathrm{TPCA}_d}{\mathrm{TPCA}_c} = \frac{L_d / L_c}{a_d / a_c}.
+\]
+Consequently, $\mathrm{TPCA}_d \le \mathrm{TPCA}_c$ if and only if
+\[
+\frac{L_d}{L_c} \le \frac{a_d}{a_c},
+\]
+with strict inequality in one if and only if strict inequality holds in the other.
+\end{proposition}
+
+\begin{proof}
+Since $a_c, a_d, L_c, L_d > 0$, dividing $\mathrm{TPCA}_d = L_d/a_d$ by $\mathrm{TPCA}_c = L_c/a_c$ yields
+\[
+\frac{\mathrm{TPCA}_d}{\mathrm{TPCA}_c} = \frac{L_d / a_d}{L_c / a_c} = \frac{L_d / L_c}{a_d / a_c}.
+\]
+Multiplying both sides of $\frac{L_d/L_c}{a_d/a_c} \le 1$ by the positive quantity $a_d/a_c$ gives the equivalence.
+\end{proof}
+
+\begin{theorem}[Risk-adjusted cost break-even and dominance regimes]\label{thm:be}
+Under the cost model~\eqref{eq:cost} with $c_T > 0$, $W \ge 0$, $a_c, a_d \in (0,1]$, and $L_c, L_d > 0$, define $\Delta L := L_d - L_c$ and $\Delta a := a_d - a_c$.
+\begin{enumerate}
+\item \emph{Trade-off regime ($\Delta a > 0$ and $\Delta L > 0$).} Define the marginal token cost per additional correct answer
+\begin{equation}\label{eq:tau}
+\tau_{\mathrm{BE}} := \frac{L_d - L_c}{a_d - a_c} = \frac{\Delta L}{\Delta a} > 0.
+\end{equation}
+Then:
+\begin{align*}
+C(d)<C(c)&\iff W/c_T>\tau_{\mathrm{BE}},\\
+C(d)=C(c)&\iff W/c_T=\tau_{\mathrm{BE}},\\
+C(d)>C(c)&\iff W/c_T<\tau_{\mathrm{BE}}.
+\end{align*}
+\item \emph{Concise-mode dominance ($\Delta a \le 0$ and $\Delta L > 0$).} We have $C(d) > C(c)$ for all $W \ge 0$.
+\item \emph{Detailed-mode dominance ($\Delta a > 0$ and $\Delta L \le 0$).} We have $C(d) \le C(c)$ for all $W \ge 0$, with strict inequality whenever $\Delta L < 0$ or $W > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Subtracting~\eqref{eq:cost} for $m = c$ from $m = d$ gives
+\begin{equation}\label{eq:diff}
+C(d) - C(c) = c_T (L_d - L_c) - W (a_d - a_c) = c_T \Delta L - W \Delta a.
+\end{equation}
+In part~1, both $c_T > 0$ and $\Delta a > 0$, so dividing~\eqref{eq:diff} by $c_T \Delta a > 0$ yields
+\[
+\frac{C(d) - C(c)}{c_T \Delta a} = \frac{\Delta L}{\Delta a} - \frac{W}{c_T} = \tau_{\mathrm{BE}} - \frac{W}{c_T},
+\]
+from which all three equivalences follow immediately. In part~2, $c_T \Delta L > 0$ and $-W \Delta a \ge 0$ for all $W \ge 0$, so $C(d) - C(c) > 0$. In part~3, $c_T \Delta L \le 0$ and $-W \Delta a \le 0$, with at least one term strictly negative whenever $\Delta L < 0$ or $W > 0$.
+\end{proof}
+
+Next, we link the average efficiency metric $\mathrm{TPCA}_m$ directly to the marginal break-even threshold $\tau_{\mathrm{BE}}$.
+
+\begin{proposition}[Ordering between average TPCA and marginal break-even risk]\label{prop:order}
+Suppose $a_d > a_c > 0$ and $L_c, L_d > 0$. Then
+\begin{align}
+\tau_{\mathrm{BE}} - \mathrm{TPCA}_c &= \frac{a_d}{a_d - a_c}\bigl(\mathrm{TPCA}_d - \mathrm{TPCA}_c\bigr),\label{eq:ord1}\\
+\tau_{\mathrm{BE}} - \mathrm{TPCA}_d &= \frac{a_c}{a_d - a_c}\bigl(\mathrm{TPCA}_d - \mathrm{TPCA}_c\bigr).\label{eq:ord2}
+\end{align}
+In particular, whenever detailed mode has worse average token efficiency ($\mathrm{TPCA}_d > \mathrm{TPCA}_c$, equivalently $L_d/L_c > a_d/a_c$), the marginal break-even threshold satisfies the strict ordering
+\[
+\tau_{\mathrm{BE}} > \mathrm{TPCA}_d > \mathrm{TPCA}_c.
+\]
+\end{proposition}
+
+\begin{proof}
+Direct algebraic manipulation gives
+\[
+\tau_{\mathrm{BE}} - \mathrm{TPCA}_c
+= \frac{L_d - L_c}{a_d - a_c} - \frac{L_c}{a_c}
+= \frac{a_c L_d - a_d L_c}{a_c (a_d - a_c)}
+= \frac{a_d (L_d/a_d - L_c/a_c)}{a_d - a_c}
+= \frac{a_d}{a_d - a_c}(\mathrm{TPCA}_d - \mathrm{TPCA}_c),
+\]
+proving~\eqref{eq:ord1}. Subtracting $\mathrm{TPCA}_d - \mathrm{TPCA}_c$ from both sides of~\eqref{eq:ord1} yields
+\[
+\tau_{\mathrm{BE}} - \mathrm{TPCA}_d
+= \left(\frac{a_d}{a_d - a_c} - 1\right)(\mathrm{TPCA}_d - \mathrm{TPCA}_c)
+= \frac{a_c}{a_d - a_c}(\mathrm{TPCA}_d - \mathrm{TPCA}_c),
+\]
+proving~\eqref{eq:ord2}. Since $a_c, a_d, a_d - a_c > 0$, $\mathrm{TPCA}_d > \mathrm{TPCA}_c$ implies $\tau_{\mathrm{BE}} - \mathrm{TPCA}_d > 0$, hence $\tau_{\mathrm{BE}} > \mathrm{TPCA}_d > \mathrm{TPCA}_c$.
+\end{proof}
+
+Proposition~\ref{prop:order} explains quantitatively why a moderate increase in average TPCA can correspond to a much steeper marginal break-even requirement: in Example~\ref{ex:synth}, $\mathrm{TPCA}_c = 400/3 \approx 133.33 < \mathrm{TPCA}_d = 10{,}000/17 \approx 588.24$, yet $\tau_{\mathrm{BE}} = 4{,}000$ is nearly seven times larger than $\mathrm{TPCA}_d$ because the accuracy denominator $\Delta a = 1/10$ is small relative to $a_d = 17/20$. Table~\ref{tab:synth} displays the normalized per-query cost $C(m)/c_T = L_m + (W/c_T)(1 - a_m)$ across the synthetic break-even crossover.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cccc}
+\hline
+Risk ratio $W/c_T$ & Concise $C(c)/c_T$ & Detailed $C(d)/c_T$ & Difference $(C(d)-C(c))/c_T$ \\
+\hline
+$3{,}999$ & $4{,}399/4 = 1{,}099.75$ & $21{,}997/20 = 1{,}099.85$ & $+1/10$ (concise cheaper) \\
+$4{,}000$ & $1{,}100.00$             & $1{,}100.00$               & $0$ (break-even) \\
+$4{,}001$ & $4{,}401/4 = 1{,}100.25$ & $22{,}003/20 = 1{,}100.15$ & $-1/10$ (detailed cheaper) \\
+\hline
+\end{tabular}
+\caption{Normalized expected cost per query around the break-even threshold $\tau_{\mathrm{BE}} = 4{,}000$ for the synthetic parameters $(a_c, L_c, a_d, L_d) = (3/4, 100, 17/20, 500)$.}
+\label{tab:synth}
+\end{table}
+
+\section{General Proofs versus Finite Machine Replay}
+
+Three evidential scopes remain distinct:
+\begin{enumerate}
+\item \emph{Published technical report~\cite{naver2025hyperclovax}.} Documents the HyperCLOVA X THINK architecture ($6\mathrm{T}$ tokens, Peri-LN $\mu\mathrm{P}$, $128\mathrm{K}$ context, RLVR dual-mode inference) and empirical benchmarks. It does not supply the synthetic accuracies or token counts analyzed in Example~\ref{ex:synth}.
+\item \emph{General decision-theoretic results (Propositions~\ref{prop:tpca}, \ref{prop:order} and Theorem~\ref{thm:be}).} Hold for all $a_c, a_d \in (0,1]$, $L_c, L_d > 0$, $c_T > 0$, and $W \ge 0$ strictly inside the linear cost model~\eqref{eq:cost}.
+\item \emph{Finite exact-rational replay.} The exact-rational check uses the synthetic parameter tuple $(a_c, L_c, a_d, L_d) = (3/4, 100, 17/20, 500)$, and gives $\mathrm{TPCA}_c = 400/3$, $\mathrm{TPCA}_d = 10{,}000/17$, $\mathrm{TPCA}_d/\mathrm{TPCA}_c = 75/17$, $a_d/a_c = 17/15$, and $\tau_{\mathrm{BE}} = 4{,}000$. Direct substitution into the cost model yields these values as well as~\eqref{eq:ord1}--\eqref{eq:ord2} and Table~\ref{tab:synth}; such checks verify arithmetic instances only and constitute no empirical model benchmark.
+\end{enumerate}
+
+\paragraph{Acknowledgements.} The author thanks the NAVER Cloud HyperCLOVA X team for documenting controllable reasoning length, which motivated the comparison between detailed and concise response modes~\cite{naver2025hyperclovax}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{naver2025hyperclovax}
+{NAVER Cloud HyperCLOVA X Team},
+\emph{HyperCLOVA X THINK technical report},
+arXiv:2506.22403v2 [cs.CL], submitted Jun.~2025, revised Jul.~2025,
+doi:\,\href{https://doi.org/10.48550/arXiv.2506.22403}{10.48550/arXiv.2506.22403},
+\url{https://arxiv.org/abs/2506.22403}.
+
+\end{thebibliography}
+
+\end{document}

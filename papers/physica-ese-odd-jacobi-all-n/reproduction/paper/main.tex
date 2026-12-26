@@ -1,0 +1,350 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{proposition}{Proposition}
+
+\title{Early state exclusion bounds for fourteen odd qubit chains}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 2 December 2026)}
+\hypersetup{pdfkeywords={Jacobi matrices, early state exclusion, perfect state transfer, exact rational arithmetic, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24980929}{doi:10.5281/zenodo.24980929}\end{center}
+
+\begin{abstract}
+Enriquez and Minenkova pose the odd-length early state exclusion problem in Section~4 of \cite{EM}. For each integer \(2\leq K\leq12\), the centered spectrum with positive eigenvalues \(2K+1,\ldots,3K\) gives a chain of \(2K+1\) sites whose endpoint survival amplitude is below \(-11/70\) at \(2\pi/(5K+1)\). The amplitude is negative at \(\pi/4\) for the three spectra in their Figure~5. All fourteen chains have earliest perfect transfer time \(\pi\), so continuity gives an exclusion time before the respective test time. A Python~3 program checks the Jacobi reconstructions and encloses the amplitudes using rational arithmetic. Enriquez and Minenkova classify the five-site case in Theorem~2.1, while Escobar, Garcia, and Minenkova give constructions for arbitrary odd lengths of at least five by spectral fusion \cite{EM,EGM}. A polynomial root test decides exclusion for an individual centered spectrum with perfect transfer. Explicit arithmetic conditions characterizing avoidance at general odd lengths remain open.
+\end{abstract}
+
+\section{Introduction}
+
+A chain of qubits with nearest-neighbour couplings can carry a quantum state from one end to the other with fidelity one. In the single-excitation subspace the dynamics is governed by a Jacobi matrix, so whether and when such perfect state transfer happens becomes a question about its eigenvalues \cite{VZ,EGM}. Rachel Bailey, Sara Costa, Maxim Derevyagin, Caleb Findley, and Kai Zuang showed how to build such chains in which the overlap of the evolving state with its starting site vanishes before the transfer is complete, an effect now called early state exclusion. They ruled it out for three sites and constructed chains with it at every even length of at least four \cite[preprint, Proposition~2.1 and Theorem~4.2]{Bailey}. Odd lengths from five on were left as an open problem. Jasmin Enriquez and Anastasiia Minenkova solved the five-site case with proofs that need only trigonometry, calculus and basic linear algebra \cite{EM}.
+
+Enriquez and Minenkova ask in Section~4 of \cite{EM} whether a chain can exhibit early state exclusion at every odd length beyond five. A state starts at one endpoint. Exclusion occurs if its overlap with that site vanishes before it transfers perfectly to the opposite endpoint. The five-site spectrum with eigenvalues \(0,\pm5,\pm6\) is an example from their Figure~4. Its survival amplitude is already negative at \(2\pi/11\), before perfect transfer at \(\pi\).
+
+For five sites and a symmetric spectrum with perfect transfer, Enriquez and Minenkova prove that exclusion occurs exactly when the ratio of the larger positive eigenvalue to the smaller one is nonintegral \cite[Theorem~2.1]{EM}. Their Figure~5 gives numerical examples at seven, nine, and eleven sites. In Section~4 they identify the positive constant contributed by the zero eigenvalue as an obstacle to extending the even-order argument.
+
+For seven sites, Escobar and Garcia give the positive eigenvalues \(2m+1,2m+2,2m+3\), where \(m\) is a positive integer, and obtain exactly \(2m\) exclusion times \cite[Theorem~3.3]{EG}. This family includes the spectra with positive eigenvalues \(3,4,5\) and \(7,8,9\), with two and six exclusion times, respectively. Their Theorem~3.1 gives a family that avoids exclusion. Escobar, Garcia, and Minenkova extend constructions to arbitrary odd lengths of at least five by adjoining symmetric pairs of eigenvalues. Their stability theorem preserves the number of exclusion times when the original amplitude has only simple zeros in the open transfer interval and the added pair is sufficiently far away \cite[Section~4, Theorem~7]{EGM}.
+
+This paper gives one family that works uniformly in a range of odd lengths. For each \(K\) from \(2\) to \(12\), take the chain of \(2K+1\) sites whose positive eigenvalues are the consecutive integers \(2K+1,\ldots,3K\). Its endpoint amplitude is below \(-11/70\) at time \(2\pi/(5K+1)\), while perfect transfer first occurs at \(\pi\), so the state has already vanished from its starting site once before that time. The case \(K=2\) is the five-site spectrum \(0,\pm5,\pm6\) above. With the three spectra of Figure~5 of Enriquez and Minenkova, whose amplitudes are negative at \(\pi/4\), this gives fourteen odd chains with early state exclusion.
+
+The bound \(-11/70\) at \(2\pi/(5K+1)\) for the consecutive spectra with \(2\leq K\leq12\) does not appear in Enriquez and Minenkova's five-site preprint, the seven-site papers of Escobar, Garcia, and Minenkova, or the spectral fusion preprint \cite{EM,EG,EGpre,EGM}. The bound gives a common estimate for the eleven consecutive spectra, and the rational signs at \(\pi/4\) confirm the three examples in Enriquez and Minenkova's Figure~5. Section~2 derives the endpoint weights for centered spectra, Section~3 proves the negative amplitudes at the test times, Section~4 gives a polynomial test for exclusion in an individual spectrum, and Section~5 discusses arithmetic conditions for avoidance. Appendix~\ref{app:verification} gives the reconstruction data and the replay command.
+
+\section{Endpoint weights for centered spectra}
+
+Let \(K\) be a positive integer and let \(n=2K+1\) be the number of sites. A Jacobi matrix \(J\) is the real symmetric tridiagonal Hamiltonian for the one-excitation dynamics, with diagonal entries \(a_0,\ldots,a_{2K}\) and positive off-diagonal entries \(b_0,\ldots,b_{2K-1}\). It is persymmetric if reversal of the site order leaves it unchanged, so \(a_\ell=a_{2K-\ell}\) and \(b_\ell=b_{2K-1-\ell}\) over the respective index ranges.
+
+Let \(e_\ell\) be the coordinate vector at site \(\ell\), with the inner product linear in its first argument. The endpoint survival amplitude is
+\[
+ F_J(t)=\langle e^{-itJ}e_0,e_0\rangle .
+\]
+Perfect state transfer at time \(T>0\) means that \(e^{-iTJ}e_0=e^{i\phi}e_{2K}\) for some real \(\phi\). With \(T_0\) the earliest perfect transfer time, early state exclusion occurs if \(F_J(t)=0\) for some \(t\in(0,T_0)\) \cite[Sections~1.1 and~1.2]{EM}.
+
+For \(0<x_1<\cdots<x_K\), write
+\[
+ S(x_1,\ldots,x_K)=\{0,\pm x_1,\ldots,\pm x_K\},
+ \qquad
+ P(z)=z\prod_{m=1}^{K}(z^2-x_m^2).
+\]
+For the persymmetric realization of this spectrum, Hochstadt's inverse spectral formula gives weights at site \(0\) proportional to \(1/|P'(\lambda)|\) at the eigenvalues \(\lambda\) \cite[Theorem~3]{Hochstadt}\cite[Eq.~(30)]{VZ}. Pairing the weights at \(x_k\) and \(-x_k\) gives the odd-order case of Escobar, Garcia, and Minenkova's amplitude formula \cite[Proposition~2, Eq.~(7)]{EGM}. The unnormalized coefficients are
+\begin{align*}
+ u_0&=\frac{1}{|P'(0)|}=\prod_{m=1}^{K}x_m^{-2},\\
+ u_k&=\frac{2}{|P'(x_k)|}
+     =\frac{1}{x_k^2\displaystyle\prod_{\substack{1\leq m\leq K\\m\ne k}}
+                                      |x_k^2-x_m^2|}
+       \qquad (1\leq k\leq K).
+\end{align*}
+Writing \(c_k=u_k/\sum_{m=0}^{K}u_m\) for \(0\leq k\leq K\), we obtain
+\begin{equation}
+ F_J(t)=c_0+\sum_{k=1}^{K}c_k\cos(x_kt).
+ \label{eq:amplitude}
+\end{equation}
+Thus \(F_J\) is real and continuous and \(F_J(0)=1\).
+
+Perfect transfer for a persymmetric Jacobi matrix occurs at \(T\) exactly when each adjacent spectral gap is a positive odd multiple of \(\pi/T\) \cite[Eq.~(2)]{EM}. Odd integer gaps give transfer at \(\pi\). If one of the gaps is \(1\), then \(T/\pi\) must itself be a positive odd integer, giving \(T_0=\pi\).
+
+\section{Negative amplitudes at prescribed times}
+
+For the centered spectra considered here, the amplitude is real throughout the interval, so a negative value before transfer forces an earlier zero. In the consecutive spectra, the test time places the cosine arguments close to \(\pi\), so their negative contributions outweigh the constant term. For the smallest example \(S(5,6)\), the squared couplings in site order are \(25,11/2,11/2,25\), and Enriquez and Minenkova's formulas give
+\[
+ F_J(t)=\frac{11}{72}+\frac12\cos(5t)+\frac{25}{72}\cos(6t).
+ \qquad \text{\cite[Eqs.~(3) and~(5)]{EM}}
+\]
+At \(2\pi/11\) the arguments are \(\pi-\pi/11\) and \(\pi+\pi/11\). The three spectra from Figure~5 instead use a common test time of \(\pi/4\).
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}c l c c@{}}
+\hline
+Sites & Positive eigenvalues & \(F_J(\pi/4)\) & Rational enclosure\\
+\hline
+\(7\) & \(3,4,5\) &
+\(\dfrac{-9-8\sqrt{2}}{32}\) &
+\(\dfrac{1}{1{,}000}[-635,-634]\) \\[6pt]
+\(9\) & \(3,4,5,8\) &
+\(\dfrac{-1{,}399-1{,}088\sqrt{2}}{4{,}352}\) &
+\(\dfrac{1}{1{,}000}[-676,-675]\) \\[6pt]
+\(11\) & \(3,4,5,8,11\) &
+\(\dfrac{-60{,}091-44{,}672\sqrt{2}}{178{,}688}\) &
+\(\dfrac{1}{1{,}000}[-690,-689]\) \\[6pt]
+\hline
+\end{tabular}
+\caption{Survival amplitudes for the three centered spectra in Enriquez and Minenkova's Figure~5 \cite{EM}. Each full spectrum consists of zero and both signs of the listed eigenvalues.}
+\label{tab:figure-five}
+\end{table}
+
+\begin{proposition}
+\label{prop:signs}
+For each integer \(2\leq K\leq12\), the spectrum \(S(2K+1,\ldots,3K)\) is realized by a zero-diagonal persymmetric Jacobi matrix \(J_K\) with earliest perfect transfer time \(\pi\). At \(t_K=2\pi/(5K+1)\),
+\[
+ F_{J_K}(t_K)<-\frac{11}{70}.
+\]
+Each \(J_K\) has an exclusion time in \((0,t_K)\). Each spectrum in Table~\ref{tab:figure-five} is realized by a zero-diagonal persymmetric Jacobi matrix with earliest perfect transfer time \(\pi\) and an exclusion time in \((0,\pi/4)\).
+\end{proposition}
+
+\begin{proof}
+The Python~3 program checks the fourteen Jacobi realizations by rational reconstruction from the normalized endpoint weights \(w_\lambda\), proportional to \(1/|P'(\lambda)|\) for each eigenvalue \(\lambda\) in the given spectrum \(S\). It checks that the diagonal vanishes and that the squared couplings are positive and invariant under reversal. Taking positive square roots gives the couplings. The tridiagonal determinant recurrence vanishes at all \(n\) distinct specified eigenvalues, which determine the full spectrum of the degree-\(n\) characteristic polynomial.
+
+The gaps of the consecutive spectra are \(2K+1\) and \(1\). From zero to the largest eigenvalue, the gaps in Table~\ref{tab:figure-five} begin \(3,1,1\), followed by a gap of \(3\) for each additional eigenvalue. Reflection gives the gaps on the negative side. Every listed spectrum has odd gaps and a unit gap, giving \(T_0=\pi\).
+
+For each consecutive spectrum, the program checks \(u_0/u_1<(5/9)^{K-1}\), \(c_0<5/14\), and \(\cos(x_k t_K)<-4/5\) for every \(1\leq k\leq K\). The rational enclosure of \(F_{J_K}(t_K)\) has upper endpoint below \(-11/70\). For the three Figure~5 spectra, the enclosures at \(\pi/4\) have negative upper endpoints. Substituting the exact values of the cosines in \eqref{eq:amplitude} gives Table~\ref{tab:figure-five}. Both test times lie below \(\pi\). Since the initial amplitude is \(1\), the intermediate value theorem gives an earlier zero in each case. The recurrence and interval checks are specified in Appendix~\ref{app:verification}.
+\end{proof}
+
+\section{A polynomial test for exclusion}
+
+For a centered spectrum with earliest transfer time \(T_0\), put \(m_k=x_kT_0/\pi\) for \(1\leq k\leq K\). These are integers because the gaps from zero to \(x_k\) are odd multiples of \(\pi/T_0\). Define the Chebyshev polynomial \(T_m\) by \(T_m(\cos\theta)=\cos(m\theta)\). Setting \(z=\cos(\pi t/T_0)\) in \eqref{eq:amplitude} gives
+\[
+ Q(z)=c_0+\sum_{k=1}^{K}c_k T_{m_k}(z).
+\]
+The map from \(t\in(0,T_0)\) to \(z\in(-1,1)\) is bijective. Hence exclusion occurs exactly when \(Q\) has a root in \((-1,1)\). Escobar and Garcia use this correspondence for the consecutive seven-site family, and Escobar, Garcia, and Minenkova apply it to bound the number of exclusion times at general odd order \cite[proof of Theorem~3.3]{EG}\cite[Corollary~4]{EGM}. The factor \(\pi/T_0\) cancels from the normalized weights, so substituting \(m_k\) for \(x_k\) in their formulas gives rational coefficients. Remove any factors \(z-1\) and \(z+1\) before applying Sturm's theorem to count the distinct roots in the open interval. The root at the transfer time itself corresponds to \(z=-1\) and is excluded.
+
+\section{Arithmetic conditions for avoidance}
+
+For seven sites, Conjecture~4.1 of Escobar, Garcia, and Minenkova proposes that avoidance is equivalent to every positive eigenvalue being an integer multiple of the smallest one \cite{EGpre}. Figure~8 of their spectral fusion preprint gives an eleven-site spectrum with smallest positive eigenvalue \(1\) and with exclusion, so the same criterion fails at general odd order \cite{EGM}. The question is which explicit conditions on the normalized integers \(m_1,\ldots,m_K\) characterize avoidance for \(K\geq3\) without counting polynomial roots. A single negative value suffices to establish exclusion for the spectra in Proposition~\ref{prop:signs}. Avoidance requires strict positivity throughout the open transfer interval, including at stationary points.
+
+\paragraph*{Acknowledgements}
+We thank Jasmin Enriquez and Anastasiia Minenkova for the odd-length question of their Section~4, the five-site classification of Theorem~2.1, the amplitude formulas in Eqs.~(3) and~(5), and the three spectra in Figure~5 that this paper checks. We thank Rachel Bailey, Sara Costa, Maxim Derevyagin, Caleb Findley, and Kai Zuang for the even-length constructions that set the problem, Mia Escobar, Valentin Garcia, and Anastasiia Minenkova for the seven-site families and the odd-order amplitude formula of their Proposition~2, and Harry Hochstadt, Luc Vinet, and Alexei Zhedanov for the inverse spectral formulas behind the reconstructions.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{EM}
+Jasmin Enriquez and Anastasiia Minenkova,
+\emph{Early state exclusion for \(5\times5\) Jacobi matrices},
+Involve \textbf{19} (2026), 891--900.
+\href{https://doi.org/10.2140/involve.2026.19.891}{doi:10.2140/involve.2026.19.891}.
+Section, equation, and figure numbers cited here refer to
+\href{https://arxiv.org/html/2611.13315v1}{arXiv:2611.13315v1}.
+
+\bibitem{Bailey}
+Rachel Bailey, Sara Costa, Maxim Derevyagin, Caleb Findley, and Kai Zuang,
+\emph{Hamiltonians that realize perfect quantum state transfer and early state exclusion},
+Quantum Information Processing \textbf{24} (2025), article~51.
+\href{https://doi.org/10.1007/s11128-025-04667-z}{doi:10.1007/s11128-025-04667-z}.
+The cited result numbers refer to
+\href{https://arxiv.org/html/2411.06047v2}{arXiv:2411.06047v2}.
+
+\bibitem{EG}
+Mia G.\ Escobar and Valentin Garcia,
+\emph{Early State Exclusion in 7-Qubit Spin Chains},
+SIAM Undergraduate Research Online \textbf{18} (2025).
+\href{https://doi.org/10.1137/25S1781917}{doi:10.1137/25S1781917}.
+
+\bibitem{EGpre}
+Mia Gabriella Escobar, Valentin Garcia, and Anastasiia Minenkova,
+\emph{Early State Exclusion in 7-Qubit Spin Chains},
+\href{https://arxiv.org/html/2507.18767v1}{arXiv:2507.18767v1}, 2025.
+
+\bibitem{EGM}
+Mia Escobar, Valentin Garcia, and Anastasiia Minenkova,
+\emph{Spectral Fusion for Identifying Early State Exclusion in Symmetric Quantum Spin Chains},
+\href{https://arxiv.org/html/2606.04353v1}{arXiv:2606.04353v1}, 2026.
+
+\bibitem{VZ}
+Luc Vinet and Alexei Zhedanov,
+\emph{How to construct spin chains with perfect state transfer},
+Physical Review A \textbf{85} (2012), 012323.
+\href{https://doi.org/10.1103/PhysRevA.85.012323}{doi:10.1103/PhysRevA.85.012323}.
+
+\bibitem{Hochstadt}
+Harry Hochstadt,
+\emph{On the Construction of a Jacobi Matrix from Spectral Data},
+Linear Algebra and its Applications \textbf{8} (1974), 435--446.
+\href{https://doi.org/10.1016/0024-3795(74)90077-9}{doi:10.1016/0024-3795(74)90077-9}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+\subsection*{Rational reconstruction and squared couplings}
+
+The program used the Stieltjes recurrence with \(q_{-1}=0\), \(q_0=1\), and \(\beta_0=0\). For the weights \(w_\lambda\) in the proof of Proposition~\ref{prop:signs}, the recurrence and its squared norms \(h_\ell\) were
+\begin{align*}
+ h_\ell&=\sum_{\lambda\in S}w_\lambda q_\ell(\lambda)^2,
+ & a_\ell&=\frac{1}{h_\ell}\sum_{\lambda\in S}w_\lambda\lambda q_\ell(\lambda)^2,\\
+ q_{\ell+1}(z)&=(z-a_\ell)q_\ell(z)-\beta_\ell q_{\ell-1}(z),
+ & b_\ell^2&=\beta_{\ell+1}=\frac{h_{\ell+1}}{h_\ell}.
+\end{align*}
+Here \(h_0=1\), the diagonal entries ran through \(\ell=n-1\), and the squared couplings ran through \(\ell=n-2\). With \(D_j\) the characteristic polynomial of the leading \(j\times j\) block, the program used \(D_0(z)=1\), \(D_1(z)=z\), and \(D_{j+1}(z)=zD_j(z)-b_{j-1}^2D_{j-1}(z)\) for \(1\leq j<n\) to check \(D_n(\lambda)=0\) at each \(\lambda\in S\).
+
+Each row below gives \(b_0^2,\ldots,b_{K-1}^2\) in site order for \(n=2K+1\). Appending the row in reverse order gives the remaining squared couplings. The diagonal entries are zero.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}r l@{}}
+\hline
+\(K\) & Squared couplings for \(S(2K+1,\ldots,3K)\)\\
+\hline
+2 & \(25,\ \tfrac{11}{2}\)\\
+3 & \(\tfrac{1{,}323}{22},\ \tfrac{85}{22},\ 33\)\\
+4 & \(\tfrac{19{,}602}{185},\ \tfrac{1{,}311}{370},\
+       \tfrac{185}{2},\ 21\)\\
+5 & \(\tfrac{184{,}041}{1{,}130},\ \tfrac{4{,}669}{1{,}130},\
+       \tfrac{1{,}130}{7},\ \tfrac{81}{7},\ \tfrac{175}{2}\)\\
+6 & \(\tfrac{48{,}841}{211},\ \tfrac{2{,}121}{422},\
+       \tfrac{47{,}475}{202},\ \tfrac{957}{101},\ 202,\ \tfrac{93}{2}\)\\
+7 & \(\tfrac{164{,}318{,}175}{526{,}664},\
+       \tfrac{3{,}160{,}977}{526{,}664},\
+       \tfrac{263{,}332}{829},\ \tfrac{8{,}580}{829},\)\\
+  & \(\tfrac{2{,}487}{8},\ \tfrac{185}{8},\ 168\)\\
+8 & \(\tfrac{1{,}986{,}841{,}476}{4{,}911{,}809},\
+       \tfrac{68{,}735{,}855}{9{,}823{,}618},\
+       \tfrac{240{,}678{,}641}{584{,}986},\)\\
+  & \(\tfrac{3{,}531{,}465}{292{,}493},\
+       \tfrac{292{,}493}{707},\ \tfrac{25{,}155}{1{,}414},\
+       \tfrac{707}{2},\ 82\)\\
+9 & \(\tfrac{9{,}667{,}805{,}625}{18{,}993{,}586},\
+       \tfrac{151{,}878{,}337}{18{,}993{,}586},\
+       \tfrac{113{,}961{,}516}{220{,}433},\)\\
+  & \(\tfrac{3{,}088{,}407}{220{,}433},\
+       \tfrac{220{,}433}{422},\ \tfrac{7{,}869}{422},\
+       \tfrac{31{,}017}{61},\ \tfrac{2{,}350}{61},\ \tfrac{549}{2}\)\\
+10 & \(\tfrac{220{,}720{,}555{,}125}{352{,}868{,}569},\
+        \tfrac{6{,}349{,}103{,}811}{705{,}737{,}138},\
+        \tfrac{352{,}868{,}569}{556{,}134},\)\\
+   & \(\tfrac{4{,}448{,}299}{278{,}067},\
+        \tfrac{150{,}156{,}180}{234{,}121},\
+        \tfrac{9{,}897{,}965}{468{,}242},\)\\
+   & \(\tfrac{702{,}363}{1{,}094},\ \tfrac{15{,}582}{547},\
+        547,\ \tfrac{255}{2}\)\\
+11 & \(\tfrac{9{,}523{,}416{,}278{,}475}{12{,}630{,}469{,}598},\
+        \tfrac{126{,}262{,}494{,}397}{12{,}630{,}469{,}598},\
+        \tfrac{157{,}880{,}869{,}975}{206{,}648{,}927},\)\\
+   & \(\tfrac{3{,}718{,}590{,}939}{206{,}648{,}927},\
+        \tfrac{1{,}859{,}840{,}343}{2{,}409{,}194},\
+        \tfrac{57{,}878{,}081}{2{,}409{,}194},\)\\
+   & \(\tfrac{43{,}365{,}492}{55{,}813},\
+        \tfrac{1{,}619{,}786}{55{,}813},\
+        \tfrac{55{,}813}{74},\ \tfrac{4{,}275}{74},\ 407\)\\
+12 & \(\tfrac{12{,}029{,}061{,}633{,}750}{13{,}447{,}758{,}409},\
+        \tfrac{295{,}767{,}211{,}199}{26{,}895{,}516{,}818},\
+        \tfrac{443{,}776{,}027{,}497}{490{,}086{,}514},\)\\
+   & \(\tfrac{4{,}899{,}520{,}605}{245{,}043{,}257},\
+        \tfrac{245{,}043{,}257}{267{,}953},\
+        \tfrac{14{,}468{,}985}{535{,}906},\)\\
+   & \(\tfrac{8{,}842{,}449}{9{,}598},\
+        \tfrac{154{,}622}{4{,}799},\
+        \tfrac{287{,}940}{313},\ \tfrac{26{,}019}{626},\
+        \tfrac{1{,}565}{2},\ 183\)\\
+\hline
+\(n\) & Squared couplings for the spectra in Table~\ref{tab:figure-five}\\
+\hline
+7  & \(\tfrac{25}{2},\ \tfrac72,\ 9\)\\
+9  & \(\tfrac{230}{17},\ \tfrac{3{,}003}{782},\
+        \tfrac{765}{46},\ 23\)\\
+11 & \(\tfrac{9{,}845}{698},\ \tfrac{544{,}635}{124{,}942},\
+        \tfrac{23{,}034}{895},\ \tfrac{179}{5},\ \tfrac{75}{2}\)\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{Rational sign enclosures and controls}
+
+The program used Python~3 standard-library fractions. It enclosed \(\pi\) by Machin's identity with \(18\) terms of each alternating arctangent series and a next-term bound. It reduced each cosine argument by an integer multiple of \(\pi\), accounted for the sign, and enclosed the Taylor polynomial through degree \(44\). For a reduced argument bounded in absolute value by \(r\leq4\), it used a remainder interval of radius \(r^{46}/46!\). The rational enclosures in Table~\ref{tab:figure-five} also follow from the displayed exact values and
+\[
+ \frac{1{,}414{,}213}{1{,}000{,}000}<\sqrt{2}<
+ \frac{1{,}414{,}214}{1{,}000{,}000}.
+\]
+
+The coefficient control recovered Eq.~(5) of \cite{EM} at \(S(3,5)\), where \((c_0,c_1,c_2)=(8/25,1/2,9/50)\). For the equidistant spectra \(S(1,\ldots,K)\) with \(1\leq K\leq6\), it checked the coefficients of \(\cos^{2K}(t/2)\) in the cosine expansion \cite[Proposition~9]{EGM},
+\[
+ c_0=2^{-2K}\binom{2K}{K},
+ \qquad
+ c_k=2^{1-2K}\binom{2K}{K-k}
+ \quad (1\leq k\leq K).
+\]
+Three further controls checked that \(S(1)\) has equal constant and cosine weights, that the even gaps of \(S(2,4)\) rule out transfer at the trial time \(\pi\), and that changing one squared coupling in a symmetric list can break reversal symmetry.
+
+\subsection*{Replay of the fourteen spectra}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24980929}{doi:10.5281/zenodo.24980929}) contains the program
+\nolinkurl{verification/verify_ese_odd_20261202.py},
+the spectrum and test-time input
+\nolinkurl{witnesses/ese_odd_witnesses_20261202.json},
+and the plain-text extract \nolinkurl{raw/2611_13315v1_extract.txt}
+from Enriquez and Minenkova's preprint \cite{EM}. The extract was converted
+from the arXiv HTML and covers selected sections. The source is licensed
+under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The mathematical derivation is in the text and appendix. The ZIP's
+\nolinkurl{SHA256SUMS} gives the SHA-256 digest of the archived files.
+From the unpacked ZIP, run
+\begin{verbatim}
+/usr/bin/python3 -I -B -O verification/verify_ese_odd_20261202.py
+\end{verbatim}
+On success, the line includes \nolinkurl{family_K=11}, \nolinkurl{fig5_cases=3}, \nolinkurl{uniform_gap_lt_m11_70=True}, \nolinkurl{posctrl=1}, and \nolinkurl{negctrl=3}, followed by the elapsed time. The interpreter minor version and hardware class were unspecified.
+
+\subsection*{Recorded predictions}
+
+The prediction record bore the modification time 2 December 2026 at \texttt{09:14:36} and the SHA-256 digest
+\begin{center}
+\small
+\nolinkurl{05563579b93cf203504c972932c10851c52f5cfa6d04a61047aa7cef3de47213}.
+\end{center}
+It predicted the reciprocal-derivative coefficients and the bound \(F_{J_K}(t_K)<-11/70\) for the consecutive spectra at every \(K\geq2\). The coefficients agreed with the finite reconstructions and coefficient controls. The bound held at every tested index \(2\leq K\leq12\).
+
+\subsection*{Computations without an independent check}
+
+The endpoint formula used in the paper is the formula of \cite[Proposition~2]{EGM}. The separate resolvent derivation below and the extension of the consecutive-spectrum bound to \(K\geq13\) have no independent proof check in this record.
+
+\begin{proof}[Proof sketch]
+Let \(\lambda_0<\cdots<\lambda_{2K}\) be the eigenvalues of \(J\), and let \(v_r\) be a real unit eigenvector for \(\lambda_r\), with component \(v_{r,\ell}\) at site \(\ell\). With \(I\) the identity matrix, taking the residue of the \((0,2K)\) entry of \((zI-J)^{-1}\) at \(\lambda_r\) gives
+\[
+ v_{r,0}v_{r,2K}
+   =\frac{\displaystyle\prod_{\ell=0}^{2K-1}b_\ell}{P'(\lambda_r)}.
+\]
+Reflection parity gives \(v_{r,2K}=(-1)^{2K-r}v_{r,0}\). Thus \(v_{r,0}^2\) is proportional to \(1/|P'(\lambda_r)|\). Normalizing and pairing the weights at opposite eigenvalues gives \eqref{eq:amplitude}.
+\end{proof}
+
+\begin{proof}[Proof sketch]
+For an integer \(K\geq2\), set \(x_j=2K+j\) for \(1\leq j\leq K\). The inverse spectral construction gives the unique zero-diagonal persymmetric Jacobi matrix \(J_K\) with spectrum \(S(x_1,\ldots,x_K)\) \cite[Theorem~3]{Hochstadt}\cite[Sections~III--IV]{VZ}. Its gaps are odd and include \(1\), giving \(T_0=\pi\). The reciprocal-derivative coefficients yield
+\[
+ \frac{u_0}{u_1}
+   =\prod_{m=2}^{K}\left(1-\frac{x_1^2}{x_m^2}\right)
+   <\left(\frac59\right)^{K-1},
+ \qquad c_0<\frac5{14}.
+\]
+At \(t_K=2\pi/(5K+1)\), every \(x_jt_K\) lies in \((4\pi/5,6\pi/5)\), where the cosine is at most \(\cos(4\pi/5)=-(1+\sqrt5)/4<-4/5\). Consequently
+\[
+ F_{J_K}(t_K)
+   <c_0-\frac45(1-c_0)
+   <-\frac{11}{70}.
+\]
+Continuity gives a zero in \((0,t_K)\subset(0,\pi)\).
+\end{proof}
+
+\subsection*{Sources compared for the prescribed-time bound}
+
+The comparison dated 2 December 2026 used Sections~1--5 of Enriquez and Minenkova's preprint \cite{EM}, whose citations identify Bailey et al.'s even-order result and Hochstadt's reconstruction \cite{Bailey,Hochstadt}. The comparisons for the consecutive spectra and the prescribed times used Section~3 of Escobar and Garcia's article, Sections~3--4 of the seven-site preprint, and Sections~3--4 of the spectral fusion preprint \cite{EG,EGpre,EGM}. Vinet and Zhedanov's Eq.~(30) supplies the reciprocal-derivative weights \cite{VZ}. Priority for the consecutive spectra and their prescribed-time bound outside these works was not established. The comparisons also leave open a general arithmetic characterization beyond the individual polynomial test in the text.
+
+\end{document}

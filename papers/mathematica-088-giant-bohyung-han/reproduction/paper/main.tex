@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Finite-Round Floor Crossing in a Simplified Dynamic-Teacher Contraction Surrogate}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Finite-Round Floor Crossing in a Simplified Dynamic-Teacher Contraction Surrogate},pdfkeywords={Affine recurrence, Residual error, Threshold crossing, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079341}{\nolinkurl{doi:10.5281/zenodo.25079341}}\end{center}
+
+\begin{abstract}
+Kim, Choi, and Han~\cite{kim2026d2po} introduced D2PO (Dynamic Direct Preference Optimization), a framework for optimizing diffusion sampling policies---timestep schedules and classifier-free guidance weights---via score-based dynamic preference updates, addressing the fixed-teacher error limitation of conventional regression-based distillation under low-NFE budgets. This note keeps three layers strictly separate: the published D2PO diffusion-sampler paper, a simplified scalar teacher--student error surrogate, and the elementary mathematical theorems proved for that surrogate. Within the simplified scalar model comparing a static error floor $\epsilon_T > 0$ against a dynamic recurrence $e_k = (\gamma + \eta)e_{k-1} + \beta$ ($\gamma, \eta, \beta \ge 0$, $\rho := \gamma + \eta$), we prove the exact finite-round strict-crossing threshold $k^* = \lfloor \ln(e_0/\epsilon_T)/\ln(1/\rho) \rfloor + 1$ for $0 < \rho < 1$, $\beta = 0$, and $e_0 > \epsilon_T$, classify all tie and degenerate regimes ($\rho \in \{0, 1\}$, $\rho > 1$, $e_0 \le \epsilon_T$), and prove that under an additive residual floor $\beta > 0$ strict crossing occurs if and only if $\beta < (1 - \rho)\epsilon_T$. All numerical values are synthetic illustrations of the scalar recurrence; no empirical diffusion-training or benchmark improvement is claimed.
+\end{abstract}
+
+\section{Published Context, Exact Boundary, and Opening Example}
+
+In~\cite{kim2026d2po}, Kim, Choi, and Han propose D2PO (Dynamic Direct Preference Optimization) to optimize diffusion sampling policies (timestep schedules and classifier-free guidance weights) under low-NFE constraints. Motivated by the fixed-teacher limitation of regression-based student--teacher distillation, D2PO formulates an energy-based surrogate with score-based distances and dynamic preference updates, comparing fixed-teacher and dynamic-teacher behavior and reporting empirical perceptual-quality improvements across diffusion benchmarks.
+
+The boundary studied in this note is strictly mathematical and abstract. We do \emph{not} analyze diffusion SDEs, neural score estimation, or empirical image-generation metrics. Instead, we isolate a simplified scalar teacher-error surrogate and answer one precise recurrence question:
+\begin{quote}
+Given an initial scalar error $e_0 > 0$, a static floor $\epsilon_T > 0$, and a dynamic contraction recurrence $e_k = \rho e_{k-1} + \beta$ with $\rho = \gamma + \eta \ge 0$ and residual floor $\beta \ge 0$, under what exact conditions does $e_k$ fall strictly below $\epsilon_T$ in finitely many rounds, what is the exact initial update $k^*$ of strict crossing (including tie cases), and what happens in every degenerate parameter regime?
+\end{quote}
+
+\begin{example}[Synthetic scalar contraction illustration]\label{ex:synth}
+Consider the following \emph{synthetic} surrogate parameters (not measured from any diffusion model): static floor $\epsilon_T = \frac{1}{5}$, initial error $e_0 = \frac{1}{2}$, teacher-update factor $\gamma = \frac{2}{5}$, tracking factor $\eta = \frac{1}{5}$, and zero residual floor $\beta = 0$. The total contraction factor is $\rho = \gamma + \eta = \frac{3}{5} < 1$, giving $e_k = \left(\frac{3}{5}\right)^k \cdot \frac{1}{2}$:
+\[
+e_0 = \frac{1}{2},\quad
+e_1 = \frac{3}{10},\quad
+e_2 = \frac{9}{50} = 0.18 < \frac{1}{5},\quad
+e_3 = \frac{27}{250},\quad
+e_4 = \frac{81}{1250} = 0.0648.
+\]
+Strict crossing below $\epsilon_T = \frac{1}{5}$ first occurs at round $k^* = 2$. At round $k = 4$, the relative reduction below the static floor $\epsilon_T$ is
+\[
+\frac{\epsilon_T - e_4}{\epsilon_T}
+= \frac{1/5 - 81/1250}{1/5}
+= 1 - \frac{81}{250}
+= \frac{169}{250} = 67.6\%.
+\]
+These figures are properties solely of the scalar geometric progression $e_k = (3/5)^k (1/2)$ and carry no claim about D2PO training or sampler benchmarks.
+\end{example}
+
+\section{Simplified Teacher-Error Surrogate and Modeling Assumptions}
+
+We formalize the two stylized scalar surrogates explicitly:
+\begin{itemize}
+\item \emph{Static-teacher floor surrogate:} A sequence $(e_k^{\mathrm{stat}})_{k \ge 0}$ constrained by a fixed lower bound $e_k^{\mathrm{stat}} \ge \epsilon_T > 0$ for all $k \ge 0$ (for example, $e_k^{\mathrm{stat}} = \epsilon_T + \eta(e_{k-1}^{\mathrm{stat}} - \epsilon_T)$ with $\eta \in [0, 1)$ and $e_0^{\mathrm{stat}} = e_0 \ge \epsilon_T$, which approaches $\epsilon_T$ monotonically from above without ever dropping below $\epsilon_T$).
+\item \emph{Dynamic-teacher scalar surrogate:} A sequence $(e_k)_{k \ge 0}$ initialized at $e_0 > 0$ and obeying
+\begin{equation}\label{eq:rec}
+e_k = \epsilon_T^{(k)} + \delta_k + \beta, \qquad
+\epsilon_T^{(k)} = \gamma e_{k-1}, \quad
+\delta_k = \eta e_{k-1} \qquad (k \ge 1),
+\end{equation}
+where $\gamma \ge 0$ models the ratio of updated teacher error to the previous student error, $\eta \ge 0$ models the student tracking error ratio, $\rho := \gamma + \eta \ge 0$ is the combined linear factor, and $\beta \ge 0$ models any irreducible per-round residual error (e.g., discretization or finite-sample bias).
+\end{itemize}
+
+\begin{remark}[Modeling assumptions and non-equivalence to D2PO]\label{rem:model}
+Equation~\eqref{eq:rec} is a one-dimensional linear recurrence. It assumes stationary scalar ratios $\gamma, \eta$, additive error decomposition, and (in the baseline $\beta = 0$ case) zero irreducible approximation floor. Real diffusion samplers operate in high-dimensional function spaces with non-stationary score errors, finite-NFE discretization floors, and perceptual metrics that need not contract linearly. Consequently, theorems proved for~\eqref{eq:rec} establish only the mathematical behavior of this surrogate and must not be equated with empirical diffusion-sampler performance in~\cite{kim2026d2po}.
+\end{remark}
+
+\section{Mathematical Comparison, Tie Cases, and Residual-Floor Threshold}
+
+We first classify all regimes for the homogeneous recurrence ($\beta = 0$), taking care to treat exact ties and degenerate values of $\rho$ explicitly.
+
+\begin{theorem}[Exact finite-round floor crossing and degenerate regimes for $\beta = 0$]\label{thm:homog}
+Let $e_0 > 0$, $\epsilon_T > 0$, and $\rho = \gamma + \eta \ge 0$, and let $(e_k)_{k \ge 0}$ satisfy $e_k = \rho e_{k-1}$ for all $k \ge 1$. Then $e_k = \rho^k e_0$ for all $k \ge 0$, and the first nonnegative integer $k^*$ (if any) such that $e_{k^*} < \epsilon_T$ strictly is characterized as follows:
+\begin{enumerate}
+\item \emph{Strictly contractive regime ($0 < \rho < 1$).}
+  \begin{enumerate}
+  \item If $e_0 < \epsilon_T$, then $k^* = 0$.
+  \item If $e_0 = \epsilon_T$ (round-$0$ tie), then $e_0 = \epsilon_T$ and $e_1 = \rho \epsilon_T < \epsilon_T$, so $k^* = 1$.
+  \item If $e_0 > \epsilon_T$, then $e_k < \epsilon_T$ holds for all $k \ge k^*$ and fails for all $0 \le k < k^*$, where
+  \begin{equation}\label{eq:kstar}
+  k^* = \left\lfloor \frac{\ln(e_0 / \epsilon_T)}{\ln(1 / \rho)} \right\rfloor + 1.
+  \end{equation}
+  In particular, if $\rho^m e_0 = \epsilon_T$ for an integer $m \ge 1$ (an exact tie at round $m$), then $e_m = \epsilon_T$ and strict crossing occurs at $k^* = m + 1$.
+  \end{enumerate}
+\item \emph{Zero-factor degenerate regime ($\rho = 0$).} We have $e_k = 0 < \epsilon_T$ for all $k \ge 1$, so $k^* = 0$ if $e_0 < \epsilon_T$ and $k^* = 1$ if $e_0 \ge \epsilon_T$.
+\item \emph{Non-contractive degenerate regimes ($\rho \ge 1$).}
+  \begin{enumerate}
+  \item If $\rho = 1$, then $e_k = e_0$ for all $k \ge 0$; thus $e_k < \epsilon_T$ never holds when $e_0 \ge \epsilon_T$ (and holds for all $k \ge 0$ when $e_0 < \epsilon_T$).
+  \item If $\rho > 1$, then $(e_k)$ is strictly increasing with $\lim_{k \to \infty} e_k = +\infty$; when $e_0 \ge \epsilon_T$, $e_k \ge \epsilon_T$ for all $k \ge 0$ (and even when $e_0 < \epsilon_T$, $e_k \ge \epsilon_T$ for all sufficiently large $k$).
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By induction on $k$, $e_k = \rho^k e_0$ for every $k \ge 0$.
+
+For part~1 ($0 < \rho < 1$), we have $\ln(1/\rho) > 0$, and $(e_k)$ is strictly decreasing. Cases~1(a) and~1(b) are immediate. For case~1(c) ($e_0 > \epsilon_T$), taking natural logarithms gives, for any integer $k \ge 0$,
+\[
+\begin{aligned}
+\rho^k e_0 < \epsilon_T
+&\iff \left(\frac{1}{\rho}\right)^k > \frac{e_0}{\epsilon_T}\\
+&\iff k > \frac{\ln(e_0 / \epsilon_T)}{\ln(1 / \rho)}.
+\end{aligned}
+\]
+The least integer exceeding $x$ is $\lfloor x\rfloor+1$. Applying this to the logarithmic threshold gives~\eqref{eq:kstar}. If $e_m=\epsilon_T$ at an integer $m$, that update ties the threshold, and $e_{m+1}=\rho\epsilon_T<\epsilon_T$ is the first strict crossing.
+
+Parts~2 and~3 follow directly from $e_k = \rho^k e_0$: at $\rho = 0$, $e_k = 0$ for all $k \ge 1$; at $\rho = 1$, $e_k = e_0$ identically; and for $\rho > 1$, $\rho^{k+1} e_0 > \rho^k e_0$ with $\rho^k \to \infty$.
+\end{proof}
+
+\begin{remark}[Inequality relaxation]\label{rem:ineq}
+If the recurrence holds only as an upper bound $0 \le e_k \le \rho e_{k-1}$ ($0 < \rho < 1$), then induction gives $0 \le e_k \le \rho^k e_0$, so the first strict crossing occurs no later than the index in~\eqref{eq:kstar}.
+\end{remark}
+
+We next show that the assumption $\beta = 0$ is structurally load-bearing: introducing an additive residual floor $\beta > 0$ creates a sharp threshold beyond which the dynamic surrogate cannot beat $\epsilon_T$.
+
+\begin{proposition}[Affine contraction with irreducible residual floor $\beta \ge 0$]\label{prop:affine}
+Let $e_0 > 0$, $\epsilon_T > 0$, $0 \le \rho < 1$, and $\beta \ge 0$, and let $e_k = \rho e_{k-1} + \beta$ for all $k \ge 1$. Set $e_\infty := \frac{\beta}{1 - \rho}$. Then for every $k \ge 0$,
+\begin{equation}\label{eq:affine}
+e_k = e_\infty + \rho^k (e_0 - e_\infty).
+\end{equation}
+Suppose $e_0 \ge \epsilon_T$. Then there exists a finite integer $k \ge 1$ with $e_k < \epsilon_T$ if and only if
+\begin{equation}\label{eq:betacrit}
+\beta < (1 - \rho)\epsilon_T \qquad (\text{equivalently } e_\infty < \epsilon_T).
+\end{equation}
+When~\eqref{eq:betacrit} holds and $0 < \rho < 1$, the first strict-crossing round is
+\[
+k^*_\beta = \left\lfloor \frac{\ln\!\bigl((e_0 - e_\infty)/(\epsilon_T - e_\infty)\bigr)}{\ln(1/\rho)} \right\rfloor + 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Subtracting $e_\infty = \rho e_\infty + \beta$ from $e_k = \rho e_{k-1} + \beta$ yields $e_k - e_\infty = \rho (e_{k-1} - e_\infty)$, so induction gives~\eqref{eq:affine}. Since $0 \le \rho < 1$, $\rho^k \to 0$ and $e_k \to e_\infty$.
+
+Assume $e_0 \ge \epsilon_T$. If $e_\infty \ge \epsilon_T$, then both $e_0 \ge \epsilon_T$ and $e_\infty \ge \epsilon_T$, and since $e_k = (1 - \rho^k)e_\infty + \rho^k e_0$ is a convex combination of $e_\infty$ and $e_0$, we have $e_k \ge \min(e_0, e_\infty) \ge \epsilon_T$ for every $k \ge 0$; thus no finite $k$ satisfies $e_k < \epsilon_T$. Conversely, if $e_\infty < \epsilon_T$, then $e_0 - e_\infty \ge \epsilon_T - e_\infty > 0$, so for $0 < \rho < 1$,
+\[
+e_k < \epsilon_T
+\iff \rho^k (e_0 - e_\infty) < \epsilon_T - e_\infty
+\iff k > \frac{\ln\!\bigl((e_0 - e_\infty)/(\epsilon_T - e_\infty)\bigr)}{\ln(1/\rho)},
+\]
+giving $k^*_\beta$ (and at $\rho = 0$, $e_1 = \beta = e_\infty < \epsilon_T$, so $k^*_\beta = 1$).
+\end{proof}
+
+Table~\ref{tab:cases} summarizes four synthetic parameter sets illustrating Theorem~\ref{thm:homog} and Proposition~\ref{prop:affine}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cccccl}
+\hline
+Synthetic $(e_0, \epsilon_T, \rho, \beta)$ & $e_\infty$ & Tie round & $k^*$ & $e_{k^*}$ & Regime note \\
+\hline
+$(1/2,\, 1/5,\, 3/5,\, 0)$    & $0$    & none  & $2$    & $9/50$  & Synthetic example; $e_4 = 81/1250$ \\
+$(1/2,\, 1/8,\, 1/2,\, 0)$    & $0$    & $k=2$ & $3$    & $1/16$  & Exact tie $e_2 = 1/8 = \epsilon_T$ \\
+$(1/2,\, 1/5,\, 3/5,\, 1/25)$ & $1/10$ & none  & $3$    & $233/1250$ & $\beta < \beta_{\mathrm{crit}} = 2/25$ \\
+$(1/2,\, 1/5,\, 3/5,\, 2/25)$ & $1/5$  & none  & none   & ---     & Critical $\beta = \beta_{\mathrm{crit}}$; never $< \epsilon_T$ \\
+\hline
+\end{tabular}
+\caption{Synthetic recurrence cases illustrating strict crossing, exact ties, and the critical residual floor $\beta_{\mathrm{crit}} = (1-\rho)\epsilon_T$.}
+\label{tab:cases}
+\end{table}
+
+\section{Finite Examples and Model Scope}
+
+Three layers of evidence are kept strictly separate:
+\begin{enumerate}
+\item \emph{Published D2PO paper~\cite{kim2026d2po}.} Motivates the contrast between static and dynamic teacher supervision in low-NFE diffusion sampling and supplies the empirical diffusion experiments. This note adds no empirical training or benchmark claim.
+\item \emph{General surrogate theorems (Theorem~\ref{thm:homog} and Proposition~\ref{prop:affine}).} Hold for all real parameters $e_0, \epsilon_T > 0$ and $\rho, \beta \ge 0$ strictly inside the one-dimensional recurrence~\eqref{eq:rec}.
+\item \emph{Finite exact-rational replay.} The exact-rational verifier checks the synthetic tuple $(e_0, \epsilon_T, \gamma, \eta) = (1/2, 1/5, 2/5, 1/5)$ reporting $\rho = 3/5$, $e_2 = 9/50$, $e_4 = 81/1250$, and relative reduction $169/250$. Independent exact-rational checks in Python confirm these values together with the tie and $\beta$-threshold rows of Table~\ref{tab:cases}; such checks verify arithmetic instances only.
+\end{enumerate}
+
+\paragraph{Acknowledgements.} Kim, Choi, and Han's study of dynamic preferences for diffusion sampling motivated the scalar teacher-update question considered here~\cite{kim2026d2po}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{kim2026d2po}
+J.~Kim, J.~Choi, and B.~Han,
+\emph{D2PO: optimizing diffusion samplers via dynamic preference},
+arXiv:2607.06609v1 [cs.LG], Jul.~2026 (accepted to ECCV 2026),
+doi:\,\href{https://doi.org/10.48550/arXiv.2607.06609}{10.48550/arXiv.2607.06609},
+\url{https://arxiv.org/abs/2607.06609}.
+
+\end{thebibliography}
+
+\end{document}

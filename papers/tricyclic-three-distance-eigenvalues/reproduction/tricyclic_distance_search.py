@@ -359,6 +359,14 @@ def main():
     if n_total_skels != 15 or n_ge2_loops != 7 or n_le1_loops != 8:
         sys.stdout.write("FAIL: CHECK1_SKELS %d %d %d\n" % (n_total_skels, n_ge2_loops, n_le1_loops))
         return 1
+    enum_surv = set((v_s, key) for v_s, lp, key in skels_found if lp <= 1)
+    hard_surv = set(
+        (v_c, canon_multi(v_c, [(us[i], ws[i]) for i in range(e_c)], perm_list(v_c)))
+        for _, v_c, e_c, us, ws, _ in SKELS
+    )
+    if enum_surv != hard_surv:
+        sys.stdout.write("FAIL: CHECK1_SKEL_SET_MISMATCH\n")
+        return 1
 
     # =========================================================================
     # CHECK 2: Theorem 1 Direct Symbolic/Numerical Check on K4_asym(5,6,7,8,9,10)

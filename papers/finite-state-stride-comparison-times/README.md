@@ -1,26 +1,46 @@
 # Exact Comparison Times for Finite-State Strides
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-07 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24900519](https://doi.org/10.5281/zenodo.24900519) · [Zenodo record](https://zenodo.org/records/24900519)
+[Version DOI: 10.5281/zenodo.24984533](https://doi.org/10.5281/zenodo.24984533) · [All versions: 10.5281/zenodo.24900518](https://doi.org/10.5281/zenodo.24900518) · [Zenodo record](https://zenodo.org/records/24984533) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** finite-state dynamics, eventual periodicity, deterministic sampling, exact arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Two prescribed strides along the same eventually periodic sequence give a precise schedule of matching observations. We derive the first positive matching time and every later matching time from the transient length, period and stride difference.
+Two prescribed strides along the same eventually periodic sequence give a precise schedule of matching observations. We derive the first positive matching time and every later matching time from the transient length, period and stride difference. A direct check covers 11140 schedules on small finite transition systems.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_finite-state-stride-comparison-times.pdf](Jung_2026_finite-state-stride-comparison-times.pdf) | 51,272 | `md5:2408703e560f4f754c8f5605e3bf2773` | [Zenodo](https://zenodo.org/records/24984533/files/Jung_2026_finite-state-stride-comparison-times.pdf?download=1) |
+| finite-state-stride-comparison-times-1.0.1.zip | 53,102 | `md5:eab5dbfe54d332bdf78a5c9e8c0aa633` | [Zenodo](https://zenodo.org/records/24984533/files/finite-state-stride-comparison-times-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_finite-state-stride-comparison-times.pdf](https://zenodo.org/records/24900519/files/Jung_2026_finite-state-stride-comparison-times.pdf?download=1) | 45537 | `7dd8c93a772dc33e54d95659b52f7b317d27a6eab01924dfcbd523c7b82bd98c` |
-| [finite-state-stride-comparison-times-1.0.0.zip](https://zenodo.org/records/24900519/files/finite-state-stride-comparison-times-1.0.0.zip?download=1) | 47967 | `977f006612c64088cd61ac17114e5349162c1793adc7c78f7ad128ba4c2f0623` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984533](https://doi.org/10.5281/zenodo.24984533) |
+| 1.0.0 | 2026-12-07 | [10.5281/zenodo.24900519](https://doi.org/10.5281/zenodo.24900519) |
+
+## Cite
+
+```bibtex
+@misc{jung24900518,
+  author = {Jung, Henry Chan},
+  title = {Exact Comparison Times for Finite-State Strides},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984533}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,0 +1,182 @@
+\documentclass[10pt,letterpaper]{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{6.75in}
+\setlength{\textheight}{9.75in}
+\setlength{\oddsidemargin}{-0.125in}
+\setlength{\evensidemargin}{-0.125in}
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
+\setlength{\topmargin}{-0.35in}
+\setlength{\emergencystretch}{2em}
+
+\title{AES MixColumns row weights and helper-tree packing}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 6 December 2026)}
+\hypersetup{hidelinks,pdfkeywords={AES MixColumns, XOR circuits, row weights, linear circuit complexity, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24986462}{\nolinkurl{doi:10.5281/zenodo.24986462}}\end{center}
+{\centering\small\textit{Research note}\par}
+
+\begin{abstract}
+Let \(L(M)\) be the minimum number of two-input XOR gates computing a binary matrix \(M\), with unrestricted reuse. For an invertible matrix whose short row sums have sufficient Hamming weight, the output gates induce a forest on the auxiliary gate signals. Distance-four constraints on marked vertices give a component packing bound. A partition recurrence yields \(L(M)\ge55\) for the AES MixColumns matrix and \(L(M)\ge28\) for its 16-bit analogue. Exact enumeration verifies both matrices' rank and row-weight data. Lean verifies the component arithmetic and the passage from component lists to these two gate bounds. The circuit-to-forest reduction is proved by hand. For AES, Wang, Zhao, Liu and Sun's block-MDS lower bound and Jean's construction give \([60,88]\) from those two sources \cite{wang,jean}. The smaller lower bounds in this note illustrate the helper-tree method.
+\end{abstract}
+
+\section{Introduction}
+
+MixColumns is the step of AES that mixes the four bytes of each column
+of the state by a fixed \(4\times4\) matrix over the field with \(256\)
+elements \cite[Section~5.1.3]{fips}. Written over the bits it is a
+\(32\times32\) binary matrix, and in hardware its cost is the number of
+two-input XOR gates in a circuit that computes it. Finding the cheapest
+circuit is an open problem: Jean's construction uses \(88\) gates
+\cite{jean}, and NIST lists the matrix among its circuit-complexity
+challenges \cite{nistcircuits}. Lower bounds lag behind. The
+\(32\) output rows are distinct and each needs its own gate, a counting
+floor for which Pandey's account records no published improvement in
+the bit-level model \cite{pandey}; Wang, Zhao, Liu and Sun's
+Theorem~3 on block MDS matrices gives \(60\) \cite{wang}.
+
+This note gives a second lower-bound method that uses only the rank of
+the matrix and the weights of sums of up to six of its rows. In a
+minimum circuit, the outputs built from two auxiliary gates form a
+forest on those gates, and the row weights force certain vertices of
+the forest to lie far apart; packing such forests gives
+\(L(M)\ge55\) for MixColumns and \(L(M)\ge28\) for its \(16\)-bit
+analogue. These bounds are below the \(60\) and \(31\) that follow from
+the block-MDS theorem; what they add is an argument that does not use
+the MDS property. Section~\ref{sec:problem} sets out the problem and
+the known bounds, Section~\ref{sec:counts} the packing count, and
+Appendix~\ref{app:verification} the proof of the reduction and the
+replay.
+
+\section{The bit-level MixColumns problem}\label{sec:problem}
+
+Jean reduced the upper bound for AES MixColumns from \(89\) to \(88\) gates \cite{jean}. A two-input general-XOR straight-line program starts with the coordinate inputs and forms each new signal by XORing two available signals. It computes a binary matrix \(M\) if every row of \(M\), viewed as a linear form in the inputs, appears as a signal. Write \(L(M)\) for the minimum gate count.
+
+For AES MixColumns, \(M\) represents the circulant with top row \((02,03,01,01)\) over \(\mathbb F_2[x]/(x^8+x^4+x^3+x+1)\) in the polynomial basis of each byte \cite[Section~5.1.3]{fips}. Let \(\min_k(M)\) be the least Hamming weight of the XOR of \(k\) distinct rows. The matrix calculation gives
+\[
+  \operatorname{rank}(M)=32,\qquad
+  \bigl(\min_1(M),\ldots,\min_6(M)\bigr)=(5,4,3,4,3,2).
+\]
+The \(32\) rows are distinct and have weight at least \(5\), so each requires a gate. Pandey, Section~4 and Figure~3, identifies \(32\) as the counting floor and records the absence of a published improvement in the bit-level model at the time of that account \cite{pandey}. The word-level bound of Venkateswarlu et al.\ applies to a different XOR metric \cite{mds}. Let \(f_\oplus(s,k)\) be the minimum gate count over \(s\times s\) arrays of \(k\times k\) binary blocks for which every nonempty square block submatrix is invertible. Wang, Zhao, Liu and Sun, Theorem~3, prove \(f_\oplus(4,k)\ge\lceil(36k+8)/5\rceil\) for \(k\ge4\) \cite{wang}. The block checks in Appendix~\ref{app:verification} give \(L(M)\ge60\) for AES at \(k=8\) and \(L(M)\ge31\) for the 16-bit analogue at \(k=4\). Together with Jean's construction, the AES lower bound gives the cited interval \([60,88]\). NIST lists 86 gates at depth at most five as a challenge target and links an 88-gate forward circuit in its results table \cite{nistcircuits}. The distance-four argument yields \(55\) for AES and illustrates a separate method.
+
+Chashkin's \(3n-o(n)\) bound concerns explicit \(n\times n\) binary linear operators asymptotically \cite{gkw}. Boyar and Find obtain cancellation-free lower bounds of \(\Omega(n\log n)\) for Sierpi\'nski matrices and \(\Omega(n^{2-\varepsilon})\), for \(\varepsilon>0\), for families built from Andreev's extremal graphs \cite[Corollary~1]{bf}. Jukna distinguishes explicit bounds from the counting scale \(\Theta(n^2/\log n)\) \cite{jukna}. Related work treats the cost of \(4\times4\) MDS matrices, additive bounds for binary circulants, and latency constraints for binary diffusion layers \cite{mds,additive,latency}.
+
+\section{Output counts for marked helper trees}
+\label{sec:counts}
+
+A helper is a gate whose value is outside the set of output rows. In the tree count, an edge represents an output formed from two helpers. A vertex is marked if its helper forms an output with an input or with an earlier output. Write \(t_1,t_2\) for the respective mark counts in a tree of \(c\) vertices. Appendix~\ref{app:verification} derives the one-mark rule and distance at least four between two input marks or between an input and an output mark. Full row rank gives the cap of one output mark per tree.
+
+
+With those derivations the packing bounds read: \(t_2\le1\), \(2t_1+1\le c\) if \(t_2=0\) and \(t_1\ge2\), and \(2t_1+3\le c\) if \(t_2=1\) and \(t_1\ge1\). They bound the component count \(c-1+t_1+t_2\) by \(B(c)\), where \(B(c)=c\) for \(1\le c\le4\) and \(B(c)=(c-1)+\lfloor(c-1)/2\rfloor\) for \(c\ge5\). Let \(D(s)\) be the maximum sum of component bounds over partitions of \(s\) helpers. Removing one component gives
+\[
+  D(0)=0,\qquad D(s)=\max_{1\le c\le s}\{B(c)+D(s-c)\}\quad(s\ge1).
+\]
+In fact, \(D(s)=B(s)=s+\lfloor\max(s-3,0)/2\rfloor\). The extra term is nondecreasing. Its superadditivity follows from monotonicity if either summand is at most three, and from the floor inequality if both exceed three. Every partition therefore has bound sum at most \(B(s)\). The one-part partition attains it for \(s>0\), and the empty partition attains it at zero.
+The hand proof in Appendix~\ref{app:verification} shows that if \(M\) is invertible, \(\min_k(M)\ge3\) for \(1\le k\le5\), and \(\min_6(M)\ge2\), then \(L(M)\ge n+s_{\min}\), where \(s_{\min}\) is the least \(s\) with \(D(s)\ge n\). Here the minimum over an empty set of row subsets is \(+\infty\).
+
+The exact gate counts for AES MixColumns and its \(16\times16\) analogue remain open. Bounds on gate sharing across slices and global SAT refutations with checked DRAT certificates are possible approaches.
+
+\paragraph{Acknowledgements.}
+We thank J\'er\'emy Jean for the \(88\)-gate circuit, which fixes the upper end of the interval; Jianhua Wang, Chunhuan Zhao, Zhen Liu and Siwei Sun for Theorem~3 of \cite{wang}, which gives its lower end; and Rohan Pandey for Section~4 and Figure~3 of \cite{pandey}, which set out the counting floor of \(32\) in the same gate model.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content. AI assistance also included formalizing the component arithmetic.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+
+\bibitem{jean}
+J\'er\'emy Jean. \emph{88-XOR Implementation of the AES MixColumns Matrix}.
+\href{https://eprint.iacr.org/2026/1481}{Cryptology ePrint Archive, 2026/1481}.
+
+\bibitem{pandey}
+Rohan Pandey. \emph{The Refutation Gap: Certifying Both Halves of an Optimality Claim}.
+\href{https://arxiv.org/abs/2609.20873v1}{arXiv:2609.20873v1}, 2026.
+
+\bibitem{wang}
+Jianhua Wang, Chunhuan Zhao, Zhen Liu and Siwei Sun. \emph{Bounds on the Binary Addition Sequence Length of Block MDS Matrices}.
+\href{https://arxiv.org/abs/2612.03031}{arXiv:2612.03031v1}, 2026.
+
+\bibitem{nistcircuits}
+National Institute of Standards and Technology. \emph{Circuit Complexity: List of circuits}.
+\href{https://csrc.nist.gov/Projects/circuit-complexity/list-of-circuits}{AES MixColumns results and challenge targets}, accessed 5 December 2026.
+
+\bibitem{fips}
+National Institute of Standards and Technology. \emph{Advanced Encryption Standard (AES)}.
+\href{https://doi.org/10.6028/NIST.FIPS.197-upd1}{FIPS~197-upd1}, 2023.
+
+\bibitem{gkw}
+Golovnev, Kulikov and Williams. \emph{Circuit Depth Reductions}.
+\href{https://eccc.weizmann.ac.il/report/2018/192/}{ECCC Report 2018/192}.
+
+\bibitem{bf}
+Joan Boyar and Magnus Find. \emph{Cancellation-free circuits: An approach for proving superlinear lower bounds for linear Boolean operators}.
+\href{https://arxiv.org/abs/1207.5321}{arXiv:1207.5321}, 2012.
+
+\bibitem{jukna}
+Stasys Jukna. \emph{Boolean Function Complexity}.
+\href{https://doi.org/10.1007/978-3-642-24508-4}{Springer}, 2012.
+
+\bibitem{mds}
+Ayineedi Venkateswarlu, Abhishek Kesarwani, and Sumanta Sarkar. \emph{On the Lower Bound of Cost of MDS Matrices}.
+\href{https://doi.org/10.46586/tosc.v2022.i4.266-290}{IACR Transactions on Symmetric Cryptology}, 2022(4), 266--290.
+
+\bibitem{additive}
+I. S. Sergeev. \emph{Lower Bounds for Additive Complexity of Linear Operators and Bilinear Algorithms for Matrix and Polynomial Multiplication over \(\mathrm{GF}(2)\)}.
+\href{https://doi.org/10.1134/s0001434625605143}{Mathematical Notes} 118(4), 848--862, 2025.
+
+\bibitem{latency}
+Tingting Cui, Xi Han, Yan He, Congkai Zhang, Siqin Yu, and Wei Zhao. \emph{An STP-based model toward designing binary diffusion layers with the lowest latency}.
+\href{https://doi.org/10.1186/s42400-026-00617-z}{Cybersecurity} 9, article 184, 2026.
+
+\end{thebibliography}
+
+\normalsize
+\appendix
+\section{Proof and verification}
+\label{app:verification}
+
+\subsection{Circuit reduction and counting}
+
+Take a minimum circuit for an invertible \(n\times n\) matrix satisfying the row-weight hypotheses in Section~\ref{sec:counts}. Any gate duplicating an available signal can be removed. Zero signals can also be removed by replacing an XOR with zero by its other operand. Thus gate signals are distinct, nonzero and different from the coordinate inputs. Since \(\min_1(M)\ge3\), none of the \(n\) output rows is an input or an XOR of two inputs. An output cannot pair an input with a different output row because \(\min_2(M)\ge3\), and row independence excludes an XOR of two other output rows. Every output therefore pairs a helper with an input, a helper with an earlier output, or two helpers.
+
+Use every helper as a vertex, including isolated helpers. Each output with two helper operands gives the edge between them. Its operands are different, and two outputs cannot give the same edge. The outputs on a cycle would sum to zero because each helper on the cycle appears twice, contradicting row independence. This proves that the graph is a forest. Each remaining output assigns an input mark or an output mark to its helper.
+
+\paragraph{One mark per vertex.}
+For two outputs \(r=h\oplus a\) and \(r'=h\oplus b\) at one helper, \(r\oplus r'=a\oplus b\). If both operands are inputs, the right side has weight at most two, contrary to \(\min_2(M)\ge3\). If \(a\) is an input and \(b\) an output, then \(a=r\oplus r'\oplus b\), giving a nonempty XOR of at most three output rows of weight one after cancellation. If both operands are outputs, row independence forces the unordered pair \(\{a,b\}\) to equal \(\{r,r'\}\). Neither \(a=r\) nor \(b=r'\) is possible because the helper is nonzero. This leaves \(a=r'\) and \(b=r\), which would require each of the two output gates to precede the other.
+
+\paragraph{Spacing of marks.}
+For two distinct marked helpers, the XOR of their mark outputs and the \(k\) edge outputs on the path equals the XOR of their two partners. All \(k+2\) outputs on the left are distinct because a gate has exactly one operand pair and the mark outputs and edge outputs have different operand types. For two input marks and \(1\le k\le3\), the right side has weight at most two, contradicting \(\min_{k+2}(M)\ge3\). For an input and an output mark and \(1\le k\le3\), moving the output partner across yields a nonempty XOR of at most six distinct output rows of weight one. This contradicts the row minima. Finally, for two output marks, the right side consists of at most two output rows, so independence contradicts the \(k+2>2\) distinct rows on the left at any distance. Thus there is at most one output mark per tree.
+
+\paragraph{Component and circuit counts.}
+If a component has at least two marks, its marked vertices have pairwise distance at least four. Their closed radius-one balls are disjoint with no edges between the balls. Each ball contains a mark and at least one neighbour, and connectivity forces at least one additional vertex outside their union. Consequently \(2t_1+1\le c\) when \(t_2=0\) and \(t_1\ge2\), and \(2t_1+3\le c\) when \(t_2=1\) and \(t_1\ge1\). If there is at most one mark, the component accounts for at most \(c\) outputs. In every case \(c-1+t_1+t_2\le B(c)\): the single-mark cases use \(B(c)\ge c\), while the multiple-mark cases give \(t_1+t_2\le\lfloor(c-1)/2\rfloor\) and require \(c\ge5\).
+
+Let \(s\) be the number of helpers. If the components have sizes \(c_i\) and mark counts \(t_{1,i},t_{2,i}\), then \(\sum_i c_i=s\). The edges and marks account for every output exactly once. Therefore
+\[
+ n=\sum_i(c_i-1+t_{1,i}+t_{2,i})
+   \ \le\ \sum_i B(c_i)\ \le\ D(s).
+\]
+The last inequality follows from the recurrence by taking components one at a time. Thus \(s\ge s_{\min}\). The minimum circuit has exactly \(n+s\) gates, proving the stated bound.
+
+\subsection{Exact replay and scope}
+
+The archive \nolinkurl{aes-mixcolumns-helper-tree-packing-1.0.0.zip} attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24986462}{\nolinkurl{doi:10.5281/zenodo.24986462}}) contains \nolinkurl{verification/lean_scope.md}, the Python and Lean files below, and a manifest for the packaged files. Unpack it and run these commands at its root using Python~3.9 or later and Lean~4.35.0:
+\begin{quote}
+\raggedright
+\texttt{shasum -a 256 -c} \nolinkurl{SHA256SUMS}\\
+\texttt{python3 -I -B} \nolinkurl{verification/verify_aes_mixcol_global_lb55.py}\\
+\texttt{lean -DwarningAsError=true} \nolinkurl{certificates/AesMixColGlobalLB55.lean}
+\end{quote}
+The first program uses binary elimination and integer enumeration. Both panels have rank equal to their dimension and row minima \((5,4,3,4,3,2)\). For each panel all 69 square nonempty block submatrices are invertible. The identity, duplicated-row and perturbed-row controls fail their assigned predicates. A successful full run begins with \nolinkurl{AES_MIXCOL_GLOBAL_LB55_PASS}; running with \texttt{--small} checks the nibble panel separately, using modulus \(x^4+x+1\).
+
+Lean verifies the single-component inequalities under the respective packing hypotheses, and \(D(22)=31\), \(D(23)=33\), \(D(11)=15\), \(D(12)=16\). It also verifies \(D(s)<32\) through \(s=22\) and \(D(s)<16\) through \(s=11\). The certificate proves the closed form and superadditivity of \(B\), then proves by induction that any component list of total size \(s\) has bound sum at most \(B(s)\). In particular, a list with bound sum at least 32 requires \(32+s\ge55\), and one with bound sum at least 16 requires \(16+s\ge28\). Exact theorem signatures, hypotheses and kernel dependencies appear in \nolinkurl{verification/lean_scope.md}. Matrix calculations are checked by Python. The graph and circuit arguments are the hand proof above.
+
+\end{document}

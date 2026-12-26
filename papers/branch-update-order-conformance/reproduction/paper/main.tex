@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref,xurl}
+\newtheorem{proposition}{Proposition}
+\title{Reversibility and update-order checks for branch transformations}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 9 December 2026}
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Reversibility and update-order checks for branch transformations},
+pdfkeywords={reversible updates, branch transformations, specification conformance, B2AGI, Transoperability}}
+\begin{document}
+\raggedright
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25000845}{\nolinkurl{doi:10.5281/zenodo.25000845}}\end{center}
+\begin{abstract}
+A branch update that preserves its source can be undone by
+subtracting the contribution from the target. We give an exact
+round-trip test for a sequence of such updates and a sufficient
+criterion for changing their order. The accompanying finite tests
+exercise three small residue groups and include a case that detects
+an implementation which reads an earlier state.
+\end{abstract}
+
+\section{Update semantics}
+
+Feistel transformations are a familiar use of reversible branch
+updates~\cite{LR}. Here the problem is specification conformance:
+whether a program reads a branch from the current state and undoes
+a list of updates in the required order.
+
+Let $G$ be an additive abelian group and $x\in G^m$.
+For distinct indices $i,j$ and any function $f\colon G\to G$, let
+$U_{i,j,f}$ replace $x_j$ by $x_j+f(x_i)$, leaving the other
+coordinates fixed. The source is $i$ and the target is $j$.
+An ordered schedule applies its updates to the successive current
+states.
+
+\begin{proposition}
+An update is a bijection. Its inverse subtracts $f(x_i)$ from
+$x_j$. The inverse of an ordered schedule applies the corresponding
+inverse updates in reverse order.
+\end{proposition}
+\begin{proof}
+The update changes only the target, so its inverse reads the same
+source and subtracts the same term. Subtraction and addition cancel
+in either composition. In a finite schedule, an update and its
+inverse cancel as adjacent factors when the inverse updates are
+composed in reverse order.
+\end{proof}
+
+\begin{proposition}
+Two updates commute if their targets are distinct and neither
+reads the other's target. Under these conditions the result also
+agrees with computing both contributions from the initial state
+and then writing the two targets.
+\end{proposition}
+\begin{proof}
+Both writes go to distinct coordinates. The value of each source
+is unaffected by the other write, so each target receives the same
+contribution under either execution order or under the initial-state
+evaluation.
+\end{proof}
+
+\section{Conformance witness and replay}
+
+Take $G=\mathbb Z/4\mathbb Z$ and the state $(1,0,0)$.
+Add branch 1 to branch 2, then add branch 2 to branch 3, numbering
+branches from one. Ordered evaluation yields $(1,1,1)$.
+Reversing the updates or taking both reads from the initial state
+yields $(1,1,0)$. The two outcomes distinguish the specified
+evaluation rules, even though each rule uses elementary reversible
+operations. The witness concerns update semantics. It supplies no
+claim about the cryptographic security of a deployment.
+
+The Python checker exhausts states in three branches over
+$\mathbb Z/q\mathbb Z$ for $q=2,3,4$. Each function is the identity,
+the shift by one, or the constant one. It checks 1,782 single-update
+round trips, 32,076 ordered two-update round trips and 5,346
+commutation and initial-state agreement cases. It also verifies
+the order-sensitive witness at all three moduli. The Lean file
+checks both inverse identities over integer pairs and the commuting
+same-source pattern over integer triples. The finite tests check
+the listed examples, while the proofs give the additive-group
+statements.
+
+\section*{Reproduction}
+
+The accompanying archive contains both checkers and their manifests.
+From the extracted folder run:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verification/verify_updates.py
+lean -DwarningAsError=true verification/BranchUpdates.lean
+\end{verbatim}
+Use Python 3.9 or later and Lean 4.35.0 with its standard library.
+On success Python prints one line starting with
+\texttt{BRANCH\_UPDATE\_PASS}. Lean reports the axioms of the three
+stated declarations. The version DOI in the release copy identifies
+these files.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{LR}
+M.~Luby and C.~Rackoff,
+\emph{How to construct pseudorandom permutations from pseudorandom functions},
+SIAM Journal on Computing 17 (1988), 373--386.
+\href{https://doi.org/10.1137/0217022}{doi:10.1137/0217022}.
+\end{thebibliography}
+\end{document}

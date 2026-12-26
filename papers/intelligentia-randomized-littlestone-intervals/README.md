@@ -1,26 +1,48 @@
 # Randomized Littlestone dimension of discrete intervals and selected segment states
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-09 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24760125](https://doi.org/10.5281/zenodo.24760125) · [Zenodo record](https://zenodo.org/records/24760125)
+[Version DOI: 10.5281/zenodo.24984712](https://doi.org/10.5281/zenodo.24984712) · [All versions: 10.5281/zenodo.24760124](https://doi.org/10.5281/zenodo.24760124) · [Zenodo record](https://zenodo.org/records/24984712) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** randomized Littlestone dimension, discrete intervals, discounted cutting game, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Daga and Ramu’s discounted cutting game for segment classes admits an optimal greedy schedule, as proved by Levinstein [1, 3]. We describe a threshold approach to the greedy bound and check Bellman values with exact rational arithmetic for intervals on 0 through 33 points and four specified states of total measures 31, 32, 32, 33.
+Daga and Ramu's discounted cutting game for segment classes admits an optimal greedy schedule, as proved by Levinstein. We describe a threshold approach to the greedy bound and check Bellman values with exact rational arithmetic for intervals on 0 through 33 points and four specified states of total measures 31,32,32,33. These four states lie beyond the range of Daga and Ramu's exhaustive comparison of 5,603 states of total measure at most 30. The exact randomized dimension of unions of at most j intervals for j≥2 remains an open question.
+Version note. This version restores the DOI of a record cited in the paper, which the previous version had replaced by this record's own DOI by mistake. The text, proofs and replay files are otherwise unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_randomized-littlestone-intervals.pdf](Jung_2026_randomized-littlestone-intervals.pdf) | 115,964 | `md5:b13055140d407fe6d52432ff9738fbe3` | [Zenodo](https://zenodo.org/records/24984712/files/Jung_2026_randomized-littlestone-intervals.pdf?download=1) |
+| randomized-littlestone-intervals-1.0.3.zip | 130,546 | `md5:420f7054571076cc444056b0e00460f9` | [Zenodo](https://zenodo.org/records/24984712/files/randomized-littlestone-intervals-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_intelligentia-randomized-littlestone-intervals.pdf](https://zenodo.org/records/24760125/files/Jung_2026_intelligentia-randomized-littlestone-intervals.pdf?download=1) | 112306 | `aa81d8971aaa9e32b2897e8318e80af537a93cfbdc7d541dd8875b13380388ac` |
-| [intelligentia-randomized-littlestone-intervals-1.0.0.zip](https://zenodo.org/records/24760125/files/intelligentia-randomized-littlestone-intervals-1.0.0.zip?download=1) | 127475 | `a1a238825983eb0023fe50f91300781fcb6d836164fc619aecd285bb1e5ad0f1` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #LearningTheory #VCDimension
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-09 | [10.5281/zenodo.24984712](https://doi.org/10.5281/zenodo.24984712) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981725](https://doi.org/10.5281/zenodo.24981725) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938339](https://doi.org/10.5281/zenodo.24938339) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24760125](https://doi.org/10.5281/zenodo.24760125) |
+
+## Cite
+
+```bibtex
+@misc{jung24760124,
+  author = {Jung, Henry Chan},
+  title = {Randomized Littlestone dimension of discrete intervals and selected segment states},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984712}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

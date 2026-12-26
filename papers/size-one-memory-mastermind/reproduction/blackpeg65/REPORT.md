@@ -1,0 +1,15 @@
+# Black-peg, six pegs, five colours — b(6,5) = 9
+
+Repeated colours allowed; the answer is the number of exact position matches; the final submission is counted. Eight questions are impossible even with unbounded memory, and an explicit nine-question strategy exists. No priority claim is made.
+
+Upper bound: `python3 replay.py w9.txt` (standard library). Checked on each of the 15,625 secrets by direct six-position comparison. That table itself conflicts with the last-pair rule (see the final conclusion for the last-pair table).
+
+Lower bound: `python3 check_lower.py` (needs NumPy; do not run with `-O`). For each history in `lower.trace`, all 15,625 questions are grouped into the checker's equivalence classes. If two positions have the same agreement pattern among the colours of past questions they may be permuted, and a renaming that preserves the past colours of each position preserves the black-peg counts and the candidate set; so refuting one representative of a class suffices. For each question one of the following is checked: (i) a repetition giving neither information nor an immediate win; (ii) for some answer, the number of candidates exceeds the capacity (6^t − 1)/5 of the remaining t questions; (iii) a recursive refutation for one actual answer in the certificate. The capacity follows by induction from the six outcomes: one exact hit plus the failure scores 0..5. A strategy that uses an uninformative question can omit it, so such questions are excluded from a minimum-depth strategy for that position. The first question is included in the same equivalence-class check. 212 positions pass.
+
+Regeneration: `clang++ -std=c++17 -O3 v2.cpp -o v2 && ./v2 9 12 tree.txt`; compile `lower.cpp` with the same options in an empty working directory and run `./lower 8 20000 unused` to produce the certificate. UNKNOWN outputs or exit codes of the lower-bound generator are not proofs; the verdict rests on passing the separate checker.
+
+## Final conclusion: b₁(6,5) = b(6,5) = 9
+
+In `bfs9.txt`, produced afresh by `bfs.cpp`, no two nodes with the same previous question and black-peg count have different next instructions. After a full replay of the tree, `replay.py` again solved all 15,625 secrets independently with the policy `last_pair.json`, keyed only by (q, number of black pegs): exactly 9 questions for 2,246 secrets, 118,924 questions in total, worst case 9. No claim of average optimality is made. The independent lower bound also holds for unbounded memory, so it meets this upper bound. The original authors' general existence question and priority are separate matters.
+
+Reproduction: in this directory run `python3 check_lower.py` and `python3 replay.py bfs9.txt last_pair.json`, without Python's optimisation option (`-O`). Check the artefacts from the package root with `shasum -a 256 -c SHA256SUMS`. The strict table is generated with `clang++ -O3 -std=c++17 bfs.cpp -o bfs && ./bfs 9 20 new_tree.txt` (use a new file name). The final submission counts as a question. A tampered certificate with the root refutation instruction deleted was rejected in a separate run.

@@ -1,26 +1,46 @@
 # Three-letter refined Bessis–Moussa–Villani bounds for 3× 3 matrices
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24730935](https://doi.org/10.5281/zenodo.24730935) · [Zenodo record](https://zenodo.org/records/24730935)
+[Version DOI: 10.5281/zenodo.24980844](https://doi.org/10.5281/zenodo.24980844) · [All versions: 10.5281/zenodo.24730934](https://doi.org/10.5281/zenodo.24730934) · [Zenodo record](https://zenodo.org/records/24980844) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Bessis-Moussa-Villani conjecture, trace inequalities, Bernstein polynomials, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For positive semidefinite 3 × 3 matrices with three copies of the second letter, the evenly spaced word bound and the refined Bessis–Moussa– Villani lower bound hold for every number n = 3, . .
+For positive semidefinite 3×3 matrices with three copies of the second letter, the evenly spaced word bound and the refined Bessis–Moussa–Villani lower bound hold for every number n=3,…,30 of copies of the first letter. A quartic criterion follows by retaining the geometric mean in Hägele's pairing. Exact integer Bernstein expansions check the three chart boxes at each index. On the zero-eigenvalue edge, Hägele's sextic is nonnegative for 3≤ n≤67. At n=68 it is negative at a rational point where the quartic is positive. The quartic's nonnegativity on the full triangle for every n remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-refined-bmv-phase-transition.pdf](Jung_2026_mathematica-refined-bmv-phase-transition.pdf) | 106,901 | `md5:9e5c847d75aef2890c5db3370442836e` | [Zenodo](https://zenodo.org/records/24980844/files/Jung_2026_mathematica-refined-bmv-phase-transition.pdf?download=1) |
+| mathematica-refined-bmv-phase-transition-1.0.1.zip | 119,669 | `md5:e17b20be5926c8635456ddb94d4f4b47` | [Zenodo](https://zenodo.org/records/24980844/files/mathematica-refined-bmv-phase-transition-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-refined-bmv-phase-transition.pdf](https://zenodo.org/records/24730935/files/Jung_2026_mathematica-refined-bmv-phase-transition.pdf?download=1) | 98935 | `a6221c99ba94807ecb0ce0314465d2acb62d85d5945303da4e113726c7468962` |
-| [mathematica-refined-bmv-phase-transition-1.0.0.zip](https://zenodo.org/records/24730935/files/mathematica-refined-bmv-phase-transition-1.0.0.zip?download=1) | 111906 | `af6a659db2c15ad7746b3d92d0cc8236cfb3f11ed290ad6b5488089184d219fa` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980844](https://doi.org/10.5281/zenodo.24980844) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24730935](https://doi.org/10.5281/zenodo.24730935) |
+
+## Cite
+
+```bibtex
+@misc{jung24730934,
+  author = {Jung, Henry Chan},
+  title = {Three-letter refined Bessis–Moussa–Villani bounds for 3× 3 matrices},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980844}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

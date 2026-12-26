@@ -498,8 +498,11 @@ def run_suite(neg_mode):
 
 def main():
     neg_mode = 0
-    if len(sys.argv) >= 3 and sys.argv[1] == "--negative":
+    if len(sys.argv) == 3 and sys.argv[1] == "--negative" and sys.argv[2] in ("1", "2", "3"):
         neg_mode = int(sys.argv[2])
+    elif len(sys.argv) != 1:
+        print("usage: verify_distributed_estimation_finite_core.py [--negative {1,2,3}]", file=sys.stderr)
+        sys.exit(2)
     rc = run_suite(neg_mode)
     sys.exit(rc)
 

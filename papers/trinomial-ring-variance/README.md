@@ -1,26 +1,44 @@
 # Coefficient Covariances in a Trinomial Quotient Ring
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-08 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-08 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24966397](https://doi.org/10.5281/zenodo.24966397) · [Zenodo record](https://zenodo.org/records/24966397)
+[Version DOI: 10.5281/zenodo.24966397](https://doi.org/10.5281/zenodo.24966397) · [All versions: 10.5281/zenodo.24966396](https://doi.org/10.5281/zenodo.24966396) · [Zenodo record](https://zenodo.org/records/24966397) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** polynomial quotient ring, covariance, second moments, exact arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We compute the covariance matrix of a random polynomial product reduced modulo X 2m − X m + 1. The coeﬀicients of the two input polynomials are assumed independent and centered, with finite variances that may depend on the index.
+This paper computes the full covariance of random polynomial products in a trinomial quotient ring for independent centered inputs, including nonuniform variance profiles. It proves the paired covariance-block formula and the unit-variance specialization. A separate integer monomial reduction implementation checks 80 profiles. The results concern second moments of the stated model.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_trinomial-ring-variance.pdf](Jung_2026_trinomial-ring-variance.pdf) | 55,727 | `md5:6b1f7b421fe5c63aafc0bde493a9a9d0` | [Zenodo](https://zenodo.org/records/24966397/files/Jung_2026_trinomial-ring-variance.pdf?download=1) |
+| trinomial-ring-variance-1.0.0.zip | 4,548 | `md5:06b0a523c53b7676eba4521e34aae333` | [Zenodo](https://zenodo.org/records/24966397/files/trinomial-ring-variance-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_trinomial-ring-variance.pdf](https://zenodo.org/records/24966397/files/Jung_2026_trinomial-ring-variance.pdf?download=1) | 55727 | `704c5dddf03c207a42447d6bae6d3f8c00dd650e4550023b93f374d37fa3a4a4` |
-| [trinomial-ring-variance-1.0.0.zip](https://zenodo.org/records/24966397/files/trinomial-ring-variance-1.0.0.zip?download=1) | 4548 | `dd043ef8b59f6ed741c89abfe110239dfd71649df99839dea793099d3e91d27f` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`Covariance.lean`, `README.txt`, `REPLAY.log`, `SHA256SUMS`, `main.tex`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-08 | [10.5281/zenodo.24966397](https://doi.org/10.5281/zenodo.24966397) |
+
+## Cite
+
+```bibtex
+@misc{jung24966396,
+  author = {Jung, Henry Chan},
+  title = {Coefficient Covariances in a Trinomial Quotient Ring},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24966397}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

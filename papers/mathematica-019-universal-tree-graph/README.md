@@ -1,0 +1,46 @@
+# Small-Order Minimal Universal Graphs for Trees and Exact Leading-Coefficient Accounting
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-11 · Preprint · 6 pages
+
+[Version DOI: 10.5281/zenodo.25079268](https://doi.org/10.5281/zenodo.25079268) · [All versions: 10.5281/zenodo.25063308](https://doi.org/10.5281/zenodo.25063308) · [Zenodo record](https://zenodo.org/records/25079268)
+
+**Keywords:** Universal graphs, Trees, Exact enumeration, B2AGI, Transoperability, Theory of Transoperability, ToT
+
+## Abstract
+
+At orders four and five we classify minimum universal graphs for spanning trees up to isomorphism. An exact finite enumerator checks the classifications, and the manuscript separates them from the leading-coefficient bounds used at larger orders.
+Version note. Added an acknowledgement of the prior work that motivated this paper. Clarified the public verification labels and matched them to the reproducibility record. Refined the typography. The mathematical results are unchanged.
+
+## Files of this version
+
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-019-universal-tree-graph.pdf](Jung_2026_mathematica-019-universal-tree-graph.pdf) | 85,248 | `md5:8f7a6f068186aa042bfbf445b072585c` | [Zenodo](https://zenodo.org/records/25079268/files/Jung_2026_mathematica-019-universal-tree-graph.pdf?download=1) |
+| mathematica-019-universal-tree-graph-1.0.1.zip | 93,593 | `md5:c583c38d8da80430a528ecbe898f097d` | [Zenodo](https://zenodo.org/records/25079268/files/mathematica-019-universal-tree-graph-1.0.1.zip?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `SOURCES.md`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-11 | [10.5281/zenodo.25079268](https://doi.org/10.5281/zenodo.25079268) |
+| 1.0.0 | 2026-12-11 | [10.5281/zenodo.25063309](https://doi.org/10.5281/zenodo.25063309) |
+
+## Cite
+
+```bibtex
+@misc{jung25063308,
+  author = {Jung, Henry Chan},
+  title = {Small-Order Minimal Universal Graphs for Trees and Exact Leading-Coefficient Accounting},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25079268}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

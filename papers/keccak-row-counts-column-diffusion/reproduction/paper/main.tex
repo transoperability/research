@@ -1,0 +1,155 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+
+\title{Five-bit row counts and low-weight column diffusion in Keccak}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 7 December 2026}
+\hypersetup{pdfkeywords={Keccak, SHA-3, Boolean permutations, boomerang uniformity, column parity, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the five-bit Keccak row map \(\chi_5\) of Bertoni, Daemen, Peeters and Van Assche, every nonzero component has algebraic degree \(2\), the inverse has degree \(3\), and the differential uniformity, linearity and boomerang uniformity are \(8\), \(16\) and \(16\), respectively \cite{keccak}. The boomerang count is at least the differential count on all \(961\) pairs of nonzero differences. The mixing step \(\theta\) sends every weight-one state to weight \(11\) and fixes every state with two active bits in a single column. These claims follow from the explicit row table and the invariance of the column update under cyclic translation. An integer computation checks the row table and the two low-weight families in a single slice. Daemen's odd-width criterion gives the bijectivity of \(\chi_5\), and the Keccak reference identifies the column parity kernel as a fixed subspace of \(\theta\) \cite{daemen,keccak}. Practical collision and preimage bounds at high and full round counts remain open.
+\end{abstract}
+
+\section{Rows and column parities in SHA-3}
+
+Bertoni, Daemen, Peeters and Van Assche define the nonlinear row step \(\chi\) and the linear mixing step \(\theta\) in \emph{The Keccak reference} \cite{keccak}. NIST FIPS~202 specifies both steps for the permutation underlying SHA-3 \cite{fips}. The row step applies a cyclic rule to each five-bit row. The mixing step uses column parities. A lone active bit contributes to the update in two other columns, while two active bits in the same column cancel in the parity sum.
+
+Daemen proves that the cyclic row rule is invertible exactly at odd widths \cite{daemen}. At width four, the calculation gives \(12\) distinct outputs among the \(16\) entries. Schoone and Daemen study inverse monomials in \emph{Algebraic properties of the maps \(\chi_n\)} and characterize collisions in \emph{The state diagram of \(\chi\)} \cite{algebra,diagram}.
+
+For the maps specified in FIPS~202, the row calculation confirms Daemen's bijectivity result at width five and determines the differential, Walsh and boomerang extrema directly from the truth table \cite{fips,daemen}. The same computation checks the two low-weight families for \(\theta\), including the cancellation described by the column parity kernel in \emph{The Keccak reference} \cite{keccak}. Appendix~\ref{app:verification} gives the replay commands.
+
+\section{Difference, Walsh and boomerang counts at width five}
+
+Let \(\mathbb F_2\) be the field of two elements, with addition given by XOR. For a positive width \(n\) and a row \(u\in\mathbb F_2^n\), Daemen's cyclic rule is
+\[
+  \chi_n(u)_i=u_i+(1+u_{i+1})u_{i+2},
+\]
+with coordinate indices taken modulo \(n\) \cite{daemen}. Keccak uses \(n=5\) \cite{keccak,fips}.
+
+Write \(V=\mathbb F_2^5\) and let \(a\cdot u\) denote the binary dot product on \(V\). For a map \(S\colon V\to V\), the component with output mask \(b\in V\) is the Boolean function \(u\mapsto b\cdot S(u)\). Its algebraic normal form is the unique multilinear polynomial over \(\mathbb F_2\) that agrees with it on \(V\). The degree is the largest number of variables in a monomial with nonzero coefficient.
+
+For input and output differences \(a,b\in V\), the difference distribution table has entries
+\[
+  \operatorname{DDT}(a,b)
+  =\#\{u\in V\mid S(u)+S(u+a)=b\}.
+\]
+When \(S\) is a permutation, its boomerang connectivity table has entries
+\[
+  \operatorname{BCT}(a,b)
+  =\#\{u\in V\mid S^{-1}(S(u)+b)+S^{-1}(S(u+a)+b)=a\}.
+\]
+Differential uniformity is the maximum of \(\operatorname{DDT}(a,b)\) over nonzero \(a\) and all \(b\). For a permutation, the entry at \(b=0\) vanishes whenever \(a\ne 0\). Boomerang uniformity is the maximum of \(\operatorname{BCT}(a,b)\) over pairs with both differences nonzero. For input mask \(a\in V\) and output mask \(b\in V\), the Walsh coefficient is
+\[
+  W(a,b)=\sum_{u\in V}(-1)^{a\cdot u+b\cdot S(u)},
+\]
+where the exponent is interpreted as a bit. Linearity is the maximum of \(\lvert W(a,b)\rvert\) over all input masks and nonzero output masks.
+
+The same \(32\)-entry table determines the degrees and the three extrema. Distinct outputs let us exchange the inputs and outputs to obtain the inverse table for the inverse components and the boomerang counts. For example, the forward component selecting coordinate zero has the quadratic monomial \(u_1u_2\).
+
+\begin{proposition}\label{prop:chi}
+The Python program in Appendix~\ref{app:verification} checks the explicit truth table of \(\chi_5\). The table has \(32\) distinct outputs. Every nonzero component has degree \(2\), and the maximum component degree of the inverse is \(3\). The differential uniformity is \(8\), the linearity is \(16\), and the boomerang uniformity is \(16\). For each of the \(31\times31=961\) pairs of nonzero differences,
+\[
+  \operatorname{BCT}(a,b)\geq \operatorname{DDT}(a,b).
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The program evaluated the row rule on every input, checked distinctness and constructed the inverse table. For each nonzero output mask it applied the Boolean M\"obius transform to the forward and inverse component tables and read the degrees from the nonzero coefficients. It counted the inputs in the two difference conditions, compared the entries on nonzero difference pairs, and took the respective maxima. The integer Walsh--Hadamard transform of each forward component's sign vector gave the Walsh coefficients used for the linearity.
+\end{proof}
+
+\section{One and two active bits under \texorpdfstring{\(\theta\)}{theta}}
+
+A state \(A\) in Keccak-\(f[1600]\) consists of bits \(A[x,y,z]\), where \(x\) and \(y\) range from \(0\) to \(4\) and \(z\) ranges from \(0\) to \(63\). A lane has fixed \(x,y\), a slice has fixed \(z\), and a column has fixed \(x,z\). The column parity \(C[x,z]\) and the updated state are
+\begin{align*}
+  C[x,z] &= \sum_{y=0}^{4} A[x,y,z],\\
+  \theta(A)[x,y,z] &= A[x,y,z]+C[x-1,z]+C[x+1,z-1].
+\end{align*}
+The sums are binary, with \(x\) indices taken modulo \(5\) and \(z\) indices modulo \(64\) \cite{keccak,fips}. The column parity kernel consists of the states with every \(C[x,z]=0\). Bertoni, Daemen, Peeters and Van Assche identify it as a subspace on which \(\theta\) acts as the identity \cite{keccak}.
+
+The Hamming weight counts the bits equal to \(1\), called active bits. A single active bit at \((0,0,0)\) stays in place and adds five active bits in each of two other columns. Adding an active bit at \((0,1,0)\) to the input makes the occupied column's parity zero, so \(\theta\) fixes the pair. The same cyclic update applies at each \(z\), so one slice suffices for checking both families.
+
+\begin{proposition}\label{prop:theta}
+The Python program in Appendix~\ref{app:verification} checks two explicit families on the \(1{,}600\)-bit state. Each of the \(25\) states with a single active bit in the slice \(z=0\) has output weight \(11\) under \(\theta\). The map fixes each of the \(50\) states with two active bits in one column of that slice.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The program used \(64\)-bit lanes. It placed a single active bit at each position of the slice \(z=0\) in turn, applied the update and counted the active bits. For each column in that slice it then selected each unordered pair of its five positions, applied the update and compared the entire output state with the input.
+\end{proof}
+
+The update commutes with cyclic translation in \(z\), since the parity and both terms added to the state translate by the same amount. Translation preserves Hamming weight and equality. Proposition~\ref{prop:theta} therefore gives output weight \(11\) for a single active bit anywhere in the state and gives a fixed point for a pair of active bits in any one column.
+
+\section{Collision and preimage bounds at high round counts}
+
+Practical collision and preimage bounds for SHA-3 and high-round variants using Keccak-\(f[1600]\) remain open. The weight and fixed-point calculations concern one application of \(\theta\). Collision and preimage bounds concern the composition of the round steps within the sponge.
+
+\paragraph{Acknowledgements.}
+We thank Guido Bertoni, Joan Daemen, Micha{\"e}l Peeters and Gilles Van Assche for publishing the round definitions and the column parity analysis used here.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{keccak}
+G. Bertoni, J. Daemen, M. Peeters and G. Van Assche.
+\emph{The Keccak reference}.
+Version 3.0, January 2011.
+\href{https://keccak.team/files/Keccak-reference-3.0.pdf}{Keccak Team PDF}.
+
+\bibitem{fips}
+National Institute of Standards and Technology.
+\emph{SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}.
+FIPS PUB 202, 2015.
+\href{https://doi.org/10.6028/NIST.FIPS.202}{doi:10.6028/NIST.FIPS.202}.
+
+\bibitem{daemen}
+J. Daemen.
+\emph{Cipher and Hash Function Design. Strategies Based on Linear and Differential Cryptanalysis}.
+PhD thesis, Katholieke Universiteit Leuven, 1995.
+\href{https://cs.ru.nl/~joan/papers/JDA_Thesis_1995.pdf}{Thesis PDF}.
+
+\bibitem{diagram}
+J. Schoone and J. Daemen.
+The state diagram of \(\chi\).
+\emph{Designs, Codes and Cryptography} \textbf{92}, 1393--1421 (2024).
+\href{https://doi.org/10.1007/s10623-023-01349-8}{doi:10.1007/s10623-023-01349-8}.
+
+\bibitem{algebra}
+J. Schoone and J. Daemen.
+Algebraic properties of the maps \(\chi_n\).
+\emph{Designs, Codes and Cryptography} \textbf{92}, 2341--2365 (2024).
+\href{https://doi.org/10.1007/s10623-024-01395-w}{doi:10.1007/s10623-024-01395-w}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+The accompanying release archive contains
+\path{verification/verify_keccak_chi_theta.py}, \path{DISCOVERY.md} and
+\path{GIANTS.md}. The checksum command reads \path{SHA256SUMS}, which lists a SHA-256 digest for each of these three files. The second command replays the calculation with Python~3.9. Run both commands from the extracted directory.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+/usr/bin/python3 -I -B -O verification/verify_keccak_chi_theta.py
+\end{verbatim}
+
+The calculation used integer and bitwise operations, with floating-point arithmetic confined to elapsed-time measurement. Failed checks raised exceptions under optimization. The three negative controls tested loss of bijectivity at width four, loss of bijectivity after flipping the low output bit of \(\chi_5\) at input zero, and a change under \(\theta\) to the state with active bits at \((0,0,0)\) and \((1,0,0)\).
+
+The checker emits a single success line. The fixed fields are wrapped below for readability. The accompanying log preserves the single-line output and its run-specific time.
+\begin{verbatim}
+KECCAK_PRIM_CERT_PASS chi5_deg=2_invdeg=3_DU=8_LU=16_BU=16
+theta1600_w1=11_cpfixed=50/50 chi4_im=12 negctrl=3
+\end{verbatim}
+
+FIPS~202 Sections~3.2.1 and~3.2.4 specify the two maps \cite{fips}. The Keccak reference describes the column parity kernel \cite{keccak}. Schoone and Daemen study the inverse monomials and the state diagram of the cyclic row maps \cite{algebra,diagram}. The present package gives a reproducible finite calculation of the stated row counts and column examples.
+
+\end{document}

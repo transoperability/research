@@ -1,26 +1,44 @@
 # Exact integer checks of Paillier encryption at a 121-bit modulus
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24914497](https://doi.org/10.5281/zenodo.24914497) · [Zenodo record](https://zenodo.org/records/24914497)
+[Version DOI: 10.5281/zenodo.24914497](https://doi.org/10.5281/zenodo.24914497) · [All versions: 10.5281/zenodo.24914496](https://doi.org/10.5281/zenodo.24914496) · [Zenodo record](https://zenodo.org/records/24914497) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Paillier encryption, additive homomorphism, composite residuosity, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For Pascal Paillier’s EUROCRYPT 1999 cryptosystem [1], an explicit benchmark at one 121-bit modulus gives 20 exact decryption round trips, 20 plaintext sums from ciphertext products, and 20 plaintext scalar multiples from ciphertext powers. Ten encryptions of a fixed plaintext give pairwise distinct ciphertexts that all decrypt to that plaintext.
+For Pascal Paillier's EUROCRYPT 1999 cryptosystem, an explicit benchmark at one 121-bit modulus gives 20 exact decryption round trips, 20 plaintext sums from ciphertext products, and 20 plaintext scalar multiples from ciphertext powers. Ten encryptions of a fixed plaintext give pairwise distinct ciphertexts that all decrypt to that plaintext. The binomial identity modulo the square of the modulus explains the expected addition and scaling laws for the generator one greater than the modulus. A Python 3.9 program checks each outcome by integer arithmetic and evaluates three negative controls. Paillier established the addition law, and Damgård and Jurik later extended the construction to higher powers of the modulus. The finite checks concern the correctness of integer identities.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_exact-paillier-encryption-checks.pdf](Jung_2026_exact-paillier-encryption-checks.pdf) | 93,124 | `md5:d93f2d99b8af7067873641f61b6ca2d8` | [Zenodo](https://zenodo.org/records/24914497/files/Jung_2026_exact-paillier-encryption-checks.pdf?download=1) |
+| exact-paillier-encryption-checks-1.0.0.zip | 97,656 | `md5:37c07e4ba5883f8dfd8d93d50930fe9e` | [Zenodo](https://zenodo.org/records/24914497/files/exact-paillier-encryption-checks-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_exact-paillier-encryption-checks.pdf](https://zenodo.org/records/24914497/files/Jung_2026_exact-paillier-encryption-checks.pdf?download=1) | 93124 | `e76dbe4984a69b704f4e470f6c685980237372b364207382951c649da42e707b` |
-| [exact-paillier-encryption-checks-1.0.0.zip](https://zenodo.org/records/24914497/files/exact-paillier-encryption-checks-1.0.0.zip?download=1) | 97656 | `cdedb70e44ade0066a377bbf62143cc6d87fa7c07bd4634084563e958adc195e` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24914497](https://doi.org/10.5281/zenodo.24914497) |
+
+## Cite
+
+```bibtex
+@misc{jung24914496,
+  author = {Jung, Henry Chan},
+  title = {Exact integer checks of Paillier encryption at a 121-bit modulus},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24914497}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

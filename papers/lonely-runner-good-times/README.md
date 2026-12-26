@@ -1,26 +1,46 @@
 # Good times for integer runners without odd signed relations
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24974518](https://doi.org/10.5281/zenodo.24974518) · [Zenodo record](https://zenodo.org/records/24974518)
+[Version DOI: 10.5281/zenodo.24979345](https://doi.org/10.5281/zenodo.24979345) · [All versions: 10.5281/zenodo.24974516](https://doi.org/10.5281/zenodo.24974516) · [Zenodo record](https://zenodo.org/records/24979345) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Lonely Runner, odd signed relations, Riesz products, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Yi, Gill, Kim and Bu’s Theorem 18.2 bounds the measure of good times below by ck −(W −1) for k ≥ 2 integer runners without an odd signed relation and with W ≥ 1 [1]. A time is good when each runner strictly clears its distance threshold δi , and W is the sum of the weights tan2 (πδi ).
+Two bounds on the measure of good times for integer speeds with no odd signed relation. The argument refines a trigonometric minorant estimate and checks its Fourier coefficient signs. A bound independent of the number of speeds remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_lonely-runner-good-times.pdf](Jung_2026_lonely-runner-good-times.pdf) | 80,000 | `md5:e1f8ae1fe3218d98895a9c176df82d56` | [Zenodo](https://zenodo.org/records/24979345/files/Jung_2026_lonely-runner-good-times.pdf?download=1) |
+| lonely-runner-good-times-1.0.1.zip | 5,809 | `md5:9f1e694e9afcb69c4f623d0f28139f7f` | [Zenodo](https://zenodo.org/records/24979345/files/lonely-runner-good-times-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_lonely-runner-good-times.pdf](https://zenodo.org/records/24974518/files/Jung_2026_lonely-runner-good-times.pdf?download=1) | 79372 | `bc90e874bd548c64983cd996e7eeab686e23f42cf033ae4f8d3a1b510073c721` |
-| [lonely-runner-good-times-1.0.0.zip](https://zenodo.org/records/24974518/files/lonely-runner-good-times-1.0.0.zip?download=1) | 5632 | `f76572df47055bda3ae176e321bef005667d67d83767485091e101538d65c4cd` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24979345](https://doi.org/10.5281/zenodo.24979345) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24974518](https://doi.org/10.5281/zenodo.24974518) |
+
+## Cite
+
+```bibtex
+@misc{jung24974516,
+  author = {Jung, Henry Chan},
+  title = {Good times for integer runners without odd signed relations},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24979345}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

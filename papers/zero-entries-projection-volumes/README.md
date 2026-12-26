@@ -1,26 +1,44 @@
 # Zero entries in five-dimensional coordinate projection volumes
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24913991](https://doi.org/10.5281/zenodo.24913991) · [Zenodo record](https://zenodo.org/records/24913991)
+[Version DOI: 10.5281/zenodo.24913991](https://doi.org/10.5281/zenodo.24913991) · [All versions: 10.5281/zenodo.24913990](https://doi.org/10.5281/zenodo.24913990) · [Zenodo record](https://zenodo.org/records/24913991) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** convex geometry, projection volumes, realization, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-June Huh’s question on limiting realization of five-dimensional coordinate projection volumes, in footnote 1 to Conjecture 1.6 of Volume polynomials, leads to a one-pair example with prescribed weights (1, 1, 3) whose associated planar section has coordinate widths (1, 1, 2). Exact rational vertex enumeration checks these widths.
+June Huh's question on limiting realization of five-dimensional coordinate projection volumes, in footnote 1 to Conjecture 1.6 of Volume polynomials, leads to a one-pair example with prescribed weights (1,1,3) whose associated planar section has coordinate widths (1,1,2). Exact rational vertex enumeration checks these widths. One proof sketch uses the four-dimensional projection-area criterion and extrusion to obtain limiting realization when an off-diagonal entry vanishes. A second uses coordinate widths of planar fibres to derive a triangle criterion for exact realization with one vanishing pair. Huh's footnote records exact nonrealizability and limiting realization for a matrix with four vanishing pairs. Whether the spectral condition suffices for limiting realization when all off-diagonal entries are positive remains open.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_zero-entries-projection-volumes.pdf](Jung_2026_zero-entries-projection-volumes.pdf) | 107,335 | `md5:00eaeb18ef0d82046f17a5ffa7d2f158` | [Zenodo](https://zenodo.org/records/24913991/files/Jung_2026_zero-entries-projection-volumes.pdf?download=1) |
+| zero-entries-projection-volumes-1.0.0.zip | 9,157 | `md5:ac7210836fb1b660102a31089ebcc045` | [Zenodo](https://zenodo.org/records/24913991/files/zero-entries-projection-volumes-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_zero-entries-projection-volumes.pdf](https://zenodo.org/records/24913991/files/Jung_2026_zero-entries-projection-volumes.pdf?download=1) | 107335 | `8ee113241f2e73a4a783782ca29474dd469dba23d4de0ab0551d10a0e298d0b2` |
-| [zero-entries-projection-volumes-1.0.0.zip](https://zenodo.org/records/24913991/files/zero-entries-projection-volumes-1.0.0.zip?download=1) | 9157 | `273c25b95b9a978faffaff3f6c3b873056e07dc0b190ffd97ac4aba0eb8a9fda` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24913991](https://doi.org/10.5281/zenodo.24913991) |
+
+## Cite
+
+```bibtex
+@misc{jung24913990,
+  author = {Jung, Henry Chan},
+  title = {Zero entries in five-dimensional coordinate projection volumes},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24913991}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

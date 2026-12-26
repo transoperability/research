@@ -1,26 +1,46 @@
 # Finite equilibrium tests for the repeated Prisoner's Dilemma with state costs
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24731937](https://doi.org/10.5281/zenodo.24731937) · [Zenodo record](https://zenodo.org/records/24731937)
+[Version DOI: 10.5281/zenodo.24980910](https://doi.org/10.5281/zenodo.24980910) · [All versions: 10.5281/zenodo.24731936](https://doi.org/10.5281/zenodo.24731936) · [Zenodo record](https://zenodo.org/records/24980910) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** repeated Prisoner's Dilemma, Moore machines, state costs, equilibrium thresholds, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the repeated Prisoner’s Dilemma with state costs studied by Muhammad and Joseph in Sections 4.5 and 5 of [1], at payoffs (T, R, P, S) = (100, 99, 20, 0) every transition completion of the opponent words DDCC, DDDCCC, and DCCDDC fails a necessary semi-perfect equilibrium condition above state cost 1/2. Here C is cooperation and D is defection.
+For the repeated Prisoner's Dilemma with state costs studied by Muhammad and Joseph in Sections 4.5 and 5 of, at payoffs (T,R,P,S)=(100,99,20,0) every transition completion of the opponent words DDCC, DDDCCC, and DCCDDC fails a necessary semi-perfect equilibrium condition above state cost 1/2. Here C is cooperation and D is defection. The three families have 256, 46,656, and 46,656 completions, respectively. An explicit five-state response earns 299/6 per round against a six-state opponent and gains after costs above 1/6. Exact rational arithmetic checks the response and the completion families, as well as threshold comparisons for pairs drawn from 1,728 canonical three-state machines at four payoff matrices, four-state reset pairs at five matrices, and suffix densities in 304 cyclic words. Muhammad and Joseph bound both thresholds in the regular regime and enumerate pairs through two states, with seeded searches at three states. The threshold equalities for arbitrary finite machines remain open here.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_oikos-pd-state-costs.pdf](Jung_2026_oikos-pd-state-costs.pdf) | 105,110 | `md5:08adc717059d847b6967fc06216b89c9` | [Zenodo](https://zenodo.org/records/24980910/files/Jung_2026_oikos-pd-state-costs.pdf?download=1) |
+| oikos-pd-state-costs-1.0.1.zip | 123,211 | `md5:d2000fe12a0dc14371eee1fd727c2a09` | [Zenodo](https://zenodo.org/records/24980910/files/oikos-pd-state-costs-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_oikos-pd-state-costs.pdf](https://zenodo.org/records/24731937/files/Jung_2026_oikos-pd-state-costs.pdf?download=1) | 98667 | `55786c96e8aa9995c8e54bd8dea6c112842456b531ab9083b70d7d5a948e7553` |
-| [oikos-pd-state-costs-1.0.0.zip](https://zenodo.org/records/24731937/files/oikos-pd-state-costs-1.0.0.zip?download=1) | 117043 | `323686c02a45bb0649e202ca9e1426cabd988f4b83fcd0acd36fd9fa47542eb6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980910](https://doi.org/10.5281/zenodo.24980910) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24731937](https://doi.org/10.5281/zenodo.24731937) |
+
+## Cite
+
+```bibtex
+@misc{jung24731936,
+  author = {Jung, Henry Chan},
+  title = {Finite equilibrium tests for the repeated Prisoner's Dilemma with state costs},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980910}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

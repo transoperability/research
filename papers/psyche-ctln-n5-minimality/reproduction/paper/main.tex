@@ -1,0 +1,294 @@
+\documentclass{article}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Stable full support in five-vertex combinatorial threshold-linear networks}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={combinatorial threshold-linear networks, stable fixed points, target-free cliques, directed graphs, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 1 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24978654}{\nolinkurl{doi:10.5281/zenodo.24978654}}\end{center}
+
+\begin{abstract}
+For the target-free clique conjecture of Curto, Geneson and Morrison \cite[Conjecture~1.2]{cgmstable}, only the bidirected clique among the \(9{,}608\) five-vertex digraph classes admits a linearly stable full-support fixed point at legal parameters. Two eigenvalue tests and a row comparison exclude \(8{,}922\) noncliques, and polynomial inequalities in two real parameters exclude the remaining \(685\) in the region left by Geneson's parameter bound. The graph predicates and Z3 queries can be replayed, and the Lean~4 kernel checks integer forms of the eigenvalue identities and of the row inequality. Curto, Geneson and Morrison proved the classification through support size four, Geneson exhibited a six-vertex counterexample, and the five-vertex classification appears in the candidate manuscript \emph{Six Is Minimal}. It remains open how far the three graph tests and the polynomial reduction take the classification of full and proper supports of size seven and above.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Recurrent neural networks have long served as models of associative memory, with stable fixed points playing the part of stored patterns \cite{cgmstable}. Curto, Geneson and Morrison study combinatorial threshold-linear networks, in which a directed graph alone sets the connections: every neuron inhibits every other, and the inhibition is weaker along an edge of the graph \cite{cgmfixed,cgmstable}. They showed that target-free cliques of the graph give stable fixed points, and they asked in Conjecture~1.2 of \cite{cgmstable} whether the stable fixed-point supports are exactly the target-free cliques. If so, the patterns such a network can hold could be read off the graph. In such a clique, each pair of vertices has both directed edges and no outside vertex receives edges from the entire clique. A bidirected pair whose two vertices both send an edge to a third vertex thus fails the target-free condition.
+
+Theorem~1.6 of \cite{cgmstable} proves the classification through support size four. Its parameter-independent argument uses Lemma~6.1, which fails at size five. Curto and Morrison state the conjecture as Open Question~10 of \cite{cmsurvey}. Their numerical comparison in Section~4 matched core-motif predictions to attractors for \(9{,}586\) of the \(9{,}608\) five-vertex digraph classes at a single parameter point. Geneson exhibits a stable nonclique on six vertices in Theorem~3.2 of \cite{geneson}, so the conjecture fails in general. His Theorem~4.1 excludes noncliques at sufficiently strong inhibition and leaves a bounded open parameter region on five vertices. Between the proof at four vertices and the counterexample at six, five vertices was the size left to decide.
+
+At five vertices the conjecture holds for full support: among the \(9{,}608\) five-vertex digraph classes, only the bidirected clique admits a linearly stable full-support fixed point at legal parameters, and six is the smallest support of a counterexample in the nondegenerate legal setting. The anonymous candidate manuscript \cite{six} states the five-vertex exclusion in its Theorem~3.1 and Table~1, using polynomial certificates, and Poindexter's manuscript \cite{minimal} states that the six-vertex counterexample is minimal. We confirm that classification by a separate census. Explicit twin and triangle calculations specialize the eigenvalue inheritance rule of Curto, Geneson and Morrison \cite[Lemma~2.6]{cgmstable}. Together with their graphical domination criterion \cite[Theorem~2.9]{cgmstable}, these tests leave \(685\) graphs for a two-variable feasibility calculation. Section~\ref{sec:full} sets up the model, Section~\ref{sec:graph} gives the three graph tests, Section~\ref{sec:census} gives the census, Section~\ref{sec:minimum} derives the minimum support size, and Section~\ref{sec:seven} states what remains for larger supports. Appendix~\ref{app:checks} gives the scope of the checks and the sources for the comparison.
+
+\section{Full-support fixed points}
+\label{sec:full}
+
+We use the model of Curto, Geneson and Morrison \cite[Section~1.3]{cgmstable}. Let \(G\) be a loopless digraph on \(n\) vertices labelled \(1,\ldots,n\), and write \(j\to i\) for an edge from \(j\) to \(i\). For an activity vector \(x\in\mathbb R_{\geq 0}^{n}\), a drive \(\theta>0\), and \([z]_+=\max\{z,0\}\), the combinatorial threshold-linear network (CTLN) has equations
+\[
+ \dot x_i=-x_i+\left[\theta+\sum_{j=1}^{n}W_{ij}x_j\right]_+,
+ \qquad
+ W_{ij}=
+ \begin{cases}
+ 0 & i=j,\\
+ -1+\varepsilon & j\to i,\\
+ -1-\delta & i\ne j,\ j\not\to i.
+ \end{cases}
+\]
+Geneson's parameter \(q=\delta(1-\varepsilon)/\varepsilon\) writes the legal range \(\delta>0\), \(0<\varepsilon<\delta/(1+\delta)\) as \(0<\varepsilon<1\), \(q>1\) \cite[Section~2]{geneson}.
+
+Write \(I\) for the identity matrix and \(\mathbf 1\) for the vector of ones. The support of a fixed point is the set of coordinates with positive activity. A full-support fixed point satisfies \((I-W)x=\theta\mathbf 1\) with \(x>0\) coordinatewise. We rescale the activities by \(\theta\) and write \(K=I-W\), so the equation becomes \(Kx=\mathbf 1\). The Jacobian at this fixed point is \(-K\). A matrix is Hurwitz if all its eigenvalues have negative real part. A full-support fixed point is linearly stable exactly when \(-K\) is Hurwitz.
+
+Write \(K_n\) for the digraph with both directed edges between every pair of distinct vertices. For \(K_5\), the normalized fixed point is \(\mathbf 1/(5-4\varepsilon)\). Its matrix \(K\) has eigenvalue \(5-4\varepsilon\) on the constant vectors and eigenvalue \(\varepsilon\) on the vectors of coordinate sum zero, as in the clique calculation of \cite[Theorem~2.5]{cgmstable}. Both eigenvalues are positive throughout the legal range, so this fixed point is linearly stable.
+
+\section{Twin pairs, directed triangles and dominated vertices}
+\label{sec:graph}
+
+Two vertices are non-adjacent if neither edge between them is present. They are in-twins if their sets of incoming neighbors agree and out-twins if their sets of outgoing neighbors agree. A non-adjacent twin pair forces instability at full support. Opposite perturbations on an out-twin pair cancel in every outside coordinate. In the smallest example, two vertices with no edges, each vertex inhibits the other more strongly than its own activity decays.
+
+\begin{theorem}[Non-adjacent twins]
+\label{thm:twins}
+Suppose \(n\geq 2\), let \(u,v\) be non-adjacent, and let \(e_i\) be the \(i\)-th coordinate vector. If \(u,v\) are out-twins, \(e_u-e_v\) is a right eigenvector of \(-K\) with eigenvalue \(\delta\). If they are in-twins, \((e_u-e_v)^{\mathsf T}\) is a left eigenvector with the same eigenvalue. For \(\delta>0\), either case excludes a linearly stable full-support fixed point.
+\end{theorem}
+
+\begin{proof}
+For out-twins, the \(u\)-coordinate of \(K(e_u-e_v)\) is \(1-(1+\delta)=-\delta\), and the \(v\)-coordinate is \((1+\delta)-1=\delta\). For each other vertex \(w\), the coordinate is \(K_{wu}-K_{wv}=0\). Thus \(K(e_u-e_v)=-\delta(e_u-e_v)\). Reversing all edges exchanges incoming and outgoing neighbors and transposes \(K\), which gives the left eigenvector for in-twins.
+\end{proof}
+
+An induced directed triangle has edges \(a\to b\), \(b\to c\), \(c\to a\) and no reverse edges. For a specified direction, toward the triangle or away from it, its external connections are uniform if for each outside vertex the three possible edges in that direction are all present or all absent. On a directed triangle alone the two nonconstant modes have coordinate sum zero. Uniform external connections preserve the corresponding eigenvalue pair, since their contributions cancel on those modes. This is the triangle case of the simply-added rule, using transposition for the outgoing version \cite[Lemma~2.6 and Corollary~2.7]{cgmstable}.
+
+\begin{theorem}[Directed triangle]
+\label{thm:triangle}
+Suppose \(n\geq 3\), \(0<\varepsilon<1\) and \(\delta>0\), and set \(M_0=(1-\varepsilon)K\). An induced directed triangle with uniform external connections in either direction gives the quadratic factor
+\[
+ \lambda^2-\varepsilon(q+\varepsilon-1)\lambda
+ +\varepsilon^2\bigl[q^2+q(1-\varepsilon)+(1-\varepsilon)^2\bigr]
+\]
+of the characteristic polynomial \(\det(\lambda I+M_0)\) of \(-M_0\). Its roots have real part \(\varepsilon(q+\varepsilon-1)/2\). If \(q>1-\varepsilon\), this pair excludes a linearly stable full-support fixed point.
+\end{theorem}
+
+\begin{proof}
+Consider uniform outgoing connections and set \(s=1-\varepsilon\) and \(\omega=\exp(2\pi\mathrm{i}/3)\), where \(\mathrm{i}^2=-1\). On the vector \(e_a+\omega e_b+\omega^2e_c\), the outside coordinates of the product with \(-M_0\) vanish by \(1+\omega+\omega^2=0\). The \(a\)-coordinate is
+\[
+ -s\bigl[1+(1+\delta)\omega+(1-\varepsilon)\omega^2\bigr]
+ =s\bigl[\delta+(\delta+\varepsilon)\omega^2\bigr].
+\]
+The \(b\)- and \(c\)-coordinates equal this value times \(\omega\) and \(\omega^2\), respectively, by the cyclic order. Conjugation gives the other eigenvalue. The two eigenvalues are nonreal since \(s>0\) and \(\delta+\varepsilon>0\). Their sum is \(s(\delta-\varepsilon)\) and their product is \(s^2(\delta^2+\delta\varepsilon+\varepsilon^2)\). Substituting \(s\delta=q\varepsilon\) gives the factor and the real part. Uniform incoming connections give the same pair by transposition. The scaling from \(-K\) to \(-M_0\) preserves the sign of the real part.
+\end{proof}
+
+A row can exclude a full-support fixed point before any eigenvalue test. If it dominates another row strictly in at least one entry, positive activities make its row product larger. On two vertices with only the edge \(u\to v\), row \(u\) is larger in both entries, using \(1-\varepsilon<1<1+\delta\). This test is a matrix form of inside-in graphical domination \cite[Theorem~3.12(a)]{cgmfixed}. Curto gives a domination criterion for more general networks \cite[Corollary~3.6]{curto}.
+
+\begin{theorem}[Strict row domination]
+\label{thm:row}
+Suppose \(n\geq 2\) and vertices \(u,v\) satisfy \(K_{uj}\geq K_{vj}\) for every column \(j\), with strict inequality in at least one column. Then \(Kx=\mathbf 1\) has no solution with \(x>0\).
+\end{theorem}
+
+\begin{proof}
+Each term of \(\sum_j(K_{uj}-K_{vj})x_j\) is nonnegative and at least one is positive. The equations at rows \(u,v\) require the sum to be zero.
+\end{proof}
+
+\section{The five-vertex census below Geneson's bound}
+\label{sec:census}
+
+For \(n\geq 3\), Geneson's Theorem~4.1 excludes linearly stable nonclique full support at legal parameters satisfying \(q\geq n-2-(n-3)\varepsilon/2\) \cite{geneson}. On five vertices this leaves
+\begin{equation}
+ \mathcal R_5=\{(\varepsilon,q)\in\mathbb R^2:
+              0<\varepsilon<1,\ 1<q<3-\varepsilon\}.
+ \label{eq:region}
+\end{equation}
+The five-vertex list has \(9{,}608\) representatives of loopless digraphs up to isomorphism, with both directions allowed in each vertex pair \cite{oeis}. The empty graph illustrates a structural exclusion, since any pair of vertices is a non-adjacent twin pair. For graphs without a structural obstruction, eliminating the activities leaves polynomial inequalities in \(\varepsilon\) and \(q\).
+
+\begin{proposition}[Census of the five-vertex representatives]
+\label{prop:census}
+Among the \(9{,}608\) digraphs in the five-vertex list, only \(K_5\) admits a linearly stable full-support fixed point in \(\mathcal R_5\). Of the \(9{,}607\) noncliques, \(8{,}922\) satisfy a structural exclusion and the remaining \(685\) have an unsatisfiable polynomial query on \(\mathcal R_5\).
+\end{proposition}
+
+\begin{center}
+\begin{tabular}{lr}
+\hline
+Exclusion used & Digraphs\\
+\hline
+Non-adjacent twins & \(4{,}216\)\\
+Directed triangle with uniform external connections & \(260\)\\
+Strict row domination & \(4{,}446\)\\
+Infeasible polynomial inequalities & \(685\)\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{proof}[Proof sketch]
+The census assigns each nonclique to the earliest applicable structural test in the table. Theorems~\ref{thm:twins}--\ref{thm:row} give the corresponding exclusions. For the remaining graphs we use \(M_0=(1-\varepsilon)K\), with diagonal entries \(1-\varepsilon\), entries \((1-\varepsilon)^2\) at edges, and entries \(1-\varepsilon+q\varepsilon\) at missing off-diagonal edges. Define the coefficients \(a_1,\ldots,a_5\) and the vector \(b\) by
+\[
+ \det(\lambda I+M_0)=\lambda^5+a_1\lambda^4+a_2\lambda^3+
+                     a_3\lambda^2+a_4\lambda+a_5,\qquad
+ b=\operatorname{adj}(M_0)\mathbf 1 ,
+\]
+where \(\operatorname{adj}\) denotes the adjugate. The Faddeev--LeVerrier recurrence gives the coefficients and the adjugate. If \(-M_0\) is Hurwitz, \(a_5=\det M_0>0\). By Cramer's rule the equilibrium is then \(x=(1-\varepsilon)b/a_5\), so full support requires \(b_i>0\) for every \(i\). The Hurwitz criterion also requires every \(a_i>0\) and \(H_2,H_3,H_4>0\), where \(H_k\) is the leading principal minor of order \(k\) of the Hurwitz matrix of the displayed polynomial.
+
+For each nonzero polynomial, division by its largest common power of \(\varepsilon\) preserves its sign on \(\mathcal R_5\). The census tests the following groups of necessary inequalities in order, and a graph passes to the next group only if the earlier queries do not settle it.
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Group & Infeasible signs on \(\mathcal R_5\)\\
+\hline
+1 & \(a_5>0\) and all \(b_i>0\)\\
+2 & \(H_2,a_3,a_4,a_5>0\)\\
+3 & \(H_4>0\)\\
+4 & all \(a_i,b_i>0\) and \(H_2,H_3,H_4>0\)\\
+\hline
+\end{tabular}
+\end{center}
+Group~1 closes \(523\) graphs and group~3 closes \(42\). The other \(120\) are closed by group~2 or group~4. Each query has a time limit, so the split of these \(120\) between groups~2 and~4 can shift between runs. Each group is a set of necessary conditions, so the exclusion of a graph does not depend on which group closes it. Each of the \(685\) graphs has an unsatisfiable query over the continuous region. The clique calculation supplies the stable full-support fixed point for \(K_5\).
+\end{proof}
+
+The individual checks on \(11\) five-vertex masks give seven twin exclusions, two directed-triangle exclusions and two exclusions by the reduced fourth Hurwitz minor. Appendix~\ref{app:checks} lists the masks and the replay commands.
+
+\section{The minimum counterexample support}
+\label{sec:minimum}
+
+Proposition~\ref{prop:census} and Geneson's bound together cover the legal five-vertex parameter range. The passage to larger networks uses the induced-support criterion in \cite[Section~2]{geneson}. In the nondegenerate setting, the principal fixed-point systems are nonsingular and the determinants obtained by replacing any one column by the uniform-input vector are nonzero. A stable fixed point in such a network restricts to a positive stable fixed point on its induced support. The five-vertex exclusion therefore applies to supports of size five in larger networks, and Theorem~1.6 of \cite{cgmstable} covers smaller supports. For a clique support, Theorem~2.5 of \cite{cgmstable} gives the target-free condition. Geneson's six-vertex example at \(\delta=29\varepsilon/25\) for sufficiently small positive \(\varepsilon\) attains the minimum counterexample support size of six in the nondegenerate legal setting \cite[Theorem~3.2]{geneson}.
+
+\section{Supports of size seven and above}
+\label{sec:seven}
+
+For seven active vertices, Geneson's bound leaves \(1<q<5-2\varepsilon\) with \(0<\varepsilon<1\). Among the \(882{,}033{,}440\) seven-vertex digraph classes \cite{oeis}, it remains to determine which graphs pass the three structural tests and admit a stable positive state in this region. The two-parameter reduction still applies to the induced equilibrium equations. A classification of proper supports also has to enforce the input inequalities at inactive vertices, which depend on the embedding of the support.
+
+\paragraph{Acknowledgements.}
+We thank Carina Curto, Jesse Geneson and Katherine Morrison for the target-free clique conjecture and its proof through support size four, and for the eigenvalue inheritance rule and graphical domination criterion from which all three graph tests here are drawn. We thank Carina Curto and Katherine Morrison for listing the conjecture among the open questions of their survey, with a five-vertex numerical comparison that showed where to look. We thank Jesse Geneson for the parameter \(q\), the bound that cuts the five-vertex problem down to the region \(\mathcal R_5\), and the six-neuron counterexample that makes the five-vertex case the last one to settle. We thank the authors of the two manuscripts \cite{six,minimal} for stating the five-vertex classification that this census confirms.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{cgmstable}
+C.~Curto, J.~Geneson and K.~Morrison,
+\emph{Stable fixed points of combinatorial threshold-linear networks},
+Adv. Appl. Math. \textbf{154} (2024), 102652.
+\href{https://doi.org/10.1016/j.aam.2023.102652}{doi:10.1016/j.aam.2023.102652}.
+\href{https://arxiv.org/abs/1909.02947v3}{arXiv:1909.02947v3}.
+
+\bibitem{cmsurvey}
+C.~Curto and K.~Morrison,
+\emph{Graph rules for recurrent neural network dynamics: extended version}
+(2023).
+\href{https://arxiv.org/abs/2301.12638}{arXiv:2301.12638}.
+
+\bibitem{geneson}
+J.~Geneson,
+\emph{A six-neuron counterexample to the target-free clique conjecture}
+(2026).
+\href{https://arxiv.org/abs/2607.21396v1}{arXiv:2607.21396v1}.
+
+\bibitem{six}
+Anonymous (author listed as anonymous in the Zenodo record),
+\emph{Six Is Minimal: Exact Certification and Infinite Families of Stable Nonclique CTLNs},
+version 1.1 candidate, 1 October 2026.
+\href{https://zenodo.org/records/23089682}{Zenodo record 23089682}.
+
+\bibitem{cgmfixed}
+C.~Curto, J.~Geneson and K.~Morrison,
+\emph{Fixed points of competitive threshold-linear networks},
+Neural Comput. \textbf{31} (2019), 94--155.
+\href{https://doi.org/10.1162/neco_a_01151}{doi:10.1162/neco\_a\_01151}.
+\href{https://arxiv.org/abs/1804.00794v2}{arXiv:1804.00794v2}.
+
+\bibitem{curto}
+C.~Curto,
+\emph{On graphical domination for threshold-linear networks with recurrent excitation and global inhibition}
+(2025).
+\href{https://arxiv.org/abs/2510.05098}{arXiv:2510.05098}.
+
+\bibitem{oeis}
+OEIS Foundation Inc.,
+\emph{Number of unlabeled simple digraphs with \(n\) nodes}.
+\href{https://oeis.org/A000273}{OEIS A000273}.
+
+\bibitem{parmelee}
+C.~Parmelee, J.~Londono Alvarez, C.~Curto and K.~Morrison,
+\emph{Sequential attractors in combinatorial threshold-linear networks},
+SIAM J. Appl. Dyn. Syst. \textbf{21} (2022), 1597--1630.
+\href{https://doi.org/10.1137/21M1445120}{doi:10.1137/21M1445120}.
+
+\bibitem{minimal}
+Donald D. Poindexter Jr.,
+\emph{The Six-Neuron Counterexample to the Target-Free Clique Conjecture Is Minimal},
+version 0.1.0, 1 August 2026.
+\href{https://zenodo.org/records/21747507}{Zenodo record 21747507}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:checks}
+
+\subsection{Integer identities checked in Lean}
+
+The Lean~4.35.0 kernel checked the following declarations in \path{CtlnStructuralExclusion.lean}.
+\begin{verbatim}
+nonadj_twin_eigenvector_u
+nonadj_twin_eigenvector_v
+nonadj_twin_eigenvector_w
+cycle3_real_part_identity
+cycle3_module_positive_trace
+row_domination_strict
+\end{verbatim}
+The first three give the integer coordinate identities for the twin calculation. The next two give the scaled real-part identity and the positivity calculation for integer parameters with \(q\geq 1\). The last states the strict row inequality for integer lists: if one list dominates another entrywise, strictly in one entry, its dot product with a positive integer list is strictly larger. The file uses only Lean's \texttt{Init}, with no Mathlib. In the directory containing \path{SHA256SUMS}, run
+\begin{verbatim}
+cd verification
+lean CtlnStructuralExclusion.lean
+\end{verbatim}
+The expected output is one axiom line per printed declaration, with \texttt{propext} and \texttt{Quot.sound} for the four identities and also \texttt{Classical.choice} for \path{row_domination_strict}; \texttt{sorryAx} does not appear. The Lean statements are integer instances of the arguments. The eigenvector arguments over the real and complex numbers, the quadratic factor over the real parameter region and the strict row inequality for real activities are established by the hand proofs in Section~\ref{sec:graph}.
+
+\subsection{Digraph masks and real feasibility queries}
+
+The census used Python with Z3 for quantifier-free nonlinear real arithmetic. The Python and Z3 versions are unspecified. The program reconstructed integer polynomials for the necessary signs in the proof of Proposition~\ref{prop:census}. The time limit per query was \(500\) ms, except for the combined tests on four and five vertices, which had limits of \(1{,}000\) ms and \(1{,}500\) ms respectively. In the directory containing \path{SHA256SUMS}, run
+\begin{verbatim}
+python -B -O verification/verify_ctln_n5_complete.py
+\end{verbatim}
+The expected exit status is zero. The final line includes \texttt{9607/9607 NON-CLIQUES CLOSED} and \texttt{z3\_2var=685, sat=0, unk=0}.
+
+The program tested the supplied masks for the structural predicates and reconstructed the real feasibility queries for the residual graphs. The extension to all five-vertex digraphs uses the coverage of the representative list under vertex relabelling. Canonical enumeration is outside the replay. The solver returned an unsatisfiable query for every residual nonclique, with zero final satisfiable or undetermined outcomes. The census witness file records the counts and the selected masks. The polynomial exclusions depend on Z3's unsatisfiability decisions, and standalone proof objects for those decisions are outside the archive.
+
+The four-vertex input contained \(218\) representatives. The program excluded \(217\) noncliques in the four-vertex test region \(0<\varepsilon<1\), \(1<q<2-\varepsilon/2\). The clique queries were satisfiable for \(K_4\) and \(K_5\), and each of the three structural predicates returned false for \(K_5\). The \(11\) individually tested five-vertex masks gave these results.
+\begin{itemize}
+\item The twin predicate held for \(75{,}710\), \(80{,}615\), \(81{,}379\), \(109{,}559\), \(210{,}349\), \(212{,}287\) and \(228{,}671\).
+\item The directed-triangle predicate held for \(110{,}007\) and \(505{,}855\).
+\item The inequality \(H_4/\varepsilon^6>0\) was infeasible in \(\mathcal R_5\) for \(97{,}261\) and \(253{,}563\).
+\end{itemize}
+A mask encodes ordered vertex pairs in lexicographic order, skipping the diagonal and assigning the least significant bit to \((1,2)\).
+
+The archive's \path{SHA256SUMS} gives SHA-256 values for the following files.
+\begin{verbatim}
+certificates/ctln_n5_proof.md
+inputs/digraphs4.txt
+inputs/digraphs5.txt
+verification/CtlnStructuralExclusion.lean
+verification/mapping_ctln_structural.md
+verification/verify_ctln_n5_complete.py
+witnesses/ctln_n5_census_witnesses.json
+\end{verbatim}
+
+\subsection{Predictions}
+
+The prediction record was timestamped 1 December 2026 at 06:56:24 KST. Computation began at 06:57:12 KST. The record had SHA-256 digest
+\begin{verbatim}
+81cd070d707621004c737b724736f860244f8e4a8da8d1f0b6e6c5f19fb1f958
+\end{verbatim}
+
+The control prediction called for reproducing the \(218\) four-vertex cases and Geneson's six-vertex example at \(\delta=29\varepsilon/25\) for small positive \(\varepsilon\). The four-vertex control met the prediction in the tested region. The six-vertex control was outside the census replay and enters the minimum-size argument through Geneson's Theorem~3.2 \cite{geneson}. The five-vertex prediction allowed either a counterexample near the boundary of \(\mathcal R_5\) or isolation of the surviving graphs. The survivor set among noncliques was empty. The use of integer polynomial computations and real feasibility queries over \(\mathcal R_5\) met the prediction of exact arithmetic without a parameter grid.
+
+\subsection{Sources for the comparison}
+
+The comparison through 1 December 2026 used Curto, Geneson and Morrison's papers on stable fixed points and graphical domination \cite{cgmstable,cgmfixed}, Curto and Morrison's survey \cite{cmsurvey}, Curto's domination criterion \cite{curto}, the treatment of simply-embedded cycles by Parmelee, Londono Alvarez, Curto and Morrison \cite[Section~1.2]{parmelee}, and Geneson's counterexample and parameter bound \cite{geneson}. For \emph{Six Is Minimal}, the comparison used the candidate manuscript's five-vertex proof and description of its certificates \cite{six}. Replay of those certificates remains outside the comparison. For the separate minimality manuscript \cite{minimal}, the comparison used its abstract. Its full proof, exact parameter coverage and induced-support enumeration remain outside the comparison.
+
+\end{document}

@@ -4,16 +4,22 @@
 
 Standard library only; exact Fraction arithmetic over Q and Q(sqrt(2));
 zero floating-point operations; zero assert statements.
-Checks:
-  1. (7,2,2) rational Parseval witness U_722: t_{7,2,2} <= -117/133 (alpha = 133/250),
-     beats regular 7-gon, and e_2 lower bound t_{7,2,2} >= sqrt(15) - 5.
-  2. (7,3,2) rational Parseval witness U_732: t_{7,3,2} <= -13/37 (alpha = 37/50),
-     all 35 triples PSD, beats regular 7-gon, and e_2 lower bound t_{7,3,2} >= sqrt(2) - 2.
-  3. (7,2,3) cube axes + diagonals witness over Q(sqrt(2)): t_{7,2,3} <= -1/2 (alpha = 2/3),
-     18/21 tight pairs, 3/21 strict pairs, Hadamard square G = P o P rank 6 with nullvector
-     (2,2,2,-1,-1,-1,-1), and row-sum bound p_i <= 1/2 at alpha = 2/3.
-  4. (7,2,3) degree-4 Delsarte equal-norm bound: f(x) = (15/4)P_2(x) + (56/25)P_4(x)
-     certifies max_{i!=j} |<u_i,u_j>| > 27/50 and alpha_eq > 33/50 (t_eq > -17/33).
+Scope (finite rational certificate checks only; global lower-bound proofs,
+Gerzon strictness, Schoenberg positive-definiteness, and the pi < 3.15 /
+Taylor remainder bound for cos(pi/7) are proved analytically in the paper):
+  1. (7,2,2) rational Parseval witness U_722: U_722 U_722^T = I_2, all 21
+     principal 2x2 minors of (133/250)I_7 - P strictly positive, and rational
+     comparison against the truncated Maclaurin benchmark for the regular 7-gon.
+  2. (7,3,2) rational Parseval witness U_732: U_732 U_732^T = I_2, all 35
+     equivalent 2x2 dual Gram matrices (37/50)I_2 - A_J A_J^T strictly positive
+     definite, and rational benchmark comparison against the regular 7-gon.
+  3. (7,2,3) cube axes + diagonals witness over Q(sqrt(2)): Parseval identity,
+     18/21 tight and 3/21 strict 2x2 minors at alpha = 2/3, Hadamard square
+     G = P o P rank 6 with nullvector (2,2,2,-1,-1,-1,-1), and diagonal
+     entries <= 1/2.
+  4. (7,2,3) degree-4 Delsarte polynomial f(x) = (15/4)P_2(x) + (56/25)P_4(x):
+     exact Legendre-to-monomial identity, convexity in x^2, f(1) < 6, f(0) < -1,
+     and f(27/50) < -1.
   5. Negative-control mode (--negative): injects 4 corruptions across Checks 1-4
      and exits with status 2.
 """

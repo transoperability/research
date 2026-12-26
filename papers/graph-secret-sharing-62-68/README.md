@@ -1,26 +1,46 @@
 # Exact Information Ratios for Two Seven-Vertex Graph Access Structures
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-05 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24864670](https://doi.org/10.5281/zenodo.24864670) · [Zenodo record](https://zenodo.org/records/24864670)
+[Version DOI: 10.5281/zenodo.24985508](https://doi.org/10.5281/zenodo.24985508) · [All versions: 10.5281/zenodo.24864669](https://doi.org/10.5281/zenodo.24864669) · [Zenodo record](https://zenodo.org/records/24985508) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** secret sharing, information ratio, entropy inequalities, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We determine the optimal perfect secret-sharing information ratios of the seven-vertex graph access structures Γ62 and Γ68 . Both ratios equal 7/4.
+We determine the optimal perfect secret-sharing information ratios of the seven-vertex graph access structures Γ_(62) and Γ_(68). Both ratios equal 7/4. For each graph a rational combination of Shannon inequalities matches the upper bound from a fractional cover by complete multipartite subgraphs. The certificates can be checked by exact arithmetic without solving a linear program. Lean verifies the two integer-scaled lower-bound combinations.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_graph-secret-sharing-62-68.pdf](Jung_2026_graph-secret-sharing-62-68.pdf) | 74,963 | `md5:3bb32897f4e49de93a88773e02deddf4` | [Zenodo](https://zenodo.org/records/24985508/files/Jung_2026_graph-secret-sharing-62-68.pdf?download=1) |
+| graph-secret-sharing-62-68-1.0.1.zip | 82,665 | `md5:04eeadfc3feeda0057f009e67caebb8d` | [Zenodo](https://zenodo.org/records/24985508/files/graph-secret-sharing-62-68-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_graph-secret-sharing-62-68.pdf](https://zenodo.org/records/24864670/files/Jung_2026_graph-secret-sharing-62-68.pdf?download=1) | 53530 | `4560347a4fa1badf94053275209bfe99035286a6b6921ae34b736368071d1cf0` |
-| [graph-secret-sharing-62-68-1.0.0.zip](https://zenodo.org/records/24864670/files/graph-secret-sharing-62-68-1.0.0.zip?download=1) | 62562 | `ea9e3e4f1e79fe91f79cf035dc89342300221f755fd235a8e62d879cd1ea6d1f` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985508](https://doi.org/10.5281/zenodo.24985508) |
+| 1.0.0 | 2026-12-05 | [10.5281/zenodo.24864670](https://doi.org/10.5281/zenodo.24864670) |
+
+## Cite
+
+```bibtex
+@misc{jung24864669,
+  author = {Jung, Henry Chan},
+  title = {Exact Information Ratios for Two Seven-Vertex Graph Access Structures},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985508}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

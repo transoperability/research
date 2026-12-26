@@ -1,26 +1,46 @@
 # The K₄ obstruction to strictly interior unit Hodge vorticity and five exact null traces
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24748415](https://doi.org/10.5281/zenodo.24748415) · [Zenodo record](https://zenodo.org/records/24748415)
+[Version DOI: 10.5281/zenodo.24983223](https://doi.org/10.5281/zenodo.24983223) · [All versions: 10.5281/zenodo.24748414](https://doi.org/10.5281/zenodo.24748414) · [Zenodo record](https://zenodo.org/records/24983223) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Hodge vorticity, wrapped phase differences, cycle space, connectome, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The Hodge vorticity introduced by Nartallo-Kaluarachchi et al. [1, Section 4.1] cannot equal one on the complete graph K4 when every wrapped edge difference lies strictly between −π and π.
+The Hodge vorticity introduced by Nartallo-Kaluarachchi et al. cannot equal one on the complete graph K_4 when every wrapped edge difference lies strictly between -π and π. Projecting each of the 729 ternary wrapping vectors gives zero nonzero projections in the interior and 204 inputs whose projections reach the boundary after scaling to radians. The verifier checks both counts in integer arithmetic and checks strictly interior unit vorticity for specified phases on K_3, K_5, and K_6 in rational arithmetic. It also checks five triangle-weighted trace values and three edge moment sums on the nine-point circle. The vertex and edge counts and connectedness given by Nartallo-Kaluarachchi et al. give the unweighted S1000 cycle-space fraction 231,387/232,384. The triangle-weighted S1000 trace and the paired task–rest difference in mean permutation excess of squared vorticity remain open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_psyche-hodge-vorticity-null-and-obstruction.pdf](Jung_2026_psyche-hodge-vorticity-null-and-obstruction.pdf) | 121,431 | `md5:4e96426124e10a39a33f81525ac5a5a6` | [Zenodo](https://zenodo.org/records/24983223/files/Jung_2026_psyche-hodge-vorticity-null-and-obstruction.pdf?download=1) |
+| psyche-hodge-vorticity-null-and-obstruction-1.0.1.zip | 133,790 | `md5:3594305960edb93935b805d6d6ac81ad` | [Zenodo](https://zenodo.org/records/24983223/files/psyche-hodge-vorticity-null-and-obstruction-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_psyche-hodge-vorticity-null-and-obstruction.pdf](https://zenodo.org/records/24748415/files/Jung_2026_psyche-hodge-vorticity-null-and-obstruction.pdf?download=1) | 117464 | `d9b262ccc8d4ec31fb7fea8c2d33efe2c33d1d6b47b40f4175f6997f9f92ba4b` |
-| [psyche-hodge-vorticity-null-and-obstruction-1.0.0.zip](https://zenodo.org/records/24748415/files/psyche-hodge-vorticity-null-and-obstruction-1.0.0.zip?download=1) | 130313 | `9bcf34e9c4c57c66132ec49d6a1826bdf0116c0b96a1e643f3cf56c50c4ce95e` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DynamicalSystems #NeuralNetworks
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24983223](https://doi.org/10.5281/zenodo.24983223) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24748415](https://doi.org/10.5281/zenodo.24748415) |
+
+## Cite
+
+```bibtex
+@misc{jung24748414,
+  author = {Jung, Henry Chan},
+  title = {The K₄ obstruction to strictly interior unit Hodge vorticity and five exact null traces},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24983223}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

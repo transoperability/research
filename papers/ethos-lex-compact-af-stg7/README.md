@@ -1,26 +1,47 @@
 # The minimum order of a compact stage signature without a stable realization is seven
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.24782409](https://doi.org/10.5281/zenodo.24782409) · [Zenodo record](https://zenodo.org/records/24782409)
+[Version DOI: 10.5281/zenodo.24981451](https://doi.org/10.5281/zenodo.24981451) · [All versions: 10.5281/zenodo.24782406](https://doi.org/10.5281/zenodo.24782406) · [Zenodo record](https://zenodo.org/records/24981451) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** abstract argumentation, compact signatures, stage semantics, stable semantics, preferred semantics, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Baumann, Dvořák, Linsbichler, Spanring, Strass and Woltran give a directed nine-cycle whose compact stage signature has no stable realization on the same arguments [2, Example 9]. We show that the minimum order is seven.
+Baumann, Dvořák, Linsbichler, Spanring, Strass and Woltran give a directed nine-cycle whose compact stage signature has no stable realization on the same arguments. We show that the minimum order is seven. Compact stage and stable signature classes coincide at orders one through six, and two compact stage signatures on seven arguments have neither a stable nor a preferred realization on those seven arguments. Through order six, the proof uses pair co-occurrence and a directed realization for one relabeling class. In each seven-argument family, prescribing its members as stable extensions forces an additional stable triple. Enumeration checks orders one through four, LRAT refutations certify the Boolean exclusions at orders five through seven, and the Lean 4 kernel checks the structural lemmas, finite witness evaluations and stable obstructions. The least order at which a compact semi-stable signature escapes stable realization remains open, as does whether the preferred–stage intersection is contained in the stable class at orders at least seven. The inclusion holds through order six.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_ethos-lex-compact-af-stg7.pdf](Jung_2026_ethos-lex-compact-af-stg7.pdf) | 111,160 | `md5:8c88396b9470bbdeb4ff337e0b5f1383` | [Zenodo](https://zenodo.org/records/24981451/files/Jung_2026_ethos-lex-compact-af-stg7.pdf?download=1) |
+| ethos-lex-compact-af-stg7-1.0.2.zip | 1,336,127 | `md5:3c8c1f5c8694441218668b957aa05151` | [Zenodo](https://zenodo.org/records/24981451/files/ethos-lex-compact-af-stg7-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-compact-af-stg7.pdf](https://zenodo.org/records/24782409/files/Jung_2026_ethos-lex-compact-af-stg7.pdf?download=1) | 107270 | `438cca98b9d2b9d98a99f0fd64fc9ab84ceaaf868681b30e143c988e6639231d` |
-| [ethos-lex-compact-af-stg7-1.0.0.zip](https://zenodo.org/records/24782409/files/ethos-lex-compact-af-stg7-1.0.0.zip?download=1) | 1332617 | `d77b9bae38ac5bcf7868bbcc7bbd1d9f29a00161197e7a5f17ea4c59a51ecc70` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981451](https://doi.org/10.5281/zenodo.24981451) |
+| 1.0.1 | 2026-12-03 | [10.5281/zenodo.24785543](https://doi.org/10.5281/zenodo.24785543) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24782409](https://doi.org/10.5281/zenodo.24782409) |
+
+## Cite
+
+```bibtex
+@misc{jung24782406,
+  author = {Jung, Henry Chan},
+  title = {The minimum order of a compact stage signature without a stable realization is seven},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981451}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

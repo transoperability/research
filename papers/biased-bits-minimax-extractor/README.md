@@ -1,26 +1,46 @@
 # Minimax Chi-Squared Extraction from Independent Biased Bits
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24867955](https://doi.org/10.5281/zenodo.24867955) · [Zenodo record](https://zenodo.org/records/24867955)
+[Version DOI: 10.5281/zenodo.24983966](https://doi.org/10.5281/zenodo.24983966) · [All versions: 10.5281/zenodo.24867954](https://doi.org/10.5281/zenodo.24867954) · [Zenodo record](https://zenodo.org/records/24983966) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** randomness extraction, chi-squared divergence, Boolean Fourier analysis, independent sources, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We minimize worst-case chi-squared divergence from uniform for a deterministic map of independent bounded-bias bits. A discrete Fourier influence bound is tight exactly when the input length is 0, 1, or −1 modulo one less than the output alphabet size.
+We minimize worst-case chi-squared divergence from uniform for a deterministic map of independent bounded-bias bits. A discrete Fourier influence bound is tight exactly when the input length is 0,1, or -1 modulo one less than the output alphabet size. In particular, it gives the exact answer for two output bits at every input length. At lengths divisible by that modulus we characterize all minimizers by their local color counts on the hypercube.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_biased-bits-minimax-extractor.pdf](Jung_2026_biased-bits-minimax-extractor.pdf) | 67,941 | `md5:69dc999dc5bd0c97176858f10496c6ef` | [Zenodo](https://zenodo.org/records/24983966/files/Jung_2026_biased-bits-minimax-extractor.pdf?download=1) |
+| biased-bits-minimax-extractor-1.0.1.zip | 74,852 | `md5:570d32fe285b82f28d279dee9302bfea` | [Zenodo](https://zenodo.org/records/24983966/files/biased-bits-minimax-extractor-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_biased-bits-minimax-extractor.pdf](https://zenodo.org/records/24867955/files/Jung_2026_biased-bits-minimax-extractor.pdf?download=1) | 66483 | `8b67afb6b92d32e27497d02f88e34c815ec39b68be96c5c2e7b83082e3cbc127` |
-| [biased-bits-minimax-extractor-1.0.0.zip](https://zenodo.org/records/24867955/files/biased-bits-minimax-extractor-1.0.0.zip?download=1) | 73687 | `9bff17f884b32e10820e1107b9ed9f6bb383ca57c4d848f84f2713882e812bad` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24983966](https://doi.org/10.5281/zenodo.24983966) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24867955](https://doi.org/10.5281/zenodo.24867955) |
+
+## Cite
+
+```bibtex
+@misc{jung24867954,
+  author = {Jung, Henry Chan},
+  title = {Minimax Chi-Squared Extraction from Independent Biased Bits},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24983966}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

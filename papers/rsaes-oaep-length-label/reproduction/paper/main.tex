@@ -1,0 +1,43 @@
+\documentclass[10pt]{article}
+\usepackage[top=.62in,bottom=.6in,left=.85in,right=.85in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{pdftitle={Message-length and label checks for RSAES-OAEP},pdfauthor={Henry Chan Jung}}
+\title{Message-length and label checks for RSAES-OAEP}
+\author{Henry Chan Jung\\[2pt]\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.0 $\cdot$ 9 December 2026\\[2pt] {\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24967520}{doi:10.5281/zenodo.24967520}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We check the message-length boundary and label agreement of RSAES-OAEP using a local 2048-bit RSA test key, SHA-256, and MGF1 with SHA-256. The three valid lengths round-trip. Incorrect labels and a plaintext one byte over the size limit are rejected.
+\end{abstract}
+
+PKCS~\#1 version~2.2, published as RFC~8017 by Kathleen Moriarty, Burt Kaliski, Jakob Jonsson and Andreas Rusch, specifies RSAES-OAEP, the padded RSA encryption scheme in which a message is masked with a hash-based mask before encryption and an optional label is bound to the ciphertext \cite{rfc}. Two of its rules are easy to test from outside an implementation: a message longer than the stated limit must be refused, and decryption under a different label must fail. This note checks both for a 2048-bit test key with SHA-256.
+
+\section{Boundary and label}
+RFC~8017 specifies the RSAES-OAEP limit \(mLen\leq k-2hLen-2\), where \(k\) is the RSA modulus length in bytes and \(hLen\) the hash output length \cite{rfc}. The configuration here has \(k=256\) and \(hLen=32\), giving \(256-64-2=190\) bytes. Encryption and decryption both select the same nonempty label as a local test parameter. The label is public context.
+
+\section{Replay results}
+The verifier creates a fresh 2048-bit test key in a temporary directory. For each length \(0\), \(1\) and \(190\), it requires a ciphertext of length \(256\), an exact plaintext round trip and rejection when the decryption label is changed. It also attempts to encrypt a \(191\)-byte plaintext and requires rejection. The checks are repeated from the script with fresh randomness, so ciphertext bytes are not fixed.
+
+\begin{center}
+\begin{tabular}{lc}
+Condition & Observed\\\hline
+Round trip for lengths \(0,1,190\) & \(3/3\) accepted\\
+Correct ciphertext with an incorrect label & \(3/3\) rejected\\
+Plaintext length \(191\) & \(1/1\) rejected
+\end{tabular}
+\end{center}
+This is an implementation conformance check for the stated parameters. It uses local process exit status to count rejection. It does not measure secret-dependent timing or a deployed protocol's error handling. The temporary key is discarded after each replay.
+
+\paragraph{Acknowledgements.}
+We thank Kathleen Moriarty, Burt Kaliski, Jakob Jonsson and Andreas Rusch for the RSAES-OAEP specification of RFC~8017, Section~7.1, whose length limit and label rule are the two conditions checked here.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\vspace{-0.4\baselineskip}\begin{thebibliography}{9}\small
+\bibitem{rfc} K. Moriarty, B. Kaliski, J. Jonsson, and A. Rusch.
+\emph{PKCS \#1: RSA Cryptography Specifications Version 2.2}. RFC 8017, 2016, \S7.1. \url{https://www.rfc-editor.org/rfc/rfc8017.html}
+\end{thebibliography}
+\end{document}

@@ -1,26 +1,47 @@
 # No (15,6,3) covering with 30 blocks is invariant under a 15-cycle
 
-**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24733904](https://doi.org/10.5281/zenodo.24733904) · [Zenodo record](https://zenodo.org/records/24733904)
+[Version DOI: 10.5281/zenodo.24983123](https://doi.org/10.5281/zenodo.24983123) · [All versions: 10.5281/zenodo.24706312](https://doi.org/10.5281/zenodo.24706312) · [Zenodo record](https://zenodo.org/records/24983123) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** covering designs, cyclic coverings, point links, block intersections, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the (15, 6, 3) covering problem tabulated by Gordon, Kuperberg and Patashnik [1, Table I], no family of 30 six-element blocks covering all 455 triples on 15 points is invariant under a 15-cycle. Such a family would consist of two full translation orbits of blocks.
+For the (15,6,3) covering problem tabulated by Gordon, Kuperberg and Patashnik, no family of 30 six-element blocks covering all 455 triples on 15 points is invariant under a 15-cycle. Such a family would consist of two full translation orbits of blocks. The 2,002 blocks containing 0 give 335 distinct masks of the triple orbits they meet. Two accompanying Python programs confirm that none of the 56,280 mask pairs covers all 31 triple orbits. Schönheim's lower bound is 30, and Gordon, Kuperberg and Patashnik give the upper bound 31. Two explicit block lists confirm the upper bound and exhibit a 30-block family with point degree 12 that misses exactly two triples. Deane-Mayer reports the unrestricted value 31. The mask calculation settles the full 15-cycle case. The order-five and order-three actions require separate arguments.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-c1563-semiregular.pdf](Jung_2026_mathematica-c1563-semiregular.pdf) | 103,634 | `md5:bb2ae5df6c99cded39c42d4390b884ba` | [Zenodo](https://zenodo.org/records/24983123/files/Jung_2026_mathematica-c1563-semiregular.pdf?download=1) |
+| mathematica-c1563-semiregular-1.0.2.zip | 114,206 | `md5:8ee7a186bb0a0855b284d3052742da66` | [Zenodo](https://zenodo.org/records/24983123/files/mathematica-c1563-semiregular-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-c1563-semiregular.pdf](https://zenodo.org/records/24733904/files/Jung_2026_mathematica-c1563-semiregular.pdf?download=1) | 99816 | `588c13a9b6b0097b13bc70fb9732477551878a2048e365c3301c122a0c38163f` |
-| [mathematica-c1563-semiregular-1.0.1.zip](https://zenodo.org/records/24733904/files/mathematica-c1563-semiregular-1.0.1.zip?download=1) | 110575 | `e003fe85f03471b1ff89cc1de7f421329b5c495f72e8c39c943fa7d118890747` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24983123](https://doi.org/10.5281/zenodo.24983123) |
+| 1.0.1 | 2026-12-02 | [10.5281/zenodo.24733904](https://doi.org/10.5281/zenodo.24733904) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24706313](https://doi.org/10.5281/zenodo.24706313) |
+
+## Cite
+
+```bibtex
+@misc{jung24706312,
+  author = {Jung, Henry Chan},
+  title = {No (15,6,3) covering with 30 blocks is invariant under a 15-cycle},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24983123}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

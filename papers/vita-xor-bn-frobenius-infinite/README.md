@@ -1,27 +1,47 @@
 # Single-node control of directed five-regular XOR Boolean networks on 6 to 60 nodes
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-08 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24704928](https://doi.org/10.5281/zenodo.24704928) · [Zenodo record](https://zenodo.org/records/24704928)
+[Version DOI: 10.5281/zenodo.24976176](https://doi.org/10.5281/zenodo.24976176) · [All versions: 10.5281/zenodo.24704927](https://doi.org/10.5281/zenodo.24704927) · [Zenodo record](https://zenodo.org/records/24976176) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** XOR Boolean networks, single-node controllability, circulant matrices, Krylov rank, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the directed regular XOR Boolean networks defined by Fok, Wong, and Ching [1, Definition 3.5], every order from 6 through 60 admits a degree-five network controllable from one node. The 55 witnesses consist of 47 circulants and eight matrices specified by their rows.
+For the directed regular XOR Boolean networks defined by Fok, Wong, and Ching, every order from 6 through 60 admits a degree-five network controllable from one node. The 55 witnesses consist of 47 circulants and eight matrices specified by their rows. A further 75 explicit circulants cover each even degree k from 4 through 14 at every order n divisible by 4 with 2k≤ n≤64. Controllability follows from full Krylov rank over the binary field. A program checked the row and column weights and computed the ranks by exact binary elimination. Fok, Wong, and Ching construct degree-four networks at every order n>4 and ask about minimal controllability at degrees k≥5. At degree five, uniform constructions for odd orders and for orders congruent to 6 modulo 12 remain open. Uniform constructions at odd degrees k≥7 for all n≥ k+1 also remain open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_vita-xor-bn-frobenius-infinite.pdf](Jung_2026_vita-xor-bn-frobenius-infinite.pdf) | 102,169 | `md5:d39aabe49679948140631219e5cc9179` | [Zenodo](https://zenodo.org/records/24976176/files/Jung_2026_vita-xor-bn-frobenius-infinite.pdf?download=1) |
+| vita-xor-bn-frobenius-infinite-1.0.2.zip | 115,524 | `md5:d597202054ee6b7ff2bce45265091a21` | [Zenodo](https://zenodo.org/records/24976176/files/vita-xor-bn-frobenius-infinite-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_vita-xor-bn-frobenius-infinite.pdf](https://zenodo.org/records/24704928/files/Jung_2026_vita-xor-bn-frobenius-infinite.pdf?download=1) | 98561 | `a0804a84caf9f79df53587bb6f661e98145a6d40081369f5e6802b87169e28ee` |
-| [vita-xor-bn-frobenius-infinite-1.0.0.zip](https://zenodo.org/records/24704928/files/vita-xor-bn-frobenius-infinite-1.0.0.zip?download=1) | 112142 | `9c91e7f8074ebce5d11a51a3fb190f85751c08cd8c72849cbb04f3ccc65d327f` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SystemsBiology #BooleanNetworks
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-08 | [10.5281/zenodo.24976176](https://doi.org/10.5281/zenodo.24976176) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24934685](https://doi.org/10.5281/zenodo.24934685) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704928](https://doi.org/10.5281/zenodo.24704928) |
+
+## Cite
+
+```bibtex
+@misc{jung24704927,
+  author = {Jung, Henry Chan},
+  title = {Single-node control of directed five-regular XOR Boolean networks on 6 to 60 nodes},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24976176}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

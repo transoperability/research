@@ -1,26 +1,47 @@
 # Exactly 110 Shared Key States for Perfectly Private Equality on Ten Inputs
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-07 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24899485](https://doi.org/10.5281/zenodo.24899485) · [Zenodo record](https://zenodo.org/records/24899485)
+[Version DOI: 10.5281/zenodo.24987694](https://doi.org/10.5281/zenodo.24987694) · [All versions: 10.5281/zenodo.24899484](https://doi.org/10.5281/zenodo.24899484) · [Zenodo record](https://zenodo.org/records/24987694) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** private simultaneous messages, weighted orthogonal arrays, equality, shared-key support, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Perfectly correct and perfectly private equality on ten inputs needs exactly 110 shared key states in the simultaneous-message model. The key distribution and message alphabets are arbitrary.
+Perfectly correct and perfectly private equality on ten inputs needs exactly 110 shared key states in the simultaneous-message model. The key distribution and message alphabets are arbitrary. The upper bound uses affine permutations over the field of order 11. For the lower bound, an orthogonal projection forces an additional coordinate. The last residual mass gives a graph on 66 cells. A matrix identity identifies this as the line graph of the complete graph on 12 vertices, forcing every residual state to have unit weight.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_private-equality-keys-110.pdf](Jung_2026_private-equality-keys-110.pdf) | 91,564 | `md5:8a9bf2cb64e15cbcfb1bdccef8d46ca9` | [Zenodo](https://zenodo.org/records/24987694/files/Jung_2026_private-equality-keys-110.pdf?download=1) |
+| private-equality-keys-110-1.0.2.zip | 103,819 | `md5:b714a13c454dfe34f26a1726316644fd` | [Zenodo](https://zenodo.org/records/24987694/files/private-equality-keys-110-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_private-equality-keys-110.pdf](https://zenodo.org/records/24899485/files/Jung_2026_private-equality-keys-110.pdf?download=1) | 83999 | `f6c07d62cd44ec8fb96152249529f804d2166335c9020860152dc47c62f8928b` |
-| [private-equality-keys-110-1.0.0.zip](https://zenodo.org/records/24899485/files/private-equality-keys-110-1.0.0.zip?download=1) | 95432 | `d2b1bc28f039ffb402736c531e9d8800aae54a98e8b124acfb4be1e62b31f3e3` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24987694](https://doi.org/10.5281/zenodo.24987694) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984520](https://doi.org/10.5281/zenodo.24984520) |
+| 1.0.0 | 2026-12-07 | [10.5281/zenodo.24899485](https://doi.org/10.5281/zenodo.24899485) |
+
+## Cite
+
+```bibtex
+@misc{jung24899484,
+  author = {Jung, Henry Chan},
+  title = {Exactly 110 Shared Key States for Perfectly Private Equality on Ten Inputs},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24987694}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

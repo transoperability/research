@@ -1,9 +1,9 @@
 # Perpetual Points of Kopp's 6D Hyperchaotic System: Global Completeness for a ≥ 1/4 and Off-Axis Bifurcation Below a Threshold
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-23 · Preprint · 8 pages
+Version 1.0.1 · 2026-12-26 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25554940](https://doi.org/10.5281/zenodo.25554940) · [All versions: 10.5281/zenodo.25554939](https://doi.org/10.5281/zenodo.25554939) · [Zenodo record](https://zenodo.org/records/25554940)
+[Version DOI: 10.5281/zenodo.25652560](https://doi.org/10.5281/zenodo.25652560) · [All versions: 10.5281/zenodo.25554939](https://doi.org/10.5281/zenodo.25554939) · [Zenodo record](https://zenodo.org/records/25652560)
 
 **Keywords:** perpetual points, 6D hyperchaotic system, hidden attractors, sum of squares, interval arithmetic, saddle-node bifurcation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ In a recent study of a six-dimensional autonomous hyperchaotic system with hidde
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| kopp6d-perpetual-points-reproduction-1.0.0.zip | 150,731 | `b1bb76091e0bcb443ad1fa94f4372c6a863d667cb28a4c4bd7a31cafe92934f1` | [Zenodo](https://zenodo.org/records/25554940/files/kopp6d-perpetual-points-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_kopp6d-perpetual-points.pdf](Jung_2026_kopp6d-perpetual-points.pdf) | 133,557 | `eb23343a5ad8edcd993a94bfd803b8042d0499036ca12f656e7954c66432c6ba` | [Zenodo](https://zenodo.org/records/25554940/files/Jung_2026_kopp6d-perpetual-points.pdf?download=1) |
+| kopp6d-perpetual-points-reproduction-1.0.1.zip | 157,932 | `35b87008ec7e05f4a0f97413ce6b528224bef1167db70671f13f55715a7fba5b` | [Zenodo](https://zenodo.org/records/25652560/files/kopp6d-perpetual-points-reproduction-1.0.1.zip?download=1) |
+| [Jung_2026_kopp6d-perpetual-points.pdf](Jung_2026_kopp6d-perpetual-points.pdf) | 138,658 | `4f9332d14797b14223502b646632563f2a0fd5f14dfe8d7bc75170bf9c2d6771` | [Zenodo](https://zenodo.org/records/25652560/files/Jung_2026_kopp6d-perpetual-points.pdf?download=1) |
 
 ## Reproduction
 
@@ -33,6 +33,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.1 | 2026-12-26 | [10.5281/zenodo.25652560](https://doi.org/10.5281/zenodo.25652560) |
 | 1.0.0 | 2026-12-23 | [10.5281/zenodo.25554940](https://doi.org/10.5281/zenodo.25554940) |
 
 ## Cite
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Perpetual Points of Kopp's 6D Hyperchaotic System: Global Completeness for a ≥ 1/4 and Off-Axis Bifurcation Below a Threshold},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25554940}
+  doi = {10.5281/zenodo.25652560}
 }
 ```
 

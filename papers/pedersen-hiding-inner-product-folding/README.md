@@ -1,26 +1,46 @@
 # Pedersen Hiding and Binary Inner-Product Folding
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24869453](https://doi.org/10.5281/zenodo.24869453) · [Zenodo record](https://zenodo.org/records/24869453)
+[Version DOI: 10.5281/zenodo.24984210](https://doi.org/10.5281/zenodo.24984210) · [All versions: 10.5281/zenodo.24869448](https://doi.org/10.5281/zenodo.24869448) · [Zenodo record](https://zenodo.org/records/24984210) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Pedersen commitment, inner-product argument, perfect hiding, finite fields, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We prove the hiding distribution of the Pedersen map with uniform blinding and replay every message and blind in an order-83 example. We also derive the binary inner-product folding identity and check 72 toy folding steps.
+We prove the hiding distribution of the Pedersen map with uniform blinding and replay every message and blind in an order-83 example. We also derive the binary inner-product folding identity and check 72 toy folding steps. An eight-coordinate demonstration reduces to one coordinate in three steps.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_pedersen-hiding-inner-product-folding.pdf](Jung_2026_pedersen-hiding-inner-product-folding.pdf) | 47,889 | `md5:c7b4e5e6bbd4ea57cefa462d9df0f3c1` | [Zenodo](https://zenodo.org/records/24984210/files/Jung_2026_pedersen-hiding-inner-product-folding.pdf?download=1) |
+| pedersen-hiding-inner-product-folding-1.0.1.zip | 51,706 | `md5:6eeed227b51523f9164838845338fa67` | [Zenodo](https://zenodo.org/records/24984210/files/pedersen-hiding-inner-product-folding-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_pedersen-hiding-inner-product-folding.pdf](https://zenodo.org/records/24869453/files/Jung_2026_pedersen-hiding-inner-product-folding.pdf?download=1) | 46266 | `dfd6c6fc7454b0aec25834401897231e707a6e679a45fa351ba3c27816f331ba` |
-| [pedersen-hiding-inner-product-folding-1.0.0.zip](https://zenodo.org/records/24869453/files/pedersen-hiding-inner-product-folding-1.0.0.zip?download=1) | 50380 | `48e26fd7ad9471dac6cefd663cb0c190fd67eb9358cc38b7ec50b75482a48fd7` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984210](https://doi.org/10.5281/zenodo.24984210) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24869453](https://doi.org/10.5281/zenodo.24869453) |
+
+## Cite
+
+```bibtex
+@misc{jung24869448,
+  author = {Jung, Henry Chan},
+  title = {Pedersen Hiding and Binary Inner-Product Folding},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984210}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

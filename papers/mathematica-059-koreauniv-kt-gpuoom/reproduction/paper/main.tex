@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Linear--Quadratic Activation Memory Crossover and Resolution Sensitivity in a Formal Multimodal Transformer Model}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Linear–Quadratic Activation Memory Crossover and Resolution Sensitivity in a Formal Multimodal Transformer Model},pdfkeywords={Transformer memory, Image tokens, Scaling laws, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079293}{\nolinkurl{doi:10.5281/zenodo.25079293}}\end{center}
+
+\begin{abstract}
+In their workshop paper on peak GPU memory prediction for multimodal training, Jeong et al.\ (\texttt{arXiv:2512.07853v1}, 2025) observe that prior memory predictors target unimodal architectures and fail to generalize to heterogeneous multimodal models; they introduce a layer-wise factorized framework that decomposes peak memory into parameters, optimizer states, gradients, and activations, achieving roughly $8.7\%$ average MAPE on LLaVA-1.5 (7B). Motivated by the activation component of that decomposition, we formulate a stylized linear--quadratic memory model $M_{\mathrm{total}}(L) = M_0 + c_1 L + c_2 L^2$ for materialized full self-attention and analyze the structural crossover between linear per-token activations ($c_1 L$) and quadratic attention activations ($c_2 L^2$). We derive the exact crossover length $L^* = c_1/c_2$, the attention share $\sigma(L) = L/(L^* + L)$, quartic attention amplification under two-dimensional image resolution scaling ($P(r) = r^2 P_0$), exact underprediction formulas for unimodal linear extrapolators, and closed-form capacity and parameter sensitivities. All results are properties of the formal model; no physical accelerator measurements or empirical out-of-memory (OoM) performance claims are made, and the general proofs are kept distinct from the accompanying finite rational-arithmetic check.
+\end{abstract}
+
+\section{Published Lineage and Exact Boundary of Study}
+
+Jeong, Kang, Go, Shin, Lee, Yoon, Yang, and Yoo~\cite{jeong2025gpu} address peak GPU memory estimation for training multimodal models used in agentic AI systems. Noting that ``previous studies focus only on unimodal architectures and fail to generalize to multimodal models,'' they construct a layer-wise factorized predictor of the form
+\[
+    M_{\mathrm{peak}} = \sum_{\mathrm{module}} \sum_{\mathrm{layer}} \bigl(M_{\mathrm{param}} + M_{\mathrm{opt}} + M_{\mathrm{grad}} + M_{\mathrm{act}}\bigr),
+\]
+where $M_{\mathrm{act}}$ accounts for the activations of all modalities whose parameters are updated during training, and report approximately $8.7\%$ average mean absolute percentage error (MAPE) in evaluations on LLaVA-1.5 (7B)~\cite{jeong2025gpu}.
+
+The present note does not perform hardware profiling, measure accelerator memory, or make empirical OoM claims. Instead, we isolate a specific analytical boundary inside the activation term $M_{\mathrm{act}}$: \emph{under a formal two-term activation model combining linear per-token storage ($c_1 L$) with materialized quadratic self-attention storage ($c_2 L^2$), where does quadratic attention overtake linear activations, how rapidly does attention storage amplify when two-dimensional image patch tokens are appended and scaled in resolution, and by how much does a unimodal linear extrapolator underpredict activation memory?}
+
+\subsection*{A Leading Concrete Example}
+
+Consider a formal activation model with crossover length $L^* = c_1/c_2 = 4096$, a unimodal text sequence of length $T = 512$, and two multimodal configurations adding vision patch tokens from a $24 \times 24$ grid ($P_1 = 576$, total length $L_1 = 512 + 576 = 1088$) and a $2\times$ higher-resolution $48 \times 48$ grid ($P_2 = 4 P_1 = 2304$, total length $L_2 = 512 + 2304 = 2816$):
+\begin{itemize}
+    \item \textbf{Unimodal text regime ($L = 512$).} The attention share of sequence-dependent activation memory is
+    \[
+        \sigma(512) = \frac{512}{4096 + 512} = \frac{512}{4608} = \frac{1}{9} \approx 11.11\%,
+    \]
+    so linear activations account for $8/9$ of $M_{\mathrm{act}}$ and a linear approximation appears locally accurate.
+    \item \textbf{Baseline multimodal regime ($L_1 = 1088$).} Appending $576$ patch tokens raises the attention share to $\sigma(1088) = 1088/(4096 + 1088) = 17/81 \approx 20.99\%$.
+    \item \textbf{$2\times$-resolution multimodal regime ($L_2 = 2816$).} Doubling spatial resolution quadruples patch count ($P_2 = 2304$), lifting the attention share to
+    \[
+        \sigma(2816) = \frac{2816}{4096 + 2816} = \frac{2816}{6912} = \frac{11}{27} \approx 40.74\%.
+    \]
+    Meanwhile, absolute attention activation memory jumps relative to the baseline multimodal setting by
+    \[
+        \left(\frac{L_2}{L_1}\right)^2 = \left(\frac{2816}{1088}\right)^2 = \left(\frac{44}{17}\right)^2 = \frac{1936}{289} \approx 6.6990\times,
+    \]
+    while the pure patch-to-patch attention block grows by $(P_2/P_1)^2 = 4^2 = 16\times$ (and total attention grows by $(2816/512)^2 = 121/4 = 30.25\times$ relative to unimodal text).
+\end{itemize}
+The sections below prove these scaling laws, crossover thresholds, and linear-extrapolation error bounds in general.
+
+\section{Formal Memory Model and Assumptions}
+
+\begin{definition}[Linear--quadratic activation memory model]
+Let $L = T + P > 0$ denote the effective token sequence length processed by a multimodal Transformer backbone, composed of $T \ge 0$ text tokens and $P \ge 0$ vision patch tokens. We define the formal training memory function
+\begin{equation}
+\label{eq:model}
+    M_{\mathrm{total}}(L) := M_0 + M_{\mathrm{act}}(L), \qquad
+    M_{\mathrm{act}}(L) := c_1 L + c_2 L^2,
+\end{equation}
+where:
+\begin{itemize}
+    \item $M_0 \ge 0$ is the sequence-length-independent baseline memory (aggregating parameters $M_{\mathrm{param}}$, optimizer states $M_{\mathrm{opt}}$, gradients $M_{\mathrm{grad}}$, and static allocator overhead);
+    \item $c_1 > 0$ is the aggregate linear per-token activation coefficient (representing hidden states, projections, normalizations, and feed-forward intermediates);
+    \item $c_2 > 0$ is the aggregate quadratic attention activation coefficient (representing materialized full attention logit/probability tensors across layers, heads, and micro-batch size).
+\end{itemize}
+\end{definition}
+
+Three explicit modeling assumptions define the boundary of~\eqref{eq:model}:
+\begin{enumerate}
+    \item \textbf{Materialized full attention.} The term $c_2 L^2$ assumes dense $O(L^2)$ attention-matrix storage during backpropagation. Memory-saving kernels such as IO-aware tiled attention, sliding-window attention, or activation checkpointing alter or eliminate $c_2$ and lie outside~\eqref{eq:model}.
+    \item \textbf{Constant coefficients across modality tokens.} Once vision patches are projected into the shared backbone embedding space, each text token and patch token is assumed to incur identical backbone activation costs $c_1$ and $c_2$; separate vision-encoder activations are either absorbed into $M_0$ or modeled separately.
+    \item \textbf{Formal accounting without hardware effects.} Allocator fragmentation, communication buffers, and kernel workspace spikes on physical accelerators are excluded; all thresholds below are exact properties of~\eqref{eq:model}.
+\end{enumerate}
+
+\section{Crossover Threshold and Resolution Amplification}
+
+\begin{theorem}[Linear--quadratic crossover and attention share]
+\label{thm:crossover}
+Under the formal model~\eqref{eq:model} with $c_1, c_2 > 0$, define the crossover length
+\begin{equation}
+\label{eq:lstar}
+    L^* := \frac{c_1}{c_2} > 0
+\end{equation}
+and the attention share of sequence-dependent activation memory
+\begin{equation}
+\label{eq:share}
+    \sigma(L) := \frac{c_2 L^2}{c_1 L + c_2 L^2} = \frac{L}{L^* + L} \qquad (L > 0).
+\end{equation}
+Then:
+\begin{enumerate}
+    \item Quadratic attention memory equals linear activation memory ($c_2 L^2 = c_1 L$) if and only if $L = L^*$, with linear dominance ($\sigma(L) < 1/2$) for $0 < L < L^*$ and quadratic dominance ($\sigma(L) > 1/2$) for $L > L^*$.
+    \item The function $\sigma : (0,\infty) \to (0,1)$ is strictly increasing and strictly concave, with
+    \[
+        \sigma'(L) = \frac{L^*}{(L^* + L)^2} > 0, \qquad
+        \sigma''(L) = -\frac{2 L^*}{(L^* + L)^3} < 0,
+    \]
+    and satisfies $\lim_{L \to 0^+} \sigma(L) = 0$, $\sigma(L^*) = 1/2$, and $\lim_{L \to \infty} \sigma(L) = 1$.
+    \item For any target attention share $\tau \in (0,1)$,
+    \[
+        \sigma(L) \ge \tau \iff L \ge \frac{\tau}{1 - \tau}\,L^*.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Dividing numerator and denominator of $c_2 L^2 / (c_1 L + c_2 L^2)$ by $c_2 L > 0$ yields $\sigma(L) = L / (L^* + L)$. Since $c_2 L^2 \ge c_1 L \iff L \ge c_1/c_2 = L^*$, part~(1) follows immediately. Differentiating $\sigma(L) = 1 - L^*/(L^* + L)$ twice gives $\sigma'(L) = L^*/(L^* + L)^2 > 0$ and $\sigma''(L) = -2L^*/(L^* + L)^3 < 0$, establishing strict monotonicity, strict concavity, and the stated limits. Finally, $L/(L^* + L) \ge \tau \iff (1 - \tau)L \ge \tau L^* \iff L \ge \frac{\tau}{1 - \tau} L^*$.
+\end{proof}
+
+\begin{theorem}[Two-dimensional resolution scaling and quartic amplification]
+\label{thm:resolution}
+Suppose a multimodal input combines $T > 0$ text tokens with an image whose spatial height and width are scaled by a factor $r > 0$ at fixed patch size, producing $P(r) = r^2 P_0$ patch tokens from a baseline patch count $P_0 > 0$. Let $L(r) := T + r^2 P_0$ and $M_{\mathrm{attn}}(r) := c_2 L(r)^2$. Then:
+\begin{enumerate}
+    \item Attention activation memory expands as a quartic polynomial in resolution $r$:
+    \[
+        M_{\mathrm{attn}}(r) = c_2\bigl(T^2 + 2 T P_0 r^2 + P_0^2 r^4\bigr).
+    \]
+    \item Relative to the baseline $r = 1$, scaling resolution to $r > 1$ amplifies pure patch-to-patch attention ($c_2 P(r)^2$) by exactly $r^4$ and total attention by
+    \begin{equation}
+    \label{eq:attn-jump}
+        \rho_{\mathrm{attn}}(r) := \frac{M_{\mathrm{attn}}(r)}{M_{\mathrm{attn}}(1)} = \left(\frac{T + r^2 P_0}{T + P_0}\right)^2,
+    \end{equation}
+    which satisfies $1 < \rho_{\mathrm{attn}}(r) < r^4$ for all $T > 0$ and $r > 1$, and increases monotonically to $r^4$ as $T/P_0 \to 0$.
+    \item Whenever $T < L^*$, quadratic attention overtakes linear activations ($\sigma(L(r)) > 1/2$) if and only if the resolution multiplier exceeds
+    \begin{equation}
+    \label{eq:rstar}
+        r^* := \sqrt{\frac{L^* - T}{P_0}}.
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $c_2(T + r^2 P_0)^2$ gives (1). For (2), $(P(r)/P(1))^2 = (r^2 P_0 / P_0)^2 = r^4$, and dividing $M_{\mathrm{attn}}(r)$ by $M_{\mathrm{attn}}(1)$ gives~\eqref{eq:attn-jump}. Since $r > 1$ and $T, P_0 > 0$, we have
+\[
+    1 < \frac{T + r^2 P_0}{T + P_0} = \frac{T/P_0 + r^2}{T/P_0 + 1} < r^2,
+\]
+and squaring gives $1 < \rho_{\mathrm{attn}}(r) < r^4$, with limit $r^4$ as $T/P_0 \to 0$. For (3), by Theorem~\ref{thm:crossover}(1), $\sigma(L(r)) > 1/2 \iff T + r^2 P_0 > L^* \iff r > \sqrt{(L^* - T)/P_0} = r^*$.
+\end{proof}
+
+In the leading example ($L^* = 4096$, $T = 512$, $P_0 = 576$), Theorem~\ref{thm:resolution}(3) yields $r^* = \sqrt{(4096 - 512)/576} = \sqrt{56/9} = \frac{2\sqrt{14}}{3} \approx 2.4944$: scaling linear image resolution by roughly $2.5\times$ pushes total sequence length across $L^* = 4096$.
+
+\section{Linear Extrapolation Bias and Model Sensitivity}
+
+When a memory predictor is calibrated solely on short unimodal text sequences of length $T \ll L^*$, the quadratic term $c_2 T^2$ is a small fraction of $M_{\mathrm{act}}(T)$, making linear extrapolation tempting. The next proposition quantifies the resulting systematic underprediction and the sensitivity of the modeled capacity boundary.
+
+\begin{proposition}[Linear underprediction, capacity bound, and parameter elasticities]
+\label{prop:sensitivity}
+Under~\eqref{eq:model} with $c_1, c_2 > 0$ and $L^* = c_1/c_2$, fix a unimodal calibration length $T > 0$ and consider extrapolation to a multimodal length $L = T + P$ with $P > 0$.
+\begin{enumerate}
+    \item \textbf{Secant linear predictor.} Define $\widehat{M}_{\mathrm{sec}}(L) := \frac{M_{\mathrm{act}}(T)}{T}\,L = (c_1 + c_2 T)L$. Then
+    \begin{equation}
+    \label{eq:secant}
+        \frac{M_{\mathrm{act}}(T + P)}{\widehat{M}_{\mathrm{sec}}(T + P)} = \frac{L^* + T + P}{L^* + T} = 1 + \frac{P}{L^* + T} > 1,
+    \end{equation}
+    so the relative underprediction fraction is $1 - \widehat{M}_{\mathrm{sec}}(L)/M_{\mathrm{act}}(L) = P/(L^* + T + P)$.
+    \item \textbf{Tangent linear predictor.} Define $\widehat{M}_{\mathrm{tan}}(L) := M_{\mathrm{act}}(T) + M_{\mathrm{act}}'(T)(L - T)$. Then the absolute underprediction error is
+    \begin{equation}
+    \label{eq:tangent}
+        M_{\mathrm{act}}(T + P) - \widehat{M}_{\mathrm{tan}}(T + P) = c_2 P^2,
+    \end{equation}
+    which depends only on $c_2$ and $P$ (growing as $c_2 P_0^2 r^4$ under $2\mathrm{D}$ resolution scaling).
+    \item \textbf{Modeled capacity ceiling.} For a fixed memory budget $M_{\mathrm{cap}} > M_0$ with activation headroom $\Delta M := M_{\mathrm{cap}} - M_0 > 0$, the exact maximum feasible sequence length under~\eqref{eq:model} is
+    \begin{equation}
+    \label{eq:lmax}
+        L_{\max} = \frac{-L^* + \sqrt{(L^*)^2 + 4\,\Delta M / c_2}}{2}.
+    \end{equation}
+    Whenever $L_{\max} > T$, the secant linear predictor overestimates feasible length: $L_{\max}^{\mathrm{sec}} := \Delta M / (c_1 + c_2 T) > L_{\max}$.
+    \item \textbf{Elasticities.} The crossover length satisfies $\frac{\partial \ln L^*}{\partial \ln c_1} = 1$ and $\frac{\partial \ln L^*}{\partial \ln c_2} = -1$, and the attention share satisfies
+    \[
+        \frac{\partial \ln \sigma(L)}{\partial \ln L^*} = -\bigl(1 - \sigma(L)\bigr) = -\frac{L^*}{L^* + L}.
+    \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), factoring $c_2(T + P)$ from both $M_{\mathrm{act}}(T + P) = c_2(T + P)(L^* + T + P)$ and $\widehat{M}_{\mathrm{sec}}(T + P) = c_2(T + P)(L^* + T)$ yields~\eqref{eq:secant}, and subtracting its reciprocal from $1$ gives $P/(L^* + T + P)$.
+
+For (2), since $M_{\mathrm{act}}$ is a quadratic polynomial with $M_{\mathrm{act}}''(L) \equiv 2 c_2$, Taylor's theorem is exact at second order: $M_{\mathrm{act}}(T + P) - \widehat{M}_{\mathrm{tan}}(T + P) = \frac{1}{2}(2 c_2) P^2 = c_2 P^2$.
+
+For (3), solving $c_2 L^2 + c_1 L - \Delta M = 0$ for $L > 0$ and substituting $c_1/c_2 = L^*$ gives~\eqref{eq:lmax}. Because $L_{\max} > T$, part~(1) implies $\Delta M = M_{\mathrm{act}}(L_{\max}) > \widehat{M}_{\mathrm{sec}}(L_{\max}) = (c_1 + c_2 T)L_{\max}$, so $L_{\max}^{\mathrm{sec}} = \Delta M / (c_1 + c_2 T) > L_{\max}$.
+
+For (4), $\ln L^* = \ln c_1 - \ln c_2$ gives the first two elasticities, and $\ln \sigma(L) = \ln L - \ln(L^* + L)$ yields $\frac{\partial \ln \sigma}{\partial \ln L^*} = L^* \cdot \frac{-1}{L^* + L} = -(1 - \sigma(L))$.
+\end{proof}
+
+Table~\ref{tab:extrap} evaluates Proposition~\ref{prop:sensitivity}(1)--(2) across the leading example ($L^* = 4096$, $T = 512$). Even at $L_2 = 2816$—still strictly below the crossover length $L^* = 4096$—the secant linear predictor calibrated on unimodal text misses one-third ($33.33\%$) of sequence-dependent activation memory, and at $L = L^* = 4096$ it misses $7/16 = 43.75\%$.
+
+\begin{table}[ht]
+\centering
+\caption{Model quantities at $L^* = 4096$ with unimodal baseline $T = 512$, showing attention share $\sigma(L)$, secant underprediction ratio $M_{\mathrm{act}}/\widehat{M}_{\mathrm{sec}}$, and relative activation memory missed by secant linear extrapolation.}
+\label{tab:extrap}
+\small
+\begin{tabular}{lrrrrr}
+\hline
+Regime & $P$ & $L = T + P$ & $\sigma(L)$ & $M_{\mathrm{act}}/\widehat{M}_{\mathrm{sec}}$ & Rel.\ underpred. \\
+\hline
+Unimodal text & $0$ & $512$ & $1/9 \approx 0.1111$ & $1$ & $0$ \\
+Multimodal $1\times$ ($24\times 24$) & $576$ & $1088$ & $17/81 \approx 0.2099$ & $9/8 = 1.1250$ & $1/9 \approx 11.11\%$ \\
+Multimodal $2\times$ ($48\times 48$) & $2304$ & $2816$ & $11/27 \approx 0.4074$ & $3/2 = 1.5000$ & $1/3 \approx 33.33\%$ \\
+Crossover point & $3584$ & $4096$ & $1/2 = 0.5000$ & $16/9 \approx 1.7778$ & $7/16 = 43.75\%$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Relation to Historical Machine Replay and Scope Boundaries}
+
+The accompanying exact replay uses $L^*=4096$, $T=512$, $P_1=576$, and $P_2=2304$.
+It checks the five reported rational quantities and three negative controls. In particular,
+\[
+\sigma(512)=1/9,\qquad \sigma(2816)=11/27,\qquad \rho_{\mathrm{attn}}(2)=1936/289.
+\]
+For the patch-only term the jump is $(P_2/P_1)^2=16$. Theorems~\ref{thm:crossover}--\ref{thm:resolution} and Proposition~\ref{prop:sensitivity} establish the general claims for $c_1,c_2>0$ and $T,P\ge0$.
+
+In interpreting these results, the boundary between formal analysis and empirical systems evaluation must remain strict:
+\begin{itemize}
+    \item The crossover length $L^* = c_1/c_2$ is a model parameter determined by architectural constants and attention implementation; $L^* = 4096$ is an illustrative benchmark, not a universal hardware constant.
+    \item Equation~\eqref{eq:model} does not claim actual GPU memory footprints or OoM occurrences on specific accelerators, which depend on FlashAttention tiling, activation recomputation, tensor/pipeline parallelism, and allocator behavior.
+\end{itemize}
+
+\paragraph{Acknowledgements.} Jeong and colleagues' layer-wise treatment of multimodal training memory motivated the question of when linear and quadratic activation terms exchange dominance~\cite{jeong2025gpu}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{jeong2025gpu}
+J.~Jeong, M.~Kang, Y.~Go, C.~Shin, H.~Lee, J.~Yoon, G.~Yang, and C.~Yoo,
+\emph{GPU Memory Prediction for Multimodal Model Training},
+1st Workshop on Systems for Agentic AI (SAA '25), co-located with SOSP 2025, Seoul, Korea;
+arXiv:2512.07853v1 [cs.LG], November 26, 2025,
+\url{https://arxiv.org/abs/2512.07853v1}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,26 +1,44 @@
 # Fixed-mean densities and two-stage adaptive allocation
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24960220](https://doi.org/10.5281/zenodo.24960220) · [Zenodo record](https://zenodo.org/records/24960220)
+[Version DOI: 10.5281/zenodo.24960220](https://doi.org/10.5281/zenodo.24960220) · [All versions: 10.5281/zenodo.24960219](https://doi.org/10.5281/zenodo.24960219) · [Zenodo record](https://zenodo.org/records/24960220) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** adaptive sampling, fixed-mean densities, rational bounds, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Plaskota and Samoraj’s work on adaptive interpolation provides a∫subdivision comparison for the 1√ densities pt (x) = (1+t)/(1+tx)2 on [0, 1] and the candidate constant 41 ( 0 pt (x) dx)2 [1]. At mean 1/2 the density is uniform and the constant is 1/4.
+Plaskota and Samoraj's work on adaptive interpolation provides a subdivision comparison for the densities p_t(x)=(1+t)/(1+tx)^2 on [0,1] and the candidate constant ¼(_0^1√(p_t(x)) dx)^2. At mean 1/2 the density is uniform and the constant is 1/4. For means 1/9, 1/5, 1/4, and 1/3, a positive logarithm series gives rational endpoint tests for the parameter and the constant. We verify these enclosures by an independent range-reduced logarithm calculation. Cell mass alone cannot give the proposed quadratic local radius over arbitrary stop-loss laws, as shown by a pair of matching laws on any equal refinement grid.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_fixed-mean-stop-loss-allocation.pdf](Jung_2026_fixed-mean-stop-loss-allocation.pdf) | 80,330 | `md5:da097b44bfdb6a68f87bd59fd950f3a7` | [Zenodo](https://zenodo.org/records/24960220/files/Jung_2026_fixed-mean-stop-loss-allocation.pdf?download=1) |
+| fixed-mean-stop-loss-allocation-1.0.0.zip | 86,498 | `md5:b82e28a62d8d94a0ee98d48de4a169fa` | [Zenodo](https://zenodo.org/records/24960220/files/fixed-mean-stop-loss-allocation-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_fixed-mean-stop-loss-allocation.pdf](https://zenodo.org/records/24960220/files/Jung_2026_fixed-mean-stop-loss-allocation.pdf?download=1) | 80330 | `58881ed3d2819b69f3c19949f10326c6842e40fec09ed337bb76fc31b351be29` |
-| [fixed-mean-stop-loss-allocation-1.0.0.zip](https://zenodo.org/records/24960220/files/fixed-mean-stop-loss-allocation-1.0.0.zip?download=1) | 86498 | `2c29023976c3d9e9b5243cc506712b5a90d2b05a4e4794cce93c8d3ffaca7731` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24960220](https://doi.org/10.5281/zenodo.24960220) |
+
+## Cite
+
+```bibtex
+@misc{jung24960219,
+  author = {Jung, Henry Chan},
+  title = {Fixed-mean densities and two-stage adaptive allocation},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24960220}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

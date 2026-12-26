@@ -1,26 +1,46 @@
 # Three-lie pathological liar games through sixteen questions and opening bounds through thirty-five
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24734680](https://doi.org/10.5281/zenodo.24734680) · [Zenodo record](https://zenodo.org/records/24734680)
+[Version DOI: 10.5281/zenodo.24980894](https://doi.org/10.5281/zenodo.24980894) · [All versions: 10.5281/zenodo.24734679](https://doi.org/10.5281/zenodo.24734679) · [Zenodo record](https://zenodo.org/records/24980894) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** pathological liar game, three lies, Berlekamp weight, fictitious play, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the Rényi–Ulam pathological liar game studied by Ellis, Ponomarenko and Yan [1, Theorems 3, 9 and 14 and Table 1], we determine the least winning populations with three lies for one through sixteen questions, ending at 96, and the least populations meeting the three-question weight requirement for seventeen through thirty-five questions, ending at 4,788,148. The latter thresholds are lower bounds for the full game.
+For the Rényi–Ulam pathological liar game studied by Ellis, Ponomarenko and Yan, we determine the least winning populations with three lies for one through sixteen questions, ending at 96, and the least populations meeting the three-question weight requirement for seventeen through thirty-five questions, ending at 4,788,148. The latter thresholds are lower bounds for the full game. A recursion minimizes the number of elements with no lies left, and a depth-three search tests the weights after the opening questions. A standalone Python program checks both tables and verifies that 1,209 ten-round positions are winning at exact sphere weight. Ellis, Ponomarenko and Yan determined the one- and two-lie thresholds and bounded the additive excess over the sphere bound for each fixed lie allowance. A uniform winning continuation from the three-question threshold remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-f3-star-q.pdf](Jung_2026_mathematica-f3-star-q.pdf) | 117,727 | `md5:d11d147943cfa01d7145f3b482f44a35` | [Zenodo](https://zenodo.org/records/24980894/files/Jung_2026_mathematica-f3-star-q.pdf?download=1) |
+| mathematica-f3-star-q-1.0.1.zip | 143,004 | `md5:e1fbb1009b93fa03565825ce88896f94` | [Zenodo](https://zenodo.org/records/24980894/files/mathematica-f3-star-q-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-f3-star-q.pdf](https://zenodo.org/records/24734680/files/Jung_2026_mathematica-f3-star-q.pdf?download=1) | 115373 | `d1b38c034df2c21511dde63f5163b2dac540ee32cfdb0b05c9197977583129e1` |
-| [mathematica-f3-star-q-1.0.0.zip](https://zenodo.org/records/24734680/files/mathematica-f3-star-q-1.0.0.zip?download=1) | 140909 | `930115f19fef8448bba168c08c0e86ede60f2ac9818f9fb6dac45517f8720326` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980894](https://doi.org/10.5281/zenodo.24980894) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24734680](https://doi.org/10.5281/zenodo.24734680) |
+
+## Cite
+
+```bibtex
+@misc{jung24734679,
+  author = {Jung, Henry Chan},
+  title = {Three-lie pathological liar games through sixteen questions and opening bounds through thirty-five},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980894}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

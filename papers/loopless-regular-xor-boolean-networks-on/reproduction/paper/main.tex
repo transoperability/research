@@ -1,0 +1,321 @@
+\documentclass[11pt]{article}
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\def\UrlBreaks{\do\/\do\_\do-\do.}
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\hypersetup{pdftitle={Loopless regular XOR Boolean networks on 4t nodes and their minimal number of control nodes},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Boolean networks, XOR networks, minimal controllability, regular graphs, circulant matrices, Krylov subspace, finite fields, B2AGI, Transoperability}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{statement}{Statement}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\umin}{u_{\min}}
+
+\title{Loopless regular XOR Boolean networks on $4t$ nodes and their minimal number of control nodes}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0 $\cdot$ 9 December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24991507}{\nolinkurl{doi:10.5281/zenodo.24991507}}\end{center}
+
+\begin{abstract}
+Fok, Wong and Ching (arXiv:2611.08101) built XOR Boolean networks with $k$-regular dependency graphs that are controllable from one node for $k=3$, $k=4$ and $k=n-1$, and named $k\ge 5$ as a direction for further work; each of their networks has a self-loop at every node. We treat the loopless case on $n=4t$ nodes. For every $t\ge 1$ and every degree $1\le k\le 4t-2$ we give an explicit loopless $k$-regular circulant $A$ in which the cyclic shift is a polynomial in $A$ over $\F$, so that one control node suffices; at $k=4t-1$ the only loopless network is the complete graph, and a dimension count shows that it needs $4t-1$ control nodes. Both arguments are short computations with circulant matrices and are given in full. A standard-library Python program builds all $288$ circulants with $n\le 48$, computes their Krylov rank and solves for the shift polynomial, so one-node control at these orders also rests on explicit, checked networks; for the complete graph with $n\le 24$ it confirms that a single node reaches only a plane. Orders not divisible by four remain open for general $k$.
+\end{abstract}
+
+\section{Introduction}
+
+A Boolean network updates $n$ binary states in lockstep, each node computing a fixed function of the states it reads. When every function is an exclusive-or, the network is a linear map $x\mapsto Ax$ over $\F$, and the question of how many nodes an outside controller must drive becomes a question about $A$. The answer is governed by the rank criterion of Kalman, Ho and Narendra~\cite{KHN}, which holds over any field: a set of driven nodes controls the network exactly when the vectors $A^r e_i$, over the driven nodes $i$ and all $r\ge 0$, span $\F^n$. Fok, Sun, Akutsu and Ching~\cite{FSAC} apply this rank criterion to XOR networks, and Fok, Wong and Ching~\cite[Theorem~3.3, Eq.~(10)]{FWC} state it for networks whose dependency graph is $k$-regular and ask for the best case: over all such networks on $n$ nodes, what is the least number of control nodes?
+
+Their answers are explicit matrices. For odd $n\ge 3$ the matrix $J+P$ (all-ones plus the cyclic shift) is $(n-1)$-regular and controllable from one node \cite[Theorem~3.12]{FWC}. For $n>3$ with $\gcd(3,n)=1$ the matrix $(I_n+P+P^{-1})S$, where $S$ swaps $e_1$ and $e_2$, is $3$-regular and controllable from one node \cite[Theorem~3.13, Corollary~3.14]{FWC}. For $k=4$ and $n=2r\equiv 0\pmod 4$ the circulant $I+P+P^2+P^{r+2}$ is controllable from one node \cite[Theorem~3.15, Corollary~3.16, Eq.~(32)]{FWC}. In their Conclusions they write that for $k\ge 5$ further research can be conducted on the minimal controllability of XOR networks with $k$-regular dependency graphs.
+
+All three constructions use the freedom of \cite[Definition~2.2]{FWC}, which allows each node one self-loop, and every diagonal entry of their matrices is $1$. The contrast with the loopless case is sharpest at the top degree. On four nodes with every node reading the three others and no loops, the only network is the complete graph $K_4$; driving one node $i$ reaches only $e_i$ and $Ae_i=e_i+\mathbf 1$, a plane in $\F^4$, so one control node is far from enough. This leaves a natural question: if no node may read itself, which degrees still admit a network controllable from a single node?
+
+On orders divisible by four the answer is every degree except the last. For $n=4t$ and $1\le k\le 4t-2$ we write down a loopless circulant of degree $k$ controllable from any single node, and at $k=4t-1$ the complete graph needs $4t-1$ control nodes. The constructions rest on one observation. Write $P$ for the cyclic shift and $R=P^2$. Two even shifts half a period apart, $R^j+R^{t+j}$, square to zero over $\F$, because $R^{2t}=I$. Adding such pairs to $P$ raises the degree by two each time while leaving $A^2$ unchanged, and this keeps $P$ recoverable from $A$.
+
+Section~\ref{sec:setting} fixes the model, Section~\ref{sec:pairs} gives the construction with its proof and the orders $8$ and $12$ in full, Section~\ref{sec:complete} treats the top degree, Section~\ref{sec:finite} states what a program checks for $n\le 48$, and Section~\ref{sec:map} lists which part of the result rests on which argument. Appendix~\ref{app:record} gives the commands and their expected output.
+
+Our earlier notes treat loopless degree six at $n\equiv 2\pmod 4$, $n\ge 10$ \cite{J1}, and circulants with loops at $n=4t$ and $k\le 2t+1$ \cite{J2}. In the full text of \cite{FWC} the closest results are its loop-carrying matrices for $k\in\{3,4,n-1\}$, and \cite{FSAC} supplies the rank criterion we use rather than a competing construction. Neither \cite{FWC} nor our notes \cite{J1,J2} contain a loopless network of order $4t$ controllable from one node at a degree $5\le k\le 4t-2$, nor degree six at $n=8,12,16,\dots$; this covers the works cited here only, and we make no claim of priority.
+
+\section{XOR networks, circulants and the Krylov test}\label{sec:setting}
+
+An XOR Boolean network on nodes $0,\dots,n-1$ is given by a matrix $A\in\F^{n\times n}$; node $i$ updates to the XOR of the nodes $j$ with $A_{ij}=1$. Following \cite[Section~2, Eqs.~(2)--(3)]{FWC}, a control set $U$ adds an input bit $u_i(t)$ to each node $i\in U$:
+\[
+x_i(t+1)=f_i(\mathbf x(t))\ \ (i\notin U),\qquad x_i(t+1)=u_i(t)\oplus f_i(\mathbf x(t))\ \ (i\in U).
+\]
+The network with control set $U$ is controllable if and only if the Krylov space
+\[
+W_U=\operatorname{span}\{A^r e_i : i\in U,\ r\ge 0\}
+\]
+equals $\F^n$; this is the Kalman rank condition over $\F$, stated for these networks as \cite[Theorem~3.3, Eq.~(10)]{FWC}. We call $A$ \emph{$k$-regular} if every row and every column has exactly $k$ ones, and \emph{loopless} if its diagonal is zero. Let $\umin(n,k)$ be the least $|U|$ over all loopless $k$-regular $A$ on $n$ nodes and all controlling $U$. Since $W_\emptyset=\{0\}$, $\umin(n,k)\ge 1$.
+
+Let $P$ be the cyclic shift, $(Px)_i=x_{i+1}$ with indices mod $n$, so $P^n=I$. For a set $S\subseteq\mathbb Z_n$ the circulant $A=\sum_{s\in S}P^s$ makes node $i$ read the nodes $i+s$, $s\in S$; it is $|S|$-regular, and loopless exactly when $0\notin S$. If $P=f(A)$ for a polynomial $f$, then $W_{\{i\}}=\F[A]e_i$ contains every $P^je_i$, hence every basis vector, and the network is controllable from node $i$. This is the route for all degrees below $4t-1$.
+
+\section{Half-period pairs and a one-node construction}\label{sec:pairs}
+
+Let $n=4t$ and $R=P^2$, so $R^{2t}=I$. For $1\le j\le t-1$ the \emph{half-period pair} $R^j+R^{t+j}=P^{2j}+P^{2t+2j}$ satisfies
+\[
+(R^j+R^{t+j})^2=R^{2j}+R^{2t+2j}=R^{2j}+R^{2j}=0
+\]
+over $\F$, since circulants commute and cross terms cancel in characteristic two. The same computation shows that the product of any two half-period pairs vanishes:
+\[
+(R^i+R^{t+i})(R^j+R^{t+j})=R^{i+j}(I+R^t)^2=R^{i+j}(I+R^{2t})=0 .
+\]
+So any product of two sums of half-period pairs is $0$. There are $t-1$ such pairs of even shifts; multiplying them by $P$ gives $t-1$ pairs of odd shifts $\{2j+1,\,2t+2j+1\}$.
+
+For $1\le k\le 4t-3$ put $p=\lfloor (k-1)/2\rfloor$, $e=\min(p,t-1)$, $o=p-e$, and
+\[
+S_{\mathrm{even}}=\sum_{j=1}^{e}(R^j+R^{t+j}),\qquad S_{\mathrm{odd}}=\sum_{j=1}^{o}(R^j+R^{t+j}).
+\]
+Define
+\[
+A_{n,k}=\begin{cases}
+P(I+S_{\mathrm{odd}})+S_{\mathrm{even}} & k\ \text{odd},\ k\le 4t-3,\\
+P(I+S_{\mathrm{odd}})+R^t+S_{\mathrm{even}} & k\ \text{even},\ k\le 4t-4,\\
+J+I+P & k=4t-2,
+\end{cases}
+\]
+where $J$ is the all-ones matrix. Its connection set is
+\[
+S_{n,k}=\{1\}\cup\{2j,\,2t+2j: 1\le j\le e\}\cup\{2j+1,\,2t+2j+1: 1\le j\le o\},
+\]
+with the antipodal shift $2t$ added for even $k$, and $S_{n,4t-2}=\{2,3,\dots,n-1\}$. In words: the base shift $1$ (and for even $k$ the shift $2t$) is joined first by even half-period pairs and then by odd ones; at $k=4t-2$ every node reads all nodes except itself and its successor.
+
+The listed shifts are distinct, which matters because repeated shifts would cancel over $\F$. The even pairs $\{2j,2t+2j\}$, $1\le j\le t-1$, occupy the even residues other than $0$ and $2t$; the odd pairs $\{2j+1,2t+2j+1\}$, $1\le j\le t-1$, occupy the odd residues other than $1$ and $2t+1$. Since $k\le 4t-3$ for odd $k$ and $k\le 4t-4$ for even $k$, we have $p\le 2t-2$, so $e\le t-1$ and $o\le t-1$. Hence $S_{n,k}$ consists of $1+2p=k$ (odd $k$) or $2+2p=k$ (even $k$) distinct nonzero residues, and each $A_{n,k}$ is a loopless $k$-regular circulant.
+
+\begin{statement}\label{st:main}
+Let $t\ge 1$ and $n=4t$. For every $1\le k\le 4t-2$ the circulant $A_{n,k}$ is controllable from any single node. Hence $\umin(4t,k)=1$ for $1\le k\le 4t-2$.
+\end{statement}
+
+The idea is that $A$ differs from $P$ (or from $P+R^t$) by pieces whose products vanish, so $A^2$ is a polynomial in $R$ alone, and squaring strips the pairs away.
+
+\begin{proof}
+By the product rule above, $S_{\mathrm{even}}^2=S_{\mathrm{odd}}^2=S_{\mathrm{odd}}S_{\mathrm{even}}=0$. For odd $k$,
+\[
+A^2=R(I+S_{\mathrm{odd}}^2)+S_{\mathrm{even}}^2=R,\qquad P=(I+S_{\mathrm{odd}})(A+S_{\mathrm{even}}),
+\]
+the second because $A+S_{\mathrm{even}}=P(I+S_{\mathrm{odd}})$ and $(I+S_{\mathrm{odd}})^2=I$. For even $k\le 4t-4$ the extra term $R^t$ gives $A^2=R+R^{2t}=I+R$ and $P=(I+S_{\mathrm{odd}})(A+R^t+S_{\mathrm{even}})$. In both cases $R$ is a polynomial in $A$ ($R=A^2$ or $R=A^2+I$), so are $S_{\mathrm{even}}$, $S_{\mathrm{odd}}$ and $R^t$, and the displayed identity writes $P$ as a polynomial in $A$. For $k=4t-2$, $J^2=nJ=0$ and $J$ commutes with $P$, so $A^2=I+R$. Put $Q(R)=\sum_{j=0}^{2t-1}R^j$, the sum of all even shifts. Then $Q(R)(I+P)=J$ and $Q(R)J=2tJ=0$, so $Q(R)A=J$ and $(I+Q(R))A=A+J=I+P$; that is, $P=I+(I+Q(R))A$ with $R=A^2+I$. By the remark at the end of Section~\ref{sec:setting}, $P\in\F[A]$ gives controllability from every node.
+\end{proof}
+
+For odd $k$ the shift polynomial can be read off from the connection set. Expanding $P=(I+S_{\mathrm{odd}})(A+S_{\mathrm{even}})$ gives $A+S_{\mathrm{even}}+S_{\mathrm{odd}}A+S_{\mathrm{odd}}S_{\mathrm{even}}$. Since any product of two half-period pairs is $0$, $S_{\mathrm{odd}}S_{\mathrm{even}}=0$, and with $R=A^2$ the expansion is $\sum_{s\in S_{n,k}}A^s$, all exponents being below $4t$. Because $A$ is controllable from node $0$, the $n$ vectors $A^re_0$, $0\le r<n$, span $\F^n$ (by the Cayley--Hamilton theorem they span $\F[A]e_0$) and are therefore linearly independent; so this is the only way to write $P$ as a polynomial in $A$ of degree below $n$. For even $k$ the relation $R=A^2+I$ mixes the exponents, and the lists are less regular.
+
+\begin{example}\label{ex:n8}
+For $n=8$ ($t=2$) the rule gives one network for each degree $1\le k\le 6$. Table~\ref{tab:n8} lists the connection set $S_{8,k}$ and the exponents $r$ with $P=\sum_r A^r$, as computed by the program of Section~\ref{sec:finite}. For $k=3$ node $i$ reads $i+1$, $i+2$ and $i+6$: here $A=P+(P^2+P^6)$, the pair squares to $P^4+P^{12}=0$, so $A^2=P^2$, $A^6=P^6$ and $A+A^2+A^6=P$. For $k=4$ the set $\{1,2,4,6\}$ gives $A^2=I+P^2$, $A^6=(I+P^2)^3=I+P^2+P^4+P^6$, and $I+A+A^6=P$; this is a loopless counterpart of the degree-four circulant of \cite[Corollary~3.16]{FWC}, which contains $I$. On four nodes the rule gives only $S_{4,1}=\{1\}$ and $S_{4,2}=\{2,3\}$, the latter with $A^2=I+P^2$ and $P=I+A+A^3$.
+\end{example}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cccc}
+$k$ & rule & $S_{8,k}$ & exponents of $f_{8,k}$ \\ \hline
+1 & odd & $\{1\}$ & $\{1\}$ \\
+2 & even & $\{1,4\}$ & $\{0,1,4\}$ \\
+3 & odd & $\{1,2,6\}$ & $\{1,2,6\}$ \\
+4 & even & $\{1,2,4,6\}$ & $\{0,1,6\}$ \\
+5 & odd & $\{1,2,3,6,7\}$ & $\{1,2,3,6,7\}$ \\
+6 & $J+I+P$ & $\{2,3,4,5,6,7\}$ & $\{0,1,7\}$
+\end{tabular}
+\caption{All loopless networks of Statement~\ref{st:main} on $8$ nodes. Node $i$ reads $i+s$ for $s\in S_{8,k}$, and $P=f_{8,k}(A)$.}
+\label{tab:n8}
+\end{table}
+
+On $12$ nodes ($t=3$) there are two even pairs, $\{2,8\}$ and $\{4,10\}$, and two odd pairs, $\{3,9\}$ and $\{5,11\}$. Table~\ref{tab:n12} shows the order in which the rule spends them: up to $k=6$ only even pairs enter; at $k=7$ both even pairs are in use and the odd pair $\{3,9\}$ joins; at $k=9$ the second odd pair completes every residue except $0$, $6$ and $7$. For odd $k$ the exponent list equals the connection set, as the expansion above predicts.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cccc}
+$k$ & rule & $S_{12,k}$ & exponents of $f_{12,k}$ \\ \hline
+1 & odd & $\{1\}$ & $\{1\}$ \\
+2 & even & $\{1,6\}$ & $\{0,1,2,4,6\}$ \\
+3 & odd & $\{1,2,8\}$ & $\{1,2,8\}$ \\
+4 & even & $\{1,2,6,8\}$ & $\{0,1,4,6,8\}$ \\
+5 & odd & $\{1,2,4,8,10\}$ & $\{1,2,4,8,10\}$ \\
+6 & even & $\{1,2,4,6,8,10\}$ & $\{0,1,2,6,10\}$ \\
+7 & odd & $\{1,2,3,4,8,9,10\}$ & $\{1,2,3,4,8,9,10\}$ \\
+8 & even & $\{1,2,3,4,6,8,9,10\}$ & $\{0,1,3,6,8,9,10\}$ \\
+9 & odd & $\{1,2,3,4,5,8,9,10,11\}$ & $\{1,2,3,4,5,8,9,10,11\}$ \\
+10 & $J+I+P$ & $\{2,3,\dots,11\}$ & $\{0,1,3,7,11\}$
+\end{tabular}
+\caption{The loopless networks of Statement~\ref{st:main} on $12$ nodes, with $P=f_{12,k}(A)$.}
+\label{tab:n12}
+\end{table}
+
+Degree six, the case left open by \cite{FWC} that \cite{J1} settles at $n\equiv 2\pmod 4$, takes a uniform shape here once $t\ge 3$: the set is $\{1,2,4,2t,2t+2,2t+4\}$, so that on $400$ nodes each node reads its neighbours at offsets $1,2,4,200,202,204$. Table~\ref{tab:k6} shows it for the orders from $12$ to $24$, together with the shift polynomials found by the program.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{ccc}
+$n$ & $S_{n,6}$ & exponents of $f_{n,6}$ \\ \hline
+12 & $\{1,2,4,6,8,10\}$ & $\{0,1,2,6,10\}$ \\
+16 & $\{1,2,4,8,10,12\}$ & $\{0,1,8,10,12\}$ \\
+20 & $\{1,2,4,10,12,14\}$ & $\{0,1,2,4,6,8,14\}$ \\
+24 & $\{1,2,4,12,14,16\}$ & $\{0,1,4,6,10,14,16\}$
+\end{tabular}
+\caption{Loopless $6$-regular circulants on $n=4t$ nodes controllable from one node.}
+\label{tab:k6}
+\end{table}
+
+At the other end of the range, the network $J+I+P$ of degree $4t-2$ has short shift polynomials. Table~\ref{tab:top2} lists, for each order $n\le 48$, the exponents $r<n$ with $P=\sum_r A^r$ that the program finds; by the independence of the vectors $A^re_0$, $0\le r<n$, each list is the only one with all exponents below $n$. For $n=4,8,16,32$ the list is $\{0,1,n-1\}$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cc@{\qquad}cc}
+$n$ & exponents of $f_{n,n-2}$ & $n$ & exponents of $f_{n,n-2}$ \\ \hline
+4 & $\{0,1,3\}$ & 28 & $\{0,1,3,7,11,15,19,23,27\}$ \\
+8 & $\{0,1,7\}$ & 32 & $\{0,1,31\}$ \\
+12 & $\{0,1,3,7,11\}$ & 36 & $\{0,1,3,31,35\}$ \\
+16 & $\{0,1,15\}$ & 40 & $\{0,1,7,31,39\}$ \\
+20 & $\{0,1,3,15,19\}$ & 44 & $\{0,1,3,7,11,31,35,39,43\}$ \\
+24 & $\{0,1,7,15,23\}$ & 48 & $\{0,1,15,31,47\}$
+\end{tabular}
+\caption{Shift polynomials for $A=J+I+P$, the loopless network of degree $n-2$, on $n=4t\le 48$ nodes.}
+\label{tab:top2}
+\end{table}
+
+\section{The complete graph at the top degree}\label{sec:complete}
+
+At $k=n-1$ a loopless node must read every other node, so the only matrix is $J+I$. Its square is $I$ for even $n$ and $J+I$ itself for odd $n$; either way the powers of $J+I$ span only a plane of matrices, which leaves almost no room for a Krylov space to grow.
+
+\begin{statement}\label{st:top}
+For every $n\ge 2$, $\umin(n,n-1)=n-1$. In particular $\umin(4t,4t-1)=4t-1$.
+\end{statement}
+
+\begin{proof}
+Over $\F$, $(J+I)^2=J^2+I=nJ+I$, which is $I$ for even $n$ and $J+I$ for odd $n$. In both cases $J+I$ is not a scalar matrix for $n\ge 2$, since its off-diagonal entries are $1$ and its diagonal entries are $0$; so its minimal polynomial has degree $2$, $\F[J+I]=\operatorname{span}\{I,J+I\}$, and $W_U=\operatorname{span}\{e_i,(J+I)e_i: i\in U\}$. Since $(J+I)e_i=\mathbf 1+e_i$, this is $\operatorname{span}(\{e_i:i\in U\}\cup\{\mathbf 1\})$, of dimension at most $|U|+1$. Controllability forces $|U|\ge n-1$, and for $U$ all nodes but one, $\mathbf 1$ supplies the missing basis vector.
+\end{proof}
+
+With self-loops allowed the picture is reversed: for odd $n$, $J+P$ is $(n-1)$-regular and controllable from one node \cite[Theorem~3.12]{FWC}. Degree $1$ is settled for every $n\ge 2$ by $A=P$.
+
+\section{The finite check}\label{sec:finite}
+
+\begin{proposition}\label{prop:finite}
+For each of the $288$ pairs $(n,k)$ with $n=4t$, $1\le t\le 12$ and $1\le k\le 4t-2$, the circulant $A_{n,k}$ of Section~\ref{sec:pairs} is loopless and $k$-regular, its Krylov space from $e_0$ has rank $n$, and $P=f_{n,k}(A_{n,k})$ for the polynomial $f_{n,k}\in\F[x]$ listed in \nolinkurl{witnesses/v10_all_288_witnesses.txt}. Hence $\umin(n,k)=1$ for these pairs. For $n=4,8,\dots,24$ the matrix $J+I$ has Krylov rank $2$ from node $0$, and $Pe_0$ lies outside that Krylov space, so $P\notin\F[J+I]$.
+\end{proposition}
+
+The program \nolinkurl{verification/independent_checker_v10.py} establishes this. It is a single file that imports only the modules \texttt{os} and \texttt{sys} and does not call the construction program of the archive. What it shares with that program is the construction rule: it produces each connection set from the rule of Section~\ref{sec:pairs}, written out in its own few lines, and writes the sets with the computed exponent lists to the witness table. It then checks every set by direct matrix computation, without the identities of Section~\ref{sec:pairs}. It builds each matrix row by row, counts the ones in every row and column and tests the diagonal, reduces the vectors $A^re_0$, $0\le r<n$, by Gaussian elimination over $\F$, solves $\sum_r c_rA^re_0=Pe_0$, and confirms the solution by recomputing the sum. Because both sides are circulants, the vector identity is the matrix identity $P=f_{n,k}(A)$. Three negative controls are rejected as expected: the five-shift set $\{0,1,2,3,6\}$ at $n=8$, which contains $0$, fails the loopless test; the set $\{1,2,4,6,9,10\}$ at $n=12$, which breaks the pairing, has Krylov rank below $12$ and no shift polynomial; and $J+I$ at $n=12$ has rank $2$ and no shift polynomial.
+
+A second program, written for this revision and sharing no code with the other two, takes the connection sets from the witness table, rebuilds each matrix and repeats the tests of Proposition~\ref{prop:finite}; it checks $P=\sum_r A^r$ as a full matrix equality rather than on the first column alone. It passes all $288$ pairs, and it also gives Krylov rank $n$ from $e_0$ for the seven pairs of larger order $(100,6)$, $(100,51)$, $(100,98)$, $(200,6)$, $(200,198)$, $(400,6)$, $(400,398)$, for which the checker of Proposition~\ref{prop:finite} builds no matrix. No shift polynomial is produced for those seven pairs.
+
+Proposition~\ref{prop:finite} together with $\umin\ge 1$ gives Statement~\ref{st:main} for $t\le 12$ independently of the proof in Section~\ref{sec:pairs}; for $t>12$ Statement~\ref{st:main} rests on that proof. The computation for $J+I$ is a consistency check and nothing more: it confirms, for $n\le 24$, that one driven node reaches a plane and that the shift is not a polynomial in $J+I$. The lower bound $\umin(n,n-1)=n-1$ needs $\dim W_U\le |U|+1$ for every control set $U$, and for every $n$, including $n\le 24$, that bound rests on the proof in Section~\ref{sec:complete}.
+
+\section{What each part of the result rests on}\label{sec:map}
+
+\begin{center}
+\small
+\begin{tabular}{p{0.42\textwidth}p{0.48\textwidth}}
+Claim & Argument \\ \hline
+$A_{n,k}$ loopless, $k$-regular, $P\in\F[A_{n,k}]$, $t\le 12$ & proof of Statement~\ref{st:main}, and checked explicit networks (Proposition~\ref{prop:finite}) \\
+the same for $t>12$ & proof of Statement~\ref{st:main} \\
+$\umin(n,n-1)=n-1$, all $n\ge 2$ & proof of Statement~\ref{st:top} \\
+$J+I$ reaches a plane from one node, $n\le 24$ & program check, consistent with Statement~\ref{st:top}
+\end{tabular}
+\end{center}
+
+\section{Open questions}
+
+Orders $n\not\equiv 0\pmod 4$ at general degrees $2\le k\le n-2$ are not covered; the construction uses that $R=P^2$ has even order $2t$, so that half-period pairs exist. The one case with $2\le k\le n-2$ that we know outside the present range is degree six at $n\equiv 2\pmod 4$, $n\ge 10$ \cite{J1}. Degrees $k\ge 5$ at orders not divisible by four, which fall under the direction named in \cite{FWC}, therefore remain open.
+
+\section*{Acknowledgements}
+We thank C.~H. Fok, C.-W. Wong and W.-K. Ching for the explicit regular constructions and the question on $k\ge 5$ in \cite{FWC}, which this note answers in the loopless case for orders divisible by four, and C.~H. Fok, L. Sun, T. Akutsu and W.-K. Ching for their treatment of control nodes in XOR networks over $\F$ in \cite{FSAC}, which applies the rank criterion of \cite{KHN} that our checks follow.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{KHN}
+R.~E. Kalman, Y.~C. Ho and K.~S. Narendra,
+Controllability of linear dynamical systems,
+\emph{Contributions to Differential Equations} \textbf{1} (1963) 189--213.
+
+\bibitem{FWC}
+C.~H. Fok, C.-W. Wong and W.-K. Ching,
+On the minimal controllability of Boolean networks with $k$-regular dependency graphs,
+preprint, 2026, \href{https://arxiv.org/abs/2611.08101}{arXiv:2611.08101v1}.
+
+\bibitem{FSAC}
+C.~H. Fok, L. Sun, T. Akutsu and W.-K. Ching,
+On the number of control nodes of threshold and XOR Boolean networks,
+preprint, 2025, \href{https://arxiv.org/abs/2509.16077}{arXiv:2509.16077v1}.
+
+\bibitem{J1}
+H. Chan Jung,
+Zenodo preprint on loopless $6$-regular XOR Boolean networks controllable from one node at $n\equiv 2\pmod 4$, $n\ge 10$, 2026,
+\href{https://doi.org/10.5281/zenodo.24981775}{doi:10.5281/zenodo.24981775}
+(earlier version \href{https://doi.org/10.5281/zenodo.24770762}{doi:10.5281/zenodo.24770762}).
+
+\bibitem{J2}
+H. Chan Jung,
+Zenodo preprint on one-node control of XOR Boolean networks by paired circulants with loops at $n=4t$, $k\le 2t+1$, 2026,
+\href{https://doi.org/10.5281/zenodo.24981466}{doi:10.5281/zenodo.24981466}
+(earlier version \href{https://doi.org/10.5281/zenodo.24782408}{doi:10.5281/zenodo.24782408}).
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\paragraph{Archive and software.} All files named below are in the ZIP attached to the Zenodo record of this note; the record's DOI and URL are printed on its record page, which also carries the ZIP. The programs use the Python~3 standard library only, with integer arithmetic throughout and no floating point. The checker uses f-strings and so needs Python~3.6 or later; every replay below was run under CPython~3.9.6 and CPython~3.14.7.
+
+\paragraph{Replay of the finite check.} From the top folder of the unpacked ZIP:
+{\small
+\begin{verbatim}
+shasum -a 256 witnesses/v10_all_288_witnesses.txt
+python3 -I -B -O verification/independent_checker_v10.py
+shasum -a 256 witnesses/v10_all_288_witnesses.txt
+\end{verbatim}
+}
+\noindent The checker contains no \texttt{assert} statement; every failed check prints a line beginning \texttt{INDEPENDENT\_CHECK\_FAIL} and ends the run with exit status $1$, so the flag \texttt{-O} removes no check. On success it prints one line, shown here broken in three:
+{\small
+\begin{verbatim}
+INDEPENDENT_CHECK_V10_PASS verified_288=288/288
+  reread=288/288 large_7=7/7 ji_t1_6=6/6
+  negctrl=3/3
+\end{verbatim}
+}
+\noindent The counters mean the following.
+\begin{itemize}
+\item \texttt{verified\_288}: for each of the $288$ pairs, the loopless and $k$-regular test, Krylov rank $n$ from $e_0$, and a solution of $\sum_r c_rA^re_0=Pe_0$ confirmed by recomputing the sum (Proposition~\ref{prop:finite}).
+\item \texttt{reread}: the $288$ data lines of the table just written are read back from disk, and each lists exactly $k$ shifts, none equal to $0$.
+\item \texttt{large\_7}: for the seven pairs $(100,6)$, $(100,51)$, $(100,98)$, $(200,6)$, $(200,198)$, $(400,6)$, $(400,398)$, the connection set produced by the rule has $k$ distinct nonzero shifts. No matrix is built for these pairs, and this counter carries no evidence about controllability.
+\item \texttt{ji\_t1\_6}: for $n=4,8,\dots,24$, $J+I$ passes the loopless $(n-1)$-regular test, its Krylov rank from $e_0$ is $2$, and $Pe_0$ is not in that Krylov space.
+\item \texttt{negctrl}: the three negative controls of Section~\ref{sec:finite} are rejected.
+\end{itemize}
+The recorded output is \nolinkurl{witnesses/RUN_INDEPENDENT_CHECK_V10.log}. Each run of the checker writes a fresh table at \nolinkurl{witnesses/v10_all_288_witnesses.txt} and reads that fresh table back. The first and the third command print the SHA-256 digest of that file, before and after the run, and both digests must agree.
+
+\paragraph{Replay of the construction program.} From the top folder of the unpacked ZIP:
+{\small
+\begin{verbatim}
+cd verification/circulants
+python3 -I -B -O verify_v10_loopless_4t_all_k.py
+\end{verbatim}
+}
+\noindent The recorded output of the program is \nolinkurl{RUN_V10_LOOPLESS_4T.txt} in the same folder, and a further run log is \nolinkurl{witnesses/RUN_REGISTRAR_20261209_V10.log}. The words \texttt{ALL\_K} in these names refer to the statement the files accompany, not to the range a program covers: a program checks finitely many orders, and Statement~\ref{st:main} for all $t$ rests on the proof in Section~\ref{sec:pairs}.
+
+\paragraph{Digests.} Verify the attached archive from the unpacked root with
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+The baseline study on loopless degree six at $n\equiv2\pmod 4$ is \cite{J1}.
+\paragraph{Parts that rest on the proofs alone.}
+\begin{itemize}
+\item Statement~\ref{st:main} for $t>12$ and Statement~\ref{st:top} for every $n$ rest on the proofs in Sections~\ref{sec:pairs} and~\ref{sec:complete}; no program and no formal proof covers them.
+\item The program computes only the Krylov rank of $J+I$ from the single node $0$ for $n\le 24$; it does not test larger control sets, so it does not check the lower bound $\umin(n,n-1)\ge n-1$ for any $n$.
+\item For the seven larger pairs listed under \texttt{large\_7}, for example $S_{100,6}=\{1,2,4,50,52,54\}$, the independent check computes neither Krylov rank nor shift polynomial; the rank $n$ from $e_0$ reported for these seven pairs comes from the second program of Section~\ref{sec:finite}, which builds no shift polynomial either.
+\end{itemize}
+
+\paragraph{Sources for the comparison with prior work.} The comparison in the introduction rests on the full text of \cite{FWC} and on our notes \cite{J1,J2}; \cite{FSAC} is cited for the rank criterion.
+
+\end{document}

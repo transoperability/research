@@ -1,0 +1,328 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\topchoice}{\operatorname{top}}
+\newcommand{\pairlot}{\mathcal{U}}
+
+\title{Metric distortion below \(3\) from uniform pairs under a plurality cap}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={metric distortion, randomized voting, plurality, hypersimplex, B2AGI, Transoperability}}
+\date{Version 1.0.1, 9 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24983153}{doi:10.5281/zenodo.24983153}\end{center}
+
+\begin{abstract}
+Draw a pair of distinct candidates from a distribution and then elect either member with equal probability. With plurality shares capped at \(2/5\), we obtain metric distortion at most \(17137/6000\) on consistent metrics of positive optimum. We give one sixth of the mixture to a base lottery and five sixths to Random Dictatorship. Greedy subtraction expresses the mixture using at most as many pairs as there are candidates. On a three-candidate profile with plurality counts \((k,1,1)\), every mixture of distinct pairs has distortion at least \((k+2)/2\) for each integer \(k\ge1\). The Lean~4 kernel checks scaled inequalities and the local subtraction invariant, and exact rational arithmetic checks the numerical substitutions and finite examples. Seddighin and Seddighin's Theorem~3.1 beats \(3\) with a two-candidate lottery that permits unequal probabilities. Whether a single deterministically chosen two-entry list suffices to beat \(3\) by a fixed amount for four or more candidates under a plurality cap of \(1/3\) remains open.
+\end{abstract}
+
+\section{The two-entry conjecture and lotteries over pairs}
+
+In the metric model of voting introduced by Elliot Anshelevich, Onkar Bhardwaj and John Postl, voters and candidates are points of an unknown metric space, each voter ranks the candidates from nearest to farthest, and a rule that sees only the rankings is judged by how much the cost of its winner can exceed the best possible cost \cite{ABP}. No deterministic rule guarantees a ratio below \(3\), and Vasilis Gkatzelis, Daniel Halpern and Nisarg Shah found one that achieves exactly \(3\) \cite{ABP,GHS}. Randomized rules do better: Moses Charikar, Prasanna Ramakrishnan, Kangning Wang and Hongxun Wu gave a randomized rule whose guarantee is a constant below \(3\) \cite{CRWW}. Such lotteries may spread probability over many candidates, and a lottery is easier to explain and audit when it is a coin toss between two names.
+
+Cai, Gao, Ramakrishnan and Wang conjecture in Section~8 of \emph{Distortion of Metric Voting with Bounded Randomness} that an ordinal rule can beat metric distortion \(3\) by a fixed amount by choosing a two-entry list deterministically and drawing uniformly from it. Seddighin and Seddighin restate the conjecture in Section~10 of \emph{Beating Metric Distortion 3 by Randomizing over Two Candidates} \cite{CGRW,SS}. A repeated entry elects the same candidate on either coin outcome. The rule sees the rankings, and the distances that induce them determine each candidate's cost. The distortion of a lottery compares its expected cost with the cheapest candidate's cost in the worst consistent metric.
+
+Cai, Gao, Ramakrishnan and Wang beat \(3\) with a uniform draw from a deterministically selected list of constant size \cite{CGRW}. Seddighin and Seddighin's Theorem~3.1 gives a polynomial-time rule supported on at most two candidates with distortion at most \(3-\varepsilon_*\) for an absolute constant \(\varepsilon_*>0\) \cite{SS}.
+
+We use the rankings and voter weights to form a distribution over pairs of distinct candidates. The rule draws a pair and gives each member probability \(1/2\) of winning that draw. If a candidate has plurality share \(2/5\), assigning five sixths of the mixture to Random Dictatorship contributes \(1/3\) to that candidate. Even if the base lottery assigns its entire sixth to the same candidate, the total stays at \(1/2\). Theorem~\ref{thm:mix} turns this cap into a decomposition into uniform pairs while retaining a fixed improvement below \(3\) in metrics of positive optimum. Theorem~\ref{thm:barrier} shows that the cap forces distortion to grow without bound along a three-candidate family whose largest plurality share tends to \(1\). In numbers: when no candidate is the top choice of more than two fifths of the voters, a mixture of fair coin tosses between two distinct candidates has distortion at most \(17137/6000\approx2.856\), and on a three-candidate profile with plurality counts \((8,1,1)\) every such mixture has distortion at least \(11/2\).
+
+Cai et al.'s stable \(2\)-lotteries have distortion at most \(7/3\) \cite[Theorem~6]{CFHRWY}. The two independent samples in the stability condition can coincide and are used to evaluate challengers to the candidate distribution. Our two sampling stages implement an outcome distribution capped at \(1/2\) through pairs with distinct endpoints.
+
+The weighted averaging argument recovers the bound of \(3\) from the voter-pair argument of Anshelevich and Postl \cite{AP}. The comparison with Cai, Gao, Ramakrishnan and Wang's constant-list guarantee and Seddighin and Seddighin's two-candidate theorem identifies two contributions here, the conversion of a base lottery into a mixture of distinct pairs under a plurality cap and the three-candidate obstruction to requiring such mixtures on every profile \cite{CGRW,SS}. Section~2 fixes the model, Section~3 proves the mixing theorem, Section~4 gives the two numerical bounds at the cap \(2/5\), Section~5 the three-candidate obstruction, and Section~6 states the deterministic one-list version of the question. Appendix~\ref{app:verification} gives the scope of the source comparison and the mathematical checks.
+
+\section{Plurality shares and costs in a consistent metric}
+
+Let \(C\) be a set of \(m\ge2\) candidates and \(V\) a finite set of voters. Each voter \(v\in V\) ranks the candidates and has a nonnegative real weight \(w_v\), with the positive total weight normalized to \(1\). A metric \(d\) on the points occupied by the voters and candidates is consistent with the profile when each voter ranks candidates in nondecreasing order of distance. Several labels may occupy the same point, and rankings may order candidates at equal distances \cite{AP,SS}.
+
+Write \(\topchoice(v)\) for the top-ranked candidate of voter \(v\). The plurality share of \(c\in C\) and the largest plurality share are
+\[
+  r_c=\sum_{\{v\in V:\,\topchoice(v)=c\}}w_v,
+  \qquad r_{\max}=\max_{c\in C}r_c.
+\]
+The plurality vector \(r=(r_c)_{c\in C}\) is the lottery of Random Dictatorship, which draws a voter according to the weights and elects that voter's top choice \cite{AP}.
+
+Let \(\Delta_m\) denote the simplex of lotteries on \(C\). For \(c\in C\) and \(q\in\Delta_m\), define the candidate cost, expected lottery cost and optimum by
+\[
+  \SC_d(c)=\sum_{v\in V}w_vd(v,c),\qquad
+  \SC_d(q)=\sum_{c\in C}q_c\SC_d(c),\qquad
+  \OPT_d=\min_{c\in C}\SC_d(c).
+\]
+The distortion ratio in a metric with \(\OPT_d>0\) is \(\SC_d(q)/\OPT_d\). A distortion bound over metrics of positive optimum holds if it bounds this ratio for every consistent metric with \(\OPT_d>0\). For distinct \(a,b\in C\), write \(\pairlot\{a,b\}\) for the lottery assigning probability \(1/2\) to each.
+
+\section{Mixing below the half-probability cap}
+
+A plurality cap below \(1/2\) leaves room to mix in any base lottery that beats \(3\). Expected costs are linear in the mixture, and the coordinate cap permits us to remove equal amounts from two candidates at a time. For example, subtracting \(1/4\) from the two largest coordinates of \((8,7,5)/20\) leaves \((3,2,5)/20\). The largest remaining coordinate is half the remaining mass.
+
+\begin{theorem}\label{thm:mix}
+Suppose \(r_{\max}\le r^*<1/2\) and a base lottery \(p\in\Delta_m\) guarantees distortion at most \(D<3\) on the weighted profile for consistent metrics of positive optimum. Choose
+\[
+  0<\lambda\le\frac{1/2-r^*}{1-r^*},
+  \qquad q=\lambda p+(1-\lambda)r.
+\]
+Then \(q_c\le1/2\) for every \(c\in C\), and every consistent metric \(d\) with \(\OPT_d>0\) satisfies
+\[
+  \SC_d(q)\le \bigl(3-\lambda(3-D)\bigr)\OPT_d.
+\]
+The coefficient is strictly below \(3\). The lottery \(q\) is a convex combination of uniform lotteries on pairs of distinct candidates, obtained in at most \(m\) pair subtractions.
+\end{theorem}
+
+\begin{proof}
+We average a distance bound over pairs of voters to bound the cost of Random Dictatorship. The base guarantee bounds the mixture cost, and the coordinate cap permits the pair subtractions.
+
+Anshelevich and Postl give a bound of \(3-2/n\) for Random Dictatorship with \(n\) equally weighted voters \cite{AP}. For the weighted bound, fix a consistent metric \(d\) and a candidate \(o\) of cost \(\OPT_d\). For \(u,v\in V\), the triangle inequality and the top choice of \(u\) give
+\[
+\begin{aligned}
+  d(v,\topchoice(u))
+  &\le d(v,o)+d(u,o)+d(u,\topchoice(u))\\
+  &\le d(v,o)+2d(u,o).
+\end{aligned}
+\]
+Averaging with weights \(w_uw_v\) gives \(\SC_d(r)\le3\OPT_d\), including when \(\OPT_d=0\). For \(\OPT_d>0\), linearity and the base guarantee give
+\[
+  \SC_d(q)\le\bigl(\lambda D+3(1-\lambda)\bigr)\OPT_d
+            =\bigl(3-\lambda(3-D)\bigr)\OPT_d.
+\]
+The coefficient is strictly below \(3\) because \(\lambda>0\) and \(D<3\). The choice of \(\lambda\) gives
+\[
+  q_c\le\lambda+(1-\lambda)r^*\le\tfrac12
+  \qquad(c\in C).
+\]
+
+Every uniform pair satisfies the cap, which is preserved by convex combination. For the converse, start with a residual vector \(x=q\). Let \(S=\sum_{c\in C}x_c\) be its current mass and maintain \(2x_c\le S\) for every \(c\). When \(S>0\), choose distinct indices \(a,b\) of the two largest coordinates in decreasing order. Let \(x_{(3)}\) be the third largest coordinate, with \(x_{(3)}=0\) if \(m=2\). Subtract
+\[
+  h=\min\{x_b,\ S/2-x_{(3)}\}
+\]
+from both \(x_a\) and \(x_b\), and assign coefficient \(2h\) to \(\pairlot\{a,b\}\).
+
+Positive mass and the cap imply \(x_b>0\). The third largest coordinate is strictly below \(S/2\), since three coordinates of that size would exceed \(S\). Thus \(h>0\). The updated coordinates are nonnegative and decrease by \(h\), as does their cap. Every other coordinate is at most \(x_{(3)}\le S/2-h\). The invariant therefore holds for the new mass \(S-2h\).
+
+A subtraction either removes a positive coordinate or puts the third coordinate at the new cap. Once the largest coordinate equals \(S/2\), all other coordinates sum to \(S/2\), so \(x_b+x_{(3)}\le S/2\) and the next subtraction takes \(h=x_b\). The largest coordinate stays at the cap whenever positive mass remains. Thus at most one subtraction leaves the number of positive coordinates unchanged. With two positive coordinates, the cap forces them to be equal, and the last subtraction removes both. There are at most \(m\) subtractions. Each coefficient equals the mass removed at its step. At termination the residual is zero, so the coefficients sum to \(1\) and the weighted uniform pairs reconstruct \(q\).
+\end{proof}
+
+The Lean~4 kernel checks the scaled averaging, cap and mixture inequalities and the local subtraction invariant. Appendix~\ref{app:verification} specifies their hypotheses and gives the replay commands.
+
+\section{Two numerical bounds at a plurality cap of \(2/5\)}
+
+Take \(r^*=2/5\) and \(\lambda=1/6\). Seddighin and Seddighin's Theorem~3.1 supplies the base coefficient \(3-\varepsilon_*\) \cite{SS}. Charikar, Ramakrishnan, Wang and Wu's SODA~2024 rule supplies \(2753/1000\) \cite{CRWW}. The bound \(2.1248\) in the November revision of \emph{Stable Voting Rules on the Edge of Optimal Metric Distortion} permits the base coefficient \(2137/1000\) \cite{CFHRWY}. The two rational substitutions in Theorem~\ref{thm:mix} are
+\[
+\begin{aligned}
+  3-\tfrac16(3-\tfrac{2137}{1000})&=\tfrac{17137}{6000},\\
+  3-\tfrac16(3-\tfrac{2753}{1000})&=\tfrac{17753}{6000}.
+\end{aligned}
+\]
+The base guarantees for equally weighted voters transfer by replication to rational voter weights. Compactness gives existence of a base lottery for real weights.
+
+\begin{proof}[Transfer to weighted profiles]
+For normalized rational weights \(w_v=n_v/N\), take nonnegative integer multiplicities \(n_v\) with sum \(N>0\) and give the \(n_v\) copies of voter \(v\) that voter's ranking. In any consistent metric on the original profile, put all copies of \(v\) at \(v\)'s point. The replica profile is consistent there, and its average cost for each candidate equals the original weighted cost. The base rule on the replica profile therefore supplies one lottery satisfying the weighted bound in every consistent metric of positive optimum.
+
+For real weights, approximate the normalized weight vector by rational weight vectors on the same rankings. Compactness of \(\Delta_m\) gives a convergent subsequence of the resulting base lotteries. In each consistent metric, candidate costs and their minimum are continuous in the weights, and expected cost is continuous in the weights and the lottery. If the limiting optimum is positive, the optima along the subsequence are eventually positive. Taking the limit along this fixed subsequence gives the base inequality in each such metric.
+\end{proof}
+
+\begin{example}[The star of Seddighin and Seddighin]\label{ex:star}
+Example~1 of Seddighin and Seddighin places a candidate at the center of a star with \(k\) arms of length \(1\), a candidate at each tip and an equally weighted voter at each arm midpoint \cite{SS}. Each voter ranks its own tip highest and the center second. The center costs \(1/2\) and each tip costs \(3/2-1/k\). The center has zero plurality share. Random Dictatorship chooses uniformly among the tips and has ratio \(3-2/k\) in this metric, as does any lottery supported on the tips.
+
+Give weight \(1/6\) to the point mass at the center and \(5/6\) to Random Dictatorship. The exact rational Python verifier checks the displayed mixture ratios and the reconstruction of each mixture from uniform pairs.
+\[
+\begin{array}{r|r|cc}
+  k & \text{Candidates} & \text{Random Dictatorship} & \text{Mixture}\\ \hline
+   5 &  6 & 13/5  & 7/3\\
+  10 & 11 & 14/5  & 5/2\\
+  20 & 21 & 29/10 & 31/12
+\end{array}
+\]
+\end{example}
+
+\section{A three-candidate obstruction to distinct pairs}
+
+The coordinate cap forces a lottery to place at least half its probability away from any one candidate. In the triangle below, two alternatives retain the same cost while the cost of the candidate with plurality count \(k\) decreases as \(k\) increases. With one voter of each ranking, the construction gives the lower bound \(3/2\).
+
+\begin{theorem}\label{thm:barrier}
+For each integer \(k\ge1\), there is a three-candidate profile with plurality counts \((k,1,1)\) on which every lottery with coordinates at most \(1/2\) has distortion at least \((k+2)/2\). Any rule with a uniform finite distortion bound across all profiles must output a lottery outside the convex hull of uniform lotteries on pairs of distinct candidates on some profile with largest plurality share greater than \(1/2\).
+\end{theorem}
+
+\begin{proof}
+Place candidates \(A,B,C\) at the vertices of a triangle with edge lengths \(2\), using shortest-path distance along the edges. Place the voter of weight proportional to \(k\) at \(A\) and the other voters at the midpoints of \(AB\) and \(AC\). The table gives weights before normalization. The symbol \(\succ\) denotes precedence in a ranking.
+\[
+\begin{array}{r|ccc|c}
+  \text{Weight} & d(\cdot,A) & d(\cdot,B) & d(\cdot,C)
+     & \text{Ranking}\\ \hline
+  k & 0 & 2 & 2 & A\succ B\succ C\\
+  1 & 1 & 1 & 3 & B\succ A\succ C\\
+  1 & 1 & 3 & 1 & C\succ A\succ B
+\end{array}
+\]
+The plurality share of \(A\) is \(k/(k+2)\). With normalized weights,
+\[
+  \OPT_d=\SC_d(A)=\frac{2}{k+2},
+  \qquad \SC_d(B)=\SC_d(C)=2.
+\]
+The condition \(q_A\le1/2\) implies \(q_B+q_C\ge1/2\), so
+\[
+  \SC_d(q)\ge 2(q_B+q_C)\ge1.
+\]
+Division by \(\OPT_d\) gives the claimed lower bound. In this metric \(A\) is cheaper than both alternatives. Among capped lotteries the minimum cost occurs at \(q_A=1/2\) and equals \(1+1/(k+2)\). The corresponding ratio is \((k+3)/2\), which equals \(11/2\) at \(k=8\).
+
+The lower bound \((k+2)/2\) grows without bound, and \(k/(k+2)>1/2\) for \(k\ge3\). Every mixture of uniform pairs of distinct candidates satisfies the cap, which gives the consequence for rules defined on all profiles.
+\end{proof}
+
+The Lean~4 kernel checks the scaled cost inequality giving \((k+2)/2\). Appendix~\ref{app:verification} describes the integer encoding and the finite checks of the three uniform pairs.
+
+\section{Deterministic selection of one two-entry list}
+
+For four candidates and \(r_{\max}\le1/3\), a later note gives a deterministic selector of one pair with distortion at most \(29/10\) \cite{jung173}. For \(m\ge5\) and \(r_{\max}\le1/3\), it remains open whether a rule can deterministically select one two-entry list from the weighted rankings so that a fair draw guarantees distortion at most \(3-\delta\) for an absolute constant \(\delta>0\). The question includes the restriction to a pair of distinct candidates. Theorem~\ref{thm:mix} bounds expected cost by averaging over pairs in each consistent metric. A deterministic selector needs one list that meets the bound in every consistent metric for the profile.
+
+\begin{thebibliography}{99}
+
+\bibitem{ABP}
+Elliot Anshelevich, Onkar Bhardwaj and John Postl.
+\emph{Approximating Optimal Social Choice under Metric Preferences}.
+Proceedings of the AAAI Conference on Artificial Intelligence \textbf{29}(1), 2015.
+\href{https://doi.org/10.1609/aaai.v29i1.9308}{doi:10.1609/aaai.v29i1.9308}.
+
+\bibitem{GHS}
+Vasilis Gkatzelis, Daniel Halpern and Nisarg Shah.
+\emph{Resolving the Optimal Metric Distortion Conjecture}.
+2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS), 1427--1438, 2020.
+\href{https://doi.org/10.1109/FOCS46700.2020.00134}{doi:10.1109/FOCS46700.2020.00134},
+\href{https://arxiv.org/abs/2004.07447}{arXiv:2004.07447}.
+
+\bibitem{CGRW}
+Ziyi Cai, D.\ D.\ Gao, Prasanna Ramakrishnan and Kangning Wang.
+\emph{Distortion of Metric Voting with Bounded Randomness}.
+EC, 2026.
+\href{https://arxiv.org/abs/2602.08871}{arXiv:2602.08871}.
+
+\bibitem{SS}
+Masoud Seddighin and Saeed Seddighin.
+\emph{Beating Metric Distortion 3 by Randomizing over Two Candidates}.
+November 2026.
+\href{https://arxiv.org/abs/2611.39974v1}{arXiv:2611.39974v1}.
+
+\bibitem{AP}
+Elliot Anshelevich and John Postl.
+\emph{Randomized Social Choice Functions Under Metric Preferences}.
+Journal of Artificial Intelligence Research \textbf{58}, 797--827, 2017.
+\href{https://doi.org/10.1613/jair.5340}{doi:10.1613/jair.5340}.
+
+\bibitem{CRWW}
+Moses Charikar, Prasanna Ramakrishnan, Kangning Wang and Hongxun Wu.
+\emph{Breaking the Metric Voting Distortion Barrier}.
+Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms,
+1621--1640, 2024.
+\href{https://doi.org/10.1137/1.9781611977912.65}{doi:10.1137/1.9781611977912.65}.
+
+\bibitem{CFHRWY}
+Ziyi Cai, Fabian Frank, Jabari Hastings, Prasanna Ramakrishnan,
+Kangning Wang and Qilin Ye.
+\emph{Stable Voting Rules on the Edge of Optimal Metric Distortion}.
+November 2026.
+\href{https://arxiv.org/abs/2609.08259v2}{arXiv:2609.08259v2}.
+
+\bibitem{jung173} H. C. Jung, \emph{Uniform two-candidate lotteries in four-candidate elections: a 29/10 distortion bound under the one-third plurality cap}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24779379}{doi:10.5281/zenodo.24779379}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\paragraph{Scaled inequalities checked by the Lean kernel.}
+The Lean 4.35.0 kernel checked the following declarations over natural numbers using \texttt{Init} in \nolinkurl{verification/Uniform2Hypersimplex.lean}. The printed axiom dependencies contained no \texttt{sorryAx}.
+
+\begin{itemize}
+\item \nolinkurl{voter_pair_triangle_le3} derived the one-pair bound from a triangle inequality and a top-choice comparison. Let \(W>0\) be the total integer voter weight after clearing denominators, and let \(L>0\) scale rational distances to integers. Put \(T=WL\OPT_d\). For voter \(u\), let \(R_u\) be the sum of integer-weighted scaled distances to \(\topchoice(u)\), and set \(z_u=Ld(u,o)\) for a minimum-cost candidate \(o\). Given \(R_u\le T+2Wz_u\), row weights summing to \(W\) and a weighted sum of the \(z_u\) equal to \(T\), \nolinkurl{random_dictatorship_le_3_scaled} bounded the weighted sum of the \(R_u\) by \(3WT\). Dividing by \(W^2L\) gives the Random Dictatorship bound, including \(T=0\).
+
+\item For \nolinkurl{hypersimplex_cap_half}, take a common probability denominator \(S>0\) and write \(P=Sp_c\), \(R=Sr_c\), \(\lambda=l/b\) and \(r^*=a/t\), with \(b,t>0\). Given \(0\le l\le b\), \(P\le S\), \(tR\le aS\) and \(2lt+2(b-l)a\le bt\), the declaration checked
+\[
+  2t\bigl(lP+(b-l)R\bigr)\le tbS.
+\]
+The file also checked the \(2/5\) specialization in \nolinkurl{concrete_mix_2_5_cap_half}.
+
+\item For \nolinkurl{mix_distortion_lt_3}, take a common positive scale \(M\) for the costs and put \(T=M\OPT_d\), \(X=M\SC_d(p)\) and \(Y=M\SC_d(r)\). Write \(D=f/g\) and \(\lambda=l/b\) with \(g,b>0\), and set \(K=3bg-l(3g-f)\). The declaration assumed natural-number inputs with \(1\le l\le b\), \(f<3g\), \(1\le T\), \(gX\le fT\) and \(Y\le3T\). It checked
+\[
+  g\bigl(lX+(b-l)Y\bigr)\le KT,\qquad K<3bg.
+\]
+Dividing the cost inequality by \(bgM\) gives the coefficient \(K/(bg)=3-\lambda(3-D)\).
+
+\item \nolinkurl{hypersimplex_step_invariant} used scaled integers for the residual coordinates, the mass \(S\) and the subtraction amount \(h\). Under the coordinate ordering, \(2x_a\le S\), \(h\le x_b\) and \(2h\le S-2x_{(3)}\), it checked that the two updated coordinates were nonnegative and that twice each residual coordinate was at most \(S-2h\).
+
+\item \nolinkurl{distinct2_unbounded_barrier} used integer probability numerators \(A_0,B_0,C_0\) of positive sum \(Q\). Given \(2A_0\le Q\), it bounded the numerator of expected cost for the unnormalized candidate costs \(2,2(k+2),2(k+2)\) from below by \((k+2)Q\). Dividing by \(Q(k+2)\) gives the normalized cost lower bound \(1\).
+\end{itemize}
+
+The hand proofs supply the metric hypotheses, the real-weight argument, and the choice, termination and reconstruction of the pair subtractions. They also supply the triangle embedding and its sharper ratio \((k+3)/2\). The cited base guarantees enter as hypotheses, with their transfer by replication and compactness described in the text.
+
+\paragraph{Exact rational checks on finite metric instances.}
+The Python verifier used \texttt{Fraction} arithmetic and seed \(20261202\). For indices \(i=0,\ldots,39\), it cycled the candidate count \(m\) through \(4,5,6,8,12\) and used \(\max\{m,6+(i\bmod 7)\}\) voters. It generated two-dimensional \(\ell_1\) distances from integer coordinates between \(0\) and \(24\), broke ranking ties by candidate index and normalized integer voter weights sampled from \(1\) through \(9\).
+
+For this seed, \(20\) initial weight assignments exceeded the plurality cap. The generator used equal weights in those cases and assigned weight \(1/3\) to each of three voters with distinct top choices in the \(15\) cases that still exceeded the cap. All \(40\) final weight vectors summed to \(1\) and met the cap. The candidate and voter-to-candidate triangle conditions and ranking consistency were checked on the distance and ranking arrays used in the \(40\) instances. The generator also has a branch that moves three voters to candidate points and regenerates the arrays after validation. That branch was unused for this seed.
+
+The verifier checked \(40/40\) positive-optimum instances. In each metric it used the distances to choose a point mass \(p\) at a minimum-cost candidate. For \(q=\tfrac16p+\tfrac56r\), it checked \(\SC_d(r)\le3\OPT_d\), the coordinate cap, \(\SC_d(q)\le\tfrac16\SC_d(p)+\tfrac56(3\OPT_d)\), and \(\SC_d(q)<3\OPT_d\). It sorted the residual coordinates at each subtraction. It required at most \(m\) coefficients, each positive and assigned to indices \(0\le a<b<m\). It checked that the coefficients summed to \(1\) and that adding half of each coefficient at each endpoint reconstructed \(q\) exactly.
+
+The verifier checked \(3/3\) star mixtures at \(k=5,10,20\) in Example~\ref{ex:star}. It checked the candidate and voter-to-candidate triangle conditions, ranking consistency, the plurality cap \(1/3\), the mixture cap \(1/2\) and exact reconstruction from pairs. It recomputed candidate costs from the distance rows with equal voter weights. The verified mixture ratio was \((8k-5)/(3k)\) in each star metric and matched the witness entry. It also checked the two constants \(17137/6000\) and \(17753/6000\).
+
+The verifier checked \(4/4\) barrier instances at \(k=8,18,98,998\). It recomputed the weighted costs from the triangle's distance rows and checked the ratio of each of the three uniform pairs against the lower bound below. It also matched the minimum ratio \((k+3)/2\) and the plurality share against the witness. The sharper ratios in the hand proof retain the cost contribution of \(A\).
+\[
+\begin{array}{c|rrrr}
+  k & 8 & 18 & 98 & 998\\ \hline
+  r_A & 8/10 & 18/20 & 98/100 & 998/1000\\
+  \text{Threshold }(k+2)/2 & 5 & 10 & 50 & 500
+\end{array}
+\]
+
+The positive control checked \(5/2<3\) and \(13/5>5/2\), comparing the reciprocal of \(2/5\) with \(3\) and with the five-arm Random Dictatorship ratio. The four negative controls used the following inputs.
+
+\begin{itemize}
+\item A mixture weight of \(1/5\), a base coordinate of \(1\) and a plurality share of \(2/5\) produced \(13/25>1/2\).
+\item The uniform pair \(\{A,B\}\) in the triangle at \(k=18\) produced a ratio at least \(3\), using candidate costs \(2/20\) and \(2\).
+\item The combined distance and ranking validator rejected the replacement of the voter row \((0,2,2)\) by \((0,5,2)\) with the ranking and candidate distances held fixed. The replacement violates ranking consistency.
+\item For \(q=(1/2,1/4,1/4)\), the decomposition validator rejected a list assigning coefficient \(1/2\) each to the indexed pairs \((0,0)\) and \((1,2)\). The pair \((0,0)\) has a repeated endpoint.
+\end{itemize}
+
+\paragraph{Files for replaying the checks.}
+In the ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24983153}{doi:10.5281/zenodo.24983153}), \nolinkurl{SHA256SUMS} gives the SHA-256 digests for these files.
+
+\begin{itemize}
+\item \nolinkurl{certificates/REPORT.md} describes the bounds and checks.
+\item \nolinkurl{verification/Uniform2Hypersimplex.lean} contains the kernel-checked declarations.
+\item \nolinkurl{verification/mapping_uniform2_hypersimplex.md} relates the bounds to the declarations and finite checks.
+\item \nolinkurl{verification/verify_uniform2_hypersimplex.py} generates and checks the finite instances.
+\item \nolinkurl{witnesses/uniform2_hypersimplex_witnesses.json} records the numerical parameters, star ratios and barrier thresholds.
+\end{itemize}
+
+Run the following commands from the top level of the unpacked ZIP with Lean 4.35.0 selected.
+{\scriptsize
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean -DwarningAsError=true verification/Uniform2Hypersimplex.lean
+python3 -I -B -O verification/verify_uniform2_hypersimplex.py
+\end{verbatim}
+}
+The checksum command marks each file \texttt{OK}. The Lean command exits with status \(0\) and prints the axiom dependencies without \texttt{sorryAx}. The Python command exits with status \(0\) and prints \(40/40\) mixture instances, \(3/3\) star mixtures, \(4/4\) barrier instances, \(1/1\) positive control and \(4/4\) negative controls, with coefficients \(17137/6000\) and \(17753/6000\). The verifier uses zero \texttt{assert} statements and zero floating-point comparisons for its pass and fail conditions.
+
+\paragraph{Computations without an independent check.}
+The proposed \(5/2\) guarantee for \(r_{\max}>2/5\) would require a complete selector specification and a proof covering every consistent metric. The positive control checked two scalar comparisons. At \(k=8\) in Theorem~\ref{thm:barrier}, the largest plurality share is \(4/5\) and every mixture of uniform pairs of distinct candidates has ratio at least \(11/2\) in the displayed metric. A uniform two-entry selector with the proposed guarantee throughout this range must permit repeated entries.
+
+The general inequalities in Theorems~\ref{thm:mix} and~\ref{thm:barrier} use the hand proofs and scaled Lean declarations. The finite witnesses and numerical substitutions use exact rational arithmetic.
+
+\paragraph{Passages on constant lists and two-candidate lotteries.}
+The source comparison on 2 December 2026 covered the abstract, Theorem~3.1, Section~3.1 with Theorem~3.2, Lemma~3.3 and Example~1, and Section~10 of Seddighin and Seddighin \cite{SS}. For Cai, Gao, Ramakrishnan and Wang it covered the abstract's constant-list guarantee and the two-entry conjecture in Section~8 and its restatement by Seddighin and Seddighin \cite{CGRW,SS}. The required list sizes and any treatment of plurality caps or mixtures of distinct pairs elsewhere in the bounded-randomness paper remain unchecked. The numerical comparisons use the Random Dictatorship bound of Anshelevich and Postl, the SODA~2024 guarantee of Charikar, Ramakrishnan, Wang and Wu, and the \(2.1248\) existence bound in the abstract of the November revision of the stable-voting paper \cite{AP,CRWW,CFHRWY}. Section~1.1 and Theorem~6 of the stable-voting paper distinguish independent draws in the stability condition from a fair draw from one chosen pair.
+
+\paragraph{Acknowledgements.}
+We thank Ziyi Cai, D.\ D.\ Gao, Prasanna Ramakrishnan and Kangning Wang for the two-entry conjecture of their Section~8, which this paper addresses under a plurality cap. We thank Masoud Seddighin and Saeed Seddighin for the star of their Example~1, used in Example~\ref{ex:star}, and for Theorem~3.1, the two-candidate guarantee against which our pairs are compared. We thank Elliot Anshelevich and John Postl for the Random Dictatorship bound whose averaging argument opens the proof of Theorem~\ref{thm:mix}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

@@ -1,27 +1,46 @@
 # Three wildcard lines in single-deletion single-substitution ball intersections
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24704923](https://doi.org/10.5281/zenodo.24704923) · [Zenodo record](https://zenodo.org/records/24704923)
+[Version DOI: 10.5281/zenodo.24976847](https://doi.org/10.5281/zenodo.24976847) · [All versions: 10.5281/zenodo.24704922](https://doi.org/10.5281/zenodo.24704922) · [Zenodo record](https://zenodo.org/records/24976847) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** sequence reconstruction, deletion, substitution, Hamming balls, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the single-deletion single-substitution ball intersections in Remark 7 of Song, Cai, and Quek [1], pairs of deletion outputs at Hamming distance one contribute at most 3q − 1 common reads over an alphabet of size q ≥ 2. The inputs have length at least four, Hamming distance at least three, and disjoint single-deletion sets.
+For the single-deletion single-substitution ball intersections in Remark 7 of Song, Cai, and Quek, pairs of deletion outputs at Hamming distance one contribute at most 3q-1 common reads over an alphabet of size q≥2. The inputs have length at least four, Hamming distance at least three, and disjoint single-deletion sets. Endpoint comparisons between the two deletion orders reduce the Remark 7 bound from 4q+32 to 3q+31. Two explicit cores give 3q+9 common reads, and common padding gives at least that many at every length from eight for q≥3 and from ten for q=2. The Lean 4 kernel checks the endpoint implications, the bound arithmetic, and the ternary and binary core counts. The journal abstract of Song, Cai, and Quek gives the stronger upper bound 3q+11 for the whole intersection. Whether 3q+9 is the sharp length-independent upper bound remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_vita-dna-storage-codes.pdf](Jung_2026_vita-dna-storage-codes.pdf) | 115,247 | `md5:2593b8d1d58358dcdcecb42e68229551` | [Zenodo](https://zenodo.org/records/24976847/files/Jung_2026_vita-dna-storage-codes.pdf?download=1) |
+| vita-dna-storage-codes-1.0.1.zip | 130,519 | `md5:85556b7b96f5f474f1ef9dcf82713221` | [Zenodo](https://zenodo.org/records/24976847/files/vita-dna-storage-codes-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_vita-dna-storage-codes.pdf](https://zenodo.org/records/24704923/files/Jung_2026_vita-dna-storage-codes.pdf?download=1) | 109435 | `4aadffdd310b1e158928027aefd9fedc1b40744f0066e13e0d8e1cdba76241af` |
-| [vita-dna-storage-codes-1.0.0.zip](https://zenodo.org/records/24704923/files/vita-dna-storage-codes-1.0.0.zip?download=1) | 125044 | `51b4ab54508ac922df8aec635afedf77052b5dadbec55336ba7986cd9850acc4` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SystemsBiology #BooleanNetworks
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976847](https://doi.org/10.5281/zenodo.24976847) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704923](https://doi.org/10.5281/zenodo.24704923) |
+
+## Cite
+
+```bibtex
+@misc{jung24704922,
+  author = {Jung, Henry Chan},
+  title = {Three wildcard lines in single-deletion single-substitution ball intersections},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24976847}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

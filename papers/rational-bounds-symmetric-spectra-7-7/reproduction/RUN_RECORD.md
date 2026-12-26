@@ -1,24 +1,19 @@
-# Build and Verification Record
+# Verification & Build Run Record
 
-## Manuscript Build
+- **Release:** `n7_lpsd_rational_bounds` Version `1.0.1`
+- **Date (UTC):** `2026-12-23` (`2026-12-24 KST`)
+- **Concept DOI:** `10.5281/zenodo.25578798`
+- **Previous Public Version (1.0.0):** `10.5281/zenodo.25578799`
 
-- File: `n7_lpsd_rational_bounds_1.0.0.pdf`
-- Compiler: `pdflatex` (3 passes, zero warnings, zero overfull/underfull boxes)
-- Producer: `pdfTeX-1.40.24`
-- CreationDate: `Wed Dec 23 17:44:56 2026 UTC`
-- Pages: 8
-- Size: 369881 bytes
-- SHA-256: `086ea64bf123de3125f29d0f5ef90d8ad317a84c6e9eaefa712cb8b966d7369b`
+## 1. Exact Rational Verification Script
 
-## Exact Rational Verification
+- **Script:** `scripts/verify_n7_lpsd_bounds.py` (`11,278` bytes)
+- **Script SHA-256:** `86fec96c597d4a7e6ef7cb3a87aa052d55d9ddd6c3722276404fbe385a68f4a7`
+- **Standard mode:** `python3 -I -S -B -W error scripts/verify_n7_lpsd_bounds.py` -> Exit code `0`
+- **Optimized mode:** `python3 -O -I -S -B -W error scripts/verify_n7_lpsd_bounds.py` -> Exit code `0` (0-byte stdout diff vs. standard mode)
+- **Negative control:** `python3 -I -S -B -W error scripts/verify_n7_lpsd_bounds.py --negative` -> Exit code `2` (4/4 corruptions caught across Checks 1–4)
 
-- Script: `scripts/verify_n7_lpsd_bounds.py`
-- SHA-256: `b28015e84d8ef2915a67c64bc77b1ea74c4366dbc2474b419b13aaf2155d54b5`
-- Modes tested: `python3 -I -S -B -W error` and `python3 -O -I -S -B -W error`
-- Byte-identical stdout across standard and `-O` modes: YES
-- Negative control (`--negative`): exit code `2` (4/4 perturbed traps rejected)
-
-### Verifier Output
+### Exact Output Summary
 
 ```text
 CHECK1_722: PASS | alpha=133/250 t=-117/133 beats_reg_7gon=True min_det=17378842971057/138630873846125000
@@ -28,13 +23,16 @@ CHECK4_723_DELSARTE_EQ: PASS | c>27/50 alpha_eq>33/50 t_eq>-17/33 f(1)=599/100 f
 OVERALL: PASS (4/4 exact rational checks)
 ```
 
-## Source File Checksums
+## 2. LaTeX Compilation & PDF Output
 
-- `main.tex`: `2a541873927a461399be081a1b5a8f71c3455d1e4cb7fecf9b13b4f692f73bf8`
-- `CITATION.cff`: `4df5faedb2a2ff4ca8d7ef692a4084df0abb4af23a2120073874381dd7e2d78a`
-- `scripts/verify_n7_lpsd_bounds.py`: `b28015e84d8ef2915a67c64bc77b1ea74c4366dbc2474b419b13aaf2155d54b5`
+- **Compiler:** `pdflatex -interaction=nonstopmode -halt-on-error main.tex` (3 consecutive passes)
+- **Warnings / Overfull / Underfull boxes:** `0`
+- **Output:** `main.pdf` (`9` pages, `383,653` bytes)
+- **`main.pdf` SHA-256:** `d406c0909781c0ccf72a6bfd990989b6a313c8ab3f22ccde2df2defdcbbae07e`
+- **`main.tex`:** `34,633` bytes, SHA-256 `70b41f69deff2b76e9783d6fc2e430f7fdc95af9c65f9968b8ec78607d345f6d`
+- **Visual inspection:** All key rendered pages (`140 DPI` via `pdftoppm`) inspected with clean typography, crisp Figure 1 tick spacing, and zero clipping or overlap.
 
 ## Release build
 
-- Released version: 1.0.0, https://doi.org/10.5281/zenodo.25578799
+- Released version: 1.0.1, https://doi.org/10.5281/zenodo.25651099
 - The deposited PDF was typeset again from the same paper source with Tectonic (XeTeX engine) to print the DOI on page 1; its PDF creation date is the release date. The checks above describe the submitted candidate and were re-run on the released archive.

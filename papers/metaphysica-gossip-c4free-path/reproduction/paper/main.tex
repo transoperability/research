@@ -1,0 +1,845 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 1mu\relax
+
+
+\begin{filecontents*}{verify_epistemic_gossip_c4free_replay_v1.py}
+"""Replay the finite two-way epistemic gossip checks."""
+import itertools
+import json
+from pathlib import Path
+import sys
+from collections import deque
+
+
+def init_state(n, max_k):
+    levels = []
+    for m in range(1, max_k + 1):
+        arr = [0] * (n ** m)
+        for i in range(n):
+            idx = 0
+            for _ in range(m):
+                idx = idx * n + i
+            arr[idx] = 1 << i
+        levels.append(tuple(arr))
+    return tuple(levels)
+
+
+def apply_call(state, n, max_k, a, b):
+    new_levels = [list(lvl) for lvl in state]
+    for m in range(1, max_k + 1):
+        old_m = state[m - 1]
+        new_m = new_levels[m - 1]
+        stride = n ** (m - 1)
+        for first in (a, b):
+            base = first * stride
+            for rest in range(stride):
+                idx = base + rest
+                val = old_m[idx]
+                tmp = idx
+                digs = [0] * m
+                for pos in range(m - 1, -1, -1):
+                    digs[pos] = tmp % n
+                    tmp //= n
+                for t in range(1, m + 1):
+                    if digs[t - 1] not in (a, b):
+                        break
+                    tail_len = m - t
+                    tail_idx = 0
+                    for d in digs[t:]:
+                        tail_idx = tail_idx * n + d
+                    lvl_prev = state[tail_len]
+                    st_t = n ** tail_len
+                    val |= lvl_prev[a * st_t + tail_idx] | lvl_prev[b * st_t + tail_idx]
+                new_m[idx] = val
+    return tuple(tuple(lvl) for lvl in new_levels)
+
+
+def is_goal(state, n, d):
+    full = (1 << n) - 1
+    return all(x == full for x in state[d - 1])
+
+
+def prop2_calls(n, d):
+    calls = []
+    calls += [(i, i + 1) for i in range(n - 2, -1, -1)]
+    calls += [(i, i + 1) for i in range(1, n - 1)]
+    for p_num in range(2, d + 1):
+        if p_num % 2 == 0:
+            calls += [(i, i + 1) for i in range(n - 3, -1, -1)]
+        else:
+            calls += [(i, i + 1) for i in range(1, n - 1)]
+    return calls
+
+
+def bfs_exact_opt(n, edges, d, max_states=350000):
+    init = init_state(n, d)
+    if is_goal(init, n, d):
+        return 0
+    visited = {init}
+    frontier = [init]
+    step = 0
+    while frontier:
+        step += 1
+        nxt_front = []
+        for st in frontier:
+            for (a, b) in edges:
+                nxt = apply_call(st, n, d, a, b)
+                if nxt not in visited:
+                    if is_goal(nxt, n, d):
+                        return step
+                    visited.add(nxt)
+                    nxt_front.append(nxt)
+        if len(visited) > max_states:
+            return None
+        frontier = nxt_front
+    return None
+
+
+def all_connected_c4_free(n):
+    all_edges = list(itertools.combinations(range(n), 2))
+    seen_canon = set()
+    res = []
+    for mask in range(1 << len(all_edges)):
+        edges = [all_edges[k] for k in range(len(all_edges)) if (mask >> k) & 1]
+        if len(edges) < n - 1:
+            continue
+        adj = [set() for _ in range(n)]
+        for u, v in edges:
+            adj[u].add(v)
+            adj[v].add(u)
+        seen = {0}
+        q = deque([0])
+        while q:
+            u = q.popleft()
+            for v in adj[u]:
+                if v not in seen:
+                    seen.add(v)
+                    q.append(v)
+        if len(seen) != n:
+            continue
+        has_c4 = any(len(adj[u] & adj[v]) >= 2 for u in range(n) for v in range(u + 1, n))
+        if has_c4:
+            continue
+        best = None
+        for perm in itertools.permutations(range(n)):
+            key = tuple(sorted((min(perm[u], perm[v]), max(perm[u], perm[v])) for (u, v) in edges))
+            if best is None or key < best:
+                best = key
+        if best not in seen_canon:
+            seen_canon.add(best)
+            res.append(edges)
+    return res
+
+
+def check_prop2():
+    for n in range(4, 9):
+        for d in range(1, 5):
+            calls = prop2_calls(n, d)
+            assert len(calls) == 1 + (d + 1) * (n - 2)
+            st = init_state(n, d)
+            for a, b in calls:
+                st = apply_call(st, n, d, a, b)
+            assert is_goal(st, n, d)
+
+
+def check_bfs(wit):
+    for row in wit["exact_paths"]:
+        n, d, exp = row["n"], row["d"], row["exact_opt"]
+        assert exp == row["formula_1_plus_dp1_nm2"] == 1 + (d + 1) * (n - 2)
+        edges = [(i, i + 1) for i in range(n - 1)]
+        assert bfs_exact_opt(n, edges, d) == exp
+
+    c4 = all_connected_c4_free(4)
+    c5 = all_connected_c4_free(5)
+    assert len(c4) == wit["exhaustive_c4_free_graph_counts"]["n_4_non_isomorphic_connected_c4_free"] == 3
+    assert len(c5) == wit["exhaustive_c4_free_graph_counts"]["n_5_non_isomorphic_connected_c4_free"] == 8
+    for edges in c4:
+        for d in (1, 2):
+            assert bfs_exact_opt(4, edges, d) >= 1 + (d + 1) * 2
+    for edges in c5:
+        for d in (1, 2):
+            assert bfs_exact_opt(5, edges, d) >= 1 + (d + 1) * 3
+    ctrl = wit["quadrilateral_control"]
+    c4_edges = [(0, 1), (1, 2), (2, 3), (0, 3)]
+    assert bfs_exact_opt(4, c4_edges, 1) == ctrl["d_1_opt"] == 4
+    assert bfs_exact_opt(4, c4_edges, 2) == ctrl["d_2_opt"] == 6
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Python assertions must be enabled.")
+    mode = sys.argv[1] if len(sys.argv) > 1 else "--all"
+    if mode not in ("--all", "--prop2", "--bfs"):
+        raise SystemExit("Expected --all, --prop2, or --bfs.")
+    if mode in ("--all", "--prop2"):
+        check_prop2()
+    if mode in ("--all", "--bfs"):
+        wit = json.loads(Path("gossip_c4free_witnesses_v1.json").read_text())
+        check_bfs(wit)
+    print("All requested checks passed.")
+\end{filecontents*}
+
+\begin{filecontents*}{gossip_c4free_witnesses_v1.json}
+{
+  "exact_paths": [
+    {"graph": "P_4", "n": 4, "d": 1, "exact_opt": 5, "formula_1_plus_dp1_nm2": 5},
+    {"graph": "P_4", "n": 4, "d": 2, "exact_opt": 7, "formula_1_plus_dp1_nm2": 7},
+    {"graph": "P_4", "n": 4, "d": 3, "exact_opt": 9, "formula_1_plus_dp1_nm2": 9},
+    {"graph": "P_5", "n": 5, "d": 1, "exact_opt": 7, "formula_1_plus_dp1_nm2": 7},
+    {"graph": "P_5", "n": 5, "d": 2, "exact_opt": 10, "formula_1_plus_dp1_nm2": 10},
+    {"graph": "P_5", "n": 5, "d": 3, "exact_opt": 13, "formula_1_plus_dp1_nm2": 13},
+    {"graph": "P_6", "n": 6, "d": 1, "exact_opt": 9, "formula_1_plus_dp1_nm2": 9},
+    {"graph": "P_6", "n": 6, "d": 2, "exact_opt": 13, "formula_1_plus_dp1_nm2": 13}
+  ],
+  "exhaustive_c4_free_graph_counts": {
+    "n_4_non_isomorphic_connected_c4_free": 3,
+    "n_5_non_isomorphic_connected_c4_free": 8
+  },
+  "quadrilateral_control": {
+    "graph": "C_4",
+    "d_1_opt": 4,
+    "d_2_opt": 6
+  }
+}
+\end{filecontents*}
+
+\begin{filecontents*}{quotes.md}
+# Source passages for the graph and call comparisons
+
+## Cooper et al. (2016), arXiv:1606.03244v2
+Section 2 gives the initial fluents and the two-way call rule.
+Theorem 4 starts at 2n - 4 and uses n - 2 calls per added depth.
+Proposition 2 uses edges n-1,...,1 then 2,...,n-1, followed by
+alternating sweeps n-2,...,1 and 2,...,n-1.
+https://arxiv.org/pdf/1606.03244v2
+
+## Harary and Schwenk (1974)
+Corollary 1(a) gives the two possible classical call counts for
+connected graphs. Theorem II supplies the tree schedule and
+Theorem III supplies the schedule for a graph with a quadrilateral.
+https://doi.org/10.1016/0016-0032(74)90126-4
+
+## Bumby (1981)
+Theorem 1 gives the lower bound of 2n - 4 calls for pooling.
+Theorem 2 requires a four-cycle in the call graph at equality.
+https://doi.org/10.1137/0602002
+
+## Cooper et al. (2019)
+The publisher abstract describes gossip at arbitrary epistemic depth.
+The cited locators are Theorem 1 for the general lower bound and
+Proposition 2 for the equal-leg spider bound.
+https://doi.org/10.1016/j.disc.2018.10.041
+
+## Erdem and Herzig (2020)
+Section 2.6 illustrates depth two on a complete network.
+Table 1 treats depth one on complete networks with maximum makespan 5.
+https://arxiv.org/pdf/2009.10237
+
+## van Ditmarsch and Gattinger (2024)
+Definition 2 gives indistinguishability of call histories when
+agents observe their own calls. Section 7 gives optimum counts
+for goals in that semantics.
+https://doi.org/10.1017/S0960129524000082
+\end{filecontents*}
+
+\begin{filecontents*}{SHA256SUMS}
+8e163188c30f66e2a90288518ea1698363bada3ed71e3f0b8b8d2179f0015a46  verify_epistemic_gossip_c4free_replay_v1.py
+0191de19b490ea0bf6afea2e23a8b96203aa35208da946c5b4de3a50f76a25b1  gossip_c4free_witnesses_v1.json
+d82fd723f27ef5594c725d63398afc6dbb094c1f27b33c5963419688e1319868  quotes.md
+\end{filecontents*}
+
+\newtheorem{proposition}{Proposition}
+
+\title{Path minima and four-cycle-free lower bounds in two-way epistemic gossip}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 1 December 2026}
+\hypersetup{pdfkeywords={epistemic gossip, call complexity, path graphs,
+  four-cycle-free graphs, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24977858}{\nolinkurl{doi:10.5281/zenodo.24977858}}\end{center}
+
+\begin{abstract}
+For two-way epistemic gossip under the call rule of Cooper, Herzig,
+Maffre, Maris and R\'egnier \cite[\S2 and Proposition~2]{cooper-preprint},
+let each agent initially know only its own secret, at every depth.
+From this repeated-owner state the minimum number of calls is
+\(1+(d+1)(n-2)\) on paths with \(n=4,5\) vertices at depths
+\(d=1,2,3\) and with \(n=6\) at depths \(d=1,2\); at depth three
+the paths on four and five vertices need \(9\) and \(13\) calls.
+The four-cycle needs \(4\) and \(6\) calls at depths one and two.
+Every connected four-cycle-free graph on four or five vertices,
+eleven classes up to isomorphism, needs at least \(1+(d+1)(n-2)\)
+calls at both depths. Breadth-first search over knowledge states
+gives these values, and direct execution checks twenty instances of
+the path protocol of Cooper et al. The depth-two path values
+\(7\), \(10\) and \(13\) for Cooper et al.'s initial state are
+determined in a companion note \cite{jung-companion}.
+Harary and Schwenk and Bumby give the classical depth-one values, and
+Cooper et al.\ give the general lower bound \((d+1)(n-2)\) and the path
+protocol \cite{harary-schwenk,bumby}\cite[Theorem~4 and
+Proposition~2]{cooper-preprint}. The depth-two minimum for spiders
+with arbitrary leg lengths remains open.
+\end{abstract}
+
+\section{One call between the path bounds}
+
+A count of gossip calls depends on what the agents are assumed to know before the first call. Cooper, Herzig, Maffre, Maris and R\'egnier formulate epistemic gossip on a graph and give a path protocol in Proposition~2 of \emph{Simple epistemic planning: generalised gossiping} \cite[\S2 and Proposition~2]{cooper-preprint}. A call lets two neighbours exchange what they know. Depth one asks that every agent learn every secret; depth two adds that each agent know that this has happened. In their initial state every agent already knows, at every depth, that the owner of a secret knows it: agent \(1\) knows that agent \(2\) knows \(s_2\) before anyone has called. A more cautious start, the repeated-owner state, grants each agent only the facts about its own secret, such as ``agent \(2\) knows that agent \(2\) knows \(s_2\)''. This paper asks whether the cautious start costs extra calls. With it, four agents in a line need nine calls at depth three. Joining the two endpoints gives a four-cycle, on which six calls suffice at depth two.
+
+Write \(n\) for the number of vertices. A graph is four-cycle-free
+if it contains no cycle of length four as a subgraph. For a connected
+graph, Harary and Schwenk
+give a \(2n-3\)-call schedule on a spanning tree and a \(2n-4\)-call
+schedule when the connected graph contains a four-cycle. They pose the necessity
+of a four-cycle for the shorter schedule
+\cite[Theorems~II and III and Corollary~1(a)]{harary-schwenk}.
+Bumby's Theorems~1 and~2 give the lower bound \(2n-4\) and show
+that the edges used by a schedule attaining it contain a four-cycle
+\cite{bumby}. Together these results give the classical minimum
+\(2n-3\) on every connected four-cycle-free graph with \(n\ge4\).
+
+For depth \(d\ge1\), Cooper et al.\ give the general lower bound
+\((d+1)(n-2)\)
+\cite[Theorem~4]{cooper-preprint}; the journal version
+\cite{cooper-journal} treats the same problem.
+For positive integers \(p,q\), write \(K_{p,q}\) for the complete
+bipartite graph with parts of sizes \(p\) and \(q\). Cooper et al.'s
+Proposition~3 attains the general bound whenever the graph contains
+\(K_{2,n-2}\). Their Proposition~2 gives \(1+(d+1)(n-2)\) calls
+whenever the graph has a Hamiltonian path, a path that visits
+every vertex once \cite[Propositions~2 and 3]{cooper-preprint}.
+They remark that after the first pass, which gathers the secrets and spreads them back, each further depth costs only one sweep along the path \cite[discussion after Proposition~2]{cooper-preprint}.
+
+From Cooper et al.'s initial state, a companion note determines
+the minima on \(P_4\) at depths one to three, on \(P_5\) and \(P_6\)
+at depths one and two, and on \(C_4\) at depths one to three
+\cite[Proposition~1 and Table~1]{jung-companion}. Here we start
+from the repeated-owner state defined in Section~\ref{sec:states}.
+Wherever both minima are known, the cautious start costs nothing: on the paths with four to six vertices and on the four-cycle the two starts need the same number of calls (Table~\ref{tab:minima}). From the repeated-owner state the paths on four and five vertices need \(9\) and \(13\) calls at depth three, again \(1+(d+1)(n-2)\), and each of the eleven connected four-cycle-free graphs on four or five vertices, counted up to isomorphism, needs at least \(1+(d+1)(n-2)\) calls at depths one and two. Where the depth-two path values are needed we take them
+from the companion note. The depth-one computations reproduce the
+classical values, and the twenty schedule checks instantiate Cooper
+et al.'s Proposition~2. For the repeated-owner state, the depth-three
+path minima and the class lower bounds are absent from Cooper et al.'s
+graph bounds and from Erdem and Herzig's depth-two example and
+computational table on complete networks
+\cite[\S\S2--3]{cooper-preprint}\cite[\S2.6 and Table~1]{erdem-herzig}.
+
+Section~\ref{sec:states} defines the two initial states and the call rule, Section~\ref{sec:distances} gives the search results, Section~\ref{sec:sweeps} replays Cooper et al.'s sweeps, and Section~\ref{sec:spiders} turns to a three-legged spider, a tree with no Hamiltonian path. Appendix~\ref{app:verification} gives the replay and the scope of
+the comparison.
+
+\section{Initial knowledge and the effect of a call}
+\label{sec:states}
+
+Let \(G\) be a connected simple graph with vertex set \(V\) and
+\(n=|V|\ge4\). Write \(P_n\) and \(C_n\) for the path and cycle on
+\(n\) vertices. Each agent \(j\in V\) owns a true secret \(s_j\).
+Following Cooper et al., we write \(K_i f\) for the assertion that
+agent \(i\) knows \(f\). A positive fluent of depth \(r\ge1\) is a
+proposition \(K_{i_1}\cdots K_{i_r}s_j\) with all indices in \(V\).
+A secret has depth zero \cite[\S2]{cooper-preprint}.
+
+In the repeated-owner initial state used for the finite searches,
+\(K_{i_1}\cdots K_{i_r}s_j\) holds exactly when \(i_1=\cdots=i_r=j\).
+In Cooper et al.'s initial state it holds exactly when \(i_r=j\).
+For example, \(K_2K_2s_2\) holds initially in both states, while
+\(K_1K_2s_2\) holds initially only under Cooper et al.'s convention.
+The states agree at depth one.
+
+A call along an edge \(\{a,b\}\) retains every true positive fluent.
+For each secret or positive fluent \(f\) for which \(K_a f\) or
+\(K_b f\) holds before the call, the call adds
+\[
+  K_{u_1}\cdots K_{u_\ell}f,
+  \qquad
+  \ell\ge1,\quad u_1,\ldots,u_\ell\in\{a,b\}.
+\]
+The premises refer to the state before the call
+\cite[\S2]{cooper-preprint}. Each premise has depth at most that
+of the fluent it adds, so the state through depth \(d\) determines
+the successor through depth \(d\).
+
+In either initial state, deleting the outermost operator from a
+true fluent preserves truth. For an added fluent, deletion gives
+either a shorter prefix added by the same rule or the fluent \(f\).
+In the latter case a caller knew \(f\) before the call, and the
+deletion property in the preceding state gives its truth. Induction
+on the calls gives the property in every reachable state.
+
+Write \(T_{d+1}\) for the goal that every depth-\(d\) fluent holds.
+Repeated deletion gives every smaller positive depth from
+\(T_{d+1}\), so this is the goal of Cooper et al.'s
+\(\operatorname{Gossip}_G(d)\). Write \(R_d(G)\) for the minimum
+number of calls to \(T_{d+1}\) from repeated-owner initial knowledge
+and \(M_d(G)\) for the minimum from Cooper et al.'s initial state.
+The repeated-owner state is contained in Cooper et al.'s state and
+the call rule is monotone, so every schedule reaching the goal from
+the former reaches it from the latter, and \(M_d(G)\le R_d(G)\).
+
+\section{Goal distances on paths and the four-cycle}\label{sec:distances}
+
+Each call moves one step in the graph of knowledge states. If two
+schedules reach the same state through the target depth, their
+available continuations have the same effects through that depth.
+We can therefore discard later visits to states already reached.
+For example, on \(P_5\) the search exhausts all states reachable in
+twelve or fewer calls without finding the depth-three goal and reaches
+it at distance thirteen.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\hline
+ & \multicolumn{3}{c}{Depth \(d\)}\\
+Graph & \(1\) & \(2\) & \(3\)\\
+\hline
+\(P_4\) & \(5\) & \(7\) & \(9\)\\
+\(P_5\) & \(7\) & \(10\) & \(13\)\\
+\(P_6\) & \(9\) & \(13\) & \\
+\(C_4\) & \(4\) & \(6\) & \\
+\hline
+\end{tabular}
+\caption{Minimum calls \(R_d\) from repeated-owner initial knowledge.
+The path entries equal \(1+(d+1)(n-2)\).
+Since \(C_4=K_{2,2}\), the four-cycle entries recover the values
+from Cooper et al.'s Proposition~3 and Theorem~4
+\cite{cooper-preprint}. For Cooper et al.'s initial state the
+companion note gives the same values \(M_d\) on the three paths
+at depths one and two, on \(P_4\) at depth three and on \(C_4\)
+\cite{jung-companion}. Blank cells lie outside the search range.}
+\label{tab:minima}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}crrr@{}}
+\hline
+ & & \multicolumn{2}{c}{Lower bound on \(R_d(G)\)}\\
+Vertices & Classes & \(d=1\) & \(d=2\)\\
+\hline
+\(4\) & \(3\) & \(5\) & \(7\)\\
+\(5\) & \(8\) & \(7\) & \(10\)\\
+\hline
+\end{tabular}
+\caption{Lower bounds \(1+(d+1)(n-2)\) for connected four-cycle-free
+graphs. The class counts are up to graph isomorphism.}
+\label{tab:classes}
+\end{table}
+
+\begin{proposition}\label{prop:finite}
+Table~\ref{tab:minima} gives the eight path minima and two four-cycle
+minima from repeated-owner initial knowledge. In particular
+\(R_3(P_4)=9\) and \(R_3(P_5)=13\).
+Every connected four-cycle-free graph on four or five vertices
+satisfies the corresponding lower bounds in Table~\ref{tab:classes}
+at depths one and two. There are three isomorphism classes on four
+vertices and eight on five vertices.
+\end{proposition}
+
+\begin{proof}
+The breadth-first search applied each permitted call to each
+state at the current distance. Starting at distance zero, it
+stored a successor only on its earliest visit. Every call has
+unit cost, so the earliest layer containing a state with every
+depth-\(d\) fluent gives the minimum. The computed distances equal
+the ten entries in Table~\ref{tab:minima}.
+
+For Table~\ref{tab:classes}, the program enumerated simple edge
+sets, retained connected graphs without a four-cycle and selected
+one representative of each isomorphism class. Relabelling agents
+and their secrets together preserves the initial state, the call
+rule and the goal, so the distance is constant within each class.
+The search computed both distances for every representative and
+tested them against the bounds for its order.
+\end{proof}
+
+The depth-two path entries also follow from the companion note
+without the search here. It gives \(M_2(P_n)=1+3(n-2)\) for
+\(n=4,5,6\) \cite[Proposition~1]{jung-companion}, so
+\(R_2(P_n)\ge M_2(P_n)\) supplies the lower bound, and
+Proposition~\ref{prop:schedules} below supplies a schedule of that
+length from the repeated-owner state.
+
+Harary and Schwenk's spanning-tree construction attains the
+depth-one bound in every class in Table~\ref{tab:classes}
+\cite[Theorem~II]{harary-schwenk}.
+At depth two the searches exclude schedules of at most six calls
+in all three classes on four vertices and of at most nine calls
+in all eight classes on five vertices.
+
+\section[Twenty schedules from alternating path sweeps]{Twenty schedules from\\ alternating path sweeps}\label{sec:sweeps}
+
+Number the vertices of \(P_n\) from \(1\) to \(n\) in path order
+and let \(e_i=\{i,i+1\}\) for \(1\le i<n\).
+In Cooper et al.'s protocol, an opening sweep gathers the secrets
+and a return sweep distributes them. Each further sweep
+communicates knowledge of the preceding depth. At depth two on
+\(P_4\) the seven calls are
+\[
+  \underbrace{e_3,e_2,e_1,e_2,e_3}_{\text{opening pass}}
+  \quad
+  \underbrace{e_2,e_1}_{\text{second pass}}
+\]
+in the order given by Proposition~2 \cite{cooper-preprint}.
+
+\begin{proposition}\label{prop:schedules}
+For each of the twenty pairs \((n,d)\) with \(4\le n\le8\) and
+\(1\le d\le4\), the explicit \(d\)-pass schedule of Cooper et al.\
+reaches \(T_{d+1}\) on \(P_n\) from repeated-owner initial knowledge
+in \(1+(d+1)(n-2)\) calls.
+\end{proposition}
+
+\begin{proof}
+The opening pass uses edge indices \(n-1,n-2,\ldots,1\) followed by
+\(2,3,\ldots,n-1\). Even-numbered passes use \(n-2,n-3,\ldots,1\),
+and subsequent odd-numbered passes use \(2,3,\ldots,n-1\)
+\cite[Proposition~2]{cooper-preprint}. The lengths of the opening
+and later passes give
+\[
+  (2n-3)+(d-1)(n-2)=1+(d+1)(n-2).
+\]
+The replay program counted and executed the calls of each schedule.
+It checked that every depth-\(d\) fluent held in each final state.
+\end{proof}
+
+For the tested orders and depths, the same calls reach the goal on
+any graph containing \(P_n\) as a spanning subgraph. The effect of
+each call depends on the calling pair and the current knowledge
+state, so extra edges leave this schedule valid.
+
+\section{Depth-two minima on spiders}\label{sec:spiders}
+
+A spider is a tree formed by paths, called legs, with one common
+endpoint and otherwise disjoint vertex sets. At least three legs
+rule out a Hamiltonian path. Cooper et al.'s preprint gives a
+spanning-tree upper bound of \(d(2n-3)\) for \(M_d\). It also describes
+sweeps using a spanning tree whose edges can be ordered so consecutive
+edges intersect \cite[Propositions~1 and 2 and the discussion after
+Proposition~2]{cooper-preprint}.
+
+On the spider with leg lengths \(2,2,1\), take the hub to be vertex
+\(0\) and order its five edges as
+\[
+(e_1,e_2,e_3,e_4,e_5)=((1,2),(0,1),(0,3),(0,4),(4,5)).
+\]
+The calls \(e_5,\ldots,e_1,e_2,\ldots,e_5,e_4,\ldots,e_1\) achieve
+all \(216\) depth-two fluents in either initial state. The script
+\nolinkurl{verification/check_spider_221.py} in the accompanying
+archive replays this schedule in the two states using sets of
+fluents (Appendix~\ref{app:lean}). The
+four-cycle-free depth-one minimum is \(9\); the depth increment
+in Appendix~\ref{app:increment} adds at least \(4\) calls at depth two.
+Under that argument, which is given as a proof sketch without an
+independent check, \(M_2=R_2=13\) on this spider; the replay alone
+establishes the upper bound \(13\) for both minima.
+
+For a connected four-cycle-free graph without a Hamiltonian path,
+the two minima ask how efficiently the same goal can be achieved
+from two different initial states, with \(M_d(G)\le R_d(G)\).
+Beyond the instances covered by the
+finite results and by matching schedules under the appropriate
+initial state, it remains to determine when each minimum equals
+the class lower bound.
+
+\paragraph*{Acknowledgements.}
+We are grateful to Martin C. Cooper, Andreas Herzig, Faustine Maffre,
+Fr\'ed\'eric Maris and Pierre R\'egnier. Their call rule is applied by
+every search here, their initial state is the yardstick for the
+repeated-owner start, and the twenty schedules of
+Section~\ref{sec:sweeps} replay the alternating sweeps of their
+Proposition~2 call by call.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{cooper-preprint}
+M.~C. Cooper, A. Herzig, F. Maffre, F. Maris and P. R\'egnier.
+\newblock Simple epistemic planning: generalised gossiping.
+\newblock \href{https://arxiv.org/abs/1606.03244v2}
+  {\nolinkurl{arXiv:1606.03244v2}}, 2016.
+
+\bibitem{harary-schwenk}
+F. Harary and A.~J. Schwenk.
+\newblock The communication problem on graphs and digraphs.
+\newblock \emph{Journal of the Franklin Institute}
+  \textbf{297}(6), 491--495, 1974.
+\newblock \href{https://doi.org/10.1016/0016-0032(74)90126-4}
+  {\nolinkurl{10.1016/0016-0032(74)90126-4}}.
+
+\bibitem{bumby}
+R.~T. Bumby.
+\newblock A problem with telephones.
+\newblock \emph{SIAM Journal on Algebraic and Discrete Methods}
+  \textbf{2}(1), 13--18, 1981.
+\newblock \href{https://doi.org/10.1137/0602002}
+  {\nolinkurl{10.1137/0602002}}.
+
+\bibitem{cooper-journal}
+M.~C. Cooper, A. Herzig, F. Maffre, F. Maris and P. R\'egnier.
+\newblock The epistemic gossip problem.
+\newblock \emph{Discrete Mathematics} \textbf{342}(3), 654--663,
+  2019.
+\newblock \href{https://doi.org/10.1016/j.disc.2018.10.041}
+  {\nolinkurl{10.1016/j.disc.2018.10.041}}.
+
+\bibitem{erdem-herzig}
+E. Erdem and A. Herzig.
+\newblock Solving gossip problems using answer set programming:
+  an epistemic planning approach.
+\newblock \emph{Electronic Proceedings in Theoretical Computer
+  Science} \textbf{325}, 52--58, 2020.
+\newblock \href{https://doi.org/10.4204/EPTCS.325.11}
+  {\nolinkurl{10.4204/EPTCS.325.11}}.
+
+\bibitem{van-ditmarsch-gattinger}
+H. van Ditmarsch and M. Gattinger.
+\newblock You can only be lucky once: optimal gossip for epistemic goals.
+\newblock \emph{Mathematical Structures in Computer Science}
+  \textbf{34}(7), 661--688, 2024.
+\newblock \href{https://doi.org/10.1017/S0960129524000082}
+  {\nolinkurl{10.1017/S0960129524000082}}.
+
+\bibitem{jung-companion}
+H.~C. Jung.
+\newblock Minimum call counts for small graphs in bidirectional
+  epistemic gossip.
+\newblock Zenodo, 2026.
+\newblock \href{https://doi.org/10.5281/zenodo.24977858}
+  {\nolinkurl{10.5281/zenodo.24977858}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+\subsection{Replay of the finite searches and schedules}
+
+Compiling this source in a clean writable directory extracts
+the replay program, the comparison data, \nolinkurl{quotes.md}
+and \nolinkurl{SHA256SUMS}. The SHA-256 digests use UTF-8 with LF
+line endings and a final newline. Each digest is printed across
+two lines.
+
+\begin{quote}
+\small
+\raggedright
+\nolinkurl{verify_epistemic_gossip_c4free_replay_v1.py}\par
+\nolinkurl{8e163188c30f66e2a90288518ea169836}\par
+\nolinkurl{3bada3ed71e3f0b8b8d2179f0015a46}\par
+\smallskip
+\nolinkurl{gossip_c4free_witnesses_v1.json}\par
+\nolinkurl{0191de19b490ea0bf6afea2e23a8b962}\par
+\nolinkurl{03aa35208da946c5b4de3a50f76a25b1}\par
+\smallskip
+\nolinkurl{quotes.md}\par
+\nolinkurl{d82fd723f27ef5594c725d63398afc6d}\par
+\nolinkurl{bb094c1f27b33c5963419688e1319868}
+\end{quote}
+
+From the directory containing the extracted files, check the
+manifest and run the finite verification with the following
+commands.
+
+\begin{quote}
+\small
+\raggedright
+\texttt{shasum -a 256 -c}\allowbreak\space
+\nolinkurl{SHA256SUMS}\par
+\texttt{python3 -B}\allowbreak\space
+\nolinkurl{verify_epistemic_gossip_c4free_replay_v1.py}%
+\allowbreak\space\texttt{--all}
+\end{quote}
+
+The Python command prints \texttt{All requested checks passed.}
+The options \texttt{--bfs} and \texttt{--prop2} select the
+searches and the schedule checks, respectively. The embedded
+program and data ran in memory under CPython~3.14.3 on ARM64
+and produced the expected line. The checks were deterministic.
+
+\subsection{State arrays and graph enumeration}
+
+The program stored one array per positive depth through \(d\).
+The word of agent indices gave a base-\(n\) address, using labels
+from \(0\) to \(n-1\). Each entry was an \(n\)-bit mask of secrets.
+Initialization placed each secret's bit at the address consisting
+entirely of its owner's index.
+
+For each nonempty prefix consisting of caller indices, the update
+removed the prefix and read the two preceding-state masks
+addressed by the remaining suffix with either caller prepended.
+It combined those masks and the original mask by bitwise OR.
+The goal test required all \(n\) bits in every depth-\(d\)
+entry. The visited-state set stored the full tuple of arrays.
+
+At the end of each completed layer, the search tested a
+\(350{,}000\)-state cap. It returned no distance if this cap was
+exceeded or the frontier was exhausted. All \(32\) searches
+returned goal distances. In the graph enumeration, a pair of
+distinct vertices with two or more common neighbours indicated a
+four-cycle. The lexicographically least sorted edge list over
+all vertex permutations identified the isomorphism class.
+
+\subsection{Lean checks in the compressed model}
+\label{app:lean}
+
+The archive \nolinkurl{GOSSIP_C4FREE_REPLAY_v1.1.zip} ships with this
+record. Its \nolinkurl{SHA256SUMS} manifest gives the SHA-256 digest of
+each member: \nolinkurl{README.md},
+\nolinkurl{lean/FiniteChecks.lean}, the toolchain pin
+\nolinkurl{lean/lean-toolchain} (\texttt{leanprover/lean4:v4.35.0}),
+the captured axiom output \nolinkurl{lean/replay_finite.txt},
+\nolinkurl{verification/check_spider_221.py} with its output
+\nolinkurl{verification/replay_spider.txt},
+\nolinkurl{verification/verify_epistemic_gossip_c4free_v2.py} and
+\nolinkurl{witnesses/gossip_c4free_witnesses.json}. The Lean file is
+self-contained and stores the graph certificate data in its
+declarations. From the \nolinkurl{lean/} directory run
+\verb|lean FiniteChecks.lean| with Lean~4.35.0; compilation prints the
+axiom dependencies of each declaration. From the extracted directory,
+\verb|python3 -I -B verification/check_spider_221.py| replays the
+spider schedule and reports \(216/216\) depth-two fluents after
+\(13\) calls in each initial state.
+
+\nolinkurl{C2.pathOptima} matches the eight path entries to witness
+values and checks goal attainment at those lengths in the compressed
+model. \nolinkurl{C2.cycleOptima} and \nolinkurl{C2.propTwoSchedules}
+check goal attainment for the four-cycle and twenty path schedules.
+\nolinkurl{C2.c4FreeFour} and \nolinkurl{C2.c4FreeFive} check that
+the listed representatives are connected and four-cycle-free,
+have distinct degree profiles, and have the stated stabilizer sizes.
+Orbit sizes sum to the number of eligible labelled graphs, counted
+over all edge subsets. These declarations also check the encoded
+short-call profiles, matching obstructions and delay predicates.
+Thus the graph certificates establish validity (connected and
+four-cycle-free), pairwise nonisomorphism of the representatives
+(distinct degree profiles) and exhaustive coverage of the eligible
+labelled graphs (orbit count); they do not by themselves establish
+the call minima on those graphs.
+
+The axiom output lists \nolinkurl{propext} for the two graph-family
+checks and the path and cycle checks. The twenty-schedule declaration
+has no axiom dependencies. The finite checks do not establish the
+claimed exact optima or transfer of lower bounds from the compressed
+model to the Python call model. The manuscript uses breadth-first
+search for the finite optimality assertions in Proposition~\ref{prop:finite}.
+
+\subsection{Computations without an independent check}
+\label{app:increment}
+
+The proposed arbitrary-depth bound for connected four-cycle-free
+graphs \(G\) on \(n\ge4\) vertices is
+\[
+  M_d(G)\ge 1+(d+1)(n-2)
+  \qquad(d\ge1).
+\]
+For graphs in this class with a Hamiltonian path, Cooper et al.'s
+Proposition~2 would give equality. This would cover \(P_n\) for
+\(n\ge4\) and \(C_n\) for \(n\ge5\). The lower bound would also
+apply to \(R_d(G)\) by inclusion of the initial states.
+The arbitrary-depth argument lacks an independent proof check.
+The executable replay covers the finite searches and schedules
+in Propositions~\ref{prop:finite} and~\ref{prop:schedules}.
+
+\paragraph*{Proof sketch.}
+The depth increment follows Cooper et al.'s Theorem~4
+\cite{cooper-preprint}. We use the deletion property from
+Section~\ref{sec:states} and positive introspection for the
+outermost operator. Repeating the outermost \(K_i\) preserves
+either initial condition. For an added fluent, repeating that
+operator extends the prefix by a caller index. The same call
+rule adds the extended prefix, so the property persists by
+induction on calls.
+
+Fix a fluent \(\psi=K_i\chi\) that holds before a call between
+\(a\) and \(b\). Only the callers can newly know \(\psi\).
+If \(i\) is a caller, \(K_i\psi\) already holds by positive
+introspection. If \(i\) is outside the calling pair, any prefix
+supplying \(K_a\psi\) or \(K_b\psi\) has length one, since the
+next index is \(i\). The premise of that update is that one of
+the callers already knows \(\psi\). Thus each call adds at most
+one knower of a depth-positive fluent that already holds.
+
+For \(d\ge1\) and distinct \(i,j\in V\), the fluent \(K_i^d s_j\),
+where \(K_i^d\) denotes \(d\) repetitions, is initially false.
+Take a schedule of length \(L\) reaching \(T_{d+2}\). By deletion
+it reaches \(T_{d+1}\), and we let \(t\ge1\) be the earliest call
+at which this happens. Choose a depth-\(d\) fluent that becomes
+true at call \(t\). By deletion nobody knows it before call \(t\),
+so at most the two callers know it immediately afterwards.
+All \(n\) agents know it at \(T_{d+2}\). Each subsequent call adds
+at most one knower, which gives \(L-t\ge n-2\). The prefix through
+call \(t\) reaches \(T_{d+1}\), so the proposed increments are
+\begin{align*}
+  M_{d+1}(G)&\ge M_d(G)+n-2,\\
+  R_{d+1}(G)&\ge R_d(G)+n-2.
+\end{align*}
+
+Cooper et al.\ start their induction at \(2n-4=2(n-2)\).
+Both initial states have the same depth-one minimum. On a
+connected four-cycle-free graph, Bumby's four-cycle necessity
+and Harary and Schwenk's tree schedule give the base
+\(2n-3=1+2(n-2)\)
+\cite[Theorems~1 and 2]{bumby}%
+\cite[Theorem~II and Corollary~1(a)]{harary-schwenk}.
+Using that base in the depth induction gives the proposed
+bound. Cooper et al.'s Proposition~2 supplies the matching
+upper bound for \(M_d(G)\) on graphs with a Hamiltonian path
+\cite{cooper-preprint}.
+
+For an example of the fluent that still needs to be communicated,
+take the four-cycle with the edges in the sequence
+\[
+  (1,2),\quad (3,4),\quad (1,3),\quad (2,4).
+\]
+The last call attains the depth-one goal under either initial
+convention. Agent \(1\) learns \(s_4\) at the call \((1,3)\).
+Before the last call neither caller knows \(K_1s_4\). Since
+agent \(1\) is outside the last calling pair, the only prefix
+that could add \(K_2K_1s_4\) has length one and requires one
+of the callers to know \(K_1s_4\) already. Thus \(K_2K_1s_4\)
+is still false when everyone knows the secrets.
+
+\subsection{Scope of the source comparison}
+
+The classical comparison used Harary and Schwenk's Theorems~II
+and~III and Corollary~1(a) and Bumby's Theorems~1 and~2.
+Cooper et al.'s preprint supplied the initialization and call
+rule in Section~2, the depth increment in Theorem~4 and the
+edge order in Proposition~2. The replay labels the vertices
+from \(0\) to \(n-1\) instead of \(1\) to \(n\).
+The source locators are in \nolinkurl{quotes.md}.
+\cite{harary-schwenk,bumby,cooper-preprint}
+
+Erdem and Herzig's Section~2.6 gives a depth-two example on a
+complete network. Their Table~1 concerns depth one on complete
+networks with a maximum makespan of five time steps
+\cite[\S2.6 and Table~1]{erdem-herzig}.
+Van Ditmarsch and Gattinger use indistinguishable histories
+of calls that exchange secrets. Their optimal counts in
+Section~7 use the history semantics of Definition~2
+\cite[Definition~2 and \S7]{van-ditmarsch-gattinger}.
+
+For Cooper et al.'s journal article, the source comparison
+covered the publisher abstract \cite{cooper-journal}. The journal
+locators recorded in \nolinkurl{quotes.md} (Theorem~1 for the general
+lower bound and Proposition~2 for an equal-leg spider bound), the
+hypotheses of the journal's spider bound and its leg-length and
+initial-state conventions were not checked against the full journal
+text, and no statement in this note relies on them. The assertions
+about the spanning-tree schedule and consecutive incident edges
+above use the preprint \cite[Propositions~1 and 2 and the discussion
+after Proposition~2]{cooper-preprint}. The two-state conclusion
+for the six-vertex spider uses the explicit replay and lower bound
+in this note.
+
+\end{document}

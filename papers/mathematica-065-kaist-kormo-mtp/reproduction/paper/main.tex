@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Accepted-Prefix Expectations, Slowdown Boundaries, and Horizon Sensitivity in Multi-Token Prediction Inference}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Accepted-Prefix Expectations, Slowdown Boundaries, and Horizon Sensitivity in Multi-Token Prediction Inference},pdfkeywords={Speculative decoding, Conditional probabilities, Latency model, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079251}{\nolinkurl{doi:10.5281/zenodo.25079251}}\end{center}
+
+\begin{abstract}
+In introducing KORMo-10B, a fully open 10.8B-parameter Korean--English reasoning model trained predominantly on synthetic Korean data, Kim et al.\ (\texttt{arXiv:2510.09426}, 2025) highlight that the inherently sequential nature of next-token prediction (NTP) creates inference latency bottlenecks that motivate Multi-Token Prediction (MTP). Motivated by this architectural boundary, we examine the analytical speedup model for $K$-token block verification. We explicitly attribute the homogeneous expected-token formula $L(K,\alpha) = (1 - \alpha^{K+1})/(1 - \alpha)$ and linear-overhead speedup $S(K,\alpha,c) = L(K,\alpha)/(1 + cK)$ to the speculative decoding framework of Leviathan, Kalman, and Matias (ICML 2023). Building separately on that baseline, we (i) derive the general expected accepted-prefix length under heterogeneous conditional acceptance probabilities $p_j = \mathbb{P}(A_j \mid A_1,\dots,A_{j-1})$ without requiring full stochastic independence across positions; (ii) establish the exact net-slowdown boundary $S < 1 \iff c > c_{\mathrm{crit}}(K,\mathbf{p}) = K^{-1}\sum_{j=1}^K \prod_{i=1}^j p_i$, narrowing the condition $c > \alpha$ to an exact equivalence only at $K = 1$ (and strictly sufficient, not necessary, for $K \ge 2$ when $\alpha \in (0,1)$); and (iii) characterize threshold sensitivity and unimodality in the block horizon $K$. All numerical illustrations are model examples; no empirical inference measurements are claimed, and the general proofs are kept distinct from a historical machine-replay log recorded in the intake.
+\end{abstract}
+
+\section{Lineage, Attribution, and Exact Boundary of Study}
+
+Kim et al.~\cite{kim2025kormo} introduced KORMo-10B, an open 10.8B-parameter Korean--English language model trained from scratch on a corpus in which $68.74\%$ of the Korean portion is synthetic, releasing data, code, training recipes, and logs. In Section~2.4 (\emph{Multi-Token Prediction}) of their report, the authors note that ``the inherently sequential nature of NTP introduces significant latency, especially during inference,'' motivating Multi-Token Prediction (MTP) mechanisms that draft and verify multiple future tokens in a single step~\cite{kim2025kormo}.
+
+When an MTP model drafts $K \ge 1$ speculative tokens ahead of the current prefix and verifies them in parallel against the target distribution (emitting the accepted prefix plus one guaranteed bonus or corrected token), the expected token yield and wall-clock speedup are governed by the classical speculative decoding analysis of Leviathan, Kalman, and Matias~\cite{leviathan2023fast}. Under their standard assumption of a constant step-acceptance probability $\alpha \in [0,1)$ and a linear draft-to-target cost ratio $c \ge 0$ per drafted token, the expected number of tokens emitted per verification cycle is
+\begin{equation}
+\label{eq:leviathan-L}
+    L(K, \alpha) = \frac{1 - \alpha^{K+1}}{1 - \alpha},
+\end{equation}
+and the resulting speedup over standard sequential decoding is
+\begin{equation}
+\label{eq:leviathan-S}
+    S(K, \alpha, c) = \frac{L(K, \alpha)}{1 + cK} = \frac{1 - \alpha^{K+1}}{(1 - \alpha)(1 + cK)},
+\end{equation}
+with the continuous extension $L(K,1) = K + 1$ and $S(K,1,c) = (K+1)/(1 + cK)$ at $\alpha = 1$~\cite{leviathan2023fast}.
+
+The present note makes no empirical claims about KORMo-10B's runtime or acceptance rates. Rather, taking~\eqref{eq:leviathan-L}--\eqref{eq:leviathan-S} as an explicitly attributed baseline from~\cite{leviathan2023fast}, we study three focused analytical questions relevant to MTP heads:
+\begin{enumerate}
+    \item How does the expected emitted-token formula generalize when conditional acceptance probabilities $p_j$ vary with lookahead depth $j \in \{1,\dots,K\}$, and what exact probabilistic assumption is needed?
+    \item What is the exact overhead boundary separating net speedup ($S > 1$) from net slowdown ($S < 1$), and in particular when does $c > \alpha$ characterize slowdown?
+    \item How sensitive is $S(K,\alpha,c)$ to acceptance decay and choice of block horizon $K$?
+\end{enumerate}
+
+\subsection*{A Leading Concrete Example}
+
+To anchor the formulas in exact rational arithmetic, consider a $K = 4$ lookahead block with linear per-token overhead $c = 1/10$ (so one verification cycle costs $1 + cK = 7/5$ target-step equivalents):
+\begin{itemize}
+    \item \textbf{High homogeneous acceptance ($\alpha = 4/5$).} Evaluating~\eqref{eq:leviathan-L}--\eqref{eq:leviathan-S} gives
+    \[
+        L\!\left(4, \frac{4}{5}\right) = \frac{1 - (4/5)^5}{1 - 4/5} = \frac{2101}{625} = 3.3616, \qquad
+        S\!\left(4, \frac{4}{5}, \frac{1}{10}\right) = \frac{2101/625}{7/5} = \frac{2101}{875} \approx 2.4011.
+    \]
+    \item \textbf{Moderate homogeneous acceptance ($\alpha = 1/2$).} Lowering $\alpha$ to $1/2$ reduces yield and speedup sharply:
+    \[
+        L\!\left(4, \frac{1}{2}\right) = \frac{1 - (1/2)^5}{1 - 1/2} = \frac{31}{16} = 1.9375, \qquad
+        S\!\left(4, \frac{1}{2}, \frac{1}{10}\right) = \frac{31/16}{7/5} = \frac{155}{112} \approx 1.3839.
+    \]
+    \item \textbf{Slowdown inversion at $K = 1$ ($\alpha = 1/5$, $c = 1/4$).} For a single-token lookahead ($K = 1$) where overhead $c = 1/4$ exceeds acceptance $\alpha = 1/5$,
+    \[
+        L\!\left(1, \frac{1}{5}\right) = \frac{6}{5}, \qquad
+        S\!\left(1, \frac{1}{5}, \frac{1}{4}\right) = \frac{6/5}{5/4} = \frac{24}{25} = 0.96 < 1,
+    \]
+    yielding a net slowdown relative to sequential NTP.
+\end{itemize}
+As we prove in Section~\ref{sec:slowdown}, the inversion condition $c > \alpha$ is necessary and sufficient for $S < 1$ specifically at $K = 1$, whereas for $K \ge 2$ slowdown already sets in at a strictly smaller overhead threshold.
+
+\section{General Accepted-Prefix Expectation Under Conditional Probabilities}
+
+\begin{definition}[Prefix-acceptance process and cost model]
+Fix a lookahead horizon $K \in \mathbb{N} := \{1, 2, \dots\}$. In a single MTP verification cycle, $K$ draft tokens are proposed and sequentially verified against the target model. Let $A_j$ denote the event that draft token $j \in \{1,\dots,K\}$ is accepted, and define the accepted-prefix events
+\[
+    E_0 := \Omega, \qquad E_j := \bigcap_{i=1}^{j} A_i \quad (1 \le j \le K).
+\]
+Whenever $\mathbb{P}(E_{j-1}) > 0$, define the conditional step-acceptance probability $p_j := \mathbb{P}(A_j \mid E_{j-1}) \in [0,1]$; if $\mathbb{P}(E_{j-1}) = 0$, set $p_j := 0$ by convention. Define the prefix survival probabilities $q_0 := 1$ and
+\[
+    q_j := \mathbb{P}(E_j) = \prod_{i=1}^{j} p_i \qquad (1 \le j \le K).
+\]
+The number of tokens emitted in the cycle is $N := 1 + \max\{j \in \{0,\dots,K\} : E_j \text{ occurs}\}$, accounting for the accepted prefix plus the single bonus or resampled token. Let $C(K) \ge 0$ denote the relative wall-clock overhead of drafting and verifying $K$ speculative tokens compared to one standard NTP step (normalized to $1$), so one cycle takes $1 + C(K)$ target-step equivalents.
+\end{definition}
+
+\begin{theorem}[General expected accepted-prefix tokens and speedup]
+\label{thm:general}
+For any horizon $K \ge 1$ and any joint distribution of $(A_1,\dots,A_K)$ with conditional prefix probabilities $\mathbf{p} = (p_1,\dots,p_K) \in [0,1]^K$:
+\begin{enumerate}
+    \item The expected number of emitted tokens per verification cycle is
+    \begin{equation}
+    \label{eq:general-L}
+        L(K, \mathbf{p}) := \mathbb{E}[N] = \sum_{j=0}^{K} q_j = 1 + \sum_{j=1}^{K} \prod_{i=1}^{j} p_i.
+    \end{equation}
+    This identity requires no independence assumption among $(A_1,\dots,A_K)$.
+    \item Under cycle cost $1 + C(K)$ with $C(K) \ge 0$, the expected throughput speedup over sequential NTP (assuming stationary cycle-to-cycle renewal) is
+    \begin{equation}
+    \label{eq:general-S}
+        S(K, \mathbf{p}, C) = \frac{L(K, \mathbf{p})}{1 + C(K)} = \frac{1 + \sum_{j=1}^{K} \prod_{i=1}^{j} p_i}{1 + C(K)}.
+    \end{equation}
+    \item \emph{(Specialization to Leviathan et al.~\cite{leviathan2023fast}.)} If conditional acceptance is homogeneous across depth, $p_1 = \dots = p_K = \alpha \in [0,1]$, and overhead is linear, $C(K) = cK$ ($c \ge 0$), then $q_j = \alpha^j$ and~\eqref{eq:general-L}--\eqref{eq:general-S} reduce identically to~\eqref{eq:leviathan-L}--\eqref{eq:leviathan-S}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $E_0 \supseteq E_1 \supseteq \dots \supseteq E_K$ is a nested sequence of events, the accepted prefix has length at least $j$ if and only if $E_j$ occurs. Therefore,
+\[
+    N = 1 + \sum_{j=1}^{K} \mathbf{1}_{E_j}.
+\]
+By linearity of expectation (which holds without independence),
+\[
+    \mathbb{E}[N] = 1 + \sum_{j=1}^{K} \mathbb{P}(E_j) = 1 + \sum_{j=1}^{K} q_j.
+\]
+By the chain rule of conditional probability, $\mathbb{P}(E_j) = \mathbb{P}(E_{j-1})\mathbb{P}(A_j \mid E_{j-1}) = q_{j-1} p_j$ for every $j \ge 1$ (trivially holding as $0 = 0$ if $q_{j-1} = 0$), so by induction $q_j = \prod_{i=1}^{j} p_i$, proving~\eqref{eq:general-L}. Dividing expected tokens per cycle by relative cycle duration $1 + C(K)$ yields~\eqref{eq:general-S}. When $p_i = \alpha$ for all $i$ and $C(K) = cK$, we have $q_j = \alpha^j$ and $\sum_{j=0}^{K}\alpha^j = (1 - \alpha^{K+1})/(1 - \alpha)$ for $\alpha \ne 1$ (and $K+1$ for $\alpha = 1$), recovering~\eqref{eq:leviathan-L}--\eqref{eq:leviathan-S}.
+\end{proof}
+
+\begin{remark}[Independence versus conditional homogeneity]
+In MTP architectures, head $j$ predicts token $t + j$ from a shared hidden state (or lightweight sequential projection), so later heads typically exhibit lower conditional accuracy ($p_1 \ge p_2 \ge \dots \ge p_K$). Theorem~\ref{thm:general} clarifies that the geometric formula~\eqref{eq:leviathan-L} does not strictly require stochastic independence of the unconditioned events $A_1,\dots,A_K$, but it \emph{does} require depth-homogeneous conditional probabilities $p_j \equiv \alpha$. If instead $p_j$ decays with $j$—for instance, $\mathbf{p} = (4/5, 3/4, 2/3, 1/2)$ with $K = 4$ and $c = 1/10$—then $q = (1, 4/5, 3/5, 2/5, 1/5)$, giving $L(4,\mathbf{p}) = 3$ and $S = 15/7 \approx 2.1429$, strictly below the homogeneous $\alpha = 4/5$ prediction $2101/875 \approx 2.4011$.
+\end{remark}
+
+\section{Exact Slowdown Boundary and Narrowing of the $c > \alpha$ Condition}
+\label{sec:slowdown}
+
+We now characterize precisely when MTP verification ceases to accelerate decoding and becomes slower than standard sequential NTP.
+
+\begin{theorem}[Exact net-slowdown boundary]
+\label{thm:slowdown}
+Let $K \ge 1$, $\mathbf{p} \in [0,1]^K$ with $q_j = \prod_{i=1}^{j} p_i$, and assume linear per-token overhead $C(K) = cK$ with $c \ge 0$. Define the critical overhead
+\begin{equation}
+\label{eq:c-crit-gen}
+    c_{\mathrm{crit}}(K, \mathbf{p}) := \frac{1}{K} \sum_{j=1}^{K} q_j.
+\end{equation}
+Then:
+\begin{enumerate}
+    \item Net slowdown occurs if and only if $c$ exceeds the average prefix survival probability:
+    \[
+        S(K, \mathbf{p}, c) < 1 \iff c > c_{\mathrm{crit}}(K, \mathbf{p}),
+    \]
+    with break-even ($S = 1$) at $c = c_{\mathrm{crit}}(K,\mathbf{p})$ and net speedup ($S > 1$) for $c < c_{\mathrm{crit}}(K,\mathbf{p})$.
+    \item In the homogeneous case $p_1 = \dots = p_K = \alpha \in [0,1]$,
+    \begin{equation}
+    \label{eq:c-crit-hom}
+        c_{\mathrm{crit}}(K, \alpha) = \frac{1}{K}\sum_{j=1}^{K} \alpha^j =
+        \begin{cases}
+            \dfrac{\alpha(1 - \alpha^K)}{K(1 - \alpha)}, & \alpha \in [0,1), \\[8pt]
+            1, & \alpha = 1.
+        \end{cases}
+    \end{equation}
+    \item \textbf{Exact scope of $c > \alpha$.}
+    \begin{itemize}
+        \item For $K = 1$, $c_{\mathrm{crit}}(1, \alpha) = \alpha$, so
+        \[
+            S(1, \alpha, c) < 1 \iff c > \alpha.
+        \]
+        \item For every $K \ge 2$ and $\alpha \in (0,1)$, $c_{\mathrm{crit}}(K,\alpha) < \alpha$ strictly. Thus $c > \alpha$ is \emph{sufficient} for net slowdown ($S < 1$) for all $K \ge 1$, but \emph{not necessary} when $K \ge 2$: any cost above the threshold and at most $\alpha$ already makes $S(K,\alpha,c)<1$.
+        \item With $0<\alpha<1$ fixed, $c_{\mathrm{crit}}(K,\alpha)$ decreases strictly to zero as $K$ grows.
+    \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $1 + cK > 0$, the inequality $S(K, \mathbf{p}, c) < 1$ is equivalent to $1 + \sum_{j=1}^{K} q_j < 1 + cK$, which rearranges immediately to $c > K^{-1}\sum_{j=1}^{K} q_j = c_{\mathrm{crit}}(K,\mathbf{p})$, establishing (1). Setting $q_j = \alpha^j$ gives~\eqref{eq:c-crit-hom}.
+
+For (3), at $K = 1$ we have $c_{\mathrm{crit}}(1,\alpha) = \alpha$, yielding the exact equivalence $S(1,\alpha,c) < 1 \iff c > \alpha$. For $K \ge 2$ and $\alpha \in (0,1)$, every term $\alpha^j$ with $j \ge 2$ satisfies $\alpha^j < \alpha$, so their arithmetic mean satisfies $c_{\mathrm{crit}}(K,\alpha) < \alpha$. Hence $c > \alpha \implies c > c_{\mathrm{crit}}(K,\alpha) \implies S < 1$, while the non-empty interval $(c_{\mathrm{crit}}(K,\alpha), \alpha]$ witnesses failure of necessity. Finally, because $\alpha^{K+1} < \alpha^j$ for all $1 \le j \le K$ when $\alpha \in (0,1)$, appending $\alpha^{K+1}$ strictly lowers the running average:
+\[
+    c_{\mathrm{crit}}(K+1,\alpha) = \frac{K\,c_{\mathrm{crit}}(K,\alpha) + \alpha^{K+1}}{K + 1} < c_{\mathrm{crit}}(K,\alpha),
+\]
+and $0 \le c_{\mathrm{crit}}(K,\alpha) \le \frac{\alpha}{K(1-\alpha)} \to 0$ as $K \to \infty$.
+\end{proof}
+
+Table~\ref{tab:ccrit} illustrates the gap between $\alpha$ and $c_{\mathrm{crit}}(K,\alpha)$ across horizons $K \in \{1,2,4,8\}$. At $K = 4$ and $\alpha = 1/2$, net slowdown begins once per-token overhead exceeds $c_{\mathrm{crit}}(4, 1/2) = 15/64 \approx 0.2344$—less than half of $\alpha = 0.50$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact critical per-token overhead $c_{\mathrm{crit}}(K,\alpha)$ above which $S(K,\alpha,c) < 1$, showing equality with $\alpha$ only at $K = 1$ and strict decay for $K \ge 2$.}
+\label{tab:ccrit}
+\small
+\begin{tabular}{rccc}
+\hline
+$K$ & $\alpha = 4/5$ & $\alpha = 1/2$ & $\alpha = 1/5$ \\
+\hline
+$1$ & $4/5 = 0.8000$ & $1/2 = 0.5000$ & $1/5 = 0.2000$ \\
+$2$ & $18/25 = 0.7200$ & $3/8 = 0.3750$ & $3/25 = 0.1200$ \\
+$4$ & $369/625 = 0.5904$ & $15/64 \approx 0.2344$ & $39/625 = 0.0624$ \\
+$8$ & $325089/781250 \approx 0.4161$ & $255/2048 \approx 0.1245$ & $12207/390625 \approx 0.0312$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Threshold Sensitivity and Optimal Block Horizon}
+
+Because $L(K,\alpha)$ saturates at $(1 - \alpha)^{-1}$ while linear cost $1 + cK$ grows without bound, increasing $K$ beyond a threshold eventually degrades speedup even when $S > 1$.
+
+\begin{proposition}[Marginal horizon condition and unimodality in $K$]
+\label{prop:horizon}
+Fix $\alpha \in (0,1)$ and $c > 0$. For each $K \ge 1$, define
+\[
+    r_K(\alpha) := \frac{\alpha^{K+1}}{L(K,\alpha) - K\alpha^{K+1}}.
+\]
+Then:
+\begin{enumerate}
+    \item The denominator $D_K(\alpha) := L(K,\alpha) - K\alpha^{K+1}$ is strictly positive and strictly increasing in $K$, and $r_K(\alpha)$ is strictly decreasing in $K$ with $\lim_{K\to\infty} r_K(\alpha) = 0$.
+    \item Increasing the block horizon from $K$ to $K + 1$ strictly improves speedup if and only if $c < r_K(\alpha)$:
+    \[
+        S(K + 1, \alpha, c) > S(K, \alpha, c) \iff c < r_K(\alpha).
+    \]
+    Consequently, $K \mapsto S(K,\alpha,c)$ is unimodal on $\mathbb{N}$: it achieves its maximum at the smallest $K^* \ge 1$ satisfying $r_{K^*}(\alpha) \le c$ (with a tie at $K^*$ and $K^* + 1$ if $r_{K^*}(\alpha) = c$).
+    \item For fixed $K \ge 1$ and $c \ge 0$, the sensitivity of speedup to $\alpha$ is
+    \[
+        \frac{\partial S}{\partial \alpha}(K,\alpha,c) = \frac{1}{1 + cK}\sum_{j=1}^{K} j\alpha^{j-1} > 0,
+    \]
+    This derivative is constant in $\alpha$ at $K=1$ and strictly increasing on $[0,1)$ for $K\ge2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), rewrite $D_K(\alpha) = 1 + \sum_{j=1}^{K}(\alpha^j - \alpha^{K+1}) > 1 > 0$. Moreover,
+\[
+    D_{K+1}(\alpha) - D_K(\alpha) = \alpha^{K+1} - (K+1)\alpha^{K+2} + K\alpha^{K+1} = (K+1)\alpha^{K+1}(1 - \alpha) > 0,
+\]
+so $D_K(\alpha)$ is strictly increasing while the numerator $\alpha^{K+1}$ is strictly decreasing to $0$, proving that $r_K(\alpha)$ decreases strictly to $0$.
+
+For (2), since $1 + cK > 0$ and $1 + c(K+1) > 0$,
+\begin{align*}
+    S(K+1,\alpha,c) > S(K,\alpha,c)
+    &\iff \bigl(L(K,\alpha) + \alpha^{K+1}\bigr)(1 + cK) > L(K,\alpha)\bigl(1 + cK + c\bigr) \\
+    &\iff \alpha^{K+1}(1 + cK) > c\,L(K,\alpha) \\
+    &\iff c\,\bigl(L(K,\alpha) - K\alpha^{K+1}\bigr) < \alpha^{K+1} \\
+    &\iff c < r_K(\alpha).
+\end{align*}
+Unimodality follows immediately from the strict monotonicity of $r_K(\alpha) \downarrow 0$. Part~(3) follows by termwise differentiation of $S(K,\alpha,c) = (1 + cK)^{-1}\sum_{j=0}^{K}\alpha^j$.
+\end{proof}
+
+Applying Proposition~\ref{prop:horizon} at $c = 1/10$ clarifies why a fixed horizon $K = 4$ behaves differently across confidence regimes:
+\begin{itemize}
+    \item At $\alpha = 4/5$, $r_5(4/5) \approx 0.1102 > 0.10 > r_6(4/5) \approx 0.0779$, so the optimal horizon is $K^* = 6$ with $S(6, 4/5, 1/10) = 61741/25000 \approx 2.4696$, slightly above $S(4, 4/5, 1/10) = 2101/875 \approx 2.4011$.
+    \item At $\alpha = 1/2$, $r_1(1/2) = 1/5 > 0.10 > r_2(1/2) = 1/12$, so the optimal horizon shrinks to $K^* = 2$ with $S(2, 1/2, 1/10) = 35/24 \approx 1.4583$, strictly outperforming $K = 4$ ($S = 155/112 \approx 1.3839$).
+\end{itemize}
+
+\section{Exact Examples and Model Scope}
+
+The example calculations give five exact fractions: $2101/625$, $2101/875$, $31/16$, $155/112$, and $24/25$. The last is the speedup at $K=1$, $\alpha=1/5$, and $c=1/4$. For $K=1$, Theorem~\ref{thm:slowdown}(3) shows that $S<1$ exactly when $c>\alpha$. For longer blocks the threshold depends on the full accepted-prefix expectation.
+ 
+Three modeling boundaries remain outside the scope of this analytical note:
+\begin{enumerate}
+    \item \textbf{Linear overhead idealization.} In hardware execution (especially memory-bandwidth-bound decoding), parallel verification of $K$ tokens may exhibit sublinear or step-function overhead $C(K)$ rather than strict linearity $cK$; Theorem~\ref{thm:general} accommodates general $C(K)$, whereas Theorem~\ref{thm:slowdown} and Proposition~\ref{prop:horizon} specialize to $C(K) = cK$.
+    \item \textbf{Stationary cycle renewal.} Equation~\eqref{eq:general-S} treats consecutive verification cycles as having stationary expected yield $L(K,\mathbf{p})$, abstracting away context-length KV-cache growth and prompt-dependent acceptance variability.
+    \item \textbf{No empirical calibration.} No parameters $(K, \mathbf{p}, c)$ are measured from KORMo-10B~\cite{kim2025kormo} or any other deployed model; all numerical values serve strictly as analytical benchmarks.
+\end{enumerate}
+
+\paragraph{Acknowledgements.} The author thanks the KORMo team for explaining how multi-token prediction can reduce sequential decoding latency, which motivated the accepted-prefix calculation here~\cite{kim2025kormo}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{kim2025kormo}
+M.~Kim, H.~Lim, H.~Yoo, I.~Won, S.~Song, M.~Cho, J.~Yuk, C.~Choi, D.~Shin, H.~Lee, et al.,
+\emph{KORMo: Korean Open Reasoning Model for Everyone},
+arXiv:2510.09426 [cs.CL], October 10, 2025,
+\url{https://arxiv.org/abs/2510.09426}.
+
+\bibitem{leviathan2023fast}
+Y.~Leviathan, M.~Kalman, and Y.~Matias,
+\emph{Fast Inference from Transformers via Speculative Decoding},
+in \emph{Proceedings of the 40th International Conference on Machine Learning (ICML 2023)},
+PMLR 202, pp.~19274--19286, 2023; arXiv:2211.17192 [cs.LG],
+\url{https://arxiv.org/abs/2211.17192}.
+
+\end{thebibliography}
+
+\end{document}

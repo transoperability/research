@@ -203,6 +203,10 @@ def partitions(n, total_max):
 
 
 def main():
+    if len(sys.argv) > 1:
+        print("FAIL: unexpected arguments", sys.argv[1:])
+        return 2
+
     # A. Small instances: explicit simulator, both rules.
     small = [
         ("n18", [1355, 378, 313, 287] + [23] * 14, 5420, 134, 140),

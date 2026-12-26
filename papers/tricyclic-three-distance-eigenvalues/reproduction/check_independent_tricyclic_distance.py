@@ -45,6 +45,9 @@ while i < len(args):
         QUICK = True; i += 1
     else:
         print("usage: [--mutate 1|2|3|4] [--quick]"); sys.exit(2)
+if QUICK and MUT in (2, 3):
+    sys.stderr.write("error: --mutate 2 and --mutate 3 act on Part B, which --quick skips; run without --quick\n")
+    sys.exit(2)
 FAIL = []
 
 

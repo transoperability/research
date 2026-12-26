@@ -1,0 +1,285 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Frame--Stewart transfers through fourteen disks on five and six pegs}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 2 December 2026)}
+\hypersetup{pdfkeywords={Tower of Hanoi, Frame--Stewart recurrence, graph automorphisms, bidirectional breadth-first search, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24983296}{doi:10.5281/zenodo.24983296}\end{center}
+
+\begin{abstract}
+We give legal Frame--Stewart transfers for one through fourteen disks on five and six pegs, and a 49-move transfer for fifteen disks on six pegs. Counting disks moved only once before the largest disk moves gives a matching lower bound through ten disks on five pegs and through fifteen disks on six pegs. The checker replays the move lists and independently compares thirteen short distances by full-graph breadth-first search. Lean~4 checks the recurrence tables and a disjoint-ball lower-bound theorem. The reported quotient computations for eleven through fourteen disks on five pegs still lack a reproducible lower-bound certificate. The checked lengths are also compared with Houston and Masum's Tables~2 and~3 \cite{houston-masum}.
+\end{abstract}
+
+\section{The five- and six-peg transfer problem}
+
+Moving a stack of \(n\) disks between two of three pegs, one disk at a time and never a larger disk on a smaller one, takes \(2^n-1\) moves. With more pegs, the Frame--Stewart procedure parks the smallest disks on a spare peg, moves the rest with one peg fewer, brings the parked stack back, and chooses the number of disks to park by minimizing its move count. Thierry Bousch proved it optimal for four pegs \cite{bousch}, and Codru\c{t} Grosu used Bousch's ideas to improve the asymptotic lower bounds for five or more pegs \cite{grosu}, where optimality remains unproved.
+
+Ben Houston and Hassan Masum confirmed the four-peg count for up to twenty disks by exhaustive search and gave move counts for five and six pegs in Tables~2 and~3 of \emph{Explorations in 4-peg Tower of Hanoi} \cite{houston-masum}. Three entries there do not fit the procedure: at twelve, thirteen and fourteen disks on five pegs, Table~2 lists \(43,47,53\), while the Frame--Stewart counts are \(47,55,63\). We give legal Frame--Stewart transfers through fourteen disks on five and six pegs and a lower bound from disks that move only once before the largest disk. The bound matches the transfers through ten disks on five pegs and through fifteen on six, so a fifteen-disk transfer on six pegs needs exactly \(49\) moves.
+
+So Eun Park identified the full automorphism group of the Hanoi graph with the group of peg permutations for every peg count at least three and disk count at least one \cite{park}. We derive path invariance directly from the legal move rule and use the permutations that fix the two transfer pegs to describe a finite lower-bound search. Hinz and Petr establish computational optimality for a perfect-state transfer on five pegs with twenty disks \cite{hinz-petr}.
+
+The checked move lists reproduce the lengths in Houston and Masum's Table~2 through eleven disks and all the lengths in their Table~3. The six-peg transfers of lengths \(41\) and \(45\) cover thirteen and fourteen disks, two cases beyond Houston and Masum's Table~3 \cite{houston-masum}. The full-graph computations establish shortest lengths for \(13\) of the instances in their tables. The formal results establish the recurrence values and the path statements used in the quotient argument. Appendix~\ref{app:verification} states what each check verifies and identifies the source tables and prior results.
+
+\section{Legal moves and the Frame--Stewart recurrence}
+
+For a positive integer \(p\), let \(P=\{0,\ldots,p-1\}\) be the set of pegs. For a nonnegative integer \(n\), label the disks \(0,\ldots,n-1\) in increasing order of size. A state assigns a peg to each disk. The disks on a peg are stacked in size order, with the smallest on top. A move takes one disk to a distinct peg and is legal when neither the source nor the destination holds a smaller disk. In Park's notation, the Hanoi graph \(H_n^p\) has the states as its vertices and the legal moves as its edges \cite{park}. For \(p\geq 3\), let \(s\) be the state with every disk on peg \(0\) and \(t\) the state with every disk on peg \(p-1\). Write \(D(n,p)\) for the distance from \(s\) to \(t\).
+
+Let \(F(n,p)\) be the Frame--Stewart move count \cite{qi}. For \(n\geq 0\) the three-peg count is \(F(n,3)=2^n-1\). For \(p\geq 3\) the initial counts are \(F(0,p)=0\) and \(F(1,p)=1\). For \(p\geq 4\) and \(n\geq 2\) the recurrence is
+\[
+F(n,p)=\min_{1\leq k<n}\bigl(2F(k,p)+F(n-k,p-1)\bigr).
+\]
+Here \(k\) is the number of smallest disks moved as a stack to a spare peg. The larger disks then move using the other \(p-1\) pegs, after which the small stack moves to the destination.
+
+\section{Peg relabeling and disjoint search balls}
+
+For a state \(x\) and a nonnegative integer \(r\), let \(B(x,r)\) be the set of states reachable from \(x\) in at most \(r\) legal moves. Two disjoint balls force a lower bound on the distance between their centers because any path whose length is at most the sum of the radii would have a split state in both balls. Peg labels can be permuted because blocking depends on which disks share a peg. With one disk on five pegs, the move from peg \(0\) to peg \(4\) reverses directly, permutations of the spare pegs fix the two endpoints, and the two radius-zero balls force at least one move.
+
+\begin{theorem}\label{thm:balls}
+Every legal move is reversible. An injective map from \(P\) to itself takes each legal path to a legal path of the same length by relabeling its pegs. If \(x,y\) are states and \(d_f,d_b\) are nonnegative integers such that \(B(x,d_f)\) and \(B(y,d_b)\) are disjoint, then every legal path from \(x\) to \(y\) has length at least \(d_f+d_b+1\).
+\end{theorem}
+
+\begin{proof}
+Changing the moving disk's peg leaves every smaller disk in place. Both pegs therefore still satisfy the move rule with their roles exchanged, and moving the disk back restores the original state.
+
+Under an injective relabeling, a smaller disk occupies the image of a peg exactly when it occupied that peg before relabeling. The corresponding move is legal on the relabeled pegs. Every peg label stays in \(P\) after a move, so induction on the length of a path proves that its relabeling is legal and has the same length.
+
+Suppose a legal path from \(x\) to \(y\) has length \(L\leq d_f+d_b\). Split it after \(\min(L,d_f)\) moves. The split state belongs to \(B(x,d_f)\). The remaining segment has length at most \(d_b\), and reversing it puts the split state in \(B(y,d_b)\), contradicting disjointness.
+\end{proof}
+
+The Lean~4 kernel checks these statements in \path{FrameStewartSoundness.lean} as \path{legalMove_symm}, \path{perm_preserves_valid_path}, and \path{bidirectional_disjoint_balls_lb}. The declarations allow arbitrary peg counts and state-list lengths. Path invariance requires that the initial state uses labels in \(P\) and that the relabeling maps \(P\) injectively into itself.
+
+\section{The quotient by spare-peg permutations}
+
+For \(p\geq 3\), let \(S_{p-2}\) be the group of permutations of pegs \(1,\ldots,p-2\), fixing pegs \(0\) and \(p-1\). For \(n\geq 1\) it is the subgroup of Park's peg permutations that fixes both transfer endpoints \cite{park}. Its order is \(6\) on five pegs and \(24\) on six. An orbit is the set of states obtained from a given state by these permutations. The quotient graph has one vertex per orbit and joins distinct orbits when some legal move joins their representatives. The distance between the orbits of \(s\) and \(t\) equals \(D(n,p)\).
+
+\begin{proof}[Proof sketch]
+Project a legal path to its sequence of orbits and collapse consecutive occurrences of the same orbit. The quotient walk has length at most that of the original path. To lift a quotient walk, take a move representing the next edge and relabel the spare pegs so that it starts at the current state. Theorem~\ref{thm:balls} gives legality of the relabeled move. The endpoint orbits are singletons, so the lift starts at \(s\) and ends at \(t\). Projection and lifting give the two distance inequalities.
+\end{proof}
+
+A bidirectional search can store canonical orbit representatives as \(64\)-bit states in an open-addressing table with \(8\) bytes per entry. To match a transfer of length \(F(n,p)\), the lower bound requires two complete, disjoint quotient balls whose radii sum to \(F(n,p)-1\). The quotient equality then transfers the bound to the full graph. For twelve, thirteen, and fourteen disks on five pegs, such bounds would exclude the respective counts \(43,47,53\) from Houston and Masum's Table~2 under the single-disk move rule \cite{houston-masum}.
+
+\section{The five- and six-peg recurrence tables}
+
+The recurrence assigns a target length to each transfer. To compute a peg row, we use entries from the preceding peg row and smaller disk counts from the current row. Both rows begin with the one-move transfer of a single disk.
+
+\begin{theorem}\label{thm:tables}
+The Frame--Stewart columns of Table~\ref{tab:counts} give \(F(n,5)\) for \(1\leq n\leq 15\) and \(F(n,6)\) for \(1\leq n\leq 14\).
+\end{theorem}
+
+\begin{proof}
+The Lean definitions build the peg rows from the three-peg base, starting each subsequent row with \(0,1\) and taking the recurrence minimum at each later entry. The Lean~4 kernel checks the two table equalities by \texttt{decide} in \path{FrameStewartSoundness.lean}, under \path{fs_p5_table_1_to_15} and \path{fs_p6_table_1_to_14}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{r|rr|rr}
+& \multicolumn{2}{c|}{Frame--Stewart} & \multicolumn{2}{c}{Houston and Masum}\\
+Disks \(n\) & \(F(n,5)\) & \(F(n,6)\) & Table~2 (five pegs) & Table~3 (six pegs)\\
+\hline
+1  & 1  & 1  & 1  & 1\\
+2  & 3  & 3  & 3  & 3\\
+3  & 5  & 5  & 5  & 5\\
+4  & 7  & 7  & 7  & 7\\
+5  & 11 & 9  & 11 & 9\\
+6  & 15 & 13 & 15 & 13\\
+7  & 19 & 17 & 19 & 17\\
+8  & 23 & 21 & 23 & 21\\
+9  & 27 & 25 & 27 & 25\\
+10 & 31 & 29 & 31 & 29\\
+11 & 39 & 33 & 39 & 33\\
+12 & 47 & 37 & 43 & 37\\
+13 & 55 & 41 & 47 & \\
+14 & 63 & 45 & 53 & \\
+15 & 71 & 49 &    & \\
+\end{tabular}
+\caption{Frame--Stewart recurrence values and the move counts in Houston and Masum's Tables~2 and~3 \cite{houston-masum}. Archived move lists attain both recurrence columns through fourteen disks. The checker constructs and replays the six-peg transfer at fifteen disks.}
+\label{tab:counts}
+\end{table}
+
+\section{Explicit transfers and full-graph distances}
+
+A replayed move list gives an upper bound on the distance, and a search from both endpoints can give the matching lower bound. With one disk, the direct move attains the bound from the two radius-zero balls. For three disks on six pegs, the explicit list parks the smaller disks on pegs \(1\) and \(2\), moves the largest disk from peg \(0\) to peg \(5\), and reunites the stack in two more moves.
+
+\begin{proposition}\label{prop:replay}
+For \(p\in\{5,6\}\) and \(1\leq n\leq 14\), the archived move list for \((n,p)\) is a legal transfer of length \(F(n,p)\), giving \(D(n,p)\leq F(n,p)\) in these \(28\) instances. Full-graph search gives \(D(n,5)=F(n,5)\) for \(1\leq n\leq 7\) and \(D(n,6)=F(n,6)\) for \(1\leq n\leq 6\).
+\end{proposition}
+
+\begin{proof}
+The explicit move lists are checked by \path{verify_frame_stewart.py}. Starting from \(s\), the program checks the disk and peg labels, the moving disk's location, and the absence of a smaller disk on either peg involved in each move. It checks that the final state is \(t\) and that the list length equals the recomputed recurrence value.
+
+For the \(13\) instances in the equality ranges, the program searches by layers from both endpoints in the full graph. Before the layer in which the searches meet, the two completed balls are disjoint. The move joining the searches gives a path of length at most one plus the sum of the completed radii. Theorem~\ref{thm:balls} gives the matching lower bound. The program compares the resulting distance with the corresponding recurrence value.
+\end{proof}
+
+The lists for eleven through fourteen disks on five pegs have lengths \(39,47,55,63\), respectively. The lists for ten through fourteen disks on six pegs have lengths \(29,33,37,41,45\). Each disk can occupy any of the \(p\) pegs, so the two fourteen-disk full graphs contain \(5^{14}=6{,}103{,}515{,}625\) and \(6^{14}=78{,}364{,}164{,}096\) states, respectively.
+
+\section{An exact range from the largest disk}
+
+\begin{theorem}\label{thm:largest}
+For \(n\geq1\) and \(p\geq3\),
+\[
+ D(n,p)\geq 1+2\bigl(2(n-1)-\min\{n-1,p-2\}\bigr).
+\]
+For five pegs through ten disks and six pegs through fifteen disks this lower bound equals the Frame--Stewart value. In particular, \(D(15,6)=49\).
+\end{theorem}
+
+\begin{proof}
+Immediately before the first move of the largest disk, all \(n-1\) smaller disks are on pegs other than that move's source and destination. The smaller disks all moved at least once. Consider two disks that each moved only once before this moment. Their moves leave the original stack, so the smaller moves first. If both occupy the same peg at the moment in question, their moves had the same destination. The later move would have placed the larger disk on a smaller one. Thus at most one such disk occupies each of the \(p-2\) available pegs.
+
+The prefix before the first move of the largest disk therefore has length at least \(2(n-1)-\min\{n-1,p-2\}\). Read the transfer backwards from the goal. The same argument gives this lower bound for the moves after the last move of the largest disk. The prefix and suffix are disjoint, and at least one move of the largest disk lies between them. This gives the bound.
+
+For the stated finite ranges, substitution in the recurrence table gives equality with the lower bound. The upper bound is realized by the archived moves through fourteen disks and by the recurrence construction of length \(49\) at \((n,p)=(15,6)\). For that construction one may park five disks in nine moves, move the ten larger disks on five pegs in thirty-one moves and reunite the stack in nine moves. The checker generates and replays a minimizing recurrence construction at this size.
+\end{proof}
+
+The five-peg move lists beyond ten disks provide upper bounds. The figures for eleven through fourteen disks from the quotient search remain reported values at these sizes. The recurrence gives \(F(15,5)=71\), and the general analytical problem of whether \(D(n,p)=F(n,p)\) for every \(n\geq1\) and \(p\geq5\) is the question discussed by Qi \cite[Section~23]{qi}.
+
+\paragraph{Acknowledgements.}
+We thank Ben Houston and Hassan Masum for the five- and six-peg move counts in Tables~2 and~3, against which every transfer here was compared, and So Eun Park for the theorem that peg permutations are all the symmetries of the Hanoi graph, used in Section~4.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{houston-masum}
+B.~Houston and H.~Masum.
+\newblock \emph{Explorations in 4-peg Tower of Hanoi}.
+\newblock Technical Report TR-04-10, Carleton University, 2004, \url{https://carleton.ca/scs/wp-content/uploads/sites/260/TR-04-10.pdf}.
+
+\bibitem{bousch}
+T.~Bousch.
+\newblock La quatri\`eme tour de Hano\"\i.
+\newblock \emph{Bull. Belg. Math. Soc. Simon Stevin}, 21(5):895--912, 2014.
+\newblock \href{https://doi.org/10.36045/bbms/1420071861}{doi:10.36045/bbms/1420071861}.
+
+\bibitem{grosu}
+C.~Grosu.
+\newblock A new lower bound for the Towers of Hanoi problem.
+\newblock \emph{Electron. J. Combin.}, 23, Paper 1.22, 2016.
+\newblock \href{https://doi.org/10.37236/5503}{doi:10.37236/5503}.
+\newblock \href{https://arxiv.org/abs/1508.04272}{arXiv:1508.04272}.
+
+\bibitem{park}
+S.~E. Park.
+\newblock The group of symmetries of the Tower of Hanoi graph.
+\newblock \emph{Amer. Math. Monthly}, 117(4):353--360, 2010.
+\newblock \href{https://doi.org/10.4169/000298910X480829}{doi:10.4169/000298910X480829}.
+\newblock \href{https://arxiv.org/abs/0809.1179v1}{arXiv:0809.1179v1}.
+
+\bibitem{qi}
+J.~Qi.
+\newblock The Tower of Hanoi: Optimality Proofs, Multi-Peg Bounds, and Computational Frontiers.
+\newblock \href{https://arxiv.org/abs/2511.07501v1}{arXiv:2511.07501v1}, 2025.
+
+\bibitem{batanjac-vuckovic}
+D.~Batanjac and M.~Vu\v{c}kovi\'c.
+\newblock \emph{Tower of Hanoi}.
+\newblock Public breadth-first search solver.
+\newblock \url{https://github.com/dejanb/tower-of-hanoi} (not reachable on 9 December 2026).
+
+\bibitem{hinz-petr}
+A.~M. Hinz and C.~Petr.
+\newblock Computational Solution of an Old Tower of Hanoi Problem.
+\newblock \emph{Electron. Notes Discrete Math.}, 53:445--458, 2016.
+\newblock \href{https://doi.org/10.1016/j.endm.2016.05.038}{doi:10.1016/j.endm.2016.05.038}.
+
+\bibitem{klavzar-milutinovic-petr}
+S.~Klav\v{z}ar, U.~Milutinovi\'c, and C.~Petr.
+\newblock On the Frame--Stewart algorithm for the multi-peg Tower of Hanoi problem.
+\newblock \emph{Discrete Appl. Math.}, 120:141--157, 2002.
+\newblock \href{https://doi.org/10.1016/S0166-218X(01)00287-6}{doi:10.1016/S0166-218X(01)00287-6}.
+
+\bibitem{proof-pearl}
+L.~Th\'ery.
+\newblock Proof Pearl: Playing with the Tower of Hanoi Formally.
+\newblock In \emph{Proceedings of the 12th International Conference on Interactive Theorem Proving (ITP 2021)}, LIPIcs~193, article~31, 2021.
+\newblock \href{https://doi.org/10.4230/LIPIcs.ITP.2021.31}{doi:10.4230/LIPIcs.ITP.2021.31}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Kernel declarations and move-list replay}
+
+\begin{sloppypar}
+The file \nolinkurl{informatica-frame-stewart-p5-1.0.0.zip} on this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24983296}{doi:10.5281/zenodo.24983296}) holds the components below and the \texttt{SHA256SUMS} manifest.
+\par\end{sloppypar}
+
+\begin{itemize}
+\item \path{certificates/frame_stewart_proof.md} and \path{proof_files/mapping_frame_stewart.md}
+\item \path{verification/FrameStewartSoundness.lean} and \path{verification/verify_frame_stewart.py}
+\item \path{witnesses/hanoi_quotient_certs.json}
+\item \path{inputs/PRESEAL.md} and \path{inputs/PRESEAL.sha256}
+\end{itemize}
+
+Lean~4.35.0 checked the declarations for Theorems~\ref{thm:balls} and~\ref{thm:tables} in the namespace \texttt{FrameStewartSoundness}. The printed axiom lists contained no \texttt{sorryAx}, and the table equalities used \texttt{propext}. The lower-bound declaration took ball disjointness as a hypothesis. The quotient distance equality used the projection and lifting argument in the text.
+
+The replay program used the Python~3.9 or later standard library. It recomputed the recurrence and replayed \(28\) move lists. The full-graph searches on five pegs through seven disks and on six pegs through six disks matched the recurrence in all \(13\) instances. The program rejected a truncated transfer and a move blocked by a smaller disk. It also reproduced the four-peg comparison for nine disks discussed by Qi \cite{qi}. The split that parks four disks costs \(2F(4,4)+F(5,3)=49\) moves, and the recurrence minimum is \(41\).
+
+Run these commands from the extracted ZIP.
+
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS && \
+lean -DwarningAsError=true \
+  verification/FrameStewartSoundness.lean && \
+python3 -I -B verification/verify_frame_stewart.py
+\end{verbatim}
+
+The checksum command should return \texttt{OK} for each manifest entry. The Lean command should exit successfully and print the axiom lists. The Python command should report \path{EXACT_LARGEST_DISK p5=1..10 p6=1..15 D_6_15=49} and a line beginning \texttt{VERIFIED\_OK} with \path{certs=28/28}, \path{posctrl=13/13}, and \path{negctrl=3/3}. The \texttt{certs} field counts records that passed move replay, comparison of the move-list length with the recurrence, and the arithmetic check on the stored depths.
+
+\subsection{Recorded quotient searches}\label{app:quotient}
+
+The quotient-search records list the recurrence values in Table~\ref{tab:counts} as the distances for all \(28\) instances. For the instances outside the full-graph ranges of Proposition~\ref{prop:replay}, the archived list supplies the upper bound. Theorem~\ref{thm:largest} adds exactness on six pegs throughout the archived range and on five pegs through ten disks. The four five-peg lower bounds for eleven through fourteen disks remain unchecked by the archive. They include \(39,47,55,63\) for eleven through fourteen disks on five pegs and \(29,33,37,41,45\) for ten through fourteen disks on six pegs. Table~\ref{tab:orbits} gives selected orbit counts and elapsed times.
+
+Each record gives depths, orbit counts, and a hash. The replay program checked that the stored depths sum to the length of the legal transfer. At those depths, a split state on the transfer belongs to both closed balls. The lower bound requires complete quotient balls at radii summing to one less than the transfer length and a check that those balls are disjoint. The ZIP contains the move replay program and the general disjoint-ball proof. An independent check of the larger-instance lower bounds requires quotient successor generation, canonicalization, and a check of coverage and disjointness at the requisite radii. The \(43,47,53\) entries in Houston and Masum's Table~2 remain unresolved by the archived checks \cite{houston-masum}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rr|rrr}
+Pegs & Disks & Forward orbits & Backward orbits & Time (s)\\
+\hline
+5 & 11 & \(258{,}794\) & \(168{,}197\) & \(0.0864\)\\
+5 & 12 & \(1{,}181{,}241\) & \(796{,}406\) & \(0.4932\)\\
+5 & 13 & \(4{,}378{,}474\) & \(3{,}063{,}571\) & \(2.6334\)\\
+5 & 14 & \(14{,}700{,}667\) & \(10{,}960{,}512\) & \(11.5970\)\\
+6 & 14 & \(16{,}648{,}904\) & \(9{,}935{,}608\) & \(13.5757\)\\
+\end{tabular}
+\caption{Orbit counts and elapsed times in selected quotient-search records.}
+\label{tab:orbits}
+\end{table}
+
+\subsection{Predictions and outcomes}
+
+The authors report recording the prediction file before execution. The supplied file has SHA-256
+\begin{center}
+\footnotesize
+\texttt{b29f639788bd77ce388dd6937648122e2fc663548ece4f2c6fd55cd5389da3be}.
+\end{center}
+The ZIP contains the prediction and its digest. The date of the prediction has no independent timestamp in the ZIP.
+
+\begin{enumerate}
+\item The full and quotient searches were expected to agree through seven disks on five pegs and six disks on six pegs. All \(13\) distances matched.
+\item The five-peg search was expected to return \(39,47,55\) for eleven through thirteen disks within \(20\) seconds and to probe fourteen disks. The quotient records gave those three lengths in \(0.0864\), \(0.4932\), and \(2.6334\) seconds, respectively, and gave \(63\) for fourteen disks in \(11.5970\) seconds.
+\item The six-peg search was expected to reach eleven disks with the recurrence counts through \(33\) and to probe twelve disks. The quotient records matched the recurrence through fourteen disks. The times for eleven through fourteen disks were \(0.2406\), \(0.9617\), \(3.8496\), and \(13.5757\) seconds, respectively.
+\item A path shorter than the recurrence count was the falsification criterion. The quotient-search outcomes recorded no meeting below that count in the \(28\) instances. Appendix~\ref{app:quotient} gives the scope of the lower-bound checks.
+\item The Lean declarations were expected to pass without \texttt{sorryAx} and the Python replay to pass with the flags shown above. Both checks passed.
+\end{enumerate}
+
+\subsection{Sources for the finite counts and peg symmetries}
+
+The full Houston and Masum report was read on 2 December 2026. Tables~2 and~3 on page~13 supply the comparison columns in Table~\ref{tab:counts} \cite{houston-masum}. Park's arXiv abstract establishes the scope of the automorphism theorem, and Grosu's arXiv abstract gives the range of the asymptotic lower-bound result \cite{park,grosu}. The full-text questions are whether Park treats the quotient fixing the transfer endpoints and whether Grosu gives exact distances for any of these finite instances.
+
+Hinz and Petr's published abstract states the exact five-peg result for twenty disks. The bibliographic record for Klav\v{z}ar, Milutinovi\'c, and Petr identifies the comparison of recurrence formulations. The full texts and the scope of Th\'ery's Coq formalization remain outside this comparison \cite{hinz-petr,klavzar-milutinovic-petr,proof-pearl}. The comparison with the public solver of Batanjac and Vu\v{c}kovi\'c used its stated search range. A pinned revision and a run log for the ten-disk range on five pegs are outside the source record used here \cite{batanjac-vuckovic}.
+
+\end{document}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Strict 6-ZERO Pure-Integer Verifier for
+Exact Pure-Integer Verifier for
 Deppert, Jansen, Loose, Pirotton & Schiller (arXiv:2612.35888v1)
 Section 5 Open Questions (1b, 2a, 2b).
 
@@ -504,11 +504,16 @@ def run_negative_tests():
 
 
 def main():
-    if "--negative" in sys.argv:
+    args = sys.argv[1:]
+    if not args:
+        out = run_suite(False)
+        for ln in out:
+            sys.stdout.write(ln + "\n")
+    elif args == ["--negative"]:
         run_negative_tests()
-    out = run_suite(False)
-    for ln in out:
-        sys.stdout.write(ln + "\n")
+    else:
+        sys.stderr.write("Usage: verify_deppert_jansen_loose_pirotton_schiller_2612_35888_jitter_hyperbolic.py [--negative]\n")
+        sys.exit(2)
 
 
 if __name__ == "__main__":

@@ -1,26 +1,44 @@
 # Twelve arguments suffice for a semi-stable-compact argumentation framework without stable extensions
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 20 pages
 
-[Version DOI: 10.5281/zenodo.24990322](https://doi.org/10.5281/zenodo.24990322) · [Zenodo record](https://zenodo.org/records/24990322)
+[Version DOI: 10.5281/zenodo.24990322](https://doi.org/10.5281/zenodo.24990322) · [All versions: 10.5281/zenodo.24990321](https://doi.org/10.5281/zenodo.24990321) · [Zenodo record](https://zenodo.org/records/24990322) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** argumentation frameworks, semi-stable semantics, finite certificates, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Baumann, Dvořák, Linsbichler, Spanring, Strass and Woltran (Artificial Intelligence 241, 2016) prove Theorem 36(6) with Example 11, a family of extensions on 21 arguments whose compact semi-stable realization has no stable extension. We give a semi-stable-compact framework on 12 arguments, with 48 attacks and a rotation symmetry of order three, that has no stable extension; with the earlier preprint result that admissible-compact frameworks on at most nine arguments have a stable extension, the least such size is 10, 11 or 12.
+Baumann, Dvořák, Linsbichler, Spanring, Strass and Woltran (Artificial Intelligence 241, 2016) prove Theorem 36(6) with Example 11, a family of extensions on 21 arguments whose compact semi-stable realization has no stable extension. We give a semi-stable-compact framework on 12 arguments, with 48 attacks and a rotation symmetry of order three, that has no stable extension; with the earlier preprint result that admissible-compact frameworks on at most nine arguments have a stable extension, the least such size is 10, 11 or 12. Its seven semi-stable extensions are the stable extensions of another compact framework, so the comparison with Example 11 is one of size. We show that an argument a outside a semi-stable extension E that shares a semi-stable extension with every member of E excludes stable extensions, forces |E|≥ 2 for nonempty E, and forces an attacker of a outside the range of E with no attack to or from E. The Lean 4 kernel checks Theorem and the framework's compactness and absence of a stable extension; the exactness of the seven sets, the case E= of Theorem(3) and the absence of a B-gate pair rest on hand arguments, listed in an appendix. In the family of Example 11, the members on 7 and 14 arguments have no compact semi-stable realization: the first by a short proof, the second by a CNF translation argued by hand and DRAT refutations verified by drat-trim. Whether 12 is least stays open.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_twelve-arguments-suffice-for-a-semi.pdf](Jung_2026_twelve-arguments-suffice-for-a-semi.pdf) | 169,641 | `md5:3e3a0de78b597d9021ad2ff10e119b2a` | [Zenodo](https://zenodo.org/records/24990322/files/Jung_2026_twelve-arguments-suffice-for-a-semi.pdf?download=1) |
+| twelve-arguments-suffice-for-a-semi-1.0.0.zip | 524,886 | `md5:354976755ddc3a50a47b6fb3c93151cc` | [Zenodo](https://zenodo.org/records/24990322/files/twelve-arguments-suffice-for-a-semi-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_twelve-arguments-suffice-for-a-semi.pdf](https://zenodo.org/records/24990322/files/Jung_2026_twelve-arguments-suffice-for-a-semi.pdf?download=1) | 169641 | `68431434e479afea832aee4d06624a703f9b5fe8b849dc933a79c395f52ac8b8` |
-| [twelve-arguments-suffice-for-a-semi-1.0.0.zip](https://zenodo.org/records/24990322/files/twelve-arguments-suffice-for-a-semi-1.0.0.zip?download=1) | 524886 | `5491de6796c753c88055a771075db6bf3fa533b89c261dea8b2b595d3cb7dd1c` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24990322](https://doi.org/10.5281/zenodo.24990322) |
+
+## Cite
+
+```bibtex
+@misc{jung24990321,
+  author = {Jung, Henry Chan},
+  title = {Twelve arguments suffice for a semi-stable-compact argumentation framework without stable extensions},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24990322}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

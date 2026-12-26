@@ -1,26 +1,47 @@
 # A certificate proof of EFX existence for seven chores and three agents
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.24733005](https://doi.org/10.5281/zenodo.24733005) · [Zenodo record](https://zenodo.org/records/24733005)
+[Version DOI: 10.5281/zenodo.24981096](https://doi.org/10.5281/zenodo.24981096) · [All versions: 10.5281/zenodo.24733004](https://doi.org/10.5281/zenodo.24733004) · [Zenodo record](https://zenodo.org/records/24981096) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** fair division, indivisible chores, EFX, Farkas certificates, DRAT, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Zhang’s Theorem 1.1 [1] states that seven indivisible chores can be allocated among three agents with nonnegative additive costs so that the allocation is envy-free up to any chore (EFX). We recover this result by encoding a counterexample in each of 63 normalized order regimes and refuting the resulting formulas using rational conflicts between cost comparisons.
+Zhang's Theorem 1.1 states that seven indivisible chores can be allocated among three agents with nonnegative additive costs so that the allocation is envy-free up to any chore (EFX). We recover this result by encoding a counterexample in each of 63 normalized order regimes and refuting the resulting formulas using rational conflicts between cost comparisons. The replay checks 117,340 exact rational duals and 63 DRAT refutations with drat-trim, and the Lean 4 kernel checks the finite coverage conditions. Zhang's SMT argument also establishes existence for eight chores. The same certificate construction covers two specified eight-chore order prefixes and one nine-chore prefix. Complete DRAT and rational certificate coverage for eight and nine chores remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_ethos-lex-efx-chores-3m9.pdf](Jung_2026_ethos-lex-efx-chores-3m9.pdf) | 111,752 | `md5:6982b8ccc52c40c39b489d82fc41b3cc` | [Zenodo](https://zenodo.org/records/24981096/files/Jung_2026_ethos-lex-efx-chores-3m9.pdf?download=1) |
+| ethos-lex-efx-chores-3m9-1.0.2.zip | 1,742,734 | `md5:e2e96ac698fd60da05d02970a0bd2461` | [Zenodo](https://zenodo.org/records/24981096/files/ethos-lex-efx-chores-3m9-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-efx-chores-3m9.pdf](https://zenodo.org/records/24733005/files/Jung_2026_ethos-lex-efx-chores-3m9.pdf?download=1) | 106850 | `c757daf60c9f4dca6f32868a80469a20df227f271afef175f3f12a6d4e8bb306` |
-| [ethos-lex-efx-chores-3m9-1.0.0.zip](https://zenodo.org/records/24733005/files/ethos-lex-efx-chores-3m9-1.0.0.zip?download=1) | 1737967 | `3c42c9a3913fe363589bcb6c356a58b5b126fa9a29737f184b371ef28d246f77` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981096](https://doi.org/10.5281/zenodo.24981096) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24936201](https://doi.org/10.5281/zenodo.24936201) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24733005](https://doi.org/10.5281/zenodo.24733005) |
+
+## Cite
+
+```bibtex
+@misc{jung24733004,
+  author = {Jung, Henry Chan},
+  title = {A certificate proof of EFX existence for seven chores and three agents},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981096}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

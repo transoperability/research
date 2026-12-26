@@ -1,26 +1,44 @@
 # Branch numbers and MDS minors of the AES, Midori, and SKINNY MixColumns matrices
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.24914500](https://doi.org/10.5281/zenodo.24914500) · [Zenodo record](https://zenodo.org/records/24914500)
+[Version DOI: 10.5281/zenodo.24914500](https://doi.org/10.5281/zenodo.24914500) · [All versions: 10.5281/zenodo.24914499](https://doi.org/10.5281/zenodo.24914499) · [Zenodo record](https://zenodo.org/records/24914500) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** branch number, MDS matrices, finite fields, linear diffusion, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The AES MixColumns matrix of Daemen and Rijmen [1] has differential and linear branch numbers 5, and it and its inverse each have 69 nonzero square minors over the field of order 256. The Midori matrix of Banik et al.
+The AES MixColumns matrix of Daemen and Rijmen has differential and linear branch numbers 5, and it and its inverse each have 69 nonzero square minors over the field of order 256. The Midori matrix of Banik et al. is involutory and has both branch numbers 4 over the field of order 16. The binary SKINNY matrix of Beierle et al. is invertible and has differential branch number 2 over the fields of orders 2 and 16. An AES weight sum below 5 requires at most two active bytes on one side of the map. An exact Python check evaluates the AES minors, searches inputs of weights one and two in both directions for each AES branch number, and minimizes the differential weight sums for Midori and SKINNY over four-nibble inputs. Daemen and Rijmen use the AES value 5 in the Wide Trail Strategy. Wang et al. bound the joint XOR minimum for 4×4 MDS matrices with eight-bit blocks below by 60. The joint minimum and the fixed AES minimum remain open, with the latter bounded by [60,88] using the circuit of Jean.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_branch-numbers-mds-minors.pdf](Jung_2026_branch-numbers-mds-minors.pdf) | 100,861 | `md5:6f1eb6f7ecc9ae252fe52b29e2295a2c` | [Zenodo](https://zenodo.org/records/24914500/files/Jung_2026_branch-numbers-mds-minors.pdf?download=1) |
+| branch-numbers-mds-minors-1.0.0.zip | 107,307 | `md5:8745ad444fbb4541f90958ac92d49b17` | [Zenodo](https://zenodo.org/records/24914500/files/branch-numbers-mds-minors-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_branch-numbers-mds-minors.pdf](https://zenodo.org/records/24914500/files/Jung_2026_branch-numbers-mds-minors.pdf?download=1) | 100861 | `1e61ea8832b211f68f3121b3668d98c5a089701c46a432b2f5b28881167947a8` |
-| [branch-numbers-mds-minors-1.0.0.zip](https://zenodo.org/records/24914500/files/branch-numbers-mds-minors-1.0.0.zip?download=1) | 107307 | `945c665a4052dccdcc4708eab19bc624c04674296f3721ff74111e76069ddd75` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24914500](https://doi.org/10.5281/zenodo.24914500) |
+
+## Cite
+
+```bibtex
+@misc{jung24914499,
+  author = {Jung, Henry Chan},
+  title = {Branch numbers and MDS minors of the AES, Midori, and SKINNY MixColumns matrices},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24914500}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

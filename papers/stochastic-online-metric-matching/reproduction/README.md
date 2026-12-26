@@ -1,11 +1,11 @@
 # Tighter Constants for Stochastic Online Metric Matching: Tree Metrics, Balanced Two-Point Lower Bound, and Refined Harmonic Summation
 
-Version: `1.0.0`
+Version: `1.0.1`
 Author: Henry Chan Jung (ORCID: https://orcid.org/0009-0007-6512-3326), B2AGI - TRANSOPERABILITY
 Websites: https://www.transoperability.com/ | https://www.transoperability.org/
 
 ## Files
-- `stochastic-online-metric-matching-1.0.0.pdf`: Compiled 3-page A4 manuscript PDF (pdfTeX).
+- `stochastic-online-metric-matching-1.0.1.pdf`: Compiled 3-page A4 manuscript PDF (pdfTeX).
 - `paper.tex`: Complete LaTeX source.
 - `verify_metric_matching.py`: Pure standard-library exact rational verifier (`sys` only; zero floats, zero `os`).
 - `verify_metric_matching.c`: Matching C verifier (byte-identical output with Python).
@@ -30,3 +30,5 @@ python3 -I -B check_independent_metric.py
 ```
 
 Paper and reproduction archive: https://doi.org/10.5281/zenodo.25614914
+
+Paper and reproduction archive: https://doi.org/10.5281/zenodo.25652387

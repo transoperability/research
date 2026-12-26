@@ -1,27 +1,40 @@
 #!/usr/bin/env python3
-"""Independent stdlib-only (-O immune, integer-only) verifier for the role of
-goods count and valuation ties in separating wPO and PO under EF1.
+"""Independent stdlib-only (-O immune, integer-only, pure-computation) verifier for
+the role of goods count and valuation ties in separating wPO and PO under EF1.
 
 Verifies:
 1) Minimal allocation-level separation witnesses at m=1 (zero-marginal-gain tie)
-   and m=2 (strictly increasing cross-bundle tie), plus m=1 strict non-separation.
+   and m=2 (strictly increasing cross-bundle tie), plus m=1 strict non-separation
+   and m=3 strictly increasing dummy-good allocation-level extension.
 2) Exact integer cardinality perturbation v_i^(M)(S) = M*v_i(S) + |S| (M = m + 1)
    on all four archived witnesses (m6_123, m6_222, m7_34, m8_35), including the
    bundle-size drop on all 17 m6_123 wPO splits and the 4 equal-cardinality
    cross-bundle-tie splits of m7_34.
 3) Exact injective binary perturbation v_i^inj(S) = 2^m*v_i(S) + sum_{g in S} 2^g
-   on all four archived witnesses, confirming wPO == PO everywhere and producing
-   a completely tie-free (injective) strictly increasing monotone submodular
-   eight-good instance with zero EF1+wPO (and zero EF1+PO) allocations.
+   on all four archived witnesses, plus the m=9 injective dummy-good extension
+   of the (3,5) witness (140 EF1, 0 EF1+wPO, 0 EF1+PO).
 """
 
 import json
-import os
+from pathlib import Path
+import sys
 
 
 def fail(msg):
-    """Raise RuntimeError regardless of -O."""
-    raise RuntimeError("VERIFICATION_FAIL: " + msg)
+    """Exit with status 1 regardless of -O."""
+    print("VERIFICATION_FAIL: " + msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def parse_args(argv):
+    if len(argv) == 1:
+        return 0
+    if argv[1] == "--negative" and len(argv) == 2:
+        return 1
+    if argv[1] == "--mutate" and len(argv) == 3 and argv[2] == "1":
+        return 1
+    print("usage: verify_ties_and_goods.py [--negative | --mutate 1]", file=sys.stderr)
+    sys.exit(2)
 
 
 def popcount(x):
@@ -122,16 +135,15 @@ def verify_all_allocations_wpo_eq_po(name, m, v1, v2):
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    w_path = os.path.join(here, "submod_witnesses.json")
-    if not os.path.exists(w_path):
-        w_path = os.path.join(here, "..", "witnesses", "submod_witnesses.json")
-    with open(w_path, "r", encoding="utf-8") as fh:
-        wits = json.load(fh)
+    mutate_id = parse_args(sys.argv)
+    here = Path(__file__).resolve().parent
+    w_path = here / "submod_witnesses.json"
+    if not w_path.exists():
+        w_path = here.parent / "witnesses" / "submod_witnesses.json"
+    wits = json.loads(w_path.read_text(encoding="utf-8"))
 
     checks_passed = 0
 
-    # 1. Minimal allocation-level separation witnesses
     # 1a) m=1 zero-marginal-gain tie (additive)
     strict, inj = check_properties("m1_zero_mg", 1, [0, 0], [0, 1])
     if strict or inj:
@@ -150,14 +162,30 @@ def main():
     checks_passed += 1
 
     # 1c) m=2 strictly increasing cross-bundle tie (additive)
-    strict, inj = check_properties("m2_strict_cross_tie", 2, [0, 1, 1, 2], [0, 2, 1, 3])
+    v1_m2 = [0, 1, 1, 2]
+    v2_m2 = [0, 2, 1, 3]
+    if mutate_id == 1:
+        v1_m2 = [0, 1, 2, 3]  # removes cross-bundle tie -> breaks separation
+    strict, inj = check_properties("m2_strict_cross_tie", 2, v1_m2, v2_m2)
     if not strict or inj:
         fail("m2_strict_cross_tie must be strictly increasing and non-injective")
-    ef1, wpo, po = classify_allocations(2, [0, 1, 1, 2], [0, 2, 1, 3])
+    ef1, wpo, po = classify_allocations(2, v1_m2, v2_m2)
     if (len(ef1), len(wpo), len(po)) != (2, 2, 1):
         fail(f"m2_strict_cross_tie unexpected counts {(len(ef1), len(wpo), len(po))}")
     if wpo != [1, 2] or po != [2]:
         fail(f"m2_strict_cross_tie unexpected sets wpo={wpo} po={po}")
+    checks_passed += 1
+
+    # 1d) m=3 strictly increasing allocation-level extension (dummy good weight 1, base scaled by 6)
+    v1_m3 = [6 * (s & 1) + 6 * ((s >> 1) & 1) + ((s >> 2) & 1) for s in range(8)]
+    v2_m3 = [12 * (s & 1) + 6 * ((s >> 1) & 1) + ((s >> 2) & 1) for s in range(8)]
+    strict, inj = check_properties("m3_strict_ext", 3, v1_m3, v2_m3)
+    if not strict or inj:
+        fail("m3_strict_ext must be strictly increasing and non-injective")
+    ef1_3, wpo_3, po_3 = classify_allocations(3, v1_m3, v2_m3)
+    # Allocation s = 0b101 = {g1, g3}, t = 0b010 = {g2} must be EF1 + wPO and NOT PO
+    if 5 not in ef1_3 or 5 not in wpo_3 or 5 in po_3:
+        fail(f"m3_strict_ext expected allocation 5 in EF1+wPO\\PO, got ef1={ef1_3} wpo={wpo_3} po={po_3}")
     checks_passed += 1
 
     # 2. Archived witnesses: original, cardinality perturbation (M = m + 1), binary injective perturbation (M = 2^m)
@@ -180,6 +208,8 @@ def main():
         "m8_35_weak_pareto_example": (70, 0, 0),
     }
 
+    u8_raw = None
+    w8_raw = None
     for nm in ("m6_123_po_min", "m6_222_po_min", "m7_34_po_min", "m8_35_weak_pareto_example"):
         rec = wits[nm]
         dims = rec["dims"]
@@ -188,6 +218,8 @@ def main():
         full = N - 1
         u_raw = [eval_grid(rec["u"], dims, s) for s in range(N)]
         w_raw = [eval_grid(rec["w"], dims, s) for s in range(N)]
+        if nm == "m8_35_weak_pareto_example":
+            u8_raw, w8_raw = u_raw, w_raw
 
         # 2a) Original
         strict, inj = check_properties(nm + "_orig", m, u_raw, w_raw)
@@ -198,8 +230,6 @@ def main():
             fail(f"{nm}_orig expected {expected_orig[nm]}, got {(len(ef1), len(wpo), len(po))}")
         checks_passed += 1
 
-        # Extra structural audit on m6_123_po_min: every one of the 17 wPO splits has |S|=3, |T|=3
-        # and every Pareto domination strictly reduces the tied agent's bundle size from 3 to 2.
         if nm == "m6_123_po_min":
             for s in wpo:
                 t = full ^ s
@@ -232,7 +262,6 @@ def main():
             fail(f"{nm}_card expected {expected_card[nm]}, got {(len(ef1_c), len(wpo_c), len(po_c))}")
         checks_passed += 1
 
-        # Extra structural audit on m7_34_po_min+card: exact 4 remaining wPO-not-PO splits are count (3,1)
         if nm == "m7_34_po_min":
             diff = [s for s in wpo_c if s not in po_c]
             if len(diff) != 4:
@@ -245,7 +274,6 @@ def main():
                 t = full ^ s
                 if u_raw[s] != 19 or w_raw[t] != 6 or popcount(t) != 3:
                     fail(f"m7_34_card unexpected values at {s}")
-                # Check domination by a (1,3) split with equal cardinality |T'|=3 and tied w=6
                 dom_13 = [
                     b for b in range(N)
                     if popcount(b & 7) == 1 and popcount(b >> 3) == 3
@@ -270,11 +298,22 @@ def main():
             fail(f"{nm}_inj wPO != PO")
         checks_passed += 1
 
+    # 3) m=9 injective binary-weight dummy-good extension of (3,5): 2^9 * v_i(S cap [8]) + sum_{g in S} 2^g
+    u9_inj = [512 * u8_raw[s & 255] + s for s in range(512)]
+    w9_inj = [512 * w8_raw[s & 255] + s for s in range(512)]
+    strict9, inj9 = check_properties("m9_ext_inj", 9, u9_inj, w9_inj)
+    if not (strict9 and inj9):
+        fail("m9_ext_inj must be strictly increasing and injective")
+    ef1_9, wpo_9, po_9 = classify_allocations(9, u9_inj, w9_inj)
+    if (len(ef1_9), len(wpo_9), len(po_9)) != (140, 0, 0):
+        fail(f"m9_ext_inj expected (140, 0, 0), got {(len(ef1_9), len(wpo_9), len(po_9))}")
+    checks_passed += 1
+
     print(
         f"ALL TIES AND GOODS-COUNT CHECKS PASSED (-O IMMUNE): "
-        f"checks={checks_passed}/17 "
-        f"m1_sep=(2,2,1) m2_strict_sep=(2,2,1) "
-        f"m6_123_card=(20,17,17) m7_34_card=(56,38,34) m8_35_inj=(70,0,0)"
+        f"checks={checks_passed}/19 "
+        f"m1_sep=(2,2,1) m2_strict_sep=(2,2,1) m3_strict_ext=PASS "
+        f"m6_123_card=(20,17,17) m7_34_card=(56,38,34) m8_35_inj=(70,0,0) m9_ext_inj=(140,0,0)"
     )
 
 

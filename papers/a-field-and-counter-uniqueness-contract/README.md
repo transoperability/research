@@ -1,26 +1,44 @@
 # A field-and-counter uniqueness contract for AES-GCM IV allocation
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24975667](https://doi.org/10.5281/zenodo.24975667) · [Zenodo record](https://zenodo.org/records/24975667)
+[Version DOI: 10.5281/zenodo.24975667](https://doi.org/10.5281/zenodo.24975667) · [All versions: 10.5281/zenodo.24975666](https://doi.org/10.5281/zenodo.24975666) · [Zenodo record](https://zenodo.org/records/24975667) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** AES-GCM, unique IV allocation, durable counter state, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-An injectivity proof and small exact replay for fixed-field and counter-field IV allocation. Disjoint counter leases prevent reuse across crashes under explicit durable-state and deviceidentity assumptions.
+An injectivity proof and small exact replay for fixed-field and counter-field IV allocation in AES-GCM. With IV(d,c) = 2^64·d + c for a device field d and a counter field c, disjoint counter leases prevent IV reuse across crashes under explicit durable-state and device-identity assumptions; the included script replays the allocation schedules and rejects an overlapping lease (IV_ALLOCATION_PASS, overlap_rejected=1). This record contains no GHASH key-recovery or fixture computation.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_a-field-and-counter-uniqueness-contract.pdf](Jung_2026_a-field-and-counter-uniqueness-contract.pdf) | 39,209 | `md5:88a92ebcfde879dc164c5066d26366ec` | [Zenodo](https://zenodo.org/records/24975667/files/Jung_2026_a-field-and-counter-uniqueness-contract.pdf?download=1) |
+| a-field-and-counter-uniqueness-contract-1.0.0.zip | 3,419 | `md5:8340a30e793dc19a169f5e55a9d8bb0e` | [Zenodo](https://zenodo.org/records/24975667/files/a-field-and-counter-uniqueness-contract-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_a-field-and-counter-uniqueness-contract.pdf](https://zenodo.org/records/24975667/files/Jung_2026_a-field-and-counter-uniqueness-contract.pdf?download=1) | 39209 | `36d7011f8a6b79d78ccac04ca54721a6439a8731fb98d034019bb6e7154f953e` |
-| [a-field-and-counter-uniqueness-contract-1.0.0.zip](https://zenodo.org/records/24975667/files/a-field-and-counter-uniqueness-contract-1.0.0.zip?download=1) | 3419 | `ccaca2a9b655f9c23724fb1bcf7dbe5b639ea6bef92a58308333a9e6e9e08f15` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24975667](https://doi.org/10.5281/zenodo.24975667) |
+
+## Cite
+
+```bibtex
+@misc{jung24975666,
+  author = {Jung, Henry Chan},
+  title = {A field-and-counter uniqueness contract for AES-GCM IV allocation},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24975667}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

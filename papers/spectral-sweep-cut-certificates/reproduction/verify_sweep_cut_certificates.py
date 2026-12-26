@@ -2,16 +2,27 @@
 """
 Exact rational verifier for:
   "Exact Small-Graph Certificates for All-Eigenvector Spectral Sweep-Cut
-   Suboptimality on Simple Unweighted Graphs"
+   Suboptimality on Simple Unweighted Graphs" (Version 1.0.1)
 
 Reference framework:
-  O. Gunluk and R. I. Oliveira, arXiv:2612.36995v1 (December 2026).
+  K. Gunluk and T. Oliveira, "Polynomial Lower Bounds on Eigenvector Sweeps
+  for Sparsest Cut", arXiv:2612.36995v1 (December 2026).
 
-Properties:
+Scope of verification:
   - Python standard library only; zero floating-point arithmetic; zero assert.
-  - Builds the actual integer multigraphs G(n) for n in {15, 17, 21, 31, 51}.
+  - Verifies exact barrier equality on C_n x K_2 for 9 test pairs (n, K).
+  - Builds the actual integer multigraph Laplacians of G(n) for
+    n in {15, 17, 21, 31, 51}, verifies the hardcoded cosine-modulation
+    arrays against the manuscript formula via exact rational Taylor brackets,
+    certifies Sylvester inertia counts (1, 2, 3, 4), certifies lambda_3 < B
+    strictly via the symmetric residual bound, and certifies pointwise
+    non-separation using the Davis--Kahan constant 8.
+  - Verifies the 128-vertex bridge-gadget counterexample (lam = 12/17).
+  - Analytical proofs (general barrier lemma, subdivision transfer to H(n),
+    and conditional tau-odd non-separation) are proved in the manuscript text.
   - Deterministic stdout and FNV-1a 64-bit digest.
-  - Supports --negative (exits with status 2 on intentional perturbation).
+  - Supports --negative (tests 3 independent corruptions: volume imbalance,
+    inertia mismatch, and non-separation violation; exits with status 2).
 """
 
 import sys
@@ -35,6 +46,82 @@ def emit(state, line):
 def fail(msg, code=1):
     sys.stderr.write("VERIFY_FAIL: " + msg + "\n")
     sys.exit(code)
+
+
+def pi_interval():
+    """Exact rational enclosure [pi_lo, pi_hi] via Machin's formula (10^-18 accuracy)."""
+    def atan_inv_bounds(m, terms):
+        # Alternating series for arctan(1/m)
+        s = F(0)
+        p = F(1, m)
+        m2 = m * m
+        for k in range(terms):
+            term = p / (2 * k + 1)
+            if k % 2 == 0:
+                s += term
+            else:
+                s -= term
+            p /= m2
+        # Next term gives strict bound
+        rem = p / (2 * terms + 1)
+        if terms % 2 == 0:
+            return s, s + rem
+        return s - rem, s
+
+    a_lo, a_hi = atan_inv_bounds(5, 14)
+    b_lo, b_hi = atan_inv_bounds(239, 6)
+    return 4 * (4 * a_lo - b_hi), 4 * (4 * a_hi - b_lo)
+
+
+def cos_interval(x_lo, x_hi):
+    """Exact rational enclosure for cos(x) on [x_lo, x_hi] subset [0, pi]."""
+    # cos is strictly decreasing on [0, pi], so cos(x_hi) <= cos(x) <= cos(x_lo)
+    def cos_point_bounds(x):
+        # Alternating Taylor series; since 0 <= x <= pi < 3.15, 24 terms gives < 10^-15 error
+        s = F(0)
+        term = F(1)
+        x2 = x * x
+        for k in range(14):
+            if k % 2 == 0:
+                s += term
+            else:
+                s -= term
+            term = term * x2 / ((2 * k + 1) * (2 * k + 2))
+        # k=14 is even, so next term is positive: s <= cos(x) <= s + term
+        return s, s + term
+
+    lo_at_hi, _ = cos_point_bounds(x_hi)
+    _, hi_at_lo = cos_point_bounds(x_lo)
+    return lo_at_hi, hi_at_lo
+
+
+def verify_delta_formula(n, K, d):
+    """Verify symmetry, zero-sum, and exact match to floor((K/10)*cos(2*pi*(j+1/2)/n) + 1/2)."""
+    if len(d) != n:
+        return False, "delta length mismatch"
+    if sum(d) != 0:
+        return False, "delta sum nonzero"
+    for j in range(n):
+        if d[j] != d[n - 1 - j]:
+            return False, "delta symmetry violation"
+    pi_lo, pi_hi = pi_interval()
+    half = (n - 1) // 2
+    for j in range(half):
+        # 2*pi*(j + 1/2)/n = pi*(2*j + 1)/n in (0, pi)
+        ratio = F(2 * j + 1, n)
+        x_lo = pi_lo * ratio
+        x_hi = pi_hi * ratio
+        c_lo, c_hi = cos_interval(x_lo, x_hi)
+        v_lo = F(K, 10) * c_lo + F(1, 2)
+        v_hi = F(K, 10) * c_hi + F(1, 2)
+        fl_lo = v_lo.numerator // v_lo.denominator
+        fl_hi = v_hi.numerator // v_hi.denominator
+        if fl_lo != fl_hi or fl_lo != d[j]:
+            return False, "delta formula mismatch at n=%d j=%d" % (n, j)
+    mid_expected = -2 * sum(d[:half])
+    if d[half] != mid_expected:
+        return False, "delta middle entry mismatch at n=%d" % n
+    return True, "OK"
 
 
 def build_laplacian(N, W):
@@ -63,20 +150,19 @@ def count_below(L, deg, mu):
         if piv < 0:
             neg += 1
         rowk = A[k]
+        nz_cols = [j for j in range(k + 1, N) if rowk[j] != 0]
         for i in range(k + 1, N):
             f = A[i][k]
             if f == 0:
                 continue
             f = f / piv
             Ai = A[i]
-            for j in range(k + 1, N):
-                if rowk[j] != 0:
-                    Ai[j] -= f * rowk[j]
+            for j in nz_cols:
+                Ai[j] -= f * rowk[j]
     return neg
 
 
 def verify_barrier_lemma(h_state):
-    # Verify exact equality on C_n x K_2 for n in {5, 7, 15} and K in {1, 3, 12}
     checked = 0
     for n in (5, 7, 15):
         for K in (1, 3, 12):
@@ -102,11 +188,15 @@ def verify_barrier_lemma(h_state):
     emit(h_state, "CHECK1_BARRIER_EQUALITY cases=%d status=PASS" % checked)
 
 
-def verify_instance(n, data, h_state, negative_mode=False):
+def verify_instance(n, data, h_state, corrupt_mode=None):
     K = data["K"]
     d = data["d"]
     seps = [F(num, den) for num, den in data["seps"]]
-    vecs = [v[1] for v in data["vecs"]]
+    vecs = [list(v[1]) for v in data["vecs"]]
+
+    ok_d, msg_d = verify_delta_formula(n, K, d)
+    if not ok_d:
+        return False, msg_d
 
     N = 2 * n
     W = {}
@@ -119,14 +209,14 @@ def verify_instance(n, data, h_state, negative_mode=False):
         add(n + j, n + (j + 1) % n, K - d[j])
         add(j, n + j, 1)
 
-    if negative_mode and n == 15:
+    if corrupt_mode == "volume":
         W[(0, 1)] += 1
 
     L, deg = build_laplacian(N, W)
     vol1 = sum(deg[:n])
     vol2 = sum(deg[n:])
     if vol1 != vol2:
-        fail("Unequal cycle volumes at n=%d (%d vs %d)" % (n, vol1, vol2), code=2 if negative_mode else 1)
+        return False, "Unequal cycle volumes at n=%d (%d vs %d)" % (n, vol1, vol2)
 
     dcross = [0] * N
     for (a, b), w in W.items():
@@ -136,13 +226,16 @@ def verify_instance(n, data, h_state, negative_mode=False):
     B = max(F(2 * dcross[u], deg[u]) for u in range(N))
     muB = B + B / 1000000
 
-    # Exact Sylvester inertia counts: 1 below c0, 2 below s1, 3 below s2, 4 below muB
     c0, s1, s2 = seps
+    if corrupt_mode == "inertia":
+        s1 = c0 / 2
     counts = [count_below(L, deg, pt) for pt in (c0, s1, s2, muB)]
     if counts != [1, 2, 3, 4]:
-        fail("Inertia count mismatch at n=%d: %s" % (n, counts))
+        return False, "Inertia count mismatch at n=%d: %s" % (n, counts)
 
-    # Certify non-separation of cycles for each nontrivial eigenvector k = 1, 2, 3
+    if corrupt_mode == "residual":
+        vecs[0][0] += 50000
+
     lows = [c0, s1, s2]
     highs = [s1, s2, muB]
     dmin = min(deg)
@@ -153,38 +246,42 @@ def verify_instance(n, data, h_state, negative_mode=False):
         nu2 = sum(deg[i] * xs[i] * xs[i] for i in range(N))
         lt = F(sum(xs[i] * Lx[i] for i in range(N)), nu2)
         if not (a < lt < b):
-            fail("Rayleigh quotient outside bracket at n=%d k=%d" % (n, k + 1))
+            return False, "Rayleigh quotient outside bracket at n=%d k=%d" % (n, k + 1)
         gam = lt - a if (lt - a) < (b - lt) else (b - lt)
         r = [F(Lx[i]) - lt * deg[i] * xs[i] for i in range(N)]
         rho2 = sum(r[i] * r[i] / deg[i] for i in range(N))
+        # Exact certification of lambda_3 < B via symmetric residual bound |lambda_3 - lt| <= rho / ||x||_D
+        if k == 2:
+            if not (lt < B and (B - lt) * (B - lt) * nu2 > rho2 and (lt - s2) * (lt - s2) * nu2 > rho2):
+                return False, "Strict lambda_3 < B residual bound failed at n=%d" % n
         p1 = max(range(n), key=lambda i: xs[i])
         q2 = min(range(n, N), key=lambda i: xs[i])
         p2 = max(range(n, N), key=lambda i: xs[i])
         q1 = min(range(n), key=lambda i: xs[i])
-        ok1 = (xs[p1] > xs[q2]) and ((xs[p1] - xs[q2]) ** 2) * gam * gam * dmin > 4 * rho2
-        ok2 = (xs[p2] > xs[q1]) and ((xs[p2] - xs[q1]) ** 2) * gam * gam * dmin > 4 * rho2
+        # Davis--Kahan pointwise non-separation with strict constant 8
+        ok1 = (xs[p1] > xs[q2]) and ((xs[p1] - xs[q2]) ** 2) * gam * gam * dmin > 8 * rho2
+        ok2 = (xs[p2] > xs[q1]) and ((xs[p2] - xs[q1]) ** 2) * gam * gam * dmin > 8 * rho2
         if not (ok1 and ok2):
-            fail("Non-separation bound failed at n=%d k=%d" % (n, k + 1))
+            return False, "Non-separation bound (const 8) failed at n=%d k=%d" % (n, k + 1)
 
     wmin = min(min(K + t for t in d), min(K - t for t in d))
     m_edges = sum(W.values())
     N_sub = 2 * n + m_edges
-    # Every non-cycle-separating threshold cut on the subdivided graph cuts >= 2*wmin edges
-    # with smaller side volume <= 2*m_edges; comparison cut S0 has volume 4*n*K + n <= 2*m_edges
-    # and cuts n edges, giving ratio >= (2*wmin/(2*m_edges)) / (n/(4*n*K + n)).
     vol_S0 = 4 * n * K + n
     if vol_S0 > 2 * m_edges:
-        fail("Comparison cut side volume exceeds half total volume")
+        return False, "Comparison cut side volume exceeds half total volume"
     bad_lb = F(2 * wmin, 2 * m_edges)
     opt_ub = F(n, vol_S0)
     ratio = bad_lb / opt_ub
     if not (ratio > 1):
-        fail("Certified ratio not > 1 at n=%d" % n)
-    emit(
-        h_state,
-        "CHECK2_CERT n=%d K=%d wmin=%d N_sub=%d B=%s ratio=%s status=PASS"
-        % (n, K, wmin, N_sub, B, ratio),
-    )
+        return False, "Certified ratio not > 1 at n=%d" % n
+    if h_state is not None:
+        emit(
+            h_state,
+            "CHECK2_CERT n=%d K=%d wmin=%d N_sub=%d B=%s lam3_lt_B=True const=8 delta_ok=True ratio=%s status=PASS"
+            % (n, K, wmin, N_sub, B, ratio),
+        )
+    return True, "OK"
 
 
 def verify_band_counterexample(h_state):
@@ -223,22 +320,37 @@ def verify_band_counterexample(h_state):
         if F(Lx) != lam * deg[u] * x[u]:
             fail("Counterexample eigen-equation failed")
     claimed = 1 - F(r, D)
-    corrected = 1 - F(r + 2 * s, D)
-    if not (corrected <= lam < F(3, 4) < claimed):
+    candidate = 1 - F(r + 2 * s, D)
+    if not (candidate <= lam < F(3, 4) < claimed):
         fail("Counterexample ordering failed")
     emit(
         h_state,
-        "CHECK3_BAND_COUNTEREXAMPLE b=%d r=%d s=%d D=%d lam=%s claimed=%s corrected=%s status=PASS"
-        % (b, r, s, D, lam, claimed, corrected),
+        "CHECK3_BAND_COUNTEREXAMPLE b=%d r=%d s=%d D=%d lam=%s claimed=%s candidate=%s status=PASS"
+        % (b, r, s, D, lam, claimed, candidate),
     )
 
 
+def run_negative_controls():
+    caught = 0
+    for mode in ("volume", "inertia", "residual"):
+        ok, msg = verify_instance(15, CERT_DATA[15], None, corrupt_mode=mode)
+        if ok:
+            fail("Negative control failed to catch corruption: " + mode, code=1)
+        sys.stderr.write("NEGCTRL_CAUGHT[%s]: %s\n" % (mode, msg))
+        caught += 1
+    sys.stderr.write("NEGATIVE_CONTROL: PASS (%d/3 corruptions caught; expected exit 2)\n" % caught)
+    sys.exit(2)
+
+
 def main():
-    neg = len(sys.argv) >= 2 and sys.argv[1] == "--negative"
+    if len(sys.argv) >= 2 and sys.argv[1] == "--negative":
+        run_negative_controls()
     h_state = [14695981039346656037]
     verify_barrier_lemma(h_state)
     for n in (15, 17, 21, 31, 51):
-        verify_instance(n, CERT_DATA[n], h_state, negative_mode=neg)
+        ok, msg = verify_instance(n, CERT_DATA[n], h_state)
+        if not ok:
+            fail(msg)
     verify_band_counterexample(h_state)
     emit(h_state, "STATUS=PASS_ALL")
     print("TOTAL_FNV1A_64=%016x" % h_state[0])

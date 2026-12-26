@@ -1,0 +1,260 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{proposition}{Proposition}
+
+\title{Three-party Beaver multiplication and SPDZ-style authentication over
+  \texorpdfstring{$\mathbb{F}_{2^{61}-1}$}{a 61-bit prime field}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 6 December 2026}
+\hypersetup{pdfkeywords={secure multiparty computation, Beaver triples, SPDZ, message authentication, prime fields, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24914456}{\nolinkurl{doi:10.5281/zenodo.24914456}}\end{center}
+
+\begin{abstract}
+Beaver's multiplication triples and a variant of the authentication
+representation of Damg{\aa}rd, Pastro, Smart and Zakarias give exact
+products with valid message authentication codes (MACs) in 20
+deterministic three-party instances over the Mersenne prime field
+$\mathbb{F}_{2^{61}-1}$ \cite{beaver,spdz}. Two masked differences
+supply the terms needed to reconstruct the product and its MAC.
+A Python~3.9 verifier checks all 20 products and MACs by integer
+arithmetic, rejects one prescribed output-share change in each
+instance, and checks three negative controls. Beaver gives the
+multiplication reduction, and the SPDZ chapter establishes linear
+online communication in the number of parties and describes a
+three-party 64-bit multiplication benchmark. The verifier takes
+authenticated triples as input and checks the online share
+arithmetic and the output authentication equation.
+\end{abstract}
+
+\section{Multiplication from a prepared triple}
+
+Donald Beaver's circuit-randomization construction reduces
+multiplication of two shared inputs to two openings when the
+parties have a prepared multiplication triple \cite{beaver}.
+Each opening reveals the difference between an input and its
+mask. Ivan Damg{\aa}rd, Valerio Pastro, Nigel Smart and Sarah
+Zakarias use a global key in SPDZ to authenticate shared values
+in computation with a dishonest majority. Their CRYPTO 2012
+chapter establishes unconditional security for the online phase
+with communication linear in the number of parties and describes
+a three-party 64-bit multiplication benchmark \cite{spdz}.
+
+The contribution here is a set of exact integer-arithmetic checks
+of the product and its authentication in 20 explicit three-party
+instances. Beaver's chapter record and the SPDZ abstract and
+p.~648 describe the multiplication reduction, the benchmark and
+the authentication representation \cite{beaver,spdz}. We found no
+description of the specific Python test set in those portions
+of the two chapters.
+
+Increasing the key by one leaves the reconstructed value of a
+sharing of $42$ unchanged and makes its MAC fail. In the
+corrupted-triple control in Section~\ref{sec:products}, the
+reconstructed value is one above the intended product and still
+satisfies the MAC equation. Appendix~\ref{app:verification} gives
+the test inputs and replay command.
+
+\section{Share updates from two masked differences}
+
+Let $p=2^{61}-1$, and take all arithmetic in the field $\mathbb{F}_p$.
+An additive sharing $[v]$ of a field element $v$ consists of shares
+$v_i$ held by parties $i\in\{0,1,2\}$, with $\sum_{i=0}^2 v_i=v$.
+In the verifier's SPDZ-style representation, the global key $\alpha$
+has shares $\alpha_i$ with $\sum_{i=0}^2\alpha_i=\alpha$, and the MAC
+shares $\gamma_{v,i}$ satisfy $\sum_{i=0}^2\gamma_{v,i}=\alpha v$.
+The CRYPTO 2012 representation includes a public modifier $\delta$
+and authenticates $v+\delta$. Its public-addition rule adds the
+public constant to one value share and subtracts it from the
+modifier, leaving the MAC shares fixed \cite[p.~648]{spdz}. The
+verifier updates the MAC shares directly using the key shares.
+
+For inputs $x$ and $y$, Beaver's construction uses a shared triple
+$([a],[b],[c])$ with $c=ab$. The parties reconstruct the masked
+differences $d=x-a$ and $e=y-b$ \cite{beaver}. The reconstructed
+product includes one copy of the public correction $de$, and its
+reconstructed MAC includes $de\alpha$. The verifier adds $de$ to
+party~$0$'s value share and adds $de\alpha_i$ to the MAC share of
+each party $i$. The output shares $z_i$ and their MAC shares
+$\gamma_{z,i}$ are
+\begin{align}
+z_i &= c_i+d b_i+e a_i+
+  \begin{cases}
+    de & \text{if } i=0,\\
+    0  & \text{if } i\in\{1,2\},
+  \end{cases}
+  \label{eq:value-update}\\
+\gamma_{z,i} &= \gamma_{c,i}+d\gamma_{b,i}
+                  +e\gamma_{a,i}+de\alpha_i .
+  \label{eq:mac-update}
+\end{align}
+For the reconstructed value $z=\sum_{i=0}^2 z_i$, the verifier uses
+the full key to test the equation
+\begin{equation}
+  \sum_{i=0}^2 \gamma_{z,i}-\alpha z=0.
+  \label{eq:mac}
+\end{equation}
+
+\section{Exact products and rejected output-share changes}
+\label{sec:products}
+
+The tests distinguish correctness of the product from authentication
+of the reconstructed value. The masked differences supply the cross
+terms of the product, and the key shares authenticate the public
+term $de$. The corrupted-triple control uses $x=42$, $y=99$, $a=13$
+and $b=29$, with an authenticated $c=ab+1$. This change adds one
+to the reconstructed product and preserves the MAC equation.
+
+\begin{proposition}
+The Python verifier checks the explicit three-party instances indexed
+by $j=1,\ldots,20$ in Appendix~\ref{app:verification}. Each output
+reconstructs to $xy$ and satisfies \eqref{eq:mac}. In each instance,
+adding $1{,}009j+1$ to party~$1$'s output share with the original
+MAC shares makes \eqref{eq:mac} fail. The three negative controls
+give a product mismatch for the corrupted triple and authentication
+failures for the wrong key and the simultaneous change to a value
+share and its MAC share.
+\end{proposition}
+
+\begin{proof}
+The triple entries are authenticated under the same key $\alpha$,
+including the altered entry in the corrupted-triple control. Summing
+\eqref{eq:value-update} and substituting the masked differences gives
+\[
+z=c+db+ea+de=xy+(c-ab).
+\]
+Summing \eqref{eq:mac-update} and using the authentication equations
+for $a,b,c$ gives
+\[
+\sum_{i=0}^2\gamma_{z,i}=\alpha(c+db+ea+de)=\alpha z.
+\]
+Thus $c=ab$ gives the correct product and a zero MAC residual. With
+$c=ab+1$ the product check fails because $z-xy=1$. The second
+identity gives the zero MAC residual in this case as well. The
+verifier tests the product mismatch in this control.
+
+Changing only party~$1$'s output share adds $1{,}009j+1$ to $z$ and
+leaves the MAC sum fixed. The residual in \eqref{eq:mac} becomes
+$-\alpha(1{,}009j+1)$. The increment is positive and at most
+$20{,}181<p$, and the key in Appendix~\ref{app:verification} lies
+strictly between $1$ and $p$. Both factors are therefore nonzero in
+$\mathbb{F}_p$.
+
+The wrong-key control applies $\alpha+1$ to the unchanged sharing
+of $42$. Its residual is $\alpha\cdot42-(\alpha+1)42=-42$.
+In the joint perturbation, adding one to both the value share and
+the MAC share of party~$0$ makes the residual
+$(\alpha\cdot42+1)-\alpha(42+1)=1-\alpha$.
+The former is nonzero because $0<42<p$, and the latter is nonzero
+because $1<\alpha<p$. The verifier evaluates the specified product
+comparisons and MAC tests on the share vectors and raises an
+exception if any check gives an unexpected outcome.
+\end{proof}
+
+\section{Prepared triples and the scope of the online checks}
+
+The verifier starts with authenticated triples. Its checks concern
+the online arithmetic and output authentication for those inputs.
+The supplied authenticated triples are the input to the verifier. The checks concern the online multiplication and authentication identities.
+
+\begin{thebibliography}{9}
+
+\bibitem{beaver}
+D. Beaver.
+\newblock Efficient multiparty protocols using circuit randomization.
+\newblock In \emph{Advances in Cryptology, CRYPTO '91},
+Lecture Notes in Computer Science 576, pp.~420--432. Springer, 1992.
+\newblock
+\href{https://doi.org/10.1007/3-540-46766-1_34}
+  {\nolinkurl{10.1007/3-540-46766-1_34}}.
+
+\bibitem{spdz}
+I. Damg{\aa}rd, V. Pastro, N. P. Smart and S. Zakarias.
+\newblock Multiparty computation from somewhat homomorphic encryption.
+\newblock In \emph{Advances in Cryptology, CRYPTO 2012},
+Lecture Notes in Computer Science 7417, pp.~643--662. Springer, 2012.
+\newblock
+\href{https://doi.org/10.1007/978-3-642-32009-5_38}
+  {\nolinkurl{10.1007/978-3-642-32009-5_38}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24914456}{\nolinkurl{doi:10.5281/zenodo.24914456}}) contains
+\nolinkurl{verification/verify_release.py},
+
+The manuscript specifies the archive members and the checksum
+manifest. A version-specific Zenodo DOI or record URL and the
+exact deposited ZIP filename are unspecified, so the commands
+below check the extracted files against the manifest of the ZIP
+the reader obtained. The archive's \nolinkurl{SHA256SUMS} lists
+the SHA-256 digest for each of the three members. From the
+directory containing the manifest, check those digests and run
+the verifier with
+{\small
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+/usr/bin/python3 -I -B -O verification/verify_release.py
+\end{verbatim}
+}
+The Python~3.9 verifier printed the following success line, wrapped
+for display.
+{\small
+\begin{verbatim}
+MPC_SPDZ_CERT_PASS p=2^61-1 parties=3 mul=20/20
+mac_honest=20/20 tamper_caught=20/20 negctrl=3 time=0.000s
+\end{verbatim}
+}
+The elapsed-time field came from a floating-point clock and can vary.
+Field arithmetic and test comparisons used integers. Failure branches
+raised explicit exceptions under \nolinkurl{-O}.
+
+The verifier used the key $\alpha=1{,}234{,}567{,}890{,}123{,}456{,}789$
+and key-share seed $77{,}777$. For $j=1,\ldots,20$, it used the
+following field elements, with each expression reduced modulo $p$.
+\begin{align*}
+x &= 987{,}654{,}321{,}098{,}765j+17,\\
+y &= 123{,}456{,}789{,}012{,}345j+31,\\
+a &= 555{,}555{,}555{,}555{,}555j+7,\\
+b &= 333{,}333{,}333{,}333{,}333j+11,\qquad c=ab .
+\end{align*}
+The value-share seeds for $x,y,a,b,c$, in that order, ran from
+$1{,}000+j$ to $5{,}000+j$ in steps of $1{,}000$. The controls used
+seeds $8{,}001$ through $8{,}005$ in the same order, with the last
+seed used for the corrupted triple entry. Each MAC-share seed was
+its corresponding value-share seed plus $99{,}991$.
+
+To reconstruct an exact share vector, call \texttt{share\_val} in
+the archived verifier with the element to be shared and its seed.
+Starting with the seed as the state, the routine twice multiplies
+the state by $6{,}364{,}136{,}223{,}846{,}793{,}005$, adds
+$1{,}442{,}695{,}040{,}888{,}963{,}407$, and reduces it modulo
+$2^{64}$. The two successive states reduced modulo $p$ give the
+shares of parties~$0$ and~$1$. Party~$2$ receives the element minus
+their sum, reduced modulo $p$. For MAC shares the element to be
+shared is the value multiplied by $\alpha$ in $\mathbb{F}_p$.
+
+Authentication of the masked openings and security against a
+protocol adversary require separate protocol arguments. The
+comparison with Beaver's chapter record and the SPDZ abstract
+and p.~648 supplies the historical comparison for the online model \cite{beaver,spdz}.
+
+\paragraph*{Acknowledgements.}
+We thank Donald Beaver for the reduction to two masked openings and
+Ivan Damg{\aa}rd, Valerio Pastro, Nigel Smart and Sarah Zakarias for
+the key-shared authentication used in SPDZ.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{No projective $9$-divisible ternary code of length $77$, and dimension at least $10$ for projective $16$-divisible binary codes of length $130$}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 9 December 2026}
+
+\hypersetup{pdfkeywords={divisible codes, projective codes, MacWilliams identities, Pless power moments, Lean 4, B2AGI, Transoperability}}
+
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\usepackage{array}
+\begin{document}
+\raggedright
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25004976}{\nolinkurl{doi:10.5281/zenodo.25004976}}\end{center}
+
+\begin{abstract}
+Sascha Kurz's survey \emph{Divisible Codes} (arXiv:2112.11763, version~5) determines the lengths of projective $9$-divisible ternary linear codes except for ten values, among them $77$ (Lemma~7.9), and asks whether a projective $16$-divisible binary linear code of length $130$ exists (Research problem after Lemma~7.4). We prove that no projective $9$-divisible $[77,k]_3$ code exists for any $k\ge 1$, and that a projective $16$-divisible binary code of length $130$, if it exists, has dimension $k\ge 10$. Both proofs add the Pless power moments with fixed rational weights. At length $77$ two such combinations leave only $k=9$, where the first of them and a third combination put the number $A_9$ of weight-$9$ words in $[42/145,\,6/5]$, although $A_9$ is even. The arithmetic, from the moment equations to the contradiction, is checked by the Lean~4 kernel, by a route at $k=9$ that does not use the third combination. At length $130$ one combination takes values divisible by $2^9$ at every admissible weight, which forces $2^9\mid 35\cdot 2^{k-1}$; the Lean kernel checks this final arithmetic implication, and an exact scan at $k=9$ reproduces the obstruction. The abstract of the Zenodo record \emph{Two Excluded Lengths of Projective Divisible Codes} states the exclusion of $77$, so our ternary result is a further proof of that statement. Length $130$ with $k\ge 10$ and ternary length $70$ stay open.
+\end{abstract}
+
+\section{Introduction}
+
+In \emph{Divisible Codes} \cite{K}, Sascha Kurz brings together what is known about linear codes all of whose weights are multiples of a fixed number $\Delta$. For small fields and divisibilities he works out exactly which lengths a projective $\Delta$-divisible code can have, and where constructions and exclusions do not meet, his lemmas say so and list the gap. For ternary codes with $\Delta=9$, \cite[Lemma~7.9]{K} determines the realizable lengths ``possibly except $n\in\{70,77,99,100,101,102,113,114,115,128\}$''. For binary codes with $\Delta=16$, \cite[Lemma~7.4]{K} leaves $130$ as the smallest undecided length, and the text continues with a Research problem: decide whether a projective $16$-divisible binary linear code of length $130$ exists. We cite version~5 of 3 December 2026; earlier versions number these lemmas differently.
+
+Each entry of such a list is a small, sharp question: build the code, or show that the weight counts cannot fit together. Kurz's exclusions start from the MacWilliams identities in the power-moment form of Pless, as in \cite[Remark~7.5, eq.~(7.1)]{K}. These are linear equations linking the weight distribution of a code to that of its dual. We asked how far they reach at the open lengths when one chooses the right linear combinations and adds the simplest arithmetic facts about the weight counts.
+
+At length $77$ they decide the question. One combination forces $k\ge 9$, a second forces $k\le 9$, and at $k=9$ the first together with a third pins $A_9$ between $42/145$ and $6/5$. Over $\mathbb{F}_3$ every codeword $c$ comes with the different codeword $2c$ of the same weight, so $A_9$ is even, and the interval holds no even integer (Theorem~\ref{thm:77}). With $77$ removed, $70$ becomes the smallest undecided length in Kurz's ternary list. At length $130$ the obstruction is a power of two: one combination takes a value divisible by $512=2^9$ at every admissible weight, while its right-hand side is $35\cdot 2^{k-1}$, and this excludes every dimension below $10$ (Proposition~\ref{prop:130}). The Research problem itself stays open.
+
+The abstract of the Zenodo record \cite{TEL} states that no projective ternary $9$-divisible code of length $77$ exists, and names hyperplane counts and the fourth coefficient of the dual weight distribution as its tools. Our proof also uses that coefficient, $B_4$; it is written as three explicit dual vectors with its arithmetic checked in Lean~4, and we have read only the abstract of \cite{TEL}, so we do not say how far the two proofs differ. Theorem~\ref{thm:77} is therefore a further proof of a stated result. For length $130$ we opened Chapter~7 of \cite{K} and the abstracts of \cite{K131}, which excludes the neighbouring length $131$, and of the classification work \cite{ILP}; none of them states the bound $k\ge 10$, these are the only sources we searched for it, and we make no claim of priority.
+
+Section~\ref{sec:moments} recalls the power moments. Section~\ref{sec:77} proves Theorem~\ref{thm:77}, and Section~\ref{sec:lean} states exactly what the Lean file proves. Section~\ref{sec:130} treats length $130$. Every coefficient the proofs use is printed in Tables~\ref{tab:77poly} and~\ref{tab:130poly}, so the proofs can be followed by hand; Appendix~\ref{app:record} gives the commands that replay the machine checks.
+
+\section{Power moments of a projective divisible code}\label{sec:moments}
+
+Let $C$ be a linear $[n,k]_q$ code with $A_w$ codewords of weight $w$ ($A_0=1$), and let $B_j$ be the number of words of weight $j$ in the dual code $C^\perp$ ($B_0=1$). The code is \emph{projective} when a generator matrix has no zero column and no two columns that are scalar multiples of each other; equivalently $B_1=B_2=0$. Its columns are then $n$ points of $\mathrm{PG}(k-1,q)$. A set $\mathcal{P}$ of points is \emph{$q^r$-divisible} if $|\mathcal{P}|\equiv|\mathcal{P}\cap H|\pmod{q^r}$ for every hyperplane $H$. Since the codeword belonging to $H$ has weight $n-|\mathcal{P}\cap H|$, the code is $q^r$-divisible exactly when its point set is \cite{K}.
+
+The power moments of Pless, equivalent to the MacWilliams identities, are
+\begin{equation}\label{eq:pless}
+\sum_{w=0}^{n}\binom{n-w}{t}A_w \;=\; q^{\,k-t}\sum_{j=0}^{t}\binom{n-j}{t-j}B_j
+\end{equation}
+for $t=0,1,2,\dots$ (we use them in the form of \cite[Remark~7.5, eq.~(7.1)]{K}). For a projective code only $B_0=1$ enters the right-hand side when $t\le 2$; the counts $B_3,B_4\ge 0$ enter at $t=3$ and $t=4$.
+
+A \emph{dual vector} is a rational vector $u=(u_0,\dots,u_T)$. Adding $u_t$ times the $t$-th moment for $t=0,\dots,T$ gives an identity $\sum_w P_u(w)A_w=R_u$ with
+\[
+P_u(w)=\sum_{t=0}^{T}u_t\binom{n-w}{t}
+\]
+and a right-hand side $R_u$ built from $q^k$ and the $B_j$. The identity is exact. When $P_u$ is nonnegative on the positive weights the code may have, it bounds $q^k$ or a single $A_w$.
+
+\begin{example}[Weight counts over $\mathbb{F}_3$ are even]\label{ex:even}
+If $c$ is a nonzero word of a ternary linear code, then $2c=-c$ is a different codeword with the same support. For instance $(1,2,0)$ pairs with $(2,1,0)$. The map $c\mapsto 2c$ is a fixed-point-free involution on the nonzero words of each weight, so every $A_w$ with $w>0$ is even.
+\end{example}
+
+\section{Three dual vectors rule out length 77}\label{sec:77}
+
+A projective $9$-divisible $[77,k]_3$ code has nonzero weights among $9,18,\dots,72$, since $81>77$. We use the moments $t=0,\dots,4$ and the three dual vectors
+\begin{align*}
+u_1&=(368,-27,1,0,0),\\
+u_2&=(688160,-25597,-2871,444,-18),\\
+u_3&=(303968,2591,-3915,444,-18)=u_2-1044\,u_1.
+\end{align*}
+The vector $u_2$ satisfies four linear conditions on its five entries: $P_{u_2}$ vanishes at the weights $9$, $45$ and $54$, and the count $B_3$ cancels from its right-hand side. The factor $1044=507384/486$ is the ratio $P_{u_2}(18)/P_{u_1}(18)$, chosen so that $P_{u_3}(18)=0$.
+
+\begin{theorem}\label{thm:77}
+No projective $9$-divisible linear $[77,k]_3$ code exists, for any $k\ge 1$. Equivalently, for no $v$ is there a $3^2$-divisible set of $77$ points in $\mathrm{PG}(v-1,3)$.
+\end{theorem}
+
+Why it should be true is visible in the first vector alone. With $w=9i$, the polynomial $P_{u_1}$ equals $\tfrac{81}{2}(i-5)(i-6)$: it vanishes at the two middle weights $45$ and $54$ and is positive at every other weight. Since the zero word alone contributes $P_{u_1}(0)=1215$, the identity for $u_1$ forces $3^{k-2}\ge 1215$, and a code of dimension $8$ would need $3^6=729\ge 1215$. The second vector caps $k$ from above, and the single surviving dimension falls to the parity of Example~\ref{ex:even}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{r|rrr}
+$w$ & $P_{u_1}(w)$ & $P_{u_2}(w)$ & $P_{u_3}(w)$\\ \hline
+$0$  & $1{,}215$ & $-1{,}563{,}705$ & $-2{,}832{,}165$\\
+$9$  & $810$ & $0$ & $-845{,}640$\\
+$18$ & $486$ & $507{,}384$ & $0$\\
+$27$ & $243$ & $448{,}335$ & $194{,}643$\\
+$36$ & $81$ & $194{,}643$ & $110{,}079$\\
+$45$ & $0$ & $0$ & $0$\\
+$54$ & $0$ & $0$ & $0$\\
+$63$ & $81$ & $212{,}139$ & $127{,}575$\\
+$72$ & $243$ & $535{,}815$ & $282{,}123$\\ \hline
+$R_u$ & $3^{k-2}$ & $3^{k-4}(-3267-18B_4)$ & $3^{k-4}(-12663-18B_4)$
+\end{tabular}
+\caption{The polynomials $P_u(w)=\sum_t u_t\binom{77-w}{t}$ at the possible weights of a projective $9$-divisible $[77,k]_3$ code, and the right-hand sides $R_u$ of the identities $\sum_w P_u(w)A_w=R_u$. $P_{u_1}\ge 0$ everywhere; $P_{u_2}$ is negative only at $w=0$; $P_{u_3}$ is negative only at $w=0$ and $w=9$.}
+\label{tab:77poly}
+\end{table}
+
+The right-hand sides in Table~\ref{tab:77poly} come from \eqref{eq:pless} with $B_1=B_2=0$. For $u_1$ they add to $3^{k-2}(3312-6237+2926)=3^{k-2}$. For $u_2$, the count $B_3$ enters through the moments $t=3$ and $t=4$ with coefficients $444\cdot 3^{k-3}$ and $-18\cdot 74\cdot 3^{k-4}$, and these cancel because $444\cdot 3^{k-3}=18\cdot 74\cdot 3^{k-4}$; the count $B_4$ enters only through $t=4$, with coefficient $-18\cdot 3^{k-4}$. Since $u_3=u_2-1044u_1$, its row is $P_{u_2}-1044P_{u_1}$ and its right-hand side is $3^{k-4}(-3267-18B_4)-1044\cdot 3^{k-2}$.
+
+\begin{proof}
+\emph{Small dimensions.} By Table~\ref{tab:77poly}, the identity for $u_1$ reads
+\[
+1215+\sum_{i=1}^{8}\tfrac{81}{2}(i-5)(i-6)\,A_{9i}=3^{k-2}.
+\]
+All coefficients are nonnegative, hence $3^{k-2}\ge 1215$, that is $3^{k-4}\ge 135$, and $k\le 8$ is impossible because $3^4=81<135$.
+
+\emph{Large dimensions.} The identity for $u_2$ rearranges to
+\[
+3^{k-4}(3267+18B_4)+\sum_{w>0}P_{u_2}(w)A_w=1{,}563{,}705 .
+\]
+Every term on the left is nonnegative, so $3^{k-4}\le 1563705/3267=5265/11<729=3^6$, which excludes $k\ge 10$.
+
+\emph{Dimension $9$.} At $k=9$ the identity for $u_1$ reads $1215+810A_9+\dots=2187$, so $A_9\le 972/810=6/5$. The identity for $u_3$, with $3^{5}(-12663-18B_4)=-3077109-4374B_4$, rearranges to
+\[
+\begin{aligned}
+845{,}640\,A_9&=244{,}944+4374B_4+\sum_{w\ge 27}P_{u_3}(w)A_w\\
+&\ge 244{,}944,
+\end{aligned}
+\]
+so $A_9\ge 244944/845640=42/145$. By Example~\ref{ex:even}, $A_9$ is even, and $[42/145,\,6/5]$ contains no even integer.
+\end{proof}
+
+Table~\ref{tab:77k} sums up which ingredient closes which dimension.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.4cm}}
+dimension & ingredient & consequence\\ \hline
+$k\le 8$ & $u_1$ & $3^{k-4}\ge 135$\\
+$k\ge 10$ & $u_2$ & $3^{k-4}\le 5265/11<729$\\
+$k=9$ & $u_1$ and $u_3$; parity & $42/145\le A_9\le 6/5$, $A_9$ even
+\end{tabular}
+\caption{The dimensions of a projective $9$-divisible $[77,k]_3$ code and how each is excluded.}
+\label{tab:77k}
+\end{table}
+
+\section{Formal arithmetic for length 77}\label{sec:lean}
+
+The proof of Theorem~\ref{thm:77} has two parts: the passage from a code to a system of equations, and the arithmetic that shows the system has no solution. The second part is checked by the Lean~4 kernel; the first is the standard argument below.
+
+\paragraph{From a code to the hypotheses.} Let $C$ be a projective $9$-divisible $[77,k]_3$ code.
+\begin{enumerate}
+\item By $9$-divisibility, $A_w=0$ unless $9\mid w$, so the positive weights are $9,18,\dots,72$.
+\item By projectivity, $C^\perp$ has minimum distance at least $3$, so $B_1=B_2=0$; $B_3$ and $B_4$ count dual codewords and are natural numbers.
+\item The power moments \eqref{eq:pless} for $t=0,\dots,4$ hold, with the constants $\binom{77}{2}=2926$, $\binom{77}{3}=73150$, $\binom{77}{4}=1353275$, $\binom{74}{1}=74$ on the right and $\binom{77-9i}{t}$ on the left.
+\item By Example~\ref{ex:even}, $2\mid A_9$.
+\end{enumerate}
+
+\paragraph{The formal statement.} The file \nolinkurl{verification/KurzV01N77AllK.lean} uses only the Lean core library and contains no \texttt{sorry}. It defines a structure \texttt{Pless77} whose fields are natural numbers $k$, $A_9,A_{18},\dots,A_{72}$, $B_3$, $B_4$, the field \texttt{hEvenA9} asserting $2\mid A_9$, and fields \texttt{hp0}, \dots, \texttt{hp4}, where \texttt{hp}$t$ is the moment \eqref{eq:pless} for $t$ multiplied by $81=3^4$,
+\begin{multline*}
+81\sum_{i=0}^{8}\binom{77-9i}{t}A_{9i}\\
+=3^{4-t}\cdot 3^k\sum_{j=0}^{t}\binom{77-j}{t-j}B_j,
+\end{multline*}
+with $A_0=B_0=1$ and $B_1=B_2=0$, written out with numerical coefficients; the factor $81$ keeps all quantities natural numbers for every $k$. Items 1--4 above say exactly that every code gives a value of this structure. The main theorem is
+{\small
+\begin{verbatim}
+theorem v01_a_n77_impossible_all_k (P : Pless77) : False
+\end{verbatim}
+}
+
+\paragraph{How the formal proof runs.} The file derives the $u_1$ identity with the coefficients of Table~\ref{tab:77poly},
+\begin{multline*}
+81\,(1215+810A_9+486A_{18}+243A_{27}\\
++81A_{36}+81A_{63}+243A_{72}) = 9\cdot 3^k,
+\end{multline*}
+and the $u_2$ identity in the form
+\[
+\begin{aligned}
+&81\,\bigl(507{,}384A_{18}+448{,}335A_{27}+194{,}643A_{36}\\
+&\qquad+212{,}139A_{63}+535{,}815A_{72}\bigr)\\
+&\quad+3267\cdot 3^k+18\cdot 3^k B_4 = 81\cdot 1{,}563{,}705,
+\end{aligned}
+\]
+in which $A_9$, $A_{45}$, $A_{54}$ and $B_3$ do not occur. The three ranges of $k$ are closed as follows.
+\begin{itemize}
+\item $k\ge 10$: the lemma \texttt{n77\_k\_le\_9} draws $k\le 9$ from the $u_2$ identity.
+\item $k\le 8$: the main theorem \texttt{v01\_a\_n77\_impossible\_all\_k} uses the $u_1$ identity, which needs $3^k\ge 10935>6561=3^8$.
+\item $k=9$: the main theorem obtains $A_9\le 1$ from the $u_1$ identity, then $A_9=0$ from evenness, and reaches a contradiction from the moments $t=0,1,2$ and the combined moments $t=3,4$ by linear arithmetic.
+\end{itemize}
+The formal route at $k=9$ does not name $u_3$ and does not check the bound $A_9\ge 42/145$ printed in Section~\ref{sec:77}; that bound is checked by the verifier program (Appendix~\ref{app:record}), and it shows why the formal contradiction exists, since with $A_9=0$ the left side of the $u_3$ identity is $0$ and its right side is at least $244{,}944$. A third lemma, \texttt{n77\_k\_ge\_5}, derives only the weaker bound $k\ge 5$ from the $u_1$ identity and is not used by the main theorem. The command \verb|#print axioms| is run on \texttt{n77\_k\_ge\_5}, \texttt{n77\_k\_le\_9} and \texttt{v01\_a\_n77\_impossible\_all\_k}, and reports no axioms other than \texttt{propext} and \texttt{Quot.sound}.
+
+\section{Length 130 needs dimension at least ten}\label{sec:130}
+
+A projective $16$-divisible binary code of length $130$ has positive weights among $16,32,\dots,128$. Write $m=130-w$ for the number of zero coordinates of a word of weight $w$. We use the moments $t=0,\dots,3$ with $B_1=B_2=0$ and $B_3\ge 0$, and the two dual vectors
+\begin{align*}
+v_1&=(3300,-115,2,0),\\
+v_2&=(376200,-16295,454,-6).
+\end{align*}
+The vector $v_1$ plays the part that $u_1$ played at length $77$: its polynomial is $P_{v_1}(w)=3300-115m+m(m-1)=(m-50)(m-66)$, which vanishes at the weights $80$ and $64$ and is positive at every other admissible weight. Its right-hand side is $2^k\bigl(3300-115\cdot 130/2+2\cdot 8385/4\bigr)=35\cdot 2^{k-1}$. Table~\ref{tab:130poly} shows a second feature: at every admissible weight, $P_{v_1}(w)$ is a multiple of $512$. The vector $v_2$ has $P_{v_2}$ vanishing at the weights $16$, $64$ and $80$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{r|rr}
+$w$ & $P_{v_1}(w)$ & $P_{v_2}(w)$\\ \hline
+$0$   & $5{,}120$ & $-81{,}920$\\
+$16$  & $3{,}072$ & $0$\\
+$32$  & $1{,}536$ & $24{,}576$\\
+$48$  & $512$ & $16{,}384$\\
+$64$  & $0$ & $0$\\
+$80$  & $0$ & $0$\\
+$96$  & $512$ & $40{,}960$\\
+$112$ & $1{,}536$ & $147{,}456$\\
+$128$ & $3{,}072$ & $344{,}064$\\ \hline
+$R_v$ & $35\cdot 2^{k-1}$ & $2^{k-3}(3220-6B_3)$
+\end{tabular}
+\caption{The polynomials $P_v(w)=\sum_t v_t\binom{130-w}{t}$ at the possible weights of a projective $16$-divisible binary code of length $130$, and the right-hand sides $R_v$. $P_{v_1}\ge 0$ everywhere; $P_{v_2}$ is negative only at $w=0$. In $R_{v_2}$ the count $B_3$ enters through $t=3$ with coefficient $-6\cdot 2^{k-3}$.}
+\label{tab:130poly}
+\end{table}
+
+\begin{proposition}\label{prop:130}
+Every projective $16$-divisible binary linear code of length $130$ has dimension $k\ge 10$.
+\end{proposition}
+
+\begin{proof}
+The vector $v_1$ uses only the moments $t=0,1,2$, which are equalities with $B_1=B_2=0$, so the identity $\sum_w P_{v_1}(w)A_w=35\cdot 2^{k-1}$ holds exactly. By Table~\ref{tab:130poly} it reads
+\[
+512\,\bigl(10+S\bigr)=35\cdot 2^{k-1},
+\]
+where
+\[
+S=6A_{16}+3A_{32}+A_{48}+A_{96}+3A_{112}+6A_{128}
+\]
+is a nonnegative integer. Hence $2^9\mid 35\cdot 2^{k-1}$, and since $35$ is odd, $k-1\ge 9$.
+\end{proof}
+
+At $k=9$ the identity asks for $S=15/2$, and at $k=8$ for $S=-5/4$. Read as an inequality, $5120\le 35\cdot 2^{k-1}$ gives $2^{k-4}\ge 128/7>16$ and excludes $k\le 8$ by itself; independently, a projective binary code of dimension $k$ has at most $2^k-1$ columns, and $2^7-1=127<130$ excludes $k\le 7$. Only the dimension $k=9$ needs the power of $2$.
+
+The Lean file \nolinkurl{verification/BinaryLength130.lean} checks the arithmetic implication $512(10+S)=35\cdot 2^d\Rightarrow d\ge 9$ with $d=k-1$. It takes the moment identity as a hypothesis.
+
+\paragraph{An exact scan at $k=9$.} The archive contains a computation at $k=9$ that the proof above does not need. At $k=9$ the $v_1$ identity gives exactly $3840=8960-5120$ for the positive-weight terms, hence $A_{16}\le 1$, $A_{32}\le 2$ and $A_{48}\le 7$. The $v_2$ identity gives $\sum_{w>0}P_{v_2}(w)A_w=288{,}000-384B_3\le 288{,}000$, hence $A_{112}\le 1$ and $A_{128}=0$. Every code with $k=9$ therefore has $(A_{16},A_{32},A_{48},A_{112})$ in a box of $2\cdot 3\cdot 8\cdot 2=96$ tuples. For each tuple, the moments $t=0,1,2$ form a linear system in $(A_{64},A_{80},A_{96})$, and its exact solution is never a nonnegative integer vector. Two separately written programs run this $96$-tuple scan. They also scan a larger box of $2{,}304$ tuples, with the same outcome. The scan reproduces the obstruction of the proof rather than giving an independent one: the moments $t=0,1,2$ already imply the $v_1$ identity, so every solution of the system has $S=15/2$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.4cm}}
+dimension & ingredient & consequence\\ \hline
+$k\le 9$ & $v_1$; powers of $2$ & $2^9\nmid 35\cdot 2^{k-1}$\\
+$k\le 8$ & $v_1$ as an inequality & $2^{k-4}\ge 128/7>16$\\
+$k\le 7$ & point count & $2^7-1=127<130$\\
+$k=9$ & $v_1$, $v_2$; exact solve & no solution in $96$ tuples
+\end{tabular}
+\caption{The dimensions below $10$ at binary length $130$. The first row is the proof; the other rows are further routes for part of the range.}
+\label{tab:130k}
+\end{table}
+
+Both exclusions end in an arithmetic obstruction that the linear equations alone do not see: over $\mathbb{F}_3$ the parity of $A_9$, and over $\mathbb{F}_2$, only for $k=9$, the power of $2$ that divides the $v_1$ identity. Proposition~\ref{prop:130} narrows Kurz's Research problem to the dimensions $k\ge 10$ and does not decide it.
+
+\section{Open questions}
+
+\begin{enumerate}
+\item The Research problem after \cite[Lemma~7.4]{K}: does a projective $16$-divisible binary code of length $130$ exist? By Proposition~\ref{prop:130}, any such code has $k\ge 10$. For these dimensions the $v_1$ identity asks only for $S=35\cdot 2^{k-10}-10$, a nonnegative integer, so the obstruction used here is gone, and a nonexistence proof needs a further idea.
+\item With $77$ removed, $70$ is the smallest length left in the list of \cite[Lemma~7.9]{K}: does a projective $9$-divisible ternary code of length $70$ exist?
+\end{enumerate}
+
+\paragraph*{Acknowledgements.}
+We thank Sascha Kurz for the lemmas of Chapter~7 of \emph{Divisible Codes} that list the undecided lengths, and for posing length $130$ as a Research problem; both questions and the moment equations we start from come from that chapter.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{ILP}
+\bibitem[K]{K} S.~Kurz, \emph{Divisible Codes}, arXiv:\href{https://arxiv.org/abs/2112.11763}{2112.11763}, version~5, 3 December 2026. Items used: Lemma~7.4 and the Research problem after it, Remark~7.5 with eq.~(7.1), Lemma~7.9, Lemma~7.14.
+\bibitem[K131]{K131} S.~Kurz, \emph{No projective $16$-divisible binary linear code of length $131$ exists}, IEEE Communications Letters, doi:\href{https://doi.org/10.1109/LCOMM.2020.3021939}{10.1109/LCOMM.2020.3021939}, arXiv:\href{https://arxiv.org/abs/2006.10382}{2006.10382}.
+\bibitem[ILP]{ILP} \emph{Computer classification of linear codes based on lattice point enumeration and integer linear programming}, arXiv:\href{https://arxiv.org/abs/2403.17509}{2403.17509}, 2024.
+\bibitem[TEL]{TEL} \emph{Two Excluded Lengths of Projective Divisible Codes}, Zenodo, 2026, doi:\href{https://doi.org/10.5281/zenodo.24720806}{10.5281/zenodo.24720806}.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+\sloppy
+
+\paragraph{Archive and replay.}
+The README gives commands from the extracted Zenodo ZIP root. The Python programs use the standard library and exact arithmetic. The two Lean files use the Lean~4.35.0 core library. The root SHA-256 manifest covers the files in the ZIP.
+
+\begin{itemize}
+\item \nolinkurl{verification/KurzV01N77AllK.lean} checks the implication from the projective moment equations and evenness to the length-$77$ contradiction. At dimension $9$ its argument uses the first two dual vectors.
+\item \nolinkurl{verification/BinaryLength130.lean} checks the final arithmetic step for length $130$. The derivations of the moment identities are given in the paper.
+\item The primary Python verifier recomputes the dual vectors, their values and the $k=9$ scans. The second verifier independently implements the two scans. On a successful run each program exits with status $0$ and reproduces the text in its corresponding log in \nolinkurl{witnesses/}.
+\end{itemize}
+
+\paragraph{Computations without an independent check.} A linear-programming computation on the power moments tested whether dual vectors of the kind used here exclude further dimensions at two other lengths: ternary length $70$ with $\Delta=9$, open in \cite[Lemma~7.9]{K}, and quinary length $40$ with $\Delta=5$, open in \cite[Lemma~7.14]{K}, for which the abstract of \cite{TEL} reports an exclusion. The computation used a truncated model with a cutoff written $j\le 14$; it found that model feasible for $k=6,\dots,11$ at length $70$ and for $k=5,\dots,9$ at length $40$, so within that model no dual vector excludes these dimensions, and dual vectors excluded only $k\le 5$ and $k\le 4$. The input that defines the cutoff and the log of the run are not in the archive, the run has no second check, and no statement of this paper uses it.
+
+\paragraph{Sources.} Chapter~7 of \cite{K}, version~5, was read in full text. The statements about \cite{TEL}, \cite{K131} and \cite{ILP} rest on their abstracts and bibliographic records only.
+
+\end{document}

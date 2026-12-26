@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,hyperref}
+\hypersetup{pdftitle={A conformance check for HMAC-SHA-256},pdfauthor={Henry Chan Jung},pdfkeywords={HMAC, SHA-256, message authentication, test vectors, B2AGI, Transoperability}}
+\title{A conformance check for HMAC-SHA-256}
+\author{Henry Chan Jung\\[2pt]\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.0 $\cdot$ 8 December 2026}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24971658}{\nolinkurl{doi:10.5281/zenodo.24971658}}\end{center}
+\begin{abstract}
+We check HMAC-SHA-256 against all seven reference vectors in RFC~4231. A standard-library HMAC implementation and a direct evaluation of the RFC~2104 formula agree with each reference vector. For each vector a one-bit change to the supplied tag is rejected. The archive provides a reproducible interoperability check with explicit tag lengths.
+\end{abstract}
+
+\section{Introduction}
+A message authentication code lets a receiver who shares a secret key confirm that a message has not been altered. In RFC~2104 Krawczyk, Bellare and Canetti specified HMAC, which builds such a code from an ordinary hash function by two nested hash calls with fixed inner and outer pads \cite{hmac}. The design lets any standard hash function serve as a keyed authenticator without changing it, and HMAC is now used across Internet protocols. Its details are nevertheless easy to get wrong: keys longer than one block are hashed first, shorter keys are padded with zeros, and some applications truncate the tag. Nystrom's RFC~4231 therefore published seven test cases for the SHA-2 family that exercise each of these details \cite{vectors}.
+
+This note checks HMAC-SHA-256 against all seven cases in two independent ways, through Python's standard library and through a direct evaluation of the RFC~2104 formula, and confirms that a tag with one flipped bit, or of the wrong length, is rejected in every case. It is a conformance record and adds no security claim; its use is a small, exact replay that a reader can run in seconds before relying on an implementation.
+
+\section{Public reference vectors}
+RFC~4231 \S4.2--4.8 covers key lengths of 4, 20, 25, and 131 bytes and message lengths from 8 to 152 bytes \cite{vectors}. Case~5 uses a 128-bit tag. The other six cases use 256-bit tags. For all cases the verifier checks the exact byte length and equality to the reference. It then flips the first bit of the supplied reference tag and checks rejection through the same comparison function.
+
+\section{Two calculations}
+Let \(H=\mathrm{SHA\text{-}256}\). The RFC~2104 construction first hashes a key longer than the 64-byte compression block and pads the resulting key with zeros to 64 bytes, giving \(K_0\). It then evaluates
+\[
+ H\big((K_0\oplus\mathrm{opad})\parallel H((K_0\oplus\mathrm{ipad})\parallel m)\big).
+\]
+Here the repeated inner and outer pad bytes are \(36_{\rm hex}\) and \(5c_{\rm hex}\) \cite{hmac}. Case~5 uses the leftmost 16 bytes. The verifier evaluates this formula explicitly and compares it with Python's standard-library HMAC API. Both paths use standard-library SHA-256.
+
+The seven positive vectors and seven altered-tag checks pass. The tests cover the specified messages, key handling and truncation behavior. They do not establish side-channel resistance or the security of a protocol built around HMAC. Verification in a deployed protocol should enforce the tag length selected by that protocol.
+
+\paragraph*{Acknowledgements.}
+We thank Hugo Krawczyk, Mihir Bellare and Ran Canetti for a construction simple enough to be checked against its own definition, and M.~Nystrom for the RFC~4231 test cases that make that check exact.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{vectors} M. Nystrom. \emph{Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512}. RFC 4231, 2005. \url{https://www.rfc-editor.org/rfc/rfc4231.html}
+\bibitem{hmac} H. Krawczyk, M. Bellare, and R. Canetti. \emph{HMAC: Keyed-Hashing for Message Authentication}. RFC 2104, 1997. \url{https://www.rfc-editor.org/rfc/rfc2104.html}
+\end{thebibliography}
+\end{document}

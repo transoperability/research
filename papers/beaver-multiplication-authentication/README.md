@@ -1,26 +1,44 @@
 # Three-party Beaver multiplication and SPDZ-style authentication over a 61-bit prime field
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24914456](https://doi.org/10.5281/zenodo.24914456) · [Zenodo record](https://zenodo.org/records/24914456)
+[Version DOI: 10.5281/zenodo.24914456](https://doi.org/10.5281/zenodo.24914456) · [All versions: 10.5281/zenodo.24914455](https://doi.org/10.5281/zenodo.24914455) · [Zenodo record](https://zenodo.org/records/24914456) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** secure multiparty computation, Beaver triples, SPDZ, message authentication, prime fields, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Beaver’s multiplication triples and a variant of the authentication representation of Damgård, Pastro, Smart and Zakarias give exact products with valid message authentication codes (MACs) in 20 deterministic threeparty instances over the Mersenne prime field F261 −1 [1, 2]. Two masked differences supply the terms needed to reconstruct the product and its MAC.
+Beaver's multiplication triples and a variant of the authentication representation of Damgård, Pastro, Smart and Zakarias give exact products with valid message authentication codes (MACs) in 20 deterministic three-party instances over the Mersenne prime field F_2^(61)-1. Two masked differences supply the terms needed to reconstruct the product and its MAC. A Python 3.9 verifier checks all 20 products and MACs by integer arithmetic, rejects one prescribed output-share change in each instance, and checks three negative controls. Beaver gives the multiplication reduction, and the SPDZ chapter establishes linear online communication in the number of parties and describes a three-party 64-bit multiplication benchmark. The verifier takes authenticated triples as input and checks the online share arithmetic and the output authentication equation.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_beaver-multiplication-authentication.pdf](Jung_2026_beaver-multiplication-authentication.pdf) | 85,682 | `md5:caf5fc451e103b92a355768f0f24cacb` | [Zenodo](https://zenodo.org/records/24914456/files/Jung_2026_beaver-multiplication-authentication.pdf?download=1) |
+| beaver-multiplication-authentication-1.0.0.zip | 91,259 | `md5:ed4551db8bf6d668ed11f01a575fbccd` | [Zenodo](https://zenodo.org/records/24914456/files/beaver-multiplication-authentication-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_beaver-multiplication-authentication.pdf](https://zenodo.org/records/24914456/files/Jung_2026_beaver-multiplication-authentication.pdf?download=1) | 85682 | `ec6d369a3df6e0961ccac05b695ee4cdd4bc614fa834ab70db97acafb926bcfa` |
-| [beaver-multiplication-authentication-1.0.0.zip](https://zenodo.org/records/24914456/files/beaver-multiplication-authentication-1.0.0.zip?download=1) | 91259 | `d71c5f00779e534babcd99bf23f6f224759a8c2cc9f1bffbebe9021a74a7ee80` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24914456](https://doi.org/10.5281/zenodo.24914456) |
+
+## Cite
+
+```bibtex
+@misc{jung24914455,
+  author = {Jung, Henry Chan},
+  title = {Three-party Beaver multiplication and SPDZ-style authentication over a 61-bit prime field},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24914456}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

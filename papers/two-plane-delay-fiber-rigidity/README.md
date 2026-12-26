@@ -1,22 +1,24 @@
 # Continuum Time-Delay Rigidity and Exponential Instability in Two-Plane Gravitational Lensing
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-25 · Preprint · 9 pages
+Version 1.0.3 · 2026-12-26 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25614281](https://doi.org/10.5281/zenodo.25614281) · [All versions: 10.5281/zenodo.25527905](https://doi.org/10.5281/zenodo.25527905) · [Zenodo record](https://zenodo.org/records/25614281)
+[Version DOI: 10.5281/zenodo.25649403](https://doi.org/10.5281/zenodo.25649403) · [All versions: 10.5281/zenodo.25527905](https://doi.org/10.5281/zenodo.25527905) · [Zenodo record](https://zenodo.org/records/25649403)
 
 **Keywords:** gravitational lensing, multi-plane time delays, mass-sheet degeneracy, monodromy of rational maps, Bernstein approximation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Two unknown spherical gravitational deflectors at distinct redshifts can reproduce both static source maps and—for sufficiently small nonzero Hubble shifts λ − 1 on a compact protected set—any finite set of nondegenerate point time-delay measurements while rescaling the Hubble constant H₀. We prove that for an explicitly certified positive two-Plummer reference lens (K = 85/56, L = 1/100, a = 2275/1972), the farther lens map V(s) = P(s)/Q(s) has exact degree 9, 8 simple finite poles, and 16 pairwise distinct nonzero critical values, so its monodromy group is the full symmetric group S₉. Combining S₉ double transitivity with an unequal scaling obstruction at the common simple pole s = i (V(s)/U(s) → a > 1 versus V(s)/U(s) → 1 at infinity) proves that matching the physical relative time delay on a single regular image pair over an open interval of the farther source plane forces H_(0, 2) = H_(0, 1) and exact identity of both deflectors within the compensated family having a globally meromorphic near-plane chart h(t) = t + O(t⁻¹). Under a rational degree cap deg h ≤ d, intersection theory on ℙ¹ × ℙ¹ and Rolle’s theorem yield a sufficient finite sample count of 24d − 6 matched lags on one regular pair. A separate static theorem fixes both profiles when the individual alternative deflectors are positive rational functions. Conversely, when chart degree is unrestricted, for sufficiently small nonzero λ − 1 on a compact protected set, Bernstein polynomial approximation constructs positive globally real-analytic alternatives that preserve both static correspondences, match exactly any finite set of point-timing/flux calibrations satisfying a finite-dimensional inner-mode Jacobian surjectivity hypothesis and any finite set of independent linear primary stellar observables depending only on the outer band, and match the full continuum delay field to order O(e^(−cn)). All algebraic, finite-field, sign-bracket, and Bernstein identities are certified by a zero-float standard-library Python verifier.
+Two unknown spherical gravitational deflectors at distinct redshifts can reproduce both static source correspondences and—for sufficiently small nonzero Hubble shifts λ − 1 on a compact protected set, under a finite-dimensional decaying-mode Jacobian surjectivity hypothesis—the reference values of any finite set of point time-delay measurements while rescaling the Hubble constant H₀. We prove that for an explicitly certified positive two-Plummer reference lens (K = 85/56, L = 1/100, a = 2275/1972), the farther lens map V(s) = P(s)/Q(s) has exact degree 9, 8 simple finite poles, and 16 pairwise distinct nonzero critical values, so its monodromy group is the full symmetric group S₉. Combining S₉ double transitivity with an unequal scaling obstruction at the common simple pole s = i (V(s)/U(s) → a > 1 versus V(s)/U(s) → 1 at infinity) proves that matching the physical relative time delay on a single regular image pair over an open interval of the farther source plane forces H_(0, 2) = H_(0, 1) and exact identity of both deflectors within the compensated family having a globally meromorphic near-plane chart h(t) = t + O(t⁻¹). Under a rational degree cap deg h ≤ d, intersection theory on ℙ¹ × ℙ¹ and Rolle’s theorem yield a sufficient finite sample count of 24d − 6 matched lags on one regular pair. A separate static theorem fixes both profiles when the alternative deflectors are finite-mass rational functions at the same redshifts with g̃ > 0 on (0, ∞). Conversely, when chart degree is unrestricted, for sufficiently small nonzero λ − 1 on a compact protected set, Bernstein polynomial approximation constructs positive globally real-analytic alternatives that preserve both static correspondences, match exactly the reference point timing/flux calibration values (at Hubble ratio λ) satisfying a finite-dimensional Jacobian surjectivity hypothesis on decaying rational modes t ξ(t)^(k)(1 − ξ(t))^(q) (q ≥ 3) and any prescribed values, within the positivity margin, of any finite set of independent linear primary stellar observables depending only on the outer band, and match the full continuum delay field to order O(e^(−cn)). All algebraic, finite-field, sign-bracket, and Bernstein identities are certified by a zero-float standard-library Python verifier.
+
+Open question. Sharpness of the finite lag threshold 24d − 6. Does there exist a rational chart h of degree d ≥ 2 matching Θ(d) distinct lags on a single regular real branch pair at λ ≠ 1, or can real-algebraic sign constraints reduce the sufficient count 24d − 6 of Theorem (in the paper) substantially below the complex Bézout bound?
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_two-plane-delay-fiber-rigidity.pdf](Jung_2026_two-plane-delay-fiber-rigidity.pdf) | 139,289 | `75ada08c7f1bc3866a9de2ea67600c1e0d7dcafc514e992646d243c3aebe7258` | [Zenodo](https://zenodo.org/records/25614281/files/Jung_2026_two-plane-delay-fiber-rigidity.pdf?download=1) |
-| two-plane-delay-fiber-rigidity-reproduction-1.0.2.zip | 158,940 | `7e6708f974d6a2047e5a5f379af0a8bf3d0206468a4b06f3f2448a6ebeb42d04` | [Zenodo](https://zenodo.org/records/25614281/files/two-plane-delay-fiber-rigidity-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_two-plane-delay-fiber-rigidity.pdf](Jung_2026_two-plane-delay-fiber-rigidity.pdf) | 146,761 | `e04c3847ef5ba0749e45e8799074d4ab1c921d42ac2acaf607900e31ab688cd6` | [Zenodo](https://zenodo.org/records/25649403/files/Jung_2026_two-plane-delay-fiber-rigidity.pdf?download=1) |
+| two-plane-delay-fiber-rigidity-reproduction-1.0.3.zip | 167,476 | `863586a07e8fbacf9c3ff85e99ce64b951112b407ac3e9ef412d7f90aca3f1d8` | [Zenodo](https://zenodo.org/records/25649403/files/two-plane-delay-fiber-rigidity-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
@@ -32,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-26 | [10.5281/zenodo.25649403](https://doi.org/10.5281/zenodo.25649403) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25614281](https://doi.org/10.5281/zenodo.25614281) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25550477](https://doi.org/10.5281/zenodo.25550477) |
 | 1.0.0 | 2026-12-22 | [10.5281/zenodo.25527906](https://doi.org/10.5281/zenodo.25527906) |
@@ -43,9 +46,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Continuum Time-Delay Rigidity and Exponential Instability in Two-Plane Gravitational Lensing},
   year = {2026},
-  version = {1.0.2},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25614281}
+  doi = {10.5281/zenodo.25649403}
 }
 ```
 

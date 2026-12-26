@@ -1,0 +1,63 @@
+\documentclass[10pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 7 December 2026)}
+\title{Canonical Context Binding Before Envelope Dispatch}
+\hypersetup{pdfkeywords={authenticated context, canonical encoding, dispatch, input policy}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24984529}{\nolinkurl{doi:10.5281/zenodo.24984529}}\end{center}
+\begin{abstract}
+We study a dispatch boundary whose expected protocol, version and message type are authenticated before application parsing. A canonical length encoding binds these values to an unambiguous context. We state the exact authentication assumption and check 15625 context pairs with an ideal verifier.
+\end{abstract}
+\section{Canonical authenticated context}
+Consider an envelope interface whose caller selects an expected
+protocol identifier, version and message type. Each value is a byte
+string of length below $2^{16}$. Encode the ordered triple by
+concatenating each field preceded by its two-byte unsigned length,
+in big-endian order. The decoder reads exactly three fields, rejects
+incomplete lengths or values, and requires end-of-input after the
+third value. Each accepted byte string has a unique triple:
+the fixed-width prefix determines the next boundary, and repeating
+this argument determines all three fields. Conversely, the encoding
+of each allowed triple is accepted by that decoder.
+
+RFC 5116 requires that combined associated-data fields be encoded
+unambiguously \cite[Sec.~3.3]{rfc5116}. The receiver constructs
+this context from its expected policy and supplies it as associated
+data to authenticated decryption. The request can reach application
+parsing only after successful authenticated decryption. The ordering
+extends the check-before-processing principle in
+RFC 7366 \cite[Sec.~3]{rfc7366} to the application boundary.
+
+\section{Exact dispatch condition}
+Assume that the authenticated interface reports success only for
+authorized context and body pairs, either as an ideal guarantee
+or except on a specified authentication failure event. If an envelope
+issued under one context is dispatched under a different expected
+context, then an authentication failure event has occurred:
+the two contexts have different encodings and success under the
+second would certify authorization there. This statement regards
+the distinct-context pair as unauthorized under the destination
+policy. A body independently authorized there may correctly dispatch.
+The parser is unreachable on rejection by construction. Replay
+prevention, timing and authenticity of the underlying construction
+have their own obligations.
+
+\section{Replay}
+The verifier exhaustively compares encodings and decodings of small
+context tuples. It also checks every expected and issued context pair
+in an ideal table-based verifier. This exercises the dispatch
+boundary without modeling encryption, padding or network traffic.
+
+\begin{thebibliography}{9}
+\bibitem{rfc5116} D. McGrew. An Interface and Algorithms for Authenticated Encryption. RFC 5116, 2008. \url{https://www.rfc-editor.org/rfc/rfc5116.html}.
+\bibitem{rfc7366} P. Gutmann. Encrypt-then-MAC for TLS and DTLS. RFC 7366, 2014. \url{https://www.rfc-editor.org/rfc/rfc7366.html}.
+\end{thebibliography}
+\end{document}

@@ -1,26 +1,46 @@
 # Agreement Gaps for Two Monomial Pairs in Binary-Field Reed–Solomon Codes
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.24886990](https://doi.org/10.5281/zenodo.24886990) · [Zenodo record](https://zenodo.org/records/24886990)
+[Version DOI: 10.5281/zenodo.24942247](https://doi.org/10.5281/zenodo.24942247) · [All versions: 10.5281/zenodo.24886989](https://doi.org/10.5281/zenodo.24886989) · [Zenodo record](https://zenodo.org/records/24942247) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Reed–Solomon codes, proximity gaps, binary fields, subspace polynomials, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Dao, Kominers, Thaler and Zheng show in ECCC report TR26-237 that Reed–Solomon proximity gaps can fail over binary fields beyond the Johnson radius [1]. For the full-length dimension-two codes over fields of sizes q = 8, 16, 32, 64, the monomial pair (x4 , x2 ) has correlated agreement 2/q and line agreement 4/q at 7, 16, 31, 64 scalars, respectively.
+Dao, Kominers, Thaler and Zheng show in ECCC report TR26-237 that Reed–Solomon proximity gaps can fail over binary fields beyond the Johnson radius. For the full-length dimension-two codes over fields of sizes q=8,16,32,64, the monomial pair (x^4,x^2) has correlated agreement 2/q and line agreement 4/q at 7,16,31,64 scalars, respectively. Over the field of size 64, the dimension-three pair (x^8,x^4) has line agreement 8/64 at every scalar and correlated agreement exactly 4/64. Polynomial degrees give the agreement ceilings. An integer-arithmetic verifier checks the quartic counts and correlated agreements and finds an eight-point match at each scalar for the degree-eight pair. The tight maximum ratio of line agreement to correlated agreement beyond the Johnson radius remains open.
+Version note. Packaging cleanup: internal working labels and file paths were removed from the replay archive and file names. The mathematical content, certificates and verification results are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_zk-binary-rs-proximity-gap-family.pdf](Jung_2026_zk-binary-rs-proximity-gap-family.pdf) | 98,827 | `md5:e4c12864e62ff033b19d8cf540ac772e` | [Zenodo](https://zenodo.org/records/24942247/files/Jung_2026_zk-binary-rs-proximity-gap-family.pdf?download=1) |
+| zk-binary-rs-proximity-gap-family-1.0.0.zip | 108,623 | `md5:1d845b49a8d2dbb5b30255f33d346faa` | [Zenodo](https://zenodo.org/records/24942247/files/zk-binary-rs-proximity-gap-family-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_cryptographia-zk-binary-rs-proximity-gap-family.pdf](https://zenodo.org/records/24886990/files/Jung_2026_cryptographia-zk-binary-rs-proximity-gap-family.pdf?download=1) | 97992 | `4be6032ddc3c0ce772b7863cb6c3ac7c48b12c32d77223fef45ab9a68b034624` |
-| [cryptographia-zk-binary-rs-proximity-gap-family-1.0.0.zip](https://zenodo.org/records/24886990/files/cryptographia-zk-binary-rs-proximity-gap-family-1.0.0.zip?download=1) | 108805 | `6cd4095fe10a83a9434a9a774915f33501d4f3054231ffeea0440ab1d1fea1f1` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24942247](https://doi.org/10.5281/zenodo.24942247) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24886990](https://doi.org/10.5281/zenodo.24886990) |
+
+## Cite
+
+```bibtex
+@misc{jung24886989,
+  author = {Jung, Henry Chan},
+  title = {Agreement Gaps for Two Monomial Pairs in Binary-Field Reed–Solomon Codes},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24942247}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

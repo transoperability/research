@@ -1,26 +1,46 @@
 # Restriction and Point-Deletion Costs for Inverse and Gold Maps
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24867602](https://doi.org/10.5281/zenodo.24867602) · [Zenodo record](https://zenodo.org/records/24867602)
+[Version DOI: 10.5281/zenodo.24983960](https://doi.org/10.5281/zenodo.24983960) · [All versions: 10.5281/zenodo.24867601](https://doi.org/10.5281/zenodo.24867601) · [Zenodo record](https://zenodo.org/records/24983960) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** vanishing flats, finite fields, binary subspaces, scattered spaces, affine blocking sets, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The inverse and a Gold map over an even-degree binary field have derivative fibres of size four in the same directions on any linear input subspace, when the Gold exponent has subfield degree two. We count subspaces with each possible number of those directions and determine their maximum collision-free linear restrictions.
+The inverse and a Gold map over an even-degree binary field have derivative fibres of size four in the same directions on any linear input subspace, when the Gold exponent has subfield degree two. We count subspaces with each possible number of those directions and determine their maximum collision-free linear restrictions. We verify all 97,155 binary five-dimensional subspaces of the 256-element field. The subfield-linear core has dimension one in 91,800 cases and dimension two in 5,355 cases. For a five-dimensional input with a two-dimensional core, the exact point-deletion costs retaining zero are five for the inverse and fourteen for Gold.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_inverse-gold-subspace-repair.pdf](Jung_2026_inverse-gold-subspace-repair.pdf) | 64,297 | `md5:296effc3273afd33c0951799f400d893` | [Zenodo](https://zenodo.org/records/24983960/files/Jung_2026_inverse-gold-subspace-repair.pdf?download=1) |
+| inverse-gold-subspace-repair-1.0.1.zip | 73,208 | `md5:ee28902219119fb92d0481e6a046c9a1` | [Zenodo](https://zenodo.org/records/24983960/files/inverse-gold-subspace-repair-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_inverse-gold-subspace-repair.pdf](https://zenodo.org/records/24867602/files/Jung_2026_inverse-gold-subspace-repair.pdf?download=1) | 62765 | `39278c0b2a5d06816b9aaae33e8683d7b389a0dccdafebb19b2b5f5749162eb0` |
-| [inverse-gold-subspace-repair-1.0.0.zip](https://zenodo.org/records/24867602/files/inverse-gold-subspace-repair-1.0.0.zip?download=1) | 71989 | `bf6d0209a4769ea91af61f6098688deb41aafe0415059e11d6de882638002786` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24983960](https://doi.org/10.5281/zenodo.24983960) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24867602](https://doi.org/10.5281/zenodo.24867602) |
+
+## Cite
+
+```bibtex
+@misc{jung24867601,
+  author = {Jung, Henry Chan},
+  title = {Restriction and Point-Deletion Costs for Inverse and Gold Maps},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24983960}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

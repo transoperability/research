@@ -1,27 +1,46 @@
-# Finite integer box witnesses for $L$-extendability and $D$-convexity
+# Finite integer box witnesses for L-extendability and D-convexity
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24704785](https://doi.org/10.5281/zenodo.24704785) · [Zenodo record](https://zenodo.org/records/24704785)
+[Version DOI: 10.5281/zenodo.24976152](https://doi.org/10.5281/zenodo.24976152) · [All versions: 10.5281/zenodo.24704784](https://doi.org/10.5281/zenodo.24704784) · [Zenodo record](https://zenodo.org/records/24976152) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** discrete convex analysis, integral convexity, L-extendability, Freudenthal triangulation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Yokoyama, Iwamasa and Kimura’s separations for L-extendability in Examples 1 and 3 [1] have integer-valued counterparts finite on boxes of 27 and 12 lattice points, respectively. The 27-point function admits a half-grid extension finite at 125 points and fails D-convexity on the unit cube at the origin.
+Yokoyama, Iwamasa and Kimura's separations for L-extendability in Examples 1 and 3 have integer-valued counterparts finite on boxes of 27 and 12 lattice points, respectively. The 27-point function admits a half-grid extension finite at 125 points and fails D-convexity on the unit cube at the origin. The 12-point function is L-extendable through its local convex extension and fails global D-convexity. Mixed differences on square faces rule out every reflection at the origin of the larger box and force opposite diagonals on the shared square of the smaller box. Exact arithmetic checks the reflected submodularity conditions, the local midpoint bounds for the smaller box and all 7,750 distinct half-grid pairs in the larger box. The prior examples use indicator functions. The characterization of L-extendability for integrally convex functions finite on the whole lattice remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-l-extendable-freudenthal.pdf](Jung_2026_mathematica-l-extendable-freudenthal.pdf) | 116,055 | `md5:b33b2b79413032803d4e0bcec6b2cf68` | [Zenodo](https://zenodo.org/records/24976152/files/Jung_2026_mathematica-l-extendable-freudenthal.pdf?download=1) |
+| mathematica-l-extendable-freudenthal-1.0.1.zip | 135,839 | `md5:70c838f4e55a451d9f534ba89e857f79` | [Zenodo](https://zenodo.org/records/24976152/files/mathematica-l-extendable-freudenthal-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-l-extendable-freudenthal.pdf](https://zenodo.org/records/24704785/files/Jung_2026_mathematica-l-extendable-freudenthal.pdf?download=1) | 108942 | `adf7189d0e0d95350bf3dba7b7055405f751a6c991c4d3ff86807d749b7203a8` |
-| [mathematica-l-extendable-freudenthal-1.0.0.zip](https://zenodo.org/records/24704785/files/mathematica-l-extendable-freudenthal-1.0.0.zip?download=1) | 128932 | `da3badcda413220441c25a5a747f4199d931691cd72fbfc80881ec7bd36e73a6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976152](https://doi.org/10.5281/zenodo.24976152) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704785](https://doi.org/10.5281/zenodo.24704785) |
+
+## Cite
+
+```bibtex
+@misc{jung24704784,
+  author = {Jung, Henry Chan},
+  title = {Finite integer box witnesses for L-extendability and D-convexity},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24976152}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

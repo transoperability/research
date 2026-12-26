@@ -1,26 +1,46 @@
 # Fixed-Point Traces for Products of Two Matchings
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 1 pages
 
-[Version DOI: 10.5281/zenodo.24898695](https://doi.org/10.5281/zenodo.24898695) · [Zenodo record](https://zenodo.org/records/24898695)
+[Version DOI: 10.5281/zenodo.24984502](https://doi.org/10.5281/zenodo.24984502) · [All versions: 10.5281/zenodo.24898694](https://doi.org/10.5281/zenodo.24898694) · [Zenodo record](https://zenodo.org/records/24984502) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** permutations, perfect matchings, fixed points, Mobius inversion, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The product of two fixed-point-free involutions has an even number of cycles of each length. We give the converse construction and show how the fixed-point counts of the powers recover the alternating components of the two matchings.
+The product of two fixed-point-free involutions has an even number of cycles of each length. We give the converse construction and show how the fixed-point counts of the powers recover the alternating components of the two matchings. An exact replay checks all pairs through eight labels and constructs all realizable cases on six labels.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_fixed-point-traces-two-matchings.pdf](Jung_2026_fixed-point-traces-two-matchings.pdf) | 52,907 | `md5:8f0e1a444313b296981c80c3190dabe1` | [Zenodo](https://zenodo.org/records/24984502/files/Jung_2026_fixed-point-traces-two-matchings.pdf?download=1) |
+| fixed-point-traces-two-matchings-1.0.1.zip | 55,167 | `md5:25dc2c163c20ce20b36c96f191e22451` | [Zenodo](https://zenodo.org/records/24984502/files/fixed-point-traces-two-matchings-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_fixed-point-traces-two-matchings.pdf](https://zenodo.org/records/24898695/files/Jung_2026_fixed-point-traces-two-matchings.pdf?download=1) | 47330 | `0d03027ba7592bde1c745b8da2f21f1c5bb57aad0404e8183b427bd250120a13` |
-| [fixed-point-traces-two-matchings-1.0.0.zip](https://zenodo.org/records/24898695/files/fixed-point-traces-two-matchings-1.0.0.zip?download=1) | 50318 | `1b79860481e54b42212b24a7f136270739e79aa85e54e75ff8a3f7576c5f70dd` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984502](https://doi.org/10.5281/zenodo.24984502) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24898695](https://doi.org/10.5281/zenodo.24898695) |
+
+## Cite
+
+```bibtex
+@misc{jung24898694,
+  author = {Jung, Henry Chan},
+  title = {Fixed-Point Traces for Products of Two Matchings},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984502}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

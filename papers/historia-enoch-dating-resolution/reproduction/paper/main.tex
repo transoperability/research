@@ -1,0 +1,692 @@
+\documentclass[11pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 1mu\relax
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\conv}{conv}
+
+\title{Convex-hull exclusion for 135 rounded Hinge vectors in the Enoch feature release}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 1 December 2026}
+\hypersetup{pdfkeywords={Dead Sea Scrolls, manuscript dating, Hinge features, convex hull, semiorder, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24976649}{\nolinkurl{doi:10.5281/zenodo.24976649}}\end{center}
+
+\begin{abstract}
+In a JSON feature file extracted from the code and feature release
+\cite{data} of the Enoch dating study of Popovi\'c et al.\
+\cite{enoch}, all 135 query vectors lie outside the convex hull of
+62 reference vectors after a 20-component principal-component
+projection and rounding. The JSON file is the operative dataset;
+its keys are not cross-walked to the published tables. Hinge features record pairs of angles along ink-trace
+contours. Each query has a linear score strictly greater than every
+reference score in its separating direction. A Python program
+checked all 135 separators in integer arithmetic. The Lean~4 kernel
+checked the scaled-rational exclusion implication, a Temple Scroll
+instance on embedded vectors, and the strict partial-order properties
+of a common gap rule for integer dates. Popovi\'c et al.\ obtained
+validation mean absolute errors of 30.7 years and 27.9 years, the
+latter with minor peaks omitted, using angular and allographic
+handwriting features. Whether additional radiocarbon-dated manuscripts
+can bring the Temple Scroll and other queries into the interior of a
+Hinge reference hull remains open.
+\end{abstract}
+
+\section{Enoch dating and the reference hull}
+
+Most Dead Sea Scrolls carry no date. Their order in time rests on palaeography, the study of how letter shapes change, and almost no manuscript bears a date that could anchor it \cite[Abstract]{enoch}. Popovi\'c et al.\ developed Enoch to date Dead Sea Scroll manuscripts from handwriting in the absence of manuscripts bearing calendar dates \cite[Abstract, Sections~1, 3 and~4, and Table~2]{enoch}. They radiocarbon-dated samples from \(24\) manuscripts and fitted a Bayesian ridge regression to angular and allographic features of the script. They used 62 of 75 images from these 24 radiocarbon-dated manuscripts for
+training. Predictions for the 13 held-out images achieved $85.14\%$
+overlap with the radiocarbon probability distributions. Their
+validation comparison gave a mean absolute error (MAE) of 30.7 years,
+or 27.9 years with minor peaks omitted. They judged 107 of the 135
+undated-manuscript predictions palaeographically realistic and gave
+that share as $79\%$. Their dates are often older than the traditional palaeographic estimates, and they re-date several key Jewish texts. Their introduction identifies sequential
+ordering independent of radiocarbon evidence as an unresolved problem.
+
+A regression model returns a date for any input, so a reader of a predicted date may ask how the input sits relative to the dated examples. A query interpolates among reference
+features if it is a weighted average of them, with nonnegative
+weights summing to one. On a line, references at 0 and 2 can average
+to 1. A query at 3 exceeds both, so no such average reaches it.
+Hull exclusion detects extrapolation in this geometric sense.
+A Hinge vector records the distribution of pairs of angles along
+ink-trace contours. Popovi\'c, Dhali and Schomaker used
+principal-component plots of Hinge and combined handwriting features
+to distinguish the two halves of the Great Isaiah Scroll
+\cite[Figs.~5 and~7]{isaiah}. We ask the interpolation question of the Hinge features in the Enoch release.
+
+In a feature file extracted from that release, after a 20-component principal-component projection and rounding, none of the 135 undated queries lies inside the convex hull of the 62 dated references. For each query an explicit integer direction gives it a score strictly above every reference score (Proposition~\ref{prop:coverage}). The statement concerns one feature family in the released files: Enoch combines angular and allographic features, and the keys of the file are not cross-walked to the published tables. A date-gap rule answers a separate question: whether two assigned years are far enough apart to place them in strict order at a
+chosen resolution.
+
+Naryzhnyi, Popkov and Bakalin discuss how image-wise splitting in
+Enoch can put material from the same manuscript into both the training
+and evaluation sets. Their historical script-classification
+experiment also shows lower page accuracy under manuscript-wise
+splitting than under page-wise splitting
+\cite[p.~4, Section~4.4 and Table~1]{splits}. Kalantari studies
+strict separation of the origin from convex hulls of unit vectors
+\cite[Section~1 and Proposition~2.2]{kalantari}.
+
+We found neither separating directions for the 135 rounded Hinge
+queries nor a kernel-checked exclusion for the embedded 11Q19
+instance in the Enoch article, the Great Isaiah Scroll article, or
+the Zenodo description of the Enoch code and feature release
+\cite{enoch,isaiah,data}. Section~\ref{sec:separation} states the separation test, Section~\ref{sec:temple} applies it to the Temple Scroll and to all 135 queries, Section~\ref{sec:semiorder} gives the order properties of the date-gap rule, and Section~\ref{sec:more} asks whether more dated manuscripts could bring queries inside the hull. Appendix~\ref{app:verification} gives
+the verification details and the scope of the prior-work comparison.
+
+\section{Separation by an integer linear functional}\label{sec:separation}
+
+The published Enoch model uses a weighted combination of angular
+and allographic features \cite[Section~2.2.2 and Table~1]{enoch}.
+Our reference and query sets are defined by keys for the
+465-component Hinge features in the companion input associated
+with the Enoch release \cite{data}. The reference set comprises
+62 feature keys in 24 groups derived from the key strings, after
+excluding keys beginning with \texttt{4Q52\_}. The query set
+comprises 135 distinct feature keys. The replay centers the
+reference vectors by their mean and takes the leading 20 right
+singular vectors of the centered reference matrix for the
+principal-component analysis (PCA) projection. It applies the
+same mean and basis to both sets, multiplies the coordinates
+by $10^6$, and rounds to the nearest integer with ties to even.
+
+Let $n$ be the number of references and $d$ the dimension. Write
+$x_i$ for the reference at index $i$, where $0\leq i<n$.
+The convex hull $\conv\{x_i:0\leq i<n\}$ consists of sums
+$\sum_{i=0}^{n-1} a_i x_i$ with real coefficients $a_i\geq 0$
+summing to one. The rational convex hull restricts these
+coefficients to rational numbers. For vectors $w,z\in\mathbb{R}^d$,
+write $\langle w,z\rangle=\sum_{j=0}^{d-1}w_jz_j$.
+In the general finite-hull membership problem, a query $y$ is
+tested for such a convex representation. The separating side of
+the classical Farkas alternative uses a direction $w$ and a
+threshold $t$ satisfying
+\begin{equation}
+\begin{aligned}
+ \langle w,x_i\rangle &\leq t &&(0\leq i<n),\\
+ t &<\langle w,y\rangle .
+\end{aligned}
+\label{eq:separator}
+\end{equation}
+
+The implication checked in Lean uses integer coordinates and
+rational weights written with a common positive denominator.
+The score of a convex combination averages the reference scores,
+so it cannot exceed a common upper bound on those scores. For
+references at 0 and 2 and a query at 3, the direction $w=1$ and
+threshold $t=2$ give the required inequalities.
+
+\begin{theorem}[Scaled-rational exclusion]\label{thm:exclusion}
+Let $n,d$ be nonnegative integers, let $x_i,y,w\in\mathbb{Z}^d$,
+and let $t\in\mathbb{Z}$. If \eqref{eq:separator} holds, there
+are no integers $D>0$ and $\lambda_0,\ldots,\lambda_{n-1}\geq 0$
+such that
+\[
+ \sum_{i=0}^{n-1}\lambda_i=D
+ \qquad\text{and}\qquad
+ \sum_{i=0}^{n-1}\lambda_i x_i=Dy.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Apply the linear functional to the vector equality and interchange
+the finite sums. Nonnegativity of the weights gives
+\[
+\begin{aligned}
+ D\langle w,y\rangle
+ &=\left\langle w,\sum_{i=0}^{n-1}\lambda_i x_i\right\rangle\\
+ &=\sum_{i=0}^{n-1}\lambda_i\langle w,x_i\rangle\\
+ &\leq\sum_{i=0}^{n-1}\lambda_i t
+ =Dt.
+\end{aligned}
+\]
+The strict query inequality and $D>0$ give
+$Dt<D\langle w,y\rangle$. The Lean~4 kernel checks
+\nolinkurl{farkas_hull_exclusion} in
+\nolinkurl{EnochHullResolution.lean}.
+\end{proof}
+
+\section{The embedded Temple Scroll instance and the keyed queries}\label{sec:temple}
+
+The Temple Scroll instance concerns the 20-component integer query
+labelled 11Q19 and 62 reference vectors embedded in the Lean file.
+The kernel evaluates the separating scores on these constants.
+In the one-dimensional example, the same test gives a maximum
+reference score of 2 and a query score of 3.
+
+\begin{theorem}[Embedded Temple Scroll vectors]\label{thm:temple}
+The embedded query vector labelled 11Q19 lies outside the rational
+convex hull of the 62 embedded reference vectors.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Lean evaluates the reference inequalities and the strict query
+inequality using \nolinkurl{decide}. The declaration
+\nolinkurl{temple_scroll_11Q19_outside_hull} applies
+Theorem~\ref{thm:exclusion} to these inequalities. The Lean~4
+kernel checks the declaration in
+\nolinkurl{EnochHullResolution.lean}.
+\end{proof}
+
+For the keyed queries, the companion coverage table supplies an
+explicit direction for each row. A strict gap between the query
+score and the maximum reference score suffices for exclusion from
+the real convex hull.
+
+\begin{proposition}[The rounded Hinge arrays of the replay]
+\label{prop:coverage}
+All 135 query vectors in the rounded 20-component arrays generated
+by the replay lie outside the convex hull of its 62 rounded
+reference vectors.
+\end{proposition}
+
+\begin{proof}
+The program \nolinkurl{verify_historia_enoch_v1.py} checked the
+explicit directions for the 135 query vectors. In each direction
+it used the maximum of the 62 reference scores as the threshold
+and checked that the query score strictly exceeded it. A convex
+combination of the references has a score equal to the same
+convex combination of their scores, hence at most the threshold.
+This bound holds for real weights. Appendix~\ref{app:replay}
+gives the replay command and the expected field for the integer
+checks.
+\end{proof}
+
+\section{A semiorder for integer dates}\label{sec:semiorder}
+
+Write $\mathbb{N}$ for the nonnegative integers and let
+$f\colon\mathbb{N}\to\mathbb{Z}$ assign an integer year $f(u)$
+to each manuscript index $u$, with later years increasing.
+For a nonnegative integer resolution $\Delta$ in years, associate
+to $u$ the closed interval $[f(u)-\Delta/2,f(u)+\Delta/2]$.
+Define $u\prec_\Delta v$ by $f(u)+\Delta<f(v)$. This is the
+constant-threshold representation of a semiorder in Luce's
+terminology. The comparison holds when the right endpoint for
+$u$ lies strictly before the left endpoint for $v$.
+
+Successive comparisons add their gaps, which gives transitivity.
+At $\Delta=2$, intervals centered at 0 and 2 meet at 1 and
+neither strict comparison holds. The interval centered at 0
+lies strictly before the one centered at 3.
+
+\begin{theorem}[Order under a common resolution]\label{thm:order}
+For every such $f$ and $\Delta$, the relation $\prec_\Delta$ is
+irreflexive, asymmetric and transitive. If
+$|f(u)-f(v)|\leq\Delta$, neither $u\prec_\Delta v$ nor
+$v\prec_\Delta u$ holds.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+A comparison with oneself and comparisons in both directions each
+contradict $\Delta\geq 0$. Two successive comparisons give a gap
+greater than $2\Delta$, which is at least $\Delta$. Within the
+band, the bounds on both signed date differences exclude both
+directions. The Lean~4 kernel checks
+\nolinkurl{strictOrder_irrefl}, \nolinkurl{strictOrder_asymm},
+\nolinkurl{strictOrder_trans} and
+\nolinkurl{incomparable_within_band} in
+\nolinkurl{EnochHullResolution.lean}.
+\end{proof}
+
+\section{Additional dated manuscripts and chronological resolution}\label{sec:more}
+
+Popovi\'c et al.\ propose adding radiocarbon-dated manuscripts to
+the Enoch reference collection \cite[Section~5]{enoch}. Can such
+additions place the queries labelled 11Q19, 1QapGen, 1QHa and
+4Q216 strictly inside a reference hull after refitting the Hinge
+projection? The same separation test applies to reference and query
+vectors built from lower-dimensional handwriting descriptors.
+
+Theorem~\ref{thm:order} gives the order properties for integer
+years and a nonnegative integer resolution. Giving the gaps an
+empirical interpretation requires a target such as interval
+coverage or an error rate among ordered pairs. Manuscript-level
+holdout withholds every image assigned to the manuscript and fits
+the PCA basis on the remaining images. For a group of nine image
+rows, a hypothetical example, holding out just one row leaves
+eight available to the fit.
+
+\paragraph*{Acknowledgements.}
+We thank Mladen Popovi\'c, Maruf A.~Dhali, Lambert Schomaker, Johannes van der Plicht, Kaare Lund Rasmussen, Jacopo La Nasa, Ilaria Degano, Maria Perla Colombini and Eibert Tigchelaar for Enoch: the radiocarbon dates of 24 manuscripts, the date predictions for 135 undated ones, and the training and validation comparisons against which this note is read. We thank Maruf A.~Dhali, Andrei Krauss, Tobias van der Werff and Lambert Schomaker for releasing the code and the Hinge feature files from which every vector and separator here is computed, and Mladen Popovi\'c, Maruf A.~Dhali and Lambert Schomaker for the principal-component study of Hinge features in the Great Isaiah Scroll the precedent for reading these features as points in a projected space.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{enoch}
+M.~Popovi\'c, M.~A.~Dhali, L.~Schomaker, J.~van der Plicht,
+K.~Lund Rasmussen, J.~La Nasa, I.~Degano, M.~P.~Colombini and
+E.~Tigchelaar.
+Dating ancient manuscripts using radiocarbon and AI-based writing
+style analysis.
+\emph{PLOS ONE} \textbf{20}(6), e0323185 (2025).
+\href{https://doi.org/10.1371/journal.pone.0323185}
+     {\nolinkurl{doi:10.1371/journal.pone.0323185}}.
+
+\bibitem{data}
+M.~A.~Dhali, A.~Krauss, T.~van der Werff and L.~Schomaker.
+Code and data (feature files, OxCal data) for dating ancient
+manuscripts using radiocarbon and AI-based writing style analysis.
+Zenodo, version~6 (2024).
+\href{https://doi.org/10.5281/zenodo.24976649}
+     {\nolinkurl{doi:10.5281/zenodo.24976649}}.
+
+\bibitem{isaiah}
+M.~Popovi\'c, M.~A.~Dhali and L.~Schomaker.
+Artificial intelligence based writer identification generates new
+evidence for the unknown scribes of the Dead Sea Scrolls exemplified
+by the Great Isaiah Scroll (1QIsa$^{\mathrm a}$).
+\emph{PLOS ONE} \textbf{16}(4), e0249769 (2021).
+\href{https://doi.org/10.1371/journal.pone.0249769}
+     {\nolinkurl{doi:10.1371/journal.pone.0249769}}.
+
+\bibitem{splits}
+D.~I.~Naryzhnyi, R.~A.~Popkov and D.~A.~Bakalin.
+Evaluation protocols for historical script classification: the cost
+of manuscript-level leakage and the role of soft labels.
+\href{https://arxiv.org/abs/2611.12969v1}
+     {\nolinkurl{arXiv:2611.12969v1}} (2026).
+
+\bibitem{kalantari}
+B.~Kalantari.
+Spherical Convex Hull Membership: Complexity and Performance of
+Geometric and Accelerated Methods.
+\href{https://arxiv.org/abs/2610.20757v1}
+     {\nolinkurl{arXiv:2610.20757v1}} (2026).
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Kernel declarations and embedded vectors}
+
+From the directory containing the unpacked companion files, run
+the following command with Lean~4.35.0.
+\begin{verbatim}
+lean */EnochHullResolution.lean
+\end{verbatim}
+Lean accepted the file using only \nolinkurl{Init}. The axiom
+output listed \nolinkurl{propext} and \nolinkurl{Quot.sound} for
+each declaration below, with \nolinkurl{Classical.choice} also
+listed for \nolinkurl{incomparable_within_band}. The axiom lists
+were free of \nolinkurl{sorryAx}.
+
+The function \nolinkurl{sumN} sums over nonnegative indices below
+its bound. The function \nolinkurl{dot} computes the finite dot
+product, and \nolinkurl{weightedSum} sums the weighted reference
+coordinates. The constants \nolinkurl{xs11Q19} and
+\nolinkurl{y11Q19} denote the embedded references and query. The
+declaration types are displayed in ASCII Lean syntax.
+
+{\footnotesize
+\begin{verbatim}
+farkas_hull_exclusion
+    (n d : Nat) (xs : Nat -> Nat -> Int)
+    (y w : Nat -> Int) (t D : Int) (lam : Nat -> Int)
+    (hD : 0 < D)
+    (hnonneg : forall i, i < n -> 0 <= lam i)
+    (hsum : sumN n lam = D)
+    (htrain : forall i, i < n -> dot d w (xs i) <= t)
+    (hquery : t < dot d w y)
+    (heq : forall j, j < d ->
+        weightedSum n lam xs j = D * y j)
+    : False
+
+temple_scroll_11Q19_outside_hull
+    (D : Int) (lam : Nat -> Int)
+    (hD : 0 < D)
+    (hnonneg : forall i, i < 62 -> 0 <= lam i)
+    (hsum : sumN 62 lam = D)
+    (heq : forall j, j < 20 ->
+        weightedSum 62 lam xs11Q19 j = D * y11Q19 j)
+    : False
+\end{verbatim}
+}
+
+In the declarations for Theorem~\ref{thm:order},
+\verb|strictOrder Delta f u v| abbreviates
+\verb|f u + Delta < f v|.
+
+{\footnotesize
+\begin{verbatim}
+strictOrder_irrefl
+    (Delta : Int) (f : Nat -> Int) (hD : 0 <= Delta)
+    (u : Nat)
+    : Not (strictOrder Delta f u u)
+
+strictOrder_asymm
+    (Delta : Int) (f : Nat -> Int) (hD : 0 <= Delta)
+    (u v : Nat)
+    : strictOrder Delta f u v
+        -> Not (strictOrder Delta f v u)
+
+strictOrder_trans
+    (Delta : Int) (f : Nat -> Int) (hD : 0 <= Delta)
+    (u v w : Nat)
+    : strictOrder Delta f u v
+        -> strictOrder Delta f v w
+        -> strictOrder Delta f u w
+
+incomparable_within_band
+    (Delta : Int) (f : Nat -> Int) (u v : Nat)
+    (hband : And (f u - f v <= Delta)
+                 (f v - f u <= Delta))
+    : And (Not (strictOrder Delta f u v))
+          (Not (strictOrder Delta f v u))
+\end{verbatim}
+}
+
+PCA and rounding took place outside Lean. A coordinate-by-coordinate
+comparison of the embedded query and all 62 embedded references
+with the checker's rounded arrays, including the order of the
+reference rows and coordinates, was not done. The embedded direction
+was also not compared with the coverage-table direction keyed by
+\nolinkurl{11Q19_Brill2293_cleaned}. Theorem~\ref{thm:temple}
+therefore identifies its operands by the constants in the Lean
+file.
+
+\subsection{Feature keys and replay of the 135 separations}
+\label{app:replay}
+
+The replay read \nolinkurl{train_c14_hinge},
+\nolinkurl{test_hinge} and \nolinkurl{train_c14_labels} from
+\nolinkurl{enoch_c14_hinge_inputs.json}. It selected the 62
+training feature keys remaining after the \texttt{4Q52\_}
+prefix exclusion and sorted them lexicographically. It grouped
+keys starting with \nolinkurl{4Q255_4Q433a},
+\nolinkurl{5_6Hev1b} or \nolinkurl{Xhev_Se2} under those
+respective prefixes. For every other key it stripped a trailing
+underscore followed by digits, if present. The resulting 24
+groups were defined by these string rules. Query rows used all
+keys in \nolinkurl{test_hinge}, also in lexicographic order.
+
+The coverage table contained 135 query rows and 24 reference-group
+rows. The program selected the query rows by their \nolinkurl{kind}
+field, required their identifiers to equal the entire ordered
+list of query keys, and checked that all 135 identifiers were
+distinct. It paired each query with the corresponding
+\nolinkurl{w_int} direction. The companion files lack a keyed
+extraction manifest linking the JSON vectors to members of
+\nolinkurl{code-OxCal-Enoch-V3.tar.gz}. They also lack a crosswalk
+from the query keys to Enoch's Table~2 and from the reference
+groups to physical manuscripts and accepted radiocarbon records.
+The prefix rule specifies which keys the script excluded. The
+reason for excluding 4Q52 and the correspondence with the published
+training split are undocumented. There is no crosswalk identifying
+the nine eligible 11Q5 rows in that split.
+
+The replay ran on an ARM64 system with Python~3.14.3, NumPy~2.4.4,
+SciPy~1.17.1 and scikit-learn~1.8.0. NumPy computed the singular
+value decomposition and rounded the projected coordinates at scale
+$10^6$. The replay used the basis returned by that run. Changes
+in singular-vector signs or in the basis chosen for a repeated
+singular subspace can change the scores for a stored direction.
+Floating-point variation near a rounding boundary can change an
+integer coordinate. The companion files include keyed input features
+and directions. Ordered, keyed integer arrays from the run and a
+checker that reads those arrays directly are absent. The replay
+generates its integer operands from the floating-point projection
+and rounding.
+
+The program computed scores with arbitrary-precision integers.
+Python's \verb|zip| paired direction entries and coordinates in
+order, stopping at the end of the shorter sequence. On the
+20-component arrays this gives zero weight to any unsupplied
+trailing coordinates and ignores any entries beyond component 20.
+The strict score test passed for all 135 queries. The numerical
+control used SciPy's HiGHS method with default options and accepted
+all 62 unrounded reference vectors and their centroid as feasible.
+Unit weights for individual references and equal weights for the
+centroid give explicit convex representations of those control
+points. The replay specified neither a random seed nor a time limit.
+
+From the directory containing the unpacked companion files, run
+\begin{verbatim}
+python3 -I */verify_historia_enoch_v1.py --all
+\end{verbatim}
+The summary line begins with the following fields, wrapped here.
+\begin{verbatim}
+ENOCH_VERIFIED rows=159 train_ms=24 test_scrolls=135
+out20d=135 farkas_int=135 train_false_pos=0
+\end{verbatim}
+The exact result is the field \verb|farkas_int|, which counts
+strict integer score gaps on the rounded arrays. The field
+\verb|train_false_pos| counts unsuccessful numerical solver
+returns on reference vectors. The field \verb|out20d| counts
+unsuccessful numerical returns on the unrounded queries.
+Transferring an integer certificate to the unrounded projection
+requires a bound on the effect of rounding on its score gap.
+
+\paragraph*{Companion files and SHA-256 digests.}
+The Zenodo DOI in \cite{data} locates the upstream Enoch release.
+The companion files ship in the archive accompanying this record.
+The archive records SHA-256 digests in
+\nolinkurl{SHA256SUMS} for these six files.
+
+\begin{itemize}
+\item \nolinkurl{enoch_c14_hinge_inputs.json}
+\item \nolinkurl{EnochHullResolution.lean}
+\item \nolinkurl{PREDICTIONS_SEALED_20261128_ROUND36.md}
+\item \nolinkurl{mapping_historia_enoch.md}
+\item \nolinkurl{verify_historia_enoch_v1.py}
+\item \nolinkurl{enoch_159_coverage_table.json}
+\end{itemize}
+
+\noindent\nolinkurl{EnochHullResolution.lean}\\
+{\footnotesize\nolinkurl{dcf40a74076a24a079bf66047969fa6d0af1e838f9d3957773bebdb4192f21d9}}
+
+\smallskip
+\noindent\nolinkurl{enoch_c14_hinge_inputs.json}\\
+{\footnotesize\nolinkurl{dfbedc9024639409a8daa9585375429017e656970c0ad74f563ec9a48fecc6b9}}
+
+\smallskip
+\noindent\nolinkurl{enoch_159_coverage_table.json}\\
+{\footnotesize\nolinkurl{ed8ce8c5a69057cc9002201847a08111c3365ade687be1304d36da2ae14210b1}}
+
+\smallskip
+\noindent\nolinkurl{verify_historia_enoch_v1.py}\\
+{\footnotesize\nolinkurl{3aea7d1908848c677b6bacf2633f2517b4f4fb4337589f012904bdeb937b57ce}}
+
+\smallskip
+\noindent The input file records the following SHA-256 digest for
+\nolinkurl{code-OxCal-Enoch-V3.tar.gz} from the Enoch release
+\cite{data}.\\
+{\footnotesize\nolinkurl{2e3d98dd0d38f9f32e6839ecbac337c5057344ad5245e86617d08400bfe46eb9}}
+
+\subsection{Computations without an independent check}
+\label{app:additional-computations}
+
+The figures in this subsection are reported outputs of exploratory
+runs. The archive does not replay them, and no statement in the
+main text depends on them.
+
+\paragraph*{Projection and hull variants.}
+The exploratory 20-component projection retained $96.67\%$ of
+the sum of squared reference singular values. For each of 2, 5,
+10 and 20 components, the script took the corresponding leading
+columns of the unrounded projection and called HiGHS on the
+nonnegative-weight feasibility problem with equality constraints
+for the query vector and a unit sum of weights. It counted
+unsuccessful returns using a Boolean success flag. The totals
+in Table~\ref{tab:variants} leave infeasibility, indeterminate
+returns and solver errors undifferentiated. Separate status
+counts are unavailable.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\hline
+Components & Unsuccessful solver returns \\
+\hline
+20 & $135/135$ \\
+10 & $135/135$ \\
+5  & $129/135$ \\
+2  & $77/135$ \\
+\hline
+\end{tabular}
+\caption{Numerical feasibility returns for the unrounded
+Hinge projections.}
+\label{tab:variants}
+\end{table}
+
+The exploratory claims of $135/135$ exclusions in the original
+465 Hinge coordinates and $135/135$ in 20 components with
+augmented references have no documented replay in the companion
+script. The augmented set was described as 94 images from 47
+manuscripts with 30 internally dated anchors. Its keyed composition,
+the unit counted by the 30 anchors, and the choice between a fixed
+projection and a refitted basis are unspecified.
+
+\paragraph*{Image and key-group holdouts.}
+The exploratory Bayesian ridge comparison gave image-weighted
+MAEs of 41.50 years under image holdout and 61.13 years under
+key-group holdout, a difference of 19.63 years ($47.3\%$).
+Averaging within groups and weighting the groups equally gave
+58.53 years for group holdout. Each fold withheld a single
+feature key or all keys in one group defined in
+Appendix~\ref{app:replay}. Both protocols refitted PCA within
+each fold and used scikit-learn's default Bayesian ridge model
+for each date bin.
+
+To construct the shared grid, the script rounded the smallest and
+largest years in the full reference labels down to multiples of
+10. The grid started 10 years above the lower endpoint and
+advanced in 10-year steps through the upper endpoint. For each
+label the script scanned the stored pairs of years and weights.
+A new bin starting at a year $a$ received the next multiple of
+10 strictly above $a$ as its grid label. The script accumulated
+weights through the next encountered year divisible by 10,
+assigned bins within the grid to their columns, and normalized the
+row. It clipped negative predictions to zero, normalized the
+outputs, and took the weighted year on the grid. The per-image
+loss was the absolute difference between this prediction and the
+weighted mean of the original reference label.
+
+Held-out labels contributed to the grid endpoints used by both
+protocols. The MAE comparison is conditional on that common grid.
+The effect of defining the grid from the evaluated labels is
+undetermined. The fold code checked that clipped predictions
+were finite and their sums positive. It did not explicitly check
+all target and prediction normalization denominators for both
+finiteness and positivity. A validation using a grid fixed
+independently of the evaluated labels, or defined solely by each
+training fold, is absent.
+
+\paragraph*{Distance, predictive dispersion and clipping.}
+The script fitted the bin models to the full reference set and
+tested whether the Pearson correlation of mean predictive standard
+deviation across bins with stored hull distances exceeded $0.95$.
+The replay used the coverage-table distances as inputs. The
+exploratory distance median $0.01501$, maximum $0.04548$, and
+exact Pearson correlations $0.9569$ for hull distance and
+$0.9932$ for Mahalanobis distance were not independently
+recomputed. The distance definitions and covariance treatment
+are unspecified. The negative-output summaries before clipping
+were also unreplayed. They give mean negative mass $0.453$,
+maximum $1.378$, and mass above $0.25$ for 100 of the 135
+queries. The corresponding exploratory values for keys labelled
+11Q19, 4Q530, 4Q544, 4Q216 and 1QapGen were $1.318$, $1.285$,
+$1.140$, $0.888$ and $0.897$. The companion files contain no
+keyed pre-clipping outputs for auditing those summaries.
+
+\paragraph*{Gap tests on query pairs.}
+The exploratory calculation used the $9{,}045$ unordered pairs
+of distinct query keys, with no further blocking. It took expected
+years from the full-reference bin models after clipping and
+normalization, and counted a pair when the absolute gap strictly
+exceeded the threshold. It used 60 years and twice the group-weighted
+holdout MAE at its computed precision. The latter threshold is
+displayed as 117.06 years. The companion files do not supply keyed
+year scores or the second threshold at the precision used.
+
+The query calculation lacked checks for finite positive
+normalization denominators and finite expected years. A comparison
+involving a NaN gap evaluates to false, so a false test can reflect
+an invalid score. The 60-year test returned true for $3{,}879$
+pairs ($42.9\%$) and false for $5{,}166$ ($57.1\%$). The
+second test returned true for $1{,}648$ ($18.2\%$) and false
+for $7{,}397$ ($81.8\%$). The number of invalid pairs was not
+established. The false-test totals consequently leave valid
+within-threshold pairs and any invalid pairs undifferentiated.
+Twice the exploratory holdout MAE is a heuristic gap threshold.
+It establishes neither interval coverage nor an ordered-pair
+error guarantee for these queries.
+
+\subsection{Predictions and outcomes}
+
+The author's dated private record
+\nolinkurl{PREDICTIONS_SEALED_20261128_ROUND36.md} gives
+28~November~2026 at 17:13 KST as its recording time; this is the
+author's account.
+Its SHA-256 digest is
+\par\smallskip
+\noindent{\footnotesize\nolinkurl{3f4661faf56c96c1dc20dbcb8dedfa0ac0aa1e196ee2d2ef2aa0f2450b9ee863}}.
+
+\smallskip
+\noindent The digest identifies the file contents. The companion
+archive includes no independent timestamp for the recording time.
+
+\begin{enumerate}
+\item More than $90\%$ of queries would be outside the
+20-component hull and at least $25\%$ would be outside in five
+components. The recorded target does not specify a rounding.
+The 20-component count was reached for the rounded arrays; whether
+it holds for the unrounded projection is undecided, since no
+rounding-margin bound was computed. The five-component target requires at least 34 validated
+exclusions. The unsuccessful solver returns do not establish
+that count, so this part remains undecided.
+
+\item Each excluded query would have an exact separating direction.
+The integer score inequalities passed for all 135 queries in the
+rounded 20-component representation. This outcome concerns those
+arrays.
+
+\item Key-group holdout would raise the image-weighted MAE by at
+least four years and at least $10\%$ over image holdout. The
+reported outputs exceed both thresholds arithmetically. The
+normalization denominators were not all validated, and the shared
+grid uses the held-out labels, so the outcome remains undetermined.
+
+\item Predictive dispersion would increase with distance, negative
+bin outputs would occur before clipping, and fewer than $55\%$
+of pairs would be comparable at the chosen resolution. The
+correlation threshold passed with the stored hull distances.
+That test measures linear association. Monotonicity and the
+pre-clipping outcomes lack an independent check. Both exploratory
+true-test shares fell below $55\%$. The comparability target
+remains undetermined because the query scores and their
+normalization denominators were not validated.
+
+\item The scaled-rational exclusion implication and the
+fixed-resolution order properties would admit Lean~4 proofs
+using only \nolinkurl{Init} and without \nolinkurl{sorryAx}.
+Both passed the kernel check.
+\end{enumerate}
+
+\subsection{Sources for the prior-work comparison}
+
+The comparison of 28~November~2026 covered the published Enoch
+and Great Isaiah Scroll articles and the Zenodo release description
+\cite{enoch,isaiah,data}. For the integer separators and the embedded
+11Q19 exclusion, comparison with the preprints by Naryzhnyi,
+Popkov and Bakalin and by Kalantari covered their abstracts
+\cite{splits,kalantari}. Full-text comparison of those preprints
+for these two results and priority beyond the cited material
+remain unchecked. The comparison gives no bibliographic entry for
+the original Farkas alternative, Kalantari's general finite-hull
+membership work, or Luce's original semiorder treatment.
+
+\end{document}

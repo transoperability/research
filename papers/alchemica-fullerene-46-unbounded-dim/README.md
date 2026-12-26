@@ -1,26 +1,47 @@
 # The smallest (4,6)-fullerene of metric dimension four
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24776072](https://doi.org/10.5281/zenodo.24776072) · [Zenodo record](https://zenodo.org/records/24776072)
+[Version DOI: 10.5281/zenodo.24981880](https://doi.org/10.5281/zenodo.24981880) · [All versions: 10.5281/zenodo.24776071](https://doi.org/10.5281/zenodo.24776071) · [Zenodo record](https://zenodo.org/records/24981880) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** metric dimension, resolving sets, fullerene graphs, planar triangulations, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Akhter and Farooq’s dimension-three conjecture for (4, 6)-fullerenes [1, Section 4, p. 102] fails on the three-ring tube T4,6 (3), which has 20 vertices and metric dimension 4.
+Akhter and Farooq's dimension-three conjecture for (4,6)-fullerenes fails on the three-ring tube T_(4,6)(3), which has 20 vertices and metric dimension 4. Four landmarks resolve the tube, and each of the 1,140 landmark triples leaves a pair of vertices with identical distance lists. The Lean 4 kernel checks the diagonal, the edge inequalities, and the decreasing-neighbor condition for every row of the distance table, the four-landmark resolving set, and each of the triple collisions. Uniqueness of the zero in each row is read off the twenty explicit rows rather than proved for the table as a whole. A boundary search over planar duals gives dimension 3 in every smaller class and dimensions 4,3,3 at order 20, so the tube is the unique smallest counterexample up to isomorphism. For tubes with 3≤ L≤18 rings, disjoint supports and explicit resolving sets give dimension 2 L/3+2. The same sets give that upper bound for 19≤ L≤45. Akhter and Farooq give dimension 3 for three families in Section 3 of their article, for the parameter ranges stated there, with n≥2 in the first family. The sharp asymptotic ratio of metric dimension to order over all (4,6)-fullerenes remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_alchemica-fullerene-46-unbounded-dim.pdf](Jung_2026_alchemica-fullerene-46-unbounded-dim.pdf) | 128,936 | `md5:b9acfbaa31810460fe65a06e15368742` | [Zenodo](https://zenodo.org/records/24981880/files/Jung_2026_alchemica-fullerene-46-unbounded-dim.pdf?download=1) |
+| alchemica-fullerene-46-unbounded-dim-1.0.2.zip | 158,631 | `md5:e22803284ab340e6c87aadd513b6d5a6` | [Zenodo](https://zenodo.org/records/24981880/files/alchemica-fullerene-46-unbounded-dim-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_alchemica-fullerene-46-unbounded-dim.pdf](https://zenodo.org/records/24776072/files/Jung_2026_alchemica-fullerene-46-unbounded-dim.pdf?download=1) | 125188 | `020149906767c8751adadc64dd13aa9c943aafee2b1afd10ab284edff206abf0` |
-| [alchemica-fullerene-46-unbounded-dim-1.0.0.zip](https://zenodo.org/records/24776072/files/alchemica-fullerene-46-unbounded-dim-1.0.0.zip?download=1) | 155416 | `7f5afbd1db6c170e1845f55e4d06b0f67bb4bf0aa82c749f95f5227acc512916` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #ChemicalGraphTheory #Fullerenes
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981880](https://doi.org/10.5281/zenodo.24981880) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938648](https://doi.org/10.5281/zenodo.24938648) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24776072](https://doi.org/10.5281/zenodo.24776072) |
+
+## Cite
+
+```bibtex
+@misc{jung24776071,
+  author = {Jung, Henry Chan},
+  title = {The smallest (4,6)-fullerene of metric dimension four},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981880}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

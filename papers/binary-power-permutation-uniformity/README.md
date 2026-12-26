@@ -1,26 +1,46 @@
 # Differential uniformity of binary power permutations
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24961806](https://doi.org/10.5281/zenodo.24961806) · [Zenodo record](https://zenodo.org/records/24961806)
+[Version DOI: 10.5281/zenodo.24987699](https://doi.org/10.5281/zenodo.24987699) · [All versions: 10.5281/zenodo.24961805](https://doi.org/10.5281/zenodo.24961805) · [Zenodo record](https://zenodo.org/records/24987699) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** differential uniformity, APN permutations, power permutations, finite fields, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In the even-dimensional setting studied by Beth and Ding [1], the binary power permutations with exponents 5, 13, and 1,022 each have differential uniformity four over the field of order 1,024. Scaling reduces the calculation to the derivative at difference one, whose nonempty fibres for exponent 5 are translates of the four-element subfield.
+In the even-dimensional setting studied by Beth and Ding, the binary power permutations with exponents 5, 13, and 1,022 each have differential uniformity four over the field of order 1,024. Scaling reduces the calculation to the derivative at difference one, whose nonempty fibres for exponent 5 are translates of the four-element subfield. Polynomial-arithmetic and logarithm-table programs gave the same maximum fibre size for each of the three maps. The value at exponent 1,022 recovers Nyberg's value for inversion, and Browning, Dillon, McQuistan, and Wolfe constructed an almost perfect nonlinear permutation in dimension six. The existence of an almost perfect nonlinear permutation in even dimension greater than six remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_binary-power-permutation-uniformity.pdf](Jung_2026_binary-power-permutation-uniformity.pdf) | 91,232 | `md5:8008d5458e4fb3f8e1ec4238869a27da` | [Zenodo](https://zenodo.org/records/24987699/files/Jung_2026_binary-power-permutation-uniformity.pdf?download=1) |
+| binary-power-permutation-uniformity-1.0.1.zip | 93,471 | `md5:4e5721056dd8bcffaa410e60872792a4` | [Zenodo](https://zenodo.org/records/24987699/files/binary-power-permutation-uniformity-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_binary-power-permutation-uniformity.pdf](https://zenodo.org/records/24961806/files/Jung_2026_binary-power-permutation-uniformity.pdf?download=1) | 88522 | `93f16ac3f5000b8797fafd546152cec108d1201ff1efb068b151ec60793d3cbb` |
-| [binary-power-permutation-uniformity-1.0.0.zip](https://zenodo.org/records/24961806/files/binary-power-permutation-uniformity-1.0.0.zip?download=1) | 89914 | `ca3ee21061cd337e4c1f30916e044c5115435a165a8892a7fde3afd54984b805` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24987699](https://doi.org/10.5281/zenodo.24987699) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24961806](https://doi.org/10.5281/zenodo.24961806) |
+
+## Cite
+
+```bibtex
+@misc{jung24961805,
+  author = {Jung, Henry Chan},
+  title = {Differential uniformity of binary power permutations},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24987699}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,26 +1,44 @@
 # Receiver operating characteristic surplus and Bayes risk
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24961781](https://doi.org/10.5281/zenodo.24961781) · [Zenodo record](https://zenodo.org/records/24961781)
+[Version DOI: 10.5281/zenodo.24961781](https://doi.org/10.5281/zenodo.24961781) · [All versions: 10.5281/zenodo.24961780](https://doi.org/10.5281/zenodo.24961780) · [Zenodo record](https://zenodo.org/records/24961781) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** hypothesis testing, receiver operating characteristic, Bayes risk, stop-loss transform, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Under the null law the stop-loss transform of the likelihood ratio gives the Neyman– Pearson surplus and the minimum Bayes risk. The identities hold for arbitrary integrable likelihood ratios dominated by the null measure, and a two-point example illustrates the threshold and prior scales.
+Under the null law the stop-loss transform of the likelihood ratio gives the Neyman–Pearson surplus and the minimum Bayes risk. The identities hold for arbitrary integrable likelihood ratios dominated by the null measure, and a two-point example illustrates the threshold and prior scales. An exact-arithmetic replay checks the example.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_roc-surplus-and-bayes-risk.pdf](Jung_2026_roc-surplus-and-bayes-risk.pdf) | 60,409 | `md5:a8f257724cfb3e6a6fc1dcaacce753bf` | [Zenodo](https://zenodo.org/records/24961781/files/Jung_2026_roc-surplus-and-bayes-risk.pdf?download=1) |
+| roc-surplus-and-bayes-risk-1.0.0.zip | 62,300 | `md5:4c392519dda27ec56ce12a450f239140` | [Zenodo](https://zenodo.org/records/24961781/files/roc-surplus-and-bayes-risk-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_roc-surplus-and-bayes-risk.pdf](https://zenodo.org/records/24961781/files/Jung_2026_roc-surplus-and-bayes-risk.pdf?download=1) | 60409 | `d3856304f71bf7df4b8e7b0841c5aa873a386ea99c8add58b70f7b4973ae7c96` |
-| [roc-surplus-and-bayes-risk-1.0.0.zip](https://zenodo.org/records/24961781/files/roc-surplus-and-bayes-risk-1.0.0.zip?download=1) | 62300 | `0df6b032f5f2adb8ec73e86e40325f259772f01932c34e188774def4d5f7bdbb` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24961781](https://doi.org/10.5281/zenodo.24961781) |
+
+## Cite
+
+```bibtex
+@misc{jung24961780,
+  author = {Jung, Henry Chan},
+  title = {Receiver operating characteristic surplus and Bayes risk},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24961781}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

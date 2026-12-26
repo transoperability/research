@@ -1,0 +1,440 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{Phasor placement bounds for joint prolongation of non-Kron power system models}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 1 December 2026}
+\hypersetup{pdfkeywords={phasor measurement placement, algebraic observability, differential-algebraic equations, IEEE 39-bus, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24976776}{\nolinkurl{doi:10.5281/zenodo.24976776}}\end{center}
+
+\begin{abstract}
+Kandivalasa and Netto's IEEE 39-bus model \cite[\S V, Case~3]{KN} requires at least five phasor measurement units for full column rank under joint prolongation to depth three, and at least nine when measurements are confined to non-generator buses. Counting unknowns and equations gives a necessary placement inequality at every depth that is independent of the number of buses. The Lean~4 kernel checks the counting identity and both exclusions, and elimination over two prime fields verifies \(72\) five-generator placements and one nine-unit non-generator placement in the implemented Jacobian family. Kandivalasa and Netto obtain rank \(257\) with all ten generator buses measured using stator-only prolongation. The corresponding calculation reproduces that rank. In the implemented joint-rank test, five PMUs suffice where the reported Case~3 placement uses ten; the specializations assign phasor derivatives independently of the differentiated circle equations. Whether five PMUs attain full column rank on admissible constant-input trajectories, the classification of mixed placements and the characterization of rank loss on such trajectories remain open here.
+\end{abstract}
+
+\section{Introduction}
+
+A dynamic state estimator follows the rotor angles, speeds and internal voltages of the machines in a grid from measured phasors. Before it is designed one has to know whether the measurements determine those states at all. Power system models couple machine dynamics to algebraic network equations, but existing observability methods for dynamic state estimation are written for ordinary differential equations and usually reach them through Kron reduction, which can hide the algebraic variables and the network constraints \cite{KN}. Kandivalasa and Netto test observability on the differential-algebraic model itself \cite{KN}. They differentiate the model relations, collect the derivatives in a Jacobian, and certify that every differential and algebraic variable is determined by the inputs and measurements when that Jacobian has full column rank. Differentiating only the stator relations keeps the number of unknowns fixed as the order grows. In their Case~3 they place a phasor measurement unit (PMU) at each of the ten generator buses of the New England IEEE 39-bus model and obtain rank \(257\) in \(257\) columns at derivative order three \cite[\S V, Case~3]{KN}. Their discussion of future work leaves measurement placement as a design problem \cite[\S VI]{KN}.
+
+How few PMUs suffice, and where must they go? We ask this under joint prolongation, which differentiates the power balances as well as the stator equations. At each derivative order, a PMU supplies the three voltage coordinates at its bus, so three unknowns and one voltage circle equation drop out of the system. A generator-bus PMU also supplies three current coordinates and removes one current circle equation. At depth three, a generator-bus PMU reduces the difference between the numbers of unknowns and equations by \(16\). With no PMUs the difference is \(70\). Even four generator-bus PMUs leave six excess unknowns.
+
+The count at arbitrary depth gives a necessary placement inequality, and at depth three it rules out every placement of four PMUs and every placement of eight confined to non-generator buses. Explicit depth-three Jacobians attain full column rank with five generator-bus PMUs, at \(72\) of the \(252\) five-generator sets, or with nine non-generator-bus PMUs, at the specializations described below. Whether five PMUs also give full rank on admissible constant-input trajectories remains open. When bus \(39\) is omitted from the ten-unit placement, the implemented stator-only matrix has a column defect of five at both finite-field specializations. The joint matrix has full column rank with the same nine measured buses.
+
+The depth-three rank of \(257\) reproduces the Case~3 value. In Kandivalasa and Netto's Case~3 text, their discussion of measurement placement in Section~VI, and their accompanying MATLAB script \cite{KN,KNcode}, we found no joint-prolongation counting identity, no recovery calculation with bus \(39\) omitted, and no placements attaining either of the two joint-prolongation bounds. Section~\ref{sec:model} sets out the machine and phasor model, Section~\ref{sec:count} proves the counting identity, Section~\ref{sec:exclusion} applies it to the 39-bus network, Section~\ref{sec:drop} treats the omission of bus \(39\), Section~\ref{sec:witnesses} gives the full-rank placements, and Section~\ref{sec:open} lists what remains. Appendix~\ref{sec:record} gives the scope of the source comparison and the rank verification.
+
+\section{Machine rates and phasor derivatives}\label{sec:model}
+
+We use the non-Kron differential-algebraic equation (DAE) setting of Kandivalasa and Netto \cite[\S V, Case~3]{KN}. A non-Kron model retains voltage variables at every bus. The counting model has one fourth-order machine with an IEEE Type~1 exciter at each generator bus. Two stator equations relate the machine voltages to the terminal voltage and current. Active and reactive power balances give two equations per bus.
+
+Let \(N_b\) and \(N_g\) be the numbers of buses and generator buses, respectively. Let \(S\) be the set of measured buses, with \(g\) generator buses and \(u\) non-generator buses. Each phasor has three coordinates, its magnitude and the sine and cosine of its angle. The angle coordinates satisfy a unit-circle equation. A PMU supplies the voltage phasor at its bus and, at a generator bus, the generator current phasor. We assume that measured phasors have nonzero magnitude so that the complex measurements determine the polar coordinates and derivatives used as data.
+
+The prolongation depth \(q\) is the highest order of differentiation of the selected algebraic equations. Depth zero includes the base DAE and its machine rate equations. Both prolongations retain the stator equations and the circles of unmeasured generator currents through order \(q\). The measured phasors supply data through order \(q\), which fixes their coordinates and permits omission of their circle equations. In the implemented stator-only matrix, the power balances and the circles of unmeasured voltages appear at order zero. Higher voltage derivatives, including those at unmeasured buses, are held fixed. The joint matrix retains the power balances and unmeasured voltage circles through order \(q\), with the corresponding unmeasured voltage coordinates included among the unknowns at every order.
+
+For one generator, write \(\omega\) for rotor speed, \(E'_q,E'_d\) for the transient internal voltages, \(E_f\) for field voltage, \(V_R\) for regulator voltage, and \(R_F\) for exciter feedback. Let \(\delta\) be the rotor angle, set \(s_\delta=\sin\delta\) and \(c_\delta=\cos\delta\), and use a dot for a time derivative. The \(17\) base machine unknowns, in column order, are
+\[
+\begin{gathered}
+\omega,\ E'_q,\ E'_d,\ E_f,\ V_R,\ R_F,\ \dot\delta,\ \dot\omega,\\
+\dot E'_q,\ \dot E'_d,\ \dot E_f,\ \dot V_R,\ \dot R_F,\
+s_\delta,\ c_\delta,\ \dot s_\delta,\ \dot c_\delta .
+\end{gathered}
+\]
+Terminal voltage and generator current occupy separate phasor blocks. Write \((v,s_\theta,c_\theta)\) and \((I,s_\phi,c_\phi)\) for their coordinates. Their direct and quadrature components are
+\[
+\begin{aligned}
+ I_d&=I(s_\delta c_\phi-c_\delta s_\phi),&
+ I_q&=I(c_\delta c_\phi+s_\delta s_\phi),\\
+ V_d&=v(s_\delta c_\theta-c_\delta s_\theta),&
+ V_q&=v(c_\delta c_\theta+s_\delta s_\theta).
+\end{aligned}
+\]
+
+The machine parameters are the transient time constants \(T'_{do},T'_{qo}\), reactances \(X_d,X_q,X'_d,X'_q\), stator resistance \(R_s\), inertia \(H\), damping \(D\), and synchronous speed \(\omega_s\). The exciter uses time constants \(T_E,T_F,T_A\), gains \(K_E,K_F,K_A\), and the coefficient \(S_E\) in the field-voltage residual. Set \(k_F=K_F/T_F\) for \(T_F\ne0\). Mechanical torque \(T_M\) and voltage reference \(V_{\mathrm{ref}}\) are prescribed inputs. Their positive-order derivatives vanish when the inputs are constant. Parameters, prescribed network injections, and measured phasor coordinates are held fixed in the Jacobian.
+
+With \(P_{\mathrm e}=E'_d I_d+E'_q I_q+(X'_q-X'_d)I_d I_q\), the implemented base machine residuals are
+\[
+\begin{aligned}
+p_1&=T'_{do}\dot E'_q+E'_q-E_f+(X_d-X'_d)I_d,\\
+p_2&=T'_{qo}\dot E'_d+E'_d+(X'_q-X_q)I_q,\\
+p_3&=\dot\delta-\omega+\omega_s,\\
+p_4&=(2H/\omega_s)\dot\omega-T_M
+       +D(\omega-\omega_s)+P_{\mathrm e},\\
+p_5&=T_E\dot E_f+(K_E+S_E)E_f-V_R,\\
+p_6&=T_F\dot R_F+R_F-k_F E_f,\\
+p_7&=T_A\dot V_R+V_R-K_A R_F+K_Ak_F E_f
+       -K_A(V_{\mathrm{ref}}-v),\\
+p_8&=E'_d-V_d-R_s I_d+X'_q I_q,\\
+p_9&=E'_q-V_q-R_s I_q-X'_d I_d,\\
+p_{10}&=s_\delta^2+c_\delta^2-1,\\
+p_{11}&=\dot s_\delta-c_\delta\dot\delta,\\
+p_{12}&=\dot c_\delta+s_\delta\dot\delta.
+\end{aligned}
+\]
+Here \(\omega_s\ne0\). The stator residuals at order zero are \(p_8,p_9\). The rotor circle and rotor-angle rate relations belong to the base machine block. The voltage and current circles belong to the phasor blocks.
+
+Assume also that \(H,T'_{do},T'_{qo},T_E,T_A\) are nonzero. Solving for the rates gives
+\[
+\begin{aligned}
+\dot\delta&=\omega-\omega_s,\\
+\dot\omega&=\frac{\omega_s}{2H}
+          \bigl(T_M-D(\omega-\omega_s)-P_{\mathrm e}\bigr),\\
+\dot E'_q&=\frac{E_f-E'_q-(X_d-X'_d)I_d}{T'_{do}},\\
+\dot E'_d&=\frac{-E'_d+(X_q-X'_q)I_q}{T'_{qo}},\\
+\dot E_f&=\frac{V_R-(K_E+S_E)E_f}{T_E},\\
+\dot R_F&=\frac{k_F E_f-R_F}{T_F},\\
+\dot V_R&=\frac{-V_R+K_A R_F-K_Ak_F E_f
+                   +K_A(V_{\mathrm{ref}}-v)}{T_A},\\
+\dot s_\delta&=c_\delta(\omega-\omega_s),\\
+\dot c_\delta&=-s_\delta(\omega-\omega_s).
+\end{aligned}
+\]
+The coefficient \(+K_Ak_F\) of \(E_f\) in \(p_7\) gives \(-K_Ak_F/T_A\) in the regulator rate. A residual with coefficient \(-K_Ak_F\) would give \(+K_Ak_F/T_A\) in the rate.
+
+Let \(x=(\omega,E'_q,E'_d,E_f,V_R,R_F,s_\delta,c_\delta)\), let \(y\) collect the terminal voltage and current coordinates, and set \(a=(T_M,V_{\mathrm{ref}})\). For fixed parameters write the solved rates of the eight coordinates in \(x\) as \(\dot x=F(x,y,a)\). With \(x^{(k)}\) denoting the time derivative of order \(k\), the substitution rule for \(k\geq1\) is
+\[
+x^{(k)}=\frac{d^{\,k-1}}{dt^{\,k-1}}F(x,y,a).
+\]
+The right side uses derivatives of \(x,y,a\) through order \(k-1\). Successive substitution of the lower derivatives of \(x\) leaves \(x\) and the phasor and input derivatives through order \(k-1\). Thus the stator derivatives through order \(q\) use phasor derivatives through order \(q\), with higher machine derivatives supplied by the solved rates. The base block retains its rate residuals.
+
+Write \(V\) for the number of scalar unknowns and \(E\) for the number of scalar equations. The Jacobian \(J\) has \(V\) columns and \(E\) nominal rows. Full column rank means \(\operatorname{rank}J=V\). Its column defect is \(V-\operatorname{rank}J\).
+
+\section{The measurement weight at arbitrary depth}\label{sec:count}
+
+The measurement weight \(2g+u\) required for full column rank depends on the number of generators and the prolongation depth. The power balances account for the net contribution of the bus voltage blocks before measurements, leaving the machine and generator-current contributions in the deficit. At depth zero a single non-generator PMU removes three voltage unknowns and one circle equation, reducing the deficit by two. At a generator bus the additional current phasor makes the reduction four.
+
+\begin{theorem}\label{thm:count}
+For joint prolongation of the model in Section~\ref{sec:model} at any integer depth \(q\geq0\),
+\[
+ V-E=7N_g-2(q+1)(2g+u).
+\]
+Full column rank requires
+\[
+ 2(q+1)(2g+u)\geq 7N_g,
+ \qquad
+ 2g+u\geq \left\lceil\frac{7N_g}{2(q+1)}\right\rceil.
+\]
+\end{theorem}
+
+\begin{proof}
+The \(N_b-g-u\) unmeasured voltage phasors and \(N_g-g\) unmeasured generator-current phasors give a total of \(B=N_b+N_g-2g-u\) phasors. Each contributes three unknowns and one circle equation at orders zero through \(q\). The base machine block contributes \(17N_g\) unknowns and \(12N_g\) equations. The positive-order stator derivatives give \(2qN_g\) equations, and the power balances give \(2(q+1)N_b\) equations. Hence
+\[
+\begin{aligned}
+ V&=17N_g+3(q+1)B,\\
+ E&=12N_g+2qN_g+2(q+1)N_b+(q+1)B.
+\end{aligned}
+\]
+Subtracting gives
+\[
+ V-E=(5-2q)N_g+2(q+1)(B-N_b)
+     =7N_g-2(q+1)(2g+u).
+\]
+Since \(\operatorname{rank}J\leq E\), full column rank requires \(V-E\leq0\). The ceiling form follows from \(q+1>0\) and the integrality of \(2g+u\).
+\end{proof}
+
+The dimension identity and necessary weight inequality are checked by the Lean~4 kernel in \nolinkurl{Ieee39DaeStructural.lean}. Appendix~\ref{sec:lean} identifies the declarations.
+
+\section{Four PMUs leave at least six excess unknowns}\label{sec:exclusion}
+
+The Case~3 network has \(39\) buses, ten generators at buses \(30,\ldots,39\), and \(46\) lines and transformers \cite{KN,KNcode,case39}. At depth three the counting inequality requires \(2g+u\geq9\), so a placement of weight at most eight fails regardless of the network coefficients. The placement \(\{30,31,32,33\}\) reaches weight eight, the largest possible with four PMUs. Eight PMUs confined to non-generator buses reach the same weight.
+
+\begin{theorem}\label{thm:ieee}
+At depth three in the IEEE 39-bus model, the joint system has \(V-E\geq6\) for every placement of at most four PMUs and for every placement of at most eight PMUs confined to non-generator buses. The joint Jacobian for each of these placements has positive column defect.
+\end{theorem}
+
+\begin{proof}
+If \(g+u\leq4\), then \(2g+u\leq2(g+u)\leq8\). If \(g=0\) and \(u\leq8\), the weight is again at most eight. Theorem~\ref{thm:count} gives \(V-E\geq70-8\cdot8=6\). The column defect is at least \(V-E\).
+\end{proof}
+
+The dimension exclusions in Theorem~\ref{thm:ieee} are checked by the Lean~4 kernel. The bound for at most four PMUs covers \(\sum_{k=0}^{4}\binom{39}{k}=92{,}171\) subsets, including the empty set.
+
+\section{Rank after omitting generator bus 39}\label{sec:drop}
+
+The ten-generator stator-only calculation gives ranks \(207,227,247\) at depths zero through two. Its depth-three rank of \(257\) reproduces the value stated in Kandivalasa and Netto's Case~3 \cite[\S V, Case~3]{KN}.
+
+With bus \(39\) omitted and higher voltage derivatives held fixed, the stator-only defects are \(50,32,14,5\) at the two finite-field specializations. At depth three, making the higher voltage derivatives at bus \(39\) unknown adds nine columns for that bus. Joint prolongation includes all unmeasured higher voltage derivatives and their balance and circle equations. Its defects with the same nine PMUs are \(50,30,10,0\).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Depth-three ranks with all ten generator buses measured and with bus \(39\) omitted. Each rank is attained at the specialization in both prime fields.}
+\label{tab:drop}
+\begin{tabular}{@{}llrrrr@{}}
+\hline
+Measured buses & Prolongation & Rows & Columns & Rank & Defect\\
+\hline
+\(30,\ldots,39\) & Stator only & \(287\) & \(257\) & \(257\) & \(0\)\\
+\(30,\ldots,38\) & Stator only & \(292\) & \(272\) & \(267\) & \(5\)\\
+\(30,\ldots,38\) & Joint       & \(616\) & \(542\) & \(542\) & \(0\)\\
+\hline
+\end{tabular}
+\end{table}
+
+A full-size minor of the nine-bus joint matrix also gives full column rank at the corresponding rational specialization. For the stator-only matrix with bus \(39\) omitted, the modular rank gives a characteristic-zero lower bound of \(267\) at the sampled assignment. Appendix~\ref{sec:implementation} gives the reduction argument.
+
+\section{Full-rank placements with five or nine PMUs}\label{sec:witnesses}
+
+The rank results concern the Jacobian family obtained with the branch admittance matrix that \nolinkurl{verify_ieee39_dae_v1.py} assembles and rationalizes using MATPOWER's \nolinkurl{case39.m} \cite{case39}. The specializations allow positive-order mechanical-torque derivatives and independently assigned phasor derivatives. For example, the placement \(\{30,31,32,33,35\}\) gives \(648\) rows and \(638\) columns at depth three. A pivot in each of the \(638\) columns establishes full column rank at the specialization.
+
+\begin{proposition}\label{prop:witness}
+At depth three, each of the \(72\) five-generator placements listed in Appendix~\ref{sec:placements} has joint Jacobian rank \(638\) in \(638\) columns at the specialization in each of the two prime fields used by \nolinkurl{verify_ieee39_dae_v1.py}. The non-generator placement
+\[
+ S=\{12,13,19,20,22,24,27,28,29\}
+\]
+has rank \(650\) in \(650\) columns in both fields. Each of its nine single-bus deletions has positive column defect in both fields.
+\end{proposition}
+
+\begin{proof}
+For each placement, \nolinkurl{verify_ieee39_dae_v1.py} selects the unknown columns and residual blocks, then applies sparse Gaussian elimination over each field. It checks \(648\) rows, \(638\) columns, and rank \(638\) for each listed five-generator placement. For the nine-bus non-generator placement it checks \(652\) rows, \(650\) columns, and rank \(650\). It checks positive column defect for each single-bus deletion. Theorem~\ref{thm:ieee} also excludes full rank for each deletion by dimension.
+\end{proof}
+
+Theorem~\ref{thm:ieee} and Proposition~\ref{prop:witness} give depth-three minima of five PMUs with unrestricted placement and nine with placement confined to non-generator buses for the implemented matrices at these specializations. In this implemented family, five units compare with the ten measured buses in Kandivalasa and Netto's Case~3 \cite[\S V, Case~3]{KN}. Attainment on admissible constant-input trajectories remains open (Appendix~\ref{sec:limits}). The non-generator witness reaches the necessary weight exactly.
+
+The nominal matrices reduce to the checked matrices at both primes after padding any omitted zero rows. A full-size minor that is nonzero in either field is nonzero at the corresponding rational specialization. Each full-rank witness therefore gives a nonempty algebraically open set of full column rank in the implemented parameter and derivative space.
+
+At the specialization over the field of order \(2{,}147{,}483{,}647\), the generator-only sweep gives full column rank for the \(72\) listed placements among the \(252\) five-generator sets and for none of the \(210\) four-generator sets. With no measurements the joint matrix has rank \(688\) in \(758\) columns at both specializations. The four-generator placement \(\{30,31,32,33\}\) has column defect \(10\) in each field, four more than its nominal excess of unknowns.
+
+\section{Mixed placements and exceptional operating points}\label{sec:open}
+
+A five-unit placement has weight \(2g+u=5+g\). The counting bound leaves only four generator buses and one non-generator bus among mixed placements of this size. There are \(\binom{10}{4}\cdot29=6{,}090\) such placements. Their classification, and that of larger mixed placements, remains open here. Equal-weight placements have the same dimension deficit. Their Jacobian entries retain the network and machine information that can distinguish their ranks.
+
+For a placement admitting full column rank, rank loss occurs on the common zero set of its full-size column minors. The witnesses give nonempty algebraically open sets of full rank in the implemented family. The operating-point question concerns those minors restricted to coordinates satisfying the base and differentiated DAE equations with the prescribed constant inputs. Attainment of full column rank on that restricted set and the characterization of its rank-loss locus remain open here.
+
+\begin{thebibliography}{9}
+
+\bibitem{KN}
+A. Kandivalasa and M. Netto,
+\emph{Algebraic Observability for Power System Dynamic State Estimation},
+\href{https://arxiv.org/abs/2611.28305v1}{arXiv:2611.28305v1}, 2026.
+
+\bibitem{KNcode}
+A. Kandivalasa and M. Netto,
+\emph{Supplementary MATLAB code for Algebraic Observability for Power System Dynamic State Estimation},
+\href{https://github.com/akk2797/algebraicobservabilityforpsdse}{source repository},
+\nolinkurl{case3_ieee39_symbolic.m}.
+
+\bibitem{case39}
+R.~D. Zimmerman, C.~E. Murillo-S\'anchez and R.~J. Thomas, MATPOWER: steady-state operations, planning, and analysis tools for power systems research and education, \emph{IEEE Trans. Power Syst.} \textbf{26} (2011), 12--19, \href{https://doi.org/10.1109/TPWRS.2010.2051168}{doi:10.1109/TPWRS.2010.2051168}; New England 39-bus case data \nolinkurl{case39.m}.
+
+\bibitem{revisit}
+M. H. Kazma and A. F. Taha,
+\emph{Revisiting the Optimal PMU Placement Problem in Multimachine Power Networks},
+\emph{IEEE Trans. Control Syst. Technol.} \textbf{33} (2025), 493--511, \href{https://doi.org/10.1109/tcst.2024.3487029}{doi:10.1109/tcst.2024.3487029}.
+
+\bibitem{recursive}
+M. Katani\'c, J. Lygeros, and G. Hug,
+\emph{Recursive Dynamic State Estimation for Power Systems with an Incomplete Nonlinear DAE Model},
+\href{https://arxiv.org/abs/2305.10065v3}{arXiv:2305.10065v3}, 2025.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:record}
+
+\subsection{Lean dimension arithmetic}\label{sec:lean}
+
+Lean~4.35.0 checked \nolinkurl{Ieee39DaeStructural.lean} with \nolinkurl{Init} as its sole import and no dependency on \nolinkurl{sorryAx}. The kernel verified the arithmetic of the dimension functions. Sections~\ref{sec:model} and~\ref{sec:count} give the correspondence of those functions with the residual system. Sparse elimination established the finite-field ranks.
+
+The declarations \nolinkurl{universal_full_dae_gap_identity} and
+\nolinkurl{universal_necessary_pmu_weight} give the identity and weight inequality in Theorem~\ref{thm:count}. The declarations
+\nolinkurl{ieee39_size_le_4_impossible} and
+\nolinkurl{ieee39_nongen_le_8_impossible} give the six-unknown lower bound in Theorem~\ref{thm:ieee} for the two placement classes, respectively. The declaration \nolinkurl{ieee39_exact_dimensions_check} gives the dimensions in Table~\ref{tab:dimensions}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Nominal dimensions of the joint system at depth three.}
+\label{tab:dimensions}
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Placement & Unknowns & Equations & \(V-E\)\\
+\hline
+Empty                    & \(758\) & \(688\) & \(70\)\\
+Nine generator buses     & \(542\) & \(616\) & \(-74\)\\
+Five generator buses     & \(638\) & \(648\) & \(-10\)\\
+Nine non-generator buses & \(650\) & \(652\) & \(-2\)\\
+\hline
+\end{tabular}
+\end{table}
+
+Run the following command in the directory containing the Lean source.
+\begin{verbatim}
+lean Ieee39DaeStructural.lean && echo LEAN_OK
+\end{verbatim}
+A successful invocation ends with \nolinkurl{LEAN_OK}. To display the declaration types and axiom dependencies, append the following commands to a copy of the source.
+\begin{verbatim}
+#check @universal_full_dae_gap_identity
+#print axioms universal_full_dae_gap_identity
+#check @universal_necessary_pmu_weight
+#print axioms universal_necessary_pmu_weight
+#check @ieee39_size_le_4_impossible
+#print axioms ieee39_size_le_4_impossible
+#check @ieee39_nongen_le_8_impossible
+#print axioms ieee39_nongen_le_8_impossible
+#check @ieee39_exact_dimensions_check
+#print axioms ieee39_exact_dimensions_check
+\end{verbatim}
+
+\subsection{Admittance and rational specialization}\label{sec:implementation}
+
+The rank inputs were the \(46\) in-service branches in \nolinkurl{case39.m} and the placements in \nolinkurl{ieee39_dae_observability.json}. The routine \nolinkurl{parse_case39} read branch endpoints, series resistance and reactance, charging susceptance, tap ratio, and in-service status. It treated a zero tap entry as a unit ratio. For a branch with resistance \(r\), reactance \(x_{\mathrm{br}}\), charging susceptance \(b_{\mathrm{ch}}\), and tap ratio \(t\), it used the series admittance \(z=1/(r+\mathrm{i}x_{\mathrm{br}})\), where \(\mathrm{i}^2=-1\). It added \((z+\mathrm{i}b_{\mathrm{ch}}/2)/t^2\) to the sending diagonal, \(z+\mathrm{i}b_{\mathrm{ch}}/2\) to the receiving diagonal, and \(-z/t\) to each off-diagonal entry. Accumulation used floating-point arithmetic in input branch order.
+
+Let \(G_{bj}\) and \(B_{bj}\) be the rationalized real and imaginary admittance entries at row \(b\) and column \(j\), with both indices running from \(1\) to \(39\). A zero complex entry gave two zeros. For a component \(w\) of a nonzero entry the routine used
+\begin{verbatim}
+Fraction(str(round(w, 10))).limit_denominator(10**7)
+\end{verbatim}
+Both modular calculations used the matrix assembled and rationalized by this implementation. The rank inference below applies to that matrix. An entrywise comparison against an independently regenerated admittance matrix remains unverified.
+
+At bus \(b\), let \(v_b,s_b,c_b\) denote its voltage coordinates and let \(\mathcal N_b\) contain \(b\) and its in-service neighbors. Set \(C_{bj}=c_bc_j+s_bs_j\) and \(D_{bj}=s_bc_j-c_bs_j\). At a generator bus \(b=29+i\), with \(1\leq i\leq10\), let \(I_i,s_{\phi,i},c_{\phi,i}\) be the current coordinates and set
+\[
+\begin{aligned}
+P_{\mathrm{gen},b}&=v_b I_i(c_b c_{\phi,i}+s_b s_{\phi,i}),\\
+Q_{\mathrm{gen},b}&=v_b I_i(s_b c_{\phi,i}-c_b s_{\phi,i}).
+\end{aligned}
+\]
+At a non-generator bus both quantities are zero. Write \(P_{L,b},Q_{L,b}\) for the signed order-zero injection constants. The implemented balance residuals are
+\[
+\begin{aligned}
+R_{P,b}&=P_{\mathrm{gen},b}+P_{L,b}
+       -\sum_{j\in\mathcal N_b}v_bv_j(G_{bj}C_{bj}+B_{bj}D_{bj}),\\
+R_{Q,b}&=Q_{\mathrm{gen},b}+Q_{L,b}
+       -\sum_{j\in\mathcal N_b}v_bv_j(G_{bj}D_{bj}-B_{bj}C_{bj}).
+\end{aligned}
+\]
+The sums used increasing bus order. The calculation set the positive-order derivatives of \(P_{L,b}\), \(Q_{L,b}\), and \(V_{\mathrm{ref}}\) to zero. It sampled \(T_M\) and its derivatives through order three. These prescribed quantities carried zero Jacobian tangent at every order.
+
+Let \(d_n\) be draw number \(n\) of \nolinkurl{randint(5,50000)} from a fresh Python \nolinkurl{random.Random} instance with seed \(2{,}026{,}112{,}831\). For generator index \(i=1,\ldots,10\) and derivative order \(h=0,\ldots,3\), the torque entry was \(d_{4(i-1)+h+1}\). The order-zero voltage reference was \(d_{40+i}\). The parameter arrays were drawn in the order
+\[
+\begin{gathered}
+ T'_{do},\ T'_{qo},\ X_d,\ X_q,\ X'_d,\ X'_q,\ R_s,\ H,\ D,\\
+ T_E,\ T_F,\ T_A,\ K_E,\ S_E,\ K_F,\ K_A.
+\end{gathered}
+\]
+Entry \(i\) of array number \(\ell\), for \(1\leq\ell\leq16\), was \(d_{50+10(\ell-1)+i}\). The synchronous speed was \(d_{211}\). The active and reactive injection constants at bus \(b=1,\ldots,39\) were \(d_{211+b}\) and \(d_{250+b}\), respectively.
+
+For a zero-based column index \(j=0,\ldots,757\), the initial value was \(d_{290+j}\). Machine \(i\) occupied columns \(17(i-1)\) through \(17(i-1)+16\), in the order in Section~\ref{sec:model}. The voltage block of bus \(b\) began at \(170+12(b-1)\), and the current block of generator \(i\) began at \(638+12(i-1)\). Within a phasor block, order \(h\) occupied offsets \(3h,3h+1,3h+2\), in magnitude, sine, cosine order.
+
+The angle replacements used the following triples, numbered \(1\) through \(13\) in display order.
+\[
+\begin{gathered}
+(3,4,5),\ (5,12,13),\ (8,15,17),\ (7,24,25),\\
+(20,21,29),\ (9,40,41),\ (12,35,37),\ (11,60,61),\\
+(13,84,85),\ (16,63,65),\ (33,56,65),\
+(36,77,85),\ (39,80,89).
+\end{gathered}
+\]
+For pair number \(m\), triple \(1+((m-1)\bmod13)\) supplied the sine and cosine numerators and their common denominator, in that order. The rotor pair at offsets \(13,14\) of machine \(i\) used \(m=i\). The order-zero voltage pair at bus \(b\) used \(m=10+b\), and the order-zero current pair of generator \(i\) used \(m=49+i\). All other coordinates kept their initial draws. The order-zero pairs satisfied their circle equations.
+
+The routine \nolinkurl{eval_with_col} formed the base machine residuals, stator derivatives, power balances, and voltage and current circle derivatives. For each Jacobian column it assigned tangent one to that coordinate and zero elsewhere, then propagated the tangents by the sum and product rules. It used the binomial product rule for time derivatives through order three.
+
+For the differentiated stator residuals, the constant terms of the machine derivative arrays were the eight coordinates of \(x\) in Section~\ref{sec:model}. The routine evaluated each solved rate at successive derivative orders to obtain the next machine derivative. It used those arrays with the phasor and input arrays to form the derivatives of \(I_d,I_q,V_d,V_q\) and of \(p_8,p_9\). The order-one stator rows used the solved rates of \(E'_d,E'_q,s_\delta,c_\delta\) and the order-one voltage and current derivatives. The nine base-rate columns entered the base machine block and were zero in the positive-order stator rows.
+
+The routine \nolinkurl{subset_ranks} retained all machine columns, removed voltage columns at measured buses, and removed current columns at measured generator buses. In joint prolongation it retained unmeasured phasor columns through the chosen depth. In stator-only prolongation it retained the unmeasured voltage columns at order zero. At order zero it selected the machine and balance blocks and the unmeasured phasor circles. At positive orders it selected the stator and unmeasured current-circle rows. Joint prolongation added the balance and unmeasured voltage-circle rows at those orders.
+
+After column selection, the routine dropped zero rows from the machine, balance, and stator blocks. Inserting zeros at those row indices restores the nominal dimensions and preserves rank. The replay row counts refer to the matrices used in elimination.
+
+The primes were \(2{,}147{,}483{,}647\) and \(2{,}147{,}483{,}629\). The admittance rationalization, integer draws, and angle triples were common to both fields. Admittance denominators were at most \(10^7\) and angle denominators at most \(89\). The residuals and recursions inverted \(\omega_s,T'_{do},T'_{qo},T_E,T_F,T_A\), and \(2H\). The sampled parameters before doubling \(H\) were between \(5\) and \(50{,}000\), so every denominator was invertible at both primes.
+
+Addition, subtraction, multiplication, and inversion of these denominators commute with reduction. The product-rule coefficients are integers. The nominal row and column selections are determined by \(S\) and \(q\). The padded matrices over the two fields are therefore reductions of the corresponding rational matrices. A minor nonzero in either reduction is nonzero at the rational specialization. For each full-rank witness this makes the minor a nonzero function in the implemented rational family.
+
+\subsection{Rank replay and generator-only sweep}
+
+Keep the Python program, case data, and placement data in their distributed relative locations. Run either command below in the directory containing the Python program.
+\begin{verbatim}
+python3 -I verify_ieee39_dae_v1.py
+python3 -I verify_ieee39_dae_v1.py --full-sweep
+\end{verbatim}
+The default command uses both fields. Table~\ref{tab:depths} gives the asserted tuples in row, column, rank, defect order. The placements denoted by \(10\) and \(9\) measure buses \(30,\ldots,39\) and \(30,\ldots,38\), respectively.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Rank replay by placement, prolongation, and depth.}
+\label{tab:depths}
+\begin{tabular}{@{}clll@{}}
+\hline
+Depth & \(10\), stator only & \(9\), stator only & \(9\), joint\\
+\hline
+\(0\) & \((227,257,207,50)\) & \((229,263,213,50)\) & \((229,263,213,50)\)\\
+\(1\) & \((247,257,227,30)\) & \((250,266,234,32)\) & \((358,356,326,30)\)\\
+\(2\) & \((267,257,247,10)\) & \((271,269,255,14)\) & \((487,449,439,10)\)\\
+\(3\) & \((287,257,257,0)\)  & \((292,272,267,5)\)  & \((616,542,542,0)\)\\
+\hline
+\end{tabular}
+\end{table}
+
+At depth three the default command also asserts \((688,758,688,70)\) for the empty placement and defect \(10\) for \(\{30,31,32,33\}\). It asserts \((648,638,638,0)\) for every listed five-generator placement and \((652,650,650,0)\) for the nine-unit non-generator placement, with positive defect for every single-bus deletion. A successful run prints the following fields, wrapped here for display, followed by \texttt{dt}, the elapsed time in seconds.
+\begin{verbatim}
+c3=257/257 c3b_st=267/272(def=5)
+c3b_full=542/542(def=0) empty_def=70
+gen5_hits=72 nongen_min=9
+\end{verbatim}
+
+The sweep retains the default assertions and enumerates the \(210\) four-element and \(252\) five-element subsets of generator buses over the larger prime. It uses the same specialization and depth-three blocks for every placement. Its assertions require zero full-rank four-element placements and equality of the ordered list of full-rank five-element placements with Appendix~\ref{sec:placements}.
+
+\subsection{Archive files and checksums}
+
+The source and case inputs are \path{inputs/2611.28305v1.txt}, \path{inputs/case39.m}, and \path{inputs/case3_ieee39_symbolic.m}. The proof files are \path{proof_files/Ieee39DaeStructural.lean} and \path{proof_files/ieee39_dae_observability_proof.md}. The correspondence between the model and the verification procedures is recorded in \path{verification/mapping_ieee39_dae.md}. The rank replay uses \path{verification/verify_ieee39_dae_v1.py} and \path{witnesses/ieee39_dae_observability.json}.
+
+The archive's \nolinkurl{SHA256SUMS} lists the SHA-256 digests of these files. To compare the extracted files with the manifest, run the following command in the directory containing \nolinkurl{SHA256SUMS}.
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+\end{verbatim}
+A matching file yields an \texttt{OK} line. These files ship in the archive accompanying this record, with their SHA-256 digests in \nolinkurl{SHA256SUMS}. The interpreter version of the recorded run and its realized draws were not recorded. Python does not guarantee that \nolinkurl{randint} sequences are stable across versions, so a replay on another interpreter may use a different specialization. The replay asserts the tuples in Table~\ref{tab:depths} and the counts below, so such a run either reproduces them at its own specialization or stops with an assertion error. The record of the Lean run states that the axiom lists of the declarations are empty or contain only \nolinkurl{propext} and \nolinkurl{Quot.sound}; the per-declaration output of the commands in Appendix~\ref{sec:lean} is not archived. Rank replay computes pivots directly, and standalone minor and elimination certificates are outside the archive.
+
+\subsection{Computations without an independent check}\label{sec:limits}
+
+Attainment on admissible constant-input DAE coordinates remains unverified. The rank specialization sampled positive-order torque derivatives and assigned phasor derivatives independently of the differentiated circles. For order-zero sine and cosine \(s,c\), the order-one circle residual is \(2(s\dot s+c\dot c)\). All four factors were positive at the rational specialization, so this residual was nonzero there. An admissible witness requires the prescribed input derivatives, a regulator rate consistent with the chosen residual, and coordinates satisfying the base and differentiated equations.
+
+For the stator-only calculation with bus \(39\) omitted, a hand count from the row supports in Appendix~\ref{sec:implementation} bounds the rank by \(267\) in every field. Each of the nine measured generators has \(12\) base rows and \(6\) positive-order stator rows, and with its voltage and current measured these \(18\) rows involve only its \(17\) machine columns, contributing at most \(9\cdot17=153\) to the rank. The order-zero balances and order-zero circles involve only the order-zero coordinates of the \(30\) unmeasured voltages and of the bus-\(39\) current, at most \(30\cdot3+3=93\) columns. The remaining \(18\) machine rows of generator \(39\) and its \(3\) positive-order current circles contribute at most \(21\). The sum is \(153+93+21=267\), and the rows total \(162+78+31+18+3=292\). The modular rank \(267\) in Table~\ref{tab:drop} gives a matching lower bound at the rational specialization, so the rank in the implemented family is \(267\) there and at most \(267\) everywhere. Making the higher unmeasured voltage derivatives unknown changes entries only in the last block of \(21\) rows, so the upper bound persists, and the original columns keep the lower bound. The rank is then \(267\) with \(281\) columns and defect \(14\) when only the nine bus-\(39\) coordinates are freed, and with \(272+270=542\) columns and defect \(275\) when all \(270\) higher unmeasured voltage coordinates are freed. This count has not been independently checked. An exhaustive classification of generically full-rank five-generator placements in the implemented family would require a generic rank upper bound of \(637\) for each of the other \(180\) placements. For the joint system with four measured generator buses, the same support argument gives \(18\) machine rows on \(17\) columns for each measured generator, hence one row dependency in each of four disjoint row blocks. With \(656\) nominal rows and \(662\) columns the rank is at most \(652\) and the column defect at least \(10\) for every four-generator placement, in every field. The replay rank \(652\) at \(\{30,31,32,33\}\) in both fields attains this bound, and by the reduction argument also at the rational specialization, so \(10\) is the smallest column defect among the \(210\) four-generator sets at the specialization. This hand count has not been independently checked. A proposed full-rank mixed placement with four generator buses and one non-generator bus still needs an explicit bus set and a rank replay.
+
+\subsection{Sources on the placement question}\label{sec:sources}
+
+The comparison used Case~3 and the future-work discussion in the November 2026 version of Kandivalasa and Netto's preprint and the Case~3 MATLAB script \cite{KN,KNcode}. The numerical agreement is with the depth-three rank of \(257\) stated in the text. Comparison of the intermediate ranks \(207,227,247\) with Fig.~2(d) remains unchecked. An equation-by-equation comparison of the implemented residuals with those of Kandivalasa and Netto, including the regulator coefficient, also remains unchecked.
+
+The abstract of Kazma and Taha \cite{revisit} describes a placement formulation for a nonlinear multimachine DAE. The abstract of Katani\'c, Lygeros, and Hug \cite{recursive} describes a graph-theoretic placement condition that guarantees uniqueness of the estimator's solution. Which mixed placements Kazma and Taha evaluated and how the uniqueness criterion of Katani\'c, Lygeros, and Hug relates to full column rank of the prolonged Jacobian remain outside the scope of this comparison.
+
+\subsection{Five-generator placement list}\label{sec:placements}
+
+Each tuple gives the measured bus numbers for one placement in \nolinkurl{ieee39_dae_observability.json}.
+\begin{verbatim}
+(30,31,32,33,35) (30,31,32,33,36) (30,31,32,34,35)
+(30,31,32,34,36) (30,31,33,35,37) (30,31,33,35,38)
+(30,31,33,35,39) (30,31,33,36,37) (30,31,33,36,38)
+(30,31,33,36,39) (30,31,34,35,37) (30,31,34,35,38)
+(30,31,34,35,39) (30,31,34,36,37) (30,31,34,36,38)
+(30,31,34,36,39) (30,32,33,35,37) (30,32,33,35,38)
+(30,32,33,35,39) (30,32,33,36,37) (30,32,33,36,38)
+(30,32,33,36,39) (30,32,34,35,37) (30,32,34,35,38)
+(30,32,34,35,39) (30,32,34,36,37) (30,32,34,36,38)
+(30,32,34,36,39) (30,33,35,37,39) (30,33,35,38,39)
+(30,33,36,37,39) (30,33,36,38,39) (30,34,35,37,39)
+(30,34,35,38,39) (30,34,36,37,39) (30,34,36,38,39)
+(31,32,33,35,37) (31,32,33,35,38) (31,32,33,36,37)
+(31,32,33,36,38) (31,32,34,35,37) (31,32,34,35,38)
+(31,32,34,36,37) (31,32,34,36,38) (31,33,35,37,38)
+(31,33,35,37,39) (31,33,35,38,39) (31,33,36,37,38)
+(31,33,36,37,39) (31,33,36,38,39) (31,34,35,37,38)
+(31,34,35,37,39) (31,34,35,38,39) (31,34,36,37,38)
+(31,34,36,37,39) (31,34,36,38,39) (32,33,35,37,38)
+(32,33,35,37,39) (32,33,35,38,39) (32,33,36,37,38)
+(32,33,36,37,39) (32,33,36,38,39) (32,34,35,37,38)
+(32,34,35,37,39) (32,34,35,38,39) (32,34,36,37,38)
+(32,34,36,37,39) (32,34,36,38,39) (33,35,37,38,39)
+(33,36,37,38,39) (34,35,37,38,39) (34,36,37,38,39)
+\end{verbatim}
+
+\paragraph*{Acknowledgements.}
+We thank Akhila Kandivalasa and Marcos Netto for the algebraic observability test on the non-Kron model, whose Jacobian rank test this paper applies under joint prolongation; for Case~3 and its rank of \(257\), the value our stator-only calculation reproduces; for the MATLAB script of Case~3, against which we compared our model; and for naming measurement placement as the next design problem. We thank Ray D. Zimmerman, Carlos E. Murillo-S\'anchez and Robert J. Thomas for MATPOWER, whose \nolinkurl{case39.m} supplies the network data used here.
+
+\paragraph*{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

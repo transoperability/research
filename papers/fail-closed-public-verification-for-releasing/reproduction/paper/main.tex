@@ -1,0 +1,39 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\title{Fail-closed public verification for releasing RSA-PSS signatures}
+\author{Henry Chan Jung\\B2AGI \(\cdot\) TRANSOPERABILITY\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.0 \(\cdot\) 9 December 2026}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24970828}{\nolinkurl{doi:10.5281/zenodo.24970828}}\end{center}
+\begin{abstract}
+An isolated test of a verify-before-release wrapper for RSASSA-PSS with a temporary 2048-bit key. The result is scoped to SHA-256 and a 32-byte salt and shows fail-closed behavior when verification fails.
+\end{abstract}
+
+\section{Release rule}
+Fix one public key $K$ and the exact byte string $m$ to be signed. A release wrapper receives a signature candidate $s$ and returns $s$ only after a public RSASSA-PSS verification of $(K,m,s)$ succeeds; every error produces an empty result. Thus every released candidate passes the specified public verification predicate, provided the verifier, public-key binding and final output path execute correctly. This property follows by inspecting the sole return path that produces bytes. It does not require a model of the signature generator internals.
+
+\section{Replay}
+The reference script generates a fresh 2048-bit key in a private temporary directory, derives the public key, and checks three inputs using OpenSSL with SHA-256, MGF1-SHA-256 and a 32-byte salt. It next verifies each genuine candidate against an altered message and exercises the empty candidate and unavailable public-key paths. A missing verifier or a verifier error fails closed. The temporary directory and keys are discarded. The checker records only counts.
+
+\section{Scope}
+RFC 8017 gives the public verification predicate~\cite{primary}. The wrapper is a reference test and assumes uncompromised verification and a trusted output path. It does not certify resistance to shared hardware failures, verifier faults, implementation side channels, or incorrect application-level message binding.
+
+\section*{Reproduction}
+Unpack the attached archive. Run the following commands from its root:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verify.py
+\end{verbatim}
+Python 3.9 or later is required. OpenSSL 3.x must be on the executable search path.
+\paragraph*{Acknowledgements.} We thank Kathleen M. Moriarty, Burt Kaliski, Jakob Jonsson and Andreas Rusch, authors of RFC 8017, whose RSASSA-PSS verification operation (Section 8.1.2) is the public predicate this wrapper relies on.
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+\begin{thebibliography}{9}
+\bibitem{primary} Moriarty et al., PKCS \#1: RSA Cryptography Specifications Version 2.2, RFC 8017, Sec. 8.1. \href{https://www.rfc-editor.org/rfc/rfc8017.html#section-8.1}{Source}.
+\end{thebibliography}
+\end{document}

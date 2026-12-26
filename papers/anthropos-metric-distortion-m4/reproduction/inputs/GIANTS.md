@@ -1,0 +1,5 @@
+# Giants
+
+- Masoud Seddighin & Saeed Seddighin, *"Beating Metric Distortion 3 by Randomizing over Two Candidates"*, `arXiv:2611.39974v1 [cs.GT]` (29 Nov 2026). Used: Section 2 consistent metric distortion definition, Section 3.1 Theorem 3.2 / Lemma 3.3 (Weighted Veto uniform-2 lottery breaking 3 whenever plurality `r > 1/3`), and Section 10 Open Problem 1 / Cai et al. conjecture. Read in full text: yes (`ops/citations` / `METRIC_DISTORTION_UNIFORM2`).
+- Yang Cai, Ziyun Gao, Karthik Ramakrishnan, & Kangning Wang (EC'26), conjecture on whether a uniform lottery over at most `k = 2` candidates breaks metric distortion `3` (stated via `arXiv:2611.39974v1` Section 1 & Section 10; previously only proved for constant `k > 2` and non-uniform `k = 2` in `arXiv:2611.39974v1`). Read via `arXiv:2611.39974v1` full-text synthesis: yes.
+- `METRIC_DISTORTION_UNIFORM2` (`METRIC_DISTORTION_UNIFORM2`), establishing `C1` (`r > 1/3` Weighted Veto `< 3`) and `C2/C3` (`m = 3 <= 11/4`), leaving `m >= 4` (`C4`) open.

@@ -1,0 +1,435 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\urlstyle{tt}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Cyclic allocations for eight agents and covering bounds for binary goods}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 1 December 2026)}
+\hypersetup{
+  pdfauthor={Henry Chan Jung},
+  pdftitle={Cyclic allocations for eight agents and covering bounds for binary goods},
+  pdfkeywords={fair division, binary valuations, EF1, EQ1, covering designs, cyclic symmetry, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24978977}{\nolinkurl{doi:10.5281/zenodo.24978977}}\end{center}
+
+\begin{abstract}
+For the normalized binary-goods problem of Hosseini, Pathak, Xia and Zhang \cite[Open Problem~1]{hpxz}, all 629 eight-agent cyclic representatives with one or two eight-good orbits of nonconstant approval patterns admit complete allocations satisfying envy-freeness and equitability up to one good. Their Lemma~9 covering construction requires at least 62 agents at utility caps one through six, and at least 106 at cap two when there are at most 99 equal-sized groups and approval sets are unions of groups. The bounds follow from subset counts and pair-cover inequalities lifted by Sch\"onheim's recurrence. A Python program checks the allocations, rational weights and integer scans, and six single-orbit exclusions also have verified DRAT refutations. Theorems~3 and~4 of Hosseini et al.\ give the unrestricted interval from eight to 113 agents. The least counterexample population remains open.
+\end{abstract}
+
+\section{Introduction}
+
+Goods that cannot be split rarely allow a perfectly fair division, so fair division asks for guarantees that hold up to one good. Two such guarantees look at different things. Envy-freeness up to one good (EF1) compares shares through one agent's eyes: she may not prefer another agent's share once one good is taken out of it. Equitability up to one good (EQ1) compares the agents' own satisfaction: removing one good from the share of the more satisfied agent must bring her utility down to at most the other's. Hosseini, Pathak, Xia and Zhang asked when both can hold at once \cite{hpxz}. For normalized binary goods, where each agent approves the same number of goods and values each approved good at one, they found a sharp contrast. Their Theorem~3 gives a polynomial-time algorithm that finds a complete EF1 and EQ1 allocation whenever there are at most seven agents. Their Theorem~4 gives an instance with 113 agents and 341 goods, each agent approving 165, in which no complete allocation satisfies both.
+
+The 113-agent instance rests on a counting principle, their Lemma~9. If a few agent types have approval sets that cover every set of \(B+2\) goods and the population is the one the lemma prescribes, then EQ1 and EF1 together keep every share at no more than \(B+1\) goods, and when there are more than \((B+1)n\) goods the shares cannot hold them all. Theorem~4 applies the principle with \(B=2\). From eight to 112 agents nothing was settled, and Hosseini et al.\ ask for the smallest population at which a counterexample exists \cite[\S3.3.1, Open Problem~1]{hpxz}. Their Figure~1 \cite[Appendix~A.5]{hpxz} shows where eight agents first strain the algorithm: two residual goods are approved by the same two agents, only one share can take either good at the scattering step without breaking an envy bound, and a swap is needed to finish. The least counterexample population \(N_{\min}\) therefore satisfies \(8\le N_{\min}\le113\), and the question can be approached from both ends.
+
+This paper narrows where a counterexample can be, without moving either end of the interval. At eight agents, every instance built from one or two cyclic orbits of eight goods with nonconstant approval patterns has a complete EF1 and EQ1 allocation; up to symmetry there are 629 such instances, and the Figure~1 instance has one as well. At the other end, a counterexample produced by Lemma~9 needs at least 62 agents whenever the utility cap \(B\) is between one and six, and at least 106 agents at \(B=2\) when the goods fall into at most 99 equal-sized groups and every approval set is a union of groups.
+
+The population bounds are statements about covering designs. Let \(C(v,\ell,t)\) denote the minimum number of \(\ell\)-element blocks on a \(v\)-element set needed to contain every \(t\)-element subset, as in Gordon, Kuperberg, Patashnik and Spencer \cite{gkps}. For \(C(16,8,4)\), their subset count gives the lower bound 26 and their affine construction gives 30 blocks \cite[pp.~1--2 and Theorem~2]{gkps}. Sch\"onheim's recurrence gives the matching lower bound of 30 \cite[Theorem~I]{schonheim}. St\"ommer uses the recurrence for a lottery covering \cite{stommer}. Gippini Requeijo gives a related four-block inequality and uses incidence types and certified link decompositions \cite[Lemma~11 and \S\S3, 5]{gippini}. Krug uses symmetry reduction and certified satisfiability refutations to obtain \(C(12,6,4)=41\) \cite[\S\S3, 6]{krug}.
+
+In the sections of Hosseini et al.\ and Sch\"onheim cited here, we found neither the count of cyclic representatives with allocations nor the two population cutoffs for the Lemma~9 construction. The rational weights give a separate derivation of the small pair-cover inequalities. The 30-block witness reproduces the affine covering number, and the finite orthogonality calculation reproduces the covering calculation for Theorem~4 of Hosseini et al. Section~\ref{sec:alloc} gives the eight-agent allocations, Section~\ref{sec:cover} the covering bounds and six cyclic block orbits that cannot cover, and Section~\ref{sec:open} the populations that remain. Appendix~\ref{app:verification} gives the verification scope and replay commands.
+
+\section{Complete allocations for eight agents}\label{sec:alloc}
+
+An agent approves a good if she values it at one. Every other good has value zero. The additive valuation \(v_i(A)\) of agent \(i\) on a set of goods \(A\) counts her approved goods in \(A\). With \(n\) agents and \(m\) goods, an instance is normalized if each agent approves the same number \(k\) of goods. A complete allocation partitions the goods into sets \(A_i\) assigned to the agents. Write \(u_i=v_i(A_i)\).
+
+For binary goods, EF1 and EQ1 are equivalent, respectively, to the following inequalities for every ordered pair of agents \(i,j\) \cite[Eq.~(8) and Theorem~3]{hpxz}.
+\begin{equation}
+  v_i(A_j)\le u_i+1,\qquad u_j\le u_i+1.
+  \label{eq:fair}
+\end{equation}
+If a positive difference must be removed, \(A_j\) contains a good worth one under the relevant valuation. Removing this good lowers that value by one.
+
+\begin{example}[The 17-good instance in Figure~1]
+\label{ex:figure}
+Number the two distinguished agents \(0,1\) and the other six agents \(2,\ldots,7\). In Figure~1 of \cite[Appendix~A.5]{hpxz}, goods \(0,1\) are approved only by agent \(0\), and goods \(2,3\) only by agent \(1\). The residual goods \(4,5\) are approved by exactly agents \(0,1\). All eight agents approve goods \(6,7,16\). Agent \(0\) also approves goods \(8,\ldots,11\), and agent \(1\) also approves goods \(12,\ldots,15\). Each of agents \(2,\ldots,7\) approves goods \(6,\ldots,16\). Thus \(n=8\), \(m=17\) and \(k=11\).
+
+The allocation in the archive gives the following sets in agent order.
+\[
+\begin{aligned}
+ (A_0,A_1,A_2,A_3)
+   &=\bigl(\{1,12,15\},\{9,13\},\{4,14\},\{5,7\}\bigr),\\
+ (A_4,A_5,A_6,A_7)
+   &=\bigl(\{0,3,16\},\{6,10\},\{8\},\{2,11\}\bigr).
+\end{aligned}
+\]
+The utilities are \((1,1,1,1,1,2,1,1)\). Every agent values each share at most two, so both inequalities in \eqref{eq:fair} hold. The Python program also checks this explicit allocation.
+\end{example}
+
+Write \(\mathbb Z_8=\mathbb Z/8\mathbb Z\) and index the agents by \(\mathbb Z_8\). A copy of \(\mathbb Z_8\) labels the eight goods in each cyclic orbit. An approval pattern is a nonempty proper subset \(D\subset\mathbb Z_8\). Agent \(i\) approves good \(j\) in that orbit exactly when \(i-j\in D\). Each orbit contributes \(|D|\) approved goods to every agent. Rotating \(D\) changes the origin of the good labels in its orbit. The census identifies patterns under these rotations and allows the two orbits to be interchanged. A one-orbit representative is specified by one rotation class. A two-orbit representative is specified by an unordered pair of classes, with repetition allowed.
+
+For the pattern \(D=\{0\}\), assigning good \(i\) to agent \(i\) gives every agent one approved good and satisfies \eqref{eq:fair}. For the full census, an explicit allocation for each representative suffices, since feasibility is invariant under the relabelings used to form the representatives.
+
+\begin{proposition}
+\label{prop:census}
+Each of the 629 cyclic representatives admits a complete allocation satisfying EF1 and EQ1. There are 34 representatives with eight goods and 595 with 16 goods.
+\end{proposition}
+
+\begin{proof}
+The identity rotation has eight cycles on the labels, four rotations have one cycle, two have two cycles, and the half-turn has four cycles. A subset fixed by a rotation is a union of its cycles. Averaging the fixed-subset counts over the rotations and subtracting the empty and full patterns gives
+\[
+  \frac{2^8+4\cdot2+2\cdot2^2+2^4}{8}-2=34
+\]
+rotation classes. The number of unordered pairs with repetition is \(\binom{35}{2}=595\).
+
+The Python program reconstructs every valuation matrix from its archived orbit keys. It enumerates the rotated patterns and their unordered pairs, verifies that the archive contains an allocation for every key, and checks that each allocation partitions the goods and satisfies both inequalities in \eqref{eq:fair}. Appendix~\ref{app:verification} gives the input files and command.
+\end{proof}
+
+\section{Population bounds for the covering construction}\label{sec:cover}
+
+In Lemma~9 of Hosseini et al.\ \cite{hpxz}, \(s\) valuation types each approve \(k\) of the \(m\) goods, and the approval sets cover every set of \(B+2\) distinct goods for an integer utility cap \(B\ge1\). The population and capacity conditions are
+\begin{equation}
+  n=s+\left\lfloor\frac{k}{B}\right\rfloor,\qquad
+  m>(B+1)n .
+  \label{eq:capacity}
+\end{equation}
+There is one agent of each type, with the remaining agents all of one chosen type. At least one agent of that type receives utility at most \(B-1\), so EQ1 bounds every utility by \(B\). If a share contained \(B+2\) goods, an agent approving those goods would value that share at least two above her own utility. EF1 therefore limits every share to \(B+1\) goods. The capacity inequality precludes a complete allocation.
+
+In the 113-agent construction of \cite[Theorem~4]{hpxz}, \(B=2\) and each of the 31 nonzero vectors of \(\mathbb F_2^5\) labels a group of 11 goods, where \(\mathbb F_2\) is the field with two elements. Each valuation type is indexed by a nonzero vector and approves the groups orthogonal to it. Each type approves 15 groups and hence 165 goods. The Python program verifies that every one of the \(46{,}376=\binom{34}{4}\) four-label multisets has a common approving type. Using multisets includes the case of four goods whose group labels repeat. The capacity inequality is \(341>3\cdot113=339\).
+
+\subsection{Pair coverings with four or five blocks}
+
+In a pair covering, the block labels through one point must meet the block labels through every other point. Since the blocks have equal size, weights on their labels turn this intersection condition into a bound on the block size. With four block labels \(0,1,2,3\), for instance, putting weight \(2/5\) on \(0\) and \(1/5\) on each other label gives weight \(3/5\) to each of \(\{0,1\}\), \(\{0,2\}\) and \(\{0,3\}\).
+
+\begin{proposition}
+\label{prop:pairs}
+A pair covering on \(v\) points with four blocks of size \(\ell<v\) satisfies \(\ell/v\ge3/5\), the four-block bound considered in \cite[Lemma~11]{gippini}. A pair covering with five blocks of size \(\ell<v\) satisfies \(\ell/v\ge5/9\). In particular, \(C(9,5,2)=5\).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For \(h\) blocks, write \(I=\{0,\ldots,h-1\}\) for the label set and let \(D_x\subseteq I\) be the labels of the blocks containing point \(x\). Each \(D_x\) has at least two members, since a point in just one block forces that block to contain every point. The distinct \(D_x\) form a pairwise-intersecting family and extend to a maximal such family among subsets of \(I\) of size at least two.
+
+The enumeration in Appendix~\ref{app:verification} gives eight maximal families for \(h=4\) and 76 for \(h=5\). For each family, the rational inequalities give weights \(y_i\) satisfying \(\sum_{i\in I}y_i=1\) and \(\sum_{i\in D}y_i\ge a\) for every member \(D\), with \(a=3/5\) for \(h=4\) and \(a=5/9\) for \(h=5\). Summing over points and then over blocks gives
+\[
+  av\le\sum_x\sum_{i\in D_x}y_i
+     =\ell\sum_{i\in I}y_i=\ell.
+\]
+For \(v=9\) and \(\ell=5\), four blocks violate the ratio bound, and three or fewer supply fewer than the required 18 incidences. For a five-block covering, give the nine points the following incidence sets with the indicated multiplicities.
+\[
+\begin{array}{c|ccccc}
+ \text{Incidence set}
+   & \{3,4\} & \{2,4\} & \{0,1,4\} & \{1,2,3\} & \{0,2,3\}\\
+ \hline
+ \text{Multiplicity} & 1 & 1 & 3 & 2 & 2
+\end{array}
+\]
+Each block label occurs five times, and every pair of points has a label in common. The program verifies the five block sizes and every pair.
+\end{proof}
+
+\subsection{Volume and equal-sized groups}
+
+The volume bound counts how many subsets the valuation types can approve. With equal-sized groups and cap two, a pair-cover bound on the blocks through two groups lifts to a bound for the four-subset covering. For example, take 64 groups of five goods and let each type approve 33 groups. The pair reduction leaves 62 points and block size 31. Every point must have degree at least three, so the number \(h\) of pair-cover blocks satisfies \(31h\ge3\cdot62\). Sch\"onheim's lifts from six blocks give \(\lceil63\cdot6/32\rceil=12\) and \(\lceil64\cdot12/33\rceil=24\). With 24 types the population is \(24+\lfloor165/2\rfloor=106\), and capacity gives \(320>318\). A construction at these parameters still requires 24 blocks of size 33 covering every four-subset of the 64 groups.
+
+\begin{proposition}[Computational]
+\label{prop:barriers}
+A construction using \cite[Lemma~9]{hpxz} has \(n\ge62\) for \(1\le B\le6\). At \(B=2\), if the goods are partitioned into at most 99 equal-sized groups and each type approves a union of groups, then \(n\ge106\).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The subset count of Gordon et al.\ \cite[pp.~1--2]{gkps} gives
+\begin{equation}
+  s\binom{k}{B+2}\ge\binom{m}{B+2}.
+  \label{eq:volume}
+\end{equation}
+Taking \(m=(B+1)n+1\) makes \eqref{eq:volume} easiest to satisfy. For \(n\le61\) and \(1\le B\le6\), \eqref{eq:capacity} gives \(s\le61\) and \(k\le365\). In this range \(k<Bn+1\) and hence \(k<(B+1)n+1\). The integer scan excludes every case in the range. The tuple \(B=3\), \(s=10\), \(k=158\), \(m=249\), \(n=62\) passes \eqref{eq:capacity} and \eqref{eq:volume}.
+
+For cap two, let \(g\) be the number of groups, \(c\) the number of goods per group, and \(w\) the number of groups approved by each type. Then \(m=gc\) and \(k=wc\). Capacity implies \(w<g\). With fewer than four groups, four goods meeting every group would require a type approving all groups. With at least four groups, choosing one good from each of four groups shows that the approved groups form a four-subset covering. Conversely, the group labels of any four goods extend to a four-subset of the groups. In particular \(w\ge4\).
+
+Begin with a lower bound for \(C(g-2,w-2,2)\). In a pair covering on \(v\) points with \(h\) blocks of size \(\ell<v\), every point lies in at least two blocks, so \(h\ell\ge2v\). If a point lies in precisely two blocks, their union is the whole point set and their intersection has size \(2\ell-v\). There are therefore at most \(\binom h2\max(0,2\ell-v)\) points of degree two. Counting incidences gives
+\begin{equation}
+  h\ell\ge3v-\binom h2\max(0,2\ell-v).
+  \label{eq:degree}
+\end{equation}
+The scan combines both incidence inequalities with Proposition~\ref{prop:pairs} and applies Sch\"onheim's recurrence twice \cite[Theorem~I]{schonheim}.
+\begin{equation}
+  C(v,\ell,t)\ge
+  \left\lceil\frac{v}{\ell}C(v-1,\ell-1,t-1)\right\rceil .
+  \label{eq:schonheim}
+\end{equation}
+If \(L\) is the lifted bound, capacity requires
+\[
+  gc>3\bigl(L+\lfloor wc/2\rfloor\bigr),
+\]
+since \(s\ge L\). Capacity with \(s\ge1\) implies \(3w<2g\). With \(w\ge4\), it suffices to scan \(g\ge6\). At \(n\le105\), \(w\ge4\) and \(s\ge1\) also give \(c\le52\). The integer scan covers these ranges. The 64-group calculation above attains \(n=106\) in the necessary inequalities.
+\end{proof}
+
+\begin{example}[A 30-block cover on 16 points]
+Gordon et al.'s affine construction \cite[Theorem~2]{gkps} takes all affine hyperplanes of \(\mathbb F_2^4\). For nonzero \(a\in\mathbb F_2^4\) and \(b\in\mathbb F_2\), the hyperplane is
+\[
+  H_{a,b}=\{x\in\mathbb F_2^4:a\cdot x=b\},
+\]
+where \(a\cdot x\) is the dot product over \(\mathbb F_2\). These are 30 distinct blocks of size eight. Four points have at most three difference vectors from any one of them. Some nonzero \(a\) is orthogonal to all those differences, so the four points lie in a common \(H_{a,b}\). Starting with \(C(13,5,1)=3\), Sch\"onheim's recurrence \eqref{eq:schonheim} gives successive lower bounds \(7,15,30\) for \(C(14,6,2)\), \(C(15,7,3)\) and \(C(16,8,4)\). Thus \(C(16,8,4)=30\). The Python program checks the archived 30-block witness on all \(1{,}820\) four-subsets.
+\end{example}
+
+\subsection{Six excluded cyclic block orbits}
+
+A cyclic orbit construction takes all translates of one \(w\)-element block under a permutation that cycles \(q\) of the \(g\) groups and fixes the rest. Such an orbit has at most \(q\) distinct blocks. Table~\ref{tab:cyclic} gives six cap-two targets. Its population column uses \(q\) types and the indicated number \(c\) of goods per group. The first row gives \(n=16+\lfloor9\cdot19/2\rfloor=101\) and \(304>303\), yet coverage requires at least 22 blocks. Other parameter choices pass the group volume and capacity inequalities. For instance, \(g=q=24\), \(w=12\), \(c=14\) gives \(n=108\) and passes both.
+
+\begin{proposition}
+\label{prop:cyclic}
+For each row of Table~\ref{tab:cyclic}, every orbit generated by one \(w\)-element block leaves a four-subset uncovered.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\hline
+\(g\) & \(w\) & \(q\) & Fixed & \(c\) & \(n\) &
+\shortstack{Pair\\bound} & \shortstack{Four-cover\\bound} &
+\shortstack{Four-subset\\orbits} \\
+\hline
+16 &  9 & 16 & 0 & 19 & 101 & 6 & 22 & 116 \\
+19 & 10 & 19 & 0 & 17 & 104 & 7 & 27 & 204 \\
+21 & 11 & 21 & 0 & 15 & 103 & 7 & 27 & 285 \\
+23 & 12 & 23 & 0 & 14 & 107 & 7 & 27 & 385 \\
+25 & 13 & 24 & 1 & 13 & 108 & 7 & 27 & 531 \\
+26 & 13 & 25 & 1 & 12 & 103 & 7 & 30 & 598 \\
+\hline
+\end{tabular}
+\caption{Six cap-two targets. The pair and four-cover bounds are lower bounds on the respective numbers of blocks.}
+\label{tab:cyclic}
+\end{table}
+
+\begin{proof}
+For the pair covering on \(v=g-2\) points with block size \(\ell=w-2\), every row has \(2\ell\le v\). Equation~\eqref{eq:degree} gives \(h\ge\lceil3v/\ell\rceil\), the pair bound in Table~\ref{tab:cyclic}. Write \(r=\lceil3(g-2)/(w-2)\rceil\). Two applications of \eqref{eq:schonheim} give
+\[
+  C(g,w,4)\ge
+  \left\lceil\frac{g}{w}
+    \left\lceil\frac{g-1}{w-1}r\right\rceil
+  \right\rceil .
+\]
+In table order, the inner ceilings are \(12,14,14,14,14,15\), and the outer ceilings are \(22,27,27,27,27,30\). Each outer ceiling exceeds the corresponding orbit size bound \(q\).
+\end{proof}
+
+The six Boolean encodings of these orbit problems also have DRAT certificates verified by \texttt{drat-trim}. Appendix~\ref{app:cyclic} describes the encodings and gives the replay.
+
+\section{The unresolved populations}\label{sec:open}
+
+The cyclic census leaves the unrestricted eight-agent case open. In the cap-two construction with at most 99 equal-sized groups, the lifted pair bounds leave populations 106 through 112 as candidates below the published example. At 106 agents, the 64-group parameters above give a concrete four-subset covering problem. Several block orbits, unequal group sizes and other caps, including \(B=1\) and \(B=3\), leave further cases within their applicable population ranges. For arbitrary normalized binary valuations, Open Problem~1 of \cite{hpxz} retains the interval \(8\le N_{\min}\le113\).
+
+\paragraph{Acknowledgements.}
+We thank Hadi Hosseini, Shraddha Pathak, Lirong Xia and Chengkai Zhang for the population question of their Open Problem~1, for the covering principle of their Lemma~9, which every bound in Section~\ref{sec:cover} measures, and for the 17-good instance of their Figure~1, which showed where eight agents become delicate. We also thank D.~M. Gordon, G. Kuperberg, O. Patashnik and J.~H. Spencer for the subset count and the affine covering on which the four-subset calculations rest.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{hpxz}
+H.~Hosseini, S.~Pathak, L.~Xia and C.~Zhang.
+\emph{Simultaneous Envy and Equitability Guarantees}.
+\href{https://arxiv.org/abs/2608.26410v2}{arXiv:2608.26410v2}, 2026.
+
+\bibitem{schonheim}
+J.~Sch\"onheim.
+On coverings.
+\emph{Pacific Journal of Mathematics} \textbf{14} (1964), 1405--1411.
+\href{https://doi.org/10.2140/pjm.1964.14.1405}{doi:10.2140/pjm.1964.14.1405}.
+
+\bibitem{gkps}
+D.~M.~Gordon, G.~Kuperberg, O.~Patashnik and J.~H.~Spencer.
+\emph{Asymptotically optimal covering designs}.
+\href{https://arxiv.org/abs/math/9511224v1}{arXiv:math/9511224v1}, 1995.
+
+\bibitem{stommer}
+R.~St\"ommer.
+\emph{Tackling the 6/49 Lottery and Debunking Common Myths with
+Probabilistic Methods and Combinatorial Designs}.
+\href{https://arxiv.org/abs/2603.24170}{arXiv:2603.24170}, 2026.
+
+\bibitem{gippini}
+A.~Gippini Requeijo.
+\emph{Links of minimum degree and exact covering numbers}.
+\href{https://arxiv.org/abs/2610.31696}{arXiv:2610.31696}, 2026.
+
+\bibitem{krug}
+C.~Krug.
+\emph{The Covering Number \(C(12,6,4)\) is \(41\)}.
+\href{https://arxiv.org/abs/2607.23766}{arXiv:2607.23766}, 2026.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+\subsection{Allocation and covering witnesses}
+
+The archive contains \nolinkurl{witnesses/witness_fig1.json},
+\nolinkurl{witnesses/witness_z8_all629.json} and
+\nolinkurl{witnesses/witness_ag42_cover30.json}.
+The Python standard-library program
+\nolinkurl{verification/verify_oikos_ef1_eq1.py} checked normalization, completeness and both inequalities in \eqref{eq:fair} for the 17-good witness and the 629 cyclic witnesses. It reconstructed the cyclic valuation matrices and compared the archived keys with the enumerated rotation classes and their unordered pairs. For \cite[Theorem~4]{hpxz}, it checked the orthogonality counts, all four-label multisets and the capacity arithmetic. For the 30-block witness, it checked block sizes and coverage of every four-subset of \(\{0,\ldots,15\}\).
+
+The generator \nolinkurl{verification/generate_oikos_artifacts.py} used up to 40 shuffled orders per cyclic representative with seed 123. Its CP-SAT fallback used four workers and a two-second time limit. The Figure~1 run used four workers and a five-second limit. The archive includes \nolinkurl{inputs/REPORT.md} and \nolinkurl{inputs/SHA256SUMS}. The files named in this appendix ship in the archive accompanying this record, and its top-level \nolinkurl{SHA256SUMS} gives their SHA-256 values. Hardware details and software version identifiers for CP-SAT, Kissat and \texttt{drat-trim} were not recorded. The verifier contains no \texttt{assert} statement; it raises an error on each failed check, so the \texttt{-O} flag does not disable any check.
+
+With \texttt{drat-trim} on the command path, run the following from the top-level archive directory. The Python program prints five numbered results ending in \texttt{PASS}.
+\begin{small}
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+python3 -I -B verification/verify_oikos_ef1_eq1.py
+\end{verbatim}
+\end{small}
+
+\subsection{Rational weights and integer scans}
+
+The rational multipliers are in \nolinkurl{certificates/pair_cover_duals.json}. The listing below enumerates the maximal intersecting families and tests the inequalities against permutations of integer weight vectors. Each vector represents rational weights obtained by division by its sum. The listing uses cross multiplication and evaluates both population bounds. Save it as \nolinkurl{bounds.py} and run \verb|python3 -I -B bounds.py|. With Python 3.14.3 the output was \verb|62 106|.
+
+\begin{small}
+\begin{verbatim}
+from itertools import permutations
+from math import comb
+
+def maximal_cliques(r, p, x, adj):
+    if not (p or x):
+        yield r
+        return
+    pivot = next(iter(p | x))
+    for v in sorted(p - adj[pivot]):
+        yield from maximal_cliques(
+            r | {v}, p & adj[v], x & adj[v], adj
+        )
+        p.remove(v)
+        x.add(v)
+
+weight_shapes = {
+    4: (3, 5, 8, [(0, 1, 1, 1), (1, 1, 1, 2)]),
+    5: (5, 9, 76, [
+        (0, 0, 1, 1, 1), (0, 1, 1, 1, 2), (1, 1, 1, 1, 1),
+        (1, 1, 1, 1, 3), (1, 1, 1, 2, 2), (1, 1, 2, 2, 3),
+    ]),
+}
+
+def supports(family, weights, a, b):
+    target = a * sum(weights)
+    return all(
+        b * sum(y for i, y in enumerate(weights) if u & (1 << i))
+        >= target
+        for u in family
+    )
+
+for h, (a, b, count, shapes) in weight_shapes.items():
+    vertices = {u for u in range(1, 1 << h) if u & (u - 1)}
+    adj = {
+        u: {v for v in vertices if v != u and u & v}
+        for u in vertices
+    }
+    cliques = list(maximal_cliques(
+        set(), vertices.copy(), set(), adj
+    ))
+    weights = {p for shape in shapes for p in permutations(shape)}
+    if len(cliques) != count:
+        raise ValueError((h, len(cliques)))
+    for family in cliques:
+        if not any(supports(family, y, a, b) for y in weights):
+            raise ValueError((h, family))
+
+def pair_bound(v, k):
+    for h in range(3, 30):
+        if h * k < 2 * v or (h == 4 and 5 * k < 3 * v):
+            continue
+        if h == 5 and 9 * k < 5 * v:
+            continue
+        if h * k >= 3 * v - comb(h, 2) * max(0, 2 * k - v):
+            return h
+    return 30
+
+volume = 999
+for B in range(1, 7):
+    t = B + 2
+    for s in range(1, 150):
+        for k in range(t, 401):
+            n = s + k // B
+            if n >= volume:
+                break
+            m = (B + 1) * n + 1
+            if k < m and s * comb(k, t) >= comb(m, t):
+                volume = n
+                break
+
+uniform = 999
+for g in range(6, 100):
+    for w in range(4, g):
+        if 3 * w >= 2 * g:
+            continue
+        bound = pair_bound(g - 2, w - 2)
+        for i in (1, 0):
+            bound = (bound * (g - i) + w - i - 1) // (w - i)
+        for c in range(1, 300):
+            n = bound + (w * c) // 2
+            if g * c > 3 * n:
+                uniform = min(uniform, n)
+                break
+
+if (volume, uniform) != (62, 106):
+    raise ValueError((volume, uniform))
+print(volume, uniform)
+\end{verbatim}
+\end{small}
+
+The volume scan used caps one through six, at most 149 valuation types and approval sizes through 400. For each cap and type count it stopped once the population reached the current minimum or a tuple passed the volume inequality. The limits include every parameter needed to exclude \(n\le61\). The cap-two scan used \(6\le g\le99\), \(4\le w<g\) with \(3w<2g\), and \(1\le c\le299\). For each \((g,w)\), the population computed from the lifted lower bound is nondecreasing in \(c\). The scan stopped when the capacity inequality held or the group-size limit was reached. These ranges include every parameter needed to exclude \(n\le105\) under the equal-group hypotheses. Both scans evaluate necessary inequalities for the construction.
+
+\subsection{Cyclic refutations}
+\label{app:cyclic}
+
+The following table names the six formula and certificate pairs. The archive also contains \nolinkurl{certificates/drat_certs_summary.json}, which records their formula sizes and verification outputs.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\nolinkurl{certificates/cyclic_g16_w9_s16.cnf}\\
+\nolinkurl{certificates/cyclic_g16_w9_s16.drat}\\
+\nolinkurl{certificates/cyclic_g19_w10_s19.cnf}\\
+\nolinkurl{certificates/cyclic_g19_w10_s19.drat}\\
+\nolinkurl{certificates/cyclic_g21_w11_s21.cnf}\\
+\nolinkurl{certificates/cyclic_g21_w11_s21.drat}\\
+\nolinkurl{certificates/cyclic_g23_w12_s23.cnf}\\
+\nolinkurl{certificates/cyclic_g23_w12_s23.drat}\\
+\nolinkurl{certificates/cyclic_g25_w13_s24.cnf}\\
+\nolinkurl{certificates/cyclic_g25_w13_s24.drat}\\
+\nolinkurl{certificates/cyclic_g26_w13_s25.cnf}\\
+\nolinkurl{certificates/cyclic_g26_w13_s25.drat}
+\end{tabular}
+\end{center}
+
+Kissat used a ten-second time limit per formula. The Python program allowed \texttt{drat-trim} 15 seconds per proof. Each archived unsatisfiability claim rests on a DRAT certificate verified by \texttt{drat-trim}. The following replay tests all six pairs and prints \texttt{s VERIFIED} for each.
+\begin{small}
+\begin{verbatim}
+for stem in cyclic_g16_w9_s16 cyclic_g19_w10_s19 \
+            cyclic_g21_w11_s21 cyclic_g23_w12_s23 \
+            cyclic_g25_w13_s24 cyclic_g26_w13_s25
+do
+    base="certificates/$stem"
+    test -s "$base.cnf" && test -s "$base.drat" || exit 1
+    output=$(drat-trim "$base.cnf" "$base.drat") || exit 1
+    printf '%s\n' "$output" | grep -Fx 's VERIFIED' || exit 1
+done
+\end{verbatim}
+\end{small}
+
+The generator enumerates representatives of the four-subset orbits and constructs a Boolean formula for each row. Each candidate block contains a moving point because its size exceeds the number of fixed points. A translate therefore contains the moving point labelled zero. The formula selects exactly \(w\) points including zero. For each four-subset orbit, a clause requires a choice of at least one translate of its representative. Each such choice implies selection of all four points of the translate. A covering block containing zero satisfies the formula by choosing a contained translate in each orbit. Conversely, a satisfying assignment selects a block whose orbit covers every four-subset. The encoder is in \nolinkurl{verification/generate_oikos_artifacts.py}. Replay verifies unsatisfiability of the distributed formulas. Byte-for-byte agreement with regenerated formulas was not verified. Proposition~\ref{prop:cyclic} follows directly from the incidence calculation.
+
+\subsection{Literature comparison}
+
+The comparison dated 30 November 2026 used the full-text passages of Hosseini et al.\ \cite[Theorems~3--4, Lemma~9, Open Problem~1 and Appendix~A.5]{hpxz} and Sch\"onheim \cite[Theorem~I]{schonheim}. The wider comparison included the works of Gordon et al., St\"ommer, Gippini Requeijo and Krug \cite{gkps,stommer,gippini,krug}. Full-text coverage of the wider comparison was incomplete. It did not establish priority for the census or the population cutoffs, locate a prior statement of the five-block threshold, or verify a published table entry for \(C(9,5,2)=5\).
+
+\subsection{Recorded predictions}
+
+The archive supplies the prediction record \nolinkurl{inputs/PRESEAL.md} and its digest in \nolinkurl{inputs/PRESEAL.sha256}. The SHA-256 value is
+\begin{center}
+\small\ttfamily
+c5bc365b15cb74eeaaf02ab01e6eef73192dd2bdf9e956554e2fa8f56ad78bd0
+\end{center}
+The archive does not include an independent timestamp for the digest, so the order of the record relative to the computations rests on the author's record and the predictions below are not offered as a prospective test. The predictions of feasibility for the 17-good instance, coverage and capacity for the 113-agent construction, and complete EF1 and EQ1 allocations for all 629 cyclic representatives were met. The prediction of a Lemma~9 construction below 113 agents was unmet. The finite exclusions comprise the two necessary-condition scans and the six single-orbit cases in Table~\ref{tab:cyclic}.
+
+\end{document}

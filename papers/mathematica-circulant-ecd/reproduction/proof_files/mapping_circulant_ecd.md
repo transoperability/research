@@ -1,0 +1,11 @@
+# Mapping — `MATHEMATICA_CIRCULANT_ECD`
+
+STATUS: COMPLETE
+
+## Formalized Components (`CirculantEcdBounds.lean`, `CirculantEcdGluing.lean`, & `CirculantEcdO4O5.lean`, `Init`-only)
+- **Decided Finite Certificates (`CirculantEcdBounds.lean`):** 4 extension strips (`b = 4, 5, 6, 7`), 22 odd bases (`2b+1 <= B <= 4b-1`), 4 torus tiles (`3x3, 3x2, 2x3, 2x2`), alternating-walk parity (`prop2_alternating_walk_even`), odd-order 2-ECD exclusion (`odd_four_reg_no_two_ecd`), arithmetic merging step bound (`16(r-1) < n => 16i < n`), and `edgeValidBaseClean`.
+- **O1 Closed (`splice_induction_balanced`, `splice_induction_no_extra_class2`):** Formalizes arbitrary-`k >= 0` 1D splicing on `C_{B + k*L}(1, b)`, proving vertex 4-color balance everywhere and confinement of class-2 edges to the base's internal `Q_4`.
+- **O2 Closed (`torus_assembly_balanced`, `torus_assembly_cls2_corner`):** Formalizes arbitrary `(a, b)` 2D torus block assembly on `C_{3+2a} x C_{3+2b}`, proving vertex balance everywhere and confinement of class-2 edges to the `3x3` corner `Q_4`.
+- **O3 Closed (`crt_left_inv`, `crt_right_inv`, `crt_step_morphisms`):** Formalizes the constructive Bezout CRT bijection `C_{d*e}(a, b) <-> C_d x C_e` for all coprime `d, e >= 3` with `d | a, e | b, gcd(a, e) = 1, gcd(b, d) = 1`.
+- **O4 Closed (`CirculantEcdO4O5.lean`: `lemma21_rotation_shift_exists`, `lemma21_step_card_bound`, `merged_class_preserves_balanced`):** Constructive pigeonhole proof of Diko et al. Lemma 21 (`arXiv:2611.41240v1`): whenever `U.length * S.length < n` (in particular `u_len <= 4*i`, `s_i <= 4`, and `16*(r-1) < n`), an explicit rotation shift `x < n` avoids `badShifts n U S`, making rotated supports disjoint and preserving Proposition 2 vertex-color balance under class merging (`1 + 2r` total classes).
+- **O5 Closed (`CirculantEcdO4O5.lean`: `nextEdge_iter_parity`, `prop2_orbit_length_even`, `prop2_simple_cycle_even_ge_4`, `prop2_index_shift_0_to_1`):** Formalizes Proposition 2 alternating-parity simple-cycle decomposition (`k >= 4` and `k % 2 = 0` for any alternating involution without 2-edge multi-edges) and the exact bijection between 0-based `checkVertexCols` colors `{2*ci, 2*ci+1}` and Diko et al. 1-based `{2*(ci+1)-1, 2*(ci+1)}`. Concrete graph adjacency & cycle walks are additionally cross-checked on `132` circulants and `64` tori in `verify_circulant_ecd.py`.

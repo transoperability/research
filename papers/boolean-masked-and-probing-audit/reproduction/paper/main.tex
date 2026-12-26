@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+\title{Exact Probing Checks for Two Boolean Masked AND Circuits}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 9 December 2026 (first published 6 December 2026)}
+\hypersetup{pdfkeywords={Boolean masking, probing model, circuit verification, noninterference, B2AGI, Transoperability}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24987682}{\nolinkurl{doi:10.5281/zenodo.24987682}}\end{center}
+\begin{abstract}
+Two Boolean masked AND gadgets are checked by exhaustive algebraic simulation. The two-share gadget has 13 observed wires and all 32 assignments give the correct output. The three-share gadget has 30 wires, and all 512 assignments and 435 two-wire combinations pass the exact checks.
+\end{abstract}
+\section{Introduction}
+A chip that holds a key leaks: its power draw and timing depend on the
+values on its wires. Ishai, Sahai and Wagner turned this threat into a
+clean model \cite{isw}. A $t$-limited adversary may observe at most $t$
+wires of a circuit, and the circuit is private if what those wires carry
+is independent of the secrets. Their defence splits every bit into random
+shares whose XOR is the bit, and replaces each AND gate by a gadget that
+multiplies shares and re-randomizes the cross products with fresh random
+bits. Their Theorem~1 turns any circuit of size $n$ into a perfectly
+$t$-private one of size $O(nt^2)$ \cite[Sec.~4]{isw}; the proof uses $2t+1$
+shares and notes a variant with $t+1$. An implementation must follow the
+gadget exactly, and one detail is easy to get wrong: the order in which a
+random bit and two cross products are added together.
+
+This note checks the two smallest gadgets with $t+1$ shares, for $t=1$
+and $t=2$, wire by wire. With two shares,
+each of the 13 wires has the same distribution for all four input bit
+pairs, over all 32 sharing and mask assignments. With three shares, the
+same holds for each of the 435 pairs of wires among 30, over all 512
+assignments. The checks are exhaustive for these two circuits and are not
+a new security proof. Section~\ref{sec:model} fixes the gadget and the
+observation model, and Section~\ref{sec:controls} lists the negative
+controls, including the wrong evaluation order, and the scope.
+
+\section{Circuit and observation model}\label{sec:model}
+We study two Boolean AND gadgets in the probing model of
+Ishai, Sahai and Wagner~\cite{isw}. Each secret bit is the XOR
+of its shares. For the two input share vectors \(a,b\), the
+diagonal terms initialize \(c_i=a_i b_i\). For each pair
+\(i<j\), add a fresh mask \(r_{ij}\) to the first output
+and add \((r_{ij}\oplus a_i b_j)\oplus a_j b_i\) to the other, in this order: the mask is added before the second cross product. The other order, \(r_{ij}\oplus(a_i b_j\oplus a_j b_i)\), exposes the unmasked wire \(a_ib_j\oplus a_jb_i\), whose distribution depends on the secrets; the checker runs it as a negative control. XOR denotes addition throughout.
+
+\begin{proposition}
+With independent uniform sharing and masks, the modelled circuit
+computes the correct AND. The two-share circuit gives identical
+one-wire distributions across all input bit pairs. In the
+three-share circuit, every modelled two-wire distribution
+is identical across all input bit pairs.
+\end{proposition}
+\begin{proof}
+XOR all output shares. Every fresh mask occurs twice and cancels,
+and each product \(a_i b_j\) occurs exactly once. The result
+is \((\bigoplus_i a_i)(\bigoplus_j b_j)\). For probing,
+the replay enumerates every input sharing and mask assignment,
+grouped by the unshared input bits. For each fixed wire set it
+counts output patterns with multiplicity and compares the count
+vectors for the four bit pairs. For two shares the totals are
+32 assignments and 13 candidate single wires. For three shares
+they are 512 assignments and \(\binom{30}2=435\) candidate
+pairs. The count vectors agree in every case.
+\end{proof}
+
+\section{Controls and scope}\label{sec:controls}
+Perturbing the evaluation order and fixing masks are negative controls
+for the distribution test. The circuit includes intermediate wires
+as represented by the executable gadget. Lean verifies the small
+Boolean correctness identities and the pair count. The scope is
+a single modelled gate and excludes implementation effects such
+as glitches and transitions.
+\section*{Reproduction}
+Run from the extracted archive:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B -O verification/verify_isw_masking_probing.py
+lean -DwarningAsError=true verification/IswMaskingKernel.lean
+\end{verbatim}
+\paragraph*{Acknowledgements.}
+We thank Yuval Ishai, Amit Sahai and David Wagner for the $t$-limited
+probing model and the masked AND gadget of Section~4 of \cite{isw},
+whose evaluation order is the detail these checks test.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+\begin{thebibliography}{9}
+\bibitem{isw} Y.~Ishai, A.~Sahai and D.~Wagner, \emph{Private Circuits: Securing Hardware against Probing Attacks}, Advances in Cryptology -- CRYPTO 2003, Lecture Notes in Computer Science, pp.~463--481, Springer, 2003. \href{https://doi.org/10.1007/978-3-540-45146-4_27}{doi:10.1007/978-3-540-45146-4\_27}; \href{https://iacr.org/archive/crypto2003/27290462/27290462.pdf}{IACR archive copy}.
+\end{thebibliography}
+\end{document}

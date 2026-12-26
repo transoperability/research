@@ -1,26 +1,46 @@
 # Minimum abelian Cayley host degrees of two graphs and a bound for a cubic family
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.24730864](https://doi.org/10.5281/zenodo.24730864) · [Zenodo record](https://zenodo.org/records/24730864)
+[Version DOI: 10.5281/zenodo.24981080](https://doi.org/10.5281/zenodo.24981080) · [All versions: 10.5281/zenodo.24730863](https://doi.org/10.5281/zenodo.24730863) · [Zenodo record](https://zenodo.org/records/24981080) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** abelian Cayley graphs, induced embeddings, minimum host degree, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-′ The graphs B and H in Problem 1 of Fokam Souop and Bitjoka both have minimum abelian Cayley host degree seven. Degree-seven witnesses use groups of order 32 and 42, respectively, and Lean checks each pair of vertices of the induced copies.
+The graphs B' and H in Problem 1 of Fokam Souop and Bitjoka both have minimum abelian Cayley host degree seven. Degree-seven witnesses use groups of order 32 and 42, respectively, and Lean checks each pair of vertices of the induced copies. For degrees three through six, an integer row-lattice enumeration exhausts the possible generator types. The coverage proof applies to finite abelian groups of arbitrary order. Every graph in their cubic tree family also requires host degree at least seven, improving its degree-based order bound from 3n/2 to 11n/7.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-cayley-rho-ab.pdf](Jung_2026_mathematica-cayley-rho-ab.pdf) | 98,005 | `md5:010aab1f087333f99aca5e653efab80a` | [Zenodo](https://zenodo.org/records/24981080/files/Jung_2026_mathematica-cayley-rho-ab.pdf?download=1) |
+| mathematica-cayley-rho-ab-1.0.1.zip | 115,655 | `md5:09ae2180ea8af44e351b42c0ff8bdda6` | [Zenodo](https://zenodo.org/records/24981080/files/mathematica-cayley-rho-ab-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-cayley-rho-ab.pdf](https://zenodo.org/records/24730864/files/Jung_2026_mathematica-cayley-rho-ab.pdf?download=1) | 90933 | `ccddc81446bfdd8da622cbf65fc39052a463d2f7cb0de03e9260412494a6f69a` |
-| [mathematica-cayley-rho-ab-1.0.0.zip](https://zenodo.org/records/24730864/files/mathematica-cayley-rho-ab-1.0.0.zip?download=1) | 109024 | `edd898769f43752532ba96a6fea664737ad7fb0394b6a25b335d2edff74e45d7` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `inputs`, `paper`, `proof_files`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981080](https://doi.org/10.5281/zenodo.24981080) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24730864](https://doi.org/10.5281/zenodo.24730864) |
+
+## Cite
+
+```bibtex
+@misc{jung24730863,
+  author = {Jung, Henry Chan},
+  title = {Minimum abelian Cayley host degrees of two graphs and a bound for a cubic family},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981080}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

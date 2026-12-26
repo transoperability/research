@@ -1,26 +1,46 @@
 # Hockey-stick extrema and Rényi bounds with three fixed moments
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24885448](https://doi.org/10.5281/zenodo.24885448) · [Zenodo record](https://zenodo.org/records/24885448)
+[Version DOI: 10.5281/zenodo.24942148](https://doi.org/10.5281/zenodo.24942148) · [All versions: 10.5281/zenodo.24885445](https://doi.org/10.5281/zenodo.24885445) · [Zenodo record](https://zenodo.org/records/24942148) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** moment bounds, principal representations, hockey-stick divergence, Renyi divergence, cubic endpoint, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Principal representations give sharp bounds for expectations of functions with positive fourth derivative under moments fixed through degree three. On the interval [1/2, 3/2] with moments (1, 1, 17/16, 19/16) both hockeystick thresholds are computed exactly.
+Principal representations give sharp bounds for expectations of functions with positive fourth derivative under moments fixed through degree three. On the interval [1/2,3/2] with moments (1,1,17/16,19/16) both hockey-stick thresholds are computed exactly. At threshold 1 the extreme values are 1/8 and 1/16, each attained, with gap 1/16. At threshold 5/4 the lower extreme is 0 and the upper extreme is the algebraic number U(5/4)=-37/196+11/49r+32/49r^2=0.0324348056567…, where r=0.4349769685943… is the root in (0.434,0.435) of 128r^3-32r^2-8r-1. The minimal polynomial of the endpoint U(5/4) over the rationals is 6272x^3+2432x^2+192x-9. The maximizing law is supported on three points, so the duality gap is zero. The Rényi envelopes are strict for forward orders 4,5,6,8 and reverse orders 2,3,4,5,8. A sealed replay script and a second exact script for the algebraic endpoint are listed in the verification record.
+Version note. Packaging cleanup: internal working labels and file paths were removed from the replay archive and file names. The mathematical content, certificates and verification results are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_two-exact-cubic-moment-thresholds.pdf](Jung_2026_two-exact-cubic-moment-thresholds.pdf) | 107,100 | `md5:21ad66e074f34eae72324a40c6858ca9` | [Zenodo](https://zenodo.org/records/24942148/files/Jung_2026_two-exact-cubic-moment-thresholds.pdf?download=1) |
+| two-exact-cubic-moment-thresholds-1.0.0.zip | 123,405 | `md5:f1ca42a10c29a7798bf5ba18bf54f466` | [Zenodo](https://zenodo.org/records/24942148/files/two-exact-cubic-moment-thresholds-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_two-exact-cubic-moment-thresholds.pdf](https://zenodo.org/records/24885448/files/Jung_2026_two-exact-cubic-moment-thresholds.pdf?download=1) | 106480 | `3a5cf92145103d5fe02eac5344eec982a8ea3f6c87ded64df1c5d82826eb5afd` |
-| [two-exact-cubic-moment-thresholds-1.0.0.zip](https://zenodo.org/records/24885448/files/two-exact-cubic-moment-thresholds-1.0.0.zip?download=1) | 123359 | `65f8562c00e34cf2a3395a0b8317d02351ae48db84c89cf29698dd268fd84d93` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24942148](https://doi.org/10.5281/zenodo.24942148) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24885448](https://doi.org/10.5281/zenodo.24885448) |
+
+## Cite
+
+```bibtex
+@misc{jung24885445,
+  author = {Jung, Henry Chan},
+  title = {Hockey-stick extrema and Rényi bounds with three fixed moments},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24942148}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

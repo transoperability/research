@@ -1,0 +1,418 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\.\do\_\do\-}
+\Urlmuskip=0mu plus 1mu\relax
+
+\title{Integer affine certificates for embedded mass-action networks}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 4 December 2026)}
+\hypersetup{pdfkeywords={mass-action kinetics, complex balance, siphons, affine feasibility, B2AGI, Transoperability}}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24985199}{\nolinkurl{doi:10.5281/zenodo.24985199}}\end{center}
+
+\begin{abstract}
+For the embedded mass-action networks of Carsten Wiuf's Proposition~4.3 \cite{wiuf}, we prove two integer certificate implications and give a three-species, deficiency-zero network whose two embedded linkage classes on the siphon \(\{A,B\}\) both fail condition \((\diamond)\), while all three nonempty subsets pass an affine feasibility test. A three-species, deficiency-one network gives a convex transfer from two embedded classes to a third. The affine test holds on every network that satisfies the minimal-class hypothesis, and we prove that it suffices for the frozen dissipation estimate. The transfer closure reaches its terminal set after at most \(R(R+1)\) rational feasibility problems, where \(R\) is the number of active classes. The proofs use inner products with nonnegative directions. The Lean~4 kernel checks the two implications and the witness identities. An exact rational program passed 36 checks on the networks, including Wiuf's Examples~8.1--8.3, and its per-siphon record is tabulated. Wiuf's dissipation estimate assumes a nonzero nonnegative stoichiometric direction in every componentwise minimal embedded class. Whether Eq.~(18) can be weakened in Wiuf's argument when a compatibility class contains a continuum of boundary equilibria remains open.
+\end{abstract}
+
+\section{Introduction}
+
+At a complex-balanced equilibrium of a mass-action system, every complex receives exactly as much flux as it sends out. Horn and Jackson showed that such a system has exactly one positive equilibrium in each positive stoichiometric compatibility class, and they gave its entropy Lyapunov function \cite{hornjackson}. The Global Attractor Conjecture asks whether every positive trajectory converges to that equilibrium, or whether some trajectory can instead approach the boundary, where a set of species dies out. Anderson proved convergence for a single linkage class \cite{anderson}, Gopalkrishnan, Miller and Shiu proved it for complex-balanced strongly endotactic networks \cite{gms}, and Craciun's toric differential inclusion preprint claims it for general complex-balanced systems \cite{toric}.
+
+Carsten Wiuf proves the conjecture for networks with several linkage classes whose reachable siphons satisfy two structural conditions \cite[Theorem~7.2]{wiuf}. Near a boundary face he freezes the surviving species at a positive limit and projects the network onto the vanishing ones. His Eq.~(18) relates the stoichiometric space to the reactions active in the face and makes a boundary equilibrium with a given zero set unique. His condition \((\diamond)\) asks every componentwise minimal class of the embedded network to contain a nonzero nonnegative stoichiometric direction, and with it Proposition~4.3 gives the dissipation estimate from which his Chetaev argument excludes a boundary point as a limit \cite{wiuf}.
+
+Condition \((\diamond)\) can fail in small networks. In the network \(6B\rightleftarrows6A\), \(A+4B+2C\rightleftarrows4A+2B+C\), the siphon \(\{A,B\}\) carries two embedded classes, with complexes \((0,6),(6,0)\) and \((1,4),(4,2)\). Neither class contains a nonnegative direction, so \((\diamond)\) fails for both. Yet \(3(4,2)=(0,6)+2(6,0)\): a complex of one class lies in the convex hull of the other. We turn this into an affine feasibility condition \((F_{\mathrm{aff}})\), show that \((\diamond)\) implies it, and prove that under Wiuf's frozen-equilibrium assumptions it still gives the aggregate dissipation estimate of his Eq.~(11) (Section~\ref{sec:frozen}). The condition is decided by integer certificates, whose two implications Lean~4 checks, and its transfer closure needs at most \(R(R+1)\) rational feasibility problems for \(R\) active classes. We found none of these certificate constructions in Wiuf's Proposition~4.3 or his Examples~8.1--8.3, which supply three of the networks tested here \cite{wiuf}. Eq.~(18) is a separate matter: in Example~8.3 a whole segment of boundary equilibria shares one zero set, and whether Eq.~(18) can be weakened there remains open. Section~\ref{sec:affine} defines the affine test, Section~\ref{sec:certs} gives the certificates and the implication from \((\diamond)\), Section~\ref{sec:nets} the two example networks and a separating ray, Section~\ref{sec:frozen} the dissipation estimate, and Section~\ref{sec:boundary} the boundary segment; Appendix~\ref{sec:verification} records the replay and the scope of the comparison with other work.
+
+\section{Affine feasibility on a siphon}
+\label{sec:affine}
+
+A complex is the vector of species coefficients at an endpoint of a reaction. A linkage class is a connected component of the reaction graph with edge directions ignored. The stoichiometric space is the span of the product-minus-reactant vectors. The closed stoichiometric compatibility class of an initial concentration vector is its translate by the stoichiometric space intersected with the nonnegative orthant \cite{hornjackson,wiuf}.
+
+We use Wiuf's embedded networks for weakly reversible systems, in which every reaction belongs to a directed cycle \cite{wiuf}. A siphon is a nonempty set of species \(\Sigma\) such that every reaction producing a species in \(\Sigma\) has a reactant complex containing a species in \(\Sigma\). The siphon is realisable for a positive initial state if the corresponding closed compatibility class contains a point with zero set exactly \(\Sigma\). A linkage class is \(\Sigma\)-blind if none of its complexes contains a species in \(\Sigma\), and \(\Sigma\)-active if each of its complexes does. The active embedded network projects the active reactions onto the coordinates in \(\Sigma\) and identifies coincident projected complexes. Projected reactions with coincident endpoints are kept as loops, and projected reactions that become parallel are kept as separate edges, so the projected graph carries every active reaction of the original network.
+
+Let \(d=|\Sigma|\) and let \(J\) index the active embedded linkage classes. For \(\ell\in J\), let \(L_\ell\) be the set of complexes in the class and \(S_\ell\) the span of its reaction vectors. A complex of the active embedded network is componentwise minimal if no other complex of that network is weakly smaller in every coordinate and strictly smaller in one. A class is \(\Sigma\)-minimal if it contains a componentwise minimal complex of the active embedded network. Set
+\[
+\mathcal L_0
+  =\{\ell\in J:S_\ell\cap\mathbb R_{\ge0}^{d}\ne\{0\}\}.
+\]
+Wiuf's condition \((\diamond)\) requires every \(\Sigma\)-minimal class to have its index in \(\mathcal L_0\). Write \(S_0(\Sigma)\) for the stoichiometric directions vanishing on \(\Sigma\), expressed in the remaining coordinates, and \(S_{\mathrm{bl}}(\Sigma)\) for the blind reaction span in those coordinates. Wiuf's Eq.~(18) requires \(S_0(\Sigma)=S_{\mathrm{bl}}(\Sigma)\) \cite{wiuf}.
+
+Write \(\operatorname{aff}\) and \(\operatorname{conv}\) for affine and convex hulls, respectively, and \(\operatorname{lin}\) for the direction space of an affine set. For nonempty \(I\subseteq J\), let \(C_I=\bigcup_{\ell\in I}L_\ell\). For \(I=\varnothing\) we set \(C_I=\varnothing\), \(\operatorname{conv}(C_I)=\varnothing\) and \(\operatorname{aff}(C_I)=\varnothing\); a transfer closure with an empty index set is terminal. Condition \((F_{\mathrm{aff}})\) tests every nonempty \(I\subseteq J\setminus\mathcal L_0\). For a proper subset \(I\) of \(J\), the test is
+\begin{multline*}
+\operatorname{aff}(C_I)\\
+{}\cap\bigl(\operatorname{conv}(C_{J\setminus I})
+      +\mathbb R_{\ge0}^{d}\bigr)\ne\varnothing .
+\end{multline*}
+The case \(I=J\) occurs only when \(\mathcal L_0=\varnothing\). Its test is
+\[
+\operatorname{lin}\bigl(\operatorname{aff}(C_J)\bigr)
+  \cap\mathbb R_{>0}^{d}\ne\varnothing .
+\]
+
+The transfer closure starts at \(\mathcal L_0\). At each step it adds every remaining index whose class has affine hull meeting the convex hull of the complexes in the current classes plus the nonnegative orthant. The convex combination is taken over the complexes of the classes already present, and the correction term is drawn from the direction space of the class being added. Let \(\mathcal L_1\) denote the index set after one step and \(\mathcal L^*\) the terminal set.
+
+\section{Integer certificates exclude separating directions}
+\label{sec:certs}
+
+The two implications below exclude nonnegative integer directions with prescribed orthogonality and score inequalities. For a proper subset, a weighted average of strictly greater outside scores would still exceed the common score of the selected complexes. For instance, \(3(4,2)=(0,6)+2(6,0)\) rules out a direction that scores both \((0,6)\) and \((6,0)\) strictly above \((4,2)\). For the full set, a positive vector in the affine direction space has positive inner product with every nonzero nonnegative direction. The deficiency-zero example supplies the vector \((1,4)\).
+
+\begin{theorem}\label{thm:certificates}
+Let \(d\) be a positive integer. Take vectors \(a_0,u_1,\ldots,u_r,b_1,\ldots,b_m\) in \(\mathbb Z^d\), with \(u_i\) the direction vectors and \(b_j\) the outside points. Let \(\theta\in\mathbb Z_{\ge0}^d\) be orthogonal to each \(u_i\).
+\begin{enumerate}
+\item Suppose integers \(\lambda,c_i,\mu_j\) and a vector \(w\in\mathbb Z_{\ge0}^d\) satisfy
+\begin{align*}
+\lambda a_0+\sum_{i=1}^{r}c_i u_i
+  &=\sum_{j=1}^{m}\mu_j b_j+w,\\
+\mu_j&\ge0 \qquad (1\le j\le m),\\
+\sum_{j=1}^{m}\mu_j&=\lambda>0.
+\end{align*}
+Then \(b_j\cdot\theta>a_0\cdot\theta\) cannot hold for every \(j\).
+\item If an integer linear combination \(v\) of the \(u_i\) has strictly positive coordinates, then \(\theta=0\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Take the inner product of the certificate equality with \(\theta\). Orthogonality gives \(\lambda(a_0\cdot\theta)\) on the left. If every outside point has strictly greater score, the nonnegative weights with positive total give
+\[
+\sum_{j=1}^{m}\mu_j(b_j\cdot\theta)
+   >\lambda(a_0\cdot\theta).
+\]
+Since \(w\cdot\theta\ge0\), the right side of the certificate equality has a strictly greater inner product than the left. For the positive-vector certificate, orthogonality gives \(v\cdot\theta=0\). If \(\theta\ne0\), at least one coordinate of \(\theta\) is positive, so \(v\cdot\theta>0\).
+\end{proof}
+
+The Lean~4 kernel checks the two implications, in this order, in the file \nolinkurl{GacDissipationConeChecked.lean} as the declarations
+\begin{itemize}
+\item \nolinkurl{farkas_aff_obstruction_duality},
+\item \nolinkurl{stiemke_all_lin_obstruction}.
+\end{itemize}
+Each declaration takes the integer certificate as a hypothesis.
+
+\paragraph{The separating-direction test decides the affine condition.}
+Fix a nonempty proper subset \(I\subset J\) and a complex \(a\in C_I\). Write \(U\) for the direction space of \(\operatorname{aff}(C_I)\) and \(K=\operatorname{conv}(C_{J\setminus I})+\mathbb R_{\ge0}^d\). Let \(\pi\) be the orthogonal projection onto \(U^\perp\). The affine set \(a+U\) meets \(K\) exactly when the projected point \(\pi(a)\) lies in \(P=\operatorname{conv}\bigl(\pi C_{J\setminus I}\bigr)+\pi(\mathbb R_{\ge0}^d)\), because a point of \(K\) lies in \(a+U\) exactly when its projection coincides with \(\pi(a)\). The cone \(\pi(\mathbb R_{\ge0}^d)\) is the recession cone of \(P\), so \(P\) is closed and \(\pi(e_i)\) is a recession direction of \(P\) for each \(i\). When \(\pi(a)\notin P\), the point and the closed polyhedron separate strictly: a normal \(\eta\in U^\perp\) has \(\eta\cdot\pi(a)>\eta\cdot x\) for every \(x\in P\). Boundedness of \(\eta\) on \(P\) in the recession directions gives \(\eta\cdot\pi(e_i)\le0\), and \(\eta\perp U\) turns this into \(\eta_i\le0\). Hence \(\theta=-\eta\) is nonnegative and orthogonal to \(U\), and every outside complex \(b\) satisfies \(\theta\cdot b>\theta\cdot a\). The gaps are finitely many and strictly positive, so dividing \(\theta\) by the smallest gap makes each gap at least \(1\).
+
+Conversely, such a \(\theta\) excludes a common point \(x\in(a+U)\cap K\). Orthogonality gives \(\theta\cdot x=\theta\cdot a\), while \(x=c+z\) with \(c\in\operatorname{conv}(C_{J\setminus I})\), \(z\ge0\) and \(\theta\ge0\) gives \(\theta\cdot x\ge\theta\cdot a+1\). The rational feasibility problem described in Appendix~\ref{sec:feasibility} is therefore infeasible exactly when the affine test holds, so its infeasibility is a pass and not a skipped case. This argument is the converse of Theorem~\ref{thm:certificates} in the affine setting.
+
+\paragraph{The minimal-class hypothesis implies the affine test.}
+Suppose \(J\ne\varnothing\) and \((\diamond)\). Take a nonempty proper \(I\subseteq J\setminus\mathcal L_0\) and a complex \(a\in C_I\). Its class is not \(\Sigma\)-minimal, so \(a\) is not a componentwise minimal complex of the active network: some complex \(a'\le a\) with \(a'\ne a\) exists in that network. Repeating the step gives a strictly decreasing chain in the componentwise order, which terminates because the complex set is finite and the order is well founded. The terminal complex \(b\) satisfies \(b\le a\) and is componentwise minimal, so its class lies in \(\mathcal L_0\) and hence outside \(I\). Then \(a\in b+\mathbb R_{\ge0}^d\subseteq\operatorname{conv}(C_{J\setminus I})+\mathbb R_{\ge0}^d\) while \(a\in\operatorname{aff}(C_I)\), and the proper-subset test holds. The full-set test never arises, because componentwise minimal complexes exist whenever \(J\ne\varnothing\), so \(\mathcal L_0\ne\varnothing\). In this direction the affine condition is a consequence of the minimal-class hypothesis, which is what makes it a candidate weakening.
+
+\paragraph{Polynomial transfer closure.}
+Fix an embedding whose complexes and reaction vectors have rational coordinates, with \(R=|J|\) classes, and let \(L\) be the encoding length of its reaction list. Each pass of the closure tests at most \(R\) remaining indices, one rational feasibility problem per index, built from the complexes and direction vectors of the classes already present; the encoding length of each problem is polynomial in \(L\). A rational feasibility problem of encoding length polynomial in \(L\) is decided in time polynomial in \(L\). A successful pass adds at least one index, so at most \(R\) passes succeed and one further pass fails, after which the closure is terminal. The number of problems is at most \(R(R+1)\), and the closure runs in polynomial time. On the networks of this paper the embedding has at most three active classes, so each pass tests at most three indices.
+
+\section{Two reaction networks and a separating ray}
+\label{sec:nets}
+
+The deficiency of a network is its number of complexes minus its number of linkage classes and its stoichiometric dimension. The following two reversible networks are complex balanced at unit concentrations with unit rate constants. For a given direction, the score of a complex is its inner product with that direction. A necessary condition for strong endotacticity is that, whenever the direction is nonorthogonal to the stoichiometric space, some reaction from a maximizing source goes to a lower-scoring complex \cite{gms}.
+
+\begin{example}[Two linkage classes at deficiency zero]\label{ex:net2d}
+The network \(\mathrm{Net2D}\) has reactions
+\[
+6B\rightleftarrows 6A,\qquad
+A+4B+2C\rightleftarrows 4A+2B+C.
+\]
+It has four complexes, two linkage classes and stoichiometric dimension two, hence deficiency zero. It conserves the sum of the concentrations. In species order \(A,B,C\), the direction \((-1,-1,-10)\) assigns the maximum score \(-6\) to both complexes of \(6B\rightleftarrows 6A\). The other pair has lower scores, and its reaction vector has nonzero inner product with the direction. Thus \(\mathrm{Net2D}\) fails strong endotacticity.
+
+On \(\Sigma=\{A,B\}\), the embedded classes are
+\[
+L_0=\{(0,6),(6,0)\},\qquad
+L_1=\{(1,4),(4,2)\}.
+\]
+Both are \(\Sigma\)-minimal. The positive vectors \((1,1)\) and \((2,3)\) are orthogonal to the respective class directions \((6,-6)\) and \((3,-2)\). Thus \(\mathcal L_0=\varnothing\), and both classes fail the requirement in \((\diamond)\). For the singleton index sets \(\{0\}\) and \(\{1\}\), respectively, the certificates are
+\begin{align*}
+3(0,6)+2(6,-6)&=3(4,2),\\
+3(4,2)&=(0,6)+2(6,0).
+\end{align*}
+For the full set, \((1,-2)\) is the difference between \((1,4)\) and \((0,6)\), and the affine direction space contains the positive vector given by
+\[
+-(6,-6)+3(3,-2)-2(1,-2)=(1,4).
+\]
+The Lean~4 kernel checks the orthogonality witnesses and the three affine certificates. The affine tests here use only the embedded complexes and reaction directions. On this siphon the transfer closure stays empty because it has no class from which to start. The rational verifier also checks Eq.~(18) and \((F_{\mathrm{aff}})\) across the realisable siphons of \(\mathrm{Net2D}\).
+\end{example}
+
+\begin{example}[A convex transfer at deficiency one]\label{ex:net1}
+The network \(\mathrm{Net1}\) has reactions
+\begin{gather*}
+A+2B\rightleftarrows 2A+B,\\
+3A+C\rightleftarrows 4A,\qquad
+3B+C\rightleftarrows 4B.
+\end{gather*}
+It has six complexes, three linkage classes and stoichiometric dimension two, hence deficiency one. It conserves the sum of the concentrations. The direction \((-1,-1,-2)\) gives the two complexes in the maximizing pair score \(-3\), with lower scores at both other pairs. It has nonzero inner product with the reaction vector of \(3A+C\to4A\). Thus \(\mathrm{Net1}\) fails strong endotacticity.
+
+On \(\Sigma=\{A,B\}\), the class containing \((1,2)\) and \((2,1)\) is minimal. Its direction \((1,-1)\) is orthogonal to \((1,1)\), so its index lies outside \(\mathcal L_0\). The other two classes belong to \(\mathcal L_0\) through the direction witnesses \((1,0)\) and \((0,1)\), and the identity
+\[
+3(1,2)=(3,0)+2(0,3)
+\]
+places the remaining index in \(\mathcal L_1\setminus\mathcal L_0\). Hence \(\mathcal L^*\) contains all three indices. The Lean~4 kernel checks the orthogonality and transfer identity. The rational verifier checks the closure on \(\{A,B\}\), and Eq.~(18) and \((F_{\mathrm{aff}})\) across the realisable siphons of \(\mathrm{Net1}\).
+\end{example}
+
+\begin{example}[An interior separating direction]\label{ex:ray}
+Consider two embedded reversible pairs with complex sets
+\[
+\{(1,3),(3,1)\},\qquad \{(3,3),(4,3)\}.
+\]
+The direction \(\theta=(1,1)\) is orthogonal to \((2,-2)\) and scores both complexes of the latter pair at \(6\) and \(7\), above the common value \(4\) of the two complexes of the former pair. The Lean~4 kernel checks the positivity, orthogonality and both strict score inequalities. The rational verifier checks failure of \((F_{\mathrm{aff}})\) for the singleton indexing the tied class and bounds the normalized dissipation at one point on the ray.
+\end{example}
+
+\section{An affine condition for the frozen dissipation estimate}\label{sec:frozen}
+
+Assume that the active embedded network has at least one linkage
+class and that its frozen equilibrium \(c\) has strictly positive
+coordinates and positive equilibrium flux on every active reaction.
+Write \(M_a(z)=(z/c)^a\),
+\(A_\ell(z)=\max_{a\in L_\ell}M_a(z)\), and
+\(M(z)=\max_{\ell\in J}A_\ell(z)\).
+With \(\Phi(x,y)=x\log(x/y)-x+y\), let \(D(z)\) sum
+\(\Phi(M_a(z),M_b(z))\) over active reactions \(a\to b\),
+weighted by the corresponding frozen equilibrium flux.
+
+If \((F_{\mathrm{aff}})\) holds, there exist \(\delta>0\)
+and a neighborhood of zero such that
+\[
+  D(z)\ge\delta M(z)
+\]
+for every positive \(z\) there. This is the aggregate estimate
+in Wiuf's Eq.~(11) \cite{wiuf}.
+
+Suppose the estimate fails and take \(z_n\to0\) with
+\(D(z_n)/M(z_n)\to0\). Pass to a subsequence on which a fixed
+complex \(a_0\) attains the maximum and all normalized monomials
+\(M_a(z_n)/M(z_n)\) converge in \([0,1]\). On \((0,1]\),
+\(x\log x-x\) has second derivative \(1/x\ge1\), so
+\(\Phi(x,y)\ge (x-y)^2/2\). Homogeneity of \(\Phi\) and positivity
+of every frozen flux imply that the normalized limits agree at
+both ends of every active reaction. Thus each linkage class has
+one limiting value. Let \(I\) be the nonempty set of classes
+with positive limiting values.
+
+Write \(\theta_n=\log(c/z_n)\). For \(a\in C_I\),
+\((a-a_0)\cdot\theta_n=-\log(M_a(z_n)/M(z_n))\) stays bounded.
+For \(b\in C_{J\setminus I}\) this score gap tends to \(+\infty\).
+Let \(U=\operatorname{lin}(\operatorname{aff}(C_I))\).
+The orthogonal projection of \(\theta_n\) onto \(U\) is bounded,
+since \(U\) is spanned by the finitely many differences \(a-a_0\)
+and their inner products with \(\theta_n\) are bounded.
+Indeed select a basis from those differences and invert its fixed
+Gram matrix to bound the projection coefficients. Removing
+this bounded projection gives a direction \(\theta'_n\) exactly
+orthogonal to \(U\). Eventually its coordinates are strictly
+positive and all outside score gaps are strictly positive.
+
+If \(I\) met \(\mathcal L_0\), a nonzero nonnegative
+stoichiometric direction in that class would belong to \(U\)
+and would have positive inner product with \(\theta'_n\).
+Thus \(I\subseteq J\setminus\mathcal L_0\).
+For proper \(I\), an affine feasibility witness has the
+common score of \(C_I\), but its representation as an outside
+convex combination plus a nonnegative vector gives a
+strictly larger score. If \(I=J\), the full-set test gives a
+strictly positive vector in \(U\), which also contradicts
+orthogonality. This proves the estimate.
+
+\section{Boundary equilibria with the same zero set}
+\label{sec:boundary}
+
+In Wiuf's Example~8.3, the points \((0,b,T-b)\) with \(0<b<T\) form a segment of boundary equilibria, where \(T>0\) is the total concentration. Every source monomial contains the concentration of \(A\), which vanishes on the segment \cite{wiuf}. The verifier found affine feasibility on every realisable siphon of this example and a realisable siphon on which Eq.~(18) fails.
+
+Wiuf uses Eq.~(18) in Corollary~6.3 to obtain frozen complex balance and in Corollary~7.1 to isolate boundary equilibria with a prescribed zero set \cite{wiuf}. The affine certificates distinguish the linkage-class tests, while Example~8.3 locates a separate question about boundary equilibria. Whether Eq.~(18) can be weakened in Wiuf's argument for multi-linkage complex-balanced networks with positive-dimensional continua in a compatibility class remains open. Appendix~\ref{sec:verification} records what the convergence argument needs beyond Eq.~(11) and where Example~8.3 marks the boundary case that remains open.
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\subsection{Kernel scope and witness declarations}\label{sec:kernel}
+
+Lean~4.35.0 checked \nolinkurl{GacDissipationConeChecked.lean} with \texttt{Init}, warnings treated as errors and no admitted proofs. The printed axiom dependencies were confined to \nolinkurl{propext}, \nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}. Theorem~\ref{thm:certificates} uses the checked implications from supplied integer certificates. The converse real feasibility alternatives lie outside the kernel scope.
+
+Each declaration fixes its inputs and one predicate.
+\begin{itemize}
+\item \nolinkurl{farkas_aff_obstruction_duality} takes an integer certificate: a positive integer \(\lambda\), an anchor complex \(a_0\), the within-class directions \(S_I\), the outside complexes \(B\), coefficients \(c_S\), weights \(\mu\) and a slack \(w\), with \(\mu\ge0\), \(\sum_j\mu_j=\lambda\) and \(w\ge0\), together with the equality \(\lambda a_0+\sum_i c_{S,i}u_i=\sum_j\mu_jb_j+w\). Its conclusion is that no \(\theta\ge0\) orthogonal to \(S_I\) has \(b_j\cdot\theta>a_0\cdot\theta\) for all \(j\).
+\item \nolinkurl{stiemke_all_lin_obstruction} takes an integer combination \(v\) of the direction vectors of the full affine set with every coordinate positive. Its conclusion is that a nonnegative \(\theta\) orthogonal to those directions has no positive coordinate, hence vanishes.
+\item \nolinkurl{net2d_conservation_and_non_endotactic} takes the four \(\mathrm{Net2D}\) reaction vectors, the vector \((1,1,1)\) and \(w=(-1,-1,-10)\). Its conclusion is the pair of orthogonality equations for \((1,1,1)\), the non-orthogonality of \(w\) to \((3,-2,-1)\), the score \(-6\) at both complexes of \(6B\rightleftarrows6A\) and scores below \(-6\) at \((1,4,2)\) and \((4,2,1)\).
+\item \nolinkurl{net2d_fails_wiuf_diamond_both_classes} takes the pairs \((1,1)\) with \((6,-6)\) and \((2,3)\) with \((3,-2)\). Its conclusion is positivity and orthogonality of both pairs.
+\item \nolinkurl{net2d_F_aff_all_subsets} takes the three integer certificates displayed in Example~\ref{ex:net2d}. Its conclusion is the three vector identities and the positivity of \((1,4)\).
+\item \nolinkurl{net1_certified} takes the six \(\mathrm{Net1}\) reaction vectors, \((1,1,1)\), \(w=(-1,-1,-2)\), the pair \((1,1)\) with \((1,-1)\) and the transfer certificate \(3(1,2)=(3,0)+2(0,3)\). Its conclusion is the three conservation equations, the score pattern, the orthogonality witness and the transfer identity.
+\item \nolinkurl{prop43_sharpness_counter_ray} takes \(\theta=(1,1)\) with the direction \((2,-2)\). Its conclusion is positivity, orthogonality and the strict inequalities \(6>4\) and \(7>4\).
+\end{itemize}
+Five of the seven declarations carry an axiom query in the file. The permitted set recorded in the scope file is \nolinkurl{propext}, \nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}, and the replayed queries report dependencies inside it. The two declarations settled by kernel reduction carry no axiom query.
+
+\subsection{Exact feasibility on the specified networks}\label{sec:feasibility}
+
+The program passed 36 checks using standard-library \texttt{Fraction} arithmetic for row reduction, nullspaces, phase-I simplex feasibility and rational dissipation bounds. One assertion of the program against an expected outcome counts once, and the tally includes assertions whose expected outcome is a failure of a condition, such as the failure of \((\diamond)\) on \(\{A,B\}\) for \(\mathrm{Net2D}\). It enumerated nonempty species sets, tested the siphon property and tested for a stoichiometric direction with coordinates at least \(1\) on the selected species. The last test addresses realisability in some positive compatibility class. For Eq.~(18), the program compared the projection of the stoichiometric directions vanishing on the siphon with the blind reaction span. It obtained deficiency from the stoichiometric rank and tested complex balance at unit concentrations and rates by comparing the incoming and outgoing degrees at each complex.
+
+For each proper nonempty subset outside \(\mathcal L_0\), the program searched for a nonnegative direction orthogonal to the within-class directions and the differences between class representatives. It imposed a score gap of at least \(1\) to every outside complex. By the separating-direction argument of Section~3, infeasibility of this system is the affine test itself, so infeasibility counts as a pass. For the full set, the program searched for a vector in the affine direction space with every coordinate at least \(1\). For a transfer, it used nonnegative convex weights summing to \(1\), unrestricted coefficients on the class directions and a nonnegative slack.
+
+The program specified the reaction lists directly. The witness data recorded the certificates on \(\{A,B\}\) and the separating-ray input. The siphon routine of the program returns one record per realisable siphon, and the table below reproduces those records; a dash marks a column that the example does not require. ``Yes'' means the condition held on that siphon and ``No'' that it failed. The projection used for the siphons retains every active reaction, including loops and parallel edges. The last row group carries the three realisable siphons of Wiuf's Example~8.3: the open segment has zero set \(\{A\}\), the two other realisable zero sets \(\{A,B\}\) and \(\{A,C\}\) pass Eq.~(18), and all three pass the affine test.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+Network & Siphon \(\Sigma\) & \(\delta\) & Eq.~(18) & \((\diamond)\) & \((F_{\mathrm{aff}})\)\\
+\hline
+\(\mathrm{Net2D}\) & \(\{A,B\}\) & \(0\) & Yes & No  & Yes\\
+\(\mathrm{Net2D}\) & \(\{C\}\)    & \(0\) & Yes & Yes & Yes\\
+\(\mathrm{Net1}\)  & \(\{A\}\)    & \(1\) & Yes & Yes & Yes\\
+\(\mathrm{Net1}\)  & \(\{B\}\)    & \(1\) & Yes & Yes & Yes\\
+\(\mathrm{Net1}\)  & \(\{A,B\}\)  & \(1\) & Yes & No  & Yes\\
+Wiuf Example~8.1  & \(\{A\}\)   & \(1\) & Yes & Yes & Yes\\
+Wiuf Example~8.2  & \(\{A,C\}\) & \(0\) & Yes & Yes & Yes\\
+Wiuf Example~8.3  & \(\{A\}\)   & \(0\) & No  & Yes & Yes\\
+Wiuf Example~8.3  & \(\{A,B\}\) & \(0\) & Yes & Yes & Yes\\
+Wiuf Example~8.3  & \(\{A,C\}\) & \(0\) & Yes & Yes & Yes
+\end{tabular}
+\end{center}
+
+The directional tests also checked failure of strong endotacticity for \(\mathrm{Net2D}\), \(\mathrm{Net1}\) and Wiuf's Example~8.2 \cite{wiuf}. Each row of the table agrees with the assertions of Sections~4 and~5, and no row mismatched the expected outcome.
+
+\subsection{Dissipation at rational sample points}\label{sec:dissipation}
+
+For \(\mathrm{Net2D}\), the program evaluated the projected monomials \(z_B^6\), \(z_A^6\), \(z_Az_B^4\) and \(z_A^4z_B^2\) at points \(z=(z_A,z_B)=(2^{-p},2^{-q})\), where
+\[
+\begin{aligned}
+(p,q)\in\{&(2,2),(2,4),(4,2),(3,5),\\
+          &(5,3),(6,4),(4,6),(8,8)\}.
+\end{aligned}
+\]
+The freezing used \(c=(1,1)\), unit rate constants and the fixed surviving concentration \(C=1\), so each of the four directed reactions carries frozen flux \(1\), and the ratio is taken against the largest projected monomial at the same point. For positive endpoint monomial values \(x,y\), define \(\Phi(x,y)=x\log(x/y)-x+y\). The program used the rational lower bound \(\frac{8}{9}(x-y)^2/(x+y)\) for \(\Phi(x,y)\), summed it over the four directed reactions with unit frozen equilibrium fluxes and divided by the largest monomial. The minimum of the eight lower-bound ratios was \(4/5\). The program tested that each ratio and their minimum exceeded \(1/2\).
+
+For Example~\ref{ex:ray}, the sampled point was \(z=(t,t)\) with \(t=1/64\), again with the frozen equilibrium \(c=(1,1)\), unit rates and \(C=1\). The paired monomial values were \(t^4,t^4\) and \(t^6,t^7\), respectively. The tied pair contributed zero dissipation. For the other pair, with unit frozen equilibrium fluxes, the program used \(\log 64<6\) and checked the upper bound
+\[
+\frac{6(t^6-t^7)}{t^4}=\frac{189}{131072}<\frac{1}{100}
+\]
+for the dissipation divided by the largest monomial.
+
+\subsection{Scope of the frozen estimate and the limiting ray}\label{sec:unchecked}
+
+Section~\ref{sec:frozen} proves the aggregate frozen dissipation
+estimate by hand. Lean checks the separate integer certificate
+implications, and Python checks the finite witnesses and sample
+bounds. Applying the aggregate estimate to convergence still needs
+the boundary hypotheses in Wiuf's Theorems~1.2 and~7.2
+\cite{wiuf}. In particular, the calculation gives no exclusion
+of positive-dimensional continua when Eq.~(18) fails.
+
+If the transfer closure reaches every class, let \(I\) be a
+nonempty subset disjoint from \(\mathcal L_0\) and take the earliest
+closure step that adds an index of \(I\). All classes supplying its transfer
+witness lie outside \(I\), so the witness passes the proper-subset
+affine test. In this case the closure starts nonempty, hence
+\(I=J\) is not tested.
+
+The interior separating direction of Example~\ref{ex:ray}
+also shows failure of a strictly positive uniform lower bound
+for that embedded example, by the following limiting argument.
+
+\begin{proof}[Proof sketch]
+Suppose a strictly positive direction \(w\) ties every complex in the minimum-score classes at exponent \(m\), with every outside complex having exponent strictly greater than \(m\). For \(0<t<1\), set \(z_i=c_i t^{w_i}\) in each embedded coordinate \(i\). Then \(M_a(z)=t^{a\cdot w}\), the largest class amplitude is \(t^m\), and the tied classes contribute zero dissipation. For an outside reaction with endpoint exponents \(\alpha,\beta\), its contribution divided by \(t^m\) is bounded by a constant times
+\[
+t^{\min(\alpha,\beta)-m}(1+|\log t|)
+\]
+as \(t\downarrow0\). Each such term tends to zero. Example~\ref{ex:ray} supplies the integer direction. The rational calculation samples one point on this ray at unit frozen equilibrium.
+\end{proof}
+
+\subsection{Archive and replay}\label{sec:archive}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24985199}{\nolinkurl{doi:10.5281/zenodo.24985199}}) holds the paper, a citation record, a changelog, a run record and these evidence files:
+\begin{itemize}
+\item Lean sources: \nolinkurl{verification/GacDissipationCone.lean} and\\ \nolinkurl{verification/GacDissipationConeChecked.lean};
+\item scope descriptions: \nolinkurl{verification/lean_scope.md} and \nolinkurl{verification/lean_scope_v2.md};
+\item witness data: \nolinkurl{witnesses/gac_cone_witnesses.json};
+\item program:\\ \nolinkurl{verification/verify_gac_dissipation_cone_20261203.py};
+\item analytic outline: \nolinkurl{raw/REPORT.md}.
+\end{itemize}
+The run record \nolinkurl{RUN_RECORD.md} tabulates the replay of the sealed checks in this version, including the per-step results and the last line of each step.
+ Use the SHA-256 entries in \nolinkurl{SHA256SUMS} to verify the extracted files before running the kernel and rational checks. Run the following commands from the extracted ZIP directory using Lean~4.35.0.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  verification/GacDissipationConeChecked.lean
+/usr/bin/python3 -I -B -O \
+  verification/verify_gac_dissipation_cone_20261203.py
+\end{verbatim}
+Lean exits successfully and prints the axiom dependencies queried in the checked source. The Python program uses explicit conditions that remain active with \texttt{-O}. Its output includes the following fields in order.
+\begin{quote}
+\small
+\nolinkurl{checks=36} \nolinkurl{fails=0}\\
+\nolinkurl{net2d_delta=0} \nolinkurl{net2d_min_ratio=4/5}\\
+\nolinkurl{net1_delta=1} \nolinkurl{sharp_fail_set=[(0,)]}
+\end{quote}
+The per-siphon table of Appendix~\ref{sec:feasibility} comes from the routine \nolinkurl{analyze_full_crn} of the same archived program, called once per network with the reaction lists displayed in Sections~4 and~5. Load the module and call the routine on the same lists to reproduce the rows.
+
+\subsection{Scope of the prior-work comparison}
+
+The comparison on 3 December 2026 used the full text of Wiuf's revision~1, specifically Lemma~4.2, Proposition~4.3, Theorems~1.2 and~7.2, Corollaries~6.3 and~7.1, and Examples~8.1--8.3 \cite{wiuf}. The records and abstracts considered alongside it were Craciun's toric differential inclusions, Feliu's positive transversality, Lv, Ni, Wang and He's Lean development for detailed-balanced systems, and Mantis-Delta \cite{toric,transverse,leanconvergence,mantis}. The full-text questions that remain unchecked are how Craciun treats boundary-equilibrium continua, whether Feliu's criterion applies to either of the two reaction networks, which integer obstruction statements overlap with the Lean development, and which exact structural tests overlap with Mantis-Delta.
+
+\subsection{Prediction commitment}
+
+The commitment is the SHA-256 digest of the pre-seal prediction record. That record is kept with this work as an internal note outside the deposit; the digest below fixes its bytes, so the kept copy can be checked against it. The digest reads across the two lines below.
+\begin{center}
+\small
+\texttt{71a7dd3477af68e69ff6eb75493f01bad}\\
+\texttt{4d7ed41adebf5a1bef140160116f6ad}
+\end{center}
+The record carries the time of the seal, 15:14:30 KST on 3 December 2026, and computation began at 15:15 KST. These two times come from the pre-seal record itself. The run record bundled with the deposit documents the replay of the sealed checks rather than the sealing.
+
+\begin{thebibliography}{9}
+
+\bibitem{wiuf}
+C.~Wiuf.
+A Proof of the Global Attractor Conjecture in a Special Case.
+\href{https://arxiv.org/abs/2609.24553v1}{arXiv:2609.24553v1}, 2026.
+
+\bibitem{hornjackson}
+F.~Horn and R.~Jackson.
+General mass action kinetics.
+\emph{Arch. Ration. Mech. Anal.} \textbf{47} (1972), 81--116.
+\href{https://doi.org/10.1007/BF00251225}{doi:10.1007/BF00251225}.
+
+\bibitem{anderson}
+D.~F. Anderson.
+A proof of the Global Attractor Conjecture in the single linkage class case.
+\emph{SIAM J. Appl. Math.} \textbf{71} (2011), 1487--1508.
+\href{https://doi.org/10.1137/11082631X}{doi:10.1137/11082631X}.
+\href{https://arxiv.org/abs/1101.0761}{arXiv:1101.0761}.
+
+\bibitem{gms}
+M.~Gopalkrishnan, E.~Miller and A.~Shiu.
+A geometric approach to the Global Attractor Conjecture.
+\emph{SIAM J. Appl. Dyn. Syst.} \textbf{13} (2014), 758--797.
+\href{https://doi.org/10.1137/130928170}{doi:10.1137/130928170}.
+\href{https://arxiv.org/abs/1305.5303}{arXiv:1305.5303}.
+
+\bibitem{toric}
+G.~Craciun.
+Toric Differential Inclusions and a Proof of the Global Attractor Conjecture.
+\href{https://arxiv.org/abs/1501.02860}{arXiv:1501.02860}, 2015.
+
+\bibitem{transverse}
+E.~Feliu.
+Persistence of bounded trajectories in positively transverse reaction networks.
+\href{https://arxiv.org/abs/2610.11679}{arXiv:2610.11679}, 2026.
+
+\bibitem{leanconvergence}
+H.~Lv, C.~Ni, M.~Wang and S.~He.
+Global Convergence of Detailed Balanced Mass Action Systems.
+\href{https://arxiv.org/abs/2610.30808}{arXiv:2610.30808}, 2026.
+
+\bibitem{mantis}
+E.~A. Venegas.
+Mantis-Delta: Mass-Action Network Theory and Steady-State Characterization for Chemical Reaction Networks.
+\href{https://doi.org/10.64898/2026.05.14.725189}{doi:10.64898/2026.05.14.725189}, 2026.
+
+\end{thebibliography}
+
+\paragraph{Acknowledgements.}
+We thank Carsten Wiuf for the embedded-network method of his proof, in which the surviving species are frozen and the network is projected onto a siphon, for condition \((\diamond)\) and the dissipation estimate of Proposition~4.3, which this paper reaches under a weaker affine condition, and for Examples~8.1--8.3, whose reaction lists are three of our test networks.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

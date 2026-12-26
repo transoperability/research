@@ -1,26 +1,44 @@
 # Fail-closed public verification for releasing RSA-PSS signatures
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24970828](https://doi.org/10.5281/zenodo.24970828) · [Zenodo record](https://zenodo.org/records/24970828)
+[Version DOI: 10.5281/zenodo.24970828](https://doi.org/10.5281/zenodo.24970828) · [All versions: 10.5281/zenodo.24970827](https://doi.org/10.5281/zenodo.24970827) · [Zenodo record](https://zenodo.org/records/24970828) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** RSA-PSS, signature verification, fail closed, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-An isolated test of a verify-before-release wrapper for RSASSA-PSS with a temporary 2048bit key. The result is scoped to SHA-256 and a 32-byte salt and shows fail-closed behavior when verification fails.
+An isolated test of a verify-before-release wrapper for RSASSA-PSS with a temporary 2048-bit key. The result is scoped to SHA-256 and a 32-byte salt and shows fail-closed behavior when verification fails: the wrapper releases a signature only after public verification succeeds, and the included script reports three accepted and five rejected cases (RSA_PSS_RELEASE_PASS accepted=3 rejected=5). The script calls OpenSSL 3.x. This record contains no fault-attack analysis, gcd argument or formal-proof computation.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_fail-closed-public-verification-for-releasing.pdf](Jung_2026_fail-closed-public-verification-for-releasing.pdf) | 37,719 | `md5:2ae7ad1a94a8eab4e9198dc8464ad92c` | [Zenodo](https://zenodo.org/records/24970828/files/Jung_2026_fail-closed-public-verification-for-releasing.pdf?download=1) |
+| fail-closed-public-verification-for-releasing-1.0.0.zip | 3,399 | `md5:68e35b2265d4fc372d53a28c5ede476c` | [Zenodo](https://zenodo.org/records/24970828/files/fail-closed-public-verification-for-releasing-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_fail-closed-public-verification-for-releasing.pdf](https://zenodo.org/records/24970828/files/Jung_2026_fail-closed-public-verification-for-releasing.pdf?download=1) | 37719 | `cdec7406b5891ea280a760b3794ef265072f7b603dd0923c1c11c35320da54d7` |
-| [fail-closed-public-verification-for-releasing-1.0.0.zip](https://zenodo.org/records/24970828/files/fail-closed-public-verification-for-releasing-1.0.0.zip?download=1) | 3399 | `c7e0f570510393e5e5f163527bf67dd51544891aea759dd9c897773603dcdbc6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24970828](https://doi.org/10.5281/zenodo.24970828) |
+
+## Cite
+
+```bibtex
+@misc{jung24970827,
+  author = {Jung, Henry Chan},
+  title = {Fail-closed public verification for releasing RSA-PSS signatures},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24970828}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

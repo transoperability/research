@@ -1,0 +1,187 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+
+\title{Branch numbers and MDS minors of the AES, Midori, and SKINNY MixColumns matrices}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 6 December 2026}
+\hypersetup{pdfkeywords={branch number, MDS matrices, finite fields, linear diffusion, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24914500}{\nolinkurl{doi:10.5281/zenodo.24914500}}\end{center}
+
+\begin{abstract}
+The AES MixColumns matrix of Daemen and Rijmen \cite{rijndael} has differential and linear branch numbers \(5\), and it and its inverse each have \(69\) nonzero square minors over the field of order \(256\). The Midori matrix of Banik et al.\ \cite{midori} is involutory and has both branch numbers \(4\) over the field of order \(16\). The binary SKINNY matrix of Beierle et al.\ \cite{skinny} is invertible and has differential branch number \(2\) over the fields of orders \(2\) and \(16\). An AES weight sum below \(5\) requires at most two active bytes on one side of the map. An exact Python check evaluates the AES minors, searches inputs of weights one and two in both directions for each AES branch number, and minimizes the differential weight sums for Midori and SKINNY over four-nibble inputs. Daemen and Rijmen use the AES value \(5\) in the Wide Trail Strategy. Wang et al.\ \cite{wang} bound the joint XOR minimum for \(4\times4\) MDS matrices with eight-bit blocks below by \(60\). The joint minimum and the fixed AES minimum remain open, with the latter bounded by \([60,88]\) using the circuit of Jean \cite{jean}.
+\end{abstract}
+
+\section{Active positions in Rijndael, Midori, and SKINNY}
+
+For the AES MixColumns map of Daemen and Rijmen \cite{rijndael}, one active input byte produces four active output bytes. With two active input bytes, their contributions can cancel at an output position. The differential branch number is the least possible sum of the active input and output positions over nonzero input differences. Daemen and Rijmen use the MDS property and the branch numbers of \(5\) in the Wide Trail Strategy, where branch numbers give lower bounds on the number of active S-boxes across adjacent substitution layers.
+
+Banik et al.\ specify an involutory almost-MDS matrix with differential branch number \(4\) for Midori \cite{midori}. The binary matrix specified by Beierle et al.\ for SKINNY has differential branch number \(2\) \cite{skinny}. We reproduce the branch numbers for the matrices in the design records of Daemen and Rijmen, Banik et al., and Beierle et al.\ in a single exact computation that also checks the AES matrix and its inverse minor by minor and exercises three rejection tests \cite{rijndael,midori,skinny}. Appendix~\ref{sec:record} gives the replay commands.
+
+\section{Differential and linear weight sums}
+
+For a positive integer \(m\), let \(\mathbb F_{2^m}\) denote the field of order \(2^m\). The support of a vector is the set of its nonzero coordinates, and its weight \(\operatorname{wt}\) is the size of that set. For an invertible \(4\times4\) matrix \(M\) over a field \(F\), write \(M^{\mathsf T}\) for its transpose. We use the differential and linear branch numbers for differences and correlation masks, respectively \cite{rijndael}.
+\begin{align*}
+ B_D(M) &= \min_{x\in F^4,\ x\ne 0}
+              \bigl(\operatorname{wt}(x)+\operatorname{wt}(Mx)\bigr),\\
+ B_L(M) &= B_D(M^{\mathsf T}).
+\end{align*}
+Changing variables from \(x\) to \(Mx\) exchanges the two weights and leaves the minimum unchanged. In particular, the transpose and the inverse transpose have the same differential branch number.
+
+A \(4\times4\) matrix is MDS when every square minor of positive order is nonzero. If an input of positive weight \(s\) gives a weight sum of at most four, the output has at least \(s\) zero coordinates. Choose \(s\) rows corresponding to those zeros and restrict them to the \(s\) columns in the input support. The resulting square submatrix annihilates the nonzero vector of supported input entries, so its determinant is zero. For an MDS matrix each column has four nonzero entries, so a weight-one input attains a sum of five. Transposition preserves the nonzero-minor property, so the same argument gives the linear branch number. For a matrix of this size, differential branch number \(4\) is the almost-MDS case.
+
+Write \(\operatorname{circ}(a,b,c,d)\) for the matrix with top row \(a,b,c,d\) and each subsequent row shifted one place to the right from the preceding row. Let \(I_4\) denote the identity matrix of order four.
+
+\section{The AES minors and the two directions of the search}
+
+In the AES byte representation of Daemen and Rijmen \cite{rijndael}, bit \(i\), counted from zero at the least significant bit, is the coefficient of \(t^i\), where \(t\) is the polynomial variable. Addition is bitwise XOR, and multiplication reduces modulo \(t^8+t^4+t^3+t+1\), encoded in hexadecimal as \(\mathtt{11B}\).
+
+An input with byte \(\mathtt{01}\) in the top position and zeros elsewhere produces the leading column of the AES matrix, giving a weight sum of five. A smaller sum would have at most two active bytes on one side. Searching from both sides therefore suffices to test whether five is minimal.
+
+\begin{proposition}[AES]
+\label{prop:aes}
+The Python verifier checks the following matrix and inverse for AES MixColumns over \(\mathbb F_{2^8}\).
+\begin{align*}
+ M_{\mathrm{AES}}
+   &= \operatorname{circ}(\mathtt{02},\mathtt{03},\mathtt{01},\mathtt{01}),\\
+ M_{\mathrm{AES}}^{-1}
+   &= \operatorname{circ}(\mathtt{0e},\mathtt{0b},\mathtt{0d},\mathtt{09}).
+\end{align*}
+Each matrix has \(69\) nonzero square minors of positive order, and
+\[
+ B_D(M_{\mathrm{AES}})=B_L(M_{\mathrm{AES}})=5.
+\]
+\end{proposition}
+
+\begin{proof}
+The verifier checks that the product of the two displayed matrices is \(I_4\). For each matrix it takes every row subset and every column subset of the same positive size and evaluates the resulting determinant by cofactor expansion over \(\mathbb F_{2^8}\). The nonzero minors are counted by order below.
+\[
+\begin{array}{lrrrr}
+\text{Order of minor} & 1 & 2 & 3 & 4\\ \hline
+ M_{\mathrm{AES}}      & 16 & 36 & 16 & 1\\
+ M_{\mathrm{AES}}^{-1} & 16 & 36 & 16 & 1
+\end{array}
+\]
+These counts exhaust the square minors of positive order in each matrix.
+
+For an invertible matrix \(M\), suppose a nonzero input \(x\) gives a weight sum of at most four. If \(x\) has weight at most two, the forward tests include it. Otherwise \(Mx\) has weight at most two and is a nonzero input to \(M^{-1}\) with the same weight sum. Every sum tested on the inverse is also attained on the forward map by exchanging input and output.
+
+For each direction the verifier tests \(1{,}020\) weight-one inputs and \(390{,}150\) weight-two inputs, for a total of \(391{,}170\). In a weight-two test, an output coordinate vanishes exactly when the corresponding entries of the two scaled columns agree. The smallest tested sum for \(M_{\mathrm{AES}}\) and its inverse is \(5\). For the linear branch number the pair is \(M_{\mathrm{AES}}^{\mathsf T}\) and its inverse \((M_{\mathrm{AES}}^{-1})^{\mathsf T}\). The smallest tested sum for that pair is also \(5\).
+\end{proof}
+
+\section{Midori's involution and SKINNY's weight-one output}
+
+Banik et al.\ use \(M_{\mathrm{Midori}}=\operatorname{circ}(0,1,1,1)\) for Midori \cite{midori}. Every column has three nonzero entries, so one active input nibble gives three active output nibbles. Involution gives the same count in reverse. The SKINNY matrix of Beierle et al.\ \cite{skinny} is
+\[
+ M_{\mathrm{SKINNY}}=
+ \begin{pmatrix}
+ 1&0&1&1\\
+ 1&0&0&0\\
+ 0&1&1&0\\
+ 1&0&1&0
+ \end{pmatrix}.
+\]
+An input supported on the second coordinate gives an output supported on the third. Invertibility makes this sum of two minimal.
+
+\begin{proposition}[Midori and SKINNY]
+The Python verifier checks that \(M_{\mathrm{Midori}}\) is involutory and has differential branch number \(4\) over \(\mathbb F_{2^4}\). Its linear branch number is also \(4\). The verifier checks that \(M_{\mathrm{SKINNY}}\) is invertible and has differential branch number \(2\) over \(\mathbb F_{2^4}\). Its differential branch number over \(\mathbb F_2\) is also \(2\).
+\end{proposition}
+
+\begin{proof}
+The verifier checks \(M_{\mathrm{Midori}}^2=I_4\) and checks that the determinant of \(M_{\mathrm{SKINNY}}\) is \(1\). These calculations take place in \(\mathbb F_{2^8}\). All entries lie in the prime subfield \(\mathbb F_2\), so the identities hold over \(\mathbb F_2\) and \(\mathbb F_{2^4}\).
+
+For an invertible map both weights in the sum are positive. A sum below four therefore requires a vector of weight one on at least one side. Midori sends every weight-one vector to a vector of weight three in both directions, so its minimum is four. The Midori matrix is symmetric, so its linear and differential branch numbers agree. For SKINNY the second-coordinate input attains the minimum of two over both fields.
+
+The verifier also ranges over the \(65{,}535\) nonzero four-nibble inputs for each matrix. Each output entry is the bitwise XOR of the inputs selected by the corresponding row. When the input weight reaches the smallest sum already attained, the output weight cannot lower that sum. The verifier skips those output evaluations and obtains minima of \(4\) for Midori and \(2\) for SKINNY.
+\end{proof}
+
+\section{The joint XOR lower bound and the fixed AES interval}
+
+The global XOR count of an implementation is the number of two-input bit XORs in a straight-line program for the map, with reuse of intermediate sums allowed. Wang, Zhao, Liu, and Sun give a lower bound of \(60\) for the joint minimum over \(4\times4\) block MDS matrices with eight-bit blocks \cite{wang}.
+
+In the AES byte basis, each binary block represents multiplication by the corresponding entry of \(M_{\mathrm{AES}}\). Each square block submatrix therefore represents the field-linear map given by the corresponding square submatrix over \(\mathbb F_{2^8}\), expressed over \(\mathbb F_2\). The nonzero minors in Proposition~\ref{prop:aes} make each of those field maps invertible, so their binary representations are invertible as well. The lower bound of \(60\) thus applies to AES MixColumns. Jean gives an \(88\)-gate implementation of the \(32\times32\) binary MixColumns map in the same two-input XOR model \cite{jean}. Thus the interval \([60,88]\) concerns the optimum for that fixed map.
+
+The two exact minima remain open. The weight-sum search ranges over inputs to a specified map, while the XOR problem asks how few additions can realize the map when intermediate sums can be reused.
+
+\paragraph*{Acknowledgements}
+We thank Joan Daemen and Vincent Rijmen, Subhadeep Banik and his coauthors, and Christof Beierle and his coauthors for specifying the three diffusion matrices checked here.
+
+\begin{thebibliography}{9}
+
+\bibitem{rijndael}
+J.~Daemen and V.~Rijmen.
+\newblock \emph{The Design of Rijndael}.
+\newblock Springer, 2002.
+\newblock \href{https://doi.org/10.1007/978-3-662-04722-4}{\nolinkurl{doi:10.1007/978-3-662-04722-4}}.
+
+\bibitem{midori}
+S.~Banik et al.
+\newblock Midori: A Block Cipher for Low Energy.
+\newblock In \emph{Advances in Cryptology -- ASIACRYPT 2015}, 2015.
+\newblock \href{https://doi.org/10.1007/978-3-662-48800-3_17}{\nolinkurl{doi:10.1007/978-3-662-48800-3_17}}.
+
+\bibitem{skinny}
+C.~Beierle et al.
+\newblock The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS.
+\newblock In \emph{Advances in Cryptology -- CRYPTO 2016}, 2016.
+\newblock \href{https://doi.org/10.1007/978-3-662-53008-5_5}{\nolinkurl{doi:10.1007/978-3-662-53008-5_5}}.
+
+\bibitem{wang}
+Wang, Zhao, Liu, and Sun.
+\newblock Bounds on the Binary Addition Sequence Length of Block MDS Matrices.
+\newblock December 2026.
+\newblock \href{https://arxiv.org/abs/2612.03031v1}{\nolinkurl{arXiv:2612.03031v1}}.
+
+\bibitem{jean}
+J. Jean. 88-XOR implementation of the AES MixColumns matrix.
+Cryptology ePrint Archive, Report 2026/1481, 2026.
+\href{https://eprint.iacr.org/2026/1481}{ePrint 2026/1481}.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{sec:record}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24914500}{\nolinkurl{doi:10.5281/zenodo.24914500}}) contains
+\nolinkurl{verification/verify_release.py}.
+From the extracted directory, check each file against the SHA-256 manifest with the command below. Each entry should return \texttt{OK}.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+Python~3.9 replays the matrix checks with the following invocation.
+{\small
+\begin{verbatim}
+/usr/bin/python3 -I -B -O verification/verify_release.py
+\end{verbatim}
+}
+The expected output is one line whose prefix is displayed below, followed by a variable \nolinkurl{time=} field.
+\begin{quote}
+\small
+\nolinkurl{MDS_BRANCH_CERT_PASS} \nolinkurl{aes_bd=5_bl=5_minors=69}\\
+\nolinkurl{midori_bd=4_invol=1} \nolinkurl{skinny_bd=2} \nolinkurl{negctrl=3}
+\end{quote}
+The run took \(0.33\) seconds. The field operations and weight comparisons used integers. A failed check raises \texttt{RuntimeError} under \texttt{-O}. The success line also requires all three rejection tests to pass.
+
+\begin{itemize}
+\item The circulant with top row \(1,1,1,1\) has determinant zero and fails the nonsingularity test.
+\item The circulant with top row \(1,2,1,3\) fails the all-minors test. With rows and columns numbered from one, the submatrix on rows \(1,3\) and columns \(1,3\) has four entries equal to one and determinant zero.
+\item Replacing \(\mathtt{09}\) by \(\mathtt{08}\) in the AES inverse row gives a matrix whose product with \(M_{\mathrm{AES}}\) differs from \(I_4\).
+\end{itemize}
+
+\subsection{Source coverage for the matrices and XOR bounds}
+
+The December 2026 comparison used the records for \emph{The Design of Rijndael}, \emph{Midori: A Block Cipher for Low Energy}, \emph{The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS}, and version one of \emph{Bounds on the Binary Addition Sequence Length of Block MDS Matrices} \cite{rijndael,midori,skinny,wang}. The published upper endpoint is attributed to Jean. The numerical replay concerns the matrix and branch numbers.
+
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

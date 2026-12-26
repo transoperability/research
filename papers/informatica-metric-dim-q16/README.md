@@ -1,26 +1,47 @@
 # A ten-row detecting matrix for the 16-dimensional hypercube and seven lower-bound refutations
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24712960](https://doi.org/10.5281/zenodo.24712960) · [Zenodo record](https://zenodo.org/records/24712960)
+[Version DOI: 10.5281/zenodo.24978843](https://doi.org/10.5281/zenodo.24978843) · [All versions: 10.5281/zenodo.24712959](https://doi.org/10.5281/zenodo.24712959) · [Zenodo record](https://zenodo.org/records/24978843) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** hypercube, metric dimension, detecting matrices, SAT certificates, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Shmulik Cohen’s 9 × 15 detecting matrix for the hypercube [1, Appendix A.1] extends to an explicit 10 × 16 detecting matrix, and seven certified exclusions recover the metric dimensions 3, 4, 4, 5, 6, 6, 7 for hypercubes of dimensions 3 through 9, respectively. The added row isolates the added coordinate in the matrix construction, while the exclusions follow from Boolean formulas requiring distinct column subset sums.
+Shmulik Cohen's 9×15 detecting matrix for the hypercube extends to an explicit 10×16 detecting matrix, and seven certified exclusions recover the metric dimensions 3,4,4,5,6,6,7 for hypercubes of dimensions 3 through 9, respectively. The added row isolates the added coordinate in the matrix construction, while the exclusions follow from Boolean formulas requiring distinct column subset sums. Direct enumeration gives 65,536 distinct subset sums for the ten-row matrix, and drat-trim verified the seven refutations. Hertz's Table 1 gives the upper bound 10 in dimension 16, and OEIS A303735 lists the seven smaller values. The existence of a 9×16 detecting matrix remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_informatica-metric-dim-q16.pdf](Jung_2026_informatica-metric-dim-q16.pdf) | 104,701 | `md5:5bcf1a9b97208427cd691edb4b501603` | [Zenodo](https://zenodo.org/records/24978843/files/Jung_2026_informatica-metric-dim-q16.pdf?download=1) |
+| informatica-metric-dim-q16-1.0.2.zip | 16,707,772 | `md5:288781a8e32c070a50c1493f86b243fa` | [Zenodo](https://zenodo.org/records/24978843/files/informatica-metric-dim-q16-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_informatica-metric-dim-q16.pdf](https://zenodo.org/records/24712960/files/Jung_2026_informatica-metric-dim-q16.pdf?download=1) | 99340 | `e019d7c40a06cc1741176cbcc7a7dab450af502c2db7d6c0dc39d53c17f4a2e6` |
-| [informatica-metric-dim-q16-1.0.0.zip](https://zenodo.org/records/24712960/files/informatica-metric-dim-q16-1.0.0.zip?download=1) | 16702484 | `60efddfad11846d9b16b66e6a7ca4feed41923ca19900de1e81fa7ccb3aa995a` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `PREDICTIONS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24978843](https://doi.org/10.5281/zenodo.24978843) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24935772](https://doi.org/10.5281/zenodo.24935772) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24712960](https://doi.org/10.5281/zenodo.24712960) |
+
+## Cite
+
+```bibtex
+@misc{jung24712959,
+  author = {Jung, Henry Chan},
+  title = {A ten-row detecting matrix for the 16-dimensional hypercube and seven lower-bound refutations},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24978843}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

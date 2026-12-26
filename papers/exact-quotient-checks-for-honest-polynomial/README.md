@@ -1,26 +1,44 @@
 # Exact quotient checks for honest polynomial evaluations
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24942157](https://doi.org/10.5281/zenodo.24942157) · [Zenodo record](https://zenodo.org/records/24942157)
+[Version DOI: 10.5281/zenodo.24942157](https://doi.org/10.5281/zenodo.24942157) · [All versions: 10.5281/zenodo.24942156](https://doi.org/10.5281/zenodo.24942156) · [Zenodo record](https://zenodo.org/records/24942157) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** polynomial evaluation, interpolation, finite field arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-A finite-field reference check for the algebra underlying polynomial evaluation commitments. Independent synthetic division and interpolation recover the same quotient for honest claims.
+A finite-field reference check for the algebra underlying polynomial evaluation commitments. Over F_101, two independent routes (Lagrange interpolation with long division, and Newton updates with synthetic division) recover the same quotient Q in P − R = VQ for honest claims on 5,824 cases, and a duplicated evaluation point is rejected. The identity is the algebraic input to honest evaluation proofs in the polynomial commitments of Kate, Zaverucha and Goldberg (ASIACRYPT 2010). The scope is polynomial arithmetic over a small prime field; this record contains no pairing, group-order or formal-proof computation.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_exact-quotient-checks-for-honest-polynomial.pdf](Jung_2026_exact-quotient-checks-for-honest-polynomial.pdf) | 41,998 | `md5:c1cee8386658d37e2035f59ed5689082` | [Zenodo](https://zenodo.org/records/24942157/files/Jung_2026_exact-quotient-checks-for-honest-polynomial.pdf?download=1) |
+| exact-quotient-checks-for-honest-polynomial-1.0.0.zip | 3,639 | `md5:a6c5d2547e4845c257fc6dfa5d30b77e` | [Zenodo](https://zenodo.org/records/24942157/files/exact-quotient-checks-for-honest-polynomial-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_exact-quotient-checks-for-honest-polynomial.pdf](https://zenodo.org/records/24942157/files/Jung_2026_exact-quotient-checks-for-honest-polynomial.pdf?download=1) | 41998 | `8e6ff619e3da5b81165782a541e375b2a9caaa1e82130eeffc7fe4c583219ecf` |
-| [exact-quotient-checks-for-honest-polynomial-1.0.0.zip](https://zenodo.org/records/24942157/files/exact-quotient-checks-for-honest-polynomial-1.0.0.zip?download=1) | 3639 | `ef0faf3171b263cf68796f5f1fb0f4c6379015b3c8abf9dd9e30df8de23c5ac6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24942157](https://doi.org/10.5281/zenodo.24942157) |
+
+## Cite
+
+```bibtex
+@misc{jung24942156,
+  author = {Jung, Henry Chan},
+  title = {Exact quotient checks for honest polynomial evaluations},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24942157}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

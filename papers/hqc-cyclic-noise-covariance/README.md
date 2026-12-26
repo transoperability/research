@@ -1,26 +1,47 @@
 # HQC error-weight variance from cyclic overlaps
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24871859](https://doi.org/10.5281/zenodo.24871859) · [Zenodo record](https://zenodo.org/records/24871859)
+[Version DOI: 10.5281/zenodo.25006417](https://doi.org/10.5281/zenodo.25006417) · [All versions: 10.5281/zenodo.24871858](https://doi.org/10.5281/zenodo.24871858) · [Zenodo record](https://zenodo.org/records/25006417) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** HQC, fixed-weight sampling, cyclic runs, Krawtchouk polynomials, covariance, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The Hamming Quasi-Cyclic (HQC) submission team approximates the decryption-error weight distribution using independent coordinates [2]. In the fixed-weight cyclic product model at length seven, with both input weights equal to two, enumeration of all 441 input pairs agrees with the cyclic-run calculation of the coordinate parity bias, the pair parity bias at each of the six nonzero shifts, and the weight variance.
+The Hamming Quasi-Cyclic (HQC) submission team approximates the decryption-error weight distribution using independent coordinates. In the fixed-weight cyclic product model at length seven, with both input weights equal to two, enumeration of all 441 input pairs agrees with the cyclic-run calculation of the coordinate parity bias, the pair parity bias at each of the six nonzero shifts, and the weight variance. The calculation conditions a Krawtchouk average on the overlap of a support with its cyclic translate. The comparisons used exact fractions. Annechini, Barenghi and Pelosi account for coordinate dependence in their decoding-failure model. The relation between the full-ring moments and decoder tail bounds remains open here.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_hqc-cyclic-noise-covariance.pdf](Jung_2026_hqc-cyclic-noise-covariance.pdf) | 93,337 | `md5:ae4803b267ac77d0d0567a171081ee2d` | [Zenodo](https://zenodo.org/records/25006417/files/Jung_2026_hqc-cyclic-noise-covariance.pdf?download=1) |
+| hqc-cyclic-noise-covariance-1.0.2.zip | 102,438 | `md5:1da84e6d8f4019e8d787cf5ca0d0f0af` | [Zenodo](https://zenodo.org/records/25006417/files/hqc-cyclic-noise-covariance-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_hqc-cyclic-noise-covariance.pdf](https://zenodo.org/records/24871859/files/Jung_2026_hqc-cyclic-noise-covariance.pdf?download=1) | 100156 | `cf803c723e8a0fb76d30ec906c30a16d6459be353bcbe1511d7e31d10b3087ac` |
-| [hqc-cyclic-noise-covariance-1.0.0.zip](https://zenodo.org/records/24871859/files/hqc-cyclic-noise-covariance-1.0.0.zip?download=1) | 108510 | `c062d33e5da3e90419121ee8f57a1b6719a3dfc80179faadbf1b19126a73663c` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.25006417](https://doi.org/10.5281/zenodo.25006417) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24942125](https://doi.org/10.5281/zenodo.24942125) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24871859](https://doi.org/10.5281/zenodo.24871859) |
+
+## Cite
+
+```bibtex
+@misc{jung24871858,
+  author = {Jung, Henry Chan},
+  title = {HQC error-weight variance from cyclic overlaps},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25006417}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

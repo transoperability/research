@@ -1,0 +1,176 @@
+\documentclass[10pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.0in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+\setlength{\topmargin}{-0.5in}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{Idealized Stencil and Shuttle-Distance Combinatorics for Rotated Surface Codes on Orthogonal Versus Linear Ion-Trap Layouts}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Idealized Stencil and Shuttle-Distance Combinatorics for Rotated Surface Codes on Orthogonal Versus Linear Ion-Trap Layouts},pdfkeywords={Surface code, Graph embedding, Syndrome scheduling, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079348}{\nolinkurl{doi:10.5281/zenodo.25079348}}\end{center}
+
+\begin{abstract}
+Lee, Jeon, and Kim (\texttt{arXiv:2501.15200v2}; \emph{Phys.\ Rev.\ A}\ 113, 032432, 2026) proposed a scalable quantum charge-coupled device (QCCD) ion-trap chip architecture that exploits orthogonal qubit connectivity—assigning horizontal trap regions to transversal logical gates and vertical sectors to non-transversal gates and syndrome extraction—while explicitly noting in Section~III that applying their framework to other Calderbank--Shor--Steane (CSS) codes, such as the surface code, remains for future work. Motivated by that open architectural boundary, this note proves only the idealized stencil and shuttle-distance combinatorics of mapping the distance-$d$ rotated surface code $[[d^2, 1, d]]$ ($d \ge 3$ odd) onto a two-dimensional (2D) orthogonal grid versus a one-dimensional (1D) linear chain. We establish exact integer resource counts ($d^2$ data qubits, $d^2 - 1$ stabilizer ancillas partitioned into $(d-1)^2$ weight-$4$ bulk plaquettes and $2(d-1)$ weight-$2$ boundary checks, $2d^2 - 1$ total physical qubits, and $4d(d-1)$ total data--ancilla incidence hops per round) and prove two distinct scaling comparisons. First, under an asymmetric cost model comparing a $d^2$-step full-chain or $O(1)$-zone serial 1D traversal against a $4$-hop fully parallel 2D local stencil, the idealized shuttle-cost ratio is exactly $d^2/4$ ($9/4$, $25/4$, $49/4$ for $d = 3, 5, 7$). Second, under strictly equivalent parallelism comparing worst-case single-stabilizer shuttle span, every 1D linear bijection of the $d \times d$ data grid incurs span at least $(d+1)/2$ while row-major ordering achieves exact plaquette span $d + 1$, yielding a linear $\Theta(d)$ span ratio rather than $d^2/4$. These results are purely combinatorial graph-embedding bounds; no physical chip latency, junction-turn overhead, or hardware error-rate claims are made.
+\end{abstract}
+
+\section{Introduction}
+
+In a recent architectural study of fault-tolerant trapped-ion quantum computing, Lee, Jeon, and Kim~\cite{Lee2026IonTrap} proposed an ion-trap chip layout built around orthogonal horizontal trap regions (H-traps) and vertical sectors (V-sectors). In their framework, horizontal ion chains of uniform length support transversal logical gates, while vertical sectors route ions to auxiliary regions for non-transversal operations and syndrome extraction, evaluated via a dedicated transpiler, scheduler, and error analyzer. In Section~III of \texttt{arXiv:2501.15200v2}, the authors explicitly note that ``the application of this framework to other CSS codes, such as the surface code or any other codes, remains an interesting topic for future work.''
+
+This note examines a strictly circumscribed combinatorial subproblem at that boundary: \emph{the exact integer qubit/stabilizer resource counts and idealized nearest-neighbor shuttle-distance combinatorics when embedding a distance-$d$ rotated surface code $[[d^2, 1, d]]$ onto a 2D orthogonal grid versus a 1D linear chain.} Because hardware shuttling comparisons are sensitive to resource units and parallelism conventions, we separate two regimes explicitly:
+\begin{enumerate}
+\item An \emph{asymmetric proxy ratio} $R_{\mathrm{proxy}}(d) = d^2 / 4$, obtained when a full-chain ($d^2$-unit) or $O(1)$-zone serial 1D shuttle proxy is compared against a fully parallel $O(1)$-depth ($4$-hop) 2D local stencil.
+\item An \emph{equivalent-parallelism span comparison}, where both architectures execute stabilizers in parallel and only worst-case single-stabilizer shuttle distance is compared; here a 1D linear embedding incurs $\Omega(d)$ span (exact row-major plaquette span $d + 1$) versus $4$ hops in 2D, giving a linear $\Theta(d)$ ratio rather than quadratic $d^2/4$.
+\end{enumerate}
+Section~\ref{sec:resources} establishes the exact integer resource counts and boundary conventions of the rotated surface code. Section~\ref{sec:combinatorics} proves the 2D stencil depth, the 1D linear-bandwidth lower bound, and both ratio regimes. Section~\ref{sec:replay} records the worked small-$d$ table, distinguishes the general combinatorial theorems from a finite exact-rational replay, and states the physical assumptions omitted by this idealized model.
+
+\section{Exact Integer Resource Counts and Boundary Conventions}\label{sec:resources}
+
+Fix an odd integer $d \ge 3$. The \emph{rotated surface code} $[[d^2, 1, d]]$ is defined on a $d \times d$ square array of data qubits indexed by $V_d = \{0, 1, \dots, d-1\}^2$, equipped with nearest-neighbor grid adjacency $(i, j) \sim (i', j') \iff |i - i'| + |j - j'| = 1$.
+
+\begin{proposition}[Exact stabilizer and qubit counts]\label{prop:resources}
+For every odd integer $d \ge 3$, the rotated surface code $[[d^2, 1, d]]$ with one dedicated ancilla qubit per independent stabilizer generator has:
+\begin{enumerate}
+\item $n_{\mathrm{data}}(d) = d^2$ data qubits;
+\item $n_{\mathrm{bulk}}(d) = (d - 1)^2$ weight-$4$ interior plaquette stabilizers (centered at the $(d-1) \times (d-1)$ dual grid squares $\{i, i+1\} \times \{j, j+1\}$ for $0 \le i, j \le d-2$), alternating in checkerboard fashion between $X$-type and $Z$-type;
+\item $n_{\mathrm{bdy}}(d) = 2(d - 1)$ weight-$2$ boundary stabilizers (specifically $(d-1)/2$ $X$-type checks along each of two opposite boundaries and $(d-1)/2$ $Z$-type checks along each of the other two opposite boundaries);
+\item $n_{\mathrm{anc}}(d) = n_{\mathrm{bulk}}(d) + n_{\mathrm{bdy}}(d) = d^2 - 1$ total stabilizer ancillas (encoding $k = d^2 - (d^2 - 1) = 1$ logical qubit);
+\item $Q_{\mathrm{tot}}(d) = n_{\mathrm{data}}(d) + n_{\mathrm{anc}}(d) = 2d^2 - 1$ total physical qubits; and
+\item $W_{\mathrm{tot}}(d) = 4 n_{\mathrm{bulk}}(d) + 2 n_{\mathrm{bdy}}(d) = 4d(d - 1)$ total data--ancilla incidence edges (unit-hop CNOT interactions) per complete syndrome extraction round.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The grid $V_d$ contains $d^2$ vertices and $(d - 1)^2$ unit $2 \times 2$ squares. Since $d - 1$ is even, checkerboard coloring partitions the $(d - 1)^2$ interior plaquettes equally into $(d - 1)^2 / 2$ $X$-type and $(d - 1)^2 / 2$ $Z$-type stabilizers. Along each of the four sides of $V_d$, there are $d - 1$ boundary edges; alternating placement assigns $(d - 1)/2$ weight-$2$ boundary checks to each side, giving $4 \cdot (d - 1)/2 = 2(d - 1)$ boundary stabilizers ($d - 1$ of each type). Summing gives
+\[
+n_{\mathrm{anc}}(d) = (d - 1)^2 + 2(d - 1) = (d - 1)(d + 1) = d^2 - 1,
+\]
+and hence $Q_{\mathrm{tot}}(d) = d^2 + (d^2 - 1) = 2d^2 - 1$. Finally, the total number of data--ancilla incidences per round is
+\[
+W_{\mathrm{tot}}(d) = 4(d - 1)^2 + 2 \cdot 2(d - 1) = 4(d - 1)\bigl((d - 1) + 1\bigr) = 4d(d - 1). \qedhere
+\]
+\end{proof}
+
+\section{Idealized Stencil and Shuttle-Distance Combinatorics}\label{sec:combinatorics}
+
+We measure shuttle cost strictly in \emph{abstract graph hops} (unit lattice steps between adjacent trap sites in 2D, or unit index steps $|u - v|$ along a 1D linear chain of $d^2$ data-ion slots), ignoring junction-turn penalties, split/merge overheads, and cooling delays.
+
+\begin{theorem}[2D local stencil depth versus 1D linear embedding bounds]\label{thm:shuttle}
+Let $d \ge 3$ be odd, and consider syndrome extraction for the rotated surface code $[[d^2, 1, d]]$:
+\begin{enumerate}
+\item \emph{2D orthogonal nearest-neighbor stencil (parallel extraction):} Placing each ancilla at the center of its incident plaquette or boundary edge puts every bulk ancilla at unit stencil distance $1$ from each of its $4$ incident data qubits and every boundary ancilla at unit distance $1$ from its $2$ incident data qubits. Assume that matchings of the data--ancilla incidence graph can run each interaction in one hop without ion-path collisions. The incidence graph is bipartite with maximum degree four, so K\H{o}nig's line-coloring theorem schedules its edges in four matchings. An interior ancilla needs all four steps. Thus the per-round hop depth is
+\[
+C_{\mathrm{2D}}^{\mathrm{par}}(d) = 4,
+\]
+independent of $d$ (with boundary weight-$2$ checks completing in $2 \le 4$ steps).
+
+\item \emph{Asymmetric full-chain / serial 1D proxy ratio:} If a 1D linear trap is modeled by a full-register shuttle cost $C_{\mathrm{1D}}^{\mathrm{chain}}(d) = d^2$ (one unit step per data ion across a $d^2$-ion linear chain, or $O(1)$ interaction zones servicing $d^2$ ions serially), then the ratio against the parallel 2D stencil depth is
+\begin{equation}\label{eq:proxy-ratio}
+R_{\mathrm{proxy}}(d) = \frac{C_{\mathrm{1D}}^{\mathrm{chain}}(d)}{C_{\mathrm{2D}}^{\mathrm{par}}(d)} = \frac{d^2}{4}.
+\end{equation}
+
+\item \emph{Equivalent-parallelism 1D linear-embedding bound:} For any static data-only placement, given by a bijection $\pi \colon V_d \to \{1, 2, \dots, d^2\}$ embedding the $d \times d$ data grid into a 1D linear chain, there exists a stabilizer whose incident data qubits have 1D span at least $(d + 1)/2$:
+\begin{equation}\label{eq:1d-lower}
+\max_{u \sim v} |\pi(u) - \pi(v)| \ge \frac{d + 1}{2}.
+\end{equation}
+Under the standard row-major embedding $\pi_{\mathrm{rm}}(i, j) = i d + j + 1$, every bulk $2 \times 2$ plaquette $\{(i,j), (i,j+1), (i+1,j), (i+1,j+1)\}$ has exact 1D span
+\[
+\bigl((i + 1)d + (j + 1) + 1\bigr) - (i d + j + 1) = d + 1.
+\]
+With no dynamic swapping or extra ancilla slots in the line, compare the worst one-way data span to the four-hop stencil depth. In this precise comparison, the 1D-to-2D ratio scales linearly as $\Theta(d)$ (specifically $(d + 1)/4$ for one-way row-major span), not quadratically as $d^2/4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow directly from Proposition~\ref{prop:resources} and the definitions of $C_{\mathrm{2D}}^{\mathrm{par}}(d) = 4$ and $C_{\mathrm{1D}}^{\mathrm{chain}}(d) = d^2$.
+
+For part~(3), let $\pi \colon V_d \to \{1, \dots, d^2\}$ be any bijection, set $m = (d^2 - 1)/2$, and define $S = \{v \in V_d : \pi(v) \le m\}$, so $|S| = m$ and $|V_d \setminus S| = (d^2 + 1)/2$. Let $\partial S = \{w \in V_d \setminus S : \exists u \in S,\; u \sim w\}$ be the exterior vertex boundary of $S$ in $V_d$. Call a row of $V_d$ \emph{full} if all $d$ of its vertices lie in $S$, \emph{empty} if none lie in $S$, and \emph{partial} otherwise; every partial row contains an adjacent pair $(u, w)$ with $u \in S$ and $w \in V_d \setminus S$, hence at least one vertex of $\partial S$.
+\begin{itemize}
+\item If $V_d$ contains both a full row and an empty row, then every one of the $d$ columns contains a vertex of $S$ and a vertex of $V_d \setminus S$, so each column contains at least one vertex of $\partial S$; thus $|\partial S| \ge d > (d + 1)/2$.
+\item If $V_d$ contains no full row, then each row holds at most $d - 1$ vertices of $S$, so the number of partial rows is at least $\lceil m / (d - 1) \rceil = \lceil (d + 1)/2 \rceil = (d + 1)/2$, giving $|\partial S| \ge (d + 1)/2$.
+\item If $V_d$ contains no empty row, then each row holds at most $d - 1$ vertices of $V_d \setminus S$, so the number of partial rows is at least $\lceil (d^2 + 1) / (2(d - 1)) \rceil \ge (d + 1)/2$, again giving $|\partial S| \ge (d + 1)/2$.
+\end{itemize}
+In all cases $|\partial S| \ge (d + 1)/2$. Let $w^* \in \partial S$ maximize $\pi$ over $\partial S$. Because $\partial S \subseteq V_d \setminus S = \pi^{-1}(\{m + 1, \dots, d^2\})$, we have $\pi(w^*) \ge m + |\partial S| \ge m + (d + 1)/2$. Choosing a neighbor $u^* \in S$ of $w^*$ gives $\pi(u^*) \le m$ and therefore
+\[
+\pi(w^*) - \pi(u^*) \ge \frac{d + 1}{2},
+\]
+establishing \eqref{eq:1d-lower}. Since every grid edge $\{u^*, w^*\}$ of $V_d$ is contained in at least one stabilizer (either an interior plaquette or a boundary check), that stabilizer has 1D span at least $(d + 1)/2$. Under row-major order $\pi_{\mathrm{rm}}(i, j) = i d + j + 1$, the four vertices of any bulk plaquette map to $\{k, k + 1, k + d, k + d + 1\}$, whose exact span is $(k + d + 1) - k = d + 1$.
+\end{proof}
+
+\section{Worked Resource Table, Machine Replay, and Physical Scope}\label{sec:replay}
+
+\begin{example}[Exact counts and ratios for $d = 3, 5, 7$]\label{ex:d357}
+Evaluating Proposition~\ref{prop:resources} and Theorem~\ref{thm:shuttle} at $d \in \{3, 5, 7\}$ gives Table~\ref{tab:d357}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact integer resource counts and shuttle-cost ratios for the rotated surface code $[[d^2, 1, d]]$.}
+\label{tab:d357}
+\begin{tabular}{ccccccccc}
+\hline
+$d$ & $n_{\mathrm{data}}$ & $n_{\mathrm{bulk}}$ & $n_{\mathrm{bdy}}$ & $n_{\mathrm{anc}}$ & $Q_{\mathrm{tot}}$ & $W_{\mathrm{tot}}$ & $R_{\mathrm{proxy}} = d^2/4$ & Row-major span $(d+1)/4$ \\
+\hline
+$3$ & $9$ & $4$ & $4$ & $8$ & $17$ & $24$ & $9/4$ ($2.25$) & $4/4 = 1$ \\
+$5$ & $25$ & $16$ & $8$ & $24$ & $49$ & $80$ & $25/4$ ($6.25$) & $6/4 = 3/2$ \\
+$7$ & $49$ & $36$ & $12$ & $48$ & $97$ & $168$ & $49/4$ ($12.25$) & $8/4 = 2$ \\
+\hline
+\end{tabular}
+\end{table}
+\end{example}
+
+\begin{remark}[General combinatorics versus finite machine replay]\label{rem:replay}
+Proposition~\ref{prop:resources} and Theorem~\ref{thm:shuttle} hold for all odd integers $d \ge 3$. The exact verifier checks the specific specializations $R_{\mathrm{proxy}}(3) = 9/4$, $R_{\mathrm{proxy}}(5) = 25/4$, $R_{\mathrm{proxy}}(7) = 49/4$, and $Q_{\mathrm{tot}}(5) = 49$, together with three negative-control checks and two evaluations of the elementary toy logical-error ansatz $(p / p_{\mathrm{th}})^{(d+1)/2}$ at $p / p_{\mathrm{th}} = 1/10$ (yielding $1/1000$ at $d = 5$ and $1/10000$ at $d = 7$). That finite replay checks arithmetic at $d \in \{3, 5, 7\}$ and does not constitute a circuit-level or hardware-level error simulation.
+\end{remark}
+
+\begin{remark}[Non-equivalent physical assumptions and chip-performance disclaimer]\label{rem:physical}
+Two caveats govern any hardware interpretation of Table~\ref{tab:d357}:
+\begin{enumerate}
+\item \emph{Asymmetric parallelism in $d^2/4$:} The quadratic ratio $R_{\mathrm{proxy}}(d) = d^2/4$ is a hypothetical proxy comparing a serial/$O(1)$-zone $d^2$-step 1D traversal against an $O(d^2)$-parallel 2D architecture. When both layouts are given equivalent parallelism (Theorem~\ref{thm:shuttle}(3)), the geometric shuttle-distance advantage of 2D over 1D is linear in $d$, not quadratic.
+\item \emph{Unmodeled QCCD hardware costs:} Real trapped-ion chips—including the H-trap/V-sector layout of Lee, Jeon, and Kim~\cite{Lee2026IonTrap}—must account for chain-length constraints $C$, dummy-ion management, X-junction turning times, split/merge heating, sympathetic cooling, and native gate durations. None of these physical costs are modeled here; accordingly, this note makes no performance claims for any ion-trap chip.
+\end{enumerate}
+\end{remark}
+
+\paragraph{Acknowledgements.} The author thanks Lee, Jeon, and Kim for their orthogonal ion-trap layout and for pointing to surface codes as a direction for further study~\cite{Lee2026IonTrap}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Lee2026IonTrap}
+J.~Lee, H.~Jeon, and T.~Kim,
+\emph{Ion-Trap Chip Architecture Optimized for Implementation of Quantum Error-Correcting Code},
+arXiv:2501.15200v2 [quant-ph], 2025; published in Phys.\ Rev.\ A \textbf{113} (2026), 032432.
+\url{https://arxiv.org/abs/2501.15200v2}.
+
+\end{thebibliography}
+
+\end{document}

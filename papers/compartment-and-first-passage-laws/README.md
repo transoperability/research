@@ -1,26 +1,47 @@
 # Identifiability and Equal-Mean First-Passage Laws in Compartment Models
 
-**Jung, Henry Chan · Version 1.0.1 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24980687](https://doi.org/10.5281/zenodo.24980687) · [Zenodo record](https://zenodo.org/records/24980687)
+[Version DOI: 10.5281/zenodo.24980687](https://doi.org/10.5281/zenodo.24980687) · [All versions: 10.5281/zenodo.24979561](https://doi.org/10.5281/zenodo.24979561) · [Zenodo record](https://zenodo.org/records/24980687) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** compartment models, identifiability, first passage, Laplace transforms, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-A steady-state compartment model can hide several parallel pathways behind one effective rate. A related ambiguity arises in a sequential waiting-time model: distributing a fixed excess mean across several stages leaves the total mean unchanged, yet alters the variance and the entire Laplace transform.
+A steady-state compartment model can hide several parallel pathways behind one effective rate. A related ambiguity arises in a sequential waiting-time model: distributing a fixed excess mean across several stages leaves the total mean unchanged, yet alters the variance and the entire Laplace transform. We give sharp variance bounds and a strict Laplace order against an equal-mean reference law. These results are about model identifiability and rely on explicit independence and rate assumptions.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
+Use of AI tools: AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_compartment-and-first-passage-laws.pdf](Jung_2026_compartment-and-first-passage-laws.pdf) | 68,996 | `md5:b0bb7b76a9a97a9f55ccedbd5eb27e60` | [Zenodo](https://zenodo.org/records/24980687/files/Jung_2026_compartment-and-first-passage-laws.pdf?download=1) |
+| compartment-and-first-passage-laws-1.0.1.zip | 5,144 | `md5:73a5744e4290d3144fde549fe0aaa7b8` | [Zenodo](https://zenodo.org/records/24980687/files/compartment-and-first-passage-laws-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_compartment-and-first-passage-laws.pdf](https://zenodo.org/records/24980687/files/Jung_2026_compartment-and-first-passage-laws.pdf?download=1) | 68996 | `f4f9a6ab64fdf2b2bdf332cc33e1d1fcbf656b70fc724031cd4e08cf0c6668aa` |
-| [compartment-and-first-passage-laws-1.0.1.zip](https://zenodo.org/records/24980687/files/compartment-and-first-passage-laws-1.0.1.zip?download=1) | 5144 | `c4315c24f93f6460d13b9ccad7c3b3050acec56bec25ecf558e1bb10c14b4cdf` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`Identities.lean`, `README.md`, `REPLAY.txt`, `SHA256SUMS`, `manuscript.md`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980687](https://doi.org/10.5281/zenodo.24980687) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24979562](https://doi.org/10.5281/zenodo.24979562) |
+
+## Cite
+
+```bibtex
+@misc{jung24979561,
+  author = {Jung, Henry Chan},
+  title = {Identifiability and Equal-Mean First-Passage Laws in Compartment Models},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980687}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

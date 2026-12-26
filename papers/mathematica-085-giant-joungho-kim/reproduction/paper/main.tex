@@ -1,0 +1,197 @@
+\documentclass[10pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.0in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+\setlength{\topmargin}{-0.5in}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+
+\title{Exact Hit-Rate Thresholds for Serial and Overlapped Service in an Idealized Two-Tier HBM--HBF Bandwidth Model}
+\author{Henry Chan Jung\\[2pt]{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Exact Hit-Rate Thresholds for Serial and Overlapped Service in an Idealized Two-Tier HBM–HBF Bandwidth Model},pdfkeywords={Memory pooling, Bandwidth, Performance model, B2AGI, Transoperability}}
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079320}{\nolinkurl{doi:10.5281/zenodo.25079320}}\end{center}
+
+\begin{abstract}
+Park, An, Suh, Yoon, Lee, and Kim (\emph{IEEE Comput.\ Archit.\ Lett.}\ 25(2), 259--262, 2026) proposed an HBM--HBF-centric memory pooling architecture integrated via a Custom Base Die (CBD) for terabyte-scale large language model (LLM) inference, using hardware-offloaded deterministic layer-wise prefetching and Buffered Write-Back (BWB) to mask High Bandwidth Flash (HBF) access latency behind High Bandwidth Memory (HBM). Motivated by the bandwidth gap between HBM and HBF tiers, this note analyzes a strictly idealized, bandwidth-only two-tier service boundary with bandwidth ratio $\beta = B_{\mathrm{HBM}} / B_{\mathrm{HBF}} > 1$ and HBM hit fraction $h \in [0, 1]$. Under homogeneous-request serial service, we prove that sustaining normalized effective bandwidth $E_{\mathrm{ser}}(h, \beta) \ge \eta$ holds if and only if $h \ge h_{\mathrm{ser}}^{\mathrm{feas}}(\eta, \beta) = \max\bigl(0,\, (\beta - 1/\eta)/(\beta - 1)\bigr)$ for $\eta \in (0, 1]$, establishing the exact low-$\eta$ clamp ($\eta \le 1/\beta \implies h_{\mathrm{ser}}^{\mathrm{feas}} = 0$), endpoint behavior ($h = 0, 1$), and infeasibility for $\eta > 1$. We contrast this sharply with mixed and perfectly overlapped two-tier service (overlap fraction $\alpha \in [0, 1]$), showing that overlap lowers the required hit rate from $(\beta - 1/\eta)/(\beta - 1)$ to $(\beta - 1/\eta)/(\beta - 1 + \alpha)$ in the HBF-dominated regime and enables aggregate normalized bandwidth up to $1 + 1/\beta$ at the balanced split $h_{\mathrm{bal}} = \beta / (\beta + 1)$. We identify the architectural conditions under which the serial model fails and make no measured inference throughput claims or generic hardware laws.
+\end{abstract}
+
+\section{Introduction}
+
+As large language models expand to terabyte-scale parameter and key--value (KV) cache footprints, on-package High Bandwidth Memory (HBM) capacity becomes a primary scaling constraint. Park et al.~\cite{Park2026HBMHBF} proposed an HBM--HBF-centric memory pooling architecture that stacks High Bandwidth Flash (HBF) behind HBM through a Custom Base Die (CBD). By offloading deterministic layer-wise prefetching and Buffered Write-Back (BWB) into the CBD without host-side intervention, their architecture aims to mask HBF read and write latencies so that the two tiers operate as a unified package-level memory pool under extreme memory pressure.
+
+This short mathematical note isolates an elementary, purely algebraic boundary of two-tier memory service: \emph{in the absence of latency-hiding prefetch or under partial overlap, what exact HBM hit fraction $h \in [0, 1]$ is necessary and sufficient to sustain a target fraction $\eta$ of peak HBM bandwidth when the tier bandwidth ratio is $\beta = B_{\mathrm{HBM}} / B_{\mathrm{HBF}} > 1$?}
+
+We deliberately separate two distinct service disciplines:
+\begin{enumerate}
+\item \emph{Homogeneous-request serial service} (Section~\ref{sec:serial}), where HBM and HBF transfers for a unit data volume do not overlap in time. This regime yields a harmonic-mean effective bandwidth and a steep hit-rate cliff as $\beta$ grows, together with explicit low-$\eta$ and endpoint boundary behavior.
+\item \emph{Mixed and perfectly overlapped service} (Section~\ref{sec:overlap}), where a fraction $\alpha \in [0, 1]$ of the shorter tier's transfer time is hidden concurrently behind the longer tier's transfer—modeling the idealized bandwidth effect of concurrent dual-tier streaming or prefetch overlap.
+\end{enumerate}
+Section~\ref{sec:example} works out the exact rational specialization at $\beta = 10$ and $\eta = 1/2$, distinguishes the general algebraic theorems from the finite exact-rational machine replay in the accompanying intake, and enumerates the architectural conditions under which this toy bandwidth model breaks down. No measured inference throughput or real hardware performance is claimed.
+
+\section{Homogeneous-Request Serial Service Model}\label{sec:serial}
+
+Let $B_{\mathrm{HBM}} > B_{\mathrm{HBF}} > 0$ denote constant effective transfer bandwidths for the fast (HBM) and slow (HBF) tiers, and define the dimensionless bandwidth ratio
+\[
+\beta = \frac{B_{\mathrm{HBM}}}{B_{\mathrm{HBF}}} > 1.
+\]
+Consider a homogeneous stream of memory requests of unit total byte volume, of which a fraction $h \in [0, 1]$ is served from HBM and the complementary fraction $1 - h$ is served from HBF. Under \emph{serial service} (zero temporal overlap between HBM and HBF transfers, and zero fixed access latency), the total service time per unit volume is
+\[
+T_{\mathrm{ser}}(h) = \frac{h}{B_{\mathrm{HBM}}} + \frac{1 - h}{B_{\mathrm{HBF}}} = \frac{h + (1 - h)\beta}{B_{\mathrm{HBM}}}.
+\]
+The resulting normalized effective bandwidth (relative to peak HBM bandwidth $B_{\mathrm{HBM}}$) is
+\begin{equation}\label{eq:E-ser}
+E_{\mathrm{ser}}(h, \beta) := \frac{1 / T_{\mathrm{ser}}(h)}{B_{\mathrm{HBM}}} = \frac{1}{h + (1 - h)\beta} = \frac{1}{\beta - (\beta - 1)h}.
+\end{equation}
+Equivalently, the normalized transfer-latency multiplier relative to a pure-HBM hit ($h = 1$) is $L_{\mathrm{ser}}(h, \beta) = 1 / E_{\mathrm{ser}}(h, \beta) = h + (1 - h)\beta$.
+
+\begin{theorem}[Exact feasible serial hit-rate threshold and boundary regimes]\label{thm:serial}
+Fix $\beta > 1$ and a target normalized bandwidth $\eta > 0$. Over $h \in [0, 1]$:
+\begin{enumerate}
+\item The map $h \mapsto E_{\mathrm{ser}}(h, \beta)$ is strictly increasing and strictly convex on $[0, 1]$, mapping the endpoints $h = 0$ and $h = 1$ to $E_{\mathrm{ser}}(0, \beta) = 1/\beta$ and $E_{\mathrm{ser}}(1, \beta) = 1$, respectively.
+\item \emph{Infeasible high-$\eta$ regime ($\eta > 1$):} No $h \in [0, 1]$ satisfies $E_{\mathrm{ser}}(h, \beta) \ge \eta$.
+\item \emph{Low-$\eta$ regime ($0 < \eta \le 1/\beta$):} Every $h \in [0, 1]$ satisfies $E_{\mathrm{ser}}(h, \beta) \ge \eta$; hence the exact feasible hit-rate threshold is $h_{\mathrm{ser}}^{\mathrm{feas}}(\eta, \beta) = 0$.
+\item \emph{Nontrivial interior regime ($1/\beta < \eta \le 1$):} A hit fraction $h \in [0, 1]$ satisfies $E_{\mathrm{ser}}(h, \beta) \ge \eta$ if and only if
+\begin{equation}\label{eq:h-star-ser}
+h \ge h_{\mathrm{ser}}^*(\eta, \beta) := \frac{\beta - 1/\eta}{\beta - 1} \in (0, 1],
+\end{equation}
+with $h_{\mathrm{ser}}^*(1, \beta) = 1$ and $\lim_{\eta \downarrow 1/\beta} h_{\mathrm{ser}}^*(\eta, \beta) = 0$. Combining cases~(3) and~(4), for all $\eta \in (0, 1]$,
+\[
+h_{\mathrm{ser}}^{\mathrm{feas}}(\eta, \beta) = \max\!\left(0,\, \frac{\beta - 1/\eta}{\beta - 1}\right).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\beta > 1$, the denominator $g(h) = \beta - (\beta - 1)h$ is strictly positive and strictly decreasing on $[0, 1]$ with $g(0) = \beta$ and $g(1) = 1$. Hence $E_{\mathrm{ser}}(h, \beta) = 1 / g(h)$ is strictly increasing from $1/\beta$ to $1$, with second derivative $2(\beta - 1)^2 / g(h)^3 > 0$, proving (1), (2), and (3).
+
+For (4), assume $1/\beta < \eta \le 1$. Since $g(h) > 0$ and $\eta > 0$,
+\[
+E_{\mathrm{ser}}(h, \beta) \ge \eta \iff \beta - (\beta - 1)h \le \frac{1}{\eta} \iff (\beta - 1)h \ge \beta - \frac{1}{\eta} \iff h \ge \frac{\beta - 1/\eta}{\beta - 1},
+\]
+using $\beta - 1 > 0$. Since $1 \le 1/\eta < \beta$, we have $0 < \beta - 1/\eta \le \beta - 1$, so $h_{\mathrm{ser}}^*(\eta, \beta) \in (0, 1]$ with $h_{\mathrm{ser}}^*(1, \beta) = (\beta - 1)/(\beta - 1) = 1$.
+\end{proof}
+
+\section{Mixed Serial and Overlapped Service}\label{sec:overlap}
+
+In architectures with concurrent dual-tier data paths or hardware prefetching, HBM and HBF transfers need not execute strictly serially. Parameterize the degree of concurrency by an overlap fraction $\alpha \in [0, 1]$ denoting the fraction of the shorter tier's transfer time hidden behind the longer tier's transfer:
+\[
+T_{\mathrm{mix}}(h; \alpha) = \frac{\max\bigl(h,\, (1 - h)\beta\bigr) + (1 - \alpha)\min\bigl(h,\, (1 - h)\beta\bigr)}{B_{\mathrm{HBM}}},
+\]
+with normalized effective bandwidth $E_{\mathrm{mix}}(h, \beta; \alpha) = \bigl(B_{\mathrm{HBM}} T_{\mathrm{mix}}(h; \alpha)\bigr)^{-1}$. At $\alpha = 0$, $T_{\mathrm{mix}}$ reduces identically to serial service $T_{\mathrm{ser}}$; at $\alpha = 1$, $T_{\mathrm{mix}}$ gives perfectly overlapped parallel service $T_{\mathrm{ovl}}(h) = \max\bigl(h, (1 - h)\beta\bigr) / B_{\mathrm{HBM}}$.
+
+The two tier times balance at the critical hit fraction
+\[
+h_{\mathrm{bal}}(\beta) = \frac{\beta}{\beta + 1} \in \left(\frac{1}{2},\, 1\right),
+\]
+where $h = (1 - h)\beta = \beta / (\beta + 1)$.
+
+\begin{proposition}[Mixed and perfectly overlapped service thresholds]\label{prop:overlap}
+Fix $\beta > 1$ and $\alpha \in [0, 1]$.
+\begin{enumerate}
+\item On the HBF-dominated interval $h \in [0, h_{\mathrm{bal}}(\beta)]$ (where $(1 - h)\beta \ge h$),
+\[
+E_{\mathrm{mix}}(h, \beta; \alpha) = \frac{1}{\beta - (\beta - 1 + \alpha)h},
+\]
+which is strictly increasing from $1/\beta$ at $h = 0$ to the balanced peak
+\[
+E_{\mathrm{bal}}(\beta; \alpha) = \frac{\beta + 1}{\beta(2 - \alpha)} \in \left[\frac{\beta + 1}{2\beta},\, 1 + \frac{1}{\beta}\right].
+\]
+For every target $\eta \in \bigl(1/\beta,\, E_{\mathrm{bal}}(\beta; \alpha)\bigr]$, the minimum HBF-dominated hit fraction achieving $E_{\mathrm{mix}}(h, \beta; \alpha) \ge \eta$ is
+\begin{equation}\label{eq:h-star-mix}
+h_{\mathrm{mix}}^*(\eta, \beta; \alpha) = \frac{\beta - 1/\eta}{\beta - 1 + \alpha} \le h_{\mathrm{bal}}(\beta).
+\end{equation}
+\item For perfect overlap ($\alpha = 1$), $E_{\mathrm{ovl}}(h, \beta) = 1 / \max(h, (1 - h)\beta)$ attains its unique maximum $1 + 1/\beta > 1$ at $h = h_{\mathrm{bal}}(\beta)$ and decreases back to $1$ on $[h_{\mathrm{bal}}(\beta), 1]$ (where HBM becomes the bottleneck). For any $\eta \in (1/\beta, 1]$, the exact feasible condition $E_{\mathrm{ovl}}(h, \beta) \ge \eta$ is
+\[
+h \ge h_{\mathrm{ovl}}^*(\eta, \beta) = 1 - \frac{1}{\beta\eta} = \frac{\beta - 1/\eta}{\beta} = \frac{\beta - 1}{\beta}\, h_{\mathrm{ser}}^*(\eta, \beta) < h_{\mathrm{ser}}^*(\eta, \beta),
+\]
+whereas for $\eta \in (1, 1 + 1/\beta]$ (infeasible under serial service), $E_{\mathrm{ovl}}(h, \beta) \ge \eta$ holds on the closed two-sided interval $[1 - 1/(\beta\eta),\, 1/\eta]$ centered around $h_{\mathrm{bal}}(\beta)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+On $h \in [0, h_{\mathrm{bal}}(\beta)]$, we have $(1 - h)\beta \ge h$, so $\max(h, (1 - h)\beta) + (1 - \alpha)\min(h, (1 - h)\beta) = (1 - h)\beta + (1 - \alpha)h = \beta - (\beta - 1 + \alpha)h$. Because $\beta - 1 + \alpha > 0$, this denominator decreases strictly from $\beta$ at $h = 0$ to $\beta(2 - \alpha)/(\beta + 1)$ at $h = h_{\mathrm{bal}}(\beta)$, yielding $E_{\mathrm{bal}}(\beta; \alpha)$ and solving $\beta - (\beta - 1 + \alpha)h \le 1/\eta$ directly for \eqref{eq:h-star-mix}.
+
+At $\alpha = 1$, $E_{\mathrm{ovl}}(h, \beta) \ge \eta$ is equivalent to the pair of linear inequalities $(1 - h)\beta \le 1/\eta$ and $h \le 1/\eta$, i.e., $1 - 1/(\beta\eta) \le h \le 1/\eta$. When $\eta \le 1$, the upper bound $h \le 1/\eta$ is automatic on $[0, 1]$, leaving $h \ge 1 - 1/(\beta\eta) = (\beta - 1/\eta)/\beta$. When $1 < \eta \le 1 + 1/\beta$, both bounds are active and $1 - 1/(\beta\eta) \le h_{\mathrm{bal}}(\beta) \le 1/\eta$.
+\end{proof}
+
+\section{Worked Example, Machine Replay, and Model Failure Conditions}\label{sec:example}
+
+\begin{example}[Exact specialization at $\beta = 10$ and $\eta = 1/2$]\label{ex:beta10}
+Set $\beta = 10$ (a $10{:}1$ HBM-to-HBF bandwidth ratio) and target $\eta = 1/2$ ($50\%$ of peak HBM bandwidth). Since $1/\beta = 1/10 < 1/2 \le 1$, Theorem~\ref{thm:serial} and Proposition~\ref{prop:overlap} yield the exact rational values in Table~\ref{tab:beta10}:
+\begin{itemize}
+\item Under serial service ($\alpha = 0$), sustaining $\eta = 1/2$ requires $h \ge h_{\mathrm{ser}}^*(1/2, 10) = (10 - 2)/9 = 8/9 \approx 88.89\%$. At $h = 4/5$ ($80\%$), $E_{\mathrm{ser}}(4/5, 10) = 1 / (4/5 + 2) = 5/14 \approx 35.71\%$. At $h = 1/2$ ($50\%$), $E_{\mathrm{ser}}(1/2, 10) = 1 / (1/2 + 5) = 2/11 \approx 18.18\%$, so the serial latency $L_{\mathrm{ser}}(1/2, 10) = 11/2$ is a factor of $(11/2) / 2 = 11/4 = 2.75$ larger than the latency $L_{\mathrm{ser}}(8/9, 10) = 2$ at the threshold $h_{\mathrm{ser}}^*$.
+\item Under partial overlap ($\alpha = 1/2$), the required hit rate drops to $h_{\mathrm{mix}}^*(1/2, 10; 1/2) = 8 / (19/2) = 16/19 \approx 84.21\%$.
+\item Under perfect overlap ($\alpha = 1$), the required hit rate drops to $h_{\mathrm{ovl}}^*(1/2, 10) = 8/10 = 4/5 = 80.00\%$; at $h = 4/5$ the overlapped tier still delivers $E_{\mathrm{ovl}} = 1/2$ (versus $5/14$ serially), and at the balanced split $h_{\mathrm{bal}} = 10/11 \approx 90.91\%$ it reaches $E_{\mathrm{ovl}} = 11/10 = 110\%$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Normalized effective bandwidth $E(h, 10)$ at $\beta = 10$ across serial ($\alpha = 0$) and overlapped ($\alpha = 1$) service.}
+\label{tab:beta10}
+\begin{tabular}{lcccc}
+\hline
+Service discipline & Threshold for $\eta = 1/2$ & $h = 1/2$ & $h = 4/5$ & $h = 8/9$ \\
+\hline
+Serial ($\alpha = 0$) & $h_{\mathrm{ser}}^* = 8/9$ ($\approx 88.9\%$) & $2/11$ ($\approx 18.2\%$) & $5/14$ ($\approx 35.7\%$) & $1/2$ ($50.0\%$) \\
+Overlapped ($\alpha = 1$) & $h_{\mathrm{ovl}}^* = 4/5$ ($80.0\%$) & $1/5$ ($20.0\%$) & $1/2$ ($50.0\%$) & $9/10$ ($90.0\%$) \\
+\hline
+\end{tabular}
+\end{table}
+\end{example}
+
+\begin{remark}[General theorems versus finite exact-rational replay]\label{rem:replay}
+Theorem~\ref{thm:serial} and Proposition~\ref{prop:overlap} hold for all real $\beta > 1$, $\eta > 0$, and $\alpha \in [0, 1]$. The exact-rational verifier checks the serial $\beta = 10$ specialization ($h^* = 8/9$, $E_{\mathrm{ser}}(1/2, 10) = 2/11$, $E_{\mathrm{ser}}(4/5, 10) = 5/14$, latency cliff multiplier $L_{\mathrm{ser}}(1/2, 10)/L_{\mathrm{ser}}(8/9, 10) = 11/4$, and three negative controls). That finite replay verifies the rational arithmetic of Example~\ref{ex:beta10} but does not substitute for the general proofs or for cycle-accurate hardware simulation.
+\end{remark}
+
+\begin{remark}[Architectural conditions where the serial model fails]\label{rem:failure}
+The serial bandwidth formula \eqref{eq:E-ser} fails to describe real LLM inference systems whenever any of the following architectural conditions hold:
+\begin{enumerate}
+\item \emph{Hardware prefetch overlap and CBD masking:} Deterministic layer-wise prefetching inside a Custom Base Die~\cite{Park2026HBMHBF} intentionally shifts operation from $\alpha = 0$ toward $\alpha \to 1$, overlapping HBF reads with ongoing compute and HBM traffic.
+\item \emph{Read/write asymmetry and buffered write-back:} NAND-based HBF exhibits asymmetric read, write, and erase bandwidths as well as page-granularity amplification; BWB decouples write stalls from the critical read path, violating the single-scalar $B_{\mathrm{HBF}}$ assumption.
+\item \emph{Fixed access latency, request heterogeneity, and compute-bound phases:} Small random KV-cache fetches can be dominated by fixed page-read latency rather than steady-state bandwidth, while compute-bound prefill or large-batch GEMM phases decouple token throughput from memory bandwidth altogether.
+\end{enumerate}
+Accordingly, this note establishes only exact algebraic boundaries for idealized serial and overlapped two-tier service, with no claim of measured LLM inference performance or universal hardware scaling laws.
+\end{remark}
+
+\paragraph{Acknowledgements.} The author thanks Park and colleagues for their proposed HBM--HBF memory-pooling architecture, which motivated the comparison between serial and overlapping service~\cite{Park2026HBMHBF}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Park2026HBMHBF}
+J.~Park, H.~An, H.~Suh, Y.~Yoon, H.~Lee, and J.~Kim,
+\emph{HBM-HBF-Centric Memory Pooling Architecture With Custom Base Die for Terabyte-Scale LLM Inference},
+IEEE Computer Architecture Letters \textbf{25} (2026), no.~2, 259--262.
+\url{https://doi.org/10.1109/LCA.2026.3703982}.
+
+\end{thebibliography}
+
+\end{document}

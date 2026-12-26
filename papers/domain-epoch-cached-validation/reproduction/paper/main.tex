@@ -1,0 +1,63 @@
+\documentclass[10pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 8 December 2026)}
+\title{Domain and Epoch Binding for Cached Validation}
+\hypersetup{pdfkeywords={input validation, policy epochs, typed boundaries, cache soundness}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24984554}{\nolinkurl{doi:10.5281/zenodo.24984554}}\end{center}
+\begin{abstract}
+We model cached validation with a canonical encoding, a domain tag and an immutable policy epoch. We prove that successful validation is preserved by positive cache hits when all three components are bound. Exhaustive checks on abstract policies include negative controls for stale and cross-domain cache entries.
+\end{abstract}
+\section{Validation as a typed boundary}
+NIST's full public-key validation specifies properties of the
+representation, the selected domain and the accepted group element
+\cite[Sec.~5.6.2.3.3]{nist}. We study how a successful check remains
+valid when an application subsequently caches the result or changes
+its validation profile.
+
+Represent a policy by a pair $(d,e)$ consisting of a domain label and
+an immutable policy epoch. For each pair let $V_{d,e}$ be its set of
+accepted elements, with a canonical encoding $E_{d,e}$ and a partial
+decoder $D_{d,e}$. Require $D_{d,e}(E_{d,e}(x))=x$ for all accepted
+$x$. A byte string $u$ is accepted by this boundary if
+$D_{d,e}(u)=x\in V_{d,e}$ and $E_{d,e}(x)=u$. Only that boundary may
+produce a typed value tagged $(d,e)$.
+
+A caller using $(d,e)$ may consume a typed value with the same tag.
+Every consumed value belongs to $V_{d,e}$, because the tag equality
+identifies its selecting policy and the constructor guarantees
+membership in that policy's set. The equation $E_{d,e}(x)=u$
+also guarantees that the originally accepted bytes had the canonical
+representation of the consumed value.
+
+\section{Cache and policy changes}
+A positive cache keyed by $(d,e,u)$ preserves this proof if insertions
+occur only after successful validation and epochs are never reused
+after a policy change. Cache hits then refer to exactly the same
+validation relation. If the domain label is omitted, any byte
+encoding accepted under one domain but rejected under another gives
+a false cache hit. Likewise, reusing an epoch after tightening the
+accepted set can let a revoked value pass using its earlier entry.
+These are counterexamples about validation state, with no group
+arithmetic or network interaction.
+
+\section{Replay}
+The verifier exhausts small abstract policies with overlapping
+encodings and a policy change. It verifies sound consumption through
+the full key, checks that alternative encodings are rejected, and
+counts false positive hits when the domain or the epoch is omitted.
+Actual field arithmetic and production parser guarantees are separate
+obligations of an implementation.
+
+\begin{thebibliography}{9}
+\bibitem{nist} E. Barker et al. Recommendation for Pair-Wise Key Establishment Schemes Using Discrete Logarithm Cryptography. NIST SP 800-56A Rev. 3, 2018. \url{https://doi.org/10.6028/NIST.SP.800-56Ar3}.
+\end{thebibliography}
+\end{document}

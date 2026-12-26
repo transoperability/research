@@ -1,26 +1,46 @@
 # Exact Order-Cover Counts in Finite Cyclic Groups
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24874745](https://doi.org/10.5281/zenodo.24874745) · [Zenodo record](https://zenodo.org/records/24874745)
+[Version DOI: 10.5281/zenodo.24984282](https://doi.org/10.5281/zenodo.24984282) · [All versions: 10.5281/zenodo.24874744](https://doi.org/10.5281/zenodo.24874744) · [Zenodo record](https://zenodo.org/records/24984282) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** cyclic groups, element orders, subgroup intersections, inclusion exclusion, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We give an inclusion–exclusion certificate for the count of elements annihilated by any exponent from a finite list. The intersection terms are greatest common divisors, so comparing overlapping order conditions needs neither a group-element enumeration nor floating-point arithmetic.
+We give an inclusion–exclusion certificate for the count of elements annihilated by any exponent from a finite list. The intersection terms are greatest common divisors, so comparing overlapping order conditions needs neither a group-element enumeration nor floating-point arithmetic. A separate Lean certificate checks an integer product identity at group size two to the 128th power minus one.
+Version note. The title-page author block now uses the standard affiliation line (B2AGI · TRANSOPERABILITY) and a linked ORCID, as in our other records. The text, proofs and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_cyclic-group-order-covers.pdf](Jung_2026_cyclic-group-order-covers.pdf) | 51,187 | `md5:72181d6b42b1d399836cfe2f20e4d0c0` | [Zenodo](https://zenodo.org/records/24984282/files/Jung_2026_cyclic-group-order-covers.pdf?download=1) |
+| cyclic-group-order-covers-1.0.1.zip | 54,863 | `md5:796bd2b1711cc78d7b43b175859353da` | [Zenodo](https://zenodo.org/records/24984282/files/cyclic-group-order-covers-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_cyclic-group-order-covers.pdf](https://zenodo.org/records/24874745/files/Jung_2026_cyclic-group-order-covers.pdf?download=1) | 49425 | `956eca85d5a618adc0224af2959463294abf8abc16797edfdf0155e20e6b68fd` |
-| [cyclic-group-order-covers-1.0.0.zip](https://zenodo.org/records/24874745/files/cyclic-group-order-covers-1.0.0.zip?download=1) | 53316 | `e59541361d037126f5dd36bb3428069b6230524b37ce21d00bb04cfcd7c091fa` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984282](https://doi.org/10.5281/zenodo.24984282) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24874745](https://doi.org/10.5281/zenodo.24874745) |
+
+## Cite
+
+```bibtex
+@misc{jung24874744,
+  author = {Jung, Henry Chan},
+  title = {Exact Order-Cover Counts in Finite Cyclic Groups},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984282}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

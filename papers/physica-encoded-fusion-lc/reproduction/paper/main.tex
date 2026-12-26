@@ -1,0 +1,394 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\F}{\mathbb{F}_2}
+\DeclareMathOperator{\ecc}{ecc}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\wt}{wt}
+\setlength{\emergencystretch}{2em}
+
+\title{One- and two-round encoded fusion in stabilizer codes}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdfkeywords={encoded fusion, stabilizer codes, local complementation, root eccentricity, B2AGI, Transoperability}}
+\date{Version 1.0.2, 9 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24983128}{\nolinkurl{doi:10.5281/zenodo.24983128}}\end{center}
+
+\begin{abstract}
+Using the encoded-fusion criteria of Goodenough et al. and
+Tsuboi et al., we give perfect one-round strategies with uniform
+\(Y\) for odd rotated surface codes and odd square Shor codes.
+The five-qubit code and the \(15\)-qubit quantum Reed--Muller
+code also admit explicit one-round strategies. A census through
+seven physical qubits finds no irreducible code requiring three
+rounds. At five, six, and seven physical qubits, the numbers of
+connected labeled local-complementation orbits requiring two
+rounds are \(15\), \(450\), and \(12{,}490\), respectively.
+The \(30\) two-round orbits of distance three are exactly the
+root-fixed relabelings of the cube orbit, which represents the
+Steane code. The rooted four-dimensional cube also requires
+two rounds. At the three-dimensional cube, no root-fixed
+\(X,Z\) swap attains eccentricity two. Fifteen explicit
+sequences give two-round upper bounds for graphs with up to
+\(62\) vertices. The universal two-round bound remains open.
+\end{abstract}
+
+\section{Introduction}
+
+Fusion-based quantum computation joins small photonic resource states by measuring pairs of photons in the Bell basis. Such a physical fusion is probabilistic. A success reveals both Bell parities of the pair; on failure the two photons are measured separately in a Pauli basis chosen in advance. If each side carries a block of a stabilizer code, many physical fusions can act together as one logical Bell measurement. A strategy is perfect when it recovers both logical Bell parities on every branch containing at least one physical success. Kenneth Goodenough, Andrew Landahl, Joon Lee, Antonio Russo and Kevin Thompson characterized the fixed failure bases that are perfect for codes encoding one qubit, and found such bases for the quantum parity-check codes \cite[Corollary~3.5 and Section~5]{goodenough}. Fixed bases need no feed-forward. A strategy may instead choose later bases after seeing earlier outcomes, but each extra round of measurement keeps the unmeasured photons waiting. Seita Tsuboi, Takuya Kasamura, Leo Itoh, Motoharu Tsuboi, Tomohiro Hatori and Junichiro Kadomoto determined the minimum worst-case number of rounds for perfect fusion of two blocks of an irreducible stabilizer code encoding one qubit \cite[Theorem~1]{tsuboi}. In a one-round strategy all failure bases are fixed before any measurement.
+
+Their answer turns a question about measurement schedules into one about graphs. The round count is the smallest possible eccentricity of a distinguished root over equivalent graphs. The eccentricity measures how far the root is from its farthest vertex. Local complementation at a vertex toggles edges between its distinct neighbors. For the four-vertex path with successive vertices \(e,1,2,3\) and root \(e\), Tsuboi et al.~\cite[Section~7.1]{tsuboi} give the reduction
+\[
+  3 \xrightarrow{\text{complement at }2} 2
+    \xrightarrow{\text{complement at }1} 1 .
+\]
+The last graph has the root adjacent to all three physical vertices, so one round suffices. Their octahedral example has \(40\) graphs in its labeled orbit and requires two rounds \cite[Section~7.2]{tsuboi}.
+
+Goodenough et al.~\cite[Corollary~3.5 and Theorem~4.3]{goodenough} characterize perfect fixed-basis fusion by full-weight logical words and identify the maximum root degree over the orbit with the fusion distance. Their quantum parity-check construction gives one round for square Shor codes, using \(X\) in each block except at the final coordinate, which uses \(Y\) \cite[Section~5]{goodenough}. The round count for the square Shor family is therefore known. We show that uniform \(Y\) works for every odd block size and reproduce the uniform \(Y\) strategy for the five-qubit code described in the same section.
+
+The theorem of Tsuboi et al.\ leaves a plain question: how many rounds do codes actually need? Their octahedral code needs two. Through seven physical qubits, no irreducible code needs three. At five, six and seven physical qubits, \(15\), \(450\) and \(12{,}490\) connected labeled orbits need two rounds and every other orbit needs one; the only two-round orbits of distance three represent the Steane code.
+
+The six-vertex census, the round and distance calculation for the rooted cube, its root-fixed pivot obstruction, and the fifteen reduction sequences do not appear in Sections~1--7 of Tsuboi et al.~\cite{tsuboi} or in the fixed-basis results and examples examined in Goodenough et al.~\cite[Sections~3--5]{goodenough}. The octahedral orbit calculation reproduces the known two-round value and identifies a weight-one logical word. The cube gives a two-round example with distance three and represents the Steane code. Section~2 sets up the Pauli and graph notation and Section~3 treats fixed failure bases. Sections~4 and~5 study the octahedral and cube orbits, Section~6 gives the fifteen reduction sequences, Section~7 the full census, and Section~8 states the question that remains for eight or more physical qubits. Appendix~\ref{sec:verification} gives the scope of the source comparison and the commands for the checks.
+
+\section{Pauli failure bases and rooted graph codes}
+
+We use the phase-free Pauli notation of Tsuboi et al.~\cite[Sections~2.1--2.2]{tsuboi}. Write \([n]=\{1,\ldots,n\}\) and let \(\F\) be the binary field. A Pauli word on \(n\) qubits is a vector \((x,z)\) in \(V=\F^n\oplus\F^n\). At a single coordinate \(X,Z,Y,I\) have components \((1,0),(0,1),(1,1),(0,0)\), respectively. Two words commute if their symplectic pairing
+\[
+  \omega\bigl((x,z),(x',z')\bigr)=x\cdot z'+z\cdot x'
+\]
+vanishes. A stabilizer code \([[n,1]]\) has an isotropic stabilizer subspace \(S\subset V\) of dimension \(n-1\). The space \(N=S^{\perp_\omega}\) consists of the words commuting with every stabilizer. The distance \(d\) in \([[n,1,d]]\) is the least weight of a word in \(N\setminus S\), where weight counts nonidentity coordinates. For \(A\subseteq[n]\), let \(V_A\) be the space of words supported in \(A\). The code is irreducible if \(\dim(S\cap V_A)<|A|\) for every nonempty \(A\subseteq[n]\).
+
+We use the lossless model of Tsuboi et al.~\cite[Section~2.1]{tsuboi}, with fixed coordinate pairing and one fusion per pair. A round fixes its pairs and bases before any outcomes from that round are available. Perfection applies to every continuation containing a success, including continuations of probability zero. Let \(R^*(S)\) be the minimum, over perfect strategies, of the maximum number of rounds on a branch.
+
+For a failure-basis assignment \(q=(q_1,\ldots,q_n)\), with \(q_i\in\{X,Y,Z\}\), let \(F_q\subset V\) be the span of the words that act by \(q_i\) at coordinate \(i\) and trivially elsewhere. Let \(L(q)\) be the word acting by \(q_i\) at every coordinate. In this notation the fixed-basis criterion of Goodenough et al.~\cite[Theorem~3.4 and Corollary~3.5]{goodenough} is
+\begin{equation}
+  S\cap F_q=\{0\},\qquad L(q)\in N .
+  \label{eq:basis}
+\end{equation}
+The zero intersection gives \(\dim(F_q\cap N)=1\). The unique nonzero word of that intersection must meet every coordinate, since a missing coordinate permits a branch whose only success occurs there and whose failed coordinates support a nontrivial logical word. The only word in \(F_q\) meeting every coordinate is \(L(q)\). Under \eqref{eq:basis}, any branch with a success has no nontrivial logical word in the span of the failure bases on its failed coordinates, so both logical parities are recoverable \cite[Lemmas~2, 3, and~5]{tsuboi}.
+
+Let \(\Gamma\) be a simple graph on \(\{e\}\cup[n]\) whose root \(e\) represents the reference qubit. We also write \(\Gamma\) for its binary adjacency matrix. Its graph-state stabilizer is
+\[
+  W_\Gamma=\{(a,\Gamma a)\mid a\in\F^{n+1}\}.
+\]
+The graph code \(S_\Gamma\) consists of the restrictions to \([n]\) of the words in \(W_\Gamma\) that are trivial at \(e\). It is irreducible if and only if \(\Gamma\) is connected \cite[Lemma~6]{tsuboi}. Let \(\mathcal G(S)\) be the graphs whose codes are related to \(S\) by one-qubit symplectic maps on the fixed physical coordinates. Each such map permutes the three nonidentity Pauli bases at its coordinate. The set \(\mathcal G(S)\) is a single local-complementation orbit, with complementation allowed at the root \cite[Section~5.1]{tsuboi}. Writing \(\dist_\Gamma\) for shortest-path distance, we use Tsuboi et al.'s formula \cite[Theorem~1]{tsuboi}
+\begin{equation}
+  \ecc_\Gamma(e)=\max_{i\in[n]}\dist_\Gamma(e,i),
+  \qquad
+  R^*(S)=\min_{\Gamma\in\mathcal G(S)}\ecc_\Gamma(e).
+  \label{eq:rounds}
+\end{equation}
+
+\section{Uniform \(Y\) and other fixed failure bases}
+
+A Calderbank--Shor--Steane (CSS) stabilizer is generated by words of \(X\)-type and \(Z\)-type. Write \(S_X,S_Z\subseteq\F^n\) for their respective support spaces. Then \(S=\{(x,z)\mid x\in S_X,\ z\in S_Z\}\). If \(F_Y\) is the span for the uniform \(Y\) assignment, then
+\[
+  F_Y=\{(u,u)\mid u\in\F^n\},\qquad
+  S\cap F_Y=\{(u,u)\mid u\in S_X\cap S_Z\}.
+\]
+Even-weight generators commute with \(Y^{\otimes n}\). For these CSS stabilizers, \eqref{eq:basis} makes the uniform assignment perfect precisely when the two support spaces have zero intersection.
+
+A rotated surface code uses alternating \(X\)- and \(Z\)-type checks on the elementary squares of a \(d\)-by-\(d\) array and weight-two checks along its boundaries. A square Shor code uses \(p\) blocks of \(p\) qubits, with adjacent \(Z\)-pairs within each block and an \(X\)-type check on each pair of consecutive full blocks. The nine-qubit surface example uses \(Y\) at all nine sites. Its checks have even weight, so the test reduces to showing that the \(X\)- and \(Z\)-checks have no common nonzero support.
+
+\begin{proposition}\label{prop:bases}
+The rotated surface codes \([[d^2,1,d]]\) for odd \(d\ge3\) and the square Shor codes \([[p^2,1,p]]\) for odd \(p\ge3\) are irreducible, have \(S_X\cap S_Z=\{0\}\), and achieve \(R^*=1\) with uniform \(Y\) failure bases. The uniform \(Y\) assignment gives \(R^*=1\) for the five-qubit code \([[5,1,3]]\). The quantum Reed--Muller code \([[15,1,3]]\) achieves \(R^*=1\) with
+\[
+  \mathsf{XXXYYYXYYXYYXYY}
+\]
+in the coordinate order of Appendix~\ref{sec:additional}. All these strategies use zero feed-forward steps.
+\end{proposition}
+
+\begin{proof}
+For the rotated surface code, index the rows and columns
+from zero. A square starting at \((r,c)\) is an \(X\)-check for
+even \(r+c\) and a \(Z\)-check for odd \(r+c\).
+The top and bottom boundaries have \(Z\)-pairs starting in
+even and odd columns, and the left and right boundaries have
+\(X\)-pairs starting in odd and even rows, respectively.
+Opposite-type squares intersect in two sites or are disjoint.
+A boundary pair meets an opposite-type square only along the
+pair itself. The opposite-type boundary pairs are disjoint
+because their alternating starts avoid common corner sites.
+Thus the code is CSS.
+
+Every binary array orthogonal to all check supports has zero
+sum on each square. Consequently its consecutive horizontal
+differences are independent of the row, and its consecutive
+vertical differences are independent of the column. The
+opposite boundaries cover all starts, so all differences
+vanish and the array is constant. Every check has even
+weight, so the orthogonal space is exactly the span of the
+all-ones array. There are \(d^2-1\) checks and they therefore
+have independent support vectors. In particular
+\(S_X\cap S_Z=\{0\}\) and the stabilizer encodes one qubit.
+The full \(Y\) word commutes with these even-weight checks.
+
+For square Shor codes, adjacent \(Z\)-pairs span each
+block's even-parity space, and adjacent pairs of full
+blocks span the \(X\)-space of block-constant words with
+even block-label parity. The number of independent
+stabilizers is \(p(p-1)+(p-1)=p^2-1\). Since \(p\) is odd,
+a block-constant word in the \(Z\)-space is zero.
+All checks are even-weight, so the full \(Y\) word again
+commutes. Thus \eqref{eq:basis} proves one round for both
+families.
+
+The five-qubit generators are \(\mathsf{XZZXI}\), \(\mathsf{IXZZX}\), \(\mathsf{XIXZZ}\), and \(\mathsf{ZXIXZ}\). Each commutes with the full \(Y\) word described in Goodenough et al.~\cite[Section~5]{goodenough}. The ranks of \(S\) and \(S+F_Y\) are four and nine. For the displayed Reed--Muller assignment the corresponding ranks are \(14\) and \(29\), and the word commutes with all fourteen listed generators. Hence both assignments satisfy \eqref{eq:basis}. At least one round is necessary, and the existence of a perfect strategy implies irreducibility by Tsuboi et al.~\cite[Theorem~1]{tsuboi}.
+\end{proof}
+
+\section{The two-round class on six labeled vertices}
+
+For \(k\geq2\), the complete multipartite graph \(K_{2,\ldots,2}\) with \(k\) parts has two vertices in each part and all edges between distinct parts. In the octahedron \(K_{2,2,2}\), the only vertex at distance two from the root is the other vertex in its part. A one-round strategy would require a representative in which the root is adjacent to every physical vertex. Traversing the orbit with labels fixed decides whether such a representative exists.
+
+\begin{proposition}\label{prop:census}
+Among the \(2^{15}=32{,}768\) simple graphs on six labeled vertices, the connected graphs form \(312\) local-complementation orbits. The minimum number of rounds is one in \(297\) orbits and two in \(15\) orbits. No orbit requires three or more rounds. The two-round orbits are those of the labelings of \(K_{2,2,2}\). Each contains \(40\) graphs and gives a code of distance one.
+\end{proposition}
+
+\begin{proof}
+The census fixes label \(0\) as the root and starts a traversal at every connected graph absent from the orbits already traversed. From each graph reached it complements every vertex and retains every distinct result. Local complementation is an involution and preserves connectivity, so closing each traversal partitions the connected inputs into their labeled orbits. The one- and two-step neighborhoods of the root give the counts
+\[
+\begin{array}{l|rrr}
+\text{Minimum root eccentricity} & 1 & 2 & \geq 3\\ \hline
+\text{Connected labeled orbits} & 297 & 15 & 0 .
+\end{array}
+\]
+In the orbit of the octahedron with parts \(\{0,1\}\), \(\{2,3\}\), and \(\{4,5\}\), root degrees \(1,2,3,4\) have multiplicities \(10,8,12,10\), respectively. These reproduce the \(40\)-graph orbit data of Tsuboi et al.~\cite[Section~7.2]{tsuboi}. The supplementary replay in Appendix~\ref{sec:additional} closes the orbits of the octahedral labelings and finds \(15\) distinct orbits of size \(40\), each of minimum root eccentricity two. These account for every two-round orbit in the census by \eqref{eq:rounds}.
+
+Let \(c\) be the other vertex in the root's part. The graph-state generators at \(e\) and \(c\) have identical \(Z\) factors, so their product is \(X_eX_c\), with subscripts indicating coordinates. By the purification correspondence of Tsuboi et al.~\cite[Section~5.1]{tsuboi}, its nonzero root component means that \(X_c\) represents a nontrivial logical class. Thus \(X_c\in N\setminus S_\Gamma\) and the distance is one. Coordinatewise Clifford maps and physical relabelings preserve this weight.
+\end{proof}
+
+\section{A distance-three cube code and two multipartite codes}
+
+Let \(Q_j\) be the graph of binary strings of length \(j\), adjacent when they differ in one position, with the zero string as root. In \(Q_3\) the corner \(111\) starts at distance three. Complementing at \(001\) joins the root to \(011\) and \(101\). The corner \(111\) is then within two steps via \(011\), and \(110\) is within two steps via \(010\). This gives the two-round upper bound, while the degrees attained by the root throughout the orbit determine whether one round is possible.
+
+\begin{proposition}\label{prop:cube}
+The labeled orbit of \(Q_3\) contains \(532\) graphs and has minimum root eccentricity two. Its graph code is \([[7,1,3]]\) with \(R^*=2\). The rooted orbits of \(K_{2,2,2,2}\) and \(K_{2,2,2,2,2}\) contain \(149\) and \(526\) graphs, respectively. Both have minimum root eccentricity two and code distance one.
+\end{proposition}
+
+\begin{proof}
+The traversal described in Appendix~\ref{sec:verification} closes the three orbits. In the \(Q_3\) orbit, the root has degree three in \(280\) graphs and degree five in \(252\) graphs. A universal root would have degree seven. For the multipartite inputs the traversal also gives minimum root eccentricity two. Equation~\eqref{eq:rounds} gives the three round counts.
+
+The graph-state words \((a,\Gamma a)\) with nonzero root component restrict to exactly the words in \(N\setminus S_\Gamma\) by the purification correspondence \cite[Section~5.1]{tsuboi}. The distance computation enumerates \(a\in\F^{n+1}\) with \(\bigl(a_e,(\Gamma a)_e\bigr)\ne(0,0)\) and minimizes \(\wt((a,\Gamma a)|_{[n]})\). The minimum is three for \(Q_3\) and one for each multipartite graph.
+\end{proof}
+
+\paragraph{The Steane code.}
+Aschauer et al. give a cube representation of the Steane code
+\cite[Section~VIII.A]{aschauer}. To identify its logical root,
+add a reference qubit numbered \(0\) to the seven CSS coordinates.
+The \(X\)- and \(Z\)-support spaces of the purified state are
+the same binary four-space: take the three Steane check
+supports on coordinates \(1,\ldots,7\), with zero at the root,
+and adjoin the all-ones word. On the
+ordered partition \((0,1,2,4)\mid(3,5,6,7)\), systematic
+elimination gives \([I\mid B]\), where
+\[
+ B=\begin{pmatrix}
+  1&1&1&0\\1&1&0&1\\1&0&1&1\\0&1&1&1
+ \end{pmatrix}.
+\]
+The original Steane supports are the rows \(0001111\),
+\(0110011\), and \(1010101\) with a leading zero, together
+with the eight-coordinate all-ones row.
+The same space has basis \([B^{\mathsf T}\mid I]\) since
+\(BB^{\mathsf T}=I\). Swapping \(X\) and \(Z\) on the second
+part yields the graph-state generators of the bipartite
+adjacency with cross block \(B\). This is \(K_{4,4}\) minus
+a matching, hence a cube, with the reference vertex fixed.
+Therefore the round value here is \(R^*=2\) for the
+Steane code.
+
+\subsection{An obstruction to root-fixed \(X,Z\) pivots}
+
+Let \(\Gamma\) be the eight-vertex adjacency matrix of \(Q_3\), with physical labels \([7]\). For \(U\subseteq[7]\), swap the \(X\) and \(Z\) components at each coordinate in \(U\) and leave the root fixed. Let \(D_U\) be the diagonal matrix with ones on \(U\), and let \(I_8\) be the identity matrix of size eight. The transformed word has \(X\) and \(Z\) components \(M_Ua\) and \(B_Ua\), where
+\[
+  M_U=(I_8-D_U)+D_U\Gamma,\qquad
+  B_U=(I_8-D_U)\Gamma+D_U.
+\]
+A graph-state representation of this form requires an invertible \(M_U\). In that case the off-diagonal entries of \(B_UM_U^{-1}\) give the adjacency matrix of the transformed graph.
+
+The empty subset gives back the cube. Of the \(128\) choices of \(U\), exactly \(28\) give a nonsingular \(M_U\), and every resulting graph has root eccentricity three. The replay in Appendix~\ref{sec:additional} computes this count by enumerating the images of the binary words. Thus the representative of eccentricity two in Proposition~\ref{prop:cube} is beyond the root-fixed \(X,Z\) Schur-complement pivots tested here, including the bipartiteness-preserving pivots of this form.
+
+\section{Two-step root neighborhoods on fifteen structured graphs}
+
+To give a two-round upper bound for a graph code it suffices to exhibit one sequence of local complementations after which the root reaches every vertex in at most two steps. For example, replace each vertex of a four-vertex path by an independent pair, and each path edge by all four edges between the corresponding pairs. Label the pairs in order as \(\{0,1\},\{2,3\},\{4,5\},\{6,7\}\). With root \(0\), complementation at \(2\) joins the root to \(1,4,5\), bringing both \(6\) and \(7\) within two steps.
+
+\begin{proposition}\label{prop:reductions}
+Each of the fifteen rooted inputs in Table~\ref{tab:reductions} has an explicit local-complementation sequence ending at root eccentricity at most two. Its graph code has \(R^*\leq2\).
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.63\linewidth}l@{}}
+\hline
+Rooted input & Vertex counts\\
+\hline
+Pair replacements of paths on \(4,5,6,7\) vertices & \(8,10,12,14\)\\
+Chains of \(2,3,4,5\) octahedra & \(11,16,21,26\)\\
+Pair replacements of complete binary trees of depths \(3,4\) & \(30,62\)\\
+Heawood, Pappus, McGee, and Tutte--Coxeter graphs & \(14,18,24,30\)\\
+Four-dimensional cube \(Q_4\) & \(16\)\\
+\hline
+\end{tabular}
+\caption{Inputs with explicit reductions to root eccentricity at most two.}
+\label{tab:reductions}
+\end{table}
+
+\begin{proof}
+The archived edge lists specify the labeled inputs with root \(0\) and give the fifteen sequences. Consecutive octahedra in a chain share one vertex. The two attachment vertices of each interior octahedron are in the same part. The binary trees use the same pair replacement as the paths, with the root in the pair replacing the tree root. The program applies each listed complementation in order and checks whether the root, its neighbors, and their neighbors cover the final graph. Each sequence passes. For \(Q_4\), using binary strings interpreted as integers, the sequence is \(4,8,5\). The upper bounds follow from \eqref{eq:rounds}. For \(Q_4\)
+we also exclude one round: the verifier enumerates every
+graph-state word \((a,\Gamma a)\) with nonzero component at
+the root and full support on the physical coordinates.
+Every candidate full logical word would fix all its failure
+bases. In each case the binary rank test finds a nonzero
+intersection of the stabilizer with their coordinate span,
+violating \eqref{eq:basis}. Thus \(R^*(Q_4)=2\).
+\end{proof}
+
+\section{Full census through seven physical qubits}
+
+The C replay enumerates every simple labeled graph on
+\(n+1\) vertices for \(1\le n\le7\), with root label zero.
+It encodes graphs by their edge bits. A breadth-first
+search rejects disconnected seeds and computes the root
+eccentricity of each connected graph. A second traversal
+complements each vertex in every reached graph and marks
+each result. Local complementation is an involution and
+preserves connectivity, so this partitions the connected
+graphs into full labeled orbits. In a two-round orbit it
+enumerates the graph-state words of one representative and
+computes the minimum weight on the physical coordinates of
+a word nontrivial at the root. These distances are invariant
+under local Clifford maps.
+
+\[
+\begin{array}{c|r|r|r|r}
+n&\text{Labeled inputs}&R=1&R=2&R\ge3\\ \hline
+1&2&1&0&0\\
+2&8&1&0&0\\
+3&64&4&0&0\\
+4&1{,}024&27&0&0\\
+5&32{,}768&297&15&0\\
+6&2{,}097{,}152&5{,}653&450&0\\
+7&268{,}435{,}456&202{,}232&12{,}490&0
+\end{array}
+\]
+At six physical qubits the two-round distance counts are
+\(375\) of distance one and \(75\) of distance two. At seven
+physical qubits the corresponding counts are \(9{,}520\),
+\(2{,}940\), and \(30\) for distances one, two, and three.
+
+A root-fixing automorphism of \(Q_3\) permutes its three
+coordinate directions, giving \(7!/6=840\) distinct
+root-fixed labelings. The Python traversal finds \(28\) of
+these labelings in the orbit of the displayed cube.
+Root-fixed permutations commute with local complementation
+in the sense that they send a complementation at \(v\)
+to a complementation at its image. Thus every orbit
+containing a cube includes exactly \(28\) such labelings.
+The cubes account for \(30\) distinct labeled orbits,
+which exhausts the two-round distance-three cases. Up to
+root-fixed relabeling and coordinatewise Clifford equivalence,
+Steane is therefore the only two-round code of distance at
+least three through seven physical qubits.
+
+\section{The universal two-round question}
+
+For \(n\geq8\) the question is whether every connected rooted graph on \(n+1\) vertices admits a local-complementation representative in which every vertex lies within two steps of the root. By \eqref{eq:rounds}, this is equivalent to \(R^*\leq2\) for every irreducible \([[n,1]]\) code in that range. One sequence suffices for an upper bound on an individual code. A lower bound of three requires an obstruction throughout its orbit. The cube shows that excluding the root-fixed \(X,Z\) pivots can leave a two-round representative accessible by a single local complementation.
+
+\paragraph*{Acknowledgements}
+We thank Seita Tsuboi, Takuya Kasamura, Leo Itoh, Motoharu Tsuboi, Tomohiro Hatori and Junichiro Kadomoto for the theorem equating the optimal round count with the minimum root eccentricity, on which every round count in this paper rests, and for the path and octahedral examples of their Section~7. We thank Kenneth Goodenough, Andrew Landahl, Joon Lee, Antonio Russo and Kevin Thompson for the fixed-basis criterion of their Theorem~3.4 and Corollary~3.5, used in Proposition~\ref{prop:bases}, and for the square Shor and five-qubit strategies of their Section~5. We thank H.~Aschauer, W.~D\"ur and H.-J.~Briegel for the cube representation of the Steane code.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{tsuboi}
+S.~Tsuboi, T.~Kasamura, L.~Itoh, M.~Tsuboi, T.~Hatori, and J.~Kadomoto,
+\emph{Optimal Measurement Rounds for Perfect Encoded Fusion},
+\href{https://arxiv.org/abs/2611.22412v1}{arXiv:2611.22412v1}, 2026.
+
+\bibitem{goodenough}
+K.~Goodenough, A.~Landahl, J.~Lee, A.~Russo, and K.~Thompson,
+\emph{Optimal Fusion Strategies for Quantum Computation},
+\href{https://arxiv.org/abs/2609.02559v2}{arXiv:2609.02559v2}, 2026.
+
+\bibitem{aschauer}
+H.~Aschauer, W.~D\"ur, and H.-J.~Briegel,
+\emph{Multiparticle entanglement purification for two-colorable graph states},
+Phys. Rev. A \textbf{71}, 012319 (2005).\par
+\href{https://doi.org/10.1103/PhysRevA.71.012319}{doi:10.1103/PhysRevA.71.012319}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\subsection{Archive replay and surface-code ranks}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24983128}{\nolinkurl{doi:10.5281/zenodo.24983128}}) contains the following files. Their SHA-256 values are listed in \nolinkurl{SHA256SUMS} in the ZIP.
+\begin{itemize}
+\item \nolinkurl{verification/verify_encoded_fusion_20261201.py}
+\item \nolinkurl{witnesses/witnesses_encoded_fusion_20261201.json}
+\item \nolinkurl{verification/lc_census.c}
+\item \nolinkurl{raw/REPORT.md}
+\end{itemize}
+With Python 3 and a C11 compiler available, run from the directory containing \nolinkurl{SHA256SUMS}.
+{\small
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+python3 -I -B -O verification/verify_encoded_fusion_20261201.py
+\end{verbatim}
+}
+The successful output gives a complete \texttt{LC\_CENSUS} row for every size and includes \nolinkurl{n5_orbits=312(R3=0)},
+\nolinkurl{q3_n7_d3_R2=532}, and \nolinkurl{lc_red=15(max62v)}, followed by elapsed time. The program used the Python 3 standard library, exact integer arithmetic, and binary elimination. It checked the ranks for the uniform \(Y\) assignments, traversed the six-vertex orbits and the individual orbits in Proposition~\ref{prop:cube}, minimized the logical weights for the graph-code distances, and applied the sequences in Proposition~\ref{prop:reductions}. Its neighborhood test on connected graphs distinguishes eccentricity one, eccentricity two, and eccentricity at least three. All fifteen inputs started in the last class and ended within two steps of the root.
+
+The surface-code program indexed rows and columns from \(0\) to \(d-1\). An elementary square with upper-left corner \((r,c)\) had an \(X\)-check for even \(r+c\) and a \(Z\)-check for odd \(r+c\). The upper and lower boundaries had \(Z\)-pairs with even and odd starting columns, respectively. The left and right boundaries had \(X\)-pairs with odd and even starting rows, respectively. The checks gave
+\[
+\begin{array}{r|rr}
+ n & \dim S & \dim(S+F_Y)\\ \hline
+ 9   & 8   & 17\\
+ 25  & 24  & 49\\
+ 49  & 48  & 97\\
+ 81  & 80  & 161\\
+ 121 & 120 & 241
+\end{array}
+\]
+for the surface codes. The square Shor codes gave the same ranks at \(n=9,25,49\).
+
+\subsection{Full-word commutation and graph controls}
+\label{sec:additional}
+
+For Reed--Muller coordinates \(1,\ldots,15\), take the four
+binary rows recording the four bits of the coordinate
+labels. These rows give the \(X\)-generators. The same
+rows and their six pairwise coordinatewise products give the
+\(Z\)-generators. The verifier checks both intersection rank
+and full-word commutation for the basis in
+Proposition~\ref{prop:bases}. In contrast, the archived rank
+controls for Steane and \(Q_4\) satisfy zero intersection
+without giving perfect fixed bases. The replay also tests
+every three-basis assignment for Steane and every full
+logical word for \(Q_4\).
+
+In the cube pivot replay, transformed \(X\) components index
+transformed \(Z\) components. In the nonsingular cases the
+images of the coordinate unit vectors give the columns of
+the transformed adjacency. The replay checks the \(28\)
+nonsingular choices, their exact root eccentricities, the
+\(28\) root-fixed cube labelings in the displayed cube orbit
+and the \(15\) octahedron orbits. Counts through five
+physical qubits are checked by both the Python graph
+routines and the independent C traversal.
+
+\end{document}

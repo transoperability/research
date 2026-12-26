@@ -1,26 +1,48 @@
 # One-node controllability of directed 7-7-XOR Boolean networks at every odd order from 15
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-09 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24778738](https://doi.org/10.5281/zenodo.24778738) · [Zenodo record](https://zenodo.org/records/24778738)
+[Version DOI: 10.5281/zenodo.24984743](https://doi.org/10.5281/zenodo.24984743) · [All versions: 10.5281/zenodo.24778736](https://doi.org/10.5281/zenodo.24778736) · [Zenodo record](https://zenodo.org/records/24984743) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** XOR Boolean networks, controllability, circulant matrices, finite fields, resultants, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the best-case control problem of Fok, Wong and Ching [1, Problem 2.4 and Table 1], we construct at every odd order n ≥ 15 a directed XOR Boolean network of indegree and outdegree seven that is controllable at node 0. We route seven edges of an even-order circulant through an added node and use a squaring identity valid at every odd degree at least five to reduce the characteristic polynomial and selected cofactors to determinants of sizes eight and nine.
+For the best-case control problem of Fok, Wong and Ching, we construct at every odd order n≥15 a directed XOR Boolean network of indegree and outdegree seven that is controllable at node 0. We route seven edges of an even-order circulant through an added node and use a squaring identity valid at every odd degree at least five to reduce the characteristic polynomial and selected cofactors to determinants of sizes eight and nine. The Lean 4 kernel checks the square identity, and exact polynomial, finite-field and rank computations check the finite conditions in the construction. Fok, Sun, Akutsu and Ching give one-node constructions for odd degrees at powers of two, and a companion manuscript gives one at degree five for every odd order from 11. The corresponding construction for odd degrees k≥9 at every odd order n≥2k+1 remains open.
+Version note. This version restores the DOI of a record cited in the paper, which the previous version had replaced by this record's own DOI by mistake. The text, proofs and replay files are otherwise unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_vita-xor-bn-odd-k7-infinite.pdf](Jung_2026_vita-xor-bn-odd-k7-infinite.pdf) | 130,574 | `md5:2ed87376660d8689d47e149d03608646` | [Zenodo](https://zenodo.org/records/24984743/files/Jung_2026_vita-xor-bn-odd-k7-infinite.pdf?download=1) |
+| vita-xor-bn-odd-k7-infinite-1.0.3.zip | 149,721 | `md5:624a75327631b4759a83c8c9b4855e6c` | [Zenodo](https://zenodo.org/records/24984743/files/vita-xor-bn-odd-k7-infinite-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_vita-xor-bn-odd-k7-infinite.pdf](https://zenodo.org/records/24778738/files/Jung_2026_vita-xor-bn-odd-k7-infinite.pdf?download=1) | 126858 | `21b15071ae66366ebebb50e863e2da501f89b7ae5c47217d910f859638a1800b` |
-| [vita-xor-bn-odd-k7-infinite-1.0.0.zip](https://zenodo.org/records/24778738/files/vita-xor-bn-odd-k7-infinite-1.0.0.zip?download=1) | 146349 | `b9438d4c4ca7aefd5f3db4bf8d6f9311453608146185b73263de390d47b2dbca` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SystemsBiology #BooleanNetworks
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-09 | [10.5281/zenodo.24984743](https://doi.org/10.5281/zenodo.24984743) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981250](https://doi.org/10.5281/zenodo.24981250) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938711](https://doi.org/10.5281/zenodo.24938711) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24778738](https://doi.org/10.5281/zenodo.24778738) |
+
+## Cite
+
+```bibtex
+@misc{jung24778736,
+  author = {Jung, Henry Chan},
+  title = {One-node controllability of directed 7-7-XOR Boolean networks at every odd order from 15},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984743}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

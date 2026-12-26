@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{xurl}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\/}
+\setlength{\emergencystretch}{3em}
+
+\title{The Magic Photo Cube has 24 poses reachable by quarter turns that are collision-free at every angle}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026\\[2pt] {\small Research note}}
+\hypersetup{pdfkeywords={Magic Photo Cube, piano hinge, folding mechanism, collision detection, Bernstein polynomials, rational arithmetic, B2AGI, Transoperability}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25079031}{\nolinkurl{doi:10.5281/zenodo.25079031}}\end{center}
+
+\begin{abstract}
+Ergun Akleman models the Magic Photo Cube, eight cubes joined by eight piano hinges, as a non-manifold cell complex and reconstructs two three-stage folding sequences between its two closed forms~\cite{Akl}. This note follows the mechanism through every intermediate angle of its quarter turns. When a move cuts along one hinge line or along two parallel hinge lines, the quarter turns that start at the compact block reach 24 poses joined by 48 moves, and these form a connected graph of diameter~8. Each of the 208 move tuples with a valid end pose found at these poses keeps all hinges closed and all cubes disjoint for the entire turn. The second compact pose lies at distance~6, and each of the 48 cube faces is outside in exactly one of the two compact poses. Both folding routes pass the same test once the signs of one red stage are reversed. With the original signs, four cube pairs overlap at mid-turn in volume $(1-g/2)^2$, which is $38{,}809/40{,}000=97.0225\%$ of a cube at display gap $g=3/100$. A Python program in rational arithmetic, using the half-angle substitution and Bernstein sign tests, computes all of these values in under a second.
+\end{abstract}
+
+\section{Introduction}
+
+A Magic Photo Cube is a toy that fits in one hand: eight small cubes, hinged edge to edge, that open out of a $2\times2\times2$ block and close up again into a second block whose outside shows a different set of pictures. Akleman~\cite{Akl} gives this toy a precise geometric model. Each cube is a cell, each piano hinge is an edge shared by two cells, and the whole assembly is a non-manifold cell complex that can be animated. From this model Akleman reconstructs two three-stage folding sequences that carry one closed form to the other, and checks numerically that the labelled, oriented end poses of the two sequences agree up to a rigid motion.
+
+An animation shows where each stage ends. What happens between the ends is a separate matter. Two cubes can sit face to face at $0^\circ$ and again at $90^\circ$ and still pass through each other at $45^\circ$. The question Akleman's model leaves open is therefore a question about solids: which turns of the mechanism move the cubes without interpenetration at every angle, and are the two reconstructed sequences among them?
+
+For quarter turns the computation gives a short answer. Under the cut rule of Section~\ref{sec:model}, every quarter turn with a valid end pose is collision-free on the way there as well; the 24 reachable poses form a connected graph of diameter~8; and both folding routes are motions of solid cubes, provided one red stage turns its two slabs in the directions of Table~\ref{tab:routes}. With the opposite directions the cubes interpenetrate. At $\tan(\theta/2)=3/7$, that is $\cos\theta=20/29$ and $\sin\theta=21/29$, cubes $010$ and $011$ already overlap, and at mid-turn each of four pairs shares $97.0225\%$ of a cube.
+
+Akleman's abstract reports the agreement of the two end poses and states no move graph, no test at intermediate angles and no overlap volume~\cite{Akl}; we have compared these results with no other source and make no claim of priority. Section~\ref{sec:model} fixes poses, hinges and the allowed cuts. Section~\ref{sec:cert} explains how a turn is tested at all angles at once, and Sections~\ref{sec:graph}--\ref{sec:overlap} give the graph, the two routes and the overlap. A reader can replay every number with one command (Appendix~\ref{app:record}).
+
+\section{Eight cubes, eight hinges, and the allowed cuts}\label{sec:model}
+
+We use doubled coordinates, so that a cube has half-width~$1$. In the compact block $S_0$, cube $(i_x,i_y,i_z)\in\{0,1\}^3$, written $i_xi_yi_z$, has centre $(2i_x-1,\,2i_y-1,\,2i_z-1)$. A pose assigns each cube an integer centre and a rotation matrix with integer entries. Two poses are identified when a rigid motion preserving the integer lattice, an element of $SE(3,\mathbb{Z})$, carries one to the other; in practice a pose is normalised by moving cube $000$ to the origin and rotating it back to the identity.
+
+The eight hinges come in three colours, named after the folding stage that opens them. Table~\ref{tab:hinges} lists them in $S_0$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lll}
+colour & hinged pairs & hinge line in $S_0$\\ \hline
+green & $000$--$100$, \ $001$--$101$ & parallel to $y$, through $(0,0,-2)$ and $(0,0,2)$\\
+blue & $000$--$010$, \ $001$--$011$ & parallel to $z$, through $(-2,0,0)$\\
+blue & $100$--$110$, \ $101$--$111$ & parallel to $z$, through $(2,0,0)$\\
+red & $010$--$011$, \ $110$--$111$ & parallel to $x$, through $(0,2,0)$
+\end{tabular}
+\caption{The hinges of the Magic Photo Cube in the compact block $S_0$.}\label{tab:hinges}
+\end{table}
+
+A move cuts all hinges lying on one line that carries at least two hinges, or all hinges on two parallel hinge lines. If two to four connected pieces remain, each piece either stays still or turns by $\pm90^\circ$ about one of the cut lines it touches; at least one piece turns and at least one stays. We call a move \emph{endpoint-valid} if the eight final centres are distinct and every hinge is closed in the final pose. Endpoint validity concerns the final pose only. The next section tests the angles in between.
+
+\section{Testing a turn at every angle at once}\label{sec:cert}
+
+Sampling angles can miss a collision between two samples. We avoid sampling by turning the angle into a polynomial variable. Put $t=\tan(\theta/2)$, so a quarter turn $\theta\in[0^\circ,90^\circ]$ becomes $t\in[0,1]$. After multiplication by $1+t^2$, the entries $\cos\theta$ and $\sin\theta$ of a rotation become the integer polynomials $1-t^2$ and $2t$. Every centre and every cube axis along a move is then a vector of integer polynomials in~$t$ of degree at most two, all carrying the same factor $1+t^2$, so inequalities between them are unchanged by the scaling.
+
+A move is tested in two ways.
+\begin{enumerate}
+\item \emph{Hinge closure.} For each hinge, its two endpoints are computed from each of the two cubes it joins. If the two results agree as polynomials, coefficient by coefficient, the hinge is closed for every $t$.
+\item \emph{Separation.} For each pair of cubes that move differently, the program looks for an axis $u$ among the three world axes and the six axes of the two cubes with
+\[
+|u\cdot\Delta c(t)| \;\ge\; \sum_{a}|u\cdot a(t)| \qquad (0\le t\le 1),
+\]
+where $\Delta c$ is the difference of the two centres and $a$ runs over the six axes of the two cubes. This is the separating-axis criterion for two boxes of half-width~$1$.
+\end{enumerate}
+Each absolute value and each inequality is settled on the whole interval by a Bernstein sign test. A polynomial $p(t)=\sum_{k=0}^{d}p_kt^k$ has Bernstein coefficients $b_i=\sum_{k\le i}p_k\binom{i}{k}/\binom{d}{k}$ on $[0,1]$, and if all $b_i\ge0$ then $p\ge0$ on $[0,1]$. For example, with $d=2$ the scaled sine $2t$ has Bernstein coefficients $(0,1,2)$ and the scaled cosine $1-t^2$ has $(1,1,0)$; both lists are nonnegative, as they must be for a quarter turn. An axis is used only when every projection on it has one sign on all of $[0,1]$. The interval is never subdivided.
+
+The inequality is not strict, so cubes may touch along faces, as they do in the compact block, while interpenetration is excluded. Two cubes that turn together keep their relative position and are not tested.
+
+\section{Twenty-four poses and forty-eight moves}\label{sec:graph}
+
+Breadth-first search from $S_0$, keeping the moves that pass both tests, builds the graph $G_{\mathrm{cont}}$. At the 24 poses it reaches, the search generates 208 endpoint-valid move tuples, and each of these 208 passes hinge closure and the single-interval separation test. Under this cut rule an endpoint-valid quarter turn is thus a collision-free motion at every angle, and asking only for a valid end pose loses nothing.
+
+Several tuples can lead to the same pose, and the 208 tuples give 96 distinct directed edges. Every edge has its reverse, so $G_{\mathrm{cont}}$ has 48 undirected moves; it is connected and has diameter~8. Tables~\ref{tab:layers}--\ref{tab:boxes} give its shape: the breadth-first layers from $S_0$, the degrees, and the bounding boxes of the poses in cube units.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{l|ccccccc}
+distance from $S_0$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\ \hline
+poses & 1 & 4 & 6 & 2 & 2 & 4 & 5
+\end{tabular}
+\caption{Breadth-first layers of $G_{\mathrm{cont}}$ from $S_0$.}\label{tab:layers}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{l|ccccc}
+degree & 2 & 3 & 4 & 5 & 8\\ \hline
+poses & 6 & 4 & 4 & 8 & 2
+\end{tabular}
+\caption{Degrees in $G_{\mathrm{cont}}$; their sum, $12+12+16+40+16=96$, is the number of directed edges.}\label{tab:degrees}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{l|ccccc}
+bounding box & $2{\times}2{\times}2$ & $2{\times}2{\times}3$ & $2{\times}2{\times}4$ & $1{\times}2{\times}4$ & $2{\times}3{\times}3$\\ \hline
+poses & 2 & 8 & 8 & 4 & 2
+\end{tabular}
+\caption{Bounding boxes of the 24 poses.}\label{tab:boxes}
+\end{table}
+
+Two of the poses are compact: $S_0$ and one other, which we call $S_{\mathrm{inv}}$. It lies at distance~6 from $S_0$, in the last layer of Table~\ref{tab:layers}. Each compact block shows 24 of the 48 cube faces, and the two sets of 24 are disjoint. The outside of $S_{\mathrm{inv}}$ consists exactly of the faces hidden inside $S_0$, so every face of every cube is visible in one closed form and only one.
+
+\section{The two folding routes}\label{sec:routes}
+
+Both three-stage routes are chains of quarter turns, each passing the tests of Section~\ref{sec:cert}, and both end at $S_{\mathrm{inv}}$. A half turn is carried out as two quarter turns, each tested separately. Route~A is $R(-90^\circ)\to G(-180^\circ)\to B(-180^\circ)$. Route~B is $B(-180^\circ)\to R_{\mathrm{rev}}(\mp90^\circ)\to G(90^\circ)$, whose red stage turns the two slabs opposite to the signs studied in Section~\ref{sec:overlap}. Table~\ref{tab:routes} lists the stages from $S_0$; the angle signs follow the rotation convention of the program in the archive.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.9cm}}
+stage & turning pieces & angles & axis lines\\ \hline
+A, red & slabs $i_z=0$, $i_z=1$ & $+90^\circ$, $-90^\circ$ & $x$-line through $(0,2,0)$\\
+A, green & half-block $i_x=1$ & $+180^\circ$ & $z$-line through $(0,4,0)$\\
+A, blue & wings $\{000,100\}$ and $\{001,101\}$ & $+180^\circ$, $-180^\circ$ & $y$-lines through $(-2,0,-2)$ and $(-2,0,2)$\\[2pt]
+B, blue & wings $\{010,011\}$ and $\{110,111\}$ & $+180^\circ$, $-180^\circ$ & $z$-lines through $(-2,0,0)$ and $(2,0,0)$\\
+B, red & slabs $i_z=0$, $i_z=1$ & $-90^\circ$, $+90^\circ$ & $x$-line through $(0,-2,0)$\\
+B, green & halves $i_x=0$, $i_x=1$ & $+90^\circ$, $-90^\circ$ & $z$-line through $(0,-4,0)$
+\end{tabular}
+\caption{Stages of the two routes, starting at $S_0$.}\label{tab:routes}
+\end{table}
+
+Each green stage also has a second form. In Route~A, turning the halves $i_x=1$ and $i_x=0$ by $+90^\circ$ and $-90^\circ$ gives the same pose, up to $SE(3,\mathbb{Z})$, as the half turn of $i_x=1$ alone. In Route~B, turning only the half $i_x=0$ by $180^\circ$, in two quarter turns, ends at $S_{\mathrm{inv}}$ as the symmetric turn does. Both variants pass the tests.
+
+\section{Overlap at mid-turn when the red signs are swapped}\label{sec:overlap}
+
+Turn the red stage of Route~B the other way: $+\theta$ on the slab $Z_0=\{i_z=0\}$ and $-\theta$ on $Z_1=\{i_z=1\}$. The end pose is still valid, yet no axis passes the single-interval separation test. A rational point confirms an actual collision. At $t=3/7$ one has $(\cos\theta,\sin\theta)=(20/29,21/29)$, from the triple $20^2+21^2=29^2$, and among the face axes of cubes $010$ and $011$ and the nonzero cross products of their edge directions none separates the two cubes, so they interpenetrate.
+
+To measure the collision, give the cubes unit side and hold the two slabs apart by a display gap $g$. At $\theta=45^\circ$ each of the four pairs $\bigl((i_x,i_y,0),(i_x,i_y,1)\bigr)$ has one common orientation, aligned with the frame $(e_x,u,v)$ where
+\[
+u=\tfrac{1}{\sqrt2}(0,1,1),\qquad v=\tfrac{1}{\sqrt2}(0,-1,1),
+\]
+and the two centres differ by $\Delta c=(0,0,g/\sqrt2)$. In that frame the factors $\sqrt2$ cancel:
+\[
+\Delta x=0,\qquad \Delta u=\Delta c\cdot u=\frac g2,\qquad \Delta v=\Delta c\cdot v=\frac g2 .
+\]
+Two equally oriented unit cubes offset by $(0,g/2,g/2)$ meet in a box with sides $1\times(1-g/2)\times(1-g/2)$, so the overlap volume is
+\[
+V_{\mathrm{ov}}(g)=\Bigl(1-\frac g2\Bigr)^2=1-g+\frac{g^2}{4}\in\mathbb{Q}\qquad(0\le g\le 2).
+\]
+At Akleman's display gap $g=3/100$~\cite{Akl},
+\[
+V_{\mathrm{ov}}\!\Bigl(\frac{3}{100}\Bigr)=\Bigl(\frac{197}{200}\Bigr)^2=\frac{38{,}809}{40{,}000}=97.0225\%<97.8\%.
+\]
+The volume is the square of the one-dimensional ratio $197/200=98.5\%$, and squaring brings it below $97.8\%$ although the gap is small. If the cubes are instead shrunk to side $1-g$ with the same mid-turn shift, the shared fraction of each cube is
+\[
+\Bigl(\frac{1-g-g/2}{1-g}\Bigr)^2=\Bigl(\frac{191}{194}\Bigr)^2=\frac{36{,}481}{37{,}636},
+\]
+also below $97.8\%$. In both models nearly the whole cube is shared, so a display gap of this size leaves the collision in place; the reversed red signs of Table~\ref{tab:routes} remove it.
+
+\section{Scope of the quarter-turn model}
+
+All results above concern quarter turns under the single-line and parallel-pair cut rule of Section~\ref{sec:model}. Turns by other angles, cuts along non-parallel lines and simultaneous turns about intersecting lines lie outside the model, and poses reachable only through such motions are absent from $G_{\mathrm{cont}}$. Whether the routes reconstructed in~\cite{Akl} use the stage prescriptions of Table~\ref{tab:routes}, and in particular which signs their red stages carry, is left open here.
+
+\section*{Acknowledgements}
+We thank Ergun Akleman for modelling the Magic Photo Cube as a cell complex with eight piano hinges and for reconstructing its two folding sequences in~\cite{Akl}; the routes and the display gap studied here are taken from that work.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Akl}
+E.~Akleman, \emph{Representing and Animating Piano-Hinged Solids as Non-Manifold Cell Complexes: The Magic Photo Cube}, preprint, 2026, \href{https://arxiv.org/abs/2611.33505}{arXiv:2611.33505}.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\paragraph{Reproduction}
+Check the archive with \texttt{shasum -a 256 -c SHA256SUMS}. Run the accompanying program in Python 3.9 or newer, using \texttt{python3 -I -B verification/verify.py} from the unpacked archive root.
+
+\paragraph{What the program checks.} The pose count and the layers of Table~\ref{tab:layers}; the 208 endpoint-valid move tuples and their hinge-closure and separation tests; the edge count, symmetry, diameter and degrees; the bounding boxes, the two compact poses and the distance of $S_{\mathrm{inv}}$; the face partition; every quarter-turn segment of both routes, the green variants and the common end pose; and the overlap values $38{,}809/40{,}000$, $197/200$ and $36{,}481/37{,}636$, with $97/100<38{,}809/40{,}000<978/1000$. Three negative controls are required to fail and do fail: the red stage of Route~B with the signs of Section~\ref{sec:overlap} (Bernstein test, and the rational witness at $t=3/7$), a turn of cube $000$ alone about the red line (hinge closure), and the inequality $38{,}809/40{,}000>978/1000$.
+
+\paragraph{Computations without an independent check.} Every result of Sections~\ref{sec:graph}--\ref{sec:overlap} rests on this one program. Missing for all of them: a second program written separately, and a formal proof that the hinge-closure and Bernstein tests are implemented as described. Missing for the overlap formula: a derivation of the mid-turn frame and the centre offset from the poses inside the program, which takes $\Delta u=\Delta v=g/2$ as given. The statement file also asserts that $G_{\mathrm{cont}}$ equals, vertex for vertex and edge for edge, the graph built by testing three sampled angles per turn; the program does not build that sampled graph.
+
+\paragraph{Prior work.} The comparison with~\cite{Akl} in the introduction rests on its abstract; the body of that preprint was not compared.
+
+\end{document}

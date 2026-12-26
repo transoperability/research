@@ -1,22 +1,22 @@
 # Lower Bounds, Generalized Step Sizes, and Exact Small Minimax Values for Sign Rules in Tarski Fixed-Point Algorithms
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-24 · Preprint · 4 pages
+Version 1.0.1 · 2026-12-26 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.25597557](https://doi.org/10.5281/zenodo.25597557) · [All versions: 10.5281/zenodo.25597556](https://doi.org/10.5281/zenodo.25597556) · [Zenodo record](https://zenodo.org/records/25597557)
+[Version DOI: 10.5281/zenodo.25652303](https://doi.org/10.5281/zenodo.25652303) · [All versions: 10.5281/zenodo.25597556](https://doi.org/10.5281/zenodo.25597556) · [Zenodo record](https://zenodo.org/records/25652303)
 
 **Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, lower bounds, generalized step sizes, exact small minimax values
 
 ## Abstract
 
-Chen, Gao, Li, and Yannakakis (arXiv:2612.38252v1, 23 December 2026, 13 pp.) study deterministic algorithms for Tarski fixed points on the k-dimensional grid [n]^(k) via sign rules and leave open closing the exponent of log n between Ω(log k) and O(log²k). The paper itself contains no lower bound for sign rules. We establish three results and one methodological remark. First (), for n ≥ N(d, h) and T ≤ h^(d), every deterministic (n, T)-sign rule fails at least ⌈T/2^(d − 1)⌉ times on a worst-case sequence; by Yao’s principle, a fixed oblivious distribution forces expected failures at least T/2^(d). Achieving failure rate at most 1/(2k) therefore requires T > ⌊(⌊log₂(n + 1)⌋ − 1)/d⌋^(d), showing that Lemma 2’s (log n)^(O(log k)) bound is optimal up to a factor 2 in the exponent for fixed k as n → ∞. Second (), generalizing the step size to η ∈ (0, 1/3) lowers the exponent 2r from ≈ 11.77log₂(2k) (using one fixed T at every level) to (2 + ε)log₂(2k) (constant factor improvement; per-level T variants achieve 5.88 and (1 + ε)). Third, we tabulate exact minimax failure counts E^(*)(n, T) for small verified cases. Finally, a remark explains why the paper’s analysis template, treated as a black box under independent worst-case sequences with fixed T and ⌈log k⌉ halvings, cannot improve beyond (log n/log k)^(Ω(log²k))—a limitation of the proof technique rather than a lower bound on Tarski fixed points itself.
+Chen, Gao, Li, and Yannakakis (arXiv:2612.38252v1, 23 December 2026) study algorithms for Tarski fixed points on the k-dimensional grid [n]^(k) via sign rules and leave open closing the exponent of log n between Ω(log k) and O(log²k). Their paper contains no lower bound for sign rules, whereas the unrestricted query lower bound ((log n)^(1)/(2)⌈log k⌉) of Chen, Gao, Li, Rubinstein, and Yannakakis (arXiv:2610.07055v1) does not use a sign-rule model. We present three contributions and one heuristic remark. First (), we state the explicit (n, T)-sign-rule model and recursive domain size N(d, h) (proving N(d, h) + 1 ≤ 2^(dh + 1) by induction). For n ≥ N(d, h) and T ≤ h^(d), our hand-proof outline targets deterministic failure lower bound ⌈T/2^(d − 1)⌉ and Yao oblivious expected failure lower bound T/2^(d). Whenever 2^(d − 1) < 2k (e.g., d = ⌈log₂(2k)⌉), guaranteeing failure rate at most 1/(2k) requires T > ⌊(⌊log₂(n + 1)⌋ − 1)/d⌋^(d), giving T = Ω_(k)((log n)^(d)) for fixed k. Second (Proposition), for step-size parameter η = 1/q ∈ (0, 1/3) (q ≥ 4) and ε ∈ (0, 1), choosing q = ⌈8/ε⌉ ≥ 9 yields the numerical inequality 2/log₂(2/(1 + 1/q)²) ≤ 2 + ε (lowering the arithmetic constant from ≈ 11.77 to 2 + ε with fixed T; per-level T variants give 5.88 and 1 + ε). Third, we tabulate exact minimax failure counts E^(*)(n, T) across 18 small instances. Finally, a heuristic remark (not proved here) notes why the fixed-T analysis template appears unable to improve below (log n/log k)^(Ω(log²k)).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_tarski-sign-rule.pdf](Jung_2026_tarski-sign-rule.pdf) | 101,927 | `836f828f1a09016b3982563fd27c2f174a9ede1a6fb7bd12eff65551a8ddb0ff` | [Zenodo](https://zenodo.org/records/25597557/files/Jung_2026_tarski-sign-rule.pdf?download=1) |
-| tarski-sign-rule-reproduction-1.0.0.zip | 124,863 | `c71a403ecd12d2fabaf84b5380fd019f6f316ac273ca0ec8bbb64e77b383b15e` | [Zenodo](https://zenodo.org/records/25597557/files/tarski-sign-rule-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_tarski-sign-rule.pdf](Jung_2026_tarski-sign-rule.pdf) | 107,958 | `51b22903e3e80dba8d3b049aaa5db4eb92e0414edb13d973c1b276f0b564d0bf` | [Zenodo](https://zenodo.org/records/25652303/files/Jung_2026_tarski-sign-rule.pdf?download=1) |
+| tarski-sign-rule-reproduction-1.0.1.zip | 132,379 | `68f3b793d461718c253edb4a07b733652e4c3515579e713c16810b47a8e88352` | [Zenodo](https://zenodo.org/records/25652303/files/tarski-sign-rule-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
@@ -35,6 +35,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.1 | 2026-12-26 | [10.5281/zenodo.25652303](https://doi.org/10.5281/zenodo.25652303) |
 | 1.0.0 | 2026-12-24 | [10.5281/zenodo.25597557](https://doi.org/10.5281/zenodo.25597557) |
 
 ## Cite
@@ -44,9 +45,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Lower Bounds, Generalized Step Sizes, and Exact Small Minimax Values for Sign Rules in Tarski Fixed-Point Algorithms},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25597557}
+  doi = {10.5281/zenodo.25652303}
 }
 ```
 

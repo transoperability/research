@@ -1,27 +1,50 @@
-# Binary single-deletion-correcting codes of length 12
+# An upper bound of 319 for binary single-deletion-correcting codes of length 12
 
-**Jung, Henry Chan · Version 1.0.1 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.5 · 2026-12-08 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.24706100](https://doi.org/10.5281/zenodo.24706100) · [Zenodo record](https://zenodo.org/records/24706100)
+[Version DOI: 10.5281/zenodo.24974418](https://doi.org/10.5281/zenodo.24974418) · [All versions: 10.5281/zenodo.24706099](https://doi.org/10.5281/zenodo.24706099) · [Zenodo record](https://zenodo.org/records/24974418) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** deletion-correcting codes, Varshamov–Tenengolts codes, weight profiles, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Sloane’s optimality conjecture predicts that 316 is the maximum size of a binary single-deletioncorrecting code of length 12 [1, Conjecture 2.6]. The zero-syndrome Varshamov–Tenengolts code attains 316 and its deletion sets partition the 2,048 binary words of length 11.
+We prove A_2(12,1)≤319 for binary codes correcting one deletion, improving the upper bound 320 of No. We reduce a hypothetical 320-word code to a code containing both constant words. Exact certificates exclude twelve orbits under reversal and complementation and reduce the weight counts to one remaining profile. A split by deletion fees then excludes that profile. The accompanying Python verifier replays the case reductions and their integer certificates without an optimization solver. A separate exact-rational implementation checks the bounds in all 79 outer-module leaf certificates. Lean 4 checks the arithmetic cover of 33,856 ordered profiles under the weight caps. The zero-syndrome Varshamov–Tenengolts code has 316 words at length 12. The existence of a 317-word code remains open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
+Open question. The zero-syndrome Varshamov–Tenengolts code has 316 words at length 12; this note rules out 320 words, so $A_2(12,1)\le 319$, and the existence of a 317-word code — the case that would decide Sloane's Conjecture 2.6 at length 12 — remains open. First challenge: length 12: a 317-word single-deletion-correcting binary code, or a 317-word exclusion Start from: verification/verify_vt0_lower.py, certificates/check_sdc12_fee_cover.py, verification/VT319OuterCover.lean
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_informatica-sdc12-upper-319.pdf](Jung_2026_informatica-sdc12-upper-319.pdf) | 116,572 | `md5:381fa9b5f5169b33151cc242236aa489` | [Zenodo](https://zenodo.org/records/24974418/files/Jung_2026_informatica-sdc12-upper-319.pdf?download=1) |
+| informatica-sdc12-upper-319-1.0.5.zip | 27,209,067 | `md5:20d1ecb8c0638bdb7f676d5711203a51` | [Zenodo](https://zenodo.org/records/24974418/files/informatica-sdc12-upper-319-1.0.5.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_informatica-sdc12-upper-319.pdf](https://zenodo.org/records/24706100/files/Jung_2026_informatica-sdc12-upper-319.pdf?download=1) | 100333 | `9ecf4d152ef8adcb9e6d0e4a33e2cfca55cfaf0c73d664e4dd9cc8a1c8663c09` |
-| [informatica-sdc12-upper-319-1.0.1.zip](https://zenodo.org/records/24706100/files/informatica-sdc12-upper-319-1.0.1.zip?download=1) | 27172554 | `9feace82b36724edbff52eceed559d2486f86b3fb534cf8d28955f045373f4c2` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.5 | 2026-12-08 | [10.5281/zenodo.24974418](https://doi.org/10.5281/zenodo.24974418) |
+| 1.0.4 | 2026-12-08 | [10.5281/zenodo.24945429](https://doi.org/10.5281/zenodo.24945429) |
+| 1.0.3 | 2026-12-04 | [10.5281/zenodo.24792559](https://doi.org/10.5281/zenodo.24792559) |
+| 1.0.2 | 2026-12-03 | [10.5281/zenodo.24762259](https://doi.org/10.5281/zenodo.24762259) |
+| 1.0.1 | 2026-12-01 | [10.5281/zenodo.24706100](https://doi.org/10.5281/zenodo.24706100) |
+
+## Cite
+
+```bibtex
+@misc{jung24706099,
+  author = {Jung, Henry Chan},
+  title = {An upper bound of 319 for binary single-deletion-correcting codes of length 12},
+  year = {2026},
+  version = {1.0.5},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24974418}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

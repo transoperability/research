@@ -1,26 +1,46 @@
 # Direct-product lifting of four-point inequalities and coordinate-reflection obstructions
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-05 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.24841969](https://doi.org/10.5281/zenodo.24841969) · [Zenodo record](https://zenodo.org/records/24841969)
+[Version DOI: 10.5281/zenodo.24985287](https://doi.org/10.5281/zenodo.24985287) · [All versions: 10.5281/zenodo.24841968](https://doi.org/10.5281/zenodo.24841968) · [Zenodo record](https://zenodo.org/records/24985287) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** discrete convexity, L-extendability, UJ-convexity, reflected submodularity, direct products, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Yokoyama, Iwamasa and Kimura [1, Examples 1 and 3] give threedimensional separations between L-extendability and D-convexity. For integer-valued functions on arbitrary domains, separable sums preserve four-point inequalities under componentwise pairing of admissible tests, and submodularity under a single product reflection projects to a factor along a fixed face.
+Yokoyama, Iwamasa and Kimura give three-dimensional separations between L-extendability and D-convexity. For integer-valued functions on arbitrary domains, separable sums preserve four-point inequalities under componentwise pairing of admissible tests, and submodularity under a single product reflection projects to a factor along a fixed face. Zero padding therefore preserves failure of the single-reflection property under the face hypothesis. The proof adds the factor inequalities and cancels the common term on the face. The Lean 4 kernel checks these implications. Exact integer checks show that the unit cubes in zero-padded arrays on 24 and 48 integer points admit submodular reflections with incompatible shared-face parities. A separate 375-point half-grid array satisfies the ½UJ inequality on all 70,125 unordered pairs of distinct points, and its integer restriction violates submodularity under each of the 16 coordinate reflections of the origin cube.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_discrete-convex-product-lifting.pdf](Jung_2026_discrete-convex-product-lifting.pdf) | 110,847 | `md5:c2ed9c74c65e8606011d5d560d3eb4d2` | [Zenodo](https://zenodo.org/records/24985287/files/Jung_2026_discrete-convex-product-lifting.pdf?download=1) |
+| discrete-convex-product-lifting-1.0.1.zip | 123,835 | `md5:08e448002964a88db9a4b7ed1f525b76` | [Zenodo](https://zenodo.org/records/24985287/files/discrete-convex-product-lifting-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 4 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_discrete-convex-product-lifting.pdf](https://zenodo.org/records/24841969/files/Jung_2026_discrete-convex-product-lifting.pdf?download=1) | 102938 | `dfb27930b9cba315ef1da9d5a17798aac06beca0870f9ec686cb1084be60e995` |
-| [discrete-convex-product-lifting-1.0.0.zip](https://zenodo.org/records/24841969/files/discrete-convex-product-lifting-1.0.0.zip?download=1) | 116045 | `907ac746e7b02aa8d0c851cea56b77df9de1cbb4605a99800ca60a298a103453` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985287](https://doi.org/10.5281/zenodo.24985287) |
+| 1.0.0 | 2026-12-05 | [10.5281/zenodo.24841969](https://doi.org/10.5281/zenodo.24841969) |
+
+## Cite
+
+```bibtex
+@misc{jung24841968,
+  author = {Jung, Henry Chan},
+  title = {Direct-product lifting of four-point inequalities and coordinate-reflection obstructions},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985287}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

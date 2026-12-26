@@ -1,26 +1,46 @@
 # Minimax recovery on three points, sign cubes and strike grids
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-08 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24886166](https://doi.org/10.5281/zenodo.24886166) · [Zenodo record](https://zenodo.org/records/24886166)
+[Version DOI: 10.5281/zenodo.24942195](https://doi.org/10.5281/zenodo.24942195) · [All versions: 10.5281/zenodo.24886164](https://doi.org/10.5281/zenodo.24886164) · [Zenodo record](https://zenodo.org/records/24942195) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** optimal recovery, moment observations, bounded noise, stop-loss profiles, Chebyshev radius, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In the optimal recovery setting of Micchelli and Rivlin [1], the second moment of a law on {−1, 0, 1} has minimax error 1/2 when its mean is observed with noise radius 1/4. A pair of laws with equal means gives the lower bound, and the constant estimate 1/2 attains it.
+In the optimal recovery setting of Micchelli and Rivlin, the second moment of a law on {-1,0,1} has minimax error 1/2 when its mean is observed with noise radius 1/4. A pair of laws with equal means gives the lower bound, and the constant estimate 1/2 attains it. On the sign cube of dimension h, the auxiliary coordinate means together with the mean of the coordinate sum determine the remaining coordinate mean; for h=2,3,4,5 every proper subset of these observations has noiseless minimax error 1, and the error under noise radii η is min {1,η_h+_(i
+Version note. Packaging cleanup: internal working labels and file paths were removed from the replay archive and file names. The mathematical content, certificates and verification results are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_minimax-recovery-sign-cubes-and-strike-grids.pdf](Jung_2026_minimax-recovery-sign-cubes-and-strike-grids.pdf) | 122,713 | `md5:752d31568f26ed9717c02fbb52bedf78` | [Zenodo](https://zenodo.org/records/24942195/files/Jung_2026_minimax-recovery-sign-cubes-and-strike-grids.pdf?download=1) |
+| minimax-recovery-sign-cubes-and-strike-grids-1.0.0.zip | 141,076 | `md5:8cb5cd8af0d6c2c8c4b0bbc71d659f6a` | [Zenodo](https://zenodo.org/records/24942195/files/minimax-recovery-sign-cubes-and-strike-grids-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_minimax-recovery-sign-cubes-and-strike-grids.pdf](https://zenodo.org/records/24886166/files/Jung_2026_minimax-recovery-sign-cubes-and-strike-grids.pdf?download=1) | 122292 | `45fac3692a877cc0593835323ee56dc54bce5e19a8809d40dd889737b3110f39` |
-| [minimax-recovery-sign-cubes-and-strike-grids-1.0.0.zip](https://zenodo.org/records/24886166/files/minimax-recovery-sign-cubes-and-strike-grids-1.0.0.zip?download=1) | 141272 | `b28453cc36994df6aa81727fbc7c56fe5e38afd67dc723f9916c227219c1759e` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24942195](https://doi.org/10.5281/zenodo.24942195) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24886166](https://doi.org/10.5281/zenodo.24886166) |
+
+## Cite
+
+```bibtex
+@misc{jung24886164,
+  author = {Jung, Henry Chan},
+  title = {Minimax recovery on three points, sign cubes and strike grids},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24942195}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

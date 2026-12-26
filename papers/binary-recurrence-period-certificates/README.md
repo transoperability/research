@@ -1,26 +1,44 @@
 # Exact period certificates for five binary recurrences
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-08 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-08 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.24967519](https://doi.org/10.5281/zenodo.24967519) · [Zenodo record](https://zenodo.org/records/24967519)
+[Version DOI: 10.5281/zenodo.24967519](https://doi.org/10.5281/zenodo.24967519) · [All versions: 10.5281/zenodo.24967518](https://doi.org/10.5281/zenodo.24967518) · [Zenodo record](https://zenodo.org/records/24967519) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** linear recurrences, maximal-length sequences, primitive polynomials, stream ciphers, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-This reproducibility note gives exact period certificates for five binary recurrences of degrees four through eight, with least periods 15, 31, 63, 127 and 255. Each certificate lists the powers of X in a polynomial quotient ring, 491 residues in all.
+Exact reproducibility checks for five public binary recurrences of degrees four through eight. The quotient-residue certificate establishes least periods 15, 31, 63, 127 and 255. A short argument proves the classical balance and correlation statements for the stated model.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_binary-recurrence-period-certificates.pdf](Jung_2026_binary-recurrence-period-certificates.pdf) | 66,334 | `md5:36fe3a5860d9b675b5c5ee1b95adf621` | [Zenodo](https://zenodo.org/records/24967519/files/Jung_2026_binary-recurrence-period-certificates.pdf?download=1) |
+| binary-recurrence-period-certificates-1.0.0.zip | 3,854 | `md5:eb7540d32c5732c76f14a69a03dc941e` | [Zenodo](https://zenodo.org/records/24967519/files/binary-recurrence-period-certificates-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_binary-recurrence-period-certificates.pdf](https://zenodo.org/records/24967519/files/Jung_2026_binary-recurrence-period-certificates.pdf?download=1) | 66334 | `4b29da6366d952046e30c02567986ce28ca84d85b0c60f1e9e275ab9746bf504` |
-| [binary-recurrence-period-certificates-1.0.0.zip](https://zenodo.org/records/24967519/files/binary-recurrence-period-certificates-1.0.0.zip?download=1) | 3854 | `194ab27d358441a6f4df3ecd6e1e21dab4ad093667664cd7ee49ca4e159932e2` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-08 | [10.5281/zenodo.24967519](https://doi.org/10.5281/zenodo.24967519) |
+
+## Cite
+
+```bibtex
+@misc{jung24967518,
+  author = {Jung, Henry Chan},
+  title = {Exact period certificates for five binary recurrences},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24967519}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

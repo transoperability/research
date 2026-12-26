@@ -1,26 +1,44 @@
 # Upper principal representations for bounded likelihood-ratio moments
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-06 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24961121](https://doi.org/10.5281/zenodo.24961121) · [Zenodo record](https://zenodo.org/records/24961121)
+[Version DOI: 10.5281/zenodo.24961121](https://doi.org/10.5281/zenodo.24961121) · [All versions: 10.5281/zenodo.24961120](https://doi.org/10.5281/zenodo.24961120) · [Zenodo record](https://zenodo.org/records/24961121) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Renyi differential privacy, likelihood ratios, principal representations, moment bounds, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Karlin and Studden’s upper principal representation [1] gives a single maximizing law for bounded likelihood ratios with fixed second and third moments. This law maximizes forward Rényi divergence at orders α > 3, reverse Rényi divergence at orders α > 1, and both Kullback–Leibler divergences, with a positive lower endpoint for the reverse objectives.
+Karlin and Studden's upper principal representation gives a single maximizing law for bounded likelihood ratios with fixed second and third moments. This law maximizes forward Rényi divergence at orders α>3, reverse Rényi divergence at orders α>1, and both Kullback–Leibler divergences, with a positive lower endpoint for the reverse objectives. A cubic Hermite majorant touches each integrand at the endpoints and at an interior node determined by the moments. At the largest feasible second moment, the mean fixes the endpoint law. Exact rational arithmetic checks selected integer orders on a five-point pure log 4 privacy example and checks that the movable node improves the fifth-moment bound before and after Poisson subsampling at rate 1/10. Zhu and Wang derive Rényi privacy bounds for Poisson subsampling. For unbounded Gaussian likelihood ratios, applying the bounded-interval argument leaves the excluded tail integrals to be bounded.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_privacy-likelihood-ratio-principal-moments.pdf](Jung_2026_privacy-likelihood-ratio-principal-moments.pdf) | 77,257 | `md5:5ca8111275d1d11af1c0895d94556d4e` | [Zenodo](https://zenodo.org/records/24961121/files/Jung_2026_privacy-likelihood-ratio-principal-moments.pdf?download=1) |
+| privacy-likelihood-ratio-principal-moments-1.0.0.zip | 87,548 | `md5:1fbd6867df955c55fb5d121cdce9ce11` | [Zenodo](https://zenodo.org/records/24961121/files/privacy-likelihood-ratio-principal-moments-1.0.0.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_privacy-likelihood-ratio-principal-moments.pdf](https://zenodo.org/records/24961121/files/Jung_2026_privacy-likelihood-ratio-principal-moments.pdf?download=1) | 77257 | `a122916940b73b1f14865d5464bb7cda2d9baa304393a48549ccd09f37341eee` |
-| [privacy-likelihood-ratio-principal-moments-1.0.0.zip](https://zenodo.org/records/24961121/files/privacy-likelihood-ratio-principal-moments-1.0.0.zip?download=1) | 87548 | `629cac4587be642801b80550db7325ea9627ddd1616c9a7acc5e9ad95cdab2ac` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24961121](https://doi.org/10.5281/zenodo.24961121) |
+
+## Cite
+
+```bibtex
+@misc{jung24961120,
+  author = {Jung, Henry Chan},
+  title = {Upper principal representations for bounded likelihood-ratio moments},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24961121}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

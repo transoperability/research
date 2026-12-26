@@ -1,26 +1,48 @@
 # Centralizer Regularity on Closed Manifolds
 
-**Jung, Henry Chan · Version 1.1.1 · 2026-12-07 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.1.2 · 2026-12-09 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24925535](https://doi.org/10.5281/zenodo.24925535) · [Zenodo record](https://zenodo.org/records/24925535)
+[Version DOI: 10.5281/zenodo.24979522](https://doi.org/10.5281/zenodo.24979522) · [All versions: 10.5281/zenodo.24921074](https://doi.org/10.5281/zenodo.24921074) · [Zenodo record](https://zenodo.org/records/24979522) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** diffeomorphism centralizers, critical regularity, Hölder regularity, graph-limit characterization, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For a C 1 diffeomorphism of a positive-dimensional closed connected smooth manifold, we give an exact characterization of strict centralizer regularity gain in terms of finite directed graphs at arbitrarily fine scales. The associated graph limit recovers the critical centralizer regularity and the maximal displacement supremum of its C s centralizers for each noninteger s > 1.
+On each positive-dimensional closed connected smooth manifold we realize every admissible pair of critical regularity values for a diffeomorphism and its centralizer. For dimension at least two, a separate construction controls the regularity of nonzero iterates by divisibility. A graph-limit test characterizes strict centralizer gain without giving a finite-time decision procedure. Lean verifies the auxiliary result on translation of finite integer markers.Version 1.1.1. Adds the bibliography entry for the source of the question, Question 5.4 in the problem list of Nariman and Yazdi (arXiv:2503.18274v2, Section 5.3, contributed by Sang-hyun Kim). Results unchanged.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
+Use of AI tools: AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_centralizer_regularity_closed_manifolds.pdf](Jung_2026_centralizer_regularity_closed_manifolds.pdf) | 102,184 | `md5:aa489098441b68deea3443e6421d9730` | [Zenodo](https://zenodo.org/records/24979522/files/Jung_2026_centralizer_regularity_closed_manifolds.pdf?download=1) |
+| centralizer_regularity_evidence-1.1.2.zip | 21,307 | `md5:91489058bae9ba5a3d46eee321402dd8` | [Zenodo](https://zenodo.org/records/24979522/files/centralizer_regularity_evidence-1.1.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 7 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_centralizer_regularity_closed_manifolds.pdf](https://zenodo.org/records/24925535/files/Jung_2026_centralizer_regularity_closed_manifolds.pdf?download=1) | 90643 | `ddbf847eb3b4e5777ef2a3ebff6538d25cc573b311da5474703faff390fe97a1` |
-| [centralizer_regularity_evidence.zip](https://zenodo.org/records/24925535/files/centralizer_regularity_evidence.zip?download=1) | 19755 | `7fed5f06de5f95b717d5f6d0f6ca51cec0f0c8f075f2572155d2be262bd4da17` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`MarkerTranslation.lean`, `README.md`, `SHA256SUMS`, `paper.md`, `paper.tex`, `verify_marked_orbits.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.1.2 | 2026-12-09 | [10.5281/zenodo.24979522](https://doi.org/10.5281/zenodo.24979522) |
+| 1.1.1 | 2026-12-07 | [10.5281/zenodo.24925535](https://doi.org/10.5281/zenodo.24925535) |
+| 1.1.0 | 2026-12-07 | [10.5281/zenodo.24921075](https://doi.org/10.5281/zenodo.24921075) |
+
+## Cite
+
+```bibtex
+@misc{jung24921074,
+  author = {Jung, Henry Chan},
+  title = {Centralizer Regularity on Closed Manifolds},
+  year = {2026},
+  version = {1.1.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24979522}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

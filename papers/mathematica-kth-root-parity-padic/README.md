@@ -1,26 +1,46 @@
 # Finite p-adic valuations of signed counts of permutation roots
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.24736889](https://doi.org/10.5281/zenodo.24736889) · [Zenodo record](https://zenodo.org/records/24736889)
+[Version DOI: 10.5281/zenodo.24980943](https://doi.org/10.5281/zenodo.24980943) · [All versions: 10.5281/zenodo.24736888](https://doi.org/10.5281/zenodo.24736888) · [Zenodo record](https://zenodo.org/records/24980943) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** permutation roots, signed enumeration, p-adic valuations, Artin-Hasse exponential, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In Luis Manuel Rivera’s parity-balance problem [1, Conjecture 1.4], the signed count Tk (c), the number of even kth roots of the identity on c letters minus the number of odd roots, is nonzero at k = c(c − 1) for every 41 ≤ c ≤ 60. On 1,146 specified instances with c ≤ 80, the normalized count Tk (c)/c!
+In Luis Manuel Rivera's parity-balance problem, the signed count T_k(c), the number of even kth roots of the identity on c letters minus the number of odd roots, is nonzero at k=c(c-1) for every 41≤ c≤60. On 1,146 specified instances with c≤80, the normalized count T_k(c)/c! has valuation -n(e+1)-v_p(n!), where v_p is the valuation at the prime p, e=v_p(k), and c=np^(e+1)+r with n≥1 and r∈{0,1}. We compute the counts by Rivera's cycle recurrence. An exact-arithmetic program checks the valuations, the nonzero counts, and selected truncations of the Artin–Hasse factorization. Rivera's Proposition 1.5 establishes c(c-1)| k as a necessary condition for a zero when k is even and 2≤ c≤40. The classification of the exponents giving zeros and the determination of the least such even exponents in degrees c≥41 remain open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-kth-root-parity-padic.pdf](Jung_2026_mathematica-kth-root-parity-padic.pdf) | 108,428 | `md5:4db8f0d2e9f617b64a83e2fb8db3b82c` | [Zenodo](https://zenodo.org/records/24980943/files/Jung_2026_mathematica-kth-root-parity-padic.pdf?download=1) |
+| mathematica-kth-root-parity-padic-1.0.1.zip | 116,309 | `md5:7bc8c1c24e5579b338dde7477e85eda1` | [Zenodo](https://zenodo.org/records/24980943/files/mathematica-kth-root-parity-padic-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-kth-root-parity-padic.pdf](https://zenodo.org/records/24736889/files/Jung_2026_mathematica-kth-root-parity-padic.pdf?download=1) | 104826 | `2ac83dd2d61d917fec4786c0cb7254659fbcc1c42bfe0cb10c368eac447855af` |
-| [mathematica-kth-root-parity-padic-1.0.0.zip](https://zenodo.org/records/24736889/files/mathematica-kth-root-parity-padic-1.0.0.zip?download=1) | 112918 | `393f19a1d6fb67b4e77836b5f9ab5d0a24e6fbd983b2ff63f8eaad1722a0eaa5` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980943](https://doi.org/10.5281/zenodo.24980943) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24736889](https://doi.org/10.5281/zenodo.24736889) |
+
+## Cite
+
+```bibtex
+@misc{jung24736888,
+  author = {Jung, Henry Chan},
+  title = {Finite p-adic valuations of signed counts of permutation roots},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24980943}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

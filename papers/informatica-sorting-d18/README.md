@@ -1,26 +1,47 @@
 # Depth and size bounds for fixed prefixes of 18-input sorting networks
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24711285](https://doi.org/10.5281/zenodo.24711285) · [Zenodo record](https://zenodo.org/records/24711285)
+[Version DOI: 10.5281/zenodo.24982901](https://doi.org/10.5281/zenodo.24982901) · [All versions: 10.5281/zenodo.24711284](https://doi.org/10.5281/zenodo.24711284) · [Zenodo record](https://zenodo.org/records/24982901) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** sorting networks, fixed prefixes, Boolean satisfiability, DRAT, LRAT, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Al-Haj Baddar and Batcher sort 18 inputs in eleven layers [1, §3 and Figure 5 of the technical report], and we show that ten layers cannot suﬀice when the initial five or six layers of Dobbelaere’s 78-comparator network are fixed [2, 18-input entries]. The seven-layer prefix of that network requires at least 25 further comparators at depth eleven.
+Al-Haj Baddar and Batcher sort 18 inputs in eleven layers, and we show that ten layers cannot suffice when the initial five or six layers of Dobbelaere's 78-comparator network are fixed. The seven-layer prefix of that network requires at least 25 further comparators at depth eleven. The eight-layer prefix of Dobbelaere's 77-comparator network requires at least 25 at depth twelve. The published suffixes attain both bounds. We encode the remaining layers on the active windows of binary prefix outputs. The four exclusions rest on DRAT certificates verified by drat-trim, with LRAT replay for the same formulas. The unrestricted depth is bounded by ten and eleven layers, and its minimum size is bounded by 70 and 77 comparators. The existence of a ten-layer sorter and the minimum sizes with and without an eleven-layer limit remain open.
+Version note. The opening was rewritten to explain the problem, the earlier work it builds on and our question in plain words, and the acknowledgements and references were completed. The mathematics, certificates and replay files are unchanged.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_informatica-sorting-d18.pdf](Jung_2026_informatica-sorting-d18.pdf) | 116,074 | `md5:e7cf29fcf526e55ce5e130a250aa3322` | [Zenodo](https://zenodo.org/records/24982901/files/Jung_2026_informatica-sorting-d18.pdf?download=1) |
+| informatica-sorting-d18-1.0.2.zip | 2,498,882 | `md5:2f987476733ddf2e59ed15e8a79305dc` | [Zenodo](https://zenodo.org/records/24982901/files/informatica-sorting-d18-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_informatica-sorting-d18.pdf](https://zenodo.org/records/24711285/files/Jung_2026_informatica-sorting-d18.pdf?download=1) | 112149 | `f4601af3b2609d64cd1382f3cc09fa6a48e5e595747755d6f672a97d9f71a939` |
-| [informatica-sorting-d18-1.0.0.zip](https://zenodo.org/records/24711285/files/informatica-sorting-d18-1.0.0.zip?download=1) | 2495091 | `e22b5a8dfd5f3b6d37da24fd697462b9f2ebbcbd2efe56900ecdcda303665cc8` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `PREDICTIONS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24982901](https://doi.org/10.5281/zenodo.24982901) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24935617](https://doi.org/10.5281/zenodo.24935617) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24711285](https://doi.org/10.5281/zenodo.24711285) |
+
+## Cite
+
+```bibtex
+@misc{jung24711284,
+  author = {Jung, Henry Chan},
+  title = {Depth and size bounds for fixed prefixes of 18-input sorting networks},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24982901}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

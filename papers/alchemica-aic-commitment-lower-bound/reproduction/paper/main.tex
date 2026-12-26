@@ -1,0 +1,541 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\title{Mark counting and Lyapunov drift for a leaky antithetic integral controller}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 9 December 2026 (first published 4 December 2026)}
+\hypersetup{pdfkeywords={stochastic reaction networks, commitment depth, antithetic integral control, Foster--Lyapunov drift, B2AGI, Transoperability}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.24985181}{\nolinkurl{doi:10.5281/zenodo.24985181}}\end{center}
+
+\begin{abstract}
+For the irreversible-expression problem stated in Section~7.2, Problem~(3),
+of Peng, Deng and Zou \cite{PDZ}, the leaky antithetic integral controller
+with irreversible pairwise annihilation has a polynomial Lyapunov function
+but falls outside both of their lifetime theorems. We prove a nonpositive
+annihilation increment for every natural-number power of
+$V(z)=1+z_1+z_2$ and a linear drift bound. A uniform bound on the
+integrated mark intensity up to return gives a depth-$k$ lifetime lower bound
+at a fixed reference state: separating marked and unmarked departures gives
+a bound of order $\varepsilon^k$ on the departure rate times the exit
+probability. At depth one a single marked exit of rate $\varepsilon$ has exit
+probability one; adding one unmarked return gives exit probability $1/9$ and
+an encoded value $8/9$ at $\varepsilon=1/8$, which is not an integer.
+Exact rational solutions of the backward equations give eight mean exit
+times for chains capped at four molecules, at depths $k\in\{1,2\}$ and
+$\varepsilon\in\{1/8,1/16,1/32,1/64\}$, all meeting
+$\varepsilon^k\mathbb{E}T\ge1$; the switch in these chains is autonomous, so
+the values equal those of the switch alone. Lean~4.35.0 checks the two drift
+inequalities over the natural numbers and the two conditional arithmetic
+implications. Peng, Deng and Zou settle the case of a finite $S$
+whose only closed $Q_0$ class is $C$ (Theorem~2.3) and the weakly reversible case (Theorem~4.1); the bound at an
+unrestricted reference state stays open.
+\end{abstract}
+
+\section{Introduction}
+
+Models of cellular decisions, such as switching a gene on, often contain irreversible reactions, although the chemistry underneath can run backwards slowly. Sibo Peng, Chen Deng and Yuntao Zou made the question exact: give every irreversible reaction its reverse at rate \(\varepsilon\) times a fixed constant, and ask how long a state that was closed for \(\varepsilon=0\) survives \cite{PDZ}. Their answer is a depth law. If at least \(k\) reverse reactions are needed to leave a neighbourhood of the committed class, the mean exit time is of order \(\varepsilon^{-k}\). They prove both sides of this law for a finite neighbourhood \cite[Theorem~2.3]{PDZ}, and on the infinite state spaces of gene-expression models they prove the lower bound under weak reversibility and an occupation bound \cite[Theorem~4.1]{PDZ}.
+
+A standard circuit falls between these theorems. In the antithetic integral controller of Briat, Gupta and Khammash, which gives robust perfect adaptation in noisy networks \cite{BGK}, two controller species remove each other in pairs. That annihilation is irreversible, so the expression network is not weakly reversible, although a polynomial Lyapunov function exists. Peng, Deng and Zou list this controller as Problem~(3) of their Section~7.2 \cite{PDZ}.
+
+For the leaky controller we prove that pairwise annihilation never increases any power of \(V(z)=1+z_1+z_2\) and that \(V\) has a linear drift bound (Theorem~\ref{thm:drift}). We then count reverse jumps, which we call marks, along excursions from one reference state \(o\), and obtain \(\mathbb E^\varepsilon_oT\ge\varepsilon^{-k}/(q_0(o)M^k+q_1(o)M^{k-1})\) whenever the integrated mark intensity up to return is bounded by a constant \(M\). A one-state example shows why the rate of leaving \(o\) must stay in the bound: the exit probability per excursion alone can equal one. Whether the drift bound gives such an \(M\) for the uncapped controller is not settled here. For chains capped at four molecules, eight exact mean exit times at depths one and two satisfy \(\varepsilon^k\mathbb E T\ge1\) (Table~\ref{tab:exit-times}). Section~\ref{sec:setting} recalls the setting, Section~\ref{sec:drift} proves the drift bound, Section~\ref{sec:marks} gives the mark count and its two hypotheses, Section~\ref{sec:eight} the capped chains, and Section~\ref{sec:ref} what the reference-state argument still needs. The replay commands and the Lean statements are in Appendix~\ref{app:verification}.
+
+\section{Commitment depth with irreversible expression}
+\label{sec:setting}
+
+We use the setting and notation of Peng, Deng and Zou, whose question \cite[Section~7.2, Problem~(3)]{PDZ} concerns the case in which the expression network itself is not weakly reversible. A
+reaction network is a continuous-time Markov chain on molecule counts whose
+generator is $Q_\varepsilon=Q_0+\varepsilon Q_1$, where $Q_0$ governs the
+unperturbed reactions and $Q_1$ collects the added reverse reactions with
+fixed rate constants, scaled by $\varepsilon>0$. The committed class $C$ is a
+closed communicating class of $Q_0$. A step has cost zero if $Q_0$ allows it
+and cost one if only $Q_1$ allows it. Let $d_C(y)$ be the least cost of a path
+from $C$ to $y$ and $S_j=\{y: d_C(y)\le j\}$. Fix $k\ge1$ with
+$S_k\neq S_{k-1}$, put $S=S_{k-1}$ and $T=\inf\{t\ge0: X_t\notin S\}$; then
+$k$ is the commitment depth of $S$ \cite[Section~2.2]{PDZ}. Every path from
+$C$ to $S^{c}$ contains at least $k$ steps of cost one, and every cost-one
+step is a $Q_1$ jump \cite[Lemmas~2.1 and~2.2]{PDZ}.
+
+\paragraph{What is settled.} If $S$ is finite and $C$ is the only closed class
+of $Q_0$ in $S$, then $\mathbb{E}^\varepsilon_xT\asymp\varepsilon^{-k}$ for
+$k\ge1$ \cite[Theorem~2.3]{PDZ}. Under weak reversibility (W) on $C$ and the
+polynomial occupation condition (H), Theorem~4.1 gives for $x\in C$
+\[
+  \mathbb{P}^\varepsilon_x(T\le t)\le C_x\varepsilon^k(1+t)
+  \quad(t\ge0),
+  \qquad\text{hence}\qquad
+  \mathbb{E}^\varepsilon_xT\ge c_x\varepsilon^{-k},
+\]
+with $C_x,c_x>0$ independent of $\varepsilon$
+\cite[Theorem~4.1]{PDZ}. Both statements start at $x\in C$ and use the same region $S=S_{k-1}$
+as we do here.
+Under the exponential Lyapunov condition (G), with $C$ irreducible under
+$Q_0$ and $\mathbb{E}^0_y\tau_C\le A(1+|y|)^{a}$ for $y\in S\setminus C$,
+Theorem~4.4 gives $\mathbb{E}^\varepsilon_xT\le C_x\varepsilon^{-k}$ and
+$\mathbb{P}^\varepsilon_x(T\le\varepsilon^{-k+\delta})\to0$ for every
+$\delta>0$ \cite[Theorem~4.4]{PDZ}.
+
+Neither theorem covers the annihilating controller. Its expression network is
+not weakly reversible, so (W) fails, and (H) is an occupation bound for the
+$Q_0$ chain up to hitting the whole class $C$. The count we can carry out
+stops at a single reference state $o\in C$, and Section~\ref{sec:marks} states
+the two conditions under which that count becomes a lifetime bound.
+
+Anderson
+and Kim give network conditions for positive recurrence \cite{AK}, and Peng,
+Deng and Zou prove positive recurrence for weakly reversible stochastic
+mass-action networks \cite{PDZrec}. Bruno, Campos, Fu, Del~Vecchio and Williams
+determine pole orders and leading coefficients for mean passage times in
+singularly perturbed finite chains \cite{BCFDW}; Theorem~2.3 is the two-sided
+depth-$k$ statement for a finite $S$, and Example~\ref{ex:finite} contributes
+exact evaluations at four perturbation scales rather than asymptotics.
+
+\section{Drift from leakage and pairwise annihilation}
+\label{sec:drift}
+
+Let $\mathbb{N}=\{0,1,\ldots\}$ and let $z=(z_1,z_2)\in\mathbb{N}^2$ record the
+copy numbers of the species $Z_1$ and $Z_2$ of the antithetic pair
+\cite{BGK}. In the leaky expression model the two species have constant birth
+rates $\mu$ and $\theta$ and individual loss rates $\gamma_1z_1$ and
+$\gamma_2z_2$, and the pairwise annihilation $Z_1+Z_2\to\varnothing$ has rate
+$\eta z_1z_2$. The generator sums the rate of each jump times the change of
+the function. Set $V(z)=1+z_1+z_2$.
+
+At $(1,1)$ annihilation takes $V$ from three to one. The same decrease by two
+at every enabled annihilation bounds its contribution to the drift of each
+power of $V$; the two individual loss rates supply a bound proportional to the
+total copy number.
+
+\begin{theorem}[Annihilation and linear drift]\label{thm:drift}
+If $z_1,z_2\ge1$ and $m\in\mathbb{N}$, then
+\[
+  (z_1+z_2-1)^m\le V(z)^m .
+\]
+If $\mu,\theta,\gamma_1,\gamma_2,\eta,\gamma\in\mathbb{N}$ with
+$\gamma\le\gamma_1$ and $\gamma\le\gamma_2$, then
+\[
+\begin{aligned}
+  \mu+\theta+\gamma V(z)
+  &\le \gamma_1z_1+\gamma_2z_2+2\eta z_1z_2\\
+  &\qquad {}+\mu+\theta+\gamma .
+\end{aligned}
+\]
+In generator notation the second inequality is
+$Q_0V(z)\le\mu+\theta+\gamma-\gamma V(z)$.
+\end{theorem}
+
+\begin{proof}
+At an enabled annihilation the new value of $V$ is $z_1+z_2-1$, which is at
+most $V(z)$; monotonicity of the $m$th power on $\mathbb{N}$ gives the first
+inequality. If either count is zero the annihilation rate is zero, so the
+increment $V(z-2)^m-V(z)^m$ is nonpositive on the whole state space.
+
+Each birth increases $V$ by one, each individual loss decreases it by one, and
+annihilation decreases it by two, so
+\[
+  Q_0V(z)=\mu+\theta-\gamma_1z_1-\gamma_2z_2-2\eta z_1z_2 .
+\]
+The inequalities $\gamma z_1\le\gamma_1z_1$ and $\gamma z_2\le\gamma_2z_2$,
+with $\gamma V(z)=\gamma+\gamma z_1+\gamma z_2$, give the linear bound.
+\end{proof}
+
+\section{Mark counting and the two probabilistic inputs}\label{sec:marks}
+
+\paragraph{The one-mark estimate.} Assume nonexplosive chains with
+finite rates at each state. Write $q_i(x)=\sum_{z\ne x}Q_i(x,z)$ for
+$i=0,1$. Between marks follow the $Q_0$ chain, with conditional first-mark
+hazard $\varepsilon q_1(X_v)$ along its path \cite[Section~2.3]{PDZ}.
+A mark at state $x$ lands at $z\ne x$ with probability $Q_1(x,z)/q_1(x)$
+when $q_1(x)>0$. Fix $o\in C$ and stop on hitting $o$ or leaving $S$,
+at time $\zeta=\tau_{\{o\}}\wedge T$. Let $G_j(y)$ be the probability of at
+least $j$ marks up to and including $\zeta$ under $\mathbb P^\varepsilon_y$,
+with $G_0\equiv1$ and $G_j(y)=0$ for $j\ge1$ at $o$ and outside $S$.
+Condition on the first mark along the $Q_0$ path. As in the proof of
+Lemma~2.2 of \cite{PDZ}, bounding the first-mark survival factor by one gives
+\[
+  G_j(y)\le \varepsilon\,\mathbb{E}^0_y
+  \int_0^{\zeta}\sum_{z\ne X_v} Q_1(X_v,z)G_{j-1}(z)\,dv
+  \qquad(j\ge1).
+\]
+The argument uses the stopping set $\{o\}\cup S^c$ and needs no
+almost-sure hitting assertion for the $Q_0$ chain: the first-mark density
+bound also applies on paths on which $\zeta=\infty$.
+The factor $G_{j-1}$ is evaluated at the landing state, so a bound on the
+integrated mark intensity must control the continuation states.
+
+\paragraph{Hypothesis (R).} There is $1\le M<\infty$ with
+\[
+  \mathbb{E}^0_y\int_0^{\zeta}q_1(X_v)\,dv\;\le\;M
+  \qquad(y\in S\setminus\{o\}).
+  \tag{R}
+\]
+
+Assume \textup{(R)}. Then $G_0\equiv1=(\varepsilon M)^0$, and if
+$G_{j-1}\le(\varepsilon M)^{j-1}$ the one-mark estimate and \textup{(R)} give
+$G_j\le\varepsilon M(\varepsilon M)^{j-1}=(\varepsilon M)^j$. By induction
+\[
+  G_j(y)\le(\varepsilon M)^j \qquad (j\in\mathbb{N},\ y\in S\setminus\{o\}).
+  \tag{2}
+\]
+
+\paragraph{Marks along an excursion.} A departure from $o$ followed by
+exit before return must make at least $k$ marked jumps, including the
+departure. An unmarked departure requires at least $k$ further marks.
+A marked departure requires at least $k-1$. A direct exit at $k=1$ is
+included by $G_0=1$ at its landing state. Let
+$q(o)=q_0(o)+\varepsilon q_1(o)>0$ and write $p_{\mathrm{exit}}$ for the
+probability of exit before return, conditional on departure from $o$.
+Multiplying that probability by $q(o)$ and summing over both kinds of
+departure, (2) gives
+\begin{equation}
+ q(o)\,p_{\mathrm{exit}}
+ \le q_0(o)(\varepsilon M)^k
+     +\varepsilon q_1(o)(\varepsilon M)^{k-1}
+ = \varepsilon^k \bigl(q_0(o)M^k+q_1(o)M^{k-1}\bigr).
+ \tag{3}
+\end{equation}
+In particular, when $\varepsilon M\le1$, the probability alone is at most
+$(\varepsilon M)^{k-1}$, a weaker bound. The order of the product in (3)
+uses the additional factor of $\varepsilon$ in the rate of marked
+departures.
+
+\paragraph{The excursion inequality.} Let $q(o)$ be the total jump rate at
+$o$ under $Q_\varepsilon$ and let $q_{\max}\ge q(o)$. Either $T=\infty$ with
+positive probability, and every lower bound holds, or every excursion from $o$
+returns to $o$ or leaves $S$ with probability one. In the second case split
+$T$ at the successive visits to $o$: each visit is one excursion, ending with a
+return to $o$ or with exit, and by the strong Markov property the excursions
+are independent and each exits with probability $p_{\mathrm{exit}}$. The
+number of completed excursions before the exiting one is geometric with mean
+$1/p_{\mathrm{exit}}-1$, so the number of holding times paid at $o$, the first
+one included, has mean $1/p_{\mathrm{exit}}$. Each holding time has mean
+$1/q(o)\ge1/q_{\max}$, and the time spent outside $o$ adds to $T$. Hence
+\[
+  \mathbb{E}^\varepsilon_oT\;\ge\;\frac{1}{q_{\max}p_{\mathrm{exit}}}.
+  \tag{4}
+\]
+
+Taking $q_{\max}=q(o)$ in (4) and applying (3) gives
+\[
+  \mathbb{E}^\varepsilon_o T
+  \ge \frac{\varepsilon^{-k}}{q_0(o)M^k+q_1(o)M^{k-1}}.
+  \tag{5}
+\]
+The prefactor is independent of $\varepsilon$ for a fixed reference state
+and an $\varepsilon$-independent $M$ in \textup{(R)}.
+If $q(o)=0$ or $p_{\mathrm{exit}}=0$, exit never occurs from $o$ and
+the lower bound is immediate.
+
+\paragraph{Hypothesis (E).} With $p_{\mathrm{exit}}$ and $q_{\max}$ as above,
+there is $C<\infty$ with
+\[
+  q_{\max}\,p_{\mathrm{exit}}\;\le\;C\varepsilon^{k}.
+  \tag{E}
+\]
+Under \textup{(E)}, equation (4) gives
+$\mathbb{E}^\varepsilon_oT\ge\varepsilon^{-k}/C$ directly; the departure rate
+supplies the factor that (3) is short of.
+
+\begin{remark}[The exit probability can be one]\label{rem:one}
+Let $S=\{o\}$ and let the only jump from $o$ be a marked exit of rate
+$\varepsilon$. Then $k=1$ and every departure exits, so $p_{\mathrm{exit}}=1$
+for every $\varepsilon>0$, and no bound $p_{\mathrm{exit}}\le C\varepsilon$ with
+$C$ independent of $\varepsilon$ holds. Hypothesis \textup{(R)} is vacuous
+here, its range $S\setminus\{o\}$ being empty; the probability bound is only $p_{\mathrm{exit}}\le1$. The lifetime is of order $\varepsilon^{-1}$, since
+$q_{\max}=\varepsilon$ and $q_{\max}p_{\mathrm{exit}}=\varepsilon$: \textup{(E)}
+holds with $C=1$ and $\mathbb{E}^\varepsilon_oT=1/\varepsilon$. Conditioning on
+departure moves a factor of $\varepsilon$ from the exit probability into the
+departure rate, and \textup{(E)} is the premise that survives the move.
+\end{remark}
+
+\begin{remark}[An unmarked departure]\label{rem:ret}
+Keep the marked exit of rate $\varepsilon$ from $o$ and add an unmarked jump
+from $o$ to a state $y$ at rate $1$, with a jump from $y$ back to $o$ at rate
+$1$ and no other jump. Then $y$ is in $S$ and cannot exit, so $k=1$,
+$q(o)=1+\varepsilon$ and $p_{\mathrm{exit}}=\varepsilon/(1+\varepsilon)$, which
+is $1/9$ at $\varepsilon=1/8$. For $q_{\max}=q(o)$ the product $q_{\max}p_{\mathrm{exit}}$ equals
+$\varepsilon$. The backward equations
+$(h_y-h_o)-\varepsilon h_o=-1$ and $h_o-h_y=-1$ give
+$h_o=2/\varepsilon=16$ at $\varepsilon=1/8$, while (4) gives the lower bound
+$9\cdot8/9=8$; the bound is not tight because the excursion at $y$ adds time
+without an attempt at exit.
+\end{remark}
+
+\begin{remark}[The integer encoding is not automatic]\label{rem:enc}
+Theorem~\ref{thm:arithmetic}(2) is stated with
+$f_k=D^kp_{\mathrm{exit}}$ a natural number, the image of
+$p_{\mathrm{exit}}=f_k/D^k$ under $D^k$. In Remark~\ref{rem:ret} at
+$\varepsilon=1/8$ one has $D=8$ and $Dp_{\mathrm{exit}}=8/9$, so the encoding
+fails at the first depth. Equations (2) to (5) use real arithmetic only, with
+the ratio $M\varepsilon$. Theorem~\ref{thm:arithmetic} checks
+arithmetic implications under explicit integrality and inequality
+hypotheses.
+\end{remark}
+
+\begin{theorem}[Mark iteration and the excursion inequality]
+\label{thm:arithmetic}
+Let $N,D\in\mathbb{N}$ with $D\ge1$ and $\varepsilon=N/D$.
+\begin{enumerate}
+\item Let $f\colon\mathbb{N}\to\mathbb{N}$ and $C_0,A,M\in\mathbb{N}$. If
+  $f(0)\le C_0A$ and $f(i+1)D\le NMf(i)$ for each $i\in\mathbb{N}$, then
+  \[
+    f(i)D^i\le C_0A(NM)^i\qquad(i\in\mathbb{N}).
+  \]
+\item Let $k,f_k,C_k,q_{\max},T_{\mathrm{num}},T_{\mathrm{den}}$
+  be natural numbers. If
+  \[
+  \begin{aligned}
+    T_{\mathrm{den}}D^k&\le T_{\mathrm{num}}f_kq_{\max},\\
+    f_k&\le C_kN^k,
+  \end{aligned}
+  \]
+  then $T_{\mathrm{den}}D^k\le T_{\mathrm{num}}(C_kN^k)q_{\max}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the first implication, $i=0$ is the assumption $f(0)\le C_0A$. The
+recurrence and the induction hypothesis give
+\[
+\begin{aligned}
+ f(i+1)D^{i+1}
+ &= \bigl(f(i+1)D\bigr)D^i\\
+ &\le NM\bigl(f(i)D^i\bigr)\\
+ &\le C_0A(NM)^{i+1}.
+\end{aligned}
+\]
+For the second, multiply $f_k\le C_kN^k$ by $T_{\mathrm{num}}$ and then by
+$q_{\max}$, and combine the result with the assumed lower bound on
+$T_{\mathrm{num}}f_kq_{\max}$.
+\end{proof}
+
+The recurrence of part~(1) is $f(i+1)\le(NM/D)f(i)=M\varepsilon f(i)$, the
+integer form of the step in (2) after a normalization that clears the
+denominators of $G_j$. In part~(2), $f_k=D^kp_{\mathrm{exit}}$,
+$T_{\mathrm{num}}/T_{\mathrm{den}}=\mathbb{E}^\varepsilon_oT$, and the two
+premises are (4) multiplied by $D^k$ and the bound
+$p_{\mathrm{exit}}\le C_kN^k/D^k=C_k\varepsilon^k$. The conclusion
+$T_{\mathrm{den}}D^k\le T_{\mathrm{num}}(C_kN^k)q_{\max}$ is
+$\mathbb{E}^\varepsilon_oT\ge\varepsilon^{-k}/(C_kq_{\max})$, with the
+departure rate retained. If $q_{\max}$ has a positive lower bound independent of $\varepsilon$,
+\textup{(E)} supplies a uniform choice of $C_k$ at this arithmetic step,
+provided the integer encoding is available. In the one-state example
+$q_{\max}=\varepsilon$, so the real bound (4) applies directly.
+Appendix~\ref{app:verification} identifies the Lean statements corresponding
+to Theorems~\ref{thm:drift} and~\ref{thm:arithmetic}.
+\section{Eight exit times at copy-number cap four}
+\label{sec:eight}
+
+Let $s$ count the upward switch steps from level zero, let $k\in\{1,2\}$, and
+set the copy-number cap $N_{\mathrm{cap}}=4$. The retained states form
+\[
+  S=\{0,\ldots,k-1\}\times\{0,\ldots,N_{\mathrm{cap}}\}^{2}.
+\]
+Under $Q_0$ the switch steps down at rate one when $s\ge1$, and the expression
+reactions have parameters $(\mu,\theta,\gamma_1,\gamma_2,\eta)=(1,1,1,1,2)$.
+Under $\varepsilon Q_1$ the switch steps up and a pair of molecules can be
+created, each at rate $\varepsilon$; the perturbation also adds individual loss
+rates $\varepsilon z_1$ and $\varepsilon z_2$. Births and pair creation that
+would exceed the cap are suppressed. An upward switch from $s=k-1$ leaves $S$.
+
+No expression reaction changes $s$, and no switch rate depends on
+$(z_1,z_2)$, so the switch coordinate is autonomous and $T$ depends on $s$
+alone. Writing $h(s)$ for the mean exit time from $s$, the backward equations
+reduce to
+\[
+  k=1:\quad \varepsilon h(0)=1,
+  \qquad
+  k=2:\quad
+  \begin{cases}
+    \varepsilon\bigl(h(1)-h(0)\bigr)=-1,\\
+    \bigl(h(0)-h(1)\bigr)-\varepsilon h(1)=-1,
+  \end{cases}
+\]
+with $h(k)=0$ outside $S$. Their solutions are $h(0)=\varepsilon^{-1}$ and
+$h(0)=\varepsilon^{-2}+2\varepsilon^{-1}$.
+
+\begin{example}[Exact backward-equation values]\label{ex:finite}
+For each parameter pair in Table~\ref{tab:exit-times}, let
+$h(y)=\mathbb{E}^\varepsilon_yT$ be the mean exit time from $S$ starting at
+$y$. The backward equation is $Q_\varepsilon h=-1$ on $S$, with $h=0$ outside
+$S$. Exact rational elimination over the $k\cdot5^2$ state space gives the
+tabulated values at $(0,0,0)$, and they agree with the switch solutions above;
+the cap makes the chain finite and changes no value. Multiplication by
+$\varepsilon^k$ gives $1$ in the four depth-one cases and $1+2\varepsilon$ in
+the four depth-two cases.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{Mean exit times $h(0,0,0)$ at copy-number cap four.}
+\label{tab:exit-times}
+\begin{tabular}{c|rrrr}
+ & $\varepsilon=1/8$ & $\varepsilon=1/16$
+ & $\varepsilon=1/32$ & $\varepsilon=1/64$\\
+\hline
+$k=1$ & $8$ & $16$ & $32$ & $64$\\
+$k=2$ & $80$ & $288$ & $1{,}088$ & $4{,}224$
+\end{tabular}
+\end{table}
+
+\section{What the reference-state argument needs}
+\label{sec:ref}
+
+The reference-state argument gives the lifetime lower bound under
+\textup{(R)} by separating departure rates as in (3).
+Condition \textup{(E)} also gives the bound directly, even when the uniform
+integrated intensity bound in \textup{(R)} is unavailable. The depth alone
+provides neither estimate. In particular, an exit on the first marked
+departure can have constant probability conditional on departure.
+
+For the untruncated controller, the linear drift inequality for $V$ has
+not been shown to imply \textup{(R)} or \textup{(E)}. A lower bound for that
+controller therefore remains open here; the capped examples illustrate the
+formulae in a case with an autonomous switch. When $S$ is finite and $C$ is
+its only closed $Q_0$ class, \cite[Theorem~2.3]{PDZ} gives the two-sided
+lifetime estimate.
+
+\paragraph{Acknowledgements.}
+We thank Sibo Peng, Chen Deng and Yuntao Zou for the depth law of
+Theorems~2.3 and~4.1, for Problem~(3) of their Section~7.2, which names the
+controller studied here, and for the first-mark estimate in the proof of their
+Lemma~2.2, which Section~\ref{sec:marks} follows step by step; and Corentin
+Briat, Ankit Gupta and Mustafa Khammash for the antithetic integral controller
+whose annihilation reaction is the obstacle treated here.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{PDZ}
+S.~Peng, C.~Deng and Y.~Zou.
+\newblock Commitment depth and the lifetime of nearly irreversible
+decisions in stochastic reaction networks.
+\newblock \href{https://arxiv.org/abs/2612.00935v1}{arXiv:2612.00935v1},
+2026.
+
+\bibitem{BGK}
+C.~Briat, A.~Gupta and M.~Khammash.
+\newblock Antithetic integral feedback ensures robust perfect adaptation
+in noisy biomolecular networks.
+\newblock \emph{Cell Systems} \textbf{2}(1), 15--26, 2016.
+\newblock \href{https://doi.org/10.1016/j.cels.2016.01.004}{doi:10.1016/j.cels.2016.01.004}.
+
+\bibitem{AK}
+D.~F. Anderson and J.~Kim.
+\newblock Some network conditions for positive recurrence of
+stochastically modeled reaction networks.
+\newblock \emph{SIAM Journal on Applied Mathematics}
+\textbf{78}(5), 2692--2713, 2018.
+\newblock \href{https://doi.org/10.1137/17M1161427}{doi:10.1137/17M1161427}.
+\newblock \href{https://arxiv.org/abs/1710.11263}{arXiv:1710.11263}.
+
+\bibitem{PDZrec}
+S.~Peng, C.~Deng and Y.~Zou.
+\newblock Weakly reversible stochastic mass-action systems are positive
+recurrent.
+\newblock \href{https://arxiv.org/abs/2611.36789v1}{arXiv:2611.36789v1},
+2026.
+
+\bibitem{BCFDW}
+S.~Bruno, F.~A. Campos, Y.~Fu, D.~Del Vecchio and R.~J. Williams.
+\newblock Analysis of singularly perturbed stochastic chemical reaction
+networks motivated by applications to epigenetic cell memory.
+\newblock \href{https://arxiv.org/abs/2405.10184v1}{arXiv:2405.10184v1},
+2024. Published in \emph{SIAM Journal on Applied Dynamical Systems}
+\textbf{23}, 2695--2731, 2024,
+\href{https://doi.org/10.1137/23M1592389}{doi:10.1137/23M1592389}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+From the extracted ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24985181}{\nolinkurl{doi:10.5281/zenodo.24985181}}), run the
+checksum command before replaying the calculations.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+The manifest \nolinkurl{SHA256SUMS} records a SHA-256 digest for every file of
+the archive, including the two executable inputs below, the theorem mapping
+\nolinkurl{verification/lean_scope.md}, and the finite witness
+\nolinkurl{witnesses/aic_witnesses.json}.
+
+\subsection{Lean proofs of the four inequalities}
+
+Lean 4.35.0 (arm64-apple-darwin24.6.0, commit
+\nolinkurl{eb6cafb7}) checked the \texttt{Init}-only module with warnings
+treated as errors and zero admitted proofs.
+\begin{verbatim}
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  verification/AicCommitmentLowerBound.lean
+\end{verbatim}
+The command exits with status zero and prints the axiom dependencies of four
+theorems in the namespace \nolinkurl{AicCommitmentLowerBound}. The two
+inequalities of Theorem~\ref{thm:drift} are checked by
+\nolinkurl{annihilation_nonpos} and \nolinkurl{aic_linear_drift_bound}, each
+with dependencies \nolinkurl{propext} and \nolinkurl{Quot.sound}. The two
+parts of Theorem~\ref{thm:arithmetic} are checked by
+\nolinkurl{mark_counting_cascade_bound}, with dependency \nolinkurl{propext},
+and \nolinkurl{geometric_excursion_lower_bound}, which lists no axioms. All
+four statements are over the natural numbers, and the module has no other
+hypotheses: the marked jump process, the uniform mark rate \textup{(R)} and the
+product bound \textup{(E)} are not formalized.
+
+\subsection{Exact rational checks on the grid and capped chains}
+
+The program used the Python~3 standard library for exact rational arithmetic.
+\begin{verbatim}
+/usr/bin/python3 -I -B -O \
+  verification/verify_aic_commitment.py
+\end{verbatim}
+It contains no \texttt{assert} statement; every comparison is an integer or
+\nolinkurl{Fraction} test inside a loop, so the \texttt{-O} of the archived run
+disables no counted condition and the same final line appears with and
+without it. That line, \verb|SUMMARY: 2712/2712 PASS|, counts the $2{,}704$
+grid points and the eight capped-chain comparisons.
+
+The grid scan covers $0\le z_1,z_2\le25$ and $m\in\{1,2,3,4\}$, checking that
+annihilation is disabled or contributes a nonpositive increment to $V^m$. With
+grid parameters $(\mu,\theta,\gamma_1,\gamma_2,\eta)=(2,3,1,1,2)$ the program
+prints the following maxima of $Q_0V^m+(m/2)V^m$.
+\begin{center}
+\begin{tabular}{c|rr}
+$m$ & Grid maximum & Maximum at $z_1+z_2=25$\\
+\hline
+$1$ & $11/2$    & $-7$\\
+$2$ & $46$      & $-334$\\
+$3$ & $716$     & $-11{,}876$\\
+$4$ & $13{,}552$ & $-372{,}498$
+\end{tabular}
+\end{center}
+
+The eight remaining comparisons test $\varepsilon^kh(0,0,0)>1/2$ after exact
+elimination. The exact values printed by the program agree with the witness
+file, and the scaled values are $1$ four times, then $5/4$, $9/8$, $17/16$ and
+$33/32$, that is $1+2\varepsilon$.
+
+\subsection{Scope of the prior-work comparison}
+
+The comparison on 4 December 2026 used Sections~2 and~4 and the open problems
+of Section~7.2 of Peng, Deng and Zou's commitment-depth preprint, together
+with the descriptions of the controller and of the finite passage-time results
+by Briat, Gupta and Khammash and by Bruno et al.; full-text overlap with the
+latter two works and priority beyond these sources are unchecked.
+\cite{PDZ,BGK,BCFDW}
+
+\end{document}
