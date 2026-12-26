@@ -1,0 +1,222 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{High-Probability $O(\log\log n)$-Round Leader Election on Complete Graphs\\in Graphical Reconfigurable Circuits}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 25, 2026 \quad Version 1.0.2}
+
+\hypersetup{pdftitle={High-Probability O(loglog n)-Round Leader Election on Complete Graphs in Graphical Reconfigurable Circuits},pdfauthor={Henry Chan Jung},pdfkeywords={graphical reconfigurable circuits, leader election, complete graph, high probability, anonymous distributed computing, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25618778}{\nolinkurl{doi:10.5281/zenodo.25618778}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25614769}{\nolinkurl{doi:10.5281/zenodo.25614769}} $\cdot$ Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25614770}{\nolinkurl{doi:10.5281/zenodo.25614770}}\end{center}
+
+
+\begin{abstract}
+We study randomized leader election on the complete graph $K_n$ in the Graphical Reconfigurable Circuits (GRC) model with $k = 1$ pin per edge, anonymous identical initial states, adversarial port numbering, independent private fair coins, and degree-dependent state machines. Artmann, Kokkou, Michail, Padalkin, and Rosenbaum (\emph{arXiv:2612.37302v1}, 2026) gave an $O(\log\log n)$-round edge-channel algorithm succeeding with probability $1 - o(1)$ and left open whether $o(\log n)$-round Monte Carlo leader election can achieve probability $1 - n^{-c}$. We found no earlier sublogarithmic high-probability algorithm in this model. We present a parallel helper-bucket protocol running in exactly $5 + \ell$ rounds, where $\ell = \lceil \log_2(4(c+1)\lceil \log_2 n\rceil) \rceil$, using only singleton edge channels. It deterministically never elects two or more leaders, and for every integer constant $c \ge 1$ and every $n \ge n_0(c)$ (explicitly $n_0(1)=2^{15}$, $n_0(2)=2^{16}$, $n_0(c)=2^{18}$ for $c\in\{3,4,5\}$) it elects a unique leader with probability at least $1 - \frac{7}{4}n^{-(c+1)} > 1 - n^{-c}$. Repeating a phase with fresh independent coins, synchronously upon silence, yields a zero-error Las Vegas variant with expected runtime at most $\frac{n^c}{n^c-1}(5+\ell)$ rounds; because the protocol uses singleton edge channels rather than a fixed global circuit, the $\Omega(\log n)$ fixed-global-circuit Las Vegas lower bound of Artmann et al.\ (\S4.3) does not apply. We document exact-rational failure probabilities for small $n$ showing that the eventual bound $\frac{7}{4}n^{-(c+1)}$ fails at small sizes such as $(c,n)=(1,32)$ and $(2,64)$, while $P(\mathrm{fail}) < n^{-c}$ already holds at the tested values $n=16$ ($c=1$) and $n=64$ ($c=2$). In the basic protocol each candidate stores $O(n\log\log n)$ bits and each helper $O(n)$ bits of local state (its candidate-port set); achieving $O(\log\log n)$ rounds, $1 - n^{-c}$ probability, and smaller local memory simultaneously remains open.
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+In the Graphical Reconfigurable Circuits (GRC) model introduced by Emek, Gil, and Harlev~\cite{emek2024grc} and developed for programmable matter~\cite{feldmann2022amoebots}, nodes of a graph $G=(V,E)$ partition the $k$ pins on each incident edge into local connected components and communicate synchronously via beeps over the induced global circuits. On the complete graph $K_n$ with $k=1$ pin per edge, nodes are anonymous and begin in identical states under an adversarial port numbering $f$, with independent private fair coins; because $\deg(u)=n-1$, nodes know $n$ and may use degree-dependent state machines.
+
+Artmann, Kokkou, Michail, Padalkin, and Rosenbaum~\cite{artmann2026grc} established two foundational results for leader election in this model:
+\begin{itemize}
+\item On a \emph{fixed global circuit} (with or without unique IDs), any Las Vegas leader election algorithm requires $\Omega(\log n)$ rounds with high probability (\S4.3 of~\cite{artmann2026grc}).
+\item By sampling a sparse Erd\H{o}s--R\'enyi graph over singleton edge channels in one round and running maximum-degree finding (Algorithm~2, \S4.4 of~\cite{artmann2026grc}), leader election succeeds in $O(\log\log n)$ rounds with probability $1 - o(1)$ using non-constant local space.
+\end{itemize}
+They explicitly left open whether an $o(\log n)$-round Monte Carlo algorithm can reach high probability $1 - n^{-c}$ (\S4.4 Remark and \S7 Conclusion of~\cite{artmann2026grc}).
+
+We credit Algorithm~2 of~\cite{artmann2026grc} for the key idea of using singleton edge channels on $K_n$ to break symmetry outside a fixed global circuit. Our contribution is the \emph{parallel helper-bucket repetition} step, which amplifies the success probability of a single $O(\log\log n)$-round phase to $1 - n^{-c}$ for every fixed constant $c \ge 1$ while deterministically preventing multiple leaders. We found no earlier sublogarithmic high-probability algorithm in this model.
+
+\section{The Parallel Helper-Bucket Protocol}
+Fix any integer constant $c \ge 1$ and $n \ge 2$. Set
+\[
+\ell := \bigl\lceil \log_2\bigl(4(c+1)\lceil \log_2 n\rceil\bigr) \bigr\rceil, \qquad L' := 2^\ell \in \bigl[4(c+1)\lceil \log_2 n\rceil,\; 8(c+1)\lceil \log_2 n\rceil\bigr).
+\]
+Throughout all $5+\ell$ rounds of a phase, every node keeps every incident edge pin in its own singleton part, so each edge $\{u,v\}$ acts as a private 1-bit beeping channel (a silent endpoint hears $1$ iff the opposite endpoint beeped, following \S2.1 of~\cite{artmann2026grc}).
+
+\begin{enumerate}
+\item \textbf{Round 0 (Partition and candidate announcement).} Each node $v \in V(K_n)$ flips one fair coin to join the candidate set $C$ (Heads) or the helper set $H := V(K_n)\setminus C$ (Tails). Every $u\in C$ beeps on all $n-1$ ports; every $w\in H$ listens on all $n-1$ ports and learns its exact set of $C$-ports.
+\item \textbf{Round 1 (Helper announcement and $|C|$ discovery).} Every $w\in H$ beeps on all $n-1$ ports; every $u\in C$ listens on all $n-1$ ports, learns its exact set of $H$-ports, $|H|$, and $m := |C| = n - |H|$.
+\item \textbf{Rounds $2,\dots,1+\ell$ (Parallel $\ell$-bit bucket labels).} Each helper $w\in H$ draws $\ell$ independent fair coins forming a uniform bucket label $j_w \in \{0,\dots,L'-1\}$. In round $2+t$ ($t=0,\dots,\ell-1$), $w$ beeps on all its $C$-ports iff bit $t$ of $j_w$ is $1$; all $u\in C$ listen. Afterward, every candidate $u\in C$ knows the exact label $j_w$ of every $w\in H$, partitioning its $H$-ports into buckets $H_b := \{w\in H : j_w = b\}$ and identifying the populated set $P_{\mathrm{pop}} := \{b \in \{0,\dots,L'-1\} : H_b \neq \emptyset\}$.
+\item \textbf{Round $2+\ell$ ($L'$ parallel contention trials).} Each candidate $u\in C$ sets the dyadic probability $p_C := 2^{-\lceil \log_2 m\rceil} \in (\frac{1}{2m},\frac{1}{m}]$ (using $\lceil \log_2 m\rceil$ fair coins per bucket) and draws independent $X_{u,b} \sim \mathrm{Bern}(p_C)$ for each $b \in P_{\mathrm{pop}}$. Candidate $u$ beeps on all ports to $H_b$ iff $X_{u,b}=1$. Every helper $w\in H_b$ observes the exact vector $(X_{u,b})_{u\in C}$ across its distinct $C$-ports and computes $k_w := \sum_{u\in C} X_{u,b}$.
+\item \textbf{Round $3+\ell$ (Uniqueness filter).} Each helper $w\in H$ beeps on all its $C$-ports iff $k_w = 1$. Since all helpers in $H_b$ see the same vector $(X_{u,b})_{u\in C}$, every candidate $u\in C$ learns the identical winning set
+\[
+W := \Bigl\{b \in P_{\mathrm{pop}} : \sum_{v\in C} X_{v,b} = 1\Bigr\}.
+\]
+\item \textbf{Round $4+\ell$ (Deterministic broadcast and halt or restart).} If $W \neq \emptyset$, let $b^* := \min W$. The unique candidate $u^*\in C$ with $X_{u^*,b^*}=1$ outputs \texttt{leader} and beeps on all $n-1$ ports; every other node listens on all ports in this round, hears the beep, outputs \texttt{non-leader}, and halts. If $W = \emptyset$ (including $|C|=0$ or $|H|=0$), no node beeps: in the Monte Carlo variant all nodes halt with zero leaders, while in the Las Vegas variant all nodes hear silence and synchronously start Round~0 of the next phase.
+\end{enumerate}
+
+\section{Safety, Analysis, and Explicit \texorpdfstring{$n_0(c)$}{n0(c)}}
+\begin{lemma}[Port invariance and deterministic safety]
+For every $n \ge 2$, every adversarial port numbering $f$, and every realization of $(C,H,j,X)$, all candidates $u\in C$ recover the identical sets $P_{\mathrm{pop}}$ and $W$. Consequently, at most one node ever outputs \texttt{leader}, and whenever $W\neq\emptyset$ all $n-1$ other nodes learn of the leader in Round $4+\ell$.
+\end{lemma}
+\begin{proof}
+Each candidate $u\in C$ shares a distinct singleton edge with every helper $w\in H$, so the multiset of helper labels heard by $u$ in Rounds $2,\dots,1+\ell$ is independent of the permutation of ports induced by $f$. Thus $P_{\mathrm{pop}}$ and every bucket $H_b$ are identical across all $u\in C$. In Round $2+\ell$, every helper $w\in H_b$ shares a distinct singleton edge with every $u\in C$ and therefore computes the same sum $k_w = \sum_{u\in C} X_{u,b}$. Hence every $u\in C$ observes the same winning set $W$ in Round $3+\ell$. If $W\neq\emptyset$, both $b^*=\min W$ and the unique $u^*\in C$ with $X_{u^*,b^*}=1$ are uniquely determined; otherwise no node outputs \texttt{leader}.
+\end{proof}
+
+\begin{theorem}[High-probability bound for explicit $n \ge n_0(c)$]
+Let $c \ge 1$ be an integer constant, $k := \lceil \log_2 n\rceil$, $\ell := \lceil \log_2(4(c+1)k)\rceil$, and $L' := 2^\ell$. Whenever
+\begin{equation}\label{eq:n0}
+\lfloor n/8\rfloor \ge 2 + (c+1)k \qquad \text{and} \qquad \lfloor n/4\rfloor \ge L'\bigl((c+1)k + \ell + 2\bigr),
+\end{equation}
+a single $(5+\ell)$-round phase elects a unique leader with failure probability at most
+\[
+\Pr[\mathrm{fail}] \le \frac{1}{4n^{c+1}} + \frac{1}{4n^{c+1}} + \frac{1}{4n^{c+1}} + \frac{1}{n^{c+1}} = \frac{7}{4n^{c+1}} < \frac{1}{n^c}.
+\]
+In particular, \eqref{eq:n0} holds for all $n \ge n_0(c)$ with $n_0(1)=2^{15}$, $n_0(2)=2^{16}$, and $n_0(c)=2^{18}$ for $c\in\{3,4,5\}$ (see Table~\ref{tab:n0}).
+\end{theorem}
+\begin{proof}
+A phase fails only if at least one of four events occurs:
+\begin{enumerate}
+\item \emph{Zero candidates ($|C|=0$):} $\Pr[|C|=0] = 2^{-n} \le 2^{-\lfloor n/8\rfloor} \le \frac{1}{4n^{c+1}}$ by~\eqref{eq:n0} since $n \le 2^k$.
+\item \emph{Helper shortfall ($|H| \le r := \lfloor n/4\rfloor$):} From $4^n = (1+3)^n \ge \sum_{j=0}^{r}\binom{n}{j}3^{n-r}$,
+\[
+\Pr[|H|\le r] = 2^{-n}\sum_{j=0}^{r}\binom{n}{j} \le \left(\frac{16}{27}\right)^{n/4} \le 2^{-\lfloor n/8\rfloor} \le \frac{1}{4n^{c+1}},
+\]
+using the exact integer inequality $2\cdot 16^2 = 512 < 729 = 27^2$.
+\item \emph{Empty bucket ($\exists b : H_b = \emptyset$) given $|H| \ge m_H := \lfloor n/4\rfloor + 1$:} Since $\ln(1-x) < -x$ implies $(1 - 1/L')^{L'} \le e^{-1} < 1/2$ for all $L' \ge 1$, a union bound over $L'$ buckets gives
+\[
+\Pr[\exists b : H_b=\emptyset \mid |H|\ge m_H] \le L' \left(1-\frac{1}{L'}\right)^{m_H} \le L'\cdot 2^{-\lfloor m_H/L'\rfloor} \le 2^{\ell - ((c+1)k+\ell+2)} \le \frac{1}{4n^{c+1}}.
+\]
+\item \emph{No winning bucket ($W=\emptyset$) given $1 \le m = |C| \le n-1$ and $P_{\mathrm{pop}}=\{0,\dots,L'-1\}$:} Let $D := 2^{\lceil \log_2 m\rceil}$, so $m \le D \le 2m$. From $(j+1)^j \le 3j^j$ for all $j\ge 1$ (the case $m=1$ gives $q_{\mathrm{win}}(1)=1$ directly, since $D=1$ and $p_C=1$), the single-bucket win probability satisfies
+\[
+q_{\mathrm{win}}(m) = m\cdot \frac{1}{D}\left(1 - \frac{1}{D}\right)^{m-1} \ge \frac{1}{6}.
+\]
+Because the $L'$ buckets are independent and $5^4\cdot 2 = 1250 < 1296 = 6^4$, using $L' \ge 4(c+1)k$ yields
+\[
+\Pr[W=\emptyset \mid C, P_{\mathrm{pop}}=\{0,\dots,L'-1\}] = (1 - q_{\mathrm{win}}(m))^{L'} \le \left(\frac{5}{6}\right)^{L'} < 2^{-(c+1)k} \le \frac{1}{n^{c+1}}.
+\]
+\end{enumerate}
+Because each conditional term bounds the corresponding intersection probability ($\Pr[A\cap B]\le \Pr[A\mid B]$), summing the four terms yields $\Pr[\mathrm{fail}] \le \frac{7}{4n^{c+1}} < n^{-c}$ (since $n \ge 2$ implies $\frac{7}{4n} < 1$).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Explicit analytical thresholds $n_0(c)$ (exact minima by direct search; validity of~\eqref{eq:n0} for all larger $n$ follows from the tail monotonicity argument below Table~\ref{tab:n0}), together with the phase length $5+\ell$ at $n_0(c)$.}
+\label{tab:n0}
+\begin{tabular}{rrrrrr}
+\toprule
+$c$ & Exact min.\ $n$ & Power-of-2 $n_0(c)$ & $\ell$ at $n_0(c)$ & $L'=2^\ell$ & Rounds $5+\ell$ \\
+\midrule
+1 & $19{,}968$ & $2^{15} = 32{,}768$ & 7 & 128 & 12 \\
+2 & $59{,}392$ & $2^{16} = 65{,}536$ & 8 & 256 & 13 \\
+3 & $169{,}984$ & $2^{18} = 262{,}144$ & 9 & 512 & 14 \\
+4 & $206{,}848$ & $2^{18} = 262{,}144$ & 9 & 512 & 14 \\
+5 & $243{,}712$ & $2^{18} = 262{,}144$ & 9 & 512 & 14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[All-$n$ tail justification for~\eqref{eq:n0}]
+For fixed integer $c \ge 1$ and $k = \lceil\log_2 n\rceil$, we have $L' < 8(c+1)k$ and $\ell \le \log_2(8(c+1)k)$, so the right-hand side of the second inequality in~\eqref{eq:n0} is $O_c(k^2)$ (and that of the first is $2+(c+1)k$), whereas on the left-hand side $\lfloor n/4\rfloor > 2^{k-3}$ (and $\lfloor n/8\rfloor > 2^{k-4}$) doubles whenever $k$ increases by~$1$. More precisely, replacing $k$ by $k+1$ multiplies $L'((c+1)k+\ell+2)$ by at most $2\cdot\frac{k+1}{k}\cdot\frac{(c+1)(k+1)+\ell+3}{(c+1)k+\ell+2}$, which tends to~$2$ only in the factor of $2$ from $\lceil\log_2(\cdot)\rceil$ and strictly stays below $2$ once we step without doubling $L'$---and even when $L'$ doubles, $\lfloor n/4\rfloor$ grows asymptotically as $2^k$ while $k^2$ grows polynomially. For $c\in\{1,\dots,5\}$, once $k\ge 18$ ($n \ge 2^{17}+1$), direct check establishes~\eqref{eq:n0} at the base case and the ratio bound proves that both inequalities persist for every $k\ge 18$ (and hence every $n\ge n_0(c)$, with the same argument guaranteeing a finite threshold $n_0(c)$ for every integer $c>5$).
+\end{remark}
+
+\begin{proposition}[Las Vegas variant and relation to the \S4.3 lower bound]
+Repeating the $(5+\ell)$-round phase synchronously whenever Round $4+\ell$ is silent yields a Las Vegas algorithm that never errs, terminates in $r(5+\ell)$ rounds except with probability at most $n^{-rc}$, and has expected running time at most $\frac{n^c}{n^c-1}(5+\ell) = \log_2\log_2 n + \log_2(c+1) + O(1)$ rounds for all $n \ge n_0(c)$. Because this algorithm uses singleton edge channels rather than a fixed global circuit, the $\Omega(\log n)$ fixed-global-circuit Las Vegas lower bound of Artmann et al.~\cite{artmann2026grc} (\S4.3) does not apply.
+\end{proposition}
+
+\section{Exact Small-\texorpdfstring{$n$}{n} Failure Probabilities and Eventual-Bound Check}
+To separate the target guarantee $\Pr[\mathrm{fail}] < n^{-c}$ from the eventual analytical upper bound $\frac{7}{4}n^{-(c+1)}$, we computed the exact failure probability of the protocol in pure rational arithmetic (\texttt{exact\_failure\_prob.py}) by summing $\Pr[|C|=m]$ over $m=0,\dots,n$ and computing the exact occupancy distribution of the number of non-empty buckets among $L'$ after $h=n-m$ helpers draw uniform labels.
+
+\begin{table}[t]
+\centering
+\caption{Exact rational failure probability $\Pr[\mathrm{fail}]$ of the helper-bucket protocol for small $n$, compared with $n^{-c}$ and the eventual bound $\frac{7}{4}n^{-(c+1)}$.}
+\label{tab:exact}
+\begin{tabular}{rrrrrrl}
+\toprule
+$c$ & $n$ & Rounds & Exact $\Pr[\mathrm{fail}]$ & $n^{-c}$ & $\frac{7}{4}n^{-(c+1)}$ & Status vs.\ $n^{-c}$ \\
+\midrule
+1 & 8 & 10 & $1.824\times 10^{-1}$ & $1.250\times 10^{-1}$ & $2.734\times 10^{-2}$ & exceeds $n^{-c}$ \\
+1 & 16 & 10 & $5.426\times 10^{-2}$ & $6.250\times 10^{-2}$ & $6.836\times 10^{-3}$ & ok ($>$ eventual) \\
+1 & 32 & 11 & $4.302\times 10^{-3}$ & $3.125\times 10^{-2}$ & $1.709\times 10^{-3}$ & ok ($>$ eventual) \\
+1 & 64 & 11 & $8.150\times 10^{-5}$ & $1.562\times 10^{-2}$ & $4.272\times 10^{-4}$ & ok \\
+1 & 96 & 11 & $7.670\times 10^{-7}$ & $1.042\times 10^{-2}$ & $1.899\times 10^{-4}$ & ok \\
+1 & 128 & 11 & $3.091\times 10^{-7}$ & $7.812\times 10^{-3}$ & $1.068\times 10^{-4}$ & ok \\
+\midrule
+2 & 8 & 11 & $1.763\times 10^{-1}$ & $1.562\times 10^{-2}$ & $3.418\times 10^{-3}$ & exceeds $n^{-c}$ \\
+2 & 16 & 11 & $4.722\times 10^{-2}$ & $3.906\times 10^{-3}$ & $4.272\times 10^{-4}$ & exceeds $n^{-c}$ \\
+2 & 32 & 11 & $4.302\times 10^{-3}$ & $9.766\times 10^{-4}$ & $5.341\times 10^{-5}$ & exceeds $n^{-c}$ \\
+2 & 64 & 12 & $3.014\times 10^{-5}$ & $2.441\times 10^{-4}$ & $6.676\times 10^{-6}$ & ok ($>$ eventual) \\
+2 & 96 & 12 & $8.255\times 10^{-8}$ & $1.085\times 10^{-4}$ & $1.978\times 10^{-6}$ & ok \\
+2 & 128 & 12 & $1.238\times 10^{-8}$ & $6.104\times 10^{-5}$ & $8.345\times 10^{-7}$ & ok \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{exact_failure_prob_plot.pdf}
+\caption{Exact failure probability versus $n^{-c}$ and the eventual analytical bound $\frac{7}{4}n^{-(c+1)}$ for $c=1$ and $c=2$. The eventual bound is valid only for $n \ge n_0(c)$ and is exceeded at $(c,n)=(1,32)$ and $(2,64)$, while the target $n^{-c}$ is already satisfied from $n=16$ ($c=1$) and $n=64$ ($c=2$).}
+\label{fig:exact}
+\end{figure}
+
+Table~\ref{tab:exact} and Figure~\ref{fig:exact} make two empirical points explicit:
+\begin{itemize}
+\item The eventual analytical constant $\frac{7}{4}n^{-(c+1)}$ does \emph{not} hold for all $n$ (for example, at $c=1, n=32$ the exact probability is $4.302\times 10^{-3} > 1.709\times 10^{-3}$, and at $c=2, n=64$ it is $3.014\times 10^{-5} > 6.676\times 10^{-6}$). It holds rigorously for all $n \ge n_0(c)$.
+\item The high-probability target $\Pr[\mathrm{fail}] < n^{-c}$ holds much earlier than the conservative threshold $n_0(c)$: from $n=16$ for $c=1$ and from $n=64$ for $c=2$ among the tested values.
+\end{itemize}
+
+\section{Local Memory and Scope Boundary}
+In the basic fair-coin protocol above, every candidate $u\in C$ stores the $\ell$-bit bucket label $j_w$ for each of its $|H| \le n$ ports, requiring $O(n\log\log n)$ bits of local state per candidate (and $O(\log n + \log c)$ bits for counters and coin-bias parameters). Each helper $w\in H$ also stores its candidate-port set ($n$ bits) so that it can beep selectively on its $C$-ports during the bucket-label and filter rounds. This uses non-constant local state, as permitted in the degree-dependent model of~\cite{artmann2026grc} (\S2.1 and \S4.4), and is larger than the $O(\log\log n)$-bit memory of Algorithm~2 in~\cite{artmann2026grc} (which succeeds with probability $1 - o(1)$). We do not claim results for non-complete graphs ($G \neq K_n$) or lower bounds below $O(\log\log n)$ rounds on $K_n$.
+
+\section{Reproducibility and Formal Verification}
+The accompanying archive includes:
+\begin{itemize}
+\item \texttt{grc\_kn\_whp\_loglogn\_\allowbreak le\_proof.lean}: Lean 4 formalization (pure \texttt{Init}, zero \texttt{sorryAx} in the bundled v1.0.0 record; Lean~4 CLI is not installed in the present sandbox, so no local re-compilation is claimed) of 12 core statements (\texttt{thm01}--\texttt{thm12}) about the abstract winning-bucket predicate and the integer inequalities behind the analysis; the GRC pin/beep transition system and the probability space themselves are not formalized.
+\item \texttt{verify\_grc\_kn\_whp\_\allowbreak loglogn\_le.py} and \texttt{verify\_grc\_kn\_whp\_\allowbreak loglogn\_le\_c99.c}: pure-integer Python 3 and float-free ISO C99 verifiers reproducing exact round-by-round GRC simulation (64 phases, 52 unique elections, 0 safety violations), analytical bounds ($m=1,\dots,500$ and $n=8,\dots,160$), and 22 certified finite $(c,\log_2 n)$ regimes. Note that Suite~A uses a fixed per-$n$ value of $\ell$ ($4$ or $5$) rather than the $c$-parameterized $\ell$, and Suite~C certifies those 22 finite regimes rather than all $n\ge n_0(c)$. Both modes (\texttt{-I -B} and \texttt{-I -B -O}) and C99 (\texttt{-O3 -Wall -Wextra}) output identical parity digest \texttt{TOTAL\_FNV1A\_64=\allowbreak bb1c92baf0a0755d} with \texttt{STATUS=PASS\_ALL}.
+\item \texttt{exact\_failure\_prob.py}: standalone \texttt{fractions.Fraction} script reproducing Table~\ref{tab:exact} verbatim.
+\end{itemize}
+
+\section{Open Questions}
+\textbf{Settled.} On $K_n$ with $k=1$ pin per edge, anonymous identical initial states, adversarial port numbering, and degree-dependent state machines, the parallel helper-bucket protocol elects a unique leader in exactly $5+\lceil\log_2(4(c+1)\lceil\log_2 n\rceil)\rceil$ rounds with zero two-leader error and failure probability at most $\frac{7}{4}n^{-(c+1)} < n^{-c}$ for all $n \ge n_0(c)$ (and in expected $O(\log\log n)$ rounds as a zero-error Las Vegas algorithm).
+
+\textbf{Open.} Can a $k=1$ GRC leader election algorithm on $K_n$ simultaneously achieve $O(\log\log n)$ rounds, high probability $1 - n^{-c}$, and $O(\log\log n)$ (or $O(\log n)$) bits of local memory per node? Separately, is $\Omega(\log\log n)$ rounds a lower bound for $1 - n^{-c}$ high-probability election under adversarial port numberings, or can $O(\log^* n)$ or $O(1)$ rounds be reached?
+
+\textbf{Decisive step.} Replace per-port storage of helper bucket labels at each candidate with a low-memory multi-hop circuit reconfiguration scheme that merges each bucket into its own disjoint connected circuit without indexing individual ports, while keeping bucket-trial independence.
+
+\textbf{Start here.} Inspect \texttt{exact\_failure\_\allowbreak prob.py} and the bucket-label round loop in \texttt{verify\_grc\_kn\_whp\_\allowbreak loglogn\_le.py}, then test whether a subsampled helper pool or a constant-degree random graph partition reduces per-node state without raising the failure probability above $n^{-c}$.
+
+\section*{Acknowledgments}
+This work builds directly on the GRC model and open question formulated by Matthias Artmann, Maria Kokkou, Othon Michail, Andreas Padalkin, and Will Rosenbaum~\cite{artmann2026grc}, and on the graphical reconfigurable circuit framework of Yuval Emek, Yuval Gil, and Noga Harlev~\cite{emek2024grc}.
+
+\section*{Use of AI tools}
+AI-assisted tools were used during formalization checking, independent script replay, typesetting, and editorial polishing. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{artmann2026grc}
+M.~Artmann, M.~Kokkou, O.~Michail, A.~Padalkin, and W.~Rosenbaum.
+\newblock Fast computation and its limits in graphical reconfigurable circuits: Decision, leader election, and matching.
+\newblock \emph{arXiv preprint arXiv:2612.37302v1}, 2026.
+
+\bibitem{emek2024grc}
+Y.~Emek, Y.~Gil, and N.~Harlev.
+\newblock On the power of graphical reconfigurable circuits.
+\newblock In \emph{Proceedings of the 38th International Symposium on Distributed Computing (DISC 2024)}, Article No.~22, pp.~22:1--22:16, 2024. \href{https://doi.org/10.4230/LIPIcs.DISC.2024.22}{doi:10.4230/LIPIcs.DISC.2024.22}.
+
+\bibitem{feldmann2022amoebots}
+M.~Feldmann, A.~Padalkin, C.~Scheideler, and S.~Dolev.
+\newblock Coordinating amoebots via reconfigurable circuits.
+\newblock \emph{Journal of Computational Biology}, 29(4):317--343, 2022. \href{https://doi.org/10.1089/cmb.2021.0363}{doi:10.1089/cmb.2021.0363}.
+\end{thebibliography}
+
+\end{document}

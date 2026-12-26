@@ -1,0 +1,403 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{url}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Sharp branch and trunk bounds for fault-tolerant test covers on upstream trees}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \url{https://www.transoperability.com/} $\cdot$ \url{https://www.transoperability.org/}}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 13 December 2026}
+\hypersetup{pdftitle={Sharp branch and trunk bounds for fault-tolerant test covers on upstream trees},pdfkeywords={test cover, laminar families, sensor placement, Hamming distance, river networks, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25245459}{\nolinkurl{doi:10.5281/zenodo.25245459}}\end{center}
+
+\begin{abstract}
+For the sensor placement problem under erroneous readings posed by Sela Perelman, Abbas, Koutsoukos and Amin \cite[\S~8]{water}, the minimum number of upstream measurements on \(k\ge 2\) disjoint candidate branches with sufficient capacity is \(D+(k-2)\lceil D/2\rceil\) for separation at Hamming distance \(D\), and \(D+(k-1)\lceil D/2\rceil\) for joint detection and separation with a shared trunk. When \(n\ge 2\) independent bundles have heterogeneous integer capacities \(0\le c_1\le\cdots\le c_n\), pairwise separation is feasible if and only if \(c_1+c_2\ge D\), with exact minimum \(a+(n-1)(D-a)\) for \(a=\min(c_1,\lfloor D/2\rfloor)\), and a shared trunk acts as an \((k+1)\)-th bundle under joint detection and separation; an exhaustive pure-integer check confirms this closed form across all \(1{,}676\) sorted vectors for \(n=2,\ldots,5\) and \(D=1,\ldots,6\). The two lightest branches give the bounds, and cancellation along common paths gives a weighted placement recurrence using \(O(nD^2)\) operations on an \(n\)-vertex tree. The Lean~4 kernel checks the unconstrained count inequalities, and the recurrence matched HiGHS in \(4{,}320\) exhaustive labelled-tree cases and \(40\) weighted cases. We use the Hamming criterion of Abbas, Sela Perelman, Amin and Koutsoukos \cite[Proposition~3.2]{resilient}. At distance three, two placements attain \(17\) measurements on the balanced \(15\)-vertex tree, and two specified cross-basin tests give a binary minimum of eight on a four-leaf tree. The complexity of placement for simultaneous sources with a fixed number of prescribed cross-basin tests is not settled here.
+\end{abstract}
+
+\par\noindent\textbf{Keywords:} test cover, laminar families, sensor placement, Hamming distance, river networks, B2AGI, Transoperability, Theory of Transoperability, ToT.
+
+\section{Introduction}
+
+Sela Perelman, Abbas, Koutsoukos and Amin ask where to place pressure sensors so that a failed pipe in a water network can be located from their readings. A pressure threshold turns each reading into one bit, so each failure has a binary signature with one coordinate per sensor. Under perfect sensing, a placement locates every failure when the signatures are distinct, and choosing the fewest sensors is the minimum test cover problem \cite[\S\S~2--3 and equation~(3)]{water}. In their \S~8 they pose sensor placement under erroneous readings \cite[\S~8]{water}. Abbas, Sela Perelman, Amin and Koutsoukos answer with the criterion of coding theory: signatures at Hamming distance \(2e+1\) correct up to \(e\) erroneous readings. They formulate placement as set multicover and give a greedy algorithm \cite[Proposition~3.2 and \S~3.2.1]{resilient}.
+
+The criterion says what an error-tolerant placement must satisfy; it does not say how few readings suffice on a given network, or where they should go. We ask this for networks that drain toward one outlet, as a river basin does, where a reading at a site responds to every source upstream of it. An upstream test responds to every candidate source that drains through its site. Suppose two candidate leaves meet at a junction. One measurement at one leaf and two at the other make the two signatures differ in three coordinates. Two measurements at the junction also put each signature at distance at least three from the no-source signature. The junction tests contribute to both detections and cancel in the comparison between the leaves. In a larger tree, the same cancellation lets a subtree pass its smallest source-to-junction count downstream. On \(k\ge2\) disjoint branches above a common trunk, the minimum number of readings is \(D+(k-2)\lceil D/2\rceil\) for separation at Hamming distance \(D\), and \(D+(k-1)\lceil D/2\rceil\) for joint detection and separation (Theorem~\ref{thm:parity}). For the two leaves above, at \(D=3\), these are the three and five readings of the example. On a weighted tree with \(n\) vertices the cancellation gives a minimum-cost placement recurrence using \(O(nD^2)\) operations (Section~\ref{sec:recurrence}).
+
+Bartos and Kerkez compare trace and rank maximization of the observability Gramian on a convergent binary river tree \cite[Figure~2 and \S~4.1]{river}. For closed-neighborhood tests, Jean and Seo show that a tree on \(n\ge 4\) vertices that admits a redundant identifying code needs at least \(\lceil 4(n+1)/5\rceil\) detectors \cite[arXiv version, Theorem~7]{codes}. Chakraborty, Foucaud, Majumdar and Tale give a doubly exponential dependence on incidence treewidth for classical Test Cover and a matching lower bound under the Exponential Time Hypothesis \cite[arXiv version, Theorems~1 and~28]{treewidth}. They also give algorithms parameterized by the number of items for Test Cover and by vertex cover number for Locating-Dominating Set, and a linear kernel for the latter in the feedback edge set number \cite[Theorems~1 and~2]{structural}.
+
+The pressure-threshold formulation and erroneous-reading question of Sela Perelman et al., the distance and multicover formulation of Abbas et al., and the convergent-tree example of Bartos and Kerkez leave the even and odd branch bounds and the capped path-count recurrence unstated \cite[\S\S~2--3 and~8]{water}\cite[Proposition~3.2 and \S~3.2.1]{resilient}\cite[Figure~2 and \S~4.1]{river}. The finite enumeration for simultaneous sources reproduces Theorem~C of the companion note on laminar edge tests. Section~\ref{sec:signatures} sets up upstream tests and signatures, Section~\ref{sec:branches} proves the unconstrained and heterogeneous-capacity branch and trunk bounds (Theorems~\ref{thm:parity} and~\ref{thm:capacitated}, Corollary~\ref{cor:trunk-cap}), Section~\ref{sec:recurrence} gives the weighted general-tree recurrence, Section~\ref{sec:balanced} treats balanced river trees and cross-basin tests, and Section~\ref{sec:private} turns to simultaneous sources. Section~\ref{sec:complexity} states the open complexity question for trees augmented by prescribed cross-basin tests. Appendix~\ref{app:verification} gives the verification details and the scope of the cited comparisons.
+
+\section{Upstream paths and sensor signatures}\label{sec:signatures}
+
+Let \(T=(V,E)\) be a tree with vertex set \(V\) and edges \(E\) directed toward an outlet \(o\). Let \(K\subseteq V\) be a nonempty set of candidate source vertices. For a site \(v\in V\), its upstream subtree \(U(v)\) consists of the vertices whose paths to \(o\) contain \(v\). The supports \(U(v)\cap K\) of the tests form a laminar family, meaning that two supports are disjoint or one contains the other. For an ancestor \(u\) of \(y\), let \(P(y,u)\) be the vertex set of the path from \(y\) to \(u\), with both endpoints included. The sites that respond to source \(y\) are \(M(y)=P(y,o)\).
+
+Fix a positive integer distance threshold \(D\). At each site \(v\), choose an integer count \(0\le x_v\le c_v\), where \(0\le c_v\le D\) is an integer capacity. Each copy contributes one signature coordinate and costs \(w_v\ge 0\). Binary capacities allow one copy per site, and multiset capacities allow up to \(D\) copies per site. For \(W\subseteq V\), write \(x(W)=\sum_{v\in W}x_v\).
+
+Following the Hamming criterion of Abbas et al.\ \cite[Proposition~3.2]{resilient}, separation requires
+\begin{equation}\label{eq:separation}
+ x\bigl(M(y)\mathbin{\triangle}M(z)\bigr)\ge D
+ \qquad (y,z\in K,\ y\ne z),
+\end{equation}
+where \(\triangle\) denotes symmetric difference. Joint detection and separation also requires \(x(M(y))\ge D\) for each \(y\in K\), the distance from the all-zero no-source signature. Both variants minimize \(\sum_{v\in V} w_vx_v\).
+
+At \(D=1\) with binary capacities, separation is weighted multiway cut on a tree with terminal set \(K\). The parent edges of the sites in \(M(y)\mathbin{\triangle}M(z)\) form the path between \(y\) and \(z\). Thus a measurement at a non-outlet site cuts its parent edge at cost \(w_v\). For joint placement, attach a parent to the outlet and make the new vertex a terminal. The added edge represents the outlet test, and the path from \(y\) to the added terminal uses one edge for each site of \(M(y)\).
+
+\section{The two lightest branches determine the bounds}\label{sec:branches}
+
+Suppose the paths from \(k\ge 2\) candidate sources consist of mutually disjoint branches followed by a common trunk. Write \(b_i\) for the count on branch \(i\) and \(t\) for the trunk count. Separation of branches \(i\) and \(j\) uses their combined count \(b_i+b_j\). Detection on branch \(i\) uses \(t+b_i\). The two lightest branches force every branch except possibly the lightest to carry at least half the threshold, rounded up. For two branches at \(D=1\), counts \((0,1)\) suffice for separation, and one trunk measurement also gives detection.
+
+\begin{theorem}\label{thm:parity}
+Let \(k\ge 2\) and let \(b_1,\ldots,b_k,t\) be nonnegative integers. Put \(r=\lfloor D/2\rfloor\). If \(b_i+b_j\ge D\) for all distinct \(i,j\), then
+\begin{equation}\label{eq:branch}
+\begin{aligned}
+ \sum_{i=1}^k b_i
+ &\ge D+(k-2)\lceil D/2\rceil\\
+ &=\begin{cases}
+ kr, & D=2r,\\
+ k(r+1)-1, & D=2r+1 .
+ \end{cases}
+\end{aligned}
+\end{equation}
+If \(t+b_i\ge D\) also holds for every \(i\), then
+\begin{equation}\label{eq:trunk}
+\begin{aligned}
+ t+\sum_{i=1}^k b_i
+ &\ge D+(k-1)\lceil D/2\rceil\\
+ &=\begin{cases}
+ (k+1)r, & D=2r,\\
+ k(r+1)+r, & D=2r+1 .
+ \end{cases}
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Order the counts as \(b_{(1)}\le b_{(2)}\le\cdots\le b_{(k)}\). Separation of the two lightest branches gives \(b_{(1)}+b_{(2)}\ge D\), hence \(b_{(2)}\ge\lceil D/2\rceil\). For separation, the two lightest branches contribute at least \(D\), and each of the other \(k-2\) contributes at least \(\lceil D/2\rceil\). For joint placement, detection on the lightest branch gives \(t+b_{(1)}\ge D\), and each of the other \(k-1\) contributes at least \(\lceil D/2\rceil\). Substituting \(D=2r\) and \(D=2r+1\) gives the stated forms.
+\end{proof}
+
+The four inequalities are checked by the Lean~4 kernel in \nolinkurl{LaminarFaultTestCover.lean}. Appendix~\ref{app:lean} names the declarations and gives their hypotheses. When every branch can hold at least \(\lceil D/2\rceil\) measurements, which is what sufficient branch capacity means here, the counts
+\[
+ \bigl(r,\lceil D/2\rceil,\ldots,\lceil D/2\rceil\bigr)
+\]
+attain \eqref{eq:branch}. Taking \(t=\lceil D/2\rceil\) as well attains \eqref{eq:trunk} when the trunk can hold at least \(\lceil D/2\rceil\) measurements. One multiset site per branch and one on the trunk supply those capacities. For \(k\) paths without shared tests, detection requires \(D\) measurements on each path, and these counts suffice for separation. When each disjoint path can hold \(D\) measurements, the joint minimum is then \(kD\). Under these capacity conditions on the branches, the trunk and the disjoint paths, the shared trunk saves \((k-1)\lfloor D/2\rfloor\) measurements. With smaller branch capacities the saving can be smaller. For \(k=2\), \(D=4\), branch capacities \(1\) and \(4\) and trunk capacity \(4\), separation forces \(b_2\ge 4-b_1\) and detection forces \(t\ge 4-b_1\), so \(t+b_1+b_2\ge 8-b_1\ge 7\). The counts \((b_1,b_2,t)=(1,3,3)\) attain \(7\), and the saving against the disjoint benchmark of \(8\) is \(1\).
+
+When the bundles have heterogeneous integer capacities, the exact feasibility threshold and minimum measurement count admit a closed form distinct from the arbitrary-cost general tree recurrence in Section~\ref{sec:recurrence}.
+
+\begin{theorem}[Heterogeneous integer capacities]\label{thm:capacitated}
+Let \(n\ge 2\) and \(D\ge 1\) be integers, and let \(0\le c_1\le c_2\le\cdots\le c_n\) be sorted integer capacities. An integer allocation \((b_1,\ldots,b_n)\) satisfying \(0\le b_i\le c_i\) for all \(i\) and \(b_i+b_j\ge D\) for all \(1\le i<j\le n\) exists if and only if \(c_1+c_2\ge D\). Whenever \(c_1+c_2\ge D\), setting \(a=\min(c_1,\lfloor D/2\rfloor)\), the minimum total count is
+\begin{equation}\label{eq:capacitated}
+ \min \sum_{i=1}^n b_i = a + (n-1)(D-a),
+\end{equation}
+attained by \((b_1,b_2,\ldots,b_n)=(a,D-a,\ldots,D-a)\).
+\end{theorem}
+
+\begin{proof}
+For necessity, any feasible allocation satisfies \(D\le b_1+b_2\le c_1+c_2\). Conversely, suppose \(c_1+c_2\ge D\) and put \(a=\min(c_1,\lfloor D/2\rfloor)\). Clearly \(0\le a\le c_1\). If \(a=c_1\), then \(D-a=D-c_1\le c_2\le c_i\) for all \(i\ge 2\). If \(a=\lfloor D/2\rfloor\), then \(2c_2\ge c_1+c_2\ge D\) implies \(c_2\ge\lceil D/2\rceil=D-a\), so again \(D-a\le c_i\) for all \(i\ge 2\). Every pair in \((a,D-a,\ldots,D-a)\) sums to \(a+(D-a)=D\) or \(2(D-a)\ge 2\lceil D/2\rceil\ge D\), so the allocation is feasible and achieves \(a+(n-1)(D-a)\).
+
+For optimality, if \(a=\lfloor D/2\rfloor\), then \(a+(n-1)(D-a)=D+(n-2)\lceil D/2\rceil\), which matches the unconstrained lower bound of Theorem~\ref{thm:parity}. Suppose instead that \(a=c_1<\lfloor D/2\rfloor\). In any feasible allocation \((b_1,\ldots,b_n)\), let \(m=\min_{1\le i\le n}b_i\) and choose \(i_0\) with \(b_{i_0}=m\). Since \(m\le b_1\le c_1=a\), for every \(j\ne i_0\) the constraint \(b_{i_0}+b_j\ge D\) forces \(b_j\ge D-m\). Hence
+\[
+ \sum_{i=1}^n b_i \ge m + (n-1)(D-m) = (n-1)D - (n-2)m.
+\]
+Because \(n\ge 2\) and \(m\le a\), we have \((n-1)D-(n-2)m \ge (n-1)D-(n-2)a = a+(n-1)(D-a)\).
+\end{proof}
+
+\begin{corollary}[Shared trunk as an additional bundle]\label{cor:trunk-cap}
+Consider \(k\ge 2\) disjoint branches with integer capacities \(c_1,\ldots,c_k\) and a shared trunk of integer capacity \(c_0\). Under joint detection and separation, the constraints \(b_i+b_j\ge D\) (\(i\ne j\)) and \(t+b_i\ge D\) are the pairwise-sum constraints on the \(n=k+1\) bundles \((b_1,\ldots,b_k,t)\). Sorting \((c_0,c_1,\ldots,c_k)\) as \(\tilde{c}_1\le\cdots\le\tilde{c}_{k+1}\), joint placement is feasible if and only if \(\tilde{c}_1+\tilde{c}_2\ge D\), with exact minimum \(\tilde{a}+k(D-\tilde{a})\) where \(\tilde{a}=\min(\tilde{c}_1,\lfloor D/2\rfloor)\).
+\end{corollary}
+
+In the preceding example with \((c_1,c_2,c_0)=(1,4,4)\) and \(D=4\), sorting gives \((\tilde{c}_1,\tilde{c}_2,\tilde{c}_3)=(1,4,4)\), \(\tilde{a}=1\), and minimum \(1+2(4-1)=7\). Note that Theorem~\ref{thm:capacitated} and Corollary~\ref{cor:trunk-cap} govern unit-cost star and trunk bundles, whereas arbitrary nonnegative vertex weights \(w_v\ge 0\) on general trees require the \(O(|V|D^2)\) bottom-up recurrence of Section~\ref{sec:recurrence}.
+
+\section{Minimum-cost placement from capped path counts}
+\label{sec:recurrence}
+
+For an allocation in an upstream subtree \(U(u)\) containing a candidate, define its capped path count by
+\[
+ b(u)=\min\!\left(D,\ \min_{y\in U(u)\cap K}x(P(y,u))\right).
+\]
+For an integer \(0\le a\le D\), let \(F_u(a)\) be the minimum cost in \(U(u)\) that separates its candidate pairs and has \(b(u)\ge a\). An infeasible entry has value \(+\infty\). A child is active if its subtree contains a candidate. Tests in inactive subtrees respond to no candidate, so their minimum cost contribution is zero.
+
+Paths from different child subtrees share their suffix from \(u\) to \(o\). Once that suffix cancels, the smallest count into each child suffices to check all pairs across the two subtrees. At a candidate leaf \(v\), for example, \(F_v(a)=aw_v\) when \(a\le c_v\) and \(F_v(a)=+\infty\) otherwise. In the multiway cut formulation at \(D=1\), a count \(b(u)=0\) at a non-outlet vertex means some terminal in \(U(u)\) reaches the parent of \(u\) along uncut edges.
+
+The bottom-up recurrence computes \(F_o(0)\) for separation and \(F_o(D)\) for joint placement in \(O(|V|D^2)\) arithmetic operations. It allows arbitrary candidate sites, nonnegative vertex costs and both capacity regimes.
+
+\begin{proof}[Proof sketch]
+Induct on subtree height. The child tables enforce pairs within child subtrees. Path cancellation gives the constraints for pairs meeting at \(u\), and the copies chosen at \(u\) determine the threshold passed downstream.
+
+If \(u\in K\) and \(y\) is a candidate below an active child \(c\), then \(M(u)\mathbin{\triangle}M(y)=P(y,c)\). Every active child must therefore reach threshold \(D\). For candidates \(y_i,y_j\) below distinct active children \(c_i,c_j\), the path difference is the disjoint union of \(P(y_i,c_i)\) and \(P(y_j,c_j)\). All pairs between those two subtrees are separated exactly when \(b(c_i)+b(c_j)\ge D\). Each side attains its minimum on a candidate path, and capping a count at \(D\) preserves the comparison.
+
+For \(0\le q\le D\), let \(B_u(q)\) be the minimum child cost for the threshold pattern indexed by \(q\). The pattern enforces separation and guarantees a capped path count of at least \(q\) before copies at \(u\) are added. If \(u\in K\), the path from \(u\) contributes zero at this stage. Set \(B_u(0)=\sum_c F_c(D)\) over the active children and \(B_u(q)=+\infty\) for \(q>0\). The sum is zero at a leaf. If \(u\notin K\) has one active child \(c\), set \(B_u(q)=F_c(q)\). If \(u\notin K\) has \(m\ge 2\) active children \(c_1,\ldots,c_m\), use
+\[
+ B_u(q)=\sum_{i=1}^m F_{c_i}(q)
+ \qquad\text{when }2q\ge D
+\]
+and
+\[
+ B_u(q)=\min_{1\le i\le m}
+   \left(F_{c_i}(q)+\sum_{j\ne i}F_{c_j}(D-q)\right)
+ \qquad\text{when }2q<D.
+\]
+In the latter pattern the distinguished child has threshold \(q\), and all other children have threshold \(D-q>D/2\). Thus each pair meets the distance requirement. Conversely, a feasible allocation fits the pattern for its actual minimum child count \(q\). When \(2q<D\), a child attaining \(q\) forces every other child to have count at least \(D-q\).
+
+For each \(q\) and each integer \(0\le j\le c_u\), enter the cost \(B_u(q)+jw_u\) at index \(\min(D,q+j)\), keeping the least cost at each index. Every finite entry guarantees at least its indexed count. Every feasible allocation fits a child pattern and a local choice \(j\). Taking the minimum over indices at least \(a\) therefore gives \(F_u(a)\).
+
+For \(2q<D\), if all entries at threshold \(D-q\) are finite, sum them once and compare the changes in cost from lowering one child's threshold to \(q\). With one infinite entry at \(D-q\), that child must receive threshold \(q\). With two or more such entries the pattern is infeasible. The work for \(m\) children is therefore \(O(m)\) per threshold. The active child counts sum to at most \(|V|-1\), and the local updates and threshold minima cost \(O(D^2)\) per vertex. At the outlet, joint detection requires \(b(o)=D\).
+\end{proof}
+
+The recurrence and HiGHS gave the same objective or infeasibility outcome in all \(4{,}320\) labelled-tree cases and \(40\) weighted cases in Appendix~\ref{app:instances}. The recurrence also matched both branch formulas at the \(48\) tested pairs of branch count and distance threshold.
+
+\section{Balanced river trees and cross-basin tests}\label{sec:balanced}
+
+For sibling candidate leaves \(\ell_1,\ell_2\), the paths coincide from their parent to the outlet, so
+\[
+ M(\ell_1)\mathbin{\triangle}M(\ell_2)=\{\ell_1,\ell_2\}.
+\]
+Binary capacities give distance \(x_{\ell_1}+x_{\ell_2}\le 2\). The presence of this pair makes either placement variant infeasible at \(D\ge 3\). The Lean~4 kernel checks the count implication in \nolinkurl{LaminarFaultTestCover.lean}, in \nolinkurl{binary_sibling_pair_infeasible_ge3}.
+
+\begin{example}[Two multiset placements of size \(17\)]\label{ex:eight}
+Take the eight leaves of the balanced \(15\)-vertex binary tree as candidates and let \(D=3\). Put one measurement at one leaf, two at each of the other seven leaves and two at the outlet. The six remaining junctions carry zero measurements. With measurements only at the leaves and outlet, the minimum signature weight and minimum pairwise distance are both three. The Lean~4 kernel checks the count vector \((1,2,2,2,2,2,2,2)\) with trunk count \(2\) in \nolinkurl{LaminarFaultTestCover.lean}, in \nolinkurl{river15_d3_extremal_witness}.
+
+Putting two measurements at every leaf and one at the outlet also uses \(17\) measurements. Every signature has weight three and every pair has distance four. The tree recurrence gives a joint unit-cost multiset minimum of \(17\), the same value as the rounded HiGHS objective.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrcc@{}}
+\hline
+ & & \multicolumn{2}{c}{Minimum at \(D=1,2,3,4\)}\\
+Vertices & Leaves & Binary & Multiset\\
+\hline
+\(15\) & \(8\)  & \(8,9,\infty,\infty\)  & \(8,9,17,18\)\\
+\(31\) & \(16\) & \(16,17,\infty,\infty\) & \(16,17,33,34\)\\
+\(63\) & \(32\) & \(32,33,\infty,\infty\) & \(32,33,65,66\)\\
+\hline
+\end{tabular}
+\caption{Joint unit-cost placement on balanced binary river trees with all leaves as candidates. The symbol \(\infty\) denotes infeasibility.}
+\label{tab:river}
+\end{table}
+
+The \(12\) multiset entries in Table~\ref{tab:river} equal \(D+(k-1)\lceil D/2\rceil\) with \(k\) candidate leaves. The paths merge at several junctions, and the recurrence evaluates the child constraints at each junction. The sibling obstruction accounts for the binary infeasibility entries. HiGHS matched both capacity regimes on the \(15\)- and \(31\)-vertex trees. Appendix~\ref{app:balanced} gives the two-child evaluation used for the \(63\)-vertex tree.
+
+\begin{example}[Two cross-basin tests restore binary feasibility]\label{ex:canal}
+Leaves \(2,3,4,5\) meet at junction \(1\), which drains to outlet \(0\). Give each vertex test unit cost and binary capacity. Add tests on the cross-basin supports \(\{2,3\}\) and \(\{2,4\}\) with the same cost and capacity. Selecting all eight tests gives the following signatures. The numbered columns denote vertex tests.
+\[
+\begin{array}{c|cccccc|cc}
+\text{Source} & 0&1&2&3&4&5&\{2,3\}&\{2,4\}\\ \hline
+2&1&1&1&0&0&0&1&1\\
+3&1&1&0&1&0&0&1&0\\
+4&1&1&0&0&1&0&0&1\\
+5&1&1&0&0&0&1&0&0
+\end{array}
+\]
+The minimum row weight and minimum pairwise distance are both three. At \(D=3\), detection of source \(5\) forces columns \(0,1,5\). Sources \(2\) and \(3\) differ exactly in columns \(2,3,\{2,4\}\), and sources \(2\) and \(4\) differ exactly in columns \(2,4,\{2,3\}\). These two comparisons force the other five columns. The joint minimum cost is \(8\), which also matches the rounded HiGHS objective. With only the vertex tests and \(\{2,3\}\), the pairs \((2,3)\) and \((4,5)\) still have distance two.
+\end{example}
+
+\section{Private tests for simultaneous sources}\label{sec:private}
+
+Let \(s\) be a positive integer and allow nonempty active sets \(A\subseteq K\) with \(|A|\le s\). A test is positive when its support intersects \(A\), so the signature of \(A\) is the coordinatewise OR of its singleton signatures. Joint placement also requires distance at least \(D\) from the empty-set signature.
+
+Klau, Rahmann, Schliep, Vingron and Reinert use OR signatures and a uniform distance demand in Problem~2 of their work on probe selection \cite[\S~1]{probes}. Their formulation without virtual probes caps the demand for a pair at its largest attainable distance \cite[\S~2.2, equation~(17)]{probes}. Here every required comparison has demand \(D\). A pair whose largest attainable distance is below \(D\) makes the placement infeasible.
+
+A test copy is private to \(x\in K\) if its support is \(\{x\}\). Write \(u_x\) for the number of such copies. In the laminar edge-test model, the available supports are \(U(v)\cap K\) for \(v\ne o\). With one copy of each non-outlet test and \(s=2\), enumeration reproduced Theorem~C of the companion note on laminar edge tests. The minimum Hamming distance between distinct nonempty active sets equalled \(\min_{x\in K}u_x\) in all \(3{,}439\) tree and candidate-set configurations on the \(145\) labelled Pr\"ufer trees with two through five vertices. For example, adding the outlet candidate to another candidate's singleton set leaves the signature unchanged. Appendix~\ref{app:private} states the general identity and its proof sketch.
+
+\section{Complexity with prescribed cross-basin tests}\label{sec:complexity}
+
+In Example~\ref{ex:canal}, the active sets \(\{2\}\) and \(\{2,3\}\) have distance one even when all eight tests are selected. Only the vertex test for \(3\) changes. More generally, the private-test argument in Appendix~\ref{app:private} gives a pair \(\{y\}\), \(\{x,y\}\) at distance \(u_x\) on the laminar tests for a candidate \(x\) minimizing the private count. With \(p\) prescribed binary cross-basin tests, at most \(p\) coordinates can be added to that distance.
+
+For \(s\ge 2\), consider exact minimum-cost placement when every added test has a prescribed support, nonnegative cost and capacity one. This paper does not determine whether there is a polynomial-time algorithm for fixed \(s,p\) with \(D\) part of the input, or whether the problem is fixed-parameter tractable in \(s,D,p\), and it does not classify extensions of bounded treewidth in the augmented river graph. For bounded \(D\), a weighted monadic second-order optimization encoding over an expansion of each test into at most \(D\) copies is a possible route to fixed-parameter results in treewidth and \(D\). For \(D>2p\), the singleton-versus-doubleton comparison forces \(D-p\) ordinary private copies per candidate, which may reduce the tree case to residual demand \(p\). Neither route has been carried out or checked here. The path minimum used for single sources suffices for comparisons across child subtrees, while the two-canal example exhibits an OR comparison at distance one after all singleton comparisons reach three. For unrestricted probe selection, Klau et al.\ give a Set Cover reduction for the coverage-only case \cite[\S~1, Lemma~3]{probes}.
+
+\paragraph*{Acknowledgements}
+We thank Lina Sela Perelman, Waseem Abbas, Xenofon Koutsoukos and Saurabh Amin for the minimum test cover formulation of failure localization and for posing, in its \S~8, sensor placement under erroneous readings, the question this paper answers on upstream trees. We thank the same four authors for the Hamming distance criterion of Proposition~3.2 and the multicover formulation, which give every constraint in Section~\ref{sec:signatures}, and Matthew Bartos and Branko Kerkez for their study of sensor placement for contaminant tracing on a convergent river tree, the river setting of Section~\ref{sec:balanced}.
+
+\paragraph*{Use of AI tools.}
+AI tools assisted with literature synthesis, verification-script generation, and manuscript editing; all new closed-form derivations and finite-range exhaustive checks in this revision were verified by the accompanying pure-integer Python script.
+
+\begin{thebibliography}{10}
+
+\bibitem{water}
+L.~Sela Perelman, W.~Abbas, X.~Koutsoukos and S.~Amin,
+\emph{Sensor placement for fault location identification in water networks: A minimum test cover approach},
+Automatica \textbf{72} (2016), 166--176.
+\href{https://doi.org/10.1016/j.automatica.2016.06.005}{\nolinkurl{doi:10.1016/j.automatica.2016.06.005}}.
+\href{https://arxiv.org/abs/1507.07134v3}{arXiv:1507.07134v3}.
+
+\bibitem{resilient}
+W.~Abbas, L.~Sela Perelman, S.~Amin and X.~Koutsoukos,
+\emph{Resilient sensor placement for fault localization in water distribution networks},
+Proceedings of the 8th ACM/IEEE International Conference on Cyber-Physical Systems (2017), 165--174.
+\href{https://doi.org/10.1145/3055004.3055020}{\nolinkurl{doi:10.1145/3055004.3055020}}.
+
+\bibitem{river}
+M.~Bartos and B.~Kerkez,
+\emph{Observability-based sensor placement improves contaminant tracing in river networks},
+Water Resources Research \textbf{57} (2021), e2020WR029551.
+\href{https://doi.org/10.1029/2020WR029551}{\nolinkurl{doi:10.1029/2020WR029551}}.
+
+\bibitem{codes}
+D.~C.~Jean and S.~J.~Seo,
+\emph{Fault-tolerant identifying codes in special classes of graphs},
+Discussiones Mathematicae Graph Theory \textbf{44} (2024), 591--611.
+\href{https://doi.org/10.7151/dmgt.2465}{\nolinkurl{doi:10.7151/dmgt.2465}}.
+\href{https://arxiv.org/abs/2112.01685v1}{arXiv:2112.01685v1}.
+
+\bibitem{treewidth}
+D.~Chakraborty, F.~Foucaud, D.~Majumdar and P.~Tale,
+\emph{Tight (double) exponential bounds for identification problems: Locating-dominating set and test cover},
+SIAM Journal on Discrete Mathematics \textbf{40} (2026), 1502--1541.
+\href{https://doi.org/10.1137/24M1692009}{\nolinkurl{doi:10.1137/24M1692009}}.
+\href{https://arxiv.org/abs/2402.08346v4}{arXiv:2402.08346v4}.
+
+\bibitem{structural}
+D.~Chakraborty, F.~Foucaud, D.~Majumdar and P.~Tale,
+\emph{Structural parameterization of locating-dominating set and test cover},
+\href{https://arxiv.org/abs/2411.17948v1}{arXiv:2411.17948v1} (2024).
+
+\bibitem{probes}
+G.~W.~Klau, S.~Rahmann, A.~Schliep, M.~Vingron and K.~Reinert,
+\emph{Integer linear programming approaches for non-unique probe selection},
+Discrete Applied Mathematics \textbf{155} (2007), 840--856.
+\href{https://doi.org/10.1016/j.dam.2005.09.021}{\nolinkurl{doi:10.1016/j.dam.2005.09.021}}.
+
+\bibitem{noisy}
+S.~Cai, M.~Jahangoshahi, M.~Bakshi and S.~Jaggi,
+\emph{Efficient algorithms for noisy group testing},
+IEEE Transactions on Information Theory \textbf{63} (2017), 2113--2136.
+\href{https://doi.org/10.1109/TIT.2017.2659619}{\nolinkurl{doi:10.1109/TIT.2017.2659619}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Archive files and digests}
+
+The archive accompanying this record preserves the baseline analytical proof \nolinkurl{gaia_laminar_proof.md}, the Lean source \nolinkurl{LaminarFaultTestCover.lean}, \nolinkurl{verify_gaia_laminar_v1.py}, \nolinkurl{gaia_laminar_witnesses.json}, and \nolinkurl{verify_gaia_laminar_v1.cpython-314.pyc}, and adds \nolinkurl{verification/verify_capacitated_star.py} for Theorem~\ref{thm:capacitated} and Corollary~\ref{cor:trunk-cap}. The archive's \nolinkurl{SHA256SUMS} lists the SHA-256 digests for all ten distributed files.
+
+\subsection{Lean declarations for the count inequalities}\label{app:lean}
+
+The Lean~4.35.0 kernel checked \nolinkurl{LaminarFaultTestCover.lean}, which imported only \nolinkurl{Init}. Let \(S=\sum_{i=1}^k b_i\). For a nonnegative integer \(d\), let \(P_d\) mean that counts at distinct indices sum to at least \(d\), and let \(J_d(t)\) mean that each count plus \(t\) is at least \(d\). The Lean predicate for \(P_d\) is \nolinkurl{allPairsSep}. The following declarations are in the namespace \nolinkurl{LaminarFaultTestCover}.
+
+\begin{itemize}
+\item \nolinkurl{sep_pair_bound_even} gave \(S\ge kr\) under \(k\ge 2\) and \(P_{2r}\).
+\item \nolinkurl{sep_pair_bound_odd} gave \(S+1\ge k(r+1)\) under \(k\ge 2\) and \(P_{2r+1}\).
+\item \nolinkurl{joint_det_sep_even} gave \(t+S\ge (k+1)r\) under \(k\ge 2\), \(P_{2r}\) and \(J_{2r}(t)\).
+\item \nolinkurl{joint_det_sep_odd} gave \(t+S\ge k(r+1)+r\) under \(k\ge 2\), \(P_{2r+1}\) and \(J_{2r+1}(t)\).
+\item \nolinkurl{binary_sibling_pair_infeasible_ge3} ruled out \(b_1+b_2\ge D\) under \(b_1,b_2\le 1\) and \(D\ge 3\).
+\item \nolinkurl{river15_d3_extremal_witness} checked \(P_3\), \(J_3(2)\) and \(t+S=17\) for \((1,2,2,2,2,2,2,2)\) with \(t=2\).
+\end{itemize}
+
+The kernel statements concern natural-number counts. The sibling path cancellation, the realization of the count vector on the \(15\)-vertex tree, the symmetric placement in Example~\ref{ex:eight} and the arbitrary-tree recurrence use the arguments in the text and in \nolinkurl{gaia_laminar_proof.md}.
+
+In the directory containing the Lean source, run the following command with Lean~4.35.0.
+\begin{verbatim}
+lean LaminarFaultTestCover.lean
+\end{verbatim}
+A successful replay exits with status zero. Appending the following queries to a copy of the source displays the transitive axiom dependencies.
+\begin{verbatim}
+open LaminarFaultTestCover
+#print axioms sep_pair_bound_even
+#print axioms sep_pair_bound_odd
+#print axioms joint_det_sep_even
+#print axioms joint_det_sep_odd
+#print axioms binary_sibling_pair_infeasible_ge3
+#print axioms river15_d3_extremal_witness
+\end{verbatim}
+The six declarations and four auxiliary lemmas depended only on \nolinkurl{propext} and \nolinkurl{Quot.sound}. The transitive dependency lists contained zero occurrences of \nolinkurl{sorryAx}.
+
+\subsection{Tree instances, integer programs and signature enumeration}
+\label{app:instances}
+
+The script \nolinkurl{verify_gaia_laminar_v1.py} read \nolinkurl{gaia_laminar_witnesses.json}. That file stores expected values: the case count \(4{,}320\), the \(12\) river benchmark rows, the canal witness and the counts \(145\) and \(3{,}439\). The script recomputes each value and asserts equality with the stored entry. For every case it builds the recurrence input and the mixed-integer input from the same tree, costs, capacities and threshold, and asserts that the two outcomes agree. The weighted inputs are regenerated from the seed and are not stored separately. Its mixed-integer formulation used one bounded integer variable per site, one constraint per required path difference in \eqref{eq:separation} and, for joint placement, one constraint per candidate path to the outlet. The script called HiGHS through \nolinkurl{scipy.optimize.milp} with default options. At status \(0\) it rounded the objective to an integer. At status \(2\) it recorded infeasibility. Any other status stopped the check.
+
+\begin{itemize}
+\item The exhaustive family used all \(1{,}440\) labelled trees on \(n=3,\ldots,6\), generated by Pr\"ufer sequences and rooted at \(0\). The candidates were the non-outlet leaves when there were at least two, and all vertices otherwise. The recurrence and mixed-integer outputs matched in all \(4{,}320\) unit-cost multiset cases for joint placement at \(D=1,2,3\).
+
+\item The weighted family used eight trees at each of \(n=8,10,12,15,18\), with the same outlet and candidate rule. NumPy's default generator with seed \(20261128\) drew the \(n-2\) Pr\"ufer labels from \(0,\ldots,n-1\), the threshold from \(1,\ldots,4\), and the costs in vertex order from \(1,\ldots,14\). With cases indexed from zero, even indices used binary capacities and odd indices used multiset capacities. Indices divisible by three used separation alone. Each capacity regime had seven separation-only cases and thirteen joint cases. The recurrence and mixed-integer outputs matched in all \(40\) cases.
+
+\item The balanced trees used depths \(h=3,4,5\) and \(2^{h+1}-1\) vertices. A vertex \(u<2^h-1\) had children \(2u+1\) and \(2u+2\), with outlet \(0\). Costs were one and all leaves were candidates. The recurrence evaluated both capacity regimes for all \(12\) size and threshold combinations in Table~\ref{tab:river}. The \(16\) comparisons with HiGHS on the \(15\)- and \(31\)-vertex trees matched, counting the two regimes separately. All \(12\) multiset entries agreed with \(D+(k-1)\lceil D/2\rceil\), and the binary cases at \(D=3,4\) were infeasible.
+
+\item The branch check used the \(48\) pairs with \(2\le k\le 7\) and \(1\le D\le 8\). For separation, \(k\) leaves of cost one met at the outlet, where a test cost \(1{,}000\) and canceled from every pairwise difference. For joint placement, \(k\) leaves met at a junction one edge upstream of the outlet, and all costs were one. Capacities were \(D\). The recurrence outputs agreed with \eqref{eq:branch} and \eqref{eq:trunk}, respectively, at every pair.
+
+\item On the six-vertex tree of Example~\ref{ex:canal}, the recurrence gave binary infeasibility at \(D=3\). With both specified tests added, the mixed-integer model used eight unit-cost binary variables, four detection constraints and six separation constraints, each with demand three. HiGHS returned status \(0\) with rounded objective \(8\). The displayed signatures give feasibility and the forced columns give the lower bound.
+
+\item The enumeration for Theorem~C used all \(145\) labelled Pr\"ufer trees on \(n=2,\ldots,5\), rooted at \(0\). It used every candidate set of size at least two and one copy of each non-outlet subtree test. It compared distinct nonempty active sets of size at most two and included pairs with identical signatures. The minimum distance equalled \(\min_{x\in K}u_x\) in all \(3{,}439\) configurations.
+\end{itemize}
+
+Keep the script and data in their distributed layout. In the directory containing the script, with NumPy and SciPy importable in isolated mode, run
+\begin{verbatim}
+python3 -I verify_gaia_laminar_v1.py --all
+\end{verbatim}
+A successful replay exits with status zero. The output gives the counts \(4{,}320\), \(40\), \(12\) and \(48\) for the exhaustive, weighted, river and branch checks, then the canal objective \(8\) and the simultaneous-source counts \(145\) and \(3{,}439\). The script specifies the order of generator calls. The Python, NumPy, SciPy and HiGHS versions and the hardware class were unspecified. A pinned software environment and a separate serialization of the weighted inputs are absent.
+
+For Theorem~\ref{thm:capacitated} and Corollary~\ref{cor:trunk-cap}, the standalone pure-integer script \nolinkurl{verification/verify_capacitated_star.py} (using only Python's standard library with zero floating-point operations, zero divisions, and zero \nolinkurl{assert} statements) runs identically under \texttt{python3 -I -B} and \texttt{python3 -I -B -O}. It exhaustively compares brute-force integer search against \eqref{eq:capacitated} across all \(1{,}676\) sorted capacity vectors for \(n=2,\ldots,5\) and \(D=1,\ldots,6\) (\(413\) feasible and \(1{,}263\) infeasible), checks \(806\) joint-trunk instances for \(k=2,\ldots,4\) and \(D=1,\ldots,4\), and verifies the \((1,4,4)\), \(D=4\) witness of size \(7\). The archived Lean~4 and HiGHS checks from version~1.0.1 were not re-executed in the revision sandbox and retain their original scope.
+
+\subsection{Two-child evaluation on the balanced trees}
+\label{app:balanced}
+
+Fix \(D\) and a common capacity \(c\). Let \(G_h(a)\) be the root table entry on the balanced unit-cost tree of depth \(h\) with candidate leaves, for \(0\le a\le D\). At depth zero, \(G_0(a)=a\) for \(a\le c\), and \(G_0(a)=+\infty\) for \(a>c\). At depth \(h\ge 1\), the recurrence minimizes
+\[
+ G_{h-1}(b)+G_{h-1}(b')+j
+\]
+over integers satisfying
+\[
+\begin{aligned}
+ 0\le b,b'&\le D, & b+b'&\ge D,\\
+ 0\le j&\le c,   & \min(b,b')+j&\ge a .
+\end{aligned}
+\]
+The pair condition checks separation across the two children. The local count \(j\) extends both child paths to the parent threshold. At \(h=5\), taking \(G_5(D)\) with \(c=1\) or \(c=D\) gives the respective \(63\)-vertex entries in Table~\ref{tab:river}. These evaluations account for the shared paths at every junction. The equality of the multiset values with \eqref{eq:trunk} is a comparison of the resulting numbers. The hypotheses checked in Lean for \eqref{eq:trunk} concern disjoint branches with a common trunk.
+
+\subsection{The private-test identity for nonempty source sets}
+\label{app:private}
+
+Section~4 of \nolinkurl{gaia_laminar_proof.md} attributes Theorem~C to the companion note on laminar edge tests dated 28 November 2026 at 18:00. For laminar supports, \(s\ge 2\) and \(|K|\ge 2\), the identity gives \(\min_{x\in K}u_x\) as the minimum Hamming distance between distinct nonempty active sets of size at most \(s\).
+
+\begin{proof}[Proof sketch]
+Two distinct active sets differ on some candidate \(x\). Each copy private to \(x\) separates them, so their distance is at least \(\min_{z\in K}u_z\). For the other inequality, choose \(x\) minimizing \(u_x\). The supports containing \(x\) and another candidate form a chain under inclusion. If the chain is nonempty, choose \(y\ne x\) in its smallest support. Every shared support containing \(x\) then contains \(y\). If the chain is empty, choose any other candidate \(y\). In both cases the signatures of \(\{y\}\) and \(\{x,y\}\) differ exactly on the copies private to \(x\).
+\end{proof}
+
+Section~3 of the same proof file attributes the fixed-cardinality identity to the companion note dated 28 November 2026 at 19:00. The archive supplies the attributed statements and the argument for Theorem~C. The full texts and stable public locators of the two notes are absent.
+
+\subsection{Computations without an independent check}
+
+The \(63\)-vertex values used the tree recurrence in Appendix~\ref{app:balanced}. The HiGHS comparisons on balanced trees stopped at \(31\) vertices. The mixed-integer runs supplied solver statuses and rounded objectives. Exact validation of all returned integer allocations and certificate checks of the solver's lower bounds and infeasibility verdicts were outside the verification. Solver logs, certificates, effective tolerances and the maximum objective-rounding residual were not recorded.
+
+The signature enumeration covered unknown cardinality up to two. For laminar supports with active sets of known size \(j\ge 3\) and \(|K|\ge j+1\), the fixed-cardinality companion note gives \(\min_{x\ne y}(u_x+u_y)\) as the minimum distance. A proof or finite enumeration for this expression is absent. Conditional on the expression, with \(n=|K|\) and a unit-cost singleton test of unrestricted multiplicity for each candidate, the constraints are \(u_x+u_y\ge D\) for distinct \(x,y\). Equation~\eqref{eq:branch} then gives the conditional minimum \(nD/2\) for even \(D\) and \(n(D+1)/2-1\) for odd \(D\). Assigning \(\lfloor D/2\rfloor\) copies to one candidate and \(\lceil D/2\rceil\) to every other candidate attains these minima.
+
+\subsection{Predictions for the finite instances}
+
+The prediction statement in \nolinkurl{PREDICTIONS_SEALED_20261128_ROUND38.md} is dated 28 November 2026. Its recorded SHA-256 digest was
+\begin{quote}
+\small
+\texttt{ab0f01af58f5fafdb36df4432f37f002}\allowbreak
+\nolinkurl{99bfa0a936ba8e8466ae787b6c329603}.
+\end{quote}
+An independent timestamp is absent.
+
+\begin{enumerate}
+\item The statement predicted zero discrepancies between the recurrence and the mixed-integer model for trees through eight vertices at \(D=1,\ldots,4\). The comparisons matched throughout the tested range. The exhaustive family covered three through six vertices at \(D=1,2,3\), so the remaining portion of the predicted range had only partial coverage.
+
+\item The predicted separation and joint-placement formulas matched the recurrence on all \(48\) star and trunk parameter pairs. Lean checked the universal count inequalities.
+
+\item The predicted private-test identity for up to two sources held in all \(3{,}439\) configurations. The two specified cross-basin tests restored single-source binary feasibility at \(D=3\), as predicted. The proposed single test \(\{2,3\}\) left two pairs at distance two and failed to restore feasibility.
+\end{enumerate}
+
+\subsection{Sources for the branch bounds and tree recurrence}
+
+The reading of 28 November 2026 covered the pressure-threshold and erroneous-reading passages of Sela Perelman et al., the Hamming distance and set-multicover passages of Abbas et al., and the convergent-tree example of Bartos and Kerkez \cite[\S\S~2--3 and~8]{water}\cite[Proposition~3.2 and \S~3.2.1]{resilient}\cite[Figure~2 and \S~4.1]{river}. The statement in the introduction concerns those passages. The other sections of the two water-network papers were outside the search for an earlier capped path-count recurrence. Priority for the branch formulas and the recurrence is undetermined.
+
+Jean and Seo's tree bound concerns neighborhood tests \cite{codes}. Whether its proof uses inequalities equivalent to Theorem~\ref{thm:parity} remained outside the scope of the branch comparison. The relevance of the incidence-treewidth proofs of Chakraborty et al.\ and the noisy group-testing model of Cai et al.\ to prescribed cross-basin tests on upstream trees was unassessed \cite{treewidth,structural,noisy}.
+
+The \(D=1\) multiway cut equivalence follows by matching tests to parent edges. An earlier weighted tree algorithm in the multiway cut literature remains unidentified here. Klau et al.'s Set Cover reduction addresses coverage \cite[\S~1, Lemma~3]{probes}. A reduction for unrestricted OR-test placement with uniform demand \(D=1\) between all distinct active sets of size at most two was outside the verification.
+
+\end{document}

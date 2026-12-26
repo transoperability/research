@@ -1,0 +1,364 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\BSC}{\mathrm{BSC}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\IMP}{\mathrm{IMP}}
+
+\title{\textbf{Linear-in-$\delta$ Decay of Complete-Row Total Variation\\for the Implication Gate on the Noisy Two-Dimensional Grid}}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{Version 1.0.4, 26 December 2026 (first published December 2026)}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Linear-in-δ Decay of Complete-Row Total Variation for the Implication Gate on the Noisy Two-Dimensional Grid},pdfkeywords={broadcasting on noisy grids, total variation decay, path coupling, Bernstein polynomials, implication gate, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25638012}{\nolinkurl{doi:10.5281/zenodo.25638012}}\end{center}
+
+\begin{center}\small Version 1.0.4 (prior published versions: v1.0.0 \href{https://doi.org/10.5281/zenodo.25559057}{\nolinkurl{doi:10.5281/zenodo.25559057}}, v1.0.1 \href{https://doi.org/10.5281/zenodo.25607773}{\nolinkurl{doi:10.5281/zenodo.25607773}}, v1.0.2 \href{https://doi.org/10.5281/zenodo.25617567}{\nolinkurl{doi:10.5281/zenodo.25617567}}, v1.0.3 \href{https://doi.org/10.5281/zenodo.25622384}{\nolinkurl{doi:10.5281/zenodo.25622384}}; concept record \href{https://doi.org/10.5281/zenodo.25559056}{\nolinkurl{doi:10.5281/zenodo.25559056}})\end{center}
+
+
+\begin{abstract}
+We determine the exact small-noise scaling order of the complete-row total-variation decay rate for the asymmetric implication gate on the noisy two-dimensional directed triangular grid with edge noise $\BSC(\delta)$, $\delta \in (0,1/2)$, and identity one-parent boundary vertices (the model of Fritschek and Schaefer, \emph{arXiv:2612.34641v1}). Using a multiplicative path-metric contraction built from the three-site interior weight family $w_\delta \in \{6\delta,\, 2+3\delta,\, 4\}$ together with a decoupled two-tier boundary weighting $M_0(\delta)=8/\delta^2$ on outer boundary sites and $M_1(\delta)=4/\delta$ on adjacent inner sites, we prove that for every gate in the implication orbit $\{x\Rightarrow y,\, y\Rightarrow x,\, x\wedge\neg y,\, \neg x\wedge y\}$, all depths $k \ge 0$, and all $\delta \in (0,1/2)$,
+\[
+  (1-2\delta)^k \;\le\; \Delta_k \;\le\; \frac{8+4\delta+2\delta^2}{3\delta^3(1-\delta)^4}\,(1-\delta)^k.
+\]
+Consequently, $-\ln(1-\delta) \le \liminf_{k\to\infty}(-\tfrac{1}{k}\ln\Delta_k) \le \limsup_{k\to\infty}(-\tfrac{1}{k}\ln\Delta_k) \le -\ln(1-2\delta)$, so the exponential decay rate scales strictly linearly as $\Theta(\delta)$ as $\delta\downarrow 0$ (between $\delta + O(\delta^2)$ and $2\delta + O(\delta^2)$). The interior contraction constant $c=1$ is sharp for this weight family. This advances the linear-in-$\delta$ scaling question for implication beyond the $1-2\delta^2$ bound of Fritschek and Schaefer~\cite{FS26} (whose full text remains to be checked for exact section/question numbering and weight-family provenance), while leaving the corresponding small-noise scaling for $\mathrm{NAND}/\mathrm{NOR}$, existence of the limit and closing the constant gap between $\delta$ and $2\delta$, vertex-varying gates, and dimension $d \ge 3$ open. All algebraic inequalities are certified via exact non-negative integer Bernstein decompositions (with an accompanying Lean~4 source and dual-mode exact rational Python/ISO~C99 verifiers), and complete-row distributions are evolved in IEEE-754 double precision up to depth $k=11$ with no bound violation at tolerance $10^{-12}$.
+\end{abstract}
+
+\section{Introduction and Scope}
+
+In broadcasting on noisy two-dimensional directed grids, a root bit $S \in \{0,1\}$ is propagated down successive layers of a triangular lattice. Each directed edge acts independently as a binary symmetric channel $\BSC(\delta)$ with crossover probability $\delta \in (0,1/2)$, and every interior vertex applies a fixed two-input Boolean gate $f\colon \{0,1\}^2 \to \{0,1\}$ to its two noisy parent bits. The fundamental information-theoretic question is whether observing the entire $k$-th row $X_k$ still carries non-vanishing information about $S$ as $k \to \infty$, and when non-reconstruction holds, how rapidly the complete-row total-variation distance
+\[
+  \Delta_k := \TV\bigl(\mathbb{P}(X_k \in \cdot \mid S=1),\, \mathbb{P}(X_k \in \cdot \mid S=0)\bigr)
+\]
+decays with $k$.
+
+Building on the foundational work of Makur, Mossel, and Polyanskiy~\cite{MMP22}, Bresler, Guo, and Polyanskiy~\cite{BGP23}, and the path-coupling method of Bubley and Dyer~\cite{BD97}, Fritschek and Schaefer~\cite{FS26} recently established non-reconstruction for every common Boolean gate on the noisy two-dimensional triangular grid for all $\delta \in (0,1/2)$. For the asymmetric implication gate, the abstract of~\cite{FS26} reports a contraction factor of $1-2\delta^2$ (giving decay rate $\Omega(\delta^2)$ as $\delta\downarrow 0$), and $1-\delta^2$ for $\mathrm{NAND}/\mathrm{NOR}$, raising the question of whether the true small-noise rate scales linearly as $\Theta(\delta)$.
+
+This paper proves linear-in-$\delta$ scaling for the \emph{implication orbit} $\{x\Rightarrow y,\, y\Rightarrow x,\, x\wedge\neg y,\, \neg x\wedge y\}$. Specifically, we prove that
+\[
+  -\ln(1-\delta) \;\le\; \liminf_{k\to\infty}\Bigl(-\frac{1}{k}\ln \Delta_k\Bigr) \;\le\; \limsup_{k\to\infty}\Bigl(-\frac{1}{k}\ln \Delta_k\Bigr) \;\le\; -\ln(1-2\delta),
+\]
+so the small-noise scaling is strictly $\Theta(\delta)$ with explicit multiplicative prefactor $C_\delta = (8+4\delta+2\delta^2)/(3\delta^3(1-\delta)^4)$ for all $k\ge 0$.
+
+\paragraph{What remains open.}
+We emphasize that this result does \emph{not} resolve $\mathrm{NAND}/\mathrm{NOR}$, where the abstract of~\cite{FS26} reports $1-\delta^2$ and notes sharpness within the class of uniformly bounded $u$-only cyclic Lyapunov potentials. (Exact theorem numbering and full-text comparison of the weight-family convention in~\cite{FS26} remain to be verified against the full paper.) Narrowing the remaining factor-of-two gap between $\delta$ and $2\delta$ in the implication rate, proving existence of the limit $\lim_{k\to\infty}(-\tfrac{1}{k}\ln\Delta_k)$, extending to vertex-varying gates, and analyzing dimensions $d \ge 3$ likewise remain open.
+
+\section{Model and Main Result}
+
+We adopt the standard triangular-grid model of Makur, Mossel, and Polyanskiy~\cite{MMP22} as studied by Fritschek and Schaefer~\cite{FS26}. Row~$0$ consists of the single root vertex $X_0 = S \in \{0,1\}$. For each depth $k \ge 1$, row $k$ has width $n_k = k + 1$ vertices indexed $0,1,\dots,k$, generated conditionally independently from row $k-1$ (width $n_{k-1}=k$) as follows:
+\begin{itemize}
+  \item \textbf{Boundary vertices} ($j=0$ and $j=k$) have a single parent ($X_{k-1,0}$ and $X_{k-1,k-1}$, respectively) and output a noisy copy passed through an independent $\BSC(\delta)$ channel:
+  \[
+    X_{k,0} = X_{k-1,0} \oplus Z_{k,0}, \qquad X_{k,k} = X_{k-1,k-1} \oplus Z_{k,k}.
+  \]
+  \item \textbf{Interior vertices} ($1 \le j \le k-1$) apply a common Boolean gate $f\colon \{0,1\}^2 \to \{0,1\}$ to independent $\BSC(\delta)$-corrupted copies of their two parents $(X_{k-1,j-1}, X_{k-1,j})$:
+  \[
+    X_{k,j} = f\bigl(X_{k-1,j-1} \oplus Z_{k,j}^{(L)},\, X_{k-1,j} \oplus Z_{k,j}^{(R)}\bigr),
+  \]
+  where all noise variables $Z \sim \mathrm{Bernoulli}(\delta)$ are mutually independent across edges and layers.
+\end{itemize}
+The complete row $X_k$ is observed. Notice that the implication orbit
+\[
+  \mathcal{O}_{\IMP} := \{x\Rightarrow y,\; y\Rightarrow x,\; x\wedge\neg y,\; \neg x\wedge y\}
+\]
+is generated from the canonical gate $\IMP(x,y) = (\neg x)\vee y$ by left--right reflection ($x \leftrightarrow y$) and global bit complementation: setting $z_{k,j} := \neg x_{k,k-j}$ maps the root $S$ to $\neg S$, preserves both boundary copy channels, and transforms $\IMP$ into $x \wedge \neg y$ as a row-wise bijection. Hence $\Delta_k$ is identical for every gate in $\mathcal{O}_{\IMP}$.
+
+\begin{theorem}[Linear-in-$\delta$ decay for the implication orbit]\label{thm:main}
+Let $f \in \mathcal{O}_{\IMP}$ and $\delta \in (0,1/2)$. For every depth $k \ge 0$, the complete-row total-variation distance $\Delta_k$ on the noisy two-dimensional directed triangular grid satisfies
+\begin{equation}\label{eq:sandwich}
+  (1-2\delta)^k \;\le\; \Delta_k \;\le\; C_\delta\,(1-\delta)^k,
+  \qquad C_\delta := \frac{8+4\delta+2\delta^2}{3\delta^3(1-\delta)^4}.
+\end{equation}
+In particular,
+\[
+  -\ln(1-\delta) \;\le\; \liminf_{k\to\infty}\Bigl(-\tfrac{1}{k}\ln\Delta_k\Bigr)
+  \;\le\; \limsup_{k\to\infty}\Bigl(-\tfrac{1}{k}\ln\Delta_k\Bigr) \;\le\; -\ln(1-2\delta),
+\]
+so the exponential decay rate scales as $\Theta(\delta)$ as $\delta \downarrow 0$ (asymptotically between $\delta$ and $2\delta$).
+\end{theorem}
+
+The proof combines three ingredients to improve on the $1-2\delta^2$ contraction reported in the abstract of~\cite{FS26}:
+\begin{enumerate}
+  \item \textbf{Multiplicative interior contraction:} establishing a direct multiplicative bound $\E[d_\delta(Y,Y') \mid (x,x')] \le (1-\delta)\,d_\delta(x,x')$, certified uniformly over all $\delta \in (0,1/2)$ by nine exact non-negative integer Bernstein polynomials (avoiding the factor-of-$\max w = 4$ loss of an additive slack bound).
+  \item \textbf{Decoupled two-tier boundary weighting:} assigning weight $M_0(\delta) = 8/\delta^2$ to outer boundary sites $\{0, n-1\}$ and $M_1(\delta) = 4/\delta$ to adjacent inner sites $\{1, n-2\}$, so every boundary edge contracts strictly at rate $1-\delta$ without requiring simultaneous corner resets.
+  \item \textbf{Data-processing lower bound:} projecting $X_k$ onto its leftmost boundary vertex $X_{k,0}$ yields $(1-2\delta)^k \le \Delta_k$ (exact for $k=0,1,2$).
+\end{enumerate}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\subsection{Lower bound by left-boundary projection}
+
+By the data-processing inequality for total variation, projecting the complete row $X_k$ onto the single coordinate $X_{k,0}$ gives $\Delta_k \ge \TV(\mathbb{P}(X_{k,0}=\cdot\mid S=1), \mathbb{P}(X_{k,0}=\cdot\mid S=0))$. Because $X_{0,0} = S$ and each boundary step passes $X_{t-1,0}$ through an independent $\BSC(\delta)$, the chain $S \to X_{0,0} \to X_{1,0} \to \cdots \to X_{k,0}$ is a cascade of $k$ independent $\BSC(\delta)$ channels, equivalent to a single $\BSC\bigl(\frac{1-(1-2\delta)^k}{2}\bigr)$. The total-variation distance between its two output Bernoulli distributions is exactly $(1-2\delta)^k$, establishing the lower bound in~\eqref{eq:sandwich} for all $k\ge 0$ and $\delta\in(0,1/2)$.
+
+\subsection{Weighted Hamming path metric and two-tier boundary weights}
+
+For row $k-1$ of width $n = k$, apply the parity-alternating transformation $u_j = x_j$ for even $j$ and $u_j = \neg x_j$ for odd $j$. Under this bijection (which preserves $\BSC(\delta)$ noise and total variation), every interior gate $\IMP(x_{j-1}, x_j) = (\neg x_{j-1})\vee x_j$ becomes an $\mathrm{OR}$ gate at even output sites and an $\mathrm{AND}$ gate at odd output sites, while the right-boundary copy complements in $u$ with unchanged flip probability. Assigning local parity $p_i := i \bmod 2 \in \{0,1\}$ (with $p=0$ for $\mathrm{OR}$ and $p=1$ for $\mathrm{AND}$), we define $d_\delta$ (which depends on the row width $n$, suppressed in notation) on $\{0,1\}^n$ as the shortest-path distance induced by single-coordinate flips $(u, u^{\oplus i})$ weighted by:
+\begin{itemize}
+  \item \textbf{Outer boundary sites} ($i \in \{0, n-1\}$): weight $M_0(\delta) := \dfrac{8}{\delta^2}$.
+  \item \textbf{Inner boundary sites} ($i \in \{1, n-2\}$): weight $M_1(\delta) := \dfrac{4}{\delta}$.
+  \item \textbf{Interior sites} ($2 \le i \le n-3$): the three-site weight function $w_\delta(p; a, b)$ depending on the local parity $p \in \{0,1\}$ (with $p=0$ for $\mathrm{OR}$ and $p=1$ for $\mathrm{AND}$) and the two neighboring bits $(a,b) = (u_{i-1}, u_{i+1})$ in the transformed coordinates:
+  \[
+    w_\delta(0; a, b) = \begin{cases}
+      2 + 3\delta, & a = b,\\
+      4, & (a,b) = (0,1),\\
+      6\delta, & (a,b) = (1,0),
+    \end{cases}
+    \qquad
+    w_\delta(1; a, b) = w_\delta(0; 1-a, 1-b).
+  \]
+\end{itemize}
+For all $\delta \in (0,1/2)$, these weights satisfy the strict ordering
+\begin{equation}\label{eq:weight-order}
+  0 \;<\; 6\delta \;<\; 2+3\delta \;<\; 4 \;<\; \frac{4}{\delta} = M_1(\delta) \;<\; \frac{8}{\delta^2} = M_0(\delta).
+\end{equation}
+In particular, on a row of width $n=5$ ($k=4$), any two configurations differ in at most all five coordinates, so the metric diameter satisfies
+\begin{equation}\label{eq:diameter}
+  D_\delta \;\le\; 2M_0(\delta) + 2M_1(\delta) + 4 \;=\; \frac{16 + 8\delta + 4\delta^2}{\delta^2}.
+\end{equation}
+
+\begin{lemma}[No-shortcut property]\label{lem:no-shortcut}
+Define pair weights $A(0,0)=A(0,1)=0$, $A(1,0)=2+3\delta$, $A(1,1)=4$, and $B(0,0)=B(0,1)=0$, $B(1,0)=2+3\delta$, $B(1,1)=6\delta$, and set the potential
+\[
+  \Phi(u) := \sum_{i=0}^{n-2} \psi_i(u_i, u_{i+1}),
+  \qquad
+  \psi_i := \begin{cases} A, & i \text{ even},\\ B, & i \text{ odd}. \end{cases}
+\]
+Then for every configuration $u \in \{0,1\}^n$ and every coordinate $i \in \{0,\dots,n-1\}$, the shortest-path distance equals the direct flip weight: $d_\delta(u, u^{\oplus i}) = w_i(u)$.
+\end{lemma}
+
+\begin{proof}
+For any interior site $2 \le i \le n-3$ with neighbors $(l,r) = (u_{i-1}, u_{i+1})$, flipping $u_i$ from $0$ to $1$ changes $\Phi$ by $[B(l,1)-B(l,0)] + [A(1,r)-A(0,r)]$ when $i$ is even, which equals $2+3\delta$, $4$, $6\delta$, $2+3\delta$ for $(l,r) = (0,0), (0,1), (1,0), (1,1)$, matching $w_\delta(0;l,r)$ identically; when $i$ is odd, $[A(l,1)-A(l,0)] + [B(1,r)-B(0,r)]$ equals $2+3\delta$, $6\delta$, $4$, $2+3\delta$, matching $w_\delta(1;l,r)$. For boundary sites $i \in \{0,1,n-2,n-1\}$, every single-flip change satisfies $|\Delta\Phi| \le 4 < M_1(\delta) < M_0(\delta)$ (for $i=1$ the two affected pair terms change by at most $2-3\delta$ and $2+3\delta$ respectively, and symmetrically for $i=n-2$; the outer sites affect a single pair term), hence at most the flip weight. Therefore every single-flip step costs at least $|\Delta\Phi|$, so by the triangle inequality every path from $u$ to $u^{\oplus i}$ with $i$ interior has total weight at least $|\Phi(u^{\oplus i}) - \Phi(u)| = w_i(u)$. For boundary sites $i \in \{0,1,n-2,n-1\}$, any path from $u$ to $u^{\oplus i}$ must flip coordinate $i$ at least once at fixed cost $M_0(\delta)$ or $M_1(\delta)$. Hence $d_\delta(u, u^{\oplus i}) = w_i(u)$ for all $i$.
+\end{proof}
+For the initial layers $k \le 4$, the trivial bound $\Delta_k \le 1$ already satisfies~\eqref{eq:sandwich} because
+\[
+  C_\delta (1-\delta)^4 = \frac{8+4\delta+2\delta^2}{3\delta^3} > 1 \qquad \forall\,\delta \in (0,1/2).
+\]
+For $k \ge 4$, we apply path coupling (Bubley and Dyer~\cite{BD97}) on each step $n \to n+1$ (width $n \ge 5$). It suffices to verify that for every generating single-bit flip edge $(x, x^{\oplus i})$ with $x_i = 0$ and $x'_i = 1$, there exists a coupling $(Y, Y')$ of the next-row transitions such that
+\begin{equation}\label{eq:contraction}
+  \E\bigl[d_\delta(Y, Y')\bigr] \;\le\; (1-\delta)\,d_\delta(x, x^{\oplus i}).
+\end{equation}
+
+\subsection{Coupling rules and multiplicative interior contraction}
+
+A single-bit flip at site $i$ affects only the child vertices receiving an edge from $i$.
+\begin{itemize}
+  \item For an \textbf{interior site} $2 \le i \le n-3$ (without loss of generality parity $p=0$: under $(ll,l,r,rr)\mapsto(\neg rr,\neg r,\neg l,\neg ll)$, the parity $p=1$ contexts yield the identical multiset of slack values), write $(ll,l,r,rr) := (u_{i-2}, u_{i-1}, u_{i+1}, u_{i+2})$ for the surrounding bits in transformed coordinates. Its two affected children are the left child $L'$ (an $\mathrm{OR}$ gate with right parent $i$ and left parent $i-1=l$) and the right child $R'$ (an $\mathrm{AND}$ gate with left parent $i$ and right parent $i+1=r$). The two unaffected adjacent children $L$ (an $\mathrm{AND}$ gate on $(ll, l)$) and $R$ (an $\mathrm{OR}$ gate on $(r, rr)$) have independent $\mathrm{Bernoulli}$ probabilities $p_L(\delta)$ and $p_R(\delta)$ determined by the 4-bit context $(ll, l, r, rr) \in \{0,1\}^4$:
+  \[
+    \mathbb{P}(L=1) = p_{\mathrm{AND}}(ll,l), \qquad \mathbb{P}(R=1) = p_{\mathrm{OR}}(r,rr),
+  \]
+  where $p_{\mathrm{AND}}(a,b) = q(a)\,q(b)$, $p_{\mathrm{OR}}(a,b) = 1 - (1-q(a))(1-q(b))$, and $q(1)=1-\delta$, $q(0)=\delta$.
+  Under the optimal monotone coupling on the flipped input, the output pair $(Q^-, Q^+) \in \{(0,0),(0,1),(1,1)\}$ has exact transition probabilities:
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Gate / stable neighbor $b$ & $\mathbb{P}(0,0)$ & $\mathbb{P}(0,1)$ & $\mathbb{P}(1,1)$ \\
+    \midrule
+    $\mathrm{AND}$, $b=0$ & $(1-\delta)+\delta^2$ & $\delta(1-2\delta)$ & $\delta^2$ \\
+    $\mathrm{AND}$, $b=1$ & $2\delta-\delta^2$ & $(1-\delta)(1-2\delta)$ & $\delta(1-\delta)$ \\
+    $\mathrm{OR}$, $b=0$  & $\delta(1-\delta)$ & $(1-\delta)(1-2\delta)$ & $2\delta-\delta^2$ \\
+    $\mathrm{OR}$, $b=1$  & $\delta^2$ & $\delta(1-2\delta)$ & $(1-\delta)+\delta^2$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Each row sums identically to $1$. Because edge noises are mutually independent across output vertices, we couple the unaffected adjacent children $(L, R)$ identically across the two chains, and we couple the affected pairs $(Q_L^-, Q_L^+)$ and $(Q_R^-, Q_R^+)$ independently of each other and of $(L,R)$ using the optimal monotone coupling above. If $L'$ flips ($Q_L^- < Q_L^+$), we pay $w_\delta(0; L, Q_R^-)$; if $R'$ flips ($Q_R^- < Q_R^+$), we pay $w_\delta(1; Q_L^+, R)$; if both flip, we take the two-step path flipping $L'$ first and $R'$ second, whose total weight is $w_\delta(0; L, Q_R^-) + w_\delta(1; Q_L^+, R)$.
+\end{itemize}
+
+Since $d_\delta$ is a shortest-path distance, the two-step path length above upper-bounds $d_\delta(Y,Y')$ pointwise, so it suffices to bound its expectation. Define the multiplicative slack polynomial for context $(ll,l,r,rr)$ by
+\[
+  S_{(ll,l,r,rr)}(\delta) := (1-\delta)\,w_\delta(0; l, r) - \E\bigl[\text{output path length} \mid (ll,l,r,rr)\bigr].
+\]
+Writing $t = 2\delta \in (0,1)$ and $s = 1 - 2\delta = 1 - t \in (0,1)$ (so $t+s=1$ and $\delta = t/2$), clearing the power of two $2^D$ transforms every slack polynomial into an \emph{exact non-negative integer Bernstein combination}
+\[
+  2^D\,S_m(\delta) = \sum_{j=0}^{D} B_{m,j}\,t^j s^{D-j}, \qquad B_{m,j} \in \mathbb{Z}_{\ge 0},
+\]
+with at least one strictly positive coefficient. Table~\ref{tab:bernstein} lists all nine distinct polynomials partitioning the 16 interior contexts.
+
+\begin{table}[t]
+  \centering
+  \caption{Exact multiplicative slack polynomials $S_m(\delta)$ and unnormalized integer Bernstein coefficients $B_{m,j}$ in $2^D S_m(\delta) = \sum_{j=0}^D B_{m,j}\,t^j(1-t)^{D-j}$ ($t = 2\delta \in (0,1)$), covering all 16 interior 4-bit contexts $(ll,l,r,rr)$.}
+  \label{tab:bernstein}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}clllc@{}}
+    \toprule
+    $m$ & Contexts $(ll,l,r,rr)$ & $S_m(\delta)$ & $D$ & $2^D S_m(t/2)$ Bernstein form ($s=1-t$) \\
+    \midrule
+    1 & $(0,0,0,0),\,(0,1,1,0)$ & $16\delta^2-31\delta^3+32\delta^4-12\delta^5$ & $5$ & $128t^2s^3+260t^3s^2+200t^4s+56t^5$ \\
+    2 & $(0,0,0,1),\,(0,1,1,1)$, & $2\delta+3\delta^2$ & $2$ & $4ts+7t^2$ \\
+      & $(1,0,0,0),\,(1,1,1,0)$  & & & \\
+    3 & $(0,0,1,0)$ & $23\delta^2-43\delta^3+32\delta^4-12\delta^5$ & $5$ & $184t^2s^3+380t^3s^2+272t^4s+64t^5$ \\
+    4 & $(0,0,1,1),\,(1,0,1,0)$ & $2\delta+10\delta^2-12\delta^3$ & $3$ & $8ts^2+36t^2s+16t^3$ \\
+    5 & $(0,1,0,0)$ & $9\delta^2-19\delta^3+32\delta^4-12\delta^5$ & $5$ & $72t^2s^3+140t^3s^2+128t^4s+48t^5$ \\
+    6 & $(0,1,0,1),\,(1,1,0,0)$ & $2\delta-4\delta^2+12\delta^3$ & $3$ & $8ts^2+8t^2s+12t^3$ \\
+    7 & $(1,0,0,1),\,(1,1,1,1)$ & $4\delta-10\delta^2+31\delta^3-32\delta^4+12\delta^5$ & $5$ & $64ts^4+176t^2s^3+268t^3s^2+200t^4s+56t^5$ \\
+    8 & $(1,0,1,1)$ & $4\delta-3\delta^2+19\delta^3-32\delta^4+12\delta^5$ & $5$ & $64ts^4+232t^2s^3+388t^3s^2+272t^4s+64t^5$ \\
+    9 & $(1,1,0,1)$ & $4\delta-17\delta^2+43\delta^3-32\delta^4+12\delta^5$ & $5$ & $64ts^4+120t^2s^3+148t^3s^2+128t^4s+48t^5$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Since every coefficient $B_{m,j} \ge 0$ with at least one strictly positive, we have $S_m(\delta) > 0$ identically for all $\delta \in (0,1/2)$ and all 16 contexts. Moreover, in Case~1, $w_\delta(0;0,0)=w_\delta(0;1,1)=2+3\delta$ and $S_1(\delta) = 16\delta^2 + O(\delta^3)$ has zero linear term. Therefore, replacing $(1-\delta)$ by $(1-c\delta)$ for any $c > 1$ introduces a linear term $2(1-c)\delta < 0$, which dominates $+16\delta^2$ for sufficiently small $\delta > 0$. Thus $c = 1$ is \emph{sharp} for this interior weight family (illustrated in Figure~\ref{fig:bernstein}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/bernstein_slack_minima.pdf}
+  \caption{(a) All nine exact interior multiplicative slack polynomials $S_m(\delta)$ over $\delta \in [0, 1/2]$, certified strictly positive by Table~\ref{tab:bernstein}. (b) Small-$\delta$ zoom showing the quadratic vanishing of Cases~1, 3, and~5 ($S_1(\delta) \sim 16\delta^2$) and how any $c>1$ (here $c=1.05$) immediately violates positivity near $\delta=0$.}
+  \label{fig:bernstein}
+\end{figure}
+
+\subsection{Decoupled two-tier boundary contraction}
+
+We now verify~\eqref{eq:contraction} on the four boundary sites using the two-tier weights $M_0 = 8/\delta^2$ and $M_1 = 4/\delta$. The coupling is the same per-child construction as in Section~3.3: each affected child pair is coupled by the optimal monotone coupling (the right-boundary complement copy included, with flip probability $1-2\delta$), independently across children, and unaffected children are coupled identically; since the two affected children carry fixed weights $M_0, M_1$ or at most $\max w_\delta = 4$, the expected path length is the sum of flip probabilities times weights by linearity.
+
+\begin{lemma}[Two-tier boundary contraction]\label{lem:boundary}
+For every $\delta \in (0,1/2)$ and every row width $n \ge 5$:
+\begin{enumerate}
+  \item \emph{Outer boundary sites} ($i \in \{0, n-1\}$, weight $M_0 = 8/\delta^2$):
+  \[
+    (1-2\delta)M_0 + (1-\delta)(1-2\delta)M_1 \;<\; (1-\delta)M_0.
+  \]
+  \item \emph{Inner boundary sites} ($i \in \{1, n-2\}$, weight $M_1 = 4/\delta$):
+  \[
+    (1-\delta)(1-2\delta)M_1 + 4 \;<\; (1-\delta)M_1.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), an outer boundary site has two children: the new outer boundary site (which copies it through $\BSC(\delta)$, flipping with probability $1-2\delta$ and paying $M_0$) and the adjacent inner boundary site (an interior gate, which flips with probability at most $(1-\delta)(1-2\delta)$ and pays $M_1$). Subtracting the left-hand side from $(1-\delta)M_0$ and substituting $M_0 = 8/\delta^2$, $M_1 = 4/\delta$ yields
+\[
+  \delta M_0 - (1-\delta)(1-2\delta)M_1
+  = \frac{4}{\delta}\bigl[2 - (1-\delta)(1-2\delta)\bigr]
+  = \frac{4}{\delta}\bigl(1 + 3\delta - 2\delta^2\bigr) \;>\; 0
+\]
+for all $\delta \in (0,1/2)$, since $1 + 3\delta - 2\delta^2 > 1$.
+
+For (2), an inner boundary site has two children: the adjacent inner boundary site of the next row (flipping with probability at most $(1-\delta)(1-2\delta)$ and paying $M_1$) and an interior site (flipping with probability at most $1$ and paying at most $\max w_\delta = 4$). Subtracting the left-hand side from $(1-\delta)M_1$ yields
+\[
+  2\delta(1-\delta)M_1 - 4
+  = 8(1-\delta) - 4
+  = 4(1-2\delta) \;>\; 0
+\]
+for all $\delta \in (0,1/2)$.
+\end{proof}
+
+\subsection{Completing the proof}
+
+The extension from generating edges to $W_1$ is the standard path-coupling gluing argument, applied layer by layer: along any path in $\{0,1\}^n$ the adjacent-pair couplings glue to a joint coupling of the next rows in $\{0,1\}^{n+1}$, and the triangle inequality for $d_\delta$ on the wider row gives the contraction for arbitrary pairs, hence for $W_1$. Combining Table~\ref{tab:bernstein} and Lemma~\ref{lem:boundary}, every generating single-bit flip edge on $\{0,1\}^n$ for all $n \ge 5$ contracts by a factor of at most $(1-\delta)$ under $d_\delta$. By path coupling~\cite{BD97}, the 1-Wasserstein distance with respect to $d_\delta$ contracts by a factor of at most $(1-\delta)$ at each layer $k \ge 4$. Starting from row $k=4$ (width $n=5$), the metric diameter bound~\eqref{eq:diameter} and the minimum edge weight $w_{\min}(\delta) = 6\delta$ from~\eqref{eq:weight-order} (so any two distinct configurations lie at distance at least $6\delta$) give, for every $k \ge 4$,
+\[
+  \Delta_k
+  \;\le\; \frac{W_1^{(d_\delta)}\bigl(\mathbb{P}(X_k\mid S=1),\, \mathbb{P}(X_k\mid S=0)\bigr)}{w_{\min}(\delta)}
+  \;\le\; \frac{D_\delta}{6\delta}\,(1-\delta)^{k-4}
+  \;=\; \frac{8+4\delta+2\delta^2}{3\delta^3(1-\delta)^4}\,(1-\delta)^k.
+\]
+As noted above, the same inequality holds trivially for $0 \le k \le 4$ because $C_\delta(1-\delta)^4 > 1$. This completes the proof of Theorem~\ref{thm:main}. \qed
+
+\section{Verification and Computational Certification}
+
+To verify both the algebraic proof and the finite-depth tightness of the bounds, we bundle the following verification files in this package:
+\begin{enumerate}
+  \item \textbf{Pure exact rational Python verifier} (\allowbreak\texttt{verify\_implication\_linear\_decay\_exact.py} in \texttt{code/}): uses only arbitrary-precision integers and \texttt{fractions.Fraction} (zero floating-point constants, zero \texttt{assert}, zero \texttt{try}, zero \texttt{/}, zero \texttt{//}, zero \texttt{bit\_count}, verified by \texttt{code/ast\_audit.py}), runs identically under standard and \texttt{-O} execution, and rejects three fault-injection modes (\texttt{--negative 1, 2, 3}: violating $c=1$, shrinking $M_1$, and breaking a row sum of the transition table).
+  \item \textbf{Float-free ISO~C99 verifier} (\texttt{verify\_implication\_linear\_decay\_c99.c}): compiles cleanly under \texttt{-std=c99} \texttt{-O3} \texttt{-Wall} \texttt{-Wextra} \texttt{-Werror} and under \texttt{-fsanitize=undefined}, matching the Python verifier bit-for-bit across all three suites with FNV-1a-64 digest \texttt{fe8141693424fd97}:
+  \begin{itemize}
+    \item Suite~A: all 16 interior contexts symbolically derived and certified via exact non-negative integer Bernstein coefficients (digest \texttt{87f8d53bcaeb0425}).
+    \item Suite~B: two-tier boundary contraction, strict ordering, and diameter identity across 7 rational noise values plus all 80 generating edges on $\{0,1\}^5$ at $\delta = 1/10$ (exact interior expectation; boundary edges via the upper-bound expressions of Lemma~\ref{lem:boundary}; digest \texttt{c565482f7c78e841}).
+    \item Suite~C: exact arbitrary-precision complete-row TV evolution for depths $k=0,\dots,6$ at $\delta \in \{1/5, 1/4\}$ (14 depths, digest \texttt{349b0cf9e9b7ac11}).
+  \end{itemize}
+  \item \textbf{Lean~4 proof source} (\allowbreak\texttt{implication\_linear\_decay\_proof.lean} in \texttt{lean/}): formalizes \texttt{thm01}--\texttt{thm09} (all nine Bernstein identities and strict positivity on rational $\delta = p/q \in (0,1/2)$), \texttt{thm10}--\texttt{thm11} (outer and inner boundary contractions), and \texttt{thm12} (strict weight ordering and diameter identity); coupling validity, shortest-path distance, total variation, and Theorem~\ref{thm:main} itself are not formalized in Lean. The formal body is unchanged from \texttt{1.0.1} (header comment only updated), contains zero \texttt{sorry} placeholders, and was previously checked externally with Lean~4.35.0 (\texttt{-DwarningAsError=true}, standard axioms only); it was not re-executed during local packaging because the Lean compiler is not installed in the build environment.
+\end{enumerate}
+
+In addition, \allowbreak\texttt{exact\_tv\_grid\_check.py} evolves the complete-row distributions in IEEE-754 double precision for $k=1,\dots,11$ (row width up to $12$) at $\delta \in \{0.02, 0.05, 0.10, 0.20, 0.30, 0.45\}$; no violation of~\eqref{eq:sandwich} occurs at tolerance $10^{-12}$ (exact rational certification is Suite~C above). Table~\ref{tab:tv} and Figure~\ref{fig:tv} summarize the values and the finite-depth step rate $-\ln(\Delta_{11}/\Delta_{10})$. The finite-depth step rate need not lie in the asymptotic band $[-\ln(1-\delta),-\ln(1-2\delta)]$: at $k=11$ it ranges from $0.937\,\delta$ ($\delta=0.02$) to $5.026\,\delta$ ($\delta=0.45$), reflecting the large prefactor $C_\delta$ rather than the asymptotic rate. Solving $C_\delta(1-\delta)^k < 1$ gives the crossover depth $k^* = \ln C_\delta / (-\ln(1-\delta))$, which equals $\lceil k^* \rceil = 634,\, 199,\, 80,\, 31,\, 18,\, 11$ for $\delta = 0.02,\, 0.05,\, 0.10,\, 0.20,\, 0.30,\, 0.45$, respectively.
+
+\begin{table}[t]
+  \centering
+  \caption{Complete-row total variation $\Delta_k$ (IEEE-754 double precision, tolerance $10^{-12}$) for $\IMP(x,y)$ on the noisy two-dimensional triangular grid ($k=1,\dots,11$, zero bound violations against~\eqref{eq:sandwich}), computed by \texttt{exact\_tv\_grid\_check.py}.}
+  \label{tab:tv}
+  \small
+  \begin{tabular}{@{}rrrrrrr@{}}
+    \toprule
+    $\delta$ & $C_\delta$ & $\Delta_1$ & $\Delta_5$ & $\Delta_{11}$ & $-\ln(\Delta_{11}/\Delta_{10})$ & Rate$/\delta$ \\
+    \midrule
+    $0.02$ & $3.650\times 10^{5}$ & $0.960000$ & $0.897693$ & $0.809257$ & $0.0187$ & $0.937$ \\
+    $0.05$ & $2.686\times 10^{4}$ & $0.900000$ & $0.707320$ & $0.446132$ & $0.0852$ & $1.703$ \\
+    $0.10$ & $4.278\times 10^{3}$ & $0.800000$ & $0.418146$ & $0.125865$ & $0.2080$ & $2.080$ \\
+    $0.20$ & $9.033\times 10^{2}$ & $0.600000$ & $0.106184$ & $0.005628$ & $0.4956$ & $2.478$ \\
+    $0.30$ & $4.823\times 10^{2}$ & $0.400000$ & $0.014642$ & $0.000073$ & $0.8916$ & $2.972$ \\
+    $0.45$ & $4.080\times 10^{2}$ & $0.100000$ & $0.000015$ & $2.06\times 10^{-11}$ & $2.2617$ & $5.026$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/tv_decay_curves.pdf}
+  \caption{(a) Complete-row total variation $\Delta_k$ (IEEE-754 double precision) versus depth $k$ for $\IMP(x,y)$ on the noisy two-dimensional triangular grid, overlaid with the left-boundary projection lower bound $(1-2\delta)^k$ (dashed) for $\delta \in \{0.05, 0.20, 0.30\}$. (b) Certified asymptotic rate band $[-\ln(1-\delta), -\ln(1-2\delta)]$ together with the finite-depth step rate $-\ln(\Delta_{11}/\Delta_{10})$, which reflects the prefactor $C_\delta$ and need not lie inside the asymptotic band at $k=11$.}
+  \label{fig:tv}
+\end{figure}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Small-noise scaling for $\mathrm{NAND}/\mathrm{NOR}$.} Determine whether the complete-row total-variation decay rate for $\mathrm{NAND}$ (and its complement $\mathrm{NOR}$) on the noisy two-dimensional triangular grid also scales linearly as $\Theta(\delta)$ as $\delta \downarrow 0$. As noted in the abstract of~\cite{FS26}, the $1-\delta^2$ bound is reported sharp within the class of uniformly bounded $u$-only cyclic Lyapunov potentials, suggesting that proving a linear rate requires a different potential.
+  \item \textbf{Exact leading constant and generalizations.} Narrow the factor-of-two gap between the certified lower constant $1$ and upper constant $2$ in $[-\ln(1-\delta),\, -\ln(1-2\delta)] = [\delta + O(\delta^2),\, 2\delta + O(\delta^2)]$ (and determine whether the limit $\gamma_{\IMP}(\delta) := \lim_{k\to\infty}(-\tfrac{1}{k}\ln\Delta_k)$ and $\lim_{\delta\downarrow 0} \gamma_{\IMP}(\delta)/\delta$ exist), and determine whether linear-in-$\delta$ decay persists for vertex-varying gate assignments and higher-dimensional directed grids ($d \ge 3$).
+\end{enumerate}
+
+\section*{Acknowledgments}
+This work was conducted as part of the TRANSOPERABILITY research program. We thank Rick Fritschek and Rafael F.~Schaefer for posing the noisy-grid reconstruction framework and reporting the $O(\delta^2)$ contraction rates that motivated this study.
+
+\section*{Use of AI tools}
+Artificial intelligence tools were used during research drafting, exact rational verification script generation, formatting, and editorial polishing. All mathematical claims, derivations, and computational artifacts were checked against exact deterministic verification scripts.
+
+\begin{thebibliography}{9}
+\bibitem{FS26}
+R.~Fritschek and R.~F.~Schaefer,
+\emph{Non-Reconstruction for Every Common Boolean Gate on the Noisy Two-Dimensional Grid},
+arXiv:2612.34641v1 [cs.IT], 21 December 2026.
+
+\bibitem{MMP22}
+A.~Makur, E.~Mossel, and Y.~Polyanskiy,
+\emph{Broadcasting on Two-Dimensional Regular Grids},
+IEEE Trans.\ Inf.\ Theory \textbf{68}(10) (2022), 6297--6334,
+doi:10.1109/TIT.2022.3177667.
+
+\bibitem{BGP23}
+G.~Bresler, C.~Guo, and Y.~Polyanskiy,
+\emph{Linear Programs with Polynomial Coefficients and Applications to 1D Cellular Automata},
+arXiv:2204.06357v3 [cs.DS], 10 May 2023,
+doi:10.48550/arXiv.2204.06357.
+
+\bibitem{BD97}
+R.~Bubley and M.~Dyer,
+\emph{Path Coupling: A Technique for Proving Rapid Mixing in Markov Chains},
+in Proc.\ 38th Annual Symposium on Foundations of Computer Science (FOCS), 1997, pp.~223--231,
+doi:10.1109/SFCS.1997.646111.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,306 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=1.55cm,bottom=1.55cm,left=1.65cm,right=1.65cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  pdfauthor={Henry Chan Jung},
+  pdftitle={Floor-Protected Tullock Procurement Contests: Sybil-Proofness and Ex-Post Safety Below a Protocol-Known Cost Ceiling, and Lower Bounds Within the Proportional Class},
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\PoA}{\operatorname{PoA}}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\MT}{\mathcal{M}_{\mathrm{TB}}}
+\newcommand{\MF}{\mathcal{M}_{\mathrm{FPT}}}
+
+\title{\textbf{Floor-Protected Tullock Procurement Contests:\\
+Sybil-Proofness and Ex-Post Safety Below a Protocol-Known Cost Ceiling,\\
+and Lower Bounds Within the Proportional Class}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{\small Version 1.0.5 $\cdot$ December 25, 2026}
+
+\hypersetup{pdfkeywords={decentralized procurement auctions, Sybil-proofness, ex-post safety, Tullock contest, Price of Anarchy, proportional allocation, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25631753}{\nolinkurl{doi:10.5281/zenodo.25631753}}\end{center}
+
+\begin{center}\small Version 1.0.5 $\cdot$ December 25, 2026\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25584582}{\nolinkurl{doi:10.5281/zenodo.25584582}} $\cdot$ Previous public release (v1.0.4): \href{https://doi.org/10.5281/zenodo.25617142}{\nolinkurl{doi:10.5281/zenodo.25617142}}\end{center}
+
+
+\begin{abstract}\emergencystretch=2em
+In their study of decentralized procurement auctions, Garimidi, Neuder, and Roughgarden (arXiv:2603.27779v1; FC~2026, LNCS~16562, pp.~269--286) show that the Tullock procurement contest is Sybil-proof but not ex-post safe, whereas paid-as-bid allocation is ex-post safe but not Sybil-proof, and ask in Section~6 (pp.~18--19) for a mechanism achieving both properties with non-winner-take-all equilibria. We analyze this trade-off when the protocol knows an upper bound $B_0 > 0$ on supplier marginal costs ($c_i \in [0, B_0]$), and establish both negative and positive results within the class of additive Sybil-invariant proportional mechanisms ($x_i = b_i / S$, $p_i = (b_i / S) P(S)$ for $S > 0$, with $x_i = p_i = 0$ at $S = 0$). On the negative side (restricted to the proportional class), no mechanism can be ex-post safe for unbounded costs $c_i \in (0, \infty)$ while admitting a pure-strategy Nash equilibrium (PNE), and any proportional mechanism that is ex-post safe on $[0, B_0]$ must satisfy $P(\tilde{S}) - \sum_i c_i \tilde{x}_i \ge \sum_i (B_0 - c_i)$ at every PNE; a discontinuous threshold-bonus mechanism attains this bound with equality and a unique PNE at $S = S_0$ when $\sum_i (B_0 - c_i)/\allowbreak(B_{\max} - c_i) = 1$, and admits a continuum of equilibria (with a strict bound whenever some $c_i < B_0$) when this sum is strictly less than $1$. On the positive side, the continuous floor-protected Tullock family $p_i(\mathbf{b}) = (b_i / S) \max(B_{\max} - S^k, B_0)$ (for real exponent $k \ge 1$) is Sybil-proof and ex-post safe for all $c_i \in [0, B_0]$. Whenever at least two agents satisfy $c_i < B_0$, it admits a unique, full-participation, non-winner-take-all PNE for every $\mathbf{c} \in [0, B_0]^n$ if $B_{\max} \ge n(1 + (n-1)/k) B_0$, and this threshold is sharp as a universal bound: at $\mathbf{c} = \mathbf{0}$ no such PNE exists below it, although for a fixed $\mathbf{c} \ne \mathbf{0}$ equilibrium can exist below the threshold, with on-equilibrium payment at the threshold reaching $n B_0$ at $\mathbf{c} = \mathbf{0}$ and worst-case efficiency constant $\eta(k) = (2\sqrt{k}+1)/(\sqrt{k}+1)^2$ (recovering the classical $3/4$ constant at $k=1$). Independent integer verifiers in Python and ISO~C99 check finite parameter instances and algebraic identities, and a companion Lean~4 file checks cleared-denominator integer algebra and rational witnesses only (without formalizing the game, PNE, limits, or general existence/uniqueness).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} decentralized procurement auctions, Sybil-proofness, ex-post safety, Tullock contest, Price of Anarchy, proportional allocation.\\
+\textbf{MSC 2020:} 91A43, 91B03, 91B26.\par}
+
+\section{Introduction and Relation to Prior Work}
+
+Garimidi, Neuder, and Roughgarden~\cite{GNR2026} (arXiv:2603.27779v1, published in FC~2026, LNCS~16562, pp.~269--286) model decentralized procurement auctions in which $n \ge 2$ suppliers with marginal costs $\mathbf{c} = (c_1, \dots, c_n) \in \RR_{\ge 0}^n$ compete for a divisible unit of work by submitting nonnegative bids $\mathbf{b} = (b_1, \dots, b_n) \in \RR_{\ge 0}^n$. Following their definitions in the \texttt{arXiv:2603.27779v1} numbering (pp.~6--7; all definition, lemma, and page citations to~\cite{GNR2026} below refer to \texttt{arXiv:2603.27779v1}):
+\begin{itemize}
+  \item A mechanism $(x, p)$ assigns allocations $x_i(\mathbf{b}) \ge 0$ ($\sum_{i=1}^n x_i(\mathbf{b}) = 1$ when work is allocated) and payments $p_i(\mathbf{b}) \in \RR$, inducing quasi-linear utility $u_i(\mathbf{b}) = p_i(\mathbf{b}) - c_i x_i(\mathbf{b})$ (\textbf{Definition~1}).
+  \item A bid profile $\tilde{\mathbf{b}}$ is a \emph{pure-strategy Nash equilibrium} (PNE) if $u_i(\tilde{\mathbf{b}}) \ge u_i(b'_i, \tilde{\mathbf{b}}_{-i})$ for all $i \in [n]$ and $b'_i \ge 0$ (\textbf{Definition~3}). It is \emph{non-winner-take-all} if at least two agents receive strictly positive allocation ($\tilde{x}_i \in (0, 1)$).
+  \item A mechanism is \emph{Sybil-proof} if every multi-bid strategy $(b_i^1, \dots, b_i^m)$ of agent $i$ is weakly dominated across all opponent profiles $\mathbf{b}_{-i}$ by some single bid $b'_i \ge 0$ (\textbf{Definition~4}).
+  \item A mechanism is \emph{ex-post safe} (for a cost domain $C$) if for every $i$ and $c_i \in C$ there exists a bid $\sigma(c_i)$ such that $u_i(\sigma(c_i), \mathbf{b}_{-i}) \ge 0$ for all opponent profiles $\mathbf{b}_{-i}$, and $u_i(\sigma(c_i), \mathbf{b}_{-i}^*) > 0$ for at least one $\mathbf{b}_{-i}^*$ (\textbf{Definition~5}).
+  \item The social cost is $\SC(\mathbf{c}, \mathbf{x}) = \sum_{i=1}^n c_i x_i$, and the Price of Anarchy is $\PoA = \max_{\mathbf{x} \in \mathcal{X}_{\mathrm{eq}}} \SC(\mathbf{c}, \mathbf{x}) / \min_i c_i$ (\textbf{Definition~7}).
+\end{itemize}
+
+In~\cite{GNR2026}, the \emph{Tullock procurement contest} (Definition~9, p.~11) is Sybil-proof by the bid-splitting invariance argument (Lemma~2, p.~11), has share form characterized by Lemma~5 (p.~12, following Arnosti--Weinberg and Cornes--Hartley), achieves the $3/4$ efficiency constant of Johari--Tsitsiklis (2004) (Lemma~4, p.~12), satisfies the upper bound $\PoA \le (\rho + 3)/4$ where $\rho = B/c_{\min}$ (Lemma~6, p.~13, where~\cite{GNR2026} denotes $\rho$ by $\gamma$), and has unique total equilibrium bid $\tilde{S} = (n-1)/\sum_{j=1}^n (B_{\max}-c_j)^{-1}$ (proof of Lemma~7, p.~13). However, the Tullock contest is \emph{not} ex-post safe (p.~14): for any positive bid $b_i > 0$, a sufficiently large opponent bid sum $\beta$ forces $(B - c_i)\frac{b_i}{b_i+\beta} - b_i < 0$. Conversely, the \emph{paid-as-bid} $\alpha$-PAR mechanism (Definition~11 and Theorem~2, p.~14) is ex-post safe with simple payments $p_i = b_i x_i$, but is not Sybil-proof. Section~6 (pp.~18--19) leaves open whether a mechanism can achieve both properties with non-winner-take-all equilibria; page~17 also notes the possibility of a reserve or maximal reportable cost.
+
+Subsequent work by Li, Wang, and Cartlidge~\cite{LWC2026} on Sybil-proof allocation mechanisms for block-production rights (arXiv:2612.21054, FC~2027) cites~\cite{GNR2026} (p.~4) and leaves a related question open (p.~15). Note that our prior-art sweep experienced an HTTP~429 rate-limit response from OpenAlex, so cited-by coverage is incomplete; direct searches on arXiv and Zenodo returned no work resolving Section~6 of~\cite{GNR2026}.
+
+\paragraph{Notation and contributions.}
+Because~\cite{GNR2026} uses $\gamma$ for the budget-to-cost ratio $B/c_{\min}$ in Lemma~6, we denote our curvature exponent by $k \ge 1$ and write $\rho = B_{\max}/c_{\min}$. Working with a protocol-known cost ceiling $B_0 > 0$ (so $c_i \in [0, B_0]$), we establish four results:
+\begin{enumerate}
+  \item \emph{Lower bounds within the proportional class} (Theorems~\ref{thm:imposs}--\ref{thm:lb}): In the class of additive Sybil-invariant proportional mechanisms, ex-post safety for unbounded costs precludes any PNE, and ex-post safety on $[0, B_0]$ forces $P(\tilde{S}) - \sum_i c_i \tilde{x}_i \ge \sum_i (B_0 - c_i)$ at every PNE.
+  \item \emph{Threshold-bonus tightness} (Theorem~\ref{thm:tb}): A discontinuous threshold-bonus mechanism $\MT$ attains this lower bound with equality and a unique equilibrium at $S = S_0$ when $\sum_i (B_0 - c_i)/(B_{\max} - c_i) = 1$; when the sum is strictly below $1$, it produces a continuum of equilibria (and the bound is strict whenever some $c_i < B_0$).
+  \item \emph{Continuous floor-protected Tullock family} (Theorem~\ref{thm:fpt}): For any real exponent $k \ge 1$, the mechanism $\MF(k, B_0, B_{\max})$ defined by $p_i(\mathbf{b}) = (b_i/S)\max(B_{\max} - S^k, B_0)$ is Sybil-proof and ex-post safe for all $c_i \in [0, B_0]$. When at least two agents satisfy $c_i < B_0$, it admits a unique, full-participation, non-winner-take-all PNE if $B_{\max} \ge n(1 + (n-1)/k) B_0$ (necessary at $\mathbf{c} = \mathbf{0}$, sufficient for all $\mathbf{c} \in [0, B_0]^n$). At $k=1$ the equilibrium reduces to the Tullock formula of~\cite[Lemma~7]{GNR2026}.
+  \item \emph{Generalized efficiency frontier} (Theorem~\ref{thm:eff}): The allocation efficiency constant is $\eta(k) = (2\sqrt{k}+1)/(\sqrt{k}+1)^2$ (asymptotically tight as $n\to\infty$, giving $3/4$ at $k=1$), yielding $\PoA \le (k\rho + 2\sqrt{k} + 1)/(\sqrt{k}+1)^2$ at or above the universal threshold $B_{\max} \ge n(1 + (n-1)/k) B_0$ of Theorem~\ref{thm:fpt}.
+\end{enumerate}
+
+\section{Lower Bounds Within the Proportional Class}
+
+Consider the class of \emph{additive Sybil-invariant proportional procurement mechanisms}:
+\[
+  x_i(\mathbf{b}) = \frac{b_i}{S}, \qquad
+  p_i(\mathbf{b}) = \frac{b_i}{S}\,P(S) \quad (S = \sum_{j=1}^n b_j > 0),
+\]
+with zero-bid convention $x_i(\mathbf{0}) = 0$ and $p_i(\mathbf{0}) = 0$ (no work allocated, zero payment), parameterized by a total-payment schedule $P : (0, \infty) \to \RR$. By linearity in $b_i$ at fixed $S$ (the bid-splitting argument of~\cite[Lemma~2]{GNR2026}), every mechanism in this class is identically Sybil-proof (Definition~4): splitting $b_i = \sum_{\ell=1}^m b_i^\ell$ leaves $S$ and $\sum_{\ell=1}^m u_i^{(\ell)} = \frac{b_i}{S}(P(S) - c_i)$ unchanged.
+
+\begin{theorem}[Unbounded-cost impossibility in the proportional class]\label{thm:imposs}
+No additive Sybil-invariant proportional mechanism can simultaneously be ex-post safe for all unbounded costs $c_i \in (0, \infty)$ and admit a PNE (even a winner-take-all one) for any $n \ge 2$.
+\end{theorem}
+\begin{proof}
+Suppose ex-post safety holds for every $c \in (0, \infty)$. For each $c > 0$, choose a safe bid $b_c > 0$ (note $b_c = 0$ yields $u_i \equiv 0$, violating the strict positivity clause of Definition~5). As the opponent bid sum $\beta = \sum_{j \neq i} b_j$ ranges over $[0, \infty)$, $S = b_c + \beta$ sweeps $[b_c, \infty)$, and $u_i(b_c, \beta) = \frac{b_c}{S}(P(S) - c) \ge 0$ forces $P(S) \ge c$ for all $S \ge b_c$. Hence $\lim_{S \to \infty} P(S) = +\infty$.
+
+Now let $\tilde{\mathbf{b}}$ be any candidate PNE. If $\tilde{S} = 0$, any agent $i$ with cost $c_i > 0$ can bid $b_{c_i} > 0$ and obtain $P(b_{c_i}) - c_i \ge 0$ (and strictly positive if we choose $c' > c_i$ and bid $b_{c'}$, yielding $P(b_{c'}) - c_i \ge c' - c_i > 0$). If $\tilde{S} > 0$, pick an agent $i$ with opponent bid sum $\tilde{\beta}_i > 0$. Taking $b_{\mathrm{hi}} \ge \tilde{\beta}_i$ large enough that $P(b_{\mathrm{hi}} + \tilde{\beta}_i) - c_i > 2 \max(P(\tilde{S}) - c_i, 0)$, we get
+\[
+  u_i(b_{\mathrm{hi}}, \tilde{\beta}_i)
+  = \frac{b_{\mathrm{hi}}}{b_{\mathrm{hi}} + \tilde{\beta}_i}\bigl(P(b_{\mathrm{hi}} + \tilde{\beta}_i) - c_i\bigr)
+  \ge \frac{1}{2}\bigl(P(b_{\mathrm{hi}} + \tilde{\beta}_i) - c_i\bigr)
+  > u_i(\tilde{b}_i, \tilde{\beta}_i),
+\]
+so no PNE exists.
+\end{proof}
+
+\begin{theorem}[Budget-amplification lower bound in the proportional class]\label{thm:lb}
+Suppose an additive Sybil-invariant proportional mechanism is ex-post safe for all costs in $[0, B_0]$ ($B_0 > 0$). Then:
+\begin{enumerate}
+  \item $\liminf_{S \to \infty} P(S) \ge B_0$.
+  \item At every PNE $\tilde{\mathbf{b}}$ for any cost vector $\mathbf{c} \in [0, B_0]^n$ with equilibrium allocation $\tilde{\mathbf{x}}$ and total bid $\tilde{S} > 0$,
+  \[
+    \tilde{x}_i\bigl(P(\tilde{S}) - c_i\bigr) \ge B_0 - c_i \quad (\forall\, i \in [n]),
+    \qquad\text{and hence}\qquad
+    P(\tilde{S}) - \sum_{i=1}^n c_i \tilde{x}_i \ge \sum_{i=1}^n (B_0 - c_i).
+  \]
+  \item For symmetric costs $c_1 = \dots = c_n = c < B_0$, every PNE requires $P(\tilde{S}) \ge n B_0 - (n - 1)c$ (at $c = 0$, $P(\tilde{S}) \ge n B_0$). Thus no proportional mechanism with fixed payment cap $P(S) \le B_{\max}$ sustains PNEs when $n > (B_{\max} - c)/(B_0 - c)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For any $\varepsilon \in (0, B_0)$, ex-post safety at cost $B_0 - \varepsilon$ yields $b_\varepsilon > 0$ such that $P(S) \ge B_0 - \varepsilon$ for all $S \ge b_\varepsilon$, proving~(1). At any PNE $\tilde{\mathbf{b}}$, agent $i$ can deviate to $b_i \to \infty$ to obtain $\liminf_{b_i \to \infty} \frac{b_i}{b_i + \tilde{\beta}_i}(P(b_i + \tilde{\beta}_i) - c_i) \ge B_0 - c_i$. Equilibrium optimality gives $\tilde{x}_i(P(\tilde{S}) - c_i) \ge B_0 - c_i$. Summing over $i = 1, \dots, n$ with $\sum_{i=1}^n \tilde{x}_i = 1$ yields~(2), and specializing to $c_i = c$ yields~(3).
+\end{proof}
+
+\section{Threshold-Bonus Tightness}
+
+\begin{theorem}[Sharpness via the threshold-bonus mechanism $\MT$]\label{thm:tb}
+Fix $B_{\max} > B_0 > 0$ and $S_0 > 0$. Define $\MT(B_0, B_{\max}, S_0)$ by $x_i(\mathbf{0}) = p_i(\mathbf{0}) = 0$ and, for $S = \sum_{j=1}^n b_j > 0$,
+\[
+  x_i(\mathbf{b}) = \frac{b_i}{S}, \qquad
+  p_i(\mathbf{b}) = \frac{b_i}{S} \cdot \begin{cases}
+    B_{\max} & \text{if } S \le S_0,\\
+    B_0      & \text{if } S > S_0.
+  \end{cases}
+\]
+Then $\MT$ is budget-capped ($\sum_i p_i \le B_{\max}$), Sybil-proof, and ex-post safe for all $c_i \in [0, B_0]$. For any $\mathbf{c} \in [0, B_0]^n$, a non-winner-take-all PNE $\tilde{\mathbf{b}}$ with $\sum_{i=1}^n \tilde{b}_i = S_0$ exists if and only if
+\[
+  \sum_{i=1}^n \frac{B_0 - c_i}{B_{\max} - c_i} \le 1,
+\]
+with exact equality in Theorem~\ref{thm:lb} and a \emph{unique} PNE at $S = S_0$ ($\tilde{x}_i = (B_0 - c_i)/(B_{\max} - c_i)$) when $\sum_{i=1}^n (B_0 - c_i)/(B_{\max} - c_i) = 1$ (e.g., symmetric costs with $B_{\max} = n B_0 - (n - 1)c$ and $c < B_0$). Whenever this inequality is strict, $\MT$ admits a \emph{continuum} of equilibria supported on $\{\tilde{\mathbf{x}} : \sum_i \tilde{x}_i = 1,\, \tilde{x}_i \ge (B_0 - c_i)/(B_{\max} - c_i),\, \tilde{x}_i > 0 \text{ whenever } c_i < B_0\}$, and the bound in Theorem~\ref{thm:lb} is strict whenever some $c_i < B_0$ (if all $c_i = B_0$, profiles with $S > S_0$ attain $0 = 0$).
+\end{theorem}
+\begin{proof}
+At any $\tilde{\mathbf{b}} \in \RR_{\ge 0}^n$ with $\sum_i \tilde{b}_i = S_0$ and $\tilde{x}_i > 0$ whenever $c_i < B_0$, a downward deviation (for any active agent) $b'_i < \tilde{b}_i$ keeps the total below $S_0$ (price $B_{\max}$) while strictly reducing agent $i$'s share, strictly lowering utility. An upward deviation $b'_i > \tilde{b}_i$ pushes total bid above $S_0$ (price $B_0$), yielding $\frac{b'_i}{b'_i + \tilde{\beta}_i}(B_0 - c_i) \le B_0 - c_i$, with limit $B_0 - c_i$ as $b'_i \to \infty$ (and for any boundary agent with $\tilde{x}_i = 0$ and $c_i = B_0$, raising $b'_i$ yields utility $0 = u_i(\tilde{\mathbf{b}})$, preserving equilibrium). Hence $\tilde{\mathbf{b}}$ is a PNE if and only if $\tilde{x}_i(B_{\max} - c_i) \ge B_0 - c_i$ for all $i$. Conversely, an agent with $c_i < B_0$ cannot bid $0$ in equilibrium (entering at a large bid yields utility approaching $B_0 - c_i > 0$). Thus such a profile exists iff $\sum_i (B_0 - c_i)/(B_{\max} - c_i) \le 1$ (with $\tilde{x}_i > 0$ whenever $c_i < B_0$). When equality holds, every constraint must bind, uniquely determining $\tilde{x}_i = (B_0 - c_i)/(B_{\max} - c_i)$ and yielding exact equality $\tilde{x}_i(B_{\max} - c_i) = B_0 - c_i$ in Theorem~\ref{thm:lb}. When the inequality is strict, the feasible region has positive dimension (giving a continuum of equilibria), and if some $c_i < B_0$ then strict slack on at least one agent makes Theorem~\ref{thm:lb} strict (whereas if all $c_i = B_0$, the sum is $0$ and profiles with $S > S_0$ attain $0 = 0$).
+\end{proof}
+
+\section{Continuous Floor-Protected Tullock Family $\MF$}
+
+To eliminate both the discontinuity and the continuum of equilibria in $\MT$, we add a per-unit price floor $B_0$ to a generalized Tullock procurement contest with real exponent $k \ge 1$.
+
+\begin{definition}[$k$-Floor-Protected Tullock mechanism $\MF(k, B_0, B_{\max})$]
+For real exponent $k \ge 1$, known cost ceiling $B_0 > 0$, and budget ceiling $B_{\max} > B_0$, set $x_i(\mathbf{0}) = 0$, $p_i(\mathbf{0}) = 0$, and for $S = \sum_{j=1}^n b_j > 0$,
+\[
+  x_i(\mathbf{b}) = \frac{b_i}{S}, \qquad
+  p_i(\mathbf{b}) = \frac{b_i}{S}\,\max\!\bigl(B_{\max} - S^k,\, B_0\bigr).
+\]
+At $k = 1$, $p_i(\mathbf{b}) = \max\bigl(B_{\max}\frac{b_i}{S} - b_i,\, B_0\frac{b_i}{S}\bigr)$ recovers the Tullock contest of~\cite[Definition~9]{GNR2026} with price floor $B_0$.
+\end{definition}
+
+\begin{theorem}[Existence, uniqueness, non-WTA, and budget threshold]\label{thm:fpt}
+Let $k \ge 1$ be real, $n \ge 2$, and $B_0 > 0$. The mechanism $\MF(k, B_0, B_{\max})$ is continuous on $\RR_{\ge 0}^n \setminus \{\mathbf{0}\}$, budget-bounded ($\sum_i p_i \in [B_0, B_{\max}]$ for $S > 0$), Sybil-proof (Definition~4), and ex-post safe for every cost $c_i \in [0, B_0]$ (Definition~5; note $S = 0$ is never a PNE whenever some agent has $c_i < B_0$). Moreover:
+\begin{enumerate}
+  \item \emph{Tullock-region characterization and global optimality.} Set $v_i = B_{\max} - c_i > 0$ and let $Z = \tilde{S}^k > 0$ be the unique solution to
+  \[
+    \sum_{i=1}^n \max\!\left(0,\; \frac{v_i - Z}{v_i + (k - 1)Z}\right) = 1,
+    \qquad
+    \tilde{x}_i = \max\!\left(0,\; \frac{v_i - Z}{v_i + (k - 1)Z}\right),
+    \qquad
+    \tilde{b}_i = Z^{1/k} \tilde{x}_i.
+  \]
+  (The share form follows the Cornes--Hartley / Arnosti--Weinberg representation cited in~\cite[Lemma~5]{GNR2026}.) For any fixed opponent bid sum $\beta > 0$, the Tullock-region utility $u_i^{\mathrm{Tul}}(b, \beta) = \frac{b}{b+\beta} v_i - b(b+\beta)^{k-1}$ is strictly concave in $b \ge 0$ for every real $k \ge 1$, because
+  \[
+    \frac{\partial^2}{\partial b^2}\!\left(\frac{b v_i}{b+\beta}\right) = -\frac{2\beta v_i}{(b+\beta)^3} < 0
+    \qquad\text{and}\qquad
+    \frac{\partial^2}{\partial b^2}\!\bigl(b(b+\beta)^{k-1}\bigr) = (k-1)(b+\beta)^{k-3}(kb + 2\beta) \ge 0.
+  \]
+  Hence, against the equilibrium opponent sum $\tilde{\beta}_i = \tilde{S} - \tilde{b}_i$, the Tullock-region utility $u_i^{\mathrm{Tul}}(b, \tilde{\beta}_i)$ is uniquely maximized at $b = \tilde{b}_i$: at an active agent ($\tilde{x}_i > 0$) the first-order condition holds by construction of $Z$, and at an inactive agent ($v_i \le Z$) the derivative at $b = 0$ is $v_i/\tilde{\beta}_i - \tilde{\beta}_i^{k-1} \le 0$ since $\tilde{\beta}_i^k = Z \ge v_i$, so strict concavity gives the claim in both cases. (For \emph{integer} $k \ge 1$ only, this also follows algebraically from the polynomial sum-of-squares identity $S(u_i^{\mathrm{Tul}}(b^*, \beta) - u_i^{\mathrm{Tul}}(b, \beta)) = (b - b^*)^2\bigl[S^{k-1} + \sum_{m=0}^{k-2} S^m (S^*)^{k-2-m}((k-m)b^* + \beta)\bigr] \ge 0$.) Thus $\tilde{\mathbf{b}}$ is a PNE of $\MF$ iff $Z \le B_{\max} - B_0$ and $\tilde{x}_i(v_i - Z) \ge B_0 - c_i$ for all $i \in [n]$.
+
+  \item \emph{Sharp universal budget threshold.} The condition
+  \[
+    B_{\max} \ge n\left(1 + \frac{n - 1}{k}\right) B_0
+  \]
+  is necessary (at $\mathbf{c} = \mathbf{0}$) and universally sufficient (for every $\mathbf{c} \in [0, B_0]^n$) for $\tilde{\mathbf{b}}$ to be a full-participation, non-winner-take-all PNE ($\tilde{x}_i \in (0, 1)$ for all $i \in [n]$). \emph{Uniqueness} holds whenever at least two agents satisfy $c_i < B_0$ (which rules out equilibria in the floor region $S^k \ge B_{\max} - B_0$).
+
+  \item \emph{Closed form at $k = 1$ and equilibrium payment.} At $k = 1$ with $B_{\max} \ge n^2 B_0$, the equilibrium matches the Tullock formula of~\cite[proof of Lemma~7, p.~13]{GNR2026}:
+  \[
+    \tilde{S} = \frac{n - 1}{\sum_{j=1}^n (B_{\max} - c_j)^{-1}},
+    \qquad
+    \tilde{x}_i = 1 - \frac{\tilde{S}}{B_{\max} - c_i} \in (0, 1).
+  \]
+  At the threshold $B_{\max} = n(1 + (n-1)/k) B_0$, the equilibrium payment satisfies $P(\tilde{S}) = B_{\max} - Z \in \bigl[n B_0,\, n B_0 + \frac{n-1}{n+k-1} B_0\bigr]$, meeting Theorem~\ref{thm:lb} with equality at $\mathbf{c} = \mathbf{0}$ for every $k \ge 1$ and attaining the upper endpoint at $\mathbf{c} = (B_0, \dots, B_0)$, while the off-equilibrium cap $B_{\max}$ decreases from $n^2 B_0$ ($k=1$) toward $n B_0$ ($k \to \infty$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof of Ex-Post Safety, Part~1, and Part~2]
+Ex-post safety is witnessed by any fixed bid $\sigma(c_i) = b > 0$ with $b^k < B_{\max} - c_i$: then $u_i(b, \beta) = \frac{b}{b+\beta}(\max(B_{\max} - (b+\beta)^k, B_0) - c_i) \ge \frac{b}{b+\beta}(B_0 - c_i) \ge 0$ for every $\beta \ge 0$, with strict inequality at $\beta = 0$. For Part~1, a deviation into the floor region yields at most $B_0 - c_i$ (the supremum as $b \to \infty$), and a deviation staying in the Tullock region yields at most $u_i(\tilde{\mathbf{b}}) = \tilde{x}_i(v_i - Z)$ by the concavity claim above; this gives sufficiency, and necessity follows because an active (or inactive) agent with $c_i < B_0$ strictly gains by scaling up inside the floor region if $Z = B_{\max} - B_0$ or $\tilde{x}_i(v_i - Z) < B_0 - c_i$, while if every agent has $c_i = B_0$ then $Z < B_{\max} - B_0$ directly (since $S^k = B_{\max} - B_0$ is already in the floor region). Necessity of the threshold in Part~2 is the case $\mathbf{c} = \mathbf{0}$, where by symmetry $\tilde{x}_i = 1/n$ and $(B_{\max}-Z)/(B_{\max}+(k-1)Z)=1/n$ yields $Z = \frac{n-1}{n+k-1} B_{\max}$, so $\tilde{x}_i(B_{\max} - Z) = \frac{k}{n(n+k-1)} B_{\max} \ge B_0$ is equivalent to $B_{\max} \ge n(1+(n-1)/k)B_0$ (which in turn forces $B_{\max} - Z \ge n B_0 > B_0$, i.e., $Z < B_{\max} - B_0$). For uniqueness, in any PNE lying in the Tullock region a sole bidder would strictly gain by lowering its bid, so at least two agents bid positively (ensuring $\beta_i > 0$ for every $i$); strict concavity then gives the same first-order and boundary conditions, forcing coincidence with $\tilde{\mathbf{b}}$. Floor-region equilibria are ruled out below.
+
+For sufficiency in Part~2, since $v_i = B_{\max} - c_i \le B_{\max}$, monotonicity of $(v - Z)/(v + (k-1)Z)$ in $v$ gives
+\[
+  1 = \sum_{i=1}^n \max\!\left(0,\; \frac{v_i - Z}{v_i + (k-1)Z}\right)
+  \le n\,\frac{B_{\max} - Z}{B_{\max} + (k-1)Z}
+  \implies Z \le Z_0 := \frac{n - 1}{n + k - 1} B_{\max}.
+\]
+Thus $B_{\max} - Z \ge B_{\max} - Z_0 = \frac{k}{n+k-1} B_{\max} \ge n B_0 \ge 2 B_0 > B_0$, which keeps $\tilde{\mathbf{b}}$ strictly inside the Tullock region and gives $v_i \ge B_{\max} - B_0 > Z$ (hence $\tilde{x}_i > 0$ for all $i$). Define the floor-deviation margin $g(v) := \frac{(v-Z)^2}{v+(k-1)Z} - v + (B_{\max} - B_0)$. By the hyperbola identity
+\[
+  \frac{(v - Z)^2}{v + (k - 1)Z} - v = -(k + 1)Z + \frac{k^2 Z^2}{v + (k - 1)Z},
+\]
+$g(v)$ is strictly decreasing in $v \in [B_{\max} - B_0, B_{\max}]$. Since $v_i \le B_{\max}$ and $Z \le Z_0$,
+\[
+  u_i(\tilde{\mathbf{b}}) - (B_0 - c_i)
+  = g(v_i) \ge g(B_{\max})
+  = \frac{(B_{\max} - Z)^2}{B_{\max} + (k-1)Z} - B_0
+  \ge \frac{k}{n(n + k - 1)} B_{\max} - B_0 \ge 0.
+\]
+Finally, suppose at least two agents satisfy $c_i < B_0$ and let $\mathbf{b}$ have $S^k \ge B_{\max} - B_0$. At most one of these two agents has $x_i = 1$, so some agent $j$ with $c_j < B_0$ has $x_j < 1$, i.e., $\beta_j > 0$. Raising $b_j$ keeps the price at $B_0$ and strictly increases $x_j$, hence $u_j = x_j(B_0 - c_j)$. So $\mathbf{b}$ is not a PNE. Thus $\tilde{\mathbf{b}}$ is the unique PNE.
+\end{proof}
+
+\section{Generalized Efficiency Frontier and Comparison}
+
+\begin{theorem}[Efficiency constant and procurement PoA]\label{thm:eff}
+For every real $k \ge 1$, every $n \ge 2$, and every valuation vector $v_1 \ge \dots \ge v_n \ge 0$ with $v_2 > 0$, the unique $k$-Tullock equilibrium allocation $\tilde{\mathbf{x}}$ satisfies
+\[
+  \sum_{i=1}^n v_i \tilde{x}_i \ge \eta(k)\, v_1,
+  \qquad
+  \eta(k) := \frac{2\sqrt{k} + 1}{(\sqrt{k} + 1)^2},
+\]
+asymptotically tight as $n \to \infty$ (approached by $v_1 = 1$, $v_2 = \dots = v_n = (\sqrt{k}+1)^{-1}$). For $\MF(k, B_0, B_{\max})$ at or above the universal threshold $B_{\max} \ge n(1 + (n-1)/k) B_0$ of Theorem~\ref{thm:fpt}, with $c_{\min} > 0$ and $\rho = B_{\max}/c_{\min}$ (and for $c_{\min} = 0$, the additive social-cost bound $\sum_i c_i \tilde{x}_i \le \frac{k B_{\max}}{(\sqrt{k}+1)^2}$ holds at the same threshold),
+\[
+  \PoA\bigl(\MF(k, B_0, B_{\max})\bigr) \le \frac{k\rho + 2\sqrt{k} + 1}{(\sqrt{k} + 1)^2}.
+\]
+At $k = 1$, $\eta(1) = 3/4$ recovers Johari--Tsitsiklis (2004) as cited in~\cite[Lemma~4, p.~12]{GNR2026}, and the PoA upper bound becomes $\PoA \le (\rho + 3)/4$ as in~\cite[Lemma~6, p.~13]{GNR2026}.
+\end{theorem}
+\begin{proof}
+Normalize $v_1 = 1$ and set $z = Z/v_1 \in [0, 1]$. Every active agent $j \ge 2$ satisfies $v_j > z$, so
+\[
+  \sum_{i=1}^n v_i \tilde{x}_i \ge \tilde{x}_1 + z(1 - \tilde{x}_1) = \frac{1 - z + k z^2}{1 + (k - 1)z}.
+\]
+Subtracting $\eta(k)$ gives the exact square identity
+\[
+  \frac{1 - z + k z^2}{1 + (k - 1)z} - \frac{2\sqrt{k} + 1}{(\sqrt{k} + 1)^2}
+  = \frac{k\bigl((\sqrt{k}+1)z - 1\bigr)^2}{(\sqrt{k}+1)^2\bigl(1 + (k - 1)z\bigr)} \ge 0,
+\]
+with equality at $z = (\sqrt{k}+1)^{-1}$ (for $v_1 = 1$ and $v_2 = \dots = v_n = (\sqrt{k}+1)^{-1}$, the normalization equation $(n-1)\max(0, (v_2-z)/(v_2+(k-1)z)) \le 1$ forces $z \to (\sqrt{k}+1)^{-1}$ as $n \to \infty$, giving asymptotic tightness). Setting $v_i = B_{\max} - c_i$ yields $\sum_i (B_{\max} - c_i)\tilde{x}_i \ge \eta(k)(B_{\max} - c_{\min})$, hence $\sum_i c_i \tilde{x}_i \le (1-\eta(k)) B_{\max} + \eta(k) c_{\min} = \frac{k B_{\max} + (2\sqrt{k}+1)c_{\min}}{(\sqrt{k}+1)^2}$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of decentralized procurement mechanisms ($\rho = B_{\max}/c_{\min}$).}
+\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{2.0pt}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Mechanism & Non-WTA & Sybil & Safe & Unique PNE & Budget cap & PoA bound \\
+\midrule
+DSIC $\alpha$-PAR (\cite[p.~3]{GNR2026}) & Yes & No & Yes (all $c_i>0$) & Yes (DSIC) & Unbounded & $\le 1 + (n/\alpha)^{1/\alpha}$ \\
+Tullock (\cite[Def.~9]{GNR2026}) & Yes & Yes & \textbf{No} & Yes & $B$ & $\le (\rho+3)/4$ \\
+Paid-as-bid $\alpha$-PAR (\cite[Def.~11]{GNR2026}) & Yes & \textbf{No} & Yes (all $c_i>0$) & Yes ($\alpha > \frac{n}{n-1}$) & Unbounded & \cite[Lemma~8]{GNR2026} \\
+$\MT(B_0, B_{\max}, S_0)$ (Thm.~\ref{thm:tb}) & Yes & Yes & Yes ($c_i \le B_0$) & Unique$^\ddagger$ / cont. & $B_{\max}$ ($\ge n B_0$) & --- \\
+$\MF(1, B_0, B_{\max})$ (Thm.~\ref{thm:fpt}) & Yes & Yes & Yes ($c_i \le B_0$) & Yes$^\dagger$ & $B_{\max} \ge n^2 B_0$$^\S$ & $\le (\rho+3)/4$ \\
+$\MF(k, B_0, B_{\max})$ (Thms.~\ref{thm:fpt}--\ref{thm:eff}) & Yes & Yes & Yes ($c_i \le B_0$) & Yes$^\dagger$ & $B_{\max} \ge n(1+\frac{n-1}{k})B_0$ & $\le \frac{k\rho+2\sqrt{k}+1}{(\sqrt{k}+1)^2}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\footnotesize $^\dagger$Uniqueness holds whenever at least two agents satisfy $c_i < B_0$; the $\MF$ PoA bounds hold at or above the universal threshold $B_{\max} \ge n(1 + (n-1)/k) B_0$ (the budget-cap column lists this threshold value). $^\ddagger$For $\MT$ at $S = S_0$, unique iff $\sum_i (B_0 - c_i)/(B_{\max} - c_i) = 1$; continuum if $< 1$. $^\S$On-equilibrium payment at threshold lies in $[n B_0, (n^2 + n - 1) B_0 / n]$.
+\end{table}
+
+\section{Verification, Scope, and Limitations}
+
+\paragraph{Computational verification.}
+The companion archive contains three exact verification scripts (zero floating-point operations, zero \texttt{assert} statements in Python):
+\begin{itemize}\sloppy
+  \item \texttt{verification/verify\_\allowbreak roughgarden\_\allowbreak 2603\_\allowbreak 27779\_\allowbreak sybil\_\allowbreak expost\_\allowbreak safe.py} (strict dual-mode \texttt{-I -S -B -W error} vs.\ \texttt{-O -W error}): checks Sybil-split invariance (540 cases), ex-post safety (540), sum-of-squares identity (180), $k=1$ PNE (40), higher-$k$ cases (25), Johari--Tsitsiklis PoA identities (102), and Suite~5 (8), totaling \texttt{TOTAL=1435}, digest \texttt{FNV1A\_64=\allowbreak d3fc8c55\allowbreak 4e9f3ef3}.
+  \item \texttt{verification/verify\_\allowbreak roughgarden\_\allowbreak 2603\_\allowbreak 27779\_\allowbreak sybil\_\allowbreak expost\_\allowbreak safe.c} (ISO~C99, \texttt{-O3 -Wall -Wextra -Werror} vs.\ \texttt{-O0}): reproduces the same \texttt{TOTAL=1435} and \texttt{FNV1A\_64=\allowbreak d3fc8c55\allowbreak 4e9f3ef3} transcript byte-for-byte.
+  \item \texttt{verification/check\_\allowbreak independent\_\allowbreak sybil\_\allowbreak procurement.py} (pure \texttt{fractions.Fraction}, dual-mode): passes 9/9 independent checks (sybil split, ex-post safety floor, unfloored Tullock failure, constructed PNEs, threshold exactness at $\mathbf{c}=\mathbf{0}$, universal sufficiency, threshold-bonus iff, efficiency tightness, and PoA algebra) and rejects all 3 mutations.
+\end{itemize}
+
+\paragraph{Lean~4 formalization scope.}
+The bundled Lean file\newline\hspace*{1em}\texttt{lean/roughgarden\_2603\_27779\_sybil\_expost\_safe\_proof.lean}\newline covers \emph{cleared-denominator integer algebra and rational witnesses only}: it does \emph{not} formalize the game, pure-strategy Nash equilibria, limits, or general existence/uniqueness; \texttt{thm06} covers integer $k$ only, and \texttt{thm09} covers perfect squares $k = s^2$. Because no Lean compiler is installed in the current build sandbox, Lean replay was not re-executed during this packaging pass (the source package reported clean compilation with zero \texttt{sorryAx}).
+
+\paragraph{Scope boundaries and open questions.}
+All negative results (Theorems~\ref{thm:imposs}--\ref{thm:lb}) hold strictly within the additive proportional class. Two questions remain open: (1) whether Theorem~\ref{thm:imposs} extends to arbitrary non-proportional, anonymous, continuous single-bid procurement mechanisms under unbounded costs; and (2) whether any continuous, unique-PNE proportional schedule $P(S) \ge B_0$ strictly dominates the $(\MF(k))_{k \ge 1}$ Pareto curve between worst-case budget cap $B_{\max}/B_0$ and worst-case $\PoA$.
+
+\paragraph{Acknowledgments.}
+We build directly on the problem formulation, definitions, and foundational results of Garimidi, Neuder, and Roughgarden~\cite{GNR2026} and acknowledge the related context of Li, Wang, and Cartlidge~\cite{LWC2026}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{GNR2026}
+P.~Garimidi, M.~Neuder, and T.~Roughgarden,
+\emph{Beyond Winner-Take-All Procurement Auctions},
+arXiv:2603.27779v1 (29~Mar~2026); published in Financial Cryptography and Data Security (FC~2026), LNCS~16562, pp.~269--286.
+\url{https://arxiv.org/abs/2603.27779}
+
+\bibitem{LWC2026}
+Li, Wang, and Cartlidge,
+\emph{Sybil-Proof Allocation Mechanisms for Block-Production Rights: Participation, Concentration, and MEV Capture},
+arXiv:2612.21054 (FC~2027), citing~\cite{GNR2026} (p.~4) and leaving a related question open (p.~15).
+\url{https://arxiv.org/abs/2612.21054}
+\end{thebibliography}
+
+\end{document}

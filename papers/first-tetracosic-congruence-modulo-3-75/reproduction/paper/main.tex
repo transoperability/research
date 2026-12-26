@@ -1,0 +1,204 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\title{\textbf{The First Tetracosic Congruence Modulo $3^{75}$ ($0 \le k < 120$):\\
+Frobenius Compression in $Q_3(\sigma)^{24}$, Symmetric Defects,\\
+and Six-Level Alternating Coincidence}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.1 $\cdot$ December 24, 2026}
+
+\hypersetup{
+  pdftitle={The First Tetracosic Congruence Modulo 3^(75) (0 ≤ k < 120): Frobenius Compression in Q3(σ)^(24), Symmetric Defects, and Six-Level Alternating Coincidence},
+  pdfkeywords={3-adic congruences, Frobenius compression, Catalan numbers, block shift lifting, multiple harmonic sums, twin repunit tower, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25612791}{\nolinkurl{doi:10.5281/zenodo.25612791}}\end{center}
+
+\begin{center}\small
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25542819}{\nolinkurl{doi:10.5281/zenodo.25542819}} $\cdot$
+Previous version 1.0.0: \href{https://doi.org/10.5281/zenodo.25542820}{\nolinkurl{doi:10.5281/zenodo.25542820}}
+\end{center}
+
+\begin{abstract}
+We certify the first level of the tetracosic window ($m = 24$; ``first'' denotes the initial level of this window, not a literature priority claim) for the $3$-adic expansion $y(\sigma) = (1 + \sigma/2 + 54 Q(\sigma))^{1/2}$ on $0 \le k < 120$ at precision $M_Y = 3^{75}$ (reduced modulus $M_D = 3^{72}$, active $24$th Catalan term $v_3(c_{24}) = 71$ with unit digit $2$ modulo $3$). Because $24 = 3 \cdot 8$, Frobenius yields the exact compression $Q_3(\sigma)^{24} \equiv Q_3(\sigma^3)^8 \pmod{3}$, concentrating the entire $13/49$ support on multiples of $3$ across $48 \le k \le 96$ with $36$ zero gaps. Omitting $m = 24$ produces exactly $48/120$ tricosic truncation defects on $48 \le k \le 113$, all at valuation $v_3 = 71$ with a symmetric residue split $(16, 16, 16)$ modulo $3$. Upgrading the division-free shift-lifting engine to $B = 3^{16} = 43046721$ extends the observed defect law $v_3(B_r S_1 - B_r^2 e_2) = 5r - 1$ (unit $2$) through $r = 14, 15, 16$ ($v_3 = 69, 74, 79$). Across the twin repunit tower $57 \le m \le 63$, the unit residue $u_h \bmod 3$ alternates $1, 2, 1, 2, 1, 2$ over all six consecutive levels $h = 70\text{--}75$, with exact coincidence at $2 \cdot 3^{74}$ for $m = 62$ and vanishing modulo $3^{75}$ for $m = 63$.
+\end{abstract}
+
+\section{Introduction, Definitions, and Setting}
+
+Let $M_Y = 3^{75}$, $M_D = 3^{72}$, $M_{\mathrm{prev}} = 3^{74}$, and $M_{\mathrm{chk}} = 3^{76}$. Table~\ref{tab:defs} collects the exact definitions of all series, arithmetic, engine, and tower objects used by the standalone verifier. Classical background on prime-power binomial congruences appears in Granville~\cite{granville1997}, on $p$-adic multiple harmonic sums in Rosen~\cite{rosen2013}, and on Hensel lifting in Koblitz~\cite{koblitz1984}. The quartic Hensel recurrence coefficients for $S(\sigma)$ and the twin repunit tower offsets $(12395, 71444)$ originate from the internal series and tower specifications rather than from~\cite{granville1997,rosen2013,koblitz1984}.
+
+\begin{table}[ht]
+\centering
+\caption{Self-contained definitions of all objects appearing in the theorems and verifier.}
+\label{tab:defs}
+\small
+\begin{tabular}{@{}lp{11.4cm}@{}}
+\toprule
+Symbol & Exact definition \\
+\midrule
+$S(\sigma) = \sum_{k \ge 0} S_k \sigma^k$ & Hensel root series computed by the quartic-factorization recurrence in \texttt{hensel\_S\_mod} with $c_3 = -20 + 4\sigma$, $c_2 = 4 + 16\sigma + 2\sigma^2$, $c_1 = -4\sigma^2 - 4\sigma^3$, $c_0 = \sigma^4$, initial values $P_0 = 20$, $R_0 = 4$, $\rho_0 = 2$, and $S_k = (P_k + 2\rho_k)/4 \pmod{M_Y}$. \\
+$T_k,\; q_k,\; Q(\sigma)$ & For $k \ge 2$, $T_k \equiv 3^{k-1} S_k \cdot 2^{-1} \pmod{M_Y}$ (representative in $[0, M_Y)$ with $27 \mid T_k$ verified for all $2 \le k \le 120$), $q_k = ((T_k/27) \cdot 2^{-1}) \bmod M_D$, and $Q(\sigma) = \sum_{k \ge 2} q_k \sigma^k$. \\
+$Q_r(\sigma)$ & Reduction of $Q(\sigma)$ modulo $r$; in particular $Q_3(\sigma) = \sigma^2 + 2\sigma^3 + 2\sigma^4$. \\
+$\gamma(\sigma),\; y(\sigma)$ & $\gamma(\sigma) = (1 + \sigma/2)^{1/2}$ and $y(\sigma) = (1 + \sigma/2 + 54 Q(\sigma))^{1/2} = \gamma(\sigma)(1 + 54 \gamma(\sigma)^{-2} Q(\sigma))^{1/2}$. \\
+$d_k,\; c_m$ & $d_k = ((y_k - \gamma_k) \bmod M_Y)/27$ (with $27 \mid (y_k - \gamma_k)$ verified on $0 \le k \le 120$), and $c_m = (-1)^{m-1} 3^{3m-3} C_{m-1} / 2^{m-1}$, where $C_j = \binom{2j}{j}/(j+1)$ is the $j$th Catalan number. \\
+$v_3(n),\; u_{3^t}(n)$ & $3$-adic valuation $v_3(n)$ and unit part $u_{3^t}(n) = (n / 3^{v_3(n)}) \bmod 3^t$. \\
+$F_B(x),\; P_0,\; S_1,\; e_2$ & For block size $B_r = 3^r$, $F_B(x) = \prod_{1 \le j < B,\, 3 \nmid j} (1 + x/j)$, $P_0(B) = \prod_{1 \le j < B,\, 3 \nmid j} j$, $S_1(B) = F_B'(0) = \sum j^{-1}$, and $e_2(B) = [x^2] F_B(x) = \sum_{i < j} (ij)^{-1}$. \\
+Base block $m$ & Indices $k = 3m, 3m+1, 3m+2$; for $m = 122$, $k = 366, 367, 368$. \\
+$k_1(m),\; k_2(m),\; u_h$ & Tower indices $k_1(m) = (3^{m+11}+1)/2 + 12395$ and $k_2(m) = (3^{m+12}+1)/2 + 71444$ (internal tower offsets); at level $h = m + 13$, $u_h = u_3(y_{k_1(m)}) = u_3(y_{k_2(m)})$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Expanding $(1 + 54\gamma(\sigma)^{-2} Q(\sigma))^{1/2}$ yields
+\begin{equation}
+  y(\sigma) - \gamma(\sigma) = 27 \sum_{m=1}^{\infty} c_m Q(\sigma)^m \gamma(\sigma)^{1-2m},
+  \qquad c_m = (-1)^{m-1} \frac{3^{3m-3} C_{m-1}}{2^{m-1}}.
+\end{equation}
+Because $(y_k - \gamma_k) \equiv 0 \pmod{27}$ and $T_k \equiv 0 \pmod{27}$ hold identically for every representative on $0 \le k \le 120$ (checked explicitly by the verifier), division by $27$ is exact at the representative level. At $h = 75$ ($M_D = 3^{72}$), the tetracosic layer $m = 24$ activates modulo $3$ with $v_3(c_{24}) = 71$ and $u_3(c_{24}) = 2$, while $c_{25} \equiv c_{26} \equiv c_{27} \equiv 0 \pmod{3^{72}}$.
+
+\section{Main Exact Results at $3^{75}$}
+
+The governing moduli are
+\begin{align*}
+  M_Y &= 3^{75} = 608266787713357709119683992618861307, \\
+  M_D &= 3^{72} = 22528399544939174411840147874772641, \\
+  M_{\mathrm{prev}} &= 3^{74} = 202755595904452569706561330872953769, \\
+  M_{\mathrm{chk}} &= 3^{76} = 1824800363140073127359051977856583921.
+\end{align*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_tetracosic_3p75.pdf}
+\caption{(a) Frobenius-compressed $13/49$ support of $Q_3(\sigma)^{24} \equiv Q_3(\sigma^3)^8 \pmod{3}$ on $48 \le k \le 96$, supported exclusively on multiples of $3$ (7 terms with coefficient value $1 \bmod 3$, 6 terms with coefficient value $2 \bmod 3$). (b) Symmetric residue-class split $(16, 16, 16)$ of the $48/120$ tricosic truncation defects, all at $v_3 = 71$. Note: the figure plots the certified exact values for visualization and is not independent verification evidence.}
+\label{fig:main}
+\end{figure}
+
+\begin{theorem}[First Tetracosic Congruence]
+On $0 \le k < 120$ modulo $M_Y = 3^{75}$, the exact normalized difference $d_k = ((y_k - \gamma_k) \bmod M_Y)/27$ satisfies
+\begin{equation}
+  d_k \equiv \sum_{m=1}^{24} c_m \bigl[Q(\sigma)^m \gamma(\sigma)^{1-2m}\bigr]_k \pmod{3^{72}}
+\end{equation}
+with zero mismatches ($0/120$). The boundary Catalan coefficients are
+\begin{align*}
+  c_{22} &\equiv  2465384982970023963984335646103758 \pmod{3^{72}} \quad (v_3 = 64,\; u_3 = 1,\; u_9 = 7,\; u_{27} = 16), \\
+  c_{23} &\equiv   927094631478978370857619254105870 \pmod{3^{72}} \quad (v_3 = 67,\; u_3 = 1,\; u_9 = 1,\; u_{27} = 10), \\
+  c_{24} &\equiv 15018933029959449607893431916515094 \pmod{3^{72}} \quad (v_3 = 71,\; u_3 = 2,\; u_9 = 2,\; u_{27} = 2),
+\end{align*}
+and $c_{25} \equiv c_{26} \equiv c_{27} \equiv 0 \pmod{3^{72}}$.
+\end{theorem}
+
+Omitting $m = 24$ (tricosic truncation) yields $48/120$ mismatches on $48 \le k \le 113$, all at valuation $v_3 = 71$, split symmetrically as $(16, 16, 16)$ across residue classes modulo $3$.
+
+For $Q_3(\sigma) = \sigma^2 + 2\sigma^3 + 2\sigma^4$, the Frobenius endomorphism modulo $3$ gives
+\[
+  Q_3(\sigma)^{24} \equiv \bigl(Q_3(\sigma)^3\bigr)^8 \equiv Q_3(\sigma^3)^8 = (\sigma^6 + 2\sigma^9 + 2\sigma^{12})^8 \pmod{3}.
+\]
+Consequently, $Q_3(\sigma)^{24} \bmod 3$ has exactly $13/49$ nonzero terms on $48 \le k \le 96$, supported exclusively on multiples of $3$ (split $(13, 0, 0)$): seven terms of coefficient value $1$ ($k = 48, 51, 66, 72, 78, 81, 96$) and six of coefficient value $2$ ($k = 54, 60, 63, 84, 90, 93$). Among the $36$ zero gaps, $32$ lie in $k \equiv 1, 2 \pmod{3}$ and four are multiples of $3$ ($k = 57, 69, 75, 87$). Table~\ref{tab:boundary} records the boundary coefficients $T_k \bmod 3^{75}$ and $q_k \bmod 3^{72}$ for $65 \le k \le 76$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact boundary coefficients $T_k \bmod 3^{75}$ and $q_k \bmod 3^{72}$ for $65 \le k \le 76$. Note that $T_{75} = 3^{74}$ matches $q_{75} = 15018933029959449607893431916515094 = c_{24} \bmod 3^{72}$, and $T_{76} = q_{76} = 0$ follows automatically from the $3^{k-1}$ factor in $T_k$.}
+\label{tab:boundary}
+\small
+\begin{tabular}{rrr}
+\toprule
+$k$ & $T_k \bmod 3^{75}$ & $q_k \bmod 3^{72}$ \\
+\midrule
+65 & 498062705501069520924590326098387612 &  9223383435204991128233154187007178 \\
+66 & 183029082356872085482201987855034424 &  3389427451053186768188925701019156 \\
+67 & 450660700361931386073888719420863407 & 19609768297690538799880976148883791 \\
+68 & 174850047496935320743746991324367082 &  3237963842535839273032351691191983 \\
+69 & 198027413283909780015187472677013832 &  3667174320072403333614582827352108 \\
+70 &  63413272793162120566661156980841508 &  1174319866540039269752984388534102 \\
+71 & 337925993174087616177602218121589615 & 17522088534952691209209003902600943 \\
+72 &  75094665149797248039467159582575470 &  1390641947218467556286428881158805 \\
+73 & 473096390443722662648643105370225461 & 20025244039945932810524575888686792 \\
+74 & 270340794539270092942081774497271692 &  5006311009986483202631143972171698 \\
+75 & 202755595904452569706561330872953769 & 15018933029959449607893431916515094 \\
+76 &                                    0 &                                   0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Block Engine $B = 3^{16}$, Base Block, and Twin Repunit Tower}
+
+Across $r = 14, 15, 16$, the shift-lifting block engine $B_r = 3^r$ satisfies the five-step defect law $v_3(B_r S_1 - B_r^2 e_2) = 5r - 1$ with leading base-$3$ digit $2$, yielding valuations $69$, $74$, and $79$, respectively (all checked directly in the verifier). At $B = B_{16} = 3^{16} = 43046721$:
+\begin{align*}
+  P_0(B) &\equiv  28023646469216952141186353754882560 \pmod{3^{75}}, \\
+  BS_1 \equiv B^2 e_2 &\equiv 307779562569706841850755891291837199 \pmod{3^{75}}, \\
+  BS_1 - B^2 e_2 &\equiv 98539219609563948877388806804255531734 \pmod{3^{80}},
+\end{align*}
+with exact valuation $v_3(BS_1 - B^2 e_2) = 79$ and leading digit $2$.
+
+For base block $m = 122$ ($k = 366, 367, 368$), the lift digits above $3^{74}$ are $(2, 0, 1)$:
+\begin{align*}
+  y_{366} &\equiv 480166282085168775920534026078248828 \pmod{3^{75}}, \\
+  y_{367} &\equiv 149736706635760633365078683832177051 \pmod{3^{75}}, \\
+  y_{368} &\equiv 395102329996407211650530847343465395 \pmod{3^{75}}.
+\end{align*}
+
+With $k_1(m) = (3^{m+11}+1)/2 + 12395$ and $k_2(m) = (3^{m+12}+1)/2 + 71444$ (internal tower specification), Table~\ref{tab:tower} records all seven rows $57 \le m \le 63$ ($h = m + 13 = 70\text{--}76$). The unit residue $u_h = u_3(y_{k_1(m)}) = u_3(y_{k_2(m)})$ alternates $1, 2, 1, 2, 1, 2$ across all six consecutive levels $h = 70\text{--}75$; at $m = 62$ ($h = 75$), $y_{k_1}$ and $y_{k_2}$ coincide exactly at $2 \cdot 3^{74}$, and at $m = 63$ ($h = 76$), both vanish modulo $3^{75}$.
+
+\begin{table}[ht]
+\centering
+\caption{Twin repunit tower values modulo $3^{75}$ for $57 \le m \le 63$ ($h = m + 13$). Every level $h = 70\text{--}75$ is certified directly in the verifier.}
+\label{tab:tower}
+\scriptsize
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & $h$ & $y_{k_1(m)} \bmod 3^{75}$ & $y_{k_2(m)} \bmod 3^{75}$ & $(v_3, u_9;\; u_h)$ \\
+\midrule
+57 & 70 & 471427620107060501581099390712834895 & 371301399907330837528476511269400935 & $(69,7)/(69,4);\; 1$ \\
+58 & 71 & 410517502818891622615753805718079236 & 102629375704722905653938451429519809 & $(70,2)/(70,5);\; 2$ \\
+59 & 72 & 593247854683398259511790560702346213 & 300378660599188992157868638330301880 & $(71,7)/(71,4);\; 1$ \\
+60 & 73 &  45056799089878348823680295749545282 & 315397593629148441765762070246816974 & $(72,2)/(72,5);\; 2$ \\
+61 & 74 & 473096390443722662648643105370225461 & 270340794539270092942081774497271692 & $(73,7)/(73,4);\; 1$ \\
+62 & 75 & 405511191808905139413122661745907538 & 405511191808905139413122661745907538 & $(74,2)/(74,2);\; 2$ \\
+63 & 76 &                                    0 &                                    0 & $(\infty,0)/(\infty,0);\; -$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification Summary}
+
+The standalone verifier\\
+\texttt{\footnotesize verification/verify\_mod608266787713357709119683992618861307\_tetracosic.py}\\
+uses only the Python standard library (\texttt{fractions}, \texttt{math}, \texttt{sys}), performs zero floating-point operations or file writes, and executes all $95$ exact checks deterministically in both standard (\texttt{-I -B}) and optimized (\texttt{-I -B -O}) modes (\texttt{passed=95 failed=0}, zero-byte diff, stdout SHA-256\\
+\texttt{\small a1f3a9ace8098707ddcdc256664ef70fd6a9ba4979e1f88e70bc2748e3ed2300}). Built-in synthetic mutations (\texttt{--mutate 1}, \texttt{2}, \texttt{3}) each exit with code $1$ (\texttt{passed=94 failed=1}), and unrecognized CLI arguments exit with code $2$.
+
+\section*{Open Questions}
+\begin{description}
+  \item[Settled.] On $0 \le k < 120$ modulo $M_Y = 3^{75}$ ($M_D = 3^{72}$), $d_k$ matches the $m \le 24$ partial sum with $0/120$ defects; truncating at $m \le 23$ yields $48/120$ defects at $v_3 = 71$ split $(16,16,16)$; $Q_3(\sigma)^{24} \bmod 3$ has $13/49$ nonzero terms strictly on multiples of $3$; the block defect law $v_3(B_r S_1 - B_r^2 e_2) = 5r - 1$ (unit $2$) holds at $r = 14, 15, 16$; and the twin repunit tower alternates $u_h = 1, 2, 1, 2, 1, 2$ across $h = 70\text{--}75$ with exact coincidence $2 \cdot 3^{74}$ at $m = 62$ and vanishing modulo $3^{75}$ at $m = 63$.
+  \item[Open.] (1) At $h = 76$ ($M_D = 3^{73}$, advancing to $Q_9(\sigma)^{24} \bmod 9$), how many of the $36$ zero gaps in $Q_3(\sigma)^{24}$ fill immediately? (2) Does the alternating coincidence continue with $u_{76} = 1$ at $m = 63$ modulo $3^{76}$? (3) For which $r > 16$ does the defect law $v_3(B_r S_1 - B_r^2 e_2) = 5r - 1$ with leading digit $2$ first fail, and what replaces the unit $2$?
+  \item[Decisive step.] Lifting $B_{16}$ and the Hensel series $S(\sigma)$ modulo $3^{76}$ (and computing $B_r$ defects for $r \ge 17$) determines both the $Q_9(\sigma)^{24}$ gap-fill count and $y_{k_1(63)}, y_{k_2(63)} \bmod 3^{76}$ directly.
+  \item[Start here.] Re-run the standalone verifier with \texttt{MOD\_Y} replaced by $3^{76}$ (and \texttt{MOD\_D} by $3^{73}$), keeping the $13/49$ support list and $36$ zero gaps of $Q_3(\sigma)^{24}$ as the baseline input.
+\end{description}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{granville1997}
+A.~Granville, Arithmetic properties of binomial coefficients. I. Binomial coefficients modulo prime powers, in \emph{Organic Mathematics} (Burnaby, BC, 1995), CMS Conf. Proc.~\textbf{20}, Amer. Math. Soc., Providence, RI, 1997, 253--276.
+
+\bibitem{rosen2013}
+J.~Rosen, Multiple harmonic sums and Wolstenholme's theorem, \emph{International Journal of Number Theory} \textbf{9}(8) (2013), 2033--2052. \href{https://doi.org/10.1142/S1793042113500735}{https://doi.org/10.1142/S1793042113500735}
+
+\bibitem{koblitz1984}
+N.~Koblitz, \emph{$p$-adic Numbers, $p$-adic Analysis, and Zeta-Functions}, 2nd ed., Graduate Texts in Mathematics~\textbf{58}, Springer, New York, 1984.
+\end{thebibliography}
+
+\end{document}

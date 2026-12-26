@@ -1,0 +1,257 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\hypersetup{
+  pdftitle={Sideband Identities, Delay Correction, and Gain Limits for a Main Cavity Under Digital I/Q PI Feedback},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={double-rf storage ring, PI feedback, Robinson sidebands, loop delay, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\title{\textbf{Sideband Identities, Delay Correction, and Gain Limits\\for a Main Cavity Under Digital I/Q PI Feedback}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.0 $\cdot$ December 24, 2026}
+
+\usepackage{adjustbox}
+\begin{document}
+\emergencystretch=3em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25586689}{\nolinkurl{doi:10.5281/zenodo.25586689}}\end{center}
+
+
+\begin{abstract}
+In double-rf storage rings with digital I/Q proportional--integral (PI) feedback on the main cavity (MC), Liang et al.\ (\emph{arXiv:2612.34019}, Eqs.~(7), (10), (12), (13)) report that raising the proportional gain $K_p$ at fixed integral gain $K_i = 0.07$ first destabilizes and then restabilizes the mode-zero beam motion, explaining the trend qualitatively from numerical sideband plots. Starting from their exact discrete closed-loop impedance, we derive a reduced baseband model (narrow-band Lorentzian, $1/(1-e^{ixT_s})\approx i/(xT_s)$, unit averaging filter, zero loop delay, and $G = 1 + K_p + K_i/2$) that yields four explicit identities for the MC-only resistive sideband difference $\operatorname{Re}Z(+\omega_s)-\operatorname{Re}Z(-\omega_s)$ at the single-rf reference synchrotron frequency $\omega_{s,\mathrm{ref}}$: (i) a factored Robinson asymmetry vanishing at $K_{i,\mathrm{crit}} = \omega_s^2 T_s/\sigma$ independently of $K_p$ and $R_L$ in the \emph{delay-free limit}, together with the explicit first-order delay correction $K_{i,\mathrm{crit}}(K_p)\approx K_{i,\mathrm{crit}}(0)(1-K_p\omega_{1/2}\tau_{\mathrm{eff}})$ ($\tau_{\mathrm{eff}}\in[2.0,2.4]\,\mu\mathrm{s}$, matching the full Eq.~(13) to $0.03\%$ and removing the sign change above $K_p\approx 29\text{--}35$); (ii) the resonant integral gain $K_{i,\mathrm{res}}=\omega_s(\omega_s+dr)T_s/\sigma$ (giving $1.472\times 10^{-2}$ for HALF superconducting cavities, near the Fig.~6 setting $(2,0.015)$) and an exact quartic derivative numerator predicting the asymmetry peak at $K_p\in(8,9)$ when $K_i=0.07$; (iii) exact rational ratios from Table~I contrasting the classical zero-phase-margin delay estimate $Q_L/(2f_{\mathrm{rf}}\tau)$ against the $\pi/4$ phase-margin estimate $Q_L/(4f_{\mathrm{rf}}\tau)$ ($1.68$ NC, $27.5$ SC); and (iv) a pure-proportional residual-phase flip at $s_{\mathrm{crit}}=-110/357$ (reduced) versus $-0.24$ to $-0.25$ (full model), both inside the Pythagorean bracket $(-5/13,-20/101)$. All polynomial identities and rational brackets are formally checked over $\mathbb{Z}$ in Lean~4 and replayed by three standalone pure-Python scripts. Growth rates, harmonic-cavity contributions, double-well equilibria, and full stability boundaries lie outside this MC-only sideband analysis.
+\end{abstract}
+
+\section{Introduction and Model Setup}
+
+Robinson's classical criterion~\cite{robinson1964} relates dipole mode-zero stability in a storage ring to the resistive impedance difference $\Delta R := \operatorname{Re}Z(+\omega_s)-\operatorname{Re}Z(-\omega_s)$ across the synchrotron sidebands. In double-rf systems employing harmonic cavities (HCs) for bunch lengthening, feedback on the main cavity (MC) reshapes this sideband balance in ways analyzed systematically by He et al.~\cite{he2023,he2024}, with practical loop-parameter guidelines given by Shen et al.~\cite{shen2025} and digital feedback modeling in Liang et al.~\cite{liang2026ipac}.
+
+In a six-author study, Liang, He, Luo, Li, Bai, and Feng~\cite{liang2026} (hereafter L26; equation and page numbers refer to \emph{arXiv:2612.34019v1}, with v2 of December 22, 2026 preserving equation numbering) derive the closed-loop MC impedance under digital I/Q PI feedback using open-loop impedance Eq.~(7) (p.~4), discrete PI controller Eq.~(10) (p.~4), effective feedback response Eq.~(12) (p.~5), and closed-loop impedance Eq.~(13) (p.~5). They evaluate the Hefei Advanced Light Facility (HALF) using three numerical methods: rigid-bunch dispersion, a phase-space-partitioned Lebedev solver, and STABLE tracking. For the superconducting (SC) MC, the largest growth occurs near $K_p \lesssim 2$ and $K_i \sim 10^{-2}$ (p.~6), while the non-monotonic $K_p$ behavior at $K_i = 0.07$ (Fig.~6, p.~7) is explained qualitatively from sideband plots. In \S{}III.C.4 (p.~14), the authors leave a $2\times 2$ matrix-impedance implementation for separate amplitude and phase loops as future work.
+
+\paragraph{Conventions and reduced baseband model.}
+Under the time convention $e^{-i\omega t}$, let $x = \omega - \omega_{\mathrm{rf}}$ be the angular frequency offset from the rf frequency, let
+\begin{equation}\label{eq:detuning}
+dr \;:=\; \omega_{\mathrm{rf}} - \omega_r \;=\; -2\pi\,\Delta f_{r,\mathrm{mc}}
+\end{equation}
+be the detuning ($dr > 0$ for the negative detunings $\Delta f_{r,\mathrm{mc}} = -7\,\mathrm{kHz}$ SC and $-76.9\,\mathrm{kHz}$ NC listed in Table~I of L26, p.~6---these are \emph{detunings}, not cavity bandwidths), and let $\sigma = \omega_{1/2} = \omega_r/(2Q_L)$ be the cavity half-bandwidth. Starting from Eqs.~(7), (10), (12), and (13) of L26, we make five reductions: (1) narrow-band Lorentzian approximation, (2) $1/(1-e^{ixT_s}) \approx i/(xT_s)$, (3) unit averaging filter $H_{\mathrm{avg}}\approx 1$, (4) zero loop delay ($\tau=0$), and (5) residual loop phase factor $e^{-i\varphi}=c-is$ ($c^2+s^2=1$). Throughout this paper we adopt the \emph{single} effective gain definition matching the discrete PI controller Eq.~(10) and all verification scripts:
+\begin{equation}\label{eq:reduced}
+\frac{R_L}{Z_{\mathrm{cl}}(x)} \;=\; G - i D(x), \qquad
+D(x) \;:=\; \frac{x + dr}{\sigma} - \frac{K_i}{x T_s}, \qquad
+G \;:=\; 1 + K_p + \frac{K_i}{2},
+\end{equation}
+for $\varphi = 0$ (where $K_i = 0$ gives $G = 1+K_p$). All sideband evaluations use the single-rf reference synchrotron frequency $\omega_s = \omega_{s,\mathrm{ref}}$ ($f_s = 1554.6\,\mathrm{Hz}$ for HALF, from $\cos^2\varphi_s = 1 - (U_0/V_{\mathrm{rf}})^2 = 3239/3600$ in Table~I).
+
+\paragraph{Scope.}
+Every theorem below concerns the \emph{MC-only resistive sideband difference} $\Delta R(\omega_s) = \operatorname{Re}Z_{\mathrm{cl}}(+\omega_s)-\operatorname{Re}Z_{\mathrm{cl}}(-\omega_s)$ at $\omega_{s,\mathrm{ref}}$. Growth rates, harmonic-cavity impedance, double-well equilibria, and full beam-stability boundaries lie outside the scope of these identities.
+
+\section{Resistive Sideband Difference and Delay Correction}\label{sec:thm1}
+
+\begin{theorem}[Reduced sideband difference and delay-free $K_{i,\mathrm{crit}}$]\label{thm:sideband}
+Let $D_+ := D(+\omega_s)$ and $D_- := D(-\omega_s)$ in~\eqref{eq:reduced} with $\varphi = 0$ and $\omega_s, \sigma, T_s > 0$. Then:
+\begin{enumerate}
+\item[(a)] The resistive sideband difference factors identically as
+\begin{equation}\label{eq:deltaR}
+\Delta R(\omega_s) \;=\; \frac{4 R_L G\, dr\,\bigl(K_i\sigma - \omega_s^2 T_s\bigr)}{\sigma^2\,\omega_s T_s\,(G^2 + D_+^2)(G^2 + D_-^2)}.
+\end{equation}
+\item[(b)] \emph{(Delay-free limit.)} At zero loop delay ($\tau=0$), $\Delta R(\omega_s) = 0$ if and only if
+\begin{equation}\label{eq:kicrit}
+K_{i,\mathrm{crit}}^{(0)} \;=\; \frac{\omega_s^2 T_s}{\sigma},
+\end{equation}
+independent of both $R_L$ and $K_p$ (for all $G > 0$, $dr > 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\operatorname{Re}Z_{\mathrm{cl}}(x) = R_L G/(G^2 + D(x)^2)$, clearing the common denominator $\sigma\omega_s T_s$ gives $D_+ = (\omega_s dr T_s + \Omega)/(\sigma\omega_s T_s)$ and $D_- = (\omega_s dr T_s - \Omega)/(\sigma\omega_s T_s)$ with $\Omega := \omega_s^2 T_s - K_i\sigma$. The numerator of $\operatorname{Re}Z_{\mathrm{cl}}(+\omega_s)-\operatorname{Re}Z_{\mathrm{cl}}(-\omega_s)$ is $R_L G (D_-^2 - D_+^2)$. Because $(A-B)^2 - (A+B)^2 = -4AB$, we obtain $-4(\omega_s dr T_s)\Omega = 4 dr\,\omega_s T_s (K_i\sigma - \omega_s^2 T_s)$, which yields~\eqref{eq:deltaR} and part~(b). The cleared-denominator identity over $\mathbb{Z}$ is proved formally as \texttt{thm1a\_\allowbreak sideband\_\allowbreak difference\_\allowbreak identity} and \texttt{thm1b\_\allowbreak reduced\_\allowbreak critical\_\allowbreak gain\_\allowbreak zero} in \texttt{PiFeedbackSidebands.lean}.
+\end{proof}
+
+\paragraph{HALF superconducting value and loop-delay correction.}
+For HALF SC parameters (Table~I of L26: $f_{\mathrm{rf}}=499.8\,\mathrm{MHz}$, $Q_L=1.1\times 10^5$, $\Delta f_{r,\mathrm{mc}}=-7\,\mathrm{kHz}$, and $\omega_{1/2}T_s = 5.712\times 10^{-3}$ matching \S{}III.C.2, p.~13), Eq.~\eqref{eq:kicrit} gives
+\begin{equation*}
+K_{i,\mathrm{crit}}^{(0)}(\mathrm{SC}) \;=\; 2.675\times 10^{-3} \;=\; 0.468\,\omega_{1/2}T_s,
+\end{equation*}
+just below the fixed-normalized-gain reference line $2.856\times 10^{-3}$ noted on p.~13 of L26 as crossing the unstable region at small $K_p$.
+
+Crucially, the $K_p$ invariance of Theorem~\ref{thm:sideband}(b) holds \emph{only in the delay-free limit} and is \emph{not} a property of the beam stability boundary (which depends strongly on $K_p$ in Figs.~5, 7, and~8 of L26). When the loop delay of approximately $2\,\mu\mathrm{s}$ (L26 text, p.~5; v2 p.~6) is restored in the full Eq.~(13), independent numerical checks using either $1000$ or $800+199$ rf buckets give
+\begin{equation}\label{eq:delaycorr}
+K_{i,\mathrm{crit}}(K_p) \;\approx\; K_{i,\mathrm{crit}}^{(0)}\,\bigl(1 - K_p\,\omega_{1/2}\,\tau_{\mathrm{eff}}\bigr), \qquad \tau_{\mathrm{eff}} \in [2.0,\,2.4]\,\mu\mathrm{s},
+\end{equation}
+matching the full Eq.~(13) to $0.03\%$ (Table~\ref{tab:delay} and Fig.~\ref{fig:sidebands}(a)). At $K_p = 10$, $K_{i,\mathrm{crit}}$ drops by $29\text{--}34\%$, and for $K_p \gtrsim 29\text{--}35$ the sideband difference never changes sign at all---whereas the scans described in the text of L26 (Fig.~9) extend to $K_p = 42$. The shunt impedance $R_L$ still cancels identically in both models.
+
+\begin{table}[t]
+\centering
+\caption{Comparison between the delay-free reduced model~\eqref{eq:kicrit}, the linear delay correction~\eqref{eq:delaycorr}, and the full Eq.~(13) for HALF SC parameters ($f_s = 1554.6\,\mathrm{Hz}$, $\omega_{1/2}T_s = 5.712\times 10^{-3}$). Delay cases correspond to $800$ buckets ($\tau_{\mathrm{eff}} = 1.999\,\mu\mathrm{s}$, cutoff $K_p\approx 35.0$) and $1000$ buckets ($\tau_{\mathrm{eff}} = 2.399\,\mu\mathrm{s}$, cutoff $K_p\approx 29.2$).}
+\label{tab:delay}
+\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+\toprule
+Delay case & $K_{i,\mathrm{crit}}(K_p=0)$ & $K_{i,\mathrm{crit}}(K_p=2)$ & $K_{i,\mathrm{crit}}(K_p=10)$ & $K_p=42$ \\
+\midrule
+Delay-free ($\tau=0$) & $2.675\times 10^{-3}$ & $2.675\times 10^{-3}$ & $2.675\times 10^{-3}$ & $2.675\times 10^{-3}$ \\
+$800$ buckets (full Eq.~13) & $2.67529\times 10^{-3}$ & $2.52264\times 10^{-3}$ & $1.91204\times 10^{-3}$ & no sign change \\
+$800$ buckets (Eq.~\ref{eq:delaycorr}) & $2.67529\times 10^{-3}$ & $2.52224\times 10^{-3}$ & $1.91170\times 10^{-3}$ & --- \\
+$1000$ buckets (full Eq.~13) & $2.67549\times 10^{-3}$ & $2.49227\times 10^{-3}$ & $1.75940\times 10^{-3}$ & no sign change \\
+$1000$ buckets (Eq.~\ref{eq:delaycorr}) & $2.67549\times 10^{-3}$ & $2.49168\times 10^{-3}$ & $1.75891\times 10^{-3}$ & --- \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_pi_sidebands.png}
+\caption{(a) Reduced-model delay-free threshold $K_{i,\mathrm{crit}}^{(0)} = 2.675\times 10^{-3}$ (dashed) versus the delay-corrected band~\eqref{eq:delaycorr} for $\tau_{\mathrm{eff}}\in[2.0,2.4]\,\mu\mathrm{s}$ across $K_p\in[0,42]$ on HALF SC parameters, showing the cutoff region $K_p\approx 29\text{--}35$ and the fixed-gain line $2.856\times 10^{-3}$ from L26 (p.~13). (b) Normalized reduced-model asymmetry amplitude $|F(G)| = G/((G^2+a^2)(G^2+b^2))$ at $K_i = 0.07$ ($|D_+|=14.14$, $|D_-|=20.31$, $G=1+K_p+K_i/2$), illustrating the non-monotonic peak at $K_p\approx 8.6$.}
+\label{fig:sidebands}
+\end{figure}
+
+\section{Resonant Integral Gain and Non-Monotonic \texorpdfstring{$K_p$}{Kp} Behavior}\label{sec:thm2}
+
+\begin{theorem}[Resonant gain and quartic destabilization polynomial]\label{thm:quartic}
+In the reduced model~\eqref{eq:reduced} with $\varphi = 0$:
+\begin{enumerate}
+\item[(a)] The upper-sideband detuning $D(+\omega_s)$ vanishes identically when
+\begin{equation}\label{eq:kires}
+K_{i,\mathrm{res}} \;=\; \frac{\omega_s(\omega_s + dr)T_s}{\sigma}.
+\end{equation}
+\item[(b)] Writing $a = |D_+|$ and $b = |D_-|$, the gain-dependent factor $F(G) := G/\bigl((G^2+a^2)(G^2+b^2)\bigr)$ has exact derivative numerator
+\begin{equation}\label{eq:quartic}
+P_{\mathrm{destab}}(G,a,b) \;:=\; a^2 b^2 - (a^2 + b^2)G^2 - 3G^4.
+\end{equation}
+Hence $|F(G)|$ increases with $G$ while $P_{\mathrm{destab}} > 0$ and decreases once $P_{\mathrm{destab}} < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Setting $D(+\omega_s) = (\omega_s + dr)/\sigma - K_i/(\omega_s T_s) = 0$ immediately yields~\eqref{eq:kires}. Differentiating $F(G)$ by the quotient rule gives numerator $(G^2+a^2)(G^2+b^2) - G\bigl[2G(G^2+b^2) + 2G(G^2+a^2)\bigr] = a^2 b^2 - (a^2+b^2)G^2 - 3G^4$. Both identities are checked over $\mathbb{Z}$ as \texttt{thm2a\_\allowbreak{}resonant\_\allowbreak{}gain\_\allowbreak{}zeroes\_\allowbreak{}sideband} and \texttt{thm2b\_\allowbreak{}quartic\_\allowbreak{}destab\_\allowbreak{}derivative\_\allowbreak{}identity} in \texttt{PiFeedbackSidebands.lean}.
+\end{proof}
+
+For HALF SC parameters, Eq.~\eqref{eq:kires} evaluates to $K_{i,\mathrm{res}} = 1.472\times 10^{-2}$, right near the Fig.~6 reversal setting $(K_p, K_i) = (2, 0.015)$ in L26 (p.~7). Note that L26 places the largest mode-zero growth rate at $K_i \sim 10^{-2}$ (p.~6), not at a peak at $0.015$. At $K_i = 0.07$ (Fig.~6, \S{}III.A.1), the reduced model gives $|D_+| = 14.14$ and $|D_-| = 20.31$. At small $K_p$ the polynomial $P_{\mathrm{destab}}$ is positive (witness: $P_{\mathrm{destab}}(1,14,20) = 77801 > 0$), while at large $K_p$ it turns negative (witness: $P_{\mathrm{destab}}(10,1,60) = -386500 < 0$), placing the unique positive root at $K_p \in (8,9)$ (specifically $K_p\approx 8.6$ with $G = 1 + K_p + K_i/2$; Fig.~\ref{fig:sidebands}(b)). This accounts quantitatively within the reduced model for the destabilize-then-restabilize trend discussed qualitatively on p.~7 of L26.
+
+\section{Exact Table~I Ratios and Phase-Margin Gain Estimates}\label{sec:thm3}
+
+\begin{theorem}[HALF Table~I ratios and delay-limited gain estimates]\label{thm:table1}
+From the HALF parameters in Table~I of L26 ($f_{\mathrm{rf}}=499.8\,\mathrm{MHz}$, $U_0 = 380\,\mathrm{kV}$, $V_{\mathrm{rf}} = 1.2\,\mathrm{MV}$, $Q_{L,\mathrm{SC}}=1.1\times 10^5$, $\Delta f_{r,\mathrm{mc,SC}}=-7\,\mathrm{kHz}$, $Q_{L,\mathrm{NC}}=6700$, $\Delta f_{r,\mathrm{mc,NC}}=-76.9\,\mathrm{kHz}$) and the approximate loop delay $\tau = 2\,\mu\mathrm{s}$ from the text (p.~5, not a Table~I entry):
+\begin{enumerate}
+\item[(a)] $\cos^2\varphi_s = 3239/3600$, with $(5691/6000)^2 < 3239/3600 < (5692/6000)^2$.
+\item[(b)] The dimensionless detunings are $dr/\sigma = 1100/357$ (SC) and $dr/\sigma = 51523/24990$ (NC), with exact scaling ratio $Q_{L,\mathrm{SC}}/Q_{L,\mathrm{NC}} = 1100/67$ and shunt-impedance ratio $R_{L,\mathrm{SC}}/R_{L,\mathrm{NC}} = 825/536$ (using $R_L = (R/Q)Q_L N_{\mathrm{cav}}$).
+\item[(c)] The classical zero-phase-margin delay estimate $K_p^{\max,0} := Q_L/(2f_{\mathrm{rf}}\tau)$ evaluates to
+\begin{equation*}
+K_p^{\max,0}(\mathrm{NC}) = \frac{8375}{2499} \approx 3.351 < 4, \qquad
+K_p^{\max,0}(\mathrm{SC}) = \frac{137500}{2499} \approx 55.02 > 42.
+\end{equation*}
+Under the $\pi/4$ phase-margin criterion of Damerau~\cite{damerau2026} (Eq.~(9), p.~5; ref.~[49] in L26), the estimate halves to $K_p^{\max,\pi/4} = Q_L/(4f_{\mathrm{rf}}\tau)$:
+\begin{equation*}
+K_p^{\max,\pi/4}(\mathrm{NC}) = \frac{8375}{4998} \approx 1.676, \qquad
+K_p^{\max,\pi/4}(\mathrm{SC}) = \frac{68750}{2499} \approx 27.51.
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each identity is an exact cleared-denominator integer equality verified without axioms via \texttt{decide} in \texttt{thm3\_\allowbreak{}half\_\allowbreak{}table1\_\allowbreak{}sc\_\allowbreak{}nc\_\allowbreak{}and\_\allowbreak{}delay\_\allowbreak{}estimates} of \texttt{PiFeedbackSidebands.lean}. Note that the factor in $K_p^{\max}$ depends on the $R/Q$ convention and loop delay.
+\end{proof}
+
+The zero-phase-margin expression $Q_L/(2f_{\mathrm{rf}}\tau)$ is a classical upper bound, not the numerical Nyquist limit of L26. By contrast, Damerau's $\pi/4$ phase-margin value $1.68$ for NC lies directly inside the numerical Nyquist range $1.6\text{--}2.4$ reported in \S{}III.B (p.~9) of L26, while the SC cavity remains Nyquist-stable up to the scan limit $K_p = 42$ (p.~9).
+
+\section{Residual Loop-Phase Offset at \texorpdfstring{$K_i = 0$}{Ki = 0}}\label{sec:thm4}
+
+\begin{theorem}[Pure-proportional phase-flip identity]\label{thm:phase}
+At $K_i = 0$ with residual loop phase $e^{-i\varphi} = c - is$ ($c^2+s^2=1$) and effective resistive term $G' = 1 + c K_p$, the reduced-model sideband difference is
+\begin{equation}\label{eq:phase}
+\Delta R(\omega_s)\big|_{K_i=0} \;=\; -\frac{4 R_L G'\,\omega_s\,(dr + s K_p\sigma)}{\sigma^2\,(G'^2 + D_+^2)(G'^2 + D_-^2)},
+\end{equation}
+which vanishes in the reduced model at $s_{\mathrm{crit}} = -dr/(K_p\sigma)$. For HALF SC at $K_p = 10$,
+\begin{equation*}
+s_{\mathrm{crit}}^{\mathrm{red}}(K_p=10) \;=\; -\frac{110}{357} \;\approx\; -0.3081 \quad (\varphi \approx -17.9^\circ),
+\end{equation*}
+strictly enclosed by the exact Pythagorean unit-circle bracket
+\begin{equation}\label{eq:pyth}
+-\frac{5}{13} \;<\; -\frac{110}{357} \;<\; -\frac{20}{101},
+\qquad 12^2 + (-5)^2 = 13^2, \quad 99^2 + (-20)^2 = 101^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+With $K_i=0$, $R_L/Z_{\mathrm{cl}}(x) = G' - i\bigl((x+dr)/\sigma + s K_p\bigr)$. Clearing $\sigma$ gives $(-(dr-\omega_s)-sK_p\sigma)^2 - (-(dr+\omega_s)-sK_p\sigma)^2 = -4\omega_s(dr+sK_p\sigma)$, establishing~\eqref{eq:phase}. Substituting $dr/\sigma = 1100/357$ and $K_p = 10$ gives $s_{\mathrm{crit}}^{\mathrm{red}} = -110/357$, and cross-multiplication verifies~\eqref{eq:pyth}. Both parts are formalized as \texttt{thm4a\_\allowbreak{}residual\_\allowbreak{}phase\_\allowbreak{}offset\_\allowbreak{}identity} and \texttt{thm4b\_\allowbreak{}pythagorean\_\allowbreak{}phase\_\allowbreak{}flip\_\allowbreak{}bracket} in \texttt{PiFeedbackSidebands.lean}.
+\end{proof}
+
+When the averaging, hold, and delay of Eq.~(12) are restored (\S{}III.A.4 of L26), the full-model sign-flip point shifts from $-0.3081$ to $s_{\mathrm{crit}}^{\mathrm{full}}(K_p=10) = -0.2549$ ($800$ buckets) and $-0.2421$ ($1000$ buckets)---roughly $-0.24$ to $-0.25$. Both values stay strictly inside the same Pythagorean bracket $(-5/13, -20/101)$.
+
+\section{Reproducibility and Verification}
+
+The accompanying archive contains four verification artifacts, all tested cleanly under Python~3 (`-I -B` and `-I -B -O` producing byte-identical stdout):
+\begin{itemize}
+\item \texttt{PiFeedbackSidebands.lean} --- core-only Lean~4.35 formalization over $\mathbb{Z}$ (zero \texttt{sorry}, zero Mathlib). As recorded in the source notes, the two \texttt{decide} theorems (\texttt{thm3}, \texttt{thm4b}) use no axioms, and the five \texttt{grind} theorems use only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\item \texttt{pi\_\allowbreak{}feedback\_\allowbreak{}sideband\_\allowbreak{}checks.py} --- exact rational checker passing 16/16 gates (dual-mode identical). Note: this script has \emph{no} \texttt{--negative} flag; gate \texttt{G14} serves as its built-in negative control (and \texttt{--mutate 1..4} exit with code $1$).
+\item \texttt{pi\_\allowbreak{}feedback\_\allowbreak{}sideband\_\allowbreak{}replay.py} --- independent blind replay passing 8/8 checks (dual-mode identical, canonical digest \texttt{0e92d40c\allowbreak 03e40a70\allowbreak 23b55855\allowbreak 050b4c18\allowbreak ff3e628e\allowbreak 469a931a\allowbreak cdcb13b1\allowbreak c463a3b4}). Running with \texttt{--negative} is the real negative-control test: it reports \texttt{7/8 FAIL} and exits with code $1$.
+\item \texttt{check\_\allowbreak{}independent\_\allowbreak{}pi\_\allowbreak{}feedback\_\allowbreak{}sidebands.py} --- stdlib-only checker combining exact \texttt{Fraction} checks (Parts~A and~B) with floating-point checks against the full Eq.~(13) (Part~C), passing all checks identically in both modes.
+\end{itemize}
+
+\section*{Open Questions}
+
+\textbf{Settled.} Within the reduced baseband model~\eqref{eq:reduced} of L26 (Eqs.~(7), (10), (12), (13)), the MC-only resistive sideband difference at $\omega_{s,\mathrm{ref}}$ admits closed algebraic expressions for $K_{i,\mathrm{crit}}^{(0)}$, $K_{i,\mathrm{res}}$, the quartic destabilization polynomial $P_{\mathrm{destab}}$, and the residual-phase flip $s_{\mathrm{crit}}$, together with the linear delay correction~\eqref{eq:delaycorr} matching the full Eq.~(13) to $0.03\%$.
+
+\textbf{Open.} Extending the scalar closed-loop sideband identities to the $2\times 2$ matrix-impedance formulation for separate amplitude and phase feedback loops---explicitly left for future work by L26 (\S{}III.C.4, p.~14)---and coupling the delayed MC impedance with harmonic-cavity impedance and double-well potential equilibria remain open.
+
+\textbf{Decisive step.} Derive the exact real-part difference of the $2\times 2$ coupled I/Q response matrix at $\pm\omega_s$ when proportional/integral gains differ between amplitude and phase channels, and test whether a linear delay correction analogous to~\eqref{eq:delaycorr} tracks its sign-change boundary across $K_p$.
+
+\paragraph{Acknowledgments.}
+The author thanks the authors of the works cited here, whose models, measurements, and analyses this paper builds on.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{damerau2026}
+H.~Damerau.
+\newblock RF Feedback.
+\newblock \emph{arXiv preprint arXiv:2612.14663v1 [physics.acc-ph]}, 2026 (cited as ref.~[49] in~\cite{liang2026}).
+\newblock \url{https://arxiv.org/abs/2612.14663}.
+
+\bibitem{he2023}
+T.~He et al.
+\newblock \emph{Physical Review Accelerators and Beams}, 26:064403, 2023 (cited as ref.~[17] in~\cite{liang2026}).
+
+\bibitem{he2024}
+T.~He et al.
+\newblock \emph{Physical Review Accelerators and Beams}, 27:064402, 2024 (cited as ref.~[18] in~\cite{liang2026}).
+
+\bibitem{liang2026}
+W.~Liang, T.~He, Q.~Luo, W.~Li, Z.~Bai, and G.~Feng.
+\newblock Mode-zero instability driven by the main cavity with PI feedback in double-rf systems.
+\newblock \emph{arXiv preprint arXiv:2612.34019 [physics.acc-ph]}, 2026.
+\newblock \url{https://arxiv.org/abs/2612.34019}.
+
+\bibitem{liang2026ipac}
+W.~Liang et al.
+\newblock In \emph{Proceedings of IPAC'26}, WEP5602, 2026 (feedback model, cited as ref.~[35] in~\cite{liang2026}).
+
+\bibitem{robinson1964}
+K.~W.~Robinson.
+\newblock Stability of beam in radiofrequency system.
+\newblock Technical Report CEAL-1010, Cambridge Electron Accelerator, 1964 (cited as ref.~[6] in~\cite{liang2026}).
+
+\bibitem{shen2025}
+Y.~Shen et al.
+\newblock \emph{Nuclear Science and Techniques}, 36:109, 2025 (cited as ref.~[26] in~\cite{liang2026}).
+
+\end{thebibliography}
+
+\end{document}

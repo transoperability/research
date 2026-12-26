@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{xcolor}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{The Odd-Locality Sum-Free Third-Moment Barrier and Analytic Exclusion of $[12,6,\ge 3]$ from Binary Linear Fixed-Point Codes}}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{\small Version 1.0.0, 16 December 2026}
+
+\hypersetup{pdftitle={The Odd-Locality Sum-Free Third-Moment Barrier and Analytic Exclusion of [12,6,≥ 3] from Binary Linear Fixed-Point Codes},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25421619}{\nolinkurl{doi:10.5281/zenodo.25421619}}\end{center}
+
+
+\begin{abstract}
+A binary linear $[n,k,\ge 3]$ code $C \subseteq \mathbb{F}_2^n$ with redundancy $r = n - k$ belongs to the locality-$w$ linear fixed-point class $\mathcal{L}_w$ only if its dual code satisfies $A_w(C^\perp) \ge n$. While the second-moment Parseval--Simplex barrier yields the universal quadratic redundancy law $n(n-(4w-2)) < 2^r - 1$, it leaves the half-rate boundary $[12,6,\ge 3]$ open for $\mathcal{L}_3$ with $A_3(C^\perp) \le 12$. Here we resolve this boundary analytically for \emph{all} odd localities $w \ge 3$. First, by Hamming-weight parity, the sum of any two weight-$w$ dual codewords has even weight and hence never has weight $w$; therefore the dual-support set $U_w = \{u \in \mathbb{F}_2^r \setminus \{0\} : \operatorname{wt}(uH) = w\}$ is strictly sum-free ($T_3(U_w) = 0$), collapsing the simplex third-moment identity to the exact closed form $\sum_{x \neq 0} a_x^3 = t^2(t+3)2^{r-3}$, where $t = A_w(C^\perp)$. Combining this identity with an elementary $\ell_3 \le \ell_2$ cubic-variance upper bound over the column partition $(S, \bar{S})$ produces a \emph{pure-integer polynomial third-moment barrier}: whenever the scaled variance $\tilde{V} = t(nm\cdot 2^{r-2} - D_w(n,r)t) \ge 0$ and the scaled third-moment excess $\tilde{G} > 0$ satisfy $nm\tilde{V}^3 < \tilde{G}^2$, the dual-weight count $t$ is strictly excluded. At $(r,n,w) = (6,12,3)$, this rules out $t \in \{10,11,12\}$ and proves $A_3(C^\perp) \le 9 < 12$ for every $[12,6,\ge 3]$ binary linear code, analytically excluding $[12,6,\ge 3]$ from $\mathcal{L}_3$. Across all odd localities, the third-moment barrier uniformly tightens both tail exclusion thresholds and half-rate upper bounds: for $w = 3$, every $[n,k,\ge 3]$ code with $k \ge n/2$ ($n \le 13$ or $n = 15$) and every $[n,k,\ge 3]$ code with $k > n/2$ ($4 \le n \le 16$) is analytically excluded from $\mathcal{L}_3$, leaving $[14,7,\ge 3]$ ($A_3 \le 15$) as the first open half-rate case; for $w \in \{5,7\}$, the entire $r = 4$ redundancy level collapses ($n_0^{(3)} = w$). All identities, integer certificates, and threshold tables are independently verified by a pure-integer, argument-free, read-only Python verifier.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} Transoperability; Theory of Transoperability; linear fixed-point codes; sum-free third-moment barrier; odd-locality dual weight; $[12,6,\ge 3]$ exclusion.\par}
+
+\section{Introduction}
+
+Let $C \subseteq \mathbb{F}_2^n$ be a binary linear $[n,k,d]$ code with minimum distance $d = d_{\min}(C) \ge 3$ and redundancy $r = n - k$. For an integer locality $w \ge 2$, $C$ belongs to the locality-$w$ linear fixed-point class $\mathcal{L}_w$ if there exist $n$ distinct dual codewords $y^{(1)},\dots,y^{(n)} \in C^\perp$ of Hamming weight $\operatorname{wt}(y^{(j)}) = w$ with $j \in \operatorname{supp}(y^{(j)})$ for every $j \in \{1,\dots,n\}$. Writing $A_w(C^\perp) = |\{y \in C^\perp : \operatorname{wt}(y) = w\}|$, membership in $\mathcal{L}_w$ requires
+\begin{equation}\label{eq:nec}
+C \in \mathcal{L}_w \;\Longrightarrow\; A_w(C^\perp) \ge n.
+\end{equation}
+
+In~\cite{Jung2026H28,Jung2026H29}, the second-moment Parseval identity on the binary simplex code $\operatorname{Simplex}(r)$~\cite{MacWilliamsSloane1977} yielded the closed-form upper bound
+\begin{equation}\label{eq:second-moment}
+A_w(C^\perp) \;\le\; \left\lfloor \frac{nm \cdot 2^{r-2}}{D_w(n,r)} \right\rfloor \qquad \bigl(D_w(n,r) > 0\bigr),
+\end{equation}
+where $N = 2^r - 1$, $m = N - n \ge 1$ is the co-length, and
+\begin{equation}\label{eq:Dw}
+D_w(n,r) \;=\; 2^{r-2}\,n\bigl(n - (4w - 1)\bigr) + w^2(2^r - 1).
+\end{equation}
+For $w = 3$,~\eqref{eq:second-moment} excludes every $[n,k,\ge 3]$ code with $n(n-10) \ge 2^r - 1$ from $\mathcal{L}_3$, doubling the classical sphere-packing redundancy bound asymptotically. However, at the half-rate parameter $[12,6,\ge 3]$ ($r = 6, n = 12, m = 51$),~\eqref{eq:Dw} gives $D_3(12,6) = 759$ and~\eqref{eq:second-moment} gives $A_3(C^\perp) \le \lfloor 12 \cdot 51 \cdot 16 / 759 \rfloor = 12$, matching~\eqref{eq:nec} with zero slack and leaving the exclusion of $[12,6,\ge 3]$ from $\mathcal{L}_3$ as an open problem~\cite[Open Question~4.1]{Jung2026H28,Jung2026H29}.
+
+The key structural observation of the present paper is that for \emph{every odd locality} $w \ge 3$, the dual-support set $U_w = \{u \in \mathbb{F}_2^r \setminus \{0\} : \operatorname{wt}(uH) = w\}$ is automatically \emph{sum-free} in $\mathbb{F}_2^r$, so its additive-triangle count $T_3(U_w)$ vanishes identically. Substituting $T_3(U_w) = 0$ into the simplex third-moment identity of~\cite{Jung2026H29} gives an exact, parameter-free cubic moment $\sum_{x \neq 0} a_x^3 = t^2(t+3)2^{r-3}$, which we pair with an elementary cubic-variance upper bound to obtain a pure-integer polynomial obstruction. This obstruction cuts the $[12,6,\ge 3]$ bound from $12$ down to $9$, resolves all half-rate and above-half-rate $\mathcal{L}_3$ codes up to $n = 13$ (and all strictly above-half-rate codes up to $n = 16$), and tightens every odd-locality tail and half-rate bound across $w \in \{3,5,7\}$ and $r = 4,\dots,10$.
+
+\section{Odd-Locality Sum-Freeness and the Third-Moment Barrier}
+
+Fix an $[n,k,\ge 3]$ binary linear code $C$ with full-rank parity-check matrix $H \in \mathbb{F}_2^{r \times n}$ ($r = n - k \ge 3$). Its columns form a set $S \subseteq \mathbb{F}_2^r \setminus \{0\}$ of size $|S| = n$ with complement $\bar{S} = (\mathbb{F}_2^r \setminus \{0\}) \setminus S$ of size $m = N - n$, where $N = 2^r - 1$. For an integer $w \ge 3$, set $U_w = \{u \in \mathbb{F}_2^r \setminus \{0\} : \operatorname{wt}(uH) = w\}$, $t = |U_w| = A_w(C^\perp)$, and $a_x = |\{u \in U_w : \langle u, x \rangle = 1\}|$ for each $x \in \mathbb{F}_2^r \setminus \{0\}$.
+
+\begin{lemma}[Odd-Locality Sum-Freeness]\label{lem:sum-free}
+Let $w \ge 3$ be an odd integer and $C$ be any binary linear code with parity-check matrix $H \in \mathbb{F}_2^{r \times n}$. Then $U_w$ is sum-free in $\mathbb{F}_2^r$: for all $u, v \in U_w$, $u + v \notin U_w$. Consequently, the ordered additive-triangle count
+\[
+T_3(U_w) \;=\; \bigl|\{(u_1, u_2, u_3) \in U_w^3 : u_1 + u_2 + u_3 = 0\}\bigr|
+\]
+satisfies $T_3(U_w) = 0$ identically.
+\end{lemma}
+
+\begin{proof}
+For any $u, v \in U_w$, the Hamming weight of the sum $uH + vH \in \mathbb{F}_2^n$ satisfies
+\begin{align*}
+\operatorname{wt}(uH + vH)
+&\;=\; \operatorname{wt}(uH) + \operatorname{wt}(vH) - 2\bigl|\operatorname{supp}(uH) \cap \operatorname{supp}(vH)\bigr| \\
+&\;=\; 2w - 2\bigl|\operatorname{supp}(uH) \cap \operatorname{supp}(vH)\bigr| \;\equiv\; 0 \pmod 2.
+\end{align*}
+Since $w$ is odd, $\operatorname{wt}((u+v)H) \neq w$, so $u + v \notin U_w$. Hence no triple $(u_1,u_2,u_3) \in U_w^3$ can satisfy $u_1 + u_2 = u_3$, i.e., $T_3(U_w) = 0$.
+\end{proof}
+
+\begin{theorem}[Exact Sum-Free Third-Moment Identity]\label{thm:third-id}
+Let $w \ge 3$ be an odd integer, $r \ge 3$, and $C$ be any binary linear code of redundancy $r$ with $t = A_w(C^\perp)$. Then
+\begin{equation}\label{eq:sum-free-3rd}
+\sum_{x \in \mathbb{F}_2^r \setminus \{0\}} a_x^3 \;=\; t^2(t + 3)\,2^{r-3}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $a_0 = 0$ and $a_x = \frac{1}{2}\sum_{u \in U_w} \bigl(1 - (-1)^{\langle u, x \rangle}\bigr)$ for every $x \in \mathbb{F}_2^r$, expanding the cube over $x \in \mathbb{F}_2^r$ gives
+\[
+\sum_{x \in \mathbb{F}_2^r \setminus \{0\}} a_x^3 \;=\; \frac{1}{8}\sum_{u_1,u_2,u_3 \in U_w} \sum_{x \in \mathbb{F}_2^r} \prod_{j=1}^3 \bigl(1 - (-1)^{\langle u_j, x \rangle}\bigr).
+\]
+By character orthogonality on $\mathbb{F}_2^r$, $\sum_{x \in \mathbb{F}_2^r} (-1)^{\langle v, x \rangle} = 2^r \mathbf{1}_{v=0}$. Across all $t^3$ triples $(u_1,u_2,u_3) \in U_w^3$: the constant term contributes $t^3 \cdot 2^r$; the three linear terms vanish because $0 \notin U_w$; each of the three pairwise terms $+(-1)^{\langle u_i + u_j, x \rangle}$ contributes $t^2 \cdot 2^r$ (from the $t^2$ triples with $u_i = u_j$); and the triple term $-(-1)^{\langle u_1+u_2+u_3, x \rangle}$ contributes $-T_3(U_w)\cdot 2^r = 0$ by Lemma~\ref{lem:sum-free}. Dividing by $8$ yields $(t^3 + 3t^2)2^{r-3} = t^2(t+3)2^{r-3}$.
+\end{proof}
+
+To convert~\eqref{eq:sum-free-3rd} into an explicit upper bound on $t = A_w(C^\perp)$ without requiring any structural assumptions on $a_x$, we use an elementary cubic-variance inequality.
+
+\begin{lemma}[Elementary Cubic-Variance Upper Bound]\label{lem:cubic-var}
+Let $y_1,\dots,y_L \in \mathbb{R}_{\ge 0}$ have sum $S_1 = \sum_{i=1}^L y_i$, mean $\mu_0 = S_1/L$, and centered sum of squares $V = \sum_{i=1}^L (y_i - \mu_0)^2$. Then
+\begin{equation}\label{eq:cubic-var}
+\sum_{i=1}^L y_i^3 \;\le\; \frac{S_1^3}{L^2} + 3\mu_0 V + V^{3/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Writing $z_i = y_i - \mu_0$, we have $\sum_{i=1}^L z_i = 0$ and $\sum_{i=1}^L z_i^2 = V$, so expanding $y_i^3 = (\mu_0 + z_i)^3$ gives $\sum_{i=1}^L y_i^3 = L\mu_0^3 + 3\mu_0 V + \sum_{i=1}^L z_i^3$. Since $|z_i| \le \sqrt{V}$ for every $i$, we obtain $\sum_{i=1}^L z_i^3 \le \sum_{i=1}^L |z_i|^3 \le \sqrt{V}\sum_{i=1}^L z_i^2 = V^{3/2}$, and $L\mu_0^3 = S_1^3/L^2$.
+\end{proof}
+
+\begin{theorem}[Pure-Integer Odd-Locality Sum-Free Third-Moment Barrier]\label{thm:barrier}
+Let $w \ge 3$ be an odd integer and let $C$ be an $[n,k,\ge 3]$ binary linear code with $r = n - k \ge 3$, $2^{r-1} > w$, $N = 2^r - 1$, $m = N - n \ge 1$, and $t = A_w(C^\perp) \ge 1$. Define the exact integers
+\begin{align}
+\tilde{V} &\;=\; t\bigl(nm \cdot 2^{r-2} - D_w(n,r)\,t\bigr), \label{eq:Vtilde}\\
+M &\;=\; \max\bigl(wtm,\; (2^{r-1} - w)tn\bigr), \label{eq:M}\\
+\tilde{G} &\;=\; n^2 m^2 t^2(t+3)\,2^{r-3} - m^2(wt)^3 - n^2\bigl((2^{r-1}-w)t\bigr)^3 - 3M\tilde{V}. \label{eq:Gtilde}
+\end{align}
+Then $\tilde{V} \ge 0$, and moreover, if $\tilde{G} > 0$, then
+\begin{equation}\label{eq:poly-barrier}
+\tilde{G}^2 \;\le\; n m\,\tilde{V}^3.
+\end{equation}
+Equivalently, any integer $t \ge 1$ for which either $\tilde{V} < 0$, or both $\tilde{G} > 0$ and $nm\tilde{V}^3 < \tilde{G}^2$, is strictly excluded as a possible value of $A_w(C^\perp)$.
+\end{theorem}
+
+\begin{proof}
+Recall from~\cite{Jung2026H29} that $\sum_{x \in S} a_x = wt$, $\sum_{x \in \bar{S}} a_x = (2^{r-1}-w)t$, and $\sum_{x \neq 0} a_x^2 = t(t+1)2^{r-2}$. Let $\mu_S = wt/n$, $\mu_{\bar{S}} = (2^{r-1}-w)t/m$, $V_S = \sum_{x \in S} (a_x - \mu_S)^2 \ge 0$, and $V_{\bar{S}} = \sum_{x \in \bar{S}} (a_x - \mu_{\bar{S}})^2 \ge 0$. Then the total centered variance is
+\[
+V_{\mathrm{tot}} \;=\; V_S + V_{\bar{S}} \;=\; t(t+1)2^{r-2} - \frac{(wt)^2}{n} - \frac{((2^{r-1}-w)t)^2}{m} \;\ge\; 0.
+\]
+Multiplying by $nm$ and applying the exact cancellation $w^2 m + (2^{r-1}-w)^2 n - 2^{r-2}nm = D_w(n,r)$ from~\cite[Theorem~2.1]{Jung2026H29} yields
+\[
+nm V_{\mathrm{tot}} \;=\; t\bigl(nm\cdot 2^{r-2} - D_w(n,r)\,t\bigr) \;=\; \tilde{V} \;\ge\; 0.
+\]
+
+Now apply Lemma~\ref{lem:cubic-var} separately to $\{a_x : x \in S\}$ ($L = n$) and $\{a_x : x \in \bar{S}\}$ ($L = m$), and sum the two inequalities. Setting $\mu_{\max} = \max(\mu_S, \mu_{\bar{S}}) = M/(nm)$ and using $V_S^{3/2} + V_{\bar{S}}^{3/2} \le (V_S + V_{\bar{S}})^{3/2} = V_{\mathrm{tot}}^{3/2}$ (since $V_S, V_{\bar{S}} \ge 0$ and $3/2 > 1$), Theorem~\ref{thm:third-id} yields
+\[
+t^2(t+3)\,2^{r-3} \;\le\; \frac{(wt)^3}{n^2} + \frac{((2^{r-1}-w)t)^3}{m^2} + 3\mu_{\max} V_{\mathrm{tot}} + V_{\mathrm{tot}}^{3/2}.
+\]
+Multiplying both sides by $n^2 m^2 > 0$ and rearranging into~\eqref{eq:Gtilde} gives $\tilde{G} \le n^2 m^2 V_{\mathrm{tot}}^{3/2} = (nm\tilde{V}^3)^{1/2}$. Whenever $\tilde{G} > 0$, squaring both sides produces the exact integer inequality~\eqref{eq:poly-barrier}.
+\end{proof}
+
+\begin{remark}[Finite Certifiability and the Odd-Coset Ceiling]\label{rem:finite}
+Whenever $D_w(n,r) > 0$, the condition $\tilde{V} \ge 0$ restricts $t$ to the finite range $1 \le t \le t_{\max}^{(2)}$, where $t_{\max}^{(2)} = \lfloor nm\cdot 2^{r-2}/D_w(n,r) \rfloor$. Evaluating~\eqref{eq:poly-barrier} across every integer $t \in \{1,\dots,t_{\max}^{(2)}\}$ therefore yields an \emph{unconditional} maximum admissible count $t_{\max}^{(3)}(w,r,n) \le t_{\max}^{(2)}(w,r,n)$ using purely integer arithmetic. Notice also that for any odd $w$, all weight-$w$ codewords in $C^\perp$ lie in the unique odd-weight coset of $C^\perp$, giving the trivial ceiling $A_w(C^\perp) \le 2^{r-1}$. At $(r,n,w) = (6,12,3)$, Theorem~\ref{thm:barrier} improves this ceiling from $2^5 = 32$ (and the second-moment bound $12$) down to $9$.
+\end{remark}
+
+\section{Analytic Exclusion of \texorpdfstring{$[12,6,\ge 3]$}{[12,6,>=3]} and Universal Odd-Locality Thresholds}
+
+Applying Theorem~\ref{thm:barrier} at $(r,n,w) = (6,12,3)$ immediately resolves Open Question~4.1 of~\cite{Jung2026H28,Jung2026H29}.
+
+\begin{corollary}[Analytic Exclusion of {$[12,6,\ge 3]$} from {$\mathcal{L}_3$}]\label{cor:12-6}
+Every binary linear $[12,6,\ge 3]$ code $C$ satisfies $A_3(C^\perp) \le 9$. In particular, no $[12,6,\ge 3]$ binary linear code belongs to $\mathcal{L}_3$.
+\end{corollary}
+
+\begin{proof}
+Here $r = 6$, $n = 12$, $m = 63 - 12 = 51$, $w = 3$, and $D_3(12,6) = 16 \cdot 12 \cdot 1 + 9 \cdot 63 = 759 > 0$. By~\eqref{eq:second-moment}, every $t \ge 13$ violates $\tilde{V} \ge 0$. For the remaining values $t \in \{10,11,12\}$, Table~\ref{tab:12-6} records the exact integers $\tilde{V}$, $\tilde{G} > 0$, $nm\tilde{V}^3$, and $\tilde{G}^2$ from~\eqref{eq:Vtilde}--\eqref{eq:Gtilde}: in every case $nm\tilde{V}^3 < \tilde{G}^2$, contradicting~\eqref{eq:poly-barrier}. Thus $A_3(C^\perp) \le 9 < 12$, so $C \notin \mathcal{L}_3$ by~\eqref{eq:nec}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact pure-integer third-moment certificate for $[12,6,\ge 3]$ at $w = 3$ ($r = 6$, $n = 12$, $m = 51$, $nm = 612$, $D_3(12,6) = 759$). Values $t \in \{10,11,12\}$ are strictly excluded by $nm\tilde{V}^3 < \tilde{G}^2$, proving $A_3(C^\perp) \le 9 < 12$.}
+\label{tab:12-6}
+\small
+\begin{tabular}{@{}rrrrrc@{}}
+\toprule
+$t$ & $\tilde{V}$ & $\tilde{G}$ & $nm\tilde{V}^3$ & $\tilde{G}^2$ & Verdict \\
+\midrule
+$9$  & $26{,}649$ & $50{,}604{,}993$  & $11{,}582{,}283{,}010{,}918{,}788$ & $2{,}560{,}865{,}316{,}530{,}049$ & Admissible \\
+$10$ & $22{,}020$ & $83{,}125{,}800$  & $6{,}534{,}364{,}641{,}696{,}000$  & $6{,}909{,}898{,}625{,}640{,}000$ & Excluded \\
+$11$ & $15{,}873$ & $125{,}569{,}323$ & $2{,}447{,}532{,}519{,}893{,}604$  & $15{,}767{,}654{,}878{,}678{,}329$ & Excluded \\
+$12$ & $8{,}208$  & $179{,}174{,}592$ & $338{,}425{,}800{,}966{,}144$      & $32{,}103{,}534{,}418{,}366{,}464$ & Excluded \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Universal Half-Rate and Above-Half-Rate Exclusions for {$\mathcal{L}_3$}]\label{cor:universal-l3}
+For binary linear $[n,k,\ge 3]$ codes:
+\begin{enumerate}
+\item[(1)] Every $[n,k,\ge 3]$ code with rate $k/n \ge 1/2$ and length $n \le 13$ or $n = 15$ is analytically excluded from $\mathcal{L}_3$.
+\item[(2)] Every $[n,k,\ge 3]$ code with strictly above-half rate $k/n > 1/2$ and length $4 \le n \le 16$ is analytically excluded from $\mathcal{L}_3$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For each admissible $(n,r)$ with $k = n - r$, $n \le 2^r - 1$, and $2k \ge n$, either $n = 2^r - 1$ (in which case $C = \operatorname{Ham}(r)$ has $A_3(C^\perp) = 0 < n$), or $D_3(n,r) > 0$ and Theorem~\ref{thm:barrier} certifies $t_{\max}^{(3)}(3,r,n) < n$. In particular, at $r = 3$ ($n = 6$ gives $t_{\max}^{(3)} = 4 < 6$; $n = 7$ is $\operatorname{Ham}(3)$), at $r = 6$ ($n_0^{(3)} = 12$ excludes $[12,6,\ge 3]$ and $[13,7,\ge 3]$), at $r = 7$ ($n_0^{(3)} = 15$ excludes $[15,8,\ge 3]$ and $[16,9,\ge 3]$), and all higher-rate cases with $r \le 6$ lie in the excluded tail. All $18$ pairs for~(1) and $20$ pairs for~(2) are exhaustively checked by the accompanying verifier.
+\end{proof}
+
+Table~\ref{tab:thresholds} compares the second-moment and sum-free third-moment tail exclusion thresholds $n_0^{(2)} \to n_0^{(3)}$ (the smallest length $n \ge \max(w, r+1)$ such that all lengths in $[n, 2^r - 1]$ are excluded from $\mathcal{L}_w$) and half-rate $[2r, r, \ge 3]$ dual-weight upper bounds $t_{\max}^{(2)} \to t_{\max}^{(3)}$ across odd localities $w \in \{3,5,7\}$ and redundancies $r = 4,\dots,10$. Figure~\ref{fig:half-rate} illustrates the uniform reduction in the half-rate $\mathcal{L}_3$ bound across $r = 4,\dots,10$, highlighting the crossing below $y = 2r$ at $r = 6$ ($[12,6,\ge 3]$) and the single-unit gap remaining at $r = 7$ ($[14,7,\ge 3]$: $t_{\max}^{(3)} = 15$ vs.\ $n = 14$).
+
+\begin{table}[t]
+\centering
+\caption{Comparison of second-moment ($n_0^{(2)}, t_{\max}^{(2)}$) and sum-free third-moment ($n_0^{(3)}, t_{\max}^{(3)}$) tail exclusion thresholds (over valid lengths $n \ge \max(w, r+1)$) and half-rate $[2r,r,\ge 3]$ bounds on $A_w(C^\perp)$ for odd localities $w \in \{3,5,7\}$ and $r = 4,\dots,10$. At $r = 4$, both $w = 5$ and $w = 7$ collapse completely ($n_0^{(3)} = w$, excluding every valid length).}
+\label{tab:thresholds}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$w$ & Metric & $r=4$ & $r=5$ & $r=6$ & $r=7$ & $r=8$ & $r=9$ & $r=10$ \\
+\midrule
+$3$ & $n_0^{(2)} \to n_0^{(3)}$ & $8 \to 8$ & $10 \to 10$ & $13 \to 12$ & $16 \to 15$ & $21 \to 19$ & $28 \to 25$ & $37 \to 34$ \\
+$3$ & Half-rate $A_3$ bound & $5 \to 5$ & $8 \to 6$ & $\mathbf{12 \to 9}$ & $20 \to 15$ & $33 \to 24$ & $54 \to 40$ & $92 \to 68$ \\
+\midrule
+$5$ & $n_0^{(2)} \to n_0^{(3)}$ & $11 \to 5$ & $13 \to 13$ & $16 \to 15$ & $20 \to 19$ & $25 \to 23$ & $32 \to 29$ & $41 \to 38$ \\
+$5$ & Half-rate $A_5$ bound & $\mathbf{9 \to 7}$ & $30 \to 16$ & $42 \to 26$ & $54 \to 36$ & $74 \to 52$ & $108 \to 78$ & $167 \to 122$ \\
+\midrule
+$7$ & $n_0^{(2)} \to n_0^{(3)}$ & $14 \to 7$ & $17 \to 16$ & $20 \to 19$ & $24 \to 22$ & $29 \to 27$ & $36 \to 33$ & $45 \to 42$ \\
+$7$ & Half-rate $A_7$ bound & $1 \to 1$ & $10 \to 9$ & $47 \to 31$ & $126 \to 64$ & $198 \to 112$ & $263 \to 168$ & $359 \to 245$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[xscale=1.35, yscale=0.048]
+  % Axes
+  \draw[->, thick] (3.6, 0) -- (10.5, 0) node[right] {\small $r$};
+  \draw[->, thick] (3.6, 0) -- (3.6, 102) node[above] {\small Upper bound on $A_3(C^\perp)$ for $[2r, r, \ge 3]$};
+
+  % Horizontal gridlines and y-ticks
+  \foreach \y in {0, 20, 40, 60, 80, 100} {
+    \draw[gray!25] (3.6, \y) -- (10.3, \y);
+    \draw (3.52, \y) -- (3.6, \y) node[left, font=\footnotesize] {$\y$};
+  }
+  % x-ticks
+  \foreach \x in {4, 5, 6, 7, 8, 9, 10} {
+    \draw (\x, -2.0) -- (\x, 0) node[below, yshift=-2pt, font=\footnotesize] {$\x$};
+  }
+
+  % Necessary threshold y = 2r
+  \draw[dashed, thick, black!70] (4, 8) -- (10, 20) node[right, font=\footnotesize] {$A_3 \ge n = 2r$};
+
+  % 2nd moment bound: (4,5),(5,8),(6,12),(7,20),(8,33),(9,54),(10,92)
+  \draw[thick, blue!75!black] (4,5) -- (5,8) -- (6,12) -- (7,20) -- (8,33) -- (9,54) -- (10,92);
+  \foreach \x/\y in {4/5, 5/8, 6/12, 7/20, 8/33, 9/54, 10/92} {
+    \fill[blue!75!black] (\x, \y) circle[x radius=0.055, y radius=1.55];
+  }
+  \node[blue!75!black, font=\footnotesize, left] at (9.85, 92) {$t_{\max}^{(2)}$ (2nd moment)};
+
+  % 3rd moment bound: (4,5),(5,6),(6,9),(7,15),(8,24),(9,40),(10,68)
+  \draw[thick, red!75!black] (4,5) -- (5,6) -- (6,9) -- (7,15) -- (8,24) -- (9,40) -- (10,68);
+  \foreach \x/\y in {4/5, 5/6, 6/9, 7/15, 8/24, 9/40, 10/68} {
+    \fill[red!75!black] (\x, \y) circle[x radius=0.055, y radius=1.55];
+  }
+  \node[red!75!black, font=\footnotesize, right] at (10.08, 68) {$t_{\max}^{(3)}$ (3rd moment)};
+
+  % Highlight r=6 exclusion (12 -> 9 < 12)
+  \draw[-{Stealth[length=2mm]}, thick, red!75!black] (6, 28) -- (6, 11.5);
+  \node[font=\footnotesize, align=center, fill=white, inner sep=1.5pt] at (5.6, 36) {$[12,6,\ge 3]$:\\$12 \to 9 < 12$ (excluded)};
+
+  % Highlight r=7 open boundary (20 -> 15 vs 14)
+  \draw[-{Stealth[length=2mm]}, thick, black!60] (7.55, 52) -- (7.06, 17);
+  \node[font=\footnotesize, align=center, fill=white, inner sep=1.5pt] at (7.55, 60) {$[14,7,\ge 3]$:\\$20 \to 15$ vs.\ $14$};
+\end{tikzpicture}
+\caption{Comparison of second-moment ($t_{\max}^{(2)}$) and odd-locality sum-free third-moment ($t_{\max}^{(3)}$) upper bounds on $A_3(C^\perp)$ for half-rate $[2r,r,\ge 3]$ binary linear codes ($r = 4,\dots,10$) against the $\mathcal{L}_3$ necessity line $A_3 \ge 2r$.}
+\label{fig:half-rate}
+\end{figure}
+
+\begin{corollary}[Complete Collapse of {$r = 4$} for {$w \in \{5,7\}$}]\label{cor:r4-collapse}
+No $[n,n-4,\ge 3]$ binary linear code belongs to $\mathcal{L}_5$ or $\mathcal{L}_7$ for any length $n$.
+\end{corollary}
+
+\begin{proof}
+For $r = 4$, valid lengths with $A_w(C^\perp) > 0$ satisfy $w \le n \le 15$, and $n = 15$ is $\operatorname{Ham}(4)$ with $A_5 = A_7 = 0$. For $w = 5$, Theorem~\ref{thm:barrier} gives $t_{\max}^{(3)} < n$ for every $n \in \{5,\dots,14\}$ (in particular $t_{\max}^{(3)} = 7, 8, 8$ at $n = 8, 9, 10$, where the second-moment bound gave $9, 14, 13$). For $w = 7$, Theorem~\ref{thm:barrier} gives $t_{\max}^{(3)} < n$ for every $n \in \{7,\dots,14\}$ (cutting $n = 13$ from $14$ to $8$).
+\end{proof}
+
+\section{Computational Verification and Open Questions}
+
+The standalone script \texttt{verification/verify\_sum\_free\_third\_moment.py} executes in pure integer arithmetic (zero floating-point literals, zero division operators, zero \texttt{assert} statements, zero external dependencies, argument-free and read-only) and independently checks:
+\begin{enumerate}
+\item Direct enumeration of $U_w$, $T_3(U_w) = 0$, $\sum a_x^2$, and $\sum a_x^3 = t^2(t+3)2^{r-3}$ on explicit codes: the Fano $[7,3,4]$ code ($w=3, t=7, \sum a_x^2 = 224, \sum a_x^3 = 980$), a sample $[12,6,\ge 3]$ code ($w=3, t=6 \le 9$), and a sample $[9,3,\ge 3]$ code ($w=5, t=20$).
+\item The exact algebraic factorization $\tilde{V} = t(nm\cdot 2^{r-2} - D_w(n,r)t)$ at every evaluated $(r,n,w,t)$.
+\item All entries of Tables~\ref{tab:12-6} and~\ref{tab:thresholds}, Corollary~\ref{cor:12-6}, Corollary~\ref{cor:universal-l3} ($18$ half-rate-or-above pairs and $20$ strictly-above-half-rate pairs), and Corollary~\ref{cor:r4-collapse}.
+\end{enumerate}
+
+\begin{openquestion}[The {$[14,7,\ge 3]$} Boundary and Fourth-Moment Obstructions]\label{oq:14-7}
+For $[14,7,\ge 3]$ ($r = 7, n = 14, w = 3$), Theorem~\ref{thm:barrier} reduces the upper bound on $A_3(C^\perp)$ from $20$ to $15$, leaving a single-unit gap above the necessity threshold $n = 14$. Does an exact simplex fourth-moment identity (involving the additive energy $E_4(U_w)$) or a sharper integer-valued cubic-variance bound (exploiting $a_x \in \mathbb{Z}_{\ge 0}$ and the discrete rounding of $\mu_S, \mu_{\bar{S}}$) reduce $A_3(C^\perp) \le 13$ and analytically exclude $[14,7,\ge 3]$ from $\mathcal{L}_3$?
+\end{openquestion}
+
+\begin{openquestion}[Even-Locality Third-Moment Bounds]\label{oq:even}
+For even $w \ge 4$, $U_w$ need not be sum-free ($T_3(U_w)$ can be positive), which \emph{decreases} $\sum_{x \neq 0} a_x^3 = t^2(t+3)2^{r-3} - T_3(U_w)2^{r-3}$. Can combinatorial upper bounds on $T_3(U_w)$ (from the intersection structure of weight-$w$ dual supports) recover an analogous third-moment barrier for even localities $w \ge 4$?
+\end{openquestion}
+
+\section*{Use of AI Tools}
+AI-assisted drafting, algebraic verification, and typesetting tools were used during manuscript preparation and script validation. The author reviewed, verified, and takes full responsibility for all mathematical statements, proofs, and computational results.
+
+\begin{thebibliography}{9}
+
+\bibitem{MacWilliamsSloane1977}
+F.~J.~MacWilliams and N.~J.~A.~Sloane,
+\emph{The Theory of Error-Correcting Codes},
+North-Holland, Amsterdam, 1977.
+
+\bibitem{Jung2026H28}
+H.~C.~Jung,
+\emph{The Parseval--Simplex Barrier, $r \ge 2\log_2 n - o(1)$ Redundancy Law, and Dual-Weight Rigidity for Binary Linear Fixed-Point Codes},
+Preprint, December 2026.
+
+\bibitem{Jung2026H29}
+H.~C.~Jung,
+\emph{The General Locality-$w$ Parseval--Simplex Barrier, Critical Redundancy Law, Exact $A_w \le 1$ Rigidity Band, and Simplex Third-Moment Identity for Binary Linear Fixed-Point Codes},
+Preprint, December 2026.
+
+\end{thebibliography}
+
+\end{document}

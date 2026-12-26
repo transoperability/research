@@ -1,0 +1,606 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.95cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Deterministic Theta(√n) Stretch for Consistent Path Systems and Connected Topological-Minor Closure},
+  pdfauthor={Henry Chan Jung}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cG}{\mathcal{G}}
+\DeclareMathOperator{\Cay}{Cay}
+
+\title{\Large\bfseries Deterministic $\Theta(\sqrt{n})$ Stretch for Consistent Path Systems\\
+and Connected Topological-Minor Closure}
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+\texttt{transoperability.com $\cdot$ .org}\\
+ORCID 0009-0007-6512-3326}
+\date{December 2026\\Version 1.0.0}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25595230}{\nolinkurl{doi:10.5281/zenodo.25595230}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+We address two open problems of Cizma and Linial (arXiv:2601.21982v2, 2026) on
+metric approximations of consistent path systems. First, for every integer
+$q \ge 3$, we construct an explicit deterministic translation-invariant
+consistent path system $\cP_q$ on $K_{q^2+1}$ using the four-element generating
+set $X = \{\pm 1, \pm q\} \subset \Z_{q^2+1}$ with axis length $m = q - 1$ and
+shortcut length $d = 2$. Plugging $X$ into Lemma~4.2 of Cizma and Linial
+already removes the polylogarithmic factor from their $\tilde{\Omega}(\sqrt{n})$
+probabilistic lower bound, giving $\Delta(\cP_q) \ge (q-1)/8$; tightening
+Lemma~4.2 by replacing the sum over $X$ with its maximizer removes the $|X|$
+denominator and combines with an exact evaluation of the unweighted Cayley graph
+metric on $\Cay(\Z_{q^2+1}, X)$ to yield the exact stretch
+$\Delta(\cP_q) = (q-1)/2$. Extending $\cP_q$ by direct edges gives, for every
+$n \ge 10$, a consistent $n$-point path system $\cP_n$ satisfying
+$(\lfloor\sqrt{n-1}\rfloor - 1)/2 \le \max \Delta(\cP_n) \le 2\sqrt{n}$,
+closing the polylogarithmic gap in the first bullet of Open Problem~6.1 in
+order while leaving the leading constant open in $[1/2, 2]$ (the second bullet
+of Open Problem~6.1 is not addressed). We also record a pigeonhole ceiling
+$m \le \lfloor\sqrt{n}\rfloor - 1$ on the disjoint axis length of any
+two-generator cyclic construction (bounding axis length only, not $\Delta$).
+Second, for every real $t \ge 1$, we prove that the union class
+$\cG_t := \bigcup_{n \ge 1} \cG_{n,t}$ of graphs whose consistent path systems
+are all $t$-metric is closed under taking connected topological minors,
+adapting the subdivision lift of Cizma and Linial (DCG~68, 2022,
+Proposition~5.1) to $\alpha$-metrics via metric restriction. This resolves the
+topological-minor half of Open Problem~6.4; minor-closure remains open for
+every $t \ge 1$, including $t = 1$. Companion exact verification scripts in
+Python and C, an independent exact checker, and a Lean~4 file covering
+supporting integer lemmas are included.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C12, 05C38, 05C83, 51F99.\quad
+{\footnotesize \textbf{Keywords:} consistent path systems, metric approximation, stretch,
+Cayley graphs, topological minors, geodesic geometry.\par}
+
+\section{Introduction and Statement of Results}
+
+Let $G = (V, E)$ be a finite connected graph. Following Cizma and
+Linial~\cite{CL2026} (Definitions~2.1--2.2, p.~3), a \emph{consistent path
+system} $\cP$ on $G$ assigns to every ordered pair $(u,v) \in V \times V$ a
+simple $u$--$v$ path $P_{u,v}$ in $G$ such that $P_{v,u}$ is the reversal of
+$P_{u,v}$ and every subpath of $P_{u,v}$ with endpoints $x, y$ equals
+$P_{x,y}$. Given a metric $\rho$ on $V$, the $\rho$-length of a path
+$P = (v_0, v_1, \dots, v_k)$ is $\rho(P) := \sum_{i=0}^{k-1} \rho(v_i, v_{i+1})$.
+Following Definition~2.3 of~\cite{CL2026} (p.~4), $\cP$ is \emph{$\alpha$-metric}
+for $\alpha \ge 1$ if there exists a metric $\rho$ on $V$ such that
+$\rho(P_{u,v}) \le \alpha\,\rho(u,v)$ for all $u,v \in V$, and the
+\emph{metric approximation ratio} (or \emph{stretch}) of $\cP$ is
+\[
+  \Delta(\cP) := \inf\{\alpha \ge 1 : \cP \text{ is } \alpha\text{-metric}\}.
+\]
+An $n$-point consistent path system $\cP_n$ is a consistent path system on the
+complete graph $K_n$. In~\cite{CL2026} (v2, 29 May 2026; v1 numbered its open
+problems~5.1--5.4), Cizma and Linial establish a general upper bound
+$\Delta(\cP_n) \le 2\sqrt{n}$ (Theorem~3.1, p.~6; via Lemmas~3.2--3.3,
+pp.~6--7) and a probabilistic lower bound $\max \Delta(\cP_n) = \tilde{\Omega}(\sqrt{n})$
+using random generators in $\Z_p$ (Theorem~4.1 and Lemma~4.2, p.~8; Lemmas~4.3--4.4,
+pp.~9--10). They formulate the following two open problems:
+
+\begin{quote}
+\textbf{Open Problem 6.1 (\cite{CL2026}, p.~13).}
+\emph{Consider $\max \Delta(\cP_n)$ over all consistent $n$-point path systems $\cP_n$.
+\begin{itemize}
+\item Can you close the gap between the upper and lower bounds established here?
+\item Can you find other classes of graphs $G$ and path systems with large $\Delta$?
+For other Cayley graphs? For less symmetric graphs?
+\end{itemize}}
+\end{quote}
+
+\begin{quote}
+\textbf{Open Problem 6.4 (\cite{CL2026}, p.~14).}
+\emph{Does the class $\cG_{n,t}$ have any interesting structural properties?
+Specifically, is it minor-closed? Or closed under topological minors?}
+\end{quote}
+
+\noindent
+Here $\cG_{n,t}$ denotes the family of $n$-vertex connected graphs on which
+every consistent path system is $t$-metric. To discuss closure under taking
+smaller graphs across varying vertex counts, we introduce the notation
+\[
+  \cG_t := \bigcup_{n \ge 1} \cG_{n,t} \qquad (t \ge 1).
+\]
+Notice that $\cG_1$ is the class of graphs on which every consistent path
+system is $1$-metric (metrizable). As Cizma and Linial emphasize
+in~\cite{CL2026} (pp.~3--4, via the Petersen graph), $\cG_1$ is strictly
+different from the class of \emph{strictly metrizable} graphs proved to be
+minor-closed by Chudnovsky, Cizma, and Linial~\cite{CCL2025}; thus
+minor-closure of $\cG_1$ does not follow from~\cite{CCL2025}.
+
+\paragraph{Main results.}
+Our first result gives an explicit deterministic family on $K_{q^2+1}$ whose
+stretch is computed exactly, closing the polylogarithmic gap in the first
+bullet of Open Problem~6.1 in order.
+
+\begin{theorem}[Deterministic $\Theta(\sqrt{n})$ stretch]\label{thm:main-stretch}
+For every integer $q \ge 3$, let $n = q^2 + 1$ and $X = \{\pm 1, \pm q\} \subset \Z_n$.
+Define $\cP_q$ on $K_n$ as the translation-invariant path system generated via
+Proposition~2.4 of~\cite{CL2026} by the monochrome axis words $g^{\ell}$ for
+$g \in X$ and $1 \le \ell \le q - 1$, and one-letter direct words $(y)$ for the
+remaining $(q-2)^2$ elements of $\Z_n \setminus \{0\}$. Then $\cP_q$ is a
+consistent path system on $K_n$ with exact stretch
+\begin{equation}\label{eq:exact-stretch}
+  \Delta(\cP_q) = \frac{q - 1}{2}.
+\end{equation}
+Consequently, for every integer $n \ge 10$, extending $\cP_q$ (with
+$q = \lfloor\sqrt{n-1}\rfloor \ge 3$) by direct edges yields a consistent
+$n$-point path system $\cP_n$ satisfying
+\begin{equation}\label{eq:all-n-sandwich}
+  \frac{\lfloor\sqrt{n-1}\rfloor - 1}{2} \le \max \Delta(\cP_n) \le 2\sqrt{n},
+\end{equation}
+so $\max \Delta(\cP_n) = \Theta(\sqrt{n})$ for all $n \ge 10$.
+\end{theorem}
+
+The $\Theta(\sqrt{n})$ order in Theorem~\ref{thm:main-stretch} comes directly
+from placing the explicit generator set $X = \{\pm 1, \pm q\}$ into Lemma~4.2
+of~\cite{CL2026} (p.~8), which unmodified already gives
+$\Delta(\cP_q) \ge m/(d|X|) = (q-1)/8$. Removing the $|X|$ denominator by
+taking the maximizer instead of the sum (Lemma~\ref{lem:l42-tight}) sharpens
+the constant from $1/8$ to $1/2$, matching the unweighted Cayley graph metric
+on $\Cay(\Z_{q^2+1}, X)$ exactly. Theorem~\ref{thm:main-stretch} closes the
+polylogarithmic gap in the first bullet of Open Problem~6.1 in order (leaving
+the optimal constant open between $1/2$ and $2$); the second bullet of Open
+Problem~6.1 is not addressed here.
+
+Next, we record a sharp pigeonhole bound showing that $m = q - 1$ is the
+largest possible disjoint axis length achievable by any two-generator cyclic
+construction on $\Z_n$. This bounds the \emph{axis length} $m$ only, not the
+stretch $\Delta$ of arbitrary path systems.
+
+\begin{proposition}[Axis-length ceiling for two-generator cyclic systems]\label{prop:axis-ceiling}
+Let $n \ge 5$ and $g_1, g_2 \in \Z_n$. If $m \ge 1$ is an integer such that the
+$4m$ elements $\{\pm \ell g_1, \pm \ell g_2 : 1 \le \ell \le m\} \subset \Z_n$
+are pairwise distinct and nonzero, then
+\[
+  m \le \lfloor\sqrt{n}\rfloor - 1.
+\]
+Equality $m = q - 1 = \lfloor\sqrt{n}\rfloor - 1$ is attained whenever
+$n = q^2 + 1$ ($q \ge 3$) by $(g_1, g_2) = (1, q)$.
+\end{proposition}
+
+Our third result resolves the topological-minor half of Open Problem~6.4 for
+every real $t \ge 1$ by adapting the edge-subdivision lift of Cizma and
+Linial~\cite[Proposition~5.1]{CL2022} to $\alpha$-metrics.
+
+\begin{theorem}[Connected topological-minor closure of $\cG_t$]\label{thm:top-minor}
+For every real $t \ge 1$, the class $\cG_t = \bigcup_{n \ge 1} \cG_{n,t}$ is
+closed under taking connected topological minors: if $G \in \cG_t$ and $H$ is a
+connected topological minor of $G$, then $H \in \cG_t$.
+\end{theorem}
+
+Minor-closure of $\cG_t$ remains open for every $t \ge 1$, including $t = 1$.
+
+\section{The Deterministic Cayley Family and Proof of \texorpdfstring{Theorem~\ref{thm:main-stretch}}{Theorem 1}}
+
+We begin by verifying that the word system defining $\cP_q$ satisfies
+Proposition~2.4 of~\cite{CL2026} (p.~4) and the hypotheses of Lemma~4.2
+of~\cite{CL2026} (p.~8).
+
+\begin{proposition}[Well-definedness and consistency of $\cP_q$]\label{prop:pq-consistent}
+For every integer $q \ge 3$, let $n = q^2 + 1$. The four axis sets
+\begin{align*}
+  A_+ &:= \{\ell : 1 \le \ell \le q-1\}, &
+  A_- &:= \{-\ell : 1 \le \ell \le q-1\}, \\
+  B_+ &:= \{\ell q : 1 \le \ell \le q-1\}, &
+  B_- &:= \{-\ell q : 1 \le \ell \le q-1\}
+\end{align*}
+in $\Z_n$ are pairwise disjoint and avoid $0$. Consequently, the word map
+$w: \Z_n \setminus \{0\} \to \Z_n^*$ setting $w(\ell g) := g^{\ell}$ for
+$g \in X = \{\pm 1, \pm q\}$ and $1 \le \ell \le q-1$, and $w(y) := (y)$ for
+all remaining $(q-2)^2$ elements of $\Z_n \setminus \{0\}$, defines a
+consistent translation-invariant path system $\cP_q$ on $K_n$. Moreover, $X$
+satisfies the hypotheses of Lemma~4.2 of~\cite{CL2026} with $m = q - 1$ and
+$d = 2$.
+\end{proposition}
+
+\begin{proof}
+Since $q \ge 3$, we have $2(q-1) < q^2 + 1$, so for $1 \le \ell_1, \ell_2 \le q-1$
+we have $0 < \ell_1 + \ell_2 < n$, proving $A_+ \cap A_- = \emptyset$ and
+$0 \notin A_+ \cup A_-$. Multiplication by $q$ is an automorphism of $\Z_n$
+(since $q^2 \equiv -1 \pmod{n}$), mapping $A_\pm$ bijectively onto $B_\pm$;
+hence $B_+ \cap B_- = \emptyset$ and $0 \notin B_+ \cup B_-$. For $A_+$ against
+$B_\pm$, note that $1 \le \ell_1, \ell_2 \le q-1$ implies
+\[
+  0 < \ell_2 q - \ell_1 < \ell_2 q + \ell_1 \le (q-1)q + (q-1) = q^2 - 1 < n,
+\]
+so $n \nmid (\ell_2 q \pm \ell_1)$ and $A_+ \cap (B_+ \cup B_-) = \emptyset$.
+Negating gives $A_- \cap (B_+ \cup B_-) = \emptyset$. Thus the four axis sets
+have total size $4(q-1)$, leaving $(q^2) - 4(q-1) = (q-2)^2$ nonzero elements
+assigned one-letter words.
+
+Each word $w(y)$ is either a monochrome word $g^\ell$ ($1 \le \ell \le q-1$) or
+a one-letter word $(y)$. Reversal sends $g^\ell$ to $(-g)^\ell = w(-y)$ and
+$(y)$ to $(-y) = w(-y)$. Every contiguous subword of $g^\ell$ is $g^k = w(kg)$
+for $1 \le k \le \ell$, and every prefix sum is distinct because $g$ has order
+$n > q - 1$ in $\Z_n$. By Proposition~2.4 of~\cite{CL2026} (p.~4), the
+translation-invariant paths $P_{u,v} := u + w(v-u)$ form a consistent path
+system $\cP_q$ on $K_n$. Finally, for the hypotheses of Lemma~4.2
+of~\cite{CL2026} with $m = q-1$: every $g \in X$ has order $n > 2(q-1)$, no
+nontrivial relation $i g \equiv j h \pmod{n}$ holds for non-opposite $g,h \in X$
+and $|i|,|j| \le q-1$ (by the disjointness above), and every $m g$ is a sum of
+$d = 2$ generators in $X$ via the exact congruences
+\begin{equation}\label{eq:shortcuts}
+  (q-1)\cdot 1 = q + (-1), \qquad
+  (q-1)\cdot q = q^2 - q \equiv -1 - q \pmod{q^2+1},
+\end{equation}
+together with their negatives.
+\end{proof}
+
+Unmodified, Lemma~4.2 of~\cite{CL2026} (p.~8) immediately implies
+$\Delta(\cP_q) \ge m/(d|X|) = (q-1)/8 = \Theta(\sqrt{n})$. The next lemma
+removes the $|X|$ denominator unconditionally, tightening the constant from
+$1/8$ to $1/2$.
+
+\begin{lemma}[Constant tightening of Lemma~4.2 of~\cite{CL2026}]\label{lem:l42-tight}
+Under the hypotheses of Lemma~4.2 of~\cite{CL2026} (a finite group $\Gamma$,
+symmetric generating set $X \subset \Gamma$, integer $m \ge 1$, and integer
+$d \ge 1$ such that every $g^m$ with $g \in X$ is a product of at most $d$
+elements of $X$, and $\cP$ is a translation-invariant consistent path system on
+$\Gamma$ containing the $m$-step axis path $g^m$ for every $g \in X$), one has
+\[
+  \Delta(\cP) \ge \frac{m}{d}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\rho$ be any metric on $\Gamma$ witnessing $\alpha$-metricity of $\cP$. By
+Proposition~2.5 of~\cite{CL2026} (p.~5), we may average $\rho$ over left
+translations by $\Gamma$ to assume $\rho$ is $\Gamma$-invariant without
+increasing $\alpha$. Choose $g^* \in X$ maximizing $R := \rho(e, g^*) > 0$
+over $X$. Writing $(g^*)^m = x_1 x_2 \cdots x_r$ with $x_i \in X$ and
+$r \le d$, the $\alpha$-metric condition on the path $(g^*)^m$ and the triangle
+inequality yield
+\[
+  m R = \rho\bigl((g^*)^m\text{-path}\bigr)
+  \le \alpha\,\rho\bigl(e, (g^*)^m\bigr)
+  \le \alpha \sum_{i=1}^{r} \rho(e, x_i)
+  \le \alpha\, d R.
+\]
+Dividing by $R > 0$ gives $\alpha \ge m/d$, and taking the infimum over
+$\alpha$ proves $\Delta(\cP) \ge m/d$.
+\end{proof}
+
+\begin{remark}[Direct lower-bound certificate without averaging]\label{rem:no-avg}
+For $\cP_q$ specifically, the lower bound $\Delta(\cP_q) \ge (q-1)/2$ also
+follows directly without invoking Proposition~2.5 of~\cite{CL2026}. For any
+metric $\rho$ on $\Z_n$ witnessing stretch $\alpha$, let
+$S_1 := \sum_{u \in \Z_n} \rho(u, u+1)$ and
+$S_q := \sum_{u \in \Z_n} \rho(u, u+q)$. Summing the $\alpha$-metric
+inequality and the two-step triangle inequality~\eqref{eq:shortcuts} over all
+$u \in \Z_n$ for both $g=1$ and $g=q$ gives
+$(q-1) S_1 \le \alpha(S_1 + S_q)$ and $(q-1) S_q \le \alpha(S_1 + S_q)$.
+Adding the two inequalities yields $(q-1)(S_1 + S_q) \le 2\alpha(S_1 + S_q)$,
+whence $\alpha \ge (q-1)/2$ since $S_1 + S_q > 0$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-stretch}]
+Well-definedness and consistency of $\cP_q$ are given by
+Proposition~\ref{prop:pq-consistent}, and the lower bound
+$\Delta(\cP_q) \ge (q-1)/2$ follows from Lemma~\ref{lem:l42-tight} (or
+Remark~\ref{rem:no-avg}) with $m = q - 1$ and $d = 2$.
+
+For the matching upper bound $\Delta(\cP_q) \le (q-1)/2$, endow $\Z_n$ with the
+unweighted shortest-path metric $\rho_{\Cay}$ of the $4$-regular Cayley graph
+$\Cay(\Z_n, \{\pm 1, \pm q\})$. We claim that for every $1 \le \ell \le q - 1$,
+\begin{equation}\label{eq:cay-dist}
+  \rho_{\Cay}(0, \ell) = \min(\ell,\, q + 1 - \ell).
+\end{equation}
+Indeed, $\ell = \ell \cdot 1$ and $\ell = 1 \cdot q + (\ell - q)\cdot 1$ give
+walks of lengths $\ell$ and $1 + (q - \ell) = q + 1 - \ell$, so
+$\rho_{\Cay}(0, \ell) \le \min(\ell, q + 1 - \ell)$. Conversely, suppose
+$r + s q \equiv \ell \pmod{n}$ for integers $r, s$ with $|r| + |s|$ minimal.
+Since $\min(\ell, q+1-\ell) \le (q+1)/2 < q$, we may assume
+$|r| + |s| \le q - 1$. Then
+\[
+  |r + s q - \ell|
+  \le |r| + |s| q + (q - 1)
+  \le |r| + (q - 1 - |r|)q + (q - 1)
+  = q^2 - 1 - |r|(q - 1)
+  < q^2 + 1 = n,
+\]
+so the congruence $r + s q \equiv \ell \pmod{n}$ must be an exact equality
+$r + s q = \ell$ in $\Z$. Checking cases on $s$:
+\begin{itemize}
+\item if $s = 0$, then $r = \ell$ and $|r| + |s| = \ell$;
+\item if $s = 1$, then $r = \ell - q$ and $|r| + |s| = (q - \ell) + 1 = q + 1 - \ell$;
+\item if $s \ge 2$, then $r = \ell - s q \le (q-1) - 2q = -(q+1)$, contradicting $|r| + |s| \le q - 1$;
+\item if $s \le -1$, then $r = \ell - s q \ge 1 + q$, again contradicting $|r| + |s| \le q - 1$.
+\end{itemize}
+This proves~\eqref{eq:cay-dist}.
+
+Because $q^2 \equiv -1 \pmod{n}$, multiplication by $q$ is an automorphism of
+$\Z_n$ that preserves $\{\pm 1, \pm q\}$, and hence is an isometry of
+$\rho_{\Cay}$ (as is negation $x \mapsto -x$). Therefore every axis element
+$y = \ell g$ ($g \in X$, $1 \le \ell \le q-1$) satisfies
+$\rho_{\Cay}(0, y) = \min(\ell, q+1-\ell)$, while the path $P_{0,y}$ consists
+of $\ell$ steps of $\rho_{\Cay}$-length $1$, so $\rho_{\Cay}(P_{0,y}) = \ell$.
+We check that $2\ell \le (q-1)\min(\ell, q+1-\ell)$ for all $1 \le \ell \le q-1$:
+if $\ell \le q+1-\ell$, then $2\ell \le (q-1)\ell$ since $q \ge 3$; if
+$\ell > q+1-\ell$, then
+\[
+  (q-1)(q+1-\ell) - 2\ell = (q - 1 - \ell)(q + 1) \ge 0.
+\]
+Thus $\rho_{\Cay}(P_{0,y}) \le \frac{q-1}{2}\rho_{\Cay}(0,y)$ for every axis
+element $y$ (with equality at $\ell = q - 1$). Every remaining element
+$y \in \Z_n \setminus \{0\}$ has a one-edge direct path $P_{0,y} = (0, y)$ of
+stretch $1 \le (q-1)/2$. By translation invariance of $\rho_{\Cay}$ and $\cP_q$,
+we obtain $\Delta(\cP_q) \le (q-1)/2$, establishing~\eqref{eq:exact-stretch}.
+
+Finally, for any integer $n \ge 10$, set $q := \lfloor\sqrt{n-1}\rfloor \ge 3$
+and $n_0 := q^2 + 1 \le n$. Define $\cP_n$ on $\{0,1,\dots,n-1\}$ by keeping
+the paths of $\cP_q$ on $\{0,\dots,n_0-1\}$ and assigning the one-edge path
+$(u,v)$ whenever $\max(u,v) \ge n_0$ ($u \neq v$). No path of $\cP_q$ visits
+any vertex outside $\{0,\dots,n_0-1\}$, and a one-edge path has only trivial
+subpaths, so $\cP_n$ is consistent on $K_n$. Restricting any $\alpha$-metric on
+$\{0,\dots,n-1\}$ to $\{0,\dots,n_0-1\}$ gives an $\alpha$-metric for $\cP_q$,
+so $\Delta(\cP_n) \ge \Delta(\cP_q) = (q-1)/2 = (\lfloor\sqrt{n-1}\rfloor - 1)/2$.
+Combining with Theorem~3.1 of~\cite{CL2026} ($\Delta(\cP_n) \le 2\sqrt{n}$)
+gives~\eqref{eq:all-n-sandwich}.
+\end{proof}
+
+Table~\ref{tab:pq} summarizes the parameters and stretch bounds for small
+values of $q$.
+
+\begin{table}[t]
+\centering
+\caption{Parameters of the deterministic family $\cP_q$ on $K_{q^2+1}$:
+vertex count $n = q^2+1$, axis words $4(q-1)$, direct words $(q-2)^2$,
+unmodified Lemma~4.2 bound $(q-1)/8$, exact stretch $\Delta(\cP_q) = (q-1)/2$,
+and the general upper bound $2\sqrt{n}$ of~\cite[Theorem~3.1]{CL2026}.}
+\label{tab:pq}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$q$ & $n = q^2+1$ & Axis words & Direct words & Lemma~4.2 ($(q-1)/8$) & Exact $\Delta(\cP_q)$ & Upper $2\sqrt{n}$ \\
+\midrule
+$3$  & $10$  & $8$  & $1$   & $0.250$ & $1.0$ & $6.325$ \\
+$4$  & $17$  & $12$ & $4$   & $0.375$ & $1.5$ & $8.246$ \\
+$5$  & $26$  & $16$ & $9$   & $0.500$ & $2.0$ & $10.198$ \\
+$6$  & $37$  & $20$ & $16$  & $0.625$ & $2.5$ & $12.166$ \\
+$8$  & $65$  & $28$ & $36$  & $0.875$ & $3.5$ & $16.125$ \\
+$10$ & $101$ & $36$ & $64$  & $1.125$ & $4.5$ & $20.100$ \\
+$15$ & $226$ & $56$ & $169$ & $1.750$ & $7.0$ & $30.067$ \\
+$20$ & $401$ & $76$ & $324$ & $2.375$ & $9.5$ & $40.050$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Axis-Length Ceiling for Two-Generator Cyclic Systems}
+
+\begin{proof}[Proof of Proposition~\ref{prop:axis-ceiling}]
+Suppose for contradiction that $m \ge \lfloor\sqrt{n}\rfloor$. Then
+$m + 1 \ge \lfloor\sqrt{n}\rfloor + 1 > \sqrt{n}$, so $(m+1)^2 > n$. Consider
+the map
+\[
+  \{0, 1, \dots, m\}^2 \longrightarrow \Z_n, \qquad
+  (a, b) \longmapsto a g_1 + b g_2 \pmod{n}.
+\]
+By the pigeonhole principle, there exist two distinct pairs
+$(a_1, b_1) \neq (a_2, b_2)$ in $\{0,\dots,m\}^2$ with the same image in $\Z_n$.
+Setting $u := a_1 - a_2$ and $v := b_2 - b_1$, we have $(u,v) \neq (0,0)$,
+$|u| \le m$, $|v| \le m$, and $u g_1 \equiv v g_2 \pmod{n}$.
+If $v = 0$, then $1 \le |u| \le m$ and $u g_1 \equiv 0 \pmod{n}$, contradicting
+that $\{\pm \ell g_1 : 1 \le \ell \le m\}$ avoids $0$. Similarly $u = 0$ is
+impossible. Hence $1 \le |u|, |v| \le m$, so the element
+$u g_1 \equiv v g_2 \pmod{n}$ lies in both $\{\pm \ell g_1 : 1 \le \ell \le m\}$
+and $\{\pm \ell g_2 : 1 \le \ell \le m\}$, contradicting pairwise disjointness.
+Thus $m \le \lfloor\sqrt{n}\rfloor - 1$. Attainment at $n = q^2 + 1$ by
+$(g_1, g_2) = (1, q)$ is Proposition~\ref{prop:pq-consistent}.
+\end{proof}
+
+\section{Connected Topological-Minor Closure of \texorpdfstring{$\cG_t$}{G\_t}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:top-minor}]
+Fix a real number $t \ge 1$, let $G \in \cG_t$, and let $H$ be a connected
+topological minor of $G$. By definition, $G$ contains a subdivision $H'$ of $H$
+as a subgraph. Since $G$ is connected and $H'$ is connected, $G$ can be built
+from $H$ by a finite sequence of three elementary forward operations:
+\begin{enumerate}
+\item[(a)] subdividing an edge $uv$ of the current connected graph by inserting
+a new degree-$2$ vertex $w$ (forming $H'$ from $H$);
+\item[(b)] attaching a new leaf vertex $z$ adjacent to an existing vertex $r$
+(growing a spanning subgraph $G_0 \subseteq G$ containing $H'$ by adding
+vertices of $V(G) \setminus V(H')$ one at a time along a spanning tree of
+$G / H'$);
+\item[(c)] adding an edge between two existing vertices (passing from $G_0$ to
+$G$).
+\end{enumerate}
+It therefore suffices to verify that for each single step $F \to F'$ of type
+(a), (b), or (c), if $F' \in \cG_t$ then $F \in \cG_t$. Let $\cP^F$ be an
+arbitrary consistent path system on $F$.
+
+\paragraph{Case (c): edge addition.}
+Since $V(F') = V(F)$ and $E(F) \subseteq E(F')$, $\cP^F$ is itself a consistent
+path system on $F'$. Because $F' \in \cG_t$, $\cP^F$ is $t$-metric on $V(F)$,
+so $F \in \cG_t$.
+
+\paragraph{Case (b): leaf attachment.}
+Suppose $F'$ is obtained from $F$ by adding a new vertex $z$ adjacent only to
+$r \in V(F)$. Extend $\cP^F$ to $\cP^{F'}$ by keeping $P^{F'}_{a,b} := P^F_{a,b}$
+for all $a,b \in V(F)$, setting $P^{F'}_{z,z} := (z)$, and setting
+$P^{F'}_{z,x} := (z) \circ P^F_{r,x}$ (and $P^{F'}_{x,z}$ its reversal) for all
+$x \in V(F)$. Every path is simple and subpath consistency is immediate because
+every subpath of $P^{F'}_{z,x}$ either stays in $V(F)$ (where it is a subpath
+of $P^F_{r,x}$) or starts at $z$ and continues along a prefix $P^F_{r,y}$. Since
+$F' \in \cG_t$, $\cP^{F'}$ admits a $t$-metric $\rho$ on $V(F')$. Restricting
+$\rho$ to $\rho_F := \rho|_{V(F)}$ yields a metric on $V(F)$ with
+$\rho_F(P^F_{a,b}) = \rho(P^{F'}_{a,b}) \le t\,\rho(a,b) = t\,\rho_F(a,b)$ for
+all $a,b \in V(F)$.
+
+\paragraph{Case (a): edge subdivision.}
+Suppose $F'$ is obtained from $F$ by subdividing an edge $uv \in E(F)$ with a
+new vertex $w$.
+If $P^F_{u,v} \neq (u,v)$, then by consistency no path of $\cP^F$ traverses the
+edge $uv$, so $\cP^F$ is a consistent path system on $F - uv$; attaching $w$ as
+a leaf at $u$ (Case~(b)) and adding the edge $wv$ (Case~(c)) lifts $\cP^F$ to
+$F'$, and restricting a $t$-metric on $V(F')$ to $V(F)$ witnesses $t$-metricity
+of $\cP^F$.
+
+Assume now that $P^F_{u,v} = (u,v)$. Following the subdivision lift of Cizma
+and Linial~\cite[Proposition~5.1]{CL2022}, define $\cP^{F'}$ on
+$V(F') = V(F) \cup \{w\}$ as follows:
+\begin{itemize}
+\item For all $a, b \in V(F)$, obtain $P^{F'}_{a,b}$ from $P^F_{a,b}$ by
+replacing the edge $(u,v)$ with $(u,w,v)$ (or $(v,u)$ with $(v,w,u)$) if it
+occurs in $P^F_{a,b}$, and leaving $P^F_{a,b}$ unchanged otherwise.
+\item Set $P^{F'}_{w,w} := (w)$, and for every $x \in V(F)$ set
+\[
+  P^{F'}_{w,x} :=
+  \begin{cases}
+    (w) \circ P^{F'}_{v,x} & \text{if } v \in P^F_{u,x}, \\
+    (w) \circ P^{F'}_{u,x} & \text{if } v \notin P^F_{u,x},
+  \end{cases}
+\]
+with $P^{F'}_{x,w}$ its reversal.
+\end{itemize}
+By~\cite[Proposition~5.1]{CL2022}, $\cP^{F'}$ is a consistent path system on
+$F'$. For completeness we record the one-line check: if $v \in P^F_{u,x}$, then
+consistency of $\cP^F$ forces $P^F_{u,x}$ to start with $P^F_{u,v} = (u,v)$, so
+$u \notin P^F_{v,x}$ and $P^{F'}_{v,x} = P^F_{v,x}$ avoids $u$ and $w$; if
+$v \notin P^F_{u,x}$, then $P^F_{u,x}$ cannot traverse $uv$, so
+$P^{F'}_{u,x} = P^F_{u,x}$ avoids $v$ and $w$. In either case $P^{F'}_{w,x}$ is
+simple, and for any $y \in P^{F'}_{w,x} \setminus \{w\}$, consistency of
+$\cP^F$ gives $v \in P^F_{u,y} \iff v \in P^F_{u,x}$, so every subpath is the
+designated path.
+
+Since $F' \in \cG_t$, there exists a metric $\rho$ on $V(F')$ such that
+$\rho(P^{F'}_{x,y}) \le t\,\rho(x,y)$ for all $x,y \in V(F')$. Define the
+restricted metric $\rho_F := \rho|_{V(F)}$ on $V(F)$. For any $a,b \in V(F)$,
+either $P^{F'}_{a,b} = P^F_{a,b}$ (so $\rho_F(P^F_{a,b}) = \rho(P^{F'}_{a,b})$)
+or $P^{F'}_{a,b}$ replaces the single edge $uv$ in $P^F_{a,b}$ by the two-edge
+path $(u,w,v)$. In the latter case, the triangle inequality
+$\rho(u,v) \le \rho(u,w) + \rho(w,v)$ gives
+\[
+  \rho_F(P^F_{a,b}) \le \rho(P^{F'}_{a,b}) \le t\,\rho(a,b) = t\,\rho_F(a,b).
+\]
+Hence $\cP^F$ is $t$-metric, proving $F \in \cG_t$. By induction along the
+sequence $H \to \cdots \to G$, we conclude $H \in \cG_t$.
+\end{proof}
+
+\begin{remark}[Boundary with minor-closure]\label{rem:minor-open}
+Theorem~\ref{thm:top-minor} answers the topological-minor half of Open
+Problem~6.4 of~\cite{CL2026} for every $t \ge 1$. Whether $\cG_t$ is closed
+under edge contraction---and hence whether $\cG_t$ is minor-closed---remains
+open for every $t \ge 1$, including $t = 1$. As noted in Section~1, the
+minor-closure of strictly metrizable graphs proved by Chudnovsky, Cizma, and
+Linial~\cite{CCL2025} applies to a different class from $\cG_1$ (separated by
+the Petersen graph in~\cite[pp.~3--4]{CL2026}).
+\end{remark}
+
+\section{Companion Verification Suite and Scope}
+
+The theorems in Sections~1--4 are proved completely by hand. To guard against
+algebraic or indexing slips on finite cases, the release package includes four
+companion verification files whose exact scope is as follows:
+\begin{itemize}
+\item \nolinkurl{verify_cizma_linial_2601_21982.py} (pure-integer Python~3 with
+zero floating-point literals or calls and zero \texttt{assert} statements,
+tested under both \texttt{-I -S -B -W error} and \texttt{-O -I -S -B -W error},
+with three planted negative controls \texttt{-{-}negative 1}, \texttt{2},
+\texttt{3}) and \nolinkurl{verify_cizma_linial_2601_21982.c} (compiled with
+\texttt{gcc -O2 -Wall -Wextra}, 0 warnings). Both execute 60 exact checks
+covering Proposition~\ref{prop:pq-consistent} and the exact Cayley BFS stretch
+$\Delta(\cP_q) = (q-1)/2$ for $q \in \{3,\dots,12,15,20\}$, all-$n$ extensions
+for 12 values $n \in [10,100]$, subdivision and leaf lifts plus a 100-pair
+submetric check on $\cP_3$, exhaustive two-generator axis-length searches for
+10 values $n \in [10,26]$, and two modular collision checks of
+$1 + (q-m)q \equiv -mq \pmod{q^2+1}$. Both produce identical output
+\texttt{PASSED=60 FAILED=0 TOTAL=60} and digest
+\texttt{FNV1A\_64=e2fc973dd8ac5ef1}; each negative control exits with code~1
+(\texttt{PASSED=59 FAILED=1}).
+\item \nolinkurl{check_independent_path_systems.py}: an independent exact
+integer and \texttt{Fraction} checker (78 checks, \texttt{fail=0}) verifying
+all-pairs consistency, Lemma~4.2 hypotheses, exact Cayley stretch, and the
+Remark~\ref{rem:no-avg} coefficient-by-coefficient lower-bound certificate for
+$q = 3,\dots,10$; all-$n$ extensions for 8 values $n \in [11,30]$; all 3,045
+subdivision-and-leaf lifts across every consistent path system on $K_4$ (53
+systems, 210 lifts), $C_5$ (16 systems, 75 lifts), $K_{2,3}$ (60 systems, 312
+lifts), and $W_4$ (432 systems, 2,448 lifts); and exhaustive two-generator
+axis-length ceilings for $5 \le n \le 38$, with 6 mutation modes
+(\texttt{-{-}mutate 1}--\texttt{6}) all rejected (exit~1).
+\item \nolinkurl{cizma_linial_2601_21982_metric_path_systems.lean}: 16 public
+Lean~4 theorems (\texttt{thm01}--\texttt{thm16}) plus 5 private helper lemmas
+formalizing \emph{supporting integer and modular arithmetic only} (zero
+\texttt{sorry}, standard axioms only). Path-system consistency, $\Delta$, and
+the topological-minor lift are proved by hand in Sections~2--4 and checked on
+finite families by the scripts above.
+\end{itemize}
+
+\section{Open questions}
+
+Three concrete questions remain open beyond the results of this note:
+\begin{enumerate}
+\item \textbf{Leading constant in Open Problem~6.1 (bullet~1).}
+Theorem~\ref{thm:main-stretch} pins down $\max \Delta(\cP_n)/\sqrt{n}$ to the
+interval $[1/2 - o(1),\, 2]$. What is the exact asymptotic limit
+$\lim_{n\to\infty} \max \Delta(\cP_n)/\sqrt{n}$, and can higher-degree Cayley
+constructions ($|X| > 4$ or non-Abelian groups) push the lower-bound constant
+strictly above $1/2$?
+\item \textbf{Other graph classes and less symmetric systems (Open Problem~6.1, bullet~2).}
+Can one construct sparse graphs $G$, non-cyclic Cayley graphs, or genuinely
+asymmetric consistent path systems achieving $\Delta(\cP) = \Theta(\sqrt{n})$?
+\item \textbf{Minor-closure of $\cG_t$ (Open Problem~6.4).}
+Is $\cG_t$ closed under edge contraction (and hence minor-closed) for every
+$t \ge 1$, or in particular for $t = 1$? Equivalently, can a consistent path
+system on a graph $G/e$ always be lifted across an edge contraction to a
+consistent path system on $G$ without increasing its metric approximation ratio
+above $t$?
+\end{enumerate}
+
+\paragraph{Acknowledgments.}
+The author thanks Daniel Cizma and Nati Linial for formulating Open
+Problems~6.1 and~6.4 in~\cite{CL2026} and for the foundational subdivision lift
+in~\cite{CL2022}, as well as Maria Chudnovsky, Daniel Cizma, and Nati Linial
+for~\cite{CCL2025}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and
+edit the text. The author checked the results and is responsible for the
+content.
+
+\begin{thebibliography}{9}
+
+\bibitem{CCL2025}
+M.~Chudnovsky, D.~Cizma, and N.~Linial,
+\emph{Strictly metrizable graphs are minor-closed},
+arXiv:2501.08277, 2025.
+
+\bibitem{CL2022}
+D.~Cizma and N.~Linial,
+\emph{Geodesic geometry on graphs},
+Discrete \& Computational Geometry \textbf{68} (2022), 298--347.
+
+\bibitem{CL2026}
+D.~Cizma and N.~Linial,
+\emph{Metric approximations of consistent path systems},
+arXiv:2601.21982v2, 29 May 2026.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,285 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1.5em}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Greedy Bamboo Garden Trimming: Stronger Lower Bounds, a 23-Bamboo Witness Above 2.076, and Formal n ≤ 3 Optimality},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={bamboo garden trimming, greedy algorithm, online scheduling, backlog lower bound, formal verification, Lean 4, pinwheel scheduling, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{proposition}{Proposition}
+\renewcommand{\theproposition}{\Alph{proposition}}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{\textbf{Greedy Bamboo Garden Trimming: Stronger Lower Bounds, a 23-Bamboo Witness Above 2.076, and Formal $n \le 3$ Optimality}}
+\author{%
+  Henry Chan Jung\\[2pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}%
+}
+\date{\small December 2026 \quad$\vert$\quad Version 1.1.0}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25628755}{\nolinkurl{doi:10.5281/zenodo.25628755}}\end{center}
+
+\begin{center}\small Previous version: \href{https://doi.org/10.5281/zenodo.25622565}{\nolinkurl{doi:10.5281/zenodo.25622565}} (Version 1.0.0)\end{center}
+
+\begin{abstract}
+Jasi\'nska and Kuszmaul (\texttt{arXiv:2612.39661v1}; earlier appearing in Jasi\'nska, Kuszmaul, and Lee, \texttt{arXiv:2602.18610v1}) disproved the conjecture that the greedy (\texttt{Reduce-Max}) algorithm achieves worst-case backlog~$2$ for the discrete Bamboo Garden Trimming problem, constructing an $n = 2702$ counterexample with backlog $2.076$ (and noting in Section~2.1 that their counterexamples use $1200$--$3000$ bamboos). This revision strengthens our Version~1.0.0 bounds, formalizes $n \le 3$ optimality in Lean~4, and corrects one literature sentence and one proof step of Version~1.0.0. In Proposition~\ref{prop:lb}, an explicit $n = 5903$ staircase instance (\texttt{k6}) with zero distinct-rate ties up to peak reaches backlog $67{,}437 / 30{,}931 \approx 2.18024$ at step $t = 40{,}583$ and settles into a cycle below~$2$ under both tie-breaking rules, certifying its exact infinite-horizon backlog (improving on Version~1.0.0's $8{,}284{,}995 / 3{,}818{,}921 \approx 2.16946$ and Jasi\'nska--Kuszmaul's $2.076$); a companion $n = 2729$ instance (\texttt{k5}) attains $306{,}625 / 141{,}252 \approx 2.17077$. In Proposition~\ref{prop:small}, a $23$-bamboo instance (\texttt{inst23}, $S = 5679$) reaches exact backlog $11{,}820 / 5679 = 3940 / 1893 \approx 2.08135 > 2.076$ at $t = 196$ (smallest known instance exceeding $2.076$; Version~1.0.0's smallest was $n = 1538$), an $n = 18$ instance (\texttt{inst18}) reaches $5420 / 2655 = 1084 / 531 \approx 2.04143$, and Version~1.0.0's $n = 10$ and $n = 7454$ instances are certified by cycle closure to have exact backlogs $12{,}800 / 6331 \approx 2.02180$ and $8{,}284{,}995 / 3{,}818{,}921 \approx 2.16946$. In Proposition~\ref{prop:n3}, we give a complete Lean~4 proof that Greedy never exceeds backlog~$2$ for $n \le 3$ under any tie-breaking rule, confining the minimum counterexample size to $4 \le n^* \le 10$. The \texttt{k5} and \texttt{k6} instances are verified by exact integer simulation only; \texttt{inst18}, \texttt{inst23}, and $n \le 3$ optimality are additionally checked in Lean~4. Two unrefereed online reports dated 2026-12-24 are cited and exceeded. Whether any single instance exceeds~$2$ infinitely often remains open.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In the discrete \emph{Bamboo Garden Trimming} (BGT) problem (fixed-rate cup flushing), introduced by G\k{a}sieniec et al.~\cite{GasieniecEtAl2017}, a garden contains $n$ bamboos with positive growth rates $r_1, \dots, r_n > 0$ normalized to $\sum_{i=1}^n r_i = 1$ (equivalently, positive integer rates $f_1, \dots, f_n$ with sum $S = \sum_{i=1}^n f_i$, where normalized height is $h_i / S$). All bamboos start at height~$0$. Following Jasi\'nska and Kuszmaul~\cite[Section~2, p.~3]{JasinskaKuszmaul2026}, at each discrete step $t = 0, 1, 2, \dots$:
+\begin{enumerate}
+  \item every bamboo $i$ grows by $r_i$ (so $h_i \leftarrow h_i + r_i$);
+  \item the current maximum height $\max_i h_i$ is recorded (just before the cut);
+  \item the algorithm cuts one bamboo $w$ back to height~$0$.
+\end{enumerate}
+The \emph{backlog} of an algorithm on an instance is $\sup_{t \ge 0} \max_i h_i(t)$. All results here concern this fixed-rate bamboo trimming model, not the fixed-rate cup game (where greedy has backlog $\Theta(\log n)$) or the variable-rate cup game.
+
+Because an offline or online schedule cannot beat~$1$ and the Deadline-Driven algorithm (originating with Liu and Layland~\cite{LiuLayland1973} and adapted to bamboo trimming by Kuszmaul~\cite{Kuszmaul2022}) achieves backlog~$2$, D'Emidio, Di~Stefano, and Navarra~\cite{DEmidioEtAl2019} conjectured that the simple \emph{Greedy} (\texttt{Reduce-Max}) algorithm also achieves worst-case backlog~$2$ and ran exhaustive tests on integer partitions of total rate $H \le 35$. Bil\`o et al.~\cite{BiloEtAl2021} proved an upper bound of~$9$ for Greedy, and Kuszmaul~\cite{Kuszmaul2022} improved the upper bound to~$4$.
+
+Jasi\'nska and Kuszmaul~\cite{JasinskaKuszmaul2026} (first appearing in Jasi\'nska, Kuszmaul, and Lee~\cite{JasinskaKuszmaulLee2026}) disproved the backlog-$2$ conjecture: their Theorem~1 constructs an $n = 2702$ instance whose Greedy backlog reaches $2.076$ at step $t = 15{,}092$, and Section~2.1 notes that all of their counterexamples use $1200$--$3000$ bamboos. Their open question---whether a single instance can exceed backlog~$2$ infinitely often under Greedy---remains open.
+
+\medskip
+\noindent\textbf{Unrefereed online reports (correction to Version 1.0.0).} Version~1.0.0 stated that no follow-up improving $2.076$ or reducing $n^*$ below $1200$ was found in a limited search on 2026-12-25. In fact, two unrefereed GitHub issues dated 2026-12-24 exist in \texttt{the-omega-institute/\allowbreak trureturing-research}: issue~\#276~\cite{Trureturing276} reported a claimed lower bound of $2.0830$ and a hand-proof upper bound of~$e$ (with one posted instance reproduced at $2.0825$), and issue~\#292~\cite{Trureturing292} reported a $32$-bamboo instance reaching $2712/1355 \approx 2.00148$ at $t = 182$ (reproduced by our record verifier). We cite both as unrefereed online reports; our bounds ($2.18024$, $n = 10$ above~$2$, and $n = 23$ reaching $2.08135 > 2.076$) exceed both.
+
+\medskip
+\noindent\textbf{Contributions.} Addressing Theorem~1 and Section~2.1 of~\cite{JasinskaKuszmaul2026} and extending Version~1.0.0, we establish four propositions (labeled A--D to avoid collision with Theorems~1--2 of~\cite{JasinskaKuszmaul2026}):
+\begin{itemize}
+  \item \textbf{Proposition~\ref{prop:lb} (Higher lower bound):} Greedy's worst-case backlog is at least $67{,}437 / 30{,}931 \approx 2.18024$ (\texttt{k6}, $n = 5903$, $t = 40{,}583$, zero distinct-rate ties up to peak; settles into a cycle below~$2$ under both tie rules), improving on Version~1.0.0's $2.16946$ ($n = 7454$) and~\cite{JasinskaKuszmaul2026}'s $2.076$. A companion $n = 2729$ instance (\texttt{k5}) attains exact backlog $306{,}625 / 141{,}252 \approx 2.17077$.
+  \item \textbf{Proposition~\ref{prop:small} (Small counterexamples and exact backlogs):} A $23$-bamboo instance (\texttt{inst23}) reaches exact backlog $11{,}820 / 5679 = 3940 / 1893 \approx 2.08135 > 2.076$ at $t = 196$ (smallest known instance above $2.076$; Version~1.0.0's smallest was $n = 1538$), and \texttt{inst18} ($n = 18$) reaches exact backlog $5420 / 2655 = 1084 / 531 \approx 2.04143$ (vs.\ $2.01966$ in Version~1.0.0). Both are checked directly in the Lean~4 kernel. Cycle closure also certifies the exact infinite-horizon backlogs of Version~1.0.0's $n = 10$ ($12{,}800 / 6331 \approx 2.02180$) and $n = 7454$ ($8{,}284{,}995 / 3{,}818{,}921 \approx 2.16946$) instances.
+  \item \textbf{Proposition~\ref{prop:n3} (Formal optimality for $n \le 3$):} Complete formal proof in Lean~4 (\texttt{BambooGreedySlingshot.lean}, \texttt{T02}--\texttt{T04}) that Greedy never exceeds backlog~$2$ for $n \le 3$ under any tie-breaking rule, correcting one proof step of Version~1.0.0 and confining the minimum counterexample size to $4 \le n^* \le 10$.
+  \item \textbf{Proposition~\ref{prop:delay} (Delay $L = 3$ witness and heuristic continuum ceiling):} No bamboo cut at delay $L \le 2$ can exceed~$2$, while an $n = 1128$ instance exceeds~$2$ at $L = 3$ ($25{,}681 / 12{,}400 \approx 2.07105$). We also record a one-line finite telescoping inequality and note a heuristic single-pool continuum ceiling $1/(1 - \Omega) \approx 2.3102$ (not a proved general upper bound).
+\end{itemize}
+
+\section{Staircase Mechanism and Counterexamples}\label{sec:counterexamples}
+
+Each instance in Table~\ref{tab:instances} consists of $m \in \{2, 3, 4, 5, 6\}$ \emph{fast} bamboos with integer rates $(f_0, \dots, f_{m-1})$ and $k = n - m$ identical \emph{slow} bamboos of integer rate $r_s$, with total rate $S = \sum_{j=0}^{m-1} f_j + k r_s$. In a $(L - 1)$-blocker \emph{staircase}, bamboo~$0$ (rate $f_0$) is cut at step $t^* - L$ immediately after the last uncut slow bamboo is cut; on each of the next $L - 1$ steps $t^* - L + 1, \dots, t^* - 1$, a medium-fast blocker strictly outgrows bamboo~$0$ and is cut instead; at step $t^*$, bamboo~$0$ reaches height $L f_0 > 2S$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer counterexamples under the model of~\cite[Section~2]{JasinskaKuszmaul2026}. Every new instance has zero distinct-rate ties up to $t^*$ under both tie-breaking rules (rule~F: larger rate wins; rule~L: smaller rate wins). Where a post-cut cycle $t_1 \to t_2$ with cycle peak $< 2S$ is verified under both rules, $M/S$ is the exact infinite-horizon backlog.}
+\label{tab:instances}
+\scriptsize\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrlrrrrr@{}}
+\toprule
+Label & $n$ & $L$ & Fast rates $+ k \times r_s$ & $S$ & Peak $M$ & $t^*$ & $M/S$ & Cycle ($t_1 \to t_2$) \\
+\midrule
+$n=10$ (v1.0) & $10$ & $4$ & $(3200,790,860,1067)+6\times 69$ & $6{,}331$ & $12{,}800$ & $97$ & $2.02180$ & $181\to 321$ \\
+$n=12$ (v1.0) & $12$ & $4$ & $(1513,436,352,325)+8\times 49$ & $3{,}018$ & $6{,}052$ & $72$ & $2.00530$ & $251\to 277$ \\
+\texttt{inst18} (new) & $18$ & $4$ & $(1355,378,313,287)+14\times 23$ & $2{,}655$ & $5{,}420$ & $134$ & $2.04143$ & $247\to 370$ \\
+\texttt{inst23} (new) & $23$ & $4$ & $(2955,806,672,619)+19\times 33$ & $5{,}679$ & $11{,}820$ & $196$ & $2.08135$ & $514\to 522$ \\
+$n=1128$ (v1.0) & $1{,}128$ & $3$ & $(539301,42997,39603,46899)+1124\times 100$ & $781{,}200$ & $1{,}617{,}903$ & $8{,}725$ & $2.07105$ & --- \\
+$n=1538$ (v1.0) & $1{,}538$ & $5$ & $(331396,71002,73698,78009,62196)+1533\times 100$ & $769{,}601$ & $1{,}656{,}980$ & $10{,}012$ & $2.15304$ & --- \\
+\texttt{k5} (new) & $2{,}729$ & $5$ & $(61325,14430,13628,13130,11499)+2724\times 10$ & $141{,}252$ & $306{,}625$ & $18{,}413$ & $2.17077$ & $252767\to 265033^\dagger$ \\
+\texttt{k6} (new) & $5{,}903$ & $6$ & $(112395,31221,29487,28339,25073,23825)+5897\times 10$ & $309{,}310$ & $674{,}370$ & $40{,}583$ & $2.18024$ & $179984\to 206232$ \\
+$n=7454$ (v1.0) & $7{,}454$ & $5$ & $(1656999,349709,366997,389908,310408)+7449\times 100$ & $3{,}818{,}921$ & $8{,}284{,}995$ & $49{,}724$ & $2.16946$ & $421372\to 454512$ \\
+\midrule
+\#292~\cite{Trureturing292} & $32$ & $4$ & $(678,407)+30\times 9$ (unrefereed) & $1{,}355$ & $2{,}712$ & $182$ & $2.00148$ & --- \\
+JK Thm~1~\cite{JasinskaKuszmaul2026} & $2{,}702$ & $5$ & $(5603124,2491177,2221277)+2699\times 1178$ & $13{,}495{,}000$ & $28{,}015{,}620$ & $15{,}092$ & $2.07600$ & $113007\to 122523$ \\
+\bottomrule
+\end{tabular}}
+\\[2pt]
+{\scriptsize $^\dagger$For \texttt{k5}, rule~F enters $252{,}767 \to 265{,}033$ and rule~L enters $106{,}672 \to 118{,}937$; both cycles have peak $183{,}975 < 2S = 282{,}504$.}
+\end{table}
+
+\begin{proposition}[Higher lower bound]\label{prop:lb}
+The worst-case backlog of Greedy for the Bamboo Garden Trimming problem is at least
+\[
+  \frac{674{,}370}{309{,}310} = \frac{67{,}437}{30{,}931} \approx 2.18024
+  \qquad (\text{Version~1.0.0: } 2.16946;\ \text{Jasi\'nska--Kuszmaul: } 2.076).
+\]
+This bound is attained at $t = 40{,}583$ by the $n = 5903$ instance \texttt{k6} in Table~\ref{tab:instances}, which has zero distinct-rate ties up to $t = 40{,}583$ and settles into a period-$26{,}248$ cycle ($179{,}984 \to 206{,}232$) with cycle peak $449{,}580 < 2S = 618{,}620$ under both tie-breaking rules, certifying its exact infinite-horizon backlog. The companion $n = 2729$ instance \texttt{k5} attains exact backlog $306{,}625 / 141{,}252 \approx 2.17077$ at $t = 18{,}413$.
+\end{proposition}
+
+\begin{proof}
+Both \texttt{k6} and \texttt{k5} are verified by exact integer simulation in \texttt{check\_\allowbreak staircase\_\allowbreak independent.py} under both tie-breaking rules~F and~L (they are verified by exact integer simulation only, not by Lean kernel execution). For \texttt{k6} ($S = 309{,}310$), the eight-step peak window is:
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Step $t$ & Height of $F_0$ & Max height & Cut bamboo & Normalized max \\
+\midrule
+$40{,}576$ & $337{,}185$ & $405{,}770$ & slow  & $1.31186$ \\
+$40{,}577$ & $449{,}580$ & $449{,}580$ & $F_0$ & $1.45349$ \\
+$40{,}578$ & $112{,}395$ & $453{,}424$ & $F_3$ & $1.46592$ \\
+$40{,}579$ & $224{,}790$ & $476{,}500$ & $F_5$ & $1.54053$ \\
+$40{,}580$ & $337{,}185$ & $501{,}460$ & $F_4$ & $1.62122$ \\
+$40{,}581$ & $449{,}580$ & $530{,}766$ & $F_2$ & $1.71597$ \\
+$40{,}582$ & $561{,}975$ & $561{,}978$ & $F_1$ & $1.81688$ \\
+$40{,}583$ & $674{,}370$ & $674{,}370$ & $F_0$ & $2.18024$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $t = 40{,}582$, blocker $F_1$ beats $F_0$ by $3$ ($561{,}978 > 561{,}975$), pushing $F_0$ to $6 \times 112{,}395 = 674{,}370 > 2S = 618{,}620$ at $t = 40{,}583$. Under both rules~F and~L, the post-cut state at $t = 206{,}232$ equals that at $t = 179{,}984$, with cycle peak $449{,}580 < 2S$. Likewise, \texttt{k5} ($S = 141{,}252$) reaches $5 \times 61{,}325 = 306{,}625$ at $t = 18{,}413$ with zero distinct-rate ties up to peak and enters cycles below $2S$ under both rules.
+\end{proof}
+
+\begin{proposition}[Small counterexamples and exact backlogs]\label{prop:small}
+\begin{enumerate}
+  \item \textbf{A $23$-bamboo witness above $2.076$:} The instance \texttt{inst23} ($n = 23$, rates $(2955, 806, 672, 619) + 19 \times 33$, $S = 5679$) has zero distinct-rate ties up to $t = 196$, reaches $11{,}820$ at $t = 196$, and enters a period-$8$ cycle ($514 \to 522$, cycle peak $6448 < 2S = 11{,}358$) under both tie rules. Its exact infinite-horizon backlog is $11{,}820 / 5679 = 3940 / 1893 \approx 2.08135 > 2.076$.
+  \item \textbf{An improved $18$-bamboo witness:} The instance \texttt{inst18} ($n = 18$, rates $(1355,\allowbreak 378,\allowbreak 313,\allowbreak 287) + 14 \times 23$, $S = 2655$) reaches exact backlog $5420 / 2655 = 1084 / 531 \approx 2.04143$ at $t = 134$ (Version~1.0.0's $n = 18$ instance attained $2.01966$), entering a period-$123$ cycle ($247 \to 370$, cycle peak $4065 < 2S = 5310$) under both rules.
+  \item \textbf{Exact backlogs of Version~1.0.0 instances:} The Version~1.0.0 $n = 10$ instance ($(3200, 790, 860, 1067) + 6 \times 69$, $S = 6331$) enters a period-$140$ cycle ($181 \to 321$, cycle peak $9600 < 2S = 12{,}662$) under both rules, certifying its exact backlog $12{,}800 / 6331 \approx 2.02180$ (hence $n^* \le 10$). The Version~1.0.0 $n = 7454$ instance ($S = 3{,}818{,}921$) enters a period-$33{,}140$ cycle ($421{,}372 \to 454{,}512$, cycle peak $4{,}970{,}997 < 2S = 7{,}637{,}842$) under both rules, certifying its exact backlog $8{,}284{,}995 / 3{,}818{,}921 \approx 2.16946$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For \texttt{inst23}, the six-step peak window $t = 191, \dots, 196$ cuts slow ($6336$), $F_0$ ($8865$), $F_3$ ($7428$), $F_2$ ($8064$), $F_1$ ($8866 > 8865$), and $F_0$ ($4 \times 2955 = 11{,}820 > 2S = 11{,}358$). Both \texttt{inst18} and \texttt{inst23} are checked from $t = 0$ to peak inside the Lean~4 kernel (\texttt{T10\_\allowbreak inst18\_\allowbreak kernel\_\allowbreak verified}, \texttt{T12\_\allowbreak inst23\_\allowbreak kernel\_\allowbreak verified} in \texttt{BambooGreedySlingshot.lean}) as well as by explicit-array and pool simulators under rules~F and~L in \texttt{check\_\allowbreak staircase\_\allowbreak independent.py}, which also confirms the cycles for \texttt{inst18}, \texttt{inst23}, $n = 7454$, and~\cite{JasinskaKuszmaul2026}'s $n = 2702$ ($113{,}007 \to 122{,}523$, cycle peak $17{,}438{,}239 < 2S$). The $n = 10$ cycle ($181 \to 321$) is confirmed by the same pool simulator under both rules. All instances lie outside the $H \le 35$ partition grid of~\cite{DEmidioEtAl2019}.
+\end{proof}
+
+\begin{remark}
+Bounded exhaustive searches for $n \le 4$ (e.g., $S \le 24$ in \texttt{check\_\allowbreak staircase\_\allowbreak independent.py} and \texttt{small\_n\_exhaustive.c}) and structured random searches for $n \in \{4, \dots, 9\}$ found no instance exceeding backlog~$2$. These are finite searches, not proofs; $n \in \{4, \dots, 9\}$ remains open.
+\end{remark}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_bamboo_backlog.pdf}
+  \caption{\textbf{(a)} Counterexample size $n$ versus peak normalized backlog $M/S$ comparing Jasi\'nska and Kuszmaul~\cite{JasinskaKuszmaul2026}, Version~1.0.0, and the new Version~1.1.0 instances (\texttt{inst18}, \texttt{inst23}, \texttt{k5}, \texttt{k6}). \textbf{(b)} Exact five-blocker staircase window for \texttt{k6} ($n = 5903$, $S = 309{,}310$), peaking at $674{,}370 / 309{,}310 = 67{,}437 / 30{,}931 \approx 2.18024$ at $t = 40{,}583$.}
+  \label{fig:backlog}
+\end{figure}
+
+\section{Formal Optimality for \texorpdfstring{$n \le 3$}{n <= 3}, Delay Bounds, and Continuum Heuristic}\label{sec:bounds}
+
+Version~1.0.0 gave a hand proof for $n \le 3$ using Lemma~1 ($\Phi_t \le nS$), but one parenthetical step in its $k = 3$ case wrote ``at $t = 1$, $h_j(1) = 2r_j < r_1 = h_1(1)$'', which is incorrect as written because bamboo~$1$ is already tallest at $t = 0$. Below we present the direct backward proof from $t = 0$, which is completely formalized in Lean~4 (\texttt{BambooGreedySlingshot.lean}, \texttt{T02}--\texttt{T04}) for all positive rates and every tie-breaking rule.
+
+\begin{proposition}[Formal Greedy optimality for $n \le 3$]\label{prop:n3}
+For every $n \in \{1, 2, 3\}$, every positive growth-rate vector $(r_1, \dots, r_n)$ with $\sum_{i=1}^n r_i = S$, every tie-breaking rule, and every step $t \ge 0$, Greedy satisfies $\max_i h_i(t) < 2S$. Combined with Proposition~\ref{prop:small}, the minimum counterexample size satisfies $4 \le n^* \le 10$. Moreover, $\sup_{r,t} \max_i h_i(t)/S = 2$ for $n \in \{2, 3\}$.
+\end{proposition}
+
+\begin{proof}
+For $n = 1$, $h_1(t) = S < 2S$ for all $t \ge 0$. For $n = 2$ (\texttt{T02\_\allowbreak two\_\allowbreak bamboo\_\allowbreak strict\_\allowbreak lt\_2}), if bamboo~$i$ is cut at $t - 1$ then $h_i(t) = r_i < S$; otherwise the other bamboo $j$ was cut at $t - 1$. If $t = 1$, $h_i(1) = 2r_i < 2S$; if $t \ge 2$ and $j$ was also cut at $t - 2$, then $h_j(t-1) = r_j$, so greedy at $t - 1$ gives $h_i(t-1) \le r_j$ and $h_i(t) \le r_j + r_i = S < 2S$; if $i$ was cut at $t - 2$, then $h_i(t) = 2r_i < 2S$.
+
+For $n = 3$ (\texttt{T03\_\allowbreak three\_\allowbreak bamboo\_\allowbreak core}, \texttt{T04\_\allowbreak three\_\allowbreak bamboo\_\allowbreak max\_\allowbreak lt\_2}), suppose for contradiction that $h_i(t) \ge 2S$ for some $i \in \{1, 2, 3\}$ and $t \ge 0$. Since $h_i(0) = r_i < 2S$ and $h_i(1) \le 2r_i < 2S$, we have $t \ge 2$ and $i \notin \{c(t-1), c(t-2)\}$, where $c(\tau)$ denotes the bamboo cut at step $\tau$. Let $a = c(t-2)$ and $b = c(t-1)$.
+\begin{itemize}
+  \item \emph{Case 1 ($a = b$):} Then $h_b(t-1) = r_b$, so greedy at $t - 1$ gives $h_i(t-1) \le r_b$ and $h_i(t) \le r_b + r_i < S < 2S$, contradiction.
+  \item \emph{Case 2 ($a \neq b$, so $\{i, a, b\} = \{1, 2, 3\}$):} By greedy at $t - 1$ and $t - 2$,
+  \[
+    h_b(t-1) \ge h_i(t-1) = h_i(t) - r_i \ge 2S - r_i = S + r_a + r_b,
+  \]
+  \[
+    h_a(t-2) \ge h_b(t-2) = h_b(t-1) - r_b \ge S + r_a.
+  \]
+  Since $h_a(0) = r_a < S + r_a$, we must have $t - 2 \ge 1$, i.e., $t \ge 3$ (arguing directly from step $t = 0$). Inspect $c(t-3) \in \{a, b, i\}$:
+  \begin{enumerate}
+    \item $c(t-3) = a \implies h_a(t-2) = r_a < S + r_a$, contradiction.
+    \item $c(t-3) = b \implies h_b(t-1) = 2r_b < S + r_a + r_b$, contradiction.
+    \item $c(t-3) = i$: Then $h_i(t) = 3r_i \ge 2S$, forcing $r_a + r_b = S - r_i \le S/3$ and hence $3r_b < S$. Greedy at $t - 3$ gives $h_i(t-3) \ge h_a(t-3) = h_a(t-2) - r_a \ge S > r_i$. Since $h_i(0) = r_i$, this forces $t - 3 \ge 1$ ($t \ge 4$) and $c(t-4) \neq i$. Inspect $c(t-4) \in \{a, b\}$: if $c(t-4) = a$, then $h_a(t-2) = 2r_a < S + r_a$; if $c(t-4) = b$, then $h_b(t-1) = 3r_b < S < S + r_a + r_b$. Both contradict the inequalities above.
+  \end{enumerate}
+\end{itemize}
+Tightness follows from the family $(S - 2, 1, 1)$ ($S \ge 4$), which attains normalized backlog $2(S - 2)/S \to 2$.
+\end{proof}
+
+\begin{proposition}[Delay-2 impossibility and $L = 3$ witness]\label{prop:delay}
+For any $n \ge 2$, a bamboo cut at delay $L \le 2$ steps after its previous cut has height $L r_i \le 2 r_i < 2S$, so no counterexample exceeds~$2$ at delay $L \le 2$. At delay $L = 3$, the tie-free $n = 1128$ instance in Table~\ref{tab:instances} ($S = 781{,}200$) reaches $1{,}617{,}903 / 781{,}200 = 25{,}681 / 12{,}400 \approx 2.07105$ at $t = 8725$.
+\end{proposition}
+
+\medskip
+\noindent\textbf{Elementary telescoping bound and heuristic continuum ceiling.} For any bamboo garden, anchor step $s$, and $r \ge 0$, stepping greedy forward yields the elementary telescoping inequality $h_{b_0}(s + r + 1) \le h_{c(s)}(s) + r_{b_0} + \sum_{j=1}^r r_{c(s+j)}$ (\texttt{T05\_\allowbreak telescoping\_\allowbreak bound}). In a simplified single-pool continuum heuristic ($m \to \infty$ identical slow bamboos of total rate $1 - F$ paired with fast bamboos of total rate $F$), approximating the slow-cut fraction by $1 - F/x$ gives $L_{\max} - F \ln(L_{\max}/F) \le 1$, whose sum $L_{\max} + F$ is maximized at $L_{\max}/F = 1/\Omega$ with value $1/(1 - \Omega) \approx 2.31020$, where $\Omega = W(1) \approx 0.567143$ solves $\Omega e^\Omega = 1$. We emphasize that $1/(1 - \Omega) \approx 2.3102$ is a \emph{heuristic} for this simplified single-pool continuum model, not a proved general upper bound (Lean theorem \texttt{T08\_\allowbreak omega\_\allowbreak ceiling\_\allowbreak bracket} checks only the rational digits of $\Omega$ and $1/(1 - \Omega)$); the proved general upper bound for Greedy remains~$4$~\cite{Kuszmaul2022}.
+
+\section{Computational Verification and Scope}\label{sec:verif}
+\begingroup\emergencystretch=3em
+The reproduction archive contains three verification components:
+\begin{enumerate}
+  \item \textbf{Verifier of record} (\texttt{check\_\allowbreak staircase\_\allowbreak independent.py}): Standard-library Python (\texttt{sys}, \texttt{fractions}; zero floating-point arithmetic, zero \texttt{assert}). Runs $25$ exact checks covering explicit-array simulations (\texttt{inst18}, \texttt{inst23}, Version~1.0.0's $n = 10$, and GitHub \#292's $n = 32$), pool simulations with exact cycle closure (\texttt{inst18}, \texttt{inst23}, \texttt{k5}, \texttt{k6}, Jasi\'nska--Kuszmaul's $n = 2702$, and Version~1.0.0's $n = 7454$) under both tie-breaking rules~F and~L, bounded exhaustive checks for $n \in \{2, 3, 4\}$ ($S \le 40, 30, 24$), fraction comparisons, and rational brackets on $\Omega$. Exits~$0$ with empty stderr and byte-identical stdout (\texttt{CHECKS 25 PASSED 25 FAILED 0}, SHA-256 \texttt{ee9f79da\allowbreak a40a8113\allowbreak 20007939\allowbreak 642e94cb\allowbreak 97a5a7a0\allowbreak 1b61530f\allowbreak 6f03dfb6\allowbreak 806e92d7}) under \texttt{python3 -I -S -B -W error} and \texttt{python3 -O -I -S -B -W error}.
+  \item \textbf{Paired Python and C99 verifier} (\texttt{verify\_\allowbreak bamboo\_\allowbreak staircase.py}, \texttt{verify\_\allowbreak bamboo\_\allowbreak staircase.c}): The C99 file ports the Python algorithm, so it provides cross-language reproduction rather than algorithmic independence (independence is provided by \texttt{check\_\allowbreak staircase\_\allowbreak independent.py}). Compiled with \texttt{gcc -std=c99 -O2 -Wall -Wextra -Werror -pedantic}, the C binary and both Python modes produce byte-identical stdout (\texttt{8/8 PASS\_ALL}, FNV-1a \texttt{af03b225995653ce}, exit~$0$, empty stderr), while all four negative controls (\texttt{-{}-negative 1..4}) and all four mutation controls (\texttt{-{}-mutate 1..4}) exit~$1$ and \texttt{-{}-bogus} exits~$2$. Optional search tools \texttt{cycle\_attack.c} and \texttt{small\_n\_exhaustive.c} are also included.
+  \item \textbf{Lean~4 formalization} (\texttt{BambooGreedySlingshot.lean}): Pure \texttt{Init} Lean~4.35 ($16$ theorems, zero \texttt{sorry}, standard axioms only). Formally proves $n \le 3$ optimality under any tie-breaking rule (\texttt{T02}--\texttt{T04}), checks \texttt{inst18} and \texttt{inst23} from $t = 0$ to peak inside the kernel (\texttt{T10}, \texttt{T12}), proves the elementary telescoping and staircase algebraic identities (\texttt{T05}, \texttt{T06}), and checks the rational digits of $e/(e-1)$ and $1/(1-\Omega)$ (\texttt{T07}, \texttt{T08}). The large instances \texttt{k5} and \texttt{k6} are verified by exact integer simulation only, not inside the Lean kernel.
+\end{enumerate}
+\endgroup
+
+\section{Changes from Version 1.0.0}\label{sec:changes}
+
+1.1.0 corrects one sentence and one proof step of 1.0.0, and adds stronger instances and Lean~4 formalization:
+\begin{itemize}
+  \item \textbf{Higher lower bound:} Added \texttt{k6} ($n = 5903$, exact backlog $67{,}437 / 30{,}931 \approx 2.18024$) and \texttt{k5} ($n = 2729$, exact backlog $306{,}625 / 141{,}252 \approx 2.17077$), improving on Version~1.0.0's $2.16946$.
+  \item \textbf{Smaller witness above $2.076$ and exact backlogs:} Added \texttt{inst23} ($n = 23$, exact backlog $11{,}820 / 5679 \approx 2.08135 > 2.076$) and \texttt{inst18} ($n = 18$, exact backlog $5420 / 2655 \approx 2.04143$), and certified exact infinite-horizon backlogs by cycle closure for Version~1.0.0's $n = 10$ ($12{,}800 / 6331$) and $n = 7454$ ($8{,}284{,}995 / 3{,}818{,}921$) instances.
+  \item \textbf{Formal $n \le 3$ proof and proof-step fix:} Replaced the hand proof of Proposition~\ref{prop:n3} (fixing the erroneous $t = 1$ parenthetical in Version~1.0.0's $k = 3$ case by arguing directly from $t = 0$) with a complete Lean~4 proof (\texttt{BambooGreedySlingshot.lean}, \texttt{T02}--\texttt{T04}); $4 \le n^* \le 10$ is unchanged.
+  \item \textbf{Literature sentence correction:} Corrected Version~1.0.0's statement that no follow-up was found by citing the two unrefereed GitHub issues~\cite{Trureturing276,Trureturing292} dated 2026-12-24.
+\end{itemize}
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item \textbf{Infinitely-often question (from~\cite{JasinskaKuszmaul2026}):} Does there exist a single BGT instance on which Greedy exceeds backlog~$2$ infinitely often? Every instance in Table~\ref{tab:instances} with verified cycle closure exceeds~$2$ only transiently before settling into a cycle below~$2$.
+  \item \textbf{Minimum counterexample size $n^* \in \{4, \dots, 10\}$:} Does any $n \in \{4, \dots, 9\}$ instance exceed backlog~$2$, or can the backward proof of Proposition~\ref{prop:n3} be extended to $n = 4$?
+  \item \textbf{Worst-case backlog gap $[2.18024, 4]$:} Can multi-tier slow pools or recursive staircases surpass the single-pool continuum heuristic $1/(1 - \Omega) \approx 2.3102$, and what is the true worst-case backlog of Greedy?
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks Kalina Jasi\'nska and John Kuszmaul for their work~\cite{JasinskaKuszmaul2026,JasinskaKuszmaulLee2026}, and the authors of the cited works on which this paper builds.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begingroup\raggedright
+\begin{thebibliography}{9}
+
+\bibitem{LiuLayland1973}
+C.~L. Liu and J.~W. Layland,
+Scheduling algorithms for multiprogramming in a hard-real-time environment,
+\emph{Journal of the ACM} \textbf{20}(1) (1973), 46--61,
+\texttt{doi:10.1145/321738.321743}.
+
+\bibitem{GasieniecEtAl2017}
+L.~G\k{a}sieniec, R.~Klasing, C.~Levcopoulos, A.~Lingas, J.~Min, and T.~Radzik,
+Bamboo garden trimming problem (perpetual maintenance of machines with different attendance urgency factors),
+in \emph{SOFSEM 2017}, LNCS~10139, Springer, 2017, pp.~229--240,
+\url{https://doi.org/10.1007/978-3-319-51963-0_18}.
+
+\bibitem{DEmidioEtAl2019}
+M.~D'Emidio, G.~Di~Stefano, and A.~Navarra,
+Bamboo garden trimming problem: priority schedulings,
+\emph{Algorithms} \textbf{12}(4) (2019), 74.
+
+\bibitem{BiloEtAl2021}
+D.~Bil\`o, L.~Gual\`a, S.~Leucci, G.~Proietti, and G.~Scornavacca,
+Cutting bamboo down to size,
+in \emph{10th International Conference on Fun with Algorithms (FUN 2021)},
+LIPIcs \textbf{157}, 2021, pp.~5:1--5:18,
+\texttt{doi:10.4230/LIPIcs.FUN.2021.5} (\texttt{arXiv:2005.00168}).
+
+\bibitem{Kuszmaul2022}
+J.~Kuszmaul,
+Bamboo trimming revisited: simple algorithms can do well too,
+in \emph{Proceedings of the 34th ACM Symposium on Parallelism in Algorithms and Architectures (SPAA '22)},
+2022, pp.~411--417,
+\texttt{doi:10.1145/3490148.3538580} (\texttt{arXiv:2201.07350}).
+
+\bibitem{JasinskaKuszmaulLee2026}
+K.~Jasi\'nska, J.~Kuszmaul, and G.~Lee,
+Strengths and limitations of greedy in cup games,
+\texttt{arXiv:2602.18610v1} [cs.DS], February 2026
+(revised as \emph{The semi-oblivious cup game: an imperfect information setting},
+\texttt{arXiv:2602.18610v2}, September 2026).
+
+\bibitem{JasinskaKuszmaul2026}
+K.~Jasi\'nska and J.~Kuszmaul,
+Greedy is not optimal for bamboo garden trimming,
+\texttt{arXiv:2612.39661v1} [cs.DS], December 2026.
+
+\bibitem{Trureturing276}
+Community report (unrefereed online issue),
+\texttt{the-omega-institute/\allowbreak trureturing-research}, GitHub issue~\#276, 24 December 2026.
+
+\bibitem{Trureturing292}
+Community report (unrefereed online issue),
+\texttt{the-omega-institute/\allowbreak trureturing-research}, GitHub issue~\#292, 24 December 2026.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

@@ -1,0 +1,50 @@
+# Cell-by-Cell Sequential Sampling and Reduced-Boundary Amplification of Intercalate, Transversal, and Orthogonal-Mate Bias in Latin Squares
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-26 · Preprint · 4 pages
+
+[Version DOI: 10.5281/zenodo.25638231](https://doi.org/10.5281/zenodo.25638231) · [All versions: 10.5281/zenodo.25638230](https://doi.org/10.5281/zenodo.25638230) · [Zenodo record](https://zenodo.org/records/25638231)
+
+**Keywords:** Latin squares, cell-by-cell sampling, reduced Latin squares, intercalates, transversals, orthogonal mates, B2AGI, Transoperability, Theory of Transoperability, ToT, orthogonal mates.\endsloppypar
+
+## Abstract
+
+Row-by-row sequential uniform sampling P_(seq) of normalized Latin squares ℒ₀(n) (fixed first row) is known to induce systematic isotopy-class bias on intercalates I(L) and transversals T(L) for n ≥ 4. We investigate how this bias transforms under two natural structural assumption changes: (i) refining the sampling granularity from row-by-row (P_(seq)) to row-major cell-by-cell sequential uniform sampling (P_(cell)), and (ii) strengthening the normalization boundary from ℒ₀(n) to the space of reduced Latin squares ℛ(n) (both first row and first column fixed). For all n ≥ 4, we prove that P_(cell) diverges from P_(seq) already in row 1; in particular, for all n ≥ 5, P_(cell) strictly overweights the 2-cycle-starting prefix {L_(1, 0) = 1, L_(1, 1) = 0} with probability (n − 1)⁻² > D_(n − 2)/D_(n). On ℒ₀(4) and ℒ₀(5), P_(cell) amplifies weight concentration: the max /min square-weight ratio doubles from 2 to 4 at n = 4 and jumps from 13/6 to 18 at n = 5, while full-space χ² divergence more than triples at n = 5 (1965/20449 to 720119/2239488). Under the reduced boundary ℛ(4), P_(cell)^(ℛ) collapses back to P_(seq)^(ℛ), whereas on ℛ(5) it nearly doubles the uniform frequency of the cyclic group class ℤ₅—the unique class admitting orthogonal mates—from 3/28 (10.71%) to 29/144 (20.14%), raising isotopy χ² divergence more than twenty-one-fold (961/226875 to 361/3888).
+
+## Files of this version
+
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| cell-by-cell-sequential-sampling-reduced-reproduction-1.0.0.zip | 94,453 | `f4433714876664e6cea3b04e09ce8638a9b80f355d9742acb23a76fd8eb949b4` | [Zenodo](https://zenodo.org/records/25638231/files/cell-by-cell-sequential-sampling-reduced-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_cell-by-cell-sequential-sampling-reduced.pdf](Jung_2026_cell-by-cell-sequential-sampling-reduced.pdf) | 85,492 | `9114c0d0814305dd4a1445e9ed95a86da38bca0fb98e12cb9dd7861a8be74091` | [Zenodo](https://zenodo.org/records/25638231/files/Jung_2026_cell-by-cell-sequential-sampling-reduced.pdf?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+
+## Machine check before release
+
+- `verify.py` (-ISB, -ISBO): `CELL_VS_ROW_PASS L0_4_cell_Z4=31/36 L0_5_cell_Z5=1561/10368 R_5_cell_Z5=29/144 L0_5_ratio_cell=18 R_5_ratio_cell=9 D10=1`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-26 | [10.5281/zenodo.25638231](https://doi.org/10.5281/zenodo.25638231) |
+
+## Cite
+
+```bibtex
+@misc{jung25638230,
+  author = {Jung, Henry Chan},
+  title = {Cell-by-Cell Sequential Sampling and Reduced-Boundary Amplification of Intercalate, Transversal, and Orthogonal-Mate Bias in Latin Squares},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25638231}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,0 +1,224 @@
+\documentclass{article}
+\usepackage[hyphens]{url}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\usepackage[margin=1.25in]{geometry}
+
+\title{A Burnt-Pancake Proof of the \texorpdfstring{$2\,g_n$}{2g\_n} Bound, Sharpness Threshold \texorpdfstring{$n=5$}{n=5}, and Two-Strip Family Count}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{
+  pdftitle={A Burnt-Pancake Proof of the 2gn Bound, Sharpness Threshold n=5, and Two-Strip Family Count},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={pancake sorting, prefix reversals, gap heuristic, gap defect, burnt pancake group, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+\date{Version 1.0.0, 26 December 2026}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25643851}{\nolinkurl{doi:10.5281/zenodo.25643851}}\end{center}
+
+\begin{center}\small Companion note to baseline \href{https://doi.org/10.5281/zenodo.24982815}{doi:10.5281/zenodo.24982815} (concept \href{https://doi.org/10.5281/zenodo.24706620}{doi:10.5281/zenodo.24706620})\\
+Project homepages: \href{https://www.transoperability.com/}{transoperability.com}\end{center}
+
+\begin{abstract}
+For a pancake stack \(\pi\in S_n\) with Helmert gap count \(g_n(\pi)\) and optimal prefix-reversal distance \(d(\pi)\), the bound \(d(\pi)\le 2\,g_n(\pi)\) is due to Fischer and Ginzinger (ESA~2005, LNCS~3669, 415--425, \href{https://doi.org/10.1007/11561071_38}{doi:10.1007/11561071\_38}), and the stacks admitting no one- or two-flip gap reduction were classified by Valenzano and Yang (SoCS~2017, Theorem~5.2). In this short note, we present an alternative, self-contained proof of \(d(\pi)\le 2\,g_n(\pi)\) (equivalently, gap defect \(\varepsilon_n(\pi)=d(\pi)-g_n(\pi)\le g_n(\pi)\)) via signed strip contraction to the burnt-pancake group \(B_g\) (\(g=g_n(\pi)\)): we show that for \(g\ge 2\), \((-1,-2,\ldots,-g)\) is the unique full-gap state in \(B_g\) admitting no one-flip or two-flip gap reduction, and that the alternating sequence \((B_{g-1},B_g)^g\) of length \(2g\) sorts it via \(g\) signed cyclic right-shifts. We also record the exact sharpness threshold \(n=5\) in \(S_n\) (for \(1\le n\le 4\) and \(g_n(\pi)\ge 1\), \(d(\pi)<2\,g_n(\pi)\) holds strictly) and count the two-strip equality family \(\mathcal{F}_{n,2}=\{\operatorname{rev}(1..a)\mathbin{\|}\operatorname{rev}(a+1..b)\mathbin{\|}(b+1..n):2\le a\le b-3,\;5\le b\le n\}\) of exact cardinality \(\binom{n-3}{2}\) for every \(n\ge 5\), where \(d(\pi)=4=2\,g_n(\pi)\). Exhaustive pure-integer breadth-first search across all \(46{,}232\) permutations in \(S_2\cup\cdots\cup S_8\) and all \(4{,}282\) signed permutations in \(B_1\cup\cdots\cup B_5\) confirms zero violations and tabulates exact counts of \(d=2g\) and two-step non-reducible stacks.
+\end{abstract}
+{\footnotesize \noindent\textbf{Keywords:} pancake sorting, prefix reversals, gap heuristic, gap defect, burnt pancake group, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction and relation to prior work}
+\label{sec:intro}
+
+In the unburnt pancake sorting problem \cite{blanco}, a permutation \(\pi=(\pi_1,\ldots,\pi_n)\in S_n\) is transformed to the identity \(e_n=(1,\ldots,n)\) by prefix reversals \(R_k\) (\(2\le k\le n\)) that reverse \((\pi_1,\ldots,\pi_k)\), and \(d(\pi)\) denotes the minimum number of flips required. Appending the fixed bottom plate \(\pi_{n+1}=n+1\), Helmert's gap heuristic \cite{helmert} counts the non-consecutive adjacencies
+\[
+g_n(\pi)=\#\{i\in\{1,\ldots,n\}:|\pi_i-\pi_{i+1}|\ne 1\}.
+\]
+Every prefix reversal changes \(g_n\) by at most \(1\), giving the universal lower bound \(g_n(\pi)\le d(\pi)\) \cite{helmert,valenzano}. The nonnegative integer \(\varepsilon_n(\pi)=d(\pi)-g_n(\pi)\ge 0\) is the \emph{gap defect} of \(\pi\).
+
+The bound \(d(\pi)\le 2\,g_n(\pi)\) is due to Fischer and Ginzinger (ESA 2005, LNCS 3669, 415--425, doi:10.1007/11561071\_38) \cite{fischer2005}, and the stacks with no one- or two-flip gap reduction were classified by Valenzano and Yang \cite[Theorem~5.2]{valenzano}; we give a proof through signed strip contraction and count the two-strip family. In particular, our baseline study \cite{pancake2026} recorded five stacks of \(20\) pancakes at distance \(23\).
+
+This note makes three modest, self-contained contributions relative to \cite{fischer2005,valenzano}:
+\begin{enumerate}
+\item Section~\ref{sec:burnt} gives an elementary burnt-pancake proof of \(d(\pi)\le 2\,g_n(\pi)\) by contracting maximal strips to \(B_g\) and characterizing \((-1,\ldots,-g)\) directly via a two-step gap-drop argument.
+\item Section~\ref{sec:sharpness} records the exact sharpness threshold \(n=5\) for \(d(\pi)=2\,g_n(\pi)\) (\(g_n(\pi)\ge 1\)) and proves the exact count \(\binom{n-3}{2}\) for the two-strip family \(\mathcal{F}_{n,2}\).
+\item Section~\ref{sec:verification} summarizes the exhaustive pure-integer verification across \(S_2\dots S_8\) and \(B_1\dots B_5\), tabulating exact counts of \(d=2g_n\) and two-step non-reducible stacks.
+\end{enumerate}
+
+\section{Strip contraction and a burnt-pancake proof of \texorpdfstring{\(d(\pi)\le 2\,g_n(\pi)\)}{d(pi) <= 2 g_n(pi)}}
+\label{sec:burnt}
+
+Throughout, write \(x\mathbin{\|}y\) for stack concatenation and \(\operatorname{rev}(x)\) for the reversal of \(x\). In the signed burnt-pancake group \(B_g\), a state is a signed permutation \(\sigma=(\sigma_1,\ldots,\sigma_g)\) of \(\{1,\ldots,g\}\) with signs in \(\{\pm 1\}\), and a burnt prefix reversal \(B_k\) (\(1\le k\le g\)) reverses the first \(k\) entries and negates each of their signs:
+\[
+B_k(\sigma_1,\ldots,\sigma_k,\sigma_{k+1},\ldots,\sigma_g)=(-\sigma_k,\ldots,-\sigma_1,\sigma_{k+1},\ldots,\sigma_g).
+\]
+Let \(d_{\mathrm{B}}(\sigma)\) be the minimum number of burnt flips to reach \(e_g^+=(+1,\ldots,+g)\), and let \(f_{\mathrm{B}}(g)=\max_{\sigma\in B_g} d_{\mathrm{B}}(\sigma)\). With sentinel \(\sigma_{g+1}=+(g+1)\), define the burnt gap count
+\[
+g_{\mathrm{B}}(\sigma)=\#\{i\in\{1,\ldots,g\}:\sigma_{i+1}-\sigma_i\ne 1\}.
+\]
+Every burnt flip \(B_k\) alters only the single boundary \((k,k+1)\), so \(|g_{\mathrm{B}}(B_k(\sigma))-g_{\mathrm{B}}(\sigma)|\le 1\).
+
+\begin{lemma}[Strip contraction to \(B_g\)]
+\label{lem:contraction}
+For every \(n\ge 1\) and \(\pi\in S_n\) with \(g=g_n(\pi)\), there exists a signed permutation \(\sigma\in B_g\) such that \(d(\pi)\le d_{\mathrm{B}}(\sigma)\le f_{\mathrm{B}}(g)\).
+\end{lemma}
+
+\begin{proof}
+If \(g=0\), then \(|\pi_i-\pi_{i+1}|=1\) for all \(1\le i\le n\) with \(\pi_{n+1}=n+1\), which forces \(\pi=e_n\) and \(d(\pi)=0=f_{\mathrm{B}}(0)\). For \(g\ge 1\), the \(g\) gaps in \((\pi_1,\ldots,\pi_n,n+1)\) partition \((\pi_1,\ldots,\pi_n,n+1)\) into \(g+1\) maximal contiguous runs (strips) \(S_1,\ldots,S_g,S_{g+1}\) of consecutive integers. The final strip \(S_{g+1}\) contains \(n+1\), so \(S_{g+1}=(m,m+1,\ldots,n,n+1)\) for some \(1\le m\le n+1\), and \(S_1,\ldots,S_g\) partition \(\{1,\ldots,m-1\}\) into \(g\) contiguous intervals. Assigning each \(S_r\) (\(1\le r\le g\)) its relative interval rank in \(\{1,\ldots,g\}\) with sign \(+\) if increasing (including length-one strips) and \(-\) if decreasing produces \(\sigma\in B_g\). Every burnt flip \(B_k\) (\(1\le k\le g\)) on \(\sigma\) corresponds to reversing the prefix of \(\pi\) ending at the right endpoint of the \(k\)-th strip, except when \(k=1\) and the first strip has length \(1\), in which case the unburnt flip is omitted (\(0\) flips in \(S_n\)) and the length-one strip simply adopts the opposite sign convention. Thus any sorting sequence of length \(L\) for \(\sigma\) in \(B_g\) lifts to a sorting sequence of length at most \(L\) for \(\pi\) in \(S_n\).
+\end{proof}
+
+\begin{lemma}[Unique full-gap two-step non-reducible state in \(B_g\)]
+\label{lem:unique-neg}
+Let \(g\ge 2\) and \(\sigma\in B_g\) satisfy \(g_{\mathrm{B}}(\sigma)=g\). If no one-flip or two-flip sequence in \(B_g\) reduces \(g_{\mathrm{B}}(\sigma)\) below \(g\), then \(\sigma=(-1,-2,\ldots,-g)\).
+\end{lemma}
+
+\begin{proof}
+Because \(g_{\mathrm{B}}(\sigma)=g\), no consecutive pair \((\sigma_i,\sigma_{i+1})\) (\(1\le i\le g\)) is burnt-adjacent, so any flip that creates a burnt adjacency without touching an existing one reduces \(g_{\mathrm{B}}\) by \(1\).
+
+\emph{Step 1: Every entry of \(\sigma\) is negative.}
+Suppose first that \(\sigma_1=+a\) for some \(1\le a\le g\). If \(a=g\), applying \(B_1\) then \(B_g\) places \(+g\) before \(+(g+1)\), reducing \(g_{\mathrm{B}}\) in two flips. If \(a<g\) and \(+(a+1)\) appears at position \(i\ge 2\), applying \(B_1\) then \(B_{i-1}\) places \(+a\) before \(+(a+1)\). If \(a<g\) and \(-(a+1)\) appears at position \(i\ge 2\), applying \(B_i\) places \(+(a+1)\) at position \(1\) and \(-a\) at position \(i\), and then \(B_{i-1}\) places \(-(a+1)\) at position \(i-1\) immediately before \(-a\), reducing \(g_{\mathrm{B}}\) in two flips. Hence \(\sigma_1<0\).
+
+Next suppose some entry \(\sigma_i=+b\) (\(i\ge 2\)) is positive, and choose \(+b\) to be the largest positive entry in \(\sigma\). If \(b=g\), applying \(B_i\) then \(B_g\) places \(+g\) before \(+(g+1)\) in two flips. Otherwise \(b<g\), and maximality of \(+b\) implies \(-(b+1)\) appears at some position \(j\ne i\). If \(j<i\), applying \(B_i\) sends \(-b\) to position \(1\) and flips \(-(b+1)\) to \(+(b+1)\) at position \(i+1-j\ge 2\); then \(B_{i-j}\) places \(+b\) before \(+(b+1)\) in two flips total. If \(j>i\), applying \(B_j\) sends \(-(b+1)\) to position \(1\) as \(+(b+1)\) and sends \(+b\) to position \(j+1-i\ge 2\) as \(-b\); then \(B_{j-i}\) places \(-(b+1)\) at position \(j-i\) immediately before \(-b\), again reducing \(g_{\mathrm{B}}\) in two flips. Thus all entries of \(\sigma\) are negative.
+
+\emph{Step 2: Ordering of the negative entries.}
+Write \(\sigma=(-\tau_1,\ldots,-\tau_g)\) with \(\tau\in S_g\). Suppose for contradiction that for some \(a\in\{2,\ldots,g\}\), the entry \(-a\) precedes \(-(a-1)\), i.e., \(i=\tau^{-1}(a)<j=\tau^{-1}(a-1)\). Applying \(B_i\) moves \(-a\) to position \(1\) as \(+a\) while leaving \(-(a-1)\) untouched at position \(j>i\). Applying \(B_{j-1}\) then moves \(+a\) to position \(j-1\) as \(-a\) immediately before \(-(a-1)\) at position \(j\), reducing \(g_{\mathrm{B}}\) in two flips. Therefore \(\tau^{-1}(1)<\tau^{-1}(2)<\cdots<\tau^{-1}(g)\), forcing \(\sigma=(-1,-2,\ldots,-g)\).
+\end{proof}
+
+\begin{lemma}[Cyclic-shift sorting of \((-1,-2,\ldots,-g)\)]
+\label{lem:cyclic}
+For every \(g\ge 2\), the alternating sequence \((B_{g-1},B_g)^g\) of length \(2g\) sorts \((-1,-2,\ldots,-g)\) to \((+1,+2,\ldots,+g)\).
+\end{lemma}
+
+\begin{proof}
+For any \(g\)-tuple \((x_1,\ldots,x_{g-1},x_g)\), \(B_{g-1}\) yields \((-x_{g-1},\ldots,-x_1,x_g)\), and then \(B_g\) gives
+\[
+B_g(B_{g-1}(x_1,\ldots,x_g))=(-x_g,x_1,\ldots,x_{g-1}),
+\]
+a cyclic right-shift by one position that negates the wrapped entry. Repeating \((B_{g-1},B_g)\) exactly \(g\) times shifts every entry right by \(g\) positions and negates each entry once, sending \((-1,\ldots,-g)\) to \((+1,\ldots,+g)\) in \(2g\) flips.
+\end{proof}
+
+\begin{theorem}[Burnt-pancake proof of the \(2\,g_n\) bound {\cite{fischer2005}}]
+\label{thm:global}
+For every \(n\ge 1\) and every \(\pi\in S_n\),
+\[
+d(\pi)\le 2\,g_n(\pi),\qquad\text{equivalently}\qquad \varepsilon_n(\pi)=d(\pi)-g_n(\pi)\le g_n(\pi).
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:contraction}, it suffices to prove \(f_{\mathrm{B}}(g)\le 2g\) for all \(g\ge 0\) by induction on \(g\). The base cases \(g=0,1\) are immediate since \(f_{\mathrm{B}}(0)=0\) and \(f_{\mathrm{B}}(1)=1<2\). Let \(g\ge 2\) and \(\sigma\in B_g\).
+\begin{itemize}
+\item If \(g_{\mathrm{B}}(\sigma)=m<g\), contracting the \(m\) non-sentinel burnt blocks of \(\sigma\) yields \(\tilde{\sigma}\in B_m\) with \(d_{\mathrm{B}}(\sigma)\le d_{\mathrm{B}}(\tilde{\sigma})\le f_{\mathrm{B}}(m)\le 2m\le 2g-2\).
+\item If \(g_{\mathrm{B}}(\sigma)=g\) and \(\sigma\) admits a one-flip or two-flip reduction to \(\sigma'\) with \(g_{\mathrm{B}}(\sigma')\le g-1\), then contracting \(\sigma'\) and applying the induction hypothesis gives \(d_{\mathrm{B}}(\sigma)\le 2+f_{\mathrm{B}}(g-1)\le 2+2(g-1)=2g\).
+\item Otherwise, \(g_{\mathrm{B}}(\sigma)=g\) and no one-flip or two-flip sequence reduces \(g_{\mathrm{B}}(\sigma)\). By Lemma~\ref{lem:unique-neg}, \(\sigma=(-1,-2,\ldots,-g)\), and by Lemma~\ref{lem:cyclic}, \(d_{\mathrm{B}}(\sigma)\le 2g\).
+\end{itemize}
+Hence \(f_{\mathrm{B}}(g)\le 2g\) for all \(g\ge 0\), and \(d(\pi)\le 2\,g_n(\pi)\) follows.
+\end{proof}
+
+\section{Sharpness threshold and the two-strip family count}
+\label{sec:sharpness}
+
+As classified in full by Valenzano and Yang \cite[Corollary~5.1, Theorem~5.2]{valenzano} (following \cite{fischer2005}), the stacks admitting no one- or two-flip gap reduction are precisely those formed from descending in-order strips of length at least \(2\), excluding the case of two strips whose second strip has length \(2\). Here we record the exact threshold \(n=5\) in \(S_n\) and count the two-strip equality family \(\mathcal{F}_{n,2}\).
+
+\begin{theorem}[Sharpness threshold and two-strip family count]
+\label{thm:sharpness}
+\leavevmode
+\begin{enumerate}
+\item For \(1\le n\le 4\) and every \(\pi\in S_n\) with \(g_n(\pi)\ge 1\), the strict inequality \(d(\pi)<2\,g_n(\pi)\) holds.
+\item For every \(n\ge 5\), the two-strip family
+\[
+\mathcal{F}_{n,2}=\bigl\{\operatorname{rev}(1..a)\mathbin{\|}\operatorname{rev}(a+1..b)\mathbin{\|}(b+1..n):2\le a\le b-3,\;5\le b\le n\bigr\}
+\]
+has exact cardinality \(\binom{n-3}{2}\). Every \(\pi\in\mathcal{F}_{n,2}\) satisfies \(g_n(\pi)=2\), admits no one-flip or two-flip sequence reducing \(g_n\) below \(2\), and achieves \(d(\pi)=4=2\,g_n(\pi)\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is established by exhaustive breadth-first search on \(S_1\cup\cdots\cup S_4\) (Table~\ref{tab:dist}). For Part~(2), let \(\pi=\operatorname{rev}(1..a)\mathbin{\|}\operatorname{rev}(a+1..b)\mathbin{\|}(b+1..n)\in\mathcal{F}_{n,2}\) with \(a\ge 2\) and \(b-a\ge 3\). The only gaps in \((\pi_1,\ldots,\pi_n,n+1)\) lie at positions \(a\) (between \(1\) and \(b\)) and \(b\) (between \(a+1\) and \(b+1\)), so \(g_n(\pi)=2\). Notice that every prefix reversal changes \(g_n\) by at least \(-1\).
+
+First, no one-flip \(R_k\) (\(2\le k\le n\)) reduces \(g_n(\pi)\): \(R_k\) only alters the pair at \((k,k+1)\), joining \(\pi_1=a\) with \(\pi_{k+1}\). The values consecutive to \(a\) are \(a-1=\pi_2\) (\(k=1\), trivial) and \(a+1=\pi_b\) (\(k=b-1\)). Because \(b-a\ge 3\), \((b-1,b)\) is an interior adjacency \((a+2,a+1)\), so \(R_{b-1}\) breaks one adjacency and creates one, giving \(\Delta g_n=0\).
+
+Second, suppose a two-flip sequence \((R_{k_1},R_{k_2})\) reduces \(g_n\) below \(2\). Since each flip changes \(g_n\) by at least \(-1\), \(R_{k_1}\) must satisfy \(\Delta g_n=0\) and \(R_{k_2}\) must achieve \(\Delta g_n=-1\). There are two cases for \(R_{k_1}\):
+\begin{itemize}
+\item \emph{\(R_{k_1}\) breaks no adjacency}, so \(k_1\in\{a,b\}\). If \(k_1=a\), then \(\pi^{(1)}=(1..a)\mathbin{\|}(b..a+1)\mathbin{\|}(b+1..n)\) has \(\pi_1^{(1)}=1\), whose sole consecutive neighbor \(2\) is already at \(\pi_2^{(1)}\) (since \(a\ge 2\)); no \(R_{k_2}\) can create an adjacency. If \(k_1=b\), then \(\pi^{(1)}=(a+1..b)\mathbin{\|}(1..a)\mathbin{\|}(b+1..n)\) has \(\pi_1^{(1)}=a+1\), whose consecutive neighbors are \(a+2=\pi_2^{(1)}\) (since \(b-a\ge 3\)) and \(a=\pi_b^{(1)}\); the only candidate \(k_2=b-1\) breaks the interior adjacency \((a-1,a)\) (since \(a\ge 2\)), giving \(\Delta g_n=0\).
+\item \emph{\(R_{k_1}\) breaks one adjacency and creates one}, which as shown above forces \(k_1=b-1\). Then \(\pi^{(1)}=(a+2..b)\mathbin{\|}(1..a)\mathbin{\|}(a+1,b+1..n)\) has \(\pi_1^{(1)}=a+2\). Because \(b-a\ge 3\), \(a+3\le b\) is already at \(\pi_2^{(1)}\), while \(a+1\) sits at \(\pi_b^{(1)}\) preceded by \(a=\pi_{b-1}^{(1)}\). Thus the only nontrivial candidate \(k_2=b-1\) breaks \((a,a+1)\) and gives \(\Delta g_n=0\).
+\end{itemize}
+Hence no one-flip or two-flip sequence reduces \(g_n(\pi)\) below \(2\). Because \(g_n(e_n)=0\) and each flip lowers \(g_n\) by at most \(1\), any sorting sequence of length at most \(3\) would have to lower \(g_n\) within its first two flips, which is impossible. Therefore \(d(\pi)\ge 4\), and Theorem~\ref{thm:global} yields \(d(\pi)=4=2\,g_n(\pi)\). Finally, counting \((a-2,b-a-3,n-b)\in\mathbb{Z}_{\ge 0}^3\) summing to \(n-5\) gives \(\binom{n-3}{2}\) members in \(\mathcal{F}_{n,2}\).
+\end{proof}
+
+Note that the condition \(b-a\ge 3\) in Theorem~\ref{thm:sharpness} is essential: when \(b-a=2\), as in \((2,1,4,3,5)\in S_5\), the two-flip sequence \((R_3,R_4)\) reduces \(g_5\) from \(2\) to \(1\) and yields \(d=3<4\).
+
+\section{Exhaustive verification}
+\label{sec:verification}
+
+We verified Theorems~\ref{thm:global} and \ref{thm:sharpness} and Lemmas~\ref{lem:contraction}--\ref{lem:cyclic} with a standalone pure-integer Python script (\texttt{verification/verify.py}) using exact breadth-first search across all \(46{,}232\) permutations in \(S_2\cup\cdots\cup S_8\) and all \(4{,}282\) signed permutations in \(B_1\cup\cdots\cup B_5\), together with all \(286\) members of \(\mathcal{F}_{n,2}\) for \(5\le n\le 15\), the cyclic-shift sequence \((B_{g-1},B_g)^g\) for \(2\le g\le 15\), and three negative controls. Table~\ref{tab:dist} reports the exact counts by \(n\).
+
+\begin{table}[t]
+\centering
+\caption{Exact exhaustive counts across \(S_2\dots S_8\) (\(46{,}232\) permutations): maximum gap defect \(\max\varepsilon_n\), count of nontrivial stacks with \(d=2g_n\), count of two-step non-reducible stacks (\(\mathrm{fail}_{2}\)), and \(\#\mathcal{F}_{n,2}=\binom{n-3}{2}\).}
+\label{tab:dist}
+\begin{tabular}{rrrrrr}
+\hline
+\(n\) & \(|S_n|\) & \(\max \varepsilon_n\) & \(\#\{d=2g_n,\;g_n\ge 1\}\) & \(\#\mathrm{fail}_{2}\) & \(\#\mathcal{F}_{n,2}\) \\
+\hline
+2 & 2 & 0 & 0 & 0 & 0 \\
+3 & 6 & 1 & 0 & 0 & 0 \\
+4 & 24 & 1 & 0 & 0 & 0 \\
+5 & 120 & 2 & 1 & 1 & 1 \\
+6 & 720 & 2 & 3 & 4 & 3 \\
+7 & 5{,}040 & 3 & 9 & 10 & 6 \\
+8 & 40{,}320 & 3 & 21 & 21 & 10 \\
+\hline
+\end{tabular}
+\end{table}
+
+All \(46{,}232\) permutations satisfy \(d(\pi)\le 2\,g_n(\pi)\), and \(\max_{\pi\in S_n}\varepsilon_n(\pi)=\lfloor(n-1)/2\rfloor\) for \(2\le n\le 8\). In \(B_1\cup\cdots\cup B_5\), exact diameters are \(f_{\mathrm{B}}(g)=(1,4,6,8,10)\) for \(g=1,\ldots,5\), and for \(2\le g\le 5\), \((-1,\ldots,-g)\) is the unique full-gap state resisting two-step gap reduction. Moreover, across \(S_5\cup\cdots\cup S_8\), every two-step non-reducible stack (counts \(1,4,10,21\)) consists exclusively of two or more descending strips of length at least \(2\) followed by a sorted suffix, matching both the burnt-pancake mechanism of Lemma~\ref{lem:unique-neg} and the classification of \cite[Theorem~5.2]{valenzano}.
+
+\section{Open questions}
+\begin{enumerate}
+\item \textbf{Exact enumeration of \(d(\pi)=2\,g_n(\pi)\) for all \(n\).} Beyond the two-strip family \(\mathcal{F}_{n,2}\) of size \(\binom{n-3}{2}\), what is the exact closed-form count of all \(\pi\in S_n\) achieving \(d(\pi)=2\,g_n(\pi)\) (sequence \(0,0,0,1,3,9,21,\ldots\) for \(n=2,\ldots,8\))?
+\item \textbf{Maximum gap defect asymptotics.} On \(2\le n\le 8\) we observe \(\max_{\pi\in S_n}\varepsilon_n(\pi)=\lfloor(n-1)/2\rfloor\). For general \(n\), what is the exact supremum of \(\varepsilon_n(\pi)/n\)?
+\end{enumerate}
+
+\section*{Acknowledgments}
+We acknowledge the foundational work of Fischer and Ginzinger \cite{fischer2005}, Helmert \cite{helmert}, Valenzano and Yang \cite{valenzano}, and Blanco, Buehrle, and Patidar \cite{blanco} on the gap heuristic and exact pancake sorting distances.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{blanco}
+S.~A.~Blanco, C.~Buehrle, and A.~Patidar,
+On the number of pancake stacks requiring four flips to be sorted,
+\emph{Discrete Mathematics \& Theoretical Computer Science (DMTCS)}, 21(2)~\#5, 2019,
+\href{https://doi.org/10.23638/DMTCS-21-2-5}{doi:10.23638/DMTCS-21-2-5}.
+
+\bibitem{fischer2005}
+J.~Fischer and S.~W.~Ginzinger,
+A 2-approximation algorithm for sorting by prefix reversals,
+in \emph{Algorithms --- ESA 2005}, Lecture Notes in Computer Science, vol.~3669, pp.~415--425, Springer, 2005,
+\href{https://doi.org/10.1007/11561071_38}{doi:10.1007/11561071\_38}.
+
+\bibitem{helmert}
+M.~Helmert,
+Landmark heuristics for the pancake problem,
+in \emph{Proceedings of the Third Annual Symposium on Combinatorial Search (SoCS)}, pp.~109--110, 2010.
+
+\bibitem{valenzano}
+R.~Valenzano and D.~S.~Yang,
+An analysis and enhancement of the gap heuristic for the pancake puzzle,
+in \emph{Proceedings of the Tenth Annual Symposium on Combinatorial Search (SoCS)}, pp.~109--118, 2017.
+
+\bibitem{pancake2026}
+H.~C.~Jung,
+Five stacks of 20 pancakes at distance 23: verified bounds and structural analysis,
+Zenodo, 2026,
+\href{https://doi.org/10.5281/zenodo.24982815}{doi:10.5281/zenodo.24982815}
+(concept \href{https://doi.org/10.5281/zenodo.24706620}{doi:10.5281/zenodo.24706620}).
+\end{thebibliography}
+
+\end{document}

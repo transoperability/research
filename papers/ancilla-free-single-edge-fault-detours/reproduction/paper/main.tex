@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{Ancilla-Free Single-Edge Fault Detours in $k$-Dimensional Grids: Idle-Axis Immunity, Lockstep Optimality, and Descending-Axis Design}
+\author{Henry Chan Jung\\[2pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 19 December 2026}
+
+\hypersetup{
+  pdftitle={Ancilla-Free Single-Edge Fault Detours in k-Dimensional Grids: Idle-Axis Immunity, Lockstep Optimality, and Descending-Axis Design},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Ancilla-Free Single-Edge Fault Detours in k-Dimensional Grids},
+  pdfkeywords={quantum routing, fault-tolerant swap network, k-dimensional grid, plaquette detour, lockstep optimality, exact integer arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25405728}{\nolinkurl{doi:10.5281/zenodo.25405728}}\end{center}
+
+
+\begin{abstract}
+\noindent\textbf{Question.} When a single edge fails along axis $a$ of a center-rooted $k$-dimensional power-of-two grid $G_{n_1\times\dots\times n_k}$ ($n_j = 2^{d_j}$, $d_j \ge 1$, $k \ge 2$), what is the exact minimum ancilla-free depth and swap penalty to restore exact routing?
+
+\noindent\textbf{One-sentence answer.} Every missing edge on an inactive line is completely free ($\Delta D = \Delta G = 0$), every active edge on an earlier axis $a < k$ detours through an idle axis $b > a$ at penalty $\Delta D = 2\mu$, $\Delta G = 4\mu$, and every active edge on the final axis $a = k$ detours through a lockstep-active partner axis at optimal penalty $\Delta D = 3\mu$, $\Delta G = 4\mu$ (4 layers and 6 swaps per hit on $P_4$, proved optimal by exhaustive search over $S_4$).
+
+\noindent\textbf{Why it is beautiful.} The swap penalty $\Delta G = 4\mu$ is invariant across all axes, while the extra $+1$ layer per hit appears only at the final stage $k$ when no idle axis remains---so the descending-axis ordering $n_1 \ge \dots \ge n_k$ already known to minimize fault-free depth simultaneously minimizes worst-case lockstep fault latency.
+
+\noindent\textbf{Exact scope.} All results hold unconditionally for any $k \ge 2$ and any power-of-two dimensions $n_j = 2^{d_j} \ge 2$ under single-edge failure; multi-edge simultaneous faults and non-power-of-two axes remain open.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum routing, fault-tolerant swap network, $k$-dimensional grid, plaquette detour, lockstep optimality, exact integer arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}\label{sec:intro}
+
+Center-rooted adjacent-swap routing on power-of-two grids compiles global midpoint-conjugation operations without ancillas. In the 2D grid study \texttt{SELF-W2-P01-OQ4}~\cite{OQ4} and its $k$D tensorization \texttt{SELF-W2-P01-OQ5}~\cite{OQ5}, routing proceeds in $k$ sequential stages along axes $a = 1, \dots, k$, rooted at the center vertex
+\[
+  s = \bigl(2^{d_1-1},\, 2^{d_2-1},\, \dots,\, 2^{d_k-1}\bigr).
+\]
+In Stage $a$, all lines parallel to axis $a$ with coordinates $x_j = s_j$ for every $j > a$ are active and execute the identical 1D center-rooted midpoint schedule in lockstep, while every line with $x_j \ne s_j$ for some $j > a$ remains completely idle.
+
+In \texttt{SELF-W2-P01-OQ6}~\cite{OQ6}, a single missing horizontal edge $e^* = \{(u, s_y), (u+1, s_y)\}$ on the center row of a 2D grid $G_{r \times c}$ was shown to detour around the adjacent idle row $s_y - 1$ via a 1-plaquette conjugation $\pi \tau_{C,D} \pi$ ($\pi = \tau_{A,C}\tau_{B,D}$), incurring exact penalty $\Delta D = 2\mu(r,u)$ layers and $\Delta G = 4\mu(r,u)$ swaps with zero \textsc{cswap} or controlled-depth overhead, where the Stage-1 multiplicity obeys:
+\begin{equation}\label{eq:oq6-mu}
+\begin{aligned}
+  \mu(r, r/2 - 1) &= 1 \;\;(d_1 \ge 1),\\
+  \mu_{\max}(r) = \mu(r, r/2 - 2) &= 2d_1 - 3 \;\;(d_1 \ge 2), \qquad
+  \mu(r, r/2) = 2d_1 - 4 \;\;(d_1 \ge 3).
+\end{aligned}
+\end{equation}
+Here we lift that detour from 2D grids to arbitrary $k$-dimensional grids $G_{n_1 \times \dots \times n_k}$ ($k \ge 2$, $n_j = 2^{d_j} \ge 2$). The key structural phenomenon is the distinction between \emph{earlier stages} ($a < k$), where an idle partner axis $b > a$ always exists, and the \emph{final stage} ($a = k$), where every parallel line is simultaneously active in lockstep.
+
+\section{Main Theorems}\label{sec:theorems}
+
+Let $G_{\mathbf{n}} = G_{n_1 \times \dots \times n_k}$ with $n_j = 2^{d_j}$, $d_j \ge 1$, $k \ge 2$, and suppose a single edge $e^* = \{A, B\} = \{v, v + e_a\}$ along axis $a \in \{1, \dots, k\}$ fails.
+
+\begin{theorem}[$k$D 1-Plaquette Detour Classification]\label{thm:kd-detour}
+Let $e^* = \{v, v + e_a\}$ be a single missing edge along axis $a$ in the center-rooted $k$D schedule of~\cite{OQ5}. Define $\mu_a = \mu(n_a, v_a)$ to be the Stage-$a$ swap multiplicity of edge $(v_a, v_a+1)$ on an active axis-$a$ line. Then exact routing is restored with zero ancillas, zero \textsc{cswap} overhead, and zero controlled-depth overhead in all three exhaustive cases:
+\begin{enumerate}
+  \item \textbf{Inactive line ($a < k$ and $v_j \ne s_j$ for some $j > a$).} Stage $a$ never touches $e^*$. The fault penalty is identically $\Delta D = 0$ layers and $\Delta G = 0$ swaps.
+  \item \textbf{Active line on an earlier axis ($a < k$ and $v_j = s_j$ for all $j > a$).} Pick any partner axis $b > a$ and offset $\sigma_b \in \{-1, +1\}$ with $0 \le v_b + \sigma_b < n_b$ (possible since $n_b \ge 2$). Let $C = v + \sigma_b e_b$ and $D = v + e_a + \sigma_b e_b$. Because line $L' = L + \sigma_b e_b$ is completely idle during Stage $a$, replacing each hit $\tau_{A,B}$ with the 3-layer, 5-swap conjugation
+  \[
+    \pi\,\tau_{C,D}\,\pi = \tau_{A,B} \qquad (\pi = \tau_{A,C}\tau_{B,D})
+  \]
+  leaves $C$ and $D$ identically restored before Stage $a+1$ and incurs exact penalty $\Delta D = 2\mu_a$ layers and $\Delta G = 4\mu_a$ swaps.
+  \item \textbf{Active line on the final axis ($a = k$).} Every axis-$k$ line is active in lockstep during Stage $k$, so no idle partner axis exists. Pick any partner axis $b < k$ and valid offset $\sigma_b \in \{-1, +1\}$. Because line $L'$ simultaneously executes $\tau_{C,D}$ in the same layer as $\tau_{A,B}$ on $L$, replacing the parallel layer $\tau_{A,B}\tau_{C,D}$ with the 4-layer, 6-swap word on the intact path $P_4 = (A - C - D - B)$
+  \begin{equation}\label{eq:case2-word}
+    \tau_{C,D}\,\pi\,\tau_{C,D}\,\pi = \tau_{A,B}\tau_{C,D} \qquad (\pi = \tau_{A,C}\tau_{B,D})
+  \end{equation}
+  executes both swaps identically and incurs exact penalty $\Delta D = 3\mu_k$ layers and $\Delta G = 4\mu_k$ swaps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Case~1 is immediate from the definition of Stage $a$, which acts only on vertices with $x_j = s_j$ for all $j > a$.
+
+In Case~2, the adjacent line $L'$ differs from $L$ in coordinate $b > a$, so $v_b + \sigma_b \ne s_b$ and $L'$ is untouched throughout Stage $a$. Since $\pi = \tau_{A,C}\tau_{B,D}$ is a product of two disjoint transpositions, $\pi^2 = \mathrm{id}$. Conjugating $\tau_{C,D}$ by $\pi$ maps the pair $\{C,D\}$ to $\{A,B\}$, so $\pi\tau_{C,D}\pi = \tau_{A,B}$ on all $m$ vertices while fixing $C$ and $D$. If the controlled gate is inactive, $\pi$ is applied twice and cancels identically. Replacing 1 layer (1 swap) by 3 layers (5 swaps) per hit yields $\Delta D = 2\mu_a$ and $\Delta G = 4\mu_a$.
+
+In Case~3, both $\tau_{A,B}$ and $\tau_{C,D}$ belong to the same parallel layer on $L$ and $L'$ and act on disjoint vertex pairs. By Case~2, $\pi\tau_{C,D}\pi = \tau_{A,B}$, so left-multiplying by $\tau_{C,D}$ gives $\tau_{C,D}\pi\tau_{C,D}\pi = \tau_{C,D}\tau_{A,B} = \tau_{A,B}\tau_{C,D}$. Because each layer uses disjoint edges on the intact path $A - C - D - B$, the word uses 4 layers and 6 swaps in place of 1 layer and 2 swaps, yielding $\Delta D = 3\mu_k$ and $\Delta G = 4\mu_k$ per hit.
+\end{proof}
+
+\begin{theorem}[Optimality of Case~3 on $P_4$]\label{thm:p4-opt}
+On the 3-edge path $P_4 = (A - C - D - B)$ with allowed parallel swap layers $\{(A,C)\}$, $\{(C,D)\}$, $\{(D,B)\}$, and $\{(A,C), (D,B)\}$, the target permutation $\tau_{A,B}\tau_{C,D}$ cannot be realized in fewer than $4$ parallel layers or fewer than $6$ swaps. Thus the word~\eqref{eq:case2-word} is simultaneously depth-optimal and swap-optimal on $P_4$.
+\end{theorem}
+
+\begin{proof}
+We certify this by exact breadth-first search over the symmetric group $S_4$ ($24$ states) implemented in \texttt{verification/verify\_self\_w2\_p01\_oq7.py}. Starting from the identity $(0,1,2,3)$ with target $(1,0,3,2)$ (where $A=0, B=1, C=2, D=3$), the exact minimum layer count is $4$ (with minimum swap count $6$ at depth $4$) and the exact minimum sequential swap count over all words is $6$. Equivalently, the inversion distance is confirmed analytically: moving vertex $0$ to position $1$ and vertex $1$ to position $0$ across $P_4$ requires traversing all three edges twice in the unique minimum-length coset representative of length $6$.
+\end{proof}
+
+\begin{corollary}[Descending-Axis Fault-Latency Design]\label{cor:descending}
+Combining Theorem~\ref{thm:kd-detour} with the multiplicity law~\eqref{eq:oq6-mu}, the worst-case single-edge fault penalty along axis $a$ is
+\[
+  \Delta D_{\max}(a) = \begin{cases}
+    2(2d_a - 3) = 4d_a - 6 & \text{if } a < k \;\;(d_a \ge 2),\\
+    3(2d_k - 3) = 6d_k - 9 & \text{if } a = k \;\;(d_k \ge 2),
+  \end{cases}
+  \qquad
+  \Delta G_{\max}(a) = 8d_a - 12 \;\;(d_a \ge 2).
+\]
+Consequently, ordering axes in descending size $n_1 \ge n_2 \ge \dots \ge n_k$ (which already minimizes fault-free depth~\cite{OQ5}) simultaneously minimizes the worst-case lockstep penalty $\Delta D_{\max}(k)$. Whenever $n_k \in \{2, 4\}$ ($d_k \le 2$), every single-edge fault on Stage $k$ incurs only $\Delta D = 3$ layers and $\Delta G = 4$ swaps.
+\end{corollary}
+
+\section{Exact Numerical Table and Verification}\label{sec:verify}
+
+Table~\ref{tab:kd} summarizes the exact center-split and worst-case penalties across representative $2$D, $3$D, and $4$D grids produced by the pure-integer stdlib verifier \texttt{verification/verify\_self\_w2\_p01\_oq7.py} (\texttt{sys} only; zero floats, zero divisions, zero \texttt{assert} statements).
+
+\begin{table}[h]
+\centering
+\caption{Exact single-edge detour penalties for representative $k$D grids ($a < k$ idle-axis Case~2 vs.\ $a = k$ lockstep-active Case~3).}
+\label{tab:kd}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Grid $\mathbf{n}$ & $k$ & $(\Delta D_{\text{ctr}}, \Delta G_{\text{ctr}})$ & $(\Delta D_{\text{ctr}}^{\text{last}}, \Delta G_{\text{ctr}}^{\text{last}})$ & $(\Delta D_{\max}, \Delta G_{\max})$ & $(\Delta D_{\max}^{\text{last}}, \Delta G_{\max}^{\text{last}})$ \\
+\midrule
+$4 \times 4$ & $2$ & $(2, 4)$ & $(3, 4)$ & $(2, 4)$ & $(3, 4)$ \\
+$8 \times 4$ & $2$ & $(2, 4)$ & $(3, 4)$ & $(6, 12)$ & $(3, 4)$ \\
+$8 \times 4 \times 4$ & $3$ & $(2, 4)$ & $(3, 4)$ & $(6, 12)$ & $(3, 4)$ \\
+$16 \times 8 \times 4$ & $3$ & $(2, 4)$ & $(3, 4)$ & $(10, 20)$ & $(3, 4)$ \\
+$4 \times 4 \times 4 \times 4$ & $4$ & $(2, 4)$ & $(3, 4)$ & $(2, 4)$ & $(3, 4)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item \textbf{Simultaneous multi-edge faults.} When two edges fail on the same plaquette or on adjacent active lines during Stage $k$, determine the exact minimum radius-2 detour penalty over $P_6$ and $2 \times 3$ grids.
+  \item \textbf{Non-power-of-two axes.} Extend the exact idle-axis vs.\ lockstep-active penalty split to arbitrary integers $n_j \ge 2$ where floor-midpoint rounding shifts $\mu(n_j, u)$.
+  \item \textbf{Hardware noise weighting.} Trade off the $+1$ layer lockstep penalty on Stage $k$ against two-qubit gate error rates when choosing between Case~3 detours and alternative partner-axis permutations.
+\end{enumerate}
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\appendix
+\section{Verification Record}\label{app:record}
+Run from the unpacked package root: \texttt{python3 -B verification/verify\_self\_w2\_p01\_oq7.py} and \texttt{python3 -O verification/verify\_self\_w2\_p01\_oq7.py}. Both modes exit with code \texttt{0} and produce byte-identical output (\texttt{DUAL\_MODE\_DIFF=0}):
+\begin{quote}\small\ttfamily
+P4\_CASE\_II min\_layers=4 min\_swaps\_at\_min\_layers=6 min\_swaps\_overall=6\\
+SUMMARY passed=98 failed=0 routes=95
+\end{quote}
+The negative control \texttt{python3 -B verification/verify\_self\_w2\_p01\_oq7.py -{}-negative} drops the final swap on the idle-axis plaquette detour and injects a fault hook on $(4,4,2)$, exiting with code \texttt{1} (\texttt{passed=96 failed=2 routes=94}).
+
+\begin{thebibliography}{9}
+\bibitem{OQ4} H.~C.~Jung, \emph{Center-Rooted Midpoint-Conjugation Routing on 2D Grids} (\texttt{SELF-W2-P01-OQ4}, v1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\bibitem{OQ5} H.~C.~Jung, \emph{Center-Rooted $k$-Dimensional Grid Tensorization and Binomial Tie Law} (\texttt{SELF-W2-P01-OQ5}, v1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\bibitem{OQ6} H.~C.~Jung, \emph{Ancilla-Free Single-Edge Fault Detours on the Center Row of 2D Grids with Exact Logarithmic Penalty} (\texttt{SELF-W2-P01-OQ6}, v1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\end{thebibliography}
+
+\end{document}

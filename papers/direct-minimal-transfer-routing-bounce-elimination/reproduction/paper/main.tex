@@ -1,0 +1,322 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage{xcolor}
+
+\usepackage[margin=0.70in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Direct Minimal-Transfer Routing and Bounce Elimination in Multi-Level Laminar Fault Detours},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Minimal L1 hit transfers and bounce-move elimination for laminar hierarchical fault detours},
+  pdfkeywords={lockstep fault detours, minimal transfer, bounce elimination, laminar hierarchy, discrete convexity, greedy prefix invariant, L1 transport lower bound, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Direct Minimal-Transfer Routing and Bounce Elimination\\in Multi-Level Laminar Fault Detours}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25642122}{\nolinkurl{doi:10.5281/zenodo.25642122}}\end{center}
+
+
+\begin{abstract}
+Bottom-up dominant-chain migration computes the exact optimal fault-detour allocation $h^*$ for any multi-level laminar repeat budget $\mathbf{R} = (R_1, \dots, R_L)$ under separable integer-convex cost, yet it can perform redundant \emph{bounce transfers} by temporarily moving hits into intermediate rings $D_r = S_r \setminus S_{r+1}$ and subsequently evicting them. We eliminate all bounce transfers via \emph{direct minimal-transfer routing}. Decomposing $\mathcal{P}$ into the disjoint chain rings $D_0, D_1, \dots, D_m$, we prove by a greedy-prefix invariant that---under exact-reverse deterministic tie-breaking, placing by $(\Delta_p(h_p), p)$ and removing by $(\Delta_p(h_p - 1), p)$ in descending order---every ring moves weakly monotonically between the unconstrained optimum $h^{(0)}$ and the bottom-up optimum $h^*$ (zero intra-ring churning). Pairing excess donor units directly with deficit receiver units achieves the exact $\ell_1$ transport lower bound $M_{\mathrm{direct}} = \tfrac{1}{2}\|h^* - h^{(0)}\|_1 = \tfrac{1}{2}\sum_{r=0}^m |H_{D_r}(h^*) - H_{D_r}(h^{(0)})|$ while preserving exact cost optimality. We further prove the exact gross-flow bounce decomposition $B = \sum_{r=0}^m \min(\mathrm{in}_r, \mathrm{out}_r)$, showing that $B=0$ if and only if every ring is purely donating or purely receiving. Pure-integer dual-mode verification with exhaustive optimality checking across seven $L \in \{2,3\}$ instances (including a tie-breaking counterexample where smallest-index donor removal breaks monotonicity) eliminates $9$ of $28$ bottom-up moves ($32.1\%$ overall, and $4$ of $8$ moves---$50\%$---on \texttt{l3\_bounce\_8\_5\_R000}) with zero optimality loss.
+\end{abstract}
+
+\section*{At a Glance}
+\begin{itemize}
+  \item \textbf{Question.} Bottom-up migration along a laminar dominant chain yields the exact optimal cost $C^*(\mathbf{R})$, but how many redundant intermediate moves (bounces) does it waste, and can the bottom-up optimum $h^*$ be reached with the minimum possible number of unit hit transfers?
+  \item \textbf{One-sentence answer.} Yes: under exact-reverse tie-breaking, every disjoint ring $D_r = S_r \setminus S_{r+1}$ is weakly sign-monotone between $h^{(0)}$ and $h^*$, so direct donor-to-receiver pairing achieves the exact $\ell_1$ transport lower bound $\tfrac{1}{2}\|h^* - h^{(0)}\|_1 = \tfrac{1}{2}\sum_{r=0}^m |y_r^* - y_r^{(0)}|$ with zero bounce transfers.
+  \item \textbf{Why it is beautiful.} The global $\ell_1$ transport distance collapses to the ring-level total-variation distance $\tfrac{1}{2}\sum_r |y_r^* - y_r^{(0)}|$, while the exact bounce count collapses to $\sum_r \min(\mathrm{in}_r, \mathrm{out}_r)$ from per-ring gross inflows and outflows.
+  \item \textbf{Exact scope.} Holds for all integers $\mu \ge 1$, any $L$-level laminar refinement hierarchy, any feasible budget vector $\mathbf{R} \in \mathbb{Z}_{\ge 0}^L$, and any separable integer-convex cost $C(h) = \sum_p f_p(h_p)$ with exact-reverse deterministic tie-breaking. Does not address non-laminar overlapping crosstalk hypergraphs.
+\end{itemize}
+
+\section{Ring Partition, Bottom-Up Rule, and Bounce Transfers}
+Separable integer-convex resource allocation over laminar hierarchies lies within the classical theory of greedy optimization~\cite{fg1986}, discrete convex analysis ($M^\natural$-convexity)~\cite{murota1998}, and $\ell_1$-distance-constrained separable convex allocation~\cite{ms2019}. Let $h^{(0)}$ be the unconstrained minimizer of a separable integer-convex cost $C(h) = \sum_{p \in \mathcal{P}} f_p(h_p)$ over $\sum_{p} h_p = \mu$, constructed greedily by repeatedly incrementing a coordinate $p$ that minimizes the tie-broken forward marginal $(\Delta_p(h_p), p)$, where $\Delta_p(x) := f_p(x+1) - f_p(x)$.
+
+Given an $L$-level laminar refinement hierarchy $\Pi_1, \dots, \Pi_L$ and repeat budgets $\mathbf{R} = (R_1, \dots, R_L) \in \mathbb{Z}_{\ge 0}^L$, let
+\[
+  S_1 \supset S_2 \supset \dots \supset S_m
+\]
+be the unique nested chain of blocks violating $H_S(h^{(0)}) > U_{\ell(S)} := \lfloor(\mu + R_{\ell(S)} + 1)/2\rfloor$, with top-down tightened caps $W_r := \min_{s \le r} U_{\ell(S_s)}$~\cite{oq15}. If the chain is empty, $h^* = h^{(0)}$ and zero transfers are needed. Otherwise, define the $m + 1$ disjoint \emph{rings} partitioning $\mathcal{P}$:
+\begin{equation}\label{eq:rings}
+  D_0 := \mathcal{P} \setminus S_1, \qquad
+  D_r := S_r \setminus S_{r+1} \;\;(1 \le r \le m-1), \qquad
+  D_m := S_m.
+\end{equation}
+Write $y_r^{(0)} := H_{D_r}(h^{(0)})$ and $y_r^* := H_{D_r}(h^*)$ for the ring totals before and after optimization.
+
+\paragraph{Explicit bottom-up migration rule.}
+To make $M_{\mathrm{bu}}$ completely reproducible, start at $h = h^{(0)}$ and iterate $r = m, m-1, \dots, 1$. While $H_{S_r}(h) > W_r$, execute one unit transfer $i \to j$ where:
+\begin{itemize}
+  \item the donor $i \in \{p \in S_r : h_p > 0\}$ \emph{maximizes} the backward marginal key $\bigl(\Delta_p(h_p - 1),\, p\bigr)$ (removing the \emph{largest} index $p$ first among ties), and
+  \item the receiver $j \in \mathcal{P} \setminus S_r$ \emph{minimizes} the forward marginal key $\bigl(\Delta_p(h_p),\, p\bigr)$ (placing at the \emph{smallest} index $p$ first among ties).
+\end{itemize}
+The removal key is the exact reverse of the placement key: whenever two indices share the same marginal cost, placement picks the smaller index first and removal pops the larger index first.
+
+Any sequence of unit hit transfers $(i_1 \to j_1), \dots, (i_M \to j_M)$ transforming $h^{(0)}$ into $h^*$ requires at least
+\begin{equation}\label{eq:lb}
+  M_{\min}(h^{(0)}, h^*) \;:=\; \frac{1}{2} \sum_{p \in \mathcal{P}} |h^*_p - h^{(0)}_p| \;=\; \sum_{p : h^{(0)}_p > h^*_p} \bigl(h^{(0)}_p - h^*_p\bigr)
+\end{equation}
+transfers, because each unit transfer changes the $\ell_1$ distance to $h^*$ by at most $2$. In bottom-up migration, step $r$ moves hits out of $S_r$ into $\mathcal{P}\setminus S_r$, so a hit may land temporarily inside an intermediate ring $D_s$ ($1 \le s < r$) only to be evicted again when step $s$ executes. We call such redundant moves \emph{bounce transfers}.
+
+\section{Sign-Monotonicity, Direct Routing, and Gross-Flow Bounce Formula}
+\begin{lemma}[Ring Sign-Monotonicity via Greedy-Prefix Invariant]\label{lem:mono}
+Let $h^*$ be the exact optimal vector produced by bottom-up dominant-chain migration from $h^{(0)}$ using placement key $(\Delta_p(h_p), p)$ (minimized) and exact-reverse removal key $(\Delta_p(h_p - 1), p)$ (maximized). For every ring $D_r$ ($0 \le r \le m$), all coordinate changes $h^*_p - h^{(0)}_p$ ($p \in D_r$) share the same weak sign:
+\begin{itemize}
+  \item if $y_r^* < y_r^{(0)}$, then $h^*_p \le h^{(0)}_p$ for all $p \in D_r$ (pure donor ring);
+  \item if $y_r^* > y_r^{(0)}$, then $h^*_p \ge h^{(0)}_p$ for all $p \in D_r$ (pure receiver ring);
+  \item if $y_r^* = y_r^{(0)}$, then $h^*_p = h^{(0)}_p$ for all $p \in D_r$ (neutral ring).
+\end{itemize}
+\end{lemma}
+\begin{proof}
+For each ring $D_r$, let $\sigma_r = (p_1, p_2, \dots)$ be the unique infinite canonical greedy sequence inside $D_r$ obtained by repeatedly choosing the coordinate $p \in D_r$ minimizing the strictly totally ordered key $(\Delta_p(x_p), p)$. By integer convexity ($\Delta_p(x)$ is non-decreasing in $x$), the sequence of keys along $\sigma_r$ is strictly increasing. Call a vector $v$ on $D_r$ a \emph{canonical greedy prefix} of length $s$ if $v$ equals the occupancy vector of the first $s$ entries of $\sigma_r$.
+
+Initially, $h^{(0)}|_{D_r}$ is the canonical greedy prefix of length $y_r^{(0)}$: deleting all entries outside $D_r$ from the global greedy sequence preserves the relative order of the remaining keys $(\Delta_p(x_p), p)$ within $D_r$. We prove by induction on the unit transfers of bottom-up migration that $h|_{D_r}$ remains a canonical greedy prefix of length $H_{D_r}(h)$ after every step.
+
+No block $S_k$ splits any ring $D_r$: each $S_k$ is the exact union $\bigcup_{s=k}^m D_s$. Therefore, at any single transfer $i \to j$ during step $r$:
+\begin{enumerate}
+  \item For the donor's ring $D_a \subseteq S_r$, every $p \in D_a$ lies in $S_r$ and is eligible to donate. Because the keys along $\sigma_a$ are strictly increasing, maximizing $(\Delta_p(h_p - 1), p)$ over $\{p \in D_a : h_p > 0\}$ selects the exact \emph{last} element of the current prefix of $\sigma_a$. Decrementing $h_i$ therefore pops that last element and preserves the prefix invariant for length $H_{D_a}(h) - 1$.
+  \item For the receiver's ring $D_b \subseteq \mathcal{P} \setminus S_r$, every $p \in D_b$ lies in $\mathcal{P} \setminus S_r$ and is eligible to receive. Minimizing $(\Delta_p(h_p), p)$ over $p \in D_b$ selects the exact \emph{next} element of $\sigma_b$ after the current prefix. Incrementing $h_j$ therefore appends that element and preserves the prefix invariant for length $H_{D_b}(h) + 1$.
+  \item All other rings are unchanged.
+\end{enumerate}
+When bottom-up migration terminates at $h^*$, both $h^{(0)}|_{D_r}$ and $h^*|_{D_r}$ are prefixes of the same sequence $\sigma_r$, of lengths $y_r^{(0)}$ and $y_r^*$. A shorter prefix is coordinate-wise $\le$ a longer prefix (and two prefixes of equal length coincide), yielding all three cases.
+\end{proof}
+
+\begin{remark}[Necessity of Exact-Reverse Tie-Breaking]\label{rem:tie}
+The descending tie-break in $(\Delta_p(h_p - 1), p)$ is not cosmetic. Consider the instance \texttt{l3\_tie\_flip\_10\_8\_R842} with $\mu=10$, $\Pi_1=\{\{0,\dots,5\},\{6,7\}\}$, $\Pi_2=\{\{0,\dots,3\},\{4,5\},\{6,7\}\}$, $\Pi_3=\{\{0,1\},\{2,3\},\{4,5\},\{6,7\}\}$, and $\mathbf{R}=(8,4,2)$ (caps $(9,7,6)$), $\alpha=(1,1,5,7,4,5,9,8)$, $\beta=(1,1,3,1,2,3,2,1)$, with $h^{(0)}=(4,4,1,0,1,0,0,0)$ ($C_0=54$). Under the defective smallest-index donor tie-break $(\Delta_p(h_p-1), -p)$, bottom-up migration outputs $(3,3,0,1,1,1,0,1)$, flipping ring $D_2=\{2,3\}$ bidirectionally ($2$ decreases and $3$ increases, violating Lemma~\ref{lem:mono} and giving $M_{\mathrm{direct}}=3 \neq 2 = M_{\mathrm{ring}}$). With the exact-reverse largest-index tie-break, bottom-up migration outputs $h^*=(3,3,1,0,1,1,0,1)$ with the same exact optimal cost $C^*=55$, \texttt{mono=True}, and $M_{\mathrm{direct}}=2=M_{\mathrm{ring}}$.
+\end{remark}
+
+\begin{theorem}[Exact Direct Minimal-Transfer Routing]\label{thm:direct}
+Given $h^{(0)}$ and the bottom-up optimal allocation $h^*$ (with ring totals $y_r^* = H_{D_r}(h^*)$) under the tie-breaking of Lemma~\ref{lem:mono}, form the donor multiset $\mathcal{I}$ containing $h^{(0)}_p - h^*_p$ copies of each donor $p$ and the receiver multiset $\mathcal{J}$ containing $h^*_q - h^{(0)}_q$ copies of each receiver $q$. Execute any bijection pairing each $i \in \mathcal{I}$ directly with a $j \in \mathcal{J}$ as a single unit transfer $i \to j$. Then:
+\begin{enumerate}
+  \item $|\mathcal{I}| = |\mathcal{J}|$, the resulting vector equals $h^*$ identically, and its cost equals $C^*(\mathbf{R})$.
+  \item The number of transfers $M_{\mathrm{direct}} = |\mathcal{I}|$ achieves the exact $\ell_1$ transport lower bound~\eqref{eq:lb} and collapses to the ring-level total-variation distance:
+  \[
+    M_{\mathrm{direct}} \;=\; M_{\min}(h^{(0)}, h^*) \;=\; \frac{1}{2} \sum_{r=0}^m \bigl|y_r^* - y_r^{(0)}\bigr|.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Because $\sum_{p} h^{(0)}_p = \sum_{p} h^*_p = \mu$, we have $\sum_{p} (h^{(0)}_p - h^*_p)_+ = \sum_{p} (h^*_p - h^{(0)}_p)_+$, so $|\mathcal{I}| = |\mathcal{J}|$ and executing any bijection transforms $h^{(0)}$ into $h^*$ exactly, proving~(1) and $M_{\mathrm{direct}} = M_{\min}(h^{(0)}, h^*)$. For~(2), Lemma~\ref{lem:mono} ensures that within every ring $D_r$, all terms $h^*_p - h^{(0)}_p$ have the same weak sign, so
+\[
+  \sum_{p \in D_r} \bigl|h^*_p - h^{(0)}_p\bigr| \;=\; \left|\sum_{p \in D_r} (h^*_p - h^{(0)}_p)\right| \;=\; \bigl|y_r^* - y_r^{(0)}\bigr|.
+\]
+Summing over $r = 0, \dots, m$ and dividing by $2$ completes the proof.
+\end{proof}
+
+\begin{remark}[Intermediate Feasibility Scope]\label{rem:inter}
+Theorem~\ref{thm:direct} guarantees optimality at the terminal allocation $h^*$ and minimum transfer count for \emph{any} bijection between $\mathcal{I}$ and $\mathcal{J}$. Guaranteeing that every intermediate state along the transfer sequence also satisfies all block caps (e.g., via deep-to-shallow pairing order) is not claimed here and remains an open engineering check.
+\end{remark}
+
+\begin{corollary}[Exact Gross-Flow Bounce Decomposition]\label{cor:bounce}
+Let $\mathrm{in}_r$ and $\mathrm{out}_r$ be the gross numbers of unit hits entering and leaving ring $D_r$ during bottom-up dominant-chain migration~\cite{oq15}, so that $\sum_{r=0}^m \mathrm{in}_r = \sum_{r=0}^m \mathrm{out}_r = M_{\mathrm{bu}}$ and $y_r^* - y_r^{(0)} = \mathrm{in}_r - \mathrm{out}_r$. Then the bounce count $B := M_{\mathrm{bu}} - M_{\mathrm{direct}}$ satisfies the exact identity
+\begin{equation}\label{eq:bounce-formula}
+  B \;=\; \sum_{r=0}^m \min(\mathrm{in}_r, \mathrm{out}_r) \;\ge\; 0.
+\end{equation}
+In particular, $B = 0$ if and only if every ring $D_r$ is purely donating ($\mathrm{in}_r = 0$) or purely receiving ($\mathrm{out}_r = 0$).
+\end{corollary}
+\begin{proof}
+For any integers $a, b \ge 0$, we have $|a - b| = a + b - 2\min(a, b)$. Applying this to $a = \mathrm{in}_r$, $b = \mathrm{out}_r$ and using Theorem~\ref{thm:direct}(2) gives
+\[
+  M_{\mathrm{direct}}
+  \;=\; \frac{1}{2}\sum_{r=0}^m |\mathrm{in}_r - \mathrm{out}_r|
+  \;=\; \frac{1}{2}\sum_{r=0}^m \bigl(\mathrm{in}_r + \mathrm{out}_r - 2\min(\mathrm{in}_r, \mathrm{out}_r)\bigr)
+  \;=\; M_{\mathrm{bu}} - \sum_{r=0}^m \min(\mathrm{in}_r, \mathrm{out}_r).
+\]
+Rearranging yields~\eqref{eq:bounce-formula}. Since each summand is non-negative, $B = 0$ if and only if $\min(\mathrm{in}_r, \mathrm{out}_r) = 0$ for all $r$.
+\end{proof}
+
+\section{Exact Dual-Mode Verification and Move-Count Reduction}
+We verified Lemma~\ref{lem:mono}, Theorem~\ref{thm:direct}, and Corollary~\ref{cor:bounce} using the pure-integer verifier \texttt{verify\_self\_w2\_p01\_oq16.py} (\texttt{sys} only, zero floats, zero divisions, zero assertions, \texttt{AST\_BAD\_COUNT=0}, identical output under \texttt{-I -B} and \texttt{-O -I -B}, rejecting unknown CLI flags with exit code~$2$) across seven $L \in \{2, 3\}$ laminar instances. In addition to checking ring sign-monotonicity and the gross-flow bounce identity~\eqref{eq:bounce-formula}, the verifier independently computes $C_{\mathrm{exact}}$ by exhaustive composition search over all feasible allocations and confirms $C^* = C_{\mathrm{exact}}$ on every instance.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=0.36cm]
+  % Grid lines
+  \foreach \y in {0,2,4,6,8} {
+    \draw[gray!25] (0.3,\y) -- (7.65,\y);
+    \node[left] at (0.28,\y) {\scriptsize \y};
+  }
+  \draw[->,thick] (0.3,0) -- (7.65,0);
+  \draw[->,thick] (0.3,0) -- (0.3,8.8) node[above] {\small Unit hit transfers};
+
+  % 1: l2_skew R00 (4,3)
+  \fill[red!65!black] (0.68,0) rectangle (0.98,4);
+  \fill[blue!70!black] (1.02,0) rectangle (1.32,3);
+  \node[above,font=\scriptsize] at (0.83,4) {4};
+  \node[above,font=\scriptsize] at (1.17,3) {3};
+  \node[below,font=\scriptsize] at (1.0,-0.3) {\texttt{skew-00}};
+
+  % 2: l2_skew R20 (3,2)
+  \fill[red!65!black] (1.68,0) rectangle (1.98,3);
+  \fill[blue!70!black] (2.02,0) rectangle (2.32,2);
+  \node[above,font=\scriptsize] at (1.83,3) {3};
+  \node[above,font=\scriptsize] at (2.17,2) {2};
+  \node[below,font=\scriptsize] at (2.0,-0.3) {\texttt{skew-20}};
+
+  % 3: l3_chain (3,3)
+  \fill[red!65!black] (2.68,0) rectangle (2.98,3);
+  \fill[blue!70!black] (3.02,0) rectangle (3.32,3);
+  \node[above,font=\scriptsize] at (2.83,3) {3};
+  \node[above,font=\scriptsize] at (3.17,3) {3};
+  \node[below,font=\scriptsize] at (3.0,-0.3) {\texttt{chain}};
+
+  % 4: l3_tied (4,3)
+  \fill[red!65!black] (3.68,0) rectangle (3.98,4);
+  \fill[blue!70!black] (4.02,0) rectangle (4.32,3);
+  \node[above,font=\scriptsize] at (3.83,4) {4};
+  \node[above,font=\scriptsize] at (4.17,3) {3};
+  \node[below,font=\scriptsize] at (4.0,-0.3) {\texttt{tied}};
+
+  % 5: l3_five (3,2)
+  \fill[red!65!black] (4.68,0) rectangle (4.98,3);
+  \fill[blue!70!black] (5.02,0) rectangle (5.32,2);
+  \node[above,font=\scriptsize] at (4.83,3) {3};
+  \node[above,font=\scriptsize] at (5.17,2) {2};
+  \node[below,font=\scriptsize] at (5.0,-0.3) {\texttt{five}};
+
+  % 6: l3_bounce (8,4)
+  \fill[red!65!black] (5.68,0) rectangle (5.98,8);
+  \fill[blue!70!black] (6.02,0) rectangle (6.32,4);
+  \node[above,font=\scriptsize] at (5.83,8) {8};
+  \node[above,font=\scriptsize] at (6.17,4) {4};
+  \node[below,font=\scriptsize] at (6.0,-0.3) {\texttt{bounce}};
+
+  % 7: l3_tie_flip (3,2)
+  \fill[red!65!black] (6.68,0) rectangle (6.98,3);
+  \fill[blue!70!black] (7.02,0) rectangle (7.32,2);
+  \node[above,font=\scriptsize] at (6.83,3) {3};
+  \node[above,font=\scriptsize] at (7.17,2) {2};
+  \node[below,font=\scriptsize] at (7.0,-0.3) {\texttt{tie-flip}};
+
+  % Legend
+  \node[anchor=north west,draw=gray!50,fill=white,inner sep=3.5pt,font=\scriptsize] at (0.55,8.45) {
+    \begin{tabular}{@{}ll@{}}
+      \textcolor{red!65!black}{\rule{8pt}{6pt}} & Bottom-up (\cite{oq15}): $28$ total \\
+      \textcolor{blue!70!black}{\rule{8pt}{6pt}} & Direct minimal (Thm.~\ref{thm:direct}): $19$ total \\
+    \end{tabular}
+  };
+\end{tikzpicture}
+\caption{Comparison of unit hit transfers required by bottom-up dominant-chain migration versus direct minimal-transfer routing. Across all seven instances, direct routing eliminates $9$ bounce transfers ($28 \to 19$, $-32.1\%$), including a $50\%$ drop ($8 \to 4$) on \texttt{l3\_bounce\_8\_5\_R000}.}\label{fig:bars}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact comparison of bottom-up migration ($M_{\mathrm{bu}}$) and direct minimal-transfer routing ($M_{\mathrm{direct}}$) under exact-reverse tie-breaking. Every instance satisfies $C^* = C_{\mathrm{exact}}$, $M_{\mathrm{direct}} = M_{\mathrm{ring}}$, $B = \sum_r \min(\mathrm{in}_r,\mathrm{out}_r)$, and \texttt{mono=True}.}\label{tab:direct}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Instance & $h^{(0)} \to h^*$ & $C_0 \to C^*$ & $M_{\mathrm{bu}}$ & $M_{\mathrm{direct}}$ & $B$ & $(\mathrm{in}_r;\,\mathrm{out}_r)$ & Direct pairs $(i \to j)$ \\
+\midrule
+\texttt{l2\_skew\_7\_4\_R00} & $(6,1,0,0)\to(4,0,2,1)$ & $53\to 64$ & $4$ & $3$ & $1$ & $(3,1,0;\,0,2,2)$ & $(0,2),(0,2),(1,3)$ \\
+\texttt{l2\_skew\_7\_4\_R20} & $(6,1,0,0)\to(4,1,2,0)$ & $53\to 59$ & $3$ & $2$ & $1$ & $(2,1,0;\,0,1,2)$ & $(0,2),(0,2)$ \\
+\texttt{l3\_chain\_6\_4\_R000} & $(4,2,0,0)\to(2,1,3,0)$ & $32\to 43$ & $3$ & $3$ & $0$ & $(3,0,0,0;\,0,1,0,2)$ & $(0,2),(0,2),(1,2)$ \\
+\texttt{l3\_tied\_7\_4\_R000} & $(2,4,1,0)\to(2,2,0,3)$ & $36\to 59$ & $4$ & $3$ & $1$ & $(3,1,0;\,0,2,2)$ & $(1,3),(1,3),(2,3)$ \\
+\texttt{l3\_five\_plaq\_5\_5\_R000} & $(3,1,1,0,0)\to(2,1,0,2,0)$ & $20\to 32$ & $3$ & $2$ & $1$ & $(2,1,0;\,0,2,1)$ & $(0,3),(2,3)$ \\
+\texttt{l3\_bounce\_8\_5\_R000} & $(5,3,0,0,0)\to(3,1,0,3,1)$ & $40\to 69$ & $8$ & $4$ & $4$ & $(4,3,1,0;\,0,3,3,2)$ & $(0,3),(0,3),(1,3),(1,4)$ \\
+\texttt{l3\_tie\_flip\_10\_8\_R842} & $(4,4,1,0,1,0,0,0)\to(3,3,1,0,1,1,0,1)$ & $54\to 55$ & $3$ & $2$ & $1$ & $(1,1,1,0;\,0,0,1,2)$ & $(0,5),(1,7)$ \\
+\midrule
+\textbf{Totals (7 instances)} & --- & --- & $\mathbf{28}$ & $\mathbf{19}$ & $\mathbf{9}$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.8cm,y=0.45cm]
+  \draw[gray!25] (0.4,0) -- (4.6,0);
+  \foreach \y in {1,2,3,4} {
+    \draw[gray!25] (0.4,\y) -- (4.6,\y);
+    \node[left] at (0.38,\y) {\scriptsize \y};
+  }
+  \draw[->,thick] (0.4,0) -- (4.6,0);
+  \draw[->,thick] (0.4,0) -- (0.4,5.85) node[above] {\small Gross hits};
+
+  % D0: in=4, out=0, min=0
+  \fill[teal!70!black] (0.65,0) rectangle (0.95,4);
+  \fill[orange!85!black] (1.00,0) rectangle (1.30,0);
+  \node[above,font=\scriptsize] at (0.80,4) {4};
+  \node[above,font=\scriptsize] at (1.15,0) {0};
+  \node[below,font=\scriptsize] at (0.975,-0.2) {$D_0$ ($\min{=}0$)};
+
+  % D1: in=3, out=3, min=3
+  \fill[teal!70!black] (1.65,0) rectangle (1.95,3);
+  \fill[orange!85!black] (2.00,0) rectangle (2.30,3);
+  \node[above,font=\scriptsize] at (1.80,3) {3};
+  \node[above,font=\scriptsize] at (2.15,3) {3};
+  \node[below,font=\scriptsize] at (1.975,-0.2) {$D_1$ ($\min{=}3$)};
+
+  % D2: in=1, out=3, min=1
+  \fill[teal!70!black] (2.65,0) rectangle (2.95,1);
+  \fill[orange!85!black] (3.00,0) rectangle (3.30,3);
+  \node[above,font=\scriptsize] at (2.80,1) {1};
+  \node[above,font=\scriptsize] at (3.15,3) {3};
+  \node[below,font=\scriptsize] at (2.975,-0.2) {$D_2$ ($\min{=}1$)};
+
+  % D3: in=0, out=2, min=0
+  \fill[teal!70!black] (3.65,0) rectangle (3.95,0);
+  \fill[orange!85!black] (4.00,0) rectangle (4.30,2);
+  \node[above,font=\scriptsize] at (3.80,0) {0};
+  \node[above,font=\scriptsize] at (4.15,2) {2};
+  \node[below,font=\scriptsize] at (3.975,-0.2) {$D_3$ ($\min{=}0$)};
+
+  \node[anchor=north east,draw=gray!50,fill=white,inner sep=3pt,font=\scriptsize] at (4.55,5.75) {
+    \begin{tabular}{@{}ll@{}}
+      \textcolor{teal!70!black}{\rule{8pt}{6pt}} & Gross inflow $\mathrm{in}_r$ \\
+      \textcolor{orange!85!black}{\rule{8pt}{6pt}} & Gross outflow $\mathrm{out}_r$ \\
+    \end{tabular}
+  };
+\end{tikzpicture}
+\caption{Per-ring gross inflow and outflow for \texttt{l3\_bounce\_8\_5\_R000}. Corollary~\ref{cor:bounce} yields $B = \sum_{r=0}^3 \min(\mathrm{in}_r, \mathrm{out}_r) = 0 + 3 + 1 + 0 = 4$, accounting for exactly half of bottom-up migration's $8$ moves.}\label{fig:bounce-decomp}
+\end{figure}
+
+As shown in Figure~\ref{fig:bars}, Table~\ref{tab:direct}, and Figure~\ref{fig:bounce-decomp}, \texttt{l3\_chain\_6\_4\_R000} is bounce-free ($B=0$, every ring purely donating or receiving), whereas \texttt{l3\_bounce\_8\_5\_R000} exhibits $B = 0 + 3 + 1 + 0 = 4$ bounce moves---half of bottom-up's entire move budget---eliminated completely by direct pairing without changing a single optimal coordinate or cost value.
+
+\section{Discussion and Open Questions}
+\begin{enumerate}
+  \item \textbf{Single-pass direct solver.} Theorem~\ref{thm:direct} compresses $h^{(0)} \to h^*$ into the minimum possible move count once the optimal ring totals $y_r^*$ are known. Computing $y_r^*$ directly via a single top-down/bottom-up water-filling pass without simulating intermediate hit transfers would yield an even cleaner $O(m \log |\mathcal{P}|)$ implementation.
+  \item \textbf{Intermediate feasibility under direct pairing.} As noted in Remark~\ref{rem:inter}, determining whether a canonical pairing order (such as deep-to-shallow) keeps every intermediate allocation feasible along the minimal-transfer path remains open.
+  \item \textbf{Non-laminar crosstalk hypergraphs.} When overlapping crosstalk groups break laminarity, neither Lemma~\ref{lem:mono} nor single-chain decomposition is guaranteed, raising the question of exact minimum-transfer routing under general polymatroid intersections.
+\end{enumerate}
+
+\section*{Verification Summary}
+Under both \texttt{-I -B} and \texttt{-O -I -B}, the verifier \texttt{verify\_self\_w2\_p01\_oq16.py} produces identical output (\texttt{NORM\_RC=0}, \texttt{OPT\_RC=0}, \texttt{DUAL\_MODE\_DIFF=0}, \texttt{PASSED=7}, \texttt{FAILED=0}, \texttt{AST\_BAD\_COUNT=0}) with totals \texttt{TOTAL\_BU=28}, \texttt{TOTAL\_DIRECT=19}, and \texttt{TOTAL\_BOUNCE=9}. With \texttt{--negative}, falsely claiming zero bounce on \texttt{l2\_skew\_7\_4\_R00}, falsifying the lower bound on \texttt{l3\_bounce\_8\_5\_R000}, and reverting donor tie-breaking on \texttt{l3\_tie\_flip\_10\_8\_R842} are caught (\texttt{NEG\_RC=1}, \texttt{PASSED=4 FAILED=3}). Unknown flags (\texttt{--bogus}, \texttt{--mutate 1}) exit with code~$2$.
+
+\begin{thebibliography}{9}
+\bibitem{fg1986} A.~Federgruen and H.~Groenevelt, \emph{The greedy procedure for resource allocation problems: necessary and sufficient conditions for optimality}, Operations Research \textbf{34}(6) (1986), 909--918. \href{https://doi.org/10.1287/opre.34.6.909}{doi:10.1287/opre.34.6.909}.
+\bibitem{murota1998} K.~Murota, \emph{Discrete convex analysis}, Mathematical Programming \textbf{83}(1) (1998), 313--371. \href{https://doi.org/10.1007/bf02680565}{doi:10.1007/bf02680565}.
+\bibitem{ms2019} N.~Minamikawa and A.~Shioura, \emph{Separable convex resource allocation problem with $L_1$-distance constraint}, Journal of the Operations Research Society of Japan \textbf{62} (2019), 109--120. \href{https://doi.org/10.15807/jorsj.62.109}{doi:10.15807/jorsj.62.109}.
+\bibitem{oq12} H.~C.~Jung, \emph{Simultaneous Minimum Axis and Plaquette Repeats in Weighted Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ12} (1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\bibitem{oq13} H.~C.~Jung, \emph{Simultaneous Multi-Level Minimum Repeats in Laminar Hierarchical Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ13} (1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\bibitem{oq14} H.~C.~Jung, \emph{Exact Joint Error--Fatigue--Crosstalk Pareto Frontier for Weighted Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ14} (1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026. \href{https://doi.org/10.5281/zenodo.25623992}{doi:10.5281/zenodo.25623992}.
+\bibitem{oq15} H.~C.~Jung, \emph{Exact Multi-Level Laminar Pareto Frontier for Weighted Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ15} (1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026. \href{https://doi.org/10.5281/zenodo.25624016}{doi:10.5281/zenodo.25624016}.
+\end{thebibliography}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

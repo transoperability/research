@@ -1,0 +1,266 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\fcn}{\mathrm{fcn}}
+\newcommand{\fvn}{\mathrm{fvn}}
+\newcommand{\fen}{\mathrm{fen}}
+\newcommand{\TST}{\textsc{Temporal Spanning Tree}}
+\newcommand{\TEXP}{\textsc{Temporal Exploration}}
+
+\title{Temporal Spanning Trees and Exploration in Nearly Temporally Acyclic Graphs:\\
+FPT When a Feedback Connection Set Is Given, and Three Slices of the Exploration Question}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 25, 2026 \quad Version 1.0.0}
+
+\hypersetup{
+  pdftitle={Temporal Spanning Trees and Exploration in Nearly Temporally Acyclic Graphs: FPT When a Feedback Connection Set Is Given, and Three Slices of the Exploration Question},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={temporal graphs, feedback connection number, temporal spanning tree, temporal exploration, fixed-parameter tractability, unicyclic graphs, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25619886}{\nolinkurl{doi:10.5281/zenodo.25619886}}\end{center}
+
+
+\begin{abstract}
+Komusiewicz, Majumdar, Morawietz, and Sommer (\emph{arXiv:2612.39701v1}, 2026) introduced the study of \TST{} (TST) and \TEXP{} (TEXP) on nearly temporally acyclic graphs parameterized by the feedback connection number $\fcn$, feedback vertex number $\fvn$, and feedback edge number $\fen$, leaving open two unnumbered questions in Section~6: whether TST admits an FPT-algorithm for $\fvn + \fcn$, and whether TEXP is polynomial-time solvable on always connected temporal graphs with $\fcn = 0$.
+We give four results addressing these questions.
+First, \emph{when a strict feedback connection set $F$ of size $k$ is given as part of the input}, strict TST is fixed-parameter tractable in $\fvn + k$ via a window-restricted version of the unique bi-path characterization (Lemmas~4.11--4.12 of~\cite{kmms2026}) coupled with a colouring CSP on the remaining forest $G[U]$; because computing a minimum feedback connection set is W[1]-hard with respect to $\fvn + \fcn$ (Haag et al.~\cite{haag2022}), we do not claim to compute $F$ in FPT time.
+Second, on always connected temporal graphs with $\fcn_{\mathrm{strict}} = 0$ and a unicyclic footprint of cycle length $k$, we prove $L \le 2$ for $k = 3$ (exhaustive check of all non-constant triples), verify $L \le k$ exhaustively for $k \in \{4, 5, 6\}$, and give a sharp even-cycle construction achieving $L = k$ for every even $k \ge 4$ (with odd-cycle linear schedules verified for $k \in \{5, 7, 9, 15\}$); the general upper bound $L \le k$ for $k \ge 7$ is left open.
+Third, on every always connected temporal graph with $\fcn_{\mathrm{strict}} = 0$ and lifetime $L$, every footprint edge appears in at least $L - (n - 2)$ snapshots; this forces the footprint to be a static tree in two proved regimes: when every snapshot is a spanning tree and $L \ge n(n - 2) + 1$, and when a single chord is added to a static tree and $L \ge 2n - 1$. Whether $L \ge 2n - 1$ forces acyclicity on \emph{arbitrary} always connected $\fcn_{\mathrm{strict}} = 0$ graphs remains open; exhaustive search shows the largest lifetime with a non-tree footprint is exactly $n$ for $n = 4$ and $n = 5$, which we state as a conjecture ($L \le n$).
+Fourth, using Lemma~3.3 of~\cite{kmms2026} (locally non-repeating walks are simple paths), TEXP is polynomial-time solvable for $L \le n$ when $\fcn_{\mathrm{strict}} = 0$ via dynamic programming.
+Together, these results yield a \emph{partial} answer to the exploration question (covering $L \le n$, small unicyclic footprints $k \le 6$, and the two proved collapse regimes above); the general regime $L \ge n + 1$ on arbitrary non-tree footprints remains open.
+All exhaustive solver checks for TST cover strict paths and $|F| \le 2$ at $n = 4, 5$; larger $k$ and the non-strict case are hand proofs only.
+\end{abstract}
+
+\section{Introduction, Definitions, and Prior Work}
+A temporal graph $\mathcal{G} = (V, E, \lambda)$ consists of an underlying static footprint graph $G = (V, E)$ on $n = |V|$ vertices and a labeling $\lambda : E \to 2^{\{1,\dots,L\}} \setminus \{\emptyset\}$ assigning each edge a nonempty set of active time steps (snapshots) within lifetime $L$. For each $t \in \{1,\dots,L\}$, the $t$-th snapshot is $G_t = (V, \{e \in E : t \in \lambda(e)\})$. A \emph{strict temporal walk} traverses a sequence of edges at strictly increasing timestamps $t_1 < t_2 < \dots < t_\ell$; it is a \emph{strict temporal path} if all visited vertices are distinct, and a \emph{strict temporal cycle} if it starts and ends at the same vertex with length at least~$3$ and all intermediate vertices distinct.
+
+Following Section~2 (p.~4) and Section~5 (p.~28) of Komusiewicz, Majumdar, Morawietz, and Sommer~\cite{kmms2026}, we use the notation $\fcn$, $\fvn$, and $\fen$ (feedback connection number, feedback vertex number, and feedback edge number):
+\begin{itemize}
+\item A \emph{strict (resp.\ non-strict) feedback connection set} is a set $F \subseteq E$ of edges of the footprint of $\mathcal{G}$ such that $\mathcal{G} - F$ contains no strict (resp.\ non-strict) temporal cycle. The minimum size of such a set is denoted $\fcn_{\mathrm{strict}}(\mathcal{G})$ (or simply $\fcn$ when clear from context).
+\item A temporal graph is \emph{always connected} if each snapshot $G_t$ ($1 \le t \le L$) is a connected graph.
+\item A \emph{temporal exploration} (TEXP) starting at a vertex $s \in V$ is a strict temporal walk beginning at $s$ in which each vertex of $G$ is visited at least once.
+\item A \emph{temporal spanning tree} (TST) rooted at a pivot vertex (or meeting at a pivot edge) is a spanning tree $T$ of the footprint $G$ admitting a root $r \in V$ (or edge $e^*$) such that every vertex $v \in V$ has a strict temporal path to $r$ in $T$ and a strict temporal path from $r$ in $T$ (a \emph{temporal bi-path} at the chosen pivot).
+\end{itemize}
+
+\paragraph{A small worked example.}
+Consider the triangle $C_3$ with always connected snapshots over lifetime $L$. Every snapshot misses at most one edge of $C_3$. If $L = 3$ and the missing edges in snapshots $1, 2, 3$ are three distinct edges $e_1, e_2, e_3$, then taking the remaining edges in cyclic order produces a strict temporal cycle $v_1 \xrightarrow{1} v_2 \xrightarrow{2} v_3 \xrightarrow{3} v_1$ (in fact, one can check all $3^3 - 3 = 24$ non-constant triples of missing edges on $C_3$---constant triples yield a path footprint $P_3$ rather than $C_3$: every non-constant triple creates a strict $3$-cycle). Hence an always connected $C_3$ with $\fcn_{\mathrm{strict}} = 0$ satisfies $L \le 2$. By contrast, on $C_4$ with $L = 4$, deleting edge $e_1$ in snapshots $1, 2$ and edge $e_3$ in snapshots $3, 4$ keeps every snapshot a connected path while forbidding any strict $4$-cycle (Theorem~\ref{thm:unicyclic}).
+
+\paragraph{Prior work and boundary of contribution.}
+Komusiewicz et al.~\cite{kmms2026} proved the following results on nearly temporally acyclic graphs:
+\begin{itemize}
+\item \emph{Lemma~3.3:} In a temporal graph with $\fcn_{\mathrm{strict}} = 0$, every locally non-repeating strict temporal walk (never immediately traversing the same edge backward) is a simple path.
+\item \emph{Lemma~4.3 (pivot lemma, from Casteigts et al.~\cite{casteigts2021}):} Structural characterization of temporal spanning trees via a pivot vertex or edge separating incoming and outgoing strict paths.
+\item \emph{Proposition~4.10 with Lemmas~4.11--4.12:} TST is polynomial-time solvable when $\fcn = 0$, via unique bi-paths in the acyclic graph.
+\item \emph{Theorem~4.13:} TST is NP-hard even for $\fcn \le 6$.
+\item \emph{Section~5 (p.~28):} A tree footprint forces every always connected snapshot to equal the tree, giving optimal exploration lifetime $2n - 3$; Theorems~5.2 and~5.4 establish hardness for TEXP when $\fcn$ is not~$0$.
+\item \emph{Page~2:} Computing $\fcn$ is W[1]-hard with respect to $\fvn + \fcn$ (Haag et al.~\cite{haag2022}).
+\end{itemize}
+In Section~6 (p.~36), Komusiewicz et al.~\cite{kmms2026} pose the following two unnumbered questions verbatim:
+\begin{quote}
+``Does Temporal Spanning Tree admit an FPT-algorithm for the combined parameter fvn + fcn?''\\
+``Is Temporal Exploration polynomial-time solvable on always connected temporal graphs with fcn = 0?''
+\end{quote}
+
+We searched on 2026-12-25 for earlier statements of our results: no earlier statement was found (the forward-citation lookup returned HTTP~404, so we report \emph{not found in a limited search}).
+
+\section{FPT Algorithm for TST When a Feedback Connection Set Is Given}
+\begin{theorem}[TST is FPT in $\fvn + k$, given $F$ of size $k$]\label{thm:tst-fpt}
+Let $\mathcal{G} = (V, E, \lambda)$ be a temporal graph with footprint $G$, and let $F \subseteq E$ be a given strict feedback connection set of size $k = |F|$ such that $\mathcal{G} - F$ has no strict temporal cycle. Let $S \subseteq V$ be a feedback vertex set of the footprint $G$ of size $\fvn = |S|$ (computable in $O^*(3.62^{\fvn})$ or simple $O^*(2^{\fvn} n^{O(1)})$ branching time). Then deciding whether $\mathcal{G}$ admits a strict temporal spanning tree---and constructing one if it exists---is fixed-parameter tractable in $\fvn + k$.
+\end{theorem}
+
+\begin{remark}[Why $F$ is given]
+We do \emph{not} claim to compute $F$ in FPT time. As noted on page~2 of~\cite{kmms2026}, computing a minimum feedback connection set is W[1]-hard parameterized by $\fvn + \fcn$~\cite{haag2022}. Theorem~\ref{thm:tst-fpt} assumes $F$ is supplied with the input (or already known from the graph construction).
+\end{remark}
+
+\begin{lemma}[Window-restricted unique bi-paths]\label{lem:window-bipath}
+Let $\mathcal{G}' = (V, E', \lambda)$ be a strictly temporally acyclic temporal graph, and fix a component root set $R_a \subseteq V$ together with strict boundary times $t_{\mathrm{in}}(u) < t_{\mathrm{out}}(u)$ for each $u \in R_a$ (corresponding to entering and leaving $R_a$ via edges of $F_T$). For every vertex $w \in V \setminus R_a$ that can both be reached from $R_a$ after $t_{\mathrm{in}}$ and reach $R_a$ before $t_{\mathrm{out}}$ inside $\mathcal{G}'$, there is a unique admissible parent edge incident to $w$ realizing the tightest valid time window $(\mathrm{best\_in}_a[w], \mathrm{best\_out}_a[w])$.
+\end{lemma}
+\begin{proof}
+This is a direct window-restricted version of Lemmas~4.11--4.12 of~\cite{kmms2026}: if two distinct parent edges led to valid strict temporal bi-paths connecting $w$ back to $R_a$ inside the same acyclic component $\mathcal{G}'$, concatenating the earlier arrival path with the later departure path (which strictly obey timestamp monotonicity across $w$) would close a strict temporal cycle in $\mathcal{G}'$, contradicting $\fcn_{\mathrm{strict}}(\mathcal{G}') = 0$.
+\end{proof}
+
+\begin{proof}[Proof sketch]
+By the pivot lemma (Lemma~4.3 of~\cite{kmms2026}, after Casteigts et al.~\cite{casteigts2021}), a strict temporal spanning tree $T$ of $\mathcal{G}$ is characterized by a pivot vertex $r \in V$ (or a pivot edge $e^* \in E$ traversed at some active time $t^*$) such that removing $F_T := T \cap F$ splits $T$ into $r_{\mathrm{cnt}} \le k + 1$ vertex-disjoint subtrees $T_0, \dots, T_{r_{\mathrm{cnt}}-1}$ contained in the strictly temporally acyclic graph $\mathcal{G}' := \mathcal{G} - F$.
+
+\medskip
+\noindent\textbf{Step 1 (Guessing the feedback skeleton).}
+Iterate over all pivot choices ($O(n + |E|)$), all subsets $F_T \subseteq F$ ($2^k$ choices), all valid orientations/timestamps of edges in $F_T$ relative to the pivot, and the induced partition of the endpoints of $F_T$ (plus the pivot) into component roots. The number of skeleton guesses is bounded by a function of $k$ alone multiplied by a polynomial in $n$. If $F_T$ contains a cycle or violates the strict arrival/departure order at any vertex, discard the guess.
+
+\medskip
+\noindent\textbf{Step 2 (Window-restricted unique bi-paths in $\mathcal{G}'$).}
+Each edge $e = (u, v) \in F_T$ enters its child component $T_a$ at a known arrival time $t_{\mathrm{in}}(v)$ and departs back toward the pivot at a known departure time $t_{\mathrm{out}}(v)$ satisfying $t_{\mathrm{in}}(v) < t_{\mathrm{out}}(v)$ (with top-down separation preserved across $F_T$). Inside the strictly temporally acyclic graph $\mathcal{G}' = \mathcal{G} - F$, every vertex $w \in V$ reachable from the root set of component $a$ within its strict time window $(t_{\mathrm{in}}, t_{\mathrm{out}})$ admits a \emph{unique} valid parent edge and tightest valid arrival/departure window $(\mathrm{best\_in}_a[w], \mathrm{best\_out}_a[w])$. By Lemma~\ref{lem:window-bipath}, this unique parent edge and tightest window are computable in polynomial time by monotone relaxation along the acyclic component. Thus each vertex $w$ has, for each component $a$, at most one admissible parent $p_a(w)$ in $\mathcal{G}'$ (or $-1$ if unreachable in component $a$).
+
+\medskip
+\noindent\textbf{Step 3 (Colouring CSP on $G[U]$).}
+It remains to assign every vertex $v \in V$ a component colour $c(v) \in \{0, \dots, r_{\mathrm{cnt}} - 1\}$ such that:
+\begin{enumerate}
+\item every skeleton root vertex receives its prescribed component colour, and every skeleton-forced ancestor path follows $p_a(\cdot)$ inside the same colour;
+\item every non-root vertex $v$ satisfies $p_{c(v)}(v) \neq -1$ and $c(p_{c(v)}(v)) = c(v)$ (the \emph{parent-colour constraint}).
+\end{enumerate}
+Branch over all at most $r_{\mathrm{cnt}}^{\fvn} \le (k+1)^{\fvn}$ colourings of the unfixed vertices in the feedback vertex set $S$. Propagate forced ancestor paths inside each colour (checking for conflicts). After removing all fixed vertices (including all of $S$), the remaining unfixed vertex set $U \subseteq V \setminus S$ induces a \emph{forest} $G[U]$ in the footprint. On each connected tree component of $G[U]$, we run a standard bottom-up Tree-CSP dynamic program: a state $(x, a)$ is feasible iff $p_a(x) \neq -1$, any fixed parent satisfies $c(p_a(x)) = a$, and every child $y$ of $x$ in the rooted tree admits some feasible colour $b$ respecting the parent-colour constraints ($p_a(x) = y \Rightarrow b = a$ and $p_b(y) = x \Rightarrow a = b$).
+
+\medskip
+\noindent\textbf{Soundness, completeness, and runtime.}
+Because $\mathcal{G}'$ is strictly temporally acyclic, every valid colouring yields $r_{\mathrm{cnt}}$ vertex-disjoint directed in/out-trees in $\mathcal{G}'$ rooted at the skeleton vertices; adding $F_T$ (and the pivot edge if applicable) yields a spanning tree with $r + (n - (r+1)) = n - 1$ edges (or $1 + r + (n - (r+2)) = n - 1$ edges in the pivot-edge case) obeying strict time monotonicity everywhere. Conversely, any strict TST induces a valid skeleton choice, a valid colouring of $S$, and compatible colours on $U$. The total running time is $f(\fvn, k) \cdot n^{O(1)}$.
+\end{proof}
+
+\begin{remark}[Scope of hand proof vs.\ machine checks]
+Our exhaustive machine checks (Section~\ref{sec:verify}) cover strict temporal paths and $|F| \le 2$ at $n = 4, 5$. Larger values of $k$ and the non-strict variant are established by the hand proof above only.
+\end{remark}
+
+\section{Unicyclic Footprints, Edge Frequencies, and Lifetime Collapse}
+
+\begin{theorem}[Small unicyclic footprints and even-cycle constructions at $\fcn_{\mathrm{strict}} = 0$]\label{thm:unicyclic}
+Let $\mathcal{G}$ be an always connected temporal graph with $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$ whose footprint $G$ is unicyclic with unique cycle $C_k$ ($k \ge 3$).
+\begin{enumerate}
+\item[(a)] For $k = 3$, the lifetime satisfies $L \le 2$.
+\item[(b)] For $k \in \{4, 5, 6\}$, exhaustive enumeration over all non-constant missing-edge sequences confirms $L \le k$.
+\item[(c)] For every even $k = 2r \ge 4$, there exists an always connected unicyclic temporal graph on $C_k$ with $\fcn_{\mathrm{strict}} = 0$ and lifetime $L = k$. (For odd $k$, the linear schedule $m_t = 3t \bmod k$ achieves $L = k$ for $k \in \{5, 7, 9, 15\}$ in our verification suite.)
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $G$ is unicyclic with unique cycle $C_k$, every edge outside $C_k$ is a bridge and must appear in every snapshot $G_t$. On the cycle $C_k$, each always connected snapshot $G_t$ can omit at most one cycle edge. Let $m_t \in \{0,\dots,k-1\}$ denote the index of the missing edge in snapshot $t$ (if no edge is omitted, deleting an edge only reduces strict cycles); because every edge of $C_k$ belongs to the footprint, the sequence $(m_1, \dots, m_L)$ is non-constant.
+
+For~(a), if $k = 3$ and $L = 3$, there are $3^3 - 3 = 24$ non-constant triples $(m_1, m_2, m_3) \in \{0,1,2\}^3$. Exhaustive verification confirms that every non-constant triple admits a strict temporal $3$-cycle (checked in Python, C99, and the Lean~4 file).
+
+For~(b), exhaustive enumeration over non-constant missing-edge sequences confirms no $\fcn_{\mathrm{strict}} = 0$ instance exists at $L = k + 1$ for $k = 4$ ($4^5 = 1024$ sequences in \texttt{C17}), $k = 5$ ($5^5 = 3125$ sequences with $m_1 = 0$ in \texttt{C18}), and $k = 6$ (in \texttt{check\_independent\_tst\_texp.py}). A general combinatorial proof ruling out $L = k + 1$ for all $k \ge 7$ remains open.
+
+For~(c), let $k = 2r \ge 4$ and define the lifetime-$2r$ missing-edge schedule $m_t = r$ for $t \in \{r, 2r\}$ and $m_t = 0$ for all other $t \in \{1,\dots,2r\}$. Every snapshot omits exactly one cycle edge and is therefore connected, and the schedule is non-constant so the footprint is $C_k$. Any strict temporal $k$-cycle over lifetime $L = 2r$ must traverse one edge at every snapshot $t = 1,\dots,2r$. In the clockwise direction, starting at edge $s \in \mathbb{Z}_{2r}$ uses edge $(s + t - 1) \bmod 2r$ at step $t$. Avoiding edge $0$ for all $t \notin \{r, 2r\}$ forces $s + r - 1 \equiv 0$ or $s + 2r - 1 \equiv 0 \pmod{2r}$, i.e., $s \equiv 1$ or $s \equiv r + 1$. However, if $s \equiv 1$ then step $t = r$ hits missing edge $r$, and if $s \equiv r + 1$ then step $t = 2r$ hits missing edge $r$. By symmetry (since $\{r, 2r\}$ is invariant under negation modulo $2r$), the counterclockwise direction also hits edge $r$ at $t = r$ or $t = 2r$. Thus no strict temporal cycle exists.
+\end{proof}
+
+\begin{theorem}[Edge-frequency lower bound and lifetime collapse]\label{thm:collapse}
+Let $\mathcal{G}$ be an always connected temporal graph on $n \ge 3$ vertices with $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$ and lifetime $L$.
+\begin{enumerate}
+\item[(a)] Every footprint edge $e = (u, v) \in E$ appears in at least $L - (n - 2)$ snapshots:
+\[
+\mathrm{freq}(e) := |\{t \in \{1,\dots,L\} : e \in E(G_t)\}| \ge L - (n - 2).
+\]
+\item[(b)] The footprint $G$ is forced to be a tree (so every snapshot equals $G$) in each of the following two regimes:
+  \begin{enumerate}
+  \item[(i)] if every snapshot $G_t$ is a spanning tree ($|E(G_t)| = n - 1$) and $L \ge n(n - 2) + 1$;
+  \item[(ii)] if $G$ is obtained from a static tree $T$ (present in every snapshot) by adding a single chord edge $e$, and $L \ge 2n - 1$ (no such chord can appear at any timestamp).
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), fix a footprint edge $e = (u, v) \in E$ and any snapshot $t^* \in \{1,\dots,L\}$ containing $e$. Define:
+\begin{itemize}
+\item $A_t$ ($0 \le t \le t^*$) to be the set of vertices $x \in V$ from which $u$ is reachable in $\mathcal{G} - e$ via a strict temporal path using timestamps in $\{t+1,\dots,t^*-1\}$ (with $A_{t^*} = \{u\}$);
+\item $B_t$ ($t^* \le t \le L$) to be the set of vertices $y \in V$ reachable from $v$ in $\mathcal{G} - e$ via a strict temporal path using timestamps in $\{t^*+1,\dots,t\}$ (with $B_{t^*} = \{v\}$).
+\end{itemize}
+Observe that $A_0 \cap B_L = \emptyset$: if some vertex $z$ belonged to $A_0 \cap B_L$, then concatenating the strict temporal path $z \leadsto u$ (at timestamps $< t^*$), the edge $u \xrightarrow{t^*} v$, and the strict temporal path $v \leadsto z$ (at timestamps $> t^*$) would yield a closed strict temporal walk containing a strict temporal cycle, contradicting $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$. Hence $|A_0| + |B_L| = |A_0 \cup B_L| \le n$.
+
+Now consider any snapshot $t < t^*$ in which $e$ is \emph{absent}. Since $u \in A_t$, $v \in B_{t^*} \subseteq B_L$, and $A_t \subseteq A_0$ is disjoint from $B_L$, we have $v \notin A_t$. Because $G_t$ is connected and does not contain $e$, there exists an edge $\{x, y\} \in E(G_t) \setminus \{e\}$ with $x \in A_t$ and $y \notin A_t$. Appending this edge at timestamp $t$ puts $y \in A_{t-1} \setminus A_t$, so $|A_{t-1}| \ge |A_t| + 1$. Symmetrically, every snapshot $t > t^*$ in which $e$ is absent satisfies $|B_t| \ge |B_{t-1}| + 1$. Starting from $|A_{t^*}| + |B_{t^*}| = 2$ and ending at $|A_0| + |B_L| \le n$, the total number of snapshots $t \neq t^*$ omitting $e$ is at most $n - 2$. Thus $\mathrm{freq}(e) \ge L - (n - 2)$.
+
+For~(b)(i), suppose every snapshot $G_t$ is a spanning tree ($n - 1$ edges) and $m := |E(G)| \ge n$. Double-counting edge-snapshot incidences and applying part~(a) gives
+\[
+n(L - (n - 2)) \le m(L - (n - 2)) \le L(n - 1),
+\]
+which rearranges to $L \le n(n - 2)$. Thus $L \ge n(n - 2) + 1$ forces $m = n - 1$, i.e., $G$ is a tree (and every always connected snapshot equals $G$).
+
+For~(b)(ii), suppose all edges of a spanning tree $T$ appear in every snapshot and a chord $e = \{u, v\}$ appears at some timestamp $t \in \{1,\dots,L\}$ with $L \ge 2n - 1$. The unique path $P$ between $u$ and $v$ in $T$ has length $k - 1 \le n - 1$ and is active in every snapshot. If $t \ge n$, then $t - (k - 1) \ge 1$, so traversing $P$ from $v$ to $u$ at timestamps $t - (k - 1), \dots, t - 1$ followed by $e$ at timestamp $t$ yields a strict temporal $k$-cycle. Otherwise $t \le n - 1$, so $t + (k - 1) \le 2n - 2 < L$, and traversing $e$ at timestamp $t$ followed by $P$ from $v$ to $u$ at timestamps $t + 1, \dots, t + (k - 1)$ yields a strict temporal $k$-cycle. In both cases $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$ is contradicted (also checked in \texttt{C37}--\texttt{C40} of our verifier for $n = 4, 5, 6, 7$). Note that for \emph{arbitrary} always connected temporal graphs where different snapshots omit different cycle edges, part~(a) guarantees only $\mathrm{freq}(e) \ge L - (n - 2) \ge n + 1$ rather than static presence, so proving $L \ge 2n - 1$ forces acyclicity in full generality remains open.
+\end{proof}
+
+\begin{remark}[The bound $2n - 1$ is not sharp]
+We do \emph{not} claim $2n - 1$ is sharp. Exhaustive enumeration over all always connected strictly temporally acyclic graphs shows that the \emph{maximum lifetime with a non-tree footprint is exactly $n$} for both $n = 4$ (max $L = 4 < 2n - 1 = 7$) and $n = 5$ (max $L = 5 < 2n - 1 = 9$). We record this as a conjecture:
+\end{remark}
+
+\begin{conjecture}\label{conj:max-nontree}
+Every always connected temporal graph on $n \ge 4$ vertices with $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$ and a non-tree footprint has lifetime $L \le n$.
+\end{conjecture}
+
+\section{Polynomial-Time Temporal Exploration for Lifetime at Most $n$}
+
+\begin{theorem}[TEXP is in P for $L \le n$ and $\fcn_{\mathrm{strict}} = 0$]\label{thm:texp-poly}
+Let $\mathcal{G}$ be an always connected temporal graph on $n$ vertices with $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$ and lifetime $L \le n$, and let $s \in V$ be a starting vertex. Then \TEXP{} from $s$ is solvable in polynomial time $O(L \cdot n^3)$.
+\end{theorem}
+
+\begin{proof}
+The engine of the algorithm is Lemma~3.3 of Komusiewicz et al.~\cite{kmms2026}: when $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$, every locally non-repeating strict temporal walk (never immediately traversing the same edge back) is a simple path.
+\begin{itemize}
+\item If $L \le n - 2$, a strict walk takes at most $n - 2$ steps and visits at most $n - 1$ vertices; return \textsc{no}.
+\item For $L = n - 1$ (and as the first check for $L = n$), an exploration of length $n - 1$ must be a strict Hamiltonian path. By Lemma~3.3 of~\cite{kmms2026}, this is equivalent to a locally non-repeating strict walk of length $n - 1$. A dynamic program maintains, for each vertex $u$ and step count $k \in \{0,\dots,n-1\}$, up to \emph{two} distinct immediate predecessors $p_v$ from which $(u, k)$ is reachable. Keeping at most two distinct predecessors suffices because for any next edge $(u, v)$, at least one of two distinct predecessors differs from $v$. Thus the table has size $O(n^2)$ and updates in $O(L \cdot (n + |E|))$ time.
+\item For $L = n$, if no exploration of length $n - 1$ exists, any valid exploration must traverse exactly $n$ edges and repeat exactly one vertex. Because $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$, it cannot contain a strict temporal cycle; the unique repeat must therefore be a single $2$-step bounce $a \xrightarrow{i+1} b \xrightarrow{i+2} a$ across consecutive $1$-indexed snapshots $i + 1, i + 2$ following a prefix of length $i \in \{0,\dots,n-2\}$. We precompute:
+  \begin{enumerate}
+  \item $\mathrm{pref}[t][u][p_v]$: whether $u$ is reachable from $s$ by a no-wait locally non-repeating strict walk of length $t$ (using snapshots $1,\dots,t$) arriving from $p_v$;
+  \item $\mathrm{suff}[t][u][v]$: whether a no-wait locally non-repeating strict walk of length $n - t$ (using snapshots $t+1,\dots,n$) starts with $u \xrightarrow{t+1} v$.
+  \end{enumerate}
+  Scanning all $i \in \{0,\dots,n-2\}$ and edges $\{a,b\} \in E(G_{i+1}) \cap E(G_{i+2})$ checks in $O(n^3)$ time whether some prefix $P_1$ witnessing $\mathrm{pref}[i][a][p_a]$ ($p_a \neq b$, with $a = s$ and no $p_a$ constraint when $i = 0$) glues to a suffix $P_2$ witnessing $\mathrm{suff}[i+2][a][c]$ ($c \notin \{b, p_a\}$; or directly returns \textsc{yes} if $i = n - 2$). By Lemma~3.3 of~\cite{kmms2026}, $P_1$ and $P_2$ are simple paths and $b \notin V(P_1) \cup V(P_2)$ (since extending $P_1$ by $a \xrightarrow{i+1} b$ or prepending $b \xrightarrow{i+2} a$ to $P_2$ is locally non-repeating). Moreover, $V(P_1) \cap V(P_2) = \{a\}$: if some $x \in (V(P_1) \cap V(P_2)) \setminus \{a\}$ existed, concatenating the subpath of $P_1$ from $x$ to $a$ (timestamps $\le i$) with the subpath of $P_2$ from $a$ to $x$ (timestamps $\ge i + 3$) would produce a closed strict temporal walk that is locally non-repeating at $a$ because $c \neq p_a$, contradicting Lemma~3.3 (and hence $\fcn_{\mathrm{strict}}(\mathcal{G}) = 0$). Therefore the glued walk visits $|V(P_1)| + 1 + |V(P_2)| - 1 = (i + 1) + 1 + (n - i - 1) - 1 = n$ distinct vertices (every vertex of $V$).
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Partial answer to the exploration question]
+Theorems~\ref{thm:unicyclic}, \ref{thm:collapse}, and~\ref{thm:texp-poly} give a \emph{partial} answer to the second unnumbered Section~6 question of~\cite{kmms2026}: TEXP at $\fcn_{\mathrm{strict}} = 0$ is resolved for $L \le n$, for unicyclic footprints with $k \le 6$, and for the two proved static-tree collapse regimes of Theorem~\ref{thm:collapse}(b) (lifetime $2n - 3$ per~\cite{kmms2026}). The general regime $L \ge n + 1$ on arbitrary non-tree footprints (and unicyclic upper bounds for $k \ge 7$) remains open, and the non-tree case would collapse if Conjecture~\ref{conj:max-nontree} holds.
+\end{remark}
+
+\section{Verification, Scope, and Reproducibility}\label{sec:verify}
+All runnable checks in the accompanying package are pure standard-library Python~3 and ISO~C99 with zero floating-point arithmetic:
+\begin{itemize}
+\item \texttt{verification/\allowbreak verify\_temporal\_acyclic.py} and \texttt{verification/\allowbreak verify\_temporal\_acyclic.c}: 60/60 exact checks (\texttt{CHECKS=60/60} \texttt{STATUS=PASS\_ALL} \texttt{FNV1A\_64=2e126e028369edec}), identical across \texttt{python3 -I -B}, \texttt{python3 -I -B -O}, and \texttt{gcc -std=c99 -O2 -Wall -Wextra}. Note that the script's built-in \texttt{--negative} mode flips a verdict flag rather than perturbing graph structure.
+\item \texttt{verification/check\_independent\_tst\_texp.py}: independent re-implementation running in $\approx 37$\,s, verifying:
+  \begin{itemize}
+  \item (A) TST vs.\ brute force on $25{,}705$ instances ($10{,}807$ yes; $|F|=0$: $4{,}708$, $|F|=1$: $16{,}958$, $|F|=2$: $4{,}039$): $0$ mismatches, $0$ uniqueness violations, $0$ unsound outputs.
+  \item (B) Unicyclic cycle max lifetimes: $C_3 \mapsto 2$, $C_4 \mapsto 4$, $C_5 \mapsto 5$, $C_6 \mapsto 6$.
+  \item (C) Non-tree footprint max lifetimes: $n = 4 \mapsto 4$ ($< 2n-1 = 7$), $n = 5 \mapsto 5$ ($< 2n-1 = 9$), $0$ edge-frequency violations.
+  \item (D) TEXP DP vs.\ brute force at $n = 4$: $139{,}076$ pairs at $L = 3$ ($19{,}912$ yes) and $969{,}768$ pairs at $L = 4$ ($277{,}516$ yes), total $1{,}108{,}844$ cases with $0$ mismatches.
+  \end{itemize}
+\item \texttt{verification/check\_parent\_csp.py}: targeted $n = 6$ unit test isolating the parent-colour constraint in the $G[U]$ Tree-CSP dynamic program (because small exhaustive $n \le 5$ TST sweeps rarely exercise that constraint). With the constraint enabled, DP returns $0$ matching brute-force enumeration over all $2^2 = 4$ colourings of $U$; disabling it falsely returns $1$ (\texttt{--negative} exits~$1$).
+\item \texttt{proof\_files/TemporalAcyclicFcn.lean}: pure-\texttt{Init} Lean~4 file checking basic arithmetic identities (such as spanning-tree edge counts and $81 < n^3$ for $n \ge 5$) and the $27$-triple $C_3$ check (all $24$ non-constant triples contain a strict $3$-cycle). It does \emph{not} formalize the full FPT or DP theorems, and was not re-compiled in the build environment because the Lean~4 CLI is not installed.
+\end{itemize}
+Larger stress-test counts referenced in preliminary notes are intentionally omitted because they are not bundled in this package.
+
+\section{Open Questions}
+\begin{description}
+\item[Settled.] Given a strict feedback connection set $F$ of size $k$, strict TST is FPT in $\fvn + k$ (Theorem~\ref{thm:tst-fpt}). On always connected $\fcn_{\mathrm{strict}} = 0$ graphs, unicyclic footprints satisfy $L \le 2$ for $k = 3$ (exhaustive check of all $24$ non-constant triples), $L \le k$ is exhaustively verified for $k \in \{4, 5, 6\}$, and even $k = 2r \ge 4$ admits a sharp $L = k$ construction (Theorem~\ref{thm:unicyclic}); every edge satisfies $\mathrm{freq}(e) \ge L - (n-2)$, and a static tree footprint is forced when every snapshot is a spanning tree with $L \ge n(n-2)+1$ or when a single chord is added to a static tree with $L \ge 2n - 1$ (Theorem~\ref{thm:collapse}); and TEXP is polynomial-time solvable for $L \le n$ (Theorem~\ref{thm:texp-poly}).
+\item[Open.] (1)~Whether a strict feedback connection set $F$ can be computed or avoided without supplying $F$ as input (given W[1]-hardness of computing $\fcn$ w.r.t.\ $\fvn + \fcn$~\cite{haag2022}). (2)~Conjecture~\ref{conj:max-nontree}: whether every always connected $\fcn_{\mathrm{strict}} = 0$ graph with a non-tree footprint satisfies $L \le n$ (and, as a weaker step, proving $L \ge 2n - 1$ forces acyclicity on arbitrary always connected $\fcn_{\mathrm{strict}} = 0$ graphs). (3)~Proving $L \le k$ for unicyclic footprints $C_k$ with general $k \ge 7$ (and resolving TEXP for $L \ge n + 1$ on arbitrary non-tree footprints at $\fcn_{\mathrm{strict}} = 0$). (4)~Non-strict feedback connection sets and end-to-end machine verification of the Tree-CSP layer for $n \ge 6$ and $|F| \ge 3$.
+\item[Decisive step.] Proving or refuting Conjecture~\ref{conj:max-nontree} for $n = 6$ (and in general) immediately resolves whether the intermediate window $n + 1 \le L \le 2n - 2$ is empty or genuinely requires a new exploration algorithm.
+\item[Start here.] Exhaustively test $n = 6$, $L = 7$ non-tree footprints with $\fcn_{\mathrm{strict}} = 0$ by pruning with Theorem~\ref{thm:collapse}(a) ($\mathrm{freq}(e) \ge 3$), and inspect whether any tight example exceeds $L = 6$.
+\end{description}
+
+\section*{Acknowledgments.}
+The author thanks Christian Komusiewicz, Diptapriyo Majumdar, Nils Morawietz, and Frank Sommer for making \emph{arXiv:2612.39701v1} publicly available and clearly stating the notation, foundational lemmas, and open questions that motivated this work.
+
+\section*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{kmms2026}
+C.~Komusiewicz, D.~Majumdar, N.~Morawietz, and F.~Sommer.
+\newblock Restless paths, spanning trees, and exploration in nearly temporally acyclic graphs.
+\newblock \emph{arXiv preprint arXiv:2612.39701v1}, 2026.
+
+\bibitem{haag2022}
+R.~Haag, H.~Molter, R.~Niedermeier, and M.~Renken.
+\newblock Feedback edge sets in temporal graphs.
+\newblock \emph{Discrete Applied Mathematics}, 307:65--78, 2022.
+
+\bibitem{casteigts2021}
+A.~Casteigts, J.~Peters, and J.~Schoeters.
+\newblock Temporal cliques admit sparse spanners.
+\newblock \emph{Journal of Computer and System Sciences}, 121:1--17, 2021.
+\end{thebibliography}
+
+\end{document}

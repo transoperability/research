@@ -1,0 +1,480 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\begin{filecontents*}{Kidney2_21.lean}
+def pairBlocks (a ui uj : Nat) : Prop :=
+  ∃ pi pj : Nat, pi + pj = 2 * a ∧ pi < ui ∧ pj < uj
+
+theorem kidney_pair_split (a ui uj : Nat) (hsum : 2 * a + 2 \ensuremath{\le} ui + uj) (hu1 : 1 \ensuremath{\le} ui) (hu2 : 1 \ensuremath{\le} uj) :
+    pairBlocks a ui uj := by
+  by_cases h : ui - 1 \ensuremath{\le} 2 * a
+  · refine ⟨ui - 1, 2 * a - (ui - 1), ?_, ?_, ?_⟩
+    · omega
+    · omega
+    · omega
+  · refine ⟨2 * a, 0, ?_, ?_, ?_⟩
+    · omega
+    · omega
+    · omega
+
+theorem kidney_2_21_empty (a d u0 u1 u2 : Nat)
+    (ha : 1 \ensuremath{\le} a) (hd : d \ensuremath{\le} 2 * a - 2) (htot : 5 * a - d \ensuremath{\le} u0 + u1 + u2)
+    (hs0 : u0 \ensuremath{\le} 3 * a) (hs1 : u1 \ensuremath{\le} 3 * a) (hs2 : u2 \ensuremath{\le} 3 * a) :
+    pairBlocks a u0 u1 ∨ pairBlocks a u0 u2 ∨ pairBlocks a u1 u2 := by
+  have hsum : 3 * a + 2 \ensuremath{\le} u0 + u1 + u2 := by omega
+  by_cases h0 : u0 = 0
+  · right; right
+    exact kidney_pair_split a u1 u2 (by omega) (by omega) (by omega)
+  · by_cases h1 : u1 = 0
+    · right; left
+      exact kidney_pair_split a u0 u2 (by omega) (by omega) (by omega)
+    · by_cases h2 : u2 = 0
+      · left
+        exact kidney_pair_split a u0 u1 (by omega) (by omega) (by omega)
+      · by_cases p01 : 2 * a + 2 \ensuremath{\le} u0 + u1
+        · left; exact kidney_pair_split a u0 u1 p01 (by omega) (by omega)
+        · by_cases p02 : 2 * a + 2 \ensuremath{\le} u0 + u2
+          · right; left
+            exact kidney_pair_split a u0 u2 p02 (by omega) (by omega)
+          · right; right
+            exact kidney_pair_split a u1 u2 (by omega) (by omega) (by omega)
+
+#print axioms kidney_pair_split
+#print axioms kidney_2_21_empty
+\end{filecontents*}
+
+\begin{filecontents*}{verify_core_exhaustive.py}
+import sys
+from itertools import combinations
+
+
+def matchings(n, labels):
+    """Per-organization matched counts over all matchings of a clique."""
+    edges = list(combinations(range(n), 2))
+    out = set()
+    for mask in range(1 << len(edges)):
+        used = 0
+        counts = [0, 0, 0]
+        ok = True
+        for b, (i, j) in enumerate(edges):
+            if not (mask >> b) & 1:
+                continue
+            if (used >> i) & 1 or (used >> j) & 1:
+                ok = False
+                break
+            used |= (1 << i) | (1 << j)
+            counts[labels[i]] += 1
+            counts[labels[j]] += 1
+        if ok:
+            out.add(tuple(counts))
+    return out
+
+
+def clique_labels(comp):
+    out = []
+    for org, c in enumerate(comp):
+        out += [org] * c
+    return out
+
+
+def family(a):
+    return ([(1, 1, 1)] * (2 * a) + [(2, 2, 1)] * a
+            + [(1, 2, 2)] * a + [(2, 1, 2)] * a)
+
+
+def pair_frontier(cliques, p, q):
+    """Attainable matched counts for organizations p and q."""
+    steps = {(0, 0)}
+    for comp in cliques:
+        labels = clique_labels(comp)
+        sub = [v for v in range(len(labels)) if labels[v] in (p, q)]
+        rel = [0 if labels[v] == p else 1 for v in sub]
+        local = {(m[0], m[1]) for m in matchings(len(sub), rel)}
+        steps = {(x + dx, y + dy) for x, y in steps for dx, dy in local}
+    return steps
+
+
+def triple_sets(cliques):
+    steps = {(0, 0, 0)}
+    for comp in cliques:
+        labels = clique_labels(comp)
+        local = matchings(len(labels), labels)
+        steps = {(x + dx, y + dy, z + dz)
+                 for x, y, z in steps for dx, dy, dz in local}
+    return steps
+
+
+def stable_witness(a, d, reach, frontiers):
+    """Return an outcome passing the singleton and pair tests, or None."""
+    tot = 7 * a
+    for m0, m1, m2 in reach:
+        base = [tot - m0, tot - m1, tot - m2]
+        for k0 in range(min(d, base[0]) + 1):
+            for k1 in range(min(d - k0, base[1]) + 1):
+                k2 = d - k0 - k1
+                if k2 > base[2]:
+                    continue
+                u = [base[0] - k0, base[1] - k1, base[2] - k2]
+                if any(x > 3 * a for x in u):
+                    continue
+                m = [tot - x for x in u]
+                for p, q in ((0, 1), (0, 2), (1, 2)):
+                    if any(ap > m[p] and aq > m[q]
+                           for ap, aq in frontiers[(p, q)]):
+                        break
+                else:
+                    return {"u": u, "m": m}
+    return None
+
+
+def main():
+    max_a = int(sys.argv[1]) if len(sys.argv) > 1 else 4
+    for a in range(1, max_a + 1):
+        cliques = family(a)
+        frontiers = {pq: pair_frontier(cliques, *pq)
+                     for pq in ((0, 1), (0, 2), (1, 2))}
+        reach = triple_sets(cliques)
+        for d in range(2 * a):
+            witness = stable_witness(a, d, reach, frontiers)
+            verdict = "NONEMPTY" if witness else "EMPTY"
+            print(f"a={a} d={d}: {verdict}", witness or "")
+
+
+if __name__ == "__main__":
+    main()
+\end{filecontents*}
+
+\begin{filecontents*}{verify_2_21_milp.py}
+import time
+import numpy as np
+from scipy.optimize import linprog, milp, LinearConstraint, Bounds
+
+t0 = time.time()
+def make_Ha(a):
+    return [(1,1,1)]*(2*a) + [(2,2,1)]*a + [(1,2,2)]*a + [(2,1,2)]*a
+
+def milp_edge_check(cliques, d_budget):
+    verts, edges = [], []
+    for c_idx, (n0, n1, n2) in enumerate(cliques):
+        cverts = []
+        for p, cnt in enumerate((n0, n1, n2)):
+            for _ in range(cnt):
+                vid = len(verts); verts.append((c_idx, p)); cverts.append(vid)
+        for i in range(len(cverts)):
+            for j in range(i+1, len(cverts)):
+                edges.append((cverts[i], cverts[j]))
+    V, E = len(verts), len(edges)
+    pair_frontiers = {}
+    for p, q in ((0,1), (0,2), (1,2)):
+        ach = {(0, 0)}
+        for c in cliques:
+            step = {(ap, aq) for ap in range(c[p]+1) for aq in range(c[q]+1) if (ap+aq)%2 == 0}
+            pts = sorted({(x+dx, y+dy) for x,y in ach for dx,dy in step}, reverse=True)
+            fr, my = [], -1
+            for x, y in pts:
+                if y > my: fr.append((x, y)); my = y
+            ach = set(fr)
+        pair_frontiers[(p, q)] = sorted(ach)
+
+    z_list = [(p, q, ap, aq) for (p, q), fr in pair_frontiers.items() for ap, aq in fr]
+    nvars = E + V + len(z_list)
+    integrality = np.ones(nvars)
+    lb, ub = np.zeros(nvars), np.ones(nvars)
+    rows, rl, ru = [], [], []
+    inc = [[] for _ in range(V)]
+    for e_i, (u, v) in enumerate(edges):
+        inc[u].append(e_i); inc[v].append(e_i)
+    for v in range(V):
+        r = np.zeros(nvars)
+        for e_i in inc[v]: r[e_i] = 1.0
+        r[E + v] = 1.0
+        rows.append(r); rl.append(0.0); ru.append(1.0)
+    r = np.zeros(nvars); r[E:E+V] = 1.0
+    rows.append(r); rl.append(0.0); ru.append(float(d_budget))
+    m_vec = [np.zeros(nvars) for _ in range(3)]
+    for e_i, (u, v) in enumerate(edges):
+        m_vec[verts[u][1]][e_i] += 1.0; m_vec[verts[v][1]][e_i] += 1.0
+    for v in range(V):
+        m_vec[verts[v][1]][E + v] += 1.0
+    for p in range(3):
+        s_p = sum(2*(c[p]//2) for c in cliques)
+        rows.append(m_vec[p].copy()); rl.append(float(s_p)); ru.append(float(V))
+    M_big = float(V + 5)
+    for z_idx, (p, q, ap, aq) in enumerate(z_list):
+        col = E + V + z_idx
+        r1 = m_vec[p].copy(); r1[col] = M_big
+        rows.append(r1); rl.append(float(ap)); ru.append(M_big + V)
+        r2 = m_vec[q].copy(); r2[col] = -M_big
+        rows.append(r2); rl.append(float(aq) - M_big); ru.append(float(V))
+    res = milp(np.zeros(nvars), integrality=integrality, bounds=Bounds(lb, ub),
+               constraints=LinearConstraint(np.array(rows), rl, ru))
+    return res.success
+
+for a in (1, 2):
+    cl = make_Ha(a)
+    V = sum(sum(c) for c in cl)
+    d_fail, d_pass = 2*a - 2, 2*a - 1
+    f_ok = milp_edge_check(cl, d_fail)
+    p_ok = milp_edge_check(cl, d_pass)
+    print(f"H_{a} (|V|={V}): d={d_fail} success={f_ok}, "
+          f"d={d_pass} success={p_ok} ({time.time()-t0:.2f}s)")
+
+types = []
+for v in (3, 5, 7, 9, 11):
+    for a in range(v, -1, -1):
+        for b in range(a, -1, -1):
+            c = v - a - b
+            if c > b or c < 0: continue
+            shifts = list({(a,b,c),(b,c,a),(c,a,b)})
+            V_orb, C_orb = v * len(shifts), len(shifts)
+            s1_orb = sum(1 for x,_,_ in shifts if x % 2 == 1)
+            s2_orb = sum(1 for x,y,_ in shifts if (x + y) % 2 == 1)
+            types.append((v, (a,b,c), V_orb, C_orb, s1_orb, s2_orb))
+
+m = len(types)
+c_obj = [0.0]*m + [-1.0]
+A_ub, b_ub = [], []
+for idx in range(3):
+    row = [-((C_k - 1.5*s2_k) if idx==0 else ((C_k - s1_k) if idx==1 else (C_k - s2_k))) for (_,_,_,C_k,s1_k,s2_k) in types] + [1.0]
+    A_ub.append(row); b_ub.append(0.0)
+res = linprog(c_obj, A_ub=A_ub, b_ub=b_ub,
+              A_eq=[[x[2] for x in types] + [0.0]], b_eq=[1.0],
+              bounds=[(0,None)]*m + [(None,None)], method="highs")
+print(f"Parity relaxation: {-res.fun:.8f} (2/21={2/21:.8f})")
+\end{filecontents*}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Donor thresholds for pairwise kidney exchange on triangles and five-vertex cliques}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.2, 16 December 2026}
+\hypersetup{
+  pdftitle={Donor thresholds for pairwise kidney exchange on triangles and five-vertex cliques},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={kidney exchange, weak core, altruistic donors, matchings, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25396363}{\nolinkurl{doi:10.5281/zenodo.25396363}}\end{center}
+
+\begin{center}\small Prior Zenodo record (v1.0.1): \href{https://doi.org/10.5281/zenodo.24975688}{\nolinkurl{doi:10.5281/zenodo.24975688}}\end{center}
+
+\begin{abstract}
+In Gergely Cs\'aji and Thanh Nguyen's pairwise kidney exchange model \cite[Definitions~2.1--2.4]{CN}, four unions of triangles and five-vertex cliques on \(21,42,63,84\) vertices require exactly \(1,3,5,7\) altruistic donors, respectively, for a nonempty supplemented weak core. Exhaustive enumeration combines the transplant counts attainable in separate cliques and compares the resulting outcomes with the exchanges available to coalitions. Edge-level mixed-integer feasibility tests cover the two smallest graphs, and the Lean~4 kernel checks an arithmetic lemma for strictly reducing two unmatched counts. Cs\'aji and Nguyen give the one-donor threshold on the \(21\)-vertex instance and exhibit arbitrarily large three-organization instances with empty supplemented weak core at donor budget \(|V|/18-3\), where \(|V|\) counts the original vertices \cite[Example~2.1 and Theorem~3.1]{CN}. A subsequent companion paper \cite{JungSequel} adopts the identical model, coalition-blocking, and donor-budget definitions and proves \(d^*(H_a)=2a-1\) for all \(a\ge 1\) as well as the sharp \(\lfloor 2|V|/21\rfloor\) ceiling for \(S_3\)-symmetric disjoint unions of odd cliques; the \(a=1,\dots,4\) exhaustive computations here serve as an independent finite verification of that general formula, while the asymptotic threshold for unrestricted three-organization graphs remains open.
+\end{abstract}
+
+{\footnotesize \par\noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, kidney exchange, weak core, altruistic donors, matchings.\par}
+
+\section{The donor requirement in pairwise exchange}
+
+In a kidney exchange, a patient whose willing donor is incompatible swaps donors with another such pair. When several organizations pool their pairs on one platform, each organization counts the patients it can get a kidney for, and a group of organizations may do better by arranging swaps among themselves. Gergely Cs\'aji and Thanh Nguyen ask how many altruistic donors a platform needs to keep organizations in a common kidney exchange when each coalition can arrange its own swaps \cite[Definitions~2.1--2.4 and Theorem~3.1]{CN}. A coalition blocks an exchange if its own swaps give every member strictly more transplants. A triangle already exhibits the incentive to leave. With one patient from each of three organizations, a pairwise exchange leaves one patient unmatched. The organization of that patient can offer a swap to either of the other two, and the joint benefit of the swap depends on the organizations' outcomes in the rest of the graph.
+
+The construction in Theorem~3.1 of Cs\'aji and Nguyen has \(54b\) original vertices for a positive integer \(b\), with \(3b\) triangles and \(9b\) five-vertex cliques. The supplemented weak core is empty at budget \(54b/18-3\), so the number of donors needed grows at least linearly with the number of patients. Their Example~2.1 and Figure~1 give an empty ordinary weak core and a one-donor supplemented exchange on the \(21\)-vertex instance used here. The repetitions studied below have two triangles for every three five-vertex cliques, compared with one triangle for every three in Theorem~3.1.
+
+We recover the one-donor threshold by enumeration and determine the thresholds for the next three repetitions: on \(42\), \(63\) and \(84\) vertices the platform needs exactly \(3\), \(5\) and \(7\) donors for an exchange that no coalition blocks. With \(a\) copies of the \(21\)-vertex instance the four values follow the pattern \(2a-1\). Whereas the earlier release of this note left arbitrary \(a\ge 1\) open, the subsequent companion paper \cite{JungSequel} proves \(d^*(H_a)=2a-1\) for all \(a\ge 1\) and \(d^*(G)\le\lfloor 2|V(G)|/21\rfloor\) for every \(S_3\)-symmetric disjoint union of odd cliques under the exact same model, coalition, and budget definitions; our \(a=1,\dots,4\) exhaustive enumerations thus provide an independent finite check of the sequel's general formula, distinct from the still-open asymptotic threshold for unrestricted three-organization graphs. We also isolate the integer splitting argument that turns a large total of unmatched patients into a strict improvement in two coordinates. The February 2026 version of Cs\'aji and Nguyen \cite{CN} gives the odd-clique argument and the base instance. It uses the freedom to assign a pair's unmatched vertices between its members in the proof of Theorem~3.1. We find neither a separate splitting statement that includes zero counts nor the \(42\)-, \(63\)-, and \(84\)-vertex thresholds in that version. The model and the graphs \(H_a\) come in Section~\ref{sec:model}, the splitting lemma in Section~\ref{sec:split}, the four thresholds in Section~\ref{sec:exact}, and the question for larger \(a\) in Section~\ref{sec:beyond}. Appendix~\ref{sec:record} describes the verification and the scope of the source comparison.
+
+\section{Three organizations on odd cliques}\label{sec:model}
+
+We use the pairwise partition exchange model of Cs\'aji and Nguyen \cite[Definitions~2.1--2.4]{CN}. Each original vertex represents a patient with a paired donor. An edge represents a mutually compatible swap, and an ordinary exchange is a matching, a set of edges with disjoint endpoints. In a supplemented exchange with budget \(d\), the platform can cover any chosen set of at most \(d\) patients exposed by the ordinary matching, using one distinct altruistic donor per patient. This arbitrary coverage is an explicit assumption of this paper, and the budget counts the compatible donors used. Cs\'aji and Nguyen define supplemented exchanges through an extended compatibility graph \cite[Definitions~2.1--2.4]{CN}; we work with the case in which every exposed patient can receive a distinct compatible altruistic donor. An organization's utility is the number of its patients covered.
+
+A nonempty coalition strongly blocks a supplemented exchange if an ordinary matching on the coalition's own vertices strictly increases the utility of every member. The \(d\)-supplemented weak core consists of exchanges using at most \(d\) donors that admit no strong block. For a graph \(H\) with its organization partition specified, let \(d^*(H)\) denote the least such budget for which the weak core is nonempty.
+
+For a positive integer \(a\), let \(H_a\) be the disjoint union of \(2a\) triangles of composition \((1,1,1)\) and \(a\) five-vertex cliques of each composition \((2,2,1)\), \((1,2,2)\), and \((2,1,2)\). A composition lists the vertex counts of organizations \(0,1,2\) in that order. Each organization has \(7a\) vertices, so \(H_a\) has \(21a\) vertices in \(5a\) cliques.
+
+As in the proof of Cs\'aji and Nguyen's Theorem~3.1, a coalition can choose who bears the shortfall in some of the restricted cliques. In \(H_1\), organizations \(0\) and \(1\) can match all their vertices in the two triangles and in the clique of composition \((2,2,1)\). They hold three vertices in each of the other two cliques. In each, they can leave the unmatched vertex in either organization. The resulting splits of the two unmatched vertices are \((0,2)\), \((1,1)\), and \((2,0)\).
+
+\section{Splitting two unmatched counts}\label{sec:split}
+
+For nonnegative integers \(a,x,y\), write \(\mathsf{pairBlocks}(a,x,y)\) if there exist nonnegative integers \(p,q\) with
+\[
+p+q=2a,\qquad p<x,\qquad q<y.
+\]
+The condition expresses strict improvement in both coordinates when a shortfall of \(2a\) can be divided freely. Each coordinate needs one unit of slack, so the aim is to find two positive counts with sum at least \(2a+2\). For \(a=1\) and \(d=0\), the triple \((0,2,3)\) in the theorem below admits the split \((1,1)\) in its two positive coordinates.
+
+\begin{theorem}\label{thm:split}
+Let \(a,d,u_0,u_1,u_2\) be nonnegative integers satisfying
+\[
+a\ge 1,\qquad d\le 2a-2,\qquad
+u_0+u_1+u_2\ge 5a-d,\qquad
+u_i\le 3a\quad(i=0,1,2).
+\]
+Then \(\mathsf{pairBlocks}(a,u_i,u_j)\) holds for some \(0\le i<j\le 2\).
+\end{theorem}
+
+\begin{proof}
+Suppose \(x,y\ge 1\) and \(x+y\ge 2a+2\). If \(x-1\le 2a\), take \(p=x-1\) and \(q=2a-(x-1)\). The sum bound gives \(q\le y-1\). If \(x-1>2a\), take \(p=2a\) and \(q=0\). Both choices give \(\mathsf{pairBlocks}(a,x,y)\).
+
+The hypotheses give \(u_0+u_1+u_2\ge 3a+2\). If one count is zero, the other two sum to at least \(3a+2\). The cap of \(3a\) on each count ensures that both are positive, and their sum is at least \(2a+2\). If all three counts are positive, the three pair sums add to at least \(6a+4\). Three sums each at most \(2a+1\) would add to at most \(6a+3\). In either case we have a positive pair with sum at least \(2a+2\), and the preceding construction gives the split.
+\end{proof}
+
+Theorem~\ref{thm:split} is checked by the Lean~4 kernel as \texttt{kidney\_2\_21\_empty} in \texttt{Kidney2\_21.lean}.
+
+\section{Exact thresholds from \texorpdfstring{\(21\)}{21} to \texorpdfstring{\(84\)}{84} vertices}\label{sec:exact}
+
+The disjoint cliques let us compute attainable utility vectors by adding the possibilities from one clique at a time. For a concrete one-donor outcome in \(H_1\), leave an organization \(0\) vertex unmatched in each triangle. In the five-vertex cliques of compositions \((2,2,1)\), \((1,2,2)\), \((2,1,2)\), leave a vertex of organization \(0,1,2\), respectively, unmatched and pair the four remaining vertices. One donor covers an unmatched patient of organization \(0\). The counts \((2,1,1)\) agree up to relabeling with the outcome of Cs\'aji and Nguyen \cite[Example~2.1 and Figure~1]{CN}.
+
+\begin{proposition}[Computational]\label{prop:thresholds}
+The exact donor thresholds for \(H_1,\dots,H_4\) are
+\[
+\begin{array}{l|rrrr}
+a & 1 & 2 & 3 & 4\\ \hline
+\text{Original vertices} & 21 & 42 & 63 & 84\\
+d^*(H_a) & 1 & 3 & 5 & 7\\
+\text{Total unmatched at a feasible outcome} & 4 & 7 & 10 & 13 .
+\end{array}
+\]
+\end{proposition}
+
+\begin{proof}
+The exhaustive program enumerates every attainable utility vector for the ordinary platform matching and for each two-organization coalition. It adds the vectors attainable in the restricted cliques, clique by clique. At each budget it distributes donors among exposed patients and compares the resulting utilities with the coalition vectors. An organization can match its two vertices in each of the \(2a\) five-vertex cliques where it has two vertices. All its other vertices are alone in their cliques, so its maximum utility by itself is \(4a\). Each pair is tested for a vector that strictly improves both coordinates.
+
+An ordinary matching leaves at least one vertex unmatched in each of the \(5a\) odd cliques. The tested budgets are at most \(5a\), so any exchange using fewer donors can be extended to use the full budget. The extension weakly increases each utility, which preserves the absence of a strong block.
+
+At every budget below a threshold in the table, each enumerated outcome admits a singleton or pair block. At the threshold there is an outcome that passes both tests and has the indicated total unmatched. The grand coalition, using ordinary swaps, leaves at least \(5a\) vertices unmatched. That minimum exceeds the corresponding total in each column. A strict improvement for all three organizations would require a still smaller total, so the grand coalition cannot block these four outcomes.
+\end{proof}
+
+The edge-level mixed-integer tests also give successful feasibility returns at budgets \(1\) for \(H_1\) and \(3\) for \(H_2\). The exact exclusions at the smaller budgets follow from exhaustive enumeration. Appendix~\ref{sec:record} gives replay commands and expected outputs.
+
+\section{Thresholds beyond four repetitions and comparison with the sequel}\label{sec:beyond}
+
+The finite thresholds in Proposition~\ref{prop:thresholds} give \(d^*(H_a)=2a-1\) for \(1\le a\le 4\). In the earlier release of this note, whether \(d^*(H_a)=2a-1\) holds for every larger \(a\) was posed as an open question. That question is now resolved in the companion paper \cite{JungSequel}, which directly matches the discrete model, coalition-blocking rule, and donor-budget definition used here:
+\begin{itemize}
+\item \textbf{Model and graph \(H_a\).} Both papers work in the unweighted pairwise (\(2\)-cycle) exchange model of Cs\'aji and Nguyen \cite[Definitions~2.1--2.4]{CN} on the identical family \(H_a\) of \(5a\) disjoint odd cliques (\(2a\) triangles of composition \((1,1,1)\) and \(a\) five-vertex cliques each of \((2,2,1),(1,2,2),(2,1,2)\), with \(|V(H_a)|=21a\) and \(|V_i|=7a\) per organization; indexed \(N=\{0,1,2\}\) here and \(N=\{1,2,3\}\) in \cite{JungSequel}).
+\item \textbf{Coalition blocking.} In both papers, a nonempty coalition \(P\subseteq N\) strongly blocks a matching \(M\) iff there exists an internal matching \(M'\) on \(G[\bigcup_{i\in P}V_i]\) (without altruistic donors) that strictly increases every member's utility, \(u_i(M')>u_i(M)\) (equivalently, strictly reduces every member's unmatched-vertex deficit \(r_i(M')<r_i(M)\)).
+\item \textbf{Altruistic donor budget.} Both papers introduce \(d=|V_0|\) universally compatible external donors, each matching at most one exposed internal vertex (reducing total unmatched count by at most \(1\)), and define \(d^*(G)\) as the minimum \(d\) for which a nonempty \(d\)-supplemented (\(V_0\)-supplemented) weak core exists.
+\end{itemize}
+
+Under these identical definitions, Theorem~1 of \cite{JungSequel} proves \(d^*(H_a)=2a-1\) for \emph{every} integer \(a\ge 1\): the lower bound uses the same \(2a\)-split and singleton cap \(3a\) isolated in Theorem~\ref{thm:split}, and the upper bound constructs an explicit maximum internal matching with unmatched deficits \((3a,a,a)\) and assigns all \(d=2a-1\) donors to one organization to obtain \((a+1,a,a)\). Furthermore, Theorem~2 of \cite{JungSequel} proves the sharp upper bound \(d^*(G)\le\lfloor 2|V(G)|/21\rfloor\) for every \(S_3\)-symmetric disjoint union of odd cliques of sizes \(v_c\ge 3\) and characterizes all sequences converging to \(2/21\).
+
+Against this general theorem, Proposition~\ref{prop:thresholds} serves as an independent finite verification for \(a=1,2,3,4\). Rather than invoking the general \(a\)-parameterized splitting lemma or the \((a+1,a,a)\) boundary witness, \texttt{verify\_core\_exhaustive.py} enumerates every clique-by-clique attainable utility vector for the platform and all two-organization coalitions (corroborated at the edge level for \(H_1,H_2\) by \texttt{verify\_2\_21\_milp.py}\footnote{Edge-level MILP feasibility checks for \(H_1,H_2\) were recorded in \texttt{raw/oikos\_run.log} in v1.0.0; see Appendix~\ref{sec:record}.}) and independently recovers \(d^*(H_a)=1,3,5,7\) with total unmatched counts \(4,7,10,13\).
+
+This resolution must be distinguished from asymptotic questions in broader graph classes. While \(d^*(H_a)=2a-1\) for all \(a\ge 1\) and the \(2/21\) ceiling on \(S_3\)-symmetric disjoint unions of odd cliques are settled in \cite{JungSequel}, the sharp asymptotic donor-to-vertex threshold for \emph{unrestricted} three-organization graphs---allowing inter-clique edges, even-sized components, or asymmetric organization compositions---remains open.
+
+\paragraph{Acknowledgements.}
+We thank Gergely Cs\'aji and Thanh Nguyen for the supplemented weak core of Definitions~2.1--2.4, in which every threshold here is stated; for the \(21\)-vertex instance and its one-donor exchange in Example~2.1 and Figure~1, which \(H_a\) repeats; and for the proof of Theorem~3.1, whose freedom in placing a coalition's shortfall is the idea that Theorem~\ref{thm:split} isolates.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature, and draft/edit the text. The author checked the results and bears full responsibility for the mathematical claims, verification scripts, and final contents.
+
+\begin{thebibliography}{2}
+\bibitem{CN}
+Gergely Cs\'aji and Thanh Nguyen.
+\newblock Core Stable Kidney Exchange via Altruistic Donors.
+\newblock \href{https://arxiv.org/pdf/2602.10725v1}{arXiv:2602.10725v1}, February 2026.
+
+\bibitem{JungSequel}
+Henry Chan Jung.
+\newblock The sharp two-in-twenty-one supplement for three-agent matching on odd cliques.
+\newblock Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.25078998}{\nolinkurl{doi:10.5281/zenodo.25078998}}.
+\end{thebibliography}
+
+\appendix
+
+\section{Verification record}\label{sec:record}
+
+\subsection{Kernel scope and replay files}
+
+Lean~4.35.0 accepted the two declarations \texttt{kidney\_pair\_split} and \texttt{kidney\_2\_21\_empty}. Each prints the axiom dependencies \texttt{propext} and \texttt{Quot.sound}. The kernel proof takes the bounds on the natural-number counts as hypotheses. Compatibility graphs, matchings, and coalition utilities lie outside that proof.
+
+Compiling this UTF-8 LaTeX source in a directory where the three replay filenames are unused writes the files below. Run
+\begin{verbatim}
+lean Kidney2_21.lean
+python3 verify_core_exhaustive.py 4
+python3 verify_2_21_milp.py
+\end{verbatim}
+The SHA-256 digest of the Lean input with LF line endings is
+\begin{verbatim}
+00509fc2f3d3ce435bda1506ddc1943c2a6500d3bb81b671d552abe99aeb386b
+\end{verbatim}
+The exhaustive program uses the Python standard library. The numerical program uses NumPy and SciPy. It calls \texttt{scipy.optimize.milp} with a zero objective and default options and \texttt{scipy.optimize.linprog} with the HiGHS method and default options. The recorded log filenames are \texttt{oikos\_lean.log} and \texttt{oikos\_run.log}. The two logs ship in the archive accompanying this record as \texttt{certificates/oikos\_lean.log} and \texttt{raw/oikos\_run.log}, with SHA-256 values in its \texttt{SHA256SUMS}.
+
+\subsection{Exhaustive enumeration of labeled utilities}
+
+For a coalition \(S\subseteq\{0,1,2\}\) and a clique \(C\), let \(L_S(C)\) be the set of utility vectors obtained by enumerating subsets of edges in the restriction of \(C\) to \(S\). The program discarded subsets with a shared endpoint and counted matched endpoints by organization in each remaining subset. It merged duplicate vectors with the organization labels fixed.
+
+For the platform and each pair, the program started with the zero vector. For each successive clique \(C\), it replaced the current set by all componentwise sums of a current vector and a vector in \(L_S(C)\). At budget \(d\), it enumerated all triples of nonnegative donor counts summing to \(d\) and bounded coordinatewise by the counts exposed by the platform matching. The singleton and pair tests used the resulting utilities. The proof of Proposition~\ref{prop:thresholds} justifies using the full budget and handles the grand coalition using the total unmatched.
+
+For \(a=1,2,3,4\), the output gives \texttt{EMPTY} at every budget from \(0\) through \(2a-2\) and \texttt{NONEMPTY} at \(2a-1\). At the latter budget the printed unmatched counts sum to \(4,7,10,13\), respectively. Permuting the organization labels preserves feasibility.
+
+\subsection{Edge variables and coalition constraints}
+
+Write \(V\) and \(E\) for the vertex and edge sets of \(H_a\) and \(V_i\) for the vertices of organization \(i\). A binary variable \(x_e\) selects an edge \(e\in E\), and a binary variable \(y_v\) selects a donor recipient \(v\in V\). With \(m_i\) the supplemented utility of organization \(i\), the matching, budget, and singleton constraints are
+\[
+\begin{aligned}
+ \sum_{e\ni v}x_e+y_v &\le 1 &&(v\in V),\\
+ \sum_{v\in V}y_v &\le d,\\
+ m_i &= \sum_{e\in E}|e\cap V_i|x_e+\sum_{v\in V_i}y_v
+       &&(i=0,1,2),\\
+ m_i &\ge 4a &&(i=0,1,2).
+\end{aligned}
+\]
+For example, leaving a vertex of organization \(0\) unmatched in every clique of \(H_1\) gives utility \((2,7,7)\) at budget zero. Every pair contains an organization already at utility \(7\). Organization \(0\) blocks as a singleton by securing utility \(4\).
+
+In a clique with \(c_i,c_j\) vertices of organizations \(i,j\), the local utility pairs are the nonnegative pairs \((r,s)\) with \(r\le c_i\), \(s\le c_j\), and \(r+s\) even. The restricted clique is complete, so any such selection of vertices can be paired. The program added these utility pairs across cliques, keeping the coordinatewise maximal pairs at each step. A dominated vector stays dominated when the same local vector is added to both vectors.
+
+For each maximal pair \((r,s)\) it used a binary variable \(z\) and the constraints
+\[
+ m_i+Mz\ge r,\qquad m_j-Mz\ge s-M,\qquad M=|V|+5.
+\]
+At \(z=0\) the first constraint requires \(m_i\ge r\). At \(z=1\) the second requires \(m_j\ge s\). Thus there is a choice of \(z\) precisely when that pair of coalition utilities fails to strictly improve both coordinates.
+
+The script prints the Boolean \texttt{res.success} for the four feasibility tests.
+\[
+\begin{array}{c|r|l}
+\text{Graph} & \text{Budget} & \text{Printed flag}\\ \hline
+H_1 & 0 & \texttt{False}\\
+H_1 & 1 & \texttt{True}\\
+H_2 & 2 & \texttt{False}\\
+H_2 & 3 & \texttt{True}
+\end{array}
+\]
+A \texttt{False} return can arise from unsuccessful termination as well as infeasibility. The Boolean output omits the termination status and the selected edges and recipients, and the encoding omits the grand coalition. These runs are corroboration only: Proposition~\ref{prop:thresholds}, including the grand-coalition step, rests on the exhaustive computation.
+
+\subsection{Computations without an independent check}
+
+\paragraph{Graph reduction for arbitrary repetitions.}
+The proposed reduction says that every supplemented exchange on \(H_a\) with \(a\ge 1\) and \(d\le 2a-2\) admits a strong blocking coalition. It would give
+\[
+d^*(H_a)\ge 2a-1=\frac{2|V|}{21}-1,
+\qquad |V|=21a .
+\]
+The coefficient \(2/21\) is \(12/7\) times \(1/18\), a \(71.4\%\) asymptotic increase to one decimal place over the coefficient in Cs\'aji and Nguyen's empty-core budget \(|V|/18-3\) \cite[Theorem~3.1]{CN}. Within this archive itself, the graph-to-arithmetic reduction is not formalized in Lean (the kernel result is Theorem~\ref{thm:split}, conditional on the displayed integer bounds); an algebraic proof of both \(d^*(H_a)\ge 2a-1\) and the matching upper bound \(d^*(H_a)\le 2a-1\) for all \(a\ge 1\) is now given in \cite{JungSequel}.
+
+\begin{proof}[Proof sketch]
+Take an exchange on \(H_a\) using at most \(d\le 2a-2\) donors, and write \(u_i\) for the unmatched count of organization \(i\). The \(5a\) odd cliques leave at least \(5a\) unmatched in the ordinary matching. Each donor covers at most one of those vertices, so the supplemented total is at least \(5a-d\). If \(u_i>3a\), organization \(i\) blocks on its own by matching its two vertices in each of the \(2a\) five-vertex cliques where it has two vertices. This gives it utility \(4a\).
+
+For a pair of organizations, the pair can match all its vertices in the triangles and in each restricted clique of composition \((2,2)\). In each of the remaining \(2a\) cliques it holds three vertices. It can match two and leave the unmatched vertex in either organization. Thus the pair can realize every division of \(2a\) unmatched vertices between its two members. When all singleton bounds hold, Theorem~\ref{thm:split} gives a pair and a division that strictly decreases both counts. The resulting ordinary exchange strongly blocks.
+\end{proof}
+
+\paragraph{Enumeration beyond four repetitions.}
+The candidate thresholds \(2a-1\) for \(5\le a\le 9\) lack an independent exhaustive verification.
+
+\paragraph{Parity relaxation for cyclic clique mixtures.}
+The linear program used cliques of sizes \(3,5,7,9,11\) and allowed zero entries in the compositions. For each size it generated nonincreasing triples with that sum and took their distinct cyclic rotations. For a collection of rotations indexed by \(t\), write \(C_t\) for its number of cliques, \(N_t\) for its number of vertices, \(S_{1,t}\) for the number of cliques with an odd count in organization \(0\), and \(S_{2,t}\) for the number with an odd combined count in organizations \(0,1\). Cyclic symmetry gives the same counts for every singleton and every pair, respectively. When the entries are distinct, either cyclic orientation yields the same column because the numbers of odd entries and odd pair sums are unchanged.
+
+With a nonnegative weight \(w_t\) for each collection and a coefficient \(z\) per original vertex, the program maximized \(z\) subject to
+\[
+\begin{aligned}
+ &\sum_t N_t w_t=1,\qquad w_t\ge 0,\\
+ z&\le \sum_t (C_t-\tfrac32 S_{2,t})w_t,\\
+ z&\le \sum_t (C_t-S_{1,t})w_t,\\
+ z&\le \sum_t (C_t-S_{2,t})w_t .
+\end{aligned}
+\]
+For an integral mixture, let \(C,S_1,S_2\) be the corresponding totals. The platform leaves at least \(C-d\) unmatched. The minimum shortfall is \(S_1\) for a singleton and \(S_2\) for a pair. Suppose the outcome admits neither a singleton nor a pair block, and every pair can realize every division of its minimum shortfall. A singleton does not block, so each unmatched count is at most \(S_1\). With three positive unmatched counts each pair sum is at most \(S_2+1\), and adding the pair bounds gives a total of at most \(\tfrac32(S_2+1)\). With two positive counts their sum is at most \(S_2+1\). With at most one positive count, the singleton cap on that count bounds the total by \(S_1\). The three rows subtract the leading terms of these bounds from the platform shortfall.
+
+The numerical optimum was \(0.13333333\) at the printed precision, consistent with \(2/15\) for this relaxation. An independently verified exact optimality certificate is missing. The free-division condition can fail when a composition has a zero entry. In the cyclic collection generated by \((2,1,0)\), organizations \(1,2\) must leave two vertices unmatched. One restricted clique is a singleton of organization \(1\), which prevents the pair from assigning both unmatched vertices to organization \(2\).
+
+\subsection{Source coverage}
+
+The full-text comparison covered the February 2026 version of Cs\'aji and Nguyen \cite{CN}, including Section~2, Example~2.1 and Figure~1, and Theorem~3.1. Among the titles and abstracts screened on 27 November 2026, none stated the integer splitting lemma, the proposed \(2|V|/21-1\) lower bound, or the thresholds beyond \(H_1\); the screened list is not part of the archive, and this negative statement is limited to it. The \href{https://arxiv.org/abs/2602.10725v2}{second version of Cs\'aji and Nguyen's paper} was not compared in full text and may contain related material, including arguments on the base example and on odd cliques. The other related works identified by title or abstract are also outside the full-text comparison.
+
+\end{document}

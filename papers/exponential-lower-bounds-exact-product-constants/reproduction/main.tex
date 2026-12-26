@@ -1,0 +1,759 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.95cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Exponential Lower Bounds and Exact Product Constants for the Abbe–Sandon–Shashkov–Viazovska Entropic PFR Conjecture},
+  pdfauthor={Henry Chan Jung}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Proj}{\mathrm{Proj}}
+\DeclareMathOperator{\spn}{span}
+
+\title{\Large\bfseries Exponential Lower Bounds and Exact Product Constants for the\\
+Abbe--Sandon--Shashkov--Viazovska Entropic PFR Conjecture}
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+\texttt{transoperability.com $\cdot$ .org}\\
+ORCID 0009-0007-6512-3326}
+\date{December 2026\\Version 1.0.1\\\small Concept DOI: 10.5281/zenodo.25590796\quad Previous version: doi:10.5281/zenodo.25590797}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25593691}{\nolinkurl{doi:10.5281/zenodo.25593691}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+We study Conjecture~7.1 of Abbe, Sandon, Shashkov, and Viazovska (2026) on
+an almost-exact entropic Polynomial Freiman--Ruzsa (PFR) inequality over
+$\F_2^m$, for which Park (2026, unrefereed, AI-assisted; not independently
+verified here) has announced an exponential upper bound. We establish four
+self-contained results and record one explicit arithmetic remark:
+(1)~an exact derivation of the one-bit ($m=1$) lower bound
+$c_2(c_1) \ge h_2(p^*(c_1))^{-1} \sim \frac{2c_1}{e(1+c_1)}\,4^{1/c_1}$ as
+$c_1 \downarrow 0$ (refining Proposition~9.3 of Park to exact threshold and
+prefactor form), establishing a base-$4$ exponential lower bound;
+(2)~a proof via product Bernoulli laws $\Ber(p)^{\otimes m}$ and a reduced
+row-echelon form (RREF) coordinate-projection lower bound that any constant
+$c_2$ valid across all product Bernoulli laws $\Ber(p)^{\otimes m}$ (even
+under arbitrary fixed additive slack $\eta \ge 0$ and arbitrarily large
+entropy $H(X)\to\infty$) must satisfy
+$c_2 \ge c_2^{(\infty)}(c_1) \sim \frac{c_1^3}{e^2\ln 2}\,4^{1/c_1}$;
+(3)~exact attainment of $h_2(p^*(c_1))^{-1}$ inside the class of invertible
+affine images of product Bernoulli distributions over $\F_2^m$; and
+(4)~a universal small-tail doubling inequality
+$H(X+X') - H(X) \ge (1-2p)H(X) + \Phi(p)$ in the tail mass
+$p = 1 - \max_x \mathbb{P}(X=x) \le p_{\mathrm{crit}} = 1 - \sqrt{1-1/e}$,
+complementing the small-entropy zero-subspace closure $H(X) \le h_2(p^*(c_1))$
+that follows directly from Theorems~4.1 and~5.1 of Jog and Anantharam (2012).
+We also record the explicit arithmetic $(c_1,c_2)=(11,13)$ implicit in
+footnote~6 of Abbe et al.\ via the Gowers--Green--Manners--Tao entropic PFR
+theorem. Companion integer-bracketed point checks in Python and C, a
+floating-point grid check, and a Lean~4 file covering supporting integer
+algebra are included.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 94A17, 11B30, 60C05.\quad
+{\footnotesize \textbf{Keywords:} entropic Polynomial Freiman--Ruzsa, Shannon entropy on
+$\F_2^m$, binary entropy doubling, Reed--Muller codes, Mrs.\ Gerber's lemma.\par}
+
+\section{Introduction and Statement of Results}
+
+Let $H(X) = -\sum_x \mathbb{P}(X=x)\log_2 \mathbb{P}(X=x)$ denote the binary
+Shannon entropy of a discrete random variable $X$ valued in $\F_2^m$, and let
+$U_G$ denote a uniform random variable on a linear subspace $G \le \F_2^m$
+independent of $X$. In their study of Reed--Muller codes, Shannon capacity,
+and entropic additive combinatorics, Abbe, Sandon, Shashkov, and
+Viazovska~\cite{ASSV2026} (Section~7, p.~32; PDF p.~34) formulate the
+following conjecture (numbered Conjecture~3.1 in v1 of the preprint):
+
+\begin{quote}
+\textbf{Conjecture 7.1 (\cite{ASSV2026}).}
+\emph{For any $c_1 > 0$, there exists $c_2 = \exp(O_m(1/c_1))$ such that for
+any random variable $X$ valued in $\F_2^m$, $X'$ an independent copy of $X$,
+$m \in \Z_+$, there exists a subspace $G$ of dimension at most $c_2 H(X)$
+such that:
+\begin{equation}\label{eq:conj71}
+  H(U_G + X) - H(U_G) \le (1 + c_1)\bigl(H(X' + X) - H(X')\bigr).
+\end{equation}}
+\end{quote}
+
+\noindent
+As noted in Remark~7.2 of~\cite{ASSV2026} (p.~32; PDF p.~34), the left-hand
+side of~\eqref{eq:conj71} equals the quotient entropy
+\[
+  H(U_G + X) - H(U_G) = H(\Proj_{G^\perp}(X)) = H(X \bmod G),
+\]
+since $U_G + X$ is uniform on the coset $X + G$ conditioned on $X \bmod G$.
+Moreover, because $X'$ is an independent copy of $X$, we have
+$H(X'+X) - H(X') = H(X+X') - H(X)$, which is the entropic Ruzsa distance
+$d(X,X')$.
+
+\paragraph{Context and prior literature.}
+Four papers directly frame Conjecture~7.1:
+\begin{itemize}
+\item \textbf{Park~\cite{Park2026}} (28 October 2026; unrefereed, AI-assisted;
+not independently verified in the present note) announces a dimension-free
+proof of Conjecture~7.1 (Theorem~1.1) with
+$\dim G \le 2^{320(1+\varepsilon)/\varepsilon} H(X)$ for $c_1 = \varepsilon$,
+and records in Proposition~9.3 a one-bit lower bound $C(\varepsilon) \ge 1/h_2(p)$
+at exponential scale $2^{\Theta(1/\varepsilon)}$; Park also references an
+unpublished precursor manuscript treating product and structured linear images
+(whose overlap with Proposition~\ref{prop:product} cannot be assessed without
+that manuscript) and links to a public Lean formalization of its main results
+including Proposition~9.3.
+\item \textbf{Cohen and Zakharov~\cite{CZ2025}} (22 December 2025,
+Corollary~1.3 and eq.~(1.2)) establish a dimension-independent almost-additivity
+form of entropic PFR over $\F_2^n$ with an additive error term.
+\item \textbf{Jog and Anantharam~\cite{JA2012}} (Theorems~4.1 and~5.1) prove
+a Mrs.\ Gerber's Lemma and entropy power inequality on $\F_2^m$ showing that
+whenever $H(X) \le 1$, one has $H(X+X') \ge h_2(q(p_0))$ where $p_0 \in [0,1/2]$
+satisfies $h_2(p_0) = H(X)$ and $q(p) = 2p(1-p)$.
+\item \textbf{Gowers, Green, Manners, and Tao~\cite{GGMT2023}} (cited as [40]
+in~\cite{ASSV2026}; stated as Theorem~5.4 on p.~9, PDF p.~11 of~\cite{ASSV2026})
+prove $d(X, U_G) \le 6\,d(X, Y)$ for some subspace $G \le \F_2^m$. Footnote~6
+of~\cite{ASSV2026} (p.~32; PDF p.~34) notes that one may restrict attention to
+$c_1 \in (0, 11)$ by invoking~\cite{GGMT2023}.
+\end{itemize}
+
+\paragraph{Main results.}
+Let $h_2(p) := -p\log_2 p - (1-p)\log_2(1-p)$ be the binary entropy function on
+$[0,1]$, set $q(p) := 2p(1-p)$ for the convolution $p * p$ on $\F_2$, and
+define the binary doubling ratio
+\[
+  g(p) := \frac{h_2(q(p))}{h_2(p)}, \qquad p \in (0, 1/2).
+\]
+As we prove in Lemma~\ref{lem:g-monotone}, $g$ is strictly decreasing on
+$(0,1/2)$ with $\lim_{p \downarrow 0} g(p) = 2$ and
+$\lim_{p \uparrow 1/2} g(p) = 1$. Thus for every $c_1 > 0$, there is a unique
+threshold $p^*(c_1) \in (0, 1/2)$ satisfying
+\begin{equation}\label{eq:pstar}
+  g\bigl(p^*(c_1)\bigr) = \frac{2 + c_1}{1 + c_1}.
+\end{equation}
+
+\begin{theorem}[Exact $m=1$ lower bound; refinement of Park~{\cite[Prop.~9.3]{Park2026}}]\label{thm:m1}
+For every $c_1 > 0$, any constant $c_2 = c_2(c_1)$ valid in
+Conjecture~7.1 for $m=1$ must satisfy
+\begin{equation}\label{eq:m1-lb}
+  c_2(c_1) \ge \frac{1}{h_2(p^*(c_1))}.
+\end{equation}
+As $c_1 \downarrow 0$, the threshold and lower bound obey the exact asymptotics
+\begin{equation}\label{eq:m1-asym}
+  p^*(c_1) = \frac{e}{4}\,4^{-1/c_1}\bigl(1 + o(1)\bigr),
+  \qquad
+  \frac{1}{h_2(p^*(c_1))} = \frac{2c_1}{e(1+c_1)}\,4^{1/c_1}\bigl(1 + o(1)\bigr).
+\end{equation}
+In particular, any dimension-free upper bound in Conjecture~7.1 must grow at
+least at base-$4$ exponential rate $4^{(1-o(1))/c_1}$ as $c_1 \downarrow 0$.
+\end{theorem}
+
+Theorem~\ref{thm:m1} relies on integer dimension discretization ($\dim G \in \{0,1\}$)
+at tiny entropy $H(X) \approx h_2(p^*(c_1)) \ll 1$. One might ask whether the
+exponential barrier disappears once $H(X)$ is large or once a fixed additive
+slack $\eta \ge 0$ is permitted in~\eqref{eq:conj71}. Theorem~\ref{thm:large-H}
+shows that the same base-$4$ exponential rate survives in both regimes.
+
+\begin{theorem}[Survival at arbitrarily large entropy and under additive slack]\label{thm:large-H}
+Fix $c_1 > 0$ and any additive slack $\eta \ge 0$. Suppose a constant $c_2$ has
+the property that for every $m \in \Z_+$ and every $p \in (0,1/2)$, the product
+Bernoulli law $X \sim \Ber(p)^{\otimes m}$ admits a subspace $G \le \F_2^m$
+with $\dim G \le c_2 H(X)$ and
+$H(X \bmod G) \le (1+c_1)(H(X+X') - H(X)) + \eta$.
+Then
+\begin{equation}\label{eq:c2inf}
+  c_2 \ge c_2^{(\infty)}(c_1)
+  := \sup_{p \in (0,1/2)} \frac{h_2(p) - (1+c_1)\bigl(h_2(q(p)) - h_2(p)\bigr)}{h_2(p)^2}.
+\end{equation}
+Moreover, $c_2^{(\infty)}(c_1) > 0$ for every $c_1 > 0$, and as $c_1 \downarrow 0$,
+\begin{equation}\label{eq:c2inf-asym}
+  c_2^{(\infty)}(c_1) = \frac{c_1^3}{e^2 \ln 2}\,4^{1/c_1}\bigl(1 + o(1)\bigr).
+\end{equation}
+\end{theorem}
+
+We emphasize that Theorem~\ref{thm:m1} and Theorem~\ref{thm:large-H} are
+\emph{lower bounds} on the best universal constant $c_2(c_1)$; we do not claim
+that $h_2(p^*(c_1))^{-1}$ is the optimal constant for general distributions on
+$\F_2^m$. Within the subclass of invertible affine images of product Bernoulli
+laws, however, the one-bit threshold $h_2(p^*(c_1))^{-1}$ is attained exactly.
+
+\begin{proposition}[Exact constant inside invertible affine-product Bernoulli laws]\label{prop:product}
+Let $c_1 > 0$, $m \in \Z_+$, $M \in \GL(m, \F_2)$, $b \in \F_2^m$, and
+$X = MZ + b$, where $Z = (Z_1,\dots,Z_m)$ has independent coordinates
+$Z_i \sim \Ber(p_i)$ with $p_i \in [0,1/2]$. Then the subspace
+$G = \spn\{Me_i : p_i > p^*(c_1)\}$ satisfies both
+\[
+  \dim G \le \frac{1}{h_2(p^*(c_1))}\,H(X)
+  \qquad\text{and}\qquad
+  H(X \bmod G) \le (1 + c_1)\bigl(H(X+X') - H(X)\bigr).
+\]
+Consequently, $h_2(p^*(c_1))^{-1}$ is the exact optimal constant in
+Conjecture~7.1 restricted to the family of invertible affine images of product
+Bernoulli laws.
+\end{proposition}
+
+Our fourth result is a direct, elementary doubling inequality in the tail mass
+$p = 1 - \max_{x \in \F_2^m} \mathbb{P}(X=x)$ valid for arbitrary distributions
+on $\F_2^m$ below the threshold $p_{\mathrm{crit}} := 1 - \sqrt{1 - 1/e} \approx 0.2049399$.
+
+\begin{theorem}[Universal small-tail doubling inequality]\label{thm:small-tail}
+Let $X$ be any random variable on $\F_2^m$ with tail mass
+$p := 1 - \max_{x \in \F_2^m} \mathbb{P}(X=x) \le p_{\mathrm{crit}} := 1 - \sqrt{1 - 1/e}$.
+Define
+\[
+  \Phi(p) := h_2(2p(1-p)) - 2(1-p)h_2(p).
+\]
+Then $\Phi(p) < 0$ for all $p \in (0,1/2)$, and
+\begin{equation}\label{eq:small-tail}
+  H(X+X') - H(X) \ge (1 - 2p) H(X) + \Phi(p),
+\end{equation}
+with equality when $X$ is supported on two points with weights $(1-p,p)$.
+\end{theorem}
+
+Theorem~\ref{thm:small-tail} is parameterized solely by the tail mass $p$.
+For small \emph{entropy} $H(X)$, the zero-subspace closure already follows
+directly from Jog and Anantharam~\cite{JA2012}, which we record explicitly.
+
+\begin{corollary}[Small-entropy zero-subspace closure via Jog--Anantharam~{\cite{JA2012}}]\label{cor:ja}
+For every $c_1 > 0$ and every random variable $X$ on $\F_2^m$ with
+$H(X) \le h_2(p^*(c_1))$, the trivial subspace $G = \{0\}$ satisfies~\eqref{eq:conj71}.
+\end{corollary}
+
+Finally, we record the explicit arithmetic behind footnote~6 of~\cite{ASSV2026}.
+
+\begin{remark}[Explicit arithmetic of footnote~6 in~\cite{ASSV2026}]\label{rem:fn6}
+Theorem~5.4 of~\cite{ASSV2026} (p.~9; PDF p.~11), citing~\cite{GGMT2023},
+provides a subspace $G \le \F_2^m$ with $d(X, U_G) \le 6\,d(X, X')$.
+Expanding $d(X,U_G) = H(U_G+X) - \frac{1}{2}\dim G - \frac{1}{2}H(X)$ and using
+$H(U_G+X) \ge \max(\dim G, H(X))$ together with $d(X,X') = H(X+X') - H(X) \le H(X)$
+gives
+\[
+  \tfrac{1}{2}\bigl(H(U_G+X) - \dim G\bigr) \le d(X, U_G) \le 6\bigl(H(X+X') - H(X)\bigr),
+\]
+so $H(U_G+X) - H(U_G) \le 12(H(X+X') - H(X))$, and simultaneously
+\[
+  \tfrac{1}{2}\bigl(\dim G - H(X)\bigr) \le d(X, U_G) \le 6\bigl(H(X+X') - H(X)\bigr) \le 6 H(X),
+\]
+so $\dim G \le 13 H(X)$. Thus Conjecture~7.1 holds with $c_1 = 11$ (and hence
+all $c_1 \ge 11$) and $c_2 = 13$. This arithmetic is implicit in footnote~6
+of~\cite{ASSV2026} via~\cite{GGMT2023}.
+\end{remark}
+
+\section{Monotonicity of the Binary Doubling Ratio and Proof of Theorem~\ref{thm:m1}}
+
+\begin{lemma}[Strict monotonicity of $g(p)$]\label{lem:g-monotone}
+The function $g(p) = h_2(2p(1-p))/h_2(p)$ is strictly decreasing on $(0,1/2)$,
+with $\lim_{p \downarrow 0} g(p) = 2$ and $\lim_{p \uparrow 1/2} g(p) = 1$.
+\end{lemma}
+
+\begin{proof}
+Since $h_2'(x) = \log_2\frac{1-x}{x}$ and $q(p) = 2p(1-p)$ satisfies
+$q'(p) = 2(1-2p)$ and $1 - q(p) = (1-p)^2 + p^2$, the derivative ratio of
+numerator to denominator on $(0,1/2)$ is
+\[
+  r(p) := \frac{(h_2 \circ q)'(p)}{h_2'(p)}
+  = 2(1-2p)\,\frac{\ln\frac{(1-p)^2 + p^2}{2p(1-p)}}{\ln\frac{1-p}{p}}.
+\]
+Make the strictly decreasing change of variables
+$u := \ln\frac{1-p}{p} \in (0,\infty)$, so that $e^u = \frac{1-p}{p}$,
+$1 - 2p = \frac{e^u - 1}{e^u + 1} = \tanh(u/2)$, and
+$\frac{(1-p)^2 + p^2}{2p(1-p)} = \frac{e^u + e^{-u}}{2} = \cosh u$.
+Then
+\[
+  r(p) = 2\tanh(u/2)\,\frac{\ln(\cosh u)}{u}.
+\]
+On $(0,\infty)$, $u \mapsto \tanh(u/2)$ is positive and strictly increasing.
+Likewise, $f(u) := \ln(\cosh u)$ satisfies $f(0) = 0$ and
+$f''(u) = \operatorname{sech}^2 u > 0$, so $f$ is strictly convex on
+$[0,\infty)$ and the secant slope $u \mapsto f(u)/u$ is positive and strictly
+increasing on $(0,\infty)$. Hence $r(p)$ is strictly increasing in $u$, and
+therefore strictly decreasing in $p \in (0,1/2)$.
+
+Because $\lim_{p\downarrow 0} h_2(q(p)) = \lim_{p\downarrow 0} h_2(p) = 0$ and
+$h_2'(p) > 0$ on $(0,1/2)$, the L'H\^opital monotonicity rule (a direct
+consequence of the Cauchy mean value theorem) implies that $g(p)$ is strictly
+decreasing on $(0,1/2)$. Finally,
+$\lim_{p\downarrow 0} g(p) = \lim_{u\to\infty} 2\tanh(u/2)\frac{\ln(\cosh u)}{u} = 2$
+and $\lim_{p\uparrow 1/2} g(p) = h_2(1/2)/h_2(1/2) = 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:m1}]
+Fix $c_1 > 0$ and let $p^*(c_1) \in (0,1/2)$ be the unique root
+of~\eqref{eq:pstar}, which exists by Lemma~\ref{lem:g-monotone} since
+$\frac{2+c_1}{1+c_1} \in (1,2)$. Let $m = 1$ and $X \sim \Ber(p)$ on $\F_2$
+with $p \in (p^*(c_1), 1/2)$. Then $H(X) = h_2(p)$ and
+$H(X+X') - H(X) = h_2(q(p)) - h_2(p)$. By Lemma~\ref{lem:g-monotone},
+$g(p) < g(p^*(c_1)) = \frac{2+c_1}{1+c_1}$, which rearranges to
+\[
+  H(X) = h_2(p) > (1 + c_1)\bigl(h_2(q(p)) - h_2(p)\bigr) = (1+c_1)\bigl(H(X+X') - H(X)\bigr).
+\]
+Hence the zero subspace $G = \{0\}$ violates~\eqref{eq:conj71}. The only other
+subspace of $\F_2$ is $G = \F_2$, which has $\dim G = 1$. Consequently, any
+valid constant $c_2(c_1)$ must satisfy $1 = \dim G \le c_2(c_1) h_2(p)$, i.e.,
+$c_2(c_1) \ge 1/h_2(p)$. Letting $p \downarrow p^*(c_1)$ gives~\eqref{eq:m1-lb}.
+
+For the asymptotics~\eqref{eq:m1-asym} as $c_1 \downarrow 0$, note that
+$p^* := p^*(c_1) \downarrow 0$. Set $L := \log_2(1/p^*) \to \infty$. Since
+$-(1-p)\log_2(1-p) = \frac{p}{\ln 2} + O(p^2)$ as $p \downarrow 0$, we have
+\begin{align*}
+  h_2(p) &= p\Bigl(L + \frac{1}{\ln 2}\Bigr) + O(p^2), \\
+  h_2(q(p)) &= 2p(1-p)\log_2\frac{1}{2p(1-p)} + \frac{2p(1-p)}{\ln 2} + O(p^2)
+  = 2p\Bigl(L - 1 + \frac{1}{\ln 2}\Bigr) + O(p^2 L).
+\end{align*}
+Dividing the two expansions yields
+\[
+  g(p^*) = 2 - \frac{2}{L + 1/\ln 2} + O(p^*).
+\]
+Equating this to $\frac{2+c_1}{1+c_1} = 2 - \frac{c_1}{1+c_1}$ gives
+\[
+  L + \frac{1}{\ln 2} = \frac{2(1+c_1)}{c_1} + O\!\left(\frac{p^*}{c_1^2}\right)
+  = \frac{2}{c_1} + 2 + o(1),
+\]
+because $p^*$ decays exponentially in $1/c_1$. Exponentiating base~$2$ yields
+\[
+  p^* = 2^{-L} = 2^{1/\ln 2 - 2 - 2/c_1}(1+o(1)) = \frac{e}{4}\,4^{-1/c_1}(1+o(1)),
+\]
+and therefore
+\[
+  h_2(p^*) = p^*\,\frac{2(1+c_1)}{c_1}(1+o(1)) = \frac{e(1+c_1)}{2c_1}\,4^{-1/c_1}(1+o(1)),
+\]
+whose reciprocal is~\eqref{eq:m1-asym}.
+\end{proof}
+
+Table~\ref{tab:m1} lists numerical values of $p^*(c_1)$, the exact one-bit
+lower bound $1/h_2(p^*(c_1))$, the asymptotic formula~\eqref{eq:m1-asym}, and
+certified integer-bracketed point witnesses verified by the companion scripts.
+
+\begin{table}[t]
+\centering
+\caption{One-bit threshold $p^*(c_1)$, exact lower bound $1/h_2(p^*(c_1))$,
+asymptotic approximation $\frac{2c_1}{e(1+c_1)}4^{1/c_1}$, and integer-bracketed
+point lower bounds certified by \nolinkurl{verify_abbe_viazovska_2411_13493.py}.}
+\label{tab:m1}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$c_1$ & $p^*(c_1)$ & $1/h_2(p^*(c_1))$ & Asymptotic~\eqref{eq:m1-asym} & Certified witness ($c_2 >$) \\
+\midrule
+$1.00$ & $7.95314\times 10^{-2}$ & $2.49672$ & $1.47152$ & $2$ ($p=1/12$) \\
+$0.50$ & $2.49421\times 10^{-2}$ & $5.93983$ & $3.92405$ & $5$ ($p=1/40$) \\
+$0.25$ & $2.31450\times 10^{-3}$ & $42.3749$ & $37.6709$ & $42$ ($p=1/430$) \\
+$0.20$ & $6.28473\times 10^{-4}$ & $131.739$ & $125.570$ & --- \\
+$0.10$ & $6.47959\times 10^{-7}$ & $7.01494\times 10^{4}$ & $7.01363\times 10^{4}$ & $70{,}000$ ($p=1/1{,}542{,}000$) \\
+$1/11$ & $1.62012\times 10^{-7}$ & $2.57181\times 10^{5}$ & $2.57166\times 10^{5}$ & $240{,}000$ ($p=1/6{,}000{,}000$) \\
+$0.05$ & $6.18066\times 10^{-13}$ & $3.85226\times 10^{10}$ & $3.85226\times 10^{10}$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Survival at Arbitrarily Large Entropy and Additive Slack}
+
+To eliminate the possibility that the exponential lower bound is an artifact
+of small entropy $H(X) \ll 1$ or integer rounding of $\dim G$, we lower-bound
+the quotient entropy of any product Bernoulli vector modulo an arbitrary
+linear subspace $G \le \F_2^m$.
+
+\begin{lemma}[RREF coordinate-projection lower bound]\label{lem:rref}
+Let $X = (X_1,\dots,X_m)$ be a random vector on $\F_2^m$ with independent
+coordinates $X_i \sim \Ber(p_i)$, and let $G \le \F_2^m$ be any subspace of
+dimension $d$. Then there exists a subset $J \subset \{1,\dots,m\}$ of size
+$|J| = m - d$ such that
+\begin{equation}\label{eq:rref}
+  H(X \bmod G) \ge \sum_{j \in J} h_2(p_j).
+\end{equation}
+In particular, if $X \sim \Ber(p)^{\otimes m}$, then
+$H(X \bmod G) \ge (m - d) h_2(p)$ for every $d$-dimensional subspace $G \le \F_2^m$.
+\end{lemma}
+
+\begin{proof}
+Let $B \in \F_2^{d \times m}$ be a basis matrix for $G$ in reduced row-echelon
+form, with pivot column indices $P \subset \{1,\dots,m\}$ ($|P| = d$) and free
+column indices $J := \{1,\dots,m\} \setminus P$ ($|J| = m - d$). After
+permuting coordinates so that $B = [I_d \mid A]$ with $A \in \F_2^{d \times (m-d)}$,
+every vector $x = (x_P, x_J) \in \F_2^m$ has a unique coset representative
+in $x + G$ whose $P$-coordinates vanish, namely
+\[
+  \bigl(0,\, x_J + A^{\top} x_P\bigr) \in x + G.
+\]
+Hence the coset $X \bmod G$ is in bijection with $X_J + A^{\top} X_P$.
+Conditioning on $X_P$ and using the independence of $X_J$ and $X_P$ gives
+\[
+  H(X \bmod G) = H(X_J + A^{\top} X_P) \ge H(X_J + A^{\top} X_P \mid X_P)
+  = H(X_J) = \sum_{j \in J} h_2(p_j). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:large-H}]
+Fix $c_1 > 0$, $\eta \ge 0$, and $p \in (p^*(c_1), 1/2)$. For any $m \in \Z_+$,
+let $X \sim \Ber(p)^{\otimes m}$, so $H(X) = m h_2(p)$ and
+$H(X+X') - H(X) = m\bigl(h_2(q(p)) - h_2(p)\bigr)$. Suppose $G \le \F_2^m$ has
+dimension $d = \dim G \le c_2 H(X) = c_2 m h_2(p)$ and satisfies
+$H(X \bmod G) \le (1+c_1)(H(X+X') - H(X)) + \eta$. Applying
+Lemma~\ref{lem:rref} yields
+\[
+  (m - d) h_2(p) \le (1 + c_1) m\bigl(h_2(q(p)) - h_2(p)\bigr) + \eta.
+\]
+Rearranging for $d / (m h_2(p))$ gives
+\[
+  c_2 \ge \frac{d}{m h_2(p)}
+  \ge \frac{h_2(p) - (1+c_1)\bigl(h_2(q(p)) - h_2(p)\bigr)}{h_2(p)^2}
+  - \frac{\eta}{m h_2(p)^2}.
+\]
+Letting $m \to \infty$ (so $H(X) = m h_2(p) \to \infty$ and
+$\eta / (m h_2(p)^2) \to 0$) and taking the supremum over $p \in (0,1/2)$
+proves~\eqref{eq:c2inf}. Since the numerator
+$h_2(p) - (1+c_1)(h_2(q(p)) - h_2(p)) = h_2(p)\bigl((2+c_1) - (1+c_1)g(p)\bigr)$
+is strictly positive for every $p \in (p^*(c_1), 1/2)$ by
+Lemma~\ref{lem:g-monotone}, we have $c_2^{(\infty)}(c_1) > 0$.
+
+For the asymptotic~\eqref{eq:c2inf-asym} as $c_1 \downarrow 0$, parameterize
+$p \in (p^*(c_1), 1/2)$ exactly by $p = p^*(c_1)\,2^{\delta}$, $\delta > 0$,
+so $L := \log_2(1/p) = L^* - \delta$ with $L^* := \log_2(1/p^*(c_1))$ and
+$L^* + 1/\ln 2 = 2(1+c_1)/c_1 + O(p^*/c_1^2)$ by the proof of
+Theorem~\ref{thm:m1}. Since $g(p^*(c_1)) = (2+c_1)/(1+c_1)$ and
+$g(p) = 2 - \frac{2}{L + 1/\ln 2} + O(p)$, subtracting gives, for all
+$p \in (p^*(c_1), c_1^4]$,
+\[
+  (2+c_1) - (1+c_1)g(p)
+  = (1+c_1)\bigl(g(p^*(c_1)) - g(p)\bigr)
+  = \frac{2(1+c_1)\,\delta}{(L + 1/\ln 2)(L^* + 1/\ln 2)} + O(p).
+\]
+Meanwhile $h_2(p) = p(L + 1/\ln 2)(1 + O(p))$, so the objective
+$F_{c_1}(p) := \bigl((2+c_1) - (1+c_1)g(p)\bigr)/h_2(p)$ satisfies
+\[
+  F_{c_1}(p)
+  = \frac{2(1+c_1)\,\delta}{p^*(c_1)\,2^{\delta}\,(L + 1/\ln 2)^2(L^* + 1/\ln 2)}\bigl(1 + O(p)\bigr)
+    + O\!\left(\frac{1}{L}\right).
+\]
+The additive error $O(1/L) = O(1)$ is negligible compared to $c_1^3 4^{1/c_1}$.
+On any compact interval $\delta \in [\varepsilon, M] \subset (0,\infty)$, we
+have $L + 1/\ln 2 = (2/c_1)(1+o(1))$ uniformly, hence
+\[
+  F_{c_1}(p^*(c_1)2^{\delta})
+  = \frac{c_1^3}{4 p^*(c_1)}\,\delta 2^{-\delta}\bigl(1 + o(1)\bigr)
+  = \frac{c_1^3}{e}\,4^{1/c_1}\,\delta 2^{-\delta}\bigl(1 + o(1)\bigr)
+\]
+uniformly in $\delta \in [\varepsilon, M]$, where we used
+$p^*(c_1) = \frac{e}{4}4^{-1/c_1}(1+o(1))$. The function
+$\delta \mapsto \delta 2^{-\delta} = \delta e^{-\delta\ln 2}$ on $(0,\infty)$
+attains its unique global maximum at $\delta = 1/\ln 2$ with value
+$(e\ln 2)^{-1}$, giving the lower bound and compact-range supremum
+$\frac{c_1^3}{e^2\ln 2}\,4^{1/c_1}(1+o(1))$.
+
+It remains to verify that the three complementary regimes cannot exceed this
+value for small $c_1$:
+(i)~for $0 < \delta < \varepsilon$, we have $L \ge L^*/2$, so the main term is
+at most $O\bigl((c_1^3/p^*(c_1))\,\varepsilon\bigr)$, strictly below the
+maximum once $\varepsilon$ is small;
+(ii)~for $M < \delta \le L^*/2$, we still have $L \ge L^*/2$, so the main term
+is at most $O\bigl((c_1^3/p^*(c_1))\,M 2^{-M}\bigr)$, which decays
+exponentially in $M$; for $\delta > L^*/2$ with $p \le c_1^4$, we have
+$p > \sqrt{p^*(c_1)}$, whence
+$F_{c_1}(p) \le (2+c_1)/h_2(\sqrt{p^*(c_1)}) = O(c_1 2^{1/c_1}) = o(c_1^3 4^{1/c_1})$;
+(iii)~for $p \ge c_1^4$, we have
+$F_{c_1}(p) \le (2+c_1)/h_2(c_1^4) = O\bigl(c_1^{-4}/\log_2(1/c_1)\bigr) = o(c_1^3 4^{1/c_1})$.
+Combining the compact regime with~(i)--(iii) establishes~\eqref{eq:c2inf-asym}.
+\end{proof}
+
+Numerically, $c_2^{(\infty)}(0.1) \approx 196.03$, attained near
+$p = 2.08\times 10^{-6}$ (asymptotic formula: $204.73$), and the pure-integer verifier certifies the
+point lower bounds $c_2^{(\infty)}(1/10) > 180$ (at $p = 1/500{,}000$),
+$c_2^{(\infty)}(1/11) > 550$ (at $p = 1/2{,}000{,}000$), and
+$c_2^{(\infty)}(1/12) > 1600$ (at $p = 1/5{,}000{,}000$).
+
+\section{Exact Constant Inside Invertible Affine-Product Bernoulli Laws}
+
+\begin{proof}[Proof of Proposition~\ref{prop:product}]
+Since Shannon entropy and coset entropy are invariant under invertible affine
+transformations of $\F_2^m$, we may apply $M^{-1}$ and translate by $-M^{-1}b$
+to assume without loss of generality that $X = Z = (Z_1,\dots,Z_m)$ with
+independent $Z_i \sim \Ber(p_i)$, $p_i \in [0,1/2]$, and
+$G = \spn\{e_i : i \in I\}$, where $I := \{i \in \{1,\dots,m\} : p_i > p^*(c_1)\}$.
+
+By independence across coordinates, $H(X) = \sum_{i=1}^m h_2(p_i)$ and
+$H(X+X') - H(X) = \sum_{i=1}^m (h_2(q(p_i)) - h_2(p_i))$. Since $G$ is the
+coordinate subspace spanned by $I$, the quotient $X \bmod G$ is the vector
+$(Z_j)_{j \notin I}$, so
+\[
+  H(X \bmod G) = \sum_{j \notin I} h_2(p_j).
+\]
+For every $j \notin I$, we have $p_j \le p^*(c_1)$. If $p_j = 0$, then
+$h_2(p_j) = 0$; if $0 < p_j \le p^*(c_1)$, then Lemma~\ref{lem:g-monotone}
+gives $g(p_j) \ge g(p^*(c_1)) = \frac{2+c_1}{1+c_1}$, which rearranges to
+$h_2(p_j) \le (1+c_1)(h_2(q(p_j)) - h_2(p_j))$. Since $h_2(q(p_i)) - h_2(p_i) \ge 0$
+for every $i \in \{1,\dots,m\}$, summing over $j \notin I$ yields
+\[
+  H(X \bmod G)
+  \le (1 + c_1) \sum_{j \notin I} \bigl(h_2(q(p_j)) - h_2(p_j)\bigr)
+  \le (1 + c_1) \sum_{i=1}^m \bigl(h_2(q(p_i)) - h_2(p_i)\bigr)
+  = (1 + c_1)\bigl(H(X+X') - H(X)\bigr).
+\]
+For the dimension bound, every $i \in I$ satisfies $h_2(p_i) > h_2(p^*(c_1))$,
+hence
+\[
+  \dim G = |I|
+  < \frac{1}{h_2(p^*(c_1))} \sum_{i \in I} h_2(p_i)
+  \le \frac{1}{h_2(p^*(c_1))}\,H(X).
+\]
+Combined with the $m=1$ lower bound of Theorem~\ref{thm:m1}, this shows that
+$h_2(p^*(c_1))^{-1}$ is the exact optimal constant within the class of
+invertible affine images of product Bernoulli laws.
+\end{proof}
+
+\section{Small-Tail Doubling Inequality and Small-Entropy Closure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small-tail}]
+First, to see that $\Phi(p) := h_2(2p(1-p)) - 2(1-p)h_2(p) < 0$ on $(0,1/2)$,
+observe that $\lim_{p\downarrow 0} \Phi(p) = 0$ and $\Phi(1/2) = 1 - 1 = 0$.
+Differentiating twice on $(0,1/2)$ with $q = 2p(1-p)$ and $1-q = 1-2p+2p^2$
+gives
+\begin{align*}
+  (\ln 2)\,\Phi'(p) &= 2(1-2p)\ln\frac{1-q}{q} + 2(\ln 2)h_2(p) - 2(1-p)\ln\frac{1-p}{p}, \\
+  (\ln 2)\,\Phi''(p) &= 4\ln\frac{2(1-p)^2}{1-2p+2p^2} + \frac{2(1-2p^2)}{(1-p)(1-2p+2p^2)}.
+\end{align*}
+For $p \in (0,1/2)$, both $2(1-p)^2 - (1-2p+2p^2) = 1-2p > 0$ and
+$1-2p^2 > 1/2 > 0$, so $\Phi''(p) > 0$ throughout $(0,1/2)$. Strict convexity
+with $\Phi(0^+) = \Phi(1/2) = 0$ forces $\Phi(p) < 0$ on $(0,1/2)$.
+
+Now let $X$ be any random variable on $\F_2^m$ with tail mass
+$p = 1 - \max_x \mathbb{P}(X=x) \le p_{\mathrm{crit}} = 1 - \sqrt{1-1/e}$.
+If $p = 0$, both sides of~\eqref{eq:small-tail} vanish; assume $p > 0$. By
+translation invariance, assume the mode is at $0$, so $\mathbb{P}(X=0) = 1-p$,
+and write $r_x := \mathbb{P}(X=x)$ for $x \neq 0$, with $\sum_{x\neq 0} r_x = p$.
+Let $s_y := \mathbb{P}(X+X'=y)$ be the probability mass function of $X+X'$.
+Then
+\[
+  s_0 = (1-p)^2 + \sum_{x \neq 0} r_x^2,
+  \qquad
+  s_y = 2(1-p)r_y + \sum_{u \neq 0, y} r_u r_{u+y} \quad (y \neq 0).
+\]
+Since $0 \le \sum_{x\neq 0} r_x^2 \le \bigl(\sum_{x\neq 0} r_x\bigr)^2 = p^2$,
+we have the bracket
+\[
+  (1-p)^2 \le s_0 \le (1-p)^2 + p^2 = 1 - 2p(1-p).
+\]
+Because $p \le p_{\mathrm{crit}} = 1 - \sqrt{1-1/e}$, we have
+$2p - p^2 \le 1/e$, and hence simultaneously
+\[
+  s_0 \ge (1-p)^2 \ge 1 - \frac{1}{e} > \frac{1}{e}
+  \qquad\text{and}\qquad
+  s_y \le 1 - s_0 \le 2p - p^2 \le \frac{1}{e} \quad (\forall y \neq 0).
+\]
+Let $\phi(t) := -t\log_2 t$ for $t \in [0,1]$ (with $\phi(0)=0$). Then $\phi$
+is strictly increasing on $[0, 1/e]$ and strictly decreasing on $[1/e, 1]$.
+Consequently:
+\begin{enumerate}
+\item For $y = 0$: since $1/e < s_0 \le 1 - 2p(1-p)$,
+$\phi(s_0) \ge \phi\bigl(1 - 2p(1-p)\bigr)$.
+\item For every $y \neq 0$: since $0 \le 2(1-p)r_y \le s_y \le 1/e$,
+\[
+  \phi(s_y) \ge \phi\bigl(2(1-p)r_y\bigr)
+  = 2(1-p)\phi(r_y) - 2(1-p)r_y \log_2\bigl(2(1-p)\bigr).
+\]
+\end{enumerate}
+Summing over $y \neq 0$ and using $\sum_{y\neq 0} r_y = p$ and
+$\sum_{y\neq 0} \phi(r_y) = H(X) - \phi(1-p)$, we obtain
+\begin{align*}
+  H(X+X') &= \phi(s_0) + \sum_{y\neq 0} \phi(s_y) \\
+  &\ge \phi\bigl(1 - 2p(1-p)\bigr) + 2(1-p)\bigl(H(X) - \phi(1-p)\bigr)
+       - 2p(1-p)\log_2\bigl(2(1-p)\bigr).
+\end{align*}
+Using $\phi(1 - 2p(1-p)) + \phi(2p(1-p)) = h_2(2p(1-p))$ and expanding
+$\phi(2p(1-p)) = -2p(1-p)\log_2(2p(1-p))$ reduces the $p$-only terms to
+\begin{align*}
+  &\phi\bigl(1-2p(1-p)\bigr) - 2(1-p)\phi(1-p) - 2p(1-p)\log_2\bigl(2(1-p)\bigr) \\
+  &\quad = h_2(2p(1-p)) + 2(1-p)\bigl(p\log_2 p + (1-p)\log_2(1-p)\bigr) \\
+  &\quad = h_2(2p(1-p)) - 2(1-p)h_2(p) = \Phi(p).
+\end{align*}
+Hence $H(X+X') \ge 2(1-p)H(X) + \Phi(p)$, and subtracting $H(X)$ yields~\eqref{eq:small-tail}.
+When $X$ is supported on two points with weights $(1-p,p)$, both
+$\sum_{x\neq 0} r_x^2 = p^2$ and $\sum_{u\neq 0,y} r_u r_{u+y} = 0$ hold, so
+equality is attained.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:ja}]
+Since $H(X) \le h_2(p^*(c_1)) < 1$, Theorems~4.1 and~5.1 of Jog and
+Anantharam~\cite{JA2012} give $H(X+X') \ge h_2(q(p_0))$, where
+$p_0 \in [0, p^*(c_1)]$ is defined by $h_2(p_0) = H(X)$. If $p_0 = 0$, then
+$H(X) = 0$ and~\eqref{eq:conj71} is trivial. Otherwise $0 < p_0 \le p^*(c_1)$,
+so Lemma~\ref{lem:g-monotone} gives
+$H(X+X')/H(X) \ge g(p_0) \ge g(p^*(c_1)) = \frac{2+c_1}{1+c_1}$,
+i.e., $H(X) \le (1+c_1)(H(X+X') - H(X))$, which is~\eqref{eq:conj71} for
+$G = \{0\}$.
+\end{proof}
+
+\section{Companion Verification Suite and Scope}
+
+The continuum proofs of Theorems~\ref{thm:m1}, \ref{thm:large-H},
+\ref{thm:small-tail}, Proposition~\ref{prop:product}, and
+Corollary~\ref{cor:ja} are self-contained in Sections~2--5. To guard against
+algebraic or numerical slips, the release package includes four companion
+verification files whose exact scope is as follows:
+\begin{itemize}
+\item \nolinkurl{verify_abbe_viazovska_2411_13493.py} (pure-integer Python~3
+using no floating-point literals or calls, tested under both
+\texttt{-I -S -B -W error} and \texttt{-O -I -S -B -W error}, with three
+planted negative controls \texttt{-{-}negative 1}, \texttt{2}, \texttt{3}) and
+\nolinkurl{verify_abbe_viazovska_2411_13493.c} (compiled with GCC/Clang using
+the \texttt{\_\_int128} extension under \texttt{-O2 -Wall -Wextra}). Both
+implement 60 integer-bracketed point checks covering grid monotonicity of $g$
+and $r$, the $m=1$ witnesses in Table~\ref{tab:m1}, exhaustive RREF subspace
+enumeration over all 14 proper subspaces of $\F_2^3$ for $\Ber(1/4)^{\otimes 3}$,
+the large-entropy witnesses for $c_2^{(\infty)}(c_1)$ at $c_1 \in \{1/10, 1/11, 1/12\}$,
+small-tail test distributions, and the Remark~\ref{rem:fn6} arithmetic. Both
+produce \texttt{PASSED=60 FAILED=0 TOTAL=60} and identical digest
+\texttt{FNV1A\_64=e54d0e799ed1ca6d}; each negative control fails with exit
+code~1 (\texttt{PASSED=59 FAILED=1}).
+\item \nolinkurl{check_independent_pfr_rm.py}: 31 independent floating-point
+grid checks (\texttt{CHECKS=31 FAILED=0}), including a 1008-point grid for $g$,
+asymptotic ratios for $p^*(c_1)$ and $c_2^{(\infty)}(c_1)$, 120 affine-product
+cases, 640 small-tail laws, and a brute-force check on $\F_2^3$ at $c_1=0.5$.
+\item \nolinkurl{abbe_viazovska_2411_13493_entropic_pfr.lean}: 16 Lean~4
+theorems (\texttt{thm01}--\texttt{thm16}) plus one auxiliary lemma
+(\nolinkurl{int_sq_nonneg}) formalizing \emph{supporting integer algebra only} (zero
+\texttt{sorry}, standard axioms only). In particular,
+\nolinkurl{thm05_small_tail_one_over_e_range} certifies the rational
+sub-interval $p \le 1/5$ (rather than the full transcendental threshold
+$p_{\mathrm{crit}} = 1 - \sqrt{1-1/e} \approx 0.20494$), and
+\nolinkurl{thm15_pow4_ge_4k} certifies the elementary integer inequality
+$4k \le 4^k$ for all $k \ge 2$.
+\end{itemize}
+All numerical scripts perform finite grid checks and integer-bracketed point
+checks; the analytic claims over the continuum $(0,1/2)$ rest on the proofs in
+Sections~2--5.
+
+\section{Open questions}
+
+Three concrete problems remain open beyond the bounds established above.
+
+\begin{enumerate}
+\item \textbf{Sharpness of the one-bit constant for general laws on $\F_2^m$.}
+\emph{Question:} Does the optimal dimension-free constant $c_2(c_1)$ in
+Conjecture~7.1 of~\cite{ASSV2026} equal $h_2(p^*(c_1))^{-1}$ for every
+$c_1 > 0$, or at least asymptotically with base $4^{1/c_1}$ as $c_1 \downarrow 0$?
+\emph{Why it is open:} Proposition~\ref{prop:product} attains $h_2(p^*(c_1))^{-1}$
+only inside invertible affine images of product Bernoulli laws, where coordinate
+projection reduces the global inequality to the one-bit curve $g(p)$; for
+arbitrarily correlated distributions on $\F_2^m$, no tensorization of~\eqref{eq:conj71}
+is known.
+\emph{Nearest known result:} Theorem~\ref{thm:m1} and Proposition~\ref{prop:product}
+give $c_2(c_1) \ge h_2(p^*(c_1))^{-1} \sim \frac{2c_1}{e(1+c_1)}4^{1/c_1}$ and
+exact attainment on affine product laws, Corollary~\ref{cor:ja} closes the
+small-entropy regime $H(X) \le h_2(p^*(c_1))$ via~\cite{JA2012}, and
+Park~\cite{Park2026} (unrefereed, not independently verified here) announces an
+exponential upper bound.
+\emph{What would close it:} Either a subadditivity or tensorization argument
+lifting~\eqref{eq:conj71} from $m=1$ to correlated laws on $\F_2^m$ with constant
+$h_2(p^*(c_1))^{-1}$, or an explicit correlated law $X$ on $\F_2^m$ whose minimal
+quotient-plus-doubling ratio strictly exceeds $h_2(p^*(c_1))^{-1}$.
+
+\item \textbf{Exact asymptotic prefactor of the large-entropy floor $c_2^{(\infty)}(c_1)$.}
+\emph{Question:} What is the sharp asymptotic prefactor of $c_2^{(\infty)}(c_1)$
+as $c_1 \downarrow 0$, and in particular does the $O(c_1^2)$ prefactor gap between
+Theorem~\ref{thm:large-H} and Theorem~\ref{thm:m1} reflect a genuine high-entropy
+penalty or an artifact of coordinate projection?
+\emph{Why it is open:} The RREF lower bound in Theorem~\ref{thm:large-H} projects
+onto $m-d$ free coordinates and discards entropy in the $d$ pivot coordinates;
+its objective is maximized at $p \approx e\,p^*(c_1)$, and whether a sharper
+quotient-entropy bound moves the optimum or raises the prefactor is unknown.
+\emph{Nearest known result:} Theorem~\ref{thm:large-H} proves
+$c_2^{(\infty)}(c_1) = \frac{c_1^3}{e^2\ln 2}4^{1/c_1}(1+o(1))$ for the
+RREF objective, sharing the
+same exponential base $4^{1/c_1}$ as the $m=1$ lower bound
+$\frac{2c_1}{e(1+c_1)}4^{1/c_1}$ in Theorem~\ref{thm:m1}.
+\emph{What would close it:} A tighter lower bound on $H(\Ber(p)^{\otimes m} \bmod G)$
+for $d$-dimensional subspaces $G \le \F_2^m$ (for instance via coding-theoretic
+coset-entropy inequalities or Mrs.\ Gerber's lemma) that closes the prefactor gap
+or proves a strictly smaller large-entropy constant.
+
+\item \textbf{Peer-reviewed exponential upper bound across the intermediate-entropy regime.}
+\emph{Question:} Can Conjecture~7.1 of~\cite{ASSV2026} be proved unconditionally
+for all $c_1 \in (0,1]$ with an explicit, independently verified exponential upper
+bound $c_2(c_1) \le C^{1/c_1}$?
+\emph{Why it is open:} Corollary~\ref{cor:ja} covers $H(X) \le h_2(p^*(c_1))$
+(exponentially small as $c_1 \downarrow 0$) and Theorem~\ref{thm:small-tail}
+controls laws concentrated on a single atom; bridging intermediate-entropy laws
+with no dominant atom requires decomposing $X$ into near-uniform cosets without
+exceeding doubling factor $1+c_1$.
+\emph{Nearest known result:} Gowers, Green, Manners, and Tao~\cite{GGMT2023} yield
+$(c_1,c_2) = (11,13)$ (Remark~\ref{rem:fn6}), Cohen and Zakharov~\cite{CZ2025}
+treat moderate-doubling sets, and Park~\cite{Park2026} proposes an exponential
+upper bound in an unrefereed preprint.
+\emph{What would close it:} A self-contained, peer-reviewed proof of~\eqref{eq:conj71}
+for all $c_1 \in (0,1]$ with an explicit constant $c_2(c_1) \le C^{1/c_1}$
+(ideally approaching base $4$) and machine-checked verification of any delicate
+analytic constants.
+\end{enumerate}
+
+\paragraph{Changes from Version 1.0.0.}
+Following post-release review, Version~1.0.1 corrects the numerical entries in
+Table~\ref{tab:m1} for $c_1=0.25$ and $c_1=1/11$ (using integer witness
+denominators throughout), replaces the coarse-grid value for
+$c_2^{(\infty)}(0.1)$ in Section~3 with the refined optimum $196.03$ near
+$p = 2.08\times 10^{-6}$, aligns the universal quantifiers in
+Theorem~\ref{thm:large-H} and the abstract with its proof, makes the
+parameterization $p = p^*(c_1)2^{\delta}$ and tail-regime bounds in the proof
+of Theorem~\ref{thm:large-H} explicit and uniform, corrects the direction of
+the optimum $p \approx e\,p^*(c_1)$ and equality asymptotic in Open
+Question~2, clarifies the Lean~4 theorem count in Section~6, and expands the
+attribution note on Park~\cite{Park2026}. All companion verification files are
+unchanged.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and
+edit the text. The author checked the results and is responsible for the
+content.
+
+\begin{thebibliography}{9}
+
+\bibitem{ASSV2026}
+E.~Abbe, C.~Sandon, V.~Shashkov, and M.~Viazovska,
+\emph{Polynomial Freiman--Ruzsa, Reed--Muller codes and Shannon capacity},
+arXiv:2411.13493v2, 25 February 2026.
+
+\bibitem{CZ2025}
+A.~Cohen and D.~Zakharov,
+\emph{Moderate-doubling sets in $\F_2^n$ intersect subspaces},
+arXiv:2512.19884v1, 22 December 2025.
+
+\bibitem{GGMT2023}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+arXiv:2311.05762, 2023 (cited as [40] in~\cite{ASSV2026}).
+
+\bibitem{JA2012}
+V.~Jog and V.~Anantharam,
+\emph{The entropy power inequality and Mrs.\ Gerber's lemma for Abelian groups of order $2^n$},
+arXiv:1207.6355, 26 July 2012.
+
+\bibitem{Park2026}
+J.~Park,
+\emph{Dimension-free exponential entropy quotients over $\F_2$},
+arXiv:2610.38525v1, 28 October 2026 (unrefereed preprint).
+
+\end{thebibliography}
+
+\end{document}

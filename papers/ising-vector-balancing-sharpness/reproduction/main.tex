@@ -1,0 +1,179 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=1.45cm,right=1.45cm,top=1.2cm,bottom=1.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Exact Spectral Gap Sharpness for the Vector-Balancing Ising Model: gap(P) = α0/n and rhoMLSI(P) ≤ 2α0/n},
+  pdfkeywords={Ising model, Glauber dynamics, spectral gap, modified log-Sobolev inequality, approximate tensorization, vector balancing, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\title{Exact Spectral Gap Sharpness for the Vector-Balancing Ising Model:\\[2pt]
+\large $\mathrm{gap}(P) = \alpha_0/n$ and $\rho_{\mathrm{MLSI}}(P) \le 2\alpha_0/n$}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{Version 1.0.0}
+
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\intextsep}{6pt}
+\setlength{\textfloatsep}{6pt}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25613775}{\nolinkurl{doi:10.5281/zenodo.25613775}}\end{center}
+
+
+\begin{abstract}
+For the vector-balancing Ising distribution introduced by Guo, Spielman, and Zhang (\texttt{arXiv:2610.18639v2}) with vectors $v_1,\dots,v_n$ satisfying $\|v_i\|^2 \le 1 - \alpha_0$ ($\alpha_0 \in (0,1)$), we prove that the Glauber dynamics spectral gap bound $\mathrm{gap}(P) \ge \alpha_0/n$ (their Theorem~2) and the approximate tensorization of variance constant $1/\alpha_0$ (their Lemma~10) are exact. Specifically, on any configuration of $\lfloor n/2 \rfloor$ mutually orthogonal pairs of parallel vectors of squared norm $1-\alpha_0$ (with an additional zero vector when $n$ is odd) and zero external field, the antisymmetric coordinate difference $f(\sigma) = \sigma_1 - \sigma_2$ attains exact equality in Lemma~10 and satisfies $Pf = (1 - \alpha_0/n)f$, yielding $\mathrm{gap}(P) = \alpha_0/n$ exactly for every $n \ge 2$ and every $\alpha_0 \in (0,1)$. By the standard comparison $\rho_{\mathrm{MLSI}}(P) \le 2\,\mathrm{gap}(P)$, these configurations satisfy $\rho_{\mathrm{MLSI}}(P) \le 2\alpha_0/n$, so the conjectured modified log-Sobolev order cannot be improved beyond a factor of~$2$. We also record two short remarks: the collapse of the standard log-Sobolev constant to at most $1/(\lfloor n^2/4\rfloor \log((2-\alpha_0)/\alpha_0))$ on all-parallel vectors, and the Holley--Stroock lower bound on orthogonal pairs (contrasted with the general $(\alpha_0/(2-\alpha_0))^k/n$ decay). All algebraic claims are accompanied by exact integer/rational verification scripts and a Lean~4 ring-identity file; no modified log-Sobolev constant is machine-checked.
+\end{abstract}
+
+\section{Setup and Prior Results}
+Let $v_1,\dots,v_n \in \mathbb{R}^d$ satisfy $\|v_i\|^2 \le 1 - \alpha_0$ for a parameter $\alpha_0 \in (0,1)$, and let $h \in \mathbb{R}^n$ be an external field. In distribution~(1) of Guo, Spielman, and Zhang~\cite{gsz2026}, the Ising measure on $\{-1,+1\}^n$ is
+\begin{equation}\label{eq:mu}
+\mu(\sigma) \;\propto\; \exp\!\bigl(\langle h,\sigma\rangle\bigr) \prod_{1 \le i < j \le n} \bigl(1 - \sigma_i \sigma_j \langle v_i, v_j\rangle\bigr).
+\end{equation}
+Let $P_i$ denote the heat-bath update on coordinate $i$ (resampling $\sigma_i$ conditioned on $\sigma_{-i}$), let $D_i := I - P_i$, and let $P := \frac{1}{n}\sum_{i=1}^n P_i$ be the Glauber dynamics transition operator. Write $\mathrm{Var}_\mu(f)$, $\mathcal{E}(f,g) := \langle f, (I - P)g\rangle_\mu$, and $\mathrm{Ent}_\mu(g) := \mathbb{E}_\mu[g\log g] - \mathbb{E}_\mu[g]\log\mathbb{E}_\mu[g]$ for the variance, Dirichlet form, and entropy. The spectral gap, modified log-Sobolev constant, and standard log-Sobolev constant are
+\[
+\mathrm{gap}(P) := \inf_{f} \frac{\mathcal{E}(f,f)}{\mathrm{Var}_\mu(f)}, \quad
+\rho_{\mathrm{MLSI}}(P) := \inf_{g > 0} \frac{\mathcal{E}(g,\log g)}{\mathrm{Ent}_\mu(g)}, \quad
+\rho_{\mathrm{LSI}}(P) := \inf_{g > 0} \frac{\mathcal{E}(\sqrt{g},\sqrt{g})}{\mathrm{Ent}_\mu(g)}
+\]
+
+In version~2 of~\cite{gsz2026} (v2 numbering: Thm.~1 p.~2, Thms.~2--3 p.~3, Cor.~4 p.~4, Thm.~5 \& Lem.~6 p.~6, Thm.~9 p.~10, Lems.~10--12 p.~12), the authors prove approximate tensorization of variance with constant $1/\alpha_0$ under every external field $h$ (Lemma~10):
+\begin{equation}\label{eq:lem10}
+\mathrm{Var}_\mu(f) \;\le\; \frac{1}{\alpha_0} \sum_{i=1}^n \mathbb{E}_\mu\!\bigl[\mathrm{Var}_i(f)\bigr]
+\;=\; \frac{1}{\alpha_0} \sum_{i=1}^n \langle f, D_i f\rangle_\mu
+\qquad \text{for all } f : \{-1,+1\}^n \to \mathbb{R},
+\end{equation}
+which immediately yields the spectral gap bound $\mathrm{gap}(P) \ge \alpha_0/n$ (Theorem~2). Immediately after Theorem~2 (PDF p.~3, printed p.~2), version~2 introduces the following conjecture (new in v2, absent in v1):
+\begin{quote}\small
+``We conjecture that our distribution satisfies a modified log-Sobolev inequality with constant $O(\alpha_0/n)$ [i.e., $\Omega(\alpha_0/n)$ --- our insertion], which would get us close to this running time bound: it would imply mixing in time $O((n/\alpha_0) \allowbreak \log(n\log(1/\alpha_0)/\epsilon))$.''
+\end{quote}
+The present note does \emph{not} prove or confirm this conjecture. Instead, we show that both the tensorization constant $1/\alpha_0$ in~\eqref{eq:lem10} and the gap bound $\alpha_0/n$ in Theorem~2 are attained with exact equality, placing a factor-of-$2$ ceiling on the best possible MLSI constant.
+
+\section{Exact Sharpness of Lemma~10 and Theorem~2}
+
+\begin{theorem}[Exact Gap and Factor-$2$ MLSI Barrier]\label{thm:sharp}
+Fix any integer $n \ge 2$ and any $\alpha_0 \in (0,1)$. Let $v_1,\dots,v_n$ consist of $\lfloor n/2 \rfloor$ mutually orthogonal pairs of parallel vectors each of squared norm $1 - \alpha_0$ (plus one zero vector if $n$ is odd), and set $h = 0$. For the test function $f(\sigma) := \sigma_1 - \sigma_2$:
+\begin{enumerate}
+\item $f$ achieves exact equality in Lemma~10~\eqref{eq:lem10}: $\mathrm{Var}_\mu(f) = \frac{1}{\alpha_0}\sum_{i=1}^n \langle f, D_i f\rangle_\mu$;
+\item $f$ is an exact eigenvector of the Glauber operator: $Pf = \bigl(1 - \frac{\alpha_0}{n}\bigr)f$;
+\item combining (2) with Theorem~2 of~\cite{gsz2026} gives $\mathrm{gap}(P) = \frac{\alpha_0}{n}$ exactly, and consequently
+\[
+\rho_{\mathrm{MLSI}}(P) \;\le\; 2\,\mathrm{gap}(P) \;=\; \frac{2\alpha_0}{n}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because the pairs (and optional zero vector) are mutually orthogonal and $h=0$, the measure~\eqref{eq:mu} factorizes into a product measure over the disjoint pairs and the isolated coordinate. For every $i \ge 3$, resampling $\sigma_i$ leaves $\sigma_1,\sigma_2$ unchanged, so $P_i f = f$ and $D_i f = 0$. It therefore suffices to analyze the single pair $(v_1,v_2)$ with $\langle v_1,v_2\rangle = 1 - \alpha_0$ on $\{-1,+1\}^2$.
+
+Writing $q := 1 - \alpha_0$, the unnormalized weights of $(\sigma_1,\sigma_2)$ are $1 - q = \alpha_0$ for $(+,+)$ and $(-,-)$, and $1 + q = 2 - \alpha_0$ for $(+,-)$ and $(-,+)$. The partition function is $Z = 2\alpha_0 + 2(2-\alpha_0) = 4$, giving
+\[
+\mu(+,+) = \mu(-,-) = \frac{\alpha_0}{4}, \qquad
+\mu(+,-) = \mu(-,+) = \frac{2-\alpha_0}{4}.
+\]
+On the four states, $f$ takes values $f(+,+) = f(-,-) = 0$, $f(+,-) = 2$, and $f(-,+) = -2$. Conditional on $\sigma_2 = +1$, the heat-bath distribution for $\sigma_1$ puts mass $\alpha_0/2$ on $+1$ and $(2-\alpha_0)/2$ on $-1$, so
+\[
+(P_1 f)(+,+) = \frac{2-\alpha_0}{2}(-2) = -(2-\alpha_0), \qquad
+(P_1 f)(-,+) = \frac{2-\alpha_0}{2}(-2) = -(2-\alpha_0).
+\]
+By symmetry, $(P_1 f)(+,-) = (P_1 f)(-,-) = 2-\alpha_0$, while $(P_2 f)(+,+) = 2-\alpha_0$, $(P_2 f)(-,-) = -(2-\alpha_0)$, $(P_2 f)(+,-) = 2-\alpha_0$, and $(P_2 f)(-,+) = -(2-\alpha_0)$. Summing the two coordinates yields $(P_1 + P_2)f = (2-\alpha_0)f$ identically on all four states, and hence
+\[
+Pf = \frac{1}{n}\bigl((P_1 + P_2)f + (n-2)f\bigr) = \frac{(2-\alpha_0) + (n-2)}{n}\,f = \left(1 - \frac{\alpha_0}{n}\right)f,
+\]
+proving (2). For (1), $\mathbb{E}_\mu[f] = 0$ and $\mathrm{Var}_\mu(f) = 2 \cdot \frac{2-\alpha_0}{4} \cdot 4 = 2(2-\alpha_0)$. Using $D_i = I - P_i$,
+\[
+\sum_{i=1}^n \langle f, D_i f\rangle_\mu
+= \langle f, (2I - P_1 - P_2)f\rangle_\mu
+= \alpha_0 \langle f, f\rangle_\mu
+= \alpha_0 \mathrm{Var}_\mu(f),
+\]
+which gives exact equality in~\eqref{eq:lem10}. For (3), the Rayleigh quotient of $f$ shows $\mathrm{gap}(P) \le \alpha_0/n$; Theorem~2 of~\cite{gsz2026} provides the matching lower bound $\mathrm{gap}(P) \ge \alpha_0/n$. Finally, substituting $g_\varepsilon := (1 + \varepsilon f)^2$ for small $\varepsilon \to 0$ into the MLSI quotient gives $\mathrm{Ent}_\mu(g_\varepsilon) = 2\varepsilon^2\mathrm{Var}_\mu(f) + O(\varepsilon^3)$ and $\mathcal{E}(g_\varepsilon, \log g_\varepsilon) = 4\varepsilon^2\mathcal{E}(f,f) + O(\varepsilon^3)$, whence $\rho_{\mathrm{MLSI}}(P) \le 2\,\mathrm{gap}(P) = 2\alpha_0/n$.
+\end{proof}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.66\textwidth]{fig1_sharpness.png}
+\caption{Left: comparison at $\alpha_0 = 1/4$ ($R = (2-\alpha_0)/\alpha_0 = 7$) of the exact spectral gap $\alpha_0/n$, the factor-$2$ MLSI barrier $2\alpha_0/n$ (Theorem~\ref{thm:sharp}), and the standard-LSI upper bound $1/(\lfloor n^2/4\rfloor \log R)$ on all-parallel vectors (Remark~\ref{rem:lsi}). Right: exact all-parallel conditional marginal $\mu(\sigma_i=+1 \mid \sigma_{-i}=+1) = 1/(1+R^{n-1})$ for $\alpha_0 \in \{1/2, 1/4, 1/10\}$.}
+\label{fig:sharp}
+\end{figure}
+
+\section{Remarks and Verification Scope}
+
+\begin{remark}[Standard-LSI collapse on all-parallel vectors]\label{rem:lsi}
+Take $n$ identical parallel vectors with $\|v_i\|^2 = 1-\alpha_0$ and $h=0$, and write $R := (2-\alpha_0)/\alpha_0$. For a state with $k$ plus spins, the relative weight is $R^{k(n-k)}$ (normalized to $1$ at $k=n$). Choosing $k = \lfloor n/2\rfloor$ gives $1/\mu(\mathbf{1}) = \sum_{k=0}^n \binom{n}{k} R^{k(n-k)} \ge R^{\lfloor n^2/4\rfloor}$, and the conditional marginal at the all-plus state is $\mu(\sigma_i=+1 \mid \sigma_{-i}=+1) = 1/(1+R^{n-1})$. Testing the one-point indicator $g = \mathbf{1}_{\sigma = \mathbf{1}}$ gives $\mathcal{E}(\sqrt{g},\sqrt{g}) \le \mu(\mathbf{1})$ and $\mathrm{Ent}_\mu(g) = \mu(\mathbf{1})\log(1/\mu(\mathbf{1})) \ge \mu(\mathbf{1})\lfloor n^2/4\rfloor \log R$, so
+\[
+\rho_{\mathrm{LSI}}(P) \;\le\; \frac{1}{\lfloor n^2/4\rfloor \log\!\bigl((2-\alpha_0)/\alpha_0\bigr)}.
+\]
+Hence the $\Omega(\alpha_0/n)$ target cannot come from standard LSI on the all-parallel family.
+\end{remark}
+
+\begin{remark}[Holley--Stroock comparison on orthogonal pairs]\label{rem:hs}
+On the trivial product case of mutually orthogonal pairs (no cross-pair couplings), each pair has weight ratio $R = (2-\alpha_0)/\alpha_0$, so Holley--Stroock comparison against the product measure gives $\rho_{\mathrm{MLSI}}(P) \ge \frac{\alpha_0}{(2-\alpha_0)n}$. On general interacting configurations with $k$ couplings, the naive comparison degrades to $(\alpha_0/(2-\alpha_0))^k/n$; the ratio between the parallel-family standard-LSI upper bound (Remark~\ref{rem:lsi}) and $\alpha_0/n$ scales as $\alpha_0 n \log R / 4$ (rather than $\Omega(n\log(1/\alpha_0))$).
+\end{remark}
+
+\begin{remark}[Known MLSI routes and non-claims]\label{rem:routes}
+Combining Lemma~10 of~\cite{gsz2026} with entropic independence and universality of spectral independence~\cite{ajkpv2021,ajkpv2023} yields block-contraction corollaries without resolving the single-site MLSI conjecture. The localization route from Poincar\'e inequalities under all external fields to MLSI is developed in Wang~\cite{wang2026}; spectral outlier behavior is studied in Mikulincer and Sohn~\cite{ms2025}. Note that the Lorentzian object considered in~\cite{gsz2026} is $J - V^\top V$, not the generating polynomial of~$\mu$; we make no claim regarding Lorentzianity.
+\end{remark}
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\caption{Exact verification artifacts included in \texttt{src/} and executed for this note.}
+\label{tab:verif}
+\begin{tabular}{@{}p{5.1cm}p{5.5cm}p{6.4cm}@{}}
+\toprule
+File & Scope / Result & Notes \\
+\midrule
+\texttt{check\_independent\_sgzpair.py} & \texttt{CHECKS=70 FAILED=0} (\texttt{-I -B}, \texttt{-O}) & Exact \texttt{Fraction} PSD of Lemma~10 ($n=2$--$4$), sharpness ($n=2$--$6$, $4$ values of $\alpha_0$), parallel family \\
+\texttt{verify\_sgz\_ising\_mlsi.py} & \texttt{60/60}, \texttt{FNV1A\_64=3aa17584f9344fbf} & Pure integer checks; identical in \texttt{-I -B} and \texttt{-O} \\
+\texttt{verify\_sgz\_ising\_mlsi\_c99.c} & \texttt{60/60}, \texttt{FNV1A\_64=3aa17584f9344fbf} & \texttt{gcc -std=c99 -O2 -Wall -Wextra -Werror} \\
+\texttt{SpielmanGuoZhangIsingMlsi.lean} & Standard axioms only (no \texttt{sorry}) & Ring/polynomial identities only (no MLSI constant) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scope Boundary and Open Questions}
+
+\noindent\textbf{Verification scope.} \texttt{check\_independent\_sgzpair.py} checks Lemma~10 PSD, indicator covariance, exact sharpness equality and eigenvector ($n=2$--$6$), and the parallel-family inequalities directly in exact rational arithmetic. Both \texttt{verify\_sgz\_ising\_mlsi.py} and its C99 port reproduce \texttt{60/60} (\texttt{FNV1A\_64} \texttt{3aa17584f9344fbf}); however, the Python release verifier's \texttt{--negative} flag flips individual result bits rather than testing semantic mutations (such as weakening $1/\alpha_0 \to 3$, flipping a sign, or using a wrong~$R$). \texttt{SpielmanGuoZhangIsingMlsi.lean} checks integer and polynomial ring identities only; no MLSI constant is machine-checked in Lean (and no Lean~4 CLI was run on the packaging host).
+
+\medskip
+\noindent\textbf{Open Questions.}
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{Single-site MLSI conjecture.} Whether $\rho_{\mathrm{MLSI}}(P) = \Omega(\alpha_0/n)$ holds uniformly over all vector configurations with $\|v_i\|^2 \le 1-\alpha_0$ and all external fields remains open; Theorem~\ref{thm:sharp} fixes the tight upper barrier at $2\alpha_0/n$.
+\item \textbf{Localization route.} Determining whether approximate tensorization of variance under all external fields (Lemma~10 of~\cite{gsz2026}) yields $\Omega(\alpha_0/n)$ MLSI via the localization framework of Wang~\cite{wang2026} or entropic independence~\cite{ajkpv2021,ajkpv2023} without losing a logarithmic or $\alpha_0$-dependent factor.
+\end{enumerate}
+
+\noindent\textbf{Acknowledgments.} This note builds on the vector-balancing Ising model and approximate tensorization results of Guo, Spielman, and Zhang~\cite{gsz2026} and the spectral/entropic independence literature cited below.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{5}\small\setlength{\itemsep}{2pt}
+\bibitem{gsz2026}
+H.~Guo, D.~A. Spielman, and X.~Zhang, ``Subgaussian Vector Balancing by an Ising Model,'' \href{https://arxiv.org/abs/2610.18639v2}{\nolinkurl{arXiv:2610.18639v2}}, 5~Nov.~2026.
+
+\bibitem{ajkpv2021}
+N.~Anari, V.~Jain, F.~Koehler, H.~T. Pham, and T.-D. Vuong, ``Entropic Independence I: Modified Log-Sobolev Inequalities for Fractionally Log-Concave Distributions and High-Temperature Ising Models,'' \href{https://arxiv.org/abs/2106.04105}{\nolinkurl{arXiv:2106.04105}}, 2021.
+
+\bibitem{ajkpv2023}
+N.~Anari, V.~Jain, F.~Koehler, H.~T. Pham, and T.-D. Vuong, ``Universality of Spectral Independence with Applications to Fast Mixing in Spin Glasses,'' \href{https://arxiv.org/abs/2307.10466}{\nolinkurl{arXiv:2307.10466}}, 2023.
+
+\bibitem{wang2026}
+S.~Wang, ``Optimal Mixing of Glauber Dynamics for the Sherrington--Kirkpatrick Model at $\beta < 1/2$,'' \href{https://arxiv.org/abs/2608.22159v2}{\nolinkurl{arXiv:2608.22159v2}}, 28~Aug.~2026.
+
+\bibitem{ms2025}
+D.~Mikulincer and Y.~Sohn, ``Fast mixing in Ising models with a negative spectral outlier via Gaussian approximation,'' \href{https://arxiv.org/abs/2512.22803v2}{\nolinkurl{arXiv:2512.22803v2}}, 7~Apr.~2026.
+\end{thebibliography}
+
+\end{document}

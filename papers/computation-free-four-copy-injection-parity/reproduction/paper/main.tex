@@ -1,0 +1,269 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\geometry{margin=22mm}
+
+\hypersetup{
+  pdftitle={A Computation-Free Four-Copy Injection for Parity-Separated Partitions (Conjecture 10.3, First Part)},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={integer partitions, parity-separated partitions, injective proof, parity bias, Convention (A), formal verification, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\Qod}{Q_{\mathrm{od}}^{\mathrm{eu},(\mathrm{A})}}
+\newcommand{\Qeu}{Q_{\mathrm{eu}}^{\mathrm{od},(\mathrm{A})}}
+\newcommand{\qod}{q_{\mathrm{od}}^{\mathrm{eu},(\mathrm{A})}}
+\newcommand{\qeu}{q_{\mathrm{eu}}^{\mathrm{od},(\mathrm{A})}}
+\newcommand{\wt}{\operatorname{wt}}
+
+\title{\textbf{A Computation-Free Four-Copy Injection for Parity-Separated Partitions (Conjecture 10.3, First Part)}}
+
+\author{
+Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+
+\date{December 26, 2026 \quad Version 1.0.0}
+
+\emergencystretch=1.5em
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25645726}{\nolinkurl{doi:10.5281/zenodo.25645726}}\end{center}
+
+
+\begin{abstract}
+In Section~10 of \texttt{arXiv:2611.38934v1}, Alanazi, Kalita, Mahanta, and Saikia conjectured that in Convention~(A) (no part $1$, and every partition in $\Qod(n)$ contains at least one odd part), $\qeu(n) > 5\,\qod(n)$ for every even $n \ge 2$ (Conjecture~10.3, first part). By their Remark~10.4 (using the staircase-transfer injection in the proof of Theorem~1.7), this reduces to $p(m) > 4\,\qod(2m)$ for all $m \ge 1$. That inequality is already known from several earlier public proofs---each of which finishes a finite range by computation ($m \le 21$ to $m \le 2504$). Here we give a single explicit four-copy injection $\Psi : \Qod(2m) \times \{1,2,3,4\} \hookrightarrow P(m) \setminus \{(m)\}$ valid uniformly for every $m \ge 1$ with no finite-range computation. To our knowledge, this is the first proof of the even case that requires no computed base range. We prove by hand that every image list is weakly decreasing (Lemma~\ref{lem:sorted}), so that list injectivity transfers directly to partitions. A companion Lean~4.35.0 file verifies weight preservation, length at least~$2$, the explicit left inverse, and injectivity on the list representation of valid triples (together with kernel dynamic-programming checks for $m \le 14$); it does not formalize the bijection with partitions, the sortedness lemma, the counting step, or Remark~10.4. Standalone Python~3 and ISO~C99 scripts verify exact dynamic-programming counts to $m = 60$ ($n = 120$) and exhaustive injectivity for $m \le 22$.
+\end{abstract}
+
+\section{Introduction and Prior Proofs}
+
+In \emph{Inequalities and Parity Biases involving Partitions with Parts Separated by Parity}~\cite{AKMS26} (\texttt{arXiv:2611.38934v1}, 28~Nov.~2026), Alanazi, Kalita, Mahanta, and Saikia study non-unitary partitions with parts separated by parity in \textbf{Convention~(A)}, stated explicitly by Bringmann and Jennings-Shaffer~\cite{BJS19}. In this convention the part~$1$ is forbidden:
+\begin{itemize}
+  \item $\Qod(n)$ is the set of partitions of $n$ into distinct odd parts ($\ge 3$) and unrestricted even parts, where every even part strictly exceeds every odd part and there is at least one odd part; write $\qod(n) = |\Qod(n)|$.
+  \item $\Qeu(n)$ is the set of partitions of $n$ into unrestricted even parts ($\ge 2$) and distinct odd parts, where every odd part strictly exceeds every even part (with pure even partitions allowed); write $\qeu(n) = |\Qeu(n)|$.
+\end{itemize}
+Conjecture~10.3 (first part, p.~19 of~\cite{AKMS26}) asks whether
+\begin{equation}\label{eq:conj103}
+  \qeu(n) > 5\,\qod(n) \qquad \text{for all even } n \ge 2.
+\end{equation}
+In Remark~10.4 (p.~19), Alanazi, Kalita, Mahanta, and Saikia note from the staircase-transfer injection in the proof of Theorem~1.7 (pp.~4, 9--10) that no pure even partition lies in the image of $\Qod(2m)$, whereas all $p(m)$ pure even partitions of $2m$ belong to $\Qeu(2m)$, giving
+\begin{equation}\label{eq:rem104}
+  \qeu(2m) \ge \qod(2m) + p(m) \qquad \text{for all } m \ge 1.
+\end{equation}
+Hence~\eqref{eq:conj103} follows immediately from
+\begin{equation}\label{eq:reduced}
+  p(m) > 4\,\qod(2m) \qquad \text{for all } m \ge 1.
+\end{equation}
+
+\paragraph{Earlier proofs (the statement is already known).}
+Inequality~\eqref{eq:conj103}---and its reduction~\eqref{eq:reduced}---was already proved publicly by at least five earlier works before this note:
+\begin{enumerate}
+  \item X.~Wang, \texttt{vexpaer/justsomepaper} (GitHub, 1 December 2026), with a core-Lean proof and finite check for $m \le 113$.
+  \item \texttt{truth-mines/parity-separated-partitions} (GitHub, 1 December 2026; accompanied by a Zenodo record of the same date), a Mathlib Lean formalization of all four statements in Conjectures~10.1 and~10.3 with a finite check for $m \le 298$.
+  \item \texttt{nadeaujonny/partitions-parity-bias} (GitHub, 5 December 2026), finishing a finite range $m \le 2504$ by computation.
+  \item S.~Kojima, \texttt{koziyosi/parity-separated-partitions-lean4} (GitHub, 7 December 2026), a core-Lean proof using a four-copy embedding $\Qod(2m) \times \{0,1,2,3\} \hookrightarrow P(m) \setminus \{(m)\}$ for $m \ge 22$ and a kernel check for $m \le 21$. This is the closest precursor to our construction.
+  \item R.~Gadagkar, \texttt{aiXiv:2612.03498} (10 December 2026), using a three-stage injection plus a finite computation for $m \le 65$ (its Lean file takes the two injection bounds as hypotheses).
+\end{enumerate}
+
+\paragraph{What this note adds.}
+We do not claim priority for Conjecture~10.3 (first part). Instead, our contribution is twofold:
+\begin{enumerate}
+  \item A single explicit four-copy injection $\Psi : \Qod(2m) \times \{1,2,3,4\} \hookrightarrow P(m) \setminus \{(m)\}$ defined uniformly for every $m \ge 1$, establishing~\eqref{eq:reduced} and hence~\eqref{eq:conj103} (given Remark~10.4) with \emph{no} finite-range computation. To our knowledge, this is the first proof of the even case without a computed base range.
+  \item A hand proof of the sortedness lemma (Lemma~\ref{lem:sorted}) showing that every image list is weakly decreasing, paired with a core-Lean~4.35.0 proof of weight preservation, length at least~$2$, the explicit left inverse, and injectivity on the list representation of valid triples (see Section~\ref{sec:verify} for the exact Lean scope and axioms).
+\end{enumerate}
+
+\begin{theorem}[Uniform four-copy injection]\label{thm:main}
+For every integer $m \ge 1$,
+\[
+  p(m) > 4\,\qod(2m).
+\]
+Equivalently, there is an explicit weight-preserving injection
+\[
+  \Psi : \Qod(2m) \times \{1,2,3,4\} \hookrightarrow P(m) \setminus \{(m)\},
+\]
+valid uniformly for all $m \ge 1$ with an explicit closed-form left inverse and no finite-range case split, where $P(m)$ is the set of unrestricted partitions of $m$ and $(m)$ is the length-$1$ partition. The margin $p(m) - 4\,\qod(2m) = 1$ is attained at \emph{both} $m = 1$ ($q = 0$, $p(1) = 1$) and $m = 4$ ($q = 1$, sole member $(5,3)$, $p(4) = 5$); for all other $1 \le m \le 1500$ the margin is at least~$2$.
+\end{theorem}
+
+\begin{corollary}[Conjecture 10.3, first part]\label{cor:main}
+Combining Theorem~\ref{thm:main} with Remark~10.4~\cite{AKMS26} (from the proof of Theorem~1.7), for every even integer $n = 2m \ge 2$,
+\[
+  \qeu(2m) \ge \qod(2m) + p(m) > 5\,\qod(2m).
+\]
+The margin $1$ is attained at $n = 2$ ($\qod(2) = 0$, $\qeu(2) = 1$) and at $n = 8$ ($\qod(8) = 1$, $\qeu(8) = 6$).
+\end{corollary}
+
+\section{Triple Parametrization and Tail Encoder}
+
+Let $\lambda \in \Qod(2m)$. Because the total weight $2m$ is even, the number of distinct odd parts in $\lambda$ is even, say $2r$ with $r \ge 1$. Write the odd parts in strictly decreasing order as
+\[
+  2k + 1 > 2a_2 + 1 > 2a_3 + 1 > \dots > 2a_{2r} + 1 \ge 3,
+\]
+so $k > a_2 > \dots > a_{2r} \ge 1$ (hence $k \ge 2r \ge 2$, and $k \ge 4$ when $r \ge 2$). Every even part strictly exceeds $2k + 1$, so it is of the form $2e_j$ with $e_1 \ge \dots \ge e_\ell \ge k + 1$ ($\ell \ge 0$). Dividing the weight equation by $2$ yields a bijection between $\Qod(2m)$ and \emph{valid triples} $(e, k, S)$ satisfying:
+\begin{enumerate}
+  \item $k \ge 2$;
+  \item $e = (e_1 \ge \dots \ge e_\ell)$ is a weakly decreasing list (possibly empty) with every $e_j \ge k + 1$;
+  \item $S = (a_2 > a_3 > \dots > a_{2r} \ge 1)$ is a strictly decreasing list of odd length $2r - 1 \ge 1$ with $a_2 \le k - 1$;
+  \item $\wt(e, k, S) := \sum_{j=1}^{\ell} e_j + k + \sum_{i=2}^{2r} a_i + r = m$.
+\end{enumerate}
+
+For any strictly decreasing odd-length list $R = (x_1 > x_2 > \dots > x_{2t-1} \ge 1)$, define the \emph{tail encoder} $\tau$ by adding $1$ to each odd-indexed entry and leaving each even-indexed entry unchanged:
+\[
+  \tau((x_1)) = (x_1 + 1), \qquad \tau((x_1, x_2, R')) = (x_1 + 1, x_2) \mathbin{\Vert} \tau(R').
+\]
+Then $\tau(R)$ is weakly decreasing (since $x_1 > x_2 \implies x_1 + 1 > x_2$, and $x_2 > x_3 \implies x_2 \ge x_3 + 1$), has length $2t - 1$, satisfies $\sum \tau(R) = \sum x_i + t$, takes all entries in $[2, x_1 + 1]$, is trivially inverted by subtracting $1$ at every odd index, and \emph{never} ends in $(u, 2, 2)$ with $u \le 3$ (for $t \ge 2$, the last three entries are $(x_{2t-3}+1, x_{2t-2}, x_{2t-1}+1)$ with $x_{2t-3} \ge 3$, so $x_{2t-3}+1 \ge 4$).
+
+\section{The Four-Copy Injection \texorpdfstring{$\Psi$}{Psi} and Sortedness}
+
+Write $c_1(\mu)$ for the multiplicity of the part $1$ in a partition $\mu$, and $\mu_{>1}$ for its parts $\ge 2$. When $c_1(\mu) = k \ge 2$, $\mu_{>1}$ splits uniquely into $e = \{x \in \mu_{>1} : x > k\}$ and $\mathrm{mid} = \{x \in \mu_{>1} : 2 \le x \le k\}$.
+
+\subsection{Regime \texorpdfstring{$r = 1$: $S = (a)$ with $1 \le a \le k - 1$}{r = 1: S = (a)}}
+Here $m = \sum e + k + a + 1$.
+\begin{itemize}
+  \item \textbf{Copy $c = 1$:} $e \mathbin{\Vert} (a+1) \mathbin{\Vert} (1^k)$. Signature: $c_1 = k \ge 2$, $|\mathrm{mid}| = 1$.
+  \item \textbf{Copy $c = 2$:} $e \mathbin{\Vert} (k, a+1)$. Signature: $c_1 = 0$, smallest two parts $(s_1, s_2) = (a+1, k)$ with $s_1 \le s_2$, and $s_3 \ge k+1 > s_2$ if $|\mu| \ge 3$.
+  \item \textbf{Copy $c = 3$:} $e \mathbin{\Vert} (k+1) \mathbin{\Vert} (1^a)$. Signature: $c_1 = a \ge 1$; if $a \ge 2$ then $\mathrm{mid} = \emptyset$, and if $a = 1$ then every part of $\mu_{>1}$ is $\ge k+1 \ge 3$ (no part~$2$).
+  \item \textbf{Copy $c = 4$:}
+    \begin{itemize}
+      \item If $a \ge 2$: $e \mathbin{\Vert} (a, 2) \mathbin{\Vert} (1^{k-1})$ ($c_1 = k-1 \ge 2$, $|\mathrm{mid}| = 2$, ends in~$2$).
+      \item If $a = 1, k \ge 3$: $e \mathbin{\Vert} (k-1, 2, 1)$ ($c_1 = 1$, part~$2$ appears once or twice since $e_j \ge k+1 \ge 4$).
+      \item If $a = 1, k = 2$ (every $e_j \ge 3$): $(1,1,1,1)$ if $e = \emptyset$; $e' \mathbin{\Vert} (2,2,2,1)$ if $e = e' \mathbin{\Vert} (3)$; and $e' \mathbin{\Vert} (u-2, 2, 2, 2)$ if $e = e' \mathbin{\Vert} (u)$ with $u \ge 4$ ($c_1 = 0$, smallest three parts $(2,2,2)$).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Regime \texorpdfstring{$r \ge 2$: $S = (a_2, a_3, R)$ with $k-1 \ge a_2 > a_3 \ge 2$}{r >= 2: S = (a2, a3, R)}}
+Here $R = (a_4 > \dots > a_{2r} \ge 1)$ is strictly decreasing of odd length $2r - 3 \ge 1$. Except for the single escape $(k = 7, S = (4,3,2), c = 4) \mapsto e \mathbin{\Vert} (7,7,4)$ (which has $c_1 = 0$ and smallest three parts $(4,7,7)$, disjoint from all other $c_1 = 0$ images), every image has the form $e \mathbin{\Vert} \mathrm{mid} \mathbin{\Vert} (1^k)$ with $\mathrm{mid} \subseteq [2,k]$ and $\sum \mathrm{mid} = \sum_{i=2}^{2r} a_i + r$:
+\begin{itemize}
+  \item \textbf{Copy $c = 1$:} $\mathrm{mid}_1 = (a_2+1, a_3) \mathbin{\Vert} \tau(R)$ (odd length $2r-1 \ge 3$, $b_0 - b_1 \ge 2$, never ends in $(u,2,2)$ with $u \le 3$, never $[5,4,4]$ or $[5,4,2]$).
+  \item \textbf{Copy $c = 2$:} $\mathrm{mid}_2 = (a_2-1, a_3) \mathbin{\Vert} \tau(R) \mathbin{\Vert} (2)$ (even length $2r \ge 4$, ends in~$2$; for $|\mathrm{mid}| \ge 6$ has $b_2 - b_3 \ge 2$ and never ends in $(u,2,2,2)$ with $u \le 3$; never $[5,2,2,2]$ when $k=6$).
+  \item \textbf{Copy $c = 3$:}
+    \begin{itemize}
+      \item If $a_2 - a_3 \le 2$: $(a_2, a_3+1) \mathbin{\Vert} \tau(R)$ (odd length $2r-1$, $b_0 - b_1 \le 1$).
+      \item Else if $a_{2r} \le 2$: $(a_2-3, a_3) \mathbin{\Vert} \tau(R) \mathbin{\Vert} (2,2)$ (odd length $2r+1 \ge 5$, ends in $(u,2,2)$ with $u = a_{2r}+1 \le 3$).
+      \item Else ($a_2 - a_3 \ge 3, a_{2r} \ge 3$): $(a_2-2, a_3) \mathbin{\Vert} \tau(R) \mathbin{\Vert} (3)$ (even length $2r \ge 4$, ends in~$3$; if length~$4$, $b_0 > b_1$ and $b_2 \ge 4$).
+    \end{itemize}
+  \item \textbf{Copy $c = 4$, subcase $r \ge 3$ ($R = (a_4, a_5, R')$, even length $\ge 6$):}
+    \begin{itemize}
+      \item If $a_4 - a_5 \le 2$: $(a_2-1, a_3, a_4, a_5+1) \mathbin{\Vert} \tau(R') \mathbin{\Vert} (2)$ (ends in~$2$, $b_2 - b_3 \le 1$).
+      \item Else if $a_{2r} \le 2$: $(a_2-1, a_3, a_4-3, a_5) \mathbin{\Vert} \tau(R') \mathbin{\Vert} (2,2,2)$ (even length $\ge 8$, ends in $(u,2,2,2)$ with $u = a_{2r}+1 \le 3$).
+      \item Else ($a_4 - a_5 \ge 3, a_{2r} \ge 3$): $(a_2-1, a_3, a_4-1, a_5) \mathbin{\Vert} \tau(R') \mathbin{\Vert} (4)$ (ends in~$4$).
+    \end{itemize}
+  \item \textbf{Copy $c = 4$, subcase $r = 2$ ($R = (a_4)$):}
+    \begin{itemize}
+      \item $a_4 = 1$: $[a_2+1, a_3+2]$ (length~$2$, last part $\ge 4$).
+      \item $a_4 = 2$: if $a_2 - a_3 \ge 2$ then $[a_2-2, a_3, 3, 3]$; else if $a_3 = 3$ ($a_2 = 4$) then $[5,4,2]$ ($k=5$), $[5,2,2,2]$ ($k=6$), the escape $e \mathbin{\Vert} (7,7,4)$ ($k=7$), or $[8,3]$ ($k \ge 8$); else if $a_3 = 4$ ($a_2 = 5$) then $[5,4,4]$; else ($a_3 \ge 5$) $[a_3-2, a_3-2, 3, 2, 2, 2]$.
+      \item $a_4 \ge 3$: if $a_2 - a_3 \ge 3$ then $[a_2-3, a_3, a_4+1, 4]$; else if $a_2 - a_3 = 2$ then $[a_3, a_3-1, a_4, 5]$ ($a_4 \ge 5$), $[a_3, a_3-1, 3, 2, 2, 2]$ ($a_4 = 4$), or $[a_3, a_3-1, 2, 2, 2, 2]$ ($a_4 = 3$); else ($a_2 - a_3 = 1$) then $[a_3, a_3, a_4, 3]$ ($a_4 \ge 4$) or $[a_3-1, a_3-1, 2, 2, 2, 2]$ ($a_4 = 3$).
+    \end{itemize}
+\end{itemize}
+
+\begin{lemma}[Sortedness of images]\label{lem:sorted}
+For every valid triple $(e, k, S)$ with $e$ weakly decreasing and every $c \in \{1,2,3,4\}$, the output list $\Psi(e, k, S, c)$ is weakly decreasing and has all entries positive.
+\end{lemma}
+
+\begin{proof}
+Since $e$ is weakly decreasing with every entry $\ge k+1$, it suffices to check that every appended suffix has first entry $\le k+1$, is itself weakly decreasing, and ends in a positive integer.
+
+In regime $r = 1$ ($1 \le a \le k-1$): Copy~$1$ has $k+1 > a+1 \ge 2 > 1$; Copy~$2$ has $k+1 > k \ge a+1 \ge 2$; Copy~$3$ has $k+1 \ge k+1 > 1$; Copy~$4$ with $a \ge 2$ has $k+1 > a \ge 2 > 1$; Copy~$4$ with $a = 1, k \ge 3$ has $k+1 > k-1 \ge 2 > 1$; Copy~$4$ with $a = 1, k = 2$ gives $(1,1,1,1)$ ($e=\emptyset$), $e' \mathbin{\Vert} (2,2,2,1)$ ($e'$ has entries $\ge 3 > 2$), or $e' \mathbin{\Vert} (u-2,2,2,2)$ ($e'$ has entries $\ge u > u-2 \ge 2$).
+
+In regime $r \ge 2$ ($k-1 \ge a_2 > a_3 > a_4 > \dots > a_{2r} \ge 1$): the escape $e \mathbin{\Vert} (7,7,4)$ has $k = 7$, so $e_j \ge 8 > 7 > 4$. For every other branch, the tail $\tau(R)$ is weakly decreasing with all entries in $[2, a_4+1]$, and $a_3 \ge a_4 + 1$.
+\begin{itemize}
+  \item Copy~$1$: $a_2+1 \le k$, $a_2+1 > a_3 \ge a_4+1$.
+  \item Copy~$2$: $a_2-1 \ge a_3 \ge a_4+1$, last entry of $\tau(R)$ is $\ge 2$.
+  \item Copy~$3$: $(a_2, a_3+1)$ satisfies $a_2 \ge a_3+1 > a_4+1$; $(a_2-3, a_3)$ (when $a_2-a_3 \ge 3$) satisfies $a_2-3 \ge a_3 \ge a_4+1$ and $\tau(R)$ ends in $\ge 2$; $(a_2-2, a_3)$ (when $a_2-a_3 \ge 3, a_{2r} \ge 3$) satisfies $a_2-2 > a_3 \ge a_4+1$ and $\tau(R)$ ends in $a_{2r}+1 \ge 4 > 3$.
+  \item Copy~$4$, $r \ge 3$: $a_2-1 \ge a_3 > a_4$; $a_4 \ge a_5+1$ (first branch); $a_4-3 \ge a_5$ when $a_4-a_5 \ge 3$ (second branch); $a_4-1 > a_5$ and $\tau(R')$ ends in $a_{2r}+1 \ge 4$ (third branch).
+  \item Copy~$4$, $r = 2$: every listed literal is directly checked from the branch inequalities: $a_2+1 > a_3+2 \ge 4$ ($a_4 = 1$); $a_2-2 \ge a_3 \ge 3$ and $[5,4,2], [5,2,2,2], [8,3], [5,4,4], [a_3-2, a_3-2, 3, 2, 2, 2]$ ($a_4 = 2$, noting $a_3-2 \ge 3$ when $a_3 \ge 5$); and for $a_4 \ge 3$: $a_2-3 \ge a_3 > a_4+1 \ge 4$ ($a_2-a_3 \ge 3$), $a_3 > a_3-1 \ge a_4 \ge 5$ or $3$ or $2$ ($a_2-a_3 = 2$, since $a_3 > a_4$), and $a_3 = a_3 > a_4 > 3$ or $a_3-1 = a_3-1 \ge 2$ ($a_2-a_3 = 1$, since $a_3 > a_4 \ge 3$).
+\end{itemize}
+All head entries are $\le k$ (except $a_2+1 = k$ when $a_2 = k-1$, still $\le k+1$), and all entries are $\ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Every branch preserves the weight $\sum \Psi(e,k,S,c) = m$ and produces a list of length at least~$2$ (hence never $(m)$). The branches are mutually disjoint by their structural signatures ($c_1$, $|\mathrm{mid}|$ and its parity, last part in $\{2,3,4,5\}$, the predicates \emph{ends in $(u,2,2)$ with $u \le 3$} and \emph{ends in $(u,2,2,2)$ with $u \le 3$}, the differences $b_0 - b_1$ and $b_2 - b_3$, and the finite boundary literals). Thus the explicit left inverse recovers $(e,k,S,c)$ from any image list, giving injectivity on valid triples. By Lemma~\ref{lem:sorted}, every image list is weakly decreasing, so distinct lists yield distinct partitions in $P(m) \setminus \{(m)\}$. Therefore $4\,\qod(2m) \le p(m) - 1 < p(m)$ for every $m \ge 1$. Direct inspection gives $p(1) - 4\,\qod(2) = 1 - 0 = 1$ and $p(4) - 4\,\qod(8) = 5 - 4 = 1$.
+\end{proof}
+
+\section{Exact Values}
+
+Table~\ref{tab:values} lists corrected exact values verified by integer dynamic programming in both Python~3 and ISO~C99 up to $m = 60$ ($n = 120$), and by exhaustive enumeration of all $664$ elements of $\bigcup_{m=1}^{22} \Qod(2m)$ ($2656$ distinct encodings in $P(m) \setminus \{(m)\}$ and $664$ distinct staircase transfers).
+
+\begin{table}[ht]
+\centering
+\caption{Exact values and margins for selected $m \le 60$ ($n = 2m \le 120$).}
+\label{tab:values}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$m$ & $n = 2m$ & $\qod(2m)$ & $p(m)$ & $p(m) - 4\,\qod(2m)$ & $\qeu(2m)$ & $\qeu(2m) - 5\,\qod(2m)$ \\
+\midrule
+1  & 2   & 0     & 1      & 1      & 1       & 1 \\
+2  & 4   & 0     & 2      & 2      & 2       & 2 \\
+3  & 6   & 0     & 3      & 3      & 3       & 3 \\
+4  & 8   & 1     & 5      & 1      & 6       & 1 \\
+5  & 10  & 1     & 7      & 3      & 9       & 4 \\
+6  & 12  & 2     & 11     & 3      & 15      & 5 \\
+7  & 14  & 3     & 15     & 3      & 21      & 6 \\
+8  & 16  & 4     & 22     & 6      & 32      & 12 \\
+10 & 20  & 8     & 42     & 10     & 63      & 23 \\
+14 & 28  & 22    & 135    & 47     & 215     & 105 \\
+22 & 44  & 140   & 1002   & 442    & 1739    & 1039 \\
+30 & 60  & 642   & 5604   & 3036   & 10301   & 7091 \\
+60 & 120 & 61488 & 966467 & 720515 & 2016487 & 1709047 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification and Scope}\label{sec:verify}
+
+\begin{itemize}
+  \item \textbf{Python~3 and ISO~C99} (\texttt{code/\allowbreak verify\_\allowbreak parity\_\allowbreak partitions.py}, \texttt{code/\allowbreak verify\_\allowbreak parity\_\allowbreak partitions\_\allowbreak c99.c}): Pure-integer exact DP for $m \le 60$ ($n \le 120$) and exhaustive enumeration of $\Psi$, its left inverse, and the staircase transfer for $m \le 22$ ($664$ domain partitions, $2656$ distinct images). Both scripts run with byte-identical output (\texttt{VERIFICATION=PASS}, \texttt{FNV1A\_64=c146a0c7932d1231}), and all four negative controls (\texttt{--negative 1|2|3|4}) exit with code~$1$.
+  \item \textbf{Lean~4.35.0 (core only)} (\texttt{lean/\allowbreak parity\_\allowbreak four\_\allowbreak copy.lean}): Compiles cleanly without \texttt{sorry} or \texttt{native\_decide} (axioms reported by \texttt{\#print axioms}: \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} for five theorems). Lean~4 was not installed in the build environment used for this manuscript; the file is bundled verbatim from the source archive. \emph{Scope:} it proves weight preservation, length at least~$2$, the left inverse, and injectivity for valid triples \emph{as lists of natural numbers}, plus kernel DP checks for $m \le 14$. It does \emph{not} formalize the bijection with $\Qod(2m)$, Lemma~\ref{lem:sorted} (sortedness of images), the general counting inequality, or Remark~10.4.
+  \item \textbf{Not claimed here:} A first proof of Conjecture~10.3 (first part); the remaining statements of Conjectures~10.1 and~10.3; the odd-index bound $\qeu(2m+1) > 5\,\qod(2m+1)$ for odd $n \ge 61$ (Remark~10.6); or the staircase-transfer reduction (Theorem~1.7 and Remark~10.4), which is due to~\cite{AKMS26}.
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{itemize}
+  \item \textbf{Settled.} Conjecture~10.3 (first part), $\qeu(n) > 5\,\qod(n)$ for all even $n \ge 2$ in Convention~(A), was settled by the earlier proofs cited in Section~1; $\Psi$ supplies a further proof with no finite-range computation.
+  \item \textbf{Open.} A complete, end-to-end formalization of $\Psi$ as a theorem about partition counts, a computation-free proof for the odd-index threshold $n \ge 61$ (Remark~10.6), and the sharp growth of the best constant $C(m)$ such that $p(m) > C\,\qod(2m)$ for small $m$ (extending Proposition~10.5). Note that in Convention~(BW), $q_{\mathrm{ed}}^{\mathrm{ou},(\mathrm{BW})}(2m) \le p(m)$ (related to Conjecture~10.1, first part, and Remark~10.2) is already proved in the Kojima and \texttt{truth-mines} repositories cited above.
+  \item \textbf{Decisive step.} Formalize the sortedness lemma (\texttt{sorted\_encode}) so that list injectivity transfers directly to sorted partitions inside Lean.
+  \item \textbf{Start here.} Prove \texttt{sorted\_\allowbreak encode} in \texttt{lean/\allowbreak parity\_\allowbreak four\_\allowbreak copy.lean} alongside \texttt{encode\_\allowbreak weight\_\allowbreak preserved}, then connect the triple parametrization to \texttt{truth-mines}' \texttt{q\_od\_eu .andrews} definition so Lean states $4\,\qod(2m) < p(m)$ directly on partition counts.
+\end{itemize}
+
+\paragraph{Acknowledgments.}
+This work builds directly on Alanazi, Kalita, Mahanta, and Saikia~\cite{AKMS26} and the earlier public proofs of Conjecture~10.3 (first part) listed in Section~1.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{AKMS26}
+A.~M.~Alanazi, G.~Kalita, P.~J.~Mahanta, and M.~P.~Saikia.
+\emph{Inequalities and Parity Biases involving Partitions with Parts Separated by Parity}.
+\texttt{arXiv:2611.38934v1}, 28 November 2026.
+
+\bibitem{BJS19}
+K.~Bringmann and C.~Jennings-Shaffer.
+\emph{A note on Andrews' partitions with parts separated by parity}.
+Annals of Combinatorics, 2019 (\texttt{arXiv:1803.02573}).
+
+\bibitem{Gad26}
+R.~Gadagkar.
+\emph{Parity-separated partition inequalities}.
+\texttt{aiXiv:2612.03498}, 10 December 2026.
+\end{thebibliography}
+
+\end{document}

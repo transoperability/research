@@ -1,0 +1,178 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Exact Rational Certificates for Lennard-Jones Clusters: Formalizing N = 6, 7 Bounds and Comparing N = 13 Icosahedral vs. Cuboctahedral Shells},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Lennard-Jones clusters, exact rational certificates, spectral Gram relaxation, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Tr}{\operatorname{Tr}}
+
+\title{\textbf{Exact Rational Certificates for Lennard-Jones Clusters:\\
+Formalizing $N = 6, 7$ Bounds and Comparing $N = 13$ Icosahedral vs.\ Cuboctahedral Shells}}
+
+\author{Henry Chan Jung\\{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+
+\date{December 15, 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25621080}{\nolinkurl{doi:10.5281/zenodo.25621080}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+We present machine-checkable, floating-point-free rational and quadratic-field certificates for small and medium Lennard-Jones (LJ) clusters, building on and clearly separated from Xinze Li's global optimality and uniqueness proof for $N = 6, 7$ via spectral Gram relaxations (\texttt{arXiv:2611.37098v1}). First, we give explicit exact sum-of-squares (SOS) and algebraic identities for the centered Gram trace identity across all $N$, convex tangent lower supports and Bernstein secant upper supports in $t = s^{-3}$, the $N = 2, 3, 4$ simplex equilibria, and the $N = 6$ regular octahedron ($E_6^{\mathrm{oct}} \ge -3267/257$, attained at $t^* = 264/257$). Second, within the physical domain $w > 0$, we certify derivative sign-change stationary-point brackets and exact endpoint evaluations for the $N = 5$ ($D_{3h}$) trigonal bipyramid in $\Q$ and the $N = 7$ ($D_{5h}$) pentagonal bipyramid in $\Q(\sqrt{5})$ without floating-point rounding, bounding both $N = 7$ endpoint energies inside $(-16505384168013/10^{12},\allowbreak -16505384167958/10^{12})$. Third, we prove an exact rational comparison for $N = 13$ under uniform radial scaling between the $I_h$ Mackay icosahedron and the $O_h$ FCC cuboctahedron: conjugate cancellation in $\Q(\sqrt{5})$ reduces the icosahedral energy to a purely rational quadratic with exact minimum $-287282/6481 \approx -44.32680142$, lying strictly below the cuboctahedral minimum $-736997334/18026329 \approx -40.88449368$ by the exact rational gap $402160126124/116828638249$. We explicitly emphasize that this $N = 13$ result certifies the two-shell comparison under uniform scaling and does \emph{not} prove global optimality over all configurations in $\Omega_{13}$. All rational and $\Q(\sqrt{5})$ identities are independently verified by a pure-integer Python 3.9+ suite ($82/82$ valid checks, $5/5$ falsification checks) and an ISO C99 + UBSan verifier ($78/78$ checks), with an accompanying Lean 4 formalization of the denominator-cleared polynomial and single-coordinate integer-list identities provided.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, Lennard-Jones clusters, exact rational certificates, spectral Gram relaxation.\par}
+
+\section{Introduction and Scope Attribution}
+The normalized $N$-particle Lennard-Jones potential on $\Omega_N = \{(x_1,\dots,x_N) \in (\R^3)^N : x_i \ne x_j\ \text{for } i \ne j\}$ is
+\begin{equation}\label{eq:lj-def}
+  E_N(X) = \sum_{1 \le i < j \le N} \bigl(r_{ij}^{-12} - 2 r_{ij}^{-6}\bigr), \qquad r_{ij} = \|x_i - x_j\|_2.
+\end{equation}
+For $N = 2, 3, 4$, every pair can simultaneously realize the pair minimum $r_{ij} = 1$, yielding global minima $-1, -3, -6$ (since $K_2, K_3, K_4$ embed isometrically in $\R^3$). Starting at $N = 5$, the regular $4$-simplex cannot embed in $\R^3$ because its centered Gram matrix $\frac{1}{2}(I_5 - \frac{1}{5}J_5)$ has rank $4 > 3$.
+
+In \cite{Li2026}, Xinze Li (Department of Chemistry, Fudan University) proved exact global optimality and uniqueness for $N = 6$ ($O_h$ regular octahedron, $E_6^{\min} = -3267/257 > -129/10$) and $N = 7$ ($D_{5h}$ regular pentagonal bipyramid, $E_7^{\min} = -B(t^*)^2/A(t^*) \approx -16.5053841680122156$) using spectral Gram relaxations, and propagated lower bounds to $8 \le N \le 37$ (energy) and $8 \le N \le 150$ (diameter), while noting that unconstrained global branch-and-bound for $N \ge 8$ remains open.
+
+To keep attribution transparent and prevent overclaiming, Table~\ref{tab:scope} delineates what belongs to Li's global optimality proof versus what our exact rational certificates establish.
+
+\begin{table}[h!]
+\centering
+\caption{Attribution and scope boundary between prior art \cite{Li2026} and the present certificates.}
+\label{tab:scope}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Cluster / Component} & \textbf{Li (\texttt{arXiv:2611.37098v1}) \cite{Li2026}} & \textbf{Present Exact Rational Certificates} \\
+\midrule
+All-$N$ Gram \& supports & Spectral Gram relaxation ($G \succeq 0$, $\operatorname{rank}(G) \le 3$) and branch-and-bound framework & Coordinatewise integer identity (Lean 4 \texttt{List Int}) whose 3D sum gives $N\Tr(G_{\mathrm{centered}}) = \sum_{i<j}\|x_i-x_j\|_2^2$, plus tangent lower and Bernstein secant upper supports in $t=s^{-3}$ \\
+$N = 6$ ($O_h$ octahedron) & Proves global optimality and uniqueness over $\Omega_6$ ($E_6^{\min} = -3267/257$) & Exact 3D coordinate histogram $\{2:12, 4:3\}$ and denominator-cleared SOS identity $64\cdot 257\,E_6^{\mathrm{oct}}(t) + 64\cdot 3267 = 3(257t-264)^2 \ge 0$ \\
+$N = 5, 7$ ($D_{3h}, D_{5h}$) & Proves global optimality and uniqueness of $N=7$ $D_{5h}$ over $\Omega_7$ & Float-free $\Q(\sqrt{5})$ ($N=7$) and $\Q$ ($N=5$) derivative sign-change stationary-point brackets and endpoint energy bounds on $w > 0$ \\
+$N = 13$ ($I_h$ vs.\ $O_h$) & Propagates lower bounds; global optimality over $\Omega_{13}$ remains open & Exact $\Q(\sqrt{5})$ conjugate cancellation and rational energy gap $\Delta E_{13} = 402160126124/116828638249 > 0$ under uniform scaling (\textbf{not} global $\Omega_{13}$ optimality) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{All-\texorpdfstring{$N$}{N} Centered Gram Identity and Quadratic Supports}
+\begin{proposition}[Centered Gram Trace Identity]\label{prop:gram}
+For any $N \ge 1$ and any $x_1,\dots,x_N \in \R^3$, let $\bar{x} = \frac{1}{N}\sum_{i=1}^N x_i$ and $G_{ij} = \langle x_i - \bar{x}, x_j - \bar{x} \rangle$. Then
+\begin{equation}
+  N \Tr(G) = \sum_{1 \le i < j \le N} \|x_i - x_j\|_2^2 \ge 0.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Expanding coordinatewise for any scalar tuple $(u_1,\dots,u_N) \in \R^N$ gives
+\[
+  \sum_{1 \le i < j \le N} (u_i - u_j)^2 = (N-1)\sum_{i=1}^N u_i^2 - 2\sum_{1\le i<j\le N} u_i u_j = N\sum_{i=1}^N u_i^2 - \Bigl(\sum_{i=1}^N u_i\Bigr)^2 = N\sum_{i=1}^N (u_i - \bar{u})^2.
+\]
+Summing over the three Cartesian coordinates yields $N\Tr(G) = \sum_{i<j}\|x_i - x_j\|_2^2$.
+\end{proof}
+
+Writing $s = r^2$ and $t = s^{-3} = r^{-6} > 0$, the pair potential becomes $v(t) = t^2 - 2t$. For any base point $t_0 > 0$ and interval $[t_0, t_1]$, the convex tangent yields a \emph{lower} support and the Bernstein secant yields an \emph{upper} support:
+\begin{align}
+  v(t) - \bigl(t_0^2 - 2t_0 + (2t_0 - 2)(t - t_0)\bigr) &= (t - t_0)^2 \ge 0, \label{eq:tan} \\
+  \bigl(t_0^2 - 2t_0 + (t_0 + t_1 - 2)(t - t_0)\bigr) - v(t) &= (t_1 - t)(t - t_0) \ge 0 \quad (t \in [t_0, t_1]). \label{eq:sec}
+\end{align}
+Both \eqref{eq:tan} and \eqref{eq:sec} are exact polynomial identities verified over $\Q$ (and formalized for integer variables in Lean 4) without transcendental approximations.
+
+\section{Exact Rational Certificates for \texorpdfstring{$N = 6$}{N = 6} and \texorpdfstring{$\Q(\sqrt{5})$}{Q(sqrt(5))} Brackets for \texorpdfstring{$N = 5, 7$}{N = 5, 7}}
+
+\subsection{\texorpdfstring{$N = 6$}{N = 6} Regular Octahedron Sum-of-Squares}
+Place the six vertices at $\{(\pm 1, 0, 0), (0, \pm 1, 0), (0, 0, \pm 1)\}$. Direct enumeration of the $\binom{6}{2} = 15$ pairs yields squared-distance histogram $\{2: 12,\; 4: 3\}$: twelve edges of squared length $s$ and three antipodal diagonals of squared length $2s$. Under uniform scaling with $t = s^{-3}$ (so the diagonal has $t_{\mathrm{diag}} = (2s)^{-3} = t/8$), the energy is
+\begin{equation}
+  E_6^{\mathrm{oct}}(t) = 12(t^2 - 2t) + 3\Bigl(\frac{t^2}{64} - \frac{2t}{8}\Bigr) = \frac{3(257 t^2 - 528 t)}{64}.
+\end{equation}
+Completing the square yields the exact integer-coefficient SOS identity
+\begin{equation}
+  64 \cdot 257\, E_6^{\mathrm{oct}}(t) + 64 \cdot 3267 = 3(257 t - 264)^2 \ge 0,
+\end{equation}
+proving $E_6^{\mathrm{oct}}(t) \ge -3267/257$, with equality if and only if $t^* = 264/257$ (and diagonal stabilization $-3267/257 + 12 = -183/257$). Global optimality over all of $\Omega_6$ is established in \cite{Li2026}.
+
+\subsection{Float-Free Stationary-Point Brackets and Endpoint Bounds for \texorpdfstring{$N = 5$ ($D_{3h}$)}{N = 5 (D3h)} and \texorpdfstring{$N = 7$ ($D_{5h}$)}{N = 7 (D5h)}}
+For the $N = 7$ regular pentagonal bipyramid ($D_{5h}$) parametrized by equatorial-to-polar squared-distance ratio $r = v/u > 0$, let $w = 4r - (2 + \frac{2}{5}\sqrt{5})$ be the polar-polar squared distance and $\phi^2 = \frac{3 + \sqrt{5}}{2}$. The physical domain requires $w > 0$, i.e., $r > (5 + \sqrt{5})/10 \approx 0.7236$. Minimizing over uniform scale gives $E_7(r) = -B(r)^2 / A(r)$ in $\Q(\sqrt{5})$, where
+\begin{align}
+  A(r) &= 5 + 5\phi^{-12} + 10 r^{-6} + w^{-6}, &
+  B(r) &= 5 + 5\phi^{-6} + 10 r^{-3} + w^{-3}.
+\end{align}
+Because $\operatorname{sign}\bigl(\frac{d}{dr}(-B^2/A)\bigr) = \operatorname{sign}(B A' - 2 A B')$ (for $B, A > 0$ on $w > 0$), exact sign evaluation in $\Q(\sqrt{5})$ using only integer norm comparisons ($a + b\sqrt{5} > 0 \iff a^2 > 5b^2$ when $a>0,b<0$) certifies:
+\begin{itemize}
+  \item Both $r_{\mathrm{lo}} = 984238/10^6$ and $r_{\mathrm{hi}} = 984239/10^6$ lie in the physical domain $w > 0$; $B A' - 2 A B' < 0$ at $r_{\mathrm{lo}}$ and $B A' - 2 A B' > 0$ at $r_{\mathrm{hi}}$, certifying the existence of a stationary point $r^* \in (r_{\mathrm{lo}}, r_{\mathrm{hi}})$ by continuity.
+  \item Both endpoint energies $E_7(r_{\mathrm{lo}}) \approx -16.50538416800918$ and $E_7(r_{\mathrm{hi}}) \approx -16.50538416795874$ lie strictly inside the rational interval $(-16505384168013/10^{12},\allowbreak -16505384167958/10^{12})$ of width $5.5 \times 10^{-11}$. (Because no derivative upper bound or interval-arithmetic enclosure over $[r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ is computed here, this bounds the two endpoint evaluations rather than establishing a rigorous lower bound on the interior minimum over $(r_{\mathrm{lo}}, r_{\mathrm{hi}})$.)
+\end{itemize}
+Similarly, for the $N = 5$ trigonal bipyramid ($D_{3h}$) with $w = 4r - 4/3 > 0$ (physical domain $r > 1/3$), exact rational evaluation shows $B A' - 2 A B'$ changes sign from $<0$ at $r_{\mathrm{lo}} = 9929/10^4$ to $>0$ at $r_{\mathrm{hi}} = 9930/10^4$, certifying a stationary point $r_5^* \in (r_{\mathrm{lo}}, r_{\mathrm{hi}})$ and bounding both endpoint energies $E_5(r_{\mathrm{lo}}), E_5(r_{\mathrm{hi}}) \in (-91038525/10^7,\; -91038523/10^7)$.
+
+\section{\texorpdfstring{$N = 13$}{N = 13} Uniform-Scaling Comparison: \texorpdfstring{$I_h$}{Ih} Mackay Icosahedron vs.\ \texorpdfstring{$O_h$}{Oh} Cuboctahedron}
+\begin{remark}[Scope Boundary for $N = 13$]
+The theorem below compares two canonical $13$-atom shells under uniform radial scaling $t = R^{-6}$. It does \textbf{not} prove global optimality of the Mackay icosahedron over the full configuration space $\Omega_{13}$.
+\end{remark}
+
+\begin{theorem}[Exact Rational $N = 13$ Shell Comparison]\label{thm:n13}
+Under uniform radial scaling, the $N = 13$ $I_h$ Mackay icosahedron and $O_h$ FCC cuboctahedron have exact rational minima
+\begin{equation}
+  E_{13}^{\mathrm{icos,min}} = -\frac{287282}{6481} \approx -44.32680142, \qquad
+  E_{13}^{\mathrm{cuboct,min}} = -\frac{736997334}{18026329} \approx -40.88449368,
+\end{equation}
+with exact positive rational energy gap
+\begin{equation}
+  \Delta E_{13} = E_{13}^{\mathrm{cuboct,min}} - E_{13}^{\mathrm{icos,min}} = \frac{402160126124}{116828638249} \approx 3.44230774 > 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Place the $I_h$ Mackay icosahedron at $(0,0,0)$ plus the $12$ cyclic permutations of $(0, \pm 1, \pm \phi)$ with $\phi = \frac{1+\sqrt{5}}{2}$. In $\Q(\sqrt{5})$, the center-to-shell squared radius is $R^2 = 1 + \phi^2 = \frac{5+\sqrt{5}}{2}$, and the $\binom{13}{2} = 78$ pairs partition into $12$ center-shell pairs ($R^2$), $30$ adjacent shell pairs ($4 = \frac{2(5-\sqrt{5})}{5}R^2$), $30$ next-nearest shell pairs ($4\phi^2 = \frac{2(5+\sqrt{5})}{5}R^2$), and $6$ antipodal shell pairs ($4R^2$). Defining $a_{\mathrm{adj}} = \frac{5/2}{5-\sqrt{5}}$ and $a_{\mathrm{next}} = \frac{5/2}{5+\sqrt{5}}$, Galois conjugation cancels all $\sqrt{5}$ terms:
+\begin{equation}
+  a_{\mathrm{adj}}^3 + a_{\mathrm{next}}^3 = \frac{25}{32}, \qquad
+  a_{\mathrm{adj}}^6 + a_{\mathrm{next}}^6 = \frac{1125}{2048}.
+\end{equation}
+Hence $E_{13}^{\mathrm{icos}}(t) = C_2 t^2 - C_1 t$ has exact rational coefficients $C_2 = \frac{58329}{2048}$ and $C_1 = \frac{1137}{16}$, satisfying the integer SOS certificate
+\begin{equation}
+  2048 \cdot 58329\, E_{13}^{\mathrm{icos}}(t) + 2048 \cdot 9 \cdot 287282 = (58329 t - 72768)^2 \ge 0,
+\end{equation}
+attained at $t^* = \frac{24256}{19443}$ with minimum $-\frac{287282}{6481}$.
+
+For the $O_h$ FCC cuboctahedron at $(0,0,0)$ plus the $12$ permutations of $(\pm 1, \pm 1, 0)$ ($R^2 = 2$), the $78$ pairs have squared-distance histogram $\{2: 36,\; 4: 12,\; 6: 24,\; 8: 6\}$, giving
+\[
+  C_2^{\mathrm{co}} = 36 + \frac{12}{2^6} + \frac{24}{3^6} + \frac{6}{4^6}, \qquad
+  C_1^{\mathrm{co}} = 2\Bigl(36 + \frac{12}{2^3} + \frac{24}{3^3} + \frac{6}{4^3}\Bigr),
+\]
+and minimum $-\frac{(C_1^{\mathrm{co}})^2}{4 C_2^{\mathrm{co}}} = -\frac{736997334}{18026329}$. Subtracting gives $\Delta E_{13} = \frac{402160126124}{116828638249} > 0$.
+\end{proof}
+
+\section{Independent Verification and Reproducibility}
+All algebraic identities, coordinate histograms, SOS bounds, $\Q(\sqrt{5})$ and $\Q$ endpoint brackets, and five falsification checks are verified in two independent floating-point-free implementations:
+\begin{enumerate}
+  \item \textbf{Pure Python 3.9+ Verifier} (\path{verification/verify_lennard_jones_spectral_gram.py}): Executes $82$ valid checks and $5$ falsification checks using \texttt{fractions.Fraction} and exact $\Q(\sqrt{5})$ arithmetic, with an AST audit confirming $0$ \texttt{ast.Div} nodes, $0$ \texttt{ast.Assert} statements, and $0$ floating-point literals or calls, producing identical output under \texttt{-I -B} and \texttt{-I -B -O}.
+  \item \textbf{ISO C99 + UBSan Verifier} (\mbox{\path{verification/verify_lennard_jones_spectral_gram.c}}): Independently verifies $78$ integer/rational checks ($31$ for $N=6$, $24$ for $N=13$, $23$ for Gram/Bernstein) compiled with \texttt{-std=c99 -O2 -Wall -Wextra -Werror} \texttt{-pedantic -fsanitize=undefined}.
+  \item \textbf{Lean 4 Formalization} (\path{formal/LennardJonesSpectralGram.lean}): Pure \texttt{Init} source formalizing the denominator-cleared integer polynomial SOS identities for $N=6$ and $N=13$ uniform-scaling shells, the $\mathbb{Z}[\sqrt{5}]$ conjugate cancellation identities, the single-coordinate \texttt{List Int} centered Gram trace identity (whose 3-coordinate sum gives the 3D identity), and the integer tangent lower / Bernstein secant upper support identities; it was not executed locally in this build environment because a Lean 4 toolchain is not installed.
+\end{enumerate}
+
+\noindent\textbf{Use of AI tools.} AI-assisted tools were used during manuscript preparation, code auditing, and verification cross-checking; all mathematical statements, exact rational certificates, and numerical checks were independently verified by the author.
+
+\begin{thebibliography}{9}
+\bibitem{Li2026}
+Xinze Li, \emph{Exact Global Optimality and Uniqueness of Six- and Seven-Particle Lennard-Jones Clusters via Spectral Gram Relaxations}, Department of Chemistry, Fudan University, \texttt{arXiv:2611.37098v1} (Nov 27, 2026), \url{https://arxiv.org/abs/2611.37098}, DOI: \href{https://doi.org/10.48550/arXiv.2611.37098}{10.48550/arXiv.2611.37098}.
+\end{thebibliography}
+
+\end{document}

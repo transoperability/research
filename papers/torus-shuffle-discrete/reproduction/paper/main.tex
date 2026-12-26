@@ -1,0 +1,1063 @@
+\documentclass[11pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage{url}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\.\do\/\do\-}
+\makeatother
+
+\title{Odd girth and exact small-board calculations for the torus shuffle}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{
+  pdftitle={Odd girth and exact small-board calculations for the torus shuffle},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={torus shuffle, odd girth, spectral gap, total variation mixing, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+\date{Version 1.0.2, 14 December 2026}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\tmix}{t_{\mathrm{mix}}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25180497}{\nolinkurl{doi:10.5281/zenodo.25180497}}\end{center}
+
+\begin{center}\small
+\url{https://www.transoperability.com/} \(\cdot\) \url{https://www.transoperability.org/}
+\end{center}
+
+\begin{abstract}
+Persi Diaconis's torus shuffle \cite[Chapter~4, \S G, Problem~4]{Diaconis}
+has shortest odd return of length \(n\) on every odd \(n\times n\)
+board with \(n\ge3\), and every such length-\(n\) return repeats a
+single signed row or column rotation \(n\) times, yielding \(4n\)
+signed command sequences from a fixed starting board (versus \(2n\)
+undirected cycles through that board and \((n^2)!\) globally). At total variation threshold \(1/4\), the
+half-lazy shuffle mixes in \(6\) steps at size \(2\) and \(23\) at
+size \(3\), and the shuffle without holding mixes in \(12\) steps at
+size \(3\). The distinct half-lazy eigenvalues at size \(2\) are
+\(0,1/4,1/2,3/4,1\). At size \(3\), the kernel without holding has
+smallest eigenvalue \(-1/2\) and a strictly smaller spectral gap
+than its one-card projection. Lifted card displacements control
+odd returns, and an alternating function of three cards separates
+the gaps. The Lean 4 kernel checks the displacement implication,
+exhaustive sequence checks at \(n=3,5\) verify the \(4n\) equality
+classification, and integer matrix identities and walk counts check
+the finite-board calculations. Shang's Theorem~1.1 gives the \(n^3\log n\) mixing
+scale for the half-lazy shuffle \cite{Shang}. We do not establish
+the corresponding bound without holding, random-scan cutoff, or
+the exact second full-board eigenvalue at size \(3\).
+\end{abstract}
+
+\section{Diaconis's mixing question}
+
+Lay \(n^2\) labelled cards on an \(n\times n\) board whose edges wrap
+around, as on a torus. At each step choose a row or a column at
+random and slide it one place in a random direction; the card pushed
+off one end comes back at the other \cite{BMS,Shang}. In
+\emph{Group Representations in Probability and Statistics}, Persi
+Diaconis asks how many such moves it takes before every arrangement
+of the cards is nearly equally likely, and proposes the scale
+\(n^3\log n\) \cite[Chapter~4, \S G, Problem~4]{Diaconis}.
+On an even board every rotation reverses permutation parity. From a
+fixed starting board, the shuffle without holding therefore remains
+at total variation distance at least \(1/2\) from the uniform law.
+On an odd board every rotation preserves parity, and the uniform law
+on the starting parity class is the equilibrium.
+
+Blumberg, Morris and Senda obtain an \(O(n^3\log^3 n)\) upper bound
+by analyzing collisions of triples of cards in pairs of updates of
+the half-lazy shuffle. Their initial law on odd boards places equal
+weight on the two parity classes
+\cite[\S 6, Remark~6.1 and Lemma~8.2]{BMS}.
+For every \(n\ge2\), Shang proves on each communicating class matching
+bounds of order \(n^3\log n\) at threshold \(1/4\) and a logarithmic
+Sobolev constant of order \(n^{-3}\), the order Diaconis proposed.
+The mixing upper bound is
+\(Cn^3(\log n+\log(1/\delta))\) for \(0<\delta\le1/4\), with an
+absolute constant \(C\) and natural logarithms. The entropy argument
+uses the nonnegative spectrum of the half-lazy kernel and leaves the
+discrete-time bound for the shuffle without holding open
+\cite[Theorem~1.1, the remarks following it, and \S 2.1]{Shang}.
+
+The half-lazy shuffle stands still half the time; Diaconis's shuffle
+always moves. For the latter we ask two things that precede any
+bound: how short a return to the starting board can be when it uses
+an odd number of moves, and what the exact mixing times and spectra
+are on the smallest boards. Three right rotations of the top row of
+a \(3\times3\) board restore the board. A rotation followed by its
+inverse restores it in two steps, so the walk is aperiodic. The
+obstruction to a shorter odd return is that some card must wind
+around the torus, and on every odd board with \(n\ge3\) the shortest
+odd return has length exactly \(n\) (Theorem~\ref{thm:girth}),
+and is achieved exclusively by \(n\) identical rotations of a single
+row or column (Corollary~\ref{cor:girth-equality}). On
+the two smallest boards we compute the quarter-distance mixing times
+by counting walks: \(6\) steps for the half-lazy shuffle at size
+\(2\), \(23\) at size \(3\), and \(12\) at size \(3\) without holding
+(Proposition~\ref{prop:finite}). At size \(3\), an alternating
+function of three specified cards gives an eigenvalue above the
+second eigenvalue of the two-card chain, and the kernel without
+holding has a strictly smaller spectral gap than its one-card
+projection. For interchange processes, which swap two cards at a
+time, Caputo, Liggett and Richthammer proved that these two gaps
+are equal \cite[Theorem~1.1]{CLR}; the torus shuffle moves \(n\)
+cards at a time.
+
+The odd-girth formula describes the move graph, and the finite-board
+calculations give exact values and a strict gap comparison. We
+found no statement of this formula, these values or the gap
+comparison in Shang's treatment of the half-lazy bound or in the
+abstract of Blumberg, Morris and Senda \cite{Shang,BMS}.
+Section~\ref{sec:rot} fixes the kernels, Section~\ref{sec:girth}
+proves the odd-girth formula, Sections~\ref{sec:sizetwo}
+and~\ref{sec:triples} give the small-board spectra, mixing times and
+the three-card comparison, and Section~\ref{sec:scale} states what
+remains for large odd boards. The verification details and the
+scope of this comparison are in Appendix~\ref{app:verification}.
+
+\section{Signed rotations and the uniform law}\label{sec:rot}
+
+For an integer \(n\ge1\), the sites are \((r,c)\) in
+\((\mathbb Z/n\mathbb Z)^2\), with row coordinate \(r\) and column
+coordinate \(c\). A board is a bijection from \(n^2\) distinct card
+labels to the sites. The permutation \(R_r\) adds \(1\) to the
+column coordinate on row \(r\), and \(C_c\) adds \(1\) to the row
+coordinate on column \(c\). Each fixes the sites off its line.
+The signed unit rotations are \(R_r^{\pm1}\) and \(C_c^{\pm1}\).
+
+Following Shang, let \(\widetilde P_n\) choose uniformly among the
+\(4n\) signed rotations, adding probabilities when permutations
+coincide. The half-lazy kernel is \(P_n=(I+\widetilde P_n)/2\),
+where \(I\) is the identity. With a reference labelling, identify
+the communicating class with the group \(G_n\) generated by the
+rotations. Shang's description of the communicating classes gives
+\(G_n=S_{n^2}\) for even \(n\ge2\) and \(G_n=A_{n^2}\) for odd
+\(n\ge3\), where \(S_{n^2}\) and \(A_{n^2}\) are the symmetric and
+alternating groups on the sites \cite[\S 1.1 and Proposition~1.3]{Shang}.
+Both kernels are symmetric with uniform stationary distribution
+\(\pi_n\) on \(G_n\).
+
+For a kernel \(K\) on \(G_n\) with stationary distribution \(\pi_n\),
+define the worst-case total variation distance at time
+\(t\in\mathbb Z_{\ge0}\) and the mixing time at threshold
+\(0<\delta<1\) by
+\[
+ \begin{aligned}
+ d_K(t)&=\max_{g\in G_n}\frac12
+          \sum_{h\in G_n}|K^t(g,h)-\pi_n(h)|,\\
+ \tmix^K(\delta)&=\min\{t\in\mathbb Z_{\ge0}:d_K(t)\le\delta\},
+ \end{aligned}
+\]
+where the minimum of the empty set is \(+\infty\). The rotations
+act by left multiplication. Right translation gives the same
+distance from every starting board for either shuffle, and total
+variation contraction makes this distance nonincreasing in \(t\).
+
+\section{The shortest odd return}\label{sec:girth}
+
+A card's lifted displacement is the sum of its signed unit steps
+in \(\mathbb Z^2\), counting a passage through an edge as one step
+in the direction of rotation. In an odd return the lifted
+displacements have a nonzero sum in one coordinate, though
+each card returns to its initial coordinate modulo \(n\).
+At size \(3\), three right rotations of the top row give each
+of its cards horizontal displacement \(3\) and leave the other
+six cards fixed.
+
+\begin{theorem}\label{thm:girth}
+For every \(n\ge1\), an odd-length sequence of signed unit rotations
+that returns every card to its starting site has length at least
+\(n\). For odd \(n\ge3\), the Cayley graph on \(G_n\) with edges
+given by the signed unit rotations has odd girth \(n\), where odd
+girth is the length of its shortest odd cycle.
+\end{theorem}
+
+\begin{proof}
+Let \(m\) be the length of the sequence and let \(m_R,m_C\) count
+the row and column moves. Since \(m=m_R+m_C\) is odd, one count
+is odd. By interchanging coordinates if necessary, we take \(m_R\)
+odd.
+
+For a card \(a\), let \(\Delta_x(a)\) be its lifted horizontal
+displacement. Write \(m_R^+\) and \(m_R^-\) for the numbers of
+positive and negative row moves. Each row rotation shifts \(n\)
+cards in its direction, so
+\[
+ \sum_a\Delta_x(a)=n(m_R^+-m_R^-).
+\]
+The difference has the same parity as \(m_R\) and is therefore
+nonzero. Some card \(a\) has \(\Delta_x(a)\ne0\), and its return
+to its starting site gives \(n\mid\Delta_x(a)\). A row move
+contributes at most one unit to its absolute displacement, so
+\[
+ m\ge m_R\ge|\Delta_x(a)|\ge n.
+\]
+An odd cycle gives an odd return. For odd \(n\ge3\), the successive
+powers of \(R_0\) form a cycle of length \(n\) because \(R_0\)
+has order \(n\).
+\end{proof}
+
+The Lean 4 kernel checks the lifted-displacement implication in
+\nolinkurl{TorusShuffleMixing.lean} as
+\nolinkurl{odd_torus_rotation_girth_ge_n}. The proof supplies its
+hypotheses for trajectories on the board.
+
+\begin{corollary}[Equality classification for shortest odd returns]\label{cor:girth-equality}
+Let \(n\ge3\) be odd. Every sequence of \(n\) signed unit rotations that
+returns every card to its starting site consists of \(n\) identical
+copies of a single signed unit rotation \(g\in\{R_r^{\pm1},C_c^{\pm1}:
+0\le r,c<n\}\). Consequently:
+\begin{enumerate}
+\item From a fixed starting board, there are exactly \(4n\) signed
+command sequences of length \(n\) returning to the starting board.
+\item Identifying each sequence with its reverse (forgetting the sign
+while keeping the starting board fixed) leaves \(2n\) undirected
+\(n\)-cycles passing through that starting board, one for each row
+and column.
+\item Forgetting both the starting board and the direction in the
+Cayley graph on \(G_n=A_{n^2}\) yields \(2|G_n|=(n^2)!\) undirected
+\(n\)-cycles globally.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Suppose \(m=m_R+m_C=n\) is odd, with \(m_R\) odd (the case \(m_C\) odd is
+symmetric). By the proof of Theorem~\ref{thm:girth}, some card \(a\) has
+nonzero horizontal lifted displacement \(\Delta_x(a)\) divisible by
+\(n\), and
+\[
+ n\le|\Delta_x(a)|\le m_R\le m_R+m_C=n.
+\]
+Equality therefore holds throughout: \(m_R=n\), \(m_C=0\), and
+\(\Delta_x(a)=\pm n\). Because each row rotation changes the horizontal
+lifted displacement of \(a\) by at most \(1\) and there are \(n\) row
+moves in total, card \(a\) must move in the same direction
+\(\sigma\in\{+1,-1\}\) at every step. Because \(m_C=0\), card \(a\) never
+changes its row; if \(r\) is its initial row, then every move in the
+sequence must be \(R_r^\sigma\). Conversely, since \(R_r^\sigma\) has
+order \(n\), repeating \(R_r^\sigma\) \(n\) times returns every card to its
+starting site.
+
+For \(n\ge3\), the \(4n\) signed unit rotations are pairwise distinct
+permutations: \(R_r^{+1}\ne R_r^{-1}\) because \(n\ge3\), and distinct
+lines move distinct \(n\)-element sets of sites (since a row and a
+column intersect in one site, whereas two distinct rows or two distinct
+columns are disjoint). Thus there are \(4n\) distinct returning signed
+command sequences of length \(n\) from a fixed starting board.
+Forgetting the sign \(\sigma\) pairs \((g,\dots,g)\) with
+\((g^{-1},\dots,g^{-1})\), leaving \(2n\) undirected \(n\)-cycles through
+that starting board. Globally on \(G_n=A_{n^2}\), each of the \(2n\)
+lines generates a cyclic subgroup of order \(n\) whose right cosets
+partition \(G_n\) into \(|G_n|/n\) vertex-disjoint undirected
+\(n\)-cycles, giving \(2n(|G_n|/n)=2|G_n|=(n^2)!\) undirected
+\(n\)-cycles in total (equivalently, each undirected \(n\)-cycle
+corresponds to \(2n\) pairs of starting vertex and orientation).
+(On \(n=1\), all four signed rotations equal the identity permutation,
+so the \(4n\) count applies to command sequences while the \(2n\) and
+\((n^2)!\) cycle counts require \(n\ge3\).)
+\end{proof}
+
+At \(n=3\) and \(n=5\), the standalone script
+\nolinkurl{verification/verify_odd_girth_equality.py} independently
+verifies this classification over all \(12^3=1{,}728\) and
+\(20^5=3{,}200{,}000\) signed command sequences, finding exactly
+\(12\) and \(20\) returning sequences, all constant
+(Appendix~\ref{app:girth-equality}).
+
+\section{The size-two spectra and three mixing thresholds}\label{sec:sizetwo}
+
+The \(2\times2\) walk has \(24\) states in \(S_4\), and the
+\(3\times3\) walk has \(181{,}440\) states in \(A_9\). Counting
+walks from the identity gives the endpoint law at each step.
+On the \(2\times2\) board the two signs of a top-row rotation
+give the same transposition, so this endpoint receives two
+choices in the one-step count. The integer matrix used for the
+spectrum has the same multiplicity.
+
+\begin{proposition}\label{prop:finite}
+The sets of distinct eigenvalues of \(P_2\) and \(\widetilde P_2\)
+are, respectively,
+\[
+ \{0,1/4,1/2,3/4,1\}
+ \quad\text{and}\quad
+ \{-1,-1/2,0,1/2,1\}.
+\]
+At threshold \(1/4\), the mixing times are
+\[
+ \tmix^{P_2}(1/4)=6,\qquad
+ \tmix^{\widetilde P_3}(1/4)=12,\qquad
+ \tmix^{P_3}(1/4)=23.
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The integer matrix check in Appendix~\ref{app:finite} verifies
+the characteristic polynomial of \(16P_2\),
+\[
+ x(x-4)^8(x-8)^6(x-12)^8(x-16).
+\]
+The affine relation between the kernels gives the spectrum of
+\(\widetilde P_2\). The mixing calculation counts walks with
+multiplicity, using \(4n\) copies of the identity among the
+equally weighted choices for a half-lazy update. The exact
+distances in each row straddle \(1/4\). The table gives their
+integer parts after multiplication by \(10^6\).
+\[
+ \begin{array}{c|r|r|r}
+ K & t & \lfloor10^6d_K(t-1)\rfloor & \lfloor10^6d_K(t)\rfloor\\ \hline
+ P_2            & 6  & 268{,}880 & 203{,}694\\
+ \widetilde P_3 & 12 & 250{,}683 & 202{,}281\\
+ P_3            & 23 & 275{,}371 & 249{,}738
+ \end{array}
+\]
+Monotonicity gives the three thresholds.
+\end{proof}
+
+At size \(3\), the half-lazy mixing time at threshold \(1/4\),
+divided by \(n^3\log n\), is \(23/(27\log 3)\).
+
+\section{Alternating triples and three-colour boards}\label{sec:triples}
+
+For a symmetric kernel \(K\) on at least two states, write
+\(\lambda_2(K)\) for its second-largest eigenvalue in algebraic
+order, counting multiplicity, and \(\lambda_{\min}(K)\) for its
+smallest eigenvalue. The spectral gap here is \(1-\lambda_2(K)\).
+For \(k=1,2,3\), let \(\lambda_2^{(k)}\) be the second-largest
+eigenvalue of the projection of \(\widetilde P_3\) onto the ordered
+positions of \(k\) specified cards.
+
+Caputo, Liggett and Richthammer prove equality of the full-board
+and one-card gaps for weighted interchange processes
+\cite[Theorem~1.1]{CLR}. An interchange process exchanges pairs of
+cards, whereas the torus shuffle rotates \(n\) cards at a time
+\cite[\S 1]{Shang}. On the \(3\times3\) board, four of the twelve
+signed rotations move any given card. When tracking three cards,
+we can use alternating functions of their positions because
+site rotations commute with relabelling the tracked cards. Such
+a function is specified by its \(\binom93=84\) values on increasing
+triples. Tracking three groups of cards by colour gives a projection
+on which a bottom eigenfunction can be found.
+
+Number site \((r,c)\) by \(3r+c\) for \(0\le r,c\le2\). The
+rotation \(R_0\) sends \((0,2,3)\) to \((1,0,3)\). Sorting the
+latter triple requires one transposition. The alternating
+function used below takes value \(-8\) at \((0,1,3)\) and
+value \(8\) at \((1,0,3)\).
+
+\begin{proposition}\label{prop:eigen}
+Let \(\theta=(7+\sqrt{145})/24\). Then \(\theta\) is an
+eigenvalue of the ordered three-card chain and of \(\widetilde P_3\),
+and
+\[
+ \begin{aligned}
+ \lambda_2^{(1)}&=\frac34
+       <\lambda_2^{(2)}=\frac{3+\sqrt3}{6},\\
+ \lambda_2^{(2)}&<\theta\le\lambda_2^{(3)}
+       \le\lambda_2(\widetilde P_3).
+ \end{aligned}
+\]
+The smallest eigenvalue of \(\widetilde P_3\) is \(-1/2\).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The characteristic polynomials of the one-card and ordered
+two-card matrices scaled by \(12\) give their second eigenvalues.
+The checker in Appendix~\ref{app:finite} verifies both polynomials
+by integer arithmetic. Appendix~\ref{app:arithmetic} gives the
+radical comparison and its Lean check.
+
+On the third exterior power \(\bigwedge^3\mathbb C^9\) of the
+site space, let \(W\) be the sum of the actions of the twelve
+signed rotations. The program in Appendix~\ref{app:witness}
+checks the explicit arrays \(u,v\) for the nonzero eigenvector
+\(u+\sqrt{145}\,v\) of \(W/12\) with eigenvalue \(\theta\).
+Its coordinates define an alternating function on ordered
+triples. Every ordered triple of distinct sites extends to an
+even permutation of the nine sites. Pulling back along the
+projection from full boards to triples preserves the eigenvalue.
+The same argument applies to functions on ordered pairs.
+
+The program \nolinkurl{verify_torus_shuffle_v1.py} checks a
+nonzero integer eigenvector for \(-1/2\) on the \(1{,}680\)
+colourings with three cards of each of three colours. Every
+colouring has an even representative because exchanging two
+labels of the same colour changes parity and preserves the
+colouring. Reading the colours therefore pulls the eigenfunction
+back to full boards. For the permutation operator \(U\) of one
+line rotation, \(U^3=I\), so \((U+U^{-1})/2\) has eigenvalues
+in \(\{1,-1/2\}\). Averaging over the six lines bounds the
+full-board spectrum below by \(-1/2\), which the colour
+eigenfunction attains.
+\end{proof}
+
+Thus one-card spectral-gap equality fails at size \(3\).
+Half-laziness sends each eigenvalue \(\lambda\) to
+\((1+\lambda)/2\) and preserves the separation. In particular,
+\[
+ 1-\lambda_2(P_3)\le\frac{17-\sqrt{145}}{48}<\frac18.
+\]
+
+\section{The odd-board mixing scale and the second eigenvalue at size three}\label{sec:scale}
+
+We do not establish an \(O(n^3\log n)\) upper bound at threshold
+\(1/4\) for the shuffle without holding along odd sizes.
+Appendix~\ref{app:unverified} gives a proof sketch of an
+\(O(n^4\log n)\) bound by comparison with Shang's log-Sobolev
+estimate. A sharper comparison of the two-step and doubled-shift
+Dirichlet forms may remove the extra factor \(n\); we leave that
+unchecked. The winding
+argument gives aperiodicity on its communicating class. Random-scan
+cutoff remains open for the half-lazy shuffle and for the shuffle
+without holding along odd sizes. Total variation cutoff would
+require the ratio of the mixing times at any two fixed thresholds
+in \((0,1)\) to tend to one as \(n\) tends to infinity.
+
+For a symmetric kernel \(K\) on \(G_n\) with stationary law
+\(\pi_n\), define the Dirichlet form by
+\(\mathcal E_K(f,f)=\langle f,(I-K)f\rangle_{\pi_n}\), using the
+\(L^2(\pi_n)\) inner product. For a nonnegative function \(h\)
+of \(\pi_n\)-mean one, define its entropy by
+\[
+ \operatorname{Ent}_{\pi_n}(h)=
+ \sum_{g\in G_n}\pi_n(g)h(g)\log h(g),\qquad 0\log 0=0.
+\]
+The logarithmic Sobolev constant \(\alpha(K)\) is the infimum of
+\(\mathcal E_K(f,f)/\allowbreak\operatorname{Ent}_{\pi_n}(f^2)\) over real
+unit \(L^2(\pi_n)\) functions with positive entropy. Shang gives
+\(\alpha(P_n)\le\pi^2/(4n^3)\) for \(n\ge2\) and
+\[
+ \tmix^{P_n}(1/4)>\frac{n^3\log n}{4\pi^2}-1
+ \qquad(n\ge10^6)
+\]
+\cite[\S 2.2, Steps~4 and 5]{Shang}. Together with
+\(\tmix^{P_n}(1/4)\ge1\) for \(2\le n<10^6\), this gives an
+explicit all-size mixing lower constant. Explicit constants
+in the logarithmic Sobolev lower bound and the mixing upper
+bounds remain to be determined.
+
+At size \(3\), the alternating triple gives a lower bound on
+the second full-board eigenvalue. To show equality requires an
+upper bound by \(\theta\) on the orthogonal complement of the
+constants.
+
+\paragraph{Acknowledgements.}
+We thank Persi Diaconis for the torus shuffle and for the
+\(n^3\log n\) question in Chapter~4 of his monograph, from which
+this paper starts. We thank Olena Blumberg, Ben Morris and Alto
+Senda for the analysis of triple collisions and the parity-balanced
+initial law on odd boards. We thank Chen Shang for the half-lazy
+\(n^3\log n\) theorem, for the description of the communicating
+classes used in Section~\ref{sec:rot}, and for stating the
+discrete-time question for the shuffle without holding.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Diaconis}
+P. Diaconis.
+\emph{Group Representations in Probability and Statistics}.
+IMS Lecture Notes--Monograph Series, vol.~11, 1988.
+\href{https://doi.org/10.1214/lnms/1215467407}{\nolinkurl{10.1214/lnms/1215467407}}.
+\href{https://doi.org/10.1214/lnms/1215467413}{Chapter~4,
+``Probabilistic Arguments,'' pp.~69--91}.
+
+\bibitem{BMS}
+O. Blumberg, B. Morris and A. Senda.
+Mixing time of the torus shuffle.
+\href{https://arxiv.org/html/2411.06006v2}{arXiv:2411.06006v2},
+2026.
+
+\bibitem{Shang}
+C. Shang.
+Mixing time and logarithmic Sobolev inequalities for the torus shuffle.
+\href{https://arxiv.org/html/2611.29602v1}{arXiv:2611.29602v1},
+2026.
+
+\bibitem{CLR}
+P. Caputo, T. M. Liggett and T. Richthammer.
+Proof of Aldous' spectral gap conjecture.
+\emph{J. Amer. Math. Soc.} \textbf{23} (2010), 831--851.
+\href{https://doi.org/10.1090/S0894-0347-10-00659-4}
+{\nolinkurl{10.1090/S0894-0347-10-00659-4}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\paragraph{Verification files.}
+Appendices~\ref{app:finite} and~\ref{app:witness} print the
+complete listings \nolinkurl{finite_checks.py} and
+\nolinkurl{eigenvector_checks.py}. The archive accompanying this record contains
+\nolinkurl{verification/TorusShuffleMixing.lean},
+\nolinkurl{verification/verify_torus_shuffle_v1.py},
+\nolinkurl{verification/verify_odd_girth_equality.py},
+\nolinkurl{verification/mapping_math_torus_shuffle.md} and
+\nolinkurl{witnesses/torus_shuffle_witnesses.json}. Their SHA-256
+digests are listed in its \nolinkurl{SHA256SUMS}.
+
+\subsection{Displacement hypotheses and integer inequalities}
+\label{app:arithmetic}
+
+Lean 4.35.0 checked \nolinkurl{TorusShuffleMixing.lean} using
+\nolinkurl{Init}. The theorem
+\nolinkurl{odd_torus_rotation_girth_ge_n} took the displacement
+sums, divisibility and per-card bounds as hypotheses. The proof
+of Theorem~\ref{thm:girth} supplies those hypotheses for the
+board trajectories and constructs the cycle attaining equality.
+
+The theorem \nolinkurl{spectral_floor_dominates_naive} checked
+\(1\le9n\) and \(9\le2n^2\) for \(n\ge3\). Multiplying the
+former inequality by \(1/(2n^3)\) gives
+\[
+ \frac{9}{2n^2}\ge\frac{1}{2n^3}.
+\]
+For the two strict inequalities in Proposition~\ref{prop:eigen},
+clearing denominators gives \(3<2\sqrt3\) and
+\(5+4\sqrt3<\sqrt{145}\), respectively. Squaring the positive
+sides of the latter yields \(40\sqrt3<72\). The theorem
+\nolinkurl{torus_n3_aldous_gap_strictly_broken} checked the
+resulting integer comparisons \(9<12\) and
+\(4{,}800<5{,}184\). The operator estimates and the identification
+of the eigenvalues require separate arguments.
+
+Run \texttt{lean} \nolinkurl{TorusShuffleMixing.lean} with Lean
+4.35.0. The axioms output lists \nolinkurl{propext} and
+\nolinkurl{Quot.sound} for the displacement theorem and the
+comparison in \(n\), and an empty axioms list for the strict
+integer comparisons. The Lean file's SHA-256 digest appears on
+the corresponding line of \nolinkurl{SHA256SUMS} in this release.
+
+\subsection{Characteristic polynomials and walk-count replay}
+\label{app:finite}
+
+The characteristic polynomial of the one-card matrix scaled
+by \(12\) is \((x-6)^4(x-9)^4(x-12)\). The ordered two-card
+matrix at the same scale has characteristic polynomial
+\[
+ \begin{aligned}
+ &x(x-1)^4(x-2)^4(x-3)^{16}(x-4)\\
+ &\quad{}\cdot(x-5)^4(x-6)^{16}(x-7)^4\\
+ &\quad{}\cdot(x-8)(x-9)^8(x-12)\\
+ &\quad{}\cdot(x^2-12x+24)^2\\
+ &\quad{}\cdot(x^2-9x+6)^4.
+ \end{aligned}
+\]
+The checker used Newton's identities to verify these monic
+polynomials and the polynomial of \(16P_2\) from traces of
+successive integer matrix powers. At scale \(12\), the
+alternating three-card eigenvalue \(12\theta\) is the positive
+root of \(x^2-7x-24\).
+
+Let \(D\) be the number of equally weighted choices per step,
+\(4n\) for \(\widetilde P_n\) and \(8n\) for \(P_n\). Let \(c_t(g)\)
+count paths of length \(t\) from the identity to \(g\in G_n\).
+Starting from the indicator of the identity, the checker added the
+predecessor counts at each destination with one contribution per
+choice. Each path has probability \(D^{-t}\), so
+\[
+ d_K(t)=
+ \frac{\displaystyle\sum_{g\in G_n}
+          \bigl||G_n|c_t(g)-D^t\bigr|}
+      {2|G_n|D^t}.
+\]
+The checker compared four times the numerator with the denominator
+at the two times in each row of the table.
+
+The exact computations ran with Python 3.14.3 and NumPy 2.4.4
+on ARM64. The check also ran with Python 3.12.13 and NumPy 2.5.4.
+Save the listing as \nolinkurl{finite_checks.py} and run
+\texttt{python3 -E} \nolinkurl{finite_checks.py}, using a
+\texttt{python3} interpreter with NumPy installed. The
+\texttt{-E} option makes Python ignore \nolinkurl{PYTHONOPTIMIZE},
+so the assertions run. The expected output is
+\begin{verbatim}
+polynomial 24
+polynomial 9
+polynomial 72
+6 268880 203694
+12 250683 202281
+23 275371 249738
+\end{verbatim}
+With Unix line endings and a final newline, the listing has
+SHA-256 digest
+\begin{quote}
+\small\raggedright
+\texttt{063087d77fcfe94f}\allowbreak%
+\texttt{275cbe5bf4108c72}\allowbreak%
+\texttt{eaedf5b53ef864eb}\allowbreak%
+\texttt{d7427a7cefbcc7ff}
+\end{quote}
+
+\begingroup
+\scriptsize
+\begin{verbatim}
+from itertools import permutations
+import numpy as np
+
+def rotations(n):
+    for stride, offset in ((1, n), (n, 1)):
+        for line in range(n):
+            sites = [offset*line + stride*j for j in range(n)]
+            for sign in (1, -1):
+                move = list(range(n*n))
+                for j, site in enumerate(sites):
+                    move[site] = sites[(j+sign) % n]
+                yield move
+
+def even(p):
+    return sum(a > b for i, a in enumerate(p)
+               for b in p[i+1:]) % 2 == 0
+
+def indices(n, k):
+    states = list(permutations(range(n*n), k))
+    if n == 3 and k == 9:
+        states = [p for p in states if even(p)]
+    rank = {p: i for i, p in enumerate(states)}
+    return np.array([[rank[tuple(m[x] for x in p)]
+                      for p in states] for m in rotations(n)])
+
+def check_polynomial(n, k, holding, roots, quadratics=()):
+    targets = indices(n, k)
+    size = targets.shape[1]
+    identity = np.eye(size, dtype=object)
+    matrix = holding * identity
+    for destination in targets:
+        matrix[np.arange(size), destination] += 1
+    coeff = np.array([1], dtype=object)
+    for root in roots:
+        coeff = np.convolve(coeff, [1, -root])
+    for factor in quadratics:
+        coeff = np.convolve(coeff, factor)
+    assert len(coeff) == size + 1
+    power = identity
+    traces = [size]
+    for j in range(1, size+1):
+        power = power @ matrix
+        traces.append(sum(power.diagonal()))
+        s = sum(coeff[i]*traces[j-i] for i in range(j))
+        assert s + j*coeff[j] == 0
+    print("polynomial", size)
+
+check_polynomial(2, 4, 8, [0]+[4]*8+[8]*6+[12]*8+[16])
+check_polynomial(3, 1, 0, [6]*4+[9]*4+[12])
+multiplicity = [1, 4, 4, 16, 1, 4, 16, 4, 1, 8, 0, 0, 1]
+roots = [r for r, m in enumerate(multiplicity)
+         for _ in range(m)]
+quadratics = [(1, -12, 24)]*2 + [(1, -9, 6)]*4
+check_polynomial(3, 2, 0, roots, quadratics)
+
+for n, cases in ((2, [(8, 6)]), (3, [(0, 12), (12, 23)])):
+    targets = indices(n, n*n)
+    size = targets.shape[1]
+    for holding, t in cases:
+        D = 4*n + holding
+        counts = np.zeros(size, dtype=object)
+        counts[0] = 1
+        scaled = []
+        for j in range(1, t+1):
+            nxt = holding * counts
+            for destination in targets:
+                nxt += counts[destination]
+            counts = nxt
+            if j >= t-1:
+                total = D**j
+                numerator = sum(abs(size*c-total)
+                                for c in counts)
+                denominator = 2*size*total
+                assert (4*numerator > denominator) == (j < t)
+                scaled.append(10**6*numerator // denominator)
+        print(t, *scaled)
+\end{verbatim}
+\endgroup
+
+\subsection{Integer eigenvector identities and replay}\label{app:witness}
+
+The arrays \(u,v\) use lexicographic order on increasing triples.
+At \((0,1,3)\) their entries are \(-8\) and \(0\), respectively,
+so \(u+\sqrt{145}\,v\) is nonzero. The program verified
+\[
+ 2Wu=7u+145v,\qquad 2Wv=u+7v,
+\]
+which give \(W(u+\sqrt{145}\,v)=12\theta(u+\sqrt{145}\,v)\).
+
+The replay for the colour eigenvalue uses lexicographic order
+on colour assignments. For each line and each orbit of its
+rotation, the program imposed zero sum over the three iterates,
+counting repetitions. It reduced the equations over the rationals
+with the least remaining index as pivot, set the least free
+coordinate to \(1\) and the other free coordinates to \(0\),
+back-substituted and cleared denominators. With \(B\) the sum
+of the twelve signed rotations on the colourings and \(z\) the
+resulting vector, the program verified nonvanishing and
+\(Bz=-6z\) at every colouring by integer arithmetic.
+
+Save the listing as \nolinkurl{eigenvector_checks.py} and run
+\texttt{python3 -E} \nolinkurl{eigenvector_checks.py}. The
+computation ran with Python 3.14.3 on ARM64 and used only the
+standard library. The expected output is
+\begin{verbatim}
+alternating 84
+colour 1680
+\end{verbatim}
+With Unix line endings and a final newline, the listing has
+SHA-256 digest
+\begin{quote}
+\small\raggedright
+\texttt{7e4b5875b45e6920}\allowbreak%
+\texttt{2f15ce4948a0a4d5}\allowbreak%
+\texttt{686fe4a87b5b85ae}\allowbreak%
+\texttt{c44a4ea6678c8baa}
+\end{quote}
+
+\begingroup
+\scriptsize
+\begin{verbatim}
+from itertools import combinations, permutations
+from fractions import Fraction
+from math import lcm
+
+def rotations(n):
+    for stride, offset in ((1, n), (n, 1)):
+        for line in range(n):
+            sites = [offset*line + stride*j for j in range(n)]
+            for sign in (1, -1):
+                move = list(range(n*n))
+                for j, site in enumerate(sites):
+                    move[site] = sites[(j+sign) % n]
+                yield move
+
+moves = list(rotations(3))
+u = [0, -8, -8, 9, 8, 8, -9, 8, -9, 8, -8, 9, -8, 8, -8,
+     0, -9, 9, -9, -9, 9, 0, 9, 0, -9, -8, 8, 9, 9, -8, -8,
+     -9, 8, 8, 8, 9, -9, 9, 0, 8, 9, 0, -9, 0, -9, 9, -8,
+     -9, -8, -9, -8, 9, 0, -9, 8, 0, -9, 9, -9, 9, 0, 9, 8,
+     -8, 0, -8, -8, 9, 8, -9, 8, 8, -8, -9, 9, -8, -8, 8,
+     9, 8, -9, -8, 8, 0]
+v = [0, 0, 0, -1, 0, 0, 1, 0, 1, 0, 0, -1, 0, 0, 0, 0, 1,
+     -1, 1, 1, -1, 0, -1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0,
+     0, 0, -1, 1, -1, 0, 0, -1, 0, 1, 0, 1, -1, 0, 1, 0,
+     1, 0, -1, 0, 1, 0, 0, 1, -1, 1, -1, 0, -1, 0, 0, 0,
+     0, 0, -1, 0, 1, 0, 0, 0, 1, -1, 0, 0, 0, -1, 0, 1,
+     0, 0, 0]
+
+triples = list(combinations(range(9), 3))
+rank = {s: i for i, s in enumerate(triples)}
+assert len(u) == len(v) == len(triples) == 84
+assert (u[rank[(0, 1, 3)]], v[rank[(0, 1, 3)]]) == (-8, 0)
+for i, s in enumerate(triples):
+    wu = wv = 0
+    for m in moves:
+        image = tuple(m[x] for x in s)
+        inversions = sum(a > b for j, a in enumerate(image)
+                         for b in image[j+1:])
+        sign = (-1)**inversions
+        j = rank[tuple(sorted(image))]
+        wu += sign*u[j]
+        wv += sign*v[j]
+    assert 2*wu == 7*u[i] + 145*v[i]
+    assert 2*wv == u[i] + 7*v[i]
+print("alternating", len(u))
+
+colors = sorted(set(permutations((0,)*3 + (1,)*3 + (2,)*3)))
+rank = {s: i for i, s in enumerate(colors)}
+targets = [tuple(rank[tuple(s[m[x]] for x in range(9))]
+                 for m in moves) for s in colors]
+pivots = {}
+for i, destinations in enumerate(targets):
+    for j, k in zip(destinations[::2], destinations[1::2]):
+        if i != min(i, j, k):
+            continue
+        row = {}
+        for col in (i, j, k):
+            row[col] = row.get(col, Fraction(0)) + 1
+        while row:
+            col = min(row)
+            lead = row[col]
+            if col not in pivots:
+                pivots[col] = {a: b/lead for a, b in row.items()}
+                break
+            for a, b in pivots[col].items():
+                value = row.get(a, Fraction(0)) - lead*b
+                if value:
+                    row[a] = value
+                elif a in row:
+                    del row[a]
+z = [Fraction(0)] * len(colors)
+z[next(i for i in range(len(z)) if i not in pivots)] = Fraction(1)
+for col in sorted(pivots, reverse=True):
+    z[col] = -sum(b*z[a] for a, b in pivots[col].items() if a != col)
+den = lcm(*(x.denominator for x in z))
+z = [int(den*x) for x in z]
+assert any(z)
+assert all(sum(z[j] for j in dest) == -6*z[i]
+           for i, dest in enumerate(targets))
+print("colour",len(z))
+\end{verbatim}
+\endgroup
+
+The program \nolinkurl{verify_torus_shuffle_v1.py} verified the
+integer identities for the alternating and colour vectors in
+\nolinkurl{torus_shuffle_witnesses.json}. It used rational
+arithmetic for the \(2\times2\) mixing threshold. It multiplied
+permutations to check that \(R_0\) has exact order \(n\) for each
+of \(n=3,5,7\). Its spectral comparisons at size \(2\) and in the
+one-card and two-card projections at size \(3\), and its mixing
+comparisons at size \(3\), used floating-point arithmetic.
+
+From the archive root, run
+\texttt{python3 -I} \nolinkurl{verification/verify_torus_shuffle_v1.py}
+with NumPy and SciPy installed in the selected interpreter. The
+script reads \nolinkurl{witnesses/torus_shuffle_witnesses.json}
+relative to the parent of its own directory. The expected output is
+\begin{quote}
+\small\raggedright
+\nolinkurl{ALL_VERIFIED n2_tmix=6 n3_tmix_ptilde=12 n3_tmix_p=23
+lam2_poly=x2-7x-24 min_eval=-1/2 odd_girth=3,5,7}.
+\end{quote}
+The recorded Python and NumPy versions were 3.14.3 and 2.4.4,
+respectively. The SciPy version was not recorded. The SHA-256
+digests of the checker and witness file are in
+\nolinkurl{SHA256SUMS}.
+
+\subsection{Encoded finite predicates in Lean}
+
+The Lean statements in namespace \nolinkurl{TorusC3} asserted
+that Boolean predicates returned \texttt{true}. The predicates
+covered move and shape enumeration, the \(S_4\) and one-card
+polynomial certificates, integer walk-count thresholds, exterior
+power coordinate identities, three-colour orbit sums, and matrix
+elimination for the two-card and full-board actions. Deductions
+of spectra, full-board eigenvalue extrema, strict gap comparison
+and worst-case mixing times lie outside these statements. The
+Lean source of namespace \nolinkurl{TorusC3} is not in the archive,
+so readers cannot replay these statements or inspect their
+predicate definitions, matrix encoding or arithmetic. The list
+below records the author's run only. No statement of this paper
+rests on these declarations alone: the finite-board values are
+also checked by the listings printed in Appendices~\ref{app:finite}
+and~\ref{app:witness}, and the elimination predicate is not used
+for any upper bound.
+
+The theorem names below are relative to \nolinkurl{TorusC3}.
+Let \(\mathcal A\) denote the set of axioms \nolinkurl{propext},
+\nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}. Each
+native evaluation axiom below appends the suffix
+\nolinkurl{._native.native_decide.ax_1_1} to the fully qualified
+name of its theorem.
+
+\begin{itemize}
+\item \nolinkurl{torus_moves} used \nolinkurl{propext}.
+\item \nolinkurl{s4_mixing} used \nolinkurl{propext} and
+      \nolinkurl{Quot.sound}.
+\item \nolinkurl{s4_spectrum}, \nolinkurl{one_card_spectrum},
+      \nolinkurl{wedge_eigenvector},
+      \nolinkurl{three_colour_minimum} and
+      \nolinkurl{two_card_second_eigenvalue} used \(\mathcal A\).
+\item \nolinkurl{a9_second_eigenvalue_upper_bound} used
+      \(\mathcal A\) and its native evaluation axiom for the
+      full-board elimination predicate.
+\item \nolinkurl{a9_mixing} used \nolinkurl{propext},
+      \nolinkurl{Quot.sound} and its native evaluation axiom
+      for the full-board walk-count predicate.
+\item \nolinkurl{eigenvalue_order}, \nolinkurl{shape_list_complete}
+      and \nolinkurl{block_shape_list} had empty axioms lists.
+\end{itemize}
+
+\subsection{Computations without an independent check}
+\label{app:unverified}
+
+\paragraph{The candidate second eigenvalue at size three.}
+The agreement of \(\theta\) with a numerical full-board
+eigensolver calculation is an unreproduced numerical
+observation: the computed value, residual, operator construction,
+solver settings and treatment of the constant mode were not
+recorded. An independently checked upper bound is missing. The arithmetic, treatment of zero pivots and coverage
+of the orthogonal complement of the constants in the encoded
+full-board elimination are unspecified. A certificate of positive
+semidefiniteness of \(\theta I-\widetilde P_3\) on that complement
+would suffice.
+
+\paragraph{The general spectral floor.}
+Write \(\succeq\) for the positive semidefinite order. The
+operator estimate supported by the following hand argument is
+\[
+ \widetilde P_n \succeq -\cos(\pi/n)I
+ \succeq \left(-1+\frac{9}{2n^2}\right)I
+ \qquad (n\ge3,\ n\text{ odd}).
+\]
+
+\begin{proof}
+For each line let \(U\) be the unitary operator of its positive
+unit rotation. Since \(U^n=I\), every eigenvalue of \(U\) is
+\(\exp(2\pi i k/n)\) for an integer \(k\) with \(0\le k<n\).
+Thus every eigenvalue of \((U+U^{-1})/2\) is among the cosines
+\(\cos(2\pi k/n)\). For odd \(n\), the smallest of these
+cosines is \(-\cos(\pi/n)\). The kernel \(\widetilde P_n\)
+averages these Hermitian operators over the \(2n\) lines,
+so it has the same lower bound. Put \(b=\pi/(2n)\).
+Concavity gives \(\sin b\ge 3b/\pi\) on \(0\le b\le\pi/6\).
+Consequently
+\[
+ -\cos(\pi/n)=-1+2\sin^2 b\ge -1+\frac{9}{2n^2}.
+\]
+\end{proof}
+
+The general operator inequality has no independent check.
+The Lean check in Appendix~\ref{app:arithmetic} compares the
+rational increments \(9/(2n^2)\) and \(1/(2n^3)\). At \(n=3\)
+the chord inequality is exact, and the colour eigenfunction in
+Proposition~\ref{prop:eigen} attains the spectral floor.
+
+\paragraph{Absolute relaxation for sufficiently large odd boards.}
+Define the absolute relaxation time by
+\[
+ t_{\mathrm{rel}}(K)=
+ \bigl(1-\max\{\lambda_2(K),|\lambda_{\min}(K)|\}\bigr)^{-1},
+\]
+with value \(+\infty\) if the denominator is zero. The candidate
+relation for sufficiently large odd \(n\) is
+\[
+ t_{\mathrm{rel}}(\widetilde P_n)
+   =\tfrac12 t_{\mathrm{rel}}(P_n)=\Theta(n^3).
+\]
+
+\begin{proof}[Proof sketch]
+Let \(c>0\) be the constant in Shang's lower bound
+\(\alpha(P_n)\ge c/n^3\) \cite[Theorem~1.1]{Shang}. Linearizing
+at the constant function \(1\) gives
+\(1-\lambda_2(P_n)\ge2c/n^3\). The affine relation gives
+\(1-\lambda_2(\widetilde P_n)\ge4c/n^3\). A horizontal Fourier
+mode of one card has eigenvalue
+\[
+ 1-\frac{1-\cos(2\pi/n)}{2n}
+\]
+for the shuffle without holding. Pulling it back to full boards
+bounds \(1-\lambda_2(\widetilde P_n)\) above by \(O(n^{-3})\).
+The proposed floor bounds the modulus of any negative eigenvalue
+by \(1-9/(2n^2)\). For sufficiently large odd \(n\) the second
+algebraic eigenvalue would then determine the absolute relaxation
+time, and the affine relation gives the factor \(1/2\).
+\end{proof}
+
+This deduction depends on the general spectral floor and shares
+its verification scope.
+
+\paragraph{A two-step comparison for mixing without holding.}
+For odd \(n\ge3\) the candidate estimate reads, with an absolute
+constant \(C\) that depends only on the constant \(c\) of Shang's
+Theorem~1.1,
+\[
+ \tmix^{\widetilde P_n}(\delta)
+ \le 2Cn^4\bigl(\log n+\log(1/\delta)\bigr),
+ \qquad 0<\delta\le1/4.
+\]
+
+\begin{proof}[Proof sketch]
+Put \(K=\widetilde P_n\), and let \(Q\) be the half-lazy kernel
+that shifts the chosen line by two sites in the chosen direction.
+The squared kernel \(K^2\) has nonnegative spectrum. The
+proposed argument uses the entropy-loss inequality at the
+\(K^2\) stage of Shang's \S 2.1, Step~2,
+\[
+ \operatorname{Ent}_{\pi_n}(h)
+ -\operatorname{Ent}_{\pi_n}(Kh)
+ \ge \mathcal E_{K^2}(\sqrt h,\sqrt h).
+\]
+Choosing a given signed rotation twice has probability
+\(1/(16n^2)\), while \(Q\) assigns weight \(1/(8n)\) to its
+signed doubled shift. This gives
+\[
+ \mathcal E_{K^2}(f,f)\ge\frac1{2n}\mathcal E_Q(f,f).
+\]
+For odd \(n\), the coordinate map \((r,c)\mapsto(2r,2c)\)
+modulo \(n\) conjugates \(P_n\) to \(Q\), so
+\(\alpha(Q)=\alpha(P_n)\). Combining the entropy-loss inequality
+with this comparison gives the proposed contraction factor
+\(1-c/(2n^4)\). Iteration from a point mass, whose entropy is
+\(\log|G_n|=O(n^2\log n)\), and Pinsker's inequality then give
+total variation at most \(\delta\) after
+\(\lceil(2n^4/c)\log(\log|G_n|/(2\delta^2))\rceil\) steps, which
+is of the stated form.
+\end{proof}
+
+An independent check of the entropy transfer and of the deduction
+with the same \(C\), including integer-time rounding, is missing.
+The form comparison incurs a factor \(2n\) relative to the
+half-lazy entropy rate.
+
+\subsection{Predictions and outcomes}
+
+The prediction record gives the timestamp 20:09 on 27 November
+2026 (\(\mathrm{UTC}{+}09{:}00\)) and SHA-256 digest
+\begin{quote}
+\small\raggedright
+\texttt{d72c2e2fb705a55d}\allowbreak%
+\texttt{45b46f03adafd8a9}\allowbreak%
+\texttt{1a28220d0f8d066e}\allowbreak%
+\texttt{ac7ae130426361f8}
+\end{quote}
+The timestamp is recorded metadata. The source file and a dated
+deposit are unavailable.
+
+\begin{itemize}
+\item The predicted lower bound \(n\) for odd returns, with
+      equality for odd \(n\ge3\), agrees with
+      Theorem~\ref{thm:girth}. Lean checked the displacement
+      implication under the hypotheses in
+      Appendix~\ref{app:arithmetic}.
+\item The prediction called for a lower bound
+      \(1+\lambda_{\min}(\widetilde P_n)\ge1/(2n^3)\),
+      a discrete-time upper bound without holding, and exact
+      small-board spectra and mixing times. The size-\(2\)
+      spectra, the three mixing times and the size-\(3\)
+      eigenvalues attained by the two witnesses were checked as in
+      Propositions~\ref{prop:finite} and~\ref{prop:eigen}.
+      The general floor and mixing estimate have the scope given
+      in Appendix~\ref{app:unverified}. The exact second
+      full-board eigenvalue at size \(3\) is not determined here.
+\item The prediction \(\lambda_{\min}(\widetilde P_3)>-1\)
+      holds with the exact value \(-1/2\). The alternating
+      triple gives a lower bound on the second full-board
+      eigenvalue.
+\end{itemize}
+
+\subsection{Source coverage for odd returns and finite boards}
+
+The source comparison recorded on 27 November 2026 covered
+Shang's full preprint, particularly \S\S 1.1 and 1.3,
+Theorem~1.1 and its remarks, and \S 2.1, and the abstract
+of Blumberg, Morris and Senda \cite{Shang,BMS}. The holding,
+parity and two-update conventions in the introduction refer to
+the cited passages of Blumberg, Morris and Senda. The rest of
+that text and other literature on odd girth and finite-board
+values remain outside the priority comparison.
+
+
+\subsection{Equality classification replay}\label{app:girth-equality}
+
+The standard-library script \nolinkurl{verification/verify_odd_girth_equality.py}
+(digest in \nolinkurl{SHA256SUMS})
+independently checks Corollary~\ref{cor:girth-equality} at \(n=3\)
+(exhaustive enumeration over all \(12^3=1{,}728\) length-\(3\)
+signed command sequences) and at \(n=5\) (meet-in-the-middle over all
+\(20^5=3{,}200{,}000\) length-\(5\) signed command sequences).
+Running \texttt{python3 -I -B} \nolinkurl{verification/verify_odd_girth_equality.py}
+and \texttt{python3 -I -B -O} \nolinkurl{verification/verify_odd_girth_equality.py}
+under Python~3.11.2 both exit with status~0 and print
+\begin{quote}
+\small\raggedright
+\nolinkurl{ODD_GIRTH_EQUALITY_PASS n3_seqs=12 n3_undir=6 n5_seqs=20 n5_undir=10}.
+\end{quote}
+Run without \texttt{-O} to check the assertions. The optimized run
+only compares output and does not establish the counts.
+
+\end{document}

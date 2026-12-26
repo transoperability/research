@@ -1,27 +1,52 @@
 # Strong popularity separates fractional and modified fractional hedonic games
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-19 · Preprint · 16 pages
 
-[Version DOI: 10.5281/zenodo.24706083](https://doi.org/10.5281/zenodo.24706083) · [Zenodo record](https://zenodo.org/records/24706083)
+[Version DOI: 10.5281/zenodo.25395112](https://doi.org/10.5281/zenodo.25395112) · [All versions: 10.5281/zenodo.24706082](https://doi.org/10.5281/zenodo.24706082) · [Zenodo record](https://zenodo.org/records/25395112) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** hedonic games, strong popularity, Condorcet winners, coalition partitions, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the strong-popularity problem studied by Matan Gilboa in Theorem 1.2 and Section 8, the unit-weight three-vertex path has a strongly popular partition only under fractional utilities, and the four-vertex paw has one only under modified fractional utilities [1]. These sizes are minimal in their respective directions for both symmetric binary and symmetric {−1, 0, 1} weights.
+For the strong-popularity problem studied by Matan Gilboa in Theorem 1.2 and Section 8, the unit-weight three-vertex path has a strongly popular partition only under fractional utilities, and the four-vertex paw has one only under modified fractional utilities. These sizes are minimal in their respective directions for both symmetric binary and symmetric {−1, 0, 1} weights. Directed binary weights separate the rules in both directions on three agents. Exact comparisons check six explicit matrices, and finite censuses give the minimum sizes. For modified utilities, CP-SAT reports that no grand coalition beats every bipartition with directed integer weights in [−10,000, 10,000] on four through eight agents or in [0, 10,000] on nine or ten agents. These statuses exclude blocks of the corresponding sizes and weight domains by restriction to a block. Gilboa proves completeness for Polynomial Condorcet Winner (PCW) under the fractional rule and conjectures a similar classification under the modified rule. Modified fractional PCW-hardness remains open, and a bound of three on block size for arbitrary real valuations is not established here.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| anthropos-mfhg-popularity-separation-reproduction-1.0.3.zip | 179,018 | `e6762518a79f5621d6243e175a1c423f03f3730e3cf736c914be052dcff16023` | [Zenodo](https://zenodo.org/records/25395112/files/anthropos-mfhg-popularity-separation-reproduction-1.0.3.zip?download=1) |
+| [Jung_2026_anthropos-mfhg-popularity-separation.pdf](Jung_2026_anthropos-mfhg-popularity-separation.pdf) | 153,811 | `d671a2831fd7cd1c8dfecb7d354739fc2b5949fe8f5f1745c02b2479ced99c4b` | [Zenodo](https://zenodo.org/records/25395112/files/Jung_2026_anthropos-mfhg-popularity-separation.pdf?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_anthropos-mfhg-popularity-separation.pdf](https://zenodo.org/records/24706083/files/Jung_2026_anthropos-mfhg-popularity-separation.pdf?download=1) | 127485 | `bed9df92ead7093d36964378ad33b8ab74da1fe7eba88a089642be9c36f55f41` |
-| [anthropos-mfhg-popularity-separation-1.0.0.zip](https://zenodo.org/records/24706083/files/anthropos-mfhg-popularity-separation-1.0.0.zip?download=1) | 146727 | `77f02f6312ecb3a67c06440a58db3bada115647aedd19204b5bbdabf4d9a6a5c` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #GameTheory #CooperativeGames
+- `verify_mfhg_comparisons.py` (-ISB, -ISBO): `PASS: verify_mfhg_comparisons (6/6 exact checks, 0 floats, 0 asserts)`
+- `verify_mfhg_grand_n10.py` (-ISB, -ISBO): `PASS: verify_mfhg_grand_n10 (-O immune, pure-integer): POSITIVE_CHECK(FHG K_4,K_6) + BOUNDARY_CHECK(weak MFHG K_4,K_6) O`
+- `verify_mfhg_separation.py` (-ISB, -ISBO): `PASS: verify_mfhg_separation (-O immune): 6 exact witnesses, 6 exhaustive censuses, 4/4 tamper rejections, POSITIVE_CHEC`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-19 | [10.5281/zenodo.25395112](https://doi.org/10.5281/zenodo.25395112) |
+
+## Cite
+
+```bibtex
+@misc{jung24706082,
+  author = {Jung, Henry Chan},
+  title = {Strong popularity separates fractional and modified fractional hedonic games},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25395112}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

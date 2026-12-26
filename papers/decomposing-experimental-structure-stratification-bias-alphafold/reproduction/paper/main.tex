@@ -1,0 +1,256 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1.9cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Decomposing Experimental-Structure Stratification Bias in AlphaFold pLDDT Missense-Variant Discrimination},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={AlphaFold, pLDDT, missense variants, stratification bias, PDB coverage, AUROC decomposition, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Decomposing Experimental-Structure Stratification Bias in\\
+AlphaFold \texttt{pLDDT} Missense-Variant Discrimination}
+
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY, Seoul\\
+ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{Version 1.0.0}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25378747}{\nolinkurl{doi:10.5281/zenodo.25378747}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+Per-residue structural confidence (\texttt{pLDDT}) from AlphaFold~\cite{jumper2021} is frequently repurposed as an unsupervised feature for distinguishing pathogenic from benign missense variants in clinical benchmarks.
+Using an exact, tie-safe orthogonal decomposition of within-gene Mann--Whitney excess above random ($0.50$), we quantify how much of this discrimination arises within versus across experimental Protein Data Bank (PDB) coverage strata.
+Across 74 disjoint human disease genes comprising 11,854 ClinVar/gnomAD missense variants (8,406 pathogenic or likely pathogenic; 3,448 benign or likely benign) and 455,732 unique within-gene pathogenic--benign comparison pairs (equivalently, 911,464 doubled tie-safe Mann--Whitney half-units), exactly $74.75\%$ ($53{,}849 / 72{,}043 = 215{,}396 / 288{,}172$) of \texttt{pLDDT}'s total excess above random originates from \emph{between-stratum} comparisons pairing one variant inside an experimentally resolved PDB structure against one outside.
+When both variants lie inside experimentally resolved PDB regions ($1 \times 1$), \texttt{pLDDT} falls from $0.8162$ overall to $0.6396$, and drops below random ($0.4400$--$0.4923$) in three of six blind out-of-cohort protein families (cation channels, P-type ATPases, and SF2 helicases).
+On anti-aligned pairs ($0 \times 1$, pathogenic outside PDB versus benign inside PDB), \texttt{pLDDT} inverts to $0.1548$.
+In contrast, a zero-parameter, allele-frequency-blind biophysical score (\texttt{BuriedB62}) evaluated without retraining on nine blind human P-type ATPases (1,099 variants, 29,754 unique pairs) derives $78.53\%$ ($18{,}978 / 24{,}167$) of its excess \emph{within} coverage strata and remains above random on anti-aligned $0 \times 1$ pairs ($0.6449$ versus $0.3125$ for \texttt{pLDDT}).
+All numerical claims are verified using pure-integer, float-free Python checkers run in dual execution modes alongside ISO~C99 and axiom-free Lean~4 formalizations of the algebraic decomposition.
+\end{abstract}
+
+\noindent\textbf{Scope boundary.} This study evaluates a \emph{downstream evaluation metric} (\texttt{pLDDT}) when repurposed as a clinical missense-variant classifier without conditioning on experimental PDB coverage. It isolates a stratification bias in observational variant benchmarks and makes no claim regarding AlphaFold's three-dimensional protein structure prediction accuracy.
+
+\section{Introduction}
+AlphaFold~\cite{jumper2021} introduced a residue-level predicted Local Distance Difference Test (\texttt{pLDDT}) score that correlates reliably with local backbone accuracy in structural modeling.
+Because \texttt{pLDDT} is available across the human proteome without training on clinical labels, downstream variant-effect pipelines and benchmarks frequently treat it as a baseline proxy for missense pathogenicity alongside specialized predictors such as AlphaMissense~\cite{cheng2023}.
+
+In observational clinical repositories such as ClinVar and population reference sets such as gnomAD~\cite{karczewski2020}, however, pathogenic and benign variants are not distributed uniformly across experimentally resolved Protein Data Bank (PDB) structures.
+Structured, experimentally deposited regions contain a markedly higher ratio of reported pathogenic missense variants than unresolved or disordered regions, while \texttt{pLDDT} itself assigns higher scores to structured regions covered by experimental templates and homologous assemblies.
+Evaluating \texttt{pLDDT} pooled across resolved and unresolved residues therefore mixes two distinct quantities:
+\begin{enumerate}
+\item \emph{Within-stratum discrimination}: distinguishing pathogenic from benign substitutions that share the same experimental PDB coverage status ($1 \times 1$ or $0 \times 0$).
+\item \emph{Between-stratum separation}: pairing a variant inside an experimentally resolved PDB structure against one outside ($1 \times 0$ or $0 \times 1$).
+\end{enumerate}
+
+This paper introduces an exact integer orthogonal decomposition of the within-gene Mann--Whitney AUROC excess above $0.50$, applies it to 74 disjoint human disease genes, tests generalization strictly out-of-cohort across 46 blind genes in six protein families, and contrasts \texttt{pLDDT} against a zero-parameter biophysical baseline (\texttt{BuriedB62}) on nine blind human P-type ATPases.
+
+\section{Exact Orthogonal Excess Decomposition}
+Let $\mathcal{G}$ be a finite set of disjoint genes. For each gene $g \in \mathcal{G}$, let $P_g$ denote the set of pathogenic or likely pathogenic missense variants and $B_g$ denote the set of benign or likely benign missense variants.
+Each variant $v$ carries an integer score $s(v)$ (for \texttt{pLDDT}, stored as exact integer hundredths $\lfloor 100 \cdot \mathrm{pLDDT} \rfloor$ in the input tables) and a binary experimental coverage indicator $c(v) \in \{0, 1\}$, where $c(v) = 1$ if the residue maps to an experimentally resolved PDB structure and $c(v) = 0$ otherwise.
+
+\begin{definition}[Tie-safe doubled Mann--Whitney counts]
+For each coverage stratum $(a, b) \in \{0, 1\}^2$, define the set of within-gene pairs
+\[
+\Pi_{ab} = \bigsqcup_{g \in \mathcal{G}} \bigl\{(p, b') \in P_g \times B_g : c(p) = a,\; c(b') = b\bigr\},
+\]
+with cardinality $N_{ab} = |\Pi_{ab}|$. Define the doubled tie-safe win count
+\[
+W^{(2)}_{ab} = \sum_{(p, b') \in \Pi_{ab}} \bigl(2\,\mathbf{1}[s(p) > s(b')] + \mathbf{1}[s(p) = s(b')]\bigr) \in \mathbb{Z}_{\ge 0},
+\]
+and the doubled random-baseline count $N^{(2)}_{ab} = 2 N_{ab}$. The exact pairwise AUROC on stratum $(a,b)$ is $\mathrm{AUROC}_{ab} = W^{(2)}_{ab} / N^{(2)}_{ab}$, and its signed integer excess above random ($0.50$) is
+\[
+E_{ab} = W^{(2)}_{ab} - N_{ab} \in \mathbb{Z}.
+\]
+\end{definition}
+
+\begin{theorem}[Orthogonal excess decomposition]
+\label{thm:decomp}
+Let $\Pi = \bigsqcup_{(a,b)\in\{0,1\}^2} \Pi_{ab}$ be the disjoint partition of all $N = \sum_{a,b} N_{ab}$ unique within-gene pathogenic--benign pairs, with total doubled win count $W^{(2)} = \sum_{a,b} W^{(2)}_{ab}$ and total excess $E = W^{(2)} - N$. Then:
+\begin{enumerate}
+\item $E$ decomposes additively without cross-terms into within-stratum and between-stratum excess:
+\[
+E = E_{\mathrm{within}} + E_{\mathrm{between}}, \qquad
+E_{\mathrm{within}} = E_{11} + E_{00}, \qquad
+E_{\mathrm{between}} = E_{10} + E_{01}.
+\]
+\item Whenever $E \neq 0$, the exact rational shares
+\[
+\sigma_{\mathrm{within}} = \frac{E_{\mathrm{within}}}{E} \in \mathbb{Q}, \qquad
+\sigma_{\mathrm{between}} = \frac{E_{\mathrm{between}}}{E} \in \mathbb{Q}
+\]
+satisfy $\sigma_{\mathrm{within}} + \sigma_{\mathrm{between}} = 1$.
+\item If $s(v)$ were a pure monotone indicator of $c(v)$ alone (ignoring residue biophysics), then $E_{11} = E_{00} = 0$, $E_{10} = +N_{10}$, and $E_{01} = -N_{01}$, producing complete inversion ($\mathrm{AUROC}_{01} = 0$) on anti-aligned pairs.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\Pi_{11}, \Pi_{00}, \Pi_{10}, \Pi_{01}$ partition $\Pi$ into pairwise disjoint subsets, both $W^{(2)} = \sum_{a,b} W^{(2)}_{ab}$ and $N = \sum_{a,b} N_{ab}$ are exact finite sums over $\mathbb{Z}$. Subtracting gives $E = \sum_{a,b} (W^{(2)}_{ab} - N_{ab}) = (E_{11} + E_{00}) + (E_{10} + E_{01})$. Dividing by $E \neq 0$ yields $\sigma_{\mathrm{within}} + \sigma_{\mathrm{between}} = 1$ in $\mathbb{Q}$. Statement~(3) follows immediately from substituting $s(p) = s(b')$ on $\Pi_{11} \cup \Pi_{00}$, $s(p) > s(b')$ on $\Pi_{10}$, and $s(p) < s(b')$ on $\Pi_{01}$.
+\end{proof}
+
+Because all quantities live in $\mathbb{Z}$ and $\mathbb{Q}$, the decomposition is free of floating-point rounding and tie-breaking ambiguity. Note that every unique pair $(p, b')$ contributes $2$ half-units to $N^{(2)}_{ab}$; across the 74-gene benchmark below, $N = 455{,}732$ unique pairs equals $N^{(2)} = 911{,}464$ doubled half-units.
+
+\section{Exact Decomposition Across 74 Disjoint Human Genes}
+We combine the frozen 28-gene discovery set (3,695 variants: 3,322 P/LP and 373 B/LB; 90,191 unique pairs) with 46 completely disjoint blind out-of-cohort genes (8,159 variants: 5,084 P/LP and 3,075 B/LB; 365,541 unique pairs), totaling 74 disjoint human disease genes, 11,854 missense variants (8,406 P/LP; 3,448 B/LB), and 455,732 unique within-gene comparison pairs.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact orthogonal excess decomposition of AlphaFold \texttt{pLDDT} within-gene discrimination across 74 disjoint human disease genes ($N = 455{,}732$ unique pairs; $2N = 911{,}464$ doubled half-units).}
+\label{tab:all74}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Stratum (P $\times$ B PDB) & Unique Pairs ($N$) & Doubled Wins ($2W$) & AUROC & Excess ($E$) & Share of $E$ \\
+\midrule
+$1 \times 1$ (both in PDB) & 151,744 & 194,125 & 0.6396 & $+42{,}381$ & $+14.71\%$ \\
+$0 \times 0$ (neither in PDB) & 56,794 & 87,189 & 0.7676 & $+30{,}395$ & $+10.55\%$ \\
+\midrule
+\textbf{Within-stratum subtotal} & \textbf{208,538} & \textbf{281,314} & \textbf{0.6745} & $\mathbf{+72{,}776}$ & $\mathbf{+25.25\%}$ \\
+\midrule
+$1 \times 0$ (P in PDB, B out) & 236,402 & 459,248 & 0.9713 & $+222{,}846$ & $+77.33\%$ \\
+$0 \times 1$ (P out, B in PDB) & 10,792 & 3,342 & 0.1548 & $-7{,}450$ & $-2.59\%$ \\
+\midrule
+\textbf{Between-stratum subtotal} & \textbf{247,194} & \textbf{462,590} & \textbf{0.9357} & $\mathbf{+215{,}396}$ & $\mathbf{+74.75\%}$ \\
+\midrule
+\textbf{All 74 genes combined} & \textbf{455,732} & \textbf{743,904} & \textbf{0.8162} & $\mathbf{+288{,}172}$ & $\mathbf{100.00\%}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:all74} establishes the central empirical finding:
+\begin{itemize}
+\item Exactly $\sigma_{\mathrm{between}} = \frac{215{,}396}{288{,}172} = \frac{53{,}849}{72{,}043} \approx 74.75\%$ of \texttt{pLDDT}'s total excess above random arises from between-stratum pairs ($1 \times 0$ and $0 \times 1$).
+\item Within-stratum comparisons account for the remaining $\sigma_{\mathrm{within}} = \frac{72{,}776}{288{,}172} = \frac{18{,}194}{72{,}043} \approx 25.25\%$, with overall within-stratum AUROC dropping to $0.6745$ ($0.6396$ inside $1 \times 1$ PDB cores).
+\item Anti-aligned pairs ($0 \times 1$, where the pathogenic variant lies outside PDB and the benign variant lies inside PDB) invert sharply below random to $\mathrm{AUROC}_{01} = 3{,}342 / 21{,}584 = 0.1548$ ($E_{01} = -7{,}450$), matching the signature predicted by Theorem~\ref{thm:decomp}(3) when a score heavily tracks experimental PDB coverage status.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{FIG2_ALPHAFOLD_PLDDT_7475_COLLIDER_DECOMPOSITION.png}
+\caption{Visual summary of the exact orthogonal excess decomposition of AlphaFold \texttt{pLDDT} across 74 disjoint human disease genes ($N = 455{,}732$ unique pairs). (A) Pairwise \texttt{pLDDT} AUROC stratified by PDB coverage alignment, showing inversion to $15.48\%$ on anti-aligned $0 \times 1$ pairs. (B) Share of excess AUROC above $0.50$ attributable to between-stratum versus within-stratum pairs, contrasting \texttt{pLDDT} (74 genes and 9 blind P-type ATPases) against the zero-parameter biophysical baseline \texttt{BuriedB62}.}
+\label{fig:decomp}
+\end{figure}
+
+\section{Blind Out-of-Cohort Replication Across Six Protein Families}
+To test whether the $1 \times 1$ attenuation and $0 \times 1$ inversion generalize beyond the 28 discovery genes, we evaluate the frozen decomposition protocol with zero parameter updates on 46 disjoint unseen genes spanning six distinct protein families (Table~\ref{tab:blind46}).
+
+\begin{table}[htbp]
+\centering
+\caption{Blind out-of-cohort \texttt{pLDDT} performance across 46 disjoint human genes in six protein families (zero retraining). Unique pair counts for each stratum are shown in parentheses.}
+\label{tab:blind46}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Blind Cohort & Genes & Variants (P/B) & Within-Gene & $1 \times 1$ (both PDB) & $1 \times 0$ (aligned) & $0 \times 1$ (anti-al.) \\
+\midrule
+\texttt{15\_ABC} & 8 & 1,474 (1,213/261) & 0.6882 & 0.5793 (26,175) & 0.9803 (11,283) & 0.2219 (1,005) \\
+\texttt{17\_SF2} & 8 & 1,081 (497/584) & 0.8941 & \textbf{0.4923} (2,469) & 0.9432 (23,786) & 0.4082 (1,193) \\
+\texttt{19\_CatCh} & 5 & 1,269 (1,021/248) & 0.8426 & \textbf{0.4400} (8,891) & 0.9782 (28,238) & 0.0773 (582) \\
+\texttt{21\_DNARep} & 8 & 2,081 (813/1,268) & 0.8532 & 0.7347 (78,449) & 0.9953 (96,284) & 0.0503 (4,055) \\
+\texttt{23\_Coag} & 8 & 1,155 (960/195) & 0.8123 & 0.6065 (9,043) & 0.9850 (14,174) & 0.1522 (828) \\
+\texttt{25\_ATPase} & 9 & 1,099 (580/519) & 0.6326 & \textbf{0.4610} (3,792) & 0.7351 (5,451) & 0.2639 (144) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Across all six blind cohorts, $0 \times 1$ anti-aligned pairs fall well below random ($0.0503$--$0.4082$), while $1 \times 0$ aligned pairs sit near ceiling ($0.7351$--$0.9953$).
+In three of the six families---\texttt{17\_SF2} ($0.4923$), \texttt{19\_CatCh} ($0.4400$), and \texttt{25\_ATPase} ($0.4610$)---conditioning on both variants residing in experimentally resolved PDB structures pushes \texttt{pLDDT} below $0.50$.
+
+\section{Zero-Fit Biophysical Contrast on Nine Blind P-Type ATPases}
+To distinguish a structural-coverage artifact from an intrinsic impossibility of structure-based pathogenicity discrimination, we compare \texttt{pLDDT} against \texttt{BuriedB62}---a zero-parameter, allele-frequency-blind score combining 3D burial geometry with BLOSUM62 substitution scores---on the blind nine-gene P-type ATPase cohort (\texttt{25\_ATPase}: 1,099 variants, 29,754 unique pairs, $2N = 59{,}508$ half-units), using the broader experimental coverage column \texttt{in\_any\_pdb}.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-fit blind comparison on 9 human P-type ATPases (\texttt{25\_ATPase}, 1,099 variants, $N = 29{,}754$ unique pairs, \texttt{in\_any\_pdb} stratification).}
+\label{tab:s25}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Feature (0-param, AF-blind) & Overall AUROC & Excess ($E$) & $1 \times 1$ ($N=4{,}770$) & $0 \times 1$ ($N=176$) & Within-Stratum Share \\
+\midrule
+AlphaFold \texttt{pLDDT} & 0.6326 & $+7{,}891$ & 0.4777 & 0.3125 & $5{,}216 / 7{,}891$ (66.10\%) \\
+\texttt{BuriedB62} & 0.9061 & $+24{,}167$ & 0.8303 & 0.6449 & $18{,}978 / 24{,}167$ (78.53\%) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:s25} highlights two contrasts:
+\begin{enumerate}
+\item On the same 29,754 unique pairs, \texttt{BuriedB62} produces over three times the total excess above random ($+24{,}167$ versus $+7{,}891$), with $78.53\%$ ($18{,}978 / 24{,}167$) arising \emph{within} coverage strata.
+\item On anti-aligned $0 \times 1$ pairs ($N = 176$), \texttt{pLDDT} inverts below random ($0.3125$), whereas \texttt{BuriedB62} remains clearly above random ($0.6449$), demonstrating that biophysical burial and substitution chemistry retain signal even when experimental PDB coverage points in the opposite direction.
+\end{enumerate}
+
+\section{Verification Protocol and Reproducibility}
+All empirical counts and algebraic identities in this manuscript are reproducible from the accompanying data tables using three independent exact-arithmetic verification layers:
+\begin{itemize}
+\item \textbf{Pure-integer Python (dual-mode exact arithmetic):} \texttt{verify\_vita38\_5zero\_portable.py},\\
+\texttt{verify\_vita38\_collider\_decomp\_addendum\_5zero.py}, and\\
+\texttt{verify\_plddt\_stratum\_decomposition.py} use only standard-library modules with zero floating-point operations and zero \texttt{assert}-dependent checks. Running each script under both \texttt{python3 -I -B} and \texttt{python3 -I -B -O} yields byte-identical output and passes all 27 decomposition checks plus negative controls (label-flip symmetry and $0 \times 1$ inversion checks).
+\item \textbf{Float-free ISO C99:} \texttt{verify\_vita38\_c99\_portable.c} provides an independent compiled reference implementation verifying cohort counts and exact integer pair tallies.
+\item \textbf{Lean~4 formalization:} \texttt{Vita38Blind74GeneOOCAudit.lean},\\
+\texttt{Vita38ColliderDecompositionAddendum.lean}, and \texttt{PlddtStratumDecomposition.lean} formalize the exact integer and rational identities of Theorem~\ref{thm:decomp} without axioms or \texttt{sorry}.
+\end{itemize}
+
+\noindent\textbf{Data-hygiene note.} Earlier summary text reported $N_{10} = 236{,}412$ and $N_{01} = 10{,}782$ (differing by 10 pairs, while preserving $N_{10} + N_{01} = 247{,}194$ and $E_{\mathrm{between}} = 215{,}396$). Direct recomputation from the raw TSV files yields the exact values reported in Table~\ref{tab:all74}: $N_{10} = 236{,}402$ ($2N_{10} = 472{,}804$) and $N_{01} = 10{,}792$ ($2N_{01} = 21{,}584$, $\mathrm{AUROC}_{01} = 0.1548$).
+
+\section{Limitations and Open Questions}
+Because this study analyzes an observational benchmark of 74 human disease genes using ClinVar and gnomAD annotations alongside PDB coverage, it does not claim a causal structural mechanism beyond stratification confounding in evaluation. Three concrete questions remain open:
+\begin{enumerate}
+\item \textbf{Proteome-wide generalization.} How does the $74.75\%$ between-stratum excess share vary across the full human proteome and non-human species in AlphaFold DB, where experimental PDB coverage densities differ substantially from clinical disease genes?
+\item \textbf{Selection versus biophysics.} Can experimental crystallization/cryo-EM deposition selection be modeled separately from intrinsic conformational disorder to estimate the unbiased within-residue clinical signal of \texttt{pLDDT}?
+\item \textbf{Stratum-conditioned calibration.} What is the optimal recalibration protocol for downstream clinical variant predictors that ingest \texttt{pLDDT} so that their benchmark evaluations isolate within-stratum biophysical discrimination from experimental coverage?
+\end{enumerate}
+
+\section*{Acknowledgments}
+We acknowledge the foundational public resources and methodological work that enabled this evaluation audit: Jumper et al.~\cite{jumper2021} for AlphaFold and the \texttt{pLDDT} confidence metric; Cheng et al.~\cite{cheng2023} for proteome-wide missense-variant benchmarking context with AlphaMissense; Karczewski et al.~\cite{karczewski2020} for gnomAD population-variation data; the ClinVar and Protein Data Bank curation communities; and Pearl~\cite{pearl2009} for the formal framework of stratification and collider bias in observational data.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{jumper2021}
+J.~Jumper, R.~Evans, A.~Pritzel, et~al.
+\newblock Highly accurate protein structure prediction with {AlphaFold}.
+\newblock \emph{Nature}, 596(7873):583--589, 2021.
+\newblock doi:\href{https://doi.org/10.1038/s41586-021-03819-2}{10.1038/s41586-021-03819-2}.
+
+\bibitem{cheng2023}
+J.~Cheng, G.~Novati, J.~Pan, et~al.
+\newblock Accurate proteome-wide missense variant effect prediction with {AlphaMissense}.
+\newblock \emph{Science}, 381(6664):eadg7492, 2023.
+\newblock doi:\href{https://doi.org/10.1126/science.adg7492}{10.1126/science.adg7492}.
+
+\bibitem{karczewski2020}
+K.~J. Karczewski, L.~C. Francioli, G.~Tiao, et~al.
+\newblock The mutational constraint spectrum quantified from variation in 141,456 humans.
+\newblock \emph{Nature}, 581(7809):434--443, 2020.
+
+\bibitem{pearl2009}
+J.~Pearl.
+\newblock \emph{Causality: Models, Reasoning, and Inference}.
+\newblock Cambridge University Press, 2nd edition, 2009.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,286 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\hbadness=10000\vbadness=10000
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\renewcommand{\UrlBreaks}{\do\/\do\_\do\.\do\-}
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\rcyc}{R_{\mathrm{cyc}}}
+\newcommand{\NM}{\mathrm{NM}}
+\newcommand{\MP}{\mathrm{MP}}
+
+\title{Small cyclic Ramsey numbers for nested matchings and monotone paths}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.4, 23 December 2026 (first published 4 December 2026)}
+\hypersetup{
+  hidelinks,
+  pdftitle={Small cyclic Ramsey numbers for nested matchings and monotone paths},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={cyclic Ramsey numbers, nested matchings, monotone paths, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25548745}{\nolinkurl{doi:10.5281/zenodo.25548745}}\end{center}
+
+\begin{center}\small Previous public version DOI: \href{https://doi.org/10.5281/zenodo.25311857}{\nolinkurl{doi:10.5281/zenodo.25311857}} \quad|\quad Prior record (v1.0.1): \href{https://doi.org/10.5281/zenodo.24984930}{\nolinkurl{doi:10.5281/zenodo.24984930}}\end{center}
+
+\begin{abstract}
+For the nested-matching problem posed by Ba\v{s}i\'c, Damnjanovi\'c, Stevanovi\'c and Sto\v{s}i\'c and listed as Conjecture~4.32 in Kucheriya, Petr and Yan's Table~1, the cyclic Ramsey numbers for a matching on four vertices against monotone paths on \(3,4,5,6,7\) vertices are \(4,5,6,7,8\), respectively (and Theorem~\ref{thm:nm4} proves \(\rcyc(\NM_4,\MP_\ell)=\ell+1\) for every \(\ell\ge3\)). For a monotone path on three vertices against nested matchings on \(2,4,6\) vertices, they are \(3,4,7\), respectively (and Theorem~\ref{thm:mp3} gives a direct proof of \(\rcyc(\NM_{2k},\MP_3)=2k+(k\bmod 2)\) for every \(k\ge1\), recovering the \(S_3\) case of Kucheriya, Petr and Yan's Theorem~3.3). Exact enumeration finds an avoiding coloring one vertex below each threshold and excludes every avoiding coloring at the threshold. Lean~4 checks the endpoint criterion for disjoint boundary edges and the arithmetic used in the three-vertex path argument. Kucheriya, Petr and Yan's Proposition~3.9 gives the conjectured lower bound for every parameter pair. The conjectured upper bound uniformly for \(k\ge3\) and \(\ell\ge4\) remains open; the tables of Ba\v{s}i\'c et al.\ record values for individual pairs in that range \cite{basic}.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} cyclic Ramsey numbers, nested matchings, monotone paths, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}
+
+Place \(N\) points on a circle, join every pair by a chord, and color each chord red or blue. Ramsey theory says that for large \(N\) some prescribed pattern must appear in one color; on a circle the pattern must also respect the cyclic order of its vertices. Nino Ba\v{s}i\'c, Ivan Damnjanovi\'c, Dragan Stevanovi\'c and Ivan Sto\v{s}i\'c computed many such cyclic Ramsey numbers with a satisfiability solver and tabulated them, among them, in Table~20, the numbers for a red nested matching against a blue monotone path \cite{basic}. From their tables they conjectured closed formulas. Gaurav Kucheriya, Jan Petr and Jun Yan collected fifteen of these conjectures in Table~1 of \emph{New results on cyclic and ordered Ramsey numbers} and resolved twelve. For the nested-matching problem, listed there as Conjecture~4.32, they proved the conjectured lower bound in Proposition~3.9 and recorded the upper bound as open in general in Table~1, though their Theorem~3.3 for start-central stars already determines the row \(\ell=3\) since \(\MP_3\) is the star \(S_3\) read from its middle vertex \cite{kpy}. For broader context on ordered Ramsey numbers of paths and computational studies of reflective and dihedral Ramsey numbers, see also Kucheriya, Lo, Petr, Sgueglia and Yan~\cite{klpsy} and Damnjanovi\'c and \DJ or\dj evi\'c~\cite{dd}.
+
+The smallest case shows what is being counted. A triangle with two red sides and one blue side contains neither a red pair of nested chords nor a blue path through three consecutive vertices, so three points do not suffice. On four points, coloring two opposite sides of the circle red already gives a red nested pair.
+
+We prove the upper bound for \(k=2\) and every \(\ell\ge3\) (Theorem~\ref{thm:nm4}) and give a direct proof for \(\ell=3\) and every \(k\ge1\) (Theorem~\ref{thm:mp3}); on the finite slice of Table~\ref{tab:thresholds}, for a red nested matching on four vertices against blue monotone paths on \(3,4,5,6,7\) vertices the cyclic Ramsey numbers are \(4,5,6,7,8\), and for a blue path on three vertices against red nested matchings on \(2,4,6\) vertices they are \(3,4,7\). All seven agree with the conjectured formula. Six of them lie in the range of Table~20 of Ba\v{s}i\'c et al.; we recompute them by a separate exhaustive search, and we add short hand arguments, checked by the Lean~4 kernel, for the boundary-edge criterion and the edge count at path order three. Section~\ref{sec:lower} recalls the conjecture, Section~\ref{sec:thresholds} gives the colorings and the search, Sections~\ref{sec:boundary} and~\ref{sec:edgecount} the two hand arguments, and Appendix~\ref{sec:record} the replay.
+
+\section{The lower bound in Conjecture 4.32}\label{sec:lower}
+
+A cyclic graph has a cyclic order on its vertices. A cyclic copy preserves that order with a free choice of starting vertex. We use Kucheriya, Petr and Yan's notation \cite{kpy}. For \(k\ge1\), the nested matching \(\NM_{2k}\) on vertices \(v_1,\ldots,v_{2k}\) in cyclic order has the edges \(v_i v_{2k+1-i}\) for \(1\le i\le k\). For \(\ell\ge3\), the monotone path \(\MP_\ell\) on vertices \(v_1,\ldots,v_\ell\) in cyclic order has the edges \(v_i v_{i+1}\) for \(1\le i<\ell\). The cyclic Ramsey number \(\rcyc(\NM_{2k},\MP_\ell)\) is the least number of vertices for which every red-blue coloring of the cyclic complete graph contains a red \(\NM_{2k}\) or a blue \(\MP_\ell\). A coloring is \emph{avoiding} if it contains neither.
+
+In this notation, the triangle of the introduction avoids a red \(\NM_4\) and a blue \(\MP_3\).
+
+Kucheriya, Petr and Yan's Proposition~3.9 gives
+\[
+\begin{aligned}
+\rcyc(\NM_{2k},\MP_\ell)&\ge L(k,\ell),\\
+L(k,\ell)&=
+\begin{cases}
+k\ell-k+1,& k\text{ odd},\\
+k\ell-k-\ell+3,& k\text{ even}.
+\end{cases}
+\end{aligned}
+\]
+Conjecture~4.32 asserts equality for \(k\ge1\) and \(\ell\ge3\) \cite{kpy}.
+
+Kucheriya, Petr and Yan's Theorem~3.3 on nested matchings against start-central stars already determines the row \(\ell=3\), since \(\MP_3\) is the star \(S_3\) read from its middle vertex; Theorem~\ref{thm:mp3} gives a direct proof of that case. Their Table~1 records Conjecture~4.32 as open in general \cite{kpy}; for \(k=2\) we prove the matching upper bound for every \(\ell\ge3\) (Theorem~\ref{thm:nm4}). We reproduce their lower-bound construction on sixteen parameter pairs and obtain matching upper bounds by finite enumeration for the pairs in Table~\ref{tab:thresholds}. Appendix~\ref{sec:record} gives the replay commands and the scope of the checks.
+
+\section{Avoiding colorings and finite thresholds}\label{sec:thresholds}
+
+Label the \(N\) vertices \(0,\ldots,N-1\) in cyclic order. The cyclic distance between two labels is the smaller of the two numbers of steps between them around the circle, as in Kucheriya, Petr and Yan's Lemma~3.1 \cite{kpy}. Their Proposition~3.9 colors red the edges of cyclic distance at most \(k-1\) when \(k\) is odd, and when \(k\) is even it colors red the edges of cyclic distance at most \(k-2\) together with the edges \(ij\) with \(i<j\), \(j-i=k-1\) and \(i<k\). All remaining edges are blue. At \(k=2\) and \(\ell=3\), the rule gives the triangle above, with red edges \(01,12\) and blue edge \(02\).
+
+\begin{proposition}\label{prop:colorings}
+For each \(1\le k\le4\) and \(3\le\ell\le6\), the explicit coloring in Kucheriya, Petr and Yan's Proposition~3.9 on \(L(k,\ell)-1\) vertices is avoiding.
+\end{proposition}
+
+\begin{proof}
+The Python program in Appendix~\ref{sec:replay} checked each of the sixteen colorings for both forbidden copies. It tried every starting vertex and chose successive vertices in cyclic order without completing a circuit. For \(\NM_{2k}\) it tested the edges on nested pairs of vertices. For \(\MP_\ell\) it tested the edges on successive pairs. Neither test found a forbidden copy in any of the sixteen colorings.
+\end{proof}
+
+Table~20 of Ba\v{s}i\'c et al.\ lists these cyclic Ramsey numbers for even \(a\) with \(4\le a\le16\) and \(b\le20\), and its range contains six of the seven distinct thresholds in Table~\ref{tab:thresholds}: the values \(4,5,6,7,8\) for \(k=2\) and the value \(7\) for \(k=3\) at \(\ell=3\). Those six entries are recomputations of reported values. The pair \((k,\ell)=(1,3)\) lies outside the table's range \(a\ge4\); there a red \(\NM_2\) is a single red edge, so avoiding it forces every edge blue.
+
+Two consecutive orders suffice to determine each threshold. At the smallest pair, \(k=1\) and \(\ell=3\), avoiding a red edge makes every edge blue. Two vertices then permit avoidance and three contain a blue \(\MP_3\). The finite search applies the same two tests to each pair in the table, stopping a branch when a forbidden copy appears.
+
+\begin{proposition}\label{prop:thresholds}
+The cyclic Ramsey numbers \(\rcyc(\NM_{2k},\MP_\ell)\) for the parameter pairs in Table~\ref{tab:thresholds} have the stated values.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\hline
+Fixed parameter & Varying parameter & Ramsey numbers\\
+\hline
+\(k=2\) & \(\ell=3,4,5,6,7\) & \(4,5,6,7,8\)\\
+\(\ell=3\) & \(k=1,2,3\) & \(3,4,7\)\\
+\hline
+\end{tabular}
+\caption{Finite thresholds for a red \(\NM_{2k}\) against a blue \(\MP_\ell\). Both rows include \((k,\ell)=(2,3)\).}
+\label{tab:thresholds}
+\end{table}
+
+\begin{proof}
+The Python program processes edges in lexicographic order of their endpoint pairs and tries red and then blue. After assigning red it tests for a red \(\NM_{2k}\), and after assigning blue it tests for a blue \(\MP_\ell\). A forbidden copy that appears at that step must use the edge just assigned. Every completion of a partial coloring preserves any copy already present, so the program discards a branch as soon as it detects a forbidden copy.
+
+For each entry the program found an avoiding coloring at the preceding order and exhausted the search at the listed order without finding one. Restriction to a vertex subset with its induced cyclic order preserves avoidance. The two orders therefore determine the cyclic Ramsey number.
+\end{proof}
+
+\section{Disjoint boundary edges}\label{sec:boundary}
+
+A boundary edge joins consecutive vertices on the full cycle. For a cycle on \(N\) vertices, write \(s(i)=(i+1)\bmod N\) for the successor of label \(i\). Distinct labels have distinct successors, so disjointness reduces to checking that neither starting label is the successor of the other. On the four-cycle the edges starting at \(0\) and \(2\) meet this criterion.
+
+\begin{theorem}\label{thm:boundary}
+Let \(N\ge4\) and \(0\le i,j<N\). If \(i\ne j\), \(s(i)\ne j\) and \(s(j)\ne i\), then
+\[
+\{i,s(i)\}\cap\{j,s(j)\}=\varnothing.
+\]
+\end{theorem}
+
+\begin{proof}
+Three endpoint inequalities are hypotheses. For the fourth, if neither successor wraps, equality of the successors gives \(i+1=j+1\). If exactly one wraps, one successor is zero and the other is positive. If both wrap, then \(i=j=N-1\). Thus \(s(i)\ne s(j)\).
+\end{proof}
+
+The Lean~4 kernel verifies these four inequalities through \nolinkurl{nm4_boundary_disjoint_check}, one of the declarations in \nolinkurl{CyclicRamseyNmMp.lean}.
+
+\section{The edge count for a three-vertex path}\label{sec:edgecount}
+
+Let \(B\) and \(R\) be the blue and red graphs on \(N\) vertices, and let \(e(B)\) and \(e(R)\) count their edges. Two incident blue edges give a cyclic \(\MP_3\) by taking the cyclic list of their three vertices with the shared endpoint in the middle. Thus in an avoiding coloring for \(\ell=3\), the blue graph is a matching and \(e(B)\le\lfloor N/2\rfloor\). For \(N\ge2k\), Kucheriya, Petr and Yan's Proposition~3.2 gives \((k-1)N\) as the maximum number of edges in a cyclic graph without \(\NM_{2k}\), so \(e(R)\le(k-1)N\) \cite{kpy}.
+
+On \(2k+1\) vertices these two bounds leave too few edges to color the complete graph. On \(2k\) vertices the bounds sum to the total edge count, and the endpoint-sum argument from Kucheriya, Petr and Yan's Theorem~3.3 supplies a divisibility test for even \(k\) \cite{kpy}. For \(k=1\), the bounds allow just one of the three edges. For \(k=2\) on four vertices, they allow all six edges and the divisibility test is \(2\nmid1\).
+
+\begin{theorem}\label{thm:arithmetic}
+The edge counts satisfy
+\begin{align*}
+(k-1)(2k+1)+k &< \binom{2k+1}{2}
+  &&\text{for }k\ge1,\\
+(k-1)(2k)+k &= \binom{2k}{2}
+  &&\text{for }k\ge2.
+\end{align*}
+For even \(k\ge2\), we have
+\[
+k\nmid \frac{(k-1)k}{2}.
+\]
+\end{theorem}
+
+\begin{proof}
+The difference between the right and left sides of the inequality is \(k+1\). Both sides of the equality reduce to \(k(2k-1)\). If \(k=2m\) with \(m\ge1\), the expression in the divisibility test is \((2m-1)m\). Divisibility by \(2m\) would make \(2m-1\) even.
+\end{proof}
+
+The Lean~4 kernel checks the inequality, equality and nondivisibility in \nolinkurl{CyclicRamseyNmMp.lean}. Appendix~\ref{sec:record} identifies the declarations.
+
+\section{Two infinite families and open upper bounds}\label{sec:families}
+
+The hand arguments of Sections~\ref{sec:boundary} and~\ref{sec:edgecount} prove the full row \(k=2\) (\(\ell\ge3\)) of Conjecture~4.32 and give a direct proof for the row \(\ell=3\) (\(k\ge1\)), recovering the \(S_3\) case of Kucheriya, Petr and Yan's Theorem~3.3.
+
+\begin{theorem}\label{thm:nm4}
+For every \(\ell\ge3\), \(\rcyc(\NM_4,\MP_\ell)=\ell+1\).
+\end{theorem}
+
+\begin{proof}
+Kucheriya, Petr and Yan's Proposition~3.9 gives the lower bound \(\ell+1\) \cite{kpy}. For the upper bound, set \(N=\ell+1\ge4\) and consider any red--blue coloring of the cyclic complete graph on \(\{0,\ldots,N-1\}\). If two red boundary edges \(\{i,s(i)\}\) and \(\{j,s(j)\}\) satisfy \(i\ne j\), \(s(i)\ne j\), and \(s(j)\ne i\), then Theorem~\ref{thm:boundary} shows they are disjoint, so \((s(i),j,s(j),i)\) in cyclic order carries the red \(\NM_4\) edges \(s(i)i\) and \(j s(j)\). Otherwise, all red boundary edges pairwise intersect. Since \(N\ge4\), the boundary cycle \(C_N\) is triangle-free, so any pairwise-intersecting set of boundary edges meets at a single vertex \(v\) (choose any vertex if none are red, or either endpoint if one is red; if two meet at \(v\), any third boundary edge meeting both away from \(v\) would close a triangle in \(C_N\)). Deleting \(v\) leaves \(\ell\) consecutive vertices joined in cyclic order by \(\ell-1\) blue boundary edges, forming a blue \(\MP_\ell\).
+\end{proof}
+
+\begin{theorem}\label{thm:mp3}
+For every \(k\ge1\), \(\rcyc(\NM_{2k},\MP_3)=2k+(k\bmod 2)\).
+\end{theorem}
+
+\begin{proof}
+Proposition~3.9 gives the lower bound \(2k+(k\bmod 2)\) \cite{kpy}. Any two incident blue edges form a cyclic \(\MP_3\) with their shared endpoint in the middle, so in a blue-\(\MP_3\)-free coloring the blue graph \(B\) is a matching and \(e(B)\le\lfloor N/2\rfloor\). For \(N\ge2k\), Proposition~3.2 of \cite{kpy} gives \(e(R)\le(k-1)N\) in any red-\(\NM_{2k}\)-free coloring. When \(k\) is odd and \(N=2k+1\), Theorem~\ref{thm:arithmetic} gives \(e(R)+e(B)\le(k-1)(2k+1)+k<\binom{2k+1}{2}\), a contradiction. When \(k\ge2\) is even and \(N=2k\), Theorem~\ref{thm:arithmetic} forces \(e(R)=(k-1)(2k)\) and \(e(B)=k\), so \(B\) is a perfect matching. By the endpoint-sum decomposition of \cite[Theorem~3.3]{kpy}, for each of the \(k\) odd residues \(r\bmod 2k\) the pairs \(\{u,v\}\) with \(u+v\equiv r\pmod{2k}\) form a rotation of \(\NM_{2k}\), so \(B\) contains at least one (hence exactly one) edge of each odd residue. Summing vertex labels over \(B\) yields \(k(2k-1)\equiv\sum_{j=0}^{k-1}(2j+1)=k^2\pmod{2k}\), so \(2k\mid k(k-1)\) and hence \(k\mid k(k-1)/2\), contradicting Theorem~\ref{thm:arithmetic}.
+\end{proof}
+
+For \(k\ge3\) and \(\ell\ge4\), Conjecture~4.32 asks whether \(\rcyc(\NM_{2k},\MP_\ell)\le L(k,\ell)\). The boundary-edge criterion detects a nested matching of two edges, and the three-vertex path count relies on forbidding every incident pair of blue edges. Conjectures~4.13 and~4.22 also remain open in the status recorded in Kucheriya, Petr and Yan's Table~1 \cite{kpy}.
+
+\section*{Open Questions}
+\textbf{Settled.} For every \(\ell\ge3\), \(\rcyc(\NM_4,\MP_\ell)=\ell+1\) (Theorem~\ref{thm:nm4}); for every \(k\ge1\), \(\rcyc(\NM_{2k},\MP_3)=2k+(k\bmod 2)\) (Theorem~\ref{thm:mp3}, giving a direct proof of the \(S_3\) case of \cite[Theorem~3.3]{kpy}); and Table~\ref{tab:thresholds} confirms all seven finite thresholds for \(k=2, \ell=3,\ldots,7\) and \(\ell=3, k=1,2,3\).
+
+\textbf{Open.} Conjecture~4.32 asks whether \(\rcyc(\NM_{2k},\MP_\ell)=L(k,\ell)\) holds uniformly for all \(k\ge3\) and \(\ell\ge4\).
+
+\textbf{Decisive step.} Find an upper-bound argument for an infinite family beyond \(k=2\) and \(\ell=3\) (first targets: \(k=3\) for all \(\ell\ge4\), or \(\ell=4\) for all \(k\ge3\)), or exhibit a single avoiding coloring on \(L(k,\ell)\) vertices for some \(k\ge3, \ell\ge4\).
+
+\textbf{Start here.} Run \nolinkurl{verification/verify_cyclic_ramsey_nm_mp_v2.py} to reproduce all \(k=2, \ell=3,\ldots,7\) and \(\ell=3, k=1,2,3\) thresholds, and extend the exhaustive/SAT search to \((k,\ell)=(3,4)\) on \(10\) vertices to inspect avoiding structures.
+
+\paragraph{Acknowledgements.}
+The author thanks the authors of the works cited here, whose results this paper builds on. Six of the seven finite thresholds in Table~\ref{tab:thresholds} lie in the range of Table~20 of Ba\v{s}i\'c et al.~\cite{basic} and are recomputed independently here; Proposition~\ref{prop:colorings} and Section~\ref{sec:edgecount} build on Proposition~3.9, Proposition~3.2, and Theorem~3.3 of Kucheriya, Petr and Yan~\cite{kpy}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{basic}
+Nino Ba\v{s}i\'c, Ivan Damnjanovi\'c, Dragan Stevanovi\'c, and Ivan Sto\v{s}i\'c.
+\newblock Some results on small ordered and cyclic Ramsey numbers.
+\newblock \href{https://arxiv.org/abs/2604.16188v1}{arXiv:2604.16188v1}, 2026.
+
+\bibitem{kpy}
+Gaurav Kucheriya, Jan Petr, and Jun Yan.
+\newblock New results on cyclic and ordered Ramsey numbers.
+\newblock \href{https://arxiv.org/abs/2611.08375v1}{arXiv:2611.08375v1}, 2026.
+
+\bibitem{caterpillars}
+Ivan Damnjanovi\'c, Daniil Furmanov, Jon A.\ Maccarello, and Julien Menet.
+\newblock On the cyclic and dihedral Ramsey numbers of separated caterpillars and nested matchings.
+\newblock \href{https://arxiv.org/abs/2611.26896v1}{arXiv:2611.26896v1}, 2026.
+
+\bibitem{dd}
+Ivan Damnjanovi\'c and Irena \DJ or\dj evi\'c.
+\newblock Computation of small reflective and dihedral Ramsey numbers.
+\newblock \href{https://arxiv.org/abs/2607.06817v2}{arXiv:2607.06817v2}, 2026.
+
+\bibitem{klpsy}
+Gaurav Kucheriya, Allan Lo, Jan Petr, Amedeo Sgueglia, and Jun Yan.
+\newblock Ordered Ramsey and Tur\'an numbers of alternating paths and their variants.
+\newblock \href{https://arxiv.org/abs/2603.12358v2}{arXiv:2603.12358v2}, 2026.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:record}
+
+\subsection{Kernel declarations and finite tests}
+
+The module \nolinkurl{CyclicRamseyNmMp.lean} compiled with Lean~4 using only \nolinkurl{Init}, with warnings treated as errors and no use of \nolinkurl{sorry}. The axiom dependencies are drawn from \nolinkurl{propext} and \nolinkurl{Quot.sound}. All seven declarations are in the namespace \nolinkurl{CyclicRamsey}. Their signatures are reproduced below in ASCII, where \nolinkurl{not}, \nolinkurl{and}, \nolinkurl{<>} and \nolinkurl{|} stand for the Lean symbols \(\neg\), \(\wedge\), \(\ne\), \(\mid\); the exact Unicode headers are in the archived source.
+\begin{verbatim}
+nm2k_mp3_odd_edge_gap (k : Nat) (h_k : 1 <= k) :
+  (k - 1) * (2 * k + 1) + k < (2 * k + 1) * (2 * k) / 2
+nm2k_mp3_even_edge_eq (k : Nat) (_h_k : 2 <= k) :
+  (k - 1) * (2 * k) + k = (2 * k) * (2 * k - 1) / 2
+nm2k_mp3_even_parity_obstruction (m : Nat) (h_m : 1 <= m) :
+  not ((2 * m) | ((2 * m - 1) * (2 * m) / 2))
+nm4_boundary_disjoint_check (N i j : Nat) (_h_N : 4 <= N)
+  (hi : i < N) (hj : j < N)
+  (h_ne1 : (i + 1) % N <> j) (h_ne2 : (j + 1) % N <> i)
+  (h_ne3 : i <> j) :
+  i <> j and (i + 1) % N <> j and i <> (j + 1) % N
+    and (i + 1) % N <> (j + 1) % N
+conj432_k2_formula (l : Nat) (h_l : 3 <= l) :
+  2 * l - 2 + 1 - (l - 2) = l + 1
+conj432_l3_odd (k : Nat) (h_k : 1 <= k) :
+  3 * k - k + 1 = 2 * k + 1
+conj432_l3_even (k : Nat) (h_k : 2 <= k) :
+  3 * k - k + 1 - 1 = 2 * k
+\end{verbatim}
+The file ends with three \nolinkurl{#print axioms} commands, on \nolinkurl{nm2k_mp3_odd_edge_gap}, \nolinkurl{nm2k_mp3_even_parity_obstruction} and \nolinkurl{nm4_boundary_disjoint_check} in that order. Each printed report lists only \nolinkurl{propext} and \nolinkurl{Quot.sound}. No report is printed for \nolinkurl{nm2k_mp3_even_edge_eq} or for the three formula declarations, so the axiom status of those four rests on the module compiling with no \nolinkurl{sorry} and warnings treated as errors.
+
+The declaration \nolinkurl{nm4_boundary_disjoint_check} checks the endpoint inequalities of Theorem~\ref{thm:boundary}. In Theorem~\ref{thm:arithmetic}, the strict inequality is checked by \nolinkurl{nm2k_mp3_odd_edge_gap}, the equality by \nolinkurl{nm2k_mp3_even_edge_eq} and the nondivisibility by \nolinkurl{nm2k_mp3_even_parity_obstruction}. The module writes the binomial coefficients as products divided by two in natural-number arithmetic.
+
+The remaining declarations check the lower-bound substitutions in Proposition~3.9. The declaration \nolinkurl{conj432_k2_formula} gives \(L(2,\ell)=\ell+1\) for \(\ell\ge3\). The declarations \nolinkurl{conj432_l3_odd} and \nolinkurl{conj432_l3_even} give \(L(k,3)=2k+1\) in the odd branch and \(L(k,3)=2k\) in the even branch.
+
+The Python~3 standard-library program passed \(182\) of \(182\) checks with optimization enabled and the same count without it. The four groups below contribute \(32\), \(6\), \(14\) and \(130\) checks. It used integer arithmetic, counted failures through explicit conditionals and returned zero exactly when the failure count was zero.
+
+\begin{itemize}
+\item The sixteen colorings in Proposition~\ref{prop:colorings} contributed \(32\) checks at order \(L(k,\ell)-1\), one for each forbidden copy in each coloring.
+\item For \(k\in\{1,3\}\) and \(\ell\in\{3,4,5\}\), the coloring rule at order \(L(k,\ell)\) produced a blue \(\MP_\ell\) in all six tests.
+\item The threshold searches contributed eight tests for \(k=2\) and six for \(\ell=3\), one existence test and one nonexistence test per entry. Both ranges included \((2,3)\).
+\item The program enumerated every boundary-edge subset for cycle orders \(4\) through \(8\). For each of the \(65\) pairwise-intersecting subsets it checked that the subset contained at most two edges and that some vertex met every edge. Those subsets were the empty set, the single edges and the pairs of incident boundary edges at each order.
+\end{itemize}
+
+\subsection{Replay of the Lean and Python checks}\label{sec:replay}
+
+The reproduction archive is \nolinkurl{cyclic-ramsey-matchings-paths-reproduction-1.0.4.zip} (previous public version DOI: \href{https://doi.org/10.5281/zenodo.25311857}{\nolinkurl{doi:10.5281/zenodo.25311857}}). It contains the Lean source \nolinkurl{verification/CyclicRamseyNmMp.lean} and its declaration list \nolinkurl{verification/lean_scope.md}. The program \nolinkurl{verification/verify_cyclic_ramsey_nm_mp_20261203.py} generates the colorings and performs the finite searches. The file \nolinkurl{witnesses/ramsey_witnesses.json} records the thresholds and the range of the lower-bound coloring tests. \nolinkurl{DISCOVERY.md} describes the arguments and their scope. The checksum command verifies every file listed in \nolinkurl{SHA256SUMS}. The replay below used Lean \nolinkurl{4.35.0} (\nolinkurl{arm64-apple-darwin24.6.0}, commit \nolinkurl{eb6cafb7}) and Python \nolinkurl{3.9.6}. The program contains no \nolinkurl{assert} statements: it counts failures through explicit conditionals and exits nonzero when the count is positive, so optimization removes none of the checks.
+
+Run the following commands from the directory containing \nolinkurl{SHA256SUMS}.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  verification/CyclicRamseyNmMp.lean
+python3 -I -B -O \
+  verification/verify_cyclic_ramsey_nm_mp_20261203.py
+python3 -I -B -O \
+  verification/verify_cyclic_ramsey_nm_mp_v2.py
+\end{verbatim}
+Each checksum should pass. Lean should exit successfully and print axiom reports for \nolinkurl{nm2k_mp3_odd_edge_gap}, \nolinkurl{nm2k_mp3_even_parity_obstruction} and \nolinkurl{nm4_boundary_disjoint_check}, in that order. The first Python summary should contain \nolinkurl{checks=182}, \nolinkurl{fails=0}, \nolinkurl{k2_l3_6=4_5_6_7} and \nolinkurl{l3_k1_3=3_4_7}; the extended v2 summary should contain \nolinkurl{checks=74}, \nolinkurl{fails=0}, \nolinkurl{star_subsets_N4_12=153}, \nolinkurl{k2_l3_7=4_5_6_7_8} and \nolinkurl{l3_k1_3=3_4_7}.
+
+\subsection{Scope of formal and computational checks}
+
+The two infinite-family identities are proved in Section~\ref{sec:families} (Theorems~\ref{thm:nm4} and~\ref{thm:mp3}). At \(\ell=3\), Theorem~\ref{thm:mp3} also recovers Kucheriya, Petr and Yan's Theorem~3.3 for the start-central star \(S_3\) by reading \(\MP_3\) from its middle vertex. The Lean module \nolinkurl{CyclicRamseyNmMp.lean} (unchanged from v1.0.1; not re-executed in the v1.0.4 environment) checks the endpoint and arithmetic lemmas (Theorems~\ref{thm:boundary} and~\ref{thm:arithmetic}). The extended verifier \nolinkurl{verify_cyclic_ramsey_nm_mp_v2.py} checks \(74\) conditions (\(-O\)-immune, \(0\) \nolinkurl{assert} statements): all lower-bound colorings for \(1\le k\le 4, 3\le \ell\le 7\), exhaustive thresholds for \(k=2, \ell=3,\ldots,7\) (\(4,5,6,7,8\)) and \(\ell=3, k=1,2,3\) (\(3,4,7\)), all \(153\) pairwise-intersecting boundary-edge subsets for \(4\le N\le 12\), and the \(N=3\) triangle counterexample control.
+
+\subsection{Sources for the lower bound and the finite cases}
+
+On 3 December 2026 we consulted Table~1, Lemma~3.1, Proposition~3.2, Theorem~3.3, Proposition~3.9 and Section~5 of Kucheriya, Petr and Yan's \emph{New results on cyclic and ordered Ramsey numbers}, arXiv:2611.08375v1 \cite{kpy}. The comparison with \emph{Some results on small ordered and cyclic Ramsey numbers} and \emph{On the cyclic and dihedral Ramsey numbers of separated caterpillars and nested matchings} used their abstracts \cite{basic,caterpillars}. Whether the tables of Ba\v{s}i\'c et al.\ already contain any of the finite thresholds, and whether the caterpillar results imply either proposed identity or cover any of the remaining cases, were outside the scope of that comparison.
+
+\end{document}

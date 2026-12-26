@@ -1,0 +1,232 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\hypersetup{
+  pdftitle={Finite-Buffer Overprovisioning in Strategic Queuing with No-Regret Learners: Buffer-Invariant Multi-Queue Bounds and Exact Stationary Single-Queue Scaling},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={strategic queuing, finite buffer, no-regret learning, overprovisioning, birth-death chain, Lyapunov drift, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Finite-Buffer Overprovisioning in Strategic Queuing with No-Regret Learners:\\
+Buffer-Invariant Multi-Queue Bounds and Exact Stationary Single-Queue Scaling}
+
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{Version 1.0.0}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25617475}{\nolinkurl{doi:10.5281/zenodo.25617475}}\end{center}
+
+
+\begin{abstract}
+Foster and Tardos (\href{https://arxiv.org/abs/2610.19179}{arXiv:2610.19179v1}, Section~6) and Abel et~al.\ (\href{https://arxiv.org/abs/2502.08898}{arXiv:2502.08898v2}, Section~6) ask how the overprovisioning factor required for stability in strategic queuing with no-regret learners scales when each server has a finite buffer of capacity $K \in \mathbb{Z}_{\ge 1}$. Using $K$ for buffer capacity to avoid collision with the minimum busy-step count $B$ of Foster and Tardos (p.~12), we establish three rigorous results and record exact boundaries. First, for multiple queues under high-probability no-regret learning and Foster--Tardos's Section~2.3 acceptance rule, the stability upper bound $\sum_i \lambda_i < (1-\lambda_{\max})\sum_j \mu_j$ (factor $1/(1-\lambda_{\max})$) persists for every $K \ge 1$ by extending their Lyapunov--Pemantle--Rosenthal framework with a single definition of $F_j$ as \emph{pre-acceptance} full steps ($Q_j(t)=K$) and carryover $mK$. Second, a fixed-epoch rotating-subset schedule of instance-tailored length $E = \lceil 8K/(\eta(1-\mu))\rceil$ shows that large finite buffers do not eliminate worst-case multi-queue overprovisioning: counting a queue's own-server epochs ($+\mu/m$) and requiring $\mu/m + K/E < \eta$ (hence $m$ sufficiently large), the factor approaches $1/(1-\lambda_{\max})$ under arbitrary tie-breaking and stays at least $(2-\lambda_{\max})/(2(1-\lambda_{\max}))$ under uniform random tie-breaking, independent of $K$. Third, for a single saturated queue running a stationary no-regret policy over servers of capacity $K$, each server forms a reversible birth--death chain yielding the exact many-server threshold $1 + x + \dots + x^K = 1/(1-\lambda)$, which recovers $1/(1-\lambda)$ at $K=1$, gives $\alpha_2^{\mathrm{stat}}(1/2)=\sqrt{5}-1\approx 1.236068$, and satisfies $1+(1-\lambda)\lambda^K < \alpha_K^{\mathrm{stat}}(\lambda) \le 1+2(1-\lambda)\lambda^K$ whenever \emph{both} $4(K+1)(1-\lambda)\lambda^K \le 1$ and $\lambda^{K+1} < 1/2$. For $K \ge 2$, the general (possibly non-stationary) single-queue overprovisioning factor remains open between $\alpha_K^{\mathrm{stat}}(\lambda)$ and $1/(1-\lambda)$.
+\end{abstract}
+
+\section{Introduction and Prior-Art Boundary}
+
+In strategic queuing with decentralized learning, $n$ queues with arrival rates $\lambda_1,\dots,\lambda_n \in (0,1)$ route packets to $m$ servers with geometric service rates $\mu_1,\dots,\mu_m \in (0,1)$ while running no-regret bandit algorithms. Foster and Tardos~\cite{FosterTardos2026} analyze the single-buffer model ($K=1$) and prove:
+\begin{itemize}
+  \item a pathwise single-queue lower bound via the Hamacher sum $\rho/(1+\rho)$ where $\rho = \sum_{j=1}^m \mu_j/(1-\mu_j)$ (Theorem~3.1, p.~7, and Theorem~3.3, p.~8);
+  \item a multi-queue stability upper bound requiring $\sum_i \lambda_i < (1-\lambda_{\max})\sum_j \mu_j$, proved via Pemantle--Rosenthal drift (Theorems~4.1--4.2, p.~11; Conditions~1--2 and Lemmas~4.3--4.5, p.~12; Lemma~4.6, p.~13; Lemmas~4.7--4.8, pp.~13--14);
+  \item a single-buffer lower bound of factor $2$ at $\lambda_{\max}=1/2$ under random tie-breaking for $K=1$ (Theorem~4.9, p.~14; see also p.~3).
+\end{itemize}
+Section~6 (p.~18) of Foster and Tardos~\cite{FosterTardos2026} poses the open question of how required overprovisioning scales with large but finite server buffers. The same question is raised earlier in the conclusion of Abel et~al.~\cite{AbelEtAl2025} (p.~11), who also establish a single-queue lower bound (Theorem~3, p.~8).
+
+\paragraph{What is new vs.\ inherited.}
+\begin{enumerate}
+  \item \emph{Inherited from Foster--Tardos~\cite{FosterTardos2026}:} the high-probability no-regret framework (\S2.1, p.~5), the arbitrary-choice acceptance rule (\S2.3, p.~6), the upper-bound proof architecture (pp.~12--14), the pathwise single-queue Hamacher floor (Theorem~3.1, p.~7), and all $K=1$ results including the random-tie-breaking factor $2$ at $K=1$ (Theorem~4.9, pp.~3, 14).
+  \item \emph{Standard:} the reversible birth--death stationary chain for an isolated server under i.i.d.\ Bernoulli arrivals and geometric departures.
+  \item \emph{New here:}
+    (a) the finite-$K$ multi-queue upper-bound extension using pre-acceptance full steps $F_j$ and carryover $mK$;
+    (b) the rotating-epoch multi-queue lower-bound construction for arbitrary $K \ge 1$ under both arbitrary and uniform random tie-breaking, properly accounting for own-server epochs ($+\mu/m$);
+    (c) the exact stationary single-queue reciprocal blocking formula, unique heterogeneous stationary equilibrium, many-server threshold equation $1+x+\dots+x^K = 1/(1-\lambda)$ (including the $K=2, \lambda=1/2$ golden-ratio value $\sqrt{5}-1$), and the \emph{corrected} two-sided exponential bound requiring both $4(K+1)(1-\lambda)\lambda^K \le 1$ and $\lambda^{K+1} < 1/2$.
+\end{enumerate}
+
+\section{Finite-Buffer Model and Conventions}
+
+We generalize Section~2.3 of Foster and Tardos~\cite{FosterTardos2026} from buffer capacity $1$ to arbitrary finite capacity $K \in \mathbb{Z}_{\ge 1}$. Let $\lambda = \sum_{i=1}^n \lambda_i$, $\lambda_{\max} = \max_i \lambda_i$, $\mu = \sum_{j=1}^m \mu_j$, $\rho_j = \mu_j/(1-\mu_j)$, and $\rho = \sum_{j=1}^m \rho_j$. Each server $j \in [m]$ begins step $t$ with occupancy $Q_j(t) \in \{0,1,\dots,K\}$. Step $t$ proceeds in three phases:
+\begin{enumerate}
+  \item Each queue $i \in [n]$ independently receives a packet with probability $\lambda_i$.
+  \item Each nonempty queue $i$ selects a server $j \in [m]$ and submits one packet. Let $F_j$ denote the number of steps in a period during which server $j$ is \emph{full before acceptance}, i.e., $Q_j(t) = K$. On such steps all submissions to $j$ are rejected. If $Q_j(t) < K$, server $j$ accepts a packet under the Section~2.3 rule (one packet chosen arbitrarily, or under uniform random tie-breaking when specified).
+  \item Let $Q_j^+(t) \in \{0,\dots,K\}$ be the post-acceptance occupancy. If $Q_j^+(t) \ge 1$ (server $j$ is \emph{busy}), server $j$ completes one packet independently with probability $\mu_j$.
+\end{enumerate}
+A queue receives reward $1$ if its submitted packet is accepted and $0$ otherwise. Queues run high-probability no-regret algorithms conditional on any prior history (\S2.1, p.~5). Note the model conventions inherited from Foster and Tardos (\S2.3 p.~6 and Theorem~4.9 p.~14): the lower-bound constructions use \emph{instance-tailored} fixed-epoch schedules and adversarial tie-breaking against any deviating queue (for the arbitrary-tie-breaking bound).
+
+\begin{remark}[Notation vs.\ Foster--Tardos]
+Foster and Tardos~\cite{FosterTardos2026} (p.~12) reserve the letter $B$ for the minimum number of busy steps in a period. Throughout this paper we denote finite buffer capacity by $K$ and write $B_j$ for the number of busy steps ($\mathbf{1}[Q_j^+(t)\ge 1]$) on server $j$ during a period of length $P$.
+\end{remark}
+
+\section{Multi-Queue Stability and Buffer-Invariant Lower Bounds}
+
+\begin{theorem}[Multi-Queue Stability Upper Bound for All $K \ge 1$]
+\label{thm:mq-upper}
+For every finite buffer capacity $K \in \mathbb{Z}_{\ge 1}$, if all $n$ queues run high-probability no-regret algorithms conditional on prior history and $\sum_{i=1}^n \lambda_i < (1-\lambda_{\max})\sum_{j=1}^m \mu_j$, then the system is stable.
+\end{theorem}
+
+\begin{proof}
+We follow Foster and Tardos~\cite{FosterTardos2026} (Theorems~4.1--4.2 and Lemmas~4.3--4.8, pp.~11--14) directly, replacing the single-slot buffer carryover $m$ by $mK$. Fix a period of length $P$. Define $F_j$ once as the number of \emph{pre-acceptance} full steps ($Q_j(t)=K$) on server $j$, let $F = \min_{j\in[m]} F_j$, and let $B_j$ be the number of busy steps ($Q_j^+(t)\ge 1$) on server $j$ (counted exactly as in Foster--Tardos p.~12, not post-acceptance-full steps).
+
+Pointwise on every sample path, $Q_j(t)=K \ge 1$ implies all arrivals are rejected so $Q_j^+(t)=K \ge 1$; hence $F_j \le B_j$ and $F \le F_j \le B_j$ for every $j \in [m]$. Under Conditions~1--2 of Foster--Tardos (p.~12), whenever the maximum queue length satisfies $M \ge 3P$, the end-of-period longest queue $i$ is nonempty throughout the period and could have had a packet accepted on every step that any fixed server $j$ satisfied $Q_j(t)<K$. Thus Lemmas~4.3--4.5 yield
+\[
+  \mathbb{E}[M' - M \mid \mathcal{F}] \le -(1 - \lambda_{\max} - 2\delta - 4n\eta) P + \mathbb{E}[F \mid \mathcal{F}].
+\]
+For total queue length $N$, the $m$ buffers hold at most $mK$ packets at the start of the period, so total departures satisfy $\sum_{j=1}^m S_j \le \sum_{i=1}^n P_i + mK$. Combining with Lemma~4.6 ($\mathbb{E}[S_j \mid \mathcal{F}] = \mu_j \mathbb{E}[B_j \mid \mathcal{F}] \ge \mu_j \mathbb{E}[F \mid \mathcal{F}]$) yields
+\[
+  \mathbb{E}[N' - N \mid \mathcal{F}] \le \lambda P - \mu \mathbb{E}[F \mid \mathcal{F}] + mK.
+\]
+For the Lyapunov potential $\Phi = N + \mu M$, the $\mu \mathbb{E}[F \mid \mathcal{F}]$ terms cancel identically, giving
+\[
+  \mathbb{E}[\Phi' - \Phi \mid \mathcal{F}] \le -\bigl((1-\lambda_{\max}-2\delta-4n\eta)\mu - \lambda\bigr) P + mK.
+\]
+Setting $\Delta = (1-\lambda_{\max})\mu - \lambda > 0$ and choosing $\delta, \eta$ small enough that $(2\delta + 4n\eta)\mu \le \Delta/2$, and $P > 2mK/\Delta$, gives strict negative drift. Pemantle--Rosenthal's theorem (Theorem~4.2 of~\cite{FosterTardos2026}) implies stability.
+\end{proof}
+
+\begin{theorem}[Multi-Queue Buffer-Invariant Lower Bound]
+\label{thm:mq-lower}
+Fix any $\lambda_{\max} \in (0,1)$, any finite buffer capacity $K \in \mathbb{Z}_{\ge 1}$, and any $\varepsilon \in (0,1)$. There exists an instance-tailored rotating-epoch schedule with $m$ identical servers (buffer capacity $K$, service rate $\mu = \lambda_{\max}-\eta$) and $n = k$ queues ($\lambda_i = \lambda_{\max}$) in which every queue satisfies conditional-on-any-history high-probability no-regret yet is strongly unstable ($\mathbb{E}[N_i(T)] = \Omega(T)$), with overprovisioning factor:
+\begin{enumerate}
+  \item \emph{(Arbitrary tie-breaking, \S2.3 p.~6):} $\alpha > (1-\varepsilon)/(1-\lambda_{\max})$ for all sufficiently small $\eta > 0$ and sufficiently large $m$ satisfying $\mu/m + K/E < \eta$.
+  \item \emph{(Uniform random tie-breaking):} $\alpha_{\mathrm{rand}} > (1-\varepsilon)\frac{2-\lambda_{\max}}{2(1-\lambda_{\max})}$ for all sufficiently small $\eta > 0$ and sufficiently large $m$.
+\end{enumerate}
+In particular, large finite buffers do not drive worst-case multi-queue overprovisioning down to $1$.
+\end{theorem}
+
+\begin{proof}
+Choose $\eta \in (0, \lambda_{\max}/2)$ and rational active fraction $f = k/m$ with $f = 1 - \lambda_{\max} + 2\eta$ (part~1) or $f = \frac{1-\mu}{1-\mu/2} + \eta$ (part~2), where $\mu = \lambda_{\max}-\eta$. Fix the time-independent epoch length
+\[
+  E := \left\lceil \frac{8K}{\eta(1-\mu)} \right\rceil.
+\]
+In epoch $r \ge 0$ (steps $[rE,(r+1)E)$), queue $i \in [k]$ routes deterministically to server $j_r(i) = ((r+i)\bmod m)+1$ whenever nonempty.
+
+\emph{Linear instability.} During each epoch of length $E$, server $j_r(i)$ completes $\mathrm{Binomial}(E,\mu)$ packets and absorbs at most $K$ packets into its buffer, so queue $i$ clears at most $\mu + K/E \le \lambda_{\max} - \eta + \frac{\eta(1-\mu)}{8} < \lambda_{\max} - \frac{3}{4}\eta$ packets per step on average. Hence $\mathbb{E}[N_i(T)] \ge \frac{3}{4}\eta T - O(1)$, and conditional on any history $\mathcal{F}$, queue $i$ is empty on at most $o(T)$ steps of any window of length $T$ with high probability.
+
+\emph{High-probability no-regret (including own-server epochs).} Over any long window of length $T \gg mE$, a fixed server $j \in [m]$ experiences: (i) $(1-f)$ fraction of idle epochs where counterfactual acceptance is at most $1$; (ii) $(k-1)/m$ fraction of epochs occupied by another queue $i' \ne i$; and (iii) $1/m$ fraction of \emph{own-server} epochs where queue $i$ itself uses server $j$ (contributing at most $\mu/m$ per step to any fixed-arm hindsight rate). On each epoch occupied by $i' \ne i$, the buffer fills from $0$ to $K$ in expected time at most $K/(1-\mu)$ steps; once $Q_j = K$, every service completion leaves exactly one free slot, giving counterfactual acceptance $0$ under adversarial tie-breaking against the deviating queue $i$ (part~1) or $\mu/2$ under uniform random tie-breaking (part~2).
+
+For part~1, the per-step hindsight acceptance rate of any fixed server $j$ is therefore bounded above by
+\[
+  (1-f) + \frac{\mu}{m} + \frac{K}{(1-\mu)E} + o(1),
+\]
+whereas queue $i$'s realized acceptance rate is at least $\mu - K/E - o(1)$ w.h.p. Requiring $\mu/m + K/E < \eta$ (alongside $K/((1-\mu)E) \le \eta/8$) ensures strictly negative regret; this requirement \emph{fails} when $m$ is too small (for example, $m=2$, where $\mu/2$ exceeds the slack $\eta$). For part~2, adding the random-tie-breaking term $f \cdot \mu/2$ gives
+\[
+  (1-f) + f\cdot \frac{\mu}{2} + \frac{\mu}{m} + \frac{K}{(1-\mu)E} + o(1) < \mu - \frac{K}{E} + o(1)
+\]
+for sufficiently large $m$ and small $\eta$, yielding $\alpha_{\mathrm{rand}} = \mu/(f\lambda_{\max}) \to \frac{2-\lambda_{\max}}{2(1-\lambda_{\max})}$ as $\eta \to 0^+$.
+\end{proof}
+
+\section{Single-Queue Stationary Scaling and Exact Threshold Correction}
+
+\begin{theorem}[Stationary Single-Queue $K$-Buffer Law]
+\label{thm:sq-stat}
+Consider a single saturated queue ($n=1$) routing i.i.d.\ with probabilities $p_j \in (0,1)$ to $m$ servers of buffer capacity $K \in \mathbb{Z}_{\ge 1}$ and service rates $\mu_j \in (0,1)$.
+\begin{enumerate}
+  \item Server $j$'s occupancy $Q_j(t) \in \{0,\dots,K\}$ forms a reversible birth--death chain with odds ratio $r_j = \frac{p_j(1-\mu_j)}{(1-p_j)\mu_j}$, exact flow balance $p_j(1-\pi_{j,K}) = \mu_j(1-(1-p_j)\pi_{j,0})$, and reciprocal blocking probability
+  \begin{equation}
+  \label{eq:recip}
+    \frac{1}{\pi_{j,K}(p_j,\mu_j)} = 1 + \sum_{s=1}^{K} \frac{(1-p_j)^{s-1}}{p_j^s}\,\rho_j^s \qquad \left(\rho_j = \frac{\mu_j}{1-\mu_j}\right).
+  \end{equation}
+  This quantity is strictly increasing in $K$ and strictly decreasing in $p_j$, yielding a unique stationary no-regret distribution $\mathbf{p}^* \in \Delta^{m-1}$ for every heterogeneous profile $(\mu_1,\dots,\mu_m)$.
+  \item In the many-server limit ($m \to \infty$, identical servers with $m\mu = x$, $p_j = 1/m$), $1/\pi_K \to S_K(x) := 1 + x + x^2 + \dots + x^K$, so the exact stationary overprovisioning factor $\alpha_K^{\mathrm{stat}}(\lambda) = x_K(\lambda)/\lambda$ satisfies
+  \begin{equation}
+  \label{eq:threshold}
+    1 + x + x^2 + \dots + x^K = \frac{1}{1-\lambda}.
+  \end{equation}
+  At $K=1$ this recovers $\alpha_1^{\mathrm{stat}}(\lambda) = 1/(1-\lambda)$; at $K=2, \lambda=1/2$ it gives $x^2+x=1$, hence $\alpha_2^{\mathrm{stat}}(1/2) = \sqrt{5}-1 \approx 1.236068$.
+  \item \emph{(Corrected two-sided exponential bound.)} For all $K \ge 1$ and all $\lambda \in (0,1)$,
+  \[
+    \alpha_K^{\mathrm{stat}}(\lambda) > 1 + (1-\lambda)\lambda^K.
+  \]
+  Furthermore, whenever \textbf{both} $4(K+1)(1-\lambda)\lambda^K \le 1$ \textbf{and} $\lambda^{K+1} < 1/2$,
+  \begin{equation}
+  \label{eq:sandwich}
+    1 + (1-\lambda)\lambda^K < \alpha_K^{\mathrm{stat}}(\lambda) \le 1 + 2(1-\lambda)\lambda^K.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow from detailed balance on $\{0,\dots,K\}$ and direct substitution $p_j=1/m$, $\mu_j=x/m$, taking $m\to\infty$. For part~(3), note that $S_K(x) = (1-x^{K+1})/(1-x)$ for $x \ne 1$ and $S_K(1)=K+1$. Let $\delta = (1-\lambda)\lambda^K$.
+
+For the lower bound, $S_K(\lambda(1+\delta)) < 1/(1-\lambda)$ holds directly from Bernoulli's inequality and positivity of the remainder, so $x_K(\lambda) > \lambda(1+\delta)$.
+
+For the upper bound, set $x_+ = \lambda(1+2\delta)$. Under $4(K+1)\delta \le 1$, the binomial bound gives $(1+2\delta)^{K+1} \le 2$ (verified purely algebraically in Suite~5), so
+\[
+  x_+^{K+1} = \lambda^{K+1}(1+2\delta)^{K+1} \le 2\lambda^{K+1}.
+\]
+The hypothesis $\lambda^{K+1} < 1/2$ is required precisely to guarantee $x_+^{K+1} < 1$ and prevent the upper bound from collapsing near $\lambda \to 1^-$. Indeed, without $\lambda^{K+1} < 1/2$ the upper bound is \emph{false}: at $K=1$ and $\lambda=9/10$, we have $4(K+1)(1-\lambda)\lambda^K = 4(2)(1/10)(9/10) = 72/100 \le 1$, yet $\alpha_1^{\mathrm{stat}}(9/10) = 1/(1-9/10) = 10 > 1.18 = 1+2(1/10)(9/10)$. The same failure occurs without $\lambda^{K+1}<1/2$ at $K=2, \lambda=9/10$ and at $K\le 5, \lambda=19/20$. When both $4(K+1)\delta \le 1$ and $\lambda^{K+1} < 1/2$ hold, $S_K(x_+) \ge 1/(1-\lambda)$ and hence $\alpha_K^{\mathrm{stat}}(\lambda) \le 1+2\delta$.
+\end{proof}
+
+\begin{remark}[Scope for $K \ge 2$ and Pathwise Floor]
+For any (possibly non-stationary) single-queue no-regret learner with buffer capacity $K \ge 1$, the pathwise disjointness of full steps $F_j$ and accepted steps $R_j$ inside busy steps $B_j$ ($F_j + R_j \le B_j$) implies $(1-\mu_j)\mathbb{E}[R_j]+K \ge \mu_j\mathbb{E}[F_j]$, preserving the Hamacher-sum throughput floor $\rho/(1+\rho)$ of Foster and Tardos~\cite{FosterTardos2026} (Theorem~3.1, p.~7). For $K \ge 2$, however, whether every non-stationary single-queue no-regret learner achieves throughput at least the stationary equilibrium $\nu_K^*(\boldsymbol{\mu})$ remains open; thus the general single-queue overprovisioning factor lies between $\alpha_K^{\mathrm{stat}}(\lambda)$ and $1/(1-\lambda)$ (not yet settled at $\alpha_K^{\mathrm{stat}}(\lambda)$).
+\end{remark}
+
+\begin{table}[h]
+\centering
+\caption{Overprovisioning comparison at $\lambda_{\max}=1/2$ and $\lambda_{\max}=K/(K+1)$. At $K=1$ under random tie-breaking, Foster and Tardos~\cite{FosterTardos2026} (Theorem~4.9, pp.~3, 14) establish the factor $2$, not $3/2$.}
+\label{tab:scaling}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$K$ & $\alpha_K^{\mathrm{stat}}(1/2)$ & Rand.\ ($\lambda_{\max}{=}1/2$) & \S2.3 ($\lambda_{\max}{=}1/2$) & $\lambda_{\max}=\frac{K}{K+1}$: $(\alpha^{\mathrm{stat}},\alpha^{\mathrm{rand}},\alpha^{\mathrm{multi}})$ \\
+\midrule
+$1$ & $2.000000$ & $2$ \cite{FosterTardos2026} & $2.000000$ & $(2,\, 2\text{ \cite{FosterTardos2026}},\, 2)$ \\
+$2$ & $\sqrt{5}-1 \approx 1.236068$ & $\ge 3/2$ & $2.000000$ & $(3/2,\, 2,\, 3)$ \\
+$3$ & $\approx 1.087378$ & $\ge 3/2$ & $2.000000$ & $(4/3,\, 5/2,\, 4)$ \\
+$5$ & $\approx 1.017321$ & $\ge 3/2$ & $2.000000$ & $(6/5,\, 7/2,\, 6)$ \\
+$10$ & $\approx 1.000491$ & $\ge 3/2$ & $2.000000$ & $(11/10,\, 6,\, 11)$ \\
+$\infty$ & $1+\Theta(\lambda^K)\to 1$ & $\ge 3/2$ (inv.) & $2$ (inv.) & $(1{+}1/K,\, (K{+}2)/2,\, K{+}1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification and Artifact Audit}
+
+All numerical identities, counterexamples, and rational brackets were verified in three scripts bundled in \texttt{src/}:
+\begin{itemize}
+  \item \textbf{Pure-integer Python replay} (\texttt{src/verify\_tardos\_2610\_19179\_\allowbreak finite\_buffer.py}): dual-mode execution (\texttt{python3 -I -B} and \texttt{-I -B -O}) exits \texttt{0/0} with identical output (\texttt{MARKOV=80 SANDWICH=25 SEP=16 MULTI=18 BERN=81 TOTAL=220 FNV1A\_64=14c8178d91ce82b7}).
+  \item \textbf{Pure-integer ISO C99 replay} (\texttt{src/verify\_tardos\_2610\_19179\_\allowbreak finite\_buffer.c}): compiled with \texttt{gcc -std=c99 -O2 -Wall -Wextra -Werror}, exits \texttt{0} with byte-identical output (\texttt{FNV1A\_64=14c8178d91ce82b7}).
+  \item \textbf{Independent exact Fraction checker} (\texttt{src/check\_independent\_\allowbreak finite\_buffer.py}): passes \texttt{CHECKS=1054}, explicitly confirms the counterexample $K=1, \lambda=9/10$ ($\alpha_1^{\mathrm{stat}}=10 > 1.18$ despite $4(K+1)(1-\lambda)\lambda^K \le 1$) and the own-server-epoch failure at $m=2$, and rejects all three adversarial mutations (\texttt{--mutate 1/2/3}, exit code \texttt{1}).
+  \item \textbf{Lean~4 source audit} (\texttt{src/tardos\_2610\_19179\_\allowbreak finite\_buffer\_proof.lean}): bundled unchanged from source. We state its actual scope explicitly: \texttt{thm01}--\texttt{thm04} are arithmetic shells, \texttt{thm05}--\texttt{thm08} formalize birth--death algebra, \texttt{thm10a} assumes a rational root, and \texttt{thm10b} checks a single inequality. No Lean~4 CLI was available in this execution environment, so Lean was \emph{not} re-executed locally in this round.
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{General single-queue factor for $K \ge 2$:} Does every (possibly non-stationary) single-queue no-regret learner with buffer capacity $K \ge 2$ achieve throughput at least the stationary equilibrium $\nu_K^*(\boldsymbol{\mu})$ of Theorem~\ref{thm:sq-stat}, or can a non-stationary learner force an overprovisioning factor strictly larger than $\alpha_K^{\mathrm{stat}}(\lambda)$ (between $\alpha_K^{\mathrm{stat}}(\lambda)$ and $1/(1-\lambda)$)?
+  \item \textbf{Tight constant under uniform random tie-breaking:} For multi-queue systems with $K \ge 2$ under uniform random tie-breaking, does the tight overprovisioning factor equal $1/(1-\lambda_{\max})$, or does symmetric tie-breaking strictly lower it toward $(2-\lambda_{\max})/(2(1-\lambda_{\max}))$?
+\end{enumerate}
+
+\section*{Acknowledgments.}
+The author thanks the anonymous reviewers for catching the missing $\lambda^{K+1}<1/2$ condition, the own-server-epoch term $+\mu/m$, the $B$/$K$ notation collision, and the $K=1$ random-tie-breaking table entry during post-release review.
+
+\section*{Use of AI tools.}
+AI-assisted tools were used during drafting, LaTeX formatting, and exact arithmetic script preparation. Every formula, counterexample, and numerical check reported in this version was independently verified by the bundled pure-rational and ISO C99 programs; no unexecuted check is claimed as verified.
+
+\begin{thebibliography}{9}
+\bibitem{FosterTardos2026}
+C.~Palma Foster and \'E.~Tardos,
+\emph{Learning in Strategic Queuing with Geometric Recharge: From Bandits to Systems},
+\href{https://arxiv.org/abs/2610.19179}{arXiv:2610.19179v1} (2026).
+
+\bibitem{AbelEtAl2025}
+Z.~Abel et~al.,
+\emph{Strategic Queuing with Learning Servers},
+\href{https://arxiv.org/abs/2502.08898}{arXiv:2502.08898v2} (2025).
+\end{thebibliography}
+
+\end{document}

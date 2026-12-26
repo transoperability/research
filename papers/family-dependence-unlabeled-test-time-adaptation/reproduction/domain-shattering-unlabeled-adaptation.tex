@@ -1,0 +1,289 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\gdim}{\mathrm{gdim}}
+\newcommand{\VCdim}{\mathrm{VCdim}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\Er}{\mathrm{Er}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Ber}{\mathrm{Ber}}
+
+\title{Family Dependence of Unlabeled Test-Time Adaptation and Single-Marginal Ceilings in Domain Shattering}
+\author{
+  Henry Chan Jung\\
+  B2AGI $\cdot$ TRANSOPERABILITY\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  ORCID 0009-0007-6512-3326
+}
+\date{December 26, 2026 \quad Version 1.0.2}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Family Dependence of Unlabeled Test-Time Adaptation and Single-Marginal Ceilings in Domain Shattering},pdfkeywords={domain generalization, domain shattering dimension, unlabeled test-time adaptation, fat-shattering dimension, proper versus improper learning, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25643398}{\nolinkurl{doi:10.5281/zenodo.25643398}}\end{center}
+
+\begin{center}\small Concept DOI (all versions): \href{https://doi.org/10.5281/zenodo.25616459}{\nolinkurl{doi:10.5281/zenodo.25616459}} \quad Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25631349}{\nolinkurl{doi:10.5281/zenodo.25631349}}\end{center}
+
+
+\begin{abstract}
+Dwork, Hu, and Shao (arXiv:2506.16704v3, NeurIPS~2025) characterize the domain sample complexity of domain generalization up to constant and logarithmic factors via the domain shattering dimension $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)$, and leave open, among the questions in Section~7, whether unlabeled samples from an unseen test domain can beat the $\Omega(\gdim)$ lower bound (Question~A, p.~20), and whether the gap between upper and lower bounds in both augmentation and error threshold $\tau'$ versus $\tau$ can be narrowed (Question~B, p.~19). We show that the answer to Question~A depends strongly on the domain family through two contrasting constructions: when the anchor distribution is a point mass $\delta_{(x_0,b_0)}$ with $x_0$ outside the supports of the shattered marginals and $h(x_0)=b_0$ for every $h\in\mathcal{H}$ (the label-agreement condition of Footnote~3 of~\cite{DHS2025}), a two-hypothesis proper switching rule reduces the labeled training-domain complexity to zero on $\{\mathcal{D}_0,\mathcal{D}_1,\dots,\mathcal{D}_d,\mathcal{D}_1',\dots,\mathcal{D}_d'\}$ using $u = \lceil \ln(1/\gamma)/\ln(1/\lambda)\rceil$ unlabeled test samples; conversely, a marginal-matched family of point masses preserves an $\Omega((d+\ln(1/\delta))/n)$ error lower bound at the exact threshold $\tau$ even given full oracle access to the test marginal. On Question~B, we provide partial structure: we record a $\tau$-sharpened balanced-slice ceiling on single-marginal fibers (complementing the classical linear fat-shattering bound $\gdim < 1/\alpha^2$), note a subadditive marginal-multiplicity lower bound of $\lfloor d\alpha^2\rfloor + 1$ distinct marginals, give a majority-vote witness matching the $1/\alpha^2$ ceiling up to constant factors, and present a three-region construction separating proper from improper learners at the exact threshold $\tau$ under pairwise companion augmentation (note that this separation does not close the affine-augmentation $\tau'$ lower bound of Claim~4.5 of~\cite{DHS2025}, which applies to improper learners as well). Full characterizations of both Question~A and Question~B remain open.
+\end{abstract}
+
+\noindent\textbf{Smallest worked example ($d=1$, $\tau=1/2$, $\alpha=1/4$).}
+Consider a single shattered domain $\mathcal{D}_1$ with $\gdim=1$. In the affine label-flip augmentation of arXiv:2506.16704 (Theorem~4.4, $\lambda = (\tau-\alpha)/(1-\tau) = 1/2$), the companion domain $\mathcal{D}_1' = \frac{1}{2}\mathcal{D}_0 + \frac{1}{2}(\neg\mathcal{D}_1)$ puts mass $1-\lambda = 1/2$ on an anchor point $x_0 \notin \supp((\mathcal{D}_1)_X)$ at which every $h\in\mathcal{H}$ agrees with the anchor label (the agreement is Footnote~3, p.~11, of~\cite{DHS2025}; the outside-support condition is the additional hypothesis of Theorem~\ref{thm:qA}(1A)). Observing whether $x_0$ appears among $u=3$ unlabeled test draws distinguishes $\mathcal{D}_1'$ from $\mathcal{D}_1$ with failure probability $(1/2)^3 = 1/8$, allowing a learner with \emph{zero} labeled training domains to switch between $h_{\{1\}}$ and $h_\emptyset$. By contrast, placing the pair on the same input marginal as $\delta_{(1,0)}$ and $\delta_{(1,1)}$ makes the unlabeled test marginal identical across both labels, so even infinitely many unlabeled draws reveal no information about the hidden label.
+
+\section{Setup, Prior Work, and Attributions}
+
+We follow the framework of Dwork, Hu, and Shao~\cite{DHS2025} (arXiv:2506.16704v3, 24~pp., NeurIPS~2025). Let $X$ be an input space, $Y=\{0,1\}$, $\mathcal{H}\subseteq\{0,1\}^X$ a hypothesis class, and $\mathcal{G}$ a family of domains (distributions $\mathcal{D}$ over $X\times\{0,1\}$ with input marginal $\mathcal{D}_X$). For $h:X\to\{0,1\}$, write $\err_{\mathcal{D}}(h) := \Pr_{(x,y)\sim\mathcal{D}}[y \neq h(x)]$, and for a meta-distribution $\mathcal{P}$ over $\mathcal{G}$, write $\Er_{\mathcal{P},\tau}(h) := \Pr_{\mathcal{D}\sim\mathcal{P}}[\err_{\mathcal{D}}(h) > \tau]$. We use the following results and definitions from~\cite{DHS2025} (citing PDF page numbers):
+\begin{itemize}
+  \item \textbf{Definitions~3.1 and~3.2:} Optimal achievable error $\tau^\star_{\mathcal{P},\mathcal{H}} := \min\{\tau : \exists h\in\mathcal{H},\,\Er_{\mathcal{P},\tau}(h)=0\}$, and $(\tau,\alpha,\gamma,\delta)$-domain learnability with $n$ domains (where improper output predictors $\hat h:X\to\{0,1\}$ are permitted).
+  \item \textbf{Definition~4.1 (p.~7):} Domain shattering. A subset $S\subseteq\mathcal{G}$ is $\alpha$-shattered by $\mathcal{H}$ at threshold $\tau$ if for every $E\subseteq S$ there exists $h_E\in\mathcal{H}$ with $\err_{\mathcal{D}}(h_E)<\tau-\alpha$ for all $\mathcal{D}\in E$ and $\err_{\mathcal{D}}(h_E)>\tau$ for all $\mathcal{D}\in S\setminus E$. The domain shattering dimension $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)$ is the maximum size of such a set $S$.
+  \item \textbf{Theorem~4.1 and Lemma~4.2:} Upper bound $\Er_{\mathcal{P},\tau}(\hat h) = O\bigl((d\log^2 n + \log(1/\delta))/n\bigr)$ via partial-concept uniform convergence, using the quasipolynomial Sauer--Shelah--Perles lemma for partial concepts of Alon, Hanneke, Holzman, and Moran, stated as Theorem~4.3 of~\cite{DHS2025}.
+  \item \textbf{Theorem~4.4, Claim~4.5, and Footnote~3 (pp.~11--13):} For $0\le\alpha<\tau\le 1/2$, an anchor $\mathcal{D}_0$ with $\err_{\mathcal{D}_0}(h)=0$ for all $h\in\mathcal{H}$, and shattered domains $\mathcal{D}_1,\dots,\mathcal{D}_d\in\mathcal{G}$, setting $\mathcal{D}_i' := (1-\lambda)\mathcal{D}_0 + \lambda(\neg\mathcal{D}_i)$ with $\lambda := (\tau-\alpha)/(1-\tau)$ and $\mathcal{G}' := \mathcal{G}\cup\{\mathcal{D}_0,\mathcal{D}_1',\dots,\mathcal{D}_d'\}$ yields $\gdim(\mathcal{H},\mathcal{G}',\tau,\alpha)=d$. In particular, Claim~4.5 Eq.~(14) (p.~12) establishes the minimax trade-off
+  \begin{equation}\label{eq:dhs-claim45}
+    \frac{\lambda}{1+\lambda} = \tau - \frac{1-\tau}{1-\alpha}\alpha = \frac{\tau-\alpha}{1-\alpha},
+  \end{equation}
+  which holds for \emph{every} function $h:X\to\{0,1\}$, so Theorem~4.4 already applies against improper learners. Eq.~(15) (p.~12) and the computation on p.~13 verify $\lambda(1-\tau)\le \tau-\alpha$. Disjoint input marginals are noted to require zero training domains (pp.~2, 10), and Footnote~3 (p.~11) records that the anchor assumption is satisfied by a label-agreement point $x_0$ with $h(x_0)=b$ for every $h\in\mathcal{H}$; the outside-support condition used in Theorem~\ref{thm:qA}(1A) is additional.
+  \item \textbf{Theorems~5.1--5.2:} Relation between $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)$ and $\VCdim(\mathcal{H})\log(1/\alpha)$ over unrestricted families $\mathcal{G}$.
+\end{itemize}
+
+\noindent\textbf{Follow-up work.}
+A subsequent paper by Dwork, Ghasemi, and Hu~\cite{DGH2026} (arXiv:2610.40468v1; Section~5, Theorem~12) shows, in the adversarial/competitive benchmark setting, that a small labeled sample from the target domain does not improve the worst-case source sample complexity; its Section~6 treats relaxed benchmarks and meta-distribution generalization with a $\tau+\eta$ threshold slack (Theorem~14). That paper does not treat unlabeled test-domain samples (Question~A), and its threshold slack is not the $\tau'$-versus-$\tau$ gap of Theorem~4.4 of~\cite{DHS2025} (Question~B).
+
+\begin{remark}[Zero-domain obstruction under Definition~4.1 and p.~10 of~\cite{DHS2025}]\label{rem:3a}
+For any $(\mathcal{H},\mathcal{G})$ whose entire domain family $\mathcal{G}=S=\{\mathcal{D}_1,\dots,\mathcal{D}_d\}$ is $\alpha$-shattered at $\tau$, taking $E=S$ in Definition~4.1 (p.~7) yields $h_S\in\mathcal{H}$ with $\sup_{\mathcal{D}\in\mathcal{G}}\err_{\mathcal{D}}(h_S) < \tau-\alpha$. Hence the constant zero-domain rule $\mathcal{A}(\emptyset):=h_S$ satisfies $\Er_{\mathcal{P},\tau}(h_S)=0$ for every meta-distribution $\mathcal{P}$ over $\mathcal{G}$---even when all $d$ domains share an identical full-support input marginal $\mu$ (for instance, the majority-vote family of Theorem~\ref{thm:single-marginal}(d) below). Thus the obstruction to unaugmented lower bounds is global simultaneous satisfiability $\tau^\star_{\mathcal{P},\mathcal{H}}\le\tau-\alpha$ for every $\mathcal{P}$ over $\mathcal{G}$, refining the disjoint-marginals remark on pp.~2 and~10 of~\cite{DHS2025}.
+\end{remark}
+
+\begin{remark}[Optimality of $\lambda_{\max}$ within affine label-flip augmentation~\cite{DHS2025}]\label{rem:3b}
+Within the affine label-flip family $\mathcal{D}_i'(\lambda) := (1-\lambda)\mathcal{D}_0 + \lambda(\neg\mathcal{D}_i)$ ($\lambda\in[0,1]$), enforcing $\err_{\mathcal{D}_i}(h)>\tau \implies \err_{\mathcal{D}_i'(\lambda)}(h)<\tau-\alpha$ down to $\err_{\mathcal{D}_i}(h)\downarrow\tau$ gives $\lambda(1-\tau)\le \tau-\alpha$ (as computed in~\cite{DHS2025}, Eq.~(15) p.~12 and p.~13), i.e.\ $\lambda \le \lambda_{\max} := (\tau-\alpha)/(1-\tau)$. Since $\inf_{e\in[0,1]}\max\{e,\lambda(1-e)\} = \lambda/(1+\lambda)$ is strictly increasing in $\lambda$, Claim~4.5 Eq.~(14) (p.~12) of~\cite{DHS2025} already attains the unique maximum $\tau_{\mathrm{DHS}} := (\tau-\alpha)/(1-\alpha)$ within this affine augmentation family, and applies to all functions $h:X\to\{0,1\}$.
+\end{remark}
+
+\section{Family Dependence of Unlabeled Test-Time Adaptation (Question~A)}
+
+A \emph{test-time adaptive (TTA) domain learner} $\mathcal{A}_{\mathrm{TTA}}$ observes $n$ labeled training domains $G=(\mathcal{D}_1,\dots,\mathcal{D}_n)\sim\mathcal{P}^n$ (even with full distribution oracle access to each $\mathcal{D}_j\in G$) and, at test time on an unseen domain $\mathcal{D}\sim\mathcal{P}$, receives $u$ i.i.d.\ unlabeled inputs $U=(x_1,\dots,x_u)\sim\mathcal{D}_X^u$ (or exact oracle access to $\mathcal{D}_X$) before outputting $\hat h_{G,U}:X\to\{0,1\}$.
+
+\begin{theorem}[Two contrasting examples for Question~A]\label{thm:qA}
+Fix $0<\alpha<\tau\le 1/2$ and an integer $d\ge 1$.
+\begin{enumerate}
+  \item[\textbf{(1A)}] \textbf{Anchor-separated augmentation collapses to $n=0$ domains.}
+  Let $(\mathcal{H},\mathcal{G},\tau,\alpha,\mathcal{D}_0,\mathcal{G}')$ be an instance of Theorem~4.4 of~\cite{DHS2025} with $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)=d$ and $\lambda=(\tau-\alpha)/(1-\tau)$. For every $i\in[d]$,
+  \[
+    1-\lambda = \frac{1-2\tau+\alpha}{1-\tau} \ge \frac{\alpha}{1-\tau} > 0,
+    \qquad
+    \TV\bigl((\mathcal{D}_i)_X,(\mathcal{D}_i')_X\bigr) = (1-\lambda)\,\TV\bigl(\mathcal{D}_{0,X},(\mathcal{D}_i)_X\bigr).
+  \]
+  If $\mathcal{D}_0 = \delta_{(x_0,b_0)}$ is a point mass on $x_0 \notin \bigcup_{i=1}^d \supp((\mathcal{D}_i)_X)$ (label agreement $h(x_0)=b_0$ for all $h\in\mathcal{H}$ is Footnote~3, p.~11, of~\cite{DHS2025}; outside-support is the added hypothesis here), then the proper two-hypothesis switching rule using $n=0$ labeled training domains and $u$ unlabeled test samples $U=(x_1,\dots,x_u)\sim\mathcal{D}_X^u$,
+  \[
+    \hat h_U := \begin{cases}
+      h_{[d]}\in\mathcal{H}, & \text{if } x_0 \notin \{x_1,\dots,x_u\},\\
+      h_{\emptyset}\in\mathcal{H}, & \text{if } x_0 \in \{x_1,\dots,x_u\},
+    \end{cases}
+  \]
+  satisfies $\Pr_U[\err_{\mathcal{D}}(\hat h_U) \ge \tau-\alpha] \le \gamma$ on every $\mathcal{D}\in\{\mathcal{D}_0,\mathcal{D}_1,\dots,\mathcal{D}_d,\mathcal{D}_1',\dots,\mathcal{D}_d'\}$ for every $\gamma\in(0,1)$ whenever $u \ge \lceil \ln(1/\gamma)/\ln(1/\lambda)\rceil$ (in particular whenever $u \ge \lceil \ln(1/\gamma)/(1-\lambda)\rceil$). This holds even when $(\mathcal{D}_1)_X = \dots = (\mathcal{D}_d)_X$ are identical. (The guarantee does not extend to arbitrary further domains of $\mathcal{G}$: adjoining $\delta_{(x_0,1-b_0)}$ to $\mathcal{G}$ leaves $\gdim=d$ but defeats both switch positions.)
+
+  \item[\textbf{(1B)}] \textbf{Marginal-matched point masses preserve the lower bound at exact $\tau$.}
+  Define $X:=\{0,1,\dots,d\}$, $\mathcal{H}:=\{h:X\to\{0,1\}\mid h(0)=0\}$, $\mathcal{D}_0:=\delta_{(0,0)}$, and for each $i\in[d]$ set $\mathcal{D}_i^{(0)}:=\delta_{(i,0)}$ and $\mathcal{D}_i^{(1)}:=\delta_{(i,1)}$. Put $\mathcal{G}_{\mathrm{match}}:=\{\mathcal{D}_0\}\cup\{\mathcal{D}_i^{(0)},\mathcal{D}_i^{(1)}:i\in[d]\}$. Then $\VCdim(\mathcal{H})=d$, $\gdim(\mathcal{H},\mathcal{G}_{\mathrm{match}},\tau,\alpha)=d$, and for any $\gamma\in(0,1/8)$, $\delta\in(0,1/4)$, and $n\in\mathbb{Z}_{>0}$, if \emph{any} (possibly randomized, possibly improper) TTA learner $\mathcal{A}_{\mathrm{TTA}}$---even given exact oracle access to the test marginal $\mathcal{D}_X$---achieves
+  \[
+    \Pr_{G\sim\mathcal{P}^n}\Bigl[\Pr_{\mathcal{D}\sim\mathcal{P}}\bigl[\err_{\mathcal{D}}(\mathcal{A}_{\mathrm{TTA}}(G,\mathcal{D}_X)) > \tau\bigr]\le \gamma\Bigr] \ge 1-\delta
+  \]
+  for every $\mathcal{P}$ over $\mathcal{G}_{\mathrm{match}}$ with $\tau^\star_{\mathcal{P},\mathcal{H}}=0<\tau-\alpha$ (the inner probability is over $\mathcal{D}\sim\mathcal{P}$ for the realized, possibly randomized, output $\hat h$), then
+  \begin{equation}\label{eq:1b-lb}
+    \gamma \ge \max\left\{\frac{d}{16n},\; \frac{\ln(1/(2\delta))}{8n}\right\}.
+  \end{equation}
+  The same lower bound holds for every error threshold $\tau'<1$, hence at the exact target threshold $\tau$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(1A)} Label negation preserves the input marginal, so $(\mathcal{D}_i')_X - (\mathcal{D}_i)_X = (1-\lambda)(\mathcal{D}_{0,X}-(\mathcal{D}_i)_X)$, giving the exact TV identity. Since $0<\alpha<\tau\le 1/2$, we have $1-2\tau+\alpha\ge\alpha>0$ and $1-\tau>0$. By Definition~4.1, $\err_{\mathcal{D}_i}(h_{[d]})<\tau-\alpha$ and $\err_{\mathcal{D}_i}(h_\emptyset)>\tau$ for all $i\in[d]$. On $\mathcal{D}_0$, both $h_{[d]}$ and $h_\emptyset$ incur error $0$. On $\mathcal{D}_i$, $x_0\notin\supp((\mathcal{D}_i)_X)$ implies $x_0\notin U$ almost surely, so $\hat h_U=h_{[d]}$ with error $<\tau-\alpha$. On $\mathcal{D}_i'$, $\Pr_{x\sim(\mathcal{D}_i')_X}[x=x_0]=1-\lambda$, so $\Pr_U[x_0\notin U] = \lambda^u \le \gamma$ for $u\ge \lceil \ln(1/\gamma)/\ln(1/\lambda)\rceil$ (and a fortiori for $u\ge \lceil \ln(1/\gamma)/(1-\lambda)\rceil$, since $\lambda^u\le e^{-(1-\lambda)u}$); whenever $x_0\in U$, $\hat h_U=h_\emptyset$ achieves $\err_{\mathcal{D}_i'}(h_\emptyset) = \lambda(1-\err_{\mathcal{D}_i}(h_\emptyset)) < \lambda(1-\tau)=\tau-\alpha$. (If $\mathcal{D}^\star:=\delta_{(x_0,1-b_0)}$ is adjoined to $\mathcal{G}$, then $\err_{\mathcal{D}^\star}(h)=1$ for every $h\in\mathcal{H}$, so $\mathcal{D}^\star$ cannot lie in any shattered set and $\gdim=d$ is unchanged, while both $h_{[d]}$ and $h_\emptyset$ incur error~$1$ on $\mathcal{D}^\star$.)
+
+\textbf{(1B)} The argument adapts the classic packing/unseen-coordinate lower-bound technique of Ehrenfeucht, Haussler, Kearns, and Valiant~\cite{EHKV1989}. The subset $\{\mathcal{D}_1^{(0)},\dots,\mathcal{D}_d^{(0)}\}$ is shattered by $\mathcal{H}$ with errors $0<\tau-\alpha$ vs.\ $1>\tau$, while $\err_{\mathcal{D}_0}(h)=0$ excludes $\mathcal{D}_0$ and $\err_{\mathcal{D}_i^{(0)}}(h)+\err_{\mathcal{D}_i^{(1)}}(h)=1$ prevents any shattered set from containing both $\mathcal{D}_i^{(0)}$ and $\mathcal{D}_i^{(1)}$ (taking $E=S$ would require both errors to be $<\tau-\alpha$, forcing their sum $<2(\tau-\alpha)\le 1-2\alpha<1$, a contradiction); hence $\gdim(\mathcal{H},\mathcal{G}_{\mathrm{match}},\tau,\alpha)=d$. For every $i\in[d]$, $(\mathcal{D}_i^{(0)})_X = \delta_i = (\mathcal{D}_i^{(1)})_X$.
+
+Draw $b\sim\Unif(\{0,1\}^d)$ and define $\mathcal{P}_b := (1-4\gamma)\delta_{\mathcal{D}_0} + \frac{4\gamma}{d}\sum_{i=1}^d \delta_{\mathcal{D}_i^{(b_i)}}$, which satisfies $\tau^\star_{\mathcal{P}_b,\mathcal{H}}=0$ via $h_b(0)=0, h_b(i)=b_i$. For any coordinate $i\in[d]$ not sampled in $G$, the distribution of $(G,\mathcal{D}_X=\delta_i)$ is independent of $b_i$, so $b_i \mid (G,\mathcal{D}_X=\delta_i)\sim\Ber(1/2)$, and any (randomized, improper) predictor $\hat h_{G,\delta_i}$ errs with probability $1/2$ on $\mathcal{D}_i^{(b_i)}$ (with error value $1>\tau'$ for every $\tau'<1$). Letting $M_{\mathrm{unseen}}$ be the number of coordinates in $[d]$ absent from $G$, write $m:=M_{\mathrm{unseen}}$. Averaging over $b\sim\Unif(\{0,1\}^d)$, the number of errors among the $m$ unseen coordinates follows $\mathrm{Bin}(m,1/2)$. Each unseen coordinate carries $\mathcal{P}_b$-mass $4\gamma/d$, so $\Er_{\mathcal{P}_b,\tau}(\hat h)>\gamma$ whenever the error count exceeds $d/4$; since $m>d/2$ implies $\lceil m/2\rceil>d/4$ and $\Pr[\mathrm{Bin}(m,1/2)\ge\lceil m/2\rceil]\ge 1/2$, the conditional failure probability is at least $1/2$ whenever $m>d/2$. Since the learner succeeds with probability at least $1-\delta$ under every $\mathcal{P}_b$, averaging over $b$ gives $\Pr[m > d/2] \le 2\delta$, i.e.\ $\Pr[d - M_{\mathrm{unseen}} < d/2] \le 2\delta$. On the other hand, each of the $n$ training draws hits a non-anchor coordinate with probability $4\gamma$, so $\mathbb{E}[d - M_{\mathrm{unseen}}] \le 4\gamma n$; by Markov's inequality, $\Pr[d - M_{\mathrm{unseen}} \le 8\gamma n] \ge 1/2$. Because $\delta < 1/4$ implies $2\delta < 1/2$, the events $\{d - M_{\mathrm{unseen}} \ge d/2\}$ and $\{d - M_{\mathrm{unseen}} \le 8\gamma n\}$ must intersect, forcing $8\gamma n \ge d/2$, i.e.\ $\gamma \ge d/(16n)$. Likewise, the zero-hit event $\{d-M_{\mathrm{unseen}}=0\}$ is contained in $\{d-M_{\mathrm{unseen}}<d/2\}$, so $(1-4\gamma)^n \le 2\delta$, so $n\ln(1/(1-4\gamma))\ge \ln(1/(2\delta))$; using $\ln(1/(1-x))\le 2x$ for $x\in[0,1/2]$ and $4\gamma<1/2$, we obtain $8\gamma n \ge \ln(1/(2\delta))$, i.e.\ $\gamma \ge \ln(1/(2\delta))/(8n)$.
+\end{proof}
+
+\section{Single-Marginal Ceilings and Majority-Vote Witness}
+
+Theorem~\ref{thm:qA}(1B) spreads its $d$ marginal-matched pairs across $d$ distinct marginals $\delta_1,\dots,\delta_d$. The next theorem records why a single input marginal $\mu$ imposes a universal $\mathcal{H}$-independent ceiling on $\gdim$, providing partial structural information related to Question~B.
+
+\begin{theorem}[Single-marginal ceilings, subadditivity, and majority-vote witness]\label{thm:single-marginal}
+Let $X$ be a measurable space, $\mu$ a probability distribution on $X$, $\mathcal{G}_\mu := \{\mathcal{D}\text{ over }X\times\{0,1\} : \mathcal{D}_X = \mu\}$, and $\mathcal{H}\subseteq\{0,1\}^X$ any hypothesis class (possibly with $\VCdim(\mathcal{H})=\infty$).
+\begin{enumerate}
+  \item[\textbf{(a)}] \textbf{Universal ceiling (linear fat-shattering bound).} For every $\tau\in[0,1]$ and $\alpha>0$,
+  \[
+    \gdim(\mathcal{H},\mathcal{G}_\mu,\tau,\alpha) < \frac{1}{\alpha^2}.
+  \]
+  This bound is an instance of the classical $L_2$/linear fat-shattering bound (Gurvits; Bartlett--Shawe-Taylor; Shawe-Taylor--Cristianini~\cite{BST1999,STC1999}) with radius $R=1$ and margin $\gamma=\alpha$.
+
+  \item[\textbf{(b)}] \textbf{Threshold-sharpened balanced-slice bound.} For every $0<\alpha<\tau\le 1/2$ and every even integer $d\ge 2$ with $d\le\gdim(\mathcal{H},\mathcal{G}_\mu,\tau,\alpha)$,
+  \begin{equation}\label{eq:bal-slice}
+    (d-1)\alpha^2 < 4(\tau-\alpha)(1-\tau+\alpha).
+  \end{equation}
+  In particular, if $4(\tau-\alpha)(1-\tau+\alpha)\le\alpha^2$, then $\gdim(\mathcal{H},\mathcal{G}_\mu,\tau,\alpha)\le 1$; and for every $d=\gdim(\mathcal{H},\mathcal{G}_\mu,\tau,\alpha)\ge 1$ (even or odd), $(d-2)\alpha^2 < 4(\tau-\alpha)(1-\tau+\alpha)$.
+
+  \item[\textbf{(c)}] \textbf{Subadditivity and marginal multiplicity.} If $\mathcal{G}=\bigcup_{k=1}^K \mathcal{G}_{\mu_k}$ is supported on $K$ distinct input marginals, then $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)\le\sum_{k=1}^K \gdim(\mathcal{H},\mathcal{G}_{\mu_k},\tau,\alpha) < K/\alpha^2$. Equivalently, any family with $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)=d$ must span at least $\lfloor d\alpha^2\rfloor + 1$ distinct input marginals.
+
+  \item[\textbf{(d)}] \textbf{Majority-vote witness.} For each integer $k\ge 0$, let $d=2k+1$, $X=\{0,1\}^d$, $\mu=\Unif(\{0,1\}^d)$, and let $\mathcal{D}_i$ ($i\in[d]$) be $(x,x_i)$ with $x\sim\mu$. With $\mathcal{H}:=\{h_E:E\subseteq[d]\}$ and $h_E(x):=\mathbf{1}\bigl[\sum_{i=1}^d \sigma_i(-1)^{x_i} < 0\bigr]$ ($\sigma_i=+1$ if $i\in E$, $-1$ otherwise) gives the exact error
+  \[
+    \err_{\mathcal{D}_i}(h_E) = \begin{cases}
+      \frac{1}{2} - B_k, & i\in E,\\
+      \frac{1}{2} + B_k, & i\notin E,
+    \end{cases}
+    \qquad
+    B_k := \frac{\binom{2k}{k}}{2^{2k+1}} \sim \frac{1}{\sqrt{2\pi d}}.
+  \]
+  Hence at $\tau=1/2$, all $d$ domains are $\alpha$-shattered for every $\alpha<B_k$, giving\\ $\sup_{\mathcal{H},\mu}\gdim(\mathcal{H},\mathcal{G}_\mu,1/2,\alpha)\ge(\frac{1}{2\pi}-o(1))\alpha^{-2}$ (and at $\tau=\frac{1}{2}+B_k-\varepsilon>1/2$, outside the $\tau\le 1/2$ regime of~\cite{DHS2025}, for $\alpha<2B_k-\varepsilon$, giving $(\frac{2}{\pi}-o(1))\alpha^{-2}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each $\mathcal{D}_i\in\mathcal{G}_\mu$, set $\eta_i(x):=\Pr_{\mathcal{D}_i}[y=1\mid x]\in[0,1]$ and $f_i(x):=1-2\eta_i(x)\in[-1,1]$, so $\|f_i\|_{L_2(\mu)}\le 1$. For any $h:X\to\{0,1\}$, let $g_h(x):=1-2h(x)\in\{-1,+1\}$, so $\|g_h\|_{L_2(\mu)}=1$ and $\err_{\mathcal{D}_i}(h) = (1-\langle g_h,f_i\rangle_{L_2(\mu)})/2$.
+
+\textbf{(a)} If $\{\mathcal{D}_1,\dots,\mathcal{D}_d\}\subseteq\mathcal{G}_\mu$ is $\alpha$-shattered at $\tau$, then for every $\sigma\in\{-1,+1\}^d$ with $E(\sigma):=\{i:\sigma_i=+1\}$, we have $\sigma_i\langle g_{E(\sigma)}-g_{E(-\sigma)}, f_i\rangle > 2\alpha$. Summing over $i\in[d]$ and applying Cauchy--Schwarz with $\|g_{E(\sigma)}-g_{E(-\sigma)}\|\le 2$ yields $d\alpha < \|\sum_{i=1}^d \sigma_i f_i\|$. Squaring and averaging over $\sigma\sim\Unif(\{-1,+1\}^d)$ gives $d^2\alpha^2 < \sum_{i=1}^d \|f_i\|^2 \le d$, so $d<1/\alpha^2$.
+
+\textbf{(b)} Using $E=[d]$, $\err_{\mathcal{D}_i}(h_{[d]})<\tau-\alpha$ implies $\langle g_{[d]},f_i\rangle > c := 1-2(\tau-\alpha) > 0$. Setting $w_i := f_i - c\,g_{[d]}$ gives $\|w_i\|^2 = \|f_i\|^2 - 2c\langle f_i,g_{[d]}\rangle + c^2 < 1 - c^2 = 4(\tau-\alpha)(1-\tau+\alpha)$. For even $d\ge 2$, average over the balanced slice $\Sigma_0 := \{\sigma\in\{-1,+1\}^d:\sum_i\sigma_i=0\}$, on which $\sum_i\sigma_i f_i = \sum_i\sigma_i w_i$ and $\mathbb{E}[\sigma_i\sigma_j] = -1/(d-1)$ for $i\neq j$. Thus
+\[
+  d^2\alpha^2 < \mathbb{E}_{\sigma\in\Sigma_0}\Bigl\|\sum_{i=1}^d \sigma_i w_i\Bigr\|^2
+  = \frac{d}{d-1}\sum_{i=1}^d \|w_i\|^2 - \frac{1}{d-1}\Bigl\|\sum_{i=1}^d w_i\Bigr\|^2
+  < \frac{d^2}{d-1}\cdot 4(\tau-\alpha)(1-\tau+\alpha),
+\]
+proving~\eqref{eq:bal-slice}. For odd $d\ge 3$, apply~\eqref{eq:bal-slice} to the even subset of size $d-1$. Finally, if $d=1$ then $(d-2)\alpha^2 = -\alpha^2 < 4(\tau-\alpha)(1-\tau+\alpha)$ holds trivially, and if $d=2$ then $(d-2)\alpha^2 = 0 < 4(\tau-\alpha)(1-\tau+\alpha)$ holds trivially; if $\gdim(\mathcal{H},\mathcal{G}_\mu,\tau,\alpha)\ge 2$, applying~\eqref{eq:bal-slice} to an even shattered subset of size $2$ gives $\alpha^2 < 4(\tau-\alpha)(1-\tau+\alpha)$, so $4(\tau-\alpha)(1-\tau+\alpha)\le\alpha^2$ forces $\gdim(\mathcal{H},\mathcal{G}_\mu,\tau,\alpha)\le 1$.
+
+\textbf{(c)} Subadditivity follows because any subset of a shattered set is shattered. Since $K > d\alpha^2$ strictly and $K\in\mathbb{Z}$, we must have $K \ge \lfloor d\alpha^2\rfloor + 1$.
+
+\textbf{(d)} By coordinate symmetry, $\sigma_i\langle g_{E(\sigma)},f_i\rangle$ equals the probability that the sum of $2k$ i.i.d.\ Rademacher random variables equals $0$, which is $\binom{2k}{k}2^{-2k} = 2B_k$. Hence $\err_{\mathcal{D}_i}(h_E) = \frac{1}{2}\mp B_k$.
+\end{proof}
+
+\begin{table}[h!]
+\centering
+\caption{Exact values from the majority-vote witness (Theorem~\ref{thm:single-marginal}(d)) and balanced-slice ceiling (Theorem~\ref{thm:single-marginal}(b)), verified in exact rational arithmetic.}
+\label{tab:witness}
+\begin{tabular}{@{}p{0.20\linewidth} p{0.24\linewidth} p{0.26\linewidth} p{0.22\linewidth}@{}}
+\toprule
+Dimension $d$ & $B_k = \binom{2k}{k}/2^{2k+1}$ & Error ($i\in E$ / $i\notin E$) & Balanced-slice note \\
+\midrule
+$d=1$ ($k=0$) & $1/2$ & $0/1$ & near-realizable cap \\
+$d=3$ ($k=1$) & $1/4$ & $1/4$ / $3/4$ & $\tau=1/2$, $\alpha<1/4$ \\
+$d=5$ ($k=2$) & $3/16$ & $5/16$ / $11/16$ & $\tau=1/2$, $\alpha<3/16$ \\
+$d=7$ ($k=3$) & $5/32$ & $11/32$ / $21/32$ & $\tau=1/2$, $\alpha<5/32$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Three-Region Proper-vs.-Improper Separation at Exact \texorpdfstring{$\tau$}{tau}}
+
+\begin{theorem}[Three-region pairwise-augmentation separation]\label{thm:3c}
+Fix any integer $d\ge 1$ and $0<\alpha<\tau\le 1/2$. Set $M:=\lceil d/\alpha\rceil$ and $\varepsilon:=\frac{1}{4}\min\bigl(\tau-\alpha,\,\alpha/M\bigr)>0$. Let
+\[
+  X := \{x_0\} \sqcup \bigsqcup_{i=1}^d \bigl(\{a_i\}\sqcup B_i \sqcup \{c_i\}\bigr), \qquad |B_i|=M,
+\]
+and let $\mathcal{H}:=\{h_E:E\subseteq[d]\}$ where $h_E(x_0)=h_E(a_i)=h_E(c_i)=0$, $h_E|_{B_i}\equiv 0$ if $i\in E$, and $h_E|_{B_i}\equiv 1$ if $i\notin E$. Define $\mathcal{D}_0:=\delta_{(x_0,0)}$ and, for each $i\in[d]$, define $\mathcal{D}_i$ with:
+\begin{itemize}
+  \item mass $p_A := 2(\tau-\alpha-\varepsilon)>0$ on $a_i$ with $\Ber(1/2)$ label noise;
+  \item mass $p_B := \alpha+2\varepsilon>0$ uniformly on $B_i$ with deterministic label $y=0$;
+  \item mass $p_C := 1-2\tau+\alpha>0$ on $c_i$ with deterministic label $y=0$.
+\end{itemize}
+Then $p_A+p_B+p_C=1$ and $\mathcal{G}:=\{\mathcal{D}_1,\dots,\mathcal{D}_d\}$ satisfies $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)=d$. Moreover:
+\begin{enumerate}
+  \item[\textbf{(1)}] \textbf{Improper collapse at exact $\tau$.} For \emph{any} $d$ companion distributions $\mathcal{D}_1',\dots,\mathcal{D}_d'$ on $X\times\{0,1\}$ such that some $h_F\in\mathcal{H}$ satisfies $\err_{\mathcal{D}_j'}(h_F)<\tau-\alpha$ for all $j\in[d]$, there exists a single deterministic improper predictor $\hat h:X\to\{0,1\}$ achieving
+  \[
+    \max\Bigl\{\err_{\mathcal{D}_0}(\hat h),\;\max_{i\in[d]}\err_{\mathcal{D}_i}(\hat h),\;\max_{j\in[d]}\err_{\mathcal{D}_j'}(\hat h)\Bigr\} < \tau.
+  \]
+  Hence an improper learner achieves $\Er_{\mathcal{P},\tau}(\hat h)=0$ with $n=0$ labeled training domains on every meta-distribution $\mathcal{P}$ over $\mathcal{G}\cup\{\mathcal{D}_0,\mathcal{D}_1',\dots,\mathcal{D}_d'\}$.
+
+  \item[\textbf{(2)}] \textbf{Proper lower bound at exact $\tau$ (no test-time information).} Choosing the companion $\mathcal{D}_i':=\Unif(B_i)\times\delta_1$ yields $\gdim(\mathcal{H},\allowbreak\mathcal{G}\cup\{\mathcal{D}_0,\allowbreak\mathcal{D}_1',\dots,\mathcal{D}_d'\},\tau,\alpha)=d$ and $\max\{\err_{\mathcal{D}_i}(h),\err_{\mathcal{D}_i'}(h)\}\ge\tau+\varepsilon>\tau$ for every proper $h\in\mathcal{H}$. Consequently, for every $\gamma\in(0,1/8)$, $\delta\in(0,1/4)$, and $n\ge 1$, every proper learner that outputs a single $\hat h\in\mathcal{H}$ from $n$ labeled training domains alone (no unlabeled test samples and no test-marginal oracle; with either, $\supp(\mathcal{D}_i)\ne\supp(\mathcal{D}_i')$ identifies the companion type and the bound fails) and achieves $\Pr_{G\sim\mathcal{P}^n}[\Er_{\mathcal{P},\tau}(\hat h)\le\gamma]\ge 1-\delta$ on every $\mathcal{P}$ over $\mathcal{G}\cup\{\mathcal{D}_0,\allowbreak\mathcal{D}_1',\dots,\mathcal{D}_d'\}$ with $\tau^\star_{\mathcal{P},\mathcal{H}}<\tau-\alpha$ incurs $\gamma \ge \max\{d/(16n),\,\ln(1/(2\delta))/(8n)\}$ at the exact threshold $\tau$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For every $E\subseteq[d]$ and $i\in[d]$, $\err_{\mathcal{D}_i}(h_E) = \frac{1}{2}p_A = \tau-\alpha-\varepsilon < \tau-\alpha$ if $i\in E$, and $\err_{\mathcal{D}_i}(h_E) = \frac{1}{2}p_A + p_B = \tau+\varepsilon > \tau$ if $i\notin E$. Thus $\gdim(\mathcal{H},\mathcal{G},\tau,\alpha)=d$.
+
+\textbf{(1)} Given $\mathcal{D}_1',\dots,\mathcal{D}_d'$ and a hypothesis $h_F\in\mathcal{H}$ with $\err_{\mathcal{D}_j'}(h_F)<\tau-\alpha$ for all $j\in[d]$, writing $\mathcal{D}_j'(A):=(\mathcal{D}_j')_X(A)$ for the input marginal mass of $A\subseteq X$, choose for each $i\in[d]$ a point $u_i\in\arg\min_{u\in B_i}\sum_{j=1}^d \mathcal{D}_j'(\{u\})$. Define $\hat h$ to agree with $h_F$ everywhere except setting $\hat h(u_i):=0$ for every $i\notin F$.
+\begin{itemize}
+  \item On $\mathcal{D}_0$: $\hat h(x_0)=h_F(x_0)=0$, so $\err_{\mathcal{D}_0}(\hat h)=0<\tau$.
+  \item On $\mathcal{D}_i$ with $i\in F$: $\hat h|_{B_i}=h_F|_{B_i}\equiv 0$, so $\err_{\mathcal{D}_i}(\hat h)=\tau-\alpha-\varepsilon<\tau$.
+  \item On $\mathcal{D}_i$ with $i\notin F$: flipping $u_i$ from $1$ to $0$ saves mass $p_B/M$ of error. Since $\varepsilon \le \alpha/(4M)$,
+  \[
+    \err_{\mathcal{D}_i}(\hat h) = (\tau-\alpha-\varepsilon) + (\alpha+2\varepsilon)\!\left(1-\frac{1}{M}\right) = \tau + \varepsilon - \frac{\alpha+2\varepsilon}{M} < \tau.
+  \]
+  \item On every $\mathcal{D}_j'$ ($j\in[d]$): by the pigeonhole principle (minimum $\le$ average over $M$ points) and disjointness of $B_1,\dots,B_d$,
+  \[
+    \sum_{j'=1}^d\sum_{i=1}^d \mathcal{D}_{j'}'(\{u_i\})
+    \le \frac{1}{M}\sum_{j'=1}^d\sum_{i=1}^d \mathcal{D}_{j'}'(B_i)
+    \le \frac{d}{M} \le \alpha.
+  \]
+  Because all summands are nonnegative, $\sum_{i\notin F}\mathcal{D}_j'(\{u_i\}) \le \alpha$ for each $j\in[d]$, and therefore $\err_{\mathcal{D}_j'}(\hat h) \le \err_{\mathcal{D}_j'}(h_F) + \sum_{i\notin F}\mathcal{D}_j'(\{u_i\}) < (\tau-\alpha)+\alpha = \tau$.
+\end{itemize}
+
+\textbf{(2)} Under $\mathcal{D}_i'=\Unif(B_i)\times\delta_1$, every $h_E\in\mathcal{H}$ satisfies $\err_{\mathcal{D}_i'}(h_E)=1>\tau$ if $i\in E$ and $0<\tau-\alpha$ if $i\notin E$. Thus no shattered set can contain both $\mathcal{D}_i$ and $\mathcal{D}_i'$, and $\mathcal{D}_0$ cannot lie in a shattered set since $\err_{\mathcal{D}_0}(h)=0$ for every $h\in\mathcal{H}$; hence $\gdim=d$, and every $h\in\mathcal{H}$ has $\max\{\err_{\mathcal{D}_i}(h),\err_{\mathcal{D}_i'}(h)\}\ge\tau+\varepsilon>\tau$. For each $b\in\{0,1\}^d$, define the meta-distribution $\mathcal{P}_b := (1-4\gamma)\delta_{\mathcal{D}_0} + \frac{4\gamma}{d}\sum_{i=1}^d \delta_{\mathcal{D}_i^{(b_i)}}$, where $\mathcal{D}_i^{(0)}:=\mathcal{D}_i$ and $\mathcal{D}_i^{(1)}:=\mathcal{D}_i'$. Taking $E:=\{i\in[d]:b_i=0\}$ gives $\err_{\mathcal{D}_0}(h_E)=0$, $\err_{\mathcal{D}_i}(h_E)=\tau-\alpha-\varepsilon<\tau-\alpha$ for $b_i=0$, and $\err_{\mathcal{D}_i'}(h_E)=0<\tau-\alpha$ for $b_i=1$, so $\tau^\star_{\mathcal{P}_b,\mathcal{H}}<\tau-\alpha$. Since a proper learner outputs a single $\hat h\in\mathcal{H}$ from $G\sim\mathcal{P}_b^n$ alone (with no test-time information), its membership indicator $\mathbf{1}[\hat h\text{ selects }i\in E]$ on any coordinate $i$ absent from $G$ is independent of $b_i\sim\Ber(1/2)$, so it incurs error $>\tau$ on $\mathcal{D}_i^{(b_i)}$ with probability at least $1/2$. Applying the exact same counting argument as in Theorem~\ref{thm:qA}(1B) yields $\gamma\ge\max\{d/(16n),\,\ln(1/(2\delta))/(8n)\}$ at threshold $\tau$. Moreover, because $h_\emptyset\in\mathcal{H}$ satisfies $\err_{\mathcal{D}_j'}(h_\emptyset)=0<\tau-\alpha$ for all $j\in[d]$, part~(1) applies to this very same companion family $\mathcal{G}\cup\{\mathcal{D}_0,\mathcal{D}_1',\dots,\mathcal{D}_d'\}$, yielding a single improper predictor with $\Er_{\mathcal{P},\tau}(\hat h)=0$ at $n=0$.
+\end{proof}
+
+\section{Verification and Scope Disclosures}
+\begin{sloppypar}
+
+The bundled verification archive checks the finite arithmetic and explicit constructions in exact rational/integer arithmetic:
+\begin{itemize}
+  \item \texttt{scripts/\allowbreak verify\_dwork\_2506\_16704.py} (Python standard library) and \texttt{scripts/\allowbreak verify\_dwork\_2506\_16704.c} (C99) both run 50 exact rational checks (suites S1--S6) and emit byte-identical output (\texttt{SUMMARY PASS=50} \texttt{TOTAL=50} \texttt{FNV1A\_64=}\allowbreak\texttt{1bb57882a45c2e1e}, exit~0; also byte-identical under \texttt{python3 -I -B -O}). Negative controls \texttt{--negative 1|2|3} exit~1 in both Python and C (\texttt{PASS=49 TOTAL=50}). \textbf{Disclosure:} Suite~S2 checks the closed-form lower-bound expression directly and is near-tautological; suite~S4 assumes the companions' baseline error is below $\tau-\alpha$.
+  \item \texttt{scripts/\allowbreak check\_independent\_\allowbreak domain\_shattering.py} runs 142 independent checks on real finite distributions with exhaustive $\gdim$ computation using precomputed integer bitmasks for the 81-domain fiber check (\texttt{checks=142}, \texttt{pass=142}, \texttt{fail=0}, \texttt{mutation=0}, \texttt{RESULT PASS}, exit~0; identical under \texttt{-O}). All three mutations (\texttt{--mutation 1|2|3}) fail with exit~1 (7, 6, and 15 failures, respectively).
+  \item \texttt{scripts/\allowbreak dwork\_2506\_16704\_\allowbreak domain\_shattering\_\allowbreak gaps.lean} (Lean~4 core, no imports) contains 16 numbered theorems (\texttt{thm01}--\texttt{thm16}) and 8 helper lemmas covering \emph{integer-arithmetic steps only}; it does not formalize probability distributions, domain shattering, or learners. It was not re-compiled during this build because no Lean~4 CLI is installed in this environment.
+\end{itemize}
+
+\end{sloppypar}
+
+\section*{Open Questions}
+\begin{itemize}
+  \item \textbf{Settled.} On~\cite{DHS2025}'s Question~A, the answer depends on the family: anchor-separated augmentations collapse to $n=0$ labeled domains on $\{\mathcal{D}_0,\mathcal{D}_1,\dots,\mathcal{D}_d,\mathcal{D}_1',\dots,\mathcal{D}_d'\}$ with $u=\lceil\ln(1/\gamma)/\ln(1/\lambda)\rceil$ unlabeled samples (Theorem~\ref{thm:qA}(1A)), while marginal-matched point masses preserve the $\Omega((d+\ln(1/\delta))/n)$ lower bound at exact $\tau$ (Theorem~\ref{thm:qA}(1B)). On single-marginal fibers, $\gdim<1/\alpha^2$ (linear fat-shattering bound) sharpens on balanced slices to $(d-1)\alpha^2<4(\tau-\alpha)(1-\tau+\alpha)$ (Theorem~\ref{thm:single-marginal}), and the three-region family separates proper from improper learners at exact $\tau$ under pairwise companion augmentation (Theorem~\ref{thm:3c}).
+  \item \textbf{Open.} Both Question~A and Question~B remain open in full generality: there is no tight complexity measure characterizing test-time unlabeled domain adaptation across all families $\mathcal{G}$, no tightening of the $\log^2 n$ factor in Theorem~4.1 of~\cite{DHS2025}, and the exact $\tau$-exponent of $\sup_{\mathcal{H},\mu}\gdim(\mathcal{H},\mathcal{G}_\mu,\tau,\alpha)$ as $\tau\to 0$ with $\alpha\ll\tau$ is open: Theorem~\ref{thm:single-marginal}(b) gives $O(\tau/\alpha^2)$, while no matching-order $\Omega(\tau^2/\alpha^2)$ lower construction is proved here. Note also that Theorem~\ref{thm:3c} separates proper from improper learners and does not close the affine-augmentation $\tau'$ lower bound of Claim~4.5 of~\cite{DHS2025} (which already holds for improper learners).
+  \item \textbf{Decisive step.} Formulate a marginal-conditioned domain shattering dimension counting marginal-matched pairs $(\mathcal{D}_i^{(0)},\mathcal{D}_i^{(1)})$ with $(\mathcal{D}_i^{(0)})_X=(\mathcal{D}_i^{(1)})_X$ that are simultaneously realizable over all $2^d$ sign patterns, and test whether it yields matching upper and lower bounds for test-time adaptive learners.
+  \item \textbf{Start here.} Begin with the finite majority-vote fiber of Theorem~\ref{thm:single-marginal}(d) scaled by an anchor distribution of weight $1-c\tau$, testing whether $\alpha$-shattering scales as $\Theta(\tau/\alpha^2)$ or $\Theta(\tau^2/\alpha^2)$ for $d\le 15$.
+\end{itemize}
+
+\section*{Acknowledgments.}
+We acknowledge the open research framework and prior results of Dwork, Hu, and Shao~\cite{DHS2025} and Dwork, Ghasemi, and Hu~\cite{DGH2026}, as well as the classical lower-bound and fat-shattering results~\cite{EHKV1989,BST1999,STC1999}.
+
+\section*{Use of AI tools.}
+AI language models were used for literature synthesis, proof checking, exposition drafting, LaTeX formatting, and writing exact-arithmetic verification scripts. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{DHS2025}
+C.~Dwork, L.~Hu, and H.~Shao,
+\emph{How Many Domains Suffice for Domain Generalization? A Tight Characterization via the Domain Shattering Dimension},
+arXiv:2506.16704v3, NeurIPS 2025 (24~pp.).
+
+\bibitem{DGH2026}
+C.~Dwork, M.~Ghasemi, and L.~Hu,
+\emph{Rural Readiness: Domain Generalization with Adversarially Chosen Domains},
+arXiv:2610.40468v1 (Section~5, Theorem~12; Section~6, Theorem~14), 2026.
+
+\bibitem{EHKV1989}
+A.~Ehrenfeucht, D.~Haussler, M.~Kearns, and L.~Valiant,
+\emph{A general lower bound on the number of examples needed for learning},
+Information and Computation \textbf{82}(3) (1989), 247--261, doi:10.1016/0890-5401(89)90002-3.
+
+\bibitem{BST1999}
+P.~L. Bartlett and J.~Shawe-Taylor,
+\emph{Generalization performance of support vector machines and other pattern classifiers},
+in Advances in Kernel Methods (1999), 43--54, doi:10.7551/mitpress/1130.003.0007.
+
+\bibitem{STC1999}
+J.~Shawe-Taylor and N.~Cristianini,
+\emph{Margin distribution bounds on generalization},
+in Computational Learning Theory (EuroCOLT 1999), Lecture Notes in Computer Science 1572, Springer, 1999 (building on Gurvits's linear fat-shattering bound), doi:10.1007/3-540-49097-3\_21.
+
+\end{thebibliography}
+
+\end{document}

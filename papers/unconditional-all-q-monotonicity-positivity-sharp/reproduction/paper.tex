@@ -1,0 +1,338 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Unconditional All-q Monotonicity, Positivity, and Sharp Gap for Rényi-2 Multi-Entropy on the Partition Lattice},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Unconditional All-$q$ Monotonicity, Positivity,\\
+and Sharp Gap for R\'enyi-2 Multi-Entropy on the Partition Lattice}}
+
+\author{
+  Henry Chan Jung\\
+  B2AGI $\cdot$ TRANSOPERABILITY\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+
+\date{December 26, 2026 \quad Version 1.0.4}
+
+\hypersetup{pdfauthor={Henry Chan Jung}, pdfkeywords={Renyi multi-entropy, multipartite entanglement, partition lattice, monotonicity, Lagrange identity, exact rational verification, Gram matrix, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25639997}{\nolinkurl{doi:10.5281/zenodo.25639997}}\end{center}
+
+\begin{center}\small Zenodo concept record and replay archive: \href{https://doi.org/10.5281/zenodo.25550811}{\nolinkurl{doi:10.5281/zenodo.25550811}}\end{center}
+
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25550811}{\nolinkurl{doi:10.5281/zenodo.25550811}} $\cdot$ Previous version (v1.0.3): \href{https://doi.org/10.5281/zenodo.25627056}{\nolinkurl{doi:10.5281/zenodo.25627056}}\end{center}
+
+
+\begin{abstract}
+The R\'enyi multi-entropy $S_n^{(q)}$ was conjectured by Gadde, Jain, and collaborators to be monotonically non-increasing under party merging on the partition lattice $\Pi(q)$ for all integers $n > 0$ and $q > 1$. The case $n = 2$, $q = 3$ was studied by Penington, Walter, and Witteveen (2023) and proved by Liu, Zhang, Ohyama, Kusuki, and Ryu (2025). Recently, Jansma (2026) disproved the conjecture for every $n \ge 3$ and $q \ge 4$. We give an independent proof of the $n = 2$, all-$q$ monotonicity and positivity statements on $\Pi(q)$ (an earlier public record by Eriksson, December~17, 2026, claims the same $n = 2$, all-$q$ statements via a positive semidefinite cut operator): for every integer $q \ge 3$, every finite-dimensional Hilbert space $\mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_q$, and every nonzero pure state $|\psi\rangle$, merging any two parties $C$ and $D$ reduces the fine- and coarse-grained replica partition functions to $\operatorname{Tr}(B^2)$ and $\operatorname{Tr}(B)$, respectively, for a positive semidefinite Gram matrix $B = M^\dagger M \succeq 0$. This yields unconditional positivity $Z_2^{(q)} > 0$ for all $q \ge 2$, unconditional monotonicity $S_2^{(q-1)} \le S_2^{(q)}$ across all of $\Pi(q)$, an exact Lagrange $2 \times 2$-minor formula for the gap $(Z_2^{(q-1)})^2 - Z_2^{(q)}$, exact equality characterization $\operatorname{rank}(M) = 1$, and the sharp upper bound on the entropy gap $0 \le S_2^{(q)} - S_2^{(q-1)} \le \log \min(d_C, d_D)$. Finally, we record the algebraic marker separating $n = 2$ from $n \ge 3$ in this proof: the cyclic shift operator on $\mathbb{Z}_n$ is Hermitian (an involution) if and only if $n = 2$, which is where the Hermiticity of $K$ comes from. The finite-dimensional algebraic identities are checked on exact $\mathbb{Q}[i]$ test cases ($q = 3, 4, 5$) by two independent pure-rational Python scripts with zero floating-point arithmetic; the universal statements rest on the proofs in the text. A companion pure-\texttt{Init} Lean~4 file formalizes the abstract Gaussian-integer matrix lemmas behind the proof (Lagrange identity, monotonicity, equality case, positivity, Cauchy--Schwarz bounds); the replica-contraction reduction to $K$ and $M$ is proved in the text, not in Lean.
+\end{abstract}
+
+\section{Introduction}
+
+The R\'enyi multi-entropy $S_n^{(q)}$ generalizes the bipartite R\'enyi entanglement entropy to $q$-partite pure quantum states $|\psi\rangle \in \mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_q$ with finite local dimensions $d_1, \dots, d_q$~\cite{Gadde2024}. For an integer replica order $n \ge 2$, one forms $N = n^{q-1}$ ket copies and $N$ bra copies indexed by $x \in \mathbb{Z}_n^{q-1}$. Party $k \in \{1, \dots, q-1\}$ contracts bra copy $x$ with ket copy $x + e_k \pmod n$, where $e_k$ is the $k$-th standard basis vector of $\mathbb{Z}_n^{q-1}$, while party $q$ contracts bra copy $x$ with ket copy $x$. Denoting the resulting replica contraction by $Z_n^{(q)}(|\psi\rangle)$, the normalized R\'enyi-$n$ multi-entropy is
+\begin{equation}\label{eq:multi-entropy-def}
+  S_n^{(q)}(|\psi\rangle) \;=\; \frac{1}{(1-n)\,n^{q-2}} \log \frac{Z_n^{(q)}(|\psi\rangle)}{\langle\psi|\psi\rangle^{n^{q-1}}}.
+\end{equation}
+Here $\log$ denotes the natural logarithm. For $q = 2$ this reduces to the ordinary R\'enyi-$n$ entropy $S_n(\rho_1) = \frac{1}{1-n}\log\operatorname{Tr}(\rho_1^n)$, with $Z_n^{(2)} = \operatorname{Tr}(\rho_1^n) > 0$.
+
+Gadde et al.~\cite{Gadde2024} asked whether $Z_n^{(q)}$ is always positive (Section~7) and conjectured that $S_n^{(q)}$ is monotonically non-increasing under merging parties on the partition lattice $\Pi(q)$ (that is, $S_n^{(q-1)} \le S_n^{(q)}$ whenever two parties are merged, and hence antitone along $\Pi(q)$). The conjecture was stated for all integers $n > 0$ and $q > 1$ (with $n = 1$ defined as the von Neumann limit $n \to 1$). The case $n = 2$, $q = 3$ was studied by Penington, Walter, and Witteveen~\cite{PWW2023} and proved by Liu, Zhang, Ohyama, Kusuki, and Ryu~\cite{Liu2025}. For $n \ge 3$ and $q \ge 4$, Jansma~\cite{Jansma2026} disproved the monotonicity conjecture with explicit counterexamples.
+
+This note examines the $n = 2$, all-$q$ regime extending the $q = 3$ case proved by Liu et al.~\cite{Liu2025}, whereas for $n \ge 3$ and $q \ge 4$ the conjecture is false by Jansma~\cite{Jansma2026} (the tripartite case $q = 3$, $n \ge 3$ is not settled by that construction). After this note was first released, we became aware of an earlier public record by Eriksson~\cite{Eriksson2026} (AIRR.SCIENCE ARR-2026-1BE1YEH6BD84FS4Q, v1, December~17, 2026) claiming the same $n = 2$, all-$q$ monotonicity and positivity via a positive semidefinite cut operator with $\operatorname{Tr}(M_{\mathrm{cut}}) = Z_2^{(q-1)}$ and $\operatorname{Tr}(M_{\mathrm{cut}}^2) = Z_2^{(q)}$. The proof below is independent and is presented for its explicit Lagrange-minor gap formula and rank-one equality characterization; priority for the $n = 2$ statement itself should be assessed against that record. Our proof is short, completely elementary, and rests on a single Hermitian block-contracted operator $K$ whose Hermiticity follows directly from the fact that translation by $e_k$ in $\mathbb{Z}_2$ is an involution.
+
+Gadde, Jain, and Kulkarni~\cite{GJK2026} further develop multi-partite entanglement monotones and symmetric multi-invariants using local operations and classical communication. Because Eriksson~\cite{Eriksson2026} remarks that positivity and upper bounds follow from edge-convexity arguments in~\cite{GJK2026}, we explicitly distinguish attribution here without asserting priority over~\cite{GJK2026} or~\cite{Eriksson2026}: this note does not rely on~\cite{GJK2026}, and we have not conducted a full line-by-line audit of~\cite{GJK2026} for whether all-$q$ positivity and the sharp bound at $n = 2$ already follow directly from it. What the present note explicitly provides are the elementary block-contracted Gram identities $Z_2^{(q-1)} = \operatorname{Tr}(B)$ and $Z_2^{(q)} = \operatorname{Tr}(B^2)$, the exact Lagrange $2 \times 2$-minor gap identity~\eqref{eq:lagrange-gap}, the $\operatorname{rank}(M) = 1$ equality characterization, and the $n = 2$ involution marker (Proposition~\ref{prop:dichotomy}).
+
+\section{Block-Contracted Gram Matrix Reduction}
+
+Fix an integer $q \ge 3$, finite local dimensions $d_1, \dots, d_q \ge 1$, and a nonzero pure state $|\psi\rangle \in \mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_q$. By permutation symmetry of the parties in $Z_2^{(q)}$, every covering merge in $\Pi(q)$ is equivalent to merging the last two parties, which we denote $C = q - 1$ and $D = q$, while leaving $A_1, \dots, A_{q-2}$ unmerged. Let $m = 2^{q-3}$ and index elements of $\mathbb{Z}_2^{q-3}$ by $y$.
+
+Decompose the replica group $\mathbb{Z}_2^{q-1} = \mathbb{Z}_2^{q-3} \times \mathbb{Z}_2 \times \mathbb{Z}_2$ with elements $(y, s, t)$. Assign the party shifts
+\[
+  g_{A_k} = (e_k, 0, 0) \;\; (1 \le k \le q-3), \qquad
+  g_{A_{q-2}} = (0, 0, 0), \qquad
+  g_C = (0, 1, 0), \qquad
+  g_D = (0, 0, 1).
+\]
+Notice that the multiset of shifts is $\{0, e_1, \dots, e_{q-1}\}$ in both conventions, so the two contractions agree after relabeling parties and coordinates; the same holds for the merged partition. For the merged partition $(A_1 : \cdots : A_{q-2} : CD)$, the group is $\mathbb{Z}_2^{q-2} = \mathbb{Z}_2^{q-3} \times \mathbb{Z}_2$ with $g_{A_k} = (e_k, 0)$, $g_{A_{q-2}} = (0,0)$, and $g_{CD} = (0, 1)$.
+
+For each fixed block $(s, t)$ (or $s$ in the merged case), contracting the $m = 2^{q-3}$ copies of $A_1, \dots, A_{q-3}$ with shifts $e_1, \dots, e_{q-3}$ and $A_{q-2}$ trivially defines a linear operator $K$ on $\mathcal{H}_C^{\otimes m} \otimes \mathcal{H}_D^{\otimes m}$ with matrix elements
+\begin{equation}\label{eq:K-def}
+  K_{c, c';\, d, d'} \;=\; \sum_{a, b} \prod_{y \in \mathbb{Z}_2^{q-3}}
+  \psi\!\left(a_y^{(1)}, \dots, a_y^{(q-3)}, b_y, c_y, d_y\right)\,
+  \overline{\psi\!\left(a_{y+e_1}^{(1)}, \dots, a_{y+e_{q-3}}^{(q-3)}, b_y, c'_y, d'_y\right)},
+\end{equation}
+where $c, c' \in \{0,\dots,d_C-1\}^m$ and $d, d' \in \{0,\dots,d_D-1\}^m$ are multi-indices over the $m$ replica copies, and the sum runs over all $a^{(k)} \in \{0,\dots,d_{A_k}-1\}^m$ and $b \in \{0,\dots,d_{A_{q-2}}-1\}^m$. (When $q = 3$, we have $m = 1$ and the product has a single factor with no $a$-indices, giving $K_{c,c';d,d'} = \sum_b \psi(b,c,d)\overline{\psi(b,c',d')} = (\rho_{CD})_{cd,c'd'}$.)
+
+Define the bipartite matrix reshape $M$ of size $d_C^{2m} \times d_D^{2m}$ by
+\[
+  M_{(c,c'),\, (d,d')} \;=\; K_{c, c';\, d, d'},
+\]
+and its positive semidefinite Gram matrix $B = M^\dagger M \succeq 0$ of size $d_D^{2m} \times d_D^{2m}$. Let $\tau_C(c, c') = (c', c)$ and $\tau_D(d, d') = (d', d)$ denote the index-swap involutions on the row and column spaces of $M$, respectively.
+
+\begin{lemma}[Hermiticity and involution--transpose symmetry]\label{lem:hermiticity}
+At $n = 2$, the operator $K$ is Hermitian: $K_{c', c;\, d', d} = \overline{K_{c, c';\, d, d'}}$. Equivalently,
+\begin{equation}\label{eq:tau-inv}
+  \tau_C M \tau_D \;=\; \overline{M}
+  \qquad\text{and}\qquad
+  \tau_D B \tau_D \;=\; B^{\mathsf{T}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Taking the complex conjugate of~\eqref{eq:K-def} gives
+\[
+  \overline{K_{c, c';\, d, d'}} \;=\; \sum_{a, b} \prod_{y \in \mathbb{Z}_2^{q-3}}
+  \overline{\psi\!\left(a_y^{(1)}, \dots, a_y^{(q-3)}, b_y, c_y, d_y\right)}\,
+  \psi\!\left(a_{y+e_1}^{(1)}, \dots, a_{y+e_{q-3}}^{(q-3)}, b_y, c'_y, d'_y\right).
+\]
+Because $y \mapsto y + e_k$ is an involution in $\mathbb{Z}_2^{q-3}$ ($2e_k = 0$), independently reindexing each summation variable $a^{(k)}_y \mapsto a^{(k)}_{y+e_k}$ exchanges $a^{(k)}_y$ and $a^{(k)}_{y+e_k}$ while leaving $b_y, c_y, c'_y, d_y, d'_y$ untouched. The resulting expression is precisely $K_{c', c;\, d', d}$. In matrix notation this reads $\tau_C M \tau_D = \overline{M}$. Since $\tau_C^\dagger \tau_C = I$ and $\tau_D^\dagger = \tau_D$, it follows immediately that
+\[
+  \tau_D B \tau_D
+  \;=\; (\tau_D M^\dagger \tau_C)(\tau_C M \tau_D)
+  \;=\; \overline{M}^\dagger \overline{M}
+  \;=\; M^{\mathsf{T}} \overline{M}
+  \;=\; (M^\dagger M)^{\mathsf{T}}
+  \;=\; B^{\mathsf{T}}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Exact Gram trace identities]\label{thm:trace-identities}
+For every integer $q \ge 3$ and every pure state $|\psi\rangle \in \mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_q$,
+\begin{align}
+  Z_2^{(q-1)}(A_1 : \cdots : A_{q-2} : CD) &\;=\; \operatorname{Tr}(B) \;=\; \|M\|_2^2, \label{eq:Z-merged} \\
+  Z_2^{(q)}(A_1 : \cdots : A_{q-2} : C : D) &\;=\; \operatorname{Tr}(B^2) \;=\; \|M\|_4^4, \label{eq:Z-fine}
+\end{align}
+where $\|M\|_p$ denotes the Schatten $p$-norm of $M$.
+\end{theorem}
+
+\begin{proof}
+In the merged contraction $Z_2^{(q-1)}$, there are two blocks indexed by $s \in \{0, 1\}$, and $CD$ shifts both $c$ and $d$ by $s \mapsto s \oplus 1$. Contracting across the two blocks and applying Lemma~\ref{lem:hermiticity} yields
+\begin{align*}
+  Z_2^{(q-1)}
+  &\;=\; \sum_{c, c', d, d'} K_{c, c';\, d, d'}\, K_{c', c;\, d', d}
+   \;=\; \sum_{c, c', d, d'} K_{c, c';\, d, d'}\, \overline{K_{c, c';\, d, d'}} \\
+  &\;=\; \sum_{c, c', d, d'} |M_{(c,c'),(d,d')}|^2
+   \;=\; \operatorname{Tr}(M^\dagger M)
+   \;=\; \operatorname{Tr}(B).
+\end{align*}
+
+In the fine-grained contraction $Z_2^{(q)}$, there are four blocks indexed by $(s, t) \in \mathbb{Z}_2^2$. The shift $g_C = (0,1,0)$ pairs the $C$-bra leg of $(s,t)$ with the $C$-ket leg of $(s\oplus 1, t)$, while $g_D = (0,0,1)$ pairs the $D$-bra leg of $(s,t)$ with the $D$-ket leg of $(s, t\oplus 1)$. Labeling the four contracted $C$-multi-indices by $c_1, c_2, c_3, c_4$ and the four contracted $D$-multi-indices by $d_1, d_2, d_3, d_4$, the four blocks contribute
+\[
+  Z_2^{(q)}
+  \;=\; \sum_{\substack{c_1,c_2,c_3,c_4 \\ d_1,d_2,d_3,d_4}}
+  K_{c_1,c_2;\, d_1,d_2}\,
+  K_{c_2,c_1;\, d_3,d_4}\,
+  K_{c_3,c_4;\, d_2,d_1}\,
+  K_{c_4,c_3;\, d_4,d_3}.
+\]
+Applying Lemma~\ref{lem:hermiticity} to the middle two factors gives $K_{c_2,c_1;\, d_3,d_4} = \overline{K_{c_1,c_2;\, d_4,d_3}}$ and $K_{c_3,c_4;\, d_2,d_1} = \overline{K_{c_4,c_3;\, d_1,d_2}}$. Separating the sums over $(c_1, c_2)$ and $(c_3, c_4)$, we obtain
+\begin{align*}
+  Z_2^{(q)}
+  &\;=\; \sum_{d_1,d_2,d_3,d_4}
+  \left(\sum_{c_1,c_2} \overline{K_{c_1,c_2;\, d_4,d_3}}\, K_{c_1,c_2;\, d_1,d_2}\right)
+  \left(\sum_{c_3,c_4} \overline{K_{c_4,c_3;\, d_1,d_2}}\, K_{c_4,c_3;\, d_4,d_3}\right) \\
+  &\;=\; \sum_{d_1,d_2,d_3,d_4} B_{(d_4,d_3),(d_1,d_2)}\, B_{(d_1,d_2),(d_4,d_3)}
+  \;=\; \operatorname{Tr}(B^2).
+\end{align*}
+Equivalently, $\operatorname{Tr}(B^{\mathsf{T}} \tau_D B \tau_D) = \operatorname{Tr}((B^{\mathsf{T}})^2) = \operatorname{Tr}(B^2) = \|M\|_4^4$ since $B = M^\dagger M$ has eigenvalues $\sigma_i^2$ equal to the squared singular values of $M$.
+\end{proof}
+
+\section{Main Results and Consequences}
+
+\begin{corollary}[Unconditional positivity at $n = 2$]\label{cor:positivity}
+For every integer $q \ge 2$, every finite-dimensional Hilbert space $\mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_q$, and every nonzero pure state $|\psi\rangle$, we have $Z_2^{(q)}(|\psi\rangle) > 0$.
+\end{corollary}
+
+\begin{proof}
+We induct on $q$. For $q = 2$, $Z_2^{(2)} = \operatorname{Tr}(\rho_1^2) > 0$ because $\rho_1$ is positive semidefinite with $\operatorname{Tr}(\rho_1) = \langle\psi|\psi\rangle > 0$. For the inductive step from $q - 1$ to $q \ge 3$, Theorem~\ref{thm:trace-identities} gives $\operatorname{Tr}(B) = Z_2^{(q-1)} > 0$. Hence $B = M^\dagger M \succeq 0$ is nonzero and has at least one strictly positive eigenvalue $\lambda_i > 0$, so $Z_2^{(q)} = \operatorname{Tr}(B^2) = \sum_i \lambda_i^2 > 0$.
+\end{proof}
+
+\begin{theorem}[Unconditional monotonicity, exact gap, and equality]\label{thm:monotonicity}
+For every integer $q \ge 3$ and every nonzero pure state $|\psi\rangle \in \mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_q$:
+\begin{enumerate}
+  \item \emph{Exact Lagrange minor identity:}
+  \begin{equation}\label{eq:lagrange-gap}
+    2\!\left[\bigl(Z_2^{(q-1)}\bigr)^2 - Z_2^{(q)}\right]
+    \;=\; 2\!\left[(\operatorname{Tr} B)^2 - \operatorname{Tr}(B^2)\right]
+    \;=\; \sum_{a,b} \sum_{j,k} \left|M_{a,j} M_{b,k} - M_{a,k} M_{b,j}\right|^2 \;\ge\; 0.
+  \end{equation}
+  In terms of the eigenvalues $\lambda_i \ge 0$ of $B$, $(Z_2^{(q-1)})^2 - Z_2^{(q)} = 2 \sum_{i<j} \lambda_i \lambda_j \ge 0$.
+  \item \emph{Monotonicity on $\Pi(q)$:}
+  \[
+    S_2^{(q-1)}(A_1 : \cdots : A_{q-2} : CD) \;\le\; S_2^{(q)}(A_1 : \cdots : A_{q-2} : C : D),
+  \]
+  and by transitivity $S_2^{(q)}$ is monotonically non-increasing under every coarsening on the partition lattice $\Pi(q)$: each covering step merges two blocks, which are treated as single parties of product dimension, and the final step to the one-block partition satisfies $S_2^{(1)}=0\le S_2^{(2)}$ since $\operatorname{Tr}(\rho_1^2)\le1$ for a normalized state.
+  \item \emph{Equality characterization:} $S_2^{(q-1)} = S_2^{(q)}$ holds if and only if all $2 \times 2$ minors of $M$ vanish, i.e., $\operatorname{rank}(M) = 1$, equivalently $K = K_C \otimes K_D$ factorizes across $C$ and $D$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $B_{j,k} = \sum_a \overline{M_{a,j}} M_{a,k}$. Expanding the squared modulus of each $2 \times 2$ minor gives
+\begin{align*}
+  \sum_{a,b,j,k} |M_{a,j} M_{b,k} - M_{a,k} M_{b,j}|^2
+  &\;=\; \sum_{a,b,j,k} \Bigl(
+    |M_{a,j}|^2 |M_{b,k}|^2 + |M_{a,k}|^2 |M_{b,j}|^2 \\
+  &\qquad\quad
+    - \overline{M_{a,j}} M_{a,k} M_{b,j} \overline{M_{b,k}}
+    - M_{a,j} \overline{M_{a,k}} \overline{M_{b,j}} M_{b,k}
+  \Bigr) \\
+  &\;=\; 2(\operatorname{Tr} B)^2 - 2\sum_{j,k} B_{j,k} B_{k,j}
+   \;=\; 2\!\left[(\operatorname{Tr} B)^2 - \operatorname{Tr}(B^2)\right],
+\end{align*}
+establishing~\eqref{eq:lagrange-gap}. Using~\eqref{eq:multi-entropy-def} and Theorem~\ref{thm:trace-identities} (with $n = 2$, so the normalization factors satisfy $\langle\psi|\psi\rangle^{2 \cdot 2^{q-2}} = \langle\psi|\psi\rangle^{2^{q-1}}$), we have
+\begin{equation}\label{eq:entropy-diff}
+  S_2^{(q)} - S_2^{(q-1)}
+  \;=\; \frac{1}{2^{q-2}} \log \frac{\bigl(Z_2^{(q-1)}\bigr)^2}{Z_2^{(q)}}
+  \;=\; \frac{1}{2^{q-2}} \log \frac{(\operatorname{Tr} B)^2}{\operatorname{Tr}(B^2)} \;\ge\; 0.
+\end{equation}
+Since $B \neq 0$ by Corollary~\ref{cor:positivity}, equality holds if and only if every $2 \times 2$ minor of $M$ vanishes, i.e., $\operatorname{rank}(M) = 1$, which means $K_{c,c';\, d,d'} = (K_C)_{c,c'} (K_D)_{d,d'}$.
+\end{proof}
+
+\begin{remark}[Entangled equality witnesses]
+The condition $K = K_C \otimes K_D$ is strictly weaker than $|\psi\rangle$ being a product state across $C$ or $D$. For instance, on $q = 4$ qubits, the globally entangled two-Bell state $|\Phi^+\rangle_{AC} \otimes |\Phi^+\rangle_{BD}$ has $\operatorname{rank}(M) = 1$ and achieves exact equality $S_2^{(3)} = S_2^{(4)}$ with unnormalized values $Z_2^{(3)} = 16$ and $Z_2^{(4)} = 256$.
+\end{remark}
+
+\begin{theorem}[Sharp upper bound on the R\'enyi-2 gap]\label{thm:upper-bound}
+For every integer $q \ge 3$ and every nonzero pure state $|\psi\rangle \in \mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_q$,
+\begin{equation}\label{eq:sharp-bound}
+  0 \;\le\; S_2^{(q)} - S_2^{(q-1)} \;\le\; \log \min(d_C, d_D).
+\end{equation}
+The upper bound is attained with equality by $|0 \cdots 0\rangle_{A_1 \cdots A_{q-2}} \otimes |\Phi^+\rangle_{CD}$, with $|\Phi^+\rangle_{CD} = \sum_{j=0}^{d-1} |j\rangle_C |j\rangle_D$ and $d = \min(d_C, d_D)$.
+\end{theorem}
+
+\begin{proof}
+The matrix $M$ has dimensions $d_C^{2m} \times d_D^{2m}$ with $m = 2^{q-3}$, so $r = \operatorname{rank}(M) \le \min(d_C, d_D)^{2m} = \min(d_C, d_D)^{2^{q-2}}$. Applying the Cauchy--Schwarz inequality to the $r$ nonzero eigenvalues $\lambda_1, \dots, \lambda_r$ of $B$ yields
+\[
+  (\operatorname{Tr} B)^2 \;=\; \Bigl(\sum_{i=1}^r \lambda_i\Bigr)^2
+  \;\le\; r \sum_{i=1}^r \lambda_i^2
+  \;\le\; \min(d_C, d_D)^{2^{q-2}} \operatorname{Tr}(B^2).
+\]
+Substituting this inequality into~\eqref{eq:entropy-diff} gives $S_2^{(q)} - S_2^{(q-1)} \le \frac{1}{2^{q-2}} \log \min(d_C, d_D)^{2^{q-2}} = \log \min(d_C, d_D)$. For $|0\cdots 0\rangle \otimes |\Phi^+\rangle_{CD}$, let $d = \min(d_C, d_D)$. For this state, $K_{c,c';\,d,d'} = \prod_{y \in \mathbb{Z}_2^{q-3}} \delta_{c_y, d_y}\delta_{c'_y, d'_y}$, so $M$ is a partial isometry (the identity on $\{0,\dots,d-1\}^{2m}$, zero elsewhere; a permutation matrix when $d_C = d_D = d$) and hence $B = M^\dagger M$ is an orthogonal projection of rank $d^{2m} = d^{2^{q-2}}$; thus $\operatorname{Tr}(B) = \operatorname{Tr}(B^2) = d^{2^{q-2}}$, giving $(Z_2^{(q-1)})^2 / Z_2^{(q)} = d^{2^{q-2}}$ and $S_2^{(q)} - S_2^{(q-1)} = \log d$.
+\end{proof}
+
+\begin{proposition}[The involution marker at $n = 2$]\label{prop:dichotomy}
+Let $T_n$ be the $n \times n$ cyclic shift matrix on $\mathbb{Z}_n$, $(T_n)_{i,j} = \delta_{(i+1)\bmod n,\, j}$. Then $T_n$ is Hermitian ($T_n^\dagger = T_n$) if and only if $n = 2$ (among $n \ge 2$). Moreover, the trace invariant $h_{0,1}(n) = 2 - 2^{2n-3}$ computed by Jansma~\cite{Jansma2026} (display following Eq.~(28) there) satisfies $h_{0,1}(2) = 0$ and $h_{0,1}(n) \le -6 < 0$ for all $n \ge 3$.
+\end{proposition}
+
+\begin{proof}
+Since $T_n$ is real, $T_n^\dagger = T_n^{\mathsf{T}} = T_n^{-1}$, which equals $T_n$ if and only if $T_n^2 = I$, i.e., $2 \equiv 0 \pmod n$. For $n \ge 2$, this holds uniquely at $n = 2$ (for example, $(T_3)_{0,1} = 1 \neq 0 = (T_3)_{1,0}$). For $h_{0,1}(n) = 2 - 2^{2n-3}$, direct substitution gives $h_{0,1}(2) = 2 - 2^1 = 0$, while for all $n \ge 3$ we have $2n - 3 \ge 3$ and hence $h_{0,1}(n) \le 2 - 2^3 = -6 < 0$.
+\end{proof}
+
+\section{Exact Rational Verification and Formalization}
+
+All numerical checks in the accompanying package are executed over exact Gaussian rationals $\mathbb{Q}[i]$ using Python's standard-library \texttt{Fraction} and arbitrary-precision integers, with zero floating-point operations, zero divisions, and zero \texttt{assert} statements (\texttt{AST\_VIOLATIONS = 0}). Both scripts execute identically under \texttt{python3 -I -B} and \texttt{python3 -I -B -O} (\texttt{DIFF = 0}), and every built-in negative and mutation test terminates with exit code $1$.
+
+Table~\ref{tab:checks} summarizes the primary verifier (\texttt{verify\_renyi2\_monotonicity.py}) and the independent audit script (\texttt{verify\_renyi2\_independent\_audit.py}), both located under \texttt{verification/}. In every case the gap is defined as $G = (Z_2^{(q-1)})^2 - Z_2^{(q)}$ for unnormalized integer amplitudes.
+
+\begin{table}[ht]
+\centering
+\caption{Exact integer Gaussian-rational $\mathbb{Q}[i]$ verification results (all gaps $G = (Z_2^{(q-1)})^2 - Z_2^{(q)} \ge 0$).}
+\label{tab:checks}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrl}
+\toprule
+Script & Test case & $Z_2^{(q-1)}$ & $Z_2^{(q)}$ & $G$ & Status \\
+\midrule
+Primary & $q=3$, complex 3-qubit & $254$ & $33{,}914$ & $30{,}602$ & PASS \\
+Primary & $q=4$, Jansma~\cite[Eq.~(29)]{Jansma2026} state & $79{,}392$ & $6{,}111{,}852{,}672$ & $191{,}236{,}992$ & PASS \\
+Primary & $q=4$, generic complex 4-qubit & $2{,}634$ & $2{,}349{,}190$ & $4{,}588{,}766$ & PASS \\
+Primary & $q=4$, product on $D$ & $628$ & $394{,}384$ & $0$ & PASS \\
+Primary & $q=4$, $|\Phi^+\rangle_{AC} \otimes |\Phi^+\rangle_{BD}$ & $16$ & $256$ & $0$ & PASS \\
+Primary & $q=4$, $|00\rangle_{AB} \otimes |\Phi^+\rangle_{CD}$ & $16$ & $16$ & $240$ & PASS (sharp) \\
+Primary & $q=5$, complex 5-qubit ($N=16$) & $125{,}529$ & $8{,}476{,}059{,}457$ & $7{,}281{,}470{,}384$ & PASS \\
+Audit & $q=3$, Gram/minor check & $324$ & $98{,}338$ & $6{,}638$ & PASS \\
+Audit & $q=3$, asymmetric $(2,2,3)$ & $3{,}844$ & $12{,}418{,}576$ & $2{,}357{,}760$ & PASS \\
+Audit & $n=2,\dots,6$, $h_{0,1}(n)$ & \multicolumn{3}{c}{$0,\,-6,\,-30,\,-126,\,-510$} & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In particular, Jansma's $q = 4$ counterexample state at $n \ge 3$~\cite[Eq.~(29)]{Jansma2026} strictly obeys monotonicity at $n = 2$ with $G = 191{,}236{,}992 > 0$ (unnormalized integer amplitudes). The package also includes a 728-line pure-\texttt{Init} Lean~4 file (\texttt{lean/Renyi2MultiEntropy.lean}) formalizing the abstract Gaussian-integer matrix-level core of the complex Lagrange identity, all-dimension monotonicity, vanishing-minor equality ($\operatorname{rank}(M) \le 1$), positivity, Cauchy--Schwarz upper bounds, involution--transpose symmetry under an assumed involution hypothesis, and concrete checks for the $n = 2$ involution marker ($T_2, T_3$) and $h_{0,1}(n)$. The replica-contraction bridge from $|\psi\rangle$ to $K, M$ and the trace identities $Z_2^{(q-1)} = \operatorname{Tr}(B)$, $Z_2^{(q)} = \operatorname{Tr}(B^2)$ are proved in the text, not in Lean. Note that Lean~4 was not installed in the packaging environment, so the Lean file is provided as source for independent compilation rather than re-executed during packaging.
+
+\section{Open Questions}
+
+\begin{itemize}
+  \item \textbf{Settled.} At $n = 2$, R\'enyi multi-entropy satisfies positivity $Z_2^{(q)} > 0$ for all $q \ge 2$, monotonicity $S_2^{(q-1)} \le S_2^{(q)}$ on all of $\Pi(q)$, exact rank-one equality characterization, and the sharp bound $0 \le S_2^{(q)} - S_2^{(q-1)} \le \log \min(d_C, d_D)$, extending the $q = 3, n = 2$ case of Liu et al.~\cite{Liu2025} to all $q \ge 3$ (see the priority note on Eriksson~\cite{Eriksson2026} in the introduction).
+  \item \textbf{Open.} First, the tripartite case $q = 3$, $n \ge 3$ is not settled by Jansma's $q \ge 4$ construction~\cite{Jansma2026}; Eriksson~\cite{Eriksson2026} claims full coarse-graining monotonicity there together with failure of strict positivity for $3 \le n \le 9$ (zero and negative antisymmetric witnesses), which we have not audited---an independent check of that regime, and strict positivity for $n \ge 10$, remain open here. Second, for $n \ge 3$ and $q \ge 4$, where general monotonicity fails~\cite{Jansma2026}, which structured pure-state families---such as stabilizer states (analyzed via finite-field Gauss sums in~\cite{Czech2026}), states with nonnegative real amplitudes, or holographic tensor-network states---still satisfy monotonicity or positivity on $\Pi(q)$? Third, does the $\operatorname{Tr}(B^2)$ reduction admit a direct von Neumann ($n \to 1$) limiting analogue?
+  \item \textbf{Decisive step.} Characterizing when the block-contracted operator $K$ for $n = 3$ retains a positive semidefinite symmetry or real nonnegative spectrum despite $T_3^\dagger \neq T_3$.
+  \item \textbf{Start here.} Test Jansma's $q = 4$ construction restricted to real nonnegative amplitudes and to $q$-qubit stabilizer states with the exact replica contraction script in \texttt{verification/}.
+\end{itemize}
+
+\section*{Acknowledgments}
+We thank the authors of \cite{Gadde2024,GJK2026,Liu2025,Czech2026,Jansma2026,Eriksson2026} for making their results and constructions publicly available.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Gadde2024}
+A.~Gadde, S.~Jain, V.~Krishna, H.~Kulkarni, and T.~Sharma,
+``Monotonicity conjecture for multi-party entanglement I,''
+\textit{JHEP} \textbf{02} (2024) 025,
+\href{https://doi.org/10.1007/JHEP02(2024)025}{doi:10.1007/JHEP02(2024)025},
+\href{https://arxiv.org/abs/2308.16247}{arXiv:2308.16247}.
+
+\bibitem{PWW2023}
+G.~Penington, M.~Walter, and F.~Witteveen,
+``Fun with replicas: tripartitions in tensor networks and gravity,''
+\textit{JHEP} \textbf{05} (2023) 008,
+\href{https://doi.org/10.1007/JHEP05(2023)008}{doi:10.1007/JHEP05(2023)008},
+\href{https://arxiv.org/abs/2211.16045}{arXiv:2211.16045}.
+
+\bibitem{Liu2025}
+B.~Liu, J.~Zhang, S.~Ohyama, Y.~Kusuki, and S.~Ryu,
+``Multiwavefunction overlap and multientropy for topological ground states in (2+1) dimensions,''
+\textit{Phys.\ Rev.\ B} \textbf{112}, 125160 (2025),
+\href{https://doi.org/10.1103/tjcf-yryh}{doi:10.1103/tjcf-yryh},
+\href{https://arxiv.org/abs/2410.08284}{arXiv:2410.08284}.
+
+\bibitem{Czech2026}
+B.~Czech, Y.~Feng, J.~Harper, X.-X.~Ju, and Y.~Zhao,
+``R\'enyi Multi-entropy for Stabilizer States: A Finite Field Gauss Sum Problem,''
+\href{https://arxiv.org/abs/2610.26814}{arXiv:2610.26814} (October~19, 2026).
+
+\bibitem{GJK2026}
+A.~Gadde, S.~Jain, and H.~Kulkarni,
+``Multi-partite entanglement monotones,''
+\textit{SciPost Phys.} \textbf{20}, 086 (2026),
+\href{https://doi.org/10.21468/SciPostPhys.20.3.086}{doi:10.21468/SciPostPhys.20.3.086},
+\href{https://arxiv.org/abs/2406.17447}{arXiv:2406.17447}.
+
+\bibitem{Jansma2026}
+A.~Jansma,
+``The monotonicity conjecture for multi-party entanglement is false,''
+\href{https://arxiv.org/abs/2612.25622}{arXiv:2612.25622v1} (December~15, 2026).
+
+\bibitem{Eriksson2026}
+L.~Eriksson,
+``Complete Monotonicity Phase Diagram of Renyi Multi-Entropy: Arbitrary-Party Renyi-2 Positivity, Universal Single-Party Saturation, and Antisymmetric Non-Positivity,''
+AIRR.SCIENCE ARR-2026-1BE1YEH6BD84FS4Q (v1, December~17, 2026),
+\href{https://airr.science/papers/ARR-2026-1BE1YEH6BD84FS4Q/}{airr.science/papers/ARR-2026-1BE1YEH6BD84FS4Q},
+\href{https://doi.org/10.5281/zenodo.25557689}{doi:10.5281/zenodo.25557689}
+(screened public record, not peer reviewed; cited as an earlier record claiming $n = 2$, all-$q$ monotonicity and positivity; completeness of its proof is not audited here).
+\end{thebibliography}
+
+\end{document}

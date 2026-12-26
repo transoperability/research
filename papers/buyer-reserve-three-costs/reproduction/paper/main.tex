@@ -1,0 +1,318 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+
+\title{A welfare guarantee of \(0.82\) for buyer-offering with a reserve on a three-cost parameter cube}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[2pt]
+  {\small \url{https://www.transoperability.com/} $\cdot$ \url{https://www.transoperability.org/}}}
+\date{Version 1.0.2, 15 December 2026 (baseline 1.0.1, first published 4 December 2026)}
+\hypersetup{
+  pdftitle={A welfare guarantee of 0.82 for buyer-offering with a reserve on a three-cost parameter cube},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={bilateral trade, buyer-offering, reserve welfare, rational interval bounds, independent draws, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25230124}{\nolinkurl{doi:10.5281/zenodo.25230124}}\end{center}
+
+\begin{center}\small \textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, bilateral trade, buyer-offering, reserve welfare\end{center}
+
+\begin{abstract}
+In the three-cost case of Saurav Bellam's Conjecture~8 \cite[Appendix~B]{bellam}, buyer-offering with a reserve attains at least \(0.82\) of optimal expected welfare when buyer and seller values are drawn \emph{independently} and the two cumulative probabilities below the highest cost and the normalized middle cost lie in \([1/20,19/20]\). Independence enters first at the buyer's unconditional profit thresholds \(g, g_2, h\) (replacing \(F(\cdot\mid v)\) by \(F(\cdot)\)) and in Bellam's product-measure averaging inequality \(\int \ell(r,v)\,d\mu_\lambda(r) \le \lambda w^\ast(v)\) with \(w^\ast(v)=m+E(v)\); no claim is made for correlated joint laws (Section~\ref{sec:tests}, Section~\ref{sec:gap}). Under independence, Bellam's Proposition~11 gives three sufficient tests. A subdivision produced \(2{,}484\) terminal boxes on \([1/20,19/20]^3\), each either disjoint from the admissible region or certified with exact rational bounds. Extending \(A\) just below \(1/20\) preserves the same subdivision proof on \([1/100,1/20]\times[1/20,19/20]^2\) (\(435\) terminal boxes, \(0\) uncertified), whereas closer to \(A=0\) (\([1/1000,1/20]\)) the interval bound breaks down (\(19\) uncertified boxes and zero division at \(A_0=0\)) without producing a counterexample to the \(0.82\) inequalities (Section~\ref{sec:subdivision}). The Lean~4 kernel checks two integer identities, a denominator-clearing equivalence, and a comparison of integer products. Exact arithmetic also verifies the admissibility and coordinates of a rational triple at Bellam's numerical extremizer. The gap to \(\rho_3\approx 0.849633\), the remaining boundary strips, and four or more costs remain open.
+\end{abstract}
+
+\section{Introduction}
+
+A seller owns one object and a buyer may want it. The seller's cost takes one of a few known values, the buyer's value is drawn independently, and neither sees the other's draw. In buyer-offering with a reserve, the buyer names a price no lower than a fixed reserve and the seller sells when the price covers the cost. The buyer sets the price for profit, not for welfare, so some trades that would raise welfare do not happen; the reserve is the one lever that limits the loss. The question is what fraction of the optimal expected welfare a well-chosen reserve can always keep. Saurav Bellam placed this fraction between \(0.775\) and about \(0.8015\) in the first version~\cite{bellam}. The revised lower bound is \(0.784\) \cite{bellam2}. Bellam determined it exactly for sellers with two costs \cite[Theorem~5]{bellam}; for such sellers its smallest value is about \(0.8706\) \cite{bellam}.
+
+For sellers with \(k\geq3\) costs Bellam conjectured the exact guarantee \(\rho_k\), the value of an explicit family of instances \cite[Conjecture~8]{bellam}. At three costs the conjectured value is \(\rho_3\approx0.849633\), and his Proposition~11 reduces a lower bound to three inequalities on the seller's distribution, which he tests numerically on sampled sellers \cite[Appendix~B.2]{bellam}. A sample shows where the inequalities hold; it does not give a bound at every seller.
+
+This note proves such a bound at a lower target, away from the edges of the three-cost parameter space: when the two cumulative probabilities below the highest cost and the normalized middle cost all lie in \([1/20,19/20]\), some reserve keeps at least \(0.82\) of the optimal expected welfare. The proof covers that cube by \(2{,}484\) boxes and checks Bellam's three inequalities on each box with exact rational bounds. Section~\ref{sec:setting} sets out the mechanism, the normalization and a rational point at Bellam's numerical extremizer; Section~\ref{sec:tests} states the three tests at \(0.82\) and identifies the exact equations where independence enters; Section~\ref{sec:integer} gives the integer identities checked in Lean~4; Section~\ref{sec:subdivision} gives the subdivision and separates proof-method breakdown from counterexamples when \(A\) drops below \(1/20\); and Section~\ref{sec:gap} lists what remains: the gap to \(\rho_3\), the remaining edge strips, four or more costs, and correlated draws. Appendix~\ref{app:verification} gives the replay.
+
+\section{Three seller costs in Bellam's conjecture}
+\label{sec:setting}
+
+The reserve is the minimum permitted offer. The buyer chooses an offer to maximize expected profit or stays out, and the seller accepts an offer that covers the seller's cost. At a reserve equal to the highest cost, a buyer who makes an offer at the reserve can trade with every seller type. Welfare is the buyer's value when trade occurs and the seller's cost otherwise. Optimal welfare assigns the object to the party with the higher value. A welfare guarantee \(\rho\) means: for each buyer distribution and each seller distribution, considered \emph{separately}, some deterministic reserve attains at least \(\rho\) times the optimal expected welfare \cite[Section~2, Appendix~B.1]{bellam}. The seller's type and the buyer's value are drawn \emph{independently}; the guarantee below is stated for independent draws, and Sections~\ref{sec:tests} and~\ref{sec:gap} record that scope.
+
+\paragraph*{Normalization.}
+Bellam normalizes two distinct seller costs to \(0,1\) \cite[Theorem~5]{bellam}. For three costs we use the same affine change of scale. Let \(0\le s_1<s_2<s_3\) and set
+\[
+  c=\frac{s_2-s_1}{s_3-s_1},\qquad
+  x_i=\frac{s_i-s_1}{s_3-s_1},
+\]
+so the normalized costs are \(0,c,1\) with \(0<c<1\). A buyer value \(v<s_1\) lies below every cost: the buyer never trades at any reserve of at least \(s_1\), and optimal welfare assigns the object to the seller at that value, so replacing \(v\) by \(s_1\) changes neither realized nor optimal welfare. The affine map \(v\mapsto (v-s_1)/(s_3-s_1)\), applied to values, costs, offers and reserves, carries every realized welfare and every optimal welfare value \(W'\) to \(W=s_1+(s_3-s_1)W'\). A lower bound of \(\rho\) on \(W'\) therefore transfers to \(W\), and the claim of this paper covers the triples of distinct nonnegative original costs whose normalized middle cost falls in the cube below.
+
+Following Bellam, write the normalized seller costs as \(0,c,1\), with \(0<c<1\). Let \(A\) be the probability of cost \(0\) and \(B\) the probability of cost at most \(c\), so \(0<A<B<1\). The mean cost is \(m=(B-A)c+1-B\). The parameter region is
+\[
+  \mathcal D=\{(A,B,c)\in[1/20,19/20]^3 : A<B\}.
+\]
+Bellam's study of the inequalities in Appendix~B.2 is numerical and tests sampled sellers at the conjectured value \cite[Appendix~B.2]{bellam}. The subdivision below works at the lower value \(0.82\) and bounds the inequalities on every point of \(\mathcal D\); we do not restate his figures.
+
+\begin{example}[A rational triple at Bellam's numerical extremizer]
+\label{ex:triple}
+Take
+\[
+  (A,B,c)=\frac{1}{1{,}000{,}000}
+  (636{,}963,\ 773{,}885,\ 632{,}910).
+\]
+The triple belongs to \(\mathcal D\). In Bellam's construction, the high buyer value \(H\) and the low buyer value \(w\) are given by \cite[Appendix~B.2]{bellam}
+\[
+  H=\frac{1-cB}{1-B},
+  \qquad
+  w=H-\frac{(H-c)B}{A}.
+\]
+The coordinates approximate Bellam's numerical maximizer of the loss parameter \(\lambda_h\) at three costs. The exact rational check gives \(0<w<c\) for this triple, with \(H\approx 2.2563759355\) and \(w\approx 0.2839286576\). To turn the triple into a welfare upper bound one would have to specify a buyer distribution and bound the best-reserve welfare ratio for that instance; the present computation establishes admissibility and the coordinate values only.
+\end{example}
+
+\section{The reserve tests at and above cost \(1\)}
+\label{sec:tests}
+
+Let \(\rho\) be the target welfare fraction and let \(\lambda=1-\rho\). In Bellam's construction, \(N(x)\) is the mass prescribed for reserves strictly below \(x\), for \(0<x\le 1\). Set \(N(x)=0\) for \(x\le 0\), and write \(s^+=\max\{s,0\}\) for the positive part of \(s\). The following two functions and threshold describe the regions of buyer values in the tests:
+\[
+  g(y)=y-\frac{(y-c)B}{A},
+  \qquad
+  g_2(v)=v-\frac{v-1}{B},
+  \qquad
+  h=\frac{1-cB}{1-B}.
+\]
+Bellam's recursion \cite[Appendix~B.2]{bellam} gives
+\[
+  N(x)=\left(\rho-\frac{\lambda m}{Ax}\right)^+
+  \qquad (0<x\le c).
+\]
+For \(c<y\le 1\), it gives
+\[
+  N(y)=\max\left\{
+    N(c),\
+    \sup_{c<u\le y}
+    \left[
+      \rho-\frac{\lambda m-(B-A)(u-c)N(g(u))}
+                     {Bu-(B-A)c}
+    \right]
+  \right\}.
+\]
+When \(N(1)\le 1\), the remaining reserve mass is placed at \(1\). Bellam's Proposition~11 then requires its inequalities~(9) and~(10) for buyer values \(v>1\) \cite[Appendix~B.2]{bellam}:
+\begin{align}
+  &\begin{aligned}
+    &(B-A)(v-c)N(g(v))\\
+    &\qquad +(1-B)(v-1)N(g_2(v))\le\lambda v
+  \end{aligned}
+  && (1<v\le h), \label{eq:low}\\[3pt]
+  &\begin{aligned}
+    &\bigl[(B-A)(v-c)+(1-B)(v-1)\bigr]\\
+    &\qquad {}\cdot N\!\left(v-\frac{v-1}{A}\right)
+       \le\lambda v
+  \end{aligned}
+  && (v>h). \label{eq:high}
+\end{align}
+The left sides are the expected welfare losses at buyer value \(v\) under the reserve distribution, read under Bellam's welfare-worst tie convention: among tied best responses the buyer is credited with the choice that minimizes realized welfare. Realized loss can depend on the choice among tied best responses, and the welfare-worst expressions bound the loss under every tie rule. Since \(N\) is continuous at the interior cutoffs \(c\) and \(1\), weak offer thresholds convert into masses of strict reserve intervals, and the two expressions are the losses that the proof of Proposition~11 evaluates \cite[Appendix~B.2]{bellam}. Optimal welfare at each such value is \(v\).
+
+\paragraph*{Specialization to \(\lambda=9/50\).}
+Here \(\lambda=1-82/100=9/50\). Bellam's Proposition~11 is stated at \(\lambda=1-\rho_3\) over the full admissible seller region, so its conclusion is not quoted directly. Fix an admissible seller in \(\mathcal D\). Bellam's Lemma~10 covers buyer values through \(1\) at this \(\lambda\), and the loss calculation in the proof of Proposition~11 supplies \eqref{eq:low} and \eqref{eq:high} above \(1\) at the same \(\lambda\) \cite[Appendix~B, Lemma~10 and Proposition~11]{bellam}. Integrating the loss over buyer values and averaging over reserves then yields, for each fixed buyer distribution, a deterministic reserve attaining at least \(\rho\) times the optimal expected welfare. The three tests at \(0.82\) on \(\mathcal D\) are thus the computational premise of the \(0.82\) guarantee, and Proposition~\ref{prop:cube} supplies that premise exactly.
+
+\subsection{Where independence enters the reserve tests}
+\label{sec:independence}
+
+Independence of the seller's cost and the buyer's value enters Bellam's reduction at two explicit points, both prior to the box verification of Proposition~\ref{prop:cube}:
+\begin{enumerate}
+  \item \emph{First buyer-level step (profit-indifference thresholds).} In Definition~1 and Appendix~B.2 of \cite{bellam}, a buyer of value \(v\) chooses an offer \(p\ge r\) maximizing \((v-p)F(p)\), evaluating acceptance using the unconditional seller distribution \(F(p)=\Pr[c\le p]\) rather than the conditional law \(F(p\mid v)=\Pr[c\le p\mid v]\). In the three-cost model, \(F(\cdot\mid v)=F(\cdot)\) first enters the indifference thresholds \(g(y)\), \(g_2(v)\), and \(h\) (where \((v-r)A\), \((v-c)B\), and \(v-1\) are compared using the fixed weights \(A,B,1\)) and the induced single-value worst-case loss \(\ell(r,v)\).
+  \item \emph{First distributional averaging equation.} The first equation that turns pointwise reserve bounds into a mechanism guarantee is Bellam's product-measure inequality \cite[Appendix~B.1, Eq.~(6)]{bellam}:
+  \begin{equation}
+    \label{eq:indep-avg}
+    \begin{aligned}\int_0^1 \ell(r,v)\,d\mu_\lambda(r)&\le \lambda\,w^\ast(v)
+    \quad (\forall v>0),
+    \\
+    w^\ast(v)&=m+E(v)=\mathbb{E}_{c\sim F}[\max(v,c)].
+    \end{aligned}
+  \end{equation}
+  together with \(L(r)\le \mathbb{E}_{v\sim G}[\ell(r,v)]\) and \(W^\ast(F,G)=\mathbb{E}_{v\sim G}[w^\ast(v)]\). Under a correlated joint law \(\Pi(c,v)\), neither \(F(\cdot\mid v)=F(\cdot)\) nor \(\mathbb{E}[\max(v,c)\mid v]=m+E_F(v)\) holds in general, so a reserve distribution \(\mu_\lambda\) built from \(F\) alone does not yield \(\int L(r)\,d\mu_\lambda(r)\le \lambda W^\ast(F,G)\) by Fubini's theorem.
+\end{enumerate}
+
+\section{Integer arithmetic for the reserve tests}
+\label{sec:integer}
+
+The identities of Theorem~\ref{thm:integer} are algebraic statements in integer scalars, and each holds for every choice of its scalars that satisfies the hypotheses. The reading of these scalars in the reserve tests runs as follows. Write \(A,B,c\) as integer numerators over a common positive denominator \(D\), with \(0<A<B<D\) and \(0<c<D\), and let \(v=V/D\) be the scaled buyer value. The model mean then satisfies \(D^2m=(B-A)c+D(D-B)\), and the loss fraction enters the tests through the sum of this denominator and the mean. The prefactor in \eqref{eq:high} is affine in the buyer's value. Theorem~\ref{thm:integer} lists the identities used in the reduction; each is stated in its own integer scalars and is valid for every assignment satisfying its hypotheses, and the module checks them at that level. At \(N(1)\), the recurrence has a positive denominator: for \(c<u\) and \(A,B,c>0\),
+\[
+  Bu-(B-A)c=B(u-c)+Ac>0,
+\]
+so the denominator endpoints are positive on the recurrence domain. The arithmetic comparison at the end of the theorem is the smallest check in the module; it orders the numerators of \(0.849633\) and \(0.849634\) after multiplying both by the same positive integer.
+
+\begin{theorem}
+\label{thm:integer}
+Let \(D,A,B,c,u,v,\rho,\lambda,m,t,d\) be integers local to this statement. The prefactor satisfies
+\[
+\begin{aligned}
+  &(B-A)(v-cD)+(D-B)(v-D)\\
+  &\qquad =(D-A)v-\bigl((B-A)cD+(D-B)D\bigr).
+\end{aligned}
+\]
+If \(\rho+\lambda=D\), then
+\[
+\begin{aligned}
+  \rho d-(\lambda m-t)&\le Dd\\
+  &\Longleftrightarrow\quad t\le\lambda(d+m).
+\end{aligned}
+\]
+The denominator and mean terms satisfy
+\[
+\begin{aligned}
+  &\bigl(Bu-(B-A)c\bigr)+\bigl((B-A)c+(D-B)\bigr)\\
+  &\qquad =Bu+(D-B).
+\end{aligned}
+\]
+The integer comparison is
+\[
+  849{,}633\cdot 1{,}000{,}000
+    <849{,}634\cdot 1{,}000{,}000.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The prefactor proof uses \texttt{grind} to expand and collect the products. For the equivalence, the proof obtains \(D-\rho=\lambda\) and rewrites \(Dd-\rho d\) as \(\lambda d\). Distributing the product on the right leaves an integer linear arithmetic check. The denominator-plus-mean identity and the comparison of products also reduce to integer linear arithmetic. The module checks these identities as algebraic facts of the integer scalars; the derivation above is what connects them to the rational tests.
+\end{proof}
+
+\section{The rational subdivision at \(0.82\)}
+\label{sec:subdivision}
+
+Bounds on an entire parameter box allow Bellam's tests to cover all admissible triples in the box. The simplest box to handle is one whose lower endpoint for \(A\) is at least the upper endpoint for \(B\). It contains no triple with \(A<B\).
+
+\begin{proposition}
+\label{prop:cube}
+At \(\rho=82/100\), the subdivision checked by \nolinkurl{verify_3cost_20261204.py} produced \(2{,}484\) terminal boxes covering \([1/20,19/20]^3\), each either disjoint from \(\mathcal D\) or certified by the acceptance predicates of Section~\ref{sec:subdivision}: \(N(1)\le 1\) and inequalities~\eqref{eq:low} and~\eqref{eq:high} hold throughout its intersection with \(\mathcal D\). Thus, for independently drawn seller and buyer types, buyer-offering with a reserve attains at least \(0.82\) of optimal expected welfare on \(\mathcal D\).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Each box carries rational endpoints. The program computes an upper bound on the excess over the threshold with exact \texttt{Fraction} arithmetic and accepts the box when that upper bound is negative. The bound is assembled from four pieces.
+
+\emph{Disjointness.} A box with \(A_0\ge B_1\) is accepted without further tests, since it meets no triple with \(A<B\).
+
+\emph{The recurrence.} The code uses
+\(m_{\min}=(1-B_1)(1-c_0)+c_0(1-A_1)\), a lower bound on the mean cost
+because \(m=(1-B)(1-c)+c(1-A)\) is nondecreasing in \(c\)
+when \(A<B\). On \(0<x\le c\) the explicit formula gives an
+upper bound using \(A_1\) and \(m_{\min}\).
+For a subinterval \([u_a,u_b]\) in the recurrence, put
+\(p_{\max}=\max(0,u_b-c_0)\) and \(p_{\min}=\max(0,u_a-c_1)\).
+The denominator \(B(u-c)+Ac\) lies between
+\(B_0p_{\min}+A_0c_0\) and \(B_1p_{\max}+A_1c_1\).
+If the numerator lower bound is nonnegative, the code divides it
+by the upper denominator. If the lower bound is negative, it divides
+by the lower denominator. A nonpositive lower denominator on that
+second branch returns \(2\) as an unresolved bound and prevents
+acceptance via \(N(1)\). The separate term \(N(c)\) is bounded
+using the explicit formula.
+
+\emph{The low test.} After division by \(v\), the code subdivides
+\(1<v\le h_{\max}=(1-c_0B_0)/(1-B_1)\). It truncates that range
+at \(B_1c_1/(B-A)_{\min}\) only when \((B-A)_{\min}>0\)
+and \(B_0\ge1-\lambda/\rho=32/41\). Beyond the truncation,
+\(g(v)\le0\), so the first term is zero. On \(v\le h\le1/(1-B)\)
+the second coefficient after division is at most \(B(1-B)\).
+For \(B\ge32/41\) this is at most \(288/1681<9/50\).
+Together with \(N(g_2(v))\le N(1)\le1\), this covers the omitted
+range, including cases in which the truncated interval is empty.
+
+\emph{The high test.} The prefactor is written as \((1-A)v-m\), and the excess is bounded in the coordinate \(z=(1-A)v\) on the active range \((1-A)h<z<1\), partitioned into six subintervals with \(z_0=\max\{m_{\min},(1-A_1)(1-c_1B_1)/(1-B_0)\}\). For \(z\ge1\) the argument \((1-z)/A\) is nonpositive, so \(N((1-z)/A)=0\) discharges the unbounded tail.
+
+A box still requiring a tighter bound at depth at least \(14\) is re-tested with sixteen subintervals in each coordinate, and the depth limit is \(18\). The run reported no box left uncertified, and the terminal count includes the boxes excluded by \(A<B\). An admissible box closes when its upper bound on the excess is negative; a box requiring subdivision is bisected along a longest side, which retains both halves and preserves coverage. Bellam's reserve argument then gives the welfare guarantee from the three tests.
+\end{proof}
+
+\subsection{Behavior below \(A=1/20\): proof extension versus interval breakdown}
+\label{sec:below-1-20}
+
+Because \(A=1/20\) is a chosen cube boundary rather than a singularity of the mechanism, one may ask whether the same subdivision proof persists just below \(A=1/20\) and, where it eventually fails near \(A=0\), whether that failure reflects an actual counterexample to the \(0.82\) inequalities.
+
+\begin{proposition}
+\label{prop:below-one-twenty}
+Under the exact adaptive interval predicate of Proposition~\ref{prop:cube} at \(\rho=82/100\) (checked by \nolinkurl{verify_independence_and_below_1_20.py}):
+\begin{enumerate}
+  \item \emph{Extension just below \(1/20\).} The strip \([1/25,1/20]\times[1/20,19/20]^2\) closes in \(78\) terminal boxes (\(0\) uncertified), and the wider strip \([1/100,1/20]\times[1/20,19/20]^2\) closes in \(435\) terminal boxes (\(0\) uncertified). Hence the \(0.82\) welfare guarantee under independence extends to all triples with \(A\in[1/100,19/20]\), \(B,c\in[1/20,19/20]\), and \(A<B\).
+  \item \emph{Interval proof failure near \(A=0\).} On \([1/1000,1/20]\times[1/20,19/20]^2\), the subdivision produces \(1{,}671\) certified leaves and \(19\) uncertified boxes at depth \(18\), beginning at \([1/1000,57/8000]\times[2423/2560,19/20]\times[91/1280,5/64]\) with interval excess \(8{,}667{,}267{,}519{,}877 / 280{,}868{,}442{,}400 \approx 30.8588\). At \(A_0=0\), the interval formulas \((B_1c_1-(B-A)_{\min}u_a)/A_0\) and \((1-z_a)/A_0\) fail by zero division.
+  \item \emph{Point checks in the unresolved strip.} The interval bound in~(2) loses precision in the \(N(1)\) recurrence, where a negative numerator lower bound \(\lambda m_{\min} - (B-A)_{\max}(u_b-c_0)N_{\max}(g_{\max})\) is divided by the small lower denominator \(B_0\max(0,u_a-c_1)+A_0c_0\). Evaluating the exact zero-width point formula at the midpoint \((65/16000, 4847/5120, 191/2560)\) and corner \((1/1000, 19/20, 5/64)\) of the first uncertified box yields strictly negative excesses (\(-0.205059\) and \(-0.205512\)). Among \(2{,}527\) rational grid points with \(A\in\{1/1000,1/200,1/100,1/40,1/25,9/200,49/1000\}\) and \(B,c\in\{1/20,2/20,\dots,19/20\}\) (\(A<B\)), zero points violate the \(0.82\) tests (maximum excess \(-5{,}580{,}291 / 76{,}783{,}700 \approx -0.072675\) at \((49/1000,7/10,1/20)\)).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Parts~(1)--(3) are verified directly in pure integer and \texttt{Fraction} arithmetic by \nolinkurl{verify_independence_and_below_1_20.py}. Conceptually, as \(A\to 0^+\) the cost-\(0\) atom vanishes and the seller approaches a two-cost seller on \(\{c,1\}\), for which Bellam's Theorem~5~\cite{bellam} gives an exact welfare guarantee of at least \(\rho_2\approx 0.8706 > 0.82\). The interval estimate for \(g_{\max}\) can involve a large ratio \(A_1/A_0\). Neither the two-cost limit nor the grid checks settle the bound on the unresolved boxes.
+\end{proof}
+
+\section{The gap to \(\rho_3\), correlated draws, and the boundary strips}
+\label{sec:gap}
+
+The interval estimates establish the tests at \(0.82\) with \(A\in[1/100,19/20]\), \(B,c\in[1/20,19/20]\), and independent draws.
+
+\paragraph*{Joint laws.} Bellam's tests are stated for a fixed seller distribution with each buyer distribution drawn independently, entering through the unconditional thresholds \(g,g_2,h\) and the averaging inequality~\eqref{eq:indep-avg}. Nothing here covers a joint law that correlates the seller's cost with the buyer's value. The guarantee is asserted for independent draws; the correlated case is outside this paper.
+
+\paragraph*{Remaining gaps.} The gap from \(0.82\) to the conjectured \(\rho_3\approx0.849633\) remains open, as do the strips \(A<1/100\), \(B<1/20\), \(B>19/20\), \(c<1/20\), and \(c>19/20\). Bellam's Conjecture~8 also remains open for \(k\ge4\).
+
+\paragraph*{Acknowledgements.}
+We thank Saurav Bellam for the exact two-cost analysis of Theorem~5, whose normalization of the seller's costs we follow, and for Conjecture~8 with the reserve recursion, Lemma~10 and the three tests of Proposition~11 in Appendix~B; every box of our subdivision is a check of his inequalities.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{2}
+\bibitem{bellam}
+Saurav Bellam.
+\newblock \emph{Buyer-Offering with a Reserve: Tight Bounds for Two-Cost Sellers, a Welfare Upper Bound, and the Failure of Gains-from-Trade Approximation}.
+\newblock \href{https://arxiv.org/abs/2612.03036v1}{arXiv:2612.03036v1}, December 2026.
+\newblock The version-1 HTML rendition containing Appendix~B.2 is \href{https://arxiv.org/html/2612.03036v1}{arXiv:2612.03036v1 [HTML]}.
+\bibitem{bellam2}
+Saurav Bellam.
+\newblock \emph{Improved Welfare Bounds for Buyer-Offering with a Reserve in Bilateral Trade}.
+\newblock \href{https://arxiv.org/abs/2612.03036v2}{arXiv:2612.03036v2}, 11 December 2026.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+The archive distributed with this paper carries a \texttt{SHA256SUMS} manifest pairing the following paths with their SHA-256 digests.
+\begin{itemize}
+  \item \nolinkurl{verification/BuyerOfferingThreeCost.lean}
+  \item \nolinkurl{verification/lean_scope.md}
+  \item \nolinkurl{verification/verify_3cost_20261204.py}
+  \item \nolinkurl{verification/verify_independence_and_below_1_20.py}
+  \item \nolinkurl{witnesses/k3_witnesses.json}
+\end{itemize}
+Run the commands below from the extracted ZIP. The checksum command prints \texttt{OK} for each matching digest.
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+\end{verbatim}
+
+\paragraph*{Integer arithmetic.}
+The Lean file listed above uses only \texttt{Init}. We compiled it with warnings treated as errors and checked that its reported dependencies exclude \texttt{sorryAx} (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; the last two of the four declarations do not use \texttt{Classical.choice}). This edition uses Lean~4.35.0.
+\begin{verbatim}
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  verification/BuyerOfferingThreeCost.lean
+\end{verbatim}
+
+\paragraph*{Subdivision, rational triple, and below-\(1/20\) checks.}
+Both Python verifiers use only the standard-library \texttt{Fraction} type and pass identically under \texttt{-I -B} and \texttt{-I -B -O}.
+\begin{verbatim}
+python3 -I -B verification/verify_3cost_20261204.py
+python3 -I -B verification/verify_independence_and_below_1_20.py
+\end{verbatim}
+The baseline subdivision uses four subintervals for the recurrence bound and six for each buyer-value test (sixteen at depth \(\ge 14\), depth limit \(18\)), printing
+\begin{verbatim}
+SUMMARY: leaves=2484 uncert=0 extremal_ok=True PASS
+\end{verbatim}
+The pure-integer and \texttt{Fraction} verifier \nolinkurl{verify_independence_and_below_1_20.py} checks Proposition~\ref{prop:below-one-twenty}, printing
+\begin{verbatim}
+BELOW_ONE_TWENTY_PASS strips_ok=2 leaves_1_25=78
+leaves_1_100=435 uncert_1_1000=19 zero_div_at_0=True
+grid_points=2527 grid_counterexamples=0
+max_point_excess=-5580291/76783700
+\end{verbatim}
+
+\end{document}

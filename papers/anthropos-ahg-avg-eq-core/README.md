@@ -1,26 +1,56 @@
 # Empty strict and ordinary cores on friendship cycles under average equal treatment
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.7 · 2026-12-26 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.24763404](https://doi.org/10.5281/zenodo.24763404) · [Zenodo record](https://zenodo.org/records/24763404)
+[Version DOI: 10.5281/zenodo.25642882](https://doi.org/10.5281/zenodo.25642882) · [All versions: 10.5281/zenodo.24763403](https://doi.org/10.5281/zenodo.24763403) · [Zenodo record](https://zenodo.org/records/25642882) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** altruistic hedonic games, core stability, strict core, friendship graphs, cycle graphs, 2-regular graphs, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the existence problems raised in Section 4 by Rothe and Schlotter, the average-based equal-treatment altruistic hedonic game on the ninevertex friendship cycle has an empty strict core and exactly 10 corestable partitions, while the game on the ten-vertex cycle has an empty ordinary core [1]. Splitting each block into its connected components weakly improves every player’s utility, so it suﬀices to block partitions into connected arcs.
+Rothe and Schlotter leave the complexity of deciding core and strict-core existence unclassified in every altruistic model (Section 4 of). On friendship cycles the existence question itself is settled here: in the average-based equal-treatment altruistic hedonic game, the nine-vertex cycle has an empty strict core and exactly 10 core-stable partitions, while the ten-vertex cycle has an empty ordinary core. Splitting each block into its connected components weakly improves every player’s utility, so it suffices to block partitions into connected arcs. Lean 4 checks the component dominance and the arc tests on C₉ and C₁₀, and exact rational enumeration checks the cycle counts. Furthermore, an explicit residue-class construction of consecutive arcs of sizes 4, 5, and 3 proves that every cycle C_(n) with n ≥ 11 has a nonempty strict core, and component-wise analysis extends this to all 2-regular friendship graphs: across all 2-regular graphs, the strict core is empty if and only if G ≅ C₉ or G ≅ C₁₀, and the ordinary core is empty if and only if G ≅ C₁₀. Adding isolated vertices exhibits non-monotonicity: C₉ ⊔ K₁ and C₁₀ ⊔ 2K₁ have nonempty strict cores, whereas C₁₀ ⊔ K₁ has an empty strict core and a nonempty ordinary core (exactly six partitions). Adding any single chord to C₉ or C₁₀ also restores a nonempty strict core. Together with the eight-vertex census replayed here and the census of orders three through seven in, nine is the minimum order of an empty strict core. Whether an empty ordinary core occurs on nine vertices (outside C₉) remains open here. Keywords: B2AGI, Transoperability, altruistic hedonic games, core stability, strict core, friendship graphs, cycle graphs, 2-regular graphs.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_anthropos-ahg-avg-eq-core.pdf](Jung_2026_anthropos-ahg-avg-eq-core.pdf) | 151,001 | `35ed4cc6d5e07e43393d25581abd5901c569857b2fe76ef2bf41ee1cba520f03` | [Zenodo](https://zenodo.org/records/25642882/files/Jung_2026_anthropos-ahg-avg-eq-core.pdf?download=1) |
+| anthropos-ahg-avg-eq-core-reproduction-1.0.7.zip | 266,179 | `dd177f2d08f3f3a1f25735f2c371e53a7ab3a9988f7ac686f30bae22ba64894c` | [Zenodo](https://zenodo.org/records/25642882/files/anthropos-ahg-avg-eq-core-reproduction-1.0.7.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_anthropos-ahg-avg-eq-core.pdf](https://zenodo.org/records/24763404/files/Jung_2026_anthropos-ahg-avg-eq-core.pdf?download=1) | 103311 | `17ebf672eadcd43f76bd58668c3adb8b8dc2f029a0bb159aff24130607b99806` |
-| [anthropos-ahg-avg-eq-core-1.0.0.zip](https://zenodo.org/records/24763404/files/anthropos-ahg-avg-eq-core-1.0.0.zip?download=1) | 203093 | `89d0430b0df51b6fd4ef595d93aef74232c96c9c551189fa6384c5188b2402fa` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #GameTheory #CooperativeGames
+- `AhgAvgEqCycles.lean`: `'AhgAvgEqCycles.c11_4plus4plus3_no_short_arc_weak_block' depends on axioms: [propext]`
+- `verify_2regular_and_chorded_20261214.py` (-ISB, -ISBO): `TWO_REGULAR_CHORDED_PASS comp_checks=728 c10_k1_sc=0 c10_k1_oc=6 c10_k1_oc_masks=16 chorded_witnesses=7/7 negative_contr`
+- `verify_ahg_avg_eq_core.py` (-ISB, -ISBO): `AHG_AVG_EQ_VERIFIED c9_parts=21147_core10_sc0 c10_parts=115975_core0 n8_graphs=12346_all6_pass positive_controls=5/5 neg`
+- `verify_all_cycles_strict_core.py` (-ISB, -ISBO): `ALL_CYCLES_STRICT_CORE_VERIFIED sym_checks=14 exhaustive_small=10 connected_n11_40=30 negative_controls=4/4`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.7 | 2026-12-26 | [10.5281/zenodo.25642882](https://doi.org/10.5281/zenodo.25642882) |
+| 1.0.6 | 2026-12-26 | [10.5281/zenodo.25638731](https://doi.org/10.5281/zenodo.25638731) |
+| 1.0.5 | 2026-12-23 | [10.5281/zenodo.25549259](https://doi.org/10.5281/zenodo.25549259) |
+| 1.0.4 | 2026-12-23 | [10.5281/zenodo.25538548](https://doi.org/10.5281/zenodo.25538548) |
+
+## Cite
+
+```bibtex
+@misc{jung24763403,
+  author = {Jung, Henry Chan},
+  title = {Empty strict and ordinary cores on friendship cycles under average equal treatment},
+  year = {2026},
+  version = {1.0.7},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25642882}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

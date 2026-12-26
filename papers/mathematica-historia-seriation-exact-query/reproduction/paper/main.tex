@@ -1,0 +1,184 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Certifying the Robinson Gap Requires All binomn2 Entries Even Under Known Latent Order},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={active seriation, Robinson matrix, query complexity, gap certification, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{Certifying the Robinson Gap Requires All $\binom{n}{2}$ Entries Even Under Known Latent Order}
+\author{
+  Henry Chan Jung\\
+  \textbf{B2AGI $\cdot$ TRANSOPERABILITY}, Seoul, Republic of Korea\\
+  ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+}
+\date{December 25, 2026 \quad Version 1.0.4}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25638530}{\nolinkurl{doi:10.5281/zenodo.25638530}}\end{center}
+
+\begin{center}\small Zenodo concept DOI: \href{https://doi.org/10.5281/zenodo.25064343}{\nolinkurl{doi:10.5281/zenodo.25064343}}\\[2pt] Prior versions: \href{https://doi.org/10.5281/zenodo.25621070}{\nolinkurl{10.5281/zenodo.25621070}} (1.0.2), \href{https://doi.org/10.5281/zenodo.25626296}{\nolinkurl{10.5281/zenodo.25626296}} (1.0.3)\end{center}
+
+\begin{abstract}
+Knowing the true permutation of $n$ items in active seriation does not certify the Robinson gap $g(R)$: because any single unqueried off-diagonal entry of the common base matrix $T^{(n)}_{ij} = 2(n - |i - j|)$ can be perturbed to $T^{(n,e)}$ with $g(T^{(n,e)}) = \varepsilon \in (0,2)$ while preserving strict Robinson monotonicity, distinguishing $g(R) \ge 2$ from $g(R) \le \varepsilon$ on $\{T^{(n)}\} \cup \{T^{(n,e)}\}$ under an adaptive entry-query oracle requires querying all $\binom{n}{2}$ off-diagonal entries deterministically, and at least $(1 - 2\delta)\binom{n}{2}$ entries in expectation on $T^{(n)}$ for randomized algorithms with worst-case error at most $\delta \in [0, 1/2)$. We isolate the exact query-complexity and extremal-separation boundaries in the active seriation model of Cheshire and Issartel (NeurIPS 2025): (i) we prove an adjacent-off-diagonal identity reducing $g(R)$ from $\binom{n}{3}$ triples to $O(n^2)$ adjacent differences and construct the complete $\binom{n}{2}$-entry single-perturbation atlas $T^{(n,e)}$ covering every off-diagonal pair, including all superdiagonal pairs and the corner $(0, n-1)$ (and showing that the interior gap $g_{\mathrm{print}}$ of Cheshire and Issartel requires querying all $\binom{n-2}{2}$ interior pairs, Corollary~\ref{cor:printgap}); (ii) we record the elementary $(n-1)/2$ upper bound on the maximal-to-maximum $\tilde{\Delta}$-separated subset ratio $|S^*|/|S|$ together with an explicit tight family $A^{(n,\varepsilon)}$ for all $n \ge 3$ (with the corresponding $(n-1)/3$ bound under printed-gap $\Delta$-maximality for $n \ge 4$, Remark~\ref{rem:printratio}); (iii) we exhibit a closed-form family $R^{(n,\varepsilon)} \in \mathbb{R}^{n \times n}$ for all $n \ge 5$ with $g(R^{(n,\varepsilon)}) = g_{\mathrm{print}}(R^{(n,\varepsilon)}) = \varepsilon$ whose bracket triple margins along the explicitly supplied insertion trace $(0,1) \to 2 \to 4 \to 3 \to 5 \to \dots$ are all at least $5 > 1/2$, showing that margin checks along a supplied trace do not certify the gap (the trace is not the ASII insertion order of Cheshire and Issartel, under which the triple $\{1,2,3\}$ has margin $\varepsilon$); and (iv) we consolidate the standard telescoping anytime budget $\delta_{e,t} = \frac{\delta}{2\binom{n}{2}t(t+1)}$ ($\delta > 0$) and sharp $2u$-margin soundness gate used to avoid $\pi^2/6$ slack and pairwise reversals.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} active seriation, Robinson matrix, query complexity, gap certification.\par}
+
+\section{Introduction and Query Model}
+
+In active seriation~\cite{CheshireIssartel2025}, one observes noisy or exact pairwise similarity entries of an unknown symmetric matrix $R \in \mathbb{R}^{n \times n}$ that is \emph{strict Robinson} in a latent order $\pi$: assuming without loss of generality that $\pi = \mathrm{id}$ on $\{0, 1, \dots, n-1\}$, $R$ satisfies
+\[
+  R_{ij} > R_{i,j+1} \quad (0 \le i \le j \le n-2),
+  \qquad
+  R_{ij} > R_{i-1,j} \quad (1 \le i \le j \le n-1).
+\]
+Its all-triples Robinson gap is
+\[
+  g(R) \;=\; \min_{0 \le i < j < k \le n-1} \bigl(\min\{R_{ij}, R_{jk}\} - R_{ik}\bigr).
+\]
+Knowing the latent order $\pi$ does not by itself certify $g(R)$: whereas Cheshire and Issartel~\cite{CheshireIssartel2025} study \emph{ordering recovery} from noisy observations under a promised separation gap, we study \emph{exact gap certification} under noiseless entry queries when $\pi$ is already known. Moreover, in Cheshire and Issartel~\cite[\S2.3, Eq.~(4)]{CheshireIssartel2025} (1-indexed), the interior gap uses indices $1 < i < j \le n - 1$, which corresponds in our 0-indexed convention to $0 < i < j \le n - 2$ (i.e., $1 \le i < j \le n - 2$, excluding row~$0$ and column~$n-1$):
+\[
+  g_{\mathrm{print}}(R) \;=\; \min_{1 \le i < j \le n-2} \min\{R_{ij} - R_{i-1,j},\; R_{ij} - R_{i,j+1}\},
+\]
+whereas the all-triples Robinson gap $g(R)$ ranges over all $0 \le i < j < k \le n-1$ (equivalently, all adjacent off-diagonal differences by Proposition~\ref{prop:adj}, including row~$0$ and column~$n-1$). On the common reference matrix $T^{(n)}_{ij} = 2(n - |i - j|)$---the affine Toeplitz matrix of Cheshire and Issartel~\cite[\S4.2.3, Eq.~(9)]{CheshireIssartel2025} at $\Delta = 2$, where their ordering-recovery lower bounds are proved---every off-diagonal pair $e=(i,j)$ admits a single-entry perturbation $T^{(n,e)}$ with $g(T^{(n,e)}) = \varepsilon < 2$ preserving strict Robinson monotonicity; coupling $T^{(n)}$ and $T^{(n,e)}$ under common random seeds forces any adaptive algorithm to query all $\binom{n}{2}$ pairs deterministically and at least $(1 - 2\delta)\binom{n}{2}$ pairs in expectation.
+
+\paragraph{Query model and scope.}
+We consider an adaptive entry-query oracle on an ordered $n \times n$ matrix ($n \ge 3$): at each step $t = 1, \dots, q$, the algorithm may adaptively select any pair $e_t = (i_t, j_t)$ with $0 \le i_t < j_t \le n-1$ based on previous responses and observe $R_{i_t j_t}$ exactly, with no structural assumption on $R$ beyond strict Robinson monotonicity. Our lower bound applies to distinguishing $T^{(n)}$ ($g = 2$) from the single-entry perturbation family $\{T^{(n,e)}\}_{e \in \binom{[n]}{2}}$ ($g = \varepsilon$), showing that every off-diagonal pair of $T^{(n)}$ is necessary in the worst case; it does not assert optimality of per-round upper bounds.
+
+\paragraph{Separating standard arguments from specific constructions.}
+To keep the contribution proportional, we distinguish standard tools---Yao's minimax principle, the vacuously separated $2$-element lower bound $|S| \ge 2$, the telescoping sum $\sum_{t=1}^T \frac{1}{t(t+1)} = \frac{T}{T+1}$, and the triangle-inequality $2u$-soundness margin---from the specific matrix constructions of this note: the complete $\binom{n}{2}$ single-entry perturbation atlas $T^{(n,e)}$, the tight separation-collapse family $A^{(n,\varepsilon)}$ ($n \ge 3$), and the supplied-trace margin obstruction family $R^{(n,\varepsilon)}$ ($n \ge 5$).
+
+\section{Adjacent-Difference Identity and Full \texorpdfstring{$\binom{n}{2}$}{n(n-1)/2} Perturbation Atlas}
+
+\begin{proposition}[Exact Adjacent-Off-Diagonal Identity]
+\label{prop:adj}
+For every strict Robinson matrix $R \in \mathbb{R}^{n \times n}$ with $n \ge 3$,
+\[
+  g(R) \;=\; \min\Bigl(\min_{0 \le i < j \le n-2}(R_{ij} - R_{i,j+1}),\; \min_{1 \le i < j \le n-1}(R_{ij} - R_{i-1,j})\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+For any triple $0 \le i < j < k \le n-1$, strict monotonicity gives $R_{ij} - R_{ik} \ge R_{ij} - R_{i,j+1}$ (since $k \ge j+1$) and $R_{jk} - R_{ik} \ge R_{jk} - R_{j-1,k}$ (since $i \le j-1$), so $\min\{R_{ij}, R_{jk}\} - R_{ik}$ is bounded below by the right-hand side. Conversely, for any horizontal difference $R_{ij} - R_{i,j+1}$ ($0 \le i < j \le n-2$), the triple $(i, j, j+1)$ satisfies $\min\{R_{ij}, R_{j,j+1}\} - R_{i,j+1} \le R_{ij} - R_{i,j+1}$; symmetrically, for any vertical difference $R_{ij} - R_{i-1,j}$ ($1 \le i < j \le n-1$), the triple $(i-1, i, j)$ satisfies $\min\{R_{i-1,i}, R_{ij}\} - R_{i-1,j} \le R_{ij} - R_{i-1,j}$.
+\end{proof}
+
+\begin{theorem}[Complete $\binom{n}{2}$ Perturbation Atlas and Adaptive Query Lower Bound]
+\label{thm:atlas}
+Let $n \ge 3$ and $\varepsilon \in (0, 2)$, and define $T^{(n)}_{ij} = 2(n - |i - j|)$, which is strict Robinson with $g(T^{(n)}) = 2$. For every off-diagonal pair $e = (i, j)$ with $0 \le i < j \le n-1$, define $T^{(n,e)}$ symmetrically by modifying only the single entry $(i, j)$ (and $(j, i)$):
+\begin{itemize}
+  \item If $e = (0, n-1)$, set $T^{(n,e)}_{0,n-1} = T^{(n)}_{0,n-1} + (2 - \varepsilon) = 4 - \varepsilon$.
+  \item For every other pair $e = (i, j) \neq (0, n-1)$ (including all $n-1$ superdiagonal pairs $j = i+1$), set $T^{(n,e)}_{ij} = T^{(n)}_{ij} - (2 - \varepsilon) = 2(n - (j - i) - 1) + \varepsilon$.
+\end{itemize}
+Then:
+\begin{enumerate}
+  \item Every $T^{(n,e)}$ ($e \in \binom{[n]}{2}$) preserves strict Robinson monotonicity across all entries and satisfies $g(T^{(n,e)}) = \varepsilon$.
+  \item Increasing $T^{(n)}_{0,n-1}$ by $2 + \eta$ for any $\eta > 0$ breaks strict Robinson monotonicity at $(0, n-1)$.
+  \item For deciding $g(R) \ge 2$ versus $g(R) \le \varepsilon$ on $\{T^{(n)}\} \cup \{T^{(n,e)}\}_{e \in \binom{[n]}{2}}$ under a known latent order, every adaptive deterministic algorithm making at most $q < \binom{n}{2}$ queries errs on at least one input, and every adaptive randomized algorithm with worst-case error probability at most $\delta \in [0, 1/2)$ makes at least $(1 - 2\delta)\binom{n}{2}$ distinct entry queries in expectation on $T^{(n)}$. (This expected-query bound is tight for the worst-case input: reading all $\binom{n}{2}$ entries with probability $1-2\delta$ and guessing fairly with probability $2\delta$ achieves error $\delta$ on every input.)
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $e = (0, n-1)$, its two upper-triangle neighbors $(0, n-2)$ and $(1, n-1)$ both equal $4$, so $4 - \varepsilon \in (2, 4)$ preserves strict monotonicity along row $0$ and column $n-1$ with adjacent difference $\varepsilon$, while all other adjacent differences remain $2$; increasing $(0, n-1)$ by $2 + \eta$ ($\eta > 0$) yields $4 + \eta > 4$, violating monotonicity.
+
+For $e = (i, j) \neq (0, n-1)$ with $d = j - i \in \{1, \dots, n-2\}$, we set $T^{(n,e)}_{ij} = 2(n - d - 1) + \varepsilon$. Its upper-triangle neighbors toward the diagonal---$(i, j-1)$ or $(i, i)$ and $(i+1, j)$ or $(j, j)$---all equal $2(n - d + 1) > 2(n - d - 1) + \varepsilon$ with difference $4 - \varepsilon > 2$. Away from the diagonal, since $(i, j) \neq (0, n-1)$, at least one of $(i, j+1)$ (when $j \le n-2$) or $(i-1, j)$ (when $i \ge 1$) lies in the upper triangle and equals $2(n - d - 1)$, giving adjacent difference $\varepsilon > 0$ (when $e = (0,j)$ with $j < n-1$ there is no $(i-1,j)$ and when $e = (i,n-1)$ with $i > 0$ there is no $(i,j+1)$, so the adjacent differences incident to $e$ are strictly $\varepsilon$ and $4 - \varepsilon$). By Proposition~\ref{prop:adj}, $T^{(n,e)}$ is strict Robinson with $g(T^{(n,e)}) = \varepsilon$.
+
+For the deterministic lower bound, any adaptive deterministic algorithm making $q < \binom{n}{2}$ queries on $T^{(n)}$ leaves some pair $e \in \binom{[n]}{2}$ unqueried and therefore produces identical transcripts and outputs on $T^{(n)}$ and $T^{(n,e)}$, erring on at least one of them. For the randomized expected-query bound, run the algorithm on $T^{(n)}$ and on its single-pair perturbation $T^{(n,e)}$ with the same random seed. Until it queries $e$, the two transcripts coincide. On seeds for which $e$ is never queried on $T^{(n)}$, at least one output is wrong. If the error on each input is at most $\delta$, the probability of missing $e$ on $T^{(n)}$ is at most $2\delta$. Summing over $e \in \binom{[n]}{2}$ shows that the expected number of distinct pairs queried on $T^{(n)}$ is at least $(1 - 2\delta)\binom{n}{2}$.
+\end{proof}
+
+\begin{corollary}[Printed Interior-Gap Certification Lower Bound]
+\label{cor:printgap}
+Under the interior gap $g_{\mathrm{print}}$ of~\cite[\S2.3, Eq.~(4)]{CheshireIssartel2025} ($1 \le i < j \le n-2$), for every $n \ge 4$ the exact set of pairs $e$ for which $g_{\mathrm{print}}(T^{(n,e)}) = \varepsilon$ consists of the $\binom{n-2}{2}$ interior pairs $1 \le i < j \le n-2$ (every boundary perturbation $(0,j)$ or $(i,n-1)$ leaves $g_{\mathrm{print}}(T^{(n,e)}) = 2$). Consequently, distinguishing $g_{\mathrm{print}}(R) \ge 2$ from $g_{\mathrm{print}}(R) \le \varepsilon$ on $\{T^{(n)}\} \cup \{T^{(n,e)}\}$ requires $\binom{n-2}{2}$ queries deterministically and $(1 - 2\delta)\binom{n-2}{2}$ queries in expectation on $T^{(n)}$ (tight by the same fair-guess argument).
+\end{corollary}
+
+\begin{proof}
+Every interior pair $e = (i,j)$ with $1 \le i < j \le n-2$ has perturbation $T^{(n,e)}$ whose adjacent difference toward the outer boundary equals $\varepsilon$, and this difference appears directly in the minimum defining $g_{\mathrm{print}}$; hence $g_{\mathrm{print}}(T^{(n,e)}) = \varepsilon$. Conversely, any boundary perturbation $e = (0,j)$ or $e = (i,n-1)$ either does not appear in any interior adjacent difference $R_{ab} - R_{a-1,b}$ or $R_{ab} - R_{a,b+1}$ ($1 \le a < b \le n-2$), or appears only as the subtracted term $R_{0,b}$ or $R_{a,n-1}$ (which is decreased by $2-\varepsilon > 0$ when $e \neq (0,n-1)$ and does not enter $g_{\mathrm{print}}$ at all when $e = (0,n-1)$). Therefore every boundary perturbation preserves $g_{\mathrm{print}}(T^{(n,e)}) = 2$. Applying the coupled-seed argument of Theorem~\ref{thm:atlas}(3) to the $\binom{n-2}{2}$ interior pairs yields both lower bounds, and querying all $\binom{n-2}{2}$ interior pairs with probability $1-2\delta$ (fair guess otherwise) achieves worst-case error $\delta$.
+\end{proof}
+
+\section{Extremal Separation Collapse and \texorpdfstring{$n \ge 5$}{n >= 5} Trace Obstruction}
+
+A subset $S \subseteq \{0, \dots, n-1\}$ is \emph{$\tilde{\Delta}$-separated} for $R$ if the restricted submatrix $R|_{S \times S}$ satisfies $g(R|_{S \times S}) \ge \tilde{\Delta}$ (any subset with $|S| \le 2$ is vacuously separated). This is the all-triples analogue of the $\Delta$-maximal notion of Cheshire and Issartel~\cite[\S4.4, Definition~4.5]{CheshireIssartel2025}, which is defined through the interior gap $g_{\mathrm{print}}$; since $g \le g_{\mathrm{print}}$ the two notions differ, and under the printed-gap notion subsets of size $3$ are also vacuously separated, which changes the ratio bound below from $(n-1)/2$ to $(n-1)/3$ for $n \ge 4$ (Remark~\ref{rem:printratio}).
+
+\begin{proposition}[Maximal-vs-Maximum Separation Ratio]
+\label{prop:ratio}
+For every integer $n \ge 3$, every strict Robinson matrix $R \in \mathbb{R}^{n \times n}$, every $\tilde{\Delta} > 0$, every maximal $\tilde{\Delta}$-separated subset $S$, and every maximum $\tilde{\Delta}$-separated subset $S^*$,
+\[
+  \frac{|S^*|}{|S|} \;\le\; \frac{n - 1}{2}.
+\]
+Equality is attained for every $n \ge 3$ and $\varepsilon \in (0, 1)$ at $\tilde{\Delta} = 1$ by the symmetric matrix $A^{(n,\varepsilon)} \in \mathbb{R}^{n \times n}$ ($B = 100n$) defined by $A_{aa} = B$, $A_{0,1} = B - 1$, $A_{0,b} = B - 10(b - 1) - \varepsilon$ ($b \ge 2$), and $A_{a,b} = B - 10(b - a)$ ($1 \le a < b$).
+\end{proposition}
+
+\begin{proof}
+The upper bound is immediate: if $|S^*| = n$, then $g(R) \ge \tilde{\Delta}$ and submatrix gap monotonicity ($g(R|_{S \cup \{x\}}) \ge g(R)$ for every $x \notin S$) force $S = [n]$ and $|S^*|/|S| = 1 \le (n-1)/2$; otherwise $|S^*| \le n - 1$, while maximality and the vacuous separation of $2$-element subsets force $|S| \ge 2$. For tightness, $A^{(n,\varepsilon)}$ is strict Robinson because row $0$ has differences $1, 9 + \varepsilon, 10, \dots > 0$, rows $a \ge 1$ decrease by $10$, and column $1$ and columns $b \ge 2$ have vertical differences $1$, $\varepsilon$, and $10$. Note that $g(A^{(n,\varepsilon)}) = \varepsilon < 1$ (attained by the triple $(0,1,2)$), so $|S^*| \le n - 1$. Adding any $b \ge 2$ to $S = \{0, 1\}$ yields triple gap $\min\{A_{0,1}, A_{1,b}\} - A_{0,b} = \varepsilon < 1$, so $\{0, 1\}$ is maximal. For $n = 3$, $S^* = \{1, 2\}$ has $|S^*| = 2$ and is vacuously $1$-separated; for $n \ge 4$, $S^* = \{1, \dots, n-1\}$ has adjacent gap $10 \ge 1$ (and $|S^*| = n-1$ is maximum since $g(A^{(n,\varepsilon)}) = \varepsilon < 1$), giving $|S^*|/|S| = (n-1)/2$.
+\end{proof}
+
+\begin{remark}[Ratio Bound Under Printed-Gap $\Delta$-Maximality]
+\label{rem:printratio}
+Under the interior gap $g_{\mathrm{print}}$ of Cheshire and Issartel~\cite[\S4.4, Definition~4.5]{CheshireIssartel2025}, the index set $\{1 \le i < j \le n-2\}$ is empty whenever $|S| \le 3$, so every subset of size $3$ is vacuously separated. For $n \ge 4$, the same argument (using that $g_{\mathrm{print}}$ of a submatrix is at least $g_{\mathrm{print}}$ of the full matrix, since each interior difference of the submatrix dominates the corresponding interior difference of $R$) yields $|S^*|/|S| \le (n-1)/3$, which is tight on the same matrix $A^{(n,\varepsilon)}$ with maximal set $S = \{0,1,2\}$ (adding any $b \ge 3$ gives $g_{\mathrm{print}} = \varepsilon < 1$, attained at the interior pair $(1,2)$ via $A_{12} - A_{02} = \varepsilon$) and maximum set $S^* = \{1,\dots,n-1\}$.
+\end{remark}
+
+Next, given three distinct items $\{a,b,c\}$, define their \emph{triple margin} as the difference between the middle and smallest of the three pairwise similarities $\{R_{ab}, R_{bc}, R_{ac}\}$. The insertion trace $(0,1) \to 2 \to 4 \to 3 \to 5 \to \dots \to (n-1)$ below is an \emph{explicitly supplied} order; it is \emph{not} the ASII insertion order of Cheshire and Issartel~\cite{CheshireIssartel2025} (label order $0,1,2,3,4,\dots$), under which inserting item~$3$ tests the triple $\{1,2,3\}$ whose margin is $R_{12} - R_{13} = \varepsilon$.
+
+\begin{theorem}[All-$n \ge 5$ Supplied-Trace Margin Obstruction]
+\label{thm:obstruction}
+For every integer $n \ge 5$ and every real $\varepsilon \in (0, 1)$, let $B = 100n$ and define the symmetric matrix $R^{(n,\varepsilon)} \in \mathbb{R}^{n \times n}$ by
+\begin{align*}
+  R_{aa} &= B,\\ (R_{01}, R_{02}, R_{03}, R_{04}) &= (B-20,\; B-85,\; B-90,\; B-95), \\
+  (R_{12}, R_{13}, R_{14}) &= (B-80+\varepsilon,\; B-80,\; B-90), \\ (R_{23}, R_{24}) &= (B-50,\; B-70), \quad R_{34} = B-50,
+\end{align*}
+extended to $j \ge 5$ by $R_{ij} = R_{i,4} - 20(j-4)$ ($0 \le i \le 4$) and $R_{ij} = B - 20(j-i)$ ($5 \le i < j \le n-1$). Then $R^{(n,\varepsilon)}$ is strict Robinson with $g(R^{(n,\varepsilon)}) = g_{\mathrm{print}}(R^{(n,\varepsilon)}) = \varepsilon$, yet along the explicitly supplied insertion trace $(0,1) \to 2 \to 4 \to 3 \to 5 \to \dots \to (n-1)$ at $\tilde{\Delta} = 1$ (tolerance $\tilde{\Delta}/2 = 1/2$), the bracket triple margins evaluated at each insertion---namely $m(0,1,2)$, $m(0,2,4)$, $m(0,4,3)$, $m(2,4,3)$, and $m(0,j-1,j)$ for $j \ge 5$---are all at least $5 > 1/2$, showing that bracket margin checks along a supplied trace do not certify the gap. (This trace is not the ASII insertion order of Cheshire and Issartel~\cite{CheshireIssartel2025}, under which $\{1,2,3\}$ has margin $\varepsilon$.)
+\end{theorem}
+
+\begin{proof}
+On $\{0, \dots, 4\}$, the adjacent horizontal differences are $(65, 5, 5)$ in row $0$, $(\varepsilon, 10)$ in row $1$, and $20$ in row $2$; the adjacent vertical differences are $5 + \varepsilon$ in column $2$, $(10, 30)$ in column $3$, and $(5, 20, 20)$ in column $4$. All are positive with minimum $\varepsilon$ at $(1, 2)$, which satisfies $1 \le i < j \le n-2$ for all $n \ge 5$ and therefore attains both $g$ and $g_{\mathrm{print}}$. For $j \ge 5$, horizontal steps equal $20$. For the vertical differences $R_{ij} - R_{i-1,j}$ at $j \ge 5$, the common shift $-20(j-4)$ cancels for $i \in \{1,2,3,4\}$, giving $5, 20, 20, 50$, respectively; for $5 \le i < j$, $R_{5,j} - R_{4,j} = (B - 20(j-5)) - (B - 20(j-4)) = 20$ and $R_{ij} - R_{i-1,j} = 20$ for all $5 < i < j$. Along the insertion trace, the triple margins (difference between the middle and smallest of the three pairwise similarities) are $m(0,1,2) = 5 + \varepsilon$, $m(0,2,4) = 10$, $m(0,4,3) = 5$, $m(2,4,3) = 20$, and $m(0, j-1, j) = 20$ for all $j \ge 5$, all exceeding $1/2$.
+\end{proof}
+
+\section{Auxiliary Anytime Budget and Soundness Gate}
+
+For completeness, we briefly record the two elementary statistical primitives used when adapting exact guarantees to noisy estimates $\hat{R}_{ab}$ with confidence radius $u$:
+
+\begin{proposition}[Telescoping Anytime Budget and Sharp $2u$-Soundness]
+\label{prop:anytime}
+\begin{enumerate}
+  \item For any $\delta > 0$, allocating failure budget $\delta_{e,t} = \frac{\delta}{2\binom{n}{2}t(t+1)}$ to pair $e \in \binom{[n]}{2}$ at sample count $t \ge 1$ yields an exact rational union bound $\sum_{e} \sum_{t=1}^{T} \delta_{e,t} = \frac{\delta}{2}\frac{T}{T+1} < \frac{\delta}{2}$ for every horizon $T \ge 1$, avoiding the $\pi^2/6$ inflation of $t^{-2}$ schedules.
+  \item If $|\hat{R}_{ab} - R_{ab}| \le u$ for all pairs, then $\hat{R}_{ab} - \hat{R}_{cd} > 2u$ implies $R_{ab} > R_{cd}$; conversely, for any threshold $\tau < 2u$, setting $R_{ab} = 0$, $R_{cd} = \frac{2u-\tau}{2} > 0$, $\hat{R}_{ab} = u$, and $\hat{R}_{cd} = R_{cd} - u$ satisfies $\hat{R}_{ab} - \hat{R}_{cd} = \frac{2u+\tau}{2} > \tau$ while $R_{ab} < R_{cd}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) follows directly from the telescoping identity $\frac{1}{t(t+1)} = \frac{1}{t} - \frac{1}{t+1}$ and a union bound over all $\binom{n}{2}$ pairs. (2) follows from the triangle inequality: $R_{ab} - R_{cd} \ge (\hat{R}_{ab} - u) - (\hat{R}_{cd} + u) = (\hat{R}_{ab} - \hat{R}_{cd}) - 2u > 0$, while the explicit witness in the statement shows tightness for every $\tau < 2u$.
+\end{proof}
+
+\section{Limitations and Verification Scope}
+
+The exact-rational verification suite (\texttt{verify.py}, using \texttt{fractions.Fraction} with zero floating-point operations) is aligned with Propositions~1--3 and Theorems~1--2 and passes $7/7$ positive controls, $3/3$ negative controls, and $248$ single-entry perturbations across both standard and \texttt{-O} Python modes. Independently, \texttt{differences.py} verifies all $4{,}560$ extension columns ($n = 6, \dots, 100$, $j \ge 5$) of $R^{(n,\varepsilon)}$, confirming that the fifth vertical difference ($i=5$) equals $20$ for all $j \ge 6$. These finite checks complement, and do not replace, the analytic coupled-seed expected-query proof in Theorem~\ref{thm:atlas}(3). Corollary~\ref{cor:printgap} and Remark~\ref{rem:printratio} are proved analytically and are not separately machine-checked in \texttt{verify.py}. Our query lower bound concerns the two-point certification task ($T^{(n)}$ versus $\{T^{(n,e)}\}$) under noiseless exact entry queries and does not characterize instance-optimal or partial-order certification complexity. Extending exact gap certification to noisy observations beyond the elementary primitives of Proposition~\ref{prop:anytime} remains open.
+
+\section*{Acknowledgments and AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\small
+\begin{thebibliography}{1}
+\bibitem{CheshireIssartel2025}
+J.~Cheshire and Y.~Issartel.
+\newblock Active seriation: Efficient ordering recovery with statistical guarantees.
+\newblock In \emph{39th Conference on Neural Information Processing Systems (NeurIPS 2025)}, 2025.
+\newblock OpenReview: \url{https://openreview.net/pdf?id=wKG45sR1Jq}; preprint \url{https://arxiv.org/abs/2603.15336}.
+\end{thebibliography}
+
+\end{document}

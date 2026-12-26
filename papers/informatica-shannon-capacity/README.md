@@ -1,26 +1,51 @@
 # Improved lower bounds on the Shannon capacities of C15, C19, and C23
 
-**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-19 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.24730921](https://doi.org/10.5281/zenodo.24730921) · [Zenodo record](https://zenodo.org/records/24730921)
+[Version DOI: 10.5281/zenodo.25396436](https://doi.org/10.5281/zenodo.25396436) · [All versions: 10.5281/zenodo.24729696](https://doi.org/10.5281/zenodo.24729696) · [Zenodo record](https://zenodo.org/records/25396436) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Shannon capacity, odd cycles, strong graph products, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the odd cycles C15 , C19 , and C23 in Table 1 of Buys, Polak, and Zuiddam [1], we obtain Shannon capacity lower bounds of 7.3016321229901536, 9.3572026638546072, and 11.3345658842713553, respectively. Their seven-letter substitutions give independent sets in strong powers of exponents 3,952, 15,664, and 3,040, with a replacement auxiliary set for C23 that frees three vertices from both port neighborhoods.
+For the odd cycles C₁₅, C₁₉, and C₂₃ in Table 1 of Buys, Polak, and Zuiddam, we obtain Shannon capacity lower bounds of 7.3016321229901536, 9.3572026638546072, and 11.3345658842713553, respectively. Building on their seven-letter port systems, substitution tables, and terminal codes, our beam-search recipes give independent sets in strong powers of exponents 3,952 and 15,664 for C₁₅ and C₁₉, and a replacement auxiliary set for C₂₃ at exponent 3,040 frees three vertices from both port neighborhoods. Exact integer power brackets guarantee all three printed lower bounds through the sixteenth decimal place, and a dedicated integer replay traces how the three-vertex increment in X_(N) propagates through the nonnegative-coefficient polynomial recurrence while separating the simultaneous reduction in |X_(A)| and |X_(D)|. The corresponding repository bounds of Buys, Polak, and Zuiddam were 7.301628695930103, 9.357200030000796, and 11.334557922754518. The exact capacities of all three cycles remain open.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_informatica-shannon-capacity.pdf](Jung_2026_informatica-shannon-capacity.pdf) | 132,721 | `b54392cd3144762ca75f9c734f88608be2eb579b5f3a4e39e13348b4cfd09e17` | [Zenodo](https://zenodo.org/records/25396436/files/Jung_2026_informatica-shannon-capacity.pdf?download=1) |
+| informatica-shannon-capacity-reproduction-1.0.3.zip | 390,838 | `95da762a56faf09f02092e5dd39d125f5cf73f84c9ba9e701df7629dee504c5c` | [Zenodo](https://zenodo.org/records/25396436/files/informatica-shannon-capacity-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_informatica-shannon-capacity.pdf](https://zenodo.org/records/24730921/files/Jung_2026_informatica-shannon-capacity.pdf?download=1) | 118397 | `097b8e5c39604fab252f455b01af4d2fd89b0bec4cf09c2cabe74dd1db1e2d3a` |
-| [informatica-shannon-capacity-1.0.1.zip](https://zenodo.org/records/24730921/files/informatica-shannon-capacity-1.0.1.zip?download=1) | 369853 | `103c60b8c961d20a0d5b7b08994ef67161376b47d4e1e7d240589ebc9a8b29fc` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
+- `verify_c23_monotonicity_and_decimals.py` (-ISB, -ISBO): `C23_MONOTONICITY_AND_DECIMALS_PASS S3a_N=[8, 13, 3, 3, 0, 3, 3] S2a_N=[0, 1, 2, 2, 2, 2, 2] S3h_N=[8, 6, 2, 2, 0, 3, 3] `
+- `verify_shannon_20261201.py` (-ISB, -ISBO): `INFORMATICA_SHANNON_CAPACITY_PASS c15=7.3016321229901536@3952 c19=9.3572026638546072@15664 c23=11.334565884271355@3040 w`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-19 | [10.5281/zenodo.25396436](https://doi.org/10.5281/zenodo.25396436) |
+
+## Cite
+
+```bibtex
+@misc{jung24729696,
+  author = {Jung, Henry Chan},
+  title = {Improved lower bounds on the Shannon capacities of C15, C19, and C23},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25396436}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,26 +1,50 @@
-# Circle diffeomorphisms and minimal attainment of centralizer regularity
+# Circle diffeomorphisms and minimal attainment of centralizer regularity Research note
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-26 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24974175](https://doi.org/10.5281/zenodo.24974175) · [Zenodo record](https://zenodo.org/records/24974175)
+[Version DOI: 10.5281/zenodo.25639937](https://doi.org/10.5281/zenodo.25639937) · [All versions: 10.5281/zenodo.24974174](https://doi.org/10.5281/zenodo.24974174) · [Zenodo record](https://zenodo.org/records/25639937) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** circle diffeomorphisms, critical regularity, centralizers, Liouville rotation numbers, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For every 1 ≤ r < s ≤ ∞ we construct commuting minimal circle diffeomorphisms f, g with CritReg(f ) = r and CritReg(g) = CritCent(f ) = s. The argument combines fast conjugation of a Liouville rotation with a change of coordinates singular at one point.
+For every 1 ≤ r < s ≤ ∞ we construct commuting minimal circle diffeomorphisms f, g with CritReg (f) = r and CritReg (g) = CritCent (f) = s. The argument combines fast conjugation of a Liouville rotation with a change of coordinates singular at one point. An earlier note realized every pair 1 ≤ r ≤ s ≤ ∞ of these exponents on every closed manifold, with the higher centralizer regularity on the circle carried by a commuting map of finite order; here it is carried by a commuting minimal map. Minimal commuting pairs of this kind beyond the circle are not treated.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| circle-centralizer-regularity-reproduction-1.0.3.zip | 92,791 | `f42a41aecc30de19c13f273bd586b18948efb971484981e867a322847eaa2540` | [Zenodo](https://zenodo.org/records/25639937/files/circle-centralizer-regularity-reproduction-1.0.3.zip?download=1) |
+| [Jung_2026_circle-centralizer-regularity.pdf](Jung_2026_circle-centralizer-regularity.pdf) | 89,963 | `21b257f3e13d18d7d7f066cc5b93020bab02255cdd52b8162cd0573f4cc13868` | [Zenodo](https://zenodo.org/records/25639937/files/Jung_2026_circle-centralizer-regularity.pdf?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 8 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_circle-centralizer-regularity.pdf](https://zenodo.org/records/24974175/files/Jung_2026_circle-centralizer-regularity.pdf?download=1) | 82148 | `de16bc9680515e1a607945bddb8543fe6c5e4480d062cca7917f8cf4e54e5ce6` |
-| [circle-centralizer-regularity-1.0.0.zip](https://zenodo.org/records/24974175/files/circle-centralizer-regularity-1.0.0.zip?download=1) | 5151 | `cb1721876d91af261ab58a39c27da7af0e41bea802eab496f1d46f08422dd3b7` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+- `verify.py` (-ISB, -ISBO): `CIRCLE_CENTRALIZER_PASS tokens=6 min_deriv=0.5`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-26 | [10.5281/zenodo.25639937](https://doi.org/10.5281/zenodo.25639937) |
+
+## Cite
+
+```bibtex
+@misc{jung24974174,
+  author = {Jung, Henry Chan},
+  title = {Circle diffeomorphisms and minimal attainment of centralizer regularity Research note},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25639937}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

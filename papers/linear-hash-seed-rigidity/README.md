@@ -1,26 +1,51 @@
 # Equality in the minimum-size bound for linear universal hashing
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-05 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24864397](https://doi.org/10.5281/zenodo.24864397) · [Zenodo record](https://zenodo.org/records/24864397)
+[Version DOI: 10.5281/zenodo.25226311](https://doi.org/10.5281/zenodo.25226311) · [All versions: 10.5281/zenodo.24864396](https://doi.org/10.5281/zenodo.24864396) · [Zenodo record](https://zenodo.org/records/25226311) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** universal hashing, partial spreads, rank-metric codes, MRD codes, finite fields, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Wölfel’s partitioned universal families attain the minimum 2max(m,n−m) at collision threshold 2−m for n > m binary dimensions. We characterize equality among uniformly indexed surjective linear maps.
+When does the minimum number of linear hash maps force the directions with no collisions to form a subspace? Over any finite field this is forced as soon as the input dimension is at least twice the output dimension. Below that threshold, replacing one kernel produces an optimal family without this property. Above and at the threshold, the classification is equivalent in fixed coordinates to maximum rank distance codes, including a non-additive example over the field of three elements.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_linear-hash-seed-rigidity.pdf](Jung_2026_linear-hash-seed-rigidity.pdf) | 126,546 | `f811f1283317cbf943db19b329feb6ad2adc1268362bef343ba9b2c68c4e3b7a` | [Zenodo](https://zenodo.org/records/25226311/files/Jung_2026_linear-hash-seed-rigidity.pdf?download=1) |
+| linear-hash-seed-rigidity-reproduction-1.0.2.zip | 141,827 | `5825468c46d14335ed61962ed560625a14b649b69a95a1104a5080477b66204f` | [Zenodo](https://zenodo.org/records/25226311/files/linear-hash-seed-rigidity-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_linear-hash-seed-rigidity.pdf](https://zenodo.org/records/24864397/files/Jung_2026_linear-hash-seed-rigidity.pdf?download=1) | 65312 | `20c464505abc2dfceb8d9cdddd48e76dafe65f1264078aecfaf1e4ff29b77db5` |
-| [linear-hash-seed-rigidity-1.0.0.zip](https://zenodo.org/records/24864397/files/linear-hash-seed-rigidity-1.0.0.zip?download=1) | 70624 | `f66a14b745d50bc07f1824a8172079ce325d303459f2e26b6e76414238d8d83c` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+- `verify.py` (-ISB, -ISBO): `PASS six dimensions, including both sides of n=2m`
+- `verify_general_field_and_mrd.py` (-ISB, -ISBO): `LINEAR_HASH_GENERAL_VERIFIED fp_cases=5 swap_nonsubspace=4 hall_f3_mrd=9/9 hall_nonadditive_shifts=9/9 negative_checks=2`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25226311](https://doi.org/10.5281/zenodo.25226311) |
+
+## Cite
+
+```bibtex
+@misc{jung24864396,
+  author = {Jung, Henry Chan},
+  title = {Equality in the minimum-size bound for linear universal hashing},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25226311}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

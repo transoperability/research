@@ -1,0 +1,299 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage{xcolor}
+
+\usepackage[margin=0.68in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Exact Cost–Repeat Pareto Frontier for Weighted Lockstep Fault Detours},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Combinatorial optimization and discrete convexity for cost-repeat frontiers in lockstep fault detours},
+  pdfkeywords={lockstep fault detours, Pareto frontier, discrete convexity, greedy migration, axis repeats, quadratic fatigue, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Exact Cost--Repeat Pareto Frontier\\for Weighted Lockstep Fault Detours}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25645428}{\nolinkurl{doi:10.5281/zenodo.25645428}}\end{center}
+
+
+\begin{center}\small Revised from version 1.0.0 (December 25, 2026; original draft December 19, 2026).\end{center}
+
+\begin{abstract}
+Given a weighted fault-detour budget of $\mu$ plaquette hits partitioned into crosstalk axes, an unconstrained separable cost minimizer $h^{(0)}$ typically concentrates hits on a single dominant axis $a^*$, forcing consecutive axis repeats $R_{\mathrm{axis}}^{\min}(h^{(0)}) > 0$. We determine the exact Pareto frontier $C^*(R) = \min\{C(h) : \sum_p h_p = \mu,\; R_{\mathrm{axis}}^{\min}(h) \le R\}$ over all integer repeat budgets $R \ge 0$. Under any separable integer-convex cost $C(h) = \sum_p f_p(h_p)$ (non-decreasing forward differences), the constrained optimum for budget $R$ is achieved by migrating exactly $t(R) = \max\{0, H_{a^*}(h^{(0)}) - U(R)\}$ hits out of $a^*$, where $U(R) = \lfloor(\mu + R + 1)/2\rfloor$, via a greedy two-block exchange between the largest backward marginal difference inside $a^*$ and the smallest forward marginal difference outside $a^*$. Each migrated hit reduces $R_{\mathrm{axis}}^{\min}$ by exactly $2$, producing a right-continuous parity staircase with non-decreasing marginal prices $0 \le \delta_1 \le \delta_2 \le \dots \le \delta_{t_0}$ (strictly positive when $h^{(0)}$ is unique, and permitting $\delta_1 = 0$ free repeat elimination under boundary ties). Exhaustive verification across $545$ integer compositions and $39$ repeat-budget checks confirms exact agreement in every case.
+\end{abstract}
+
+\section*{At a Glance}
+\begin{itemize}
+  \item \textbf{Question.} When a separable integer-convex fatigue/error cost drives hits onto a single crosstalk axis, what is the exact minimum extra cost required to reduce forced consecutive axis repeats to at most $R$?
+  \item \textbf{One-sentence answer.} Migrate exactly $t(R) = \max\{0, H_{a^*}(h^{(0)}) - \lfloor(\mu + R + 1)/2\rfloor\}$ hits from the most expensive occupied sites in the unique dominant axis $a^*$ to the cheapest sites outside $a^*$; every migrated hit cuts the minimum forced axis repeats by exactly $2$ at non-decreasing marginal price $\delta_t$.
+  \item \textbf{Why it is beautiful.} The combinatorial scheduling constraint ($R_{\mathrm{axis}}^{\min} \le R$) decouples completely into a single linear cap on the unique majority axis $a^*$, collapsing a global integer program into a one-dimensional greedy migration curve with a pure 2-for-1 parity staircase.
+  \item \textbf{Exact scope.} Holds for all integers $\mu \ge 1$, any finite partition of plaquettes into at least two crosstalk axes, and any separable integer-convex cost $C(h) = \sum_p f_p(h_p)$ (specialized in Table~\ref{tab:frontier} to $f_p(x) = \alpha_p x + \beta_p x^2$ with $\alpha_p \ge 0$, $\beta_p \ge 1$). Does not treat non-laminar overlapping crosstalk hypergraphs or non-separable pairwise interaction terms.
+\end{itemize}
+
+\section{Introduction and Model Setup}
+In lockstep fault-detour scheduling with total hit count $\mu = \sum_{p \in \mathcal{P}} h_p \ge 1$, each plaquette $p \in \mathcal{P}$ belongs to a crosstalk axis $a(p) \in \mathcal{A}$ (with $|\mathcal{A}| \ge 2$). Write $H_a(h) = \sum_{p : a(p)=a} h_p$ for the total load on axis $a$. By the standard rearrangement threshold for avoiding adjacent identical symbols, the exact closed-form minimum number of consecutive same-axis transitions is
+\begin{equation}\label{eq:rmin}
+  R_{\mathrm{axis}}^{\min}(h) \;=\; \max\!\Bigl(0,\; 2\max_{a \in \mathcal{A}} H_a(h) - \mu - 1\Bigr),
+\end{equation}
+and analogously $R_{\mathrm{plaq}}^{\min}(h) = \max(0, 2\max_{p \in \mathcal{P}} h_p - \mu - 1)$ at the plaquette level.
+
+We study the exact cost--repeat trade-off between repeat avoidance and a separable integer-convex objective
+\begin{equation}\label{eq:cost}
+  C(h) \;=\; \sum_{p \in \mathcal{P}} f_p(h_p),
+\end{equation}
+where each $f_p : \mathbb{Z}_{\ge 0} \to \mathbb{Z}$ has non-decreasing forward differences
+\[
+  \Delta_p(x) \;:=\; f_p(x + 1) - f_p(x), \qquad \Delta_p(x) \le \Delta_p(x + 1) \;\;\forall\, x \ge 0.
+\]
+Greedy marginal allocation for separable convex resource problems goes back to Gross~\cite{gross}, extends to polymatroid and laminar constraints via Federgruen and Groenevelt~\cite{federgruen}, and sits inside Murota's discrete convex analysis as M-convex minimization over base polyhedra~\cite{murota}. What this note adds is the explicit collapse of the repeat-budget constraint~\eqref{eq:rmin} onto a single dominant-axis cap, closing the entire cost--repeat frontier as one migration curve with a 2-for-1 parity staircase and non-decreasing marginal prices.
+
+For the quadratic fatigue/error model used in our exact benchmarks,
+\begin{equation}\label{eq:quad}
+  f_p(x) \;=\; \alpha_p x + \beta_p x^2 \qquad (\alpha_p \in \mathbb{Z}_{\ge 0},\; \beta_p \in \mathbb{Z}_{\ge 1}),
+\end{equation}
+whose forward difference is strictly increasing: $\Delta_p(x) = \alpha_p + \beta_p(2x + 1)$.
+
+For any integer repeat budget $R \in \mathbb{Z}_{\ge 0}$, define the exact Pareto value function
+\begin{equation}\label{eq:pareto}
+  C^*(R) \;:=\; \min\bigl\{\, C(h) \;:\; h \in \mathbb{Z}_{\ge 0}^{\mathcal{P}},\;\; \textstyle\sum_{p \in \mathcal{P}} h_p = \mu,\;\; R_{\mathrm{axis}}^{\min}(h) \le R \,\bigr\}.
+\end{equation}
+Let $h^{(0)}$ be an unconstrained minimizer of $C(h)$ over $\sum_{p} h_p = \mu$, obtained greedily by placing $\mu$ unit hits each at a site minimizing $\Delta_p(h_p)$, and write $R_0 = R_{\mathrm{axis}}^{\min}(h^{(0)})$. When multiple unconstrained minimizers tie, $R_0$ and the maximizing axis $a^*$ depend on the chosen $h^{(0)}$, while Theorem~\ref{thm:migration} holds for every choice.
+
+\section{Exact Axis-Cap Migration Theorem}
+From~\eqref{eq:rmin}, the repeat constraint $R_{\mathrm{axis}}^{\min}(h) \le R$ is equivalent to $2 H_a(h) - \mu - 1 \le R$ for every axis $a \in \mathcal{A}$, i.e.,
+\begin{equation}\label{eq:cap}
+  H_a(h) \;\le\; U(R) \;:=\; \left\lfloor \frac{\mu + R + 1}{2} \right\rfloor \qquad \forall\, a \in \mathcal{A}.
+\end{equation}
+Note that for all $R \ge 0$, $U(R) \ge \lfloor(\mu + 1)/2\rfloor$, so at most one axis can ever strictly exceed $U(R)$.
+
+\begin{lemma}[Unique Dominant Axis]\label{lem:unique}
+For any integer composition $h \in \mathbb{Z}_{\ge 0}^{\mathcal{P}}$ with $\sum_p h_p = \mu$ and any $R \ge 0$, at most one axis $a \in \mathcal{A}$ satisfies $H_a(h) > U(R)$.
+\end{lemma}
+\begin{proof}
+Suppose two distinct axes $a \ne b$ satisfied $H_a(h) \ge U(R) + 1$ and $H_b(h) \ge U(R) + 1$. Then
+\[
+  \mu \;\ge\; H_a(h) + H_b(h) \;\ge\; 2 U(R) + 2 \;=\; 2\!\left\lfloor \frac{\mu + R + 1}{2} \right\rfloor + 2 \;\ge\; (\mu + R) + 2 \;>\; \mu,
+\]
+a contradiction since $R \ge 0$.
+\end{proof}
+
+\begin{theorem}[Exact Axis-Cap Migration and Two-Block Decomposition]\label{thm:migration}
+Let $h^{(0)}$ be an unconstrained minimizer of~\eqref{eq:cost} with $\sum_p h_p = \mu$. If $R_0 = 0$, then $C^*(R) = C(h^{(0)})$ for all $R \ge 0$. Otherwise, let $a^*$ be the unique axis with $H_{a^*}(h^{(0)}) > U(0) = \lfloor(\mu + 1)/2\rfloor$, and set $t_0 := H_{a^*}(h^{(0)}) - U(0) \ge 1$. For $t = 0, 1, \dots, t_0$, define $h^{(t)}$ recursively from $h^{(0)}$ by transferring one hit from
+\[
+  i_t \;\in\; \arg\min_{\substack{i \in a^* \\ h^{(t-1)}_i > 0}} \bigl(-\Delta_i(h^{(t-1)}_i - 1)\bigr)
+  \quad\text{to}\quad
+  j_t \;\in\; \arg\min_{j \notin a^*} \Delta_j(h^{(t-1)}_j),
+\]
+with marginal price $\delta_t := \Delta_{j_t}(h^{(t-1)}_{j_t}) - \Delta_{i_t}(h^{(t-1)}_{i_t} - 1)$ for eliminating two repeats. Then:
+\begin{enumerate}
+  \item For every integer $R \ge 0$, setting $t(R) := \max\{0,\, H_{a^*}(h^{(0)}) - U(R)\}$, the vector $h^{(t(R))}$ is an exact global minimizer of~\eqref{eq:pareto}, so $C^*(R) = C(h^{(t(R))}) = C(h^{(0)}) + \sum_{k=1}^{t(R)} \delta_k$.
+  \item The optimal vector $h^{(t)}$ decomposes into two unconstrained block optima: $h^{(t)}|_{a^*}$ minimizes $\sum_{p \in a^*} f_p(h_p)$ subject to total load $H_{a^*}(h^{(0)}) - t$ on $a^*$, and $h^{(t)}|_{\mathcal{P}\setminus a^*}$ minimizes $\sum_{p \notin a^*} f_p(h_p)$ subject to total load $\mu - H_{a^*}(h^{(0)}) + t$ outside $a^*$.
+  \item The marginal prices are non-negative and non-decreasing: $0 \le \delta_1 \le \delta_2 \le \dots \le \delta_{t_0}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Define the block value functions
+\[
+  \Phi(s) \;:=\; \min_{\substack{h|_{a^*} \ge 0 \\ \sum_{p \in a^*} h_p = s}} \sum_{p \in a^*} f_p(h_p),
+  \qquad
+  \Psi(s) \;:=\; \min_{\substack{h|_{\bar{a}^*} \ge 0 \\ \sum_{p \notin a^*} h_p = \mu - s}} \sum_{p \notin a^*} f_p(h_p),
+\]
+where $\bar{a}^* = \mathcal{P} \setminus a^*$. Because each $f_p$ is integer-convex on $\mathbb{Z}_{\ge 0}$, greedy placement achieves $\Phi(s)$ and $\Psi(s)$ for every $s$. Moreover, $\Phi(s)$ is the partial sum (plus constant) of the multiset of forward differences $\{\Delta_p(x) : p \in a^*,\; x \ge 0\}$ sorted in non-decreasing order, so its forward differences are non-decreasing and $\Phi$ is discrete-convex; by the same argument applied to the load $\mu - s$ on $\bar{a}^*$, $\Psi(s)$ is discrete-convex in $s$. Let $s_0 = H_{a^*}(h^{(0)})$. Then $s_0$ minimizes $G(s) := \Phi(s) + \Psi(s)$ over $s \in [0, \mu]$.
+
+By Lemma~\ref{lem:unique}, any feasible vector $h$ with $R_{\mathrm{axis}}^{\min}(h) \le R$ satisfies $H_{a^*}(h) \le U(R)$. Conversely, consider the relaxation keeping only the single constraint $H_{a^*}(h) \le U(R)$: its minimum is $\min_{s \le U(R)} G(s)$. Because $G$ is discrete-convex and attains a minimum at $s_0 > U(R)$, $G(s)$ is non-increasing on $[0, s_0]$, so the relaxed minimum is achieved at $s^* = U(R) = s_0 - t(R)$ by $h^{(t(R))}$.
+
+We verify that $h^{(t(R))}$ automatically satisfies $H_b(h^{(t(R))}) \le U(R)$ for every other axis $b \ne a^*$:
+\[
+  H_b(h^{(t(R))}) \;\le\; \sum_{c \ne a^*} H_c(h^{(t(R))}) \;=\; \mu - U(R) \;=\; \mu - \left\lfloor \frac{\mu + R + 1}{2} \right\rfloor \;\le\; \left\lfloor \frac{\mu - R}{2} \right\rfloor \;\le\; U(R),
+\]
+where the final inequality holds since $R \ge 0$. Hence the relaxed optimum is feasible for~\eqref{eq:pareto}, proving~(1) and~(2). Finally, $\delta_t = G(s_0 - t) - G(s_0 - t + 1) = [\Psi(s_0 - t) - \Psi(s_0 - t + 1)] - [\Phi(s_0 - t + 1) - \Phi(s_0 - t)]$. Since $s_0$ minimizes $G$, $\delta_1 \ge 0$; since $G$ is discrete-convex, its backward differences increase as $t$ increases, yielding $0 \le \delta_1 \le \delta_2 \le \dots \le \delta_{t_0}$ and proving~(3).
+\end{proof}
+
+\begin{remark}[Complexity]\label{rem:complexity}
+Using binary heaps for the smallest forward differences and largest occupied backward differences, computing $h^{(0)}$ takes $\mu$ greedy placements and tracing the entire migration curve takes $t_0$ exchanges, for $O((\mu + t_0)\log |\mathcal{P}|)$ total time.
+\end{remark}
+
+\begin{corollary}[2-for-1 Repeat Drop and Parity Staircase]\label{cor:staircase}
+For every $t \in \{0, 1, \dots, t_0\}$,
+\[
+  R_{\mathrm{axis}}^{\min}(h^{(t)}) \;=\; \max(0,\; R_0 - 2t).
+\]
+Consequently, $C^*(R)$ is a right-continuous step function (parity staircase) that drops only when $R$ shares the parity of $\mu - 1$ (specifically, when $R$ moves from $R_0 - 2(t-1)$ down to $R_0 - 2t$, or from $1$ to $0$ when $R_0$ is odd), with every unit of hit migration eliminating two forced axis repeats.
+\end{corollary}
+\begin{proof}
+Because $H_{a^*}(h^{(t)}) = s_0 - t \ge U(0) = \lfloor(\mu+1)/2\rfloor$, the total load on all other axes satisfies $\mu - (s_0 - t) \le \lceil(\mu-1)/2\rceil \le s_0 - t$. Thus $a^*$ remains a maximizing axis for all $t \le t_0$, and
+\[
+  2 H_{a^*}(h^{(t)}) - \mu - 1 \;=\; (2 s_0 - \mu - 1) - 2t \;=\; R_0 - 2t.
+\]
+Taking $\max(0, \cdot)$ on both sides (the left side is $R_{\mathrm{axis}}^{\min}(h^{(t)})$ by~\eqref{eq:rmin}, since $a^*$ is a maximizing axis) yields $R_{\mathrm{axis}}^{\min}(h^{(t)}) = \max(0, R_0 - 2t)$.
+\end{proof}
+
+\begin{remark}[Zero-Cost First Step under Boundary Ties]\label{rem:tie}
+When $\min_{j \notin a^*} \Delta_j(h^{(0)}_j) = \max_{i \in a^*, h^{(0)}_i > 0} \Delta_i(h^{(0)}_i - 1)$, the unconstrained minimizer is non-unique across the boundary of $a^*$. In that case $\delta_1 = 0$: the very first migrated hit lowers $R_{\mathrm{axis}}^{\min}$ by $2$ at \emph{zero} extra cost (see Table~\ref{tab:frontier}, instances \texttt{hetero\_ab\_7\_3} and \texttt{hetero\_ab\_6\_4\_two\_axes}).
+\end{remark}
+
+\section{Exact Numerical Benchmarks and Visual Frontier}
+We verified Theorem~\ref{thm:migration} and Corollary~\ref{cor:staircase} using a pure-integer Python script (\texttt{sys} only, zero floating-point arithmetic, zero division operators, zero assertions, rejecting unrecognized CLI arguments with exit code~$2$, and producing identical output under \texttt{-B} and \texttt{-O}) across six instances covering $545$ total compositions and $39$ repeat-budget checks. The first three instances match the forced-repeat quadratic optima of the earlier cost-model benchmark; the remaining three exercise heterogeneous $(\alpha_p, \beta_p)$, zero-cost boundary ties ($\delta_1 = 0$), and a three-plaquette dominant axis.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Pareto frontier trajectories produced by Theorem~\ref{thm:migration} and verified against exhaustive enumeration over all integer compositions $\sum_p h_p = \mu$. Here $\Delta C = C^*(R) - C(h^{(0)})$, and $\delta_t = C(h^{(t)}) - C(h^{(t-1)})$ is the marginal price for $t \ge 1$ (undefined at $t=0$, marked ``---'').}\label{tab:frontier}
+\small
+\renewcommand{\arraystretch}{0.92}\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Instance ($\mu$, axes) & $t$ & Optimal vector $h^{(t)}$ & $C(h^{(t)})$ & $\Delta C$ & $\delta_t$ & $R_{\mathrm{axis}}^{\min}$ & $R_{\mathrm{plaq}}^{\min}$ \\
+\midrule
+\texttt{oq10\_hetero\_a\_5\_4} & $0$ & $(3,2,0,0)$ & $22$ & $0$ & --- & $4$ & $0$ \\
+$\mu=5,\; a=(0,0,1,1)$ & $1$ & $(2,2,1,0)$ & $23$ & $1$ & $1$ & $2$ & $0$ \\
+$\alpha=(1,3,6,8),\;\beta=(1,1,1,1)$ & $2$ & $(2,1,2,0)$ & $26$ & $4$ & $3$ & $0$ & $0$ \\
+\midrule
+\texttt{oq10\_skew\_7\_4} & $0$ & $(6,1,0,0)$ & $53$ & $0$ & --- & $6$ & $4$ \\
+$\mu=7,\; a=(0,0,1,1)$ & $1$ & $(5,1,1,0)$ & $54$ & $1$ & $1$ & $4$ & $2$ \\
+$\alpha=(1,10,12,15),\;\beta=(1,1,1,1)$ & $2$ & $(5,0,2,0)$ & $58$ & $5$ & $4$ & $2$ & $2$ \\
+ & $3$ & $(4,0,2,1)$ & $64$ & $11$ & $6$ & $0$ & $0$ \\
+\midrule
+\texttt{oq10\_steep\_6\_4} & $0$ & $(3,2,1,0)$ & $33$ & $0$ & --- & $5$ & $0$ \\
+$\mu=6,\; a=(0,0,0,1)$ & $1$ & $(3,1,1,1)$ & $35$ & $2$ & $2$ & $3$ & $0$ \\
+$\alpha=(2,2,2,2),\;\beta=(1,2,4,8)$ & $2$ & $(2,1,1,2)$ & $54$ & $21$ & $19$ & $1$ & $0$ \\
+ & $3$ & $(2,1,0,3)$ & $90$ & $57$ & $36$ & $0$ & $0$ \\
+\midrule
+\texttt{hetero\_ab\_7\_3} & $0$ & $(5,2,0)$ & $42$ & $0$ & --- & $6$ & $2$ \\
+$\mu=7,\; a=(0,0,1)$ & $1$ & $(4,2,1)$ & $42$ & $0$ & $0$ & $4$ & $0$ \\
+$\alpha=(1,2,9),\;\beta=(1,2,1)$ & $2$ & $(3,2,2)$ & $46$ & $4$ & $4$ & $2$ & $0$ \\
+ & $3$ & $(3,1,3)$ & $52$ & $10$ & $6$ & $0$ & $0$ \\
+\midrule
+\texttt{hetero\_ab\_6\_4\_two\_axes} & $0$ & $(2,4,0,0)$ & $28$ & $0$ & --- & $5$ & $1$ \\
+$\mu=6,\; a=(0,0,1,1)$ & $1$ & $(2,3,1,0)$ & $28$ & $0$ & $0$ & $3$ & $0$ \\
+$\alpha=(0,1,7,9),\;\beta=(2,1,1,2)$ & $2$ & $(1,3,2,0)$ & $32$ & $4$ & $4$ & $1$ & $0$ \\
+ & $3$ & $(1,2,2,1)$ & $37$ & $9$ & $5$ & $0$ & $0$ \\
+\midrule
+\texttt{hetero\_ab\_8\_4\_skew} & $0$ & $(5,3,0,0)$ & $40$ & $0$ & --- & $7$ & $1$ \\
+$\mu=8,\; a=(0,0,0,1)$ & $1$ & $(4,3,0,1)$ & $46$ & $6$ & $6$ & $5$ & $0$ \\
+$\alpha=(0,2,10,14),\;\beta=(1,1,2,1)$ & $2$ & $(3,3,0,2)$ & $56$ & $16$ & $10$ & $3$ & $0$ \\
+ & $3$ & $(3,2,0,3)$ & $68$ & $28$ & $12$ & $1$ & $0$ \\
+ & $4$ & $(2,2,0,4)$ & $84$ & $44$ & $16$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=0.065cm]
+  % Axes
+  \draw[->,thick] (-0.15,0) -- (6.7,0) node[right] {\small Allowed axis repeats $R$};
+  \draw[->,thick] (0,-2) -- (0,65) node[above] {\small Excess cost $\Delta C^*(R)$};
+  % Grid
+  \foreach \x in {0,1,2,3,4,5,6} {
+    \draw[gray!25] (\x,0) -- (\x,60);
+    \node[below] at (\x,-1) {\scriptsize \x};
+  }
+  \foreach \y in {0,10,20,30,40,50,60} {
+    \draw[gray!25] (0,\y) -- (6.3,\y);
+    \node[left] at (-0.08,\y) {\scriptsize \y};
+  }
+  % Right-continuous step convention on [R, R+1):
+  % blue oq10_hetero_a_5_4: R=0..4 -> (4, 4, 1, 1, 0)
+  \draw[blue!70!black,very thick] (0,4) -- (2,4) -- (2,1) -- (4,1) -- (4,0);
+  \foreach \x/\y in {0/4,1/4,2/1,3/1,4/0} {\fill[blue!70!black] (\x,\y) circle (2.2pt);}
+  % teal oq10_skew_7_4: R=0..6 -> (11, 11, 5, 5, 1, 1, 0)
+  \draw[teal!70!black,very thick,dashed] (0,11) -- (2,11) -- (2,5) -- (4,5) -- (4,1) -- (6,1) -- (6,0);
+  \foreach \x/\y in {0/11,1/11,2/5,3/5,4/1,5/1,6/0} {\fill[teal!70!black] (\x,\y) circle (2.2pt);}
+  % red oq10_steep_6_4: R=0..5 -> (57, 21, 21, 2, 2, 0)
+  \draw[red!75!black,very thick] (0,57) -- (1,57) -- (1,21) -- (3,21) -- (3,2) -- (5,2) -- (5,0);
+  \foreach \x/\y in {0/57,1/21,2/21,3/2,4/2,5/0} {\fill[red!75!black] (\x,\y) circle (2.2pt);}
+  % Legend
+  \node[anchor=north east,draw=gray!50,fill=white,inner sep=4pt,font=\scriptsize] at (6.45,59) {
+    \begin{tabular}{@{}ll@{}}
+      \textcolor{blue!70!black}{\rule{12pt}{1.5pt}} & \texttt{oq10\_hetero\_a\_5\_4} ($\Delta C_{\max}=4$) \\
+      \textcolor{teal!70!black}{\rule{5pt}{1.5pt}\;\rule{5pt}{1.5pt}} & \texttt{oq10\_skew\_7\_4} ($\Delta C_{\max}=11$) \\
+      \textcolor{red!75!black}{\rule{12pt}{1.5pt}} & \texttt{oq10\_steep\_6\_4} ($\Delta C_{\max}=57$) \\
+    \end{tabular}
+  };
+\end{tikzpicture}
+\caption{Exact right-continuous Pareto staircase $\Delta C^*(R) = C^*(R) - C(h^{(0)})$ for the three quadratic benchmark instances (horizontal segments mark constant integer-$R$ plateaus under the $[R,R+1)$ step convention; filled circles mark every integer $R \in [0, R_0]$). Each migrated hit produces a 2-unit step down in $R_{\mathrm{axis}}^{\min}$ (1-unit final step for odd $R_0 = 5$ in \texttt{oq10\_steep\_6\_4}). Note the sharp convexity jump when $\beta_4 = 8$ absorbs three forced hits outside axis $0$.}\label{fig:frontier}
+\end{figure}
+
+Figure~\ref{fig:frontier} highlights the operational trade-off: when multiple cheap plaquettes exist outside the dominant axis (\texttt{oq10\_hetero\_a\_5\_4} and \texttt{oq10\_skew\_7\_4}), eliminating all $4$ or $6$ forced repeats costs only $\Delta C = 4$ or $11$. By contrast, in \texttt{oq10\_steep\_6\_4}, where only a single steep plaquette ($\beta_4 = 8$) lies outside axis $0$, eliminating the final repeat ($R: 1 \to 0$) incurs a single marginal price of $\delta_3 = 36$, driving total excess cost to $\Delta C = 57$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.15cm,y=0.065cm]
+  \draw[->,thick] (0.65,0) -- (4.35,0) node[right] {\small Migration step $t$};
+  \draw[->,thick] (0.7,0) -- (0.7,40) node[above] {\small Marginal price $\delta_t$};
+  \foreach \x in {1,2,3,4} {
+    \draw[gray!25] (\x,0) -- (\x,38);
+    \node[below] at (\x,-1.2) {\scriptsize \x};
+  }
+  \foreach \y in {0,10,20,30} {
+    \draw[gray!25] (0.7,\y) -- (4.15,\y);
+    \node[left] at (0.65,\y) {\scriptsize \y};
+  }
+  % oq10_hetero_a_5_4: (1,1), (2,3)
+  \draw[blue!70!black,very thick] (1,1) -- (2,3);
+  \foreach \x/\y in {1/1,2/3} {\fill[blue!70!black] (\x,\y) circle (2.2pt);}
+  % oq10_skew_7_4: (1,1), (2,4), (3,6)
+  \draw[teal!70!black,very thick,dashed] (1,1) -- (2,4) -- (3,6);
+  \foreach \x/\y in {1/1,2/4,3/6} {\fill[teal!70!black] (\x,\y) circle (2.2pt);}
+  % oq10_steep_6_4: (1,2), (2,19), (3,36)
+  \draw[red!75!black,very thick] (1,2) -- (2,19) -- (3,36);
+  \foreach \x/\y in {1/2,2/19,3/36} {\fill[red!75!black] (\x,\y) circle (2.2pt);}
+  % hetero_ab_8_4_skew: (1,6), (2,10), (3,12), (4,16)
+  \draw[purple!75!black,very thick,dash pattern=on 4pt off 2pt on 1pt off 2pt] (1,6) -- (2,10) -- (3,12) -- (4,16);
+  \foreach \x/\y in {1/6,2/10,3/12,4/16} {\fill[purple!75!black] (\x,\y) circle (2.2pt);}
+  \node[anchor=west,draw=gray!50,fill=white,inner sep=3.5pt,font=\scriptsize] at (4.65,20) {
+    \begin{tabular}{@{}ll@{}}
+      \textcolor{blue!70!black}{\rule{12pt}{1.5pt}} & \texttt{oq10\_hetero\_a\_5\_4} \\
+      \textcolor{teal!70!black}{\rule{5pt}{1.5pt}\;\rule{5pt}{1.5pt}} & \texttt{oq10\_skew\_7\_4} \\
+      \textcolor{red!75!black}{\rule{12pt}{1.5pt}} & \texttt{oq10\_steep\_6\_4} \\
+      \textcolor{purple!75!black}{\rule{6pt}{1.5pt}\;\rule{2pt}{1.5pt}\;\rule{6pt}{1.5pt}} & \texttt{hetero\_ab\_8\_4\_skew} \\
+    \end{tabular}
+  };
+\end{tikzpicture}
+\caption{Non-decreasing marginal prices $\delta_t = C(h^{(t)}) - C(h^{(t-1)})$ for eliminating two repeats per migration step (Theorem~\ref{thm:migration}(3)).}\label{fig:prices}
+\end{figure}
+
+\section{Discussion and Open Questions}
+Two natural extensions remain open:
+\begin{enumerate}
+  \item \textbf{Multi-level laminar Pareto frontier.} When simultaneous repeat budgets $(R_1, \dots, R_L)$ are imposed across an $L$-level laminar refinement tree, the feasible set forms a polymatroid intersection on axis totals. Does a polynomial-time greedy migration across nested ancestor boundaries still yield exactness, or do non-monotone trade-offs appear?
+  \item \textbf{Non-laminar crosstalk graphs.} When plaquettes participate in overlapping crosstalk constraints, Lemma~\ref{lem:unique} can fail for simultaneous multi-axis caps, requiring explicit Lagrangian duality or exact branch-and-bound certificates.
+\end{enumerate}
+
+\section*{Verification Summary}
+The verifier \texttt{verify\_self\_w2\_p01\_oq14.py} (in \texttt{verification/}) runs strictly under the Python standard library (\texttt{sys} only) with zero floating-point literals or calls, zero division operators, and zero assertions. Dual-mode execution (\texttt{python3 -I -B} versus \texttt{python3 -O -I -B}) yields byte-identical output (\texttt{DUAL\_MODE\_DIFF=0}, \texttt{NORM\_RC=0}, \texttt{OPT\_RC=0}), passing all $6$ instances ($545$ compositions, $39$ exact repeat-budget comparisons). Running with \texttt{--negative} injects an incorrect 1-for-1 repeat-drop claim and an under-migration defect, returning \texttt{NEG\_RC=1} with \texttt{PASSED=4 FAILED=2}. Passing an unrecognized CLI flag (such as \texttt{--bogus}) is rejected with exit code~$2$.
+
+\small\begin{thebibliography}{9}\setlength{\itemsep}{1.5pt}
+\bibitem{gross} O.~Gross, \emph{A class of discrete type minimization problems}, Research Memorandum RM-1644, RAND Corporation, 1956.
+\bibitem{federgruen} A.~Federgruen and H.~Groenevelt, \emph{The greedy procedure for resource allocation problems: Necessary and sufficient conditions for optimality}, Operations Research 34(6), 1986, 909--925.
+\bibitem{murota} K.~Murota, \emph{Discrete convex analysis}, Mathematical Programming 83(1), 1998, 313--371.
+\end{thebibliography}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

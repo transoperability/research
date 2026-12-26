@@ -1,0 +1,262 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Clamped-Laplacian Evaluation, Weighted Extensions, and Polynomial-Time Realization of the Caro–Yuster k-Independence Bound},
+  pdfauthor={Henry Chan Jung}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Clamped-Laplacian Evaluation, Weighted Extensions, and Polynomial-Time Realization of the Caro--Yuster $k$-Independence Bound}}
+\author{
+  Henry Chan Jung\\[4pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\[2pt]
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+}
+\date{December 25, 2026}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\usepackage{adjustbox}
+\begin{document}
+\emergencystretch=3em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25627132}{\nolinkurl{doi:10.5281/zenodo.25627132}}\end{center}
+
+
+\begin{abstract}
+Caro and Yuster (\href{https://arxiv.org/abs/2612.41282}{arXiv:2612.41282v1}, December 24, 2026) resolved the Bojilov--Caro--Hansberg--Nenov conjecture by proving that for every finite simple graph $G=(V,E)$ and integer $k \ge 0$ (with $r = k+1$ and $p_v = r/(d_v+r)$), the $k$-independence number satisfies
+\[
+  \alpha_k(G) \;\ge\; \max_{x \in [0,1]^V} F(x) \;\ge\; F(p) \;=\; \sum_{v \in V} p_v + \frac{1}{r}\sum_{uv \in E} (p_u - p_v)^2,
+\]
+where $F(x) = \sum_{v \in V}(2x_v - x_v^2) - \frac{2}{r}\sum_{uv \in E} x_u x_v$, and gave a deterministic polynomial-time algorithm realizing $\sum_{v \in V} p_v$. We contribute three refinements within this variational framework: (1) an exact clamped-Laplacian increment identity and closed-form one-step evaluation $F(p+\delta) = F(p) + \Gamma_1(G,r)$ with $\Gamma_1(G,r) > 0$ on every graph having a non-regular connected component, giving a monotone iteration within $\max_{x \in [0,1]^V} F(x)$; (2) a unified extension to arbitrary positive vertex weights $w_v$, symmetric edge weights $c_{uv}$, and heterogeneous vertex thresholds $R_v$; and (3) a deterministic polynomial-time algorithm constructing a $k$-independent set of size at least $F(p)$ itself. All exact algebraic identities and bounds were checked in exact rational arithmetic (and 16 cleared-denominator scalar algebra lemmas were verified in Lean 4.35.0 without \texttt{sorry}).
+\end{abstract}
+
+\section{Introduction and Attribution}
+
+For a finite simple graph $G = (V,E)$ and an integer $k \ge 0$, the \emph{$k$-independence number} $\alpha_k(G)$ is the maximum size of a vertex subset $S \subseteq V$ whose induced subgraph $G[S]$ has maximum degree at most $k$. Setting $r = k + 1$ and $p_v = r/(d_v + r)$ for each $v \in V$ (where $d_v = \deg_G(v)$), the Bojilov--Caro--Hansberg--Nenov conjecture asserted that $\alpha_k(G) \ge \sum_{v \in V} p_v$, generalizing the classical Caro--Wei bound at $k=0$.
+
+Caro and Yuster~\cite{CaroYuster2026} (\href{https://arxiv.org/abs/2612.41282}{arXiv:2612.41282v1}, 24 Dec 2026) settled this conjecture via a color-exchange lemma and the quadratic potential
+\begin{equation}\label{eq:F}
+  F(x) \;:=\; \sum_{v \in V} (2x_v - x_v^2) - \frac{2}{r}\sum_{uv \in E} x_u x_v, \qquad x \in [0,1]^V.
+\end{equation}
+In Section~3 of~\cite{CaroYuster2026}, Caro and Yuster explicitly note the stronger variational inequality
+\begin{equation}\label{eq:cy-max}
+  \alpha_k(G) \;\ge\; \max_{x \in [0,1]^V} F(x) \;\ge\; F(p) \;=\; \sum_{v \in V} p_v + \frac{1}{r}\sum_{uv \in E} (p_u - p_v)^2,
+\end{equation}
+and show that $p$ maximizes $F$ on $[0,1]^V$ if and only if every connected component of $G$ is regular. In Section~4, they give a deterministic polynomial-time algorithm producing a $k$-independent set of size at least $\sum_{v \in V} p_v$.
+
+\paragraph{Attribution.}
+The color-exchange lemma, the quadratic potential $F$, the resolution of the Bojilov--Caro--Hansberg--Nenov conjecture, the variational bound~\eqref{eq:cy-max}, the regularity characterization, and the polynomial-time algorithm for $\sum_{v \in V} p_v$ are due to Caro and Yuster~\cite{CaroYuster2026}. Our contributions below are:
+\begin{enumerate}
+  \item an explicit closed-form clamped-Laplacian evaluation $F(p+\delta) = F(p) + \Gamma_1(G,r)$ within~\eqref{eq:cy-max}, together with a monotone parameter-free iteration converging toward $\max_{x \in [0,1]^V} F(x)$ (Theorem~\ref{thm:clamped});
+  \item a unified extension of~\eqref{eq:cy-max} and its one-step surplus to positive vertex weights, symmetric edge weights, and heterogeneous vertex thresholds (Theorem~\ref{thm:weighted}); and
+  \item an upgrade of the Section~4 polynomial-time algorithm from $\sum_{v \in V} p_v$ to the full quadratic bound $F(p)$ (Theorem~\ref{thm:poly}).
+\end{enumerate}
+
+\paragraph{Prior-art context.}
+For weighted ordinary independence ($k=0$), Sakai, Togasaki, and Yamazaki~\cite{STY2003} established the asymmetric greedy bound $\alpha(G, \mathbf{w}) \ge \sum_{v \in V} w_v^2 / (w_v + \sum_{u \in N(v)} w_u)$. For degree-constrained subgraphs, G\"oring, Harant, Rautenbach, and Schiermeyer~\cite{GHRS2009} studied $F$-independence in graphs, which addresses forbidden subgraphs rather than heterogeneous vertex-wise degree caps with symmetric edge weights. A closely matching clamped-Laplacian closed form or polynomial-time realization of $F(p)$ for Caro--Yuster~\cite{CaroYuster2026} was not found in a limited search (during which OpenAlex returned HTTP~429, citation lookup returned HTTP~404, and GitHub search returned HTTP~504).
+
+\section{Clamped-Laplacian Evaluation and Iteration}
+
+Let $g_v(x) := 1 - x_v - \frac{1}{r}\sum_{u \in N(v)} x_u$ be half the partial derivative $\frac{1}{2}\partial_{x_v} F(x)$, and define the piecewise scalar function
+\[
+  \psi(g) \;:=\; \begin{cases} g^2, & |g| \le 1,\\ 2|g| - 1, & |g| > 1. \end{cases}
+\]
+
+\begin{theorem}[Clamped-Laplacian evaluation and monotone iteration]\label{thm:clamped}
+Let $G=(V,E)$ be a finite simple graph, $k \ge 0$, $r = k+1$, and $p_v = r/(d_v+r)$.
+\begin{enumerate}
+  \item \emph{Exact increment identity.} For every $x \in [0,1]^V$ and $\delta \in \mathbb{R}^V$ with $x+\delta \in [0,1]^V$,
+  \[
+    F(x+\delta) - F(x) \;=\; \sum_{v \in V}\!\left(2g_v(x)\delta_v - \frac{1}{p_v}\delta_v^2\right) + \frac{1}{r}\sum_{uv \in E}(\delta_u - \delta_v)^2.
+  \]
+  Hence the parameter-free clamped-Laplacian update
+  \[
+    x_v^{(t+1)} := x_v^{(t)} + \delta_v^{(t)}, \qquad \delta_v^{(t)} := \operatorname{clip}_{[-x_v^{(t)},\,1-x_v^{(t)}]}\!\bigl(p_v g_v(x^{(t)})\bigr),
+  \]
+  satisfies $F(x^{(t+1)}) \ge F(x^{(t)})$ for all $t \ge 0$, strictly whenever $x^{(t)}$ is not stationary for $F$ on $[0,1]^V$.
+  \item \emph{Closed-form one-step evaluation.} At $x^{(0)} = p$, the scaled gradient coincides with the graph Laplacian action $g_v := g_v(p) = \frac{1}{r}\sum_{u \in N(v)}(p_v - p_u)$, and the upper box constraint satisfies $p_v g_v \le p_v(1-p_v) \le 1-p_v$ at every vertex. Setting $\delta_v := \max\{-p_v,\, p_v g_v\}$, the variational inequality~\eqref{eq:cy-max} evaluates at $x^{(1)} = p + \delta \in [0,1]^V$ to
+  \[
+    \alpha_k(G) \;\ge\; \max_{x \in [0,1]^V} F(x) \;\ge\; F(p) + \Gamma_1(G,r),
+  \]
+  where
+  \[
+    \Gamma_1(G,r) \;:=\; \sum_{v \in V} p_v\,\psi(g_v) + \frac{1}{r}\sum_{uv \in E}(\delta_u - \delta_v)^2 \;\ge\; 0.
+  \]
+  Moreover, $\Gamma_1(G,r) > 0$ if and only if $G$ has at least one non-regular connected component.
+  \item \emph{Star graphs $K_{1,m}$ ($k=0$, $r=1$).} Although $\max_{x \in [0,1]^V} F(x) = m = \alpha_0(K_{1,m})$ is already attained at $(x_c, x_\ell) = (0,1)$, the explicit clamped-Laplacian iteration starting from $x^{(0)} = p$ yields
+  \[
+    F(x^{(0)}) = \tfrac{3}{4}m + O(1), \qquad F(x^{(1)}) = \tfrac{15}{16}m + O(1), \qquad F(x^{(t)}) = \bigl(1 - 4^{-(t+1)}\bigr)m + O(1),
+  \]
+  closing the remaining gap by a factor of $4$ per step. The center coordinate $x_c^{(1)}$ clamps to $0$ on the first step if and only if $m \ge 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $F(x+\delta) - F(x)$ yields
+\[
+  2\sum_{v \in V} g_v(x)\delta_v - \sum_{v \in V}\delta_v^2 - \frac{2}{r}\sum_{uv \in E}\delta_u\delta_v
+  \;=\; \sum_{v \in V}\!\left(2g_v(x)\delta_v - \left(1 + \frac{d_v}{r}\right)\delta_v^2\right) + \frac{1}{r}\sum_{uv \in E}(\delta_u - \delta_v)^2,
+\]
+using $2\delta_u\delta_v = \delta_u^2 + \delta_v^2 - (\delta_u - \delta_v)^2$ and $1 + d_v/r = 1/p_v$. For each coordinate $v$, the concave quadratic $q_v(\delta_v) = 2g_v(x)\delta_v - \delta_v^2/p_v$ vanishes at $\delta_v = 0$ and has unconstrained maximizer $p_v g_v(x)$. Clamping to $[-x_v, 1-x_v]$ therefore guarantees $q_v(\delta_v) \ge 0$, with strict inequality whenever $\delta_v \ne 0$ (i.e., whenever $x$ is not stationary for $F$ on $[0,1]^V$).
+
+At $x = p$, since $1 - p_v = d_v/(d_v+r) = (d_v/r)p_v$, we have
+\[
+  g_v = 1 - p_v - \frac{1}{r}\sum_{u \in N(v)} p_u = \frac{1}{r}\sum_{u \in N(v)}(p_v - p_u) \le \frac{d_v}{r} p_v = 1 - p_v,
+\]
+and hence $p_v g_v \le p_v(1-p_v) \le 1-p_v$. Only the lower clamp $-p_v$ can activate (when $g_v < -1$), giving $q_v(\delta_v) = p_v g_v^2$ for $|g_v| \le 1$ and $q_v(-p_v) = p_v(-2g_v - 1) = p_v\psi(g_v)$ for $g_v < -1$. If $G$ has a non-regular component, some edge $uv$ satisfies $p_u \ne p_v$; choosing a vertex $v$ minimizing or maximizing $p$ on that edge's component forces $g_v \ne 0$ and hence $\Gamma_1(G,r) > 0$. Conversely, if every component is regular, $p_u = p_v$ on every edge, so $g \equiv 0$, $\delta \equiv 0$, and $\Gamma_1(G,r) = 0$.
+
+For $K_{1,m}$ with $k=0$ ($r=1$), the center has $p_c = 1/(m+1)$ and each leaf has $p_\ell = 1/2$, so
+\[
+  g_c = m(p_c - p_\ell) = -\frac{m(m-1)}{2(m+1)}.
+\]
+Thus $g_c < -1 \iff m^2 - 3m - 2 > 0 \iff m \ge 4$. For $m \ge 4$, $x_c^{(1)} = 0$ stays clamped at $0$ for all $t \ge 1$ (since $1 - x_c^{(t)} - m x_\ell^{(t)} < 0$ for all $t \ge 1$), while each leaf evolves by $x_\ell^{(t+1)} = x_\ell^{(t)} + \frac{1}{2}(1 - x_\ell^{(t)}) = \frac{1}{2}(1 + x_\ell^{(t)})$, so $1 - x_\ell^{(t)} = 2^{-(t+1)} + O(1/m)$. Substituting into $F(x^{(t)}) = m(2x_\ell^{(t)} - (x_\ell^{(t)})^2) = m(1 - (1-x_\ell^{(t)})^2)$ gives $F(x^{(t)}) = m(1 - 4^{-(t+1)}) + O(1)$. (Direct exact checks for $m \ge 4$ give $|F(x^{(t)}) - m(1-4^{-(t+1)})| \le 1$ for $t=0,\dots,5$.)
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{Exact values of the clamped-Laplacian iterates $F(x^{(t)})$ on stars $K_{1,m}$ ($k=0$, $r=1$, $\alpha_0 = m$). Here $\max_{x \in [0,1]^V} F(x) = m$ is already attained at $(x_c, x_\ell)=(0,1)$.}
+\label{tab:stars}
+\vspace{4pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $F(p)$ & $\tfrac{3}{4}m$ & $F(x^{(1)})$ & $\tfrac{15}{16}m$ & $F(x^{(2)})$ \\
+\midrule
+4  &  2.5600 &  3.00 &  3.5100 &  3.75 &  3.8775 \\
+8  &  5.3210 &  6.00 &  7.2531 &  7.50 &  7.8133 \\
+16 & 11.1730 & 12.00 & 14.7509 & 15.00 & 15.6877 \\
+40 & 29.0726 & 30.00 & 37.2501 & 37.50 & 39.3125 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\section{Weighted, Edge-Weighted, and Heterogeneous-Cap Extension}
+
+\begin{theorem}[Weighted threshold-independence bound]\label{thm:weighted}
+Let $G=(V,E)$ be a finite simple graph with positive vertex weights $w_v > 0$, positive symmetric edge weights $c_{uv} = c_{vu} > 0$, and positive vertex thresholds $R_v > 0$. Define
+\[
+  \alpha_{\mathbf{R}}(G, \mathbf{w}, \mathbf{c}) \;:=\; \max\left\{\sum_{v \in S} w_v : S \subseteq V,\; \sum_{u \in N(v) \cap S} c_{uv} < R_v \;\; \forall v \in S\right\}.
+\]
+(When $c_{uv} \equiv 1$ and $R_v = k_v + 1 \in \mathbb{Z}_{\ge 1}$, this is the weighted heterogeneous-degree-cap independence number $\alpha_{\mathbf{k}}(G, \mathbf{w})$.) Set
+\[
+  \beta_{uv} := c_{uv}\max\!\left\{\frac{w_u}{R_u},\, \frac{w_v}{R_v}\right\}, \qquad B_v := \sum_{u \in N(v)} \beta_{uv}, \qquad p_v := \frac{w_v}{w_v + B_v} \in (0,1],
+\]
+$g_v := \frac{1}{w_v}\sum_{u \in N(v)} \beta_{uv}(p_v - p_u)$, and $\delta_v := \max\{-p_v,\, p_v g_v\}$. Then
+\[
+  \alpha_{\mathbf{R}}(G, \mathbf{w}, \mathbf{c}) \;\ge\; \sum_{v \in V} \frac{w_v^2}{w_v + B_v} + \sum_{uv \in E} \beta_{uv}(p_u - p_v)^2 + \sum_{v \in V} w_v p_v\,\psi(g_v) + \sum_{uv \in E} \beta_{uv}(\delta_u - \delta_v)^2.
+\]
+\end{theorem}
+
+\begin{proof}
+First we extend the color-exchange lemma. Let $m \ge 1$ and $a_v \in \{0,\dots,m\}$ satisfy $\sum_{u \in N(v)} c_{uv} a_u < R_v(m - a_v + 1)$ whenever $a_v > 0$. Assign each vertex $v$ a subset $C_v \subseteq \{1,\dots,m\}$ of size $a_v$ minimizing $\Phi_c(C) := \sum_{uv \in E} c_{uv} |C_u \cap C_v|$. If some $j \in C_v$ had $\sum_{u \in N(v),\, j \in C_u} c_{uv} \ge R_v$, then every $j' \notin C_v$ would also satisfy $\sum_{u \in N(v),\, j' \in C_u} c_{uv} \ge R_v$ (otherwise replacing $j$ by $j'$ in $C_v$ strictly decreases $\Phi_c$). Summing over $\{j\} \cup (\{1,\dots,m\} \setminus C_v)$ yields $\sum_{u \in N(v)} c_{uv} a_u \ge R_v(m - a_v + 1)$, a contradiction. Thus each color class $S_j = \{v : j \in C_v\}$ is feasible, and averaging weights gives $\alpha_{\mathbf{R}}(G,\mathbf{w},\mathbf{c}) \ge \frac{1}{m}\sum_{v \in V} w_v a_v$.
+
+Next, let $x^* \in [0,1]^V$ maximize $F_{w,\beta}(x) := \sum_{v \in V} w_v(2x_v - x_v^2) - 2\sum_{uv \in E}\beta_{uv} x_u x_v$ over $[0,1]^V$. Every $v$ with $x_v^* > 0$ satisfies $w_v(1-x_v^*) \ge \sum_{u \in N(v)} \beta_{uv} x_u^*$ (with equality when $x_v^* < 1$; and when $x_v^* = 1$, nonnegativity of $\beta_{uv} x_u^*$ forces both sides to vanish). Since $\beta_{uv} \ge (w_v/R_v)c_{uv}$, dividing by $w_v$ gives $x_v^* + \frac{1}{R_v}\sum_{u \in N(v)} c_{uv} x_u^* \le 1$. Multiplying by $w_v x_v^*$ and summing yields $F_{w,\beta}(x^*) \le \sum_{v \in V} w_v x_v^*$. Setting $a_v = \lfloor m x_v^* \rfloor$ satisfies the hypothesis above for all $m \ge 1$ because $m - a_v + 1 > m(1 - x_v^*)$, so letting $m \to \infty$ gives $\alpha_{\mathbf{R}}(G,\mathbf{w},\mathbf{c}) \ge F_{w,\beta}(x^*) \ge F_{w,\beta}(p+\delta)$.
+
+Finally, using $2p_u p_v = p_u^2 + p_v^2 - (p_u - p_v)^2$ and $w_v + B_v = w_v/p_v$ yields $F_{w,\beta}(p) = \sum_v w_v p_v + \sum_{uv \in E}\beta_{uv}(p_u - p_v)^2$, and the weighted increment identity
+\[
+  F_{w,\beta}(p+\delta) - F_{w,\beta}(p) \;=\; \sum_{v \in V} w_v\!\left(2g_v \delta_v - \frac{1}{p_v}\delta_v^2\right) + \sum_{uv \in E}\beta_{uv}(\delta_u - \delta_v)^2
+\]
+with $p_v g_v \le p_v(1-p_v) \le 1-p_v$ completes the proof.
+\end{proof}
+
+\begin{remark}[Comparison with Sakai--Togasaki--Yamazaki]
+At $k=0$ ($R_v \equiv 1$, $c_{uv} \equiv 1$), Sakai, Togasaki, and Yamazaki~\cite{STY2003} give the asymmetric bound $\alpha(G, \mathbf{w}) \ge \sum_{v \in V} w_v^2 / (w_v + \sum_{u \in N(v)} w_u)$, which can strictly exceed the symmetric sum $\sum_{v \in V} w_v^2 / (w_v + \sum_{u \in N(v)} \max\{w_u, w_v\})$ on sharply skewed vertex weights. Theorem~\ref{thm:weighted} trades that $k=0$ asymmetry for universal validity across all thresholds $R_v > 0$, edge weights $c_{uv} > 0$, and positive Laplacian surpluses.
+\end{remark}
+
+\section{Polynomial-Time Realization of \texorpdfstring{$F(p)$}{F(p)}}
+
+\begin{theorem}[Polynomial-time realization of the full quadratic bound]\label{thm:poly}
+For every finite simple graph $G=(V,E)$ of order $n \ge 1$ and every integer $k \ge 0$ ($r = k+1$), there is a deterministic polynomial-time algorithm that constructs a $k$-independent set $S \subseteq V(G)$ satisfying
+\[
+  |S| \;\ge\; F(p) \;=\; \sum_{v \in V} p_v + \frac{1}{r}\sum_{uv \in E}(p_u - p_v)^2.
+\]
+\end{theorem}
+
+\begin{proof}
+Treat each connected component $G_0$ of order $n_0$ separately. If $r > n_0$, return $V(G_0)$. If $G_0$ is $d$-regular, then $F(p) = \sum_v p_v$ and Caro--Yuster's color-exchange lemma with $m = d+r$ and $a_v = r$ suffices.
+
+Otherwise $G_0$ is connected and non-regular ($n_0 \ge 3$, $1 \le r \le n_0$). Choose $v^* \in V(G_0)$ maximizing $p_v$ among vertices that have a neighbor $u^*$ with $p_{u^*} < p_{v^*}$. Then $d_{v^*} < d_{u^*} \le n_0 - 1$, $d_{v^*} + r \le 2n_0 - 2$, $d_{u^*} + r \le 2n_0 - 1$, and $p_{v^*} - p_u \ge 0$ for all $u \in N(v^*)$, whence
+\[
+  g_{v^*} \;\ge\; \frac{p_{v^*} - p_{u^*}}{r} \;=\; \frac{d_{u^*} - d_{v^*}}{(d_{v^*}+r)(d_{u^*}+r)} \;\ge\; \frac{1}{(2n_0-2)(2n_0-1)} \;>\; \frac{1}{4n_0^2},
+\]
+while $g_{v^*} \le 1 - p_{v^*} < 1$ and $p_{v^*} = r/(d_{v^*}+r) \ge 1/(n_0-1) > 1/n_0$. By Theorem~\ref{thm:clamped},
+\[
+  \Gamma_1(G_0, r) \;\ge\; p_{v^*} g_{v^*}^2 \;>\; \frac{1}{16 n_0^5}.
+\]
+
+Set $m := 17 n_0^6$ and define $H(a) := m^2 F(a/m) + \sum_{v \in V(G_0)} a_v$ on $\{0,\dots,m\}^{V(G_0)}$. Starting at $m(p+\delta) \in [0,m]^{V(G_0)}$, we have $H(m(p+\delta)) \ge m^2(F(p)+\Gamma_1)$. Rounding one coordinate at a time to floor or ceiling (choosing the better endpoint) incurs loss at most $1/4$ per coordinate, yielding an integer vector $a^{(0)}$ with $H(a^{(0)}) \ge m^2 F(p) + m^2 \Gamma_1 - n_0/4$.
+
+Now run discrete coordinate ascent: at each step, update a coordinate $a_v$ to the integer in $\{0,\dots,m\}$ maximizing $H$ (breaking ties toward the smaller integer). Since $r H(a)$ is an integer bounded between $0$ and $O(r m^2 n_0)$, and each tie-breaking update preserves $H$ while strictly decreasing $\sum_v a_v \in \{0,\dots,m n_0\}$, the procedure terminates at a coordinate-wise optimum $a^*$ in at most $O(r m^3 n_0^2) = O(n_0^{21})$ updates (polynomially many in $n_0$). At termination, every $v$ with $a_v^* > 0$ satisfies $\sum_{u \in N(v)} a_u^* < r(m - a_v^* + 1)$ and $H(a^*) \le (m+1)\sum_v a_v^*$. Since $F(p) \le \alpha_k(G_0) \le n_0$,
+\[
+  m\,\Gamma_1 - F(p) - \frac{n_0}{4m} \;>\; \frac{17}{16}n_0 - n_0 - \frac{1}{68 n_0^5} \;>\; 0,
+\]
+so $\frac{1}{m}\sum_v a_v^* \ge \frac{H(a^*)}{m(m+1)} > F(p)$. Finally, minimizing $\sum_{uv \in E(G_0)} |C_u \cap C_v|$ by single-color swaps terminates in at most $m |E(G_0)|$ steps and produces a $k$-independent set $S$ with $|S| \ge \frac{1}{m}\sum_v a_v^* > F(p)$.
+\end{proof}
+
+\section{Computational and Formal Verification}
+
+The companion exact-rational script \texttt{independent\_\allowbreak{}check\_\allowbreak{}k\_\allowbreak{}independence.py} (using Python's \texttt{fractions.Fraction} with no external dependencies, no \texttt{os} imports, and no file writes) executed identically under both \texttt{python3 -I -B} and \texttt{python3 -I -B -O}, returning \texttt{STATUS=ALL\_\allowbreak{}PASS} on:
+\begin{itemize}
+  \item $300$ exact random tests of the increment identity in Theorem~\ref{thm:clamped};
+  \item all $101{,}601$ labelled graphs on $n \le 6$ vertices for $k \in \{0,1,2\}$ (verifying closed forms, upper-clamp safety, monotonicity, strictness on non-regular components, and $\max_{t \le 4} F(x^{(t)}) \le \alpha_k$);
+  \item stars $K_{1,m}$ for $m \le 40$ and $k \in \{0,1,2\}$, including $|F(x^{(t)}) - m(1-4^{-(t+1)})| \le 1$ for $t=0,\dots,5$ and $m \ge 4$ at $k=0$;
+  \item paths, cycles, and random trees on $n \le 12$ vertices for $k \in \{0,1,2\}$;
+  \item $400$ random exact instances of Theorem~\ref{thm:weighted} compared against brute-force $\alpha_{\mathbf{R}}$; and
+  \item $8$ connected non-regular test graphs verifying the discrete ascent of Theorem~\ref{thm:poly} achieves $\frac{1}{m}\sum a_v^* > F(p)$.
+\end{itemize}
+An optional C99 helper \texttt{independent\_\allowbreak{}screen\_\allowbreak{}n7.c} is also included for double-precision screening on $n=7$ (not re-run in this build).
+
+In addition, the companion Lean~4.35.0 file \texttt{WeightedLaplacianKIndependence.lean} (pure \texttt{Init}, no \texttt{sorry}) formally proves \textbf{16 scalar algebra lemmas}---cleared-denominator polynomial identities and inequalities over $\mathbb{Z}$ and $\mathbb{N}$ supporting Theorems~\ref{thm:clamped}--\ref{thm:poly} (edge square completion, single-edge increment identity, upper-clamp inequality, clamped quadratic gain formulas, star contraction algebra, weighted coupling dominance, rounding slack, and the $m=17n_0^6$ margin). It does \emph{not} formalize graph sums, the definition of $\alpha_k$, or the color-exchange lemma.
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \emph{Asymmetric weighted $k$-independence.} For every graph $G$, integer $k \ge 1$ ($r = k+1$), and positive vertex weights $w_v > 0$, does the $\max$-free Sakai--Togasaki--Yamazaki~\cite{STY2003} analogue
+  \[
+    \alpha_k(G, \mathbf{w}) \;\ge\; \sum_{v \in V} \frac{r\,w_v^2}{r\,w_v + \sum_{u \in N(v)} w_u}
+  \]
+  hold universally, or does a counterexample already exist at $k=1$?
+  \item \emph{Hypergraph color exchange.} Can the color-exchange lemma of Caro and Yuster~\cite{CaroYuster2026} be extended to $s$-uniform hypergraphs ($s \ge 3$) to obtain a bound for $\alpha_k(\mathcal{H})$ ($\Delta(\mathcal{H}[S]) \le k$) that avoids the factor-of-$s$ loss from first-moment alteration?
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks Yair Caro and Raphael Yuster for making \href{https://arxiv.org/abs/2612.41282}{arXiv:2612.41282v1} publicly available.
+
+\section*{Use of AI tools}
+AI tools assisted with literature retrieval, proof checking, computation, and drafting; the author verified the mathematics and takes full responsibility for this paper.
+
+\begin{thebibliography}{9}
+\bibitem{CaroYuster2026}
+Yair Caro and Raphael Yuster,
+\emph{A Caro--Wei bound for $k$-independence},
+\href{https://arxiv.org/abs/2612.41282}{arXiv:2612.41282v1} [math.CO], December 24, 2026.
+
+\bibitem{GHRS2009}
+Frank G\"oring, Jochen Harant, Dieter Rautenbach, and Ingo Schiermeyer,
+\emph{On $F$-independence in graphs},
+Discussiones Mathematicae Graph Theory \textbf{29} (2009), no.~2, 377--383.
+\href{https://eudml.org/doc/270163}{https://eudml.org/doc/270163}.
+
+\bibitem{STY2003}
+Shuichi Sakai, Mitsunori Togasaki, and Koichi Yamazaki,
+\emph{A note on greedy algorithms for the maximum weighted independent set problem},
+Discrete Applied Mathematics \textbf{126} (2003), no.~2--3, 313--322.
+\href{https://cir.nii.ac.jp/crid/1362544418927464320}{CiNii CRID 1362544418927464320}.
+\end{thebibliography}
+
+\end{document}

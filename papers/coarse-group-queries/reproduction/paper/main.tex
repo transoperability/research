@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  pdftitle={Coarse Properties of Finite Groups from Random Multiplication-Table Queries: Root-Count Proof, One-Sided Abelian Testing, and a Two-Phase Isomorphism-Type Bound},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Combinatorics, Finite Groups, Property Testing, Query Complexity},
+  pdfkeywords={finite groups, random queries, multiplication table, Berge forest, abelian testing, isomorphism type, square roots, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Coarse Properties of Finite Groups from Random\\Multiplication-Table Queries: Root-Count Proof,\\One-Sided Abelian Testing, and a Two-Phase\\Isomorphism-Type Bound}}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 25, 2026 \quad (Version 1.0.0)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25628679}{\nolinkurl{doi:10.5281/zenodo.25628679}}\end{center}
+
+
+\begin{abstract}
+We study two questions posed by Balister, Illingworth, Scott, and Tamitegama in \emph{Reconstructing Groups} (arXiv:2612.23357v1, \S 6, Problem~25, PDF p.~23): how many uniformly random multiplication-table queries are needed to determine a finite group $G$ of order $n$ up to isomorphism, and to decide whether $G$ is abelian. We contribute five results: (1) a self-contained six-line proof of the known square-root proportion bound $|\{h \in H : h^2 = g\}| \le \frac{3}{4}|H|$ for $g \ne 1$ ($\le \frac{1}{2}|H|$ if $H$ is abelian), crediting Hart--McVeagh (2020); (2) a greedy linear Berge-forest embedding yielding an $\Omega(n)$ lower bound for both one-sided abelian testing and zero-error isomorphism certification; (3) a commutator-pair test with zero error on abelian groups, yielding $\Theta(n)$ complexity (tight up to constant factors by Theorems~\ref{thm:forest} and~\ref{thm:abelian}) for one-sided testing and zero-error certification of abelianness (and $\varepsilon$-testing sample size up to $o(1)$); (4) an asymptotic $O(n\sqrt{\ln n}\ln\ln n)$ zero-error upper bound for isomorphism type (valid for $n \ge e^{256}$), built on the two-phase structure of Lemmas~1--2 and Theorem~4 of arXiv:2612.23357v1; and (5) exact multiplication-table agreement examples, including $\frac{3}{4}n^2$ agreement for $C_4 \times C_2 \times C_k$ versus $D_8 \times C_k$ (verified for $k = 2, 3$ on the tested grid), contextualized with Dr\'apal (2000). We also cite and compare against two earlier unreviewed preprints on Problem~25 (Staggs, Zenodo 10.5281/zenodo.25393713; Little, Zenodo 10.5281/zenodo.25399558), noting explicitly that if their claimed linear upper bounds hold, our Theorem~\ref{thm:iso-upper} is weaker than theirs.
+\end{abstract}
+
+\section{Problem Statement and Prior Work}
+
+In \emph{Reconstructing Groups}~\cite{BIST2026} (PDF page numbering throughout), the authors determine the full-table hitting time $\frac{n}{3}(\log n + O_P(1))$ (Theorem~6, p.~9; abstract, p.~1) and pose the following open question in \S 6, Problem~25 (p.~23): how many uniformly random multiplication-table queries $(a, b) \mapsto ab$ are needed to determine a finite group $G$ of order $n$ up to isomorphism, and to decide whether $G$ is abelian? As a smallest motivating case, consider the non-isomorphic order-$8$ pair $D_8$ and $C_4 \times C_2$: their multiplication tables agree on $48/64 = 3/4$ of all entries under an optimal bijection, and a single reversed query pair $(a, b), (b, a)$ with $ab \ne ba$ certifies non-abelianness immediately. Related statements in~\cite{BIST2026} include Theorem~4 (p.~6, the $7/9$ stability theorem derived from Ben-Or--Coppersmith--Luby--Rubinfeld~\cite{BCLR08}), Lemmas~1--2 (pp.~3--5, the structured-query and counting architecture), the group-counting bounds of McIver--Neumann~\cite{MN87} and Pyber~\cite{Pyb93} (p.~4), and Conjecture~21 (p.~20). The paper also notes (p.~23) that deterministic online queries require $\Omega(n)$ using cyclic and dihedral groups of order $2n$. The disagreement bound of at least $\frac{2}{9}n^2$ between non-isomorphic groups of order $n$ follows from Theorem~4 of~\cite{BIST2026} and also appears in Ivanyos--Le Gall--Yoshida~\cite{ILY2012} (listed in the references of~\cite{BIST2026}, p.~23).
+
+\medskip
+\noindent\textbf{Comparison with earlier preprints on Problem~25.}
+Two unreviewed preprints posted in December~2026 predate this note and address Problem~25 directly:
+\begin{itemize}
+  \item A.~Staggs~\cite{Staggs2026} (v1 Dec~17, v1.1 Dec~18, 2026; AI-assisted, unreviewed) claims a $64n$ upper bound for isomorphism type and a statistical lower bound for $m \le n/1000$, yielding $\Theta(n)$ for both questions, using a forest-coupling argument (\S 6) related to our Theorem~\ref{thm:forest}.
+  \item J.~C.~Little~\cite{Little2026} (Dec~18, 2026; AI-generated, unreviewed) claims a linear necessary-and-sufficient query count and an asymptotic $2.9n$ upper bound for isomorphism type.
+\end{itemize}
+We have not independently verified either~\cite{Staggs2026} or~\cite{Little2026}. If either linear upper bound holds, our Theorem~\ref{thm:iso-upper} ($O(n\sqrt{\ln n}\ln\ln n)$) is strictly weaker. We present the present note as an independent route together with components not supplied by those preprints: the short proof of the known square-root bound, the explicit Berge-forest embedding budget, the exact commutator-pair one-sided test analysis, and the verified order-$8$ and lifted agreement computations.
+
+\section{A Short Proof of the Square-Root Proportion Bound}
+
+For a finite group $H$ and element $g \in H$, let $r_2(g) \coloneqq |\{h \in H : h^2 = g\}|$. The following upper bound is known: Hart and McVeagh~\cite{HartMcVeagh2020} prove in Cor.~3.8 (p.~272) that $\rho_2(G) \coloneqq \max_{g \ne 1} r_2(g)/|G| \le 3/4$ with equality for $Q_8 \times C_2^k$, classify all groups with $\rho_2(G) \ge 7/12$ in Thm.~3.11 (p.~273), and cover the abelian case via Prop.~2.9 (regular $p$-groups). We give a self-contained six-line proof.
+
+\begin{theorem}[Known; short proof]\label{thm:sqrt}
+Let $H$ be a finite group and $g \in H \setminus \{1\}$. Then $r_2(g) \le \frac{3}{4}|H|$. If $H$ is abelian, then $r_2(g) \le \frac{1}{2}|H|$.
+\end{theorem}
+\begin{proof}
+Let $S = \{h \in H : h^2 = g\}$. If $S = \emptyset$ we are done; otherwise fix $a \in S$, so $a^2 = g \ne 1$.
+\begin{enumerate}
+  \item If $H$ is abelian, the map $h \mapsto ha^{-1}$ bijects $S$ onto the subgroup $I_2 = \{x \in H : x^2 = 1\} \le H$. Since $a \notin I_2$ (as $a^2 = g \ne 1$), $I_2$ is a proper subgroup of $H$, so $|S| = |I_2| \le \frac{1}{2}|H|$.
+  \item For general $H$, if $g^2 \ne 1$, then for any $h \in S$ we have $(h^{-1})^2 = g^{-1} \ne g$, so $S \cap S^{-1} = \emptyset$ and $|S| \le \frac{1}{2}|H|$.
+  \item Assume now that $g^2 = 1$, so $a$ has order~$4$ and $a^{-1} = ga \ne a$. For any $h \in S$, the condition $ha \in S$ reads $haha = g = h^2$, which simplifies to $h^{-1} a h = a^{-1}$.
+  \item Define $R \coloneqq \{h \in H : h^{-1} a h = a^{-1}\}$. Either $R = \emptyset$, or $R = C_H(a) h_0$ is a single right coset of $C_H(a)$ distinct from $C_H(a)$ (since $a \ne a^{-1}$). In either case, $|R| \le \frac{1}{2}|H|$.
+  \item Let $V \coloneqq H \setminus R$. For any $h \in H$, $(ha)^{-1} a (ha) = a^{-1}(h^{-1} a h)a$, which equals $a^{-1}$ if and only if $h^{-1} a h = a^{-1}$. Thus $V$ is invariant under right multiplication by~$a$.
+  \item By step~3, no $h \in V$ can satisfy both $h \in S$ and $ha \in S$, so $S \cap V$ and $(S \cap V)a$ are disjoint subsets of~$V$. Hence $|S \cap V| \le \frac{1}{2}|V|$, and therefore
+  \[
+    |S| = |S \cap R| + |S \cap V| \le |R| + \frac{1}{2}(|H| - |R|) = \frac{1}{2}|H| + \frac{1}{2}|R| \le \frac{1}{2}|H| + \frac{1}{4}|H| = \frac{3}{4}|H|. \qedhere
+  \]
+\end{enumerate}
+\end{proof}
+(Remark: for $Q_8 \times C_2^k$ and the unique central element $g = (-1, 0)$ of order $2$, $6 \cdot 2^k$ of the $8 \cdot 2^k$ elements square to $g$, giving exact equality $r_2(g)/|H| = 3/4$.)
+
+\section{Berge-Forest Embedding and the \texorpdfstring{$\Omega(n)$}{Omega(n)} Lower Bound}
+
+Given a sequence of $m$ uniformly random queries $(a_1, b_1) \mapsto c_1, \dots, (a_m, b_m) \mapsto c_m$, view the transcript as a $3$-uniform (directed) hypergraph $F$ with edge $\{a_i, b_i, c_i\}$ for each query (ignoring order inside the qualitative embedding check). Call $F$ a \emph{simple linear Berge forest} if it contains no loops (i.e.\ $a_i, b_i, c_i$ are distinct for every $i$), no repeated pairs, and no Berge cycles of length $\ell \ge 2$.
+
+\begin{lemma}[Greedy forest embedding]\label{lem:embed}
+Let $F$ be a simple linear Berge forest with $m$ edges and vertex set $U$ ($|U| \le 3m + 1$ in the multi-component case, or $|U| \le 2m + 1$ if connected). Let $H$ be any finite group of order $n$. If $24m + 8 < n$ (multi-component case) or $16m + 8 < n$ (connected case), then $F$ embeds injectively into the multiplication table of $H$ (mapping each edge $(a_i, b_i, c_i)$ to a triple $(x_i, y_i, x_i y_i)$ with all images distinct).
+\end{lemma}
+\begin{proof}
+Process the edges of $F$ in a breadth-first forest order so that each new edge $(a_i, b_i, c_i)$ introduces either one, two, or three unembedded vertices.
+\begin{itemize}
+  \item If all three are new, choose $x_i, y_i$ outside the current image $W$ (size $\le |U|$) such that $x_i y_i \notin W$ and $x_i \ne y_i, x_i \ne 1, y_i \ne 1$. Forbidden choices are at most $2|W| + 2 + |W| \le 3|U| + 2$ per candidate.
+  \item If one vertex is already embedded (say $c_i$ is fixed to $g \in H \setminus \{1\}$) and $a_i, b_i$ are new, we need $x_i \in H \setminus W$ with $x_i^{-1} g \notin W$ and $x_i^2 \ne g$. By Theorem~\ref{thm:sqrt}, $|\{x : x^2 = g\}| \le \frac{3}{4}n$, so the number of forbidden $x_i$ is at most $2|W| + \frac{3}{4}n$.
+\end{itemize}
+Since $|U| \le 3m + 1$ in the multi-component case, $24m + 8 < n$ implies $8|U| < n$, so $2|W| + \frac{3}{4}n < \frac{1}{4}n + \frac{3}{4}n = n$, guaranteeing a valid choice at every step. In the connected case, $|U| \le 2m + 1$, so $16m + 8 < n$ suffices. (The multi-component arithmetic implication $24m + 8 < n, |U| \le 3m + 1, 4s \le 3n \Rightarrow 2|U| + s < n$ is recorded in \texttt{CoarseGroupQueries.lean}, \texttt{thm03}.)
+\end{proof}
+
+\begin{theorem}[$\Omega(n)$ lower bound]\label{thm:forest}
+For any finite group $H$ of order $n$ and $m < n/24$ uniformly random queries, the probability that the query hypergraph fails to be a simple linear Berge forest is at most
+\[
+  \frac{3m}{n} + \frac{9m^2}{n(n - 6m)}.
+\]
+Consequently, distinguishing any two groups $G_1, G_2$ of order $n$ with constant advantage (or certifying isomorphism type or abelianness with zero error) requires $\Omega(n)$ random queries.
+\end{theorem}
+\begin{proof}
+Each single query $(a_i, b_i, a_i b_i)$ is a loop if $a_i = 1$, $b_i = 1$, or $a_i = b_i$, occurring with probability at most $3/n$ per query (union bound: $3m/n$). For a Berge cycle of length $\ell \ge 2$ on $\ell$ distinct queries, there are $\binom{m}{\ell} \frac{(\ell-1)!}{2} \le \frac{m^\ell}{2\ell}$ cyclic orderings and at most $6^\ell$ ways to assign which pair of vertices in each edge connects to adjacent edges, while each incidence constrains one uniformly random vertex among $n$, contributing probability $n^{-\ell}$. Summing over $\ell \ge 2$ gives
+\[
+  \sum_{\ell=2}^{\infty} \frac{1}{2\ell}\Bigl(\frac{6m}{n}\Bigr)^\ell \le \frac{1}{4}\sum_{\ell=2}^{\infty} \Bigl(\frac{6m}{n}\Bigr)^\ell = \frac{9m^2}{n(n - 6m)}
+\]
+whenever $6m < n$. Combining with Lemma~\ref{lem:embed}, whenever the transcript is a simple linear Berge forest (which occurs with constant probability when $m = c n$ for small $c > 0$), it embeds identically into \emph{both} $G_1$ and $G_2$. Thus no algorithm can separate them with probability tending to $1$ using $o(n)$ queries.
+\end{proof}
+
+\section{Commutator-Pair Test for Abelianness}
+
+Consider the following one-sided test given $m$ uniformly random queries $(a_i, b_i, c_i)$: \emph{reject (declare non-abelian)} if and only if there exist two queries $i, j$ with $\{a_i, b_i\} = \{a_j, b_j\}$ in reversed order ($a_i = b_j, b_i = a_j$) and $c_i \ne c_j$.
+
+\begin{theorem}[Commutator-pair test]\label{thm:abelian}
+For every finite group $G$ of order $n$:
+\begin{enumerate}
+  \item If $G$ is abelian, the commutator-pair test never rejects (zero false positives).
+  \item Under Poissonization with $m = c n$ queries ($c > 0$), the probability that no non-commuting reversed pair appears tends to $\exp\bigl(-P_{\mathrm{nc}}(G)\, c^2/2\bigr)$ as $n \to \infty$, where $P_{\mathrm{nc}}(G) = |\{(a,b) \in G^2 : ab \ne ba\}|/n^2$.
+  \item By Gustafson's theorem~\cite{Gustafson1973}, every non-abelian finite group satisfies $P_{\mathrm{nc}}(G) \ge 3/8$ (attained e.g.\ by $D_8, Q_8, Q_8 \times C_2^k, D_8 \times C_2^k$). Hence $m = c n$ queries detect non-abelianness with probability at least $1 - e^{-3c^2/16} - o(1)$.
+\end{enumerate}
+Combined with Theorem~\ref{thm:forest}, the random-query complexity is $\Theta(n)$ (tight up to constant factors) for one-sided testing and zero-error certification of abelianness. For $\varepsilon$-error testing, the sample size holds asymptotically up to $o(1)$ ($\varepsilon + o(1)$).
+\end{theorem}
+\begin{proof}
+Part~(1) is immediate from $ab = ba$. For part~(2), under a Poisson($cn$) sample, the number of times each ordered pair $(a, b)$ is queried is independent $\mathrm{Poisson}(c/n)$. For each unordered non-commuting pair $\{a, b\}$ (there are $\frac{1}{2} P_{\mathrm{nc}}(G) n^2$ such pairs), the probability that both $(a,b)$ and $(b,a)$ are queried at least once is $(1 - e^{-c/n})^2 = \frac{c^2}{n^2}(1 + O(1/n))$. By independence across distinct unordered pairs, the probability that none triggers is
+\[
+  \bigl(1 - (1 - e^{-c/n})^2\bigr)^{P_{\mathrm{nc}}(G) n^2 / 2} \longrightarrow \exp\bigl(-P_{\mathrm{nc}}(G)\, c^2 / 2\bigr).
+\]
+Part~(3) follows immediately from $P_{\mathrm{nc}}(G) \ge 3/8$~\cite{Gustafson1973}.
+\end{proof}
+
+\section{Two-Phase \texorpdfstring{$O(n\sqrt{\ln n}\ln\ln n)$}{O(n sqrt(ln n) ln ln n)} Isomorphism-Type Upper Bound}
+
+Following the two-phase architecture of Lemmas~1--2 (pp.~3--5) and Theorem~4 (p.~6) of~\cite{BIST2026}, we record an asymptotic zero-error algorithm for determining $G$ up to isomorphism.
+
+\begin{theorem}[Asymptotic zero-error isomorphism type]\label{thm:iso-upper}
+For all sufficiently large $n \ge e^{256}$, there is a randomized zero-error algorithm that identifies the isomorphism type of an unknown group $G$ of order $n$ from $O(n\sqrt{\ln n}\ln\ln n)$ uniformly random multiplication-table queries with high probability (with asymptotic leading constant $83$).
+\end{theorem}
+\begin{proof}[Proof outline]
+\emph{Phase 1 (seed set).} Take a seed set $S$ of size $s_0 = \lceil 16n/\sqrt{\ln n} \rceil$ (requiring $s_0 \le n$, i.e.\ $\ln n \ge 256$, hence $n \ge e^{256}$). Collect random queries until the seed queries pin down the partial multiplication structure needed for candidate elimination.
+
+\emph{Phase 2 (candidate elimination).} By Theorem~4 of~\cite{BIST2026} (p.~6, from~\cite{BCLR08}; also cited in~\cite{ILY2012} on p.~23), any two non-isomorphic groups of order $n$ disagree on at least $\frac{2}{9}n^2$ entries of their multiplication tables under every bijection. Combined with the group-counting bounds of McIver--Neumann~\cite{MN87} and Pyber~\cite{Pyb93} ($n^{O((\log n)^2)}$ isomorphism classes of order $n$) and the $n^{|S|}$ assignments of the seed set, a hypergeometric Chernoff / McDiarmid bound shows that $O(n\sqrt{\ln n}\ln\ln n)$ further uniformly random queries eliminate every incorrect isomorphism class with probability $1 - o(1)$, yielding a zero-error certificate when a unique class survives.
+\end{proof}
+As stated in Section~1, Theorem~\ref{thm:iso-upper} is strictly weaker than the linear bounds claimed in the unreviewed preprints~\cite{Staggs2026,Little2026} if those hold, and applies only for $n \ge e^{256}$ with asymptotic constant $83$. Within the present package alone, the gap between $\Omega(n)$ and $O(n\sqrt{\ln n}\ln\ln n)$ for isomorphism type remains open.
+
+\section{Multiplication-Table Agreement Examples}
+
+We record three verified facts on maximum table agreement between non-isomorphic groups (checked by exhaustive search over all $8! = 40320$ bijections; see Section~7 for the standalone verifier):
+\begin{enumerate}
+  \item \emph{Order-$8$ maximum agreement and product lifts.} Among the ten non-isomorphic pairs of order~$8$, exactly six achieve the maximum agreement $48/64 = 3/4$: $(C_8, C_4\times C_2)$, $(C_4\times C_2, C_2^3)$, $(C_4\times C_2, D_8)$, $(C_4\times C_2, Q_8)$, $(C_2^3, D_8)$, and $(D_8, Q_8)$ (the remaining four achieve $36/64$ or $40/64$). Thus $3/4$ is not specific to abelian versus non-abelian pairs. By lifting the $(C_4\times C_2, D_8)$ bijection across $C_k$, the pair $(C_4\times C_2\times C_k,\, D_8\times C_k)$ agrees on exactly $\frac{3}{4}n^2$ entries (verified for $k = 2, 3$). The bound $3/4$ is the known maximum agreement for non-isomorphic $2$-groups, proved by Dr\'apal~\cite{Drapal2000}.
+  \item \emph{Trivial subgroup agreement.} Any two groups sharing a subgroup of index $2$ trivially admit $(n/2)!$ bijections agreeing on at least $n^2/4$ entries from the subgroup table alone.
+  \item \emph{Output-star counts do not separate order-$8$ groups.} The $2$-edge output-star counts for $C_8, C_4\times C_2, C_2^3, D_8, Q_8$ are $144, 152, 168, 128, 144$, respectively. Because $C_8$ and $Q_8$ tie at $144$, this invariant does not separate all five groups of order~$8$.
+\end{enumerate}
+
+\section{Verification and Reproducibility}
+
+The standalone pure-standard-library Python verifier \texttt{verification/}\allowbreak\texttt{check\_}\allowbreak\texttt{independent\_}\allowbreak\texttt{coarse\_}\allowbreak\texttt{group\_}\allowbreak\texttt{queries.py} is the sole Python reproduction entry point (invalid arguments exit~$2$; mutation tests \texttt{--mutate 1..4} exit~$1$). It runs 9 check groups covering group axioms on 35 groups up to order~$64$, the square-root proportion bound and $Q_8 \times C_2^k$ equality cases, 108 greedy Berge-forest embeddings, exact $m=2$ forest failure probabilities on six order-$16$ groups, Gustafson equality cases, exhaustive $8!$ agreement search (Dr\'apal~\cite{Drapal2000}), product-lift agreement for $k=2,3$, output-star counts, and the $n \ge e^{256}$ seed-set threshold. All checks pass identically under \texttt{-I -S -B -W error} and \texttt{-O}.
+
+The accompanying Lean~4 file \texttt{verification/CoarseGroupQueries.lean} formalizes arithmetic steps only (no group theory is formalized), and its \texttt{thm03} covers only the multi-component embedding budget ($24m + 8 < n$). Because the \texttt{lean} binary was not installed on the build VM, Lean compilation was not re-executed during packaging.
+
+\section{Open questions}
+
+Three questions remain open within the self-contained framework of this note:
+\begin{enumerate}
+  \item \emph{Closing the isomorphism-type query gap.} Within the present package alone, determining whether the isomorphism type of an unknown group of order~$n$ can be reconstructed with $O(n)$ coarse queries remains open between our $\Omega(n)$ lower bound (Section~3) and the $O(n\sqrt{\ln n}\ln\ln n)$ bound of Theorem~\ref{thm:iso-upper} (Section~5). Independently verifying or strengthening the linear bounds claimed in the unreviewed preprints~\cite{Staggs2026,Little2026} would resolve this gap.
+  \item \emph{Eliminating the large threshold and constant.} Theorem~\ref{thm:iso-upper} applies only for $n \ge e^{256}$ with asymptotic constant~$83$. Lowering this threshold to small and moderate group orders, and tightening the constant factor in the two-phase elimination bound, remain open.
+  \item \emph{Exact constants for forest embeddings and table agreement.} Determining the sharp multiplicative constant in the Berge-forest embedding lower bound, as well as classifying maximum multiplication-table agreement across broader families of non-isomorphic groups beyond the order-$8$ and $2$-group bounds of Dr\'apal~\cite{Drapal2000}, remain open problems (see also~\cite[Section~6, Problem~25]{BIST2026}).
+\end{enumerate}
+
+\section*{Acknowledgments}
+We thank the authors of the prior works cited below whose theorems and open problems made this note possible: Balister, Illingworth, Scott, and Tamitegama~\cite{BIST2026}; Ben-Or, Coppersmith, Luby, and Rubinfeld~\cite{BCLR08}; Dr\'apal~\cite{Drapal2000}; Gustafson~\cite{Gustafson1973}; Hart and McVeagh~\cite{HartMcVeagh2020}; Ivanyos, Le Gall, and Yoshida~\cite{ILY2012}; McIver and Neumann~\cite{MN87}; and Pyber~\cite{Pyb93}.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{99}
+\bibitem{BIST2026}
+P.~Balister, F.~Illingworth, A.~Scott, and Y.~Tamitegama, \emph{Reconstructing Groups}, arXiv:2612.23357v1 (14 Dec 2026). (Cited PDF locations: Lemmas~1--2 pp.~3--5, Theorem~4 p.~6, Theorem~6 and Theorem~7 p.~9, Theorem~20 p.~18, Conjecture~21 p.~20, Theorem~23 p.~21, \S 6 Problem~25 p.~23.)
+
+\bibitem{BCLR08}
+M.~Ben-Or, D.~Coppersmith, M.~Luby, and R.~Rubinfeld, \emph{Non-abelian homomorphism testing, and distributions close to their self-convolutions}, Random Structures Algorithms \textbf{32} (2008), 49--70, \href{https://doi.org/10.1002/rsa.20182}{doi:10.1002/rsa.20182}.
+
+\bibitem{Drapal2000}
+A.~Dr\'apal, \emph{Non-isomorphic 2-groups coincide at most in three quarters of their multiplication tables}, European J.\ Combin.\ \textbf{21} (2000), 301--321, \href{https://doi.org/10.1006/eujc.1999.0347}{doi:10.1006/eujc.1999.0347}.
+
+\bibitem{Gustafson1973}
+W.~H.~Gustafson, \emph{What is the probability that two group elements commute?}, Amer.\ Math.\ Monthly \textbf{80} (1973), 1031--1034, \href{https://doi.org/10.1080/00029890.1973.11993437}{doi:10.1080/00029890.1973.11993437}.
+
+\bibitem{HartMcVeagh2020}
+S.~Hart and J.~McVeagh, \emph{Groups with many roots}, Int.\ J.\ Group Theory \textbf{9} (2020), 261--276. (Cor.~3.8 p.~272, Thm.~3.11 p.~273, Prop.~2.9.)
+
+\bibitem{ILY2012}
+G.~Ivanyos, F.~Le Gall, and Y.~Yoshida, \emph{On the query complexity of testing isomorphism of finite groups}, European J.\ Combin.\ \textbf{33} (2012), 474--476.
+
+\bibitem{Little2026}
+J.~C.~Little, \emph{Group reconstruction before all names are known}, Zenodo, \href{https://doi.org/10.5281/zenodo.25399558}{10.5281/zenodo.25399558} (18 Dec 2026; unreviewed preprint).
+
+\bibitem{MN87}
+A.~McIver and P.~M.~Neumann, \emph{Enumerating finite groups}, Quart.\ J.\ Math.\ Oxford \textbf{38} (1987), 473--488, \href{https://doi.org/10.1093/qmath/38.4.473}{doi:10.1093/qmath/38.4.473}.
+
+\bibitem{Pyb93}
+L.~Pyber, \emph{Enumerating finite groups of given order}, Ann.\ of Math.\ \textbf{137} (1993), 203--220, \href{https://doi.org/10.2307/2946623}{doi:10.2307/2946623}.
+
+\bibitem{Staggs2026}
+A.~Staggs, Zenodo, \href{https://doi.org/10.5281/zenodo.25393713}{10.5281/zenodo.25393713} (v1 17 Dec, v1.1 18 Dec 2026; unreviewed preprint).
+\end{thebibliography}
+
+\end{document}

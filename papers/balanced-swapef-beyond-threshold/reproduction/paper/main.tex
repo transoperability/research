@@ -1,0 +1,497 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\binomset}[2]{\binom{#1}{#2}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\I}{\mathcal{I}}
+
+\title{\bfseries Exact Swap-Envy Extremals and Supercritical Balanced Fair Division Beyond the $q = 2t + 1$ Threshold}
+
+\author{%
+  Henry Chan Jung\\[2pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  \small ORCID 0009-0007-6512-3326
+}
+
+\date{\small December 2026 \;\textbar\; Version 1.0.0 \;\textbar\; \texttt{doi:10.5281/zenodo.25616876}}
+
+\hypersetup{pdftitle={Exact Swap-Envy Extremals and Supercritical Balanced Fair Division Beyond the q = 2t + 1 Threshold},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25616876}{\nolinkurl{doi:10.5281/zenodo.25616876}}\end{center}
+
+
+\begin{abstract}
+Cookson, de Raaij, Dupr\'e la Tour, and Shah (arXiv:2612.29275v1, 2026, Theorem~4) established that balanced $t$-swap-envy-free ($t$-swapEF) allocations of indivisible items under arbitrary valuations exist for every number of agents $n$ when $q \le 2t$, whereas universal existence fails for all sufficiently large $n$ starting at the threshold $q = 2t + 1$ (and hence for $q \ge 2t + 2$). In the supercritical regime $q \ge 2t + 2$, this raises the extremal question of how many ordered $(q,q)$-splits of a $2q$-item pool can be $t$-swap-blocked for a single valuation---denoted $M(q,t)$---and for which finite agent counts $n$ balanced $t$-swapEF allocations still necessarily exist.
+
+We resolve the boundary supercritical layer $q = 2t + 2$ completely by proving the exact formula $M(2t + 2, t) = 2t + 3$ for every integer $t \ge 1$. The proof reduces the problem to cross-$(t+1)$-intersecting families $(\F,\G)$ in $\binom{[2q]}{q}$ with $|\G| \ge \frac{1}{2}\binom{2q}{q}$, applies left-shifting, and eliminates all non-clique shifted families through two exact closed-form binomial identities: a complement-pairing deficit $2\binom{2t}{t}^2 - \binom{2t}{t+1}^2 > 0$ outside the union of the two dual $(2t+3)$-cliques, and a half-space gain--loss identity inside their union. Combining $M(2t+2, t) = 2t+3$ with the Lopsided Lov\'asz Local Lemma yields balanced $t$-swapEF existence at $q = 2t + 2$ for $n = \Omega(16^t / t^{3/2})$ agents---a quadratic exponential improvement over the union-bound scaling $\Theta(4^t / t^{3/4})$---certifying $n \le 4, 13, 133, 1{,}546, 19{,}132$ for $t = 1, 2, 3, 4, 5$.
+
+At the next layer $q = 2t + 3$, we show that naive clique/star optimality breaks down for every $t \ge 1$: the Frankl odd-majority ball achieves $(2t+3)^2 + 1$ blocked splits, strictly exceeding the $(2t+1)$-star size $\binom{2t+5}{2}$ by $2t^2 + 3t > 0$. Exhaustive shifted-family search certifies the exact value $M(5,1) = 26$ (against star size $21$), yielding $1$-swapEF existence at $q = 5$ for all $n \le 3$. Finally, we establish two general upper bounds across the entire supercritical regime $q \ge 2t + 2$: a pointwise antipodal Katona circle bound $M(q,t) \le \lfloor \frac{q-2t}{2q}\binom{2q}{q}\rfloor$ and a sharper Haemers spectral ratio bound on the distance-$[1,t]$ Johnson graph using exact integer Eberlein polynomial eigenvalues. Every exact identity, shifted-family certification, and threshold is verified by a self-contained, zero-float Python~3.9+ script.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+In balanced fair division, $nq$ indivisible items must be partitioned into $n$ bundles $(A_1, \dots, A_n)$ of equal cardinality $|A_i| = q$ among $n$ agents with arbitrary (not necessarily additive or monotone) set valuations $v_i : 2^{[nq]} \to \mathbb{R}$. An allocation is \emph{$t$-swap-envy-free} ($t$-swapEF) if for every ordered pair of distinct agents $(i,j)$, agent $i$ does not envy agent $j$ after at most one exchange of at most $t$ items between $A_i$ and $A_j$; that is, there exist $S \subseteq A_i$ and $T \subseteq A_j$ with $|S| = |T| \le t$ such that
+\begin{equation}
+\label{eq:tswapef}
+v_i\bigl((A_i \setminus S) \cup T\bigr) \;\ge\; v_i\bigl((A_j \setminus T) \cup S\bigr).
+\end{equation}
+Cookson, de Raaij, Dupr\'e la Tour, and Shah~\cite[Theorem~4]{cookson2026balanced} proved a sharp universal phase transition: a balanced $t$-swapEF allocation exists for \emph{all} $n \ge 2$ and all arbitrary valuations when $q \le 2t$, whereas universal existence fails for all sufficiently large $n$ starting at the threshold $q = 2t + 1$ (and hence throughout the supercritical regime $q \ge 2t + 2$).
+
+\begin{example}[Worked supercritical contrast at $t=1$, $q \in \{4,5\}$]
+\label{ex:page1}
+Fix $t = 1$ (single-item swaps) and a $2q$-item pool $U = \{0,1,\dots,2q-1\}$.
+\begin{itemize}
+  \item \emph{First supercritical layer ($q = 4$, $2q = 8$, $\binom{8}{4} = 70$):} Under the additive valuation $v(S) = |S \cap \{0,1,2\}|$, an ordered split $(X, U \setminus X)$ is $1$-swap-blocked if and only if $X \cap \{0,1,2\} = \emptyset$, i.e., $U \setminus X$ contains $\{0,1,2\}$. Exactly $\binom{5}{1} = 5$ ordered splits are $1$-swap-blocked. Theorem~\ref{thm:q2t2} proves that no valuation on $8$ items can block more than $5$ splits, so $M(4,1) = 5$. By the union bound, $n(n-1) \cdot 5 < 70$ guarantees a balanced $1$-swapEF allocation for all $n \le 4$ agents under arbitrary valuations.
+  \item \emph{Second supercritical layer ($q = 5$, $2q = 10$, $\binom{10}{5} = 252$):} The natural $3$-star/clique valuation $v_{\mathrm{star}}(S) = |S \cap \{0,1,2\}|$ blocks $\binom{7}{2} = 21$ splits. However, the middle odd-majority valuation $v_{\mathrm{maj}}(S) = |S \cap \{0,1,2,3,4\}|$ blocks every split $(X, U \setminus X)$ with $|X \cap \{0,1,2,3,4\}| \le 1$, giving $\binom{5}{0}\binom{5}{5} + \binom{5}{1}\binom{5}{4} = 1 + 25 = 26 > 21$ blocked splits. Theorem~\ref{thm:q2t3} certifies that $M(5,1) = 26$ is exact, guaranteeing balanced $1$-swapEF allocations at $q = 5$ for all $n \le 3$ agents ($3 \cdot 2 \cdot 26 = 156 < 252$).
+\end{itemize}
+\end{example}
+
+Example~\ref{ex:page1} exposes two distinct combinatorial phenomena beyond $q = 2t + 1$. First, at $q = 2t + 2$, the extremal family is still a dual pair of $(2t+3)$-cliques, and this exact count $M(2t+2, t) = 2t + 3$ combines with the Lopsided Lov\'asz Local Lemma~\cite{erdos1991lopsided} to guarantee finite-$n$ existence up to $n = \Omega(16^t / t^{3/2})$. Second, already at $q = 2t + 3$, clique/star optimality fails for every $t \ge 1$ in favor of the Frankl odd-majority ball.
+
+\paragraph{Literature scope.}
+Searches of arXiv and Zenodo were conducted on 23 Dec 2026 (MathSciNet and Google Scholar were not queried directly). While Cookson et al.~\cite{cookson2026balanced} resolve universal existence ($q \le 2t$) versus asymptotic non-existence starting at $q = 2t + 1$, the exact supercritical extremal constant $M(q,t)$ for $q \ge 2t + 2$, the failure of clique/star optimality at $q = 2t + 3$, and the resulting Lopsided LLL finite-$n$ existence thresholds do not appear in~\cite{cookson2026balanced} or the indexed preprints retrieved in that search.
+
+\section{Cross-Intersecting Reduction and Left-Shifting}
+\label{sec:reduction}
+
+Let $U$ be a $2q$-element ground set (identified with $[2q] = \{0, 1, \dots, 2q-1\}$), and let $V = \binom{2q}{q}$. Given a valuation $v : \binomset{U}{q} \to \mathbb{R}$ and an integer $t \ge 1$, call an ordered split $(X, Y)$ with $Y = U \setminus X$ \emph{$t$-swap-blocked} if $v(X') < v(U \setminus X')$ for every $X' \in \binomset{U}{q}$ at Johnson distance $|X \setminus X'| \le t$ from $X$. Define
+\begin{equation}
+\label{eq:Mqt}
+M(q, t) \;:=\; \max_{v : \binomset{U}{q} \to \mathbb{R}} \bigl|\{X \in \binomset{U}{q} : (X, U \setminus X) \text{ is } t\text{-swap-blocked for } v\}\bigr|.
+\end{equation}
+
+\begin{lemma}[Cross-$(t+1)$-intersecting reduction and antipodal coverage]
+\label{lem:reduction}
+For any valuation $v$ on $\binomset{U}{q}$, define the complement-blocked family and the preferred family
+\begin{align*}
+\overline{\F}_v &:= \{U \setminus X : X \in \binomset{U}{q},\; (X, U \setminus X) \text{ is } t\text{-swap-blocked}\}, \\
+\G_v &:= \{Z \in \binomset{U}{q} : v(Z) \ge v(U \setminus Z)\}.
+\end{align*}
+Then $|\overline{\F}_v|$ equals the number of $t$-swap-blocked ordered splits for $v$, and:
+\begin{enumerate}
+  \item For every $Z \in \binomset{U}{q}$, at least one of $Z$ and $U \setminus Z$ lies in $\G_v$; in particular, $|\G_v| \ge \frac{1}{2}\binom{2q}{q}$.
+  \item $(\overline{\F}_v, \G_v)$ is cross-$(t+1)$-intersecting: for all $Y \in \overline{\F}_v$ and $Z \in \G_v$, $|Y \cap Z| \ge t + 1$.
+\end{enumerate}
+Conversely, if $\F, \G \subseteq \binomset{U}{q}$ are cross-$(t+1)$-intersecting and $\G$ contains at least one member of every complementary pair $\{Z, U \setminus Z\}$, then the $\{0,1\}$-valuation $v = \mathbf{1}_{\G}$ has $\F \subseteq \overline{\F}_v$, so $M(q, t) \ge |\F|$.
+\end{lemma}
+
+\begin{proof}
+Property~(1) is immediate because either $v(Z) \ge v(U \setminus Z)$ or $v(U \setminus Z) \ge v(Z)$. For property~(2), let $Y = U \setminus X \in \overline{\F}_v$ and $Z \in \G_v$. Because $Z \in \G_v$ satisfies $v(Z) \ge v(U \setminus Z)$, while $(X, U \setminus X)$ is $t$-swap-blocked, $Z$ cannot be reachable from $X$ by a swap of at most $t$ items; thus $|X \setminus Z| \ge t + 1$. Since $|Y \cap Z| = |(U \setminus X) \cap Z| = |Z \setminus X| = |X \setminus Z|$ (as $|X| = |Z| = q$), we obtain $|Y \cap Z| \ge t + 1$.
+
+Conversely, given cross-$(t+1)$-intersecting $(\F, \G)$ where $\G$ hits every complementary pair, set $v = \mathbf{1}_{\G}$. For any $Y \in \F$, let $X = U \setminus Y$, and consider any $X' \in \binomset{U}{q}$ at Johnson distance $|X \setminus X'| \le t$ from $X$. Then $|Y \cap X'| = |X' \setminus X| = |X \setminus X'| \le t$, so cross-$(t+1)$-intersection forces $X' \notin \G$. Because $\G$ hits $\{X', U \setminus X'\}$, we have $U \setminus X' \in \G$, hence $v(X') = 0 < 1 = v(U \setminus X')$. Thus $(X, U \setminus X)$ is $t$-swap-blocked for $v$, proving $\F \subseteq \overline{\F}_v$ and $M(q, t) \ge |\F|$.
+\end{proof}
+
+\begin{remark}
+To keep notation uniform across the paper, we work directly with $\F := \overline{\F}_v = \{U \setminus X : (X, U \setminus X) \text{ is } t\text{-swap-blocked}\}$ and $\G := \G_v$. Then $|\F| = |\F_v|$, $|\G| \ge \frac{1}{2}\binom{2q}{q}$, and $(\F, \G)$ is cross-$(t+1)$-intersecting.
+\end{remark}
+
+For any family $\F \subseteq \binomset{[2q]}{q}$, let
+\[
+\G(\F) \;:=\; \bigl\{Z \in \binomset{[2q]}{q} : |Z \cap X| \ge t + 1 \text{ for all } X \in \F\bigr\}.
+\]
+Define the cross-$(t+1)$-intersecting relaxation
+\begin{equation}
+\label{eq:Mstar}
+M^*(q, t) \;:=\; \max\Bigl\{|\F| : \F \subseteq \binomset{[2q]}{q},\; |\G(\F)| \ge \frac{1}{2}\binom{2q}{q}\Bigr\}.
+\end{equation}
+By Lemma~\ref{lem:reduction}, $M(q, t) \le M^*(q, t)$ for all $q, t$.
+
+For $0 \le i < j \le 2q - 1$, let $S_{ij}$ denote the standard $(i,j)$-left-shift operator on $\binomset{[2q]}{q}$ (see Frankl~\cite{frankl1987shifting}). A family $\F$ is \emph{left-shifted} if $S_{ij}(\F) = \F$ for all $0 \le i < j \le 2q - 1$, equivalently if $\F$ is a down-set in the coordinate-wise shift order $A \le_{\mathrm{sh}} B$ (meaning $a_m \le b_m$ for all $0 \le m \le q-1$ when $A = \{a_0 < \dots < a_{q-1}\}$ and $B = \{b_0 < \dots < b_{q-1}\}$).
+
+\begin{lemma}[Shifting preservation]
+\label{lem:shifting}
+If $(\F, \G)$ is cross-$(t+1)$-intersecting, then $(S_{ij}(\F), S_{ij}(\G))$ is also cross-$(t+1)$-intersecting with $|S_{ij}(\F)| = |\F|$ and $|S_{ij}(\G)| = |\G|$. Consequently, the maximum $M^*(q,t)$ in~\eqref{eq:Mstar} is attained by a left-shifted family $\F$.
+\end{lemma}
+
+\begin{proof}
+This is the standard cross-intersecting shifting lemma~\cite{frankl1987shifting}: for any $A \in S_{ij}(\F)$ and $B \in S_{ij}(\G)$, if $|A \cap B| \le t$ then neither $i$ nor $j$ can be the sole reason for the drop unless $A$ and $B$ came from pre-shift sets whose intersection was already at most $t$. Iterating $S_{ij}$ terminates in finitely many steps at a left-shifted pair $(\F', \G')$ with $|\F'| = |\F|$, $|\G'| = |\G| \ge \frac{1}{2}\binom{2q}{q}$, and $\G' \subseteq \G(\F')$.
+\end{proof}
+
+\section{Exact Formula \texorpdfstring{$M(2t + 2, t) = 2t + 3$ for All $t \ge 1$}{M(2t+2, t) = 2t+3 for All t >= 1}}
+\label{sec:q2t2}
+
+Fix $t \ge 1$, $q = 2t + 2$, $n = 2q = 4t + 4$, and $V = \binom{4t+4}{2t+2}$. Define the two dual $(2t+3)$-cliques inside $\binomset{[4t+4]}{2t+2}$:
+\begin{align*}
+\C_1 &:= \bigl\{X \in \binomset{[4t+4]}{2t+2} : \{0, 1, \dots, 2t\} \subseteq X\bigr\}, \\
+\C_2 &:= \bigl\{X \in \binomset{[4t+4]}{2t+2} : X \subseteq \{0, 1, \dots, 2t+2\}\bigr\}.
+\end{align*}
+Note that $|\C_1| = |\C_2| = 2t + 3$ and $\C_1 \cap \C_2$ consists of the two sets $\{0,\dots,2t,2t+1\}$ and $\{0,\dots,2t,2t+2\}$. Define the critical non-clique element
+\[
+B^* \;:=\; \{0, 1, \dots, 2t - 1, 2t + 1, 2t + 3\},
+\]
+and let $D(B^*) := \{X \in \binomset{[4t+4]}{2t+2} : X \le_{\mathrm{sh}} B^*\}$ be its shift down-closure.
+
+\begin{lemma}[Elimination outside $\C_1 \cup \C_2$]
+\label{lem:outside}
+For every $t \ge 1$:
+\begin{enumerate}
+  \item Every $S \in \binomset{[4t+4]}{2t+2} \setminus (\C_1 \cup \C_2)$ satisfies $S \ge_{\mathrm{sh}} B^*$.
+  \item The down-closure $D(B^*)$ consists of exactly five sets: $A \cup \{u, v\}$ for $(u,v) \in \{(2t,2t+1), (2t,2t+2), (2t,2t+3), (2t+1,2t+2), (2t+1,2t+3)\}$, where $A = \{0,\dots,2t-1\}$.
+  \item The exact deficit of $\G(D(B^*))$ below $V/2$ is
+  \begin{equation}
+  \label{eq:partA}
+  \frac{1}{2}\binom{4t+4}{2t+2} - \bigl|\G(D(B^*))\bigr| \;=\; 2\binom{2t}{t}^2 - \binom{2t}{t+1}^2 \;>\; 0.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Write $S = \{s_0 < s_1 < \dots < s_{2t+1}\}$. Since $S \notin \C_1$, $\{0,\dots,2t\} \not\subseteq S$, so $s_{2t} \ge 2t + 1$. Since $S \notin \C_2$, $S \not\subseteq \{0,\dots,2t+2\}$, so $s_{2t+1} \ge 2t + 3$. Also $s_m \ge m$ for all $0 \le m \le 2t - 1$, giving $S \ge_{\mathrm{sh}} B^*$.
+
+(2) Any $X = \{x_0 < \dots < x_{2t+1}\} \le_{\mathrm{sh}} B^*$ satisfies $x_m \le m$ for $0 \le m \le 2t - 1$, forcing $x_m = m$ for all $0 \le m \le 2t - 1$. The remaining two elements $(x_{2t}, x_{2t+1})$ satisfy $2t \le x_{2t} \le 2t + 1$ and $x_{2t} < x_{2t+1} \le 2t + 3$, leaving exactly the five listed pairs.
+
+(3) Partition $[4t+4]$ into $A = \{0,\dots,2t-1\}$ ($|A| = 2t$), $B = \{2t, 2t+1\}$ ($|B| = 2$), $C = \{2t+2, 2t+3\}$ ($|C| = 2$), and $R = \{2t+4,\dots,4t+3\}$ ($|R| = 2t$). For $Z \in \binomset{[4t+4]}{2t+2}$, set $a = |Z \cap A|$, $b = |Z \cap B|$, $c = |Z \cap C|$, and $r = |Z \cap R| = 2t + 2 - a - b - c$. Inspecting the five sets in $D(B^*)$, $Z \in \G(D(B^*))$ holds if and only if
+\begin{equation}
+\label{eq:DBstar-cond}
+a + b \ge t + 1 \qquad \text{and} \qquad a + \mathbf{1}_{b=2} + \mathbf{1}_{c=2} \ge t + 1.
+\end{equation}
+Pair each $Z$ with its complement $\overline{Z} = [4t+4] \setminus Z$, which has parameters $(\bar{a}, \bar{b}, \bar{c}, \bar{r}) = (2t - a, 2 - b, 2 - c, 2t - r)$. Then
+\[
+\frac{V}{2} - |\G(D(B^*))| \;=\; \frac{1}{2}\Bigl(\#\bigl\{Z : Z \notin \G,\; \overline{Z} \notin \G\bigr\} - \#\bigl\{Z : Z \in \G,\; \overline{Z} \in \G\bigr\}\Bigr),
+\]
+where $\G = \G(D(B^*))$. Since $(a+b) + (\bar{a}+\bar{b}) = 2t + 2$:
+\begin{itemize}
+  \item If $a + b \ge t + 2$, then $\overline{Z} \notin \G$, while $a + \mathbf{1}_{b=2} \ge t + 1$ automatically (checking $b \in \{0,1,2\}$), so $Z \in \G$. Symmetrically, if $a + b \le t$, then $Z \notin \G$ and $\overline{Z} \in \G$. Thus every pair with $a + b \ne t + 1$ contributes exactly one member to $\G$.
+  \item If $a + b = t + 1$, both $Z$ and $\overline{Z}$ satisfy the first condition of~\eqref{eq:DBstar-cond}:
+  \begin{itemize}
+    \item $b = 0$ ($a = t + 1$): $Z \in \G$ always; $\overline{Z}$ has $\bar{a} = t - 1, \bar{b} = 2$, so $\overline{Z} \in \G \iff \bar{c} = 2 \iff c = 0$. This contributes $\binom{2t}{t+1}\cdot 1 \cdot 1 \cdot \binom{2t}{t+1} = \binom{2t}{t+1}^2$ sets $Z$ with both $Z, \overline{Z} \in \G$, and $0$ with neither.
+    \item $b = 2$ ($a = t - 1$): symmetric to $b = 0$, contributing another $\binom{2t}{t-1}^2 = \binom{2t}{t+1}^2$ sets $Z$ with both $Z, \overline{Z} \in \G$, and $0$ with neither.
+    \item $b = 1$ ($a = t$): $Z \in \G \iff c = 2$, and $\overline{Z} \in \G \iff c = 0$. Hence both $Z, \overline{Z} \in \G$ never occurs, while neither lies in $\G$ precisely when $c = 1$, contributing $\binom{2t}{t}\cdot \binom{2}{1}\cdot \binom{2}{1}\cdot \binom{2t}{t} = 4\binom{2t}{t}^2$ sets $Z$.
+  \end{itemize}
+\end{itemize}
+Taking half of $4\binom{2t}{t}^2 - 2\binom{2t}{t+1}^2$ gives~\eqref{eq:partA}. Since $\binom{2t}{t} > \binom{2t}{t+1}$ for all $t \ge 1$, the difference is strictly positive.
+\end{proof}
+
+\begin{lemma}[Elimination inside $\C_1 \cup \C_2$]
+\label{lem:inside}
+Let $\F \subseteq \C_1 \cup \C_2$ be left-shifted with $|\F| \ge 2t + 4$. Then $|\G(\F)| < \frac{1}{2}\binom{4t+4}{2t+2}$.
+\end{lemma}
+
+\begin{proof}
+Because $\F$ is left-shifted inside $\C_1 \cup \C_2$ and $|\C_1 \cap \C_2| = 2$, $\F$ is uniquely determined by integers $k_1, k_2 \in \{0, \dots, 2t + 1\}$ such that $\F$ contains the two shared sets $S_0 = \{0,\dots,2t,2t+1\}$ and $S_1 = \{0,\dots,2t,2t+2\}$, the first $k_1$ sets $\{0,\dots,2t,2t+2+j\}$ ($1 \le j \le k_1$) of $\C_1 \setminus \C_2$, and the first $k_2$ sets $\{0,\dots,2t+2\} \setminus \{2t+1-j\}$ ($1 \le j \le k_2$) of $\C_2 \setminus \C_1$. Since $|\F| = 2 + k_1 + k_2 \ge 2t + 4$, by monotonicity of $\G(\cdot)$ it suffices to prove $|\G(\F_{k_1,k_2})| < V/2$ when $k_1 + k_2 = 2t + 2$ and $1 \le k_1, k_2 \le 2t + 1$.
+
+Compare $\G(\F_{k_1,k_2})$ directly against the exact half-space
+\[
+\G_0 \;:=\; \bigl\{Z \in \binomset{[4t+4]}{2t+2} : |Z \cap \{0,\dots,2t\}| \ge t + 1\bigr\},
+\]
+which satisfies $|\G_0| = V/2$ because $|Z \cap \{0,\dots,2t\}| + |\overline{Z} \cap \{0,\dots,2t\}| = 2t + 1$ is odd. Let $u = |Z \cap \{0,\dots,2t\}|$, $Q = \{2t - k_2 + 1, \dots, 2t\}$ ($|Q| = k_2$), $q_z = |Z \cap Q|$, $D = \{2t+1, 2t+2\}$, $d = |Z \cap D|$, $E = \{2t+3, \dots, 2t+2+k_1\}$ ($|E| = k_1$), and $e = |Z \cap E|$. Then $Z \in \G(\F_{k_1,k_2})$ if and only if
+\begin{itemize}
+  \item $u \ge t + 1$ or $(u = t,\; d = 2,\; e = k_1)$ \quad (from $S_0, S_1$, and $\C_1 \setminus \C_2$), and
+  \item $u + d \ge t + 2$ or $(u + d = t + 1,\; q_z = 0)$ \quad (from $\C_2 \setminus \C_1$).
+\end{itemize}
+Therefore:
+\begin{enumerate}
+  \item A set $Z \notin \G_0$ belongs to $\G(\F_{k_1,k_2})$ if and only if $u = t$, $d = 2$, and $e = k_1$ (which automatically gives $u + d = t + 2$). Choosing $t$ elements from $\{0,\dots,2t\}$ and the remaining $t - k_1$ elements from $R = [4t+4] \setminus (\{0,\dots,2t\} \cup D \cup E)$ of size $2t + 1 - k_1$ yields
+  \[
+  |\G(\F_{k_1,k_2}) \setminus \G_0| \;=\; \binom{2t+1}{t}\binom{2t + 1 - k_1}{t - k_1}
+  \]
+  (interpreted as $0$ when $k_1 > t$).
+  \item A set $Z \in \G_0$ fails to belong to $\G(\F_{k_1,k_2})$ if and only if $u = t + 1$, $d = 0$, and $q_z \ge 1$. Choosing $t + 1$ elements from $\{0,\dots,2t\}$ not all disjoint from $Q$, $0$ elements from $D$, and $t + 1$ elements from $\{2t+3, \dots, 4t+3\}$ (size $2t + 1$) yields
+  \[
+  |\G_0 \setminus \G(\F_{k_1,k_2})| \;=\; \left[\binom{2t+1}{t+1} - \binom{2t + 1 - k_2}{t + 1}\right]\binom{2t+1}{t+1}.
+  \]
+\end{enumerate}
+Using $\binom{2t+1}{t} = \binom{2t+1}{t+1}$ and $2t + 1 - k_2 = k_1 - 1$, we obtain the exact identity
+\begin{equation}
+\label{eq:partB}
+\bigl|\G(\F_{k_1,k_2})\bigr| - \frac{1}{2}\binom{4t+4}{2t+2}
+\;=\; \binom{2t+1}{t}\left[\binom{2t + 1 - k_1}{t - k_1} + \binom{k_1 - 1}{t + 1} - \binom{2t+1}{t+1}\right].
+\end{equation}
+If $1 \le k_1 \le t + 1$, then $k_1 - 1 \le t$, so $\binom{k_1 - 1}{t + 1} = 0$, while $\binom{2t + 1 - k_1}{t - k_1} \le \binom{2t}{t - 1} < \binom{2t+1}{t+1}$. If $t + 2 \le k_1 \le 2t + 1$, then $t - k_1 < 0$, so $\binom{2t + 1 - k_1}{t - k_1} = 0$, while $\binom{k_1 - 1}{t + 1} \le \binom{2t}{t + 1} < \binom{2t+1}{t+1}$. In both cases the bracket is strictly negative, completing the proof.
+\end{proof}
+
+\begin{theorem}[Exact extremal at $q = 2t + 2$]
+\label{thm:q2t2}
+For every integer $t \ge 1$,
+\[
+M(2t + 2, t) \;=\; M^*(2t + 2, t) \;=\; 2t + 3.
+\]
+\end{theorem}
+
+\begin{proof}
+For the lower bound, let $\G_t = \{Z \in \binomset{[4t+4]}{2t+2} : |Z \cap \{0,\dots,2t\}| \ge t + 1\}$. Since $2t + 1$ is odd, $\G_t$ contains exactly one member of every complementary pair $\{Z, \overline{Z}\}$, and every $X \in \C_1$ contains $\{0,\dots,2t\}$, so $|X \cap Z| \ge t + 1$ for all $Z \in \G_t$. By Lemma~\ref{lem:reduction}, $M(2t+2, t) \ge |\C_1| = 2t + 3$.
+
+For the upper bound, by Lemma~\ref{lem:shifting} let $\F \subseteq \binomset{[4t+4]}{2t+2}$ be a left-shifted maximizer of $M^*(2t+2, t)$, so $|\G(\F)| \ge V/2$. By Lemma~\ref{lem:outside}, $\F$ cannot contain any $S \notin \C_1 \cup \C_2$ (otherwise $D(B^*) \subseteq \F$, forcing $|\G(\F)| \le |\G(D(B^*))| < V/2$). Hence $\F \subseteq \C_1 \cup \C_2$, and Lemma~\ref{lem:inside} forces $|\F| \le 2t + 3$. Thus $2t + 3 \le M(2t+2,t) \le M^*(2t+2,t) \le 2t + 3$.
+\end{proof}
+
+\section{Finite-\texorpdfstring{$n$}{n} Balanced \texorpdfstring{$t$}{t}-swapEF Existence at \texorpdfstring{$q = 2t + 2$}{q = 2t+2}}
+\label{sec:finite-n}
+
+We now convert Theorem~\ref{thm:q2t2} into concrete and asymptotic finite-$n$ existence guarantees for balanced $t$-swapEF allocations at $q = 2t + 2$.
+
+\begin{theorem}[Finite-$n$ existence at $q = 2t + 2$]
+\label{thm:finite-n}
+Let $t \ge 1$, $q = 2t + 2$, $V = \binom{4t+4}{2t+2}$, and $n \ge 2$. Every balanced fair division instance with $n$ agents, $nq$ items, and arbitrary valuations admits a balanced $t$-swapEF allocation whenever either of the following holds:
+\begin{enumerate}
+  \item \emph{(Union bound)} $n(n - 1)(2t + 3) < V$; or
+  \item \emph{(Lopsided Lov\'asz Local Lemma)}
+  \begin{equation}
+  \label{eq:lll-int}
+  (2t + 3)\,(4n - 6)^{4n - 6} \;\le\; V\,(4n - 7)^{4n - 7}.
+  \end{equation}
+\end{enumerate}
+In particular, balanced $t$-swapEF allocations exist at $q = 2t + 2$ for every $n \le n_{\max}(t)$ in Table~\ref{tab:thresholds}, and asymptotically for
+\begin{equation}
+\label{eq:asymp-lll}
+n \;\le\; \left\lfloor \frac{1}{4e(2t+3)}\binom{4t+4}{2t+2} + \frac{3}{2}\right\rfloor \;=\; \Theta\!\left(\frac{16^t}{t^{3/2}}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Sample a uniformly random balanced allocation $(A_1, \dots, A_n)$ of $[nq]$ into $n$ bundles of size $q$. For each ordered pair $(i, j)$ with $i \ne j$, let $B_{ij}$ be the bad event that $(A_i, A_j)$ is $t$-swap-blocked for agent $i$.
+
+Fix $(i, j)$ and condition on any realization $\omega$ of the other $n - 2$ bundles $(A_k : k \notin \{i, j\})$. Conditional on $\omega$, the remaining item pool $U_{ij} = [nq] \setminus \bigcup_{k \notin \{i,j\}} A_k$ is a fixed set of size $2q$, and $(A_i, A_j)$ is a uniformly random ordered $(q, q)$-split of $U_{ij}$. By Theorem~\ref{thm:q2t2},
+\begin{equation}
+\label{eq:cond-prob}
+\Pr[B_{ij} \mid \omega] \;\le\; \frac{M(2t+2, t)}{V} \;=\; \frac{2t + 3}{V} \;=:\; p.
+\end{equation}
+Averaging~\eqref{eq:cond-prob} over $\omega$ gives $\Pr[B_{ij}] \le p$, so the union bound over all $n(n-1)$ ordered pairs immediately proves~(1).
+
+For~(2), define the symmetric dependency graph on ordered pairs by joining $(i, j)$ to every $(k, \ell) \ne (i, j)$ with $\{k, \ell\} \cap \{i, j\} \ne \emptyset$. The degree of every vertex is $D = 1 + 4(n - 2) = 4n - 7$ (the reverse pair $(j, i)$ plus $2(n-2)$ pairs touching $i$ and $2(n-2)$ pairs touching $j$). Crucially, any collection $\mathcal{S}$ of events $B_{k\ell}$ with $\{k, \ell\} \cap \{i, j\} = \emptyset$ is measurable with respect to $\omega = (A_k : k \notin \{i, j\})$. Hence~\eqref{eq:cond-prob} implies the lopsided negative-dependency condition
+\[
+\Pr\biggl[B_{ij} \;\Big|\; \bigcap_{(k,\ell) \in \mathcal{S}} \overline{B_{k\ell}}\biggr] \;\le\; p
+\]
+for every such $\mathcal{S}$. By the Lopsided Lov\'asz Local Lemma~\cite[Theorem~1]{erdos1991lopsided}, $\Pr\bigl[\bigcap_{i \ne j} \overline{B_{ij}}\bigr] > 0$ whenever there exists $x \in (0, 1)$ with $p \le x(1 - x)^D$. Setting $x = \frac{1}{D+1} = \frac{1}{4n-6}$ gives $p \le \frac{(4n-7)^{4n-7}}{(4n-6)^{4n-6}}$, which is~\eqref{eq:lll-int}. Since $\bigl(1 + \frac{1}{D}\bigr)^D < e$,~\eqref{eq:lll-int} is implied by $ep(4n-6) \le 1$, giving~\eqref{eq:asymp-lll}, and Robbins's Stirling bound~\cite{robbins1955stirling} gives $\binom{4t+4}{2t+2} = \Theta(16^t / \sqrt{t})$, so $V / (4e(2t+3)) = \Theta(16^t / t^{3/2})$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact finite-$n$ balanced $t$-swapEF existence thresholds at $q = 2t + 2$ from Theorem~\ref{thm:finite-n}.}
+\label{tab:thresholds}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$t$ & $q = 2t+2$ & $V = \binom{2q}{q}$ & $M(q,t)$ & $n_{\mathrm{union}}$ & $n_{\mathrm{LLL}}$ & $n_{\max}(t)$ \\
+\midrule
+$1$ & $4$  & $70$         & $5$  & $4$   & $2$      & $4$ \\
+$2$ & $6$  & $924$        & $7$  & $11$  & $13$     & $13$ \\
+$3$ & $8$  & $12{,}870$   & $9$  & $38$  & $133$    & $133$ \\
+$4$ & $10$ & $184{,}756$  & $11$ & $130$ & $1{,}546$ & $1{,}546$ \\
+$5$ & $12$ & $2{,}704{,}156$ & $13$ & $456$ & $19{,}132$ & $19{,}132$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Failure of Clique/Star Optimality at \texorpdfstring{$q = 2t + 3$}{q = 2t+3} and Exact \texorpdfstring{$M(5,1) = 26$}{M(5,1) = 26}}
+\label{sec:q2t3}
+
+One might conjecture from Theorem~\ref{thm:q2t2} that for all $q \ge 2t + 2$, $M(q, t)$ is attained by the $(2t+1)$-star family $\{X \in \binomset{[2q]}{q} : \{0,\dots,2t\} \subseteq X\}$ of size $\binom{2q - 2t - 1}{q - 2t - 1}$. We now disprove this conjecture at the very next layer $q = 2t + 3$ for every $t \ge 1$.
+
+\begin{theorem}[Frankl odd-majority lower bound and exact $M(5,1) = 26$]
+\label{thm:q2t3}
+For all integers $t \ge 1$ and $q \ge 2t + 1$:
+\begin{enumerate}
+  \item For every $r \in \{t, t+1, \dots, q - t - 1\}$, the odd-majority family
+  \[
+  \F_r := \bigl\{X \in \binomset{[2q]}{q} : |X \cap [2r+1]| \ge r + t + 1\bigr\}
+  \]
+  is cross-$(t+1)$-intersecting with the antipodal half-space $\G_r := \{Z \in \binomset{[2q]}{q} : |Z \cap [2r+1]| \ge r + 1\}$. Hence
+  \begin{equation}
+  \label{eq:frankl-lb}
+  M(q, t) \;\ge\; \max_{t \le r \le q - t - 1} \sum_{j = r + t + 1}^{\min(2r+1, q)} \binom{2r+1}{j}\binom{2q - 2r - 1}{q - j}.
+  \end{equation}
+  \item At $q = 2t + 3$, the middle choice $r = t + 1$ yields
+  \[
+  |\F_{t+1}| \;=\; \binom{2t+3}{2t+2}\binom{2t+3}{1} + \binom{2t+3}{2t+3}\binom{2t+3}{0} \;=\; (2t + 3)^2 + 1,
+  \]
+  which strictly exceeds the $(2t+1)$-star size $\binom{2t+5}{2} = (2t+5)(t+2)$ by $(2t+3)^2 + 1 - (2t+5)(t+2) = 2t^2 + 3t > 0$ for every $t \ge 1$.
+  \item At $(q, t) = (5, 1)$, exhaustive branch-and-bound over all left-shifted families in $\binomset{[10]}{5}$ certifies the exact value $M(5, 1) = M^*(5, 1) = 26$ (strictly exceeding the star size $21$). Consequently, a balanced $1$-swapEF allocation exists at $q = 5$ for all $n \le 3$ agents under arbitrary valuations ($3 \cdot 2 \cdot 26 = 156 < 252$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $2r + 1$ is odd, $\G_r$ contains exactly one member of every complementary pair $\{Z, \overline{Z}\}$. For any $X \in \F_r$ and $Z \in \G_r$,
+\[
+|X \cap Z| \;\ge\; |X \cap Z \cap [2r+1]| \;\ge\; (r + t + 1) + (r + 1) - (2r + 1) \;=\; t + 1.
+\]
+Lemma~\ref{lem:reduction} then yields $M(q, t) \ge |\F_r|$, giving~\eqref{eq:frankl-lb}.
+
+(2) Substitute $q = 2t + 3$ and $r = t + 1$ into~\eqref{eq:frankl-lb}: then $2r + 1 = 2t + 3 = q$, $2q - 2r - 1 = 2t + 3$, and $j$ ranges over $\{2t + 2, 2t + 3\}$, yielding $(2t+3)^2 + 1$. Comparing with the $(2t+1)$-star ($r = t$, size $\binom{2t+5}{2}$) gives $(4t^2 + 12t + 10) - (2t^2 + 9t + 10) = 2t^2 + 3t > 0$.
+
+(3) By Lemma~\ref{lem:shifting}, $M^*(5, 1)$ is attained by a left-shifted family $\F \subseteq \binomset{[10]}{5}$ with $|\G(\F)| \ge 126$. The exact pure-integer verifier in Section~\ref{sec:verification} filters $\binomset{[10]}{5}$ to the $45$ elements whose individual shift down-closure satisfies $|\G(D(s))| \ge 126$ and exhaustively searches all order ideals of this $45$-element poset via exact bitmask branch-and-bound, certifying $M^*(5, 1) = 26$. Since $|\F_2| = 26$, $M(5, 1) = 26$. The union bound $n(n-1) \cdot 26 < 252$ holds for $n = 3$ ($156 < 252$).
+\end{proof}
+
+\section{General Supercritical Upper Bounds: Circle Method and Spectral Ratio}
+\label{sec:upper-bounds}
+
+For general $q \ge 2t + 2$, we establish two complementary, closed-form upper bounds on $M(q, t)$.
+
+\begin{theorem}[Antipodal Katona circle bound]
+\label{thm:katona}
+For all integers $t \ge 1$ and $q \ge 2t + 1$,
+\begin{equation}
+\label{eq:katona}
+M(q, t) \;\le\; \left\lfloor \frac{q - 2t}{2q}\binom{2q}{q} \right\rfloor.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix a valuation $v$ and let $(\F, \G) = (\overline{\F}_v, \G_v)$ as in Lemma~\ref{lem:reduction}. For any cyclic ordering $\pi$ of $[2q]$, let $\I(\pi) = \{I_0, I_1, \dots, I_{2q-1}\}$ be the $2q$ contiguous $q$-arcs along $\pi$ (indexed in $\mathbb{Z}_{2q}$). Because $\{I_a, I_{a+q}\}$ is a complementary pair for every $a \in \{0, \dots, q-1\}$, property~(1) of Lemma~\ref{lem:reduction} guarantees $|\G \cap \I(\pi)| \ge q$ \emph{pointwise on every cyclic ordering} $\pi$.
+
+Identify $A = \{a \in \mathbb{Z}_{2q} : I_a \in \F\}$ and $G = \{b \in \mathbb{Z}_{2q} : I_b \in \G\}$. Two arcs satisfy $|I_a \cap I_b| \le t$ if and only if $b \in a + \{q - t, \dots, q + t\} \pmod{2q}$. Hence if $A \ne \emptyset$, the sumset $B = A + \{q - t, \dots, q + t\} \subseteq \mathbb{Z}_{2q}$ is disjoint from $G$. By elementary induction on $k \ge 0$, any nonempty $S \subseteq \mathbb{Z}_{2q}$ satisfies $|S + \{0,\dots,k\}| \ge \min(2q, |S| + k)$ (if $S + \{0,\dots,j\} \ne \mathbb{Z}_{2q}$, pick $y$ in it with $y + 1$ outside it). Since $B$ misses $G \ne \emptyset$, we have $|B| < 2q$, so
+\[
+|A| + 2t \;\le\; |B| \;\le\; 2q - |G| \;\le\; q \quad\Longrightarrow\quad |A| \;\le\; q - 2t.
+\]
+This also holds trivially when $A = \emptyset$. Double-counting pairs $(\pi, X)$ with $X \in \F \cap \I(\pi)$ over all $(2q-1)!$ cyclic orderings (Katona's circle method~\cite{katona1972simple}) gives
+\[
+|\F| \cdot q!\,q! \;\le\; (2q - 1)!\,(q - 2t) \quad\Longrightarrow\quad |\F| \;\le\; \frac{q - 2t}{2q}\binom{2q}{q}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Spectral ratio bound via Eberlein eigenvalues]
+\label{thm:haemers}
+Let $t \ge 1$ and $q \ge 2t + 2$. Let $H_{q,t}$ be the simple regular graph on $\binomset{[2q]}{q}$ in which $X, Y$ are adjacent if and only if $1 \le |X \setminus Y| \le t$. Its adjacency eigenvalues are the exact integers
+\begin{equation}
+\label{eq:eberlein}
+\lambda_j \;=\; \sum_{r = 1}^{t} E_r(j), \qquad
+E_r(j) \;=\; \sum_{s = 0}^{r} (-1)^s \binom{j}{s}\binom{q - j}{r - s}^2 \qquad (0 \le j \le q),
+\end{equation}
+with degree $d = \lambda_0 = \sum_{r=1}^{t} \binom{q}{r}^2$ and nontrivial spectral radius $\mu = \max_{1 \le j \le q} |\lambda_j|$. Then
+\begin{equation}
+\label{eq:haemers}
+M(q, t) \;\le\; M^*(q, t) \;\le\; \left\lfloor \frac{\mu^2}{d^2 + \mu^2}\binom{2q}{q} \right\rfloor.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The Johnson association scheme $J(2q, q)$ has $q + 1$ eigenspaces with exact distance-$r$ eigenvalues $E_r(j)$ given by the Eberlein polynomials~\cite[Chapter~6]{godsil2015erdos}, so the adjacency matrix $A$ of $H_{q,t}$ has eigenvalues $\lambda_j = \sum_{r=1}^{t} E_r(j)$ with $\lambda_0 = d$.
+
+Let $(\F, \G)$ be cross-$(t+1)$-intersecting with $|\G| \ge V/2$, and set $\overline{\G} = \{[2q] \setminus Z : Z \in \G\}$. Then $|\overline{\G}| = |\G| \ge V/2$, and for every $X \in \F$ and $Y = [2q] \setminus Z \in \overline{\G}$, $|X \setminus Y| = |X \cap Z| \ge t + 1$. Thus $\F$ and $\overline{\G}$ are disjoint and have no edges between them in $H_{q,t}$, so $\mathbf{1}_{\F}^\top A \mathbf{1}_{\overline{\G}} = 0$. Decomposing $\mathbf{1}_{\F} = \frac{|\F|}{V}\mathbf{1} + u_{\F}$ and $\mathbf{1}_{\overline{\G}} = \frac{|\overline{\G}|}{V}\mathbf{1} + u_{\overline{\G}}$ with $u_{\F}, u_{\overline{\G}} \perp \mathbf{1}$, Cauchy--Schwarz and the spectral bound $\|A|_{\mathbf{1}^\perp}\| \le \mu$ (Haemers's ratio bound~\cite{haemers1995interlacing}) give
+\[
+\frac{d\,|\F|\,|\overline{\G}|}{V} \;=\; |u_{\F}^\top A u_{\overline{\G}}| \;\le\; \mu\sqrt{|\F|\!\left(1 - \frac{|\F|}{V}\right)|\overline{\G}|\!\left(1 - \frac{|\overline{\G}|}{V}\right)}.
+\]
+Squaring and dividing by $|\F|\,|\overline{\G}|$ yields $\frac{|\F|}{V - |\F|} \cdot \frac{|\overline{\G}|}{V - |\overline{\G}|} \le (\mu / d)^2$. Since $|\overline{\G}| \ge V/2$, $\frac{|\overline{\G}|}{V - |\overline{\G}|} \ge 1$, so $|\F| / (V - |\F|) \le (\mu / d)^2$, which rearranges to~\eqref{eq:haemers}.
+\end{proof}
+
+Table~\ref{tab:comparison} compares our exact values, Frankl odd-majority lower bounds, Katona circle bounds, and Haemers spectral bounds across the first five supercritical pairs $(q, t)$.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of exact values, lower bounds, and general upper bounds on $M(q, t)$ for $q \ge 2t + 2$.}
+\label{tab:comparison}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$(q, t)$ & $V = \binom{2q}{q}$ & Star & Frankl LB & Exact $M(q,t)$ & Haemers UB & Katona UB \\
+\midrule
+$(4, 1)$ & $70$        & $5$  & $5$  & $5$  & $14$       & $17$ \\
+$(5, 1)$ & $252$       & $21$ & $26$ & $26$ & $66$       & $75$ \\
+$(6, 2)$ & $924$       & $7$  & $7$  & $7$  & $116$      & $154$ \\
+$(7, 2)$ & $3{,}432$   & $36$ & $50$ & $\ge 50$ & $593$  & $735$ \\
+$(8, 3)$ & $12{,}870$  & $9$  & $9$  & $9$  & $1{,}110$  & $1{,}608$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Computational Verification}
+\label{sec:verification}
+
+All finite identities, realizations, shifted-family certifications, and bounds are verified by the standalone script \texttt{verify\_swapef\_beyond\_threshold.py} (in \texttt{verification/}) (Python~3.9+ standard library only, zero floating-point arithmetic, zero \texttt{assert} statements). Running under both \texttt{python3 -I -S -B -W error} and \texttt{python3 -O -I -S -B -W error} produces byte-identical output and exit code~\texttt{0}, passing all seven checks:
+\begin{enumerate}
+  \item Exact complement-pairing deficit~\eqref{eq:partA} verified against direct $(a,b,c,r)$ enumeration for $t = 1,\dots,8$.
+  \item Exact half-space gain--loss identity~\eqref{eq:partB} verified for all $1 \le k_1 \le 2t+1$ and $t = 1,\dots,6$.
+  \item Direct realization of both dual $(2t+3)$-cliques ($r \in \{t, t+1\}$) for $t = 1,\dots,5$.
+  \item Pure-integer union-bound and Lopsided LLL thresholds~\eqref{eq:lll-int} verified (both sufficiency at $n$ and failure at $n+1$) for $t = 1,\dots,5$.
+  \item Exact shifted-family branch-and-bound certification $M(4,1) = 5$ and $M(5,1) = 26$, plus direct realization of $v_{\mathrm{maj}}$ at $(5,1)$ and the identity $(2t+3)^2 + 1 - \binom{2t+5}{2} = 2t^2 + 3t$ for $t = 1,\dots,12$.
+  \item Exact Eberlein eigenvalue trace verification ($\mathrm{tr}(A_r^k)$ for $k=1,2,3$) on $J(8,4)$ ($r \in \{1,2\}$).
+  \item Exact rational Haemers and Katona bounds for all five pairs in Table~\ref{tab:comparison}.
+\end{enumerate}
+Running with \texttt{--negative} tests the refuted star-optimality claim $M(5,1) \le 21$ and exits with code~\texttt{2}.
+
+\section{Open Questions}
+\label{sec:open}
+
+\paragraph{Settled.}
+At $q = 2t + 2$, $M(2t+2, t) = 2t + 3$ holds for every $t \ge 1$ (Theorem~\ref{thm:q2t2}), yielding finite-$n$ balanced $t$-swapEF existence up to $n = \Omega(16^t / t^{3/2})$ via the Lopsided LLL (Theorem~\ref{thm:finite-n}). At $q = 2t + 3$, star/clique optimality fails for every $t \ge 1$, with exact value $M(5,1) = 26$ (Theorem~\ref{thm:q2t3}). For all $q \ge 2t + 2$, Katona's antipodal circle bound and Haemers's Eberlein spectral ratio bound hold (Theorems~\ref{thm:katona} and~\ref{thm:haemers}).
+
+\paragraph{Open.}
+\begin{enumerate}
+  \item \emph{Exact formula at $q = 2t + 3$:} Does $M(2t+3, t) = (2t+3)^2 + 1$ hold for all $t \ge 1$ (matching $26$ at $t = 1$ and $50$ at $t = 2$)?
+  \item \emph{Separation between $M(q,t)$ and $M^*(q,t)$:} Does equality $M(q,t) = M^*(q,t)$ hold for all $q \ge 2t + 2$, or does the antipodal coverage constraint strictly separate $M(q,t)$ from the half-volume relaxation $M^*(q,t)$ for some $(q,t)$?
+  \item \emph{Tight finite-$n$ non-existence at $q = 2t + 2$:} How close is the Lopsided LLL threshold $n = \Theta(16^t / t^{3/2})$ to the true largest $n_{\mathrm{crit}}(2t+2, t)$ for which balanced $t$-swapEF allocations always exist (in particular, does $q = 4, t = 1$ admit a $1$-swapEF allocation for $n = 5$)?
+\end{enumerate}
+
+\paragraph{Decisive step.}
+For Question~1, classify the minimal shift generators $B$ of $\binomset{[4t+6]}{2t+3}$ outside the middle majority ball $\F_{t+1}$ and check whether a finite set of down-closures eliminates all non-ball shifted families via complement-pairing, generalizing Lemma~\ref{lem:outside}. For Question~3, construct an explicit $n$-agent valuation profile at $q = 4, t = 1$ (or prove via an integer linear program over $5$-cliques in $J(8,4)$) to pin down $n_{\mathrm{crit}}(4, 1)$.
+
+\paragraph{Start here.}
+Extend \texttt{certify\_exact\_shifted\_M} in \texttt{verify\_swapef\_beyond\_threshold.py} to $(q, t) = (7, 2)$ using symmetry-reduced shift poset pruning to test whether $M^*(7, 2) = 50$, and inspect the extremal shifted families at $(5, 1)$ to identify the minimal excluded shift generators outside $\F_{t+1}$.
+
+\section*{Closing Statements}
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\medskip
+\noindent\textbf{Acknowledgments.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\begin{thebibliography}{9}
+
+\bibitem{cookson2026balanced}
+B.~Cookson, J.~de~Raaij, M.~Dupr\'e~la~Tour, and N.~Shah.
+Balanced Fair Division.
+\emph{arXiv preprint arXiv:2612.29275v1 [cs.GT]}, 17~Dec 2026.
+\texttt{doi:10.48550/arXiv.2612.29275}.
+
+\bibitem{erdos1991lopsided}
+P.~Erd\H{o}s and J.~Spencer.
+Lopsided Lov\'asz local lemma and Latin transversals.
+\emph{Discrete Applied Mathematics}, 30(2--3):151--154, 1991.
+\texttt{doi:10.1016/0166-218X(91)90040-4}.
+
+\bibitem{frankl1987shifting}
+P.~Frankl.
+The shifting technique in extremal set theory.
+In \emph{Surveys in Combinatorics 1987}, volume~123 of \emph{London Mathematical Society Lecture Note Series}, pages 81--110. Cambridge University Press, Cambridge, 1987.
+
+\bibitem{godsil2015erdos}
+C.~Godsil and K.~Meagher.
+\emph{Erd\H{o}s--Ko--Rado Theorems: Algebraic Approaches}.
+Cambridge Studies in Advanced Mathematics, volume~149. Cambridge University Press, Cambridge, 2015.
+\texttt{doi:10.1017/CBO9781316414958}.
+
+\bibitem{haemers1995interlacing}
+W.~H. Haemers.
+Interlacing eigenvalues and graphs.
+\emph{Linear Algebra and its Applications}, 226--228:593--616, 1995.
+\texttt{doi:10.1016/0024-3795(95)00199-2}.
+
+\bibitem{katona1972simple}
+G.~O.~H. Katona.
+A simple proof of the Erd\H{o}s--Chao Ko--Rado theorem.
+\emph{Journal of Combinatorial Theory, Series B}, 13(2):183--184, 1972.
+\texttt{doi:10.1016/0095-8956(72)90054-8}.
+
+\bibitem{robbins1955stirling}
+H.~Robbins.
+A remark on Stirling's formula.
+\emph{American Mathematical Monthly}, 62(1):26--29, 1955.
+\texttt{doi:10.2307/2308012}.
+
+\end{thebibliography}
+
+\end{document}

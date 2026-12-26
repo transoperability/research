@@ -1,0 +1,271 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={A Larger Explicit Exponent for the VC Dimension of Unit-Cube Graph Balls via Mixed-Radix Sorting Rounds},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={unit cube graphs, VC dimension, mixed-radix sorting, geometric intersection graphs, graph balls, axis-parallel cubes, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{A Larger Explicit Exponent for the VC Dimension of Unit-Cube Graph Balls via Mixed-Radix Sorting Rounds}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 26, 2026 \quad Version 1.0.2}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25643987}{\nolinkurl{doi:10.5281/zenodo.25643987}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25616553}{\nolinkurl{doi:10.5281/zenodo.25616553}} $\cdot$ Previous version (1.0.1): \href{https://doi.org/10.5281/zenodo.25631552}{\nolinkurl{doi:10.5281/zenodo.25631552}} $\cdot$ Version 1.0.0: \href{https://doi.org/10.5281/zenodo.25616554}{\nolinkurl{doi:10.5281/zenodo.25616554}}\end{center}
+
+
+\begin{abstract}
+Chan, Gao, Le, and Zheng (\texttt{arXiv:2612.24967v1}) proved that the VC dimension of graph-distance-$r$ balls in $3$-dimensional unit-cube intersection graphs lies between $2^{\Omega(r)}$ (Theorem~1.3) and $2^{O(r)}$ (Theorem~1.2, proved as Theorem~3.7), with an explicit lower bound of $2^{(r-2)/8}$ for $r = 8L+2$ (Theorem~4.3). Because their abstract notes that these bounds match up to a constant factor in the exponent, improving the explicit constant is a refinement rather than the resolution of a stated open question. Replacing their binary $9$-layer sorting block (eq.~(1)) with a mixed-radix $M_t$-ary sorting round using $n_t$ jump steps and two swap steps raises the explicit $3$-dimensional exponent from $1/8 = 0.125$ to $(\log_2 3)/7 \approx 0.2264$ (a ratio of $1.81\times$ relative to their explicit constant $1/8$, not to the unspecified upper-bound constant). Choosing a final radix in $\{4,\dots,10\}$ yields $\mathrm{VC}_3(r) \ge \lceil 3^{r/7}\rceil$ for $7 \le r \le 13$ and $\mathrm{VC}_3(r) \ge (10/9)\cdot 3^{r/7}$ for all $r \ge 14$; a radius-padding lemma (Lemma~\ref{lem:pad}) lifts the constant to $4/3^{8/7} \approx 1.1397$ for all $r \ge 15$ (with $10/9$ exact at $r=14$). Sorting simultaneously along all $D-2$ auxiliary axes extends the lower bound to $\mathrm{VC}_D(7L) \ge 3^{(D-2)L}$ in dimension $D \ge 4$ (with no $D \ge 4$ upper bound proved here). We also record an elementary $r=1$ witness giving $\mathrm{VC}_D(1) \ge D+1$ for $D \ge 3$. An independent exact-rational Python checker constructs the unit cubes from geometry alone and verifies all $2^d$ ball traces by BFS on $12$ instances with ground-set size up to $d=9$ ($30{,}473$ vertices in 3D and $14{,}345$ vertices in 4D).
+\end{abstract}
+
+\section{Introduction}
+For a finite set of points $P \subset \mathbb{R}^D$, the \emph{unit-cube intersection graph} $G(P)$ connects two distinct vertices $u, v \in P$ if and only if $\|u - v\|_\infty \le 1$, corresponding to closed axis-parallel unit cubes of side length $S = 1$ (so each cube is $u + [-1/2, 1/2]^D$). Following Chan, Gao, Le, and Zheng~\cite{cglz2026} (\S2), let $d_G(u,v)$ denote the unweighted shortest-path distance in $G(P)$, and let $\mathrm{VC}_D(r)$ denote the maximum VC dimension of the set system of radius-$r$ graph balls $\{B_G(v, r) : v \in P\}$ over all finite $P \subset \mathbb{R}^D$.
+
+Earlier, Zhang~\cite{zhang2026} (Theorem~3) established a polynomial lower bound on $\mathrm{VC}_3(r)$. Chan, Gao, Le, and Zheng~\cite{cglz2026} proved the exponential sandwich $2^{\Omega(r)} \le \mathrm{VC}_3(r) \le 2^{O(r)}$: their upper bound is Theorem~1.2 (proved as Theorem~3.7), their asymptotic lower bound is Theorem~1.3, and their explicit lower bound is Theorem~4.3, which gives $\mathrm{VC}_3(8L+2) \ge 2^L = 2^{(r-2)/8}$ for every integer $L \ge 1$ using the $9$-layer binary sorting block of eq.~(1) and Lemmas~4.1--4.2. In a limited search (4 web searches on December~25, 2026), we did not find a follow-up improving the explicit constant $1/8$ or extending the construction to $D \ge 4$.
+
+\paragraph{A small worked example.}
+The simplest instance of our mixed-radix construction uses a single round $L=1$ in dimension $D=3$ with radix $M_0 = 2$ (ground set size $d = 2$, $2^2 - 1 = 3$ nonempty subsets, $26$ vertices total, radius $R = M_0 + 4 = 6$). Every subset $A \subseteq \{0,1\}$ is realized as $X \cap B_G(z_A, 6)$ for an explicit selector vertex $z_A$ (and $\emptyset$ by an isolated vertex $z_\emptyset$). At $M_0 = 3$, one round already shatters $d = 3$ points in radius $R = 7$ ($83$ vertices, all $8/8$ subsets realized), whereas the binary block of~\cite{cglz2026} shatters $d = 2$ points at radius $R = 10$ ($L=1$ in Theorem~4.3 there).
+
+\paragraph{Contribution and boundary.}
+Our refinement replaces the binary $9$-layer block of~\cite{cglz2026} with a mixed-radix sorting round of radices $(M_0, \dots, M_{L-1})$ with $M_t \ge 2$:
+\begin{enumerate}
+\item \emph{3D mixed-radix construction (Theorem~\ref{thm:3d}).} A sequence of radices $(M_0,\dots,M_{L-1})$ shatters $d = \prod_{t=0}^{L-1} M_t$ points at radius $R = 2 + \sum_{t=0}^{L-1}(n_t+2)$, where $n_0 = M_0$ and $n_t = M_{t-1}+M_t-1$. Uniform radix $M_t = 3$ yields $\mathrm{VC}_3(7L) \ge 3^L = 2^{(\log_2 3/7)r} \approx 2^{0.2264r}$, and adjusting only the last radix in $\{4,\dots,10\}$ yields $\mathrm{VC}_3(r) \ge \lceil 3^{r/7}\rceil$ for $7 \le r \le 13$ and $\mathrm{VC}_3(r) \ge (10/9)\cdot 3^{r/7}$ for all $r \ge 14$.
+\item \emph{Higher dimensions (Theorem~\ref{thm:highd}).} Sorting simultaneously on all $k = D-2$ auxiliary coordinates shatters $d = \prod_{t=0}^{L-1} M_t^{D-2}$ points at the same radius $R$, giving $\mathrm{VC}_D(7L) \ge 3^{(D-2)L}$ for $D \ge 4$. No $D \ge 4$ upper bound is proved here.
+\item \emph{Unit radius (Proposition~\ref{prop:r1}).} Explicit point sets show $\mathrm{VC}_D(1) \ge D+1$ for every $D \ge 3$. For context, Despres~\cite{despres2017} determined the VC dimension of arbitrary-side-length axis-parallel cubes in $\mathbb{R}^D$ to be $\lfloor(3D+1)/2\rfloor$; here the cubes have fixed unit side and act as graph-distance-$1$ neighborhoods.
+\end{enumerate}
+
+The ratio $((\log_2 3)/7)/(1/8) = 8(\log_2 3)/7 \approx 1.8114$ compares strictly to the explicit constant $1/8$ of~\cite[Theorem~4.3]{cglz2026}, never to the unspecified constant in their $2^{O(r)}$ upper bound; closing the gap between $2^{0.2264r}$ and $2^{O(r)}$ remains open.
+
+\section{Mixed-Radix Sorting Construction in Three Dimensions}
+Fix integers $L \ge 1$ and radices $M_0, \dots, M_{L-1} \ge 2$. Let $d = \prod_{t=0}^{L-1} M_t$, and index the ground set $X = \{x_0, \dots, x_{d-1}\}$ in mixed radix so that each $i \in \{0, \dots, d-1\}$ has a unique digit tuple $(c_0(i), \dots, c_{L-1}(i))$ with $c_t(i) \in \{0, \dots, M_t - 1\}$. For every nonempty subset $A \subseteq \{0, \dots, d-1\}$ and every $i \in A$, we create a \emph{thread} $\tau = (A, i)$; let $N = d \cdot 2^{d-1}$ be the total number of threads, indexed by $\mathrm{tid} \in \{1, \dots, N\}$ grouped by subset $A$ (all threads $(A, i)$, $i \in A$, form one contiguous block of $\mathrm{tid}$ values).
+
+\paragraph{Offsets and lane spacing.}
+Set $M_{\max} = \max_t M_t$ and $\rho = \frac{1}{4M_{\max}+4}$. Define scales recursively backwards by $\delta_L = \rho$ and $\delta_t = \delta_{t+1}/(M_t + 2)$ for $t = L-1, \dots, 0$. Define initial offsets
+\[
+a_0(\tau) = \delta_0 \frac{\mathrm{tid}(\tau)}{N+1} \in (0, \delta_0),
+\]
+and for each round $t = 0, \dots, L-1$, define the updated offset
+\begin{equation}\label{eq:offset-update}
+a_{t+1}(\tau) = \bigl(1 + c_t(i)\bigr)\delta_t + a_t(\tau).
+\end{equation}
+By induction, $0 < a_t(\tau) < \delta_t \le \rho < \tfrac{1}{4}$ for every $t$ and every thread $\tau$. Moreover,~\eqref{eq:offset-update} satisfies two key properties:
+\begin{itemize}
+\item \emph{Color separation and intra-color isometry.} If $c_t(i) < c_t(j)$, then $a_{t+1}(A,i) < a_{t+1}(B,j)$; if $c_t(i) = c_t(j)$, then $a_{t+1}(A,i) - a_{t+1}(B,j) = a_t(A,i) - a_t(B,j)$.
+\item \emph{Disjoint ranges.} Every $a_t(\tau)$ lies in $(0, \delta_t)$, whereas every $a_{t+1}(\tau')$ exceeds $\delta_t$.
+\end{itemize}
+For a radix $M$ and color $c \in \{0, \dots, M-1\}$, define the \emph{lane position}
+\[
+\lambda_M(c) = (2c - M + 1)(1 + \rho).
+\]
+Distinct colors are separated by $|\lambda_M(c) - \lambda_M(c')| \ge 2 + 2\rho > 2 + 2a_t(\tau)$.
+
+\paragraph{Layer layout.}
+Each round $t$ uses $n_t$ \emph{jump steps} followed by two \emph{swap steps}, where
+\[
+n_0 = M_0, \qquad n_t = M_{t-1} + M_t - 1 \quad (t \ge 1).
+\]
+We track a moving origin $O = (O_x, O_y, O_z) \in \mathbb{R}^3$, initialized at $O = (0,0,0)$. Each layer contains one vertex per thread $\tau$, placed at $O + (p_x(\tau), p_y(\tau), p_z(\tau))$:
+\begin{itemize}
+\item \emph{Initial layer $\mathcal{L}_0$:} $(p_x, p_y, p_z) = (a_0(\tau), -a_0(\tau), 0)$.
+\item \emph{Round $t$ jump layers ($s = 1, \dots, n_t$):} Advance $O \leftarrow O + (1,1,0)$. Let $z_0(\tau)$ be the thread's local $z$-coordinate at the start of round $t$ ($0$ if $t=0$, and $\lambda_{M_{t-1}}(c_{t-1}(i)) + a_{t-1}(\tau)$ if $t \ge 1$), and set the target $z_{\mathrm{tgt}}(\tau) = \lambda_{M_t}(c_t(i)) + a_t(\tau)$. Place thread $\tau$ at local coordinates
+\[
+\Bigl(a_t(\tau),\; -a_t(\tau),\; z_0(\tau) + \tfrac{s}{n_t}\bigl(z_{\mathrm{tgt}}(\tau) - z_0(\tau)\bigr)\Bigr).
+\]
+\item \emph{Round $t$ swap step 1 ($\mathcal{M}_t$):} Advance $O \leftarrow O + (0,1,1)$ and place $\tau$ at $(a_{t+1}(\tau), -a_t(\tau), z_{\mathrm{tgt}}(\tau))$.
+\item \emph{Round $t$ swap step 2 ($\mathcal{D}_t$):} Advance $O \leftarrow O + (1,0,-1)$ and place $\tau$ at $(a_{t+1}(\tau),\allowbreak -a_{t+1}(\tau),\allowbreak z_{\mathrm{tgt}}(\tau))$.
+\end{itemize}
+Let $O^{(L)}$ be the origin of the final layer $\mathcal{L}_{\mathrm{last}} = \mathcal{D}_{L-1}$. The total number of layer-to-layer transitions is $\sum_{t=0}^{L-1}(n_t + 2)$, so the radius is
+\begin{equation}\label{eq:radius}
+R(M_0,\dots,M_{L-1}) = 2 + \sum_{t=0}^{L-1}(n_t + 2) =
+\begin{cases}
+M_0 + 4, & L = 1,\\
+2\sum_{t=0}^{L-2} M_t + M_{L-1} + L + 3, & L \ge 2.
+\end{cases}
+\end{equation}
+
+\paragraph{Selector vertices and ground set.}
+For each nonempty $A \subseteq \{0, \dots, d-1\}$, place a selector vertex $z_A$ before $\mathcal{L}_0$ at
+\[
+z_A = \Bigl(-1 + \max_{\tau \in A} a_0(\tau),\; -1 - \min_{\tau \in A} a_0(\tau),\; 0\Bigr),
+\]
+where the extrema range over threads $\tau = (A, i)$ with $i \in A$. Add one isolated vertex $z_\emptyset = (-1000, -1000, -1000)$ to realize the empty set. For each $i \in \{0, \dots, d-1\}$, place ground-set vertex $x_i$ after $\mathcal{L}_{\mathrm{last}}$ at
+\[
+x_i = O^{(L)} + \Bigl(1 + \min_{A \ni i} a_L(A,i),\; 1 - \max_{A \ni i} a_L(A,i),\; \lambda_{M_{L-1}}\bigl(c_{L-1}(i)\bigr)\Bigr).
+\]
+
+\begin{lemma}[Adjacent-layer matching and no skip edges]\label{lem:adj}
+In the $3$-dimensional graph $G(P)$ constructed above (edge iff $\|u - v\|_\infty \le 1$):
+\begin{enumerate}
+\item Between any two consecutive layers, two vertices are adjacent if and only if they belong to the same thread $\tau$.
+\item Between any two non-consecutive layers, there are no edges.
+\item A selector $z_A$ is adjacent to the threads $\tau = (A, i)$ ($i \in A$) in $\mathcal{L}_0$ and to no thread in any other layer; likewise each $x_i$ is adjacent to the threads $\tau = (A, i)$ ($A \ni i$) in $\mathcal{L}_{\mathrm{last}}$ and to no thread in any other layer. Edges within one layer do occur (e.g.\ $\mathcal{L}_0$ is a clique and the selectors form a clique), as do edges among the $x_i$ with the same last digit.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We follow the structure of~\cite[Lemmas~4.1--4.2]{cglz2026}.
+
+\emph{(1) Jump steps.} Between two consecutive jump layers (with origin step $(1,1,0)$), the $x$- and $y$-differences for threads $\tau, \tau'$ are $1 + a_t(\tau') - a_t(\tau)$ and $1 - a_t(\tau') + a_t(\tau)$. Both lie in $[-1, 1]$ iff $a_t(\tau') = a_t(\tau)$, i.e., iff $\tau = \tau'$ ($a_t$ is injective on threads by induction: equal colors preserve the difference $a_t(\tau)-a_t(\tau')$, distinct colors land in disjoint intervals). For $\tau = \tau'$, the $z$-change per step is $|z_{\mathrm{tgt}}(\tau) - z_0(\tau)|/n_t$. For $t=0$, $|z_{\mathrm{tgt}}(\tau)| \le (M_0 - 1)(1+\rho) + \rho \le M_0 = n_0$ because $\rho = \frac{1}{4M_{\max}+4}$. For $t \ge 1$, $|z_{\mathrm{tgt}}(\tau) - z_0(\tau)| \le (M_{t-1}-1)(1+\rho) + (M_t-1)(1+\rho) + 2\rho = (M_{t-1}+M_t-2)(1+\rho) + 2\rho \le M_{t-1}+M_t-1 = n_t$ since $(M_{t-1}+M_t)\rho \le 2M_{\max}\rho < \tfrac{1}{2} < 1$. Thus the $z$-difference is at most $1$ and the edge exists.
+
+\emph{(1) Swap step 1.} Origin step is $(0,1,1)$ from the end of the jump chain ($\mathcal{A}_t$) to $\mathcal{M}_t$. The $y$-difference is $1 - a_t(\tau') + a_t(\tau)$, which is in $[-1,1]$ iff $a_t(\tau') \ge a_t(\tau)$. The $z$-difference is $1 + (\lambda_{M_t}(c') - \lambda_{M_t}(c)) + (a_t(\tau') - a_t(\tau))$. Since $|a_t(\tau') - a_t(\tau)| < \rho$ and distinct lanes differ by at least $2+2\rho$, the $z$-difference lies in $[-1,1]$ only if $c' = c$, and then iff $a_t(\tau') \le a_t(\tau)$. Combining gives $a_t(\tau') = a_t(\tau)$, hence $\tau' = \tau$, and for $\tau' = \tau$ the $x$-difference is $a_{t+1}(\tau) - a_t(\tau) \in (0, \delta_{t+1}) \subset (0,1)$, so the edge exists.
+
+\emph{(1) Swap step 2.} Origin step is $(1,0,-1)$ from $\mathcal{M}_t$ to $\mathcal{D}_t$. The $x$-difference is $1 + a_{t+1}(\tau') - a_{t+1}(\tau)$, in $[-1,1]$ iff $a_{t+1}(\tau') \le a_{t+1}(\tau)$. The $z$-difference forces $c' = c$ and $a_t(\tau') \ge a_t(\tau)$, which by intra-color isometry implies $a_{t+1}(\tau') \ge a_{t+1}(\tau)$. Hence $\tau' = \tau$, and the $y$-difference is $-a_{t+1}(\tau) + a_t(\tau) \in (-1,0)$, so the edge exists.
+
+\emph{(2) No skip edges.} Consecutive origin steps are $(1,1,0)$ (jump), $(0,1,1)$ (swap 1), and $(1,0,-1)$ (swap 2), so the origin difference over any two consecutive steps is one of $(2,2,0)$, $(1,2,1)$, $(1,1,0)$, $(2,1,-1)$, and longer spans only increase $O_x$ and $O_y$ further. Hence any two non-consecutive layers differ in origin $O_x$ or $O_y$ by at least $2$, except possibly $\mathcal{A}_t$ and $\mathcal{D}_t$ (whose origin difference is $(1,1,0)$). For $\mathcal{A}_t$ vs.\ $\mathcal{D}_t$, the $x$-difference is $1 + a_{t+1}(\tau') - a_t(\tau) > 1$ because $a_{t+1}(\tau') > \delta_t > a_t(\tau)$ (disjoint ranges). For any two layers whose origin differs by at least $2$ in $x$ or $y$, since all local $x,y$-offsets satisfy $|p_x|, |p_y| < \rho < \tfrac{1}{4}$, the coordinate difference exceeds $2 - 2\rho > 1$.
+
+\emph{(3) Selectors and ground set.} A vertex $\tau$ in $\mathcal{L}_0$ satisfies $\|z_A - \tau\|_\infty \le 1$ iff $a_0(\tau) \le \max_{\sigma \in A} a_0(\sigma)$ (from $x$) and $a_0(\tau) \ge \min_{\sigma \in A} a_0(\sigma)$ (from $y$). Because threads are indexed in $\mathrm{tid}$ order grouped by subset $A$, the offsets $\{a_0(A,i) : i \in A\}$ form a contiguous interval separated from all other subsets $B \neq A$; hence $z_A$ is adjacent precisely to $\{(A,i) : i \in A\}$ in $\mathcal{L}_0$. Symmetrically, by~\eqref{eq:offset-update} the final offsets $a_L(A,i)$ are ordered lexicographically by the reversed color tuple $(c_{L-1}(i), \dots, c_0(i))$ and then by $a_0(A,i)$, so for each element $i \in \{0,\dots,d-1\}$ the offsets $\{a_L(A,i) : A \ni i\}$ form a contiguous interval separated from all $j \neq i$. Combined with the lane match $\lambda_{M_{L-1}}(c_{L-1}(i))$, each $x_i$ is adjacent precisely to $\{(A,i) : A \ni i\}$ in $\mathcal{L}_{\mathrm{last}}$. For any layer other than $\mathcal{L}_0$, the origin has $O_x \ge 1$ while every local $x$-offset lies in $(0,\rho)$, so its vertices have $x$-coordinate $> 1 > z_A$'s $x$-coordinate plus $1$; symmetrically, every layer other than $\mathcal{L}_{\mathrm{last}}$ has $O_x \le O^{(L)}_x - 1$, so its vertices lie more than $1$ to the left of $x_i$. Hence $z_A$ and $x_i$ have no thread neighbors outside $\mathcal{L}_0$ and $\mathcal{L}_{\mathrm{last}}$, respectively. Indeed $a_{t+1}(\tau) \in ((1+c_t(i))\delta_t, (1+c_t(i)+1)\delta_t)$, so by induction the values $a_L(A,i)$ for fixed $i$ lie in one interval determined by the digit tuple of $i$, disjoint from the interval of every $j \ne i$; the $z$-coordinate of $x_i$ differs from that of a last-layer thread by $a_{L-1}(\tau) < 1$ when the last digits agree and by more than $1$ otherwise.
+\end{proof}
+
+\begin{theorem}[Mixed-radix 3D lower bound]\label{thm:3d}
+For every $L \ge 1$ and radices $M_0, \dots, M_{L-1} \ge 2$, the graph $G(P)$ from Lemma~\ref{lem:adj} shatters $X$ of size $d = \prod_{t=0}^{L-1} M_t$ using balls of radius $R = R(M_0,\allowbreak\dots,\allowbreak M_{L-1})$ from~\eqref{eq:radius}. Consequently:
+\begin{enumerate}
+\item Taking $M_0 = \dots = M_{L-1} = 3$ yields $\mathrm{VC}_3(7L) \ge 3^L = 2^{(\log_2 3/7)r} \approx 2^{0.2264r}$ for all $L \ge 1$.
+\item Taking a single round $L=1$ with $M_0 = r - 4$ yields $\mathrm{VC}_3(r) \ge r - 4 \ge \lceil 3^{r/7}\rceil$ for every $7 \le r \le 13$.
+\item For every integer $r \ge 14$, taking $L-1$ rounds of radix $3$ and a final radix $M_{L-1} \in \{4, \dots, 10\}$ with $r = 7L - 3 + M_{L-1}$ yields
+\[
+\mathrm{VC}_3(r) \ge 3^{L-1} M_{L-1} \ge \frac{10}{9}\cdot 3^{r/7}.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Assign layer index $-1$ to the selectors, $0, \dots, R-2$ to the thread layers, and $R-1$ to $X$. By Lemma~\ref{lem:adj} every edge changes the layer index by at most $1$, and an edge that increases it by $1$ between thread layers stays on the same thread. Hence a path of length at most $R$ from $z_A$ (index $-1$) to $x_i$ (index $R-1$) must increase the index at every step, use no same-layer or backward edge, and follow a single thread $(A, i)$; this is possible iff $i \in A$, in which case $d_G(z_A, x_i) = R$. If $i \notin A$ then $d_G(z_A, x_i) = R+1$ (via $z_A \to z_{\{i\}}$), in particular $x_i \notin B_G(z_A, R)$. Thus $X \cap B_G(z_A, R) = \{x_i : i \in A\}$ for every nonempty $A \subseteq \{0,\dots,d-1\}$, and $X \cap B_G(z_\emptyset, R) = \emptyset$. So $X$ is shattered.
+
+For (1), setting $M_t = 3$ for all $t$ gives $R = 2\cdot 3(L-1) + 3 + L + 3 = 7L$ and $d = 3^L = 3^{R/7} = 2^{(\log_2 3/7)R}$. For (2), $r - 4 \ge 3^{r/7} \iff (r-4)^7 \ge 3^r$, which holds for $r = 7, \dots, 13$. For (3), the case $r = 14$ is the single round $M_0 = 10$, giving $d = 10 = (10/9)\cdot 3^{14/7}$. For $r \ge 15$, write $r = 7L - 3 + M$ with $L \ge 2$ and $M \in \{4, \dots, 10\}$; since $R(3,\dots,3,M) = 2\cdot 3(L-1) + M + L + 3 = 7L + M - 3 = r$, we have $d = 3^{L-1} M = 3^{r/7}\cdot \bigl(M \cdot 3^{-(M+4)/7}\bigr)$. Over $M \in \{4, \dots, 10\}$, the factor $f(M) = M\cdot 3^{-(M+4)/7}$ is minimized at $M = 10$ (comparing $f(M)^7 = M^7/3^{M+4}$ over $M \in \{4,\dots,10\}$; $f(10) = 10\cdot 3^{-2} = 10/9$ and the next smallest is $f(4) \approx 1.1397$), proving $d \ge (10/9)\cdot 3^{r/7}$.
+\end{proof}
+
+\begin{lemma}[Padding]\label{lem:pad}
+If a schedule $(M_0,\dots,M_{L-1})$ shatters $d$ points at radius $R$ in dimension $D \ge 3$, then the same $d$ points are shattered at every radius $r \ge R$. Consequently $\mathrm{VC}_D(r) \ge \max\bigl\{\prod_t M_t^{D-2} : R(M_0,\dots,M_{L-1}) \le r\bigr\}$.
+\end{lemma}
+\begin{proof}
+Write $z_A = (-1+\alpha_A, -1-\beta_A, 0,\dots,0)$ with $\alpha_A = \max_{\tau\in A} a_0(\tau)$, $\beta_A = \min_{\tau\in A} a_0(\tau)$, and add chain vertices $p_{A,s} = z_A + (-s,-s,0,\dots,0)$ for $1 \le s \le k = r - R$. Assign layer index $-1-s$ to $p_{A,s}$; every edge changes the index by at most $1$ (chain vertices at depth $s \ge 1$ have $x$-coordinate $\le -2+\alpha_A$, hence no thread neighbors). A path of length $R+k$ from $p_{A,k}$ to $x_i$ must increase the index at every step, so its chain part is $p_{A,k} \to p_{B_{k-1},k-1} \to \dots \to z_{B_0}$; but $p_{A,s}$ is adjacent to $p_{B,s-1}$ only if $\alpha_B \le \alpha_A$ and $\beta_B \ge \beta_A$, i.e.\ $[\beta_B,\alpha_B] \subseteq [\beta_A,\alpha_A]$, which for $B \ne A$ contradicts the disjointness of the $a_0$-intervals of distinct subsets. Hence $B_0 = A$, the thread part forces $i \in A$, and $d_G(p_{A,k}, x_i) = R+k$ if $i \in A$ and $R+k+1$ if $i \notin A$ (via the same-depth edge $p_{A,k} \to p_{\{i\},k}$).
+\end{proof}
+
+As an immediate consequence, prepending a radix-$3$ round adds $7$ to $R$ and multiplies $d$ by $3$, so the base schedules $(3,4),(3,5),(3,6),(3,7),(3,8),(3,9),(4,8)$ at radii $15,\dots,21$ with ratios $d/3^{r/7} \ge 4/3^{8/7} \approx 1.1397$ give $\mathrm{VC}_3(r) \ge (4/3^{8/7})\cdot 3^{r/7}$ for all $r \ge 15$, improving the constant $10/9 \approx 1.1111$ (which remains exact at $r=14$).
+
+
+\begin{remark}[Optimality of $M^* = 3$ within this gadget family]
+For a uniform radix $M \ge 2$, each additional round adds $2M+1$ to the radius while multiplying $d$ by $M$, giving asymptotic growth $M^{r/(2M+1)}$. Among all integers $M \ge 2$, the ratio $(\ln M)/(2M+1)$ is uniquely maximized at $M^* = 3$: $3^{2M+1} > M^7$ for $M = 2$ and $M = 4$ by direct computation, and for $M \ge 3$ the ratio is strictly decreasing because $(M+1)^{2M+1} < M^{2M+3}$, i.e.\ $(1+1/M)^{2M+1} < M^2$, which holds at $M=3$ ($4^7 < 3^9$) and for $M \ge 4$ since $(1+1/M)^{2M+1} < e^{2+1/M} \le e^{9/4} < 16 \le M^2$. This optimality applies strictly to the present sorting-round gadget family, not to all unit-cube graph constructions.
+\end{remark}
+
+\section{Higher Dimensions and Unit Radius}
+\begin{theorem}[Higher-dimensional extension, $D \ge 4$]\label{thm:highd}
+Let $D \ge 4$ and $k = D - 2$. By placing $k$ parallel auxiliary coordinates $z^{(1)}, \dots, z^{(k)}$ and encoding a $k$-tuple of base-$M_t$ digits $(c_t^{(1)}(i), \dots, c_t^{(k)}(i)) \in \{0,\dots,M_t-1\}^k$ per round (updating $a_{t+1}$ using the base-$M_t$ integer $\sum_{j=0}^{k-1} c_t^{(j+1)}(i) M_t^j$ and scaling $\delta_t = \delta_{t+1}/(M_t^k + 2)$), the same jump-and-swap schedule shatters $d = \prod_{t=0}^{L-1} M_t^{D-2}$ points at the exact same radius $R(M_0,\dots,M_{L-1})$. In particular, $\mathrm{VC}_D(7L) \ge 3^{(D-2)L}$ for all $L \ge 1$.
+\end{theorem}
+\begin{proof}
+The origin steps are $(1,1,0,\dots,0)$ for jump steps, $(0,1,1,\dots,1)$ for swap step~1, and $(1,0,-1,\dots,-1)$ for swap step~2. Selectors sit at $(-1+\max a_0, -1-\min a_0, 0, \dots, 0)$ and ground vertices at $O^{(L)} + (1+\min a_L, 1-\max a_L, \lambda_{M_{L-1}}(c_{L-1}^{(1)}(i)), \dots, \lambda_{M_{L-1}}(c_{L-1}^{(k)}(i)))$. Each auxiliary axis $j \in \{1,\dots,k\}$ carries the lane map $\lambda_{M_t}(c_t^{(j)}(i))$ with the same jump interpolation as in Lemma~\ref{lem:adj}; the update $a_{t+1} = (1+\sum_j c_t^{(j)}(i) M_t^{j-1})\delta_t + a_t$ with $\delta_t = \delta_{t+1}/(M_t^k+2)$ keeps $0 < a_t < \delta_t$ and separates distinct digit tuples into disjoint intervals. The proof of Lemma~\ref{lem:adj} and the layer-index argument then apply coordinate by coordinate. No $D \ge 4$ upper bound is proved in this paper.
+\end{proof}
+
+\begin{proposition}[Unit radius, $r = 1$]\label{prop:r1}
+For every dimension $D \ge 3$, $\mathrm{VC}_D(1) \ge D + 1$.
+\end{proposition}
+\begin{proof}
+Scale coordinates by $3$, so adjacency is $\|u-v\|_\infty \le 3$ and a radius-$1$ ball is $B_G(c,1) \cap X_D = X_D \cap (c + [-3,3]^D)$ for a center vertex $c$ added to the point set. Take
+\[
+X_3 = \{(2,0,2),\; (-2,0,2),\; (0,2,-2),\; (0,-2,-2)\};
+\]
+for $D \ge 4$ pad zeros and append $p_j$ ($3 \le j < D$) with coordinate $4$ in slot $j$, $2$ in all other slots $\ge 3$, and $0$ in slots $0,1,2$. Every nonempty subset of $X_3 = \{a,b,c,d\}$ (in the order listed) is realized by a center in $[-3,3]^3$ as follows: if the subset meets only $\{c,d\}$, use $(0,y,-2)$ with $y = 2,-2,0$ according as it contains $c$ only, $d$ only, or both; if it meets only $\{a,b\}$, use $(x,0,2)$ symmetrically; if it meets both pairs, use $(x,y,0)$ with $x = 2,-2,0$ according as it contains $a$ only, $b$ only, or both, and $y$ likewise for $c,d$. (Each coordinate difference is then $0$ or $2$ for selected points and $4$ in some coordinate for unselected ones.) For a general subset with $X_3$-part $A_0$ and selected $p_j$'s $S$: if $S \ne \emptyset$ and $A_0 \ne \emptyset$, use the $X_3$-center in slots $0,1,2$ and coordinate $2$ in slots $j \in S$, $0$ in slots $j \notin S$; if $A_0 = \emptyset \ne S$, use $(1/2,0,0)$ in slots $0,1,2$, coordinate $4$ in one slot of $S$, $2$ in the other slots of $S$, $0$ elsewhere; if $S = \emptyset \ne A_0$, use the $X_3$-center, coordinate $-2$ in slot $3$ and $0$ in slots $\ge 4$. The empty set uses a far-away center. Adding all these centers as vertices gives $\mathrm{VC}_D(1) \ge D+1$. Exact verification for $D = 3, 4, 5$ is included in \texttt{check\_independent\_cube\_vc.py}.
+\end{proof}
+
+\section{Example Schedules and Exact Verification}
+Table~\ref{tab:schedules} lists example mixed-radix schedules for representative radii $r \in \{7,14,21,28,34,50,56\}$ alongside the $(10/9)\cdot 3^{r/7}$ bound (or $\lceil 3^{r/7}\rceil$ for $r \le 13$) and~\cite[Theorem~4.3]{cglz2026}. Note that these are example schedules meeting our bound, not claimed global optima for every $r$.
+
+\begin{table}[ht]
+\centering
+\caption{Example mixed-radix schedules in dimension $D=3$ achieving the stated lower bound. The last column is the value of the formula $2^{(r-2)/8}$ from~\cite[Theorem~4.3]{cglz2026}, which is proved there only for $r = 8L+2$; at other radii it is shown for scale, not as a proved bound. The $r=14$ row $[10]$ is a single-round $L=1$ instance rather than the multi-round final-radix form of Theorem~\ref{thm:3d}(3).}
+\label{tab:schedules}
+\small
+\begin{tabular}{@{}rlrrc@{}}
+\toprule
+Radius $r$ & Example schedule $(M_0,\dots,M_{L-1})$ & $d = \prod M_t$ & Bound & $2^{(r-2)/8}$~\cite{cglz2026} \\
+\midrule
+$7$  & $[3]$ & $3$ & $3.00$ & --- \\
+$14$ & $[10]$ & $10$ & $10.00$ & $2.83$ \\
+$21$ & $[3, 10]$ & $30$ & $30.00$ & $5.19$ \\
+$28$ & $[3, 4, 8]$ (ties $[4, 4, 6]$) & $96$ & $90.00$ & $9.51$ \\
+$34$ & $[3, 3, 4, 7]$ & $252$ & $230.78$ & $16.00$ \\
+$50$ & $[3, 3, 3, 4, 4, 7]$ & $3{,}024$ & $2{,}842.93$ & $64.00$ \\
+$56$ & $[3, 3, 3, 3, 3, 4, 8]$ & $7{,}776$ & $7{,}290.00$ & $107.63$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verification scope.}
+The accompanying archive includes three artifacts with distinct scopes:
+\begin{itemize}
+\item \texttt{check\_independent\_cube\_vc.py} (primary geometric checker, exact \texttt{fractions.Fraction} coordinates, graph built from all-pairs $\ell_\infty \le 1$ geometry alone, BFS balls): executed under \texttt{python3 -I -B} and \texttt{python3 -I -B -O} with byte-identical output (\texttt{SUMMARY fails=0}). Table~\ref{tab:checker} summarizes all $12$ full-shattering instances, plus \texttt{F1} (radius formula for radices $2\dots 6, L \le 5$), \texttt{F2} (Theorem~\ref{thm:3d}(2)--(3) for $7 \le r < 400$), \texttt{F3} ($M^*=3$ for $2 \le M \le 300$), and \texttt{T4-D3..D5} (Proposition~\ref{prop:r1}). Note that geometric full-shattering in $D \ge 4$ is checked through $D=4, L=1$ (\texttt{G9}, \texttt{G10}); higher-dimensional cases $D \ge 5$ and $L \ge 2$ rest on the proof of Theorem~\ref{thm:highd}.
+\item \texttt{verify\_unit\_cube\_vc.py} / \texttt{.c} (bundled reference verifiers): fully shatter only for $d \le 5$ and sample subsets beyond that, with hard-coded flips in \texttt{--negative} mode; we rely on \texttt{check\_independent\_cube\_vc.py} for full shattering.
+\item \texttt{unit\_cube\_vc.lean} (Lean 4.35.0 companion): proves arithmetic lemmas only (interval inequalities, the uniform-radix radius identity, exponent comparisons, and $r=1$ witness inequalities); it does not formalize graphs or graph distances, and was not re-compiled in this build environment (no Lean 4 CLI installed).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Full-shattering instances verified in exact rationals by \texttt{check\_independent\_cube\_vc.py}.}
+\label{tab:checker}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Tag & Radices & $D$ & Vertices $V$ & Radius $R$ & Traces \\
+\midrule
+G1  & $(2,)$ & $3$ & $26$ & $6$ & $4/4$ \\
+G2  & $(3,)$ & $3$ & $83$ & $7$ & $8/8$ \\
+G3  & $(4,)$ & $3$ & $244$ & $8$ & $16/16$ \\
+G4  & $(5,)$ & $3$ & $677$ & $9$ & $32/32$ \\
+G5  & $(2,2)$ & $3$ & $340$ & $11$ & $16/16$ \\
+G6  & $(2,3)$ & $3$ & $2{,}182$ & $12$ & $64/64$ \\
+G7  & $(3,2)$ & $3$ & $2{,}374$ & $13$ & $64/64$ \\
+G8  & $(3,3)$ & $3$ & $30{,}473$ & $14$ & $512/512$ \\
+G8b & $(2,2,2)$ & $3$ & $15{,}624$ & $16$ & $256/256$ \\
+G8c & $(4,2)$ & $3$ & $14{,}600$ & $15$ & $256/256$ \\
+G9  & $(2,)$ & $4$ & $180$ & $6$ & $16/16$ \\
+G10 & $(3,)$ & $4$ & $14{,}345$ & $7$ & $512/512$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open Questions}
+\begin{enumerate}
+\item \textbf{Settled:} Replacing the binary sorting block of~\cite{cglz2026} with mixed-radix sorting rounds raises the explicit $3$-dimensional lower bound to $\mathrm{VC}_3(7L) \ge 3^L = 2^{(\log_2 3/7)r} \approx 2^{0.2264r}$ (and $\ge (10/9)\cdot 3^{r/7}$ at $r=14$, $\ge (4/3^{8/7})\cdot 3^{r/7} \approx 1.1397\cdot 3^{r/7}$ for all $r \ge 15$ by Lemma~\ref{lem:pad}), extends to $\mathrm{VC}_D(7L) \ge 3^{(D-2)L}$ for $D \ge 4$, and gives $\mathrm{VC}_D(1) \ge D+1$ for $D \ge 3$.
+\item \textbf{Open:} What is the true asymptotic constant $c_3 = \lim_{r\to\infty} \frac{1}{r}\log_2 \mathrm{VC}_3(r)$ (and its upper-bound counterpart), and does a $2^{O(r)}$ upper bound hold for $D \ge 4$?
+\item \textbf{Decisive step:} Within layered sorting rounds, the cost of $n_t$ jump steps scales linearly with $M_t$ because the lane map $\lambda_M$ spreads colors over a 1D interval of length $2M$. A packing that places $M_t$ colors on a $2$-dimensional slice of diameter $O(\sqrt{M_t})$ would reduce $n_t$ from $\Theta(M_t)$ to $\Theta(\sqrt{M_t})$ per round. The obstacle is specific: in $D=3$ both slice coordinates $x$ and $y$ are already spent on thread-locking (offsets $a_t$ and $-a_t$), so a $2$D packing must replace one locking coordinate, not merely add a second lane axis as in Theorem~\ref{thm:highd}.
+\item \textbf{Start here:} Test whether a single-round 3D gadget can place $M=4$ colors in a $2 \times 2$ grid in the $(y,z)$-plane---with $y$ carrying both the lane and the $-a_t$ locking offset---using fewer than $4$ jump layers, using \texttt{build} and \texttt{adjacency} in \texttt{check\_independent\_cube\_vc.py} directly.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks Timothy M.\ Chan, Jie Gao, Hung Le, and Da Wei Zheng for their clear layered construction in \texttt{arXiv:2612.24967v1}, as well as the authors of the related works cited below.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{cglz2026}
+T.~M.~Chan, J.~Gao, H.~Le, and D.~W.~Zheng,
+On VC Dimension and Diameter Computation of Unit Cube Graphs,
+\texttt{arXiv:2612.24967v1} [cs.CG], December 15, 2026.
+
+\bibitem{zhang2026}
+G.~Zhang,
+Fixed-Radius Neighbourhoods in Three-Dimensional Unit-Cube Graphs,
+\texttt{arXiv:2611.06747} [cs.CG], November 4, 2026.
+
+\bibitem{despres2017}
+C.~J.~J.~Despres,
+The Vapnik-Chervonenkis dimension of cubes in $\mathbb{R}^d$,
+\texttt{arXiv:1412.6612v3} [math.CO], November 26, 2017.
+\end{thebibliography}
+
+\end{document}

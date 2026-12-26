@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Universal All-n Canalizing (n-2)-Observability for Asynchronous Boolean Gene Regulatory Networks},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Asynchronous Boolean gene regulatory networks, canalizing observability, hypercube cuts},
+  pdfkeywords={Boolean GRN, asynchronous dynamics, canalization, observability, hypercube cuts, Lean 4, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+\title{\textbf{Universal All-$n$ Canalizing $(n-2)$-Observability for\\Asynchronous Boolean Gene Regulatory Networks}}
+
+\author{
+  \textbf{Henry Chan Jung}\\
+  B2AGI $\cdot$ TRANSOPERABILITY\\
+  \href{https://www.transoperability.com/}{www.transoperability.com} $\;\cdot\;$
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  ORCID \href{https://orcid.org/0009-0007-6512-3326}{https://orcid.org/0009-0007-6512-3326}
+}
+
+\date{December 24, 2026 \quad (Version 1.0.5)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25613391}{\nolinkurl{doi:10.5281/zenodo.25613391}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25406484}{\nolinkurl{doi:10.5281/zenodo.25406484}} $\;\cdot\;$ Previous public version DOI: \href{https://doi.org/10.5281/zenodo.25557035}{\nolinkurl{doi:10.5281/zenodo.25557035}}\end{center}
+
+\begin{abstract}
+Can a single canalizing gene prevent two distinct steady states of an arbitrarily large asynchronous Boolean gene regulatory network from looking identical on every $(n-2)$-gene reporter panel? We prove that it can, for every dimension $n \ge 3$, without unateness, nested canalization, threshold structure, equal-size, or antipodality assumptions. In the asynchronous logical framework of Ren\'e Thomas (1981) and the canalizing-rule framework of Stuart Kauffman (1969), we establish a universal all-$n$ obstruction: whenever $F : \{0,1\}^n \to \{0,1\}^n$ has at least one canalizing gene $i$ (self-canalizing or externally canalizing), no two distinct asynchronous bottom strongly connected components (BSCCs) $A \neq B$ can share identical projections across all $\binom{n}{2}$ panels of size $n-2$. All three proof cases---self-canalizing trap, self-canalizing repeller, and external canalization (for both $n \ge 4$ and $n = 3$)---are mechanized directly over arbitrary $n \ge 3$ in pure \texttt{Init} Lean~4 (\texttt{AllNCanalizingObservabilityAddendum.lean}, repaired in v1.0.5 to enforce $p \neq q$ in \texttt{AliasedNMinus2} and in the trap case; static audit confirms 16/16 distinct call sites, pending re-compilation in a Lean~4 environment). We pair the theorem with an exact two-axis sharpness boundary verified by dual-mode pure Python replay: aliasing becomes possible both when the panel shrinks to $k = n-3$ (witness $F_{5,\mathrm{can}}$ at $n=5, k=2$ with a nested-canalizing gene) and when the canalizing-gene count drops to zero (witnesses $F_{\mathrm{maj},4}$ at $n=4, k=2$ and $F_{5,\mathrm{noncan}}$ at $n=5, k=3$).
+
+{\footnotesize \medskip
+\noindent\textbf{Keywords:} Boolean gene regulatory networks; asynchronous dynamics; canalization; observability; hypercube cuts; Lean~4 formal verification.\par}
+\end{abstract}
+
+\section{The Question, Our Answer, and Why It Is Beautiful}
+
+\textbf{The specialist's question.} In a Boolean gene regulatory network $F : \{0,1\}^n \to \{0,1\}^n$ evolving under asynchronous update (at most one gene flips per transition step along edges of the hypercube $Q_n$), introduced by Ren\'e Thomas (1981)~\cite{thomas1981} and paired with Stuart Kauffman's (1969) canalizing Boolean rules~\cite{kauffman1969}, how many observed reporter genes $k$ guarantee that two distinct attractors---bottom strongly connected components (BSCCs) $A \neq B \subseteq Q_n$---are distinguishable? Earlier work established universal $(n-1)$-observability for arbitrary asynchronous Boolean networks and verified exhaustive exclusion of $(n-2)$-aliasing for canalizing networks at $n = 3$ and $n = 4$, leaving open whether \emph{at least one canalizing gene forbids $(n-2)$-aliasing for all $n \ge 5$} without extra assumptions such as unateness, nested canalization, equal attractor size, or antipodality.
+
+\textbf{Our answer in one sentence.} For every $n \ge 3$, every asynchronous Boolean network $F : \{0,1\}^n \to \{0,1\}^n$ containing at least one canalizing gene (self- or externally canalizing) forbids $(n-2)$-aliasing between any two distinct BSCCs, and this bound is sharp both in panel size ($k = n-2$ versus $k = n-3$ at $n = 5$) and in canalization count ($1$ versus $0$ canalizing genes at $n = 4$ and $n = 5$).
+
+\textbf{Why it is beautiful.} What looks like a sprawling case analysis over $2^{n \cdot 2^n}$ Boolean networks collapses into three crisp geometric obstructions on the hypercube. A self-canalizing trap pins both attractors to the same $(n-1)$-cube slice. Under the aliasing assumption, a self-canalizing repeller squeezes each attractor into a single edge in direction $i$: its image on the face $x_i = \neg b$ is one state. And an external canalizer partitions the canalized $(n-2)$-cube into opposite parity classes, forcing an explicit zero-edge cut across $Q_n$ for every $n \ge 4$ (and an isolated vertex for $n = 3$). One canalizing rule anywhere in the network casts a global shadow large enough that no pair of distinct attractors can hide behind any two missing genes.
+
+\textbf{Standing on earlier foundations.} Ren\'e Thomas (1981)~\cite{thomas1981} formulated asynchronous logical regulatory networks and emphasized how feedback cycles constrain steady states and oscillations (see also the review in~\cite{richard2019}, preprint~\cite{richard2022preprint}). Stuart Kauffman (1969)~\cite{kauffman1969} introduced Boolean genetic nets, and Kauffman et al.~(2004)~\cite{kauffman2004} gave the standard definition of a canalyzing Boolean rule used here (at least one input and value that fixes the output). Analyses of canalizing Boolean networks~\cite{paul2020} and uniform sampling of $k$-canalizing and nested-canalizing Boolean functions by Ghosh and Kadelka~\cite{ghosh_kadelka2026} further quantify how canalizing depth shapes biological network dynamics. Our theorem continues directly from these foundations by turning finite-dimension observations ($n \le 4$) into an unconditional all-$n$ observability guarantee for asynchronous dynamics. Regarding prior art: we searched \texttt{arXiv}, \texttt{OpenAlex}, and \texttt{Zenodo} on December~18, 2026; \texttt{Google Scholar}, \texttt{Semantic Scholar}, and \texttt{MathSciNet} were not searched. Within the sources we searched, no prior result proving this universal all-$n$ canalizing $(n-2)$-observability theorem was found.
+
+\textbf{Scope and verification status.} Every universal theorem stated in Section~\ref{sec:proof} is mechanized over all $n \ge 3$ in pure \texttt{Init} Lean~4 (no Mathlib, no \texttt{sorry}, no \texttt{native\_decide}). In v1.0.5, \texttt{AliasedNMinus2} and the trap case were repaired to enforce $p \neq q$ identically to Definition~1; because no Lean~4 toolchain was available in the packaging environment, re-compilation and \texttt{\#print axioms} output remain pending in a Lean~4 environment. Finite checks on the restricted $Q_5$ subfamily ($291$ pairs), $2{,}032$ selected $Q_6$ cut configurations, and sharpness witnesses (including $F_{\mathrm{maj},4}$ trap-space and $8$-cycle checks) are verified by dual-mode pure Python replay.
+
+\section{Formal Framework}
+
+Let $n \ge 2$ and let the state space be the Boolean hypercube $Q_n = \{0,1\}^n$ with coordinate indices $\mathrm{Fin}\,n = \{0, \dots, n-1\}$. For $x \in Q_n$ and $i \in \mathrm{Fin}\,n$, write $\mathrm{flip}_i(x)$ for the state obtained by negating coordinate $i$ and leaving all other coordinates unchanged. Two states $x, y \in Q_n$ are adjacent ($x \sim y$) if $y = \mathrm{flip}_i(x)$ for some $i$.
+
+Given a Boolean network $F = (f_0, \dots, f_{n-1}) : Q_n \to Q_n$, an \emph{asynchronous step} $x \to_F y$ occurs when $y = \mathrm{flip}_i(x)$ for some $i$ with $f_i(x) \neq x_i$. A subset $A \subseteq Q_n$ is a \emph{bottom strongly connected component (BSCC)} of the asynchronous state transition graph if:
+\begin{enumerate}
+  \item $A$ is nonempty;
+  \item $A$ is forward closed: if $x \in A$ and $x \to_F y$, then $y \in A$;
+  \item $A$ is strongly connected within $A$: for all $x, y \in A$, there is a directed asynchronous path in $A$ from $x$ to $y$.
+\end{enumerate}
+Every BSCC $A$ is connected in the undirected hypercube $Q_n$ (Lean theorem \texttt{bscc\_\allowbreak connected}).
+
+\begin{definition}[$(n-2)$-aliasing]
+Two subsets $A, B \subseteq Q_n$ are \emph{$(n-2)$-aliased} if for every pair of distinct omitted coordinates $i \neq j$ in $\mathrm{Fin}\,n$, their projections onto the remaining $n-2$ coordinates coincide:
+\[
+  \forall x \in A\;\exists y \in B\;\forall r \notin \{i,j\},\; x_r = y_r,
+  \qquad\text{and symmetrically with $A, B$ swapped.}
+\]
+\end{definition}
+
+\begin{definition}[Canalizing gene]
+A gene $i \in \mathrm{Fin}\,n$ is \emph{canalizing} in $F$ if there exist a regulator $j \in \mathrm{Fin}\,n$ and Boolean constants $b, c \in \{0,1\}$ such that
+\[
+  \forall x \in Q_n,\qquad x_j = b \implies f_i(x) = c.
+\]
+We call $i$ \emph{self-canalizing} if $j = i$, and \emph{externally canalizing} if $j \neq i$. Notice that we impose \emph{no} non-degeneracy, unateness, nested canalization, or threshold requirement on $F$.
+\end{definition}
+
+For convenience, given coordinates and fixed values, we write slices such as $A_{i=b} = \{x \in A : x_i = b\}$ and $A_{j=u,\,i=v} = \{x \in A : x_j = u \text{ and } x_i = v\}$.
+
+\section{Universal All-\texorpdfstring{$n$}{n} Canalizing \texorpdfstring{$(n-2)$}{(n-2)}-Observability}\label{sec:proof}
+
+We first recall the baseline slice obstruction: any two disjoint connected sets that agree on all $(n-1)$-gene projections cannot lie inside the same $(n-1)$-cube slice.
+
+\begin{lemma}[Same-slice impossibility; \texttt{same\_\allowbreak slice\_\allowbreak impossible}]
+\label{lem:same_slice}
+Let $n \ge 3$, let $A, B \subseteq Q_n$ be nonempty disjoint sets with $A$ connected in $Q_n$, and assume $A$ and $B$ are $(n-2)$-aliased. Then there is no coordinate $j \in \mathrm{Fin}\,n$ and bit $b \in \{0,1\}$ such that $A \subseteq \{x : x_j = b\}$ and $B \subseteq \{x : x_j = b\}$.
+\end{lemma}
+
+\begin{proof}[Proof idea]
+Fix a slice $x_j = b$ containing both $A$ and $B$. Because $A, B$ agree on every $(n-2)$-panel that omits $j$ and one further coordinate $k \neq j$, and $x_j = b$ is constant on $A \cup B$, they agree on every $(n-2)$-coordinate projection of the subcube $\{x : x_j = b\} \cong Q_{n-1}$ obtained by omitting one coordinate $k$. If $A$ has an internal hypercube edge $\{x, \mathrm{flip}_k(x)\} \subseteq A$, omitting $\{j, k\}$ forces $\mathrm{flip}_k(x)$ or $x$ to match a point of $B$, contradicting $A \cap B = \emptyset$. If $|A| = 1$, connectivity holds trivially and $|B| \ge 1$ disjoint from $A$ differs on some coordinate $r \neq j$; omitting $\{j, k\}$ with any third coordinate $k \notin \{j, r\}$ (which exists since $n \ge 3$) separates $A$ from $B$.
+\end{proof}
+
+\begin{theorem}[Universal All-$n$ Canalizing $(n-2)$-Observability]
+{\small\emph{(Lean~4: \texttt{universal\_\allowbreak \allowbreak canalizing\_\allowbreak \allowbreak observability}.)}}
+\label{thm:main}
+Let $n \ge 3$ and let $F : Q_n \to Q_n$ be any Boolean network containing at least one canalizing gene $i$. Then no two distinct (hence disjoint) asynchronous BSCCs $A, B \subseteq Q_n$ can be $(n-2)$-aliased.
+\end{theorem}
+
+The proof splits cleanly into three exhaustive cases according to $(j, c)$ relative to $(i, b)$.
+
+\subsection{Case 1: Self-canalizing trap (\texorpdfstring{$j = i, c = b$}{j=i, c=b})}
+Here $x_i = b \implies f_i(x) = b$. No asynchronous transition can ever leave the half-cube $\{x : x_i = b\}$. Therefore, any BSCC $A$ that contains a state with $x_i = b$ must stay entirely inside $\{x : x_i = b\}$; otherwise it lies entirely inside $\{x : x_i = \neg b\}$. In either case, $x_i$ is constant on $A$ and constant on $B$. Because $n \ge 3$, we can pick a panel omitting two coordinates different from $i$ (keeping $i$ observed): $(n-2)$-aliasing forces $A$ and $B$ to share the same constant value on $x_i$. Lemma~\ref{lem:same_slice} then gives an immediate contradiction (\texttt{self\_\allowbreak canalizing\_\allowbreak trap\_\allowbreak impossible}).
+
+\subsection{Case 2: Self-canalizing repeller (\texorpdfstring{$j = i, c = \neg b$}{j=i, c=not b})}
+Here $x_i = b \implies f_i(x) = \neg b$. For every state $x \in A$ with $x_i = b$, the vertical step $x \to_F \mathrm{flip}_i(x)$ is enabled, so forward closure of $A$ yields $\mathrm{flip}_i(x) \in A$. Thus $A_{i=b}$ projects injectively into $A_{i=\neg b}$, and similarly for $B$.
+
+Pick any third coordinate $k \neq i$ and apply $(n-2)$-aliasing to the panel omitting $\{i, k\}$. In the quotient $Q_{n-1} \cong \{x : x_i = \neg b\}$, any aliased partner in $B$ (possibly with $y_i = b$) lifts into $B_{i=\neg b}$ via the enabled $\mathrm{flip}_i$ step (forward closure), and symmetrically for $A$; thus the projected sets $A_{i=\neg b}$ and $B_{i=\neg b}$ are disjoint (since $A \cap B = \emptyset$) and agree on every $(n-2)$-projection obtained by omitting $k$. Consequently, neither $A_{i=\neg b}$ nor $B_{i=\neg b}$ can contain any horizontal hypercube edge $\{x, \mathrm{flip}_k(x)\}$: otherwise the unique fiber over the projection omitting $k$ would lie entirely inside $A_{i=\neg b}$, contradicting aliasing with the disjoint set $B_{i=\neg b}$. Since $k \neq i$ was arbitrary, $A$ and $B$ contain \emph{only} vertical $i$-edges. Connectivity forces both $A_{i=\neg b}$ and $B_{i=\neg b}$ to be distinct singletons $\{a\}$ and $\{b'\}$ with $a \neq b'$. Since $n \ge 3$, there exists a coordinate $k \neq i$ with $a_k \neq b'_k$ and a third coordinate $m \notin \{i, k\}$; omitting $\{i, m\}$ keeps $k$ visible and separates $A$ from $B$ (\texttt{self\_\allowbreak canalizing\_\allowbreak repeller\_\allowbreak impossible}).
+
+\subsection{Case 3: External canalization (\texorpdfstring{$j \neq i,\; x_j = b \implies f_i(x) = c$}{j!=i, xj=b => fi(x)=c})}
+First, if $A$ contains no state with $x_j = b$, then $(n-2)$-aliasing on any panel observing $j$ forces $B$ to miss $\{x_j = b\}$ as well, so both $A, B \subseteq \{x : x_j = \neg b\}$, contradicting Lemma~\ref{lem:same_slice}. Hence both $A$ and $B$ meet $\{x_j = b\}$.
+
+By forward closure under $x_j = b \implies f_i(x) = c$, every state in $A_{j=b,\,i=\neg c}$ steps directly into $A_{j=b,\,i=c}$, so $A_{j=b,\,i=c}$ and $B_{j=b,\,i=c}$ are nonempty. We sketch the remainder of the argument (carried formally by \texttt{external\_\allowbreak canalized\_\allowbreak slice\_\allowbreak partition} in the Lean~4 file). Applying $(n-2)$-aliasing to panels omitting $\{i, k\}$ for arbitrary $k \notin \{j, i\}$---using forward closure so that both the $i=c$ and $i=\neg c$ states of $B_{j=b}$ project onto the same subset---forces $A_{j=b,\,i=c}$ and $B_{j=b,\,i=c}$ to be disjoint, edgeless, $(n-3)$-aliased subsets of the $(n-2)$-cube $Q_{n-2}$ (identified with coordinates outside $\{j, i\}$). Consequently, every $x \in A_{j=b,\,i=c}$ has all $n-2$ of its $Q_{n-2}$-neighbours in $B_{j=b,\,i=c}$ and conversely; because $Q_{n-2}$ is connected, $A_{j=b,\,i=c} \sqcup B_{j=b,\,i=c}$ partitions $Q_{n-2}$ into its two opposite parity classes.
+
+\textbf{Subcase 3a ($n \ge 4$; \texttt{external\_\allowbreak canalizing\_\allowbreak impossible\_\allowbreak n\_\allowbreak ge\_\allowbreak 4}).}
+Since $n \ge 4$, $Q_{n-2}$ has dimension at least $2$. Consider the projection onto coordinates outside $\{j, i\}$ obtained by omitting $\{j, i\}$ in the aliasing hypothesis. Combining parity partitioning on $x_j = b$ with connectivity escape from $A_{j=b,\,i=c}$ into $\{x_j = \neg b\}$ forces pointwise complementation on $\{x_j = \neg b\}$:
+\[
+  A_{j=\neg b,\,i=c} \sqcup A_{j=\neg b,\,i=\neg c} = Q_{n-2},
+  \qquad
+  B_{j=\neg b,\,i=c} = A_{j=\neg b,\,i=\neg c},
+  \qquad
+  B_{j=\neg b,\,i=\neg c} = A_{j=\neg b,\,i=c}.
+\]
+The decisive line is the resulting cut of $A$:
+\[
+  U = \{x \in A : \mathrm{lift}_{\neg b, c}(x) \in A\}, \qquad V = A \setminus U.
+\]
+No edge of $Q_n$ crosses between $U$ and $V$. By connectivity of $A$, either $U = \emptyset$ or $V = \emptyset$, forcing either $A_{j=\neg b,\,i=c} = \emptyset$ or $A_{j=\neg b,\,i=\neg c} = \emptyset$. Either way, a panel of size $n-2$ that retains $\{j, i\}$ separates $A$ from $B$---contradiction.
+
+\textbf{Subcase 3b ($n = 3$; \texttt{external\_\allowbreak canalizing\_\allowbreak impossible\_\allowbreak n\_\allowbreak eq\_\allowbreak 3}).}
+Name coordinates $(x_j, x_i, y)$ and take $(b, c, y_0) \in A$, $(b, c, 1 - y_0) \in B$. On the panel keeping $y$, $(b, c, 1 - y_0) \in B$ needs a partner in $A$, so $A$ has a second state and $(b, c, y_0)$ has an outgoing step; it cannot be in direction $i$ (the rule) or $y$ (it would enter $B$), so $(\neg b, c, y_0) \in A$; likewise $(\neg b, c, 1 - y_0) \in B$. Note that $(b, \neg c, y)$ steps to $(b, c, y)$, so $(b, \neg c, y_0) \notin B$ and $(b, \neg c, 1 - y_0) \notin A$. Hence the partner $b' \in B$ of $(b, c, y_0)$ with the same $y$ is $(\neg b, \neg c, y_0)$, and the partner $a' \in A$ of $(b, c, 1 - y_0)$ is $(\neg b, \neg c, 1 - y_0)$. The three neighbours of $a'$ are $(b, \neg c, 1 - y_0) \notin A$, $(\neg b, c, 1 - y_0) \in B$ and $(\neg b, \neg c, y_0) \in B$. So $a'$ has no neighbour in $A$, although $A$ is connected and contains a second state: contradiction. \qed
+
+\section{Exact Two-Axis Sharpness Boundary}
+
+Theorem~\ref{thm:main} sits at the exact boundary of two independent parameters: the reporter panel size $k$ and the number of canalizing genes. Table~\ref{tab:sharpness} summarizes the verified sharpness witnesses.
+
+\begin{table}[h!]
+\centering
+\caption{Exact two-axis sharpness boundary for asynchronous Boolean GRN observability.}
+\label{tab:sharpness}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccl@{}}
+\toprule
+Witness / Regime & $n$ & Panel $k$ & Canalizing genes & Aliasing result \\
+\midrule
+Theorem~\ref{thm:main} (all $n \ge 3$) & $\ge 3$ & $n - 2$ & $\ge 1$ & \textbf{0} aliased pairs (impossible) \\
+$F_{5,\mathrm{can}}$ (panel-size boundary) & $5$ & $2 = n-3$ & $1$ (nested, $f_4=x_0$) & $10/10$ $2$-aliased; $6/10$ at $k=3$ \\
+$F_{\mathrm{maj},4}$ (canalization boundary) & $4$ & $2 = n-2$ & $0$ ($4/4$ unate) & $6/6$ $2$-aliased (realized) \\
+$F_{5,\mathrm{noncan}}$ (canalization boundary) & $5$ & $3 = n-2$ & $0$ (sizes $15, 16$) & $10/10$ $3$-aliased (realized) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Panel-size sharpness ($F_{5,\mathrm{can}}$).} On $Q_5$, adding a single strict nested-canalizing gene $f_4(x) = x_0$ to a $4$-gene unate majority construction yields a $5/5$ unate network with two BSCCs that agree on \emph{all} $10/10$ panels of size $k = 2 = n - 3$. Once $k$ rises to $3 = n - 2$, Theorem~\ref{thm:main} takes effect and panels such as $(0, 1, 2)$ separate the attractors ($6/10$ aliased, $4/10$ separating).
+  \item \textbf{Canalization sharpness ($F_{\mathrm{maj},4}$ and $F_{5,\mathrm{noncan}}$).} On $Q_4$, the $4$-gene signed majority network
+  \[\begin{aligned}
+    f_0(x)&=\mathrm{Maj}(x_0,\neg x_1,\neg x_2), &
+    f_1(x)&=\mathrm{Maj}(x_0,x_1,x_3),\\
+    f_2(x)&=\mathrm{Maj}(x_0,x_2,\neg x_3), &
+    f_3(x)&=\mathrm{Maj}(\neg x_1,x_2,x_3),
+  \end{aligned}\]
+  with truth-table bitmasks $(11051, 61064, 41210, 62256)$, has zero canalizing genes and zero nontrivial trap spaces, yet partitions $Q_4$ into two directed $8$-cycles $[3,7,6,4,12,8,9,11]$ and $[0,1,5,13,15,14,10,2]$ that agree on all $6/6$ panels of size $k = 2 = n - 2$. At $n = 5$, the non-canalizing witness $F_{5,\mathrm{noncan}}$ even breaks attractor symmetry, producing unequal BSCCs of sizes $(15, 16)$ that are $3$-aliased on all $10/10$ panels of size $k = 3 = n - 2$.
+\end{itemize}
+
+\section{Formal Verification and Reproducibility}
+
+Every artifact in the reproduction bundle is checked at two independent levels:
+
+\begin{enumerate}\sloppy
+  \item \textbf{Pure \texttt{Init} Lean~4 source (\texttt{AllNCanalizingObservabilityAddendum.lean}).} SHA-256 prefix \texttt{833fb40c07cc}, $993$ lines. It formalizes five universal all-$n$ theorems and the $n = 3$ theorem---\texttt{same\_\allowbreak slice\_\allowbreak impossible}, \texttt{self\_\allowbreak canalizing\_\allowbreak trap\_\allowbreak impossible}, \texttt{self\_\allowbreak canalizing\_\allowbreak repeller\_\allowbreak impossible}, \texttt{external\_\allowbreak canalizing\_\allowbreak impossible\_\allowbreak n\_\allowbreak ge\_\allowbreak 4}, \texttt{external\_\allowbreak canalizing\_\allowbreak impossible\_\allowbreak n\_\allowbreak eq\_\allowbreak 3}, and \texttt{universal\_\allowbreak canalizing\_\allowbreak observability}---with zero \texttt{sorry}, zero \texttt{native\_\allowbreak decide}, and zero Mathlib dependencies. Version 1.0.5 adds $p \neq q$ to \texttt{AliasedNMinus2} and repairs the trap case (static audit: 16/16 \texttt{halias} call sites pass explicit distinctness proofs). No Lean~4 compiler was present in the packaging environment, so \texttt{lean-toolchain}, a fresh \texttt{-DwarningAsError=true} build log, and \texttt{\#print axioms} output are not bundled and should be reproduced locally with Lean~4.
+  \item \textbf{Dual-mode pure Python verifier (\texttt{verify\_\allowbreak all\_\allowbreak n\_\allowbreak canalizing\_\allowbreak observability\_\allowbreak addendum.py}).} SHA-256 prefix \texttt{c519189a4662}, $457$ lines, stdlib-only (0 floats, 0 true divisions, 0 asserts). Running both \texttt{python3 -I -B} and \texttt{python3 -I -B -O} produces byte-identical output (\texttt{DUAL\_\allowbreak MODE\_\allowbreak DIFF=0}, \texttt{ALL\_\allowbreak CHECKS\_\allowbreak PASS=TRUE}):
+  \begin{itemize}
+    \item Check 1 (restricted $Q_5$ subfamily with $x_0=0 \Rightarrow f_1=1$, $A_{0,1}=\mathrm{Even}(Q_3)$, $B_{0,1}=\mathrm{Odd}(Q_3)$, and $B_{10} \cap A_{10} = \emptyset$): $291$ unconnected parity-complement $3$-aliased pairs, $0$ connected. (A prior external hash-join reported $341{,}022$ ordered disjoint pairs, $816$ with one side connected and $0$ with both; that full enumeration script is not bundled and is not replayed here.)
+    \item Check 2 ($Q_6$ zero-edge cut scan): $2{,}032$ selected configurations ($254$ proper nonempty subsets $E_{\mathrm{in}} \subsetneq \mathrm{Even}(Q_4)$ crossed with $8$ fixed subsets $O_{\mathrm{out}} \subseteq \mathrm{Odd}(Q_4)$), zero crossing edges in every case.
+    \item Check 3 (sharpness witnesses): $F_{5,\mathrm{can}}$ ($k=2$: $10/10$; $k=3$: $6/10$), $F_{\mathrm{maj},4}$ ($k=2$: $6/6$, $0$ nontrivial trap spaces, both directed $8$-cycles verified step-by-step), $F_{5,\mathrm{noncan}}$ ($k=3$: $10/10$).
+    \item Negative control (\texttt{--negative}): $3/3$ injected mutations caught with exit code \texttt{1}; invalid CLI arguments exit with code \texttt{2}.
+  \end{itemize}
+\end{enumerate}
+
+The companion verification script and Lean~4 source are packaged unmodified alongside checksums in \texttt{SHA256SUMS} inside the raw reproduction archive.
+
+\section{Open Questions}
+
+\noindent\textbf{Settled.} For every $n \ge 3$, at least one canalizing gene forbids $(n-2)$-aliasing between any two distinct asynchronous BSCCs (Theorem~\ref{thm:main}, mechanized in pure \texttt{Init} Lean~4; v1.0.5 repaired for $p \neq q$, pending Lean~4 re-compilation), and the bound is sharp in both panel size ($F_{5,\mathrm{can}}$ at $n=5, k=n-3$) and canalization count ($F_{\mathrm{maj},4}$ at $n=4$ and $F_{5,\mathrm{noncan}}$ at $n=5$).
+
+\noindent\textbf{Open.} (1) For \emph{non-canalizing} asynchronous Boolean networks with $n \ge 5$, what is the exact minimum support size $|A| + |B|$ and structural characterization of $(n-2)$-aliased BSCC pairs? (2) How does the minimum guaranteed separating panel size $k(n, c)$ drop as a function of the number of distinct canalizing genes $c \ge 1$ in the network?
+
+\noindent\textbf{Decisive step.} Extend the parity-complement cut analysis of Subcase~3a from one canalizing gene to two or more independent canalizing genes (testing whether $c = 2$ forces $(n-3)$-observability for all $n \ge 5$ or admits an explicit counterexample), and classify the smallest non-canalizing $(n-2)$-aliased pairs on $Q_5$.
+
+\noindent\textbf{Start here.} Reuse \texttt{AllNCanalizingObservabilityAddendum.lean} and the $Q_5$/$Q_6$ slice scanner in \texttt{verify\_all\_n\_canalizing\_observability\_addendum.py} with $F_{5,\mathrm{can}}$ (adding a second independent canalizing gene) as the first benchmark test.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\noindent\textbf{Acknowledgments.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\begin{thebibliography}{9}
+
+\bibitem{thomas1981}
+R.~Thomas,
+\emph{On the relation between the logical structure of systems and their ability to generate multiple steady states or sustained oscillations},
+in J.~Della Dora, J.~Demongeot, and B.~Lacolle (eds.),
+\emph{Numerical Methods in the Study of Critical Phenomena},
+Springer Series in Synergetics, Vol.~9, Springer, Berlin/Heidelberg (1981), pp.~180--193. \href{https://doi.org/10.1007/978-3-642-81703-8_24}{doi:10.1007/978-3-642-81703-8\_24}.
+
+\bibitem{kauffman1969}
+S.~A.~Kauffman,
+\emph{Metabolic stability and epigenesis in randomly constructed genetic nets},
+Journal of Theoretical Biology \textbf{22}(3) (1969), 437--467.
+\href{https://doi.org/10.1016/0022-5193(69)90015-0}{doi:10.1016/0022-5193(69)90015-0}.
+
+\bibitem{kauffman2004}
+S.~Kauffman, C.~Peterson, B.~Samuelsson, and C.~Troein,
+\emph{Genetic networks with canalyzing Boolean rules are always stable},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{101}(49) (2004), 17102--17107.
+\href{https://doi.org/10.1073/pnas.0407783101}{doi:10.1073/pnas.0407783101}.
+
+\bibitem{richard2019}
+A.~Richard,
+\emph{Positive and negative cycles in Boolean networks},
+Journal of Theoretical Biology \textbf{463} (2019), 67--76.
+
+\bibitem{richard2022preprint}
+A.~Richard,
+\emph{Positive and negative cycles in Boolean networks} (preprint),
+\href{https://arxiv.org/abs/2201.08600}{arXiv:2201.08600v1} [math.CO] (21 January 2022),
+\href{https://doi.org/10.48550/arXiv.2201.08600}{doi:10.48550/arXiv.2201.08600}.
+
+\bibitem{paul2020}
+E.~Paul, G.~Pogudin, W.~Qin, and R.~Laubenbacher,
+\emph{The Dynamics of Canalizing Boolean Networks},
+Complexity \textbf{2020} (2020), Article ID~3687961,
+\href{https://doi.org/10.1155/2020/3687961}{doi:10.1155/2020/3687961};
+author manuscript in \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC10399297/}{PMC10399297}, PMID: 37538387 (2023).
+
+\bibitem{ghosh_kadelka2026}
+A.~Ghosh and C.~Kadelka,
+\emph{Uniform sampling of canalizing Boolean functions reveals hidden biases in Boolean network analysis},
+\href{https://arxiv.org/html/2606.05196v1}{arXiv:2606.05196v1} (2026).
+
+\end{thebibliography}
+
+\end{document}

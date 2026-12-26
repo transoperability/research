@@ -1,0 +1,784 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage[hyphens]{url}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\begin{filecontents*}{xor-rank.py}
+"""Check the Krylov rank bound on all labeled graphs with 3 to 7 vertices."""
+import itertools
+
+
+def rank(vectors):
+    pivots = {}
+    r = 0
+    for v in vectors:
+        while v:
+            h = v.bit_length() - 1
+            if h in pivots:
+                v ^= pivots[h]
+            else:
+                pivots[h] = v
+                r += 1
+                break
+    return r
+
+
+def times(rows, v):
+    return sum((bin(row & v).count("1") & 1) << r for r, row in enumerate(rows))
+
+
+graphs = 0
+attained = 0
+for n in range(3, 8):
+    edges = list(itertools.combinations(range(n), 2))
+    for mask in range(1 << len(edges)):
+        rows = [0] * n
+        for k, (a, b) in enumerate(edges):
+            if mask >> k & 1:
+                rows[a] |= 1 << b
+                rows[b] |= 1 << a
+        parities = {bin(row).count("1") % 2 for row in rows}
+        if len(parities) != 1:
+            continue
+        c = parities.pop()
+        bound = (n + 1) // 2 if c == 0 else n // 2 + 1
+        graphs += 1
+        best = 0
+        for i in range(n):
+            v, cols = 1 << i, []
+            for _ in range(n):
+                cols.append(v)
+                v = times(rows, v)
+            best = max(best, rank(cols))
+        assert best <= bound, (n, mask, i)
+        attained += best == bound
+print(f"{graphs} labeled graphs pass; {attained} attain the bound at some node.")
+\end{filecontents*}
+
+\begin{filecontents*}{xor-smith.py}
+from collections import Counter
+from random import Random
+
+if not __debug__:
+    raise SystemExit("Run with assertions enabled")
+
+
+def multiply(a, b):
+    result = 0
+    while b:
+        if b & 1:
+            result ^= a
+        a <<= 1
+        b >>= 1
+    return result
+
+
+def divide(a, b):
+    quotient = 0
+    while a and a.bit_length() >= b.bit_length():
+        shift = a.bit_length() - b.bit_length()
+        quotient ^= 1 << shift
+        a ^= b << shift
+    return quotient, a
+
+
+def smith(adjacency):
+    n = len(adjacency)
+    matrix = [[bit ^ (2 if i == j else 0)
+               for j, bit in enumerate(row)]
+              for i, row in enumerate(adjacency)]
+    factors = []
+    for k in range(n):
+        indices = range(k, n)
+        tail = range(k + 1, n)
+        while True:
+            _, row, col = min(
+                (matrix[i][j].bit_length(), i, j)
+                for i in indices for j in indices if matrix[i][j])
+            matrix[k], matrix[row] = matrix[row], matrix[k]
+            for current in matrix:
+                current[k], current[col] = current[col], current[k]
+            pivot = matrix[k][k]
+
+            residual = False
+            for i in tail:
+                quotient, remainder = divide(matrix[i][k], pivot)
+                for j in indices:
+                    matrix[i][j] ^= multiply(quotient, matrix[k][j])
+                residual |= bool(remainder)
+            if residual:
+                continue
+
+            for j in tail:
+                quotient, remainder = divide(matrix[k][j], pivot)
+                for i in indices:
+                    matrix[i][j] ^= multiply(quotient, matrix[i][k])
+                residual |= bool(remainder)
+            if residual:
+                continue
+
+            offender = next(
+                (i for i in tail for j in tail
+                 if divide(matrix[i][j], pivot)[1]), None)
+            if offender is None:
+                break
+            for j in indices:
+                matrix[k][j] ^= matrix[offender][j]
+        if pivot != 1:
+            factors.append(pivot)
+    return factors
+
+
+def complement(n, cycle_lengths):
+    matrix = [[int(i != j) for j in range(n)] for i in range(n)]
+    start = 0
+    for length in cycle_lengths:
+        for index in range(length):
+            i = start + index
+            j = start + (index + 1) % length
+            matrix[i][j] = matrix[j][i] = 0
+        start += length
+    return matrix
+
+
+def sample(n, k, rng):
+    while True:
+        stubs = [i for i in range(n) for _ in range(k)]
+        rng.shuffle(stubs)
+        matrix = [[0] * n for _ in range(n)]
+        for i, j in zip(stubs[::2], stubs[1::2]):
+            if i == j or matrix[i][j]:
+                break
+            matrix[i][j] = matrix[j][i] = 1
+        else:
+            return matrix
+
+
+def quotient_operator(matrix):
+    n = len(matrix)
+    dimension = n - (1 if n % 2 else 2)
+    indices = range(1, dimension + 1)
+    offset = ([0] * n if n % 2 else
+              [matrix[-1][0] ^ bit for bit in matrix[-1]])
+    return [[matrix[i][0] ^ matrix[i][j] ^ offset[j] for j in indices]
+            for i in indices]
+
+
+cases = [
+    (3, (), [3, 6]),
+    (7, (7,), [11, 22]),
+    (7, (4, 3), [2, 10, 10]),
+    (8, (8,), [17, 17]),
+    (8, (5, 3), [14, 54]),
+    (8, (4, 4), [5, 5, 5, 5]),
+]
+for n, cycles, expected in cases:
+    assert smith(complement(n, cycles)) == expected
+
+rng = Random(20261127)
+for k, n in [(3, 6), (3, 8), (4, 7), (4, 9), (5, 8), (5, 10)]:
+    limit = (n + 1) // 2 if n % 2 else n // 2 + 1
+    for _ in range(30):
+        matrix = sample(n, k, rng)
+        factors = smith(matrix)
+        assert len(factors) >= 2 and factors[-1].bit_length() - 1 <= limit
+        counts = Counter(smith(quotient_operator(matrix)))
+        assert all(count % 2 == 0 for count in counts.values())
+
+print("Six named graphs and 180 sampled quotients pass.")
+\end{filecontents*}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+\newcommand{\F}{\mathbb{F}_2}
+
+\title{Undirected XOR Boolean networks with degrees of one parity are not controllable from one scalar input}
+\author{Henry Chan Jung\\[2pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \href{https://www.transoperability.com/}{\nolinkurl{https://www.transoperability.com/}} $\cdot$ \href{https://www.transoperability.org/}{\nolinkurl{https://www.transoperability.org/}}}}
+\date{Version 1.0.2, 15 December 2026}
+\hypersetup{
+  pdftitle={Undirected XOR Boolean networks with degrees of one parity are not controllable from one scalar input},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={XOR Boolean networks, minimal controllability, Krylov matrices, regular graphs, alternating forms, finite fields, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25213661}{\nolinkurl{doi:10.5281/zenodo.25213661}}\end{center}
+\begin{center}\small Research note\end{center}
+
+\begin{abstract}
+Fok, Wong, and Ching study the least number of control nodes of
+XOR Boolean networks with regular dependency graphs and construct
+directed networks controllable from one node
+\cite[Definition~3.5 and Section~3]{FWC}. Let \(A\) be the adjacency
+matrix over \(\F\) of a simple undirected graph on \(n\geq3\)
+vertices whose degrees all have the same parity \(c\in\{0,1\}\), and
+let \(b\in\F^n\) be any binary input vector for a single scalar
+control signal \(x(t+1)=Ax(t)+bu(t)\). The Krylov matrix
+\(K(A,b)=[b,Ab,\ldots,A^{n-1}b]\) has rank at most \(\lfloor n/2\rfloor\)
+whenever \(b\) has even Hamming weight (\(\mathbf{1}^Tb=0\)), because
+odd-power inner products vanish by alternation and even-power inner
+products satisfy \(\mathbf{1}^TA^jb=c^j\mathbf{1}^Tb=0\), making the
+entire Krylov subspace self-orthogonal. When \(b\) has odd Hamming
+weight (\(\mathbf{1}^Tb=1\)), including every coordinate vector
+\(e_i\), the rank is at most \(\lfloor(n+1)/2\rfloor\) for \(c=0\)
+and at most \(\lfloor n/2\rfloor+1\) for \(c=1\). Every bound is
+strictly below \(n\), so no single scalar signal---even when broadcast
+to multiple nodes through \(b\)---can control the network, and
+\(u_{\min}(A)\geq2\); this contrasts with applying two or more
+independent scalar inputs, which can reach full rank. A second
+argument uses an alternating form on a quotient of the sum-zero
+vectors and bounds the degree of the minimal polynomial of \(A\) by
+\((n+1)/2\) for odd \(n\) and \(n/2+1\) for even \(n\). Programs check
+the coordinate bound on all \(34{,}898\) labeled same-parity graphs
+with \(3\leq n\leq7\), the arbitrary binary-input Gram identities and
+rank bounds on all \(131{,}262\) nonzero-input pairs for
+\(3\leq n\leq6\) (including all \(1{,}078\) even-weight pairs for
+\(3\leq n\leq5\)), and the predicted invariant factors on six named
+graphs and \(180\) sampled regular graphs. Directed degree-five
+networks controllable from one node are recorded in a companion note
+\cite{companion}. When the rank bounds are attained remains open.
+\end{abstract}
+
+\noindent{\small\textbf{Keywords:} XOR Boolean networks, minimal
+controllability, Krylov matrices, regular graphs, alternating forms,
+finite fields, B2AGI, Transoperability, Theory of Transoperability,
+ToT.}
+
+\section{Introduction}
+
+The smallest network in this note has three nodes, each reading the
+other two and switching on at the next step exactly when one of them
+is on. Over the two-element field \(\F\) this is the update
+\(x(t+1)=Ax(t)\) with \(A\) the adjacency matrix of the triangle. Add
+a single scalar input bit \(u(t)\) entering through any binary pattern
+\(b\in\F^3\) and start from the all-off state. Because \(A^2=A\) over
+\(\F\), the input and its first echo already span everything the
+network will ever produce: at most four of the eight on-off states can
+be reached when \(b\) has odd weight (and at most two when \(b\) has
+even weight, since \(Ab=b\)), whatever sequence \(u(t)\) is chosen.
+One scalar control signal is not enough, even if it drives several
+nodes simultaneously; by contrast, two independent scalar inputs at
+two nodes reach all eight states.
+
+Fok, Wong, and Ching ask how few control nodes an XOR Boolean network
+needs when every node reads, and is read by, the same number \(k\) of
+nodes. In a directed \(k\)-\(k\) XOR Boolean network every row and
+column of \(A\) has \(k\) ones, and a loop contributes to both degrees
+\cite[Definition~3.5]{FWC}. They give one-node controllable networks
+for \(k=2\) with \(n\geq3\), for \(k=n-1\) with odd \(n\geq3\), for
+\(k=3\) with \(n>3\) coprime to three, for \(k=4\) with \(n>4\), and
+at orders \(2^m\) with \(3\leq k\leq2^m-1\)
+\cite[Theorems~3.6, 3.7, 3.12, 3.13, and~3.15 and Corollaries~3.14 and~3.16]{FWC}.
+In Section~6 they ask for further results at degrees five and higher
+\cite[Section~6]{FWC}. Explicit one-node controllable directed
+networks with five ones in every row and column are the subject of a
+companion note \cite{companion}; we do not repeat those matrices here.
+
+These networks are directed: a node may read another without being
+read by it, and a node may read itself. When every link is mutual and
+there are no loops, \(A\) is the adjacency matrix of a simple
+undirected graph: symmetric, with zero diagonal. The triangle is then
+typical rather than unlucky. Proposition~\ref{prop:rank} shows that
+whenever all vertex degrees have the same parity \(c\in\{0,1\}\), as
+in every regular graph, a single scalar input injected through any
+binary vector \(b\in\F^n\) reaches a subspace of dimension at most
+\(\lfloor n/2\rfloor\) if \(b\) has even Hamming weight,
+\(\lfloor(n+1)/2\rfloor\) if \(b\) has odd Hamming weight and \(c=0\),
+and \(\lfloor n/2\rfloor+1\) if \(b\) has odd Hamming weight and
+\(c=1\). Every such network on \(n\geq3\) nodes therefore cannot be
+controlled by any single scalar input, and in particular needs at
+least two control nodes. Section~\ref{sec:gram} proves the three-regime
+bound by computing the Gram matrix of the Krylov columns,
+Section~\ref{sec:alt} gives a second proof through an alternating form
+that bounds the degree of the minimal polynomial, and
+Section~\ref{sec:attained} summarizes the exhaustive checks on small
+graphs.
+
+We have not found the degree-parity bounds for coordinate or arbitrary
+binary inputs in the full text of Fok, Wong, and Ching \cite{FWC}, and
+we make no claim of priority. The sources we compared and the checks,
+with programs shipped in the replay bundle or extracted when this
+source is compiled, are listed in Appendix~\ref{app:verification}.
+
+\section{Symmetric update matrices and one scalar input}
+
+Let \(\F\) be the field with two elements. In an XOR Boolean
+network on \(n\) nodes, a binary \(n\times n\) matrix \(A\)
+updates the state \(x(t)\in\F^n\) by \(x(t+1)=Ax(t)\) at
+integer times \(t\geq0\). A single scalar input bit \(u(t)\in\F\)
+coupled through a binary vector \(b\in\F^n\) updates the state by
+\[
+ x(t+1)=Ax(t)+bu(t).
+\]
+When \(b=e_i\) is the \(i\)th coordinate vector, the signal drives
+node \(i\) alone; when \(b\) has multiple ones, the same scalar signal
+\(u(t)\) is broadcast simultaneously to every node in the support of
+\(b\). This must be distinguished from applying \(r\geq2\)
+\emph{independent} scalar inputs \(u_1(t),\ldots,u_r(t)\in\F\) through
+an \(n\times r\) input matrix \(B=[b_1,\ldots,b_r]\), namely
+\(x(t+1)=Ax(t)+Bu(t)\). Following Fok, Wong, and Ching, we write
+\(u_{\min}(A)\) for the least number of independent coordinate control
+nodes that render the network controllable
+\cite[Definition~2.2 and Theorem~3.3]{FWC}.
+
+For an arbitrary binary vector \(b\in\F^n\), the Krylov matrix is
+\[
+ K(A,b)=[\,b,\ Ab,\ \ldots,\ A^{n-1}b\,].
+\]
+Iterating the single-input recurrence gives
+\[
+ x(n)=A^nx(0)+\sum_{j=0}^{n-1}A^j b\,u(n-1-j),
+\]
+and by the Cayley--Hamilton theorem the span of the \(n\) Krylov
+columns contains every later power \(A^jb\). The single scalar input
+\(b\) controls the network exactly when \(K(A,b)\) has rank \(n\); in
+particular, for coordinate vectors \(b=e_i\), this is the single-node
+reachability criterion of Fok, Wong, and Ching
+\cite[Theorem~3.3 and Lemma~3.4]{FWC}. For \(r\) independent inputs
+\(B=[b_1,\ldots,b_r]\), the reachable subspace is instead the sum
+\(\sum_{k=1}^{r}\operatorname{col}K(A,b_k)\), which can have full
+dimension \(n\) even when every individual \(\operatorname{col}K(A,b)\)
+is strictly smaller.
+
+\section{The Krylov Gram matrix and a rank bound}\label{sec:gram}
+
+For vectors \(u,v\in\F^n\) write \(u^Tv\) for the standard dot
+product and \(\mathbf{1}\) for the all-ones vector. Over \(\F\),
+\(w^Tw=\mathbf{1}^Tw\) for every \(w\in\F^n\), because \(w_\ell^2=w_\ell\).
+The scalar \(\mathbf{1}^Tb\in\F\) is therefore the parity of the
+Hamming weight of \(b\): \(\mathbf{1}^Tb=0\) for even weight and
+\(\mathbf{1}^Tb=1\) for odd weight.
+
+\begin{proposition}\label{prop:rank}
+Let \(G\) be a simple undirected graph on \(n\geq3\) vertices whose
+vertex degrees all have the same parity \(c\in\{0,1\}\), and let
+\(A\) be its adjacency matrix over \(\F\). For every binary vector
+\(b\in\F^n\),
+\begin{equation}
+ \operatorname{rank}_{\F}K(A,b)\leq
+ \begin{cases}
+ \lfloor n/2\rfloor,&\mathbf{1}^Tb=0,\\
+ \lfloor(n+1)/2\rfloor,&\mathbf{1}^Tb=1\text{ and }c=0,\\
+ \lfloor n/2\rfloor+1,&\mathbf{1}^Tb=1\text{ and }c=1.
+ \end{cases}
+ \label{eq:rankbound}
+\end{equation}
+All three bounds are strictly below \(n\), so no single scalar input
+\(x(t+1)=Ax(t)+bu(t)\) controls the network, and in particular
+\(u_{\min}(A)\geq2\).
+\end{proposition}
+
+The idea is that a symmetric matrix with zero diagonal makes every
+odd power \(A^{2j+1}\) an alternating form, so odd-sum Gram entries
+vanish for every \(b\in\F^n\), while even-sum Gram entries factor
+through \(\mathbf{1}^Tb\). For even-weight \(b\), every Gram entry
+vanishes and the whole Krylov subspace is totally isotropic.
+
+\begin{proof}
+The matrix \(A\) is symmetric, has zero diagonal, and satisfies
+\(A\mathbf{1}=c\mathbf{1}\). Set \(K=K(A,b)\) with columns indexed
+from \(0\). The \((r,s)\)-entry of the Gram matrix \(K^TK\) is
+\(b^TA^{r+s}b\).
+
+If \(r+s=2j+1\), put \(v=A^jb\). Then \(b^TA^{r+s}b=v^TAv\).
+The diagonal terms \(A_{\ell\ell}v_\ell^2\) vanish, and the off-diagonal
+terms \(A_{\ell m}v_\ell v_m\) and \(A_{m\ell}v_mv_\ell\) cancel in
+pairs over \(\F\), so the entry is zero. If \(r+s=2j\), then
+\[
+ b^TA^{2j}b
+ =(A^jb)^T(A^jb)
+ =\mathbf{1}^TA^jb
+ =(A^j\mathbf{1})^Tb
+ =c^j(\mathbf{1}^Tb),\qquad c^0=1.
+\]
+We now read the rank \(g\) of \(K^TK\) in the three cases:
+\begin{itemize}
+\item If \(\mathbf{1}^Tb=0\) (even Hamming weight), then
+\(b^TA^{2j}b=0\) for all \(j\geq0\) regardless of \(c\), so
+\(K^TK=0\) and \(g=0\).
+\item If \(\mathbf{1}^Tb=1\) (odd Hamming weight) and \(c=0\), then
+\(K^TK\) has a single nonzero entry, at \((0,0)\), so \(g=1\).
+\item If \(\mathbf{1}^Tb=1\) (odd Hamming weight) and \(c=1\), then
+the \((r,s)\)-entry of \(K^TK\) is one exactly when
+\(r\equiv s\pmod 2\); grouping indices by parity gives two nonempty
+all-ones diagonal blocks (since \(n\geq3\)), so \(g=2\).
+\end{itemize}
+
+Let \(U\) be the column span of \(K\), let \(d=\dim U\), and write
+\(U^\perp\) for its orthogonal complement under the nondegenerate dot
+product on \(\F^n\). The columns of \(K\) span \(U\), so the dot
+product restricted to \(U\) has rank \(g\). Its radical
+\(U\cap U^\perp\) has dimension \(d-g\) and lies in \(U^\perp\),
+which has dimension \(n-d\). Hence \(2d\leq n+g\), i.e.,
+\(d\leq\lfloor(n+g)/2\rfloor\). Substituting \(g=0,1,2\) gives the
+three bounds in~\eqref{eq:rankbound}. (When \(g=0\), \(U\subseteq U^\perp\)
+directly gives \(2d\leq n\).) For \(n\geq3\) every bound in
+\eqref{eq:rankbound} is strictly below \(n\), so no single scalar
+input \(b\in\F^n\) can render the network controllable, and setting
+\(b=e_i\) gives \(u_{\min}(A)\geq2\).
+\end{proof}
+
+\paragraph*{Single broadcast input versus multiple independent inputs.}
+Proposition~\ref{prop:rank} applies to any binary vector \(b\in\F^n\),
+including vectors of Hamming weight two or more that broadcast one
+scalar signal \(u(t)\) to multiple nodes at once. It does \emph{not}
+rule out controllability by two or more independent scalar inputs. On
+the triangle \(K_3\) (\(n=3\), \(c=0\)), every nonzero even-weight
+vector \(b\in\F^3\) has \(\operatorname{rank}_{\F}K(A,b)=1\) and every
+odd-weight vector has \(\operatorname{rank}_{\F}K(A,b)\leq2\), yet two
+independent coordinate inputs \(B=[e_0,e_1]\) yield
+\([e_0,e_1,Ae_0]=[e_0,e_1,e_1+e_2]\) of full rank \(3\). Likewise, on
+the four-cycle \(C_4\) (\(n=4\), \(c=0\)), every single binary vector
+\(b\in\F^4\) satisfies \(\operatorname{rank}_{\F}K(A,b)\leq2\), while
+two independent inputs \(B=[e_0,e_1]\) yield
+\([e_0,e_1,Ae_0,Ae_1]\) of full rank \(4\).
+
+\section{An alternating form on the sum-zero quotient}\label{sec:alt}
+
+For every binary vector \(b\in\F^n\), the Krylov rank
+\(\operatorname{rank}_{\F}K(A,b)\) is at most the degree of the
+minimal polynomial \(m_A\) of \(A\). The next statement bounds that
+degree by \((n+1)/2\) for odd \(n\) and \(n/2+1\) for even \(n\). It
+explains the bound through the structure of \(A\) as an operator: on a
+quotient of the sum-zero vectors, \(A\) is self-adjoint for an
+alternating form, which forces its invariant factors to come in equal
+pairs.
+
+\begin{proposition}\label{prop:minpoly}
+Under the hypotheses of Proposition~\ref{prop:rank},
+\[
+ \deg m_A\leq
+ \begin{cases}
+ (n+1)/2,&n\text{ odd},\\
+ n/2+1,&n\text{ even}.
+ \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+Put \(W=\mathbf{1}^\perp\) and \(L=W\cap\langle\mathbf{1}\rangle\),
+where \(\langle\mathbf{1}\rangle\) is the span of \(\mathbf{1}\).
+For \(w\in W\), \(\mathbf{1}^TAw=(A\mathbf{1})^Tw=c\,\mathbf{1}^Tw=0\),
+so \(A\) preserves \(W\); it also preserves \(L\). The radical of the
+dot product on \(W\) is \(W\cap W^\perp=L\), so the dot product
+induces a nondegenerate form \(\omega\) on \(V_0=W/L\). For
+\(u\in W\), \(u^Tu=\mathbf{1}^Tu=0\), so \(\omega\) is alternating
+and \(\dim V_0=2m\) is even: \(2m=n-1\) for odd \(n\), where
+\(L=0\), and \(2m=n-2\) for even \(n\), where \(L=\langle\mathbf{1}\rangle\).
+Let \(\bar A\) be the operator induced on \(V_0\). For the class
+\(\bar u\) of \(u\in W\), \(\omega(\bar u,\bar A\bar u)=u^TAu=0\),
+by the computation in the proof of Proposition~\ref{prop:rank}.
+
+Let \(J\) be the matrix of \(\omega\) in a symplectic basis and \(z\)
+an indeterminate. The matrix \(J(zI_{2m}+\bar A)\) represents the
+form \((\bar u,\bar v)\mapsto\omega(\bar u,(z+\bar A)\bar v)\), which
+is alternating, so it is an alternating matrix over \(\F[z]\). Its
+determinant has leading coefficient \(\det J\neq0\).
+
+Fix an irreducible \(q\in\F[z]\) and work over the localization of
+\(\F[z]\) at \(q\). Let \(B\) be the alternating form and choose a
+nonzero off-diagonal pairing \(\delta=B(e_1,e_2)\) of least
+valuation; it divides every entry. For \(j>2\), replace \(e_j\) by
+\[
+ e_j + \frac{B(e_2,e_j)}{\delta}e_1 + \frac{B(e_1,e_j)}{\delta}e_2 .
+\]
+The change is triangular with unit diagonal. Since
+\(B(e_1,e_2)=B(e_2,e_1)=\delta\) and \(B(e_\ell,e_\ell)=0\), both
+pairings of the new vector with \(e_1\) and \(e_2\) vanish in
+characteristic two. The remaining block is alternating and
+nonsingular over the fraction field. Rescaling one pivot vector by
+the unit part of \(\delta\) and repeating on the remaining block
+splits \(B\) into blocks
+\[
+ \begin{pmatrix}0&q^a\\q^a&0\end{pmatrix}
+\]
+with nonnegative integers \(a\). Under independent row and column
+operations each block contributes the invariant factors \(q^a,q^a\).
+Hence the ordered \(q\)-adic valuations of the Smith invariant
+factors occur in equal adjacent pairs. This holds at every
+irreducible \(q\), and the factors over \(\F[z]\) are ordered by
+divisibility, so the monic invariant factors occur in equal adjacent
+pairs.
+
+Multiplication by the constant invertible matrix \(J\) leaves the
+invariant factors of \(zI_{2m}+\bar A\) unchanged. They have total
+degree \(2m\), and the largest is the minimal polynomial \(p\) of
+\(\bar A\). Pairing gives \(\deg p\leq m\).
+
+Finally, \(\mathbf{1}^T(A+cI_n)=(c+c)\mathbf{1}^T=0\), so
+\((A+cI_n)(\F^n)\subseteq W\), and \(p(A)\) sends \(W\) into \(L\).
+For odd \(n\), \(L=0\), so \((z+c)p(z)\) annihilates \(A\). For even
+\(n\), \((A+cI_n)\mathbf{1}=0\), so \(A+cI_n\) kills \(L\) and
+\((z+c)^2p(z)\) annihilates \(A\). This gives the stated bounds.
+\end{proof}
+
+Applying the annihilating polynomial to any \(b\in\F^n\) gives a
+dependence among the first \(\deg m_A+1\) Krylov columns, so
+Proposition~\ref{prop:minpoly} gives \(\operatorname{rank}K(A,b)\leq
+\deg m_A\). For odd-weight \(b\), this recovers the bound of
+Proposition~\ref{prop:rank} for odd \(n\) (where \(c=0\) by the
+handshaking lemma) and for even \(n\) with \(c=1\). For even-weight
+\(b\) (i.e., \(b\in W\)), the isotropic Gram bound \(\lfloor n/2\rfloor\)
+of Proposition~\ref{prop:rank} is strictly sharper than the minimal
+polynomial bound whenever \(n\) is odd or \(c=1\).
+Proposition~\ref{prop:minpoly} also shows that \(zI_n+A\) has at least
+two nonunit invariant factors, since \(\deg m_A<n\).
+
+\section{When the bound is attained}\label{sec:attained}
+
+The triangle \(K_3\) attains both the even-weight bound \(1\) and the
+odd-weight bound \(2\) of Proposition~\ref{prop:rank}. Among the
+\(34{,}898\) labeled graphs with three to seven vertices whose degrees
+share a parity, \(14{,}895\) attain the coordinate bound at some node
+(Appendix~\ref{app:rank}). For arbitrary nonzero binary inputs
+\(b\in\F^n\setminus\{0\}\), exhaustive enumeration over all
+\(3\leq n\leq 5\) (\(82\) graphs) confirms all \(1{,}078\) even-weight
+pairs (\(774\) attain \(\lfloor n/2\rfloor\)), all \(1{,}096\)
+odd-weight \(c=0\) pairs (\(411\) attain \(\lfloor(n+1)/2\rfloor\)),
+and all \(64\) odd-weight \(c=1\) pairs (\(24\) attain
+\(\lfloor n/2\rfloor+1\)); extending through \(n=6\) (\(2{,}130\)
+graphs, \(131{,}262\) nonzero-input pairs) confirms every bound and
+its attainment across all three regimes (Appendix~\ref{app:binary}).
+For larger graphs we do not know which graphs and input vectors attain
+the bounds, nor whether the minimum number of control nodes of a
+symmetric zero-diagonal \(k\)-\(k\) network is two for all large
+\(n\). The sampled invariant factors in Appendix~\ref{app:smith} give
+the minimal polynomials of a few small cases.
+
+\paragraph*{Acknowledgements.}
+We thank Christopher H. Fok, Chi-Wing Wong, and Wai-Ki Ching for
+the reachability criterion of their Theorem~3.3, on which the
+conclusion of Proposition~\ref{prop:rank} rests; for the one-node
+constructions of their Section~3, which show what directed wiring
+allows and against which the undirected bound is read; and for the
+question at degrees five and higher in their Section~6.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{FWC}
+Christopher H. Fok, Chi-Wing Wong, and Wai-Ki Ching,
+\emph{On the Minimal Controllability of Boolean Networks With
+\(k\)-Regular Dependency Graphs},
+\href{https://arxiv.org/abs/2611.08101v1}{arXiv:2611.08101v1},
+2026.
+
+\bibitem{FSAC}
+Christopher H. Fok, Liangjie Sun, Tatsuya Akutsu, and Wai-Ki Ching,
+\emph{On the Number of Control Nodes of Threshold and XOR Boolean
+Networks},
+\href{https://arxiv.org/abs/2509.16077v1}{arXiv:2509.16077v1},
+2025.
+
+\bibitem{Emmrich}
+Tarek Emmrich,
+\emph{Chebotar\"ev's nonvanishing minors for eigenvectors of random
+matrices and graphs},
+\href{https://arxiv.org/abs/2304.12075v3}{arXiv:2304.12075v3},
+2023.
+
+\bibitem{companion}
+H.~C. Jung,
+\emph{Single-node control of directed five-regular XOR Boolean
+networks on 6 to 60 nodes},
+Zenodo, 2026,
+\href{https://doi.org/10.5281/zenodo.24976176}{\nolinkurl{10.5281/zenodo.24976176}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Scope of the checks}
+
+Propositions~\ref{prop:rank} and~\ref{prop:minpoly} rest on the
+proofs given above. The general arguments have not been formalised in
+a proof assistant and have no separately written check. The finite
+computations below test the coordinate case of
+Proposition~\ref{prop:rank} on every labeled graph with three to seven
+vertices whose degrees share a parity, the arbitrary binary-input Gram
+identities and rank bounds of Proposition~\ref{prop:rank} on every
+labeled same-parity graph and nonzero binary vector \(b\in\F^n\) for
+\(3\leq n\leq6\), and the invariant-factor consequences of
+Proposition~\ref{prop:minpoly} on six named graphs and \(180\) sampled
+regular graphs. Outside those graphs they do not prove either
+proposition.
+
+\subsection{Sources on degree constraints and walk matrices}
+
+The sources examined were the full text of Fok, Wong, and Ching
+\cite{FWC} and the abstracts of Fok, Sun, Akutsu, and Ching
+\cite{FSAC} and Emmrich \cite{Emmrich}. The abstract of \cite{FSAC}
+addresses degree-constrained XOR networks and power-of-two orders;
+its full text was not examined for bounds on undirected networks.
+
+Emmrich connects minors of eigenvector matrices to ranks of graph
+walk matrices \cite{Emmrich}. For a real symmetric matrix \(H\)
+of order \(n\), a real input \(b\), and the orthogonal projections
+\(P_\lambda\) onto the eigenspaces for distinct eigenvalues
+\(\lambda\), the walk columns have the expansion
+\[
+ H^j b=\sum_\lambda \lambda^j P_\lambda b,\qquad 0\leq j<n.
+\]
+The nonzero projections are independent, and the Vandermonde
+matrix on their eigenvalues gives the same span for the walk
+columns. For the triangle adjacency matrix, a coordinate input
+has nonzero projections at \(2\) and \(-1\), giving real walk
+rank two, the same as the rank over \(\F\). The field and input
+hypotheses in the full text of \cite{Emmrich} were not examined for
+coordinate or general binary inputs over \(\F\). Whether the
+degree-parity bounds for coordinate or arbitrary binary inputs have
+appeared elsewhere remains undetermined.
+
+\subsection{The coordinate rank bound on graphs with at most seven vertices}\label{app:rank}
+
+The program \nolinkurl{xor-rank.py} enumerated every edge set on the
+vertex labels \(0,\ldots,n-1\) for \(3\leq n\leq7\) and kept the
+graphs whose vertex degrees share a parity \(c\). For each kept graph
+and each node \(i\) it formed the \(n\) Krylov columns by bit-mask
+multiplication over \(\F\), computed their rank by elimination on
+the highest set bit, and asserted that the rank is at most the
+coordinate bound of Proposition~\ref{prop:rank}. It also counted the
+graphs at which some node attains the bound. With Python~3, run
+\begin{verbatim}
+python3 -E xor-rank.py
+\end{verbatim}
+from the directory into which compiling this source extracts the
+program. The expected output is
+\begin{verbatim}
+34898 labeled graphs pass; 14895 attain the bound at some node.
+\end{verbatim}
+The SHA-256 digest of \nolinkurl{xor-rank.py}, with LF line endings
+and a final newline, is
+\begin{center}
+\small
+\nolinkurl{1ba21432a0055685a6980fd363ddcc061929eafa8e7d635117d796743044b420}
+\end{center}
+
+\subsection{Arbitrary binary input vectors on orders three through six}\label{app:binary}
+
+The standalone script \nolinkurl{verification/verify_binary_input_bound.py}
+uses only the Python standard library and explicit runtime checks
+(producing identical output under \texttt{-I -B} and \texttt{-I -B -O}).
+Run from the archive root:
+\begin{verbatim}
+python3 -I -B verification/verify_binary_input_bound.py
+\end{verbatim}
+For every labeled simple graph on \(3\leq n\leq6\) vertices whose
+degrees share a parity \(c\in\{0,1\}\) and every nonzero binary vector
+\(b\in\F^n\setminus\{0\}\), it directly verifies every entry of the
+Gram matrix \(K(A,b)^TK(A,b)\) over \(\F\) (identically zero for even
+Hamming weight, single \((0,0)\) entry for odd weight with \(c=0\),
+and parity blocks for odd weight with \(c=1\)) and checks the three
+rank bounds in~\eqref{eq:rankbound}. It also verifies the
+single-broadcast versus two-independent-input contrasts on \(K_3\) and
+\(C_4\). The expected output is:
+{\scriptsize
+\begin{verbatim}
+SWEEP_N3_5_OK: graphs=82 even=1078(774 hit) odd_c0=1096(411 hit) odd_c1=64(24 hit)
+SWEEP_N3_6_OK: graphs=2130 total_pairs=131262 even=64566(23814 hit)
+  odd_c0=33864(23451 hit) odd_c1=32832(11544 hit)
+CONTRAST_OK: K3 single(even<=1, odd<=2) vs 2-indep=3; C4 single<=2 vs 2-indep=4
+ALL_BINARY_INPUT_BOUNDS_VERIFIED
+\end{verbatim}
+}
+(In the second line above, the actual script prints
+\texttt{SWEEP\_N3\_6\_OK} on a single unwrapped line.)
+
+\subsection{Smith forms of six graphs}\label{app:smith}
+
+The program \nolinkurl{xor-smith.py} reduced \(zI_n+A\) over
+\(\F[z]\). It encoded a polynomial as an integer whose bit \(j\)
+is the coefficient of \(z^j\). An initial diagonal entry was
+\(z+A_{ii}\). Row and column swaps and additions of polynomial
+multiples preserve the invariant factors.
+
+At each stage the program selected a least-degree nonzero entry
+in the trailing block, using row and column index to break ties.
+It moved the entry to the upper left corner of the block and
+used polynomial division to clear its row and column. A nonzero
+remainder gives a pivot of smaller degree. When the row and
+column are clear and an entry in the trailing block is indivisible
+by the pivot, adding its row to the pivot row exposes such a
+remainder. The pivot degree thus decreases until the pivot divides
+the trailing block. Later operations preserve that divisibility.
+The final diagonal pivots are in divisibility order, and omitting
+the units \(1\) gives the nonunit factors.
+
+In the table, \(K_3\) denotes the triangle, \(C_j\) is the cycle
+on \(j\) vertices, \(\sqcup\) denotes disjoint union, and an
+overline denotes graph complementation. A simple degree-two graph
+is a disjoint union of cycles of length at least three. The cycle
+partitions of seven are \(7\) and \(4+3\), and those of eight are
+\(8\), \(5+3\), and \(4+4\). The respective complements exhaust
+the simple degree-four graphs on seven vertices and degree-five
+graphs on eight vertices up to isomorphism.
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\qquad}l@{}}
+\hline
+Graph & Computed nonunit invariant factors\\
+\hline
+\(K_3\) & \(z+1,\ z^2+z\)\\
+\(\overline{C_7}\) & \(z^3+z+1,\ z^4+z^2+z\)\\
+\(\overline{C_4\sqcup C_3}\) & \(z,\ z^3+z,\ z^3+z\)\\
+\(\overline{C_8}\) & \(z^4+1,\ z^4+1\)\\
+\(\overline{C_5\sqcup C_3}\) & \(z^3+z^2+z,\ z^5+z^4+z^2+z\)\\
+\(\overline{C_4\sqcup C_4}\) & \(z^2+1,\ z^2+1,\ z^2+1,\ z^2+1\)\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Smith forms on sampled quotients}
+
+The program accepted \(30\) labeled draws for each pair \((k,n)\)
+of degree and order, with repetitions allowed. The pairs were
+\[
+ (3,6),\ (3,8),\ (4,7),\ (4,9),\ (5,8),\ (5,10).
+\]
+It used one Python \nolinkurl{random.Random} stream with seed
+\(20{,}261{,}127\). For each attempt it took \(k\) copies of
+each vertex label in increasing order, shuffled them, paired
+adjacent labels, and discarded the attempt if it produced a
+loop or a repeated edge.
+
+For odd \(n\), the quotient basis consisted of \(e_0+e_j\)
+for \(1\leq j\leq n-1\). For even \(n\), it consisted of the
+classes of \(e_0+e_j\) for \(1\leq j\leq n-2\), with representatives
+whose last coordinate is zero. The program applied \(A\) to
+the basis vectors and read coordinates \(1\) through \(2m\).
+At even order, it added the last coordinate times \(\mathbf{1}\)
+before reading those coordinates.
+
+For each of the \(180\) accepted draws (labeled graphs with repeats
+allowed, not distinct isomorphism classes) the program tested
+that \(zI_n+A\) had at least two nonunit factors and that its
+largest factor had degree at most \((n+1)/2\) for odd \(n\)
+or \(n/2+1\) for even \(n\). It also tested that each nonunit
+factor of \(zI_{2m}+\bar A\) had even multiplicity. With
+Python~3, run
+\begin{verbatim}
+python3 -E xor-smith.py
+\end{verbatim}
+from the directory into which compiling this source extracts the
+program. The expected output is
+\begin{verbatim}
+Six named graphs and 180 sampled quotients pass.
+\end{verbatim}
+The SHA-256 digest of \nolinkurl{xor-smith.py}, with LF line
+endings and a final newline, is
+\begin{center}
+\small
+\nolinkurl{8b9869a65d81d3725e5d8f20df78956d94ff5bbe148c2080a74caaa49c8379a8}
+\end{center}
+
+\end{document}

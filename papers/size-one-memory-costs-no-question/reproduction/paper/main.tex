@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Size-one memory costs no question in fourteen Mastermind games without repeated colours}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1 $\cdot$ 16 December 2026}
+
+\hypersetup{pdftitle={Size-one memory costs no question in fourteen Mastermind games without repeated colours},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Mastermind, Bulls and Cows, AB game, black-peg Mastermind, permutation game, size-one memory, SAT, Lean 4, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25535039}{\nolinkurl{doi:10.5281/zenodo.25535039}}\\\url{https://www.transoperability.com/}\end{center}
+
+\begin{abstract}
+J{\"a}ger and Peczarski (2015, Theorems~1 and~2) showed that a Mastermind codebreaker who remembers only its last question and answer needs no more questions than one with unlimited memory, for original Mastermind with two pegs and black-peg Mastermind with two or three pegs, and asked for a pair $(p,c)$ where forgetting costs a question. All their games allow repeated colours. We study AB games, in which the secret and every question use $p$ distinct colours out of $c$. In fourteen games of Bulls and Cows, black-peg AB Mastermind and the permutation game, with $6$ to $120$ codes, the size-one optimum equals the unlimited optimum, with values from $3$ to $6$. For thirteen of these games, two separately written minimax programs give the unlimited optima and each size-one strategy is found by a SAT solver and replayed against every secret; for the fourteenth, the permutation game with five colours ($120$ codes), an explicit $163$-entry size-one strategy table and an exhaustive decision-tree lower bound establish $s=u=6$. For two-peg black-peg AB Mastermind, a rule reading only the last question and answer wins within $c$ questions and asks only legal two-colour questions for every $c\ge 3$, proved in Lean~4 under the question count of Section~\ref{sec:games} ($s\le c$ for all $c\ge 3$). Combined with $u=c$ from J{\"a}ger and Peczarski~\cite{JPAB}, this yields $s=u=c$ for every $c\ge 3$ (the adversary lower bound $u\ge c$ is also re-proved in Section~\ref{sec:twopegs} and formalised in Lean only in its counting step).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} Mastermind, Bulls and Cows, AB game, black-peg Mastermind, permutation game, size-one memory, SAT, Lean~4, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}
+
+Mastermind is usually analysed for a codebreaker with perfect recall. Gerold J{\"a}ger and Marcin Peczarski asked in 2015 what happens when the codebreaker may keep only one thing in mind: the last question it asked and the answer it received \cite{JP15}. They called this \emph{size-one memory} Mastermind, and they proved that in the cases they could handle, forgetting is free. Theorem~1 of \cite{JP15} covers original Mastermind with two pegs and any $c\ge 2$ colours; Theorem~2 covers black-peg Mastermind with two or three pegs. Their tool is the P-strategy: Proposition~1 of \cite{JP15} shows that every P-strategy is a size-one memory strategy, and the proofs of the two theorems build such strategies, giving on the way the size-one black-peg bounds $b_1(2,c)\le c+1$ and $b_1(3,c)\le c+2$. Section~6 of \cite{JP15} adds a computed table of small cases, and Section~7 closes with a suggestion ``to search for a pair $(p, c)$, where the size-one memory version needs more questions than'' the unlimited one. Our earlier note \cite{J26} settled the eight cells that the Section~6 table of \cite{JP15} leaves open (they are listed in \cite{J26}), and found no such pair there either.
+
+Every game in \cite{JP15} lets the codemaker repeat colours. The pencil game Bulls and Cows does not: the secret and every question use distinct colours. With fewer legal questions, two different stages of a good plan are more likely to be forced through the same question with the same answer, and a codebreaker who remembers only that pair cannot tell the two stages apart. Games without repetition are therefore a natural place to look for the pair that J{\"a}ger and Peczarski asked for.
+
+We did not find it. In each of the fourteen games without repetition that we decided (Table~\ref{tab:cells})---thirteen via SAT and minimax, plus the five-colour permutation game via an explicit $163$-entry size-one certificate and exhaustive decision-tree lower bound---a size-one codebreaker does exactly as well as one with unlimited memory. For black-peg AB Mastermind with two pegs, one fixed rule that looks only at the last question and its answer wins within $c$ questions and asks only legal two-colour questions for every $c\ge 3$, proved in Lean~4 (Theorems~\ref{thm:lean} and~\ref{thm:legal}), establishing $s\le c$ for all $c\ge 3$; combined with $u=c$ from \cite[Theorem~2, eq.~(6)]{JPAB}, this gives $s=u=c$ for every $c\ge 3$ (verified by finite computation for $3\le c\le 7$ in Corollary~\ref{cor:2c}). The programs, logs and the Lean file are in the ZIP attached to this paper's Zenodo record, and Section~\ref{sec:replay} says what each of them establishes.
+
+The unlimited-memory worst cases of AB games, with and without white answers, are the subject of J{\"a}ger and Peczarski \cite{JPAB}; El Ouali, Glazik, Sauerland and Srivastav \cite{EGSS18} study the query complexity of black-peg AB Mastermind; and J{\"a}ger and Peczarski compare constant-size with unbounded memory for several Mastermind variants in \cite{JPIW}. Every unlimited value in this paper, including Proposition~\ref{prop:55} and Table~\ref{tab:twopegs}, is a recomputation that the memory comparison needs, and any of them stated in \cite{JPAB} or \cite{EGSS18} is theirs. What we add, as far as we have checked, is the size-one side; \cite{JPAB} was consulted directly via its preprint (\href{https://arxiv.org/abs/1306.1713}{arXiv:1306.1713}), whereas the full text of \cite{JPIW} was not obtained, so comparisons with \cite{JPIW} rest on its abstract and quoted statements. In \cite{JP15}, read in its Sections~1, 6 and~7 and the statements of its theorems, and in \cite{J26}, no game without repeated colours appears, and so none of the equalities $s=u$ of Proposition~\ref{prop:cells} and Corollary~\ref{cor:2c}. Table~\ref{tab:cells} has not been set against the variants of \cite{JPIW}, so a row that appears there would make ours a confirmation; we do not present any row as the earliest statement of its value.
+
+Section~\ref{sec:games} defines the games and plays one small case by hand. Section~\ref{sec:cells} gives the fourteen games, Section~\ref{sec:twopegs} the two-peg family, Section~\ref{sec:replay} the replay and its reach, and Section~\ref{sec:open} the open cases. Appendix~\ref{app:record} lists software, files and commands.
+
+\section{The games, and one played by hand}\label{sec:games}
+
+A \emph{code} is a word of length $p$ (the pegs) over the colours $\{0,\dots,c-1\}$. The codemaker fixes a secret code; the codebreaker asks codes and receives answers. The \emph{black} count of a question is the number of positions where it agrees with the secret. The \emph{white} count is the number of further colours that question and secret share in different positions. A \emph{black-peg} game answers with the black count alone; a \emph{black-white} game answers with both counts. The game ends when the codebreaker asks the secret itself, and every question is counted, the opening one and the winning one included.
+
+\begin{definition}
+In an \emph{AB game} secrets and questions are codes whose $p$ colours are pairwise distinct, so there are $c!/(c-p)!$ codes. The black-white AB game is Bulls and Cows. The black-peg AB game with $p=c$, in which every code is a permutation, is the \emph{permutation game}. As in \cite{JP15}, \emph{black-peg Mastermind} and \emph{original Mastermind} allow repeated colours, with black-peg and black-white answers.
+\end{definition}
+
+\begin{remark}\label{rem:pc}
+When $p=c$, every code contains every colour, so black and white counts add up to $p$ and the white count adds nothing. Bulls and Cows with $p=c$ and the black-peg AB game with $p=c$ are then the permutation game. This is an elementary observation, and \cite{JPAB} treats AB games with and without white answers side by side; and \cite{JPAB} explicitly treats $ab(p,p)=abb(p,p)$ alongside the general $p<c$ bounds.
+\end{remark}
+
+\begin{definition}[\cite{JP15}]
+A codebreaker has \emph{unlimited memory} if each question may depend on all earlier questions and answers, and \emph{size-one memory} if each question after the opening one depends only on the previous question and its answer. Let $u$ and $s$ be the least worst-case number of questions in the two settings. A size-one strategy is in particular an unlimited one, so $s\ge u$, and we call $s-u$ the \emph{gap}.
+\end{definition}
+
+\begin{example}\label{ex:23}
+Take the black-peg AB game with $p=2$, $c=3$: six codes $01,02,10,12,20,21$. The question $01$ answers $2$ for the secret $01$, answers $1$ for $02$ and $21$ (one colour in place), and answers $0$ for $10$, $12$, $20$. After the answer $1$ ask $02$; it either wins or answers $0$, which leaves only $21$. After the answer $0$ ask $12$; it wins, or the secret $10$ answers $1$, or the secret $20$ answers $0$, and the third question names it. Each next question is determined by the last question and its answer alone:
+\[
+\begin{aligned}
+&(01,1)\mapsto 02,\qquad (02,0)\mapsto 21,\\
+&(01,0)\mapsto 12,\qquad (12,1)\mapsto 10,\qquad (12,0)\mapsto 20.
+\end{aligned}
+\]
+So this three-question strategy, counting the opening question $01$ and the winning question, is already a size-one strategy, in agreement with the value $3$ in Table~\ref{tab:cells}. A memory cost would appear only if every optimal plan had to reach one question-answer pair from two histories that need different continuations.
+\end{example}
+
+\section{Fourteen games in which forgetting is free}\label{sec:cells}
+
+Table~\ref{tab:cells} lists each decided game once, with all its names, together with two games with repetition from \cite{JP15} that serve as controls.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{3.7cm}p{3.1cm}p{2.1cm}p{1.1cm}}
+\hline
+game & $(p,c)$ & codes & $u=s$\\
+\hline
+Bulls and Cows ($p<c$) & $(2,3),(2,4),(2,5)$ & $6,12,20$ & $3,3,4$\\
+ & $(3,4),(3,5),(3,6)$ & $24,60,120$ & $4,4,5$\\
+black-peg AB ($p<c$) & $(2,3),(2,4),(2,5)$ & $6,12,20$ & $3,4,5$\\
+ & $(3,4),(3,5)$ & $24,60$ & $5,6$\\
+permutation game, also Bulls and Cows and black-peg AB & $(3,3)$\newline $(4,4)$\newline $(5,5)$ & $6$\newline $24$\newline $120$ & $4$\newline $5$\newline $6$\\
+\hline
+black-peg, repetition & $(3,3)$ & $27$ & $5$\\
+original, repetition & $(2,4)$ & $16$ & $4$\\
+\hline
+\end{tabular}
+\caption{Optimal worst-case numbers of questions in fourteen AB games and two controls. In every row the size-one optimum $s$ equals the unlimited optimum $u$. The permutation games are Bulls and Cows and black-peg AB with $p=c$ (Remark~\ref{rem:pc}); $(3,3)$ and $(4,4)$ were run under both names, and $(5,5)$ is settled via an explicit $163$-entry size-one certificate and exhaustive decision-tree lower bound (Proposition~\ref{prop:55}). The two rows below the line have repeated colours; their values agree with J{\"a}ger and Peczarski \cite[Section~6]{JP15}.}
+\label{tab:cells}
+\end{table}
+
+The table shows how much a forbidden repetition changes the game. Black-peg Mastermind with $p=c=3$ has $27$ codes and needs $5$ questions; its AB version keeps only the $6$ permutations and needs $4$. For $p<c$ the white count costs nothing at $(2,3)$ and saves one question at $(2,4)$, $(2,5)$ and $(3,4)$, and two at $(3,5)$.
+
+\begin{proposition}\label{prop:cells}
+For each of the thirteen AB games in Table~\ref{tab:cells}, the size-one optimum equals the unlimited-memory optimum, with the value listed. The same holds for the two controls with repetition.
+\end{proposition}
+
+The value $u$ is a minimax over sets of secrets still consistent with the answers: a set needs one question if it has one element, and otherwise one more than the best question's worst part. Two programs written separately, one over explicit subsets and one over bitmasks, compute this recursion for every game of the table and agree on every value. For the size-one side, a SAT solver searches for a map from (question, answer) pairs to next questions that wins within $u$ questions; the program then plays that map against every secret, recomputing each answer from the secret and the question, and finds worst case exactly $u$. This explicit strategy gives $s\le u$, and $s\ge u$ always holds. The SAT strategy is searched for directly; this paper does not determine, game by game, whether some optimal unlimited decision tree is already a size-one strategy, as the hand-built tree of Example~\ref{ex:23} is.
+
+The computation was run under seventeen names: eight Bulls and Cows games, six black-peg AB games and the permutation game $(4,4)$, which by Remark~\ref{rem:pc} are the thirteen games of the table, together with the two controls. In fifteen of these seventeen runs the solver was also asked for a size-one strategy with $u-1$ questions and found none. Since $s\ge u$ holds in every game by the definition in Section~\ref{sec:games}, this search is a check of the pipeline and never logically required; it was omitted for the two largest games, black-peg AB $(3,5)$ and Bulls and Cows $(3,6)$.\footnote{The seventeen runs: Bulls and Cows $(2,3)$, $(2,4)$, $(2,5)$, $(3,3)$, $(3,4)$, $(3,5)$, $(3,6)$ and $(4,4)$; black-peg AB $(2,3)$, $(2,4)$, $(2,5)$, $(3,3)$, $(3,4)$ and $(3,5)$; the permutation game $(4,4)$; and the two controls.}
+
+The two controls test the programs: the same code, run on games with repetition, returns the values computed in \cite[Section~6]{JP15}, for games that Theorems~1 and~2 of \cite{JP15} cover.
+
+\begin{proposition}\label{prop:55}
+The permutation game with $p=c=5$, which has $120$ codes, has $s=u=6$.
+\end{proposition}
+
+For the lower bound $u\ge 6$, both the bitmask minimax program and an independent exhaustive decision-tree search (\nolinkurl{verify_perm55.py}, fixing the opening question $01234$ without loss of generality by colour-relabelling symmetry) confirm that no unlimited-memory strategy wins within $5$ questions: after answers $0$ ($44$ surviving codes) and $1$ ($45$ codes), no $4$-question continuation exists. For the upper bound $s\le 6$, an explicit $163$-entry size-one map (\nolinkurl{perm55_table.csv}) is built by \emph{globally injective internal-question labelling}: assigning distinct questions to distinct nonterminal nodes of a depth-$6$ decision tree ensures that the last question and its black-peg answer uniquely identify the node, compressing the tree into size-one memory (terminal leaf guesses need not be unique because answer~$5$ ends the game). Replaying this map against all $120$ secrets solves every code within $6$ questions, with question-count distribution $(1,1,5,19,70,24)$ for lengths $1,\dots,6$.
+
+\section{Two pegs and any number of colours}\label{sec:twopegs}
+
+The two-peg black-peg AB rows read $3,4,5$ for $c=3,4,5$, which suggests $u=c$. The reason $c$ questions are needed is not a branching count: an answer $0$ to the question $(x,y)$ excludes only the colour $x$ in position~1 and the colour $y$ in position~2, so an adversary can keep two colours alive in each position for $c-2$ questions (Remark~\ref{lem:adv}). The rule $\mathrm{stepBP}(c,x,y,k)$ maps a question $(x,y)$ and its black-peg answer $k$ to the next question, starts at $(0,1)$ and keeps no other state, so it is a size-one strategy by construction. Table~\ref{tab:stepbp} prints the case table, in the order of the definition, which is the same in the Lean file and in the bitmask program.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{p{5.9cm}p{2.5cm}p{2.4cm}}
+\hline
+last question $(x,y)$, answer $k$ & next question & Lean lemma\\
+\hline
+$y=x+1$, $x\le c-3$, $k=0$, $x<c-3$ & $(x+1,x+2)$ & \texttt{backbone\_zero}\\
+$y=x+1$, $x=c-3$, $k=0$ & $(c-2,c-1)$ & \texttt{backbone\_zero}\\
+$y=x+1$, $x\le c-3$, $k=1$ & $(x,x+2)$ & \texttt{backbone\_one}\\
+$y=x+2$, $k=0$ & $(x+2,x+1)$ & \texttt{lineY}\\
+$y\ge x+2$, $k=1$, $y<c-1$ & $(x,y+1)$ & \texttt{lineY}\\
+$y\ge x+2$, $k=1$, $y=c-1$ & $(x,0)$ & \texttt{lineY}\\
+$x=c-2$, $y=c-1$, $k=1$ & $(c-2,0)$ & \texttt{end}\\
+$x=c-2$, $y=c-1$, $k=0$ & $(c-1,0)$ & \texttt{end}\\
+$y\le x$ & $(x+1,y)$ & \texttt{lineX}\\
+\hline
+\end{tabular}
+\caption{The rule $\mathrm{stepBP}$ of Theorem~\ref{thm:lean}, printed as a map from the last question and its answer to the next question; rows are read from the top. The first question is always $(0,1)$, which is row~1 for $c\ge 4$ and row~2 for $c=3$. On a legal secret the cases left out are never reached, for instance $y\ge x+3$ with $k=0$; the Lean file is total and returns $(0,0)$ there.}
+\label{tab:stepbp}
+\end{table}
+
+The Lean proof walks the backbone of the first three rows: standing at the question $(x,x+1)$ with $c-x$ questions left, the invariant is that the secret's colour in position~1 is none of $0,\dots,x-1$ and its colour in position~2 is none of $1,\dots,x$. An answer $0$ advances $x$, an answer $1$ lengthens the exclusion list of the second colour, and the closing rows take over when $x=c-2$ and $y=c-1$. Playing the archived Python copy of the rule on every secret of the game for $c=3,\dots,15$ asks a legal question at every step and finishes within $c$ questions (Proposition~\ref{prop:finite}(a)). For a worst case, take $c=4$ and the secret $(1,0)$: the question $(0,1)$ answers $0$, then $(1,2)$ answers $1$, then $(1,3)$ answers $1$, and the fourth question $(1,0)$ answers $2$, which is the value of Proposition~\ref{prop:finite}(a).
+
+\begin{theorem}\label{thm:lean}
+Let $c\ge 3$ and let $(a,b)$ be a secret with $a,b<c$ and $a\ne b$. Iterating $\mathrm{stepBP}$ from the question $(0,1)$, each time using only the last question and its black-peg answer, reaches $(a,b)$ within $c$ questions.
+\end{theorem}
+
+The theorem is \texttt{ab\_bp\_2c\_\allowbreak stateless\_wins\_in\_c} in \texttt{PeczarskiV12AB2c\allowbreak Theorem.lean}: its hypotheses are $3\le c$, $s_x<c$, $s_y<c$, $s_x\ne s_y$, and its conclusion is $\mathrm{winsWithin}(c,s_x,s_y,0,1,c)=\mathrm{true}$, where $\mathrm{winsWithin}$ ends the game at the answer $2$ and otherwise applies $\mathrm{stepBP}$ to the last question and its answer with one unit of fuel spent. Fuel $c$ therefore pays for the opening question and for the winning question, the count of Section~\ref{sec:games}: the theorem counts the same quantity as $u$. The file uses only the core library \texttt{Init}, compiles with warnings treated as errors and hence without \texttt{sorry}, and the three lists its \texttt{\#print axioms} lines print are quoted in Appendix~\ref{app:record}.
+
+\begin{theorem}\label{thm:legal}
+Let $c\ge 3$ and let $(s_x,s_y)$ be a secret with $s_x,s_y<c$ and $s_x\ne s_y$. Every question $(x,y)$ reachable by iterating $\mathrm{stepBP}$ from $(0,1)$ until $\mathrm{fbBP}(s_x,s_y,x,y)=2$ satisfies $x<c$, $y<c$, and $x\ne y$, and is therefore a legal question of the two-peg black-peg AB game.
+\end{theorem}
+
+This is proved by \nolinkurl{legal_questions} in \nolinkurl{PeczarskiV12AB2cTheorem.lean} using the four-case invariant \nolinkurl{viable} inside \nolinkurl{validState}, which captures the four phases of the rule (backbone, vertical scan, probe transition, and horizontal scan), is preserved by \nolinkurl{legal_step} whenever $\mathrm{fbBP}(s_x,s_y,x,y)\ne 2$, and holds inductively for every reachable question under \nolinkurl{Asked}.
+
+\begin{remark}\label{rem:legal}
+Together, Theorems~\ref{thm:lean} and~\ref{thm:legal} establish that $\mathrm{stepBP}$ is a legal size-one strategy for the two-peg black-peg AB game winning within $c$ questions, so $s\le c$ for every $c\ge 3$. What remains outside the Lean formalisation is the adversary lower-bound step showing $u\ge c$ for general $c$ (Remark~\ref{lem:adv}).
+\end{remark}
+
+\begin{proposition}\label{prop:finite}
+\begin{enumerate}
+\item[(a)] For $c=3,\dots,15$ the rule $\mathrm{stepBP}$, played on every secret of the black-peg AB game with two pegs, asks only legal questions of that game, and its worst case, counting every question, is exactly $c$.
+\item[(b)] For $c=2,\dots,7$ the unlimited optimum of the black-peg AB game with two pegs is $c$, and that of Bulls and Cows with two pegs is $\lceil c/2\rceil+1$.
+\item[(c)] For $c=3,\dots,6$ no strategy for the black-peg AB game with two pegs wins within $c-1$ questions.
+\end{enumerate}
+\end{proposition}
+
+Each part is a computation over every secret in the stated range, by the bitmask program; Table~\ref{tab:ranges} collects the three ranges. At $c=15$, part~(a) replays the rule on all $15\cdot 14=210$ secrets. Table~\ref{tab:twopegs} spells out part~(b): with two pegs the white count roughly halves the number of questions. Part~(b) for Bulls and Cows concerns unlimited memory; the size-one values of two-peg Bulls and Cows are decided for $c\le 5$, in Table~\ref{tab:cells}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\hline
+$c$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\
+\hline
+number of codes $c(c-1)$ & $2$ & $6$ & $12$ & $20$ & $30$ & $42$\\
+black-peg AB, $u$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\
+Bulls and Cows, $u$ & $2$ & $3$ & $3$ & $4$ & $4$ & $5$\\
+\hline
+\end{tabular}
+\caption{Unlimited-memory optima of the two-peg AB games, Proposition~\ref{prop:finite}(b), recomputed here; worst cases of AB games are the subject of \cite{JPAB}.}
+\label{tab:twopegs}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{6.4cm}p{2.0cm}p{2.6cm}}
+\hline
+computed statement, black-peg AB, $p=2$ & range of $c$ & gives\\
+\hline
+$\mathrm{stepBP}$ legal, worst case exactly $c$ & $3,\dots,15$ & $s\le c$\\
+unlimited minimax equals $c$ & $2,\dots,7$ & $u=c$\\
+no strategy within $c-1$ questions & $3,\dots,6$ & $u\ge c$, directly\\
+\hline
+\end{tabular}
+\caption{The three finite computations of Proposition~\ref{prop:finite} for the two-peg black-peg AB game.}
+\label{tab:ranges}
+\end{table}
+
+\begin{corollary}\label{cor:2c}
+For $3\le c\le 7$ the black-peg AB game with two pegs and $c$ colours has $s=u=c$.
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{prop:finite}(a), $\mathrm{stepBP}$ is a legal size-one strategy with worst case $c$, so $s\le c$. Proposition~\ref{prop:finite}(b), computed by the same program with the same count, gives $u=c$, and $s\ge u$.
+\end{proof}
+
+\begin{remark}[re-proof of the adversary lower bound of \cite{JPAB}]\label{lem:adv}
+For every $c\ge 3$, no strategy for the two-peg black-peg AB game with $c$ colours wins within $c-1$ questions, so $u\ge c$. The adversary answers $0$ to the first $c-2$ questions $(x_i,y_i)$, $i=1,\dots,c-2$. An answer $0$ to $(x,y)$ rules out a secret $(a,b)$ only when $a=x$ or $b=y$, so at least $c-(c-2)=2$ colours stay possible in each position: the sets $A$ and $B$ of possible colours in positions~1 and~2 satisfy $|A|,|B|\ge 2$. Choose distinct $a_1,a_2\in A$ and $b_1,b_2\in B$. A colour of $A$ equals at most one colour of $B$, so at most two of the four pairs $(a_i,b_j)$ have equal colours and at least two of them, $p_1\ne p_2$, are legal secrets. Both answer $0$ to every question asked so far and survive, and the question $c-1$ is the secret for at most one of them. The counting step is the lemma \nolinkurl{two_distinct_pairs_exist} of the Lean file; the adversary step is not formalised, so the archive grades this bound as a written argument and not as a computation.
+\end{remark}
+
+For every $c\ge 3$, Theorems~\ref{thm:lean} and~\ref{thm:legal} establish $s\le c$ (and hence $u\le c$) formally in Lean~4, and Proposition~\ref{prop:finite}(a) confirms exact worst-case $c$ by computation for $3\le c\le 15$. Together with J{\"a}ger and Peczarski~\cite[Theorem~2, eq.~(6)]{JPAB}, which proves $abb(2,c)=c$ for all $c\ge 2$, this establishes $s=u=c$ for every $c\ge 3$ (and $s=u=2$ trivially at $c=2$ by asking $(0,1)$ then $(1,0)$). Corollary~\ref{cor:2c} records the range $3\le c\le 7$ verified purely by our finite computation, while full Lean~4 formalisation of the adversary lower bound $u\ge c$ (Remark~\ref{lem:adv}) remains open.
+
+\section{Replaying the results, and what the replay covers}\label{sec:replay}
+
+The accompanying ZIP contains the code, proof and recorded runs. Its root manifest \nolinkurl{SHA256SUMS} records file digests.
+The DOI in the bibliography belongs to the earlier note \cite{J26}.
+
+\paragraph{The Lean file.} The replay command compiles \texttt{PeczarskiV12AB2c\allowbreak Theorem.lean} with warnings treated as errors and prints \texttt{LEAN\_RC0\_\allowbreak NO\_SORRY} only on success, so a \texttt{sorry} stops it. That command does not by itself exclude an added \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_\allowbreak by}, \texttt{extern}, or a \texttt{set\_option} inside the file that turns the warning setting off. The file carries its own \texttt{\#print axioms} lines for \texttt{two\_distinct\_\allowbreak pairs\_exist}, \texttt{ab\_bp\_2c\_\allowbreak stateless\_wins\_in\_c}, and \texttt{legal\_questions}; all three axiom lists are quoted in Appendix~\ref{app:record} with the toolchain version. The search for the keywords returns three lines of the file: those three \texttt{\#print axioms} directives, and no occurrence of \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_\allowbreak by}, \texttt{extern}, \texttt{set\_option}, \texttt{\#exit}, \texttt{unsafe}, \texttt{elab} or \texttt{macro}.
+
+\paragraph{The subset program and the SAT strategies.} The program \nolinkurl{game.py} recomputes the unlimited optimum of a chosen game by subset minimax, builds a SAT encoding of a size-one strategy of that length, solves it with CaDiCaL~1.5.3 through PySAT, and replays the resulting map on every secret with answers recomputed from the secret and the question; a replay that used the encoder's scoring would not be independent, and this replay recomputes each answer from the secret. The encoding has a table variable for every (question, answer) pair, an at-most-one constraint per row of that table, one path per secret with the opening question fixed at $(0,1)$, and the answer-consistency clauses through the table; there is no symmetry reduction beyond the fixed opening. The replay sits in the same program as the encoder as described. The size-one maps are regenerated on each run rather than stored, so the archive holds no solver-free strategy table, and checking $s\le u$ means running the solver again. The recorded seventeen-cell run (thirteen games and two controls, 10.6 seconds) is archived in \nolinkurl{witnesses/RUN_GAME_SUITE.log} and agrees line by line with \nolinkurl{run_final.log}.
+
+\paragraph{The bitmask program.} The program \nolinkurl{verify_independent_minimax.py} uses the Python standard library only. It recomputes the unlimited optima of the seventeen SAT-decided runs, Proposition~\ref{prop:55} ($u=6$) and all parts of Proposition~\ref{prop:finite}. Neither program contains an \texttt{assert}, so the flag \texttt{-O} removes no check: a grep for the word returns zero in both files, and runs with and without \texttt{-O} print the same verification line, including the four negative-control budget-$c-1$ failures of Proposition~\ref{prop:finite}(c) (\nolinkurl{negative_control=4/4} in \nolinkurl{witnesses/RUN_INDEPENDENT_MINIMAX.log}).
+
+\paragraph{The permutation $(5,5)$ certificate.} The solver-free program \nolinkurl{verify_perm55.py} (standard library only, zero \texttt{assert} statements) reads \nolinkurl{perm55_table.csv} ($163$ entries), replays every secret of $(5,5)$ by recomputing black-peg answers directly, and runs the exhaustive depth-$5$ decision-tree lower bound. Runs with and without \texttt{-O} print the same line recorded in \nolinkurl{witnesses/RUN_PERM55.log}.
+
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item The size-one values of the AB games with $p=4$ and $c=5$ (the permutation game with $p=c=5$ is now settled at $s=u=6$ by Proposition~\ref{prop:55}).
+\item For the two-peg black-peg AB game: a formal version in Lean~4 of the adversary lower-bound argument of Remark~\ref{lem:adv}, whose counting step (\nolinkurl{two_distinct_pairs_exist}) is in the Lean file and whose adversary step is not. Together with Theorems~\ref{thm:lean} and~\ref{thm:legal}, this would establish $s=u=c$ for every $c\ge 3$ completely inside Lean~4.
+\item The question of J{\"a}ger and Peczarski \cite[Section~7]{JP15}. In no game examined here or in \cite{J26} does size-one memory need an extra question.
+\end{enumerate}
+
+\paragraph{Acknowledgements.} We thank Gerold J{\"a}ger and Marcin Peczarski for defining size-one memory Mastermind and proving its two theorems in \cite{JP15}; their Section~6 table gave the values against which our two controls are checked, and their Section~7 posed the search this paper continues.
+
+\paragraph{Use of AI tools.} AI tools were used to assist with Lean~4 formalisation, code generation, computational verification, literature checks and manuscript editing. The author checked all results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{EGSS18}
+M.~El Ouali, C.~Glazik, V.~Sauerland, A.~Srivastav,
+On the query complexity of black-peg AB-Mastermind,
+\emph{Games} 9(1) (2018) 2.
+\href{https://doi.org/10.3390/g9010002}{doi:10.3390/g9010002}.
+
+\bibitem{JPAB}
+G.~J{\"a}ger, M.~Peczarski,
+The worst case number of questions in Generalized AB game with and without white-peg answers,
+\emph{Discrete Applied Mathematics} 184 (2015) 20--31.
+\href{https://doi.org/10.1016/j.dam.2014.10.032}{doi:10.1016/j.dam.2014.10.032};
+\href{https://arxiv.org/abs/1306.1713}{arXiv:1306.1713}.
+
+\bibitem{JP15}
+G.~J{\"a}ger, M.~Peczarski,
+Bounding memory for Mastermind might not make it harder,
+\emph{Theoretical Computer Science} 596 (2015) 55--66.
+\href{https://doi.org/10.1016/j.tcs.2015.06.039}{doi:10.1016/j.tcs.2015.06.039}.
+
+\bibitem{JPIW}
+G.~J{\"a}ger, M.~Peczarski,
+Playing several variants of Mastermind with constant-size memory is not harder than with unbounded memory,
+in: \emph{Combinatorial Algorithms (IWOCA 2014)}, Lecture Notes in Computer Science 8986, Springer (2015) 188--199.
+\href{https://doi.org/10.1007/978-3-319-19315-1_17}{doi:10.1007/978-3-319-19315-1\_17}.
+
+\bibitem{J26}
+H.~Chan Jung,
+Remembering only the last question: size-one memory Mastermind and the price of forgetting,
+Zenodo preprint (2026).
+\href{https://doi.org/10.5281/zenodo.24641590}{doi:10.5281/zenodo.24641590}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\subsection{Software}
+Proposition~\ref{prop:cells}: Python~3 with PySAT and the SAT solver CaDiCaL~1.5.3. Second minimax program, Proposition~\ref{prop:55} and Proposition~\ref{prop:finite}: Python~3 with the standard library only. Theorem~\ref{thm:lean}: Lean~4 with the core library \texttt{Init} only. The subset-and-SAT program ran under Python~3.12.13 with PySAT~1.9.dev21 and CaDiCaL~1.5.3; the bitmask program and the Lean commands under \texttt{/usr/bin/python3} 3.9.6; the Lean file under Lean~4.35.0 (arm64-apple-darwin24.6.0, commit {\footnotesize\texttt{eb6cafb7290e8bd5f2937522d8d804\allowbreak f58f02bafc}}).
+
+\subsection{Code and replay}
+The archive contains the SAT and independent bitmask minimax implementations and the Lean proof. Begin at the unpacked root. Install PySAT for the SAT runs.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+cd verification/game
+python3 -I -B game.py ab b 4 4
+cd ../crosscheck
+python3 -I -B verify_independent_minimax.py
+\end{verbatim}
+Theorem~\ref{thm:lean}, in the same folder; the line \texttt{LEAN\_RC0\_\allowbreak NO\_SORRY} is printed only if the file compiles with warnings treated as errors, here in 2.78 seconds:
+{\footnotesize
+\begin{verbatim}
+lean -DwarningAsError=true \
+  PeczarskiV12AB2cTheorem.lean \
+  && echo LEAN_RC0_NO_SORRY
+\end{verbatim}
+}
+The statement, whose hypotheses are $3\le c$, $s_x<c$, $s_y<c$, $s_x\ne s_y$ and whose conclusion is $\mathrm{winsWithin}(c,s_x,s_y,0,1,c)=\mathrm{true}$: $\mathrm{winsWithin}$ returns false at fuel~$0$, true at the answer~$2$, and otherwise continues from $\mathrm{stepBP}$ of the last question and its answer with one unit of fuel spent, so fuel~$c$ pays for the opening question and for the winning one. The combined file's three \texttt{\#print axioms} lines, compiled under Lean~4.35.0 ({\footnotesize\texttt{eb6cafb7}}, \texttt{-DwarningAsError=true}) with zero \texttt{sorry}, printed
+{\sloppy\footnotesize
+\texttt{'PeczarskiV12AB2cTheorem.two\_distinct\_pairs\_exist' depends on axioms:}\\
+\texttt{[propext, Quot.sound]}\\
+\texttt{'PeczarskiV12AB2cTheorem.ab\_bp\_2c\_stateless\_wins\_in\_c' depends on axioms:}\\
+\texttt{[propext, Classical.choice, Quot.sound]}\\
+\texttt{'PeczarskiV12AB2cTheorem.legal\_questions' depends on axioms:}\\
+\texttt{[propext, Classical.choice, Quot.sound]}\par}
+\noindent with Lean~4.35.0 ({\footnotesize\texttt{eb6cafb7}}). Searching the merged file for keywords that the compilation does not exclude,
+{\sloppy\footnotesize
+\texttt{grep -n -E 'axiom|native\_decide|implemented\_by|extern|set\_option|\#exit|}\\
+\texttt{unsafe|elab|macro' PeczarskiV12AB2cTheorem.lean}\par}
+\noindent returns three lines: the three \texttt{\#print axioms} directives. No other occurrence of those keywords, and no \texttt{sorry}, is in the file.
+
+\subsection{What each result rests on}
+\begin{itemize}
+\item Proposition~\ref{prop:cells}: unlimited optima from two separately written minimax programs that agree on every game; size-one upper bounds from SAT strategies replayed on every secret with answers recomputed from the secret. No strategy table is stored; the driver reproduces all seventeen cells in 10.6 seconds and its recorded run agrees line by line with \nolinkurl{run_final.log}. The search at length $u-1$ is a check of the pipeline, not a proof step, and was omitted for black-peg AB $(3,5)$ and Bulls and Cows $(3,6)$.
+\item Proposition~\ref{prop:55}: two independent Python programs (\nolinkurl{verify_independent_minimax.py} and \nolinkurl{verify_perm55.py}) for $u=6$ and exhaustive depth-$5$ impossibility, plus solver-free full replay of the $163$-entry map \nolinkurl{perm55_table.csv} across all $120$ secrets for $s\le 6$.
+\item Theorems~\ref{thm:lean} and~\ref{thm:legal}: the combined file \nolinkurl{PeczarskiV12AB2cTheorem.lean} compiles without \texttt{sorry} under Lean~4.35.0 (warnings treated as errors) using only standard axioms (\S\ref{app:record}). The count equals that of Section~\ref{sec:games}.
+\item Proposition~\ref{prop:finite} and Corollary~\ref{cor:2c}: computation over the stated ranges, both sides of the corollary included. For $c=7$ the budget test of part~(c) is not run, and $u=7$ rests on the minimax value of part~(b).
+\item Literature: \cite{JP15} was read in Sections~1, 6 and~7 and its theorem statements; \cite{JPAB} was consulted directly via \href{https://arxiv.org/abs/1306.1713}{arXiv:1306.1713} (Theorem~2, eqs.~(6)--(9), and \S3.1.1--\S3.2.1); \cite{JPIW} was not obtained in full text, so comparisons with \cite{JPIW} rest on its abstract and quoted statements.
+\end{itemize}
+
+\subsection{What is not established inside Lean~4 for a general \texorpdfstring{$c$}{c}}\label{app:unchecked}
+While both the reach bound (Theorem~\ref{thm:lean}) and question legality (Theorem~\ref{thm:legal}) of $\mathrm{stepBP}$ are proved in Lean~4 for every $c\ge 3$, and $u=c$ is established by \cite[Theorem~2, eq.~(6)]{JPAB} (with a self-contained re-proof in Remark~\ref{lem:adv}), the adversary lower-bound step $u\ge c$ is not yet formalised inside Lean~4 (only its counting step \nolinkurl{two_distinct_pairs_exist} is in Lean). For the $17$ SAT-solved cells of Table~\ref{tab:cells}, the size-one maps are regenerated by the solver and not stored, so the archive holds no solver-free strategy table for those cells and a reader checks $s\le u$ by running \nolinkurl{game.py} on each cell (or via the solver-free minimax cross-check \nolinkurl{verify_independent_minimax.py}) (whereas permutation $(5,5)$ ships its explicit $163$-entry table \nolinkurl{perm55_table.csv}). Whether \cite{JPIW} already states a row of Table~\ref{tab:cells} is unchecked, since its full text was not obtained.
+
+\subsection{Predictions}\label{app:predictions}
+Prior author notes recorded SHA-256 digests for two prediction files---\nolinkurl{SEAL.md} ({\footnotesize\texttt{36e7a871\allowbreak d8902ef3\allowbreak 7f567cd6\allowbreak 8de04bb8\allowbreak 2208502f\allowbreak b92b6ca0\allowbreak 951793de\allowbreak b2dab12c}}) and \nolinkurl{SEAL2.md} ({\footnotesize\texttt{c0e644b3\allowbreak 7f24112c\allowbreak 2415e59d\allowbreak e9441cd0\allowbreak adebccd4\allowbreak e9ec8772\allowbreak 99f90f34\allowbreak 183b3ae2}})---predicting gap~$0$ in the games studied here, including $(5,5)$ which is now confirmed at $s=u=6$. Neither file is bundled in this replay archive, and no external timestamp is provided as evidence of precedence.
+
+\end{document}

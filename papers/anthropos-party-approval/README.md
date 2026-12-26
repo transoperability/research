@@ -1,26 +1,56 @@
 # Seat quotas and manipulation in Chamberlin–Courant approval voting
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.5 · 2026-12-25 · Preprint · 21 pages
 
-[Version DOI: 10.5281/zenodo.24749613](https://doi.org/10.5281/zenodo.24749613) · [Zenodo record](https://zenodo.org/records/24749613)
+[Version DOI: 10.5281/zenodo.25616790](https://doi.org/10.5281/zenodo.25616790) · [All versions: 10.5281/zenodo.24749612](https://doi.org/10.5281/zenodo.24749612) · [Zenodo record](https://zenodo.org/records/25616790) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** party-approval elections, proportional representation, strategyproofness, Chamberlin--Courant approval voting, justified representation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the party-approval problem posed by Delemazure, Demeulemeester, Eberl, Israel and Lederer [1, Section 5], quota-constrained Chamberlin–Courant approval voting with a fixed committee order prevents an unrepresented voter from gaining representation when the original winner stays feasible, when a singleton report is for a party on the voter’s own ballot, or when a singleton report for a previously unapproved party raises its quota from zero to one. A rise from one to two permits manipulation under specified tie-breakers with three seats, four parties and 18 or 24 voters.
+For the party-approval problem posed by Delemazure, Demeulemeester, Eberl, Israel and Lederer, quota-constrained Chamberlin–Courant approval voting with a fixed committee order prevents an unrepresented voter from gaining representation when the original winner stays feasible (Case 1), when a singleton report is for a party on the voter’s own ballot (Case 2a), or when a singleton report for a previously unapproved party raises its quota from zero to one (Case 2b). A rise from one to two (Case 2c) permits manipulation under specified tie-breakers with three seats, four parties and 18 or 24 voters. We isolate a simple sufficient condition for Case 1 protection—backward feasibility for gaining committees—and test how far it extends across general representation axioms. For weak representation (WR) and justified representation (JR), constrained Chamberlin–Courant approval voting satisfies strategyproofness for unrepresented voters (SP-UV) unconditionally for all election sizes and every fixed committee order: WR never enters Case 2c, and every unconstrained coverage maximizer already satisfies JR. By contrast, for proportional justified representation (PJR) and extended justified representation (EJR) in the party-approval adaptation of Section 2, SP-UV fails in both Case 1 and Case 2: on a six-voter election where WPR keeps the original winner feasible and blocks manipulation, PJR and EJR both lose feasibility of the incumbent and allow manipulation; on a nine-voter election, both PJR and EJR keep the incumbent feasible yet fail backward feasibility, allowing a strict coverage-score manipulation (9 > 8) independent of tie-breaking after the deviation. Independent Python verifiers check all committees, exhaustive small domains, counterexamples for six further rules, and a 3,060-profile four-voter table; Lean 4 proofs from the baseline release check the fixed-order score argument, integer contradiction, and finite score bounds. Compatibility of WPR with SP-UV for arbitrary election sizes remains open.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_anthropos-party-approval.pdf](Jung_2026_anthropos-party-approval.pdf) | 177,288 | `9e4d3902901edd0e8e9a1bb9c0e603f0aaca38887e0626f718c025376deacf56` | [Zenodo](https://zenodo.org/records/25616790/files/Jung_2026_anthropos-party-approval.pdf?download=1) |
+| anthropos-party-approval-reproduction-1.0.5.zip | 218,132 | `04016d998148f9c2b08a856253f9dc9c2bf06cabf6ee10d6475b82fb4a36cee6` | [Zenodo](https://zenodo.org/records/25616790/files/anthropos-party-approval-reproduction-1.0.5.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_anthropos-party-approval.pdf](https://zenodo.org/records/24749613/files/Jung_2026_anthropos-party-approval.pdf?download=1) | 141912 | `f9d977b3b388fbee65ab92aaf0665981b1f968a310eae413764f3450a1ac5681` |
-| [anthropos-party-approval-1.0.0.zip](https://zenodo.org/records/24749613/files/anthropos-party-approval-1.0.0.zip?download=1) | 168003 | `19d7db2198824604925b0aab84450af0b8668226adee7c6cd109d3cb9dccb658` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.txt`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #GameTheory #CooperativeGames
+- `PartyApprovalCase2a.lean`: `'PartyApprovalCase2a.case2a_strict_transfer_impossible' depends on axioms: [propext, Quot.sound]`
+- `PartyApprovalWPR.lean`: `compiled, no output`
+- `verify_general_rep_boundaries.py` (-ISB, -ISBO): `ALL GENERAL REPRESENTATION BOUNDARY CHECKS PASS (0 FAIL)`
+- `verify_party_approval.py` (-ISB, -ISBO): `VERIFIED_OK_PARTY_APPROVAL positive_profiles=30300 refutations=8 pjr_2_4_4_profs=3060 negative_controls=2/2`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.5 | 2026-12-25 | [10.5281/zenodo.25616790](https://doi.org/10.5281/zenodo.25616790) |
+| 1.0.4 | 2026-12-23 | [10.5281/zenodo.25548192](https://doi.org/10.5281/zenodo.25548192) |
+| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25283207](https://doi.org/10.5281/zenodo.25283207) |
+| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25244427](https://doi.org/10.5281/zenodo.25244427) |
+
+## Cite
+
+```bibtex
+@misc{jung24749612,
+  author = {Jung, Henry Chan},
+  title = {Seat quotas and manipulation in Chamberlin–Courant approval voting},
+  year = {2026},
+  version = {1.0.5},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25616790}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

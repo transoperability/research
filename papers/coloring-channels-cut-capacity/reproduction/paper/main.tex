@@ -1,0 +1,327 @@
+\documentclass[11pt,letterpaper]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\hypersetup{
+  pdftitle={Bipartite Cut-Deletion Bounds, Balanced Block Coverings, and Asymptotic Capacity of Coloring Channel Sequences in the Intermediate Regime},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={coloring channels, independence polynomial, Lambert W, bipartite cut deletion, balanced bipartite block covering, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\title{\textbf{Bipartite Cut-Deletion Bounds, Balanced Block Coverings, and Asymptotic Capacity of Coloring Channel Sequences in the Intermediate Regime}}
+\author{Henry Chan Jung\\
+{\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+{\footnotesize \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, December 25, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25628659}{\nolinkurl{doi:10.5281/zenodo.25628659}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25615336}{\nolinkurl{doi:10.5281/zenodo.25615336}} (v1.0.0: \href{https://doi.org/10.5281/zenodo.25615337}{\nolinkurl{doi:10.5281/zenodo.25615337}})\end{center}
+
+\begin{abstract}
+A family $\mathcal{F} \subseteq \binom{[q]}{k}$ of $t$ coloring channels over an alphabet $[q]$ induces a pairs graph $G(\mathcal{F})$ whose capacity factor is $\Theta(\mathcal{F}) = 1/r_{G(\mathcal{F})}$, where $r_G$ is the smallest positive real root of the independence polynomial $\mu_G(z)$~\cite{YGS2026}. Yu, Ge, and Schwartz~\cite[Section~VI]{YGS2026} settled both the dense incomplete pairwise balanced design (IPBD) regime $q = \Theta(\sqrt{t})$ (Theorem~10, matching Gubarev's quasi-clique bound~\cite{Gubarev2018} of Theorem~7) and the sparse sunflower regime $q \ge 1 + (k-1)t$ for large $t$, leaving open the intermediate regime $\sqrt{t} = o(q)$ and $q = o(t)$ with fixed $k \ge 3$. We determine the asymptotic growth rate of the maximum capacity factor $\Theta(q,k,t)$ in this intermediate regime down to the $O(1)$ constant $\ln\lfloor k^2/4\rfloor$ inside the Lambert-$W$ denominator; the exact characterization of optimal families asked for in~\cite[Section~VI]{YGS2026} remains open. First, a bipartite cut-deletion upper bound separates high-degree core vertices $U$ from low-degree residual vertices $W$ and shows that each $k$-channel contributes at most $\lfloor k^2/4\rfloor$ crossing edges, yielding $\Theta(q,k,t) \le q / \bigl(W(q^2/(\lfloor k^2/4\rfloor t)) - o(1)\bigr)$. Second, a balanced bipartite block covering (BBBC) with core blocks of size $c^* = \lfloor k/2\rfloor$ and residual blocks of size $b^* = \lceil k/2\rceil$ embeds $K_{r,q-r} \subseteq G(\mathcal{F}_{\mathrm{BBBC}})$ with $r = \lfloor k^2/4\rfloor (t/q)(1 + o(1))$, matching the upper bound up to $o(1)$ in the denominator. This establishes the strict three-way effective-core hierarchy $k - 1 < \lfloor k^2/4\rfloor < \binom{k}{2}$ (left strict for $k \ge 4$, right strict for $k \ge 3$). Third, zero-float integer fixed-point certificates verify finite separations on six parameter tuples with $q \in \{10^6, 10^7, 10^8\}$ and $k \in \{4, 6\}$ between the complete-bipartite core-one proxy $\Theta(K_{r_{\mathrm{core1}},q-r_{\mathrm{core1}}})$, the BBBC lower bound, the cut-deletion upper threshold, and the Gubarev bound value, and certify the exact bracket $13<\Theta(\mathcal{F}_{\mathrm{BBBC}})<14$ on the protein-identification alphabet $q = 20$~\cite{BCWY2026} with $k=5, t=12$, where an explicit core-one family has $12<\Theta<13$. The finite certificates are checked by a pure-Python verifier and an ISO C99 verifier with matching FNV-1a checksum; a zero-import Lean~4 file formalizes the cut inequality, the constant hierarchy, and the $q=20$ polynomial inequalities, but not the Suite~A certificates or the asymptotics.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} coloring channels, independence polynomial, bipartite cut deletion, balanced bipartite block covering, Lambert $W$.\par}
+
+\section{Introduction}
+\label{sec:intro}
+
+Motivated by protein identification from amino-acid subsequence signatures, Bariffi, Cohen, Wachter-Zeh, and Yaakobi~\cite{BCWY2026} introduced the coloring channel sequence-reconstruction model: a message over an alphabet $[q]$ is observed in parallel through $t$ coloring channels, each specified by a subset $F \in \binom{[q]}{k}$ that retains letters in $F$ and deletes all others. Using trace monoids, Yu, Ge, and Schwartz~\cite{YGS2026} connected the maximum growth rate $\Theta(\mathcal{F}) = q^{c(\mathcal{F})}$ of a channel family $\mathcal{F} \subseteq \binom{[q]}{k}$ to the independence polynomial $\mu_G(z) = \sum_{I \in \mathcal{I}(G)} (-z)^{|I|}$ of its pairs graph $G(\mathcal{F})$ on vertex set $[q]$ (in which two distinct letters are adjacent if some channel $F \in \mathcal{F}$ contains both): specifically,
+\begin{equation}\label{eq:qcap}
+  \Theta(\mathcal{F}) = \frac{1}{r_{G(\mathcal{F})}},
+\end{equation}
+where $r_G > 0$ is the smallest positive real root of $\mu_G(z)$.
+
+In~\cite{YGS2026}, two extreme parameter regimes were characterized:
+\begin{itemize}
+  \item \textbf{Dense IPBD regime} ($q = \Theta(\sqrt{t})$): When incomplete pairwise balanced designs exist, the construction of Theorem~10 in~\cite{YGS2026} matches the quasi-clique edge-count upper bound of Theorem~7 (proved in Appendix~A of~\cite{YGS2026} following Gubarev~\cite{Gubarev2018}), where every pair inside a $k$-clique contributes equally with effective weight $\binom{k}{2}$.
+  \item \textbf{Sparse sunflower regime} ($q \ge 1 + (k-1)t$ and $t\ge\max\{2^{14},2^{k-1}\}$): By Theorem~11 of~\cite{YGS2026} a core-one sunflower is uniquely optimal, resolving the sunflower conjecture of~\cite{BCWY2026} in this range.
+\end{itemize}
+In Section~VI of~\cite{YGS2026}, the authors posed the intermediate-alphabet problem: fix $k \ge 3$ and let $t$ be large, with $q < 1 + (k-1)t$ (so no core-one sunflower fits) and the construction of Theorem~10 unavailable; how should the $t$ channels be chosen, and what is the capacity when $\sqrt{t} = o(q)$ and $q = o(t)$?
+
+\paragraph{A worked intuition ($q = 20, k = 5, t = 12$).}
+Before stating the general theorems, consider the amino-acid alphabet $q = 20$~\cite[Section~I]{BCWY2026} with channel size $k = 5$ and $t = 12$ channels. Because $1 + (5-1)\cdot 12 = 49 > 20$, no core-one sunflower fits. Even if one mimics a core-one multi-sunflower by repeating a single hub letter in each block, each channel connects $1$ core letter to $4$ residual letters ($1 \times 4 = 4$ crossing edges). By contrast, splitting every channel into a balanced core block of size $c^* = \lfloor 5/2\rfloor = 2$ and a residual block of size $b^* = \lceil 5/2\rceil = 3$ produces $2 \times 3 = 6$ crossing edges per channel---strictly exceeding the core-one product $4$, while remaining strictly below the full clique count $\binom{5}{2} = 10$. Across $t = 12$ channels, pairing $s = 2$ disjoint core pairs with $m = 6$ residual triples embeds the complete bipartite graph $K_{4,16}$ into $G(\mathcal{F}_{\mathrm{BBBC}})$, and the exact pairs-graph polynomial gives $13<\Theta(\mathcal{F}_{\mathrm{BBBC}})<14$. The complete-bipartite proxy $K_{2,18}$ for a core-one design has $\Theta(K_{2,18})<12$, but the internal residual edges of an explicit core-one family already push its capacity factor into $(12,13)$; the proxy must not be confused with the family itself.
+
+\paragraph{Contributions and scope boundary.}
+We determine the \emph{asymptotic growth rate} $\Theta(q,k,t)$ in the intermediate regime $\sqrt{t} = o(q)$ and $q = o(t)$ down to the exact $O(1)$ constant $\ln\lfloor k^2/4\rfloor$ inside the Lambert-$W$ denominator (Theorems~\ref{thm:cutdel}--\ref{thm:asymptotic}), and supply finite-parameter integer fixed-point certificates (Theorem~\ref{thm:finite}). Notice the distinction between asymptotic exactness and finite uniqueness:
+\begin{enumerate}
+  \item We do \emph{not} claim exact finite-parameter uniqueness up to isomorphism at fixed $(q,k,t)$; lower-order edges inside the residual set $A$ or core $C$ affect $O(k \ln^2 \lambda / q)$ terms (as seen in Suite~B below).
+  \item In the dense regime, Theorem~8 of~\cite{YGS2026} gives $\Theta(q,k,t)=q$ for $q\le\sqrt{k(k-1)t}-(k-3)/2$ and large $t$, and Theorem~10 settles the IPBD divisibility range; the remaining dense transition above $\sqrt{k(k-1)t}$ is not addressed here, because edges inside $C$ then contribute $\binom{r}{2} = \Theta(q^2)$ rather than $o(rq)$.
+  \item We make no claim on the sparse sunflower regime $q \ge 1 + (k-1)t$ for small $t$.
+\end{enumerate}
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+For a simple graph $G = (V,E)$, let $\mathcal{I}(G)$ denote the set of independent sets of $G$ (including $\varnothing$), and define its independence polynomial
+\[
+  \mu_G(z) = \sum_{I \in \mathcal{I}(G)} (-z)^{|I|}.
+\]
+Let $r_G > 0$ be the smallest positive real root of $\mu_G(z)$. For a family $\mathcal{F} \subseteq \binom{[q]}{k}$ of size $t$, its pairs graph $G(\mathcal{F})$ has vertex set $[q]$ and edge set $\bigcup_{F \in \mathcal{F}} \binom{F}{2}$. We write $\Theta(q,k,t) = \max_{|\mathcal{F}|=t} \Theta(\mathcal{F})$ and $c(q,k,t) = \log_q \Theta(q,k,t)$.
+
+The Lambert $W$ function on $[0,\infty)$ is the unique nonnegative solution $w = W(x)$ to $w e^w = x$. As $x \to \infty$,
+\begin{equation}\label{eq:lambert-asymp}
+  W(x) = \ln x - \ln\ln x + o(1).
+\end{equation}
+
+We recall the deletion identity and the message-passing ratio bound of Scott and Sokal~\cite{SS2005} (used as the deletion-messages lemma in~\cite{YGS2026}):
+\begin{lemma}[Deletion identity and message bound]\label{lem:del}
+Let $H$ be a simple graph and $u \in V(H)$. Then
+\begin{equation}\label{eq:del-id}
+  \mu_H(z) = \mu_{H - u}(z) - z\,\mu_{H - N_H[u]}(z).
+\end{equation}
+Furthermore, if $\Delta(H) \le d_0 - 1$ (with $d_0 \ge 2$) and $0 < z \le y < 1$ satisfy $z \le y(1-y)^{d_0 - 1}$, then $\mu_H(z') > 0$ for all $z' \in [0,z]$, and for every subset $S \subseteq V(H)$,
+\begin{equation}\label{eq:scott-sokal}
+  \frac{\mu_{H - S}(z)}{\mu_H(z)} \le (1 - y)^{-|S|}.
+\end{equation}
+\end{lemma}
+
+\noindent We also record the exact independence polynomial of a complete bipartite graph:
+\begin{equation}\label{eq:ip-bip}
+  \mu_{K_{r, q-r}}(z) = (1-z)^{q-r} + (1-z)^r - 1.
+\end{equation}
+Indeed, every nonempty independent set of $K_{r, q-r}$ lies strictly inside one of the two parts, so summing over subsets of each part and removing the double-counted empty set yields~\eqref{eq:ip-bip}. (In our companion script \nolinkurl{verification/ip.py},~\eqref{eq:ip-bip} agrees with brute-force enumeration over all independent sets for all $q \le 10$ and three rational values of $z$ per instance, with zero mismatches.)
+
+\section{Bipartite Cut-Deletion Upper Bound}
+\label{sec:upper}
+
+\begin{theorem}[Finite and asymptotic bipartite cut-deletion bound]\label{thm:cutdel}
+Let $q \ge k \ge 3$ and $t \ge 1$.
+\begin{enumerate}
+  \item[(a)] \textbf{(Finite certificate form)} Let $d_0 \in \{2,\dots,q-1\}$ be such that $u_{\max} = \lfloor 2 t \binom{k}{2} / d_0 \rfloor < q$, and let $0 < z \le y < 1$ satisfy $z \le y(1-y)^{d_0 - 1}$. If
+  \begin{equation}\label{eq:finite-cutdel}
+    z u_{\max} + z t \left\lfloor \frac{k^2}{4} \right\rfloor \max_{w \in \{q - u_{\max},\, q\}} \frac{(1-y)^{-w}}{w} < 1,
+  \end{equation}
+  then $\Theta(\mathcal{F}) < 1/z$ for every family $\mathcal{F} \subseteq \binom{[q]}{k}$ of size $t$.
+  \item[(b)] \textbf{(Asymptotic form)} For every fixed $k \ge 3$, in the regime $\sqrt{t} = o(q)$ and $q = o(t)$ (equivalently $\lambda = q^2/t \to \infty$ with $q = o(t)$),
+  \begin{equation}\label{eq:asymp-upper}
+    \Theta(q,k,t) \le \frac{q}{W\!\left(\dfrac{q^2}{\lfloor k^2/4\rfloor t}\right) - o(1)}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{F} \subseteq \binom{[q]}{k}$ have $|\mathcal{F}| = t$ and pairs graph $G = G(\mathcal{F})$ on $[q]$. Partition $[q]$ into the high-degree set $U = \{v \in [q] : d_G(v) \ge d_0\}$ and the residual set $W = [q] \setminus U$.
+
+\emph{Step 1: Vertex count and residual degree.}
+Since each channel contributes at most $\binom{k}{2}$ edges, $|E(G)| \le t\binom{k}{2}$ and $\sum_{v \in [q]} d_G(v) \le 2t\binom{k}{2}$. Hence $|U| \le u_{\max} = \lfloor 2t\binom{k}{2}/d_0\rfloor$, $w := |W| = q - |U| \in [q - u_{\max}, q]$, and $\Delta(G[W]) \le d_0 - 1$.
+
+\emph{Step 2: Bipartite $k$-clique cut inequality.}
+Each channel $F \in \mathcal{F}$ places $a_F = |F \cap U| \in \{0,\dots,k\}$ vertices in $U$ and $k - a_F$ vertices in $W$, contributing $a_F(k - a_F) \le \lfloor k^2/4\rfloor$ edges between $U$ and $W$. Summing over $\mathcal{F}$ yields
+\begin{equation}\label{eq:cut-ineq}
+  e_G(U,W) = \sum_{u \in U} d_W(u) \le t \left\lfloor \frac{k^2}{4} \right\rfloor.
+\end{equation}
+
+\emph{Step 3: Sequential deletion along $U$.}
+We evaluate at $z' = \min(z, r_G)$; if $r_G > z$ there is nothing to prove, so assume $r_G \le z$ and put $z' = r_G$. For $0 \le z' \le r_G$, Lemma~\ref{lem:del} applied to $H = G[W]$ gives $\mu_{G[W]}(z') > 0$ and, for every $u \in U$,
+\[
+  \frac{\mu_{G[W] - N_W(u)}(z')}{\mu_{G[W]}(z')} \le (1-y)^{-d_W(u)}.
+\]
+Order $U = \{u_1, \dots, u_{|U|}\}$ and set $G_j = G[W \cup \{u_1,\dots,u_j\}]$ with $G_0 = G[W]$. Applying~\eqref{eq:del-id} sequentially gives
+\[
+  \mu_G(z') = \mu_{G[W]}(z') - z' \sum_{j=1}^{|U|} \mu_{G_{j-1} - N_{G_j}[u_j]}(z').
+\]
+For $0 \le z' \le r_G$, adding vertices does not increase the independence polynomial: with $s$ the minimum positive root over all induced subgraphs one has $s = r_G$ and $0 \le \mu_J(z') \le \mu_{J-v}(z')$ for every induced subgraph $J$ and $v \in V(J)$ by~\eqref{eq:del-id} (see the deletion argument in Appendix~A of~\cite{YGS2026}). Since $G[W] - N_W(u_j)$ is an induced subgraph of $G_{j-1} - N_{G_j}[u_j]$, we have $\mu_{G_{j-1} - N_{G_j}[u_j]}(z') \le \mu_{G[W] - N_W(u_j)}(z')$. Dividing by $\mu_{G[W]}(z') > 0$ (Lemma~\ref{lem:del}, applicable since $z' \le z$) gives
+\begin{equation}\label{eq:seq-del}
+  \frac{\mu_G(z')}{\mu_{G[W]}(z')} \ge 1 - z' \sum_{u \in U} (1-y)^{-d_W(u)}.
+\end{equation}
+
+\emph{Step 4: Endpoint convexity.}
+Since $d \mapsto (1-y)^{-d}$ is convex on $[0,w]$, for every $d \in [0,w]$ we have
+\[
+  (1-y)^{-d} \le 1 + \frac{d}{w}\bigl((1-y)^{-w} - 1\bigr) \le 1 + \frac{d}{w}(1-y)^{-w}.
+\]
+Summing over $u \in U$ and inserting~\eqref{eq:cut-ineq} yields
+\[
+  \frac{\mu_G(z')}{\mu_{G[W]}(z')} \ge 1 - z'|U| - z' t \left\lfloor \frac{k^2}{4} \right\rfloor \frac{(1-y)^{-w}}{w}.
+\]
+For $\beta = -\ln(1-y) > 0$, the function $g(w) = e^{\beta w}/w$ satisfies
+\[
+  g''(w) = \frac{e^{\beta w}\bigl((\beta w - 1)^2 + 1\bigr)}{w^3} > 0 \qquad (w > 0),
+\]
+so $g$ is strictly convex on $(0,\infty)$ and attains its maximum on $[q - u_{\max}, q]$ at an endpoint $w \in \{q - u_{\max}, q\}$. Thus~\eqref{eq:finite-cutdel} implies $\mu_G(r_G) > 0$, contradicting $\mu_G(r_G) = 0$; hence $r_G > z$ and $\Theta(\mathcal{F}) < 1/z$. This proves~(a).
+
+\emph{Step 5: Asymptotic evaluation.}
+Set $\lambda = q^2/t \to \infty$ with $q = o(t)$. If $r_G > (2\ln\lambda)/q$, then~\eqref{eq:asymp-upper} holds trivially for large $\lambda$. Assume therefore $r_G \le (2\ln\lambda)/q$. Choose
+\[
+  d_0 = \left\lceil \frac{q}{\min(\lambda^{1/2}, \ln^3 \lambda)} \right\rceil, \qquad y = r_G + 2 d_0 r_G^2.
+\]
+Then:
+\begin{itemize}
+  \item $d_0 r_G \le 2\max(\lambda^{-1/2}\ln\lambda, \ln^{-2}\lambda) \to 0$, so by Bernoulli's inequality $y(1-y)^{d_0 - 1} \ge y - d_0 y^2 \ge r_G$ for sufficiently large $\lambda$.
+  \item $q(y - r_G) = 2q d_0 r_G^2 = O\bigl(\max(\lambda^{-1/2}\ln^2\lambda, \ln^{-1}\lambda)\bigr) \to 0$ and $q y^2 = O((\ln^2\lambda)/q) \to 0$, so $(1-y)^{-w} \le (1-y)^{-q} = (1+o(1))e^{q r_G}$.
+  \item $u_{\max}/q \le 2\binom{k}{2}\lambda^{-1/2} \to 0$, giving $w \ge q(1-o(1))$ and $r_G u_{\max} \le 4\binom{k}{2}\lambda^{-1/2}\ln\lambda \to 0$.
+\end{itemize}
+Evaluating at $z = r_G$ (where $\mu_G(r_G) = 0$) in Step~4 forces
+\[
+  1 - o(1) \le r_G \frac{t\lfloor k^2/4\rfloor}{q} e^{q r_G},
+  \qquad\text{i.e.,}\qquad
+  (q r_G) e^{q r_G} \ge (1 - o(1)) \frac{q^2}{\lfloor k^2/4\rfloor t}.
+\]
+Inverting via the increasing function $W$ gives $q r_G \ge W\!\bigl(\frac{q^2}{\lfloor k^2/4\rfloor t}\bigr) - o(1)$, establishing~\eqref{eq:asymp-upper}.
+\end{proof}
+
+\begin{remark}
+In the finite-certificate scripts, the condition $z \le y(1-y)^{d_0-1}$ is certified via the strictly stronger rational Bernoulli condition $z \le y(1 - (d_0 - 1)y)$, requiring only integer arithmetic.
+\end{remark}
+
+\section{Balanced Bipartite Block Coverings and Asymptotic Capacity}
+\label{sec:lower}
+
+\begin{theorem}[Balanced bipartite block covering lower bound]\label{thm:bbbc}
+Fix $k \ge 3$ and set $c^* = \lfloor k/2\rfloor$, $b^* = \lceil k/2\rceil = k - c^*$, so that $c^* b^* = \lfloor k^2/4\rfloor$. For any $q, t$ with $t \ge 1$ and $q \ge k$, define
+\[
+  s = \max\Bigl\{s' \in \mathbb{Z}_{\ge 0} : 2 c^* s' \le q,\;\; s' \Bigl\lceil \frac{q - c^* s'}{b^*} \Bigr\rceil \le t\Bigr\}, \qquad r = c^* s.
+\]
+Partition a core set $C \subset [q]$ of size $r$ into $s$ disjoint $c^*$-subsets $B_1,\dots,B_s$, and cover the residual set $A = [q] \setminus C$ by $m = \lceil (q-r)/b^*\rceil$ distinct $b^*$-subsets $D_1,\dots,D_m \subseteq A$ (overlapping only in the last block when $b^* \nmid (q-r)$). Form
+\[
+  \mathcal{F}_{\mathrm{BBBC}} = \{B_i \cup D_j : i \in [s],\; j \in [m]\}
+\]
+(padded arbitrarily with distinct $k$-subsets to size $t$). Then $K_{r,q-r} \subseteq G(\mathcal{F}_{\mathrm{BBBC}})$, and in the regime $\sqrt{t} = o(q)$ and $q = o(t)$,
+\begin{equation}\label{eq:asymp-lower}
+  \Theta(\mathcal{F}_{\mathrm{BBBC}}) \ge \Theta(K_{r,q-r}) = \frac{q}{W\!\left(\dfrac{q^2}{\lfloor k^2/4\rfloor t}\right) + o(1)}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Every vertex of $C$ lies in some $B_i$, every vertex of $A$ lies in some $D_j$, and $B_i \cup D_j \in \mathcal{F}_{\mathrm{BBBC}}$ contains all pairs between $B_i$ and $D_j$. Hence $K_{r,q-r} \subseteq G(\mathcal{F}_{\mathrm{BBBC}})$, and because adding edges cannot decrease capacity~\cite[Section~III-B]{YGS2026}, $\Theta(\mathcal{F}_{\mathrm{BBBC}}) \ge \Theta(K_{r,q-r})$.
+
+In the regime $\sqrt{t} = o(q)$ and $q = o(t)$ (so $t\le\binom{q}{k}$ eventually and the padding to $t$ distinct channels is possible), maximality of $s$ gives $r = \frac{\lfloor k^2/4\rfloor t}{q}(1+o(1)) \to \infty$ with $r/q \to 0$: indeed $r \le q/2$ gives $m \ge q/(2b^*)$, hence $s \le 2b^*t/q$ and $r/q = O(t/q^2) \to 0$, so the cap $2c^*s \le q$ is eventually inactive and $(s+1)\lceil(q-c^*(s+1))/b^*\rceil > t$ forces $s \ge (b^*t/q)(1-o(1))$. The residual blocks $D_j$ are taken as a partition of $A$ into $b^*$-sets, with the last partial block completed from the previous block when $b^* \nmid (q-r)$ (possible since $q-r \to \infty$). Set $x = W\bigl(\frac{q-r}{r}\bigr) + \delta$ with $\delta \to 0^+$ chosen to dominate both $rx/(q-r)$ and $\bigl|\ln\frac{(q-r)\lfloor k^2/4\rfloor t}{rq^2}\bigr|$, and put $z_1 = x/(q-r)$. Using~\eqref{eq:ip-bip}, $(1 - z_1)^{q-r} \le e^{-x}$, while
+\[
+  1 - (1 - z_1)^r \ge r z_1\Bigl(1 - \frac{r z_1}{2}\Bigr) = \frac{r}{q-r} x (1 - o(1)).
+\]
+Since $e^{-x} = \frac{r}{q-r} W\bigl(\frac{q-r}{r}\bigr) e^{-\delta}$ and $\delta$ dominates the $o(1)$ errors above, $e^{-x} < \frac{r}{q-r} x (1-o(1))$ for large $q$, yielding $\mu_{K_{r,q-r}}(z_1) < 0$. Hence $r_{K_{r,q-r}} < z_1 = x/(q-r)$, and since $W((q-r)/r) = W(q^2/(\lfloor k^2/4\rfloor t)) + o(1)$ and $q/(q-r) = 1 + o(1)$, we obtain~\eqref{eq:asymp-lower}.
+\end{proof}
+
+Combining Theorems~\ref{thm:cutdel} and~\ref{thm:bbbc} with~\eqref{eq:lambert-asymp} immediately yields the asymptotic capacity theorem and the three-way effective-core hierarchy.
+
+\begin{theorem}[Asymptotic intermediate-regime capacity and constant hierarchy]\label{thm:asymptotic}
+For every fixed $k \ge 3$ with $\sqrt{t} = o(q)$ and $q = o(t)$,
+\begin{equation}\label{eq:exact-asymp}
+  \Theta(q,k,t) = \frac{q}{\ln\!\left(\dfrac{q^2}{t}\right) - \ln\ln\!\left(\dfrac{q^2}{t}\right) - \ln\!\left\lfloor\dfrac{k^2}{4}\right\rfloor + o(1)},
+\end{equation}
+and the normalized capacity satisfies
+\begin{equation}\label{eq:cap-asymp}
+  c(q,k,t) = 1 - \frac{\ln W\!\left(\dfrac{q^2}{\lfloor k^2/4\rfloor t}\right)}{\ln q} + o\!\left(\frac{1}{\ln q \cdot \ln(q^2/t)}\right).
+\end{equation}
+Moreover, the effective-core constants satisfy the three-way hierarchy
+\begin{equation}\label{eq:hierarchy}
+  k - 1 \;\;(\text{core-1}) \;\;<\;\; \left\lfloor \frac{k^2}{4} \right\rfloor \;\;(\text{BBBC optimum}) \;\;<\;\; \binom{k}{2} \;\;(\text{Theorem~7 bound}),
+\end{equation}
+where the left inequality is strict for all $k \ge 4$ (equality at $k = 3$: $2 = 2$) and the right inequality is strict for all $k \ge 3$ with ratio $\binom{k}{2}/\lfloor k^2/4\rfloor \ge 3/2$ tending to $2$ as $k \to \infty$.
+\end{theorem}
+
+\noindent The error term in~\eqref{eq:cap-asymp} follows from $\ln(W+o(1))=\ln W+o(1/W)$ and $W(q^2/(\lfloor k^2/4\rfloor t))/\ln(q^2/t)\to 1$. In particular, for every $k \ge 3$, Gubarev's edge-count constant $\binom{k}{2}$~\cite{Gubarev2018} (Theorem~7 of~\cite{YGS2026}) is asymptotically unattainable throughout $\sqrt{t} = o(q), q = o(t)$, and for every $k \ge 4$, naive core-one multi-sunflowers are asymptotically suboptimal.
+
+\section{Finite-Parameter Certificates and the \texorpdfstring{$q = 20$}{q = 20} Protein Example}
+\label{sec:finite}
+
+\begin{theorem}[Zero-float finite certificates]\label{thm:finite}
+Integer fixed-point evaluation of~\eqref{eq:finite-cutdel} and~\eqref{eq:ip-bip} at scale $10^{12}$ certifies, across the six finite instances in Table~\ref{tab:suite-a} (with $t$ as listed there), the strict separation
+\[
+  \Theta(K_{r_{\mathrm{core1}},q-r_{\mathrm{core1}}}) < \Theta(K_{r_{\mathrm{BBBC}},q-r_{\mathrm{BBBC}}}) \le \Theta(\mathcal{F}_{\mathrm{BBBC}}) \le \Theta(q,k,t) < \theta_{\mathrm{sep}} < \Theta_{\mathrm{Gubarev}},
+\]
+where $\theta_{\mathrm{sep}}$ is the certified cut-deletion threshold and $\Theta_{\mathrm{Gubarev}}$ is the value of the Gubarev quasi-clique upper bound~\cite{Gubarev2018}. The leftmost term is a complete-bipartite proxy, not the capacity factor of a core-one family, whose internal residual edges only increase $\Theta$. For $q=20, k=5, t=12$ the exact pairs-graph polynomials certify
+\[
+  12 < \Theta(\mathcal{F}_{\mathrm{core1}}^{\mathrm{explicit}}) < 13 < \Theta(\mathcal{F}_{\mathrm{BBBC}}) < 14,
+  \qquad \Theta(K_{4,16}) < 13,
+\]
+where $\mathcal{F}_{\mathrm{core1}}^{\mathrm{explicit}}$ is the family $\{\{0\}\cup D_j,\{1\}\cup D_j\}$ with residual blocks $[2..5],[6..9],[10..13],[14..17],[16..19]$ (padded arbitrarily), whose independence polynomial at $z=1/12$ equals $-13/3888 < 0$ (and at $z=1/13$ equals $14330/371293 > 0$), while $\mu_{\mathcal{F}_{\mathrm{BBBC}}}(1/13) = -190928/4826809 < 0 < 66749/7529536 = \mu_{\mathcal{F}_{\mathrm{BBBC}}}(1/14)$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Suite~A finite-parameter integer certificates (zero floating-point arithmetic, reproduced identically by Python and ISO C99 verifiers). All capacities are lower/upper integer brackets for $\Theta$; the $\Theta(K_{r_{\mathrm{core1}}})$ column certifies the complete-bipartite proxy only. The verifier uses $d_0=1750, 2770, 7500, 12800, 32100, 51000$ for A1--A6 respectively and $y$ the least multiple of $10^{-12}$ satisfying the Bernoulli criterion at $z=1/\theta_{\mathrm{sep}}$.}
+\label{tab:suite-a}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Instance & $t$ & $r_{\mathrm{core1}}$ & $r_{\mathrm{BBBC}}$ & $\Theta(K_{r_{\mathrm{core1}}}) <$ & $\Theta(K_{r_{\mathrm{BBBC}}}) >$ & $\theta_{\mathrm{sep}} =$ & $\Theta_{\mathrm{Gubarev}} >$ \\
+\midrule
+A1 ($q=10^6, k=4$) & $2{,}000{,}000$     & $6$  & $8$  & $103{,}000$   & $105{,}400$   & $109{,}000$   & $109{,}000$ \\
+A2 ($q=10^6, k=6$) & $2{,}000{,}000$     & $10$ & $18$ & $109{,}000$   & $114{,}200$   & $119{,}800$   & $119{,}800$ \\
+A3 ($q=10^7, k=4$) & $50{,}000{,}000$    & $15$ & $20$ & $910{,}000$   & $930{,}400$   & $955{,}000$   & $955{,}000$ \\
+A4 ($q=10^7, k=6$) & $50{,}000{,}000$    & $25$ & $45$ & $955{,}000$   & $999{,}100$   & $1{,}035{,}000$ & $1{,}035{,}000$ \\
+A5 ($q=10^8, k=4$) & $1{,}000{,}000{,}000$ & $30$ & $40$ & $8{,}050{,}000$ & $8{,}177{,}800$ & $8{,}350{,}000$ & $8{,}350{,}000$ \\
+A6 ($q=10^8, k=6$) & $1{,}000{,}000{,}000$ & $50$ & $90$ & $8{,}350{,}000$ & $8{,}700{,}000$ & $8{,}950{,}000$ & $8{,}950{,}000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As an independent check of the building block~\eqref{eq:ip-bip} at $q = 20$, the capacity factor $\Theta(K_{r,20-r}) = 1/r_{K_{r,20-r}}$ rises monotonically with $r$ up to the balanced cut $r = 10$:
+\[
+  r = 1,\dots,10:\quad 9.11,\; 10.86,\; 12.04,\; 12.92,\; 13.59,\; 14.10,\; 14.47,\; 14.73,\; 14.88,\; 14.93,
+\]
+confirming numerically that balancing the bipartition strictly maximizes the induced complete-bipartite capacity. Table~\ref{tab:suite-a} also illustrates the gap between the core-one proxy parameter $r_{\mathrm{core1}}$ and the BBBC parameter $r_{\mathrm{BBBC}}$ widening sharply from $k = 4$ ($r_{\mathrm{BBBC}}/r_{\mathrm{core1}} = 4/3$) to $k = 6$ ($9/5$).
+
+\section{Verification, Scope, and Open Questions}
+\label{sec:open}
+
+\paragraph{Reproducibility.}
+The companion archive includes:
+\begin{itemize}\raggedright
+  \item \nolinkurl{verification/verify_yu_ge_schwartz_2612_29650_coloring_channels_cut_capacity.py} (Python~3 standard library, integer-only, zero floats, read-only): verified identically in \texttt{python3 -I -S -B -W error} and \texttt{python3 -I -S -B -O -W error} modes, outputting \texttt{SUMMARY A=6 B=1 C=18} and \texttt{TOTAL\_FNV1A\_64=2914d029e448abea}.
+  \item \nolinkurl{verification/verify_yu_ge_schwartz_2612_29650_coloring_channels_cut_capacity.c} (float-free ISO C99): compiled with \texttt{-std=c99 -O3 -Wall -Wextra -Werror} and matching \texttt{TOTAL\_FNV1A\_64=2914d029e448abea} bit-for-bit.
+  \item \nolinkurl{verification/ip.py}: brute-force check of~\eqref{eq:ip-bip} for all $q \le 10$ (0 mismatches) and $q = 20$ values.
+  \item \nolinkurl{formal/YuGeSchwartz261229650ColoringChannelsCutCapacity.lean}: zero-import Lean~4 formalization of the cut inequality, constant hierarchy, Bernoulli criterion, and $q=20$ polynomial inequalities only (included as shipped; not re-run in this build environment, and not a formalization of the asymptotic theorems or Suite~A).
+\end{itemize}
+
+\paragraph{Open questions.}
+Two concrete questions remain open for further work:
+\begin{enumerate}
+  \item \textbf{Fine-scale structure inside the residual set $A$:} In $\mathcal{F}_{\mathrm{BBBC}}$, every core block $B_i$ is paired with the same $b^*$-subsets $D_j \subseteq A$. Pairing distinct core blocks with distinct parallel classes from a resolvable $2$-design on $A$ preserves $K_{r,q-r} \subseteq G$ while covering more internal pairs of $A$. How much does this improve the $O(k \ln^2\lambda / q)$ lower-order term?
+  \item \textbf{Dense transition $t = \alpha q^2$:} As $\alpha = t/q^2$ increases across $(0, \frac{1}{k(k-1)})$, what is the exact critical curve $\Theta^*(\alpha, k)$ interpolating between the bipartite cut constant $\lfloor k^2/4\rfloor$ (Theorem~\ref{thm:asymptotic}) and the IPBD edge-count constant $\binom{k}{2}$ (Theorems~7 and~10 of~\cite{YGS2026})?
+\end{enumerate}
+
+\paragraph{Acknowledgments.}
+We thank Wenjun Yu, Gennian Ge, and Moshe Schwartz (\nolinkurl{arXiv:2612.29650v1}) for formulating the trace-monoid / independence-polynomial framework and posing the intermediate-regime question in Section~VI, and Jessica Bariffi, Tomer Cohen, Antonia Wachter-Zeh, and Eitan Yaakobi (\nolinkurl{arXiv:2612.27023v1}) for introducing the coloring channel model and its $q = 20$ protein-identification motivation.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{YGS2026}
+W.~Yu, G.~Ge, and M.~Schwartz.
+On the maximum capacity of coloring channel sequences.
+\textit{arXiv preprint arXiv:2612.29650v1 [cs.IT]}, December 17, 2026.
+\url{https://arxiv.org/abs/2612.29650}.
+
+\bibitem{BCWY2026}
+J.~Bariffi, T.~Cohen, A.~Wachter-Zeh, and E.~Yaakobi.
+Capacity and reconstructibility of coloring channels.
+\textit{arXiv preprint arXiv:2612.27023v1 [cs.IT]}, December 16, 2026.
+\url{https://arxiv.org/abs/2612.27023}.
+
+\bibitem{SS2005}
+A.~D. Scott and A.~D. Sokal.
+The repulsive lattice gas, the independent-set polynomial, and the Lov\'asz local lemma.
+\textit{Journal of Statistical Physics} \textbf{118} (2005), 1151--1261.
+
+\bibitem{Gubarev2018}
+V.~Gubarev.
+PC-polynomial of graph.
+\textit{arXiv preprint arXiv:1808.03932 [math.CO]} (2018).
+\end{thebibliography}
+
+\end{document}

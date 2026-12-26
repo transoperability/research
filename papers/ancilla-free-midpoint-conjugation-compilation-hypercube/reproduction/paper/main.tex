@@ -1,0 +1,165 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Ancilla-Free Midpoint-Conjugation Compilation of Hypercube Move\_m Transversals in the Adjacent Young Basis},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Exact adjacent-swap depth and controlled-depth trade-off for Move\_m transversals},
+  pdfkeywords={quantum Fourier transform, Move\_m transversal, hypercube routing, adjacent transpositions, midpoint conjugation, controlled depth, Young orthogonal basis, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\CSWAP}{\mathrm{CSWAP}}
+
+\title{\textbf{Ancilla-Free Midpoint-Conjugation Compilation of Hypercube \texttt{Move}$_m$ Transversals in the Adjacent Young Basis}\\[4pt]
+\large A Technical Note on Open Question~2 of \texttt{SELF-W2-P01-OQ1} (v1.0.0)}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{18 December 2026 $\cdot$ Version 1.0.0 (Autonomous Research Note)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25405600}{\nolinkurl{doi:10.5281/zenodo.25405600}}\end{center}
+
+
+\begin{abstract}
+In the adjacent-transposition (Young-basis) model of the symmetric-group and wreath-product quantum Fourier transforms, compiling a non-adjacent bit-flip edge $(u, u \oplus 2^\ell)$ of a hypercube \texttt{Move}$_m$ transversal via naive sequential conjugation inflates total parallel depth to $2(m-1) - \lceil \log_2 m \rceil$---nearly twice the direct path depth $m-1$. We show that symmetric midpoint conjugation eliminates both the sequential depth overhead and the need for any ancilla register. First, every single transposition $(a,b)$ of span $L = b - a \ge 1$ compiles into adjacent transpositions with exact Coxeter-minimal gate count $2L - 1$, parallel depth $2\lfloor L/2 \rfloor + 1$, and binary-controlled depth~$1$ (only the central swap is controlled; the uncontrolled flanking ladders cancel identically when the control is off). Second, for every integer $m \ge 2$ with $d = \lceil \log_2 m \rceil$, the closed index intervals $[u, v]$ of all edges within each layer $L_t$ of the trimmed MSB-to-LSB hypercube spanning tree are strictly pairwise disjoint. Compiling every layer in parallel therefore requires zero ancillas and achieves controlled-swap depth $D_{\mathrm{ctrl}}^{\mathrm{bin}} = \lceil \log_2 m \rceil$ (saturating the universal doubling lower bound inside the local adjacent basis) and exact controlled-$\SWAP$ count $m - 1$, while for $m = 2^d$ achieving total parallel depth $m + d - 2$ (only $d - 1$ uncontrolled layers above the direct path bound $m - 1$) and total adjacent-swap count $(d - 1)m + 1$. Pure integer Python verification (\texttt{sys} only; zero floats, divisions, or \texttt{assert}s) confirms all formulas and target routes across $m = 2,\dots,64$ ($327/327$ checks, $2{,}079/2{,}079$ target routes, dual-mode zero diff, and negative control exit status~$1$).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum Fourier transform, \texttt{Move}$_m$ transversal, hypercube routing, adjacent transpositions, midpoint conjugation, controlled depth, Young orthogonal basis, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Question, answer, and why it matters.}
+In our preceding note (\texttt{SELF-W2-P01-OQ1}, v1.0.0), we proved that a trimmed hypercube spanning tree achieves logarithmic depth $\lceil \log_2 m \rceil$ in the abstract swap model, but naive adjacent Young-basis expansion blew up to depth $2(m-1) - \lceil \log_2 m \rceil$. We asked how cheaply the hypercube layers compile into adjacent transpositions.\\
+\textbf{Answer in one sentence:} Without any ancilla register, parallel midpoint conjugation compiles every trimmed hypercube \texttt{Move}$_m$ circuit into adjacent transpositions with optimal binary-controlled depth $\lceil \log_2 m \rceil$, exact CSWAP count $m-1$, and (for $m=2^d$) total parallel depth $m + d - 2$ and total adjacent-swap count $(d-1)m + 1$.\\
+\textbf{Why it is beautiful:} Because distinct active vertices in bit layer $\ell$ carry distinct upper-bit prefixes, their entire conjugation intervals $[u, u \oplus 2^\ell]$ never touch, so every single layer folds inward simultaneously to one controlled swap in the center.\\
+\textbf{Exact scope (proved vs.\ open):} Proved for all integers $m \ge 2$ in the adjacent-transposition model with exact Python verification for $m = 2,\dots,64$. T-gate synthesis of Young-orthogonal rotations and fault-tolerant routing across 2D grids remain open.}}
+
+\section{Introduction and relation to prior work}
+The inductive quantum Fourier transform over $S_n$~\cite{rrz2026}, cyclic wreath products~\cite{he2026}, and general finite-group wreath products~\cite{w2p01} applies at each induction stage a coherent left transversal \texttt{Move}$_m$ mapping a distinguished index $s = m - 1$ to a target $j \in \{0,\dots,m-1\}$. In the Young orthogonal basis, elementary operations are adjacent transpositions $\sigma_i = (i, i+1)$. Direct midpoint factorization along the path $P_m$ achieves total depth $m - 1$ with $\lfloor m/2 \rfloor$ controlled-$\SWAP$ layers~\cite{w2p01}. In~\cite{oq12026}, relaxing adjacency to the hypercube $Q_{\lceil \log_2 m \rceil}$ achieved total depth and single-bit controlled depth $\lceil \log_2 m \rceil$ with exactly $m - 1$ $\CSWAP$ gates, yet naive sequential conjugation into $\sigma_i$ doubled the depth to $2(m - 1) - d$.
+
+Here we show that the penalty is purely an artifact of sequential conjugation. Even with \emph{zero} ancillas, parallel midpoint conjugation recovers the optimal logarithmic controlled depth $\lceil \log_2 m \rceil$ directly inside the adjacent-transposition model while paying only an additive $d - 1$ uncontrolled layers above the direct path depth $m - 1$.
+
+\section{Main theorems}
+
+\begin{theorem}[Parallel midpoint conjugation of a single transposition]\label{thm:single}
+Let $0 \le a < b < m$ and set $L = b - a \ge 1$ and $M = a + \lfloor (L - 1)/2 \rfloor$. Define $W_{\mathrm{fwd}}$ as the parallel sequence of uncontrolled adjacent-swap layers moving $a$ rightward to $M$ and $b$ leftward to $M + 1$ simultaneously from outside in (total $\max(M-a,\, b-M-1) = \lfloor L/2 \rfloor$ layers), and set $W_{\mathrm{rev}} = W_{\mathrm{fwd}}^{-1}$. Then the circuit
+\[
+C(a,b; c) \;=\; W_{\mathrm{rev}} \cdot \CSWAP_{c}(M, M+1) \cdot W_{\mathrm{fwd}}
+\]
+implements the controlled transposition $(a,b)$ conditioned on bit $c \in \{0,1\}$, uses exclusively adjacent transpositions in $[a, b]$, has Coxeter-minimal adjacent-swap count $2L - 1$, parallel total depth $2\lfloor L/2 \rfloor + 1$, and binary-controlled depth~$1$.
+\end{theorem}
+
+\begin{proof}
+Because $M - a = \lfloor (L-1)/2 \rfloor$ and $b - (M+1) = \lfloor L/2 \rfloor$, the left chain uses adjacent pairs $(a+k, a+k+1)$ within $[a, M]$ and the right chain uses $(b-1-k, b-k)$ within $[M+1, b]$. These two index intervals are disjoint, so step $k$ of both chains executes in parallel without conflict for $0 \le k < \lfloor L/2 \rfloor$. At the midpoint, position $M$ holds the original label of $a$ and position $M+1$ holds the original label of $b$. If $c = 1$, swapping $(M, M+1)$ exchanges these two labels, and $W_{\mathrm{rev}}$ restores every other position while placing the swapped labels at $b$ and $a$. If $c = 0$, the center gate is the identity, so $W_{\mathrm{rev}} \cdot I \cdot W_{\mathrm{fwd}} = I$. The gate count is $(M-a) + 1 + (b-M-1) + (M-a) + (b-M-1) = 2L - 1$ (equal to the Coxeter length $\ell((a,b))$ in $S_m$), and the parallel depth is $\lfloor L/2 \rfloor + 1 + \lfloor L/2 \rfloor = 2\lfloor L/2 \rfloor + 1$.
+\end{proof}
+
+\begin{theorem}[Disjoint parallel compilation of trimmed hypercube \texttt{Move}$_m$]\label{thm:compiled}
+Fix any integer $m \ge 2$ and let $d = \lceil \log_2 m \rceil$. Consider the trimmed MSB-to-LSB spanning tree layers $L_0, \dots, L_{d-1}$ of $Q_d$ rooted at $s = m - 1$ from~\cite{oq12026}, where layer $L_t$ flips bit $\ell = d - 1 - t$. Then:
+\begin{enumerate}
+\item \emph{Strict interval disjointness.} For every $t \in \{0,\dots,d-1\}$ and any two distinct edges $(u, v), (u', v') \in L_t$ with $u < v$ and $u' < v'$, the closed intervals $[u, v]$ and $[u', v']$ are strictly disjoint.
+\item \emph{Ancilla-free optimality of controlled depth and CSWAP count.} Compiling each layer $L_t$ by running Theorem~\ref{thm:single} in parallel on all edges of $L_t$ (aligning the central $\CSWAP$ gates into a single controlled layer) implements an exact \texttt{Move}$_m$ left transversal with zero ancillas, binary-controlled depth $D_{\mathrm{ctrl}}^{\mathrm{bin}} = d = \lceil \log_2 m \rceil$, and identically $m - 1$ $\CSWAP$ gates.
+\item \emph{Exact depth and gate count for powers of two.} When $m = 2^d$ ($d \ge 1$), the compiled circuit has total parallel adjacent-swap depth and total adjacent-swap count
+\begin{equation}\label{eq:exact-counts}
+D_{\mathrm{total}}^{\mathrm{mid}}(2^d) \;=\; m + d - 2,
+\qquad
+G_{\mathrm{adj}}^{\mathrm{mid}}(2^d) \;=\; (d - 1)m + 1.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At step $t$ (bit $\ell = d-1-t$), every active vertex $u \in A_t$ was generated from $s = m-1$ by flipping only bits strictly above $\ell$. Thus two distinct edges in $L_t$ must differ in their prefix $\lfloor u / 2^{\ell+1} \rfloor$. If $P = \lfloor u / 2^{\ell+1} \rfloor < P' = \lfloor u' / 2^{\ell+1} \rfloor$, then $v \le P \cdot 2^{\ell+1} + 2^{\ell+1} - 1 < P' \cdot 2^{\ell+1} \le u'$, proving $[u, v] \cap [u', v'] = \emptyset$.
+
+Hence Theorem~\ref{thm:single} applies to all edges of $L_t$ simultaneously with zero wire conflicts. Because each edge uses a single binary control bit $j_\ell \oplus u_\ell$, all controlled central swaps of $L_t$ merge into one parallel controlled layer. Summing over the $d$ layers yields $D_{\mathrm{ctrl}}^{\mathrm{bin}} = d$ (matching the universal doubling lower bound of~\cite{oq12026}) and $|E(T)| = m - 1$ $\CSWAP$ gates.
+
+For $m = 2^d$, every edge in layer $\ell \in \{0,\dots,d-1\}$ has span $L = 2^\ell$, and there are $2^{d-1-\ell}$ such edges. Summing the layer depths gives
+\[
+\sum_{\ell=0}^{d-1} \bigl(2\lfloor 2^\ell / 2 \rfloor + 1\bigr)
+\;=\; 1 + \sum_{\ell=1}^{d-1} (2^\ell + 1)
+\;=\; 1 + (2^d - 2) + (d - 1) \;=\; m + d - 2.
+\]
+Summing the adjacent-swap counts gives
+\[
+\sum_{\ell=0}^{d-1} 2^{d-1-\ell}(2^{\ell+1} - 1)
+\;=\; \sum_{\ell=0}^{d-1} \bigl(2^d - 2^{d-1-\ell}\bigr)
+\;=\; d \cdot 2^d - (2^d - 1) \;=\; (d - 1)m + 1. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Strict advantage over naive expansion]
+For $m = 2^d$, the depth gap between naive sequential expansion ($2m - 2 - d$) and parallel midpoint conjugation ($m + d - 2$) is exactly $m - 2d$, which is strictly positive for all $d \ge 3$ (Table~\ref{tab:compare}). Meanwhile, the direct path achieves total depth $m - 1$ at the cost of $\lfloor m/2 \rfloor$ controlled layers, whereas midpoint-conjugated $Q_d$ drops controlled depth exponentially to $d$ while adding only $d - 1$ uncontrolled adjacent layers.
+\end{remark}
+
+\section{Exact verification}
+A single pure Python standard-library script (\texttt{verify\_self\_w2\_p01\_oq2.py}; \texttt{sys} only; zero floats, zero divisions, zero \texttt{assert}s) verifies: (i) Theorem~\ref{thm:single} for every span $L = 1,\dots,16$ (both control-ON swap and control-OFF identity); (ii) strict interval disjointness, exact parallel layer legality, $D_{\mathrm{ctrl}}^{\mathrm{bin}} = d$, and exact $m-1$ $\CSWAP$ count for every integer $m \in \{2,\dots,64\}$; (iii) exact closed forms~\eqref{eq:exact-counts} for $m = 2^d$ ($d=1,\dots,6$); and (iv) all $2{,}079$ target routes $j \in \{0,\dots,m-1\}$ across $m = 2,\dots,64$. Results: \texttt{327/327 PASS}, \texttt{2,079/2,079} routes exact, \texttt{DUAL\_MODE\_DIFF=0} (\texttt{-B} vs.\ \texttt{-O}), and \texttt{-{}-negative} control exits with status~$1$ (\texttt{326/327}, $1$ caught failure).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact adjacent-basis \texttt{Move}$_m$ comparison for $m = 2^d$ ($d=1,\dots,6$).}\label{tab:compare}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$d$ & $m$ & Path total & Path mid.\ ctrl & Mid-$Q_d$ total & Mid-$Q_d$ ctrl & Naive-$Q_d$ total & Mid-$Q_d$ swaps \\
+\midrule
+1 &  2 &  1 &  1 &  1 & 1 &   1 &   1 \\
+2 &  4 &  3 &  2 &  4 & 2 &   4 &   5 \\
+3 &  8 &  7 &  4 &  9 & 3 &  11 &  17 \\
+4 & 16 & 15 &  8 & 18 & 4 &  26 &  49 \\
+5 & 32 & 31 & 16 & 35 & 5 &  57 & 129 \\
+6 & 64 & 63 & 32 & 68 & 6 & 120 & 321 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pagebreak
+\section{Open questions}
+\begin{enumerate}
+\item \textbf{Multi-controlled Young-rotation synthesis:} Inside each adjacent transposition $(M, M+1)$ of the Young orthogonal representation, characterize the exact $T$-count and $T$-depth savings when replacing a controlled $\SWAP$ with a single controlled $2 \times 2$ orthogonal rotation at fixed axial distance.
+\item \textbf{Where to start tomorrow:} Extend Theorem~\ref{thm:compiled} to 2D grid routing graphs $G_{r \times c}$ with $m = rc$ vertices, determining whether row-then-column midpoint conjugation matches the $O(\sqrt{m})$ total depth bound while keeping binary-controlled depth at $\lceil \log_2 m \rceil$.
+\end{enumerate}
+
+\section*{Acknowledgements}
+This technical note builds on the symmetric-group QFT of Joel Rajakumar, Dikshant Rathore, and Leo Zhou (\texttt{arXiv:2612.17325v1}), the cyclic wreath-product erasure theorem of Zixuan He (Zenodo \href{https://doi.org/10.5281/zenodo.25116201}{10.5281/\allowbreak zenodo.25116201}), and our companion notes \texttt{nonabelian-wreath-qft} (v1.0.0) and \texttt{SELF-W2-P01-OQ1} (v1.0.0).
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{rrz2026}
+J.~Rajakumar, D.~Rathore, and L.~Zhou,
+\emph{An efficient quantum Fourier transform over the symmetric group},
+arXiv:2612.17325v1 [quant-ph] (10 Dec 2026).
+\url{https://arxiv.org/abs/2612.17325}
+
+\bibitem{he2026}
+Z.~He,
+\emph{Exact coherent coset erasure for cyclic wreath-product Fourier induction},
+Zenodo (12 Dec 2026).
+\url{https://doi.org/10.5281/zenodo.25116201}
+
+\bibitem{w2p01}
+H.~C.~Jung,
+\emph{Zero-amplification non-abelian wreath-product quantum Fourier transform and exact adjacent-transposition depth of \texttt{Move}$_m$},
+v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq12026}
+H.~C.~Jung,
+\emph{Ancilla-free controlled-depth bounds for coherent \texttt{Move}$_m$ transversals on hypercube routing graphs},
+\texttt{SELF-W2-P01-OQ1}, v1.0.0 (18 Dec 2026, internal manuscript).
+\end{thebibliography}
+
+\end{document}

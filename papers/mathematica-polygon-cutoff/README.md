@@ -1,26 +1,54 @@
 # Exact completion in odd regular polygons reduces to sum covers from defect 79
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-16 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.24735514](https://doi.org/10.5281/zenodo.24735514) · [Zenodo record](https://zenodo.org/records/24735514)
+[Version DOI: 10.5281/zenodo.25278641](https://doi.org/10.5281/zenodo.25278641) · [All versions: 10.5281/zenodo.24735513](https://doi.org/10.5281/zenodo.24735513) · [Zenodo record](https://zenodo.org/records/25278641) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** odd regular polygons, reflection defect, cyclic sum covers, additive bases, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For failures of exact completion in odd regular polygons, Jeonghwan Lee’s Theorem S8.2 gives the identity F (t) = Sodd (t + 2) − (t + 2) at every reflection defect t ≥ 156. We extend it to every integer t ≥ 79 and to 26 specified defects below 79.
+For failures of exact completion in odd regular polygons, Jeonghwan Lee’s Theorem S8.2 establishes the identity F(t)=(t+2)-(t+2) across the uniform tail t ≥ 156, where F(t) is the greatest size of a set failing exact completion at reflection defect t and (u) is the greatest odd cyclic order admitting a sum cover of size u. We separate three regimes: (i) Lee’s baseline uniform threshold t ≥ 156; (ii) our uniform extension to every integer t ≥ 79, proved via four families of coprime three-fibre covers that reduce Lee’s maximum padding from 17 elements to 7; and (iii) 26 individually certified defects below 79. The 26 finite certificates do not cover the entire interval below 79: 18 defects in [35, 78] (starting at t = 78, where the quadratic threshold inequality D(M, t + 2) > 0 flips negative for all covers fitting the t + 2 hole budget) and all t ≤ 34 remain unresolved by this reduction. The Lean 4 kernel checks the uniform arithmetic, and pure-integer Python verifiers check the finite witnesses and the 78-versus-79 boundary. For strict sum covers, Lean checks a six-element cover modulo 13, and DRAT refutations accompany the known exclusions of seven elements modulo 19 and eight modulo 23.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_mathematica-polygon-cutoff.pdf](Jung_2026_mathematica-polygon-cutoff.pdf) | 135,128 | `24b82e7c0eb5f60159e835165c025bf2bae05fe534eed1d7678bc530614daee5` | [Zenodo](https://zenodo.org/records/25278641/files/Jung_2026_mathematica-polygon-cutoff.pdf?download=1) |
+| mathematica-polygon-cutoff-reproduction-1.0.3.zip | 370,827 | `e0d7f601af736730522758c3481f46d5e060d88f2782a83cfe8ac10e13a8bbed` | [Zenodo](https://zenodo.org/records/25278641/files/mathematica-polygon-cutoff-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-polygon-cutoff.pdf](https://zenodo.org/records/24735514/files/Jung_2026_mathematica-polygon-cutoff.pdf?download=1) | 119131 | `caa0fc18504cd7e583c2a2efa4a2bcf9646112b52f5f6e448840b3ab92bc24a6` |
-| [mathematica-polygon-cutoff-1.0.0.zip](https://zenodo.org/records/24735514/files/mathematica-polygon-cutoff-1.0.0.zip?download=1) | 352437 | `7a27f5226102bf0ee98429507c3a4f6f317fff55f8965e6e2fc7df16509b6b4a` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `proof_files`, `raw`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+- `PolygonCutoffBounds.lean`: `'witness_w13_k6_strict' does not depend on any axioms`
+- `check_strict_cover_encoding.py` (-ISB, -ISBO): `STRICT_COVER_CNF_MATCH order=23 size=8 vars=516 clauses=1393`
+- `verify_boundary_78_79.py` (-ISB, -ISBO): `BOUNDARY_78_79_PASS max3_u80=1725 D3_78=-62 max2_u80=1599 D2_78=-566 D3_77=104 D3_79=874 positive=2/2 sharpness=2/2 nega`
+- `verify_polygon_cutoff.py` (-ISB, -ISBO): `VERIFIED_OK ge79=77 sub79=26 positive_checks=2/2 strict13_6=True drat_certs=2/2 boundary_checks=4/4`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25278641](https://doi.org/10.5281/zenodo.25278641) |
+| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25243380](https://doi.org/10.5281/zenodo.25243380) |
+
+## Cite
+
+```bibtex
+@misc{jung24735513,
+  author = {Jung, Henry Chan},
+  title = {Exact completion in odd regular polygons reduces to sum covers from defect 79},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25278641}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

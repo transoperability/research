@@ -1,27 +1,38 @@
-# Sixteen neighborhood cases for the book Ramsey number $R(B_4,B_7)$
+# Sixteen neighborhood cases for the book Ramsey number R(B4,B7)
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint
 
-[Version DOI: 10.5281/zenodo.24706791](https://doi.org/10.5281/zenodo.24706791) · [Zenodo record](https://zenodo.org/records/24706791)
+[Version DOI: 10.5281/zenodo.24978702](https://doi.org/10.5281/zenodo.24978702) · [All versions: 10.5281/zenodo.24706790](https://doi.org/10.5281/zenodo.24706790) · [Zenodo record](https://zenodo.org/records/24978702) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+## Abstract
 
-## Research result and scope
+See the PDF.
 
-For the four-page and seven-page books in Rousseau and Sheehan’s Ramsey problem [1], every red–blue coloring on 22 vertices avoiding a red four-page book and a blue seven-page book has a vertex whose red degree and two same-color neighborhood edge counts form one of sixteen triples. We derive the triples by retaining the slack in the book constraints in Goodman’s triangle identity.
+## Files of this version
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| Jung_2026_mathematica-ramsey-b4-b7.pdf |  | `72f05f5c479c1da4c98e763fcfbabd188a00f6a46242aa39d22d18d12114cd47` | [Zenodo](https://zenodo.org/records/24978702/files/Jung_2026_mathematica-ramsey-b4-b7.pdf?download=1) |
+| mathematica-ramsey-b4-b7-1.0.2.zip |  | `561289b9e3d541490cb651b385aa5f598f86b5a50ed7fb50bee9d80d095e8462` | [Zenodo](https://zenodo.org/records/24978702/files/mathematica-ramsey-b4-b7-1.0.2.zip?download=1) |
 
-## Public artifacts
+## Versions
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24978702](https://doi.org/10.5281/zenodo.24978702) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-ramsey-b4-b7.pdf](https://zenodo.org/records/24706791/files/Jung_2026_mathematica-ramsey-b4-b7.pdf?download=1) | 116531 | `b279cc18df0a6c68ed12cf6ec1bb8cd6015cd10b15c09c6d2e9265368ca84488` |
-| [mathematica-ramsey-b4-b7-1.0.0.zip](https://zenodo.org/records/24706791/files/mathematica-ramsey-b4-b7-1.0.0.zip?download=1) | 132026 | `bd2dee755d68a7425a75f551fb17ade436cc6532cdec51682149faebdb18de48` |
+## Cite
 
-## Tags
+```bibtex
+@misc{jung24706790,
+  author = {Jung, Henry Chan},
+  title = {Sixteen neighborhood cases for the book Ramsey number R(B4,B7)},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24978702}
+}
+```
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

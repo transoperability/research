@@ -1,26 +1,51 @@
-# The unit-sign criterion in Zauner's Galois reduction through dimension 350
+# The unit-sign criterion in Zauner's Galois reduction through dimension 1000
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.5 · 2026-12-23 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24739064](https://doi.org/10.5281/zenodo.24739064) · [Zenodo record](https://zenodo.org/records/24739064)
+[Version DOI: 10.5281/zenodo.25548441](https://doi.org/10.5281/zenodo.25548441) · [All versions: 10.5281/zenodo.25288632](https://doi.org/10.5281/zenodo.25288632) · [Zenodo record](https://zenodo.org/records/25548441) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** ray class fields, real quadratic units, Zauner's conjecture, cubic residues, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Hassan Khodaiemehr’s unit-sign criterion (Cd ) for real-place ramification in Zauner’s Galois reduction holds in each of the 347 dimensions 4 ≤ d ≤ 350 [1, Proposition VI.35]. A cycle of powers of a fundamental unit, with exponent parity retained, tests both signs of every unit.
+Does Hassan Khodaiemehr’s real-place unit-sign criterion (C_(d)) hold beyond his generation family, what governs the two even-index branches d = t² − 1 and d = t² + 3, and when is the unit index r = [𝒪_(F)^(×): ⟨−1, ε_(α)⟩] odd? We answer all three questions and settle (C_(d)) unconditionally across both all d ≡ 1, 2 (mod 4) and the entire d = t² + 3 branch. First, an exact, division-free integer program confirms (C_(d)) across all 997 dimensions 4 ≤ d ≤ 1,000 by tracking a single signed cycle of powers of the fundamental unit η₀ modulo d^(′)𝒪_(F) with exponent parity, reproducing part of Khodaiemehr’s Table 6 (4 ≤ d ≤ 20,000) and twelve explicit unit-index records. Second, we prove unconditionally for every t ≥ 3 on d = t² − 1 that x ∈ R_(t)^(×) has order 6 (odd d) or 12 (even d) and omits −1, and we prove the exact counterpart for every t ≥ 1 on the second even-index branch d = t² + 3: the residue class y of β=(t+√(t^2+4))/2 in S_(t) = (ℤ/d^(′)ℤ)[Y]/(Y² − tY − 1) has order 6 (odd d) or 12 (even d), omits −1, and embeds injectively into 𝒪_(F)/d^(′)𝒪_(F) because gcd (c_(ω), d^(′)) = 1; since N(β) = −1 forces v₂(r) = 1, (C_(d)) holds unconditionally for all d = t² + 3. Third, we prove that r is even if and only if d = t² − 1 or d = t² + 3, which excludes even r throughout Khodaiemehr’s prime-power family 𝒫 and throughout all d ≡ 1, 2 (mod 4), proving (C_(d)) unconditionally for every d ≡ 1, 2 (mod 4) (removing the m² − 1 squarefree assumption of Theorem VI.38 for (C_(d))). Restriction of real-place inertia to the squared-overlap field M_(ε) in Theorem VI.46 remains open in general.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| physica-zauner-cond-cd-reproduction-1.0.5.zip | 148,031 | `8f4583ddac2c1ba64a26fccfcde9e6f3fe70915d503a0478cdd129f4ab878b69` | [Zenodo](https://zenodo.org/records/25548441/files/physica-zauner-cond-cd-reproduction-1.0.5.zip?download=1) |
+| [Jung_2026_physica-zauner-cond-cd.pdf](Jung_2026_physica-zauner-cond-cd.pdf) | 133,076 | `8f954169aead8fa88176efa37302c68cfd937213f7842568b0232e053129593b` | [Zenodo](https://zenodo.org/records/25548441/files/Jung_2026_physica-zauner-cond-cd.pdf?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_physica-zauner-cond-cd.pdf](https://zenodo.org/records/24739064/files/Jung_2026_physica-zauner-cond-cd.pdf?download=1) | 116388 | `f1c3455c2a0458b5b558e248de501c4f1d22ec09b852ba79c1f97561e8da55cd` |
-| [physica-zauner-cond-cd-1.0.0.zip](https://zenodo.org/records/24739064/files/physica-zauner-cond-cd-1.0.0.zip?download=1) | 128083 | `8971e9365551f4af61018055ac20324e5c907cb0bb4ae76be1f3652bc18c59b6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #QuantumInformation #QuantumPhysics
+- `verify_zauner_cd_20261215.py` (-ISB, -ISBO): `ZAUNER_CD_PASS d_cycles=997 samples=12 t2m1=78 large_t=4 t2p3=80 large_t3=4 p_family_odd_r=98 mod4_12_odd_r=498 t2p3_v2_`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.5 | 2026-12-23 | [10.5281/zenodo.25548441](https://doi.org/10.5281/zenodo.25548441) |
+| 1.0.4 | 2026-12-16 | [10.5281/zenodo.25288633](https://doi.org/10.5281/zenodo.25288633) |
+
+## Cite
+
+```bibtex
+@misc{jung25288632,
+  author = {Jung, Henry Chan},
+  title = {The unit-sign criterion in Zauner's Galois reduction through dimension 1000},
+  year = {2026},
+  version = {1.0.5},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25548441}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

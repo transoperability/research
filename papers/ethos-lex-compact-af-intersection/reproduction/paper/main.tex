@@ -1,0 +1,603 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{3em}
+\urlstyle{tt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Sig}[1]{\Sigma^{\mathrm{#1}}_{\mathrm{CAF}}}
+\newcommand{\stb}{\operatorname{stb}}
+\newcommand{\sem}{\operatorname{sem}}
+\newcommand{\prf}{\operatorname{prf}}
+\newcommand{\stg}{\operatorname{stg}}
+\newcommand{\MIS}{\operatorname{MIS}}
+
+\title{Compact argumentation signatures on small frameworks and a four-extension obstruction to symmetry}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdftitle={Compact argumentation signatures on small frameworks and a four-extension obstruction to symmetry},pdfkeywords={abstract argumentation, compact signatures, stable semantics, implicit conflicts, maximal independent sets, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\date{Version 1.0.8, 23 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25570386}{\nolinkurl{doi:10.5281/zenodo.25570386}}\end{center}
+
+\begin{center}\small Zenodo record and replay archive (v1.0.1 baseline): \href{https://doi.org/10.5281/zenodo.24976660}{\nolinkurl{doi:10.5281/zenodo.24976660}}\\
+Project homepages: \href{https://www.transoperability.com/}{\nolinkurl{https://www.transoperability.com/}}\end{center}
+
+\begin{abstract}
+For the compact signature questions of Baumann, Dvo\v{r}\'ak, Linsbichler, Spanring, Strass and Woltran \cite[\S~6.2, after Proposition~39]{hidden}, the stable, semi-stable, preferred and stage signature collections coincide through four arguments, with \(1,2,4,11\) classes up to relabelling. At five arguments, a mask-coverage lemma (Lemma~\ref{lem:n5-coverage}) combines looplessness, zero diagonal bits, \(0\leq m<2^{25}\), orbit minimality, the \(9{,}608\) unlabelled loopless digraph count and \(S_5\)-equivariance to show that the \(9{,}608\) supplied masks exhaust all \(34\) compact classes for each of the four semantics. On six arguments, crossing the symmetric threshold produces asymmetric compact signatures without leaving the common intersection: a seven-attack framework has four stable extensions covering the argument set and obstructing symmetric realization via an uncovered triple, separated from Baumann et al.'s three-extension, ten-attack obstruction \cite[Proposition~16]{compact}\cite[Figure~20]{hidden} by extension count, attack count and occurrence profile (Lemma~\ref{lem:f1-vs-f2}). Proposition~\ref{prop:f2-rigidity} further proves that every framework on \(A_6\) with stable family \(\stb(F_2)\) lies between \(R_2\) and \(R_2\cup\{(3,4),(3,5)\}\), yielding exactly four realizations (all coinciding across all four semantics) with \(F_2\) as the unique seven-attack minimum, while Proposition~\ref{prop:f1-classification} and Corollary~\ref{cor:f1-four-sem-orbits} give an exact combinatorial classification of the \(49\) realizations of \(\stb(F_1)\) (minimum eight attacks, nine frameworks), prove that all \(49\) realizations coincide across all four semantics, and partition them into \(11\) isomorphism classes under \(\mathrm{Aut}(\mathcal E_1)\cong S_3\) (compared with \(3\) isomorphism classes for \(\stb(F_2)\)). Combining an isolated-argument and functional-digraph reduction (Lemma~\ref{lem:func-reduction}) with the size-five census and an exhaustive check of \(31{,}250\) seven-attack frameworks on \(A_6\), Theorem~\ref{thm:global-min-attacks} proves that every asymmetric stable-compact framework of any finite size \(n\geq 0\) has at least seven attacks, with equality if and only if it is isomorphic to \(F_2\) plus \(n-6\) isolated arguments. Subset enumeration and independent pure-integer verifiers compare the signature collections, realizations and global minimality, and a C++ replay reproduces the size-six directed census log. A Lean~4 file also encodes the four-extension family, compactness and the symmetry obstruction, and the main-text proofs do not depend on it. At size six both intersection relations hold subject to independent non-C++ verification of the directed census. For seven or more arguments the semi-stable--stage equality remains open; a companion record reports a preferred--stage separation for every order from ten onward \cite{companion-ten}, leaving orders seven, eight and nine open here.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, abstract argumentation, compact signatures, stable semantics, implicit conflicts, maximal independent sets.\par}
+
+\section{When a compact stage family has a stable realization}\label{sec:question}
+
+An abstract argumentation framework, in the sense of Dung~\cite{dung}, is a set of arguments together with an attack relation. A semantics selects the sets of arguments that can be accepted together, its extensions. Under many semantics two things happen: some arguments lie in no extension, and some pairs of arguments never appear together although neither attacks the other. Baumann, Dvo\v{r}\'ak, Linsbichler, Spanring, Strass and Woltran asked whether these rejected arguments and implicit conflicts are accidents of particular frameworks or part of what a semantics can express \cite[Abstract]{hidden}. They defined compact frameworks, which have no rejected arguments, and analytic frameworks, which have no implicit conflicts. Under stable, preferred, semi-stable and stage semantics they proved that neither class captures the full expressive power of the semantics. Their measuring tool is the signature, the collection of extension families that a semantics can realize, and their comparison of compact signatures across the four semantics left two relations open.
+
+In \S~6.2 of that paper the authors ask whether a family with a compact stage realization and a compact preferred or semi-stable realization must also have a compact stable realization \cite[\S~6.2, after Proposition~39]{hidden}. A realization supplies an attack relation whose extensions, the sets selected by the chosen semantics, are exactly the prescribed sets. Compactness requires every argument to belong to an extension, so the family fixes the argument set. Different semantics can realize the same family with different attack relations.
+
+A set is conflict-free if no attack joins two of its members, including a member to itself. Its range consists of its members and the arguments they attack. Stage extensions are conflict-free sets with inclusion-maximal range, and stable extensions are conflict-free sets whose range contains every argument. On a directed triangle the three singletons are the only nonempty conflict-free sets. Each has range consisting of its member and the argument it attacks. The ranges are incomparable, so the singletons are exactly the stage extensions. Making each attack reciprocal gives every singleton full range and realizes the same family under stable semantics. Baumann et al.\ use the directed triangle to distinguish stage-compact frameworks from preferred-compact and semi-stable-compact frameworks \cite[Proposition~1 of the extended version]{compact}.
+
+Over all finite sizes, Theorem~36(2) of Baumann et al.\ places the compact stable collection strictly inside each of the compact semi-stable and stage collections. Their Theorem~36(5) supplies a compact stable signature outside the preferred collection. Consequently the conjectured inclusion from the preferred and stage intersection into the stable collection, if true, is strict over all finite sizes. Figure~21 of their technical report and Figure~3.15 of Linsbichler's thesis locate the two unresolved relations. Baumann states them together as Conjecture~4.47 \cite[Theorem~36 and Figure~21]{hidden}\cite[\S~3.3 and Figure~3.15]{thesis}\cite[Conjecture~4.47]{baumann}.
+
+This paper tests both relations on small argument sets. Through four arguments the four compact collections coincide, with \(1,2,4,11\) classes up to relabelling, and every signature in them has a symmetric stable realization. At five arguments, Lemma~\ref{lem:n5-coverage} establishes why the \(9{,}608\) canonical masks cover all \(34\) classes for all four semantics. On six arguments, Baumann et al.'s three-extension family and the four-extension family below both belong to all four compact collections. Both obstruct compact symmetric realization and give distinct classes beyond the \(156\) symmetric stable classes (Lemma~\ref{lem:f1-vs-f2}). The three-extension family appears in Proposition~16 of the extended ECAI paper and in Figure~20 of the 2016 technical report \cite[Proposition~16]{compact}\cite[Figure~20]{hidden}.
+
+The three-extension example recovers a published family, and a Lean~4 file encodes the full-range theorem and the four-extension obstruction for kernel replay (Appendix~\ref{app:lean}). The four-extension family up to relabelling and the four-collection census are absent from the compact-signature passages we read in the extended ECAI paper, the 2016 technical report, Linsbichler's thesis and Baumann's account. Appendix~\ref{app:verification} records the scope of that comparison and the checks \cite[Proposition~16]{compact}\cite[\S~6.2]{hidden}\cite[\S~3.3]{thesis}\cite[\S~4.3]{baumann}. Section~\ref{sec:ranges} recalls the four semantics, Section~\ref{sec:selfattack} shows that compact frameworks are loopless and that full-range sets give the same family under three semantics, Section~\ref{sec:census} counts the classes through five arguments and states the five-argument mask-coverage conditions, Section~\ref{sec:six} gives the two six-argument families and separates them, Section~\ref{sec:implicit} treats added attacks at implicit conflicts, and Section~\ref{sec:intersections} states what remains of the two questions.
+
+Dvo\v{r}\'ak and Spanring compare semantic expressiveness using exact translations, which preserve the extension family, and faithful translations, for which projection onto the original arguments induces a bijection between the translated and original extension families \cite[Definition~5]{expressiveness}. Dunne, Spanring, Linsbichler and Woltran study when a single framework realizes two prescribed families under different semantics \cite[\S~1]{dunne}. Baumann and Heine give necessary conditions for stable labelling realizability in Proposition~18 of their 2025 paper. Proposition~14 of their NMR paper relates compact stable realizability of a nonempty extension family \(\mathcal E\) to stable realizability of a labelling family. With \(U=\bigcup_{S\in\mathcal E}S\), that labelling family is
+\[
+  \bigl\{(S,U\setminus S,\varnothing):S\in\mathcal E\bigr\},
+\]
+where the three coordinates give the accepted, rejected and undecided arguments \cite[\S~5 and Proposition~18]{labellings}\cite[Proposition~14]{nmr}.
+
+\section{Extensions and their ranges}\label{sec:ranges}
+
+A finite argumentation framework is a pair \(F=(A,R)\), where \(A\) is a finite set of arguments and \(R\subseteq A\times A\) is the attack relation. For \(S\subseteq A\), write \(R(S)\) for the arguments attacked by \(S\) and \(S_F^+\) for its range. Thus
+\[
+\begin{aligned}
+  R(S)&=\{v\in A:(u,v)\in R\text{ for some }u\in S\},\\
+  S_F^+&=S\cup R(S).
+\end{aligned}
+\]
+The set \(S\) is conflict-free if \(R\cap(S\times S)=\varnothing\). It is admissible if it is conflict-free and every attacker of a member of \(S\) belongs to \(R(S)\) \cite[\S~2]{hidden}.
+
+The stable extensions \(\stb(F)\) are the conflict-free sets with range \(A\). The stage extensions \(\stg(F)\) are the conflict-free sets whose ranges are inclusion-maximal among those of conflict-free sets. The semi-stable extensions \(\sem(F)\) are the admissible sets whose ranges are inclusion-maximal among those of admissible sets. The preferred extensions \(\prf(F)\) are the inclusion-maximal admissible sets \cite[\S~2]{hidden}.
+
+For an extension-based semantics \(\sigma\), write \(\sigma(F)\) for the family of its extensions on \(F\). The framework is \(\sigma\)-compact if \(\bigcup_{S\in\sigma(F)}S=A\). For an integer \(n\geq 0\), let \(A_n=\{i\in\mathbb Z:0\leq i<n\}\). Write \(\Sig{\sigma}(n)\) for the collection of families realized by \(\sigma\)-compact frameworks on \(A_n\). A signature class is an orbit of such a family under permutations of \(A_n\) \cite[Definition~2 of the extended version]{compact}\cite[\S~3.3]{thesis}.
+
+\section{Self-attacks and the full range}\label{sec:selfattack}
+
+Compactness under conflict-free extensions forces the diagonal of the attack relation to be empty, since a self-attacking argument cannot occur in any extension. A stable extension gives a separate reduction because its range contains every possible range. On one argument with an empty attack relation, the singleton is the only stable, semi-stable and stage extension. With the sole attack \((0,1)\) on \(A_2\), the extension \(\{0\}\) has full range and is the sole extension under all three semantics, while \(1\) lies in none of them. Amendola and Ricca state the full-range equality and credit Caminada, Carnielli and Dunne. Baumann et al.\ use it in the proof of Proposition~16 \cite[\S~2.1]{amendola}\cite[proof of Proposition~16 of the extended version]{compact}.
+
+\begin{theorem}\label{thm:range}
+A finite \(\sigma\)-compact framework is loopless if all its \(\sigma\)-extensions are conflict-free. If a finite framework \(F\) has a stable extension, then
+\[
+  \stb(F)=\sem(F)=\stg(F).
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(u\) be an argument in a \(\sigma\)-compact framework. Some \(\sigma\)-extension contains \(u\), and conflict-freeness of that extension excludes \((u,u)\).
+
+Let \(E_0\) be a stable extension of \(F=(A,R)\). Its range is \(A\). Every stable extension is admissible because each attacker of a member lies outside the extension by conflict-freeness and is attacked by the extension by stability. The family of conflict-free sets and the family of admissible sets therefore both attain range \(A\) at \(E_0\). In either family \(A\) is the only inclusion-maximal range, and the sets attaining it are exactly the stable extensions.
+\end{proof}
+
+The Lean~4 file encodes the looplessness and full-range assertions for kernel replay in \nolinkurl{CompactAFIntersection.lean} at \nolinkurl{compact_loopless}, \nolinkurl{sem_eq_stb_of_nonempty} and \nolinkurl{stg_eq_stb_of_nonempty}. Appendix~\ref{app:lean} gives the replay.
+
+A stable-compact framework on a nonempty argument set has a stable extension. On the empty argument set the empty set is stable. Applying the range equality on the same framework gives the fixed-size form of the inclusions in Baumann et al.'s Theorem~36(2) \cite[Theorem~36(2)]{hidden}.
+\begin{equation}\label{eq:stable-inclusion}
+  \Sig{stb}(n)\subseteq \Sig{sem}(n)\cap\Sig{stg}(n)
+  \qquad(n\geq 0).
+\end{equation}
+
+\section{Simple graphs and the census through five arguments}\label{sec:census}
+
+For a simple undirected graph \(H\), let \(\MIS(H)\) denote its family of inclusion-maximal independent sets. Replace each edge by two opposite attacks. An independent set is maximal precisely when every outside vertex has a neighbour in it, so \(\MIS(H)\) is the stable family of the resulting framework. Every vertex belongs to a maximal independent set, which gives compactness. Two distinct vertices are nonadjacent precisely when some maximal independent set contains both. Thus the family determines the graph, including up to relabelling. Baumann et al.\ use this correspondence for compact naive signatures, whose extensions are the inclusion-maximal conflict-free sets \cite[Propositions~15 and~16 of the extended version]{compact}\cite[Theorem~36(1)]{hidden}.
+
+In a symmetric loopless framework each conflict-free set defends its members by the reverse of each incoming attack. The preferred extensions are therefore the maximal independent sets, and Theorem~\ref{thm:range} gives the same family for semi-stable and stage semantics. Thus every simple graph supplies a signature in all four collections.
+
+The Python program tested conflict-freeness and admissibility on every subset of the argument set for each input in Table~\ref{tab:small}. It compared subsets or their ranges to obtain the four extension families and retained each family whose union covered the arguments. Through size four it compared the four labelled collections directly. Their common counts \(1,2,8,64\) match the numbers of labelled simple graphs at those sizes. Each simple graph gives a distinct compact stable signature, so these graphs exhaust all four collections. In particular,
+\begin{equation}\label{eq:coincidence}
+  \Sig{stb}(n)=\Sig{sem}(n)=\Sig{prf}(n)=\Sig{stg}(n)
+  \qquad(1\leq n\leq 4).
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrr@{}}
+\hline
+Arguments & Inputs & Labelled signatures & Classes\\
+\hline
+\(1\) & \(2\)        & \(1\)        & \(1\)\\
+\(2\) & \(16\)       & \(2\)        & \(2\)\\
+\(3\) & \(512\)      & \(8\)        & \(4\)\\
+\(4\) & \(65{,}536\) & \(64\)       & \(11\)\\
+\(5\) & \(9{,}608\)  & \(1{,}024\)  & \(34\)\\
+\hline
+\end{tabular}
+\caption{Common signature counts under stable, semi-stable, preferred and stage semantics. The inputs through size four include every labelled attack relation, allowing self-attacks. The size-five counts describe the common key set on the supplied masks and all its relabellings.}
+\label{tab:small}
+\end{table}
+
+At size five the program found the same set of \(34\) keys for each semantics on the supplied \(9{,}608\) masks. The \(34\) simple graph classes give \(34\) distinct stable keys \cite{graphs}. The following lemma records the exact conditions under which those \(9{,}608\) input masks cover all compact signatures of the four semantics at size five.
+
+\begin{lemma}[Complete mask coverage at five arguments]\label{lem:n5-coverage}
+Let \(\mathcal M\subseteq\mathbb Z\) be a set of \(9{,}608\) integer masks, where bit \(5u+v\) encodes \((u,v)\in R\) on \(A_5\). Suppose that:
+\begin{enumerate}
+\item[(i)] every \(m\in\mathcal M\) satisfies \(0\leq m<2^{25}\) and has zero diagonal bits \((5u+u\text{ for }u\in A_5)\);
+\item[(ii)] the \(9{,}608\) integers in \(\mathcal M\) are pairwise distinct and each \(m\in\mathcal M\) is minimal in its \(S_5\)-orbit under relabelling of \(A_5\);
+\item[(iii)] for each \(\sigma\in\{\stb,\sem,\prf,\stg\}\), the \(\sigma\)-compact frameworks in \(\mathcal M\) produce the same \(34\) canonical signature keys.
+\end{enumerate}
+Then \(\mathcal M\) contains one representative of every \(S_5\)-isomorphism class of loopless digraphs on \(A_5\), and \(\Sig{\stb}(5)=\Sig{\sem}(5)=\Sig{\prf}(5)=\Sig{\stg}(5)\), each consisting of \(34\) classes and \(2^{\binom{5}{2}}=1{,}024\) labelled signatures.
+\end{lemma}
+
+\begin{proof}
+By (i), each \(m\in\mathcal M\) encodes a loopless directed graph on \(A_5\). By (ii), distinct masks in \(\mathcal M\) belong to distinct \(S_5\)-orbits because each is minimal in its own orbit. Since the number of unlabelled loopless digraphs on five vertices is \(9{,}608\) \cite{digraphs}, \(\mathcal M\) hits every loopless \(S_5\)-orbit on \(A_5\). By Theorem~\ref{thm:range}, every \(\sigma\)-compact framework for \(\sigma\in\{\stb,\sem,\prf,\stg\}\) is loopless, so its \(S_5\)-orbit has a representative in \(\mathcal M\). Because \(\sigma\)-compactness and signature classes are invariant under \(S_5\)-relabelling, (iii) implies that all four collections \(\Sig{\sigma}(5)\) have the same \(34\) classes. Since the \(34\) simple graph classes on five vertices \cite{graphs} already yield \(34\) distinct classes in \(\Sig{\stb}(5)\) with \(2^{\binom{5}{2}}=1{,}024\) labelled signatures, those symmetric classes exhaust all four collections.
+\end{proof}
+
+Appendix~\ref{app:python} verifies conditions (i)--(iii) on \nolinkurl{canon5_9608.txt}. On the size-five input the program counted \(524\) compact frameworks under each of stable, semi-stable and preferred semantics, and \(791\) stage-compact frameworks. Each selection yielded \(34\) signature classes. The directed triangle and its bidirected counterpart illustrate how two framework classes can yield one stage signature.
+
+\section{Two six-argument families without compact symmetric realizations}\label{sec:six}
+
+Suppose every pair of a triple occurs in some extension and every extension omits at least one member of the triple. A graph realizing this family as its maximal independent sets would have the triple as an independent set. Some maximal independent set would then contain it. Baumann et al.'s three-extension example has this obstruction \cite[Proposition~16 of the extended version]{compact}\cite[Figure~20]{hidden}.
+
+Let \(F_2=(A_6,R_2)\), where
+\[
+\begin{aligned}
+  R_2=\{&(1,5),(5,1),(2,4),(4,2),\\
+        &(4,3),(5,3),(3,0)\}.
+\end{aligned}
+\]
+The two mutual-attack pairs give four choices for the members of a stable extension on \(\{1,2,4,5\}\). For example, choosing \(1\) and \(4\) gives \(\{0,1,4\}\), which attacks \(5\) from \(1\) and attacks \(2\) and \(3\) from \(4\). The four choices produce a family with \(\{0,1,2\}\) as the obstructing triple.
+
+\begin{theorem}\label{thm:four}
+The framework \(F_2\) is stable-compact, with
+\[
+  \stb(F_2)=
+  \bigl\{\{0,1,4\},\{0,2,5\},\{0,4,5\},\{1,2,3\}\bigr\}.
+\]
+No simple undirected graph has this family of maximal independent sets up to relabelling. No symmetric framework on \(A_6\) has this stable family.
+\end{theorem}
+
+\begin{proof}
+Conflict-freeness permits at most one argument from each of \(\{1,5\}\) and \(\{2,4\}\). Stability requires at least one from each pair because \(1\) can be attacked only by \(5\), and \(2\) only by \(4\). Choosing \(4\) or \(5\) excludes \(3\) and forces \(0\), whose only attacker is \(3\). Choosing \(1\) and \(2\) forces \(3\), since both attackers of \(3\) are outside the set. The attack \((3,0)\) then excludes \(0\). Each resulting set is conflict-free, and the attacks in the right column cover its complement.
+\[
+\begin{array}{@{}c@{\qquad}l@{}}
+\text{Set} & \text{Attacks to the complement}\\
+\hline
+\{0,1,4\} & (1,5),\ (4,2),\ (4,3)\\
+\{0,2,5\} & (2,4),\ (5,1),\ (5,3)\\
+\{0,4,5\} & (4,2),\ (5,1),\ (4,3)\\
+\{1,2,3\} & (1,5),\ (2,4),\ (3,0)
+\end{array}
+\]
+The four sets cover \(A_6\).
+
+Suppose a simple undirected graph realizes the family. Its maximal independent sets cover its vertices, so after relabelling its vertex set is \(A_6\). The members \(\{0,1,4\}\), \(\{0,2,5\}\) and \(\{1,2,3\}\) make all three pairs of \(\{0,1,2\}\) nonedges. Thus the triple is independent and extends to a maximal independent set. Every member of the displayed family omits a member of the triple, a contradiction. A symmetric attack relation on \(A_6\) with this stable family would be stable-compact and hence loopless by Theorem~\ref{thm:range}. Its stable family would consist of the maximal independent sets of the corresponding simple graph.
+\end{proof}
+
+The Lean~4 file encodes the stable family, its compactness and the obstruction on the six labels for kernel replay in \nolinkurl{CompactAFIntersection.lean} at \nolinkurl{f2_exact_stb}, \nolinkurl{f2_is_compact} and \nolinkurl{f2_impossible_for_any_symmetric_graph}.
+
+\begin{example}\label{ex:three}
+Let \(F_1=(A_6,R_1)\), where
+\[
+\begin{aligned}
+  R_1=\{&(1,4),(2,3),(3,2),(3,5),(4,1),\\
+        &(4,3),(4,5),(5,0),(5,3),(5,4)\}.
+\end{aligned}
+\]
+The Python program evaluated all \(64\) subsets and checked the compact stable family
+\[
+  \stb(F_1)=\bigl\{\{0,1,3\},\{0,2,4\},\{1,2,5\}\bigr\}.
+\]
+The family in the proof of Baumann et al.'s Proposition~16 gives these sets on relabelling \(b_1,b_2,b_3\) as \(0,1,2\) and \(a_1,a_2,a_3\) as \(5,4,3\), respectively. Each pair of \(\{0,1,2\}\) occurs in a member and every member omits part of the triple. The maximal-independent-set argument also excludes a compact symmetric realization of this family \cite[Proposition~16 of the extended version]{compact}\cite[Figure~20]{hidden}.
+\end{example}
+
+Compactness fixes the ground set of each witness family to \(A_6\). On a larger ground set a self-attacking argument can lie outside every extension and still alter the full-range condition. For the four-extension family, start with reciprocal attacks on the pairs \(\{0,3\},\{1,5\},\{2,4\},\{3,4\},\{3,5\}\). The maximal independent sets are the four displayed extensions and \(\{0,1,2\}\). Add a self-attacking argument \(x\) and reciprocal attacks between \(x\) and each of \(3,4,5\). Conflict-freeness excludes \(x\), and among the five maximal independent sets exactly the four displayed extensions attack \(x\). They are the stable family on the enlarged set. This symmetric realization leaves \(x\) uncovered and hence lies outside the compact signature comparison.
+
+For each of the two displayed six-argument frameworks, the Python program checked equality of its four extension families. The following lemma summarizes the transition across the symmetric-realization threshold at \(n=6\) and separates \(F_1\) from \(F_2\).
+
+\begin{lemma}[Six-argument symmetry threshold and separation of \(F_1\) and \(F_2\)]\label{lem:f1-vs-f2}
+Through \(n\leq 5\) (subject to Lemma~\ref{lem:n5-coverage}), every compact signature in \(\Sig{\stb}(n)\) has a symmetric realization \(\MIS(H)\). At \(n=6\), both \(F_1\) and \(F_2\) realize asymmetric compact signatures in \(\Sig{\stb}(6)\cap\Sig{\sem}(6)\cap\Sig{\prf}(6)\cap\Sig{\stg}(6)\) via the same uncovered-triple obstruction on \(\{0,1,2\}\), yet belong to distinct classes and yield no counterexample to \eqref{eq:preferred-intersection}--\eqref{eq:semistable-intersection}:
+\[
+\begin{array}{@{}lcccc@{}}
+\hline
+\text{Framework} & \lvert\stb\rvert & \lvert R\rvert & \text{Absent pairs} & \text{Occurrence profile on }A_6\\
+\hline
+F_1\text{ (Baumann et al.)} & 3 & 10 & 6 & (2,2,2,1,1,1)\\
+F_2\text{ (Theorem~\ref{thm:four})} & 4 & 7 & 5 & (3,2,2,2,2,1)\\
+\hline
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:range} and the checks on \(F_1\) and \(F_2\), \(\stb(F_i)=\sem(F_i)=\prf(F_i)=\stg(F_i)\) for \(i\in\{1,2\}\), so neither separates the four compact collections. Both obstruct symmetric realization on \(A_6\) because every pair of \(\{0,1,2\}\) lies in an extension while no extension contains \(\{0,1,2\}\). Their signature classes are distinct because \(\lvert\stb(F_1)\rvert=3\neq 4=\lvert\stb(F_2)\rvert\), and their argument-occurrence counts in \(\stb(F_i)\) are \((2,2,2,1,1,1)\) vs.\ \((3,2,2,2,2,1)\). Direct inspection of \(R_1\) and \(R_2\) gives \(\lvert R_1\rvert=10\) (covering all \(6\) pairs absent from \(\stb(F_1)\)) and \(\lvert R_2\rvert=7\) (covering all \(5\) pairs absent from \(\stb(F_2)\)).
+\end{proof}
+
+\begin{proposition}[Core rigidity and unique minimum-attack realization of \(\stb(F_2)\)]\label{prop:f2-rigidity}
+Let \(\mathcal E_2=\stb(F_2)=\bigl\{\{0,1,4\},\{0,2,5\},\{0,4,5\},\{1,2,3\}\bigr\}\). A framework \(F=(A_6,R)\) satisfies \(\stb(F)=\mathcal E_2\) if and only if
+\[
+  R_2\subseteq R\subseteq R_2\cup\{(3,4),(3,5)\}.
+\]
+Consequently, \(\mathcal E_2\) has exactly four stable realizations on \(A_6\) (of sizes \(7,8,8,9\)), \(F_2=(A_6,R_2)\) is its unique minimum-attack realization, and all four realizations satisfy \(\stb(F)=\sem(F)=\prf(F)=\stg(F)=\mathcal E_2\). By contrast, \(\stb(F_1)\) admits \(49\) stable realizations on \(A_6\), with minimum attack count \(8\) attained by \(9\) frameworks.
+\end{proposition}
+
+\begin{proof}
+Suppose \(\stb(F)=\mathcal E_2\). By Theorem~\ref{thm:range}, \(F\) is loopless. Any attack \((u,v)\in R\) forbids \(\{u,v\}\) from lying in a conflict-free set, so \(\{u,v\}\) must be one of the five pairs absent from \(\mathcal E_2\): \(\{0,3\},\{1,5\},\{2,4\},\{3,4\},\{3,5\}\). For each extension \(S\in\mathcal E_2\) and each \(v\notin S\), stability requires an attack from \(S\) to \(v\):
+\begin{itemize}
+\item in \(\{0,1,4\}\), the only absent pair with \(2\) is \(\{4,2\}\) and with \(5\) is \(\{1,5\}\), forcing \((4,2),(1,5)\in R\);
+\item in \(\{0,2,5\}\), the only absent pair with \(1\) is \(\{5,1\}\) and with \(4\) is \(\{2,4\}\), forcing \((5,1),(2,4)\in R\);
+\item in \(\{1,2,3\}\), the only absent pair with \(0\) is \(\{3,0\}\), forcing \((3,0)\in R\).
+\end{itemize}
+If \((0,3)\in R\), then \(\{0,1,2\}\) would be conflict-free (as all pairs in \(\{0,1,2\}\) occur in \(\mathcal E_2\)) and would attack \(3,4,5\) via \((0,3),(2,4),(1,5)\), making \(\{0,1,2\}\in\stb(F)\setminus\mathcal E_2\). Hence \((0,3)\notin R\). Now stability of \(\{0,1,4\}\) against \(3\) forces \((4,3)\in R\), and stability of \(\{0,2,5\}\) against \(3\) forces \((5,3)\in R\). Thus \(R_2\subseteq R\subseteq R_2\cup\{(3,4),(3,5)\}\).
+
+Conversely, for any \(R\) in this interval, the four sets of \(\mathcal E_2\) remain conflict-free and retain all complement attacks from \(R_2\), so \(\mathcal E_2\subseteq\stb(F)\). Any other conflict-free set \(T\) cannot contain \(3\) together with \(0,4\) or \(5\), cannot contain \(\{1,5\}\) or \(\{2,4\}\), and cannot contain \(\{0,1,2\}\) (since \((0,3)\notin R\) leaves \(3\) unattacked by \(\{0,1,2\}\)); hence \(T\) is contained in some member of \(\mathcal E_2\). If \(T\) is a proper subset of a member \(E\in\mathcal E_2\), then \(T\) fails to attack \(E\setminus T\) because \(E\) is conflict-free, so \(T\notin\stb(F)\). Thus \(\stb(F)=\mathcal E_2\).
+
+For preferred semantics, every \(E\in\mathcal E_2\) is stable and hence maximal admissible. Conversely, let \(T\) be admissible in \(F\). If \(3\in T\), conflict-freeness forces \(T\subseteq\{1,2,3\}\). If \(3\notin T\) and \(4,5\notin T\), then \(0\notin T\) because \((3,0)\in R_2\) has no counterattack from \(\{0,1,2\}\), so \(T\subseteq\{1,2\}\subset\{1,2,3\}\). If \(4\in T\) (so \(2\notin T\)) or \(5\in T\) (so \(1\notin T\)), conflict-freeness places \(T\) inside \(\{0,1,4\}\), \(\{0,2,5\}\), or \(\{0,4,5\}\). Hence every admissible set is contained in a member of \(\mathcal E_2\), giving \(\prf(F)=\mathcal E_2\). Theorem~\ref{thm:range} then yields \(\stb(F)=\sem(F)=\prf(F)=\stg(F)=\mathcal E_2\). The count of \(49\) realizations and minimum attack count \(8\) for \(\stb(F_1)\) are also derived analytically in Proposition~\ref{prop:f1-classification} and verified exhaustively in Appendix~\ref{app:python}.
+\end{proof}
+
+\begin{proposition}[Complete structural classification of \(\stb(F_1)\) realizations]\label{prop:f1-classification}
+Let \(\mathcal E_1=\stb(F_1)=\bigl\{\{0,1,3\},\{0,2,4\},\{1,2,5\}\bigr\}\). A framework \(F=(A_6,R)\) satisfies \(\stb(F)=\mathcal E_1\) if and only if \(R\) is a subset of the twelve directed pairs on the six absent pairs \(\{0,5\},\{1,4\},\{2,3\},\{3,4\},\{3,5\},\{4,5\}\) satisfying:
+\begin{enumerate}
+\item[(a)] the three forced inward attacks \((3,2),(4,1),(5,0)\) lie in \(R\);
+\item[(b)] the outward indicators \(x_0=[(0,5)\in R]\), \(x_1=[(1,4)\in R]\) and \(x_2=[(2,3)\in R]\) satisfy \((x_0,x_1,x_2)\neq(1,1,1)\);
+\item[(c)] each pair \(\{u,v\}\in\bigl\{\{3,4\},\{3,5\},\{4,5\}\bigr\}\) carries at least one attack in \(R\), and satisfies the stability disjunctions
+\[\begin{aligned}
+  &\bigl(x_1\lor[(3,4)\in R]\bigr)\land\bigl(x_2\lor[(4,3)\in R]\bigr),\\
+  &\bigl(x_0\lor[(3,5)\in R]\bigr)\land\bigl(x_2\lor[(5,3)\in R]\bigr),\\
+  &\bigl(x_0\lor[(4,5)\in R]\bigr)\land\bigl(x_1\lor[(5,4)\in R]\bigr).
+\end{aligned}\]
+\end{enumerate}
+Consequently, \(\mathcal E_1\) has exactly \(1+3\cdot 4+3\cdot 12=49\) stable realizations on \(A_6\), with attack-count distribution \(9,22,15,3\) at sizes \(8,9,10,11\), respectively.
+\end{proposition}
+
+\begin{proof}
+Suppose \(\stb(F)=\mathcal E_1\). By Theorem~\ref{thm:range}, \(F\) is loopless, and conflict-freeness of \(\mathcal E_1\) restricts \(R\) to the twelve directed pairs on the six absent pairs. In \(\{0,1,3\}\) against \(2\), the only absent pair is \(\{2,3\}\), forcing \((3,2)\in R\); symmetrically, \(\{0,2,4\}\) against \(1\) forces \((4,1)\in R\) and \(\{1,2,5\}\) against \(0\) forces \((5,0)\in R\), giving (a). Because all pairs of \(\{0,1,2\}\) occur in \(\mathcal E_1\), \(\{0,1,2\}\) is conflict-free and attacks \(3,4,5\) precisely when \(x_2=x_1=x_0=1\); excluding \(\{0,1,2\}\in\stb(F)\) is therefore equivalent to (b). Stability of \(\{0,1,3\}\) against \(4,5\), of \(\{0,2,4\}\) against \(3,5\), and of \(\{1,2,5\}\) against \(3,4\) yields the six disjunctions in (c). Moreover, if \((3,4),(4,3)\notin R\), then those disjunctions force \(x_1=x_2=1\), hence \(x_0=0\) by (b), and then \(x_0\lor[(3,5)\in R]\) and \(x_0\lor[(4,5)\in R]\) force \((3,5),(4,5)\in R\); then \(\{0,3,4\}\) would be conflict-free and attack \(1,2,5\) via \((4,1),(3,2),(3,5)\), giving \(\{0,3,4\}\in\stb(F)\setminus\mathcal E_1\). Thus \(\{3,4\}\) must carry at least one attack, and by \(\mathbb Z_3\)-symmetry so must \(\{3,5\}\) and \(\{4,5\}\), proving necessity of (c).
+
+Conversely, under (a)--(c), every member of \(\mathcal E_1\) is conflict-free and attacks its complement, and \(\{0,1,2\}\) is not stable by (b). Any other conflict-free set \(T\subseteq A_6\) contains at most one element of \(\{3,4,5\}\) by (c); if \(T\cap\{3,4,5\}=\{3\}\) (or symmetrically \(4,5\)), then \((3,2)\in R\) forces \(T\subseteq\{0,1,3\}\), and proper subsets of \(\mathcal E_1\) fail to attack their complements inside \(\mathcal E_1\). Hence \(\stb(F)=\mathcal E_1\).
+
+For the count, let \(w=x_0+x_1+x_2\in\{0,1,2\}\). For each pair \(\{u,v\}\subseteq\{3,4,5\}\), the two outward indicators entering its condition yield \(1\) choice of size \(2\) when both are \(0\), \(2\) choices of sizes \(1,2\) when they are \((1,0)\) or \((0,1)\), and \(3\) choices of sizes \(1,1,2\) when both are \(1\). Thus:
+\begin{itemize}
+\item \(w=0\) (\(1\) tuple): \(1\cdot 1\cdot 1=1\) realization, of size \(3+0+6=9\);
+\item \(w=1\) (\(3\) tuples): \(1\cdot 2\cdot 2=4\) realizations per tuple (\(12\) total), of sizes \(3+1+2+\{1,2\}+\{1,2\}\), giving \(3,6,3\) realizations of sizes \(8,9,10\);
+\item \(w=2\) (\(3\) tuples): \(2\cdot 2\cdot 3=12\) realizations per tuple (\(36\) total), of sizes \(3+2+\{1,2\}+\{1,2\}+\{1,1,2\}\), giving \(6,15,12,3\) realizations of sizes \(8,9,10,11\).
+\end{itemize}
+Summing across \(w=0,1,2\) yields \(1+12+36=49\) realizations with counts \((9,22,15,3)\) at sizes \((8,9,10,11)\).
+\end{proof}
+
+\begin{corollary}[Four-semantics coincidence and isomorphism classes of \(\mathcal E_1\) and \(\mathcal E_2\)]\label{cor:f1-four-sem-orbits}
+Every stable realization \(F=(A_6,R)\) of \(\mathcal E_1=\stb(F_1)\) in Proposition~\ref{prop:f1-classification} satisfies
+\[
+  \stb(F)=\sem(F)=\prf(F)=\stg(F)=\mathcal E_1.
+\]
+Moreover, \(\mathrm{Aut}(\mathcal E_1)\cong S_3\) (of order \(6\)), and the \(49\) labelled realizations of \(\mathcal E_1\) partition into exactly \(11\) isomorphism classes on \(A_6\): \(2,5,3,1\) classes at attack counts \(8,9,10,11\), respectively (the \(9\) minimum-attack realizations of size \(8\) split into one orbit of size \(3\) with \(w=1\) and one orbit of size \(6\) with \(w=2\)). By comparison, \(\mathrm{Aut}(\mathcal E_2)\cong\mathbb Z_2\) (of order \(2\)), and the \(4\) labelled realizations of \(\mathcal E_2\) in Proposition~\ref{prop:f2-rigidity} form \(3\) isomorphism classes (at attack counts \(7,8,9\)).
+\end{corollary}
+
+\begin{proof}
+Every \(E\in\mathcal E_1\) is stable and hence maximal admissible. Conversely, let \(T\subseteq A_6\) be admissible in \(F\), where \(R\) satisfies conditions~(a)--(c) of Proposition~\ref{prop:f1-classification}. By~(c), every pair in \(\{3,4,5\}\) carries at least one attack, so \(\lvert T\cap\{3,4,5\}\rvert\le 1\). If \(T\cap\{3,4,5\}=\{3\}\) (or symmetrically \(4\) or \(5\)), then \((3,2)\in R\) by~(a) and conflict-freeness force \(2\notin T\), whence \(T\subseteq\{0,1,3\}\in\mathcal E_1\). Otherwise \(T\subseteq\{0,1,2\}\). If \(0\in T\), then the forced attack \((5,0)\in R\) requires \(T\) to attack \(5\); since \(\{1,5\},\{2,5\}\subseteq\{1,2,5\}\in\mathcal E_1\) carry no attacks, the only available attack from \(\{0,1,2\}\) onto \(5\) is \((0,5)\in R\), forcing \(x_0=1\). Symmetrically, \(1\in T\) forces \(x_1=1\) and \(2\in T\) forces \(x_2=1\). Because \((x_0,x_1,x_2)\neq(1,1,1)\) by~(b), at least one element of \(\{0,1,2\}\) is absent from \(T\), so \(T\) lies in \(\{0,1,3\}\), \(\{0,2,4\}\), or \(\{1,2,5\}\). Thus every admissible set is contained in a member of \(\mathcal E_1\), giving \(\prf(F)=\mathcal E_1\), and Theorem~\ref{thm:range} yields \(\stb(F)=\sem(F)=\prf(F)=\stg(F)=\mathcal E_1\).
+
+Any graph isomorphism between two realizations of \(\mathcal E_1\) on \(A_6\) must preserve \(\stb(F)=\mathcal E_1\), so it belongs to \(\mathrm{Aut}(\mathcal E_1)\). In \(\mathcal E_1\), arguments \(0,1,2\) occur in two extensions each while \(3,4,5\) occur in one extension each, and every permutation \(\pi\) of \(\{0,1,2\}\) extends uniquely to \(\mathrm{Aut}(\mathcal E_1)\) via the matched pairs \(\{0,5\},\{1,4\},\{2,3\}\), giving \(\mathrm{Aut}(\mathcal E_1)\cong S_3\). Under this \(S_3\)-action, the \(49\) realizations form \(2,5,3,1\) orbits at sizes \(8,9,10,11\), respectively (checked exhaustively in Appendix~\ref{app:python}), and similarly \(\mathrm{Aut}(\mathcal E_2)=\{\mathrm{id},(1\,2)(4\,5)\}\) merges the two size-\(8\) realizations \(R_2\cup\{(3,4)\}\) and \(R_2\cup\{(3,5)\}\), leaving \(3\) classes for \(\mathcal E_2\).
+\end{proof}
+
+\begin{lemma}[Isolated-argument and functional-digraph reduction]\label{lem:func-reduction}
+Let \(F=(A_n,R)\) be a \(\stb\)-compact framework on \(n\geq 0\) arguments, and let \(A_{\mathrm{act}}\subseteq A_n\) be the set of arguments with positive in-degree or positive out-degree in \(F\).
+\begin{enumerate}
+\item[(i)] Every argument \(u\in A_n\) of in-degree \(0\) in \(F\) also has out-degree \(0\) (so \(u\notin A_{\mathrm{act}}\)), and \(u\) belongs to every \(E\in\stb(F)\). Consequently, every argument in \(A_{\mathrm{act}}\) has in-degree at least \(1\) in the induced framework \(F'=(A_{\mathrm{act}},R)\), and \(\stb(F)\) has a symmetric realization on \(A_n\) if and only if \(\stb(F')\) has a symmetric realization on \(A_{\mathrm{act}}\).
+\item[(ii)] If \(A_{\mathrm{act}}\neq\varnothing\) and every \(v\in A_{\mathrm{act}}\) has in-degree \(1\) in \(F'\), then every weakly connected component of \(F'\) consists of an even-length directed cycle with directed trees rooted on it, and \(\stb(F')\) is realized symmetrically by a disjoint union of complete bipartite graphs.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), if \(u\) has in-degree \(0\), no stable extension can attack \(u\), so stability forces \(u\in E\) for every \(E\in\stb(F)\). If \((u,v)\in R\) for some \(v\in A_n\), then \(\stb\)-compactness supplies \(E_v\in\stb(F)\) with \(v\in E_v\); since \(u\in E_v\) as well, \(E_v\) is not conflict-free, a contradiction. Thus \(u\) is isolated, and \(\stb(F)=\{E\cup(A_n\setminus A_{\mathrm{act}}):E\in\stb(F')\}\). Adding or removing isolated vertices leaves symmetric realizability unchanged.
+
+For (ii), every weakly connected component \(C=(V_C,R_C)\) of \(F'\) has \(\lvert R_C\rvert=\lvert V_C\rvert\) and \(\mathrm{indeg}(v)=1\) for all \(v\in V_C\). Hence \(C\) consists of a unique directed cycle \(Z_C\) (of length at least \(2\) since \(F'\) is loopless by Theorem~\ref{thm:range}) together with directed trees rooted on \(Z_C\) whose edges point away from \(Z_C\). Because \(Z_C\) receives no attacks from \(V_C\setminus Z_C\), any \(E\in\stb(F')\) restricts to a stable extension of \(Z_C\). An odd directed cycle has no stable extension, so \(\lvert Z_C\rvert\) is even and \(Z_C\) has exactly two complementary stable extensions \(B_C\) and \(Z_C\setminus B_C\). For each \(x\in V_C\setminus Z_C\), its unique attacker \(p(x)\in V_C\) forces \(x\in E\iff p(x)\notin E\), so \(E\cap V_C\) is uniquely determined by \(E\cap Z_C\) as either \(S_C\) or \(V_C\setminus S_C\) (where \(S_C\) consists of the vertices at even directed distance from \(B_C\)). Both \(S_C\) and \(V_C\setminus S_C\) are conflict-free and attack their complements in \(V_C\), so \(\stb(F')=\prod_C\{S_C,V_C\setminus S_C\}\), which is the maximal independent set family of the disjoint union of complete bipartite graphs \(\bigsqcup_C K_{\lvert S_C\rvert,\lvert V_C\setminus S_C\rvert}\).
+\end{proof}
+
+\begin{theorem}[Global seven-attack lower bound and extremality of \(F_2\)]\label{thm:global-min-attacks}
+For every finite integer \(n\geq 0\) and every \(\stb\)-compact framework \(F=(A_n,R)\) whose stable family \(\stb(F)\) admits no symmetric realization on \(A_n\) (subject to Lemma~\ref{lem:n5-coverage} at \(n=5\)), we have \(\lvert R\rvert\geq 7\). Moreover, \(\lvert R\rvert=7\) holds if and only if \(F\) is isomorphic to \(F_2\) on six arguments together with \(n-6\) isolated arguments; in particular, \(n\geq 6\), and on \(A_6\) the framework \(F_2\) is the unique seven-attack asymmetric \(\stb\)-compact framework up to isomorphism.
+\end{theorem}
+
+\begin{proof}
+Let \(A_{\mathrm{act}}\subseteq A_n\) be the non-isolated arguments of \(F\) and \(F'=(A_{\mathrm{act}},R)\) the induced framework. By Lemma~\ref{lem:func-reduction}(i), \(\stb(F')\) has no symmetric realization and every \(v\in A_{\mathrm{act}}\) has \(\mathrm{indeg}(v)\geq 1\), so \(\lvert R\rvert\geq\lvert A_{\mathrm{act}}\rvert\). By \eqref{eq:coincidence} and Lemma~\ref{lem:n5-coverage}, every \(\stb\)-compact framework on at most five arguments has a symmetric realization, so \(\lvert A_{\mathrm{act}}\rvert\geq 6\) and hence \(\lvert R\rvert\geq 6\). If \(\lvert R\rvert=6\), then \(\lvert A_{\mathrm{act}}\rvert=6\) and every \(v\in A_{\mathrm{act}}\) has \(\mathrm{indeg}(v)=1\), which makes \(\stb(F')\) symmetrically realizable by Lemma~\ref{lem:func-reduction}(ii), a contradiction. Therefore \(\lvert R\rvert\geq 7\).
+
+If \(\lvert R\rvert=7\), then \(\lvert A_{\mathrm{act}}\rvert\in\{6,7\}\). The case \(\lvert A_{\mathrm{act}}\rvert=7\) again forces \(\mathrm{indeg}(v)=1\) for all \(v\in A_{\mathrm{act}}\), contradicting Lemma~\ref{lem:func-reduction}(ii). Thus \(\lvert A_{\mathrm{act}}\rvert=6\) and the in-degree sequence on \(A_{\mathrm{act}}\) is \((2,1,1,1,1,1)\) up to relabelling. Exhaustive enumeration in Appendix~\ref{app:python} of all \(\binom{5}{2}\cdot 5^5=31{,}250\) loopless frameworks on \(A_6\) with \(\mathrm{indeg}(0)=2\) and \(\mathrm{indeg}(v)=1\) for \(v\in\{1,\dots,5\}\) finds exactly \(60\) asymmetric \(\stb\)-compact frameworks, all lying in the single isomorphism class of \(F_2\) (which has \(\lvert S_6\rvert/\lvert\mathrm{Aut}(F_2)\rvert=360\) labelled copies on \(A_6\), one-sixth of which place the unique in-degree-\(2\) vertex at \(0\)). Conversely, adding \(n-6\) isolated arguments to any isomorphic copy of \(F_2\) preserves \(\stb\)-compactness, non-symmetricity and \(\lvert R\rvert=7\).
+\end{proof}
+
+The \(156\) simple graph classes on six vertices give \(156\) further classes in each collection. Each collection therefore contains at least \(158\) classes at size six. Subject to coverage of the size-five input, six is the least size of a compact stable signature without a compact symmetric realization.
+
+\section{Adding attacks at implicit conflicts}\label{sec:implicit}
+
+Two arguments are in conflict for a semantics if no extension contains both. The conflict is explicit if at least one argument attacks the other and implicit otherwise. A conflict of an argument with itself is explicit precisely when the argument attacks itself. Compactness excludes conflicts of an argument with itself. A framework is analytic for a semantics if all its conflicts are explicit. It is quasi-analytic if an analytic framework on the same arguments realizes the same family. It is non-analytic if no such framework exists \cite[Definitions~3, 4 and~7]{hidden}.
+
+Each of the six pairs absent from \(\stb(F_1)\) and each of the five pairs absent from \(\stb(F_2)\) already carries an attack. Both frameworks are therefore analytic for stable semantics. Through four arguments every compact preferred or semi-stable signature has a symmetric realization under that semantics by \eqref{eq:coincidence} and the simple graph correspondence. Such a realization is analytic because every nonedge extends to a maximal independent set. On the size-five input the Python program added both directions of attack at every implicit conflict of each compact preferred or semi-stable framework and evaluated the augmented relation under the corresponding semantics. Each augmentation preserved its family and made its conflicts explicit.
+
+Lemma~38 of Baumann et al.\ states that an admissible stage extension in a loopless framework is stable. Proposition~39 assumes compactness under the chosen preferred or semi-stable semantics for both frameworks. Its argument also applies when the stage realization is compact under stage semantics. In either intersection, a family outside the compact stable collection requires distinct realizations, and every compact preferred or semi-stable realization under the chosen semantics must be non-analytic \cite[Lemma~38 and Proposition~39]{hidden}.
+
+\begin{proof}[Proof sketch]
+If the realizations coincide, every member of the common family is an admissible stage extension in a loopless framework. Lemma~38 makes each member stable. Every stable extension is a stage extension, which gives equality with the stable family.
+
+For distinct realizations, suppose the preferred or semi-stable realization has an analytic equivalent. For every extension \(S\) and outside argument \(v\), an attack joins \(v\) to some member of \(S\) in the compact stage realization. Without such an attack, adjoining \(v\) would preserve conflict-freeness and strictly enlarge the range. The endpoints of the attack occur together in no member of the common family, so an attack joins them in the analytic equivalent. If this attack goes from \(v\) into \(S\), admissibility supplies an attack from \(S\) to \(v\). Hence each member is stable in the analytic equivalent. Every stable extension is preferred and semi-stable, so the stable family equals the common family.
+\end{proof}
+
+A change under augmentation also excludes a symmetric equivalent under the chosen semantics. Such an equivalent would have the absent pairs as its edges and the original family as its maximal independent sets. Its independent sets would be exactly the conflict-free sets of the augmented relation. In a symmetric relation every conflict-free set is admissible, so preferred extensions coincide with maximal conflict-free sets and hence with the original family; adding reciprocal attacks preserves admissibility of the original extensions. Each original extension would be maximal conflict-free and would attack every outside argument. The original family would then be the preferred family of the augmented relation and, by Theorem~\ref{thm:range}, also its semi-stable family. A change under augmentation thus leaves only asymmetric candidates for an analytic equivalent.
+
+\section{The two stage intersection questions}\label{sec:intersections}
+
+For each size \(n\), the conjectured relations are
+\begin{align}
+  \Sig{prf}(n)\cap\Sig{stg}(n)
+    &\subseteq\Sig{stb}(n), \label{eq:preferred-intersection}\\
+  \Sig{sem}(n)\cap\Sig{stg}(n)
+    &=\Sig{stb}(n). \label{eq:semistable-intersection}
+\end{align}
+At size zero the sole family under each semantics is \(\{\varnothing\}\). Equation~\eqref{eq:coincidence} gives both relations through size four. The size-five computation, with Lemma~\ref{lem:n5-coverage} and the range check in Appendix~\ref{app:python}, gives both relations. Equation~\eqref{eq:stable-inclusion} gives the inclusion from stable into the semi-stable and stage intersection at every finite size. At size six the explicit families and the undirected count give at least \(158\) classes in each collection. The directed census log gives zero counterexamples to both relations and zero changes under implicit-conflict augmentation. Exclusion at size six depends on the directed census checks specified in Appendix~\ref{app:directed} \cite[\S~6.2]{hidden}\cite[Conjecture~4.47]{baumann}.
+
+At size seven there are \(42\) possible off-diagonal attacks and \(2^{42}\) labelled loopless relations. Write \(S_7\) for the permutations of the seven labels and \(c(\pi)\) for the number of orbits of \(\pi\in S_7\) on ordered pairs of distinct labels. A relation fixed by \(\pi\) is a union of these orbits, so \(\pi\) fixes \(2^{c(\pi)}\) relations. Burnside's lemma gives the number of unlabelled loopless directed graphs on seven vertices \cite{digraphs}.
+\[
+\begin{aligned}
+  \frac{1}{5{,}040}\sum_{\pi\in S_7}2^{c(\pi)}
+  &=\frac{4{,}445{,}448{,}537{,}600}{5{,}040}\\
+  &=882{,}033{,}440.
+\end{aligned}
+\]
+If the size-six coverage and enumeration conditions hold, seven is the least size at which an intersection counterexample could occur. For seven or more arguments, the semi-stable--stage equality remains open. A companion record \cite{companion-ten} reports a separation of preferred--stage compact signatures from stable compact signatures at every order from ten onward (its verification status is separate from this paper), leaving orders seven, eight and nine open for the preferred--stage inclusion. At any size, preservation under implicit-conflict augmentation supplies an analytic equivalent and rules out the candidate family as a counterexample.
+
+\paragraph*{Acknowledgments.}
+We thank Ringo Baumann, Wolfgang Dvo\v{r}\'ak, Thomas Linsbichler, Christof Spanring, Hannes Strass and Stefan Woltran for compact and analytic frameworks, for Theorem~36 and the three-extension family of Figure~20 beside which the four-extension family here stands, for the implicit-conflict criterion of Proposition~39, and for the intersection questions of their \S~6.2 that this paper takes up. We thank Thomas Linsbichler for the map of compact signatures in Figure~3.15 of his thesis, and Ringo Baumann for stating the two open relations together as Conjecture~4.47.
+
+\par\noindent
+Use of AI tools. AI tools were used to write code, run baseline computations, search the literature, draft Lemmas~\ref{lem:n5-coverage}, \ref{lem:f1-vs-f2} and~\ref{lem:func-reduction}, Propositions~\ref{prop:f2-rigidity} and~\ref{prop:f1-classification}, Corollary~\ref{cor:f1-four-sem-orbits}, Theorem~\ref{thm:global-min-attacks}, and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{13}
+
+\bibitem{hidden}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, C.~Spanring, H.~Strass and S.~Woltran.
+On rejected arguments and implicit conflicts: The hidden power of argumentation semantics.
+\emph{Artificial Intelligence} 241 (2016), 244--284.
+\href{https://doi.org/10.1016/j.artint.2016.09.004}{DOI}.
+\href{https://www.dbai.tuwien.ac.at/research/report/dbai-tr-2016-102.pdf}{Technical report DBAI-TR-2016-102}.
+
+\bibitem{baumann}
+R.~Baumann.
+\emph{On the Existence of Characterization Logics and Fundamental Properties of Argumentation Semantics}.
+2020.
+\href{https://arxiv.org/abs/2003.00767}{arXiv:2003.00767}.
+
+\bibitem{compact}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, H.~Strass and S.~Woltran.
+Compact argumentation frameworks.
+In \emph{Proceedings of ECAI 2014}, pp.~69--74.
+\href{https://doi.org/10.3233/978-1-61499-419-0-69}{DOI}.
+\href{https://arxiv.org/abs/1404.7734}{Extended version, arXiv:1404.7734}.
+
+\bibitem{thesis}
+T.~Linsbichler.
+\emph{Advances in Abstract Argumentation: Expressiveness and Dynamics}.
+PhD thesis, Technische Universit\"at Wien, 2017.
+\href{https://repositum.tuwien.ac.at/handle/20.500.12708/6863}{University repository}.
+
+\bibitem{expressiveness}
+W.~Dvo\v{r}\'ak and C.~Spanring.
+Comparing the expressiveness of argumentation semantics.
+In \emph{Proceedings of COMMA 2012}.
+\href{https://doi.org/10.3233/978-1-61499-111-3-261}{DOI 10.3233/978-1-61499-111-3-261}.
+
+\bibitem{dunne}
+P.~E. Dunne, C.~Spanring, T.~Linsbichler and S.~Woltran.
+Investigating the relationship between argumentation semantics via signatures.
+In \emph{Proceedings of IJCAI 2016}, pp.~1051--1056.
+\href{https://ijcai.org/proceedings/2016/153}{Proceedings article}.
+
+\bibitem{labellings}
+R.~Baumann and A.-M.~Heine.
+Characterizing conflict-free and naive labellings\textendash{}realizability, uniqueness and patterns of redundancy.
+\emph{The Knowledge Engineering Review} 40 (2025), e9.
+\href{https://doi.org/10.1017/s0269888925100064}{DOI}.
+
+\bibitem{nmr}
+R.~Baumann and A.-M.~Heine.
+Towards a characterization of stable labelling realizability\textendash{}the problem of inherent non-determinism.
+In \emph{Proceedings of NMR 2026}, CEUR Workshop Proceedings 4239.
+\href{https://ceur-ws.org/Vol-4239/paper-Baumann-23.pdf}{Proceedings article}.
+
+\bibitem{amendola}
+G.~Amendola and F.~Ricca.
+Paracoherent answer set semantics meets argumentation frameworks.
+\emph{Theory and Practice of Logic Programming} 19 (2019), 688--704.
+\href{https://doi.org/10.1017/S1471068419000139}{DOI 10.1017/S1471068419000139}.
+\href{https://arxiv.org/abs/1907.09426}{arXiv:1907.09426}.
+
+\bibitem{digraphs}
+The On-Line Encyclopedia of Integer Sequences.
+\href{https://oeis.org/A000273/list}{A000273, number of unlabeled simple digraphs with \(n\) nodes}.
+
+\bibitem{graphs}
+The On-Line Encyclopedia of Integer Sequences.
+\href{https://oeis.org/A000088/list}{A000088, number of graphs on \(n\) unlabeled nodes}.
+
+\bibitem{dung}
+P.~M. Dung.
+On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and \(n\)-person games.
+\emph{Artificial Intelligence} 77 (1995), 321--357.
+\href{https://doi.org/10.1016/0004-3702(94)00041-X}{DOI}.
+
+\bibitem{companion-ten}
+H.~C. Jung.
+\emph{Compact preferred and stage signatures separate from stable signatures at every order from ten}.
+Zenodo, 2026 (concept record 24983372; latest version 25227398).
+\href{https://doi.org/10.5281/zenodo.25227398}{doi:10.5281/zenodo.25227398}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+The 15 files listed in the \nolinkurl{SHA256SUMS} manifest ship in the archive accompanying this version (v1.0.8); the manifest lists their SHA-256 values. Run the replay commands from the directory containing the manifest. The command \verb|shasum -a 256 -c SHA256SUMS| checks the files against it.
+
+\subsection{Finite attack relations in Lean}\label{app:lean}
+
+The file \nolinkurl{CompactAFIntersection.lean} used Lean~4.35.0 and imported \nolinkurl{Init}. A Boolean function \(\mathrm{Nat}\to\mathrm{Nat}\to\mathrm{Bool}\) guarded by \(u < n\) represented the attack relation on \(A_n\). The definitions \nolinkurl{isCF}, \nolinkurl{isAdm}, \nolinkurl{isStb}, \nolinkurl{isStg} and \nolinkurl{isSem} represented conflict-freeness, admissibility, stability, stage semantics and semi-stable semantics. A bijection to \(A_n\) transports finite relations and subsets while preserving these predicates, compactness and symmetry. The file \nolinkurl{mapping_ethos_compact_af.md} gives the correspondence, and \nolinkurl{ethos_hand_proofs.md} gives the hand arguments.
+
+The mathematical statements corresponding to the six declarations are as follows.
+\begin{description}
+\item[\nolinkurl{compact_loopless}] For arbitrary finite size and any family of conflict-free sets that covers the labels, each diagonal entry of the attack relation is false.
+\item[\nolinkurl{sem_eq_stb_of_nonempty}] For an arbitrary finite attack relation, existence of a stable extension implies equality of the semi-stable and stable extension families on that relation.
+\item[\nolinkurl{stg_eq_stb_of_nonempty}] With the same hypothesis, the stage and stable extension families coincide.
+\item[\nolinkurl{f2_exact_stb}] For the fixed relation \(R_2\), the stable extensions are exactly the four sets in Theorem~\ref{thm:four}.
+\item[\nolinkurl{f2_is_compact}] The stable extensions of \(R_2\) cover \(A_6\).
+\item[\nolinkurl{f2_impossible_for_any_symmetric_graph}] For a symmetric relation on the six labels, its stable family cannot equal the stable family of \(F_2\).
+\end{description}
+The first three declarations correspond to Theorem~\ref{thm:range}, and the last three check the concrete family, its coverage and the same-set obstruction in Theorem~\ref{thm:four}. The transport to arbitrary labels, the passage to signature collections in \eqref{eq:stable-inclusion}, preferred semantics, Lemmas~\ref{lem:n5-coverage} and~\ref{lem:f1-vs-f2}, the enumerations, implicit-conflict augmentation and the computation for \(F_1\) are outside the Lean check.
+
+In the packaging run that produced this file the six declarations were reported to pass kernel verification without dependence on \nolinkurl{sorryAx}; the replay commands below reproduce that check. The descriptions above are our reading of the declarations. The file ends with \verb|#print axioms| directives for all six declarations inside \verb|namespace CompactAFIntersection| (including \verb|f2_is_compact|, added in v1.0.7). No captured Lean output log ships in the archive and Lean was not re-run in the v1.0.7 or v1.0.8 packaging environments, so the literal types and axiom lists can be inspected by replay. The hand proofs of Theorems~\ref{thm:range} and~\ref{thm:four} and Lemmas~\ref{lem:n5-coverage} and~\ref{lem:f1-vs-f2} stand without the Lean file. Run
+\begin{verbatim}
+lean --version
+lean proof_files/CompactAFIntersection.lean
+\end{verbatim}
+with Lean~4.35.0. The expected exit status for checking the file is zero. To display the types and axiom dependencies, place the following directives after the declarations, with their names in scope, in a copy of the file. Run the same Lean version on the copy.
+\begin{verbatim}
+#check compact_loopless
+#check sem_eq_stb_of_nonempty
+#check stg_eq_stb_of_nonempty
+#check f2_exact_stb
+#check f2_is_compact
+#check f2_impossible_for_any_symmetric_graph
+#print axioms compact_loopless
+#print axioms sem_eq_stb_of_nonempty
+#print axioms stg_eq_stb_of_nonempty
+#print axioms f2_exact_stb
+#print axioms f2_is_compact
+#print axioms f2_impossible_for_any_symmetric_graph
+\end{verbatim}
+
+\subsection{Python enumeration and witness checks}\label{app:python}
+
+The file \nolinkurl{verify_ethos_compact_af_v1.py} evaluated \(66{,}066\) labelled relations through size four and compared the four labelled signature collections at each size. At size five it read one decimal mask per nonblank line of \nolinkurl{canon5_9608.txt}. Bit \(5u+v\), with bit zero least significant, encoded the attack \((u,v)\). The program checked the diagonal bits, distinctness of the \(9{,}608\) input integers and minimality under the \(120\) relabellings.
+
+The orbit count establishes completeness if every input integer \(m\) satisfies \(0\leq m<2^{25}\) \cite{digraphs}. The minimality comparison excludes integers above the mask range because the rebuilt masks lie below \(2^{25}\). Starting in v1.0.7, \nolinkurl{verify_ethos_compact_af_v1.py} enforces \(0\leq m<2^{25}\) and zero diagonal bits directly upon loading \nolinkurl{canon5_9608.txt}, together with three negative controls (negative mask, out-of-range mask, and diagonal bit). For standalone inspection, the following snippet also checks the manifest-identified file: After checking the manifest, run
+\begin{verbatim}
+python3 -I - <<'PY'
+from pathlib import Path
+
+path = Path("raw/canon5_9608.txt")
+masks = [int(line) for line in path.read_text().splitlines()
+         if line.strip()]
+assert len(masks) == 9608
+assert all(0 <= mask < (1 << 25) for mask in masks)
+print("9608 masks in range")
+PY
+\end{verbatim}
+On the archived file the command printed \verb|9608 masks in range| and exited with status zero. Hence the distinct canonical masks represent distinct loopless orbits and their count establishes coverage, as formalized in Lemma~\ref{lem:n5-coverage}.
+
+For signature comparison, the program grouped arguments by the number of extensions in which they occurred. It assigned consecutive blocks of labels in increasing order of frequency and minimized the sorted extension encoding over bijections within each block. A relabelling preserves frequencies and pairs the admissible block assignments for the two families, giving the same set of encodings and hence the same minimum. Conversely, if the keys agree, minimizing assignments relabel both families to the same family. Composing one assignment with the inverse of the other gives an isomorphism. For example, in both \(\{\{0,2\},\{1,2\}\}\) and \(\{\{0,1\},\{0,2\}\}\) the argument occurring twice receives label \(2\). The other two arguments receive labels \(0\) and \(1\), giving the families the same key.
+
+At size five the augmentation procedure visited every input compact under semi-stable semantics and every input compact under preferred semantics. For each applicable semantics it inserted both attack directions at all implicit conflicts simultaneously and compared the complete labelled families before and after augmentation. There were zero changes for both semantics.
+
+On six vertices the program evaluated all \(2^{15}\) labelled simple graphs and obtained \(156\) maximal-independent-set classes. For the two relations in \nolinkurl{ethos_af_witnesses.json}, it checked the extension lists, compactness, equality of the four families and the presence of an attack at each absent pair. The witness keys were distinct and absent from the undirected collection.
+
+Run
+\begin{verbatim}
+python3 -I verification/verify_ethos_compact_af_v1.py
+\end{verbatim}
+Success gives exit status zero and prints:
+\begin{verbatim}
+ETHOS_COMPACT_AF_VERIFIED n1_n4_labeled_equal=1 n5_canon=9608
+  n5_iso=34 n6_undir=156 n6_extra_asym=2 n6_log_match=1 neg_controls=3
+\end{verbatim} Here \nolinkurl{n6_log_match=1} records only exact string matching against the archived C++ log (not an independent Python census at size six). The labelled signature comparison and the simple graph correspondence give that count in Table~\ref{tab:small}. The Python release and hardware class were unspecified for the v1.0.1 run. For v1.0.3, we also ran the pure-integer rigidity verifier \nolinkurl{verification/verify_ethos_f2_rigidity_v1.py} under Python~3.11.2 in both standard and optimized modes (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}), obtaining byte-identical output and exit status zero:
+\begin{verbatim}
+ETHOS_F2_RIGIDITY_VERIFIED e2_realizations=4 e2_min_attacks=7
+  e2_min_count=1 e2_all_four_sem_eq=4 e1_realizations=49
+  e1_min_attacks=8 e1_min_count=9 neg_controls=2
+\end{verbatim}
+This exhaustively checks all \(2^{10}=1{,}024\) candidate-edge subsets for \(\mathcal E_2\) and all \(2^{12}=4{,}096\) candidate-edge subsets for \(\stb(F_1)\), confirming Proposition~\ref{prop:f2-rigidity}.
+
+For v1.0.4, we also ran the pure-integer global minimality and \(\mathcal E_1\) classification verifier \nolinkurl{verification/verify_ethos_global_min_v1.py} under Python~3.11.2 in standard mode (\texttt{python3 -I -B -W default}) and optimized mode (\texttt{python3 -I -B -O -W default}), obtaining byte-identical output and exit status zero:
+\begin{verbatim}
+ETHOS_GLOBAL_MIN_VERIFIED func6_compact=9945 func6_asym=0
+  n6_7atk_asym_indeg0_2=60 n6_7atk_classes=1 e1_total=49
+  e1_sizes=8:9,9:22,10:15,11:3 neg_controls=3
+\end{verbatim}
+This exhaustively checks all \(5^6=15{,}625\) loopless functional digraphs on \(A_6\) (confirming Lemma~\ref{lem:func-reduction}(ii) on \(A_6\)), all \(31{,}250\) loopless frameworks on \(A_6\) with \(\mathrm{indeg}(0)=2\) and unit in-degrees on \(1,\dots,5\) (confirming Theorem~\ref{thm:global-min-attacks}), all \(2^{12}=4{,}096\) candidate-edge subsets for \(\mathcal E_1\) against Proposition~\ref{prop:f1-classification}, and three negative controls. For v1.0.5, we also ran the pure-integer orbit and four-semantics verifier \nolinkurl{verification/verify_ethos_e1_orbits_v1.py} under Python~3 in standard mode (\texttt{python3 -I -B -W default}) and optimized mode (\texttt{python3 -I -B -O -W default}), obtaining byte-identical output and exit status zero:
+\begin{verbatim}
+ETHOS_E1_ORBITS_VERIFIED e1_four_sem_eq=49/49
+  e1_iso_classes=8:2,9:5,10:3,11:1 e1_iso_total=11
+  e2_iso_total=3 neg_controls=3
+\end{verbatim}
+This exhaustively verifies Corollary~\ref{cor:f1-four-sem-orbits} across all \(2^{12}=4{,}096\) candidate subsets for \(\mathcal E_1\), all \(4\) realizations of \(\mathcal E_2\), and three negative controls.
+
+\subsection{Computations without an independent check}\label{app:directed}
+
+The archive contains the six-argument C++ source \nolinkurl{ethos_af_n6.cpp} and its output \nolinkurl{n6_exhaustive_1540944.log}. The log lists \(1{,}540{,}944\) canonical loopless relations and the following totals.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\hline
+Semantics & Compact framework classes & Signature classes\\
+\hline
+Stable      & \(36{,}379\) & \(158\)\\
+Semi-stable & \(36{,}379\) & \(158\)\\
+Preferred   & \(36{,}379\) & \(158\)\\
+Stage       & \(68{,}675\) & \(158\)\\
+\hline
+\end{tabular}
+\end{center}
+The log gives zero additional signatures relative to stable for each of the other three semantics, zero signatures outside stable in either stage intersection, and zero changes under implicit-conflict augmentation for preferred and semi-stable semantics. Verification of these totals would establish the four-way equality at size six. The \(156\) undirected classes and the two explicit families would then exhaust the \(158\) classes.
+
+The verification record contains no independent check of the C++ attack encoding, representative generation, signature key or augmentation computation. A coverage check can establish that the encoding represents only the \(30\) possible off-diagonal attacks and that each generated representative is valid and inequivalent to every other under the \(720\) permutations of \(A_6\). The count \(1{,}540{,}944\) then establishes coverage by the orbit count \cite{digraphs}.
+
+One sufficient method for checking the totals is to evaluate all \(64\) subsets of each representative, retain each complete extension family whose union is \(A_6\), and compare the four signature collections with a key that identifies exactly the relabelling classes. The block assignment argument in Appendix~\ref{app:python} justifies the Python key. Verification of the augmentation computation requires comparing complete labelled families before and after simultaneous insertion of both attack directions at every implicit conflict, for each representative compact under the chosen preferred or semi-stable semantics.
+
+The Python program matched the count and summary as text. The expected log has two lines, with the fields of the second line displayed separately here.
+{\small
+\begin{flushleft}
+\nolinkurl{N6_LOOPLESS_CANON=1540944}\par
+\medskip
+\nolinkurl{N6_SUMMARY}\par
+\nolinkurl{comp_af=(36379,36379,36379,68675)}\par
+\nolinkurl{sig_iso=(stb=158,sem=158,prf=158,stg=158)}\par
+\nolinkurl{extra_vs_stb=(prf=0,sem=0,stg=0)}\par
+\nolinkurl{prf_stg_minus_stb=0}\par
+\nolinkurl{sem_stg_minus_stb=0}\par
+\nolinkurl{non_anal=(sem=0,prf=0)}
+\end{flushleft}
+}
+The original compiler version, build options and hardware class for the v1.0.1 log were unspecified. In the v1.0.3 replay with \texttt{g++ (Debian 12.2.0-14+deb12u1) 12.2.0} using \texttt{g++ -O3 -std=c++20 -pthread raw/ethos\_af\_n6.cpp}, execution reproduced all three lines of \nolinkurl{raw/n6_exhaustive_1540944.log} verbatim. Independent non-C++ verification of all \(1{,}540{,}944\) canonical representatives remains open. The following commands build the archived source for comparison with the logged output.
+\begin{verbatim}
+c++ --version
+c++ -std=c++20 -O3 raw/ethos_af_n6.cpp -o ethos_af_n6
+./ethos_af_n6
+\end{verbatim}
+
+\subsection{Predictions and outcomes}\label{app:predictions}
+
+The predictions file \nolinkurl{PREDICTIONS_SEALED_20261128_ROUND37.md} gives 28 November 2026 at 17:32 Korea Standard Time. The SHA-256 digest of the archived file, as listed in \nolinkurl{SHA256SUMS}, follows, with a possible line break between the two parts.
+\begin{center}
+\small
+\nolinkurl{2a79eb7d44fedb5d66f445028555890d}\allowbreak
+\nolinkurl{9f63cb8bcd4bb7a80cbb04db7192100f}
+\end{center}
+The date and time are those in the file. An independent timestamp is outside the archive.
+
+\begin{enumerate}
+\item The prediction of zero counterexamples to either intersection through four arguments held. The Python program obtained \(1,2,8,64\) labelled signatures for each semantics at the respective sizes.
+\item The first size-five prediction, strict inclusions $\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}(5)\subsetneq\Sigma^{\mathrm{sem}}_{\mathrm{CAF}}(5)\subsetneq\Sigma^{\mathrm{prf}}_{\mathrm{CAF}}(5)$ and $\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}(5)\subsetneq\Sigma^{\mathrm{stg}}_{\mathrm{CAF}}(5)$, failed: all four collections have the same $34$ classes. The expectation of no violation of either relation at size five held (Lemma~\ref{lem:n5-coverage}). The size-six log gives $158$ common classes and zero counterexamples, with the verification scope in Appendix~\ref{app:directed}.
+\item The prediction that compact preferred and semi-stable frameworks with implicit conflicts (not necessarily non-analytic) occur from size four held: among labelled loopless relations there are $60$ such compact frameworks for each of the two semantics at size four and $16{,}380$ at size five, and none at sizes two and three. The predicted isomorphism-class counts are not reported. On the size-five input, adding attacks at the implicit conflicts preserved every relevant family, so these frameworks have analytic equivalents. The size-six log gives zero augmentation failures.
+\item The predicted Lean checks of both full-range equalities passed without \nolinkurl{sorryAx}. The predicted inclusion of $\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}$ in $\Sigma^{\mathrm{prf}}_{\mathrm{CAF}}\cap\Sigma^{\mathrm{stg}}_{\mathrm{CAF}}$ is not proved and fails in general by Theorem~36(5) of Baumann et al. The looplessness check and the symmetric obstruction for $F_2$ were also checked in Lean but were not among the predictions.
+\end{enumerate}
+
+\subsection{Sources for the census and the symmetry obstruction}
+
+The comparison as of 28 November 2026 used the compact-signature passages of the extended ECAI paper, \S~6.2 of the 2016 technical report, \S~3.3 of Linsbichler's thesis and \S~4.3 of Baumann's account. Proposition~16 and Figure~20 supplied the three-extension precedent. Theorem~36, the questions after Proposition~39 and Conjecture~4.47 supplied the known inclusions and the general questions. Those passages contain neither the four-way census through six arguments nor the four-extension family up to relabelling \cite{compact,hidden,thesis,baumann}.
+
+The full IJCAI paper treats simultaneous realizations in one framework. Amendola and Ricca's preliminaries state the full-range equality. Baumann and Heine give necessary conditions on stable labellings and relate compact stable realizability to stable labelling realizability \cite{dunne,amendola,labellings,nmr}. Occurrences elsewhere of the four-way census, the four-extension family or the corresponding Lean proofs remain unchecked. The comparison also leaves open whether results elsewhere in the literature on simultaneous realizability or labellings imply either compact intersection relation.
+
+\end{document}

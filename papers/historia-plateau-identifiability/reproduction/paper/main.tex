@@ -1,0 +1,392 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\title{Sequence Span and Calendar Ambiguity on Radiocarbon Calibration Plateaus}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{https://www.transoperability.com/} $\cdot$ \href{https://www.transoperability.org/}{https://www.transoperability.org/}}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 15 December 2026}
+\hypersetup{pdftitle={Sequence Span and Calendar Ambiguity on Radiocarbon Calibration Plateaus},pdfauthor={Henry Chan Jung},pdfkeywords={radiocarbon calibration, IntCal20, calibration plateaus, sequence span, wiggle matching, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25217153}{\nolinkurl{doi:10.5281/zenodo.25217153}}\end{center}
+
+\begin{abstract}
+Manning's Therasia fits on the 1620--1540 BC radiocarbon calibration plateau \cite[Table~1]{manning} motivate an integer model in which any two placements within a constant plateau have identical residual sums of squares for every sample count. For \(n\) determinations, if the curve and measurements depart from a common level by at most \(\eta\) and \(M\), respectively, the sharp difference bound is \(n\bigl[(M+\eta)^2-\max(M-\eta,0)^2\bigr]\), which simplifies to \(4nM\eta\) when \(M\ge\eta\) and is strictly sharper than the earlier \(4n\eta(M+\eta)\) estimate whenever \(\eta>0\). Two explicit constructions on intervals of sufficient width achieve equality in both regimes. The result concerns unweighted residuals. A sequence longer than the plateau cannot fit inside it, yet a date between two flanking anchors can occupy every plateau year. Termwise residual extremization and endpoint comparisons give the proofs; the Lean~4 kernel checks the earlier integer statements, while an exact integer script checks the sharpened termwise amplitude across all \(225\) pairs \((M,\eta)\in\{0,\ldots,14\}^2\) and both equality witnesses. Evaluation on IntCal20 checks two fixed-spacing examples with shifts of \(+20\) and \(-60\) calendar years and score increases of \(1.547\) and \(3.675\), respectively. In Manning's ordered fits, adding sequence boundaries reduced the median elapsed time for shoot 88-3 from 35 to 20 years. For uniform and exponential span priors, the paper gives a sufficient posterior-support criterion and writes the repeated-sampling probability as a finite posterior sum inside a sampling integral; it does not derive a closed-form characterization.
+\end{abstract}
+
+\noindent\textbf{Keywords:} radiocarbon calibration, IntCal20, calibration plateaus, sequence span, wiggle matching, B2AGI, Transoperability, Theory of Transoperability, ToT.
+
+\section{Introduction}
+
+A radiocarbon age becomes a calendar date only through a calibration curve, which records how the atmospheric radiocarbon level has varied over time \cite{reimer}. Where the curve is nearly flat, many calendar years share almost the same radiocarbon age. Dates that fall on such a plateau tend to spread across all of it unless other information restricts them \cite{manning}. One plateau, about 1620--1540 BC, matters for dating the Minoan eruption of Thera (Santorini). Manning reanalysed ordered dates on branches of one olive shrub from Therasia associated with that eruption. Adding informative priors narrowed the likely range to the late 17th to early 16th centuries BC \cite{manning}. His analysis of the Therasia fits on this plateau \cite[Introduction, Fig.~1 and Table~1]{manning} shows why the number of dated samples can be a poor guide to calendar precision. A short sequence can fit at several positions on the plateau, and chronological ordering can leave individual dates widely spread. For shoot 88-3, Manning's ordered fit gave a median elapsed time of 35 years between the inner and outer dated segments. With explicit OxCal \texttt{Boundary} terms and a uniform distribution of event times between them, the median was 20 years.
+
+Holland-Lulewicz and Ritchison varied the number of determinations in an OxCal simulation across a calibration reversal \cite[Scenario~2 and Fig.~7]{holland}. The \(68\%\) end-boundary range was 45 years wide at 80 determinations. At 85, 90, 95 and 100 determinations its widths were 95, 55, 70 and 55 years, respectively. Bronk Ramsey defines the order and boundary assumptions in OxCal \texttt{Sequence} models and describes \texttt{Span} as a query for elapsed time \cite[pp.~342--345, Fig.~6 and p.~354]{ramsey}. Reimer et al.\ identify features near \(2{,}700\) and \(2{,}600\) calibrated years before present that can help locate a sequence of known spacing on the Hallstatt plateau \cite[``The Hallstatt Plateau'' and Fig.~S3]{reimer}.
+
+Consider a constant plateau covering years 0 through 2. Two samples one year apart give the same predicted radiocarbon ages at \((0,1)\) and \((1,2)\). Two samples three years apart cannot both fit. With dates at \(-1\) and 3 fixed, a third date constrained only to lie between them can still occupy any plateau year. The proofs below quantify the residual difference for nearly flat curves and give the translation and order conditions behind this example. The IntCal20 calculations compare fits of the same measurements under chronological order and under fixed spacings.
+
+The example generalizes. On an ideal plateau, two placements that stay on it fit equally well for every number of samples, and on a plateau flat to within \(\eta\), with measurements within \(M\) of its level, their residual sums differ by at most \(n\bigl[(M+\eta)^2-\max(M-\eta,0)^2\bigr]\), which reduces to \(4nM\eta\) for \(M\ge\eta\) and can be attained by choosing the curve and observations on a sufficiently wide interval (Theorem~\ref{thm:residual} and Example~\ref{ex:sharp_equality}). A sequence longer than the plateau cannot lie inside it (Theorem~\ref{thm:span}), yet a date between two anchors outside the plateau can take any plateau year (Theorem~\ref{thm:order}). On IntCal20, supplying the exact spacings still leaves room: a ten-date Thera sequence shifted by \(20\) years and a five-date Hallstatt sequence shifted by \(60\) years raise the score by only \(1.547\) and \(3.675\) (Example~\ref{ex:pairs}).
+
+We did not find the residual bound with its translation criterion or the flanking-anchor statement in Manning's Therasia analysis, Holland-Lulewicz and Ritchison's reversal simulation, or Bronk Ramsey's account of sequence models. The Therasia fits and Reimer et al.'s Hallstatt discussion supply the calibration context for the paired grid profiles and the two shifted placements, neither of which appears in those cited passages. The posterior analysis gives a support-diameter condition. The calculation below that diameter is expressed by the finite posterior sum and a repeated-sampling integral; we do not derive a closed form for it. Sections~\ref{sec:residual}--\ref{sec:anchors} prove the integer statements, Sections~\ref{sec:profiles} and~\ref{sec:shifts} give the IntCal20 profiles and shifts, Section~\ref{sec:posterior} states the posterior question, and Appendix~\ref{app:verification} records the sources read, the Lean declarations and the replay command.
+
+\section{Residual invariance on flat plateaus}\label{sec:residual}
+
+A radiocarbon calibration curve gives the expected radiocarbon age \(C(t)\) at calendar year \(t\) \cite{ramsey,reimer}. For the integer model, take \(C\colon\mathbb Z\to\mathbb Z\). For integers \(a\le b\), write \([a,b]\) for the integer years from \(a\) through \(b\) and \(W=b-a\) for the width. Given an integer level \(C_0\) and a nonnegative integer \(\eta\), the interval is \(\eta\)-flat if \(\lvert C(t)-C_0\rvert\le\eta\) throughout \([a,b]\). An ideal plateau has \(\eta=0\).
+
+Let \(n\ge1\) be the number of determinations and \(y_0,\ldots,y_{n-1}\) their integer radiocarbon ages. A placement \(\theta=(\theta_0,\ldots,\theta_{n-1})\) assigns an integer calendar year to each determination. It is ordered if \(\theta_0<\cdots<\theta_{n-1}\), with span \(L=\theta_{n-1}-\theta_0\). The unweighted residual sum of squares is
+\[
+R(\theta)=\sum_{i=0}^{n-1}\bigl(y_i-C(\theta_i)\bigr)^2.
+\]
+
+On an ideal plateau covering years 0 and 1, one determination contributes \((y_0-C_0)^2\) at either year. Adding determinations preserves this equality as long as both placements stay on the plateau. For a nearly flat plateau, the difference of squares at each date contains a factor equal to the difference between the two predicted radiocarbon ages.
+
+\begin{theorem}[Residual invariance and sharp discrepancy]\label{thm:residual}
+Let \(\theta\) and \(\theta'\) be placements of the same \(n\) determinations, with all dates in \([a,b]\). On an ideal plateau, \(R(\theta')=R(\theta)\). On an \(\eta\)-flat plateau, if \(\lvert y_i-C_0\rvert\le M\) at every index for some nonnegative integer \(M\), then
+\[
+\lvert R(\theta')-R(\theta)\rvert\le n\bigl[(M+\eta)^2-\max(M-\eta,0)^2\bigr].
+\]
+In particular, the bound equals \(4nM\eta\) when \(M\ge\eta\) and \(n(M+\eta)^2\) when \(0\le M<\eta\). Whenever \(\eta>0\), it is strictly smaller than the earlier estimate \(4n\eta(M+\eta)\), by \(4n\eta^2\) when \(M\ge\eta\) and by \(n(M+\eta)(3\eta-M)\) when \(0\le M<\eta\).
+\end{theorem}
+
+\begin{proof}
+On an ideal plateau, both placements contribute \((y_i-C_0)^2\) at every index. For the general bound, fix \(i\) and set \(t_i=\lvert y_i-C_0\rvert\le M\). For any year \(\tau\in[a,b]\), writing \(\delta(\tau)=C(\tau)-C_0\) gives \(\lvert\delta(\tau)\rvert\le\eta\), so the triangle and reverse triangle inequalities yield
+\[
+\max(t_i-\eta,0)\le\bigl\lvert(y_i-C_0)-\delta(\tau)\bigr\rvert=\lvert y_i-C(\tau)\rvert\le t_i+\eta.
+\]
+Squaring both sides shows that every squared residual \((y_i-C(\tau))^2\) at index \(i\) lies in \(\bigl[\max(t_i-\eta,0)^2,(t_i+\eta)^2\bigr]\). Consequently,
+\[
+\bigl\lvert(y_i-C(\theta'_i))^2-(y_i-C(\theta_i))^2\bigr\rvert\le (t_i+\eta)^2-\max(t_i-\eta,0)^2.
+\]
+Define \(g_\eta(t)=(t+\eta)^2-\max(t-\eta,0)^2\) for \(t\ge0\). On \([0,\eta]\), \(g_\eta(t)=(t+\eta)^2\) is nondecreasing with \(g_\eta(\eta)=4\eta^2\). On \([\eta,\infty)\), \(g_\eta(t)=(t+\eta)^2-(t-\eta)^2=4t\eta\) is also nondecreasing with \(g_\eta(\eta)=4\eta^2\). Hence \(g_\eta\) is nondecreasing on \([0,\infty)\), so \(g_\eta(t_i)\le g_\eta(M)\). Summing the \(n\) termwise bounds gives the claimed inequality. Finally, \(4n\eta(M+\eta)-n\bigl[(M+\eta)^2-\max(M-\eta,0)^2\bigr]\) equals \(4n\eta^2\) for \(M\ge\eta\) and \(n(M+\eta)(3\eta-M)\) for \(0\le M<\eta\), both strictly positive whenever \(\eta>0\).
+\end{proof}
+
+\begin{example}[Two curves attaining the bound]\label{ex:sharp_equality}
+Sharpness in Theorem~\ref{thm:residual} concerns the class of admissible curves and observations. Set every \(y_i=C_0+M\). Choose two years with values \(C_0-\eta\) and \(C_0+\min(M,\eta)\), respectively. Placing all dates first at one year and then at the other attains the bound. For strictly ordered dates, assign these values to two successive blocks of \(n\) years each and use one block per placement. For example, take \(n=3\) and \(C_0=3{,}300\):
+\begin{enumerate}
+\item \emph{Regime \(M\ge\eta\):} On \([0,5]\) (\(W=5\)), set \(\eta=5\), \(M=12\), \(C(t)=3{,}295\) for \(t\in\{0,1,2\}\), \(C(t)=3{,}305\) for \(t\in\{3,4,5\}\), and \(y_i=3{,}312\). The strictly ordered placements \(\theta=(3,4,5)\) and \(\theta'=(0,1,2)\) give \(R(\theta)=3\cdot 7^2=147\) and \(R(\theta')=3\cdot 17^2=867\), so \(\lvert R(\theta')-R(\theta)\rvert=720=4nM\eta\) (compared with \(4n\eta(M+\eta)=1{,}020\)).
+\item \emph{Regime \(0\le M<\eta\):} On \([10,15]\) (\(W=5\)), set \(\eta=10\), \(M=4\), \(C(t)=3{,}290\) for \(t\in\{10,11,12\}\), \(C(t)=3{,}304\) for \(t\in\{13,14,15\}\), and \(y_i=3{,}304\). Then \(\theta=(13,14,15)\) gives \(R(\theta)=0\) and \(\theta'=(10,11,12)\) gives \(R(\theta')=3\cdot 14^2=588\), so \(\lvert R(\theta')-R(\theta)\rvert=588=n(M+\eta)^2\) (compared with \(4n\eta(M+\eta)=1{,}680\)).
+\end{enumerate}
+At \(W=0\) any two feasible placements coincide. If \(\eta>0\), the two values used in the ordered construction are distinct, so its two blocks require \(W\ge 2n-1\). Width alone cannot guarantee equality for a fixed curve. On real-world IntCal20 data (Sections~\ref{sec:profiles} and~\ref{sec:shifts}), \(C(t)\) is real-valued, weights \(\sigma_{\mathrm{meas}}^2+\sigma_{\mathrm{curve}}(t)^2\) vary by year, and observations do not sit at a uniform extreme, so the unweighted integer equality does not transfer directly to IntCal20 \(\chi^2\) scores.
+\end{example}
+
+\section{Translations that stay on the plateau}
+
+An ordered placement fits whenever its two extreme dates fit. A single date at year 0 on \([0,1]\) can shift one year and reach the upper edge. A pair two years apart cannot fit in that interval at all.
+
+\begin{theorem}[Translation and endpoint exit]\label{thm:span}
+Let \(\theta\) be an ordered placement of span \(L\). If all its dates are in \([a,a+L]\) and an integer shift \(\delta\) satisfies \(0\le\delta\) and \(L+\delta\le W\), then each \(\theta_i+\delta\) lies in \([a,b]\). For any ordered placement with \(L>W\), at least one endpoint lies outside \([a,b]\), including when \(n=2\).
+\end{theorem}
+
+\begin{proof}
+Under the shift hypotheses, every date satisfies \(a\le\theta_i+\delta\le a+L+\delta\le b\). For the exit statement, \(a\le\theta_0\) and \(\theta_{n-1}\le b\) together imply \(\theta_{n-1}-\theta_0\le b-a\), contrary to \(L>W\).
+\end{proof}
+
+For an arbitrary ordered placement, the two endpoint inequalities \(a\le\theta_0+\delta\) and \(\theta_{n-1}+\delta\le b\) give the complete range of integer shifts into the plateau,
+\[
+a-\theta_0\le\delta\le b-\theta_{n-1}.
+\]
+The upper and lower bounds differ by \(W-L\). At \(L=W\) exactly one shift fits, and at \(L>W\) the range is empty. For a placement starting at \(a\) with \(L\le W\), the range is \(0\le\delta\le W-L\). The translated last date equals \(b\) at the upper limit. When both placements stay on the plateau, Theorem~\ref{thm:residual} bounds their discrepancy. Once an endpoint leaves, the score comparison also involves the curve outside \([a,b]\).
+
+\section{A movable date between flanking anchors}\label{sec:anchors}
+
+Manning's Therasia fits distinguish information about chronological order from information about elapsed time \cite[Table~1]{manning}. With two fixed anchors and one movable date, feasibility follows from the two inequalities involving that date. On \([0,1]\), anchors at \(-1\) and 2 admit both 0 and 1.
+
+\begin{theorem}[Order feasibility between two anchors]\label{thm:order}
+Let \(t_\ell\) and \(t_r\) be integer dates with \(t_\ell<a\) and \(b<t_r\). Under the order constraints \(t_\ell<t<t_r\), every \(t\in[a,b]\) is feasible.
+\end{theorem}
+
+\begin{proof}
+For each \(t\in[a,b]\), the inequalities give \(t_\ell<a\le t\le b<t_r\).
+\end{proof}
+
+The same conclusion holds in a longer sequence when the immediate fixed neighbors of the movable date strictly flank \([a,b]\) and the remaining fixed dates satisfy their adjacent order inequalities. Moving that date preserves both inequalities involving its slot. Thus a sequence can span more than \(W\) and still admit every plateau year for an interior date.
+
+The Lean~4 kernel checks the ideal invariance, the earlier \(4n\eta(M+\eta)\) residual bound, the sufficient shift condition, endpoint exit and the two-anchor inequality in \nolinkurl{PlateauIdentifiability.lean}; the sharpened bound of Theorem~\ref{thm:residual} is proved analytically above and checked across all \(225\) pairs \((M,\eta)\in\{0,\ldots,14\}^2\) and both equality examples in \nolinkurl{verification/verify_sharp_residual_bound.py}. Appendix~\ref{app:integer} gives the declaration names and replay commands.
+
+\section{Order-only and fixed-spacing profiles on IntCal20}\label{sec:profiles}
+
+For the numerical examples, \(C(t)\) is the IntCal20 mean radiocarbon age and \(\sigma_{\mathrm{curve}}(t)\) its standard deviation, both linearly interpolated at calendar year \(t\) \cite{reimer}. The interpolated ages and observations are real-valued. With measurement standard deviation \(\sigma_{\mathrm{meas}}=20\) radiocarbon years, the score is
+\[
+\chi^2(\theta)=\sum_{i=0}^{n-1}
+\frac{\bigl(y_i-C(\theta_i)\bigr)^2}
+{\sigma_{\mathrm{meas}}^2+\sigma_{\mathrm{curve}}(\theta_i)^2}.
+\]
+A constant curve age and constant curve variance give identical weighted scores for placements within a plateau. If the variance varies by year, the weights can distinguish placements even on a plateau of constant mean age.
+
+For a feasible placement \(\theta\), write \(\Delta\chi^2(\theta)\) for its score minus the minimum over the fitted model. The profile score at a year is the minimum with the chosen coordinate fixed at that year. The profile set contains the years whose profile scores are within \(\varepsilon=4.0\) of the model minimum. Its spread is the difference between its largest and smallest years, including any gaps. We use \(4.0\) as a descriptive score cutoff.
+
+The order-only fit requires strict increase on a one-year grid in calibrated years before present (cal BP), so the start at index 0 is the youngest modeled date. Write \(z_i(t)\) for the contribution of determination \(i\) at year \(t\). Let \(B_i(t)\) be the minimum score from index \(i\) to the end with \(\theta_i=t\), and let \(F_i(t)\) be the minimum from the start through index \(i\) with \(\theta_i=t\). With \(t'\) ranging over grid years and an empty minimum equal to \(+\infty\), the program uses
+\[
+\begin{aligned}
+B_{n-1}(t)&=z_{n-1}(t),\\
+B_i(t)&=z_i(t)+\min_{t'>t}B_{i+1}(t') &&(0\le i<n-1),\\
+F_0(t)&=z_0(t),\\
+F_i(t)&=z_i(t)+\min_{t'<t}F_{i-1}(t') &&(1\le i<n).
+\end{aligned}
+\]
+The start profile is \(B_0\). At the middle index \(k=\lfloor n/2\rfloor\), the profile is \(F_k(t)+B_k(t)-z_k(t)\) because both sums include determination \(k\). In the fixed-spacing fit, the program uses every offset from the generating start and evaluates all feasible starts. Those offsets specify the rigid alignment used in wiggle matching. Reimer et al.\ discuss the curve features that can distinguish such alignments on Hallstatt \cite[``The Hallstatt Plateau'' and Fig.~S3]{reimer}. The dynamic program and the start enumeration minimize over their respective grids using floating-point scores.
+
+The benchmark used Thera (1620--1540 BC, width 80 years), Hallstatt (800--400 BC, width 400 years), and the Hallstatt core (\(2{,}405\)--\(2{,}555\) cal BP, width 150 years). The sample counts \(n\in\{3,5,10,20\}\) and nominal generating ratios \(L/W\in\{0.5,1.0,2.0\}\) give 12 cells per interval. Twenty trials in each of the 36 cells give 720 simulated sequences. Both fits used the same observations within each trial. The order-only fit allowed the span to vary, while the fixed-spacing fit used the rounded generating offsets. Appendix~\ref{app:replay} specifies those offsets and the search windows.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Interval & \(L/W\) & \multicolumn{2}{c}{Order only} & Fixed spacing \\
+         &         & Start & Middle & Start \\
+\hline
+Thera          & \(0.5\) & \(60.0\)  & \(52.5\)  & \(28.0\) \\
+               & \(1.0\) & \(67.0\)  & \(57.0\)  & \(11.5\) \\
+               & \(2.0\) & \(79.0\)  & \(70.0\)  & \(9.0\) \\
+Hallstatt      & \(0.5\) & \(133.5\) & \(94.0\)  & \(8.0\) \\
+               & \(1.0\) & \(20.0\)  & \(105.0\) & \(8.0\) \\
+               & \(2.0\) & \(131.5\) & \(200.5\) & \(8.0\) \\
+Hallstatt core & \(0.5\) & \(122.5\) & \(230.0\) & \(10.5\) \\
+               & \(1.0\) & \(114.5\) & \(235.0\) & \(13.0\) \\
+               & \(2.0\) & \(161.0\) & \(239.0\) & \(8.0\) \\
+\hline
+\end{tabular}
+\caption{Median profile spreads in calendar years at \(n=20\) and score cutoff \(4.0\). Each entry summarizes 20 trials. The complete table is in \nolinkurl{historia_plateau_witnesses.json}.}
+\label{tab:spreads}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\hline
+Interval & \(n=5\) & \(n=10\) & \(n=20\) \\
+\hline
+Thera          & \(47.0\to24.5\) & \(36.5\to15.0\) & \(28.0\to9.0\) \\
+Hallstatt      & \(51.0\to12.0\) & \(14.0\to16.5\) & \(8.0\to8.0\) \\
+Hallstatt core & \(44.0\to26.0\) & \(16.5\to13.0\) & \(10.5\to8.0\) \\
+\hline
+\end{tabular}
+\caption{Median fixed-spacing start spreads in calendar years at cutoff \(4.0\). Each arrow gives the half-width and double-width medians, with 20 trials per cell.}
+\label{tab:endpoints}
+\end{table}
+
+\begin{example}[Start and middle spreads in the simulated sequences]\label{ex:profiles}
+In the half-width cells, raising the sample count from 3 to 20 changes the median order-only start spread from \(97.0\) to \(60.0\) years on Thera and from \(281.0\) to \(133.5\) years on Hallstatt. At \(n=20\), the order-only middle median is larger at double width than at half width in each of the three intervals in Table~\ref{tab:spreads}. The full-width Hallstatt cell gives a start median of \(20.0\) years and a middle median of \(105.0\) years. At twice the width its middle median reaches \(200.5\) years.
+
+The fixed-spacing median falls from half width to double width in seven of the nine comparisons in Table~\ref{tab:endpoints}. On Hallstatt it rises from \(14.0\) to \(16.5\) years at \(n=10\) and stays at \(8.0\) years at \(n=20\). In the Hallstatt core at \(n=20\), the half-width, full-width and double-width medians are \(10.5\), \(13.0\) and \(8.0\) years, respectively.
+\end{example}
+
+The middle profiles illustrate the distinction in Theorem~\ref{thm:order} between the span of a sequence and the feasible range of an interior date. In these grid fits, the generating span controls the simulated offsets and the order-only fit uses no fixed anchors.
+
+\section{Two IntCal20 shifts that preserve the spacings}\label{sec:shifts}
+
+Taking observations equal to the curve ages at a reference placement gives it score zero. Every score contribution is nonnegative, so the score at a feasible translate is its increase over the minimum.
+
+\begin{example}[Half-width placements on Thera and Hallstatt]\label{ex:pairs}
+The reference placements \(\theta^A_{\rm T}\) for Thera and \(\theta^A_{\rm H}\) for Hallstatt have dates in cal BP
+\[
+\begin{aligned}
+\theta^A_{\rm T}
+={}&(3{,}497,3{,}501,3{,}506,3{,}510,3{,}515,\\
+ &\phantom{(}3{,}519,3{,}524,3{,}528,3{,}533,3{,}537),\\
+\theta^A_{\rm H}
+={}&(2{,}433,2{,}483,2{,}533,2{,}583,2{,}633).
+\end{aligned}
+\]
+For each reference placement \(\theta^A\), set \(y_i=C(\theta_i^A)\) and \(\theta_i^B=\theta_i^A+\delta\) at every index. The translate \(\theta^B\) keeps every spacing of \(\theta^A\). The program \nolinkurl{verify_historia_plateau_v1.py} checks both explicit pairs by evaluating their scores on IntCal20 \cite{reimer}. With spans and shifts in calendar years, the increases rounded to three decimal places are
+\[
+\begin{array}{lrrrr}
+\hline
+\text{Interval} & n & L & \delta & \Delta\chi^2(\theta^B)\\
+\hline
+\text{Thera}     & 10 & 40  & +20 & 1.547\\
+\text{Hallstatt} & 5  & 200 & -60 & 3.675\\
+\hline
+\end{array}
+\]
+Both translated placements meet the \(4.0\) cutoff. Their shifts have magnitudes \(W/4\) on Thera and \(3W/20\) on Hallstatt.
+\end{example}
+
+\section{Posterior start precision under span priors}\label{sec:posterior}
+
+The residual bound uses the maximum departure from a constant curve age. When the target diameter is below the posterior-support bound, the success probability can depend on the curve ages and variances encountered by the offsets. Reimer et al.'s Hallstatt features give a concrete interval for this question \cite[``The Hallstatt Plateau'' and Fig.~S3]{reimer}.
+
+Fix a calendar year \(m\) and an integer width \(W>0\). Put \(a=m-\lfloor W/2\rfloor\) and \(b=a+W\), and use the search window \([u,v]\) with
+\[
+u=\max\{1{,}800,m-2W\},\qquad
+v=\min\{4{,}200,m+2W\}.
+\]
+Restrict \(W\) to values for which \([u,v]\) contains \([a,b]\), and take \(2\le n\le v-u+1\). A candidate span \(\ell\) ranges over the integers \(n-1,\ldots,v-u\). Its offset at index \(i\) is \(d_i(\ell)=\lfloor i\ell/(n-1)\rfloor\) for \(0\le i<n\). Given \(\ell\), the start \(s\) is uniform over the integers \(u\le s\le v-\ell\).
+
+Consider a uniform prior on \(\ell\) and a prior with mass proportional to \(\exp[-\lambda(\ell-n+1)]\) for a specified rate \(\lambda>0\). Given \((s,\ell)\), the observations are independent Gaussians with means \(C(s+d_i(\ell))\) and variances \(\sigma_{\mathrm{meas}}^2+\sigma_{\mathrm{curve}}(s+d_i(\ell))^2\). The marginal posterior for \(s\) sums over the candidate spans. Here the prior specifies a distribution of the sampled span. Bronk Ramsey's uniform and exponential phase models specify distributions of event times given their controlling boundaries \cite[eqs.~(15) and (19)]{ramsey}.
+
+Fix a mass \(1-\alpha\), with \(0<\alpha<1\), a target diameter \(D\) in calendar years, and a success probability \(p\in(0,1)\). At a true span \(L\) in the prior support, draw the start uniformly conditional on \(L\) and then draw observations from the likelihood above. Success means that an interval of diameter at most \(D\) contains at least \(1-\alpha\) of the marginal posterior for the start. One Hallstatt case takes \(m=2{,}550\) cal BP and \(L=W=400\) years. The plateau interval is \([2{,}350,2{,}750]\) and the search window is \([1{,}800,3{,}350]\) in cal BP.
+
+If \(D\ge v-u-(n-1)\), the interval \([u,v-(n-1)]\) covers the full posterior start support, giving success probability one under either prior. For smaller \(D\), the success probability is the integral of the posterior-mass success indicator against the sampling distribution at span \(L\), averaged over admissible starts. Each posterior evaluation uses the finite sum over admissible spans. This paper leaves that integral in this form. The proof of Theorem~\ref{thm:residual} extends over the reals under the same bounded-departure hypotheses. Its unweighted bound controls comparisons within the plateau. The posterior criterion also depends on the date-specific variances and the alignment of the offsets with finer curve structure.
+
+For the Hallstatt reference vector in Example~\ref{ex:pairs}, it remains to determine whether a feasible shift of magnitude at least \(W/4=100\) years meets the \(4.0\) cutoff. The example evaluates one signed shift for each reference design.
+
+\paragraph*{Acknowledgements.}
+We thank Sturt W.\ Manning for the Therasia reanalysis, whose fits with and without sequence boundaries (his Table~1) set the question of this paper. We thank Jacob Holland-Lulewicz and Brandon T.\ Ritchison for the reversal simulation showing that more determinations need not narrow a boundary range, and Christopher Bronk Ramsey for the account of order, boundary and span in OxCal sequence models, against which the order-only fits and the span priors are set. We thank Paula J.\ Reimer and the IntCal20 authors for the curve and its standard deviations, which enter every numerical score here, and for the Hallstatt discussion of the features that can locate a sequence of known spacing.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{manning}
+Sturt W.\ Manning.
+Problems of Dating Spread on Radiocarbon Calibration Curve Plateaus:
+The 1620--1540 BC Example and the Dating of the Therasia Olive Shrub
+Samples and Thera Volcanic Eruption.
+\emph{Radiocarbon} 66(2), 341--370, 2024.
+\href{https://doi.org/10.1017/RDC.2024.44}{doi:10.1017/RDC.2024.44}.
+
+\bibitem{holland}
+Jacob Holland-Lulewicz and Brandon T.\ Ritchison.
+How Many Dates Do I Need? Using Simulations to Determine Robust Age
+Estimations of Archaeological Contexts.
+\emph{Advances in Archaeological Practice} 9(4), 272--287, 2021.
+\href{https://doi.org/10.1017/aap.2021.10}{doi:10.1017/aap.2021.10}.
+
+\bibitem{ramsey}
+Christopher Bronk Ramsey.
+Bayesian Analysis of Radiocarbon Dates.
+\emph{Radiocarbon} 51(1), 337--360, 2009.
+\href{https://doi.org/10.1017/S0033822200033865}{doi:10.1017/S0033822200033865}.
+
+\bibitem{reimer}
+Paula J.\ Reimer et al.
+The IntCal20 Northern Hemisphere Radiocarbon Age Calibration Curve
+(0--55 cal kBP).
+\emph{Radiocarbon} 62(4), 725--757, 2020.
+\href{https://doi.org/10.1017/RDC.2020.41}{doi:10.1017/RDC.2020.41}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+The files listed below ship in the archive accompanying this record, and its manifest \nolinkurl{SHA256SUMS} gives the SHA-256 digest of each.
+
+\begin{itemize}
+\item Mathematical argument and declaration correspondence are in\\
+\nolinkurl{certificates/historia_plateau_proof.md} and\\
+\nolinkurl{verification/mapping_historia_plateau.md}.
+\item The integer proofs are in \nolinkurl{verification/PlateauIdentifiability.lean}.
+\item The IntCal20 input is \nolinkurl{raw/intcal20.14c}.
+\item The calculations and numerical data are in
+\nolinkurl{verification/verify_historia_plateau_v1.py},
+\nolinkurl{verification/verify_sharp_residual_bound.py} and
+\nolinkurl{witnesses/historia_plateau_witnesses.json}.
+\item The literal checks and the binding replay are\\
+\nolinkurl{verification/PlateauBenchmarkLiterals.lean},\\
+\nolinkurl{verification/plateau-benchmark-axioms_20261201.log} and\\
+\nolinkurl{verification/replay_plateau_binding_20261201.py}.
+\item The prediction record is
+\nolinkurl{raw/PREDICTIONS_SEALED_20261127_ROUND17.md}.
+\end{itemize}
+
+\subsection{Integer residuals and calendar inequalities}\label{app:integer}
+
+Lean~4.35.0 checked the following declarations using \texttt{Init}. The definition \nolinkurl{sqSum} starts at zero and adds one unweighted squared residual at each successor. The residual declarations quantify over a sample count of type \texttt{Nat}, a curve from \texttt{Int} to \texttt{Int}, and \texttt{Nat}-indexed integer measurements and placements. Both require containment of the two placements at every index less than the sample count.
+
+\begin{itemize}
+\item \nolinkurl{ideal_plateau_zero_sep} assumes constancy at \(C_0\) throughout the interval and concludes equality of the residual sums. Its axiom list was empty.
+\item \nolinkurl{eta_plateau_residual_bound} assumes nonnegative bounds \(\eta,M\), the curve bound on the interval and the measurement bound at every relevant index. Its conclusion bounds the discrepancy by the earlier estimate \(n\bigl(4\eta(M+\eta)\bigr)\), with \(n\) coerced to \texttt{Int}; it does not certify the sharpened bound \(n\bigl[(M+\eta)^2-\max(M-\eta,0)^2\bigr]\) of Theorem~\ref{thm:residual}. Its axiom list was \texttt{propext}, \nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}.
+\item \nolinkurl{shift_stays_inside_plateau} takes \(0\le\delta\), \(L+\delta\le b-a\) and \(a\le\theta_i\le a+L\) for \(i<n\), and concludes \(a\le\theta_i+\delta\le b\) for \(i<n\). Its axiom list was \texttt{propext}, \nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}.
+\item \nolinkurl{span_gt_width_exits_plateau} concludes \(\neg(a\le t_0\land t_1\le b)\) from \(b-a<t_1-t_0\) for integer dates \(t_0,t_1\). Its axiom list was \texttt{propext} and \nolinkurl{Quot.sound}.
+\item \nolinkurl{order_only_allows_full_plateau_slide} concludes \(t_\ell<t\land t<t_r\) from \(t_\ell<a\), \(b<t_r\) and \(a\le t\le b\). Its axiom list was \texttt{propext}, \nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}.
+\end{itemize}
+
+Run the following command with Lean~4.35.0 from the top level of the extracted files.
+\begin{verbatim}
+lean verification/PlateauIdentifiability.lean
+\end{verbatim}
+The five \texttt{\#print axioms} commands give the dependencies listed above, with no \texttt{sorryAx} and no axioms external to \texttt{Init}. The two-sided translation range and the consequence for a movable slot in a longer sequence follow from the endpoint arguments in the text. The sharpened residual bound of Theorem~\ref{thm:residual}, the real-valued extension, weighted scores and posterior criterion lie outside these Lean declarations. The sharpened termwise amplitude over all \(225\) pairs \((M,\eta)\in\{0,\ldots,14\}^2\), monotonicity in \(t\le M\), strict improvement for \(\eta>0\), and both \(n=3\) equality examples in Example~\ref{ex:sharp_equality} are checked in exact integer arithmetic by \nolinkurl{python3 -I -B verification/verify_sharp_residual_bound.py} (output \nolinkurl{SHARP_BOUND_VERIFIED}).
+
+\subsection{Curve input, generating dates and numerical replay}\label{app:replay}
+
+The program used the Northern Hemisphere IntCal20 file \nolinkurl{intcal20.14c} \cite{reimer} and interpolated the mean and standard deviation at integer years \(1{,}800\) through \(4{,}200\) cal BP. The centers for Thera, Hallstatt and the Hallstatt core were \(3{,}530\), \(2{,}550\) and \(2{,}480\) cal BP, respectively. The program took a radius of twice the plateau width about each center and clipped the window to the interpolation grid. The resulting inclusive windows were \([3{,}370,3{,}690]\), \([1{,}800,3{,}350]\) and \([2{,}180,2{,}780]\). For a window \([u,v]\), if \(q_i\) denotes the generating offset at index \(i\), the fixed-spacing fit evaluated each integer start \(s\) with \(u\le s\le v-q_{n-1}\).
+
+For center \(m\) and nominal span \(L\), NumPy's \texttt{linspace} produced the dates \(m-L/2+iL/(n-1)\) for \(0\le i<n\). NumPy's \texttt{round} rounded to integer years with ties to even. In the half-width Hallstatt core cells, the nominal endpoints \(2{,}442.5\) and \(2{,}517.5\) cal BP rounded to \(2{,}442\) and \(2{,}518\). The table ratios use the nominal span of 75 years for these cells, and the fits use the resulting 76-year grid span and its offsets.
+
+NumPy's \nolinkurl{default_rng} used seed \texttt{20261127} and its default \texttt{PCG64} generator. The trials were ordered by interval (Thera, Hallstatt, Hallstatt core), then by nominal ratio (\(0.5\), \(1.0\), \(2.0\)), then by sample count (3, 5, 10, 20). In each trial the program added independent Gaussian errors of mean zero and standard deviation 20 radiocarbon years to the generating curve ages. It used the same measurements for all three profiles in the trial. The exact median comparison was reproduced on ARM64 macOS with CPython 3.12.13 and NumPy 2.5.4.
+
+The program recomputed all three profiles in every trial. Its assertions required half-width order-only start medians of at least \(40.0\) years on Thera and \(100.0\) years on Hallstatt at \(n=20\). For the nine fixed-spacing comparisons in Table~\ref{tab:endpoints}, the asserted bound allowed the double-width median to exceed the half-width median by up to five years. The seven strict decreases, the tie and the increase in the table follow from the medians themselves.
+
+For Example~\ref{ex:pairs}, the program rounded equally spaced dates over each specified half-width span. It used the interpolated reference ages to evaluate both placements, and the JSON displays those ages to two decimal places. The program required zero reference scores and shifted scores at most \(4.0\). It compared the shifted scores against the stored values to within \(10^{-4}\). The stored values were \(1.547025\) and \(3.674661\) to six decimal places.
+
+From the top level of the extracted files, with Python and NumPy installed, run
+\begin{verbatim}
+sha256sum -c SHA256SUMS &&
+python3 -I verification/verify_historia_plateau_v1.py
+\end{verbatim}
+The manifest check should print \texttt{OK} for each listed file. The expected program output begins with \nolinkurl{ALL_VERIFIED} and gives 36 cells, 720 trials, the half-width order-only start medians \(60.0\) and \(133.5\), and the shifted scores \(1.547\) and \(3.675\).
+
+\subsection{Lean checks of the finite benchmark and pair data}
+
+The auxiliary source \nolinkurl{verification/PlateauBenchmarkLiterals.lean} checks the following literal data. The commands \texttt{\#print axioms} reproduce the listed dependencies.
+
+\begin{itemize}
+\item \nolinkurl{C2.benchmark_table_verified} checked the literal 36-cell table and its declared total of 720 trials. \nolinkurl{C2.benchmark_keys_distinct} checked distinctness of the keys. Both axiom lists were empty.
+\item \nolinkurl{C2.order_only_spreads_verified} checked the literal order-only start medians \(60.0\) and \(133.5\). Its axiom list was empty.
+\item \nolinkurl{C2.known_span_collapse_verified} and
+\nolinkurl{C2.known_span_endpoint_comparisons_verified} checked comparisons between literal fixed-spacing medians. Each axiom list contained \texttt{propext}.
+\item \nolinkurl{C2.shifted_witnesses_verified} checked the geometry and score bounds of the two literal pairs. Its axiom list was \texttt{propext}, \nolinkurl{Classical.choice} and \nolinkurl{Quot.sound}.
+\item \nolinkurl{C2.quarter_width_audit_verified} and
+\nolinkurl{C2.quarter_width_values_verified} checked the literal shift magnitudes against the plateau widths. Both axiom lists were empty.
+\end{itemize}
+
+The Lean statements concern stored literals. The accompanying binding
+replay compares all 36 cells and both date vectors with the JSON. It
+converts half-year medians and millionth-scaled witness scores exactly.
+For the recorded axiom report, run Lean~4.35.0 from the archive root.
+\begin{verbatim}
+lean verification/PlateauBenchmarkLiterals.lean
+\end{verbatim}
+The repeated trial computation and curve-based scores are checked by
+the numerical replay in the next subsection.
+
+\subsection{Computations without an independent check}
+
+The medians in Tables~\ref{tab:spreads} and \ref{tab:endpoints}, and the three-date start medians \(97.0\) and \(281.0\), match the JSON entries. The numerical script evaluates the explicit pairs against the curve and checks selected comparisons among the recomputed medians. An independent implementation check of all 108 medians against IntCal20 is absent.
+
+In the archive root, check the manifest and run the binding replay.
+It checks the stored and replayed key sets against the planned 36 cells,
+including the nominal 75-year and rounded 76-year spans. It compares all
+108 medians and the two shifted placements with the stored values.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verification/replay_plateau_binding_20261201.py
+\end{verbatim}
+The last command reports \texttt{PLATEAU\_BINDING\_PASS} followed
+by the interpreter, NumPy and platform versions.
+
+\subsection{Predictions for residuals, spreads and shifts}
+
+The author's dated private record \nolinkurl{raw/PREDICTIONS_SEALED_20261127_ROUND17.md}, included in the archive, states the predictions with the time 17:38:00 UTC+09:00 on 27 November 2026. That time is author-reported; no independent timestamp binds the digest to it, so the items below are not offered as a prospective test. The file's full SHA-256 digest is
+\begin{center}
+\small
+\nolinkurl{43eb97ac7af56d933a264e8a225df601a4cb4659572b05946579c4c9e288d271}.
+\end{center}
+
+\begin{enumerate}
+\item The mathematical prediction was that Lean could establish the earlier \(4n\eta(M+\eta)\) bound, exact invariance at \(\eta=0\), containment for admissible shifts, endpoint exit for \(L>W\) even at \(n=2\), and the flanking-anchor inequality. The five declarations in Appendix~\ref{app:integer} established these integer statements; Theorem~\ref{thm:residual} in Version~1.0.2 sharpens the residual bound to \(n\bigl[(M+\eta)^2-\max(M-\eta,0)^2\bigr]\).
+\item At \(L/W=0.5\), the predicted order-only start medians at \(n=20\) were at least 35 years on Thera and 150 years on Hallstatt. Thera gave \(60.0\) years and Hallstatt gave \(133.5\) years. The pair prediction required a shift of magnitude at least \(W/4\) with score increase no greater than \(4.0\). The Thera pair met both requirements. The Hallstatt pair met the score requirement and shifted 60 years, short of the 100-year target.
+\item The spread prediction was a monotone decrease as the generating ratio increased from \(0.5\) through \(1.0\) to \(2.0\) across sample counts. The order-only middle medians at \(n=20\) rose between the two endpoints in all three intervals. Fixed-spacing medians also departed from the predicted monotonicity. At \(n=3\), the Thera median went from \(60.5\) to \(45.0\) to \(67.5\) years, and at \(n=20\), the Hallstatt core median went from \(10.5\) to \(13.0\) to \(8.0\) years. Table~\ref{tab:endpoints} gives the seven decreases, one tie and one increase among the fixed-spacing endpoint comparisons at \(n=5,10,20\).
+\end{enumerate}
+
+\subsection{Sources for the precedence statements}
+
+The source coverage as of 27 November 2026 included Manning's introduction and the Therasia fits \cite[Fig.~1 and Table~1]{manning}, Holland-Lulewicz and Ritchison's reversal simulation \cite[Scenario~2 and Fig.~7]{holland}, Bronk Ramsey's sequence and boundary models and span query \cite[pp.~342--345, Fig.~6 and p.~354]{ramsey}, and Reimer et al.'s Hallstatt discussion \cite[``The Hallstatt Plateau'' and Fig.~S3]{reimer}. Those passages give prior evidence for dating spread, the role of chronological priors, and the use of IntCal20 structure in wiggle matching. Comparable quantitative results elsewhere in Manning's reanalysis, span-dependent criteria elsewhere in Bronk Ramsey's treatment, and prior formulations of the posterior precision question beyond the passages cited here remain unchecked. The cited passages do not establish priority across the wider literature.
+
+\end{document}

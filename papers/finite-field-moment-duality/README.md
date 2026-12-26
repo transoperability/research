@@ -1,26 +1,38 @@
 # Dual Coordinates for Finite Field Moment Maps
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint
 
-[Version DOI: 10.5281/zenodo.24898630](https://doi.org/10.5281/zenodo.24898630) · [Zenodo record](https://zenodo.org/records/24898630)
+[Version DOI: 10.5281/zenodo.24984490](https://doi.org/10.5281/zenodo.24984490) · [All versions: 10.5281/zenodo.24898629](https://doi.org/10.5281/zenodo.24898629) · [Zenodo record](https://zenodo.org/records/24984490) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+## Abstract
 
-## Research result and scope
+See the PDF.
 
-A vector of weights at distinct, prescribed field nodes is mapped to its first consecutive moments. We identify explicit dual coordinates for the square map and the entire ambiguity space when only an initial segment is retained.
+## Files of this version
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| Jung_2026_finite-field-moment-duality.pdf |  | `bd137d86b6ad7fc68bb89a56ca431c95c912716b97c5d35baeb3a6871afb4555` | [Zenodo](https://zenodo.org/records/24984490/files/Jung_2026_finite-field-moment-duality.pdf?download=1) |
+| finite-field-moment-duality-1.0.1.zip |  | `3fcfe158373504f0eed827fe285e780a56fa4528603ae4218652a9d7f1520b82` | [Zenodo](https://zenodo.org/records/24984490/files/finite-field-moment-duality-1.0.1.zip?download=1) |
 
-## Public artifacts
+## Versions
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984490](https://doi.org/10.5281/zenodo.24984490) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_finite-field-moment-duality.pdf](https://zenodo.org/records/24898630/files/Jung_2026_finite-field-moment-duality.pdf?download=1) | 41326 | `6ae7be89220e50c668908c4ee47076b1e1bd8a1ab13fc989c609d8d4c7e0ad30` |
-| [finite-field-moment-duality-1.0.0.zip](https://zenodo.org/records/24898630/files/finite-field-moment-duality-1.0.0.zip?download=1) | 44595 | `c521ccc06ddc23023eceddbf0b6b43d28ce36c07f629f026978505eb4b847c2c` |
+## Cite
 
-## Tags
+```bibtex
+@misc{jung24898629,
+  author = {Jung, Henry Chan},
+  title = {Dual Coordinates for Finite Field Moment Maps},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984490}
+}
+```
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

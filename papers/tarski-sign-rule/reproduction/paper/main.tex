@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{pdftitle={Lower Bounds, Generalized Step Sizes, and Exact Small Minimax Values for Sign Rules in Tarski Fixed-Point Algorithms},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Lower Bounds, Generalized Step Sizes, and Exact Small Minimax Values for Sign Rules in Tarski Fixed-Point Algorithms}
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 24, 2026 (Version 1.0.0)}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25597557}{\nolinkurl{doi:10.5281/zenodo.25597557}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+Chen, Gao, Li, and Yannakakis (arXiv:2612.38252v1, 23 December 2026, 13 pp.) study deterministic algorithms for Tarski fixed points on the $k$-dimensional grid $[n]^k$ via \emph{sign rules} and leave open closing the exponent of $\log n$ between $\Omega(\log k)$ and $O(\log^2 k)$. The paper itself contains no lower bound for sign rules.
+
+We establish three results and one methodological remark. First (Theorem~\ref{thm:lb}), for $n \ge N(d,h)$ and $T \le h^d$, every deterministic $(n, T)$-sign rule fails at least $\lceil T/2^{d-1}\rceil$ times on a worst-case sequence; by Yao's principle, a fixed oblivious distribution forces expected failures at least $T/2^d$. Achieving failure rate at most $1/(2k)$ therefore requires $T > \lfloor(\lfloor\log_2(n+1)\rfloor - 1)/d\rfloor^d$, showing that Lemma~2's $(\log n)^{O(\log k)}$ bound is \emph{optimal up to a factor $2$ in the exponent} for fixed $k$ as $n \to \infty$. Second (Theorem~\ref{thm:eta}), generalizing the step size to $\eta \in (0, 1/3)$ lowers the exponent $2r$ from $\approx 11.77\log_2(2k)$ (using one fixed $T$ at every level) to $(2+\varepsilon)\log_2(2k)$ (constant factor improvement; per-level $T$ variants achieve $5.88$ and $(1+\varepsilon)$). Third, we tabulate exact minimax failure counts $E^*(n,T)$ for small verified cases. Finally, a remark explains why the paper's analysis template, treated as a black box under independent worst-case sequences with fixed $T$ and $\lceil\log k\rceil$ halvings, cannot improve beyond $(\log n / \log k)^{\Omega(\log^2 k)}$---a limitation of the proof technique rather than a lower bound on Tarski fixed points itself.
+\end{abstract}
+
+\section{Introduction and Context}
+
+Let $f : [n]^k \to [n]^k$ be a monotone function on the $k$-dimensional product lattice $[n]^k$. Chen, Gao, Li, and Yannakakis \cite{CGLY26} (arXiv:2612.38252v1, 23 December 2026; PDF page $=$ printed page $+ 1$) introduce \emph{sign rules} (Definition~2, PDF p.~5) and prove an upper bound using a recursive halving scheme. Relevant citations from \cite{CGLY26} are: Theorem~1 (p.~2), Lemma~1 (p.~4), Definition~2 and Lemma~2 (p.~5), the Section~2.3 recurrence (p.~6), the Section~3.1 warm-up rule (pp.~6--7), Section~3.2 with $B = 16\lceil\log n\rceil$, $(9/8)^r \ge 2k$, and $T = B^{2r}$ (p.~7), Lemma~3 (p.~9), Equation~(7) (p.~10), and the failure-rate bound $E/T \le (8/9)^r \le 1/(2k)$ (p.~11).
+
+Section~1 (PDF p.~2, printed p.~1) states verbatim:
+\begin{quote}
+``A gap remains in the exponent of $\log n$, between $\Omega(\log k)$ and $O(\log^2 k)$; closing it is an interesting direction for future work.''
+\end{quote}
+
+We also place this note against \cite{CGL26} (arXiv:2610.07055), which proves that every (even randomized) algorithm requires $(\log n / \mathrm{polylog}\,k)^{\frac{1}{2}\lceil\log k\rceil}$ queries and gives an $O(5^k(\log n)^{\lceil\log k\rceil})$ algorithm. Crucially, \cite{CGL26} has no sign-rule notion, whereas our lower bound applies specifically to sign rules.
+
+\paragraph{Worked Small Example ($d=1$, $T=1$).}
+On a 1D interval of length $n=2$, a single query achieves $E^*(2,1)=0$ errors. On length $n=3$, however, any deterministic sign rule makes at least $E^*(3,1)=1$ error against a worst-case adversary, because whichever side of the midpoint the rule favors, the adversary can leave an unresolved 2-element sub-interval. This base case $N(1,h)=2^{h+1}-1$ seeds the recursive adversary domain $N(d,h)$ below.
+
+\paragraph{Proof Scope.}
+All packaged Lean~4 theorems prove \emph{arithmetic helpers only} (recurrences, inequalities, and small concrete witnesses). The adversary theorem (Theorem~\ref{thm:lb}), the Yao distributional step, the $\eta$-contraction argument (Theorem~\ref{thm:eta}), and the analysis-template limitation remark are hand proofs.
+
+\section{Sign-Rule Lower Bound}
+
+Define the recursive domain size $N(d,h)$ for integers $d, h \ge 1$ by
+\[
+  N(1, h) = 2^{h+1} - 1, \qquad
+  N(d+1, h) = (2^h - 1)\,N(d, h) + 2^h.
+\]
+It satisfies the upper bound $N(d,h) + 1 \le 2^{dh+1}$ (verified for all $d, h \le 8$).
+
+\begin{theorem}[Deterministic and Oblivious Sign-Rule Lower Bound]
+\label{thm:lb}
+For integers $d, h \ge 1$, domain size $n \ge N(d,h)$, and budget $T \le h^d$:
+\begin{enumerate}
+  \item Every deterministic $(n, T)$-sign rule fails at least $\lceil T / 2^{d-1} \rceil$ times on some worst-case sequence.
+  \item There exists a fixed oblivious distribution over input sequences forcing every deterministic (hence every randomized) sign rule to incur expected failures at least $T / 2^d$.
+  \item Consequently, guaranteeing failure rate at most $1/(2k)$ requires
+  \[
+    T > \left\lfloor \frac{\lfloor \log_2(n+1) \rfloor - 1}{d} \right\rfloor^d.
+  \]
+\end{enumerate}
+In the regime where $k$ is fixed and $n \to \infty$, Lemma~2's $(\log n)^{O(\log k)}$ bound in \cite{CGLY26} is therefore \emph{optimal up to a factor $2$ in the exponent}.
+\end{theorem}
+
+\begin{proof}[Proof outline (hand proof)]
+The base case $d=1$ gives $E^*(2^{h+1}-1, T) = T$ for all $T \le h$, while $E^*(2^{T+1}-2, T) = T-1$ confirms domain minimality. Inductively, in $N(d+1,h) = (2^h-1)N(d,h)+2^h$, each of the $2^h$ stages partitions into blocks of size $N(d,h)$, allowing the adversary to force a recursive failure penalty scaled by $1/2$ per level, yielding $\lceil T/2^{d-1}\rceil$ deterministic failures. Averaging uniformly over the adversary's binary choices yields a fixed oblivious distribution with expected failures $\ge T/2^d$ (checked explicitly for $d=1, h=3, T\le 3$; $d=2, h=2, T\le 4$; and $d=3, h=1, T=1$ in the independent checker). Setting $T/2^d \le T/(2k)$ with $n \ge N(d,h)$ and using $N(d,h)+1 \le 2^{dh+1}$ yields the stated bound on $T$.
+\end{proof}
+
+\section{Generalized Step Size \texorpdfstring{$\eta \in (0, 1/3)$}{eta in (0, 1/3)}}
+
+In Section~3.2 of \cite{CGLY26}, the fixed step choice produces base $8/9$, requiring $(9/8)^r \ge 2k$, and with one fixed $T = B^{2r}$ at every level the exponent satisfies
+\[
+  \frac{2}{\log_2(9/8)} \approx 11.7699 \quad (\text{written } \approx 11.77\log_2(2k)).
+\]
+(Note the distinction between 5.88 and 11.77: \cite{CGLY26} uses one $T$ at every level, giving $\approx 11.77\log^2 k$; the halved constants $5.88$ and $(1+\varepsilon)$ require choosing a \emph{per-level} $T$, which is our variant.)
+
+\begin{theorem}[Step-size refinement]
+\label{thm:eta}
+Parameterizing the step size by $\eta = 1/q \in (0, 1/3)$ (i.e., $q \ge 4$):
+\begin{enumerate}
+  \item The contraction base $(1 + 1/q)^2 / 2$ is strictly smaller than $8/9$ for all $q \ge 4$ (with equality at $q = 3$, i.e., $\eta = 1/3$).
+  \item Choosing $q = \lceil 8/\varepsilon \rceil$ gives $2 / \log_2\!\bigl(2/(1+1/q)^2\bigr) \le 2 + \varepsilon$, lowering the exponent $2r$ from $\approx 11.77\log_2(2k)$ to $(2+\varepsilon)\log_2(2k)$ with one fixed $T$ at every level (a constant-factor improvement).
+\end{enumerate}
+The strict condition $\eta < 1/3$ is essential: at $\eta = 1$, the generalized formula yields base $(1+1)^2/2 = 2 > 1$, which is vacuous and does \emph{not} recover the paper's $8/9$.
+\end{theorem}
+
+\begin{remark}[Limitation of the analysis template]
+Under the model of independent worst-case sequences with fixed $T$ across all levels and $\lceil\log k\rceil$ halvings, the analysis template of \cite{CGLY26} treated as a black box cannot improve below $(\log n / \log k)^{\Omega(\log^2 k)}$. This is a limitation of that proof technique, \emph{not} a claim that Tarski fixed-point search itself cannot be solved faster.
+\end{remark}
+
+\section{Exact Small Minimax Values \texorpdfstring{$E^*(n, T)$}{E*(n, T)}}
+
+Table~\ref{tab:minimax} records exact minimax failure counts $E^*(n, T)$ verified independently over all deterministic sign rules (plus tie-rule invariance check \texttt{F1}, confirming identical base values under left and right midpoint tie-breaking for $T=1,\ldots,4$).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $T=1$ & $T=2$ & $T=3$ & $T=4$ & Note \\
+\midrule
+$2$  & $0$ & --  & --  & --  & domain $2^2-2$ (minimal $-1$) \\
+$3$  & $1$ & $1$ & --  & --  & $N(1,1)=3$ \\
+$5$  & --  & $1$ & $2$ & --  & exact minimax \\
+$6$  & --  & $1$ & --  & --  & domain $2^3-2$ \\
+$7$  & $1$ & $2$ & $2$ & $2$ & $N(1,2)=7$ \\
+$14$ & --  & --  & $2$ & --  & domain $2^4-2$ \\
+$15$ & --  & --  & $3$ & --  & $N(1,3)=15$ \\
+$25$ & $1$ & $2$ & $3$ & $3$ & exact minimax ($\ge 1,1,2,2$) \\
+$30$ & --  & --  & --  & $3$ & domain $2^5-2$ \\
+$31$ & --  & --  & --  & $4$ & $N(1,4)=31$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact small minimax values $E^*(n, T)$ certified by the independent checker (\texttt{--} indicates entries outside the independent sweep). For the companion Lean witness \texttt{thm15\_concrete\_barrier\_k4}: $k=4$ (target $1/(2k)=1/8$) uses $d=4$ ($2^{d-1}=8$, $11/81 > 1/8$), whereas Python \texttt{barrier\_cases} tests $d = \lceil\log_2(2k)\rceil$ ($d=3$ for $k=4$, $d=4$ for $k=8$).}
+\label{tab:minimax}
+\end{table}
+
+\section{Verification and Reproducibility}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Artifact & Scope & Status \\
+\midrule
+\texttt{verify\_tarski\_sign\_rule.py} & 60 exact checks (domain, minimax, $\eta$, $A$-recurrence) & 60/60 PASS \\
+\texttt{verify\_tarski\_sign\_rule.c} & Exact C counterpart (\texttt{gcc -O2 -Wall -Wextra}) & 60/60 identical \\
+\texttt{check\_independent\_tarski.py} & 37 checks incl.\ exact minimax, oblivious LB, \texttt{F1} tie-rule & 37/37 PASS, 5/5 mut.\ rej. \\
+\texttt{TarskiSignRuleBarrier.lean} & Arithmetic helpers only (Pure Init Lean~4, no imports) & 16 thms (source log) \\
+\bottomrule
+\end{tabular}
+\caption{Verification artifacts. Python and C outputs are byte-identical with digest \texttt{FNV1A\_64=6d6200678b1278e5}. The Lean compiler is not installed in this build environment; \texttt{TarskiSignRuleBarrier.lean.out} is carried verbatim from the source bundle.}
+\end{table}
+
+\section{Open Questions}
+\begin{enumerate}
+  \item \textbf{Closing the factor-$2$ exponent gap:} Determine the exact leading constant in the exponent of $(\log n)^{\Theta(\log k)}$ for deterministic and randomized sign rules.
+  \item \textbf{Beyond independent worst-case sequences:} Can a refined sign-rule analysis avoid the independent-sequence limitation and achieve $(\log n)^{o(\log^2 k)}$?
+  \item \textbf{Per-level vs.\ fixed $T$:} Establish whether per-level budget scheduling yields a tight upper bound matching the lower bound of \cite{CGL26} up to $\mathrm{polylog}(k)$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+We thank the authors of \cite{CGLY26} and \cite{CGL26} for making their results and open problems available.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{CGLY26}
+X.~Chen, Y.~Gao, S.~Li, and M.~Yannakakis,
+\emph{Sign rules for Tarski fixed points},
+arXiv:2612.38252v1 (23 December 2026, 13 pp.).
+
+\bibitem{CGL26}
+X.~Chen, Y.~Gao, S.~Li, et al.,
+\emph{Query complexity of Tarski fixed points},
+arXiv:2610.07055 (no sign-rule notion; establishes $(\log n/\mathrm{polylog}\,k)^{\frac{1}{2}\lceil\log k\rceil}$ lower bound and $O(5^k(\log n)^{\lceil\log k\rceil})$ upper bound).
+\end{thebibliography}
+
+\end{document}

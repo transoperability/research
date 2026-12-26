@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Init}{\mathrm{Init}}
+\newcommand{\Term}{\mathrm{Term}}
+\newcommand{\succS}{\mathrm{succ}}
+
+\title{Simultaneous and sequential updates, two-agent obstructions and a look-ahead family in Kowalski and Sadri's KELPS}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\footnotesize \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\hypersetup{pdftitle={Simultaneous and sequential updates, two-agent obstructions and a look-ahead family in Kowalski and Sadri's KELPS},pdfkeywords={KELPS, LPS, reactive rules, concurrency, multi-agent systems, answer set programming, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\date{Version 1.0.5, 25 December 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25618320}{\nolinkurl{doi:10.5281/zenodo.25618320}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.24989610}{\nolinkurl{10.5281/zenodo.24989610}}\\
+Previous version (v1.0.3): \href{https://doi.org/10.5281/zenodo.25548588}{\nolinkurl{doi:10.5281/zenodo.25548588}}\end{center}
+
+\begin{abstract}
+Kowalski and Sadri's KELPS (Theory and Practice of Logic Programming 16(3), 2016) defines the successor of a state under a set of concurrent events and ends by asking how concurrency behaves when one agent's external events include another agent's actions. For two event sets $E_A,E_B$ with additive, state-independent postconditions over any set of fluents, we give the set-algebra argument (Remark~\ref{rem:lawgen}) that applying them together agrees with applying $E_A$ and then $E_B$, from every state, exactly when $(\Init(E_A)\cap\Term(E_B))\setminus\Init(E_B)$ is empty; that the gap between the two successors is that set for every state, so agreement at one state already implies agreement at all; and that all three orders agree exactly when this set and its mirror are empty. The argument is set algebra and does not use the size of the fluent set; the program confirms the two-fluent case on all $256$ postcondition profiles. One pair of events gives three different successors of the empty state under the three orders. We state a general projection criterion (Theorem~\ref{thm:proj}) showing that when two agents share auxiliary definitions, postconditions and initial state, support their actions solely by their own rules, and have a joint precondition decomposing into the conjunction of their local preconditions, global reactive models correspond bijectively to composable pairs of local ones at every horizon; on a coded two-agent instance satisfying these hypotheses by construction, at a fixed external schedule and horizon two, the global and conjoined local predicates agree on all $16$ action-subset schedules ($5$ of which are models). Two instances show two distinct failures of an explicitly defined independent greedy protocol. For a family $H_D$ under the look-ahead architecture HKA of Broda, Sadri and Butler, the argument of Remark~\ref{rem:horizonall} gives that, under the conventions of Section~\ref{sec:horizon}, a window of length $k$ succeeds exactly when $k\ge D$, for every $D\ge2$, and the program confirms it on $30$ pairs with $D=2,\dots,6$. For an arbitrary finite collection of $m$ event bundles with additive, state-independent postconditions and no order-dependent preconditions, we prove (Theorem~\ref{thm:multibundle}) that a sequential ordering agrees with the simultaneous update from every state (equivalently, from some state) if and only if backward greedy peeling succeeds---repeatedly placing last a remaining bundle whose pure terminations avoid the set $U$ of simultaneously initiated fluents not yet initiated in the chosen suffix---with an exchange argument showing that every eligible choice is safe; exhaustive checks confirm all $4{,}096$ three-bundle profiles on two fluents ($3{,}952$ solvable, $15{,}000$ valid greedy branches) and all $6{,}561$ disjoint-effect four-bundle profiles ($6{,}259$ solvable). The general projection for arbitrary frameworks remains open.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI; Transoperability; KELPS; reactive rules; concurrency; multi-agent systems.\par}
+
+\section{Introduction}
+
+In 2016 Robert Kowalski and Fariba Sadri showed that a reactive agent can be programmed in logic without the machinery of logic programming \cite{KS16}. Their language KELPS keeps only what an agent needs: a database of facts, called fluents, that changes as events happen, and reactive rules that say ``if this happens, then make that happen''. In Sections~2--3 of \cite{KS16}, a set of events that happen together initiates and terminates fluents and moves the database to a single successor state. Their main contribution ties this step-by-step reading to a model-theoretic one, so that a run of the agent is a model that makes its rules true, and questions about what an agent does become questions about models. The paper ends (Section~7) by naming what it left aside: ``It is also important to explore the treatment of concurrency in greater depth, especially in the context of multi-agent systems, in which the external events of a single agent include actions generated by other agents.''
+
+Krysia Broda, Fariba Sadri and Stephen Butler then carried KELPS into answer set programming \cite{BSB22}. They introduced a finite-distance form of KELPS, gave a sound and complete mapping of it to ASP, and described HKA, an architecture in which an agent reacts and also searches for models up to $k$ steps ahead before it commits (their Figure~6, with worked examples in Figures~7 and~8). An agent that looks ahead can avoid an action whose damage appears only later.
+
+Two questions follow. When two agents act at the same moment, does it matter whether their events are applied together or one after the other? The smallest case already says yes. Let agent $A$ make $p$ true and $q$ false, and let agent $B$ do the reverse. From a state where neither holds, applying both together leaves $p$ and $q$ both true; letting $A$ act and then $B$ leaves only $q$; letting $B$ act and then $A$ leaves only $p$. Three reasonable readings of ``both agents act'' give three different states. The second question concerns HKA: how far ahead must an agent look before it stops choosing a cheap action that fails later?
+
+For the first question, one set of fluents, those that $A$ initiates and $B$ terminates without also initiating, decides whether the joint update and the update ``$A$ then $B$'' agree, whatever the state. Remark~\ref{rem:lawgen} gives the set-algebra argument for any set of fluents; a program confirms the two-fluent case on every postcondition profile (Proposition~\ref{prop:two}), and the gap is the same set at every state, so Proposition~\ref{prop:two} can read ``from some state'' as well as ``from all four''. Extending to an arbitrary finite number of event bundles $E_1,\dots,E_m$ (still with state-independent postconditions and no order-dependent preconditions), Theorem~\ref{thm:multibundle} characterizes when at least one sequential ordering reproduces the simultaneous successor via a backward greedy peeling criterion on the un-initiated target set $U$, proved complete by an exchange argument and confirmed on all $4{,}096$ three-bundle two-fluent profiles (Proposition~\ref{prop:threebundle}). This single-step final-state agreement is distinct from reactive model composition across agents (Section~\ref{sec:agents}). For two agents that treat each other's actions as external events, we give a general projection criterion (Theorem~\ref{thm:proj}), confirm its finite shadow on one coded instance across all $16$ action-subset schedules ($5$ models), and two instances show different ways in which agents that each reason correctly still fail together. For the second question we give a family $H_D$ in which a demand arrives at time $D$; Remark~\ref{rem:horizonall} argues that the look-ahead window is pinned at $k=D$ for every $D\ge2$, and the program confirms it for $D=2,\dots,6$. Because the threshold grows with $D$, no fixed window serves every program.
+
+Section~\ref{sec:succ} treats the successor state, Section~\ref{sec:agents} the two agents, Section~\ref{sec:horizon} the horizon and Section~\ref{sec:checks} the reach of the machine check; replay commands and archive files are in Appendix~\ref{app:record}. The agreement law is a statement about the KELPS successor of \cite{KS16}; we have not compared it with the treatment of concurrent actions in the planning and action-language literature, and we do not claim that no such condition appears there. In Sections~1--3 and~7 of \cite{KS16} and in the full text of \cite{BSB22} we did not find the law stated for the KELPS successor, nor the two failure modes of Section~\ref{sec:agents}, nor the family $H_D$. Kowalski's later paper on goal rules and belief rules \cite{K25}, which discusses choosing among alternative goal-satisfying plans, lies outside this comparison, as do other papers on KELPS and LPS.
+
+\section{Successor states under simultaneous and sequential events}\label{sec:succ}
+
+A \emph{state} is a finite set of fluents, the facts true at one time. We use state-independent postconditions that are additive across events: the initiation and termination sets of a union are the unions of the respective sets. KELPS assigns effects to whole event sets \cite[Sections~2--3]{KS16}, so this additivity is a restriction on the causal theory. Under this assumption, for a set $E$ of events, $\Init(E)$ and $\Term(E)$ are the fluents that some event of $E$ initiates or terminates. We use the successor of a state $S$ under $E$ in the form
+\[
+\succS(S,E) \;=\; \bigl(S\setminus\Term(E)\bigr)\cup\Init(E),
+\]
+following \cite[Section~3]{KS16}. A fluent both initiated and terminated is present afterwards. Any precondition restricting which event sets may occur is separate from the algebra below. Under the other order of operations, $(S\cup\Init(E))\setminus\Term(E)$, termination wins, and the same computation gives the alternative law in one sentence: the simultaneous and the ``$A$ then $B$'' successors then differ exactly on $(I_B\cap T_A)\setminus T_B$, present after the sequential update and absent after the simultaneous one, again independently of $S$. All proofs below are for the initiate-wins order of the displayed formula.
+
+In contrast, the ASP mapping of \cite[Section~2.1.1]{BSB22} defines $\mathit{initiates}$ and $\mathit{terminates}$ for single events and assumes that concurrent events are independent, in the sense that they do not touch the same fluent. Our additive, initiate-wins setting permits concurrent events to act on the same fluent, and the set $X_{AB}$ defined below measures precisely where that independence assumption breaks.
+
+Two agents $A$ and $B$ produce event sets $E_A$ and $E_B$ at the same time step, and we compare three updates: the simultaneous one $\succS(S,E_A\cup E_B)$ and the sequential ones $\succS(\succS(S,E_A),E_B)$ and $\succS(\succS(S,E_B),E_A)$. Write $I_A=\Init(E_A)$, $T_A=\Term(E_A)$, and likewise for $B$, and set
+\begin{equation}\label{eq:x}
+X_{AB}=(I_A\cap T_B)\setminus I_B,\qquad X_{BA}=(I_B\cap T_A)\setminus I_A .
+\end{equation}
+
+The idea behind the law is that in a sequential update $B$ can undo what $A$ has just made true, while the simultaneous update keeps every initiated fluent. The two readings can then differ only at a fluent that $A$ initiates and $B$ terminates, and only if $B$ does not also initiate it; $X_{AB}$ collects exactly these fluents.
+
+Over two fluents $p,q$ the law can also be checked by listing everything. Each agent decides, for each fluent, whether to initiate it and whether to terminate it: four options per fluent, so two agents and two fluents give $4^4=256$ postcondition profiles $(I_A,T_A,I_B,T_B)$, and there are four states $\emptyset$, $\{p\}$, $\{q\}$, $\{p,q\}$. Proposition~\ref{prop:two} records that check; Remark~\ref{rem:lawgen} states the general form and its argument.
+
+\begin{proposition}[the two-fluent instance]\label{prop:two}
+Let the fluents be $p$ and $q$. For each of the $256$ profiles $(I_A,T_A,I_B,T_B)$ of subsets of $\{p,q\}$:
+\begin{enumerate}
+\item $\succS(S,E_A\cup E_B)=\succS(\succS(S,E_A),E_B)$ for all four states $S$ if and only if $X_{AB}=\emptyset$;
+\item the simultaneous update and both sequential updates agree for all four states if and only if $X_{AB}=\emptyset$ and $X_{BA}=\emptyset$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Check]
+For every profile the program computes the three successors of each of the four states, records whether they agree, and compares the result with the emptiness of $X_{AB}$ and of $X_{BA}$. All $256$ profiles match on both items.
+\end{proof}
+
+\begin{example}[three orders, three states]\label{ex:three}
+Let $I_A=\{p\}$, $T_A=\{q\}$, $I_B=\{q\}$ and $T_B=\{p\}$. Then $X_{AB}=\{p\}$ and $X_{BA}=\{q\}$, so both conditions fail. From $S=\emptyset$ the simultaneous update gives $(\emptyset\setminus\{p,q\})\cup\{p,q\}=\{p,q\}$. Applying $E_A$ first gives $\{p\}$, and then $E_B$ gives $(\{p\}\setminus\{p\})\cup\{q\}=\{q\}$; the other order ends in $\{p\}$ in the same way. The three updates give three states:
+\begin{center}
+\begin{tabular}{ll}
+update & successor of $\emptyset$\\\hline
+$E_A$ and $E_B$ together & $\{p,q\}$\\
+$E_A$, then $E_B$ & $\{q\}$\\
+$E_B$, then $E_A$ & $\{p\}$
+\end{tabular}
+\end{center}
+The program computes the same three states.
+\end{example}
+
+The clause ``$\setminus I_B$'' in the definition of $X_{AB}$ matters. If $A$ initiates $p$ and $B$ both terminates and initiates $p$, so that $I_A=I_B=T_B=\{p\}$ and $T_A=\emptyset$, then $X_{AB}=\emptyset$; from $\emptyset$, applying $E_A$ and then $E_B$ gives $(\{p\}\setminus\{p\})\cup\{p\}=\{p\}$, the same state as the simultaneous update. Here $B$'s own initiation restores what its termination removed, and the two readings agree although $A$'s effect and $B$'s termination meet at $p$.
+
+\begin{remark}[the law for any set of fluents]\label{rem:lawgen}
+Let $E_A$ and $E_B$ be event sets with state-independent postconditions over a set of fluents that may be finite or infinite, let $I_A,T_A,I_B,T_B$ be as above and let $X_{AB},X_{BA}$ be the sets of \eqref{eq:x}. For every state $S$,
+\[
+\succS(S,E_A\cup E_B)\setminus\succS(\succS(S,E_A),E_B)=X_{AB},
+\]
+so the sequential successor is always contained in the simultaneous one and the two differ exactly on $X_{AB}$, independently of $S$. Consequently the two updates agree for some state if and only if they agree for every state, and this happens exactly when $X_{AB}=\emptyset$; the other order agrees with the simultaneous update exactly when $X_{BA}=\emptyset$; and the three updates agree for every state exactly when $X_{AB}$ and $X_{BA}$ are both empty.
+
+The argument is set algebra and uses no property of the state.
+$\Init$ and $\Term$ distribute over unions, so $\Init(E_A\cup E_B)=I_A\cup I_B$ and $\Term(E_A\cup E_B)=T_A\cup T_B$, and
+\begin{align*}
+\succS(\succS(S,E_A),E_B)&=\bigl(\bigl(S\setminus T_A\bigr)\cup I_A\bigr)\setminus T_B\cup I_B\\
+&=\bigl(S\setminus(T_A\cup T_B)\bigr)\cup\bigl(I_A\setminus T_B\bigr)\cup I_B,
+\end{align*}
+while $\succS(S,E_A\cup E_B)=(S\setminus(T_A\cup T_B))\cup I_A\cup I_B$. The state term is common, so the sequential successor is contained in the simultaneous one, and only initiated fluents can be missing: an $x\in I_A\cup I_B$ is absent from the sequential state only if $x\in T_B$, for otherwise it survives in $I_A\setminus T_B$ or in $I_B$; and among those, $x$ is present again exactly when $x\in I_B$. What the simultaneous update adds is therefore $(I_A\cap T_B)\setminus I_B=X_{AB}$. The state $S$ enters only through the common term, so the difference is the same at every $S$ and agreement at one state implies agreement at all states. The mirror case is the same computation with $A$ and $B$ exchanged. If $X_{AB}$ and $X_{BA}$ are both empty the two sequential successors and the simultaneous one coincide; if one is nonempty, that sequential successor differs from the simultaneous one, and since $X_{AB}\subseteq I_A$ while $X_{BA}$ is disjoint from $I_A$ by definition, $X_{AB}$ and $X_{BA}$ are disjoint, so an element of the nonempty difference is present in the other sequential successor and the two sequential successors also differ. Nothing in the argument refers to the number of fluents.
+
+The finite enumeration checks the two-fluent case. The argument above applies to any set of fluents under the additivity assumption.
+\end{remark}
+
+\begin{remark}\label{rem:some}
+The phrase ``for all four states'' in Proposition~\ref{prop:two} can be replaced by ``for some of the four states''. The program checks the ``all four'' reading, which the argument of Remark~\ref{rem:lawgen} shows to be equivalent.
+\end{remark}
+
+\subsection{Sequential realizability for finitely many event bundles}
+
+We now ask when an arbitrary finite collection of $m\ge 1$ event bundles $E_1,\dots,E_m$ admits at least one sequential ordering whose composite effect matches the simultaneous update $\succS(S,\bigcup_{i=1}^m E_i)$. As above, postconditions are additive and state-independent, with $I_i=\Init(E_i)$ and $T_i=\Term(E_i)$ over an arbitrary fluent set $\mathcal{F}$, under the initiate-wins formula $\succS(S,E)=(S\setminus\Term(E))\cup\Init(E)$; preconditions that vary executability with order are excluded.
+
+Write $I_{\mathrm{all}}=\bigcup_{i=1}^m I_i$ and $T_{\mathrm{all}}=\bigcup_{i=1}^m T_i$. Given a permutation $\pi=(i_1,\dots,i_m)$ of $\{1,\dots,m\}$, write
+\[
+\succS_{\pi}(S)=\succS\bigl(\cdots\succS(\succS(S,E_{i_1}),E_{i_2})\cdots,E_{i_m}\bigr).
+\]
+Consider the \emph{backward greedy peeling} procedure that builds an ordering from back to front while maintaining the remaining pool $R\subseteq\{1,\dots,m\}$ (initially $R=\{1,\dots,m\}$) and the set $U\subseteq I_{\mathrm{all}}$ of simultaneously initiated fluents not yet guaranteed by the already-selected suffix (initially $U=I_{\mathrm{all}}$):
+\begin{quote}
+At each step, call a remaining bundle $i\in R$ \emph{eligible} if $(T_i\setminus I_i)\cap U=\emptyset$. If no eligible bundle exists, halt and report failure; otherwise choose any eligible $i\in R$, place $i$ immediately before the already-selected suffix, and update $R\leftarrow R\setminus\{i\}$ and $U\leftarrow U\setminus I_i$.
+\end{quote}
+
+\begin{theorem}[backward greedy peeling for $m$ event bundles]\label{thm:multibundle}
+Let $E_1,\dots,E_m$ ($m\ge 1$) be event sets with additive, state-independent postconditions over any set of fluents $\mathcal{F}$.
+\begin{enumerate}
+\item For every permutation $\pi=(i_1,\dots,i_m)$ and every state $S$, $\succS_{\pi}(S)\subseteq \succS\bigl(S,\bigcup_{i=1}^m E_i\bigr)$ and the missing-fluent set
+\[
+\succS\Bigl(S,\bigcup_{i=1}^m E_i\Bigr)\setminus \succS_{\pi}(S)
+= \bigl\{\, f\in I_{\mathrm{all}} : \exists s > r(f,\pi)\ \text{with}\ f\in T_{i_s}\setminus I_{i_s} \,\bigr\},
+\]
+where $r(f,\pi)=\max\{r : f\in I_{i_r}\}$, is independent of $S$. Hence agreement at one state implies agreement at all states.
+\item There exists a permutation $\pi$ with $\succS_{\pi}(S)=\succS\bigl(S,\bigcup_{i=1}^m E_i\bigr)$ for every state $S$ (equivalently, for some state $S$) if and only if backward greedy peeling terminates with $R=\emptyset$, in which case the produced ordering agrees on all states.
+\item (Exchange safety.) At every step of backward greedy peeling, if at least one valid completion of the already-selected suffix exists, then the set of eligible bundles in $R$ is nonempty and \emph{every} eligible choice $i\in R$ extends to a valid ordering.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), take any $f\in\mathcal{F}$ and any permutation $\pi=(i_1,\dots,i_m)$. If $f\notin I_{\mathrm{all}}$, no bundle initiates $f$; thus $f\in\succS_{\pi}(S)$ if and only if $f\in S$ and $f\notin T_{\mathrm{all}}$, matching $\succS(S,\bigcup_i E_i)=(S\setminus T_{\mathrm{all}})\cup I_{\mathrm{all}}$ independently of $\pi$. Suppose $f\in I_{\mathrm{all}}$, so $f\in\succS(S,\bigcup_i E_i)$ for every $S$. Along $\pi$, let $r=r(f,\pi)$ be the last index with $f\in I_{i_r}$. Immediately after step $r$, $f$ is present; for each $s>r$, $f\notin I_{i_s}$, so step $s$ removes $f$ if and only if $f\in T_{i_s}$ (equivalently, $f\in T_{i_s}\setminus I_{i_s}$), and no step $s>r$ can re-initiate $f$. Hence $f\notin\succS_{\pi}(S)$ if and only if some $s>r$ has $f\in T_{i_s}\setminus I_{i_s}$, which is independent of $S$.
+
+For (2) and (3), suppose backward greedy peeling has produced a suffix $\tau=(i_{k+1},\dots,i_m)$ whose remaining pool is $R$ ($|R|=k$) and whose un-initiated set is $U=I_{\mathrm{all}}\setminus\bigcup_{t=k+1}^m I_{i_t}$, and assume inductively that $\tau$ preserves every fluent it initiates: if $f\in\bigcup_{t=k+1}^m I_{i_t}$, then no bundle of $\tau$ after the last initiation of $f$ in $\tau$ purely terminates $f$ (vacuously true at $k=m$). Prepending an eligible $i$ keeps this: for $f$ already initiated in $\tau$ the last initiation is unchanged; for $f\in I_i\cap U$, each later bundle $i_t$ was eligible when chosen, against a set containing $U$, so $(T_{i_t}\setminus I_{i_t})\not\ni f$. Then every $f\in I_{\mathrm{all}}\setminus U$ is already guaranteed to survive $\tau$ regardless of what precedes $\tau$, whereas every $f\in U$ is initiated in $R$ and not in $\tau$. Moreover, no bundle of $\tau$ purely terminates any $f\in U$, since each was eligible against a set containing $U$. Thus a permutation $\sigma=(j_1,\dots,j_k)$ of $R$ extends $\tau$ to a valid full ordering $\sigma\tau$ if and only if $\sigma$ preserves every $f\in U$ (i.e., for each $f\in U$, no bundle after $f$'s last initiation in $\sigma$ purely terminates $f$).
+
+Suppose such a valid $\sigma=(j_1,\dots,j_k)$ exists. For any $f\in U$, either $f\in I_{j_k}$ (so $f\notin T_{j_k}\setminus I_{j_k}$) or $f$'s last initiation in $\sigma$ occurs at $j_r$ with $r<k$, in which case validity of $\sigma$ forbids $f\in T_{j_k}\setminus I_{j_k}$. Therefore $(T_{j_k}\setminus I_{j_k})\cap U=\emptyset$, so $j_k$ is eligible and the eligible set is nonempty. Now let $i\in R$ be \emph{any} eligible bundle, appearing at position $j_a=i$ in $\sigma$, and form $\sigma'$ by moving $i$ to the end:
+\[
+\sigma'=(j_1,\dots,j_{a-1},j_{a+1},\dots,j_k,i).
+\]
+Take any $f\in U$. If $f\in I_i$, then $i$ initiates $f$ at the final step of $\sigma'$, so $f$ survives $\sigma'$. If $f\in U\setminus I_i$, then $f$'s last initiation in $\sigma$ was at some $j_r$ with $r\neq a$, and no bundle after $j_r$ in $\sigma$ purely terminated $f$. Since removing $i$ preserves the relative order of $R\setminus\{i\}$, $j_r$ remains the last initiation of $f$ before $i$, no bundle between $j_r$ and $i$ in $\sigma'$ purely terminates $f$, and at the final position $i$ we have $f\notin T_i\setminus I_i$ by eligibility of $i$. Hence $\sigma'$ preserves every $f\in U$ and $\sigma'\tau$ is valid.
+
+By induction from $k=m$ down to $k=1$, if any valid ordering exists then every step of backward greedy peeling finds at least one eligible bundle and every eligible choice preserves the existence of a valid completion, ending with $R=\emptyset$ and $U=\emptyset$. Conversely, if backward greedy peeling reaches $R=\emptyset$, the produced ordering is the suffix $\tau$ with $k=0$ in the invariant above: it preserves every $f\in I_{\mathrm{all}}$, since no bundle after the last initiation of $f$ purely terminates $f$. By part~(1) the missing-fluent set is empty, so the ordering agrees with the simultaneous update for all states $S$.
+\end{proof}
+
+For $m=2$, $U=I_1\cup I_2$, so eligibility of bundle $2$ is $(T_2\setminus I_2)\cap(I_1\cup I_2)=(I_1\cap T_2)\setminus I_2=X_{12}=\emptyset$, and eligibility of bundle $1$ is $X_{21}=\emptyset$, recovering Proposition~\ref{prop:two} and Remark~\ref{rem:lawgen}.
+
+\begin{proposition}[finite multi-bundle checks]\label{prop:threebundle}
+Exhaustive enumeration in \nolinkurl{verify_multi_bundle_order.py} confirms Theorem~\ref{thm:multibundle} on:
+\begin{enumerate}
+\item all $4{,}096$ three-bundle profiles $(I_1,T_1,I_2,T_2,I_3,T_3)$ over two fluents across all $6$ permutations and $4$ states: $3{,}952$ profiles admit an agreeing sequential order and $144$ admit none; across all $3{,}952$ solvable profiles, all $15{,}000$ backward-peeling branches over every eligible choice terminate in a valid ordering;
+\item all $256$ two-bundle profiles over two fluents ($248$ solvable, $8$ mutual obstructions);
+\item all $6{,}561$ disjoint-effect ($I_i\cap T_i=\emptyset$) four-bundle profiles over two fluents ($6{,}259$ solvable, $302$ unsolvable);
+\item three $3$-fluent witnesses: a cyclic $3$-bundle obstruction, a self-restoring ($I_3\cap T_3\neq\emptyset$) bundle breaking that cycle, and a $4$-bundle chain with a unique valid ordering.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[final-state agreement vs.\ reactive model composition]\label{rem:state-vs-model}
+Theorem~\ref{thm:multibundle} characterizes when sequential execution of state-independent bundles reproduces the single-step simultaneous successor state. It does not address whether two or more agents' reactive rules and global constraints compose across time steps (Section~\ref{sec:agents}).
+\end{remark}
+
+When the effect of an event is guarded by a condition on the current state, $\Init$ and $\Term$ depend on the state, so applying $E_A$ before $E_B$ can change which effects $E_B$ has. The program contains one state-guarded instance in which the orders diverge; its guards and initial state are listed in Appendix~\ref{app:instance}, and the only use made of it here is Open question~\ref{oq:guard}.
+
+\section{Two agents that see each other's actions}\label{sec:agents}
+
+Kowalski and Sadri's closing remark suggests a concrete arrangement. Let $\mathit{ext}^0$ be the events that come from the environment and $\mathit{act}^A$, $\mathit{act}^B$ the actions of the two agents. Both agents share one set of postconditions for all events and one initial state. Each agent is a KELPS framework in its own right, whose external events are the shared ones together with the other agent's actions:
+\[
+\mathit{ext}^A=\mathit{ext}^0\cup\mathit{act}^B,\qquad
+\mathit{ext}^B=\mathit{ext}^0\cup\mathit{act}^A .
+\]
+We use the reactive models of \cite[Section~2]{KS16}: for a given stream of external events, a reactive model is a sequence of states and event sets, generated from the initial state by the successor function, that makes the agent's reactive rules true. A \emph{global reactive model} is a reactive model of the framework with the rules of both agents and external events $\mathit{ext}^0$. A \emph{local reactive model} of $A$ is a reactive model of $A$'s framework with external events $\mathit{ext}^A$; in it $B$'s actions are free external events, and similarly for $B$.
+
+Two local models $M_A$ and $M_B$ are \emph{composable} when they assign the same events of $\mathit{act}^A\cup\mathit{act}^B\cup\mathit{ext}^0$ to every time. Since postconditions and initial state are shared and states are the extensional fluent states, composable local models have the same states, and the \emph{merge} of a composable pair is the run with those events and states; agents whose frameworks carry intensional definitions are outside this construction. In the other direction, a global run $M$ gives the pair $(M|_A,M|_B)$, in which $M|_A$ is $M$ read as a run of $A$'s framework (the same events and states, with $B$'s actions regarded as external), and likewise for $B$. These two maps are inverse to each other on runs; the question is whether they carry reactive models to composable pairs of reactive models and back.
+
+Four conventions fix what the coded instance quantifies over, and the proposition is stated under them. The horizon is two steps: a reactive model here is a sequence of states at times $0,1,2$ together with the events of times $1$ and $2$, and a model of a longer run continued by no events is not distinguished from it. The action vocabulary is what the two rules offer, $\mathit{a\_fast}$ and $\mathit{a\_safe}$ at time $2$ for $A$, $\mathit{b\_work}$ and $\mathit{b\_wait}$ at time $1$ for $B$; an action outside that vocabulary, or an action the rules do not require in the current run, does not occur. An obligation whose consequent time falls past the horizon would be dropped; in this instance none does. The external events are fixed: $\mathit{go\_A}$ and $\mathit{go\_B}$ at time $1$ and none at time $2$. Under these conventions the sets of reactive models are finite, and the $16$ action-subset schedules counted below are the $4\times4$ pairs of subsets of each agent's two offered actions at its decision time (including the empty subset and the subset performing both offered actions). The infinite reactive models of \cite[Section~2]{KS16}, in which an agent may perform actions its rules do not require, are not enumerated; the proposition is a statement about bounded runs, not about those.
+
+\begin{theorem}[projection criterion]\label{thm:proj}
+Let the local frameworks be $\langle R_A, C_{\mathrm{post}}\cup C_{\mathrm{pre}}^A, \mathit{Aux}\rangle$ and $\langle R_B, C_{\mathrm{post}}\cup C_{\mathrm{pre}}^B, \mathit{Aux}\rangle$ and the global framework $\langle R_A\cup R_B, C_{\mathrm{post}}\cup (C_{\mathrm{pre}}^A\wedge C_{\mathrm{pre}}^B), \mathit{Aux}\rangle$, with a common initial state and common external stream $\mathit{ext}^0$. Suppose the action vocabularies of $A$ and $B$ are disjoint and no rule of $R_B$ (resp.\ $R_A$) can support an action of $A$ (resp.\ $B$), in the sense of \cite[Section~3.4]{KS16}. Then $M\mapsto(M|_A,M|_B)$ is a bijection from global reactive models onto composable pairs of local reactive models; the same argument applies to bounded runs at any horizon under the truncation conventions stated above. Mode~I shows that the conclusion can fail when the joint precondition does not decompose as such a conjunction; whether decomposition is also necessary in general is Open question~\ref{oq:proj}.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Because $\mathit{Aux}$, $C_{\mathrm{post}}$ and the initial state are shared and the two maps $M\mapsto(M|_A,M|_B)$ and merge are inverse on runs, a global run $M$ and its restrictions $M|_A,M|_B$ carry the same interpretation $I$ of all fluents and events. On that common interpretation, $M$ satisfies $R=R_A\cup R_B$ if and only if $M|_A$ satisfies $R_A$ and $M|_B$ satisfies $R_B$; $M$ satisfies $C_{\mathrm{pre}}=C_{\mathrm{pre}}^A\wedge C_{\mathrm{pre}}^B$ if and only if $M|_A$ satisfies $C_{\mathrm{pre}}^A$ and $M|_B$ satisfies $C_{\mathrm{pre}}^B$; and the support condition holds globally if and only if each agent's actions are supported locally, because $A$'s actions admit support only from $R_A$ and $B$'s only from $R_B$.
+\end{proof}
+
+\begin{proposition}[projection check on a coded instance]\label{prop:proj}
+For the two-agent instance coded in the program, at its fixed external schedule and horizon two, the global reactive-model predicate and the conjunction of the two local predicates agree on all $16$ action-subset schedules ($4$ subsets for each agent, including the empty subset and the subset performing both offered actions); $5$ of the $16$ schedules are models. This is the finite shadow of Theorem~\ref{thm:proj}, whose hypotheses the instance satisfies by construction.
+\end{proposition}
+
+\begin{proof}[Check]
+The program enumerates the $16$ action-subset schedules and evaluates both predicates on each; all $16$ agree, with $5$ models (including schedules executing both offered actions of one agent, such as $\{\mathit{a\_fast},\mathit{a\_safe}\}\times\{\mathit{b\_wait}\}$ and $\{\mathit{a\_safe}\}\times\{\mathit{b\_work},\mathit{b\_wait}\}$). Note that in the verifier, the joint predicate is defined as the conjunction of the two local predicates, so this check confirms the coding rather than independently testing Theorem~\ref{thm:proj}.
+\end{proof}
+
+The rules, fluents and actions of that instance are listed in Appendix~\ref{app:instance}. The instance satisfies the hypotheses of Theorem~\ref{thm:proj} by construction: it shares postconditions and initial state and places each agent's own precondition in that agent's framework, so the joint constraint is the conjunction of $A$'s precondition ($\mathit{a\_fast}(t+1)$ requires $p(t)$) and $B$'s (unrestricted). Mode~I is a boundary case where a hypothesis of Theorem~\ref{thm:proj} fails: its joint constraint $\mathit{false}\leftarrow\mathit{pickA}(T)\wedge \mathit{pickB}(T)$ does not decompose into a conjunction of local preconditions and is placed only in the global framework, allowing a composable pair of local models to violate it. Open question~\ref{oq:proj} asks for the case where $C_{\mathrm{pre}}$ fails to decompose.
+
+Even where the projection is a bijection, as in the coded instance, equality of models does not mean that each agent can commit from its own local view and expect the joint run to be a model.
+
+\begin{definition}[independent greedy execution]\label{def:greedy}
+Each agent, at time $t-1$, chooses the action it will perform at time $t$ from its local view of the run up to time $t-2$: among the actions its rules offer at $t$ whose preconditions hold in that view, it takes one of least cost, with weights fixed as $A$: $\mathit{a\_fast}(2)=1$, $\mathit{a\_safe}(2)=3$ and $B$: $\mathit{b\_work}(1)=1$, $\mathit{b\_wait}(1)=2$, and ties broken by the order in which the rule lists the alternatives. The joint run is the merge of the two choices; it \emph{fails} at the earliest time at which a chosen action's precondition fails in the merged state, and \emph{succeeds} when no chosen action fails. A \emph{synchronized joint commit} chooses the pair of actions at time $t-1$ from the merged view, minimizing the total cost.
+\end{definition}
+
+Two instances in the program show that the protocol of Definition~\ref{def:greedy} fails, and they fail at different places. Their rules, fluents and costs are listed in Appendix~\ref{app:instance}.
+
+\begin{example}[Mode I: a shared constraint]
+Each agent has a local choice that satisfies its own preconditions, but the system carries the constraint
+\[
+\mathit{false}\leftarrow \mathit{pickA}(T)\wedge \mathit{pickB}(T).
+\]
+If both agents commit to their picks independently, the joint step violates the constraint, while three of the four joint choices remain valid: $(\mathit{pickA},\mathit{waitB})$, $(\mathit{waitA},\mathit{pickB})$ and $(\mathit{waitA},\mathit{waitB})$. Neither agent can rule out its pick from its own framework alone, since the constraint that forbids the pair is in neither local framework but only in the global one.
+\end{example}
+
+\begin{example}[Mode II: one agent removes what the other needs]
+Agent $B$'s locally valid action $\mathit{b\_work}(1)$ terminates the fluent $p$, and agent $A$'s action $\mathit{a\_fast}(2)$ needs $p$. Agent $A$ also has the action $\mathit{a\_safe}(2)$, which remains valid after $\mathit{b\_work}(1)$. Under Definition~\ref{def:greedy} agent $A$ commits at time $1$ to $\mathit{a\_fast}(2)$ from its view up to time $0$, so $\mathit{b\_work}(1)$ is not visible to it, and the run fails at $t=2$ because $p$ has gone. A synchronized joint commit, which weighs both actions before $\mathit{b\_work}(1)$ or $\mathit{b\_wait}(1)$ is performed, chooses $(\mathit{b\_wait}(1),\mathit{a\_fast}(2))$ at total cost $2+1=3$ and succeeds; the pair $(\mathit{b\_work}(1),\mathit{a\_safe}(2))$ also succeeds, at the higher cost $1+3=4$.
+
+The observation window is what makes this instance a failure: if $A$ observed the events of time $1$ before committing to its action at time $1$, it would see $\mathit{b\_work}(1)$ and take $\mathit{a\_safe}(2)$, and Mode~II would not arise. Mode~II is therefore a statement about commitment one step ahead without observation of the same step, not about the two-agent KELPS setting by itself; the costs are what make $\mathit{a\_fast}(2)$ the local preference of $A$, and the initial state is fixed in the program.
+\end{example}
+
+\begin{center}
+\begin{tabular}{lll}
+ & independent greedy & synchronized joint commit\\\hline
+$t=1$ & $B$: $\mathit{b\_work}(1)$, terminates $p$ & $B$: $\mathit{b\_wait}(1)$, keeps $p$\\
+$t=2$ & $A$: $\mathit{a\_fast}(2)$, needs $p$: fails & $A$: $\mathit{a\_fast}(2)$: succeeds
+\end{tabular}
+\end{center}
+
+Mode~I is a conflict within one time step. Mode~II spans two steps and passes through a fluent that one agent's postcondition removes and the other agent's precondition requires; in this instance the joint commit repairs it.
+
+\section{How far the look-ahead must reach}\label{sec:horizon}
+
+In HKA \cite[Figure~6]{BSB22} the agent, at each step, searches the models of its program over the next $k$ steps, commits to the actions of the current step taken from a preferred model in that window, observes the new external events, and moves the window forward. A window that is too short can recommend an action whose cost is paid only after the window ends. The family $H_D$, for an integer $D\ge 2$, isolates this effect.
+
+\begin{definition}[the family $H_D$]\label{def:family}
+The rule $\mathit{start}(0)\rightarrow \mathit{cheap}(1)\vee \mathit{safe}(1)$ offers two actions, with cost $1$ for $\mathit{cheap}$ and $3$ for $\mathit{safe}$; the action $\mathit{cheap}$ terminates the fluent $\mathit{shield}$. The rule $\mathit{alarm}(0)\rightarrow \mathit{need\_shield}(D)$ creates a demand at time $D$, and the precondition
+\[
+\mathit{false}\leftarrow \mathit{need\_shield}(t+1)\wedge \neg\,\mathit{shield}(t)
+\]
+forbids arriving at the demand without the shield. The events $\mathit{start}(0)$ and $\mathit{alarm}(0)$ are external. The fluent $\mathit{shield}$ holds in the initial state, and no event initiates it.
+\end{definition}
+
+Five conventions fix the reading of the family, and every statement below is under them. They follow the timeframe $T..T+k$ of \cite[Figure~6]{BSB22} but shift its clock: external events are placed at time $0$ here, where \cite{KS16} timestamps events from $1$ and Figure~7 of \cite{BSB22} places its external events at time $1$. Under the unshifted clock the same family is $H_D$ with demand event at time $D+1$, and the threshold statement below is unchanged in form. An action $x(t)$ acts at time $t$ and its effect is present from state $t$ on, so $\mathit{cheap}(1)$ removes $\mathit{shield}$ from state $1$. $\mathit{need\_shield}(D)$ is an event, as $a_7$ is in Figure~7 of \cite{BSB22}: the precondition $\mathit{false}\leftarrow\mathit{need\_shield}(t+1)\wedge\neg\,\mathit{shield}(t)$ has exactly one instance that can fail, at $t=D-1$, and it fails there if and only if $\mathit{shield}$ is absent from state $D-1$. A window of length $k$ opened at time $T$ covers the states $T,\dots,T+k$ and the events and constraint instances whose event timestamp is at most $T+k$, so it is one state longer than the number of steps ahead and a window of length $1$ opened at time $0$ covers states $0$ and $1$. The preference is least total cost of the actions committed in the window, with the left alternative of a rule taken first on a tie. A run fails at the earliest time at which a committed action makes a constraint false in the resulting state, and succeeds otherwise; ``the horizon of length $k$ succeeds'' means that every run the window admits commits $\mathit{safe}(1)$ and satisfies the constraint. A different reading of these conventions moves the threshold: reading a window of length $k$ as covering $T,\dots,T+k-1$ gives $k^\ast=D+1$. Taking the effect of $\mathit{cheap}(1)$ from state $2$ leaves $D\ge 3$ at $k^\ast=D$; under the event reading of $\mathit{need\_shield}(2)$, the unique instance $t=1$ checks $\mathit{shield}$ in state $1$ where it still holds, so no window prunes $\mathit{cheap}$ at $D=2$ (whereas if $\mathit{need\_shield}$ were instead treated as a persistent fluent, the instance $t=2$ would still fail at $D=2$ and shift the threshold to $k^\ast=3$).
+
+The rolling horizon of length $k$ takes the cheaper action unless the models within its window rule it out. The cheap action looks better to any window that ends before the demand, because its harm shows only when $\mathit{need\_shield}$ falls due at time $D$. For $D=2$, a window of length $1$ sees only the costs $1$ and $3$ and picks $\mathit{cheap}(1)$, while a window of length $2$ reaches the precondition and discards it. The family is built so that a window reaches the only constraint against $\mathit{cheap}$ exactly when $k\ge D$.
+
+\begin{proposition}[horizon for $D\le 6$]\label{prop:horizon}
+For each of the $30$ pairs $(D,k)$ checked by the program, all with $D\in\{2,\dots,6\}$, the HKA rolling horizon of length $k$ picks $\mathit{cheap}(1)$ and fails when $k\le D-1$, and prunes $\mathit{cheap}(1)$ and succeeds with $\mathit{safe}(1)$ when $k\ge D$.
+\end{proposition}
+
+\begin{proof}[Check]
+The program builds $H_D$ for each $D$, runs the rolling horizon for each checked $k$ with exact traces, and records the chosen action and the outcome.
+\end{proof}
+
+The list of the $30$ pairs is printed in Appendix~\ref{app:instance}: it contains every $k$ with $1\le k\le D+2$ for $D=2,\dots,6$, the failure side $k\le D-1$ and the success side $k\ge D$.
+
+\begin{remark}[tight horizon for $H_D$]\label{rem:horizonall}
+Under the conventions above, for every $D\ge2$: the rolling horizon of length $k$ picks $\mathit{cheap}(1)$ and fails for every $1\le k\le D-1$, and prunes $\mathit{cheap}(1)$ and succeeds with $\mathit{safe}(1)$ for every $k\ge D$. The tight horizon is $k^\ast=D$.
+
+The argument needs only the shape of $H_D$.
+$H_D$ has one decision point. Only $\mathit{start}(0)\rightarrow\allowbreak\mathit{cheap}(1)\vee\allowbreak\mathit{safe}(1)$ offers actions; $\mathit{alarm}(0)\rightarrow\allowbreak\mathit{need\_shield}(D)$ offers none, and after time $0$ the rules offer nothing, so every committed action is committed at time $0$ and the window has a single decision to make. The only constraint is $\mathit{false}\leftarrow\mathit{need\_shield}(t+1)\wedge\neg\mathit{shield}(t)$. Because $\mathit{need\_shield}(D)$ is a single event at time $D$ (matching the event form of $a_7$ in \cite[Figure~7]{BSB22}), the unique instance that can fail is $t=D-1$, which requires $\neg\mathit{shield}(D-1)$. Since $\mathit{shield}$ holds in state $0$, no event initiates it, and only $\mathit{cheap}(1)$ terminates it (from state $1$ on), for every $D\ge 2$ this instance fails if and only if $\mathit{cheap}(1)$ is committed. Hence a model that commits $\mathit{cheap}$ violates the constraint at $t=D-1$ and a model that commits $\mathit{safe}$ violates nothing. A window of length $k$ opened at time $0$ covers states $0,\dots,k$ and therefore contains state $D$ exactly when $D\le k$. If $D>k$ the window has a model that commits $\mathit{cheap}$ with no violation inside it, cost $1$ beats cost $3$, and the run fails at $t=D-1$; if $D\le k$ every model that commits $\mathit{cheap}$ violates the constraint inside the window, so $\mathit{cheap}$ is pruned, cost $3$ leaves $\mathit{safe}(1)$, and the run succeeds. This gives $k^\ast=D$ for every $D\ge2$.
+
+The baseline program checks $D=2,\dots,6$ and the independent script checks $D=2,\dots,12$; the accompanying Lean file proves \nolinkurl{hka_hd_tight_threshold_iff} for all $D\ge 2$ and $k\ge 1$ on its modelled solver step.
+\end{remark}
+
+If the argument of Remark~\ref{rem:horizonall} holds, it gives the lower bound at once: for any fixed $k$, the family member $H_{k+1}$ needs a longer window, so no single window length suffices for every program of the family under HKA. The statement concerns $H_D$ only, not HKA in general.
+
+The program also runs one worked example of Broda, Sadri and Butler \cite{BSB22}, labelled Both1 in the program, in which the actions are named $a_3$, $a_4$ and $a_7$. It finds $12$ optimal schedules that pair $a_4$ with $a_7$, rejects $24$ pairs that use $a_3$ with $a_7$, and with the window set to $k=4$ finds no valid schedule for $a_7$. The schedule space and the acceptance test are those coded in the program; these counts are computed by our program, and we do not claim that \cite{BSB22} states them.
+
+\section{Reach of the machine check}\label{sec:checks}
+
+Propositions~\ref{prop:two}, \ref{prop:threebundle}, \ref{prop:proj} and~\ref{prop:horizon}, Example~\ref{ex:three}, and Modes~I and~II are finite statements. The baseline program \nolinkurl{verify_v13_kelps_multiagent_hka.py} (together with \nolinkurl{verify_kelps_hka_independent.py}) enumerates the $256$ two-bundle profiles, $16$ action-subset schedules, $30$ pairs $(D,k)$, while \nolinkurl{verify_multi_bundle_order.py} enumerates the $4{,}096$ three-bundle profiles, $15{,}000$ greedy branches, $6{,}561$ disjoint four-bundle profiles, and three $3$-fluent witnesses of Proposition~\ref{prop:threebundle} in pure integer/bitmask arithmetic. Because each of these statements quantifies over a finite list, running through the list establishes the statement as written, given that the programs are correct.
+
+Theorem~\ref{thm:multibundle} and Remarks~\ref{rem:lawgen} and~\ref{rem:horizonall} rest on proof arguments written in the text. The programs are finite checks on those proofs, not their evidence: \nolinkurl{verify_multi_bundle_order.py} confirms Theorem~\ref{thm:multibundle} on $m\in\{2,3,4\}$ over two and three fluents, and the baseline programs confirm Remark~\ref{rem:lawgen} on two fluents and Remark~\ref{rem:horizonall} on $D=2,\dots,6$. Note that the verifier's $H_D$ check encodes the condition $D\le\mathit{win\_end}$ directly to determine whether $\mathit{cheap}(1)$ is pruned, rather than performing an independent event-level simulation of the KELPS semantics.
+
+The checked statements reach exactly as far as the lists: two and three fluents ($m\le 4$), one two-agent instance at horizon two, and $D\le 6$. The general projection of Open question~\ref{oq:proj} and the window requirement for programs outside $H_D$ are not settled here.
+
+\section{Open Questions}
+
+\begin{enumerate}
+\item \textbf{Settled.} Under additive, state-independent postconditions, exact agreement between simultaneous and sequential updates is decided by $X_{AB}=(I_A\cap T_B)\setminus I_B$ for two bundles (Remark~\ref{rem:lawgen}) and by backward greedy peeling with exchange safety for any finite number $m$ of bundles (Theorem~\ref{thm:multibundle}). When two agents share $\mathit{Aux}$, $C_{\mathrm{post}}$ and initial state, support actions only by their own rules, and have $C_{\mathrm{pre}}=C_{\mathrm{pre}}^A\wedge C_{\mathrm{pre}}^B$, global and composable local models correspond bijectively at every horizon (Theorem~\ref{thm:proj}); on the coded instance the predicates agree on all $16$ action-subset schedules with $5$ models (Proposition~\ref{prop:proj}), while Modes~I and~II separate two failures of independent greedy execution. For $H_D$ ($D\ge 2$), the tight HKA window is $k^\ast=D$ (Remark~\ref{rem:horizonall}).
+\item \textbf{Open.}\label{oq:proj}\label{oq:guard} Generalizing the agreement law to state-guarded postconditions (where one checked instance in Appendix~\ref{app:instance} already diverges), characterizing when projection remains onto for joint preconditions $C_{\mathrm{pre}}$ that do not decompose into local conjunctions (and for frameworks with intensional definitions), and determining HKA window requirements for programs outside $H_D$ and for full LPS \cite[Section~7]{KS16} remain open.
+\item \textbf{Decisive step.} Characterize state-dependent sequential realizability by defining a state-conditioned conflict relation on $(\Init,\Term)$ together with a finite-horizon constraint projection criterion stating which cross-agent constraints can be localized without losing global soundness.
+\item \textbf{Start here.} Begin with the two-fluent state-guarded instance of Appendix~\ref{app:instance}, the Mode~I shared constraint $\mathit{false}\leftarrow\mathit{pickA}(T)\wedge\mathit{pickB}(T)$, and the $H_D$ timing conventions of Definition~\ref{def:family}.
+\end{enumerate}
+
+\paragraph{Acknowledgments.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{BSB22}\raggedright
+\bibitem[BSB22]{BSB22}
+K.~Broda, F.~Sadri and S.~Butler,
+\emph{Reactive Answer Set Programming},
+Theory and Practice of Logic Programming \textbf{22}(3) (2022), 367--418,
+doi:\href{https://doi.org/10.1017/S147106842100051X}{10.1017/S147106842100051X};
+preprint arXiv:\href{https://arxiv.org/abs/2109.10633}{2109.10633} (2021).
+
+\bibitem[K25]{K25}
+R.~Kowalski,
+\emph{Two Kinds of Rules: Goal Rules and Belief Rules},
+in: Rules and Reasoning (RuleML+RR 2025), Lecture Notes in Computer Science, Springer (2025),
+doi:\href{https://doi.org/10.1007/978-3-032-08887-1_1}{10.1007/978-3-032-08887-1\_1}.
+
+\bibitem[KS16]{KS16}
+R.~Kowalski and F.~Sadri,
+\emph{Programming in logic without logic programming},
+Theory and Practice of Logic Programming \textbf{16}(3) (2016), 269--295,
+doi:\href{https://doi.org/10.1017/S1471068416000041}{10.1017/S1471068416000041},
+arXiv:\href{https://arxiv.org/abs/1601.00529}{1601.00529}.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\sloppy
+\paragraph{Replay.} From the root of the unpacked ZIP, check
+the sealed files and run both implementations:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+(cd verification/successor_checks &&
+ python3 -I -B verify_v13_kelps_multiagent_hka.py)
+(cd verification/independent_checks &&
+ python3 -I -B verify_kelps_hka_independent.py)
+(cd verification/independent_checks &&
+ python3 -I -B verify_multi_bundle_order.py)
+(cd certificates &&
+ lean -DwarningAsError=true KelpsMultiAgentHkaFormal.lean)
+\end{verbatim}
+All three Python programs use the standard library and exit nonzero on a
+failed check. The Lean file describes the state algebra and the specified
+finite and look-ahead models. Its \texttt{\#print axioms} output records fourteen
+declarations. These include the set-algebra criteria, the two-agent
+instance and the threshold of the specified look-ahead family.
+The formal results concern those models and assumptions.
+
+\paragraph{What the program establishes.} The $256$ two-fluent profiles against both items of Proposition~\ref{prop:two}; the three successors of Example~\ref{ex:three}; the state-guarded instance of Section~\ref{sec:succ}; the $16$ action-subset schedules of Proposition~\ref{prop:proj} ($5$ models); Modes~I and~II, including the three valid joint alternatives of Mode~I and the joint commit of Mode~II; the $30$ pairs $(D,k)$ of Proposition~\ref{prop:horizon}; and the $12$ accepted $a_4+a_7$ schedules (along with $48$ accepted $a_6$ schedules) and the $24$ rejected $a_3+a_7$ pairs of the example from \cite{BSB22}, with no valid $a_7$ schedule at $k=4$. Two further lists are reported and carry no statement of this paper: a non-interfering instance in which $A$ moves $f_a,g_a$ and $B$ moves $f_b,g_b$, checked for all three orders to agree on $16$ initial states $\times$ $16$ event pairs, that is $256$ configurations, all matching; and three negative controls, in which a non-commuting successor, a naive local choice and a sub-threshold window are required to fail, and do.
+
+\paragraph{Statements without an independent check.}
+\begin{itemize}
+\item Theorem~\ref{thm:multibundle} and Remarks~\ref{rem:lawgen} and~\ref{rem:horizonall} carry hand arguments in this paper; the Lean file \nolinkurl{KelpsMultiAgentHkaFormal.lean} covers the v1.0.0 two-bundle, two-agent, and $H_D$ declarations and does not formalize Theorem~\ref{thm:multibundle} for arbitrary $m$. For the two-bundle law and $H_D$, the accompanying Lean file proves the general two-bundle set-algebra theorems over an arbitrary fluent type and \texttt{hka\_hd\_tight\_threshold\_iff} for all $D\ge 2, k\ge 1$ on its modelled solver step, while the Python scripts check the two-fluent case and $D=2,\dots,12$. Machine evidence for Theorem~\ref{thm:multibundle} at arbitrary $m$ is not supplied.
+\item Theorem~\ref{thm:proj} rests on the proof sketch in the text. The program covers the coded instance only, and the Lean declaration \texttt{two\_agent\_projection\_bijection} formalizes only the conjunction rearrangement for already-separated rule and precondition predicates on a modelled trajectory, not the support condition or the horizon conventions of \cite{KS16}.
+\end{itemize}
+
+\paragraph{Sources read.} The comparison in the introduction rests on Sections~1--3 and~7 of \cite{KS16} and the full text of \cite{BSB22}. The DOI links identify the editions cited.
+
+\section{Objects of the coded instances}\label{app:instance}
+
+This appendix lists what the statements of Sections~\ref{sec:succ}--\ref{sec:horizon} quantify over, so that each can be read without the program. Time indices run from $0$; an action or event $x(t)$ acts at time $t$ and its effect is present from state $t$ on.
+
+\paragraph{Two-fluent check (Proposition~\ref{prop:two}).} Fluents $p,q$; agents $A,B$; for each agent and fluent independently the pair (initiates, terminates) ranges over the four options, giving the $256$ profiles; the four states are the subsets of $\{p,q\}$; no rule, constraint or cost enters, and the events of each agent are applied as one event set.
+
+\paragraph{State-guarded instance.} Fluents $\{\mathit{guard},\mathit{target}\}$, initial state $\{\mathit{guard}\}$. $E_A=\{e_A\}$ terminates $\mathit{guard}$; $e_B$ initiates $\mathit{target}$ only when $\mathit{guard}$ holds at the start of the step. Simultaneously, $\mathit{guard}$ holds and $e_B$ fires, giving $\{\mathit{target}\}$; sequentially with $E_A$ first, $\mathit{guard}$ is gone when $E_B$ is applied, giving $\emptyset$. This is the instance behind Open question~\ref{oq:guard}.
+
+\paragraph{Projection instance and Modes~I--II.} Fluents $\{p\}$, initial state $\{p\}$; $\mathit{ext}^0=\{\mathit{go\_A},\mathit{go\_B}\}$ at time $1$ and empty at time $2$; horizon $2$. Rules: $A$: $\mathit{go\_A}(1)\rightarrow\mathit{a\_fast}(2)\vee\mathit{a\_safe}(2)$ with costs $1$ and $3$; $B$: $\mathit{go\_B}(1)\rightarrow\mathit{b\_work}(1)\vee\mathit{b\_wait}(1)$ with costs $1$ and $2$. Postconditions: $\mathit{b\_work}(1)$ terminates $p$; nothing initiates $p$; no other action has an effect. Constraint of $A$: $\mathit{false}\leftarrow\mathit{a\_fast}(t+1)\wedge\neg p(t)$; the constraint of $B$ is vacuous. The projection check takes the joint constraint as the conjunction of these two, and the $16$ action-subset schedules are the $4\times4$ pairs of subsets of each agent's two offered actions (including the empty subset and the subset performing both offered actions), the same space as the $16$ of Proposition~\ref{prop:proj} ($5$ models). Mode~I replaces the rules by $\mathit{go}(1)\rightarrow\mathit{pickA}(1)\vee\mathit{waitA}(1)$ with costs $1,2$ for $A$ and $\mathit{go}(1)\rightarrow\mathit{pickB}(1)\vee\mathit{waitB}(1)$ with the same costs for $B$, and adds the global constraint $\mathit{false}\leftarrow\mathit{pickA}(t)\wedge\mathit{pickB}(t)$; the valid joint choices are $(\mathit{pickA},\mathit{waitB})$, $(\mathit{waitA},\mathit{pickB})$, $(\mathit{waitA},\mathit{waitB})$. Mode~II is the instance above: greedy takes $(\mathit{b\_work}(1),\mathit{a\_fast}(2))$ at total cost $2$ and fails, the joint commit takes $(\mathit{b\_wait}(1),\mathit{a\_fast}(2))$ at cost $3$ and succeeds; $(\mathit{b\_work}(1),\mathit{a\_safe}(2))$ also succeeds, at cost $4$.
+
+\paragraph{Family $H_D$ and its $30$ pairs.} Fluents $\{\mathit{shield}\}$, initial state $\{\mathit{shield}\}$, external events $\{\mathit{start}(0),\mathit{alarm}(0)\}$, demand event $\mathit{need\_shield}(D)$ (matching the event form of $a_7$ in \cite[Figure~7]{BSB22}), costs $1$ and $3$, and the constraint of Definition~\ref{def:family}. The checked pairs are all $(D,k)$ with $D=2,\dots,6$ and $1\le k\le D+2$: $4$ pairs for $D=2$, then $5$, $6$, $7$ and $8$, that is $30$; the failure side $k\le D-1$ has $1+2+3+4+5=15$ pairs and the success side $k\ge D$ the other $15$, three for each $D$.
+
+\paragraph{The example from \cite{BSB22}.} Initial state $\{p\}$, external $a_1,a_2$ at time $1$ and $a_8$ at time $6$; postconditions: $a_3$ terminates $p$, $a_8$ initiates $q$, and no other event has an effect; a first action $a_3$ or $a_4$ at a time in $\{2,3,4\}$ and a second action $a_6$ or $a_7$ at a time in $\{2,\dots,9\}$, subject to $\mathit{false}\leftarrow a_7(t)\wedge\neg p(t-1)$ and to a rule that $a_6$ satisfies at its time or that $a_7$ satisfies when $q$ holds after it. All $48$ schedules using $a_6$ are accepted; among those using $a_7$, exactly $12$ are accepted, pairing $a_4$ with $a_7$ for the $3\times4$ time combinations, and the $24$ pairs using $a_3$ with $a_7$ are rejected; $a_7$ is preferred to $a_6$, so these $12$ are the preferred schedules, and a window of length $4$ opened at time $1$, which does not see $a_8(6)$, admits no valid $a_7$ schedule.
+
+\end{document}

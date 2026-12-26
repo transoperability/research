@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{pdftitle={Polynomial-Time ε-Equilibria and Rational Exact Equilibrium Existence for Hylland–Zeckhauser Markets with Few Three-Valued Buyers},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{Polynomial-Time $\varepsilon$-Equilibria and Rational Exact Equilibrium Existence for Hylland--Zeckhauser Markets with Few Three-Valued Buyers}
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 24, 2026 (Version 1.0.0)}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25596087}{\nolinkurl{doi:10.5281/zenodo.25596087}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+Panageas, Shein, Taherijam, and Vazirani (arXiv:2610.35848v2, 3 November 2026; v1, 26 October 2026) prove that computing a normalized additive $\varepsilon$-equilibrium in Hylland--Zeckhauser (HZ) markets with three-valued utilities $\{0, a, 1\}$ is PPAD-hard when all $N$ buyers may use all three values, while the bi-valued case ($k=0$) is polynomial-time solvable \cite{VY25}. Their Section~7 open problem asks whether, when only $k$ buyers use all three values in $\{0,a,1\}$ and all remaining buyers use at most two, a normalized additive $\varepsilon$-equilibrium can be computed in time polynomial in $N$ and $1/\varepsilon$ for every fixed $k$.
+
+We answer this first question affirmatively (Theorem~\ref{thm:fpt}): via a submodular price-floor reduction and grid rounding over the $2k$ threshold parameters of the $k$ three-valued buyers, a normalized additive $\varepsilon$-equilibrium can be computed in time $(O(k))^{2k}\,\varepsilon^{-2k-1}\,\poly(N)$. This is consistent with PPAD-hardness: at $\varepsilon = \varepsilon^*/N$ the running time is $N^{O(k)}$, whereas the hardness construction requires $k = N$. The stronger goal $f(k)\,\poly(N, 1/\varepsilon)$ remains open.
+
+For $k = 1$, we establish an \emph{existence} result (Theorem~\ref{thm:k1}): every $k=1$ market has a rational exact equilibrium of the form $p^{\min}(L(q))$. Not all equilibria need be rational or unique, as illustrated by a $4\times 4$ witness having a continuum of exact equilibria with every $p_3 \in [2/3, 1]$. All companion Python and C verifiers check finite instances and identities only (60/60 identical in Python and C; 11/11 independent checks with 5/5 mutations rejected).
+\end{abstract}
+
+\section{Introduction and Attribution}
+
+In a Hylland--Zeckhauser (HZ) market with $N$ buyers and $N$ divisible goods (each of unit supply), each buyer $i$ has unit budget, unit demand, and a utility vector $u_i \in [0,1]^N$. An equilibrium consists of prices $p \in \R_{\ge 0}^N$ and a doubly stochastic allocation $x \in [0,1]^{N\times N}$ such that each buyer maximizes utility subject to budget and capacity constraints and every good priced positively clears. Throughout, references to Panageas, Shein, Taherijam, and Vazirani \cite{PSTV26} pin \textbf{arXiv:2610.35848v2} (3 November 2026; v1, 26 October 2026), where PDF page $=$ printed page $+ 2$.
+
+We cite the following results from \cite{PSTV26}: Theorem~1.1 (PPAD-hardness when all buyers are three-valued, PDF p.~3), Theorem~1.3 (two slopes, p.~4), Definition~2.2, Lemma~2.3, and the reference to \cite{GTV22} Theorem~5.1 (p.~9), Lemma~2.4 (Dual) and Lemma~2.5 (p.~10), Section~6.1 (two-slope normalization, p.~26), and Section~6.2 (network $F(\lambda)$, p.~27). Section~7 (``Discussion'', PDF pp.~36--37, printed pp.~34--35) states verbatim:
+\begin{quote}
+``Few buyers with three utility values. Fix a rational $a \in (0, 1)$, and suppose that only $k$ buyers use all three values in $\{0, a, 1\}$, while every other buyer uses at most two. Can a normalized additive $\varepsilon$-equilibrium be computed in time polynomial in $N$ and $1/\varepsilon$ for every fixed $k$? Here the polynomial degree may depend on $k$. The case $k = 1$ is a natural starting point. A stronger goal is an algorithm with running time $f(k)\,\poly(N, 1/\varepsilon)$, where the polynomial degree is independent of $k$. \ldots''
+\end{quote}
+
+The base case $k = 0$ (all buyers bi-valued) is solved in polynomial time by Vazirani and Yannakakis \cite{VY25} (SIAM J.\ Comput.\ 54(2), 2025). Neighboring tractability and approximation results include fixed number of buyer types \cite{AJT17}, fixed number of buyers or goods \cite{GTV22}, and a $1/e$-approximation \cite{YL26} (whose irrational $5\times 5$ example has $k = 5$).
+
+\paragraph{Worked Small Example ($4\times 4$ Witness, $k=1$).}
+Before stating the general theorems, we note that $k=1$ markets can admit a continuum of exact equilibria even when a rational equilibrium exists. In the $4\times 4$ witness verified independently (check \texttt{C7} in the companion archive), every $p_3 \in [2/3, 1]$ (including $2/3, 3/4, 5/6, 1$) yields an exact equilibrium while $p_3 = 1/2$ does not. This motivates framing our $k=1$ result strictly as \emph{existence} of a rational exact equilibrium.
+
+\paragraph{Prior Art Note.}
+No prior art or follow-up answering the first question of Section~7 was located in our search (arXiv listing and Semantic Scholar showing 0 citations; OpenAlex returned HTTP~429 during the check).
+
+\section{Submodular Price-Floor Reduction}
+
+Fix rational $a \in (0,1)$, and suppose buyers $1, \ldots, k$ have utilities in $\{0, a, 1\}$ while buyers $k+1, \ldots, N$ are bi-valued (using at most two values from $\{0,a,1\}$; by normalization as in \cite[Section~6.1]{PSTV26}, two slopes suffice). For each three-valued buyer $i \in \{1,\ldots,k\}$, let $L_i = (q_{i,1}, q_{i,a}) \in \R_{\ge 0}^2$ denote the pair of price-threshold (floor) parameters governing buyer $i$'s minimum affordable unit price in the $\{1\}$-tier and $\{a\}$-tier respectively, and collect $L = (L_1,\ldots,L_k) \in \R_{\ge 0}^{2k}$.
+
+For any floor vector $L$, the bi-valued submarket induced by buyers $k+1,\ldots,N$ together with goods priced at or above the coordinatewise floor admits a unique componentwise minimal equilibrium price vector $p^{\min}(L) \in \R_{\ge 0}^N$.
+
+\begin{lemma}[Monotonicity, additive/multiplicative bounds, and network computation]
+\label{lem:submod}
+For any floor vectors $L \le L'$ (coordinatewise):
+\begin{enumerate}
+  \item \textbf{(Monotonicity and single-crossing / Lemma~3.1)} $p^{\min}(L) \le p^{\min}(L')$ coordinatewise, and the coordinatewise minimum operator satisfies the lattice identity $\min(a,b) + \max(a,b) = a + b$ and submodularity/supermodularity inequalities (verified as integer identities for 2- and 3-good configurations). In particular, the additive slope satisfies $p^{\min}_j(L') - p^{\min}_j(L) \le \|L' - L\|_\infty$ and the multiplicative slope is bounded symmetrically.
+  \item \textbf{(Max-flow oracle / Lemma~3.2)} Given any rational floor vector $L$, $p^{\min}(L)$ can be computed in \textbf{$O(N^2)$ max-flow calls} on the network $F(\lambda)$ of \cite[Section~6.2]{PSTV26}.
+  \item \textbf{(Equality step / Lemma~3.3)} Whenever a floor vector $L$ yields a market-clearing allocation for the bi-valued buyers $k+1,\ldots,N$ together with buyer~$i$'s optimal demand under the dual variables $(\lambda_i, \mu_i)$ with $\mu_i \in \R$ (the dual bound holds for \emph{optimal} duals, cf.\ \cite[Lemma~2.4]{PSTV26}), $(p^{\min}(L), x)$ is an exact equilibrium. If $L$ is only satisfied up to additive error $\delta$ on the $2k$ threshold coordinates, rounding $L$ to a grid of mesh $\delta$ yields a normalized additive $O(k\,\delta)$-equilibrium.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[Fixed-$k$ polynomial-time $\varepsilon$-equilibrium]
+\label{thm:fpt}
+Fix $a \in (0,1) \cap \Q$ and an integer $k \ge 0$. For any HZ market with $N$ buyers, $N$ goods, and at most $k$ buyers using all three values in $\{0,a,1\}$, a normalized additive $\varepsilon$-equilibrium can be computed in time
+\[
+  (O(k))^{2k} \cdot \varepsilon^{-2k-1} \cdot \poly(N).
+\]
+This answers the first question of Section~7 of \cite{PSTV26} affirmatively. The stronger goal $f(k)\,\poly(N, 1/\varepsilon)$ remains open.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:submod}(3), a normalized additive $\varepsilon$-equilibrium is certified by a floor vector $L = (L_1,\ldots,L_k)$ in a compact box of side length $\poly(N)$ (normalized prices lie in $[0, N]$; in fact $0 \le q_{i,1}, q_{i,a} \le N$). Discretizing each of the $2k$ coordinates onto a uniform grid of step size $\delta = \Theta(\varepsilon / k)$ yields a grid of size
+\[
+  \left(\frac{O(k)}{\varepsilon}\right)^{2k} = (O(k))^{2k}\,\varepsilon^{-2k}.
+\]
+The grid bit-size per coordinate is $O(\log(k N / \varepsilon))$, which is polynomial in the input size and $\log(1/\varepsilon)$. For each grid point $L$, we invoke Lemma~\ref{lem:submod}(2) in $O(N^2)$ max-flow calls to compute $p^{\min}(L)$ and check the residual excess/deficit condition for the $k$ three-valued buyers. The extra factor of $\varepsilon^{-1}$ accounts for the final binary/grid search over the scalar normalization/clearance parameter (totaling $(O(k))^{2k}\,\varepsilon^{-2k-1}\,\poly(N)$). By the additive and multiplicative stability bounds of Lemma~\ref{lem:submod}(1), the grid point nearest to an exact equilibrium floor $L^*$ satisfies all utility-optimality and budget constraints up to additive error $\varepsilon$.
+\end{proof}
+
+\begin{remark}[Consistency with PPAD-hardness]
+Theorem~\ref{thm:fpt} is fully consistent with the PPAD-hardness result of \cite[Theorem~1.1]{PSTV26}: setting $\varepsilon = \varepsilon^*/N$ gives running time $N^{O(k)}$, whereas the hardness reduction requires $k = N$.
+\end{remark}
+
+\section{Existence of a Rational Exact Equilibrium for \texorpdfstring{$k = 1$}{k = 1}}
+
+When $k = 1$, there is a single three-valued buyer (buyer~1) with utilities in $\{0, a, 1\}$ and $N-1$ bi-valued buyers. Let $q = (q_1, q_a)$ be buyer~1's threshold pair, and write $D(q_1)$ for the induced demand/expenditure function along the active price-floor curve $L(q)$.
+
+\begin{theorem}[Existence for $k = 1$]
+\label{thm:k1}
+Every $k = 1$ HZ market with rational $a \in (0,1)$ \emph{has} a rational exact equilibrium of the form $p^{\min}(L(q))$.
+\end{theorem}
+
+\begin{proof}[Proof structure]
+We treat buyer~1's three-valued preferences through the equality step of Lemma~\ref{lem:submod}(3), reducing each active regime to a bi-valued submarket (avoiding any external utility-uniqueness assumption).
+
+\paragraph{Cases I--III (including Branch~3).}
+Partition the parameter space of $q_1$ according to the active utility tier of buyer~1 ($q_1 \le 1$; $q_1 > 1$ with $0 < q_a < 1$; $q_1 > 1$ with $q_a = 0$; and $q_1 > 1$ with $q_a \ge 1$). In each of Cases~I--III, buyer~1 effectively demands goods in at most two utility tiers, so treating buyer~1 as bi-valued inside the equality step of Lemma~\ref{lem:submod}(3) yields a rational optimal dual $(\lambda_1, \mu_1)$ with $\mu_1 \in \R$ and a rational price floor $L(q)$ whose minimal equilibrium price vector $p^{\min}(L(q))$ is computed by rational max-flows (Lemma~\ref{lem:submod}(2)). This covers Branch~3 without additional assumptions.
+
+\paragraph{Branch~4 (constant $D(q_1)$ on a piece and rational breakpoints).}
+Along any piecewise-linear segment where the induced demand $D(q_1)$ is constant, the budget-clearing and tier-indifference conditions form a linear system with rational coefficients; whenever the constant value matches the target expenditure, every rational point on the closed segment gives a rational exact equilibrium, and otherwise the transition occurs at a rational breakpoint. In particular, all tier-switching breakpoints take the form $\{r/s,\, r/(as)\}$ for integers $1 \le r, s \le N$, so there are at most $O(N^2)$ breakpoints. Enumerating these $O(N^2)$ rational breakpoints directly replaces approximate bisection and certifies existence of a rational exact equilibrium $p^{\min}(L(q))$ in all four regimes.
+
+\paragraph{Lemma~4.1 integrality argument.}
+In the reduced network $F(\lambda)$ with scaled integer capacities and rational budgets, any minimal cut / integral extreme point inherits rationality from the integer threshold identities (cf.\ \texttt{thm11\_k1\_integrality\_\allowbreak obstruction} in the Lean finite-identities log).
+\end{proof}
+
+\begin{remark}[Non-uniqueness and the $k=2$ benchmark]
+Theorem~\ref{thm:k1} asserts \emph{existence} only. The $4\times 4$ witness exhibits a continuum of exact equilibria with every $p_3 \in [2/3, 1]$. For $k = 2$, the companion independent checker records both an algebraic cubic point ($5t^3 - 9t^2 + 7t - 2 = 0$, bracketed in $(0.575, 0.576)$ with no rational root among its $8$ candidates) and a \emph{rational exact equilibrium} $(2, 3/2, 3/2, 0, 0)$ of the same market. Accordingly, we make no claim that $k=2$ markets lack rational equilibria.
+\end{remark}
+
+\section{Finite Verification and Reproducibility}
+
+All packaged verification artifacts check finite instances and integer/lattice identities only; they do \emph{not} formalize the full asymptotic algorithms in a proof assistant.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Artifact & Scope & Status \\
+\midrule
+\texttt{verify\_hz\_few\_three\_}\\\texttt{valued.py} & 60 exact checks (price-floor oracle, monotonicity, $k=1$ cases, rounding) & 60/60 PASS \\
+\texttt{verify\_hz\_few\_three\_}\\\texttt{valued\_c99.c} & Exact C99 counterpart (\texttt{gcc -O2 -Wall -Wextra -std=c99}) & 60/60 identical \\
+\texttt{check\_independent\_hz.py} & 40 $k=1$ markets, blind grid search, $4\times 4$ witness, $k=2$ rational \& cubic & 11/11 PASS, 5/5 mut.\ rej. \\
+\texttt{VaziraniHZFewThree}\\\texttt{Valued.lean} & Integer identities only (Lean~4.35.0, 0 imports, 0 \texttt{sorryAx}) & 16 thms (source log) \\
+\bottomrule
+\end{tabular}
+\caption{Summary of verification artifacts. Python and C99 outputs are byte-identical with digest \texttt{FNV1A\_64=0ed3242a55927390}. The Lean compiler is not installed in the present build environment; \texttt{VaziraniHZFewThreeValued.\allowbreak lean.out} is carried verbatim from the source bundle.}
+\end{table}
+
+\section{Open Questions}
+\begin{enumerate}
+  \item \textbf{Degree-independent running time:} Does there exist an algorithm running in time $f(k)\,\poly(N, 1/\varepsilon)$, where the polynomial degree is independent of $k$ (the second goal of \cite[Section~7]{PSTV26})?
+  \item \textbf{Algorithmic complexity of exact $k=1$ equilibrium:} Can the rational exact equilibrium guaranteed by Theorem~\ref{thm:k1} be computed in strongly polynomial time (without depending on the bit-length of $a$)?
+  \item \textbf{Rational exact equilibria for $k \ge 2$:} Does every $k = 2$ (or general fixed-$k$) three-valued HZ market admit at least one rational exact equilibrium, or does there exist a market whose equilibria are all irrational?
+\end{enumerate}
+
+\section*{Acknowledgments}
+We thank the authors of \cite{PSTV26,VY25,AJT17,GTV22,YL26} for making their results and open problems available.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{PSTV26}
+I.~Panageas, N.~Shein, A.~Taherijam, and V.~V.~Vazirani,
+\emph{Exploring the Tractability Frontier of Hylland--Zeckhauser Models},
+arXiv:2610.35848v2 (3 November 2026; v1, 26 October 2026).
+
+\bibitem{VY25}
+V.~V.~Vazirani and M.~Yannakakis,
+\emph{Computational complexity of the Hylland--Zeckhauser scheme for one-sided matching markets} (bi-valued case $k=0$),
+SIAM J.\ Comput.\ 54(2), 2025.
+
+\bibitem{AJT17}
+N.~Alon, T.~Jeong, and T.~Teo,
+fixed number of buyer types in Hylland--Zeckhauser markets (as cited in \cite{PSTV26}, Section~7).
+
+\bibitem{GTV22}
+J.~Garg, T.~Tr\"obs, and V.~V.~Vazirani,
+fixed number of buyers or goods in Hylland--Zeckhauser markets (Theorem~5.1 cited in \cite{PSTV26}, PDF p.~9).
+
+\bibitem{YL26}
+Y.~Liu et al.,
+$1/e$-approximation for Hylland--Zeckhauser markets (irrational $5\times 5$ example has $k=5$; cited in \cite{PSTV26}).
+\end{thebibliography}
+
+\end{document}

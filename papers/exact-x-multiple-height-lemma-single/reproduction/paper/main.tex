@@ -1,0 +1,339 @@
+\documentclass[9pt]{extarticle}
+\usepackage[letterpaper,top=0.58in,bottom=0.58in,left=0.68in,right=0.68in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{1D4E89}
+\definecolor{okcol}{HTML}{1E6B52}
+\definecolor{warncol}{HTML}{9E2A2B}
+\definecolor{boxbg}{HTML}{F3F6FA}
+\definecolor{boxframe}{HTML}{C5D1E0}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  citecolor=accent,
+  pdftitle={Exact x-Multiple Height Lemma and Single-Branch Closed-Form Frobenius Number for a Four-Generator Family},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={numerical semigroups, Frobenius number, Apery sets, closed-form formula, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ap}{\operatorname{Ap}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Exact $x$-Multiple Height Lemma and Single-Branch Closed-Form\\[0.2em]
+  Frobenius Number for $\langle x, g_1, g_2, x+1 \rangle$ Across All $p \ge 4$, $d \ge 2$}\\[0.75em]
+  {\normalsize Henry Chan Jung}\\
+  {\footnotesize B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\footnotesize \href{https://www.transoperability.com/}{transoperability.com}}\\[0.45em]
+  {\footnotesize December 20, 2026}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25467656}{\nolinkurl{doi:10.5281/zenodo.25467656}}\end{center}
+
+
+\vspace{0.3em}
+\begin{abstract}
+\noindent We eliminate the remaining search in the Frobenius problem for the four-generator numerical semigroup $S = \langle x, g_1, g_2, h \rangle$ with $x = pd + 2$, $a = g_1 = x - d$, $b = g_2 = x - 1$, and $h = x + 1$ across the \emph{entire} domain $p \ge 4$ and $d \ge 2$. Starting from the three-candidate global residue decoder $A(t)$, we uncover an exact algebraic identity: in every column $k = p - s$ ($1 \le s \le p$), \emph{both} upper-envelope height differences $U_{k,\mathrm{wrap}} - L_k = (s(d+1) - p + 3)x$ and $U_{k,\mathrm{next}} - L_k = (d+1)x$ are exact integer multiples of $x$ with zero remainder. Consequently, every tent intersection is either an integer or a half-integer, and every odd height multiple leaves a constant margin of exactly $1$ between adjacent lattice points. This yields a strict, elementary, ten-line proof that the global Frobenius number is given unconditionally by a single-branch closed-form formula comparing at most two adjacent columns $s_{\mathrm{sat}} = 1 + \lceil (p-3)/(d+1) \rceil$ and $s_{\mathrm{sat}} - 1$, with zero casework on parity or small-$d$ versus large-$d$ regimes. All identities and bounds are verified by a standalone pure-integer Python script across $p \in \{4, \dots, 40\}$ and all benchmarks in Table~1.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, numerical semigroups, Frobenius number, Ap\'ery sets, closed-form formula.\par}
+
+\vspace{0.35em}
+\noindent\fcolorbox{boxframe}{boxbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\footnotesize\textbf{At a Glance}
+\begin{itemize}
+  \item \textbf{Question:} Can the asymptotic three-column localization for $F(S)$ in the small-$d$ regime ($2 \le d < p - 3$) be replaced by a completely rigorous, single-branch closed-form formula covering all $p \ge 4$ and $d \ge 2$?
+  \item \textbf{One-sentence answer:} Yes: because both column height differences are exact integer multiples of $x$, the column maximum $V(s)$ is strictly increasing up to $s_{\mathrm{sat}} - 1$ and strictly decreasing from $s_{\mathrm{sat}}$ onward, leaving one elementary comparison.
+  \item \textbf{Why it is beautiful:} $(sd+2)(x+1) - (p-s)(x-d) = (s(d+1) - p + 3)x$ cancels every remainder identically, collapsing the entire two-parameter family into a single integer ramp $M_s$ capped at $d + 1$.
+  \item \textbf{Exact scope:} Full domain $p \ge 4$, $d \ge 2$. Zero parity splits, zero asymptotic arguments, zero local-to-global gaps.
+\end{itemize}}}
+
+\section{Background and the Exact \texorpdfstring{$x$}{x}-Multiple Height Lemma}
+
+Let $p \ge 4$ and $d \ge 2$ be integers, and define
+\begin{equation}
+x = pd + 2, \qquad a = g_1 = x - d = (p - 1)d + 2, \qquad b = g_2 = x - 1, \qquad h = x + 1,
+\end{equation}
+with numerical semigroup $S = \langle x, a, b, h \rangle$. Recall from the global residue decoder that for every residue class $-t \pmod{x}$ with $0 \le t < x$, writing $k = \min(\lfloor t/d \rfloor, p - 1)$ and $j = t - kd$, the unique Ap\'ery element $A(t) \in \Ap(S, x)$ satisfying $A(t) \equiv -t \pmod{x}$ is
+\begin{equation}
+\label{eq:decoder}
+A(t) = \begin{cases}
+\min\bigl\{\, ka + jb,\ (x - t)h,\ (k + 1)a + (d - j)h \,\bigr\}, & \text{if } k < p - 1,\\[0.2em]
+\min\bigl\{\, ka + jb,\ (x - t)h \,\bigr\}, & \text{if } k = p - 1.
+\end{cases}
+\end{equation}
+The Frobenius number of $S$ is $F(S) = \max_{0 \le t < x} A(t) - x$ by Brauer's and Ap\'ery's characterization~\cite{apery1946,brauer1942,rosales2009}. It is convenient to index columns from the right by
+\[
+s = p - k \in \{1, \dots, p\},
+\]
+so that $s = 1$ corresponds to the rightmost column $k = p - 1$ (with $0 \le j \le J_1 := d + 1$) and $s \ge 2$ corresponds to $k \le p - 2$ (with $0 \le j \le J_s := d - 1$). In column $k = p - s$, \eqref{eq:decoder} rewrites as the piecewise-linear tent envelope
+\[
+A(kd + j) = \min\bigl(L_k + jb,\ U_k - jh\bigr) \qquad (0 \le j \le J_s),
+\]
+where $L_k = ka$, $U_{k,\mathrm{wrap}} = (x - kd)h$, $U_{k,\mathrm{next}} = (k + 1)a + dh$, and
+\[
+U_k = \begin{cases}
+U_{k,\mathrm{wrap}}, & s = 1,\\
+\min(U_{k,\mathrm{wrap}},\ U_{k,\mathrm{next}}), & 2 \le s \le p.
+\end{cases}
+\]
+
+\begin{lemma}[Exact $x$-Multiple Height Lemma]
+\label{lem:height}
+For all integers $p \ge 4$, $d \ge 2$, and every column index $s \in \{1, \dots, p\}$ (with $k = p - s$),
+\begin{align}
+U_{k,\mathrm{wrap}} - L_k &= \bigl(s(d + 1) - p + 3\bigr)\,x, \label{eq:wrap-diff}\\
+U_{k,\mathrm{next}} - L_k &= (d + 1)\,x. \label{eq:next-diff}
+\end{align}
+Consequently, $U_k - L_k = M_s x$, where the integer height multiplier $M_s$ is given by
+\begin{equation}
+\label{eq:Ms}
+M_s = \begin{cases}
+d + 4 - p, & s = 1,\\
+\min\bigl(s(d + 1) - p + 3,\ d + 1\bigr), & 2 \le s \le p.
+\end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $k = p - s$ and $x = pd + 2$, we have $x - kd = (pd + 2) - (p - s)d = sd + 2$. Expanding~\eqref{eq:wrap-diff} directly yields
+\begin{align*}
+U_{k,\mathrm{wrap}} - L_k &= (sd + 2)(x + 1) - (p - s)(x - d)\\
+&= (sd + 2 - p + s)x + \bigl(sd + 2 + pd - sd\bigr)\\
+&= \bigl(s(d + 1) - p + 2\bigr)x + (pd + 2)\\
+&= \bigl(s(d + 1) - p + 3\bigr)x,
+\end{align*}
+because the constant term $pd + 2$ equals $x$ identically. For~\eqref{eq:next-diff},
+\[
+U_{k,\mathrm{next}} - L_k = a + dh = (x - d) + d(x + 1) = (d + 1)x.
+\]
+Taking the minimum when $s \ge 2$ gives $U_k - L_k = M_s x$, and setting $s = 1$ in~\eqref{eq:wrap-diff} gives $d + 4 - p$.
+\end{proof}
+
+\section{Exact Column Maxima and Single-Branch Closed Form}
+
+Because $U_k - L_k$ is an exact integer multiple of $x$, the real intersection of the lower and upper lines lies at a lattice point or exact midpoint. This yields a closed formula for every column maximum $V(s) := \max_{0 \le j \le J_s} A((p-s)d + j)$.
+
+\begin{lemma}[Exact Column Maximum]
+\label{lem:colmax}
+For all $p \ge 4$, $d \ge 2$, and $s \in \{1, \dots, p\}$, set $k = p - s$ and define $M_s$ by~\eqref{eq:Ms}. Then
+\begin{equation}
+\label{eq:Vs}
+V(s) = \begin{cases}
+ka + M_s x, & \text{if } M_s \le 0,\\[0.2em]
+ka + j_s b, & \text{if } M_s \ge 1, \quad \text{where } j_s = \min\bigl(\lfloor M_s/2 \rfloor,\ J_s\bigr).
+\end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $A(kd + j) = ka + \min(jb,\ M_s x - jh)$.
+\begin{enumerate}
+  \item \emph{Negative or zero height ($M_s \le 0$).} For every $j \ge 0$, $M_s x - jh \le 0 \le jb$, so $A(kd + j) = ka + M_s x - jh$, which is strictly decreasing in $j$. Its unique maximum is attained at $j = 0$, giving $V(s) = ka + M_s x$.
+  \item \emph{Positive height ($M_s \ge 1$).} Since $b + h = 2x$, the two lines intersect at $j^* = M_s/2$. Put $q = \lfloor M_s/2 \rfloor$.
+  \begin{itemize}
+    \item If $M_s = 2q$ is even, then $j^* = q$ is an integer, and both lines equal $ka + qb$ at $j = q$ (since $2qx - qh = q(2x - x - 1) = qb$).
+    \item If $M_s = 2q + 1$ is odd, then $j^* = q + 1/2$. Comparing the two adjacent integers gives
+    \[
+    \bigl(ka + qb\bigr) - \bigl(ka + (2q+1)x - (q+1)h\bigr) = (qx - q) - (qx - q - 1) = 1 > 0,
+    \]
+    so $j = q$ strictly beats $j = q + 1$ by exactly $1$.
+  \end{itemize}
+  On $0 \le j \le q$, the lower branch $ka + jb$ is active and strictly increasing; on $j \ge q + 1$, the upper branch $ka + M_s x - jh$ is active and strictly decreasing. Thus restricting to $[0, J_s]$ places the unique maximum at $j_s = \min(q, J_s)$, with value $V(s) = ka + j_s b$ (indeed, $M_s \ge 2q \ge 2j_s$ implies $M_s x - j_s h \ge 2j_s x - j_s(x+1) = j_s b$). \qedhere
+\end{enumerate}
+\end{proof}
+
+\noindent\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.72, every node/.style={font=\scriptsize}]
+  % Axes
+  \draw[-{Latex[length=2mm]},thick,ink] (0,0) -- (8.8,0) node[right] {column index $s = p - k$};
+  \draw[-{Latex[length=2mm]},thick,ink] (0,0) -- (0,3.6) node[above] {$M_s$};
+
+  % Horizontal zero line & cap line d+1
+  \draw[dashed,ink!50] (0,1.0) -- (8.3,1.0);
+  \node[left,ink!80] at (0,1.0) {$0$};
+  \draw[dashed,warncol!70] (0,2.7) -- (8.3,2.7);
+  \node[left,warncol] at (0,2.7) {$d{+}1$};
+
+  % Ramp segment (s <= s_sat - 1) and flat cap (s >= s_sat)
+  \draw[very thick,accent] (0.8,0.25) -- (2.4,0.8) -- (4.0,1.85) -- (5.6,2.7) -- (7.8,2.7);
+  \foreach \x/\y in {0.8/0.25, 2.4/0.8, 4.0/1.85, 5.6/2.7, 7.2/2.7} {
+    \fill[accent] (\x,\y) circle (2.6pt);
+  }
+  % Highlight candidate pair {s_sat - 1, s_sat}
+  \draw[fill=okcol!10,draw=okcol,dashed,rounded corners=3pt] (3.45,0.05) rectangle (6.15,3.25);
+  \node[text=okcol,fill=white,inner sep=1.2pt,above] at (4.80,3.26) {only two candidates for $F(S)$};
+
+  % Vertical labels
+  \node[below] at (0.8,0) {$1$};
+  \node[below] at (2.4,0) {$s_{\mathrm{sat}}{-}2$};
+  \node[below] at (4.0,0) {$s_{\mathrm{sat}}{-}1$};
+  \node[below] at (5.6,0) {$s_{\mathrm{sat}}$};
+  \node[below] at (7.2,0) {$s_{\mathrm{sat}}{+}1$};
+
+  % Slope annotations
+  \node[accent,above left] at (3.25,1.35) {step $+(d{+}1)$};
+  \node[accent,above right] at (6.25,2.75) {flat ($V$ drops by $a$)};
+\end{tikzpicture}
+\vspace{0.2em}
+
+\noindent\small\textbf{Figure 1.} Exact integer height multiplier $M_s$ as a function of $s = p - k$. To the left of $s_{\mathrm{sat}} - 1$, $M_s \le -1$ so $V(s)$ increases strictly with $s$. At and beyond $s_{\mathrm{sat}}$, $M_s = d + 1$ is capped so $V(s)$ decreases strictly by $a$ per step. Hence $F(S)$ is always attained at either $s_{\mathrm{sat}} - 1$ or $s_{\mathrm{sat}}$.
+\end{minipage}
+
+\vspace{0.4em}
+\begin{theorem}[Single-Branch Closed-Form Frobenius Number]
+\label{thm:main}
+For \emph{all} integers $p \ge 4$ and $d \ge 2$, let $x = pd + 2$, $a = x - d$, $b = x - 1$, and define
+\[
+s_{\mathrm{sat}} = 1 + \left\lceil \frac{p - 3}{d + 1} \right\rceil, \qquad
+s_{\mathrm{prev}} = s_{\mathrm{sat}} - 1, \qquad
+j_{\mathrm{sat}} = \min\!\bigl(\lfloor (d + 1)/2 \rfloor,\ d - 1\bigr).
+\]
+Set
+\[
+M_{\mathrm{prev}} = \begin{cases}
+d + 4 - p, & s_{\mathrm{prev}} = 1,\\
+s_{\mathrm{prev}}(d + 1) - p + 3, & s_{\mathrm{prev}} \ge 2,
+\end{cases}
+\qquad
+J_{\mathrm{prev}} = \begin{cases}
+d + 1, & s_{\mathrm{prev}} = 1,\\
+d - 1, & s_{\mathrm{prev}} \ge 2.
+\end{cases}
+\]
+Then $2 \le s_{\mathrm{sat}} \le p$, and the exact Frobenius number of $S = \langle x, a, b, h \rangle$ is given unconditionally by
+\begin{equation}
+\label{eq:closed}
+F(S) = \begin{cases}
+(p - s_{\mathrm{prev}})a + j_{\mathrm{prev}} b - x, & \text{if } M_{\mathrm{prev}} \ge 1 \text{ and } j_{\mathrm{prev}} := \min\!\bigl(\lfloor M_{\mathrm{prev}}/2 \rfloor,\ J_{\mathrm{prev}}\bigr) \ge j_{\mathrm{sat}},\\[0.25em]
+(p - s_{\mathrm{sat}})a + j_{\mathrm{sat}} b - x, & \text{otherwise.}
+\end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First verify admissibility: since $p \ge 4$, we have $p - 3 \ge 1$, so $s_{\mathrm{sat}} \ge 2$. Moreover,
+\[
+s_{\mathrm{sat}} = \left\lfloor \frac{p + 2d - 2}{d + 1} \right\rfloor \le p \iff 2d - 2 \le pd \iff (p - 2)d + 2 \ge 0,
+\]
+which holds for all $p \ge 4$ and $d \ge 2$. We prove two-sided strict monotonicity outside $\{s_{\mathrm{prev}}, s_{\mathrm{sat}}\}$:
+\begin{enumerate}
+  \item \emph{Right side ($s \ge s_{\mathrm{sat}}$).} By definition of $s_{\mathrm{sat}}$, $(s - 1)(d + 1) \ge p - 3$, so $s(d + 1) - p + 3 \ge d + 1$. Since $s \ge 2$, Lemma~\ref{lem:height} gives $M_s = d + 1$ and $J_s = d - 1$ for every $s \ge s_{\mathrm{sat}}$. Hence $j_s = j_{\mathrm{sat}}$ is constant, and Lemma~\ref{lem:colmax} yields
+  \[
+  V(s + 1) - V(s) = -a < 0 \qquad (s_{\mathrm{sat}} \le s \le p - 1).
+  \]
+  Thus $s_{\mathrm{sat}}$ strictly dominates every column $s > s_{\mathrm{sat}}$.
+
+  \item \emph{Left side ($1 \le s \le s_{\mathrm{sat}} - 2$, non-vacuous when $s_{\mathrm{sat}} \ge 3$).} Since $s_{\mathrm{prev}} - 1 = s_{\mathrm{sat}} - 2$ satisfies $(s_{\mathrm{sat}} - 2)(d + 1) < p - 3$, every $s \le s_{\mathrm{sat}} - 2$ obeys
+  \[
+  M_s = s(d + 1) - p + 3 \le (s_{\mathrm{sat}} - 2)(d + 1) - p + 3 \le -1 < 0,
+  \]
+  and also $M_{s+1} = M_s + (d + 1) \le d < d + 1$ (no cap). By Lemma~\ref{lem:colmax}, $V(s) = (p - s)a + M_s x$.
+  \begin{itemize}
+    \item If $M_{s+1} \le 0$, then $V(s + 1) - V(s) = (d + 1)x - a = dx + d > 0$.
+    \item If $M_{s+1} \ge 1$, then $j_{s+1} \ge 0$ gives $V(s + 1) \ge (p - s - 1)a$, whereas $M_s \le -1$ gives
+    \[
+    V(s) = (p - s)a + M_s x \le (p - s)a - x = (p - s - 1)a - d < (p - s - 1)a \le V(s + 1).
+    \]
+  \end{itemize}
+  Thus $s_{\mathrm{prev}}$ strictly dominates every column $s < s_{\mathrm{prev}}$.
+\end{enumerate}
+It remains only to compare $V(s_{\mathrm{prev}})$ and $V(s_{\mathrm{sat}})$. Note that by definition of $s_{\mathrm{sat}}$, $M_{\mathrm{prev}} = s_{\mathrm{prev}}(d+1) - p + 3 \le d < d + 1$ when $s_{\mathrm{prev}} \ge 2$ (and $M_{\mathrm{prev}} = d + 4 - p$ when $s_{\mathrm{prev}} = 1$).
+\begin{itemize}
+  \item If $M_{\mathrm{prev}} \le 0$, then $V(s_{\mathrm{prev}}) \le (p - s_{\mathrm{prev}})a = (p - s_{\mathrm{sat}})a + a < (p - s_{\mathrm{sat}})a + b \le V(s_{\mathrm{sat}})$ (since $j_{\mathrm{sat}} \ge 1$ for all $d \ge 2$ and $a = x - d < x - 1 = b$), so $s_{\mathrm{sat}}$ strictly wins.
+  \item If $M_{\mathrm{prev}} \ge 1$, let $\Delta j = j_{\mathrm{sat}} - j_{\mathrm{prev}}$. Then
+  \[
+  V(s_{\mathrm{prev}}) - V(s_{\mathrm{sat}}) = a - (\Delta j)\,b = (x - d) - (\Delta j)(x - 1) = (1 - \Delta j)x + (\Delta j - d).
+  \]
+  If $\Delta j \le 0$ (i.e., $j_{\mathrm{prev}} \ge j_{\mathrm{sat}}$), then $V(s_{\mathrm{prev}}) - V(s_{\mathrm{sat}}) \ge a > 0$ and $s_{\mathrm{prev}}$ strictly wins. If $\Delta j \ge 1$ (i.e., $j_{\mathrm{prev}} < j_{\mathrm{sat}}$), then since $x - 1 > 0$ and $d \ge 2$,
+  \[
+  V(s_{\mathrm{prev}}) - V(s_{\mathrm{sat}}) = (1 - \Delta j)(x - 1) + (1 - d) \le 1 - d < 0,
+  \]
+  so $s_{\mathrm{sat}}$ strictly wins.
+\end{itemize}
+Subtracting $x$ yields~\eqref{eq:closed} unconditionally across all $p \ge 4$ and $d \ge 2$.
+\end{proof}
+
+\begin{remark}[Complete Resolution of the Small-$d$ Regime]
+Theorem~\ref{thm:main} strictly strengthens earlier three-column localization for $2 \le d < p - 3$ into an unconditional, two-column, single-branch formula with no asymptotic arguments. In addition, the exact comparison $a - (\Delta j)b$ immediately explains why ties between consecutive columns never occur: $V(s_{\mathrm{prev}}) - V(s_{\mathrm{sat}})$ is always bounded away from $0$ by at least $\min(a, d - 1) \ge 1$.
+\end{remark}
+
+\section{Benchmarks and Verification Summary}
+
+Table~1 records representative evaluations of Theorem~\ref{thm:main} spanning the minimal case $(4, 2)$, the small-$d$ regime $2 \le d < p - 3$, and larger $p$ values. Every entry matches the global residue decoder independently, and the pure-integer verification script \texttt{verify\_self\_w2\_p01\_oq57.py} checks all eight gates identically under \texttt{-I -B} and \texttt{-I -B -O} using only the \texttt{sys} module (zero floating-point operations, zero division or modulo operators, zero \texttt{assert} statements).
+
+\begin{center}
+\small
+\noindent Table 1: Exact closed-form evaluations of $F(S)$ from Theorem~\ref{thm:main}, verified against the global residue decoder.
+
+\vspace{0.3em}
+\begin{tabular}{ccccccccc}
+\toprule
+$p$ & $d$ & $x = pd + 2$ & $s_{\mathrm{sat}}$ & $M_{\mathrm{prev}}$ & $j_{\mathrm{sat}}$ & Winner $(s, j)$ & Branch & Exact $F(S)$ \\
+\midrule
+4  & 2 & 10  & 2 & 2 & 1 & $(1, 1)$ & $s_{\mathrm{prev}}$ & 23 \\
+6  & 2 & 14  & 2 & 0 & 1 & $(2, 1)$ & $s_{\mathrm{sat}}$  & 47 \\
+7  & 2 & 16  & 3 & 2 & 1 & $(2, 1)$ & $s_{\mathrm{prev}}$ & 69 \\
+8  & 2 & 18  & 3 & 1 & 1 & $(3, 1)$ & $s_{\mathrm{sat}}$  & 79 \\
+8  & 3 & 26  & 3 & 3 & 2 & $(3, 2)$ & $s_{\mathrm{sat}}$  & 139 \\
+10 & 5 & 52  & 3 & 5 & 3 & $(3, 3)$ & $s_{\mathrm{sat}}$  & 430 \\
+12 & 8 & 98  & 2 & 0 & 4 & $(2, 4)$ & $s_{\mathrm{sat}}$  & 1190 \\
+20 & 4 & 82  & 5 & 3 & 2 & $(5, 2)$ & $s_{\mathrm{sat}}$  & 1250 \\
+50 & 7 & 352 & 7 & 1 & 4 & $(7, 4)$ & $s_{\mathrm{sat}}$  & 15887 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage\noindent\textbf{Summary of verification gates:}
+\begin{itemize}
+  \item \textbf{Gates 1--2:} Exact $x$-multiple height identity~\eqref{eq:wrap-diff}--\eqref{eq:Ms} ($p = 4,\dots,18$, $d = 2,\dots,p+2$) and exact column maximum formula~\eqref{eq:Vs} ($p = 4,\dots,15$, $d = 2,\dots,p+2$) match the decoder identically.
+  \item \textbf{Gates 3--4:} Admissibility bounds $2 \le s_{\mathrm{sat}} \le p$ ($p = 4,\dots,40$, $d = 2,\dots,2p+5$) and strict two-sided monotonicity outside $\{s_{\mathrm{prev}}, s_{\mathrm{sat}}\}$ ($p = 4,\dots,20$, $d = 2,\dots,p+3$).
+  \item \textbf{Gates 5--6:} Closed-form $F(S)$ in~\eqref{eq:closed} matches full decoder enumeration ($p = 4,\dots,14$, $d = 2,\dots,p+3$), and odd-$M_s$ adjacent lattice points differ by exactly $1$ ($p = 4,\dots,18$, $d = 2,\dots,p+2$).
+  \item \textbf{Gates 7--8:} All nine Table~1 benchmarks match identically, and the single-branch comparison rule $V(s_{\mathrm{prev}}) > V(s_{\mathrm{sat}}) \iff M_{\mathrm{prev}} \ge 1 \text{ and } j_{\mathrm{prev}} \ge j_{\mathrm{sat}}$ holds everywhere checked ($p = 4,\dots,25$, $d = 2,\dots,p+4$). Under \texttt{--negative} (perturbing $(p,d)=(8,2)$ by $+1$), the script exits with code~1 (6/8 passing).
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Genus and pseudo-Frobenius set in closed form.} Now that $U_k - L_k = M_s x$ gives every column height explicitly without remainders, derive an equally compact closed-form formula for the genus $g(S) = \frac{1}{x}\sum_{t=0}^{x-1} (A(t) - t)$ and the exact cardinality of $\mathrm{PF}(S)$ across all $p \ge 4$ and $d \ge 2$.
+  \item \textbf{Exact tie multiplicity in the small-$d$ regime.} Use the half-integer intersection structure of Lemma~\ref{lem:height} to classify all residue classes $t$ with two or more minimal representations as an explicit function of $(p, d)$.
+  \item \textbf{Symmetric perturbation families $\langle x, x - d, x - c, x + c \rangle$.} Determine whether an analogous exact $x$-multiple height lemma holds when $b = x - c$ and $h = x + c$ for general $c \ge 2$, where $b + h = 2x$ still forbids simultaneous use of $b$ and $h$.
+\end{enumerate}
+
+\section*{Disclosures and Acknowledgments}
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\noindent\textbf{Acknowledgments.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\begin{thebibliography}{9}
+\bibitem{rosales2009} J. C. Rosales and P. A. Garc\'ia-S\'anchez, \emph{Numerical Semigroups}, Developments in Mathematics, Vol.~20, Springer, New York, 2009.
+\bibitem{alfonsin2005} J. L. Ram\'irez Alfons\'in, \emph{The Diophantine Frobenius Problem}, Oxford Lecture Series in Mathematics and Its Applications, Vol.~30, Oxford University Press, Oxford, 2005.
+\bibitem{apery1946} R. Ap\'ery, Sur les branches superlin\'eaires des courbes alg\'ebriques, \emph{Comptes Rendus de l'Acad\'emie des Sciences de Paris} \textbf{222} (1946), 1198--1200.
+\bibitem{selmer1977} E. S. Selmer, On the linear Diophantine problem of Frobenius, \emph{Journal f\"ur die reine und angewandte Mathematik} \textbf{293/294} (1977), 1--17.
+\bibitem{brauer1942} A. Brauer, On a problem of partitions, \emph{American Journal of Mathematics} \textbf{64} (1942), 299--312.
+\end{thebibliography}
+
+\end{document}

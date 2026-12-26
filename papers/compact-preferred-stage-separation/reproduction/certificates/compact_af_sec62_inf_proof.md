@@ -1,0 +1,14 @@
+# Verification Certificates — Compact Preferred/Stage vs. Stable Separation (1.0.2)
+
+1. **Baseline Universal `∀ n` Lean 4 Foundations (`proof_files/CompactAFBeyond.lean`, Lean 4.35.0 `Init`-only, `0 sorryAx`, byte-identical to v1.0.1):**
+   - Covers Theorems 2 and 3: `nonstb_escape_exists`, `prf_nonstb_induced_adm_empty`, `prf_nonstb_every_escape_strict_attacker`, `prf_nonstb_escape_three_distinct`, `no_one_blocker_iff_subset_canonical_stb`.
+2. **Baseline All-`n >= 10` Constructive Counterexample Family (`proof_files/CompactAFSec62Inf.lean`, Lean 4.35.0 `Init`-only, `0 sorryAx`, byte-identical to v1.0.1):**
+   - Covers Theorem 1: `baumann_sec62_false_all_ge_10` proves for every $n \ge 10$ that `liftAtt f10Mask` (`prf`-compact) and `liftAtt h10Mask` (`stg`-compact) are loopless compact AFs sharing the 7-extension signature `sigExt n`, while no $n$-argument AF $G$ satisfies $\mathrm{stb}(G) = \mathrm{sigExt}\ n$ (`sigExt_not_stb_realizable` via $M = \{1,5,6\}$).
+   - Scope note: Lean 4.35.0 was executed in the baseline 1.0.0/1.0.1 release and was not re-invoked in the 1.0.2 build environment; these baseline Lean files formalize Theorems 1–3 only and do not cover Section 5.
+3. **Standalone Stdlib Python Verifier for Theorems 1–3 & LRAT Replay (`verification/verify_compact_af_sec62_inf.py`, `-I -B` and `-I -B -O`):**
+   - Evaluates lifted $(F_n, H_n)$ from first principles across $n = 10..14$, verifies algebraic Condition (A) across $n = 10..20$, verifies the independent second $n = 10$ counterexample ($S'_{10}$, 9 extensions), replays both compressed LRAT UNSAT refutations (`raw/n10_nostb.lrat.xz`, `raw/n10_k2_nostb.lrat.xz`), and passes 2 positive cases and 4 negative validation checks.
+4. **Standalone Stdlib Python Exact Integer Verifier for Section 5 (`verification/verify_stable_completion_and_counts.py`, `-I -B` and `-I -B -O`):**
+   - Independently verifies Theorems 4–5 and Proposition 1 on finite orders using exact bitmask integer arithmetic (`floats=0`, `asserts=0`, `divs=0`):
+     - $S_{10}$: $|\mathcal{T}_v| = (14,8,3,6,68,6,6,12,44,68)$, $N(S_{10}) = 177{,}192{,}271{,}872$, 42 conflict-free sets in $H_{S_{10}}$, 8 canonical/forced stable extensions ($S_{10}\cup\{\{1,5,6\}\}$), 34/34 individual single-column exclusion witnesses, and 10 stable extensions after deleting $0 \leftrightarrow 2$.
+     - $S'_{10}$: $|\mathcal{T}_v| = (15,3,12,6,4,20,1,9,20,92)$, $N(S'_{10}) = 4{,}292{,}352{,}000$, 37 conflict-free sets, 10 canonical/forced extensions ($S'_{10}\cup\{\{1,3,6\}\}$), 27/27 single-column exclusions, and 11 stable extensions after deleting $0 \leftrightarrow 2$.
+     - Lifted orders: direct verification of $\mathrm{stb}(H_{S_n}) = S_n \cup \{\{1,5,6\}\}$ across $n = 10..14$ and exact match of the closed-form $N(S_n)$ formula against direct column enumeration across $n = 10..13$, plus a 1-blocker negative check ($N(S) = 0$).

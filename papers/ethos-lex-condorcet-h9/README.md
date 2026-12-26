@@ -1,26 +1,56 @@
 # A peak-pit Condorcet domain with 492 orders and the five-alternative abundance census
 
-**Jung, Henry Chan · Version 1.0.1 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-26 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.24729567](https://doi.org/10.5281/zenodo.24729567) · [Zenodo record](https://zenodo.org/records/24729567)
+[Version DOI: 10.5281/zenodo.25643358](https://doi.org/10.5281/zenodo.25643358) · [All versions: 10.5281/zenodo.24705128](https://doi.org/10.5281/zenodo.24705128) · [Zenodo record](https://zenodo.org/records/25643358) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Condorcet domains, peak-pit rules, local diversity, abundance, projection gaps, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Karpov, Markström, Riis and Zhou ask for the maximum size of a peak-pit Condorcet domain on nine alternatives [1, Problem 2]. An explicit domain has 492 orders and every five-alternative projection contains at least 16 orders, matching the upper bound reported by Karpov et al.
+Karpov, Markström, Riis and Zhou ask for the maximum size h(9) of a peak-pit Condorcet domain on nine alternatives. An explicit domain D_(R₉)([9]) has 492 orders, attains projection minima of 8 on four alternatives and 16 on five, and exhibits zero projection gaps across all 465 subsets of sizes 3 ≤ k ≤ 8: every subset projection equals its inherited-rule domain. Under the (5, 16)-abundance upper bound reported by Karpov et al., 492 is optimal among (5, 16)-abundant domains; any nine-alternative peak-pit domain with 493 or more orders must therefore possess a five-alternative projection of size at most 15. A complete census of 6,998,400 labelled five-alternative rule assignments finds exactly 15,720 whose inherited rules permit at least 8 orders on each four-element subset, and every one of them permits at least 16 full orders. Cross-tabulating these 15,720 assignments by actual four-element projections separates them into 6,840 genuinely (4, 8)-abundant assignments—every one of which has zero four-element projection gaps—and 8,880 assignments whose projections drop below 8. In particular, all 1,080 assignments of size at least 19 are (4, 8)-abundant, whereas size 18 has 2,640 exceptions. Consequently, the boundary between the 492-order construction and any hypothetical domain of size at least 493 splits into two distinct mechanisms for a thin five-element projection: rule-level thinness (|D_(R)(S)| ≤ 15, which forces a four-subset of size at most 7) versus pure projection drop (|π_(S)(D)| ≤ 15 < 16 ≤ |D_(R)(S)|, witnessed already on six alternatives with |D_(R)([5])| = 20 and |π_([5])(D)| = 2).
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_ethos-lex-condorcet-h9.pdf](Jung_2026_ethos-lex-condorcet-h9.pdf) | 133,264 | `9333e614060e287b7bdcebf3a2d8dd8351a7c21825d51cde8dccbd3f8003f1c2` | [Zenodo](https://zenodo.org/records/25643358/files/Jung_2026_ethos-lex-condorcet-h9.pdf?download=1) |
+| ethos-lex-condorcet-h9-reproduction-1.0.3.zip | 188,083 | `97d5122de38cf9b8320222b09408b83f30ee29cb317278709c6ee5fd9824eb18` | [Zenodo](https://zenodo.org/records/25643358/files/ethos-lex-condorcet-h9-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-condorcet-h9.pdf](https://zenodo.org/records/24729567/files/Jung_2026_ethos-lex-condorcet-h9.pdf?download=1) | 111566 | `3294d1b92c978cbc97b202239d28c1a756c072c8dea87afbbd7543f94f2179ec` |
-| [ethos-lex-condorcet-h9-1.0.1.zip](https://zenodo.org/records/24729567/files/ethos-lex-condorcet-h9-1.0.1.zip?download=1) | 157401 | `2d2316106e510548a201d68a184988114ae54594d615952f41d688f8e8964c09` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+- `branch_h9.c` (-O0, -O3): `EXACT k=4(sz=9)->k=5 (46656 exts): sz<=15=46116 (with all4>=8: 0), sz=16..19=536, sz=20=4`
+- `cd_h9.c`: `compiled, no output`
+- `pilot_nonabundant_h9.c` (-O0, -O3): `BEST_NON516:505255055455000044450055000005250402044250411104402044450451304425321333235134420442`
+- `pilot_scale_h9.c` (-O0, -O3): `  ALL-4-SUBSETS >= 8: total=15720 -> sz5<=15: 0, sz5>=16: 15720`
+- `sa_h9.c`: `compiled, no output`
+- `verify_condorcet_h9.py` (-ISB, -ISBO): `ALL CONDORCET H9 VERIFICATION CHECKS PASS (0 FAIL)`
+- `verify_projection_census_h9.py` (-ISB, -ISBO): `ALL PROJECTION AND FIVE-ALTERNATIVE CENSUS CHECKS PASS (0 FAIL)`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-26 | [10.5281/zenodo.25643358](https://doi.org/10.5281/zenodo.25643358) |
+
+## Cite
+
+```bibtex
+@misc{jung24705128,
+  author = {Jung, Henry Chan},
+  title = {A peak-pit Condorcet domain with 492 orders and the five-alternative abundance census},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25643358}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

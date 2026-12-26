@@ -1,27 +1,50 @@
 # PPT Pauli channels generate the two-qubit stabilizer polytope
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24706047](https://doi.org/10.5281/zenodo.24706047) · [Zenodo record](https://zenodo.org/records/24706047)
+[Version DOI: 10.5281/zenodo.25222390](https://doi.org/10.5281/zenodo.25222390) · [All versions: 10.5281/zenodo.24706046](https://doi.org/10.5281/zenodo.24706046) · [Zenodo record](https://zenodo.org/records/25222390) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** magic state distillation, stabilizer polytope, Pauli channels, Clifford group, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-The two-qubit bound-magic region of Kitzinger, Eisert and Kunjwal equals the two-qubit stabilizer polytope, and the convex hull of the outputs of entanglement-breaking Pauli channels equals the same polytope, as asserted by their Conjecture 4 for two qubits [1, Proposition 1 and Conjecture 4]. We enumerate the channel vertices and stabilizer facet normals by following rational tangent-cone edges modulo Clifford symmetry.
+For two qubits, the convex hull of outputs of Pauli channels with positive partial transpose equals the stabilizer polytope. Restricting to entanglement-breaking Pauli channels gives the same set. This independent exact verification enumerates 252 channel vertices and 22,320 stabilizer facets. Four channel orbits reduce the forward inclusion to 89,280 positivity checks over the Gaussian integers. Dephasing in a stabilizer basis proves the reverse inclusion. A worked example decomposes a boundary output of a rank-six channel into three stabilizer states. The archive includes a standalone Python verifier.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| physica-bound-magic-reproduction-1.0.2.zip | 146,133 | `eced459bcc92449578a0fed23a5f467a9359f4d2533a564172f67cb081225bab` | [Zenodo](https://zenodo.org/records/25222390/files/physica-bound-magic-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_physica-bound-magic.pdf](Jung_2026_physica-bound-magic.pdf) | 124,876 | `fcb27df4fd759f2d70bf2b424c7cba880ff976d834c00c6a4ca1d46ce548540f` | [Zenodo](https://zenodo.org/records/25222390/files/Jung_2026_physica-bound-magic.pdf?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_physica-bound-magic.pdf](https://zenodo.org/records/24706047/files/Jung_2026_physica-bound-magic.pdf?download=1) | 107674 | `601525b9a158b14fa711f2e0301d5612b0d5cf01ac3d3747205ee0bde092b6b9` |
-| [physica-bound-magic-1.0.0.zip](https://zenodo.org/records/24706047/files/physica-bound-magic-1.0.0.zip?download=1) | 126991 | `ef6fbb1f5cc8d24528f8df72e284d5412828810cb722c5ec6d59ecdf3a6ddf98` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #QuantumInformation #QuantumPhysics
+- `verify_bound_magic_v1.py` (-ISB, -ISBO): `ALL STANDALONE VERIFICATIONS PASSED (ZERO external deps, -I -B -O safe)!`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25222390](https://doi.org/10.5281/zenodo.25222390) |
+
+## Cite
+
+```bibtex
+@misc{jung24706046,
+  author = {Jung, Henry Chan},
+  title = {PPT Pauli channels generate the two-qubit stabilizer polytope},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25222390}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

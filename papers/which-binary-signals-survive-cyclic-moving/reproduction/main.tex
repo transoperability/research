@@ -1,0 +1,360 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\ImSet}{\operatorname{Im}}
+
+\title{\textbf{Which Binary Signals Survive a Cyclic Moving Average?\\
+A gcd Criterion and Its Worst Collisions}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI \textperiodcentered{} TRANSOPERABILITY\\
+\small \url{https://www.transoperability.com/} \textperiodcentered{}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{\small December 2026 \quad\textbar\quad Version 1.0.0 \quad\textbar\quad \texttt{doi:10.5281/zenodo.25524544}}
+
+\hypersetup{pdftitle={Which Binary Signals Survive a Cyclic Moving Average? A gcd Criterion and Its Worst Collisions},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25524544}{\nolinkurl{doi:10.5281/zenodo.25524544}}\end{center}
+
+
+\begin{abstract}
+Let $H_{N,W} : \{0,1\}^N \to \Z_{\ge 0}^N$ be the cyclic moving-sum operator of window width $W$ on binary signals of length $N$, defined by $(H_{N,W} x)_i = \sum_{j=0}^{W-1} x_{(i+j) \bmod N}$. Setting $d = \gcd(N, W)$ and $m = N/d$, we prove a complete combinatorial and spectral characterization of $H_{N,W}$ for all integers $1 \le W \le N$. First, $H_{N,W}$ is injective on $\{0,1\}^N$ if and only if $d = 1$; when $d = 1$, we give an explicit $O(N)$ telescoping rational inversion formula requiring neither discrete Fourier transforms nor matrix factorization. Second, for arbitrary $d \ge 1$, partitioning $\Z/N\Z$ into its $d$ residue classes modulo $d$ yields the exact fiber size $|H_{N,W}^{-1}(H_{N,W}(x))| = \binom{a(x)+b(x)}{a(x)}$, where $a(x)$ and $b(x)$ count the all-$0$ and all-$1$ residue classes of $x$. Consequently, the entire fiber-size histogram depends only on $(d,m)$ and is independent of $W/d$, the exact number of distinct outputs is $(2^m - 1)^{d-1}(2^m + d - 1)$, the number of uniquely recoverable inputs is $2(2^m - 1)^d - (2^m - 2)^d$, and the worst collision class has exact size $\binom{d}{\lfloor d/2 \rfloor}$, forcing a worst-case Bayes decoding error floor of $1 - 1/\binom{d}{\lfloor d/2 \rfloor}$. Third, we establish a sharp regime dichotomy: at half-window $W = N/2$ ($m=2$), global Bayes error approaches $1$ exponentially, whereas at fixed $W = 2$ with even $N$ ($d=2$), the worst-case error remains permanently $1/2$ while the global Bayes error is exactly $2^{-N}$. All finite-case formulas are independently cross-checked by a standalone exact-rational Python verifier across all $55$ pairs with $2 \le W < N \le 12$ and $7{,}224$ coprime inversions. We also delineate why a cyclic moving sum is a minimal algebraic model of periodic temporal binning rather than a biophysical haemodynamic response model.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a periodic binary signal $x = (x_0, x_1, \dots, x_{N-1}) \in \{0,1\}^N$ is observed only through its cyclic moving sum (equivalently, its cyclic moving average, up to the known factor $1/W$):
+\begin{equation}\label{eq:def-H}
+  (H_{N,W} x)_i := \sum_{j=0}^{W-1} x_{(i+j) \bmod N}, \qquad i \in \Z/N\Z,
+\end{equation}
+where $1 \le W \le N$. Two fundamental questions arise immediately:
+\begin{enumerate}
+  \item For which pairs $(N, W)$ can every binary signal $x \in \{0,1\}^N$ be recovered uniquely from $H_{N,W} x$?
+  \item When recovery fails, how many distinct outputs survive, how large is the worst collision class (fiber), and what are the exact worst-case and global Bayes decoding error floors?
+\end{enumerate}
+
+The linear-algebraic foundation of~\eqref{eq:def-H} belongs to classical circulant matrix theory~\cite{Davis1979}: $H_{N,W}$ is an $N \times N$ circulant matrix diagonalized by the discrete Fourier transform, and its vanishing eigenvalues correspond to vanishing geometric sums of $N$-th roots of unity~\cite{LamLeung2000}. When restricted to the discrete hypercube $\{0,1\}^N$, the problem connects directly to one-dimensional discrete tomography on cyclic groups~\cite{HermanKuba1999}, where one asks which binary configurations are uniquely determined by window projections. In temporal neuroimaging, periodic averaging and linear convolution are widely discussed in the context of blood-oxygenation-level-dependent (BOLD) fMRI~\cite{Boynton1996,Glover1999}, though as we emphasize in Section~\ref{sec:scope}, a discrete cyclic boxcar sum is strictly an algebraic toy model of periodic temporal binning and must not be conflated with a biophysical haemodynamic response function.
+
+In searches of standard circulant-matrix texts~\cite{Davis1979}, vanishing-sum literature~\cite{LamLeung2000}, and discrete tomography monographs~\cite{HermanKuba1999}, the spectral rank formula $\operatorname{rank}(H_{N,W}) = N - \gcd(N,W) + 1$ is classical, but we did not find a self-contained closed-form derivation of the complete binary fiber-size histogram, the exact image cardinality $(2^m - 1)^{d-1}(2^m + d - 1)$, the uniquely recoverable signal count $2(2^m - 1)^d - (2^m - 2)^d$, and the resulting contrast between worst-case and global Bayes decoding errors across asymptotic regimes.
+
+\paragraph{Overview of results.}
+Section~\ref{sec:gcd} proves the spectral and physical-space kernel characterization and the $\gcd(N,W)=1$ injectivity criterion (Theorem~\ref{thm:gcd}), followed by an explicit $O(N)$ telescoping inversion algorithm for coprime pairs (Theorem~\ref{thm:inverse}). Section~\ref{sec:fibers} classifies every binary fiber via monochromatic residue classes modulo $d = \gcd(N,W)$ (Theorem~\ref{thm:fibers}) and derives exact closed-form expressions for the image cardinality, uniquely recoverable signals, maximum collision class, and worst-case versus global Bayes error floors (Theorem~\ref{thm:counts}). Section~\ref{sec:regimes} proves the asymptotic regime dichotomy between growing $d$ at fixed $m$ and growing $m$ at fixed $d$ (Theorem~\ref{thm:regimes}). Section~\ref{sec:scope} documents the standalone exact-rational computational verification and clarifies the physical scope boundary relative to fMRI haemodynamics. Section~\ref{sec:open} presents the four-part open questions.
+
+\section{Kernel Structure, the gcd Criterion, and Exact Inversion}\label{sec:gcd}
+
+Throughout, indices are taken modulo $N$, $d := \gcd(N, W)$, $m := N/d$, and $w := W/d$, so $\gcd(m, w) = 1$.
+
+\begin{theorem}[Spectral Kernel, $d$-Periodicity, and $\gcd$ Injectivity Criterion]\label{thm:gcd}
+Let $1 \le W \le N$ with $d = \gcd(N, W)$ and $m = N/d$.
+\begin{enumerate}
+  \item Over $\C^N$, the eigenvalues of $H_{N,W}$ are $\lambda_k = \sum_{j=0}^{W-1} \omega^{jk}$ ($\omega = e^{2\pi i / N}$, $0 \le k \le N-1$). We have $\lambda_k = 0$ if and only if $k \in \{m, 2m, \dots, (d-1)m\}$. Hence $\dim_{\C} \ker(H_{N,W}) = d - 1$ and $\operatorname{rank}(H_{N,W}) = N - d + 1$.
+  \item In the coordinate basis, a vector $z \in \C^N$ satisfies $H_{N,W} z = 0$ if and only if $z$ is $d$-periodic ($z_{i+d} = z_i$ for all $i \in \Z/N\Z$) and has zero sum over one period ($\sum_{r=0}^{d-1} z_r = 0$).
+  \item Restricted to $\{0,1\}^N$, the map $H_{N,W}$ is injective if and only if $\gcd(N, W) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} Because $H_{N,W}$ is the $N \times N$ circulant matrix with first row $(1,\dots,1,0,\dots,0)$ ($W$ ones), its eigenvalues are $\lambda_k = \sum_{j=0}^{W-1} \omega^{jk}$~\cite{Davis1979}. For $k = 0$, $\lambda_0 = W \ge 1 \neq 0$. For $1 \le k \le N-1$, $\omega^k \neq 1$, so the geometric sum gives $\lambda_k = (1 - \omega^{Wk})/(1 - \omega^k)$. Thus $\lambda_k = 0 \iff \omega^{Wk} = 1 \iff N \mid Wk \iff m \mid wk$. Since $\gcd(m, w) = 1$, this holds if and only if $m \mid k$. As $1 \le k \le dm - 1$, there are exactly $d - 1$ solutions: $k = m, 2m, \dots, (d-1)m$.
+
+\emph{Part 2.} For any $z \in \C^N$ and any $i \in \Z/N\Z$, subtracting consecutive window sums yields the telescoping difference
+\begin{equation}\label{eq:diff}
+  (H_{N,W} z)_{i+1} - (H_{N,W} z)_i = z_{i+W} - z_i.
+\end{equation}
+If $H_{N,W} z = 0$, then $z_{i+W} = z_i$ for all $i$. By B\'ezout's identity, the subgroup generated by $W$ in $\Z/N\Z$ is $d\Z/N\Z$, so $z_{i+d} = z_i$ for all $i$. Every window of width $W = wd$ then visits each residue class modulo $d$ exactly $w$ times, giving $(H_{N,W} z)_i = w \sum_{r=0}^{d-1} z_r$. Since $w \ge 1$, $H_{N,W} z = 0$ forces $\sum_{r=0}^{d-1} z_r = 0$. Conversely, any $d$-periodic vector with $\sum_{r=0}^{d-1} z_r = 0$ satisfies $(H_{N,W} z)_i = w \sum_{r=0}^{d-1} z_r = 0$ for all $i$.
+
+\emph{Part 3.} If $d = 1$, then $\ker(H_{N,W}) = \{0\}$ by Part~1, so $H_{N,W}$ is injective on $\C^N$ and hence on $\{0,1\}^N$. Conversely, if $d \ge 2$, define $x, y \in \{0,1\}^N$ by $x_i = 1$ if $i \equiv 0 \pmod d$ (and $0$ otherwise) and $y_i = 1$ if $i \equiv 1 \pmod d$ (and $0$ otherwise). Then $x \neq y$, while $z = y - x$ is $d$-periodic with period block $(-1, 1, 0, \dots, 0)$, whose sum is $0$. By Part~2, $H_{N,W}(y - x) = 0$, so $H_{N,W} x = H_{N,W} y$ and injectivity fails.
+\end{proof}
+
+When $\gcd(N, W) = 1$, injectivity is constructive: $H_{N,W}^{-1}$ can be applied in linear time using only exact integer and rational arithmetic.
+
+\begin{theorem}[Exact $O(N)$ Telescoping Inversion for Coprime Pairs]\label{thm:inverse}
+Suppose $\gcd(N, W) = 1$ and $y = H_{N,W} x$ for $x \in \Q^N$. Define the cumulative orbit differences $\Delta_0 := 0$ and, for $r = 1, \dots, N-1$,
+\begin{equation}\label{eq:telescoping}
+  \Delta_{rW \bmod N} := \sum_{t=0}^{r-1} \bigl( y_{(tW + 1) \bmod N} - y_{tW \bmod N} \bigr).
+\end{equation}
+Then $\Delta$ is well-defined on all of $\Z/N\Z$, and $x$ is uniquely recovered by
+\begin{equation}\label{eq:x0-recovery}
+  x_0 = \frac{1}{N} \left( \frac{1}{W} \sum_{i=0}^{N-1} y_i - \sum_{i=0}^{N-1} \Delta_i \right), \qquad x_i = x_0 + \Delta_i \quad (0 \le i \le N-1).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $\gcd(N, W) = 1$, the residues $rW \bmod N$ ($0 \le r \le N-1$) form a permutation of $\Z/N\Z$, so~\eqref{eq:telescoping} defines $\Delta_i$ uniquely for every $i \in \Z/N\Z$. By~\eqref{eq:diff}, $y_{tW+1} - y_{tW} = x_{(t+1)W} - x_{tW}$. Summing from $t=0$ to $r-1$ telescopes to $\Delta_{rW \bmod N} = x_{rW \bmod N} - x_0$, so $x_i = x_0 + \Delta_i$ for all $i$. Summing over all $i \in \Z/N\Z$ gives $\sum_{i=0}^{N-1} x_i = N x_0 + \sum_{i=0}^{N-1} \Delta_i$. Finally, summing~\eqref{eq:def-H} over $i$ counts each coordinate $x_k$ exactly $W$ times, so $\sum_{i=0}^{N-1} y_i = W \sum_{i=0}^{N-1} x_i$. Substituting $\sum_i x_i = \frac{1}{W} \sum_i y_i$ yields~\eqref{eq:x0-recovery}.
+\end{proof}
+
+\begin{example}[Coprime recovery at $(N, W) = (5, 2)$]
+Let $x = (1, 0, 1, 1, 0)$, so $y = H_{5,2} x = (1, 1, 2, 1, 1)$ and $\sum y_i = 6$. The step-$2$ orbit mod $5$ is $0 \to 2 \to 4 \to 1 \to 3$. From~\eqref{eq:telescoping}: $\Delta_0 = 0$, $\Delta_2 = y_1 - y_0 = 0$, $\Delta_4 = \Delta_2 + (y_3 - y_2) = -1$, $\Delta_1 = \Delta_4 + (y_0 - y_4) = -1$, $\Delta_3 = \Delta_1 + (y_2 - y_1) = 0$. Then $\sum \Delta_i = -2$, so~\eqref{eq:x0-recovery} gives $x_0 = \frac{1}{5}(\frac{6}{2} - (-2)) = 1$, and $x = x_0 + \Delta = (1, 0, 1, 1, 0)$ exactly.
+\end{example}
+
+\section{Complete Fiber Classification and Exact Collision Counts}\label{sec:fibers}
+
+When $d = \gcd(N, W) > 1$, the physical-space kernel characterization in Theorem~\ref{thm:gcd}(2) decomposes $\{0,1\}^N$ into $d$ residue classes modulo $d$:
+\[
+  R_r := \{ r, r+d, r+2d, \dots, r+(m-1)d \} \subset \Z/N\Z, \qquad r \in \{0, 1, \dots, d-1\},
+\]
+each of size $m = N/d$.
+
+\begin{definition}[Monochromatic and Mixed Residue Classes]
+For $x \in \{0,1\}^N$, call a residue class $R_r$ \emph{all-zero} if $x|_{R_r} \equiv 0$, \emph{all-one} if $x|_{R_r} \equiv 1$, and \emph{mixed} if $x$ takes both values $0$ and $1$ on $R_r$. Denote by
+\[
+  A(x) := \{ r : x|_{R_r} \equiv 0 \}, \qquad B(x) := \{ r : x|_{R_r} \equiv 1 \}, \qquad S(x) := A(x) \cup B(x)
+\]
+the index sets of all-zero, all-one, and monochromatic classes, with cardinalities $a(x) = |A(x)|$, $b(x) = |B(x)|$, and $s(x) = a(x) + b(x)$.
+\end{definition}
+
+\begin{theorem}[Complete Fiber Classification and $w$-Independence]\label{thm:fibers}
+Let $1 \le W \le N$ with $d = \gcd(N, W)$ and $m = N/d$, and fix $x \in \{0,1\}^N$.
+\begin{enumerate}
+  \item A binary vector $y \in \{0,1\}^N$ lies in the fiber $H_{N,W}^{-1}(H_{N,W}(x))$ if and only if $y$ agrees with $x$ on every mixed class $R_r$ ($r \notin S(x)$), remains monochromatic on every class $R_r$ ($r \in S(x)$), and satisfies $a(y) = a(x)$ (equivalently $b(y) = b(x)$).
+  \item The exact cardinality of the fiber containing $x$ is
+  \begin{equation}\label{eq:fiber-size}
+    \bigl| H_{N,W}^{-1}(H_{N,W}(x)) \bigr| = \binom{a(x) + b(x)}{a(x)} = \binom{s(x)}{a(x)}.
+  \end{equation}
+  \item For every pair of integers $(s, a)$ with $0 \le a \le s \le d$, there are exactly $\binom{d}{s} (2^m - 2)^{d-s}$ distinct fibers with parameters $(s, a)$, each of size $\binom{s}{a}$. In particular, the entire fiber-size multiset depends only on $(d, m)$ and is independent of $w = W/d$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} Write $z = y - x \in \{-1, 0, 1\}^N$. By Theorem~\ref{thm:gcd}(2), $H_{N,W} y = H_{N,W} x$ holds if and only if $z$ is constant on each residue class $R_r$ (say $z|_{R_r} \equiv c_r \in \{-1, 0, 1\}$) and $\sum_{r=0}^{d-1} c_r = 0$. The boundary constraint $y_i = x_i + c_r \in \{0, 1\}$ for all $i \in R_r$ restricts $c_r$ class by class:
+\begin{itemize}
+  \item If $R_r$ is mixed, $x|_{R_r}$ attains both $0$ and $1$, so $c_r = +1$ gives $2$ and $c_r = -1$ gives $-1$; hence $c_r = 0$ is forced.
+  \item If $r \in A(x)$ (all-zero), then $c_r \in \{0, +1\}$.
+  \item If $r \in B(x)$ (all-one), then $c_r \in \{0, -1\}$.
+\end{itemize}
+Thus $y$ agrees with $x$ on all mixed classes, maps each monochromatic class to a monochromatic class, and satisfies $\sum_{r=0}^{d-1} c_r = 0$ if and only if the number $k$ of all-zero classes flipped to all-one equals the number $k$ of all-one classes flipped to all-zero. After any such swap, $a(y) = (a(x) - k) + k = a(x)$ and $S(y) = S(x)$.
+
+\emph{Part 2.} Counting valid choices of $k$ classes in $A(x)$ and $k$ classes in $B(x)$ to flip, and applying Vandermonde's identity, yields
+\[
+  \bigl| H_{N,W}^{-1}(H_{N,W}(x)) \bigr| = \sum_{k=0}^{\min(a,b)} \binom{a}{k}\binom{b}{k} = \sum_{k=0}^{\min(a,b)} \binom{a}{k}\binom{b}{b-k} = \binom{a+b}{b} = \binom{s}{a}.
+\]
+Equivalently, $y$ is determined uniquely by choosing any $a$-element subset of $S(x)$ to be all-zero and setting the remaining $b = s - a$ classes of $S(x)$ to be all-one.
+
+\emph{Part 3.} Each fiber is uniquely indexed by: (i) the subset $S \subseteq \{0,\dots,d-1\}$ of monochromatic classes ($\binom{d}{s}$ choices for $|S| = s$), (ii) the count $a \in \{0, 1, \dots, s\}$ of all-zero classes inside $S$, and (iii) the mixed binary pattern on each of the $d - s$ remaining classes ($(2^m - 2)^{d-s}$ choices, since $2^m - 2$ vectors in $\{0,1\}^m$ are neither all-$0$ nor all-$1$). None of these counts depend on $w = W/d$.
+\end{proof}
+
+Summing Theorem~\ref{thm:fibers}(3) yields exact closed-form formulas for every global and worst-case information metric of $H_{N,W}$.
+
+\begin{theorem}[Exact Image Size, Unique Recovery, and Bayes Error Floors]\label{thm:counts}
+For all integers $1 \le W \le N$ with $d = \gcd(N, W)$ and $m = N/d$:
+\begin{enumerate}
+  \item \textbf{Exact number of distinct outputs:}
+  \begin{equation}\label{eq:im-size}
+    \bigl| \ImSet(H_{N,W}(\{0,1\}^N)) \bigr| = (2^m - 1)^{d-1} (2^m + d - 1).
+  \end{equation}
+  \item \textbf{Exact number of uniquely recoverable (singleton-fiber) inputs:}
+  \begin{equation}\label{eq:uniq-size}
+    U(N, W) = 2(2^m - 1)^d - (2^m - 2)^d.
+  \end{equation}
+  \item \textbf{Exact maximum collision class size and worst-case Bayes error:}
+  \begin{equation}\label{eq:max-fiber}
+    M(N, W) := \max_{x \in \{0,1\}^N} \bigl| H_{N,W}^{-1}(H_{N,W}(x)) \bigr| = \binom{d}{\lfloor d/2 \rfloor}, \qquad e_{\max}(N, W) = 1 - \frac{1}{\binom{d}{\lfloor d/2 \rfloor}}.
+  \end{equation}
+  The maximum is attained on $d$-periodic balanced inputs with $s = d$ and $a = \lfloor d/2 \rfloor$ (or $a = \lceil d/2 \rceil$), yielding $1$ maximum fiber when $d$ is even and $2$ maximum fibers when $d$ is odd.
+  \item \textbf{Exact global Bayes decoding error (uniform prior on $\{0,1\}^N$):}
+  \begin{equation}\label{eq:global-error}
+    E_{\mathrm{global}}(N, W) = 1 - \frac{(2^m - 1)^{d-1}(2^m + d - 1)}{2^N}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} Set $q := 2^m - 2$. By Theorem~\ref{thm:fibers}(3), each choice of $S$ of size $s$ and mixed patterns on $S^c$ produces $s + 1$ distinct fibers (one for each $a \in \{0, \dots, s\}$). Summing over $s = 0, \dots, d$:
+\begin{align*}
+  \bigl| \ImSet(H_{N,W}(\{0,1\}^N)) \bigr| &= \sum_{s=0}^{d} \binom{d}{s} (s + 1) q^{d-s} \\
+  &= \sum_{s=0}^{d} \binom{d}{s} q^{d-s} + d \sum_{s=1}^{d} \binom{d-1}{s-1} q^{d-s} \\
+  &= (q + 1)^d + d (q + 1)^{d-1} = (q + 1)^{d-1}(q + 1 + d).
+\end{align*}
+Substituting $q + 1 = 2^m - 1$ gives~\eqref{eq:im-size}.
+
+\emph{Part 2.} By~\eqref{eq:fiber-size}, a fiber has size $\binom{s}{a} = 1$ if and only if $a = 0$ or $a = s$ (equivalently $b = 0$). The set of inputs with $a(x) = 0$ (no all-$0$ residue class) has size $(2^m - 1)^d$; the set with $b(x) = 0$ (no all-$1$ residue class) also has size $(2^m - 1)^d$; their intersection ($a(x) = b(x) = 0$, all classes mixed) has size $(2^m - 2)^d$. Inclusion-exclusion yields~\eqref{eq:uniq-size}.
+
+\emph{Part 3.} Since $\binom{s}{a} \le \binom{s}{\lfloor s/2 \rfloor} \le \binom{d}{\lfloor d/2 \rfloor}$ with strict inequality whenever $s < d$ (for $d \ge 2$), the unique maximum is $\binom{d}{\lfloor d/2 \rfloor}$, attained precisely when $s = d$ and $a \in \{\lfloor d/2 \rfloor, \lceil d/2 \rceil\}$. Under the uniform prior on $\{0,1\}^N$, every element of a fiber $F$ is conditionally equiprobable given $y = H_{N,W}(x)$, so any deterministic or randomized decoder achieves conditional accuracy at most $1/|F|$ and therefore conditional Bayes error at least $1 - 1/|F|$. Setting $|F| = M(N, W)$ gives~\eqref{eq:max-fiber}.
+
+\emph{Part 4.} Under the uniform prior on $\{0,1\}^N$, an optimal Bayes decoder selects one representative from each non-empty fiber $H_{N,W}^{-1}(y)$ and therefore decodes exactly $|\ImSet(H_{N,W}(\{0,1\}^N))|$ of the $2^N$ inputs correctly. Subtracting $|\ImSet|/2^N$ from $1$ yields~\eqref{eq:global-error}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact output counts, uniquely recoverable inputs, maximum collision class sizes, and optimal Bayes decoding error floors for canonical $(N, W)$ pairs (Theorem~\ref{thm:counts}). All values match exhaustive enumeration over $\{0,1\}^N$.}
+\label{tab:canonical}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{ccccrrrrrr}
+\toprule
+$(N, W)$ & $d$ & $m$ & $2^N$ & $|\ImSet|$ & $U(N,W)$ & $M(N,W)$ & $e_{\max}$ & $E_{\mathrm{global}}$ \\
+\midrule
+$(4, 2)$  & $2$ & $2$ & $16$   & $15$   & $14$   & $2$  & $1/2$   & $1/16$ \\
+$(5, 2)$  & $1$ & $5$ & $32$   & $32$   & $32$   & $1$  & $0$     & $0$ \\
+$(6, 2)$  & $2$ & $3$ & $64$   & $63$   & $62$   & $2$  & $1/2$   & $1/64$ \\
+$(6, 3)$  & $3$ & $2$ & $64$   & $54$   & $46$   & $3$  & $2/3$   & $5/32$ \\
+$(8, 4)$  & $4$ & $2$ & $256$  & $189$  & $146$  & $6$  & $5/6$   & $67/256$ \\
+$(9, 3)$  & $3$ & $3$ & $512$  & $490$  & $470$  & $3$  & $2/3$   & $11/256$ \\
+$(10, 5)$ & $5$ & $2$ & $1024$ & $648$  & $454$  & $10$ & $9/10$  & $47/128$ \\
+$(12, 4)$ & $4$ & $3$ & $4096$ & $3773$ & $3506$ & $6$  & $5/6$   & $323/4096$ \\
+$(12, 6)$ & $6$ & $2$ & $4096$ & $2187$ & $1394$ & $20$ & $19/20$ & $1909/4096$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Complete decomposition of $(N,W) = (4,2)$ and $(6,3)$]
+At $(4, 2)$ ($d = 2, m = 2$),~\eqref{eq:im-size} gives $(2^2 - 1)^1(2^2 + 1) = 15$ outputs and~\eqref{eq:uniq-size} gives $U(4,2) = 2 \cdot 3^2 - 2^2 = 14$ uniquely recoverable inputs. The single colliding fiber has size $\binom{2}{1} = 2$ and consists of the alternating pair $\{(1,0,1,0), (0,1,0,1)\}$, both mapping to $(1,1,1,1)$ with worst-case error $e_{\max} = 1/2$.
+
+At $(6, 3)$ ($d = 3, m = 2$),~\eqref{eq:im-size} gives $3^2 \cdot 6 = 54$ outputs and $U(6,3) = 2 \cdot 3^3 - 2^3 = 46$ uniquely recoverable inputs. The remaining $18$ inputs partition into $6$ fibers of size $2$ ($s=2, a=1$) and $2$ maximum fibers of size $\binom{3}{1} = 3$ ($s=3, a \in \{1, 2\}$): namely the three cyclic shifts of $(1,0,0,1,0,0)$ mapping to $(1,1,1,1,1,1)$ and the three cyclic shifts of $(1,1,0,1,1,0)$ mapping to $(2,2,2,2,2,2)$, each forcing worst-case error $e_{\max} = 2/3$.
+\end{example}
+
+\begin{table}[t]
+\centering
+\caption{Complete fiber-size histogram for $(N, W) = (12, 6)$ ($d = 6, m = 2$, $2^{12} = 4096$ binary inputs, $2187$ distinct outputs), computed directly from Theorem~\ref{thm:fibers}(3) and verified exhaustively.}
+\label{tab:hist126}
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Fiber size $k = \binom{s}{a}$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $10$ & $15$ & $20$ \\
+\midrule
+Number of fibers $n_k$ & $1394$ & $240$ & $320$ & $120$ & $24$ & $62$ & $24$ & $2$ & $1$ \\
+Inputs covered $k \cdot n_k$ & $1394$ & $480$ & $960$ & $480$ & $120$ & $372$ & $240$ & $30$ & $20$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Asymptotic Regime Dichotomy and Coprime Perturbation}\label{sec:regimes}
+
+Theorem~\ref{thm:counts} reveals a sharp divergence between worst-case conditional error $e_{\max}$ and global uniform-prior error $E_{\mathrm{global}}$ depending on whether $d = \gcd(N, W)$ or $m = N/d$ grows.
+
+\begin{theorem}[Regime Dichotomy]\label{thm:regimes}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Fixed $m = 2$, growing $d$ (half-window $W = N/2$):} For every integer $d \ge 1$,
+  \begin{equation}\label{eq:half-window}
+    E_{\mathrm{global}}(2d, d) = 1 - \frac{3^{d-1}(d + 3)}{4^d} = 1 - \frac{d + 3}{3} \left(\frac{3}{4}\right)^d \xrightarrow{d \to \infty} 1,
+  \end{equation}
+  while the worst collision class grows as $M(2d, d) = \binom{d}{\lfloor d/2 \rfloor} \sim \sqrt{\frac{2}{\pi d}}\, 2^d$, so $1 - e_{\max}(2d, d) = \Theta(\sqrt{d}\,2^{-d})$.
+  \item \textbf{Fixed $d = 2$, growing $m$ (e.g., $W = 2$ and even $N = 2m$):} For every integer $m \ge 1$,
+  \begin{equation}\label{eq:d2-law}
+    E_{\mathrm{global}}(2m, 2) = \frac{1}{2^{2m}} = 2^{-N} \xrightarrow{N \to \infty} 0,
+  \end{equation}
+  even though $e_{\max}(2m, 2) \equiv 1/2$ for all $m \ge 1$. More generally, for any fixed $d \ge 2$ as $m \to \infty$,
+  \begin{equation}\label{eq:fixed-d-asymp}
+    E_{\mathrm{global}}(md, d) = 1 - (1 - 2^{-m})^{d-1}\bigl(1 + (d-1)2^{-m}\bigr) = \binom{d}{2} 2^{-2m} + O(2^{-3m}).
+  \end{equation}
+  \item \textbf{Coprime perturbation:} Changing either $N$ to $N \pm 1$ (for $W$ fixed with $d > 1$, whenever $\gcd(N \pm 1, W) = 1$, e.g., $W = 2$ or $W$ prime) or $W$ to $W \pm 1$ (when $\gcd(N, W \pm 1) = 1$) collapses both $e_{\max}$ and $E_{\mathrm{global}}$ immediately to $0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} Setting $m = 2$ in~\eqref{eq:global-error} gives $2^m - 1 = 3$, $2^m + d - 1 = d + 3$, and $2^N = 4^d$, which is~\eqref{eq:half-window}. The asymptotic growth of $\binom{d}{\lfloor d/2 \rfloor}$ follows from Stirling's formula.
+
+\emph{Part 2.} Setting $d = 2$ in~\eqref{eq:im-size} yields $(2^m - 1)(2^m + 1) = 2^{2m} - 1 = 2^N - 1$, so literally one colliding pair exists out of $2^N$ binary signals and $E_{\mathrm{global}}(2m, 2) = 1/2^N$. For general fixed $d \ge 2$, factoring $2^{md}$ out of~\eqref{eq:im-size} gives $(1 - 2^{-m})^{d-1}(1 + (d-1)2^{-m})$. Expanding in powers of $\varepsilon = 2^{-m}$,
+\begin{align*}
+  (1 - \varepsilon)^{d-1}\bigl(1 + (d-1)\varepsilon\bigr)
+  &= \Bigl(1 - (d-1)\varepsilon + \binom{d-1}{2}\varepsilon^2 + O(\varepsilon^3)\Bigr)\bigl(1 + (d-1)\varepsilon\bigr) \\
+  &= 1 - \binom{d}{2}\varepsilon^2 + O(\varepsilon^3),
+\end{align*}
+since $(d-1)^2 - \binom{d-1}{2} = \frac{(d-1)(2d - 2 - d + 2)}{2} = \binom{d}{2}$. Subtracting from $1$ yields~\eqref{eq:fixed-d-asymp}.
+
+\emph{Part 3.} Immediate from Theorem~\ref{thm:gcd}(3) and Theorem~\ref{thm:counts}.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_cyclic_sum.pdf}
+  \caption{\textbf{(a)} Optimal Bayes decoding error across even lengths $N \in \{4, 6, \dots, 20\}$: in the half-window regime $W = N/2$ ($m=2$), both worst-case $e_{\max}$ and global $E_{\mathrm{global}}$ converge rapidly to $1$; in the fixed-window regime $W = 2$ ($d=2$), $e_{\max} \equiv 1/2$ persists while $E_{\mathrm{global}} = 2^{-N}$ vanishes; coprime pairs achieve zero error. \textbf{(b)} Complete fiber-size histogram for $(N, W) = (12, 6)$ ($d=6, m=2$, Table~\ref{tab:hist126}), illustrating the exact binomial spectrum $k = \binom{s}{a}$ up to $M(12,6) = \binom{6}{3} = 20$.}
+  \label{fig:regimes}
+\end{figure}
+
+Figure~\ref{fig:regimes} displays both the regime dichotomy of Theorem~\ref{thm:regimes} and the exact fiber-size histogram of Table~\ref{tab:hist126}. The practical implication is stark: when $d = 2$ and $N$ is large, almost all random binary signals are uniquely recoverable ($E_{\mathrm{global}} = 2^{-N}$), yet an adversary or a periodic high-frequency stimulus $x = (1,0,1,0,\dots)$ still suffers a permanent $50\%$ Bayes error floor. Conversely, when $W = N/2$, collisions are no longer rare---nearly every binary signal collides as $N$ grows.
+
+\section{Exact Computational Verification and Physical Scope}\label{sec:scope}
+
+We separate proved general results from finite computational checks:
+\begin{itemize}
+  \item \textbf{Proved for all integers $1 \le W \le N$:} Theorems~\ref{thm:gcd}, \ref{thm:inverse}, \ref{thm:fibers}, \ref{thm:counts}, and~\ref{thm:regimes} are proved analytically for every $(N, W)$ without length restrictions.
+  \item \textbf{Independently computed in finite cases:} Our script \texttt{verify\_cyclic\_moving\_sum.py} (Python 3.9+ standard library only: \texttt{collections}, \texttt{fractions}, \texttt{itertools}, \texttt{math}, \texttt{sys}; zero floating-point arithmetic, zero \texttt{assert} statements, read-and-print only) executes identically under both \texttt{python3 -I -B} and \texttt{python3 -I -B -O} (empty stderr, exit status $0$) and verifies:
+  \begin{enumerate}
+    \item \emph{Exhaustive enumeration ($2 \le W < N \le 12$):} All $55$ pairs ($34$ coprime, $21$ colliding) match~\eqref{eq:fiber-size}--\eqref{eq:global-error} and the complete fiber-size histogram of Theorem~\ref{thm:fibers}(3) on every single fiber ($55/55$ exact matches).
+    \item \emph{Exact telescoping inversion:} Theorem~\ref{thm:inverse} recovers all $7{,}224$ binary vectors without error across all $22$ coprime pairs with $3 \le N \le 10$.
+    \item \emph{Canonical rows and $w$-independence:} All nine rows of Table~\ref{tab:canonical}, all nine histogram bins of Table~\ref{tab:hist126}, and exact histogram identity between $(12,4)$ and $(12,8)$ as well as among $(10,2), (10,4), (10,6), (10,8)$.
+    \item \emph{Regime laws and adversarial controls:} Exact rational identities~\eqref{eq:half-window} and~\eqref{eq:d2-law} for $d, m \in \{2,\dots,6\}$, plus \texttt{-{}-negative}, which injects four deliberate theorem violations and exits with status~$2$.
+  \end{enumerate}
+\end{itemize}
+
+\paragraph{Scope boundary: why a cyclic moving sum is not a haemodynamic model.}
+Periodic moving-average kernels are frequently used as elementary illustrations of temporal low-pass blurring in neural decoding discussions. However, real fMRI BOLD signals are governed by causal, continuous-time, non-periodic haemodynamic response functions---such as gamma-variate or double-gamma impulse responses with a delayed peak (typically $4$--$6$\,s), post-stimulus undershoot, nonlinear saturation at short inter-stimulus intervals, and additive physiological and thermal noise~\cite{Boynton1996,Glover1999}. A discrete cyclic boxcar sum $H_{N,W}$ lacks causality, boundary transients, spectral decay beyond isolated roots of unity, and stochastic noise. Our theorems therefore establish exact algebraic identifiability limits for \emph{discrete periodic window-sum operators and cyclic block-averaging designs}, and should not be interpreted as biophysical bounds on empirical fMRI haemodynamic deconvolution.
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item \textbf{Settled.} For the binary hypercube $\{0,1\}^N$ under the cyclic moving sum $H_{N,W}$ ($1 \le W \le N$, $d = \gcd(N,W)$, $m = N/d$), injectivity holds if and only if $d = 1$ (with an exact $O(N)$ telescoping inverse), every fiber has exact size $\binom{a(x)+b(x)}{a(x)}$, the full fiber histogram depends only on $(d,m)$, the exact image cardinality is $(2^m - 1)^{d-1}(2^m + d - 1)$, the unique-recovery count is $2(2^m - 1)^d - (2^m - 2)^d$, the maximum collision class is $\binom{d}{\lfloor d/2 \rfloor}$, and the worst-case versus global Bayes error dichotomy is completely resolved (Theorems~\ref{thm:gcd}--\ref{thm:regimes}).
+
+  \item \textbf{Open.} Two natural generalizations remain open in closed form: (a) determining the exact image cardinality $|\ImSet(H_{N,W}(\{0,1,\dots,q-1\}^N))|$ and maximum fiber size for general $q$-ary discrete alphabets $\{0,1,\dots,q-1\}^N$ ($q \ge 3$), where a residue class $R_r$ need not be monochromatic to admit a nonzero integer shift $c_r \neq 0$ (any class whose range $\max_{R_r} x - \min_{R_r} x < q - 1$ admits shifts); and (b) characterizing the exact binary collision spectrum for non-periodic (causal Toeplitz) weighted moving averages $y_i = \sum_{j=0}^{W-1} h_j x_{i-j}$ with non-uniform positive integer weights $h_j$.
+
+  \item \textbf{Decisive step.} For the $q$-ary alphabet $\{0,\dots,q-1\}^N$, each residue class $R_r$ has an exact allowable shift interval $[-L_r(x), U_r(x)]$ where $L_r(x) = \min_{i \in R_r} x_i$ and $U_r(x) = (q - 1) - \max_{i \in R_r} x_i$. The fiber size of $x$ is therefore the exact coefficient of $t^0$ in the Laurent polynomial $\prod_{r=0}^{d-1} \sum_{c=-L_r(x)}^{U_r(x)} t^c$. Summing this constant-term generating function over all $(L_r, U_r)$ interval types across the $d$ residue classes---analogous to how Theorem~\ref{thm:fibers} summed over $L_r + U_r \in \{0, 1\}$ for $q = 2$---will determine the exact $q$-ary image cardinality and maximum fiber size.
+
+  \item \textbf{Start here.} Begin with the ternary alphabet $\{0, 1, 2\}^N$ at $(N, W) = (4, 2)$ ($3^4 = 81$ inputs) and $(N, W) = (6, 3)$ ($3^6 = 729$ inputs) by replacing \texttt{(0, 1)} with \texttt{(0, 1, 2)} in the function \texttt{cyclic\_window\_sum} of \texttt{verify\_cyclic\_moving\_sum.py}, comparing the brute-force fiber sizes against the $[t^0] \prod_{r=0}^{d-1} \sum_{c=-L_r}^{U_r} t^c$ generating-function prediction to identify the exact $q=3$ image-size polynomial in $3^m$ and $d$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Davis1979}
+P.~J. Davis,
+\emph{Circulant Matrices},
+John Wiley \& Sons, New York, 1979.
+
+\bibitem{LamLeung2000}
+T.~Y. Lam and K.~H. Leung,
+``On vanishing sums of roots of unity,''
+\emph{Journal of Algebra}, vol.~224, no.~1, pp.~91--109, 2000.
+\texttt{doi:10.1006/jabr.1999.8089}.
+
+\bibitem{HermanKuba1999}
+G.~T. Herman and A.~Kuba (eds.),
+\emph{Discrete Tomography: Foundations, Algorithms, and Applications},
+Birkh\"auser, Boston, 1999.
+
+\bibitem{Boynton1996}
+G.~M. Boynton, S.~A. Engel, G.~H. Glover, and D.~J. Heeger,
+``Linear systems analysis of functional magnetic resonance imaging in human V1,''
+\emph{Journal of Neuroscience}, vol.~16, no.~13, pp.~4207--4221, 1996.
+\texttt{doi:10.1523/JNEUROSCI.16-13-04207.1996}.
+
+\bibitem{Glover1999}
+G.~H. Glover,
+``Deconvolution of impulse response in event-related BOLD fMRI,''
+\emph{NeuroImage}, vol.~9, no.~4, pp.~416--429, 1999.
+\texttt{doi:10.1006/nimg.1998.0419}.
+
+\end{thebibliography}
+
+\end{document}

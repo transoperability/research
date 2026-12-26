@@ -1,0 +1,334 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+
+\title{\textbf{Connected Tricyclic Graphs with Exactly Three Distinct\\
+Distance Eigenvalues}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI \textperiodcentered{} TRANSOPERABILITY\\
+\small \href{https://www.transoperability.com/}{transoperability.com}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{\small December 2026 \quad\textbar\quad Version 1.0.0}
+
+\hypersetup{
+  pdftitle={Connected Tricyclic Graphs with Exactly Three Distinct Distance Eigenvalues},
+  pdfkeywords={distance matrix, distance eigenvalues, tricyclic graphs, complete bipartite graphs, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25622521}{\nolinkurl{doi:10.5281/zenodo.25622521}}\end{center}
+
+
+\begin{abstract}
+We resolve Problem~5.1 of Hayat and Khan (\texttt{arXiv:2612.32925v1}, Section~5, p.~14) by proving that the unique connected tricyclic graph with exactly three distinct distance eigenvalues is the complete bipartite graph $K_{2,4}$, whose distance spectrum is $\{4 + 2\sqrt{3},\, 4 - 2\sqrt{3},\, [-2]^4\}$. The proof rests on a general structural obstruction for connected graphs with three distinct distance eigenvalues: using the rank-one identity $D^2 - sD + pI = \alpha\alpha^\top$ of Koolen, Hayat, and Iqbal, we prove that every path $P = x_0 x_1 \dots x_L$ whose internal vertices have degree~$2$ satisfies $L \le 4$ or $L + d_{\mathrm{out}}(x_0, x_L) \le 9$, where $d_{\mathrm{out}}$ is the $x_0$--$x_L$ distance avoiding the interior of $P$. Combined with the leaf and attached-cycle lemmas of Hayat and Khan (Corollary~3.3, Lemma~3.4, and Lemma~3.6), this path-length bound implies that every connected $c$-cyclic graph ($c \ge 2$) with three distinct distance eigenvalues has order at most $23c - 21$, giving $n \le 48$ for tricyclic graphs ($c = 3$). Of the $15$ connected tricyclic multigraph skeletons, $7$ have at least two loops and are excluded by Lemma~3.6; an exact finite search over the remaining $8$ skeletons (153,703 candidate graphs in paired C/Python scripts and 142,127 symmetry-reduced graphs in an independent Python checker, plus an unconditional check of all $15$ skeletons up to $16$ core vertices covering 179,164 graphs) finds only $K_4$ (two distinct distance eigenvalues) and $K_{2,4}$ (three). We also record the classical distance spectrum of $K_{2,k}$ and prove that adding an edge across the $2$-part or attaching a pendant vertex breaks the three-eigenvalue property for $k \ge 3$ (verified computationally for $k = 3, \dots, 8$).
+\end{abstract}
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite, simple, connected graph of order $n = |V|$ with cyclomatic number $c(G) = |E| - |V| + 1$. Its distance matrix $D = D(G)$ is the $n \times n$ symmetric integer matrix with entries $D_{uv} = d_G(u, v)$, the shortest-path distance between $u$ and $v$. A connected graph has exactly two distinct distance eigenvalues if and only if it is complete ($K_n$, with spectrum $\{n - 1, [-1]^{n-1}\}$). The classification of connected graphs with exactly three distinct distance eigenvalues has therefore been pursued by cyclomatic number:
+\begin{itemize}
+  \item \emph{Trees ($c = 0$):} Zhang and Lin~\cite{ZhangLin2023} (see also~\cite{HayatKhan2026}, p.~1) proved that the only trees with three distinct distance eigenvalues are stars $K_{1, n-1}$ ($n \ge 3$).
+  \item \emph{Unicyclic graphs ($c = 1$):} Hayat and Khan~\cite{HayatKhan2026} (Theorem~1.1, p.~1; proof p.~8) proved that the only connected unicyclic graphs with three distinct distance eigenvalues are $C_4$ and $C_5$.
+  \item \emph{Bicyclic graphs ($c = 2$):} Hayat and Khan~\cite{HayatKhan2026} (Theorem~1.2, p.~1; proof pp.~12--13) proved that the unique connected bicyclic graph with three distinct distance eigenvalues is $K_{2,3}$. They also constructed an infinite transmission-regular family that is neither regular nor bipartite (Theorem~1.3, Section~4).
+\end{itemize}
+In Section~5 of~\cite{HayatKhan2026} (Problem~5.1, p.~14), Hayat and Khan observed that their structural lemmas leave a tricyclic graph with at most one pendant vertex and no cycle attached at a single cut-vertex, and posed the problem of determining all connected tricyclic graphs ($c = 3$) with exactly three distinct distance eigenvalues. (For a different tricyclic distance-spectral problem---classifying tricyclic graphs whose second largest distance eigenvalue is less than $-1/2$---see Yang and Wang~\cite{YangWang2025}.)
+
+In this paper we settle Problem~5.1 of~\cite{HayatKhan2026}: $K_{2,4}$ is the unique connected tricyclic graph with three distinct distance eigenvalues. The decisive step is a short, elementary obstruction on long degree-$2$ paths (Theorem~\ref{thm:path-bound}): by pairing two shifted discrete second-difference vectors $\Delta_1, \Delta_4$ along a degree-$2$ path against the rank-one identity $D^2 - sD + pI = \alpha\alpha^\top$ of Koolen, Hayat, and Iqbal~\cite{KoolenHayatIqbal2016}, we show that no connected graph with three distinct distance eigenvalues can contain an internal degree-$2$ path of length $L \ge 5$ with detour girth $L + d_{\mathrm{out}} \ge 10$. This immediately forces finiteness for every fixed cyclomatic number $c \ge 2$ (Theorem~\ref{thm:order-bound}, $n \le 23c - 21$, hence $n \le 48$ at $c = 3$) and reduces the tricyclic classification to a tractable exact search over $8$ surviving skeletons (Theorem~\ref{thm:tricyclic}).
+
+We state the logical dependencies transparently: Theorem~\ref{thm:tricyclic} relies on Theorem~\ref{thm:path-bound} (proved by hand in Section~\ref{sec:path}), Corollary~3.3, Lemma~3.4, and Lemma~3.6 of~\cite{HayatKhan2026}, and the exact finite search over the resulting bounded parameter space. Theorem~\ref{thm:path-bound} is a written proof rather than a machine-checked Lean theorem; a companion Lean~4 file formalizes $12$ supporting integer and algebraic lemmas used in Sections~\ref{sec:path}--\ref{sec:k2k}.
+
+\section{Preliminaries from Earlier Work}\label{sec:prelim}
+
+We record the four results from~\cite{KoolenHayatIqbal2016,HayatKhan2026} that our proof uses.
+
+\begin{lemma}[Rank-one identity; Koolen--Hayat--Iqbal~\cite{KoolenHayatIqbal2016}, cited as Lemma~2.1 in~\cite{HayatKhan2026}, p.~3]\label{lem:rank1}
+Let $G$ be a connected graph with exactly three distinct distance eigenvalues $\rho > \lambda_2 > \lambda_3$, where $\rho$ is the simple Perron eigenvalue of $D = D(G)$. Setting $s := \lambda_2 + \lambda_3$ and $p := \lambda_2 \lambda_3$, there exists a strictly positive vector $\alpha \in \R_{>0}^n$ (a positive multiple of the Perron eigenvector of $D$) such that
+\begin{equation}\label{eq:rank1}
+  D^2 - s D + p I = \alpha \alpha^\top.
+\end{equation}
+\end{lemma}
+
+\begin{lemma}[Leaf and attached-cycle obstructions; Hayat--Khan~\cite{HayatKhan2026}, pp.~6--8]\label{lem:hk}
+Let $G$ be a connected graph with exactly three distinct distance eigenvalues that is not a star.
+\begin{enumerate}
+  \item \emph{(Corollary~3.3, p.~6)} $G$ has at most one pendant vertex (leaf).
+  \item \emph{(Lemma~3.4, p.~6)} If $G$ has a pendant vertex, its unique neighbor (support) has degree at least~$3$.
+  \item \emph{(Lemma~3.6, p.~8)} If a cycle of $G$ is attached to the rest of $G$ at a single cut-vertex, then $G$ is that cycle.
+\end{enumerate}
+\end{lemma}
+
+\section{A Degree-2 Path Length Bound and Fixed-\texorpdfstring{$c$}{c} Finiteness}\label{sec:path}
+
+For a path $P = x_0 x_1 \dots x_L$ in a connected graph $G$ whose internal vertices $x_1, \dots, x_{L-1}$ all have degree~$2$ in $G$, define the \emph{outside distance}
+\[
+  d_{\mathrm{out}}(x_0, x_L) := d_{G - \{x_1, \dots, x_{L-1}\}}(x_0, x_L) \in \Z_{\ge 0} \cup \{\infty\}
+\]
+(taking $d_{\mathrm{out}} = 0$ if $x_0 = x_L$, i.e., when $P$ is a closed loop attached at $x_0$, and $d_{\mathrm{out}} = \infty$ if $P$ is a bridge path whose removal disconnects $x_0$ from $x_L$). Call $g_1 := L + d_{\mathrm{out}}(x_0, x_L) \in \Z_{\ge 2} \cup \{\infty\}$ the \emph{detour girth} of $P$.
+
+\begin{theorem}[Degree-2 Path Length Bound]\label{thm:path-bound}
+Let $G$ be a connected graph with exactly three distinct distance eigenvalues, and let $P = x_0 x_1 \dots x_L$ be a path in $G$ whose internal vertices $x_1, \dots, x_{L-1}$ all have degree~$2$ in $G$. Then
+\begin{equation}\label{eq:path-bound}
+  L \le 4 \qquad \text{or} \qquad L + d_{\mathrm{out}}(x_0, x_L) \le 9.
+\end{equation}
+In particular, every bridge path ($d_{\mathrm{out}} = \infty$) whose internal vertices have degree~$2$ satisfies $L \le 4$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $L \ge 5$ and $g_1 = L + d_{\mathrm{out}}(x_0, x_L) \ge 10$. Note that the six vertices $x_0, x_1, x_2, x_3, x_4, x_5$ are pairwise distinct (if $x_0 = x_L$ then $d_{\mathrm{out}} = 0$, so $L = g_1 \ge 10 > 5$). Define the two discrete second-difference vectors
+\[
+  \Delta_1 := e_{x_0} - 2 e_{x_1} + e_{x_2}, \qquad \Delta_4 := e_{x_3} - 2 e_{x_4} + e_{x_5} \in \Z^V.
+\]
+We determine the entries of $D\Delta_1$ and $D\Delta_4$ using the distance profiles along $P$:
+\begin{itemize}
+  \item \emph{Vertices on $P$:} For any $0 \le r, j \le L$, a shortest path between $x_r$ and $x_j$ either stays inside $P$ (length $|r - j|$) or leaves $P$ through $x_0$ and $x_L$ (length $g_1 - |r - j|$). Thus $d(x_r, x_j) = f(|r - j|)$, where $f(u) := \min(u,\, g_1 - u)$ (with $f(u) = u$ when $g_1 = \infty$).
+  At $r = 1$, $(D\Delta_1)_{x_1} = d(x_1, x_0) - 2 d(x_1, x_1) + d(x_1, x_2) = 1 - 0 + 1 = +2$, and similarly $(D\Delta_4)_{x_4} = +2$.
+  For $r \neq 1$, setting $u_1 := |r - 1| \ge 1$, we have $(D\Delta_1)_{x_r} = f(u_1 - 1) - 2 f(u_1) + f(u_1 + 1)$ (for $r = 0$, $u_1 = 1$ gives $f(0) - 2f(1) + f(2) = 0 - 2 + 2 = 0$, matching $d(x_0, x_0) - 2d(x_0, x_1) + d(x_0, x_2) = 0$ since $g_1 \ge 10$). Because $f$ is piecewise linear with slope $+1$ on $[0, g_1/2]$ and $-1$ on $[g_1/2, g_1]$, this second difference vanishes whenever $2(u_1 + 1) \le g_1$ or $2(u_1 - 1) \ge g_1$, and otherwise lies in $\{-2, -1\}$, which happens only in the antipodal band
+  \[
+    g_1 - 1 \le 2 u_1 \le g_1 + 1
+  \]
+  (empty when $g_1 = \infty$). The identical statement holds for $(D\Delta_4)_{x_r}$ with $u_4 := |r - 4|$.
+  \item \emph{External vertices:} For any $z \in V \setminus \{x_1, \dots, x_{L-1}\}$, set $a_z := d(z, x_0)$, $b_z := d(z, x_L)$, and $c_z := L + b_z - a_z$. Every shortest path from $z$ to $x_j$ ($0 \le j \le L$) enters $P$ at $x_0$ or $x_L$, so $d(z, x_j) = \min(a_z + j,\, b_z + L - j) =: h_z(j)$, a concave piecewise-linear function with breakpoint $j = c_z / 2$. Consequently $(D\Delta_1)_z = h_z(0) - 2 h_z(1) + h_z(2)$ vanishes unless $1 \le c_z \le 3$, in which case $(D\Delta_1)_z \in \{-2, -1\}$. Likewise $(D\Delta_4)_z = h_z(3) - 2 h_z(4) + h_z(5)$ vanishes unless $7 \le c_z \le 9$, in which case $(D\Delta_4)_z \in \{-2, -1\}$.
+\end{itemize}
+
+\noindent\textbf{Step 1 (Triple orthogonality).} We claim that $\Delta_1^\top \Delta_4 = \Delta_1^\top D \Delta_4 = (D\Delta_1)^\top (D\Delta_4) = 0$.
+\begin{enumerate}
+  \item $\Delta_1^\top \Delta_4 = 0$ because $\{x_0, x_1, x_2\} \cap \{x_3, x_4, x_5\} = \emptyset$.
+  \item For $r \in \{0, 1, 2\}$, $u_4 = 4 - r \le 4$, so $2(u_4 + 1) \le 10 \le g_1$ and $(D\Delta_4)_{x_r} = 0$. Hence $\Delta_1^\top D \Delta_4 = 0$.
+  \item For $(D\Delta_1)^\top (D\Delta_4) = 0$: on external vertices, the bands $1 \le c_z \le 3$ and $7 \le c_z \le 9$ are disjoint. At $x_1$, $u_4 = 3$ satisfies $2(3 + 1) = 8 < 10 \le g_1$, so $(D\Delta_4)_{x_1} = 0$; symmetrically $(D\Delta_1)_{x_4} = 0$. At any other $x_r$ ($r \neq 1, 4$), if $r \in \{2, 3\}$ then $u_1, u_4 \le 2$, so $2u_1, 2u_4 \le 4 < 9 \le g_1 - 1$; if $r = 0$ or $r \ge 5$ then $|u_1 - u_4| = 3$, so $|2u_1 - 2u_4| = 6 > 2$, making it impossible for both $2u_1$ and $2u_4$ to lie in $[g_1 - 1, g_1 + 1]$. Thus $D\Delta_1$ and $D\Delta_4$ have disjoint supports.
+\end{enumerate}
+
+\noindent\textbf{Step 2 (Rank-one collapse).} By Lemma~\ref{lem:rank1}, multiplying~\eqref{eq:rank1} on the left by $\Delta_1^\top$ and on the right by $\Delta_4$ yields
+\[
+  (\alpha^\top \Delta_1)(\alpha^\top \Delta_4)
+  = (D\Delta_1)^\top (D\Delta_4) - s\,\Delta_1^\top D \Delta_4 + p\,\Delta_1^\top \Delta_4
+  = 0.
+\]
+Hence $\alpha^\top \Delta_1 = 0$ or $\alpha^\top \Delta_4 = 0$.
+
+\noindent\textbf{Step 3 (Strict monotonicity contradiction).}
+Suppose first that $\alpha^\top \Delta_1 = 0$. Then $(D^2 - sD + pI)\Delta_1 = \alpha(\alpha^\top \Delta_1) = 0$. At $x_3$ and $x_4$, we have $(\Delta_1)_{x_3} = (\Delta_1)_{x_4} = 0$ and $(D\Delta_1)_{x_3} = (D\Delta_1)_{x_4} = 0$ (since $u_1 \in \{2, 3\}$ satisfies $2(u_1 + 1) \le 8 < 10 \le g_1$). Therefore $(D^2 \Delta_1)_{x_3} = (D^2 \Delta_1)_{x_4} = 0$, so $(D^2 \Delta_1)_{x_4} - (D^2 \Delta_1)_{x_3} = 0$. However, expanding
+\[
+  (D^2 \Delta_1)_{x_4} - (D^2 \Delta_1)_{x_3} = \sum_{v \in V} \bigl(d(x_4, v) - d(x_3, v)\bigr)(D\Delta_1)_v,
+\]
+every nonzero term is strictly positive:
+\begin{itemize}
+  \item At $v = x_1$: $(D\Delta_1)_{x_1} = +2$ and $d(x_4, x_1) - d(x_3, x_1) = 3 - 2 = +1$ (as $g_1 \ge 10$), contributing $+2$.
+  \item At any external $z$ with $(D\Delta_1)_z \in \{-2, -1\}$: $c_z = L + b_z - a_z \le 3 < 6$, so $a_z + 3 > b_z + L - 3$ and $a_z + 4 > b_z + L - 4$. Hence $d(z, x_4) - d(z, x_3) = (b_z + L - 4) - (b_z + L - 3) = -1$, and $(-1)(D\Delta_1)_z \ge +1$.
+  \item At any internal $x_r$ ($r \neq 1$) in the antipodal band $g_1 - 1 \le 2|r - 1| \le g_1 + 1$: since $r \ge 0$ and $g_1 \ge 10$, we must have $r \ge 6$, whence $2(r - 3) \le 2(r - 1) - 4 \le g_1 - 3 < g_1$. Thus $d(x_4, x_r) = r - 4$ and $d(x_3, x_r) = r - 3$, giving $d(x_4, x_r) - d(x_3, x_r) = -1$ and $(-1)(D\Delta_1)_{x_r} \ge +1$.
+\end{itemize}
+Summing gives $(D^2\Delta_1)_{x_4} - (D^2\Delta_1)_{x_3} \ge +2 > 0$, a contradiction.
+
+If instead $\alpha^\top \Delta_4 = 0$, the symmetric evaluation at $x_0$ and $x_1$ gives $(D^2\Delta_4)_{x_1} - (D^2\Delta_4)_{x_0} = 0$. Yet at $v = x_4$, $(D\Delta_4)_{x_4} = +2$ and $d(x_1, x_4) - d(x_0, x_4) = 3 - 4 = -1$ contribute $-2$; at every external $z$ with $7 \le c_z \le 9$, $d(z, x_1) - d(z, x_0) = +1$ multiplies $(D\Delta_4)_z < 0$ to give $\le -1$; and at every internal $x_r$ ($r \neq 4$) with $g_1 - 1 \le 2|r - 4| \le g_1 + 1$, we have $r \ge 9$, so $2(r - 1) \ge g_1 + 5 > g_1$ and $d(x_1, x_r) - d(x_0, x_r) = (g_1 - (r - 1)) - (g_1 - r) = +1$, multiplying $(D\Delta_4)_{x_r} < 0$ to give $\le -1$. Hence $(D^2\Delta_4)_{x_1} - (D^2\Delta_4)_{x_0} \le -2 < 0$, again a contradiction.
+\end{proof}
+
+\begin{remark}[Sharpness of the threshold $L + d_{\mathrm{out}} \ge 10$]
+The combinatorial properties in Steps~1 and~3 hold for every connected graph regardless of its spectrum. Part~A of \texttt{check\_independent\_\allowbreak tricyclic\_\allowbreak distance.py} tests them on $953$ random graphs (including bridge paths) with $L \ge 5$ and $L + d_{\mathrm{out}} \ge 10$, recording $0$ violations; weakening the hypothesis to $L + d_{\mathrm{out}} \ge 8$ produces $32$ violations in quick mode (and $159$ in full mode), confirming that $10$ is the sharp threshold for this argument.
+\end{remark}
+
+\begin{theorem}[Fixed-Cyclomatic Order Bound]\label{thm:order-bound}
+For every integer $c \ge 2$, every connected $c$-cyclic graph $G$ with exactly three distinct distance eigenvalues has order
+\begin{equation}\label{eq:order-bound}
+  |V(G)| \le 23c - 21.
+\end{equation}
+In particular, there are only finitely many such graphs for each fixed $c \ge 2$, and every connected tricyclic ($c = 3$) such graph has order at most~$48$.
+\end{theorem}
+
+\begin{proof}
+Since $c \ge 2$, $G$ is not a star. By Lemma~\ref{lem:hk}(1)--(2), $G$ has at most one pendant vertex, and if present its support has degree at least~$3$. Removing the pendant vertex (if any) leaves the $2$-core $C$, a connected $c$-cyclic graph of minimum degree at least~$2$. Suppressing all degree-$2$ vertices of $C$ yields a connected multigraph skeleton $S$ with $v$ branch vertices (each of degree $\ge 3$) and $e = v + c - 1$ edges. Since $\sum_{u \in V(S)} (\deg_S(u) - 2) = 2e - 2v = 2(c - 1)$ and each summand is at least~$1$, we have
+\[
+  1 \le v \le 2(c - 1), \qquad e = v + c - 1 \le 3c - 3.
+\]
+By Lemma~\ref{lem:hk}(3), no cycle of $G$ may be attached at a single cut-vertex, so every loop of $S$ must carry the unique pendant vertex of $G$ on one of its internal vertices; hence $S$ contains at most one loop.
+
+Now bound the length (number of edges in $C$) of each subdivided edge of $S$:
+\begin{itemize}
+  \item Every unsplit non-loop edge of $S$ is a degree-$2$ path in $G$ of length $L$ with $d_{\mathrm{out}} \ge 1$. Theorem~\ref{thm:path-bound} gives $L \le 4$ or $L + d_{\mathrm{out}} \le 9$, hence $L \le 8$ (at most $7$ internal vertices).
+  \item If the pendant vertex splits a non-loop edge into two subpaths of lengths $L_1, L_2 \ge 1$ with outside distance $d_{\mathrm{out}} \ge 1$, each subpath has detour girth $L_1 + L_2 + d_{\mathrm{out}}$ and obeys Theorem~\ref{thm:path-bound}. Thus either $L_1, L_2 \le 4$ (so $L_1 + L_2 \le 8$) or $L_1 + L_2 + d_{\mathrm{out}} \le 9$ (again $L_1 + L_2 \le 8$).
+  \item If the pendant vertex splits a loop ($d_{\mathrm{out}} = 0$) into lengths $L_1, L_2 \ge 1$, Theorem~\ref{thm:path-bound} gives $L_1, L_2 \le 4$ or $L_1 + L_2 \le 9$, hence $L_1 + L_2 \le 9$ (at most $8$ internal vertices).
+\end{itemize}
+Therefore at most one edge of $S$ has up to $8$ internal vertices, the remaining $e - 1$ edges each have at most $7$ internal vertices, and $G$ has at most $1$ pendant vertex:
+\[
+  |V(G)| \le v + 7(e - 1) + 8 + 1 = 8v + 7c - 5 \le 8 \cdot 2(c - 1) + 7c - 5 = 23c - 21.
+\]
+At $c = 3$, this gives $|V(G)| \le 23 \cdot 3 - 21 = 48$.
+\end{proof}
+
+\section{Classification of Connected Tricyclic Graphs}\label{sec:tricyclic}
+
+\begin{theorem}[Tricyclic Classification; Resolution of Problem~5.1 of~\cite{HayatKhan2026}]\label{thm:tricyclic}
+A connected tricyclic graph has exactly three distinct distance eigenvalues if and only if it is isomorphic to $K_{2,4}$. Its distance spectrum is $\{4 + 2\sqrt{3},\, 4 - 2\sqrt{3},\, [-2]^4\}$.
+\end{theorem}
+
+\begin{proof}
+For sufficiency, $K_{2,4}$ has $6$ vertices and $8$ edges ($c = 8 - 6 + 1 = 3$), diameter~$2$, and distance matrix $D = 2(J - I) - A$. By Theorem~\ref{thm:k2k} at $k = 4$, its minimal polynomial is $(x + 2)(x^2 - 8x + 4) = x^3 - 6x^2 - 12x + 8$, giving exactly three distinct distance eigenvalues $4 + 2\sqrt{3}$, $4 - 2\sqrt{3}$, and $-2$ (multiplicity~$4$).
+
+For necessity, let $G$ be a connected tricyclic graph with three distinct distance eigenvalues. As in the proof of Theorem~\ref{thm:order-bound} (using Theorem~\ref{thm:path-bound} together with Corollary~3.3, Lemma~3.4, and Lemma~3.6 of~\cite{HayatKhan2026}), $G$ is obtained from a connected tricyclic multigraph skeleton $S$ ($1 \le v \le 4$, $e = v + 2 \le 6$, minimum degree $\ge 3$) by subdividing edges subject to Theorem~\ref{thm:path-bound} and attaching at most one pendant vertex, with any loop of $S$ required to carry that pendant vertex.
+
+Complete enumeration of connected multigraphs with $1 \le v \le 4$, $e = v + 2$, and minimum degree $\ge 3$ produces exactly $15$ isomorphism classes: $7$ have at least two loops and are immediately excluded by Lemma~\ref{lem:hk}(3), leaving $8$ surviving skeletons ($4$ loopless and $4$ with a single loop; Table~\ref{tab:skels}). Over these $8$ skeletons, we test every valid edge-length assignment and pendant-vertex placement permitted by Theorem~\ref{thm:path-bound} and Lemma~\ref{lem:hk}:
+\begin{enumerate}
+  \item The paired C and Python scripts (\texttt{tricyclic\_\allowbreak distance\_\allowbreak search.c} and \texttt{tricyclic\_\allowbreak distance\_\allowbreak search.py}) test all $153{,}703$ surviving graphs. For each graph, an exact integer $3 \times 3$ determinant test (or fallback Gaussian elimination over $\F_p$, $p = 10^9 + 7$, where rank~$4$ for $\{I, D, D^2, D^3\}$ over $\F_p$ unconditionally implies rank~$4$ over $\Q$, hence at least four distinct eigenvalues) eliminates $153{,}701$ graphs and leaves exactly two hits: one of minimal-polynomial degree~$2$ (in $S_{15}$) and one of degree~$3$ (in $S_{05}$).
+  \item The independent standard-library script \texttt{check\_independent\_\allowbreak tricyclic\_\allowbreak distance.py} (Part~B) reduces each skeleton by its full automorphism group, tests $142{,}127$ graphs using Krylov rank modulo $10^9 + 7$ followed by exact rational minimal-polynomial computation over $\Q$ (\texttt{fractions.Fraction}), and explicitly identifies the only two hits with $\le 3$ distinct distance eigenvalues as $K_4$ (degree~$2$: spectrum $\{3, [-1]^3\}$) and $K_{2,4}$ (degree~$3$).
+  \item As an additional cross-check independent of both Theorem~\ref{thm:path-bound} and Lemma~3.6, Part~C of \texttt{check\_independent\_\allowbreak tricyclic\_\allowbreak distance.py} searches all $15$ skeletons (including all $7$ multi-loop skeletons) across all subdivisions with at most $16$ core vertices and unrestricted leaf placements ($179{,}164$ graphs), again finding only $K_4$ and $K_{2,4}$.
+\end{enumerate}
+Since $K_4$ has only two distinct distance eigenvalues, $K_{2,4}$ is the unique connected tricyclic graph with three distinct distance eigenvalues.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{The $8$ surviving tricyclic skeletons (out of $15$ total; $7$ with $\ge 2$ loops are ruled out by Lemma~3.6 of~\cite{HayatKhan2026}) and the exact graph counts tested in \texttt{tricyclic\_\allowbreak distance\_\allowbreak search.py}/$\texttt{.c}$ (total $153{,}703$). Only $K_4$ (two eigenvalues, in $S_{15}$) and $K_{2,4}$ (three eigenvalues, in $S_{05}$) have $\le 3$ distinct distance eigenvalues, as explicitly identified by \texttt{check\_independent\_\allowbreak tricyclic\_\allowbreak distance.py}.}
+\label{tab:skels}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Skeleton & Structure & $(v, e)$ & Loops & Graphs tested & Hits ($\le 3$ eig.) \\
+\midrule
+$S_{05}$ & $\Theta_4$ (four parallel edges) & $(2, 4)$ & $0$ & $2{,}517$  & $K_{2,4}$ ($3$ eig.) \\
+$S_{10}$ & DoubleDigonTri                   & $(3, 5)$ & $0$ & $19{,}474$ & $0$ \\
+$S_{14}$ & DoubleDigon-$C_4$                & $(4, 6)$ & $0$ & $45{,}278$ & $0$ \\
+$S_{15}$ & $K_4$                            & $(4, 6)$ & $0$ & $37{,}604$ & $K_4$ ($2$ eig.) \\
+$S_{03}$ & LoopTheta                        & $(2, 4)$ & $1$ & $1{,}178$  & $0$ \\
+$S_{08}$ & LoopDoubleEdgeTri                & $(3, 5)$ & $1$ & $8{,}588$  & $0$ \\
+$S_{09}$ & LoopBridgeTheta                  & $(3, 5)$ & $1$ & $4{,}712$  & $0$ \\
+$S_{13}$ & LoopBridgeTriDigon               & $(4, 6)$ & $1$ & $34{,}352$ & $0$ \\
+\midrule
+Total    & $8$ surviving skeletons          & ---      & $\le 1$ & $153{,}703$ & $K_4$, $K_{2,4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_tricyclic_search.pdf}
+  \caption{\textbf{(a)} Distribution of the $153{,}703$ candidate graphs tested across the $8$ surviving tricyclic skeletons (Table~\ref{tab:skels}). \textbf{(b)} The unique connected tricyclic graph with three distinct distance eigenvalues, $K_{2,4}$, and its exact distance spectrum.}
+  \label{fig:tricyclic}
+\end{figure}
+
+Figure~\ref{fig:tricyclic} summarizes the search distribution across the $8$ surviving skeletons and depicts the unique tricyclic solution $K_{2,4}$.
+
+\section{The \texorpdfstring{$K_{2,k}$}{K2,k} Family and Local Perturbations}\label{sec:k2k}
+
+The complete bipartite graphs $K_{2,k}$ ($k \ge 2$) have cyclomatic number $c(K_{2,k}) = k - 1$: $K_{2,2} \cong C_4$ (unicyclic), $K_{2,3}$ (bicyclic), and $K_{2,4}$ (tricyclic) all appear as solutions. Their distance spectrum is classical (e.g.~\cite{ZhangLin2023,HayatKhan2026}); we record it alongside a short twin-vertex proof that elementary single-edge or pendant-vertex perturbations destroy the three-eigenvalue property.
+
+\begin{theorem}[$K_{2,k}$ Spectrum and Perturbation Obstructions]\label{thm:k2k}
+Let $k \ge 2$ be an integer, and let $K_{2,k}$ have bipartition $U = \{u_1, u_2\}$ and $V = \{v_1, \dots, v_k\}$.
+\begin{enumerate}
+  \item \emph{(Classical)} The distance spectrum of $K_{2,k}$ is $\{k + \sqrt{k^2 - 2k + 4},\; k - \sqrt{k^2 - 2k + 4},\; [-2]^k\}$, consisting of exactly three distinct eigenvalues for every $k \ge 2$.
+  \item For every $k \ge 3$, adding the edge $u_1 u_2$ across the $2$-part gives a graph $K_{2,k} + u_1 u_2$ with at least four distinct distance eigenvalues.
+  \item For every $k \ge 3$, attaching a pendant vertex to any vertex of $K_{2,k}$ gives a graph with at least four distinct distance eigenvalues.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} Because $K_{2,k}$ has diameter~$2$, any two vertices in the same part are false twins at distance~$2$, so $e_{u_1} - e_{u_2}$ and $e_{v_1} - e_{v_j}$ ($2 \le j \le k$) form $k$ linearly independent eigenvectors for eigenvalue~$-2$. On the orthogonal complement, the equitable partition $(U, V)$ has quotient matrix
+\[
+  Q_k = \begin{pmatrix} 2 & k \\ 2 & 2k - 2 \end{pmatrix},
+\]
+whose characteristic polynomial $P_k(x) = x^2 - 2kx + (2k - 4)$ has discriminant $4((k - 1)^2 + 3) > 0$ and $P_k(-2) = 6k > 0$, giving two further simple eigenvalues $k \pm \sqrt{k^2 - 2k + 4}$ distinct from~$-2$.
+
+\emph{Part 2.} In $G' = K_{2,k} + u_1 u_2$, the vertices $u_1, u_2$ are true twins ($d(u_1, u_2) = 1$, identical distances to $V$), so $D(G')(e_{u_1} - e_{u_2}) = -(e_{u_1} - e_{u_2})$, giving eigenvalue $-1$. Meanwhile $v_1, \dots, v_k$ remain false twins ($k \ge 3$), giving eigenvalue $-2$ of multiplicity $k - 1 \ge 2$. The equitable quotient on $(U, V)$ is $\begin{pmatrix} 1 & k \\ 2 & 2k - 2 \end{pmatrix}$, whose characteristic polynomial $q(x) = x^2 - (2k - 1)x - 2$ has positive discriminant $4k^2 - 4k + 9 > 0$ and satisfies $q(-1) = 2k - 2 > 0$ and $q(-2) = 4k > 0$. Thus $q(x)$ contributes two distinct eigenvalues different from $-1$ and $-2$, yielding four distinct distance eigenvalues.
+
+\emph{Part 3.} Let $G''$ be obtained from $K_{2,k}$ ($k \ge 3$) by attaching a pendant vertex $w$ to a support $z \in U \cup V$. Because $k \ge 3$, at least two vertices of $V \setminus \{z\}$ remain untouched false twins at distance~$2$, yielding distance eigenvalue~$-2$.
+If $z = u_1$, the equitable partition $(\{w\}, \{u_1\}, \{u_2\}, V)$ has quotient matrix
+\[
+  Q^{(u)} = \begin{pmatrix}
+    0 & 1 & 3 & 2k \\
+    1 & 0 & 2 & k \\
+    3 & 2 & 0 & k \\
+    2 & 1 & 1 & 2k - 2
+  \end{pmatrix},
+\]
+for which $\det(Q^{(u)} + 2I) = -12k \neq 0$, so $-2$ is not an eigenvalue of $Q^{(u)}$. Moreover, $Q^{(u)}_{1,1} = Q^{(u)}_{2,2} = 0$ whereas $(Q^{(u)})^2_{1,1} = 10 + 4k$ and $(Q^{(u)})^2_{2,2} = 5 + k$. If $aI + b Q^{(u)} + c(Q^{(u)})^2 = 0$, subtracting the $(2,2)$ entry from the $(1,1)$ entry gives $c(5 + 3k) = 0$, forcing $c = 0$, then $a = 0$, and hence $b = 0$. Thus $Q^{(u)}$ has minimal polynomial of degree at least~$3$ and contributes at least three distinct eigenvalues different from $-2$, so $D(G'')$ has at least four distinct eigenvalues.
+Symmetrically, if $z = v_1$, the equitable partition $(\{w\}, \{v_1\}, U, V \setminus \{v_1\})$ has quotient
+\[
+  Q^{(v)} = \begin{pmatrix}
+    0 & 1 & 4 & 3(k - 1) \\
+    1 & 0 & 2 & 2(k - 1) \\
+    2 & 1 & 2 & k - 1 \\
+    3 & 2 & 2 & 2(k - 2)
+  \end{pmatrix},
+\]
+with $\det(Q^{(v)} + 2I) = -24(k - 1) \neq 0$, $Q^{(v)}_{1,1} = Q^{(v)}_{2,2} = 0$, $(Q^{(v)})^2_{1,1} = 9k$, and $(Q^{(v)})^2_{2,2} = 4k - 1$; subtracting $(2,2)$ from $(1,1)$ gives $c(5k + 1) = 0$, again showing that $\{I, Q^{(v)}, (Q^{(v)})^2\}$ is linearly independent and $D(G'')$ has at least four distinct eigenvalues. Both perturbations are also independently checked computationally for $k = 3, \dots, 8$ in \texttt{tricyclic\_\allowbreak distance\_\allowbreak search.py}/$\texttt{.c}$.
+\end{proof}
+
+\section{Computational Verification and Scope}\label{sec:verif}
+\begingroup\emergencystretch=3em
+
+The verification archive provides three complementary components:
+\begin{enumerate}
+  \item \textbf{Paired C and Python exhaustive search} (\texttt{tricyclic\_\allowbreak distance\_\allowbreak search.c} and \texttt{tricyclic\_\allowbreak distance\_\allowbreak search.py}): Pure standard-library Python (\texttt{sys} only; zero floating-point arithmetic, zero \texttt{assert}) and C99 (\texttt{gcc -O2 -Wall -Wextra -Werror}) produce byte-identical stdout (SHA-256 \texttt{c0f4efbc\allowbreak 2657a50a\allowbreak 41878806\allowbreak 2d3f99d3\allowbreak 4ea6cbbf\allowbreak 53918bc0\allowbreak f323d097\allowbreak a4ec1431}, FNV-1a \texttt{af6db3e8\allowbreak 86cbfeb8}) across C, \texttt{python3 -I -S -B -W error}, and \texttt{python3 -O -I -S -B -W error} (exit~$0$, empty stderr). They enumerate all $15$ skeletons, verify $7$ have $\ge 2$ loops, test $153{,}703$ graphs on the $8$ surviving skeletons (finding \texttt{RK2=1}, \texttt{RK3=1}), verify the $K_{2,4}$ minimal polynomial $(D + 2I)(D^2 - 8D + 4I) = 0$, and check the $K_{2,k} + u_1 u_2$ and $K_{2,k} + \text{leaf}$ obstructions for $k = 3, \dots, 8$. Negative controls (\texttt{-{}-negative 1|2|3}) exit with status~$1$, and invalid CLI flags (\texttt{-{}-bogus}) exit with status~$2$.
+  \item \textbf{Independent symmetry-reduced and unconditional checker} (\texttt{check\_\allowbreak independent\_\allowbreak tricyclic\_\allowbreak distance.py}): Standard-library Python (\texttt{sys}, \texttt{random}, \texttt{fractions}, \texttt{itertools}; zero \texttt{assert}). Part~A tests the combinatorial core of Theorem~\ref{thm:path-bound} on $953$ random graphs ($0$ violations; mutation~1 weakening $10 \to 8$ fails). Part~B searches all $8$ surviving skeletons up to full automorphism symmetry ($142{,}127$ graphs, orders $\le 48$) and explicitly identifies the only hits as $K_4$ and $K_{2,4}$ via exact rational minimal polynomials. Part~C bypasses both Theorem~\ref{thm:path-bound} and Lemma~3.6, checking all $15$ skeletons up to $16$ core vertices ($179{,}164$ graphs) with the same result. Runs identically under \texttt{-I -S -B -W error} and \texttt{-O -I -S -B -W error} (fast \texttt{-{}-quick} mode available); mutations \texttt{-{}-mutate 1..4} exit~$1$ and \texttt{-{}-bogus} exits~$2$.
+  \item \textbf{Lean~4 formalization of supporting integer lemmas (\texttt{TricyclicDistance.lean}):} Pure \texttt{Init} Lean~4.35 (no Mathlib, no \texttt{sorry}) proving $12$ arithmetic and algebraic lemmas used in Theorems~\ref{thm:path-bound}, \ref{thm:order-bound}, \ref{thm:tricyclic}, and \ref{thm:k2k}.
+\end{enumerate}
+
+\noindent\textbf{Scope.} We do not claim classifications for cyclomatic number $c \ge 4$: Theorem~\ref{thm:order-bound} reduces each fixed $c \ge 4$ to a finite search ($|V(G)| \le 23c - 21$, e.g., $n \le 71$ at $c = 4$), which was not executed here.
+
+\endgroup
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item \textbf{Settled.} Every connected graph with three distinct distance eigenvalues satisfies $L \le 4$ or $L + d_{\mathrm{out}} \le 9$ on every internal degree-$2$ path (Theorem~\ref{thm:path-bound}), hence $|V(G)| \le 23c - 21$ for fixed $c \ge 2$ (Theorem~\ref{thm:order-bound}); the unique connected tricyclic ($c = 3$) such graph is $K_{2,4}$ (Theorem~\ref{thm:tricyclic}).
+  \item \textbf{Open.} Determine all connected tetracyclic ($c = 4$) graphs with exactly three distinct distance eigenvalues. Does any non-$K_{2,5}$ example exist at $c = 4$?
+  \item \textbf{Decisive step.} Tighten Theorem~\ref{thm:order-bound} at $c = 4$ by combining Theorem~\ref{thm:path-bound} with local degree-$3$ vertex obstructions (or small forbidden induced distance-matrix patterns) to prune the $c = 4$ skeleton search below the raw $n \le 71$ ceiling.
+  \item \textbf{Start here.} Extend \texttt{skeletons()} in \texttt{check\_independent\_\allowbreak tricyclic\_\allowbreak distance.py} from $e = v + 2$ ($1 \le v \le 4$) to $e = v + 3$ ($1 \le v \le 6$) to count all connected tetracyclic skeletons with at most one loop and profile the resulting symmetry-reduced search space.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks Sakander Hayat and Murad ul Islam Khan for posing Problem~5.1 in~\cite{HayatKhan2026}, and the authors of the cited works on which this paper builds.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{KoolenHayatIqbal2016}
+J.~H. Koolen, S.~Hayat, and Q.~Iqbal,
+Hypercubes are determined by their distance spectra,
+\emph{Linear Algebra and its Applications} \textbf{505} (2016), 97--108;
+Corrigendum, \emph{Linear Algebra Appl.} \textbf{506} (2016), 628--629.
+
+\bibitem{ZhangLin2023}
+Y.~Zhang and H.~Lin,
+Graphs with three distinct distance eigenvalues,
+\emph{Applied Mathematics and Computation} \textbf{445} (2023), 127846
+(\texttt{arXiv:2112.10375v1} [math.CO], 2021).
+
+\bibitem{YangWang2025}
+K.~Yang and L.~Wang,
+Tricyclic graphs for which the second largest distance eigenvalue less than $-1/2$,
+\texttt{arXiv:2509.12640v1} [math.CO], September 2025.
+
+\bibitem{HayatKhan2026}
+S.~Hayat and M.~ul~I. Khan,
+Graphs with three distinct distance eigenvalues: two classifications and an infinite family,
+\texttt{arXiv:2612.32925v1} [math.CO], December 2026.
+
+\end{thebibliography}
+
+\end{document}

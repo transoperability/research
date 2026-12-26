@@ -1,0 +1,187 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={k-Dimensional Center-Rooted Move\_m Routing with Exact Light-Cone Overhead and Complete Tie Classification},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Exact kD centered grid depth, zero-overhead 4^k cubes, adjacent-exchange optimality, and binomial tie classification for Move\_m},
+  pdfkeywords={quantum Fourier transform, Move\_m transversal, kD grid routing, center-rooted routing, midpoint conjugation, controlled depth, light-cone lower bound, binomial tie classification, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\CSWAP}{\mathrm{CSWAP}}
+
+\title{\textbf{$k$-Dimensional Center-Rooted \texttt{Move}$_m$ Routing with Exact Light-Cone Overhead and Complete Tie Classification}\\[4pt]
+\large A Technical Note on Open Question~1 of \texttt{SELF-W2-P01-OQ4} (v1.0.0)}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{19 December 2026 $\cdot$ Version 1.0.0 (Autonomous Research Note)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25405684}{\nolinkurl{doi:10.5281/zenodo.25405684}}\end{center}
+
+
+\begin{abstract}
+We tensorize our center-rooted midpoint-conjugation \texttt{Move}$_m$ compiler from two dimensions (\texttt{SELF-W2-P01-OQ4}) to arbitrary $k$-dimensional nearest-neighbor grids $G_{n_1 \times \dots \times n_k}$ ($n_i \ge 2$, $m = \prod_{i=1}^k n_i$, $d_i = \lceil \log_2 n_i \rceil$) rooted at the interior vertex $s = (2^{d_1-1}, \dots, 2^{d_k-1})$. Executing the centered 1D primitive sequentially along axis~$1$, then in parallel across all $n_1$ lines along axis~$2$, and in general across all $P_{j-1} = \prod_{i=1}^{j-1} n_i$ strictly vertex-disjoint lines along axis~$j$, uses zero ancillas, exactly $m - 1$ $\CSWAP$ gates, and binary-controlled depth $\sum_{i=1}^k d_i$ (exact universal optimum $\log_2 m$ when every $n_i = 2^{d_i}$). For power-of-two grids with all $n_i \ge 4$, the total parallel grid-edge swap depth is $\frac{1}{2}\sum_{i=1}^k n_i + (\log_2 m - 2k)$---shrinking the additive overhead above the $k$D center light cone to exactly $\log_2 m - 2k$ uncontrolled layers. In particular, every $k$-dimensional hypercube grid $G_{4^k}$ ($m = 4^k$) achieves \emph{zero} uncontrolled overhead: exact light-cone depth $2k$, exact optimal controlled depth $2k$, and exact minimum swap count $m - 1$ with zero conjugation swaps. For general power-of-two side lengths, the exact total swap count is $\sum_{j=1}^k P_{j-1}\bigl((d_j - 2)n_j + 3\bigr)$. Via an exact adjacent-exchange law, we prove that descending side-length order globally minimizes total swaps across all $k!$ axis permutations, and we classify all ties completely: the number of distinct globally optimal side-length tuples is exactly $\binom{q_4 + q_2}{q_4}$, where $q_4$ and $q_2$ count side lengths equal to~$4$ and~$2$ (whereas corner-rooted $k$D routing always has a unique global minimizer). Pure integer Python verification (\texttt{sys} only; zero floats, divisions, or \texttt{assert}s) confirms all formulas, exhaustive permutation sets, binomial tie counts, and $217/217$ simulated 3D/4D routes ($89/89$ checks, dual-mode zero diff, negative control exit status~$1$).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum Fourier transform, \texttt{Move}$_m$ transversal, $k$D grid routing, center-rooted routing, midpoint conjugation, controlled depth, light-cone lower bound, binomial tie classification, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Question, answer, and why it matters.}
+In \texttt{SELF-W2-P01-OQ4} (v1.0.0), center-rooted 2D routing on $G_{r \times c}$ reached depth $(r+c)/2 + (\log_2 m - 4)$ with a surprising exact tie at $(4, 2)$ ($7$ vs.\ $7$ swaps). We asked whether $k$D tensorization shrinks the light-cone overhead to $\log_2 m - 2k$ and classifies every exact swap-count tie in all dimensions.\\
+\textbf{Answer in one sentence:} Yes---$k$-stage centered routing achieves exact $m-1$ $\CSWAP$ gates, depth $\frac{1}{2}\sum_i n_i + (\log_2 m - 2k)$ (for $n_i = 2^{d_i} \ge 4$, hitting \emph{zero} overhead on every $G_{4^k}$), descending-order global swap optimality, and exactly $\binom{q_4 + q_2}{q_4}$ distinct minimizing axis-length orderings.\\
+\textbf{Why it is beautiful:} Because $\CSWAP$ is nearest-neighbor for $n \in \{2, 4\}$, every grid built purely from $2$s and $4$s uses \emph{zero} conjugation swaps ($m - 1$ total swaps), and the exact binomial coefficient $\binom{q_4 + q_2}{q_4}$ counts all optimal interleavings of its $4$ and $2$ axes.\\
+\textbf{Exact scope (proved vs.\ open):} Proved for all dimensions $k \ge 1$ and all $n_i \ge 2$ with exact closed forms and tie classification for powers of two; verified in pure integer Python across $k \in \{1,2,3,4,5\}$ and $217$ simulated 3D/4D routes. Fault-tolerant center-row edge defects and non-power-of-two exact tie classification remain open.}}
+
+\section{Introduction and relation to prior work}
+Inductive quantum Fourier transforms over $S_n$~\cite{rrz2026}, cyclic wreath products~\cite{he2026}, and general finite-group wreath products~\cite{w2p01} rely on the coherent coset-erasure transversal \texttt{Move}$_m$. Our preceding notes established the universal graph light-cone and binary-controlled doubling bounds~\cite{oq12026}, compiled the trimmed hypercube onto a 1D path via parallel midpoint conjugation~\cite{oq22026}, lifted it to corner-rooted 2D grids with a strict long-side-first swap asymmetry~\cite{oq32026}, and halved the 2D light-cone bound by centering the source vertex~\cite{oq42026}, discovering a unique exact tie at $(4, 2)$.
+
+Here we answer Open Question~1 of~\cite{oq42026} completely by lifting center-rooted routing to arbitrary dimension $k \ge 1$, identifying the infinite zero-overhead family $G_{4^k}$, proving global descending-order optimality via adjacent stage exchanges, and establishing the exact binomial law $\binom{q_4 + q_2}{q_4}$ classifying all optimal axis-order ties.
+
+\section{$k$-dimensional tensorization and complete tie classification}
+
+\begin{theorem}[$k$-dimensional center-rooted \texttt{Move}$_m$ routing]\label{thm:kd-ctr}
+Let $G_{n_1 \times \dots \times n_k}$ be the $k$-dimensional nearest-neighbor grid ($k \ge 1$, $n_i \ge 2$, $m = \prod_{i=1}^k n_i$) with $d_i = \lceil \log_2 n_i \rceil$ and center source $s = (s_1, \dots, s_k) = (2^{d_1-1}, \dots, 2^{d_k-1})$. Define prefix products $P_0 = 1$ and $P_j = \prod_{i=1}^j n_i$. For each stage $j = 1, \dots, k$, simultaneously run the centered 1D primitive of~\cite{oq42026} along all $P_{j-1}$ lines
+\[
+\bigl\{(x_1,\dots,x_{j-1}, x_j, s_{j+1}, \dots, s_k) : 0 \le x_j < n_j\bigr\},
+\qquad (x_1,\dots,x_{j-1}) \in \prod_{i=1}^{j-1}\{0,\dots,n_i-1\},
+\]
+controlled on the bits of the target coordinate $t_j$. Then the circuit uses zero ancillas, maps $s$ identically to every target $t = (t_1,\dots,t_k)$, executes exclusively nearest-neighbor edges with exact $\CSWAP$ count $m - 1$, and has binary-controlled depth $D_{\mathrm{ctrl}}^{\mathrm{bin}} = \sum_{i=1}^k d_i$. When every side length is a power of two ($n_i = 2^{d_i}$):
+\begin{enumerate}
+\item $D_{\mathrm{ctrl}}^{\mathrm{bin}} = \log_2 m$ (exact universal optimum);
+\item if every $n_i \ge 4$ ($d_i \ge 2$), total parallel grid-edge swap depth is
+\begin{equation}\label{eq:kd-depth}
+D_{\mathrm{total}}^{k\mathrm{D,ctr}}(n_1,\dots,n_k) \;=\; \frac{1}{2}\sum_{i=1}^k n_i \;+\; \bigl(\log_2 m - 2k\bigr),
+\end{equation}
+lying exactly $\log_2 m - 2k$ uncontrolled layers above the $k$D center light cone $\operatorname{ecc}_G(s) = \frac{1}{2}\sum_{i=1}^k n_i$;
+\item for all $n_i = 2^{d_i} \ge 2$, total grid-edge swap count is
+\begin{equation}\label{eq:kd-swaps}
+G_{k\mathrm{D,ctr}}(n_1,\dots,n_k) \;=\; \sum_{j=1}^k P_{j-1}\bigl((d_j - 2)n_j + 3\bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By induction on $j$: after stage $j-1$, the distinguished label $s$ resides at $(t_1,\dots,t_{j-1}, s_j, \dots, s_k)$. The $P_{j-1}$ lines in stage~$j$ are strictly vertex-disjoint, so all $P_{j-1}$ copies of centered 1D \texttt{Move}$_{n_j}$ run in parallel with zero wire conflicts, moving $s$ to $(t_1,\dots,t_j, s_{j+1}, \dots, s_k)$ using $P_{j-1}(n_j - 1)$ $\CSWAP$ gates and $d_j$ binary-controlled layers. Summing yields a telescoping $\CSWAP$ count $\sum_{j=1}^k (P_j - P_{j-1}) = P_k - P_0 = m - 1$ and $D_{\mathrm{ctrl}}^{\mathrm{bin}} = \sum_{j=1}^k d_j$. For $n_i = 2^{d_i}$, Theorem~1 of~\cite{oq42026} gives per-stage depth $n_j/2 + d_j - 2$ (when $d_j \ge 2$) and per-stage swap count $(d_j - 2)n_j + 3$ (for all $d_j \ge 1$). Summing over $j = 1,\dots,k$ immediately yields~\eqref{eq:kd-depth} and~\eqref{eq:kd-swaps}.
+\end{proof}
+
+\begin{corollary}[Zero-overhead $G_{4^k}$ cubes and zero-conjugation $\{2,4\}$ grids]\label{cor:4k}
+For every $k \ge 1$, the $k$-dimensional grid $G_{4^k}$ ($m = 4^k$) achieves the \emph{exact} physical light-cone bound $D_{\mathrm{total}} = 2k$, exact optimal controlled depth $2k$, and exact minimum swap count $m - 1$ (zero conjugation swaps). More generally, every grid whose side lengths all belong to $\{2, 4\}$ executes exactly $m - 1$ total grid-edge swaps under \emph{every} axis ordering.
+\end{corollary}
+
+\begin{proof}
+For $n_i = 4$ ($d_i = 2$), $\log_2 m - 2k = 2k - 2k = 0$ in~\eqref{eq:kd-depth}, giving $D_{\mathrm{total}} = 2k$. For $n \in \{2, 4\}$, we have $(d-2)n + 3 = n - 1$, so~\eqref{eq:kd-swaps} telescopes to $\sum_{j=1}^k P_{j-1}(n_j - 1) = m - 1$ regardless of axis ordering.
+\end{proof}
+
+\begin{theorem}[Global descending-order optimality and exact binomial tie classification]\label{thm:ties}
+Fix a multiset of power-of-two side lengths $\{n_1,\dots,n_k\}$ ($n_i = 2^{d_i} \ge 2$), and let $q_4$ and $q_2$ denote the multiplicities of $4$ and $2$, respectively. Then:
+\begin{enumerate}
+\item Every ordering with $n_{\pi(1)} \ge n_{\pi(2)} \ge \dots \ge n_{\pi(k)}$ achieves the global minimum of $G_{k\mathrm{D,ctr}}$ across all $k!$ permutations, strictly beating corner-rooted $k$D routing~\cite{oq32026} whenever $\max_i n_i \ge 4$ (since at least one stage then satisfies $(d_j - 2)n_j + 3 < (d_j - 1)n_j + 1$, whereas $G_{2^k}$ satisfies $G_{k\mathrm{D,ctr}} = G_{k\mathrm{D,cor}} = 2^k - 1$).
+\item An ordering $\pi$ achieves the global minimum if and only if all sides $n_i \ge 8$ appear first in descending order, followed by \emph{any} interleaving of the $q_4$ copies of~$4$ and $q_2$ copies of~$2$. Hence the exact number of distinct globally optimal side-length tuples is
+\begin{equation}\label{eq:binom-ties}
+T_{\mathrm{ctr}}(n_1,\dots,n_k) \;=\; \binom{q_4 + q_2}{q_4}.
+\end{equation}
+\item By contrast, corner-rooted $k$D routing (whose per-stage swap count is $(d_j - 1)n_j + 1$) has a \emph{unique} globally optimal side-length tuple ($T_{\mathrm{cor}} = 1$): strictly descending order.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any ordering, swapping two adjacent axes $(a, b) = (n_j, n_{j+1})$ leaves all prefix products $P_{i-1}$ for $i \notin \{j, j+1\}$ unchanged, so the swap-count change is exactly $P_{j-1} \cdot \Delta_{\mathrm{ctr}}(a, b)$, where
+\[
+\Delta_{\mathrm{ctr}}(a, b) = G_{\mathrm{2D,ctr}}(b, a) - G_{\mathrm{2D,ctr}}(a, b) = (d_a - d_b)ab - (d_a + 1)a + (d_b + 1)b.
+\]
+Since $P_{j-1} \ge 1$, Corollary~1(2) of~\cite{oq42026} implies that for every pair $a > b$: $\Delta_{\mathrm{ctr}}(a, b) = 0$ if and only if $(a, b) = (4, 2)$, and $\Delta_{\mathrm{ctr}}(a, b) > 0$ for every other pair $a > b$. Bubble-sorting any permutation into descending order therefore never increases $G_{k\mathrm{D,ctr}}$, establishing~(1). Furthermore, every inversion involving a side $\ge 8$ strictly increases $G_{k\mathrm{D,ctr}}$ because $\Delta_{\mathrm{ctr}}(a, b) > 0$ whenever $a \ge 8$ and $a > b$, whereas adjacent swaps between $4$ and $2$ preserve $G_{k\mathrm{D,ctr}}$ identically. Thus optimal tuples consist of all sides $\ge 8$ sorted descending, followed by any of the $\binom{q_4 + q_2}{q_4}$ distinct interleavings of $q_4$ copies of~$4$ and $q_2$ copies of~$2$, proving~(2). For corner-rooted routing, Corollary~1 of~\cite{oq32026} gives $\Delta_{\mathrm{cor}}(a, b) = (d_a - d_b)ab - (d_a a - d_b b) > 0$ for \emph{every} pair $a > b$ with zero ties, proving~(3).
+\end{proof}
+
+\section{Exact verification}
+A pure Python standard-library script (\texttt{verify\_self\_w2\_p01\_oq5.py},\allowbreak\ \texttt{sys} only; zero floats, zero divisions, zero \texttt{assert}s) verifies: (i) zero-overhead $G_{4^k}$ cubes for $k \in \{1,2,3,4\}$; (ii) Theorem~\ref{thm:kd-ctr} and~\ref{thm:ties} across $9$ representative 3D--5D multisets by exhaustively evaluating all distinct axis permutations and verifying exact binomial tie counts $\binom{q_4 + q_2}{q_4}$ (via pure-integer Pascal's triangle) alongside $T_{\mathrm{cor}} = 1$; and (iii) full $k$D grid simulation of every target coordinate on $7$ 3D/4D grids ($(4,4,2)$, $(4,2,2)$, $(4,4,4)$, $(2,2,2,2)$, $(4,2,2,2)$, $(3,3,3)$, $(5,3,2)$). Results: \texttt{89/89 PASS}, \texttt{217/217} simulated routes exact, \texttt{DUAL\_MODE\_DIFF=0} (\texttt{-B} vs.\ \texttt{-O}), and \texttt{-{}-negative} exits with status~$1$ (\texttt{88/89}, $1$ caught failure).
+
+\begin{table}[htbp]\vspace{-4pt}
+\centering
+\small
+\caption{Exact $k$D center-rooted vs.\ corner-rooted \texttt{Move}$_m$ routing and optimal axis-ordering tie counts.}\label{tab:kd}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Grid ($n_1 \times \dots \times n_k$) & $k$ & $m$ & $\operatorname{ecc}_{\mathrm{ctr}}$ & $D_{\mathrm{ctr}}$ & $G_{\mathrm{ctr}}$ & $G_{\mathrm{cor}}$ & $T_{\mathrm{ctr}}$ & $T_{\mathrm{cor}}$ \\
+\midrule
+$4 \times 4$ & 2 & 16 & 4 & 4 & 15 & 25 & 1 & 1 \\
+$4 \times 4 \times 4$ & 3 & 64 & 6 & 6 & 63 & 105 & 1 & 1 \\
+$4 \times 4 \times 4 \times 4$ & 4 & 256 & 8 & 8 & 255 & 425 & 1 & 1 \\
+$8 \times 4 \times 2$ & 3 & 64 & 7 & 8 & 67 & 89 & 2 & 1 \\
+$4 \times 4 \times 2$ & 3 & 32 & 5 & 5 & 31 & 41 & 3 & 1 \\
+$8 \times 8 \times 4$ & 3 & 256 & 10 & 12 & 291 & 473 & 1 & 1 \\
+$16 \times 8 \times 4$ & 3 & 512 & 14 & 17 & 595 & 961 & 1 & 1 \\
+$16 \times 8 \times 4 \times 2$ & 4 & 1024 & 15 & 18 & 1107 & 1473 & 2 & 1 \\
+$8 \times 4 \times 4 \times 2$ & 4 & 256 & 9 & 10 & 259 & 345 & 3 & 1 \\
+\bottomrule
+\end{tabular}\vspace{-4pt}
+\end{table}
+
+\section{Open questions}
+\begin{enumerate}
+\item \textbf{Non-power-of-two tie classification:} For general $n_i \ge 2$ not restricted to powers of two, determine whether adjacent-exchange optimality still holds and whether new exact tie pairs $(a, b)$ emerge beyond $(4, 2)$.
+\item \textbf{Where to start tomorrow:} Introduce a single faulty interior edge along the center row $y = s_y$ of $G_{r \times c}$ and derive the exact ancilla-free depth and $\CSWAP$ detour penalty (carrying forward Open Question~2 of~\cite{oq42026}).
+\end{enumerate}
+
+\section*{Acknowledgements}
+This technical note builds on the symmetric-group QFT of Joel Rajakumar, Dikshant Rathore, and Leo Zhou (\texttt{arXiv:2612.17325v1}), the cyclic wreath-product erasure theorem of Zixuan He (Zenodo \href{https://doi.org/10.5281/zenodo.25116201}{10.5281/\allowbreak zenodo.25116201}), and our companion notes~\cite{w2p01,oq12026,oq22026,oq32026,oq42026}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{rrz2026}
+J.~Rajakumar, D.~Rathore, and L.~Zhou,
+\emph{An efficient quantum Fourier transform over the symmetric group},
+arXiv:2612.17325v1 [quant-ph] (10 Dec 2026).
+\url{https://arxiv.org/abs/2612.17325}
+
+\bibitem{he2026}
+Z.~He,
+\emph{Exact coherent coset erasure for cyclic wreath-product Fourier induction},
+Zenodo (12 Dec 2026).
+\url{https://doi.org/10.5281/zenodo.25116201}
+
+\bibitem{w2p01}
+H.~C.~Jung,
+\emph{Zero-amplification non-abelian wreath-product quantum Fourier transform and exact adjacent-transposition depth of \texttt{Move}$_m$},
+v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq12026}
+H.~C.~Jung,
+\emph{Ancilla-free controlled-depth bounds for coherent \texttt{Move}$_m$ transversals on hypercube routing graphs},
+\texttt{SELF-W2-P01-OQ1}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq22026}
+H.~C.~Jung,
+\emph{Ancilla-free midpoint-conjugation compilation of hypercube \texttt{Move}$_m$ transversals in the adjacent Young basis},
+\texttt{SELF-W2-P01-OQ2}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq32026}
+H.~C.~Jung,
+\emph{Ancilla-free two-stage \texttt{Move}$_m$ routing on 2D grids with near-optimal light-cone depth},
+\texttt{SELF-W2-P01-OQ3}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq42026}
+H.~C.~Jung,
+\emph{Center-rooted two-stage \texttt{Move}$_m$ routing on 2D grids with halved light-cone depth},
+\texttt{SELF-W2-P01-OQ4}, v1.0.0 (19 Dec 2026, internal manuscript).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.0.2 (2026-12-26)
+- **Narrowed `d = 15` scope wording (Must-Fix 1):** Changed "smallest dimension found among block-scalar splits" to "smallest dimension for which we exhibit a block-scalar-split counterexample" (and clarified "not a minimality proof over all families in A(d, eps) or over all block-scalar splits") in the Abstract and Remark 1, and changed Table 1's note from "Smallest found" to "Smallest exhibited".
+- **Applied page-1 metadata and header fixes in `paper.tex`:** Actually added `https://www.transoperability.org/` alongside `https://www.transoperability.com/` on page 1, removed `B2AGI, Transoperability, Theory of Transoperability, ToT` from `pdfkeywords` so PDF keywords are strictly topical (matching `CITATION.cff`), removed the own-version DOI line and non-clickable link macros from page 1, and updated the Concept DOI line to list previous v1.0.1 (`10.5281/zenodo.25634577`) and v1.0.0 (`10.5281/zenodo.25622441`).
+- **Date and version bump:** Updated `paper.tex`, `README.md`, `CITATION.cff`, and `SHA256SUMS` to Version 1.0.2 (December 26, 2026). All mathematical proofs and verification scripts are unchanged from v1.0.1.
+
+## 1.0.1 (2026-12-25)
+- **Retracted v1.0.0 Theorem 4 (asymptotic gap formula) and recovery claims:** Replaced Section 5 with an explicit retraction (noting the contradiction at $j=1, \varepsilon=2/3$ between the old formula $\approx 0.508866$ and Xu–Xu Eq. (13) $\approx 0.175533$, and the hypothesis violation at $t_d = 0$) and the correct degree-$d$ Laguerre representation derived from Xu–Xu Eq. (5): $\mu[P_{d,\varepsilon}](x) = (-s)^d d![(1-r)L_d^{(N-d)}(x/s) + r L_d^{(N+1-d)}(x/s)]$.
+- **Fixed Theorem 2 (piecewise monotonicity):** Added the required hypothesis $N = \lfloor d/\varepsilon \rfloor \ge 1$ and $\rho(\varepsilon) = d - N\varepsilon \in (0, \varepsilon)$, noted the $N = 0$ counterexample ($d=2, \varepsilon > 2$ gives $\mu = x^2 - 2x$), and completed the Rolle-based proof that $x^*$ is simple, $f_\varepsilon'(x^*) > 0$, and $g_\varepsilon''(x^*) > 0$.
+- **Fixed Xu–Xu equation citations:** Corrected background references to Eq. (5), Eq. (6), Eqs. (8)–(9), Eqs. (10)–(11), Eq. (12), and Eq. (13); removed references to nonexistent Eq. (14) and $U, V$.
+- **Clarified counts and scopes:** Changed count wording to `11 new rational forward counterexamples and Xu–Xu's case d=61, eps=2/3 reproduced exactly`; stated in the Abstract that $d=15$ is the smallest dimension found among block-scalar splits (not a minimality proof); stated the scope of the Lean 4 `decide` certificates explicitly.
+- **Added recommendations and optional refinements:** Equality conditions in Theorem 1 (unique maximizer $P_{2,\varepsilon}$ for $d=2$), rational bisection rule for choosing separator $x_0$, highlight of the $d=59$ (reverse) vs $d=61$ (forward) sign flip at $\varepsilon=2/3$, explicit PSD Hermitian hypothesis in Conjecture 1, and acknowledgment of Xu–Xu Remark 1.
+- **Metadata hygiene:** Updated header to include both `.com` and `.org` URLs, switched to Concept DOI `10.5281/zenodo.25622440` (noting previous v1.0.0 `10.5281/zenodo.25622441`), and trimmed `pdfkeywords` to topical terms.
+
+## 1.0.0 (2026-12-25)
+- Initial release proving the Marcus–Spielman–Srivastava mixed-characteristic conjecture in dimension $d = 2$, certifying finite-dimensional exact counterexamples ($d \ge 15$) and 4 irrational cases via `verification/check_independent_mss.py`.

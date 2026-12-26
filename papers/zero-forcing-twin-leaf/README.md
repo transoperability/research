@@ -1,26 +1,38 @@
 # Zero forcing under twin-leaf deletion and isolated-star removal
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint
 
-[Version DOI: 10.5281/zenodo.24814298](https://doi.org/10.5281/zenodo.24814298) · [Zenodo record](https://zenodo.org/records/24814298)
+[Version DOI: 10.5281/zenodo.24985269](https://doi.org/10.5281/zenodo.24985269) · [All versions: 10.5281/zenodo.24814297](https://doi.org/10.5281/zenodo.24814297) · [Zenodo record](https://zenodo.org/records/24985269) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+## Abstract
 
-## Research result and scope
+See the PDF.
 
-For the zero forcing number of the AIM Minimum Rank–Special Graphs Work Group [1], deleting k − 2 of the k ≥ 3 leaf neighbors of a vertex with a non-leaf neighbor lowers the number by k − 2, and removing a star component with k ≥ 2 leaves lowers it by k − 1. Both arguments use the fact that at most one leaf at a common neighbor can start white.
+## Files of this version
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| zero-forcing-twin-leaf-1.0.1.zip |  | `638fee22e91f5e63bd199f792f1f869618bad048a1dae4edb1850cdf60b4a652` | [Zenodo](https://zenodo.org/records/24985269/files/zero-forcing-twin-leaf-1.0.1.zip?download=1) |
+| Jung_2026_zero-forcing-twin-leaf.pdf |  | `29d2040b6cc4d1612816893012cf41fa6764b1fa13bd378abdc9d33a3db3724c` | [Zenodo](https://zenodo.org/records/24985269/files/Jung_2026_zero-forcing-twin-leaf.pdf?download=1) |
 
-## Public artifacts
+## Versions
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 4 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985269](https://doi.org/10.5281/zenodo.24985269) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_zero-forcing-twin-leaf.pdf](https://zenodo.org/records/24814298/files/Jung_2026_zero-forcing-twin-leaf.pdf?download=1) | 92857 | `de1d246388401771ac33bf48332958ca6d79ba8a2a6ab3b2e1f069b35682080f` |
-| [zero-forcing-twin-leaf-1.0.0.zip](https://zenodo.org/records/24814298/files/zero-forcing-twin-leaf-1.0.0.zip?download=1) | 106947 | `0c9366ad4ccb7d97979b1d232ce632708fcd2811a11008f207b0ec8103ead853` |
+## Cite
 
-## Tags
+```bibtex
+@misc{jung24814297,
+  author = {Jung, Henry Chan},
+  title = {Zero forcing under twin-leaf deletion and isolated-star removal},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985269}
+}
+```
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

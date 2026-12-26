@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.1 (2026-12-24)
+Post-release review of v1.0.0 (`doi:10.5281/zenodo.25583625`, Concept DOI `10.5281/zenodo.25583624`). Verification scripts and Lean source are unchanged from v1.0.0.
+- **Theorem crossover (2) (`V_crit` domain):** Added the explicit regime split for $\delta \le \frac{1}{2}E_1(x_0)$ (bias criterion dominates at every visibility; no real $V_{s,\mathrm{crit}}$ exists), $\delta > \frac{1}{2}E_1(x_0)$ (formula for $V_{s,\mathrm{crit}}^2$ applies), and $V_{s,\mathrm{crit}} \ge 1$ (contrast retention dominates for every physical $\bar{V}_s \in (0,1]$). Aligned the proof accordingly.
+- **Verification counts & SHA-256 labels:** Corrected the independent checker count from `14/14` to `13/13` checks (A1–A3 and B1–B10, plus 2 INFO lines) across `paper/main.tex`, `README.md`, and `RUN_RECORD.md`. Clarified in `paper/main.tex` that `f7011c39...89415` is the **stdout SHA-256** of `scripts/verify_logrice_thresholds_a.py` (script SHA-256 `02b8c3c0...`).
+- **Exposition & proof polish:** Simplified the abstract crossover RHS to $2\delta - 1/N_s \ge E_1(x_0) = (1-\eta_0)F(x_0)$; added the width-$0.019$ bracket-limit note for $\delta_{\mathrm{cross}}(800, 50\%)$ (power-series value $\approx 0.1899605$); inserted explicit rational exponential bounds ($e^{379/1000} < 147/100$, $e^{519/1000} > 167/100$) closing $103/100 < 4x_*e^{-x_*} < 125/100$ in Theorem ratio (3).
+
+## 1.0.0-rc1 (2026-12-24)
+- Initial release candidate deriving exact dual-criterion exposure crossover conditions, critical fringe visibilities, explicit $k \le 6$ Stieltjes continued-fraction brackets, certified rational digit windows, and the unimodal Rice-to-DC bias ratio peak strictly inside the high-SNR-reference log-Rice model (Eq. 9) of Men et al. (`arXiv:2612.37197v1`).
+- Explicitly attributes $\frac{1}{2}\Gamma(0,x)$, `1.177`/`3.035`/`6.64`, prior dark-field Taylor-bias analyses (Ji et al. 2017; Wang et al. 2025), and the classical continued fraction for $E_1(x)$ (Abramowitz & Stegun 5.1.22; DLMF §6.9).
+- Uses $|b_{p_1}^{\mathrm{Rice}}(99\%)|$ sign convention, labels $x_r = 1$ as hypothetical (contrasted with Men et al.'s $\mathrm{SNR}_{1,r} = 11.64$, $x_r \approx 68$), presents the $K = 4$ variance calculation strictly as a consistency check ($K = 5$ in Men et al.'s runs), and updates the `GUARD` line in `scripts/verify_logrice_thresholds_b.py` and the header/scope comments in `lean/LogRiceGrating.lean`.

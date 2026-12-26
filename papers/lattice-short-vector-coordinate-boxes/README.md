@@ -1,26 +1,50 @@
-# Coordinate Boxes for Exact Short-Vector Certificates
+# Coordinate Boxes and Fraction-Free Ellipsoidal Certificates for Exact Short Vectors
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-14 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.24881205](https://doi.org/10.5281/zenodo.24881205) · [Zenodo record](https://zenodo.org/records/24881205)
+[Version DOI: 10.5281/zenodo.25176928](https://doi.org/10.5281/zenodo.25176928) · [All versions: 10.5281/zenodo.24881204](https://doi.org/10.5281/zenodo.24881204) · [Zenodo record](https://zenodo.org/records/25176928) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Euclidean lattices, Gram matrices, bounded enumeration, shortest vectors, Bareiss elimination, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-An inverse Gram matrix gives coordinate bounds for every vector of bounded squared length. This yields a simple completeness certificate for a finite lattice enumeration.
+A change of lattice basis can enlarge a coordinate search box while leaving the shortest vectors unchanged. This paper gives sharp continuous coordinate bounds and derives a fraction-free residual recurrence for enumerating integer vectors inside a Gram ellipsoid. For the E8 Cartan basis at squared radius two, the enclosing box has 30,405,374 nonzero points and the ellipsoid contains 240. These are counts of full vectors, not a timing comparison. The archive includes a pure-integer Python verifier and boundary examples.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| lattice-short-vector-coordinate-boxes-reproduction-1.0.3.zip | 127,660 | `af17cb18d84b3b1624964a8e85c89e74d3e821f46d943ca6b3047ce0266e1bce` | [Zenodo](https://zenodo.org/records/25176928/files/lattice-short-vector-coordinate-boxes-reproduction-1.0.3.zip?download=1) |
+| [Jung_2026_lattice-short-vector-coordinate-boxes.pdf](Jung_2026_lattice-short-vector-coordinate-boxes.pdf) | 116,327 | `b4682aa2ba2ce1e28a3d4e2efdb52220812ba103fcacda8e2dd8fcf8c0872a51` | [Zenodo](https://zenodo.org/records/25176928/files/Jung_2026_lattice-short-vector-coordinate-boxes.pdf?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 6 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_lattice-short-vector-coordinate-boxes.pdf](https://zenodo.org/records/24881205/files/Jung_2026_lattice-short-vector-coordinate-boxes.pdf?download=1) | 39859 | `8b5ff008481799ed320c6cea42b5a2d5151350a984eb1662cfe6694adf9fdb53` |
-| [lattice-short-vector-coordinate-boxes-1.0.0.zip](https://zenodo.org/records/24881205/files/lattice-short-vector-coordinate-boxes-1.0.0.zip?download=1) | 42724 | `bd38fa78f2e13abb226a71eb1e6095e964e6ce46b63fe82ea9297076a35ce9d3` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+- `check_lattice_box.py` (-ISB, -ISBO): `LATTICE_BOX_PASS checks=13 fails=0 bases2d=496 example=5/4 k0=1x1/8_vs_4 d4_skew=944_vs_24 e8_box=30405374_vs_ell=240_ki`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-14 | [10.5281/zenodo.25176928](https://doi.org/10.5281/zenodo.25176928) |
+
+## Cite
+
+```bibtex
+@misc{jung24881204,
+  author = {Jung, Henry Chan},
+  title = {Coordinate Boxes and Fraction-Free Ellipsoidal Certificates for Exact Short Vectors},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25176928}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

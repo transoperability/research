@@ -1,26 +1,38 @@
 # Laminarity of cuts smaller than 3t/2 in graphs with t edge-disjoint spanning trees
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint
 
-[Version DOI: 10.5281/zenodo.24811953](https://doi.org/10.5281/zenodo.24811953) · [Zenodo record](https://zenodo.org/records/24811953)
+[Version DOI: 10.5281/zenodo.24985271](https://doi.org/10.5281/zenodo.24985271) · [All versions: 10.5281/zenodo.24811952](https://doi.org/10.5281/zenodo.24811952) · [Zenodo record](https://zenodo.org/records/24985271) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+## Abstract
 
-## Research result and scope
+See the PDF.
 
-For Klein, Olver and Yeoh’s Conjecture 1.2 [1], one laminar family suﬀices for the cuts of size at most (2 − ε)t when ε > 1/2 and the graph contains t ≥ 1 edge-disjoint spanning trees. Contracting the four regions of two crossing cuts shows that the sum of their sizes is at least 3t.
+## Files of this version
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| informatica-spanning-tree-laminar-cuts-1.0.1.zip |  | `d618b54480fdf0ee67ee9af66fa55c5474e766923b6f74bc736fa50e374fd9a3` | [Zenodo](https://zenodo.org/records/24985271/files/informatica-spanning-tree-laminar-cuts-1.0.1.zip?download=1) |
+| Jung_2026_informatica-spanning-tree-laminar-cuts.pdf |  | `c01b64149720a06ad17da8ee1d0bcac071a66c519c621839259012c5ac48e10e` | [Zenodo](https://zenodo.org/records/24985271/files/Jung_2026_informatica-spanning-tree-laminar-cuts.pdf?download=1) |
 
-## Public artifacts
+## Versions
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 4 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985271](https://doi.org/10.5281/zenodo.24985271) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_informatica-spanning-tree-laminar-cuts.pdf](https://zenodo.org/records/24811953/files/Jung_2026_informatica-spanning-tree-laminar-cuts.pdf?download=1) | 92301 | `4bb571c7770adaedb6892ebdcae50cbbab421b020aa5a2c8fdf009ead9121d51` |
-| [informatica-spanning-tree-laminar-cuts-1.0.0.zip](https://zenodo.org/records/24811953/files/informatica-spanning-tree-laminar-cuts-1.0.0.zip?download=1) | 101626 | `35521153332f2a35f8b2236645392178802ce222d2ae7c41034edc31979099bc` |
+## Cite
 
-## Tags
+```bibtex
+@misc{jung24811952,
+  author = {Jung, Henry Chan},
+  title = {Laminarity of cuts smaller than 3t/2 in graphs with t edge-disjoint spanning trees},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985271}
+}
+```
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

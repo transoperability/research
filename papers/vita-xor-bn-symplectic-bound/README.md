@@ -1,27 +1,54 @@
-# Undirected XOR Boolean networks with degrees of one parity are not controllable from one node
+# Undirected XOR Boolean networks with degrees of one parity are not controllable from one scalar input
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24710260](https://doi.org/10.5281/zenodo.24710260) · [Zenodo record](https://zenodo.org/records/24710260)
+[Version DOI: 10.5281/zenodo.25213661](https://doi.org/10.5281/zenodo.25213661) · [All versions: 10.5281/zenodo.24710259](https://doi.org/10.5281/zenodo.24710259) · [Zenodo record](https://zenodo.org/records/25213661) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** XOR Boolean networks, minimal controllability, Krylov matrices, regular graphs, alternating forms, finite fields, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Fok, Wong, and Ching study the least number of control nodes of XOR Boolean networks with regular dependency graphs and construct directed networks controllable from one node [1, Definition 3.5 and Section 3]. Let A be the adjacency matrix over F2 of a simple undirected graph on n ≥ 3 vertices whose degrees all have the same parity c.
+Consider a simple undirected graph on at least three vertices with all degrees of the same parity. Over the binary field, one scalar control signal cannot make its adjacency dynamics controllable, even if the signal reaches several vertices. Version 1.0.2 extends the coordinate-input bounds to every binary input vector. For even input weight the Krylov subspace is self-orthogonal and its dimension is at most half the order. For odd weight the rank bound depends on the common degree parity. The archive includes exhaustive checks of 131,262 graph and nonzero input pairs on three through six vertices, coordinate checks through seven vertices, and invariant-factor tests. Previous version: https://doi.org/10.5281/zenodo.24976375.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_vita-xor-bn-symplectic-bound.pdf](Jung_2026_vita-xor-bn-symplectic-bound.pdf) | 140,770 | `e6f89e6134f832892d38faaa4ec5f69836a2784f0fd1bc98f5bd81e3f1b6806d` | [Zenodo](https://zenodo.org/records/25213661/files/Jung_2026_vita-xor-bn-symplectic-bound.pdf?download=1) |
+| vita-xor-bn-symplectic-bound-reproduction-1.0.2.zip | 163,032 | `b5f6ce6eebd324c5faf9e6564ac655f4ffbf0ecf54f1fbe118d3ffa1b719023b` | [Zenodo](https://zenodo.org/records/25213661/files/vita-xor-bn-symplectic-bound-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_vita-xor-bn-symplectic-bound.pdf](https://zenodo.org/records/24710260/files/Jung_2026_vita-xor-bn-symplectic-bound.pdf?download=1) | 112914 | `1c31785987d046d6dfe8e088eea03b7144b8a3d1a0720c139e331d6aa338d671` |
-| [vita-xor-bn-symplectic-bound-1.0.0.zip](https://zenodo.org/records/24710260/files/vita-xor-bn-symplectic-bound-1.0.0.zip?download=1) | 129761 | `a078a974007ca027521df0a6bbedb474eb3668d48b3da4b34da02b0498e6543a` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SystemsBiology #BooleanNetworks
+- `certificates/r2_vita_xor_bn.py`: `compiled, no output`
+- `certificates/verify_symplectic_cert.py`: `compiled, no output`
+- `verification/replay_dense_krylov_20261201.py`: `compiled, no output`
+- `verification/verify_binary_input_bound.py`: `compiled, no output`
+- `verification/verify_vita_witnesses.py`: `compiled, no output`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25213661](https://doi.org/10.5281/zenodo.25213661) |
+
+## Cite
+
+```bibtex
+@misc{jung24710259,
+  author = {Jung, Henry Chan},
+  title = {Undirected XOR Boolean networks with degrees of one parity are not controllable from one scalar input},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25213661}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

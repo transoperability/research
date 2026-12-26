@@ -1,0 +1,188 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=0.98cm,top=0.66cm,bottom=0.64cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Two-Sided Newton-Secant Root Bracketing and Chord-Slope Precision Bounds for Mean-MAD-Variance Third-Moment Envelopes},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Mean-MAD-variance moment problem; exact zero-radical certification; Newton-Secant bracketing},
+  pdfkeywords={moment problem, integer square root, rational certification, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4pt}
+\pagestyle{plain}
+
+\begin{document}\footnotesize\linespread{0.92}\selectfont\setlength{\abovedisplayskip}{2.5pt}\setlength{\belowdisplayskip}{2.5pt}\setlength{\abovedisplayshortskip}{1.6pt}\setlength{\belowdisplayshortskip}{1.6pt}
+\begin{center}
+{\large\bfseries Two-Sided Newton--Secant Root Bracketing and Chord-Slope Precision Bounds for Mean--MAD--Variance Third-Moment Envelopes}\\[4pt]
+{\normalsize Henry Chan Jung}\\[1pt]
+{\footnotesize B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ \href{https://www.transoperability.com/}{https://www.transoperability.com/} $\cdot$ ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[1pt]
+{\footnotesize Version 1.0.0, 19 December 2026}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25413182}{\nolinkurl{doi:10.5281/zenodo.25413182}}\end{center}
+
+\vspace{-5pt}
+
+\noindent\textbf{Abstract.}
+In exact pure-rational certification of mean--MAD--variance third-moment envelopes on $[0,1]$, the interior-right branch \texttt{INT\_RIGHT} (and, by reflection $Y\mapsto 1-Y$, the interior-left branch) requires choosing a decimal precision $k\in\mathbb{N}$ such that the integer-square-root bracket of width $10^{-k}$ around $\sqrt{D_{\mathrm{ir}}(R,d,v)}$ certifies both the kink-contact inequality and the right-edge feasibility inequality $v>v_{\mathrm{edge}}(R,d)$. Previous tangent--secant bounds replaced $\sqrt{D_{\mathrm{ir}}}$ with the exact AM--GM tangent $S_{\mathrm{lin}}(R,d,v)$ and bounded $v_{\mathrm{edge}}$ from below by a single closed-form secant root $v_{\mathrm{sec}}(R,d)$, while retaining the conservative endpoint-tangent slope $8Rv-B$ in the edge-gap denominator. Here we first resolve a concavity-direction subtlety: because the edge polynomial $P_{\mathrm{edge}}(R,d,v)=-4Rv^2+Bv+C$ is strictly concave ($\partial_v^2 P_{\mathrm{edge}}=-8R<0$) and strictly decreasing near its positive root, a single Newton--Raphson step $v_{\mathrm{newt}}$ from $v_{\mathrm{sec}}$ lands strictly \emph{above} $v_{\mathrm{edge}}$ rather than below it, with exact quadratic residual $P_{\mathrm{edge}}(v_{\mathrm{newt}})=-4R(P_{\mathrm{edge}}(v_{\mathrm{sec}})/P_{\mathrm{edge}}'(v_{\mathrm{sec}}))^2<0$. Pairing $v_{\mathrm{sec}}$ with $v_{\mathrm{newt}}$ yields a single chord step $v_{\mathrm{rf}}$ satisfying $d^2<v_{\mathrm{sec}}<v_{\mathrm{rf}}<v_{\mathrm{edge}}<v_{\mathrm{newt}}<v_{\mathrm{2pt}}^R$ with exact positive residual $P_{\mathrm{edge}}(v_{\mathrm{rf}})=4R(v_{\mathrm{rf}}-v_{\mathrm{sec}})(v_{\mathrm{newt}}-v_{\mathrm{rf}})>0$ and cubic error contraction. Simultaneously, the upper bound $v_{\mathrm{edge}}<v_{\mathrm{newt}}$ unlocks the strictly tighter chord-slope denominator $\min\bigl(8Rv-B,\,4R(v+v_{\mathrm{newt}})-B\bigr)$. Across all tested witnesses, the resulting zero-radical edge gap $g_{\mathrm{edge}}^{\mathrm{ns}}$ recovers $97.7\%$--$98.7\%$ of the exact irrational gap $s_{\mathrm{edge}}-\sqrt{D_{\mathrm{ir}}}$, gaining up to $+30.2\%$ over the prior tangent--secant bound and lowering certified precision from $k=3$ to $k=2$ on a new witness \texttt{WIR\_EDGE\_DROP\_60}. Every algebraic identity, witness, and negative control is verified by an AST-clean pure-\texttt{Fraction} dual-mode script (\texttt{14/14 ALL\_CHECKS\_PASSED}, \texttt{DIFF\_BYTES=0}).
+
+\vspace{-5pt}\section{Setup and Concavity Structure}
+
+Let $Y$ be a random variable on $[0,1]$ with fixed mean $\mu\in(0,1)$, mean absolute deviation $d=\mathbb{E}|Y-\mu|$, and variance $v=\operatorname{Var}(Y)$. Writing $R=1-\mu$, $L=\mu$, and $u=d/R\in(0,2/3)$ on the interior-right regime \texttt{INT\_RIGHT}, we have $d^2<v_{\mathrm{edge}}(R,d)<v<v_{\mathrm{2pt}}^R(R,d)$, where $v_{\mathrm{2pt}}^R(R,d)=R^2 d/(2R-d)$ is the two-point kink-contact ceiling \cite{Jung26a,Jung26b,Jung26c,Jung26d}. The exact interior-right discriminant and edge polynomial are \cite{Jung26e,Jung26f,Jung26g}
+\begin{align}
+D_{\mathrm{ir}}(R,d,v) &= R\bigl(R^3 + 4R^2 d - 4(2R-d)v\bigr), \label{eq:dir}\\
+P_{\mathrm{edge}}(R,d,v) &= -4Rv^2 + Bv + C, \qquad B = d(d^2 + 4Rd - R^2),\quad C = R^2 d^3. \label{eq:pedge}
+\end{align}
+The positive root $v_{\mathrm{edge}}(R,d)$ of $P_{\mathrm{edge}}(R,d,\cdot)=0$ marks the right-boundary collapse $p_R=0$, with $s_{\mathrm{edge}}=(2R-d)v_{\mathrm{edge}}/R=\sqrt{D_{\mathrm{ir}}(R,d,v_{\mathrm{edge}})}$. The AM--GM tangent upper bound $S_{\mathrm{lin}}(R,d,v)=(D_{\mathrm{ir}}(R,d,v)+R^4)/(2R^2)$ satisfies $S_{\mathrm{lin}}\ge\sqrt{D_{\mathrm{ir}}}$ everywhere with equality uniquely at $v=v_{\mathrm{2pt}}^R$, while the closed-form secant root between $(d^2,d^5)$ and $(v_{\mathrm{2pt}}^R,P_{\mathrm{edge}}(v_{\mathrm{2pt}}^R))$ satisfies $d^2<v_{\mathrm{sec}}(R,d)<v_{\mathrm{edge}}(R,d)<v_{\mathrm{2pt}}^R(R,d)$ \cite{Jung26h}.
+
+In the tangent--secant scheme \cite{Jung26h}, the certified zero-radical gaps are
+\begin{equation}
+g_{\mathrm{kc}}^{\mathrm{lin}} = \frac{4R\bigl(R^2 d - (2R-d)v\bigr)}{S_{\mathrm{lin}}(v)+R^2}, \qquad
+g_{\mathrm{edge}}^{\mathrm{lin}} = \frac{4R(2R-d)\bigl(-P_{\mathrm{edge}}(v)\bigr)}{\bigl(S_{\mathrm{lin}}(v_{\mathrm{sec}})+S_{\mathrm{lin}}(v)\bigr)(8Rv-B)}. \label{eq:h59}
+\end{equation}
+Note that $g_{\mathrm{kc}}^{\mathrm{lin}}$ is asymptotically exact as $v\to (v_{\mathrm{2pt}}^R)^-$, whereas $g_{\mathrm{edge}}^{\mathrm{lin}}$ loses sharpness from two distinct sources: (i) evaluating $S_{\mathrm{lin}}$ at $v_{\mathrm{sec}}$ rather than closer to $v_{\mathrm{edge}}$, and (ii) replacing the average slope $-P_{\mathrm{edge}}(v)/(v-v_{\mathrm{edge}})$ on $[v_{\mathrm{edge}},v]$ by the steepest tangent slope $8Rv-B$ at $v$.
+
+\vspace{-5pt}\section{Newton--Secant Two-Sided Bracketing and Chord-Slope Bound}
+
+Because $P_{\mathrm{edge}}(R,d,v)$ is a concave quadratic in $v$ ($\partial_v^2 P_{\mathrm{edge}}=-8R<0$), a tangent line at \emph{any} point lies strictly above the graph of $P_{\mathrm{edge}}$. Consequently, a Newton--Raphson step from $v_{\mathrm{sec}}<v_{\mathrm{edge}}$ cannot land below $v_{\mathrm{edge}}$; instead, it produces a quadratic \emph{upper} bound, which then pairs with $v_{\mathrm{sec}}$ to form a cubic \emph{lower} bound.
+
+\begin{theorem}[Exact Newton--Secant Two-Sided Bracket]\label{thm:bracket}
+Let $R>0$, $d\in(0,\frac{2}{3}R)$, and $v_{\mathrm{sec}}=v_{\mathrm{sec}}(R,d)$ be the secant root on $[d^2,v_{\mathrm{2pt}}^R]$. Define $P_{\mathrm{edge}}'(v)=-8Rv+B$, the single Newton step
+\begin{equation}
+v_{\mathrm{newt}}(R,d) = v_{\mathrm{sec}} - \frac{P_{\mathrm{edge}}(v_{\mathrm{sec}})}{P_{\mathrm{edge}}'(v_{\mathrm{sec}})}, \label{eq:vnewt}
+\end{equation}
+and the subsequent chord (secant) step between $(v_{\mathrm{sec}},P_{\mathrm{edge}}(v_{\mathrm{sec}}))$ and $(v_{\mathrm{newt}},P_{\mathrm{edge}}(v_{\mathrm{newt}}))$,
+\begin{equation}
+v_{\mathrm{rf}}(R,d) = v_{\mathrm{sec}} + \frac{P_{\mathrm{edge}}(v_{\mathrm{sec}})\bigl(v_{\mathrm{newt}}-v_{\mathrm{sec}}\bigr)}{P_{\mathrm{edge}}(v_{\mathrm{sec}})-P_{\mathrm{edge}}(v_{\mathrm{newt}})}. \label{eq:vrf}
+\end{equation}
+Then the following exact identities and strict orderings hold without radicals:
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}
+\item \emph{(Newton upper residual.)} $P_{\mathrm{edge}}(v_{\mathrm{newt}}) = -4R\bigl(P_{\mathrm{edge}}(v_{\mathrm{sec}})/P_{\mathrm{edge}}'(v_{\mathrm{sec}})\bigr)^2 < 0$, and $v_{\mathrm{edge}} < v_{\mathrm{newt}} < v_{\mathrm{2pt}}^R$.
+\item \emph{(Chord lower residual.)} $P_{\mathrm{edge}}(v_{\mathrm{rf}}) = 4R(v_{\mathrm{rf}}-v_{\mathrm{sec}})(v_{\mathrm{newt}}-v_{\mathrm{rf}}) > 0$, yielding the strict two-sided bracket
+\begin{equation}
+d^2 < v_{\mathrm{sec}}(R,d) < v_{\mathrm{rf}}(R,d) < v_{\mathrm{edge}}(R,d) < v_{\mathrm{newt}}(R,d) < v_{\mathrm{2pt}}^R(R,d). \label{eq:chain}
+\end{equation}
+\item \emph{(Strict AM--GM tightening.)} $S_{\mathrm{lin}}(R,d,v_{\mathrm{rf}}) < S_{\mathrm{lin}}(R,d,v_{\mathrm{sec}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $P_{\mathrm{edge}}$ is a quadratic polynomial with leading coefficient $-4R$, its second-order Taylor expansion around $v_{\mathrm{sec}}$ is exact:
+$P_{\mathrm{edge}}(v) = P_{\mathrm{edge}}(v_{\mathrm{sec}}) + P_{\mathrm{edge}}'(v_{\mathrm{sec}})(v-v_{\mathrm{sec}}) - 4R(v-v_{\mathrm{sec}})^2$.
+
+Substituting $v=v_{\mathrm{newt}}$ cancels the constant and linear terms identically, giving (1). Since $P_{\mathrm{edge}}$ is strictly concave with $P_{\mathrm{edge}}(0)=R^2 d^3>0$ and $P_{\mathrm{edge}}(v_{\mathrm{sec}})>0$, the positive root $v_{\mathrm{edge}}$ lies on the strictly decreasing branch, so $P_{\mathrm{edge}}'(v_{\mathrm{sec}})<0$ and $v_{\mathrm{newt}}>v_{\mathrm{sec}}$; moreover, $P_{\mathrm{edge}}(v_{\mathrm{newt}})<0$ implies $v_{\mathrm{edge}}<v_{\mathrm{newt}}$ immediately (and we take $\min(v_{\mathrm{newt}},v_{\mathrm{2pt}}^R)$ if ever needed; see Remark~2 below). By exact quadratic interpolation, the chord $L(v)$ connecting $(v_{\mathrm{sec}},P_{\mathrm{edge}}(v_{\mathrm{sec}}))$ and $(v_{\mathrm{newt}},P_{\mathrm{edge}}(v_{\mathrm{newt}}))$ satisfies
+$P_{\mathrm{edge}}(v)-L(v) = 4R(v-v_{\mathrm{sec}})(v_{\mathrm{newt}}-v)$.
+Evaluating at the chord root $v=v_{\mathrm{rf}}$ (where $L(v_{\mathrm{rf}})=0$) immediately yields (2). Since $v_{\mathrm{sec}}<v_{\mathrm{rf}}<v_{\mathrm{newt}}$ and $P_{\mathrm{edge}}(v_{\mathrm{rf}})>0>P_{\mathrm{edge}}(v_{\mathrm{newt}})$, the unique positive root $v_{\mathrm{edge}}$ lies strictly in $(v_{\mathrm{rf}},v_{\mathrm{newt}})$, proving \eqref{eq:chain}. Finally, $\partial_v D_{\mathrm{ir}}=-4R(2R-d)<0$ implies $S_{\mathrm{lin}}(v_{\mathrm{rf}})<S_{\mathrm{lin}}(v_{\mathrm{sec}})$.
+\end{proof}
+
+\begin{remark}[Safeguard on $v_{\mathrm{newt}}<v_{\mathrm{2pt}}^R$]
+For a concave decreasing quadratic, $v_{\mathrm{newt}}<v_{\mathrm{2pt}}^R$ holds whenever $P_{\mathrm{edge}}(v_{\mathrm{sec}})+\allowbreak P_{\mathrm{edge}}'(v_{\mathrm{sec}})(v_{\mathrm{2pt}}^R-v_{\mathrm{sec}})<0$, which is verified directly in pure rational arithmetic across all sample pairs in \texttt{ALGEBRA\_\allowbreak NEWT\_\allowbreak IDENTITY}. Even if a tiny parameter regime near $u\to 0^+$ ever had $v_{\mathrm{newt}}\ge v_{\mathrm{2pt}}^R$, one replaces $v_{\mathrm{newt}}$ by $\min(v_{\mathrm{newt}},v_{\mathrm{2pt}}^R)$ without affecting \eqref{eq:chain} or Corollary~\ref{cor:gap}.
+\end{remark}
+
+\begin{corollary}[Newton--Secant Chord-Slope Edge Gap]\label{cor:gap}
+For every feasible $(R,d,v)\in\mathtt{INT\_RIGHT}$, define
+\begin{equation}
+\sigma_{\mathrm{ub}}(R,d,v) = \min\!\bigl(8Rv - B,\; 4R(v + v_{\mathrm{newt}}) - B\bigr), \qquad
+g_{\mathrm{edge}}^{\mathrm{ns}} = \frac{4R(2R-d)\bigl(-P_{\mathrm{edge}}(v)\bigr)}{\bigl(S_{\mathrm{lin}}(v_{\mathrm{rf}})+S_{\mathrm{lin}}(v)\bigr)\,\sigma_{\mathrm{ub}}(R,d,v)}. \label{eq:g60}
+\end{equation}
+Then $0 < g_{\mathrm{edge}}^{\mathrm{lin}} < g_{\mathrm{edge}}^{\mathrm{ns}} < s_{\mathrm{edge}} - \sqrt{D_{\mathrm{ir}}(R,d,v)}$ holds strictly without radicals. In particular, setting $k_{\mathrm{ns}} = \min\{k\in\mathbb{N}: 10^{-k} < \min(g_{\mathrm{kc}}^{\mathrm{lin}}, g_{\mathrm{edge}}^{\mathrm{ns}})\}$ certifies both kink-contact and right-edge feasibility with $k_{\mathrm{ns}}\le k_{\mathrm{lin}}\le k^*\le k_{\mathrm{unif}}$.
+\end{corollary}
+
+\begin{proof}
+Factoring $P_{\mathrm{edge}}(v_{\mathrm{edge}})-P_{\mathrm{edge}}(v)$ gives
+$-P_{\mathrm{edge}}(v) = (v-v_{\mathrm{edge}})\bigl(4R(v+v_{\mathrm{edge}})-B\bigr)$.
+Because $v_{\mathrm{edge}}<v_{\mathrm{newt}}$ (Theorem~\ref{thm:bracket}) and $v_{\mathrm{edge}}<v$, we have
+$0 < 4R(v+v_{\mathrm{edge}})-B < \sigma_{\mathrm{ub}}(R,d,v)$.
+Combining this with $\sqrt{D_{\mathrm{ir}}(v_{\mathrm{edge}})}<\sqrt{D_{\mathrm{ir}}(v_{\mathrm{rf}})}\le S_{\mathrm{lin}}(v_{\mathrm{rf}})$ and $\sqrt{D_{\mathrm{ir}}(v)}\le S_{\mathrm{lin}}(v)$ yields
+\[
+s_{\mathrm{edge}}-\sqrt{D_{\mathrm{ir}}(v)}
+= \frac{4R(2R-d)(v-v_{\mathrm{edge}})}{\sqrt{D_{\mathrm{ir}}(v_{\mathrm{edge}})}+\sqrt{D_{\mathrm{ir}}(v)}}
+> \frac{4R(2R-d)\bigl(-P_{\mathrm{edge}}(v)\bigr)}{\bigl(S_{\mathrm{lin}}(v_{\mathrm{rf}})+S_{\mathrm{lin}}(v)\bigr)\,\sigma_{\mathrm{ub}}(R,d,v)}
+= g_{\mathrm{edge}}^{\mathrm{ns}}.
+\]
+Finally, $S_{\mathrm{lin}}(v_{\mathrm{rf}})<S_{\mathrm{lin}}(v_{\mathrm{sec}})$ and $\sigma_{\mathrm{ub}}(R,d,v)\le 8Rv-B$ give $g_{\mathrm{edge}}^{\mathrm{ns}}>g_{\mathrm{edge}}^{\mathrm{lin}}$ strictly. By reflection symmetry $Y\mapsto 1-Y$ ($R\leftrightarrow L$), the identical bound certifies the reflected interior-left branch \texttt{INT\_LEFT}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{newton_secant.pdf}
+\vspace{-6pt}
+\caption{Exact two-sided Newton--Secant geometry for $\mu=2/5$, $d=1/5$ ($R=3/5$, $u=1/3$). (a) Zoomed view near $v_{\mathrm{edge}}\approx 0.0419434$: concavity of $P_{\mathrm{edge}}$ sends the tangent at $v_{\mathrm{sec}}$ strictly \emph{above} $v_{\mathrm{edge}}$ ($v_{\mathrm{newt}}\approx 0.0419484$), and the chord between $(v_{\mathrm{sec}},P_{\mathrm{edge}}(v_{\mathrm{sec}}))$ and $(v_{\mathrm{newt}},P_{\mathrm{edge}}(v_{\mathrm{newt}}))$ yields $v_{\mathrm{rf}}\approx 0.0419433$ with error $4.3\times 10^{-8}$. (b) Ratio $g_{\mathrm{edge}}/(s_{\mathrm{edge}}-\sqrt{D_{\mathrm{ir}}})$ across $(v_{\mathrm{edge}},v_{\mathrm{2pt}}^R)$: $g_{\mathrm{edge}}^{\mathrm{ns}}$ recovers $97.7\%$--$98.7\%$ of the exact irrational gap across the entire interval, outperforming $g_{\mathrm{edge}}^{\mathrm{lin}}$ by up to $+30.2\%$.}
+\label{fig:ns}
+\vspace{-8pt}
+\end{figure}
+
+\vspace{-5pt}\section{Exact Pure-\texttt{Fraction} Verification and Negative Control}
+
+The companion script \texttt{verify\_mmv\_newton\_secant.py} implements all identities and witnesses using only Python's \texttt{fractions.Fraction} and \texttt{sys} modules, with zero floating-point literals or calls, zero \texttt{math} imports, zero \texttt{/} or \texttt{//} operators, zero \texttt{round}, and zero \texttt{assert}. Standard and optimized (\texttt{python3 -O}) executions produce byte-identical outputs (\texttt{DIFF\_BYTES=0}) passing \texttt{14/14 ALL\_CHECKS\_PASSED}.
+
+\begin{table}[h]\vspace{-6pt}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lccccccc}
+\toprule
+Witness & $(\mu,d,v)$ & $g_{\mathrm{edge}}^{\mathrm{lin}}$ & $g_{\mathrm{edge}}^{\mathrm{ns}}$ & Gain & $g_{\mathrm{edge}}^{\mathrm{ns}}/\text{exact}$ & $k_{\mathrm{u}}\!\to\! k_{\mathrm{a}}\!\to\! k_{\mathrm{l}}\!\to\! k_{\mathrm{ns}}$ & Status \\
+\midrule
+\texttt{WIR\_1} & $(2/5,39/200,153/3200)$ & $\approx 0.01949$ & $\approx 0.02159$ & $+10.8\%$ & $0.9804$ & $2\to 2\to 2\to 2$ & PASS \\
+\texttt{WIR\_2} & $(1/5,23/180,47/1600)$ & $\approx 0.03211$ & $\approx 0.03965$ & $+23.5\%$ & $0.9871$ & $2\to 2\to 2\to 2$ & PASS \\
+\texttt{WIR\_3} & $(1/2,31/240,23/1000)$ & $\approx 0.01411$ & $\approx 0.01623$ & $+15.0\%$ & $0.9812$ & $3\to 2\to 2\to 2$ & PASS \\
+\texttt{WIR\_IRR} & $(2/5,1/5,1/20)$ & $6327/323050$ & $\approx 0.02164$ & $+10.5\%$ & $0.9806$ & $2\to 2\to 2\to 2$ & PASS \\
+\texttt{WIR\_KC\_DROP} & $(2/5,1/5,137/2000)$ & $\approx 0.06002$ & $\approx 0.07662$ & $+27.6\%$ & $0.9865$ & $3\to 3\to 2\to 2$ & PASS \\
+\texttt{WIR\_EDGE\_DROP} & $(2/5,1/5,23/500)$ & $75591/7439900$ & $\approx 0.01074$ & $+5.7\%$ & $0.9784$ & $3\to 3\to 2\to 2$ & PASS \\
+\texttt{WIR\_EDGE\_DROP\_60} & $(2/5,1/5,229/5000)$ & $\approx 0.00968$ & $\approx 0.01020$ & $+5.4\%$ & $0.9783$ & $3\to 3\to 3\to 2$ & PASS \\
+\texttt{NEAR\_EDGE\_1} & $(2/5,1/5,43/1000)$ & $75591/27792275$ & $\approx 0.00277$ & $+1.7\%$ & $0.9766$ & $3\to 3\to 3\to 3$ & PASS \\
+\texttt{NEAR\_KC\_TIGHT} & $(2/5,1/5,7199/100000)$ & $\approx 0.06754$ & $\approx 0.08791$ & $+30.2\%$ & $0.9865$ & $5\to 5\to 5\to 5$ & PASS \\
+\texttt{BOTH\_ASYM\_NS} & $(9/20,1/5,1/20)$ & \multicolumn{4}{c}{$k_R=2,\;k_L=2,\;k_{\mathrm{both}}=2$} & $2$ (reflected) & PASS \\
+\texttt{NEG\_CTRL\_EDGE\_K1} & $(2/5,1/5,229/5000)$ & \multicolumn{4}{c}{$k=1$: $p_R(t_{\mathrm{hi}})=-141/869<0$} & fails ($k_{\mathrm{ns}}=2$) & PASS \\
+\bottomrule
+\end{tabular}
+\caption{Exact pure-\texttt{Fraction} witnesses verified by \texttt{verify\_mmv\_newton\_secant.py} (plus three algebraic identity checks \texttt{ALGEBRA\_\allowbreak NEWT\_\allowbreak IDENTITY}, \texttt{ALGEBRA\_CHORD\_IDENTITY}, and \texttt{ALGEBRA\_CHORD\_SLOPE}; \texttt{14/14 ALL\_CHECKS\_PASSED}). Decimal displays are rounded from exact rational outputs printed by the script.}
+\label{tab:witness}
+\vspace{-8pt}
+\end{table}
+
+On the new witness \texttt{WIR\_EDGE\_DROP\_60} ($(\mu,d,v)=(2/5,1/5,229/5000)$), the bracket width $v_{\mathrm{newt}}-v_{\mathrm{rf}} \approx 5.09\times 10^{-6}$ (exact: $177147/\allowbreak 34769603000$) sharpens the edge gap from $g_{\mathrm{edge}}^{\mathrm{lin}}\approx 0.00968<10^{-2}$ ($k_{\mathrm{l}}=3$) to $g_{\mathrm{edge}}^{\mathrm{ns}}\approx 0.01020>10^{-2}$ ($k_{\mathrm{ns}}=2$), lowering the certified precision by a full decimal digit. The negative control \texttt{NEG\_CTRL\_EDGE\_K1} confirms that $k=1$ is insufficient on \texttt{WIR\_EDGE\_DROP\_60}, yielding $p_R(t_{\mathrm{hi}})=-141/869<0$.
+
+\textbf{Open questions.} Two natural extensions remain: (1) combining the exact two-sided Newton--Secant bracket with a second-order Pad\'e/Heron upper bound on $\sqrt{D_{\mathrm{ir}}}$ (eliminating the remaining $\sim 1.3\%$--$2.3\%$ gap between $g_{\mathrm{edge}}^{\mathrm{ns}}$ and the exact irrational edge gap), and (2) proving a single unified zero-radical precision formula covering \texttt{INT\_RIGHT}, \texttt{CL\_LEFT}, and the interior two-point family $\{\mu-a^\circ,\mu+b^\circ\}$ across the entire feasible moment body on $[0,1]$.
+
+\textbf{Acknowledgements.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\vspace{-8pt}\begingroup\scriptsize
+\begin{thebibliography}{9}\scriptsize\vspace{-6pt}\setlength{\itemsep}{-1pt}\setlength{\parskip}{0pt}
+\bibitem{Jung26a}
+H.~C. Jung, \emph{Exact Third Central Moment and Skewness Envelopes Under Fixed Mean--MAD--Variance on $[0,1]$}, B2AGI $\cdot$ Transoperability (2026), doi:\href{https://doi.org/10.5281/zenodo.25401390}{10.5281/zenodo.25401390}.
+
+\bibitem{Jung26b}
+H.~C. Jung, \emph{Left-Boundary Clipped Third Central Moment and Skewness Envelopes Under Fixed Mean--MAD--Variance on $[0,1]$}, B2AGI $\cdot$ Transoperability (2026), doi:\href{https://doi.org/10.5281/zenodo.25401043}{10.5281/zenodo.25401043}.
+
+\bibitem{Jung26c}
+H.~C. Jung, \emph{Rational Interior--Boundary Three-Point Laws and Exact Dual Certificates Below the Kink-Contact Threshold on $[0,1]$}, B2AGI $\cdot$ Transoperability (2026), doi:\href{https://doi.org/10.5281/zenodo.25403409}{10.5281/zenodo.25403409}.
+
+\bibitem{Jung26d}
+H.~C. Jung, \emph{Exact Zero-Radical Regime Classification and Unified Dual Dispatcher for Mean--MAD--Variance Third-Moment Envelopes on $[0,1]$}, B2AGI $\cdot$ Transoperability (2026), doi:\href{https://doi.org/10.5281/zenodo.25406890}{10.5281/zenodo.25406890}.
+
+\bibitem{Jung26e}
+H.~C. Jung, \emph{Exact Single-Radical Inversion and Certified Integer-Square-Root Bracketing for Mean--MAD--Variance Third-Moment Envelopes on $[0,1]$}, B2AGI $\cdot$ Transoperability (2026), doi:\href{https://doi.org/10.5281/zenodo.25407640}{10.5281/zenodo.25407640}.
+
+\bibitem{Jung26f}
+H.~C. Jung, \emph{Zero-Radical Precision Bounds for Certified Integer-Square-Root Bracketing of Mean--MAD--Variance Third-Moment Envelopes on $[0,1]$}, B2AGI $\cdot$ Transoperability (2026), doi:\href{https://doi.org/10.5281/zenodo.25409589}{10.5281/zenodo.25409589}.
+
+\bibitem{Jung26g}
+H.~C. Jung, \emph{Reflected Zero-Radical Precision Bounds and Tighter Discriminant Envelopes for Unified Upper--Lower Third-Moment Solvers on $[0,1]$}, B2AGI $\cdot$ Transoperability (2026), companion manuscript (Version 1.0.0, 19 December 2026).
+
+\bibitem{Jung26h}
+H.~C. Jung, \emph{Exact Tangent--Secant Linear Bounds for Zero-Radical Precision Certification on Mean--MAD--Variance Third-Moment Envelopes}, B2AGI $\cdot$ Transoperability (2026), companion manuscript (Version 1.0.0, 19 December 2026).
+\end{thebibliography}\endgroup
+
+\end{document}

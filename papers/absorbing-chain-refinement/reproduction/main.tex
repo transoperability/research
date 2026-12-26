@@ -1,0 +1,436 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.05cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={When does sequential self-correction beat independent retries? An absorbing-chain answer},
+  pdfauthor={Henry Chan Jung}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{When does sequential self-correction beat independent retries?\\An absorbing-chain answer}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{\small Version 1.0.4 $\cdot$ 24 December 2026\\
+\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25524055}{\texttt{doi:10.5281/zenodo.25524055}} $\cdot$ Previous version (1.0.3): \href{https://doi.org/10.5281/zenodo.25579877}{\texttt{doi:10.5281/zenodo.25579877}}}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25606131}{\nolinkurl{doi:10.5281/zenodo.25606131}}\end{center}
+
+\begin{abstract}
+When a model generates a candidate answer, checks it with a verifier, and either accepts it or tries again, two mechanisms compete: discarding the draft and sampling an independent retry, or refining the draft sequentially. Empirical frameworks such as ReVISE (Lee et al., ICML 2025, arXiv:\allowbreak 2502.14565) demonstrate gains from sequential verify-then-refine loops and confidence-weighted voting, while classical absorbing Markov chain theory (Kemeny and Snell, 1976; first edition 1960) gives the exact absorption probabilities of finite-state loops. We analyze a five-parameter absorbing Markov chain with fixed base accuracy $p$, verifier true-positive rate $\alpha$, false-positive rate $\beta$, correct-state retention probability $r_{11}$, and error-recovery probability $r_{01}$. We prove a closed form for the limiting accuracy $A_\infty$ that reduces identically to the independent-retry ceiling $p_{\mathrm{ver}} = p\alpha / (p\alpha + (1-p)\beta)$ when $r_{01}=r_{11}=p$, establish an exact threshold dominance criterion $A_\infty > p_{\mathrm{ver}} \iff A_2 - A_1 > p(1-p)(\alpha-\beta)$ (equivalently $A_2 > A_{\mathrm{ind}}(2)$) with a closed-form gap, showing that a finite chain can pass $p_{\mathrm{ver}}$ already at horizon $T=3$ ($161/200 > 4/5$), and prove three counterexamples: permanent accuracy loss despite $\alpha > \beta$ ($9/14 < 3/4$), a non-monotone dip followed by recovery ($143/200 \to 62/77$), and strict gain under a zero-signal verifier $\alpha = \beta$ ($10/21 > 1/3$). We also prove that repeated AND-verification with a shared blind spot ($\rho > 0$) collapses to $0$ whenever $\alpha < 1$ (for $p=1/2$, $\rho=1/4$, $\alpha_{\mathrm{vis}}=1/5$, $\alpha=9/10$, peaking at $81/109$ at $k=2$ before falling below $1/2$ at $k=14$), give exact optimal verifier-count budgets for repeated AND-verification, derive a finite-horizon telescoping identity comparing time-varying refinement against matched retries with a globally certified stopping horizon ($T^\ast=4$, $5255/8192$), and give exact reversal thresholds for confidence-weighted voting at $N=2$ and $N=3$.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Scope note.} Every result in this paper concerns a stylized mathematical model with fixed, time-homogeneous transition probabilities $(p, \alpha, \beta, r_{01}, r_{11})$ and independent or shared-blind-spot verifier events. It is \emph{not} an empirical measurement of any language model, training recipe, or benchmark.
+
+\section{Introduction}
+
+Suppose a generator produces an initial answer that is correct with probability $p \in (0,1)$. A verifier accepts a correct answer with true-positive rate $\alpha \in (0,1)$ and mistakenly accepts a wrong answer with false-positive rate $\beta \in (0,1)$. Whenever the verifier rejects the current answer, the system faces a design choice:
+\begin{enumerate}
+  \item \emph{Independent retry (best-of-$k$).} Discard the rejected draft and draw a fresh independent sample with correctness probability $p$.
+  \item \emph{Sequential refinement.} Condition the next attempt on the rejected draft, yielding a correct answer with probability $r_{11}$ if the rejected draft was correct and with probability $r_{01}$ if it was wrong.
+\end{enumerate}
+
+Empirical work on test-time compute scaling has made this distinction central. Snell et al.\ (2024) analyze optimal allocation between sampling and sequential revision, while Huang et al.\ (2024) document conditions under which ungrounded self-correction fails to improve accuracy. Frameworks with explicit feedback loops---including Self-Refine (Madaan et al., 2023) and Reflexion (Shinn et al., 2024)---rely on iterative revision, whereas ReVISE (Lee et al., ICML 2025, arXiv:\allowbreak 2502.14565) trains a single model via a two-stage curriculum to emit either \texttt{[eos]} (accept) or \texttt{[refine]} (revise) and evaluates both sequential refinement against independent retry (Figure~7 of arXiv:\allowbreak 2502.14565v1) and confidence-weighted majority voting using the predicted \texttt{[eos]} probability (Section~3.3 and Table~1, reporting GSM8K Maj@3 gains from $27.1\%$ to $31.1\%$ on Llama-3.2-1B and MATH Maj@3 gains from $33.2\%$ to $36.0\%$ on Llama-3.1-8B (arXiv:\allowbreak 2502.14565v2, Introduction)).
+
+Those empirical findings motivate a clean mathematical question: \emph{under fixed transition probabilities, exactly when does a sequential verify-then-refine loop beat independent retries, and what failure modes remain hidden when we assume monotonic improvement or a perfect verifier?}
+
+The individual ingredients are classical or recent: absorption probabilities come from Kemeny--Snell theory (Kemeny and Snell, 1976; first edition 1960), $p_{\mathrm{ver}}$ is a Bayes posterior, multi-round self-correction accuracy dynamics were modeled in closed form by Yang et al.\ (EMNLP 2025, arXiv:\allowbreak 2508.16456)~\cite{yang2025}, and blind-spot ceilings and harmful-cascade crossovers for correlated verifier cascades were analyzed by Han (2026, arXiv:\allowbreak 2607.13918)~\cite{han2026}. Unlike Yang et al.\ (who track unverified multi-round accuracy without verifier accept/reject absorption or an independent-retry dominance criterion) and Han (who models general latent-variable correlated cascades and gives a continuous crossover depth, without an absorbing refinement chain or the exact integer argmax for the two-point blind-spot model), what this note adds is the exact threshold dominance criterion $A_\infty > p_{\mathrm{ver}} \iff A_2 - A_1 > p(1-p)(\alpha-\beta)$ (equivalently $A_2 > A_{\mathrm{ind}}(2)$) with its closed-form gap, the finite-horizon breakout witnesses and structural counterexamples, the exact optimal AND-verifier count under a two-point shared blind spot, and a finite-horizon telescoping identity with a stopping certificate, all in one self-contained rational treatment.
+
+\section{Preliminaries and Independent Baselines}
+
+We first record two standard baselines that clarify what sequential refinement adds.
+
+\paragraph{Independent retries (best-of-$k$).}
+In each attempt $t \ge 1$, a fresh answer is drawn independently with probability $p$ of being correct. The per-step acceptance probability is
+\[
+  q = p\alpha + (1-p)\beta.
+\]
+Conditioned on acceptance, the probability that the accepted answer is correct is
+\begin{equation}\label{eq:pver}
+  p_{\mathrm{ver}} = \frac{p\alpha}{p\alpha + (1-p)\beta}.
+\end{equation}
+After at most $k$ drafts---verifying drafts $1,\dots,k-1$, accepting the first accepted draft, and outputting draft $k$ unconditionally if all earlier drafts were rejected---the accuracy is
+\[
+  A_{\mathrm{ind}}(k) = p_{\mathrm{ver}}\bigl(1 - (1-q)^{k-1}\bigr) + p(1-q)^{k-1}.
+\] Thus $A_{\mathrm{ind}}(1) = p$; when $\alpha > \beta$, we have $p < A_{\mathrm{ind}}(k) < p_{\mathrm{ver}}$ for every finite $k \ge 2$, and $A_{\mathrm{ind}}(k)$ increases strictly and monotonically toward the hard ceiling $p_{\mathrm{ver}}$ as $k \to \infty$. In particular, $A_{\mathrm{ind}}(T)$ equals the absorbing chain's finite-horizon accuracy $A_T$ at $r_{01} = r_{11} = p$. When $\alpha = \beta$ (a zero-signal verifier), $p_{\mathrm{ver}} = p$ and $A_{\mathrm{ind}}(k) = p$ for all $k$.
+
+\paragraph{Repeated AND-verification with a shared blind spot.}
+Consider an ensemble of $k$ verifiers that accepts a candidate only when all $k$ accept (logical AND). Suppose wrong answers split into two disjoint classes: a fraction $\rho \in [0,1]$ lies in a shared blind spot accepted by every verifier, and the remaining fraction $1-\rho$ is visible and mistakenly accepted independently by each verifier with probability $\alpha_{\mathrm{vis}} \in (0,1)$. Correct answers are accepted independently by each verifier with true-positive rate $\alpha \in (0,1]$.
+
+\begin{theorem}[Collapse of Repeated AND-Verification]\label{thm:and-collapse}
+Under the shared-blind-spot AND-verifier model, the posterior probability that an accepted answer is correct is
+\begin{equation}\label{eq:p-and}
+  P_{\mathrm{AND}}(k) = \frac{p\,\alpha^k}{p\,\alpha^k + (1-p)\bigl(\rho + (1-\rho)\alpha_{\mathrm{vis}}^k\bigr)}.
+\end{equation}
+If $\alpha = 1$ and $0 < \rho < 1$, then $P_{\mathrm{AND}}(k)$ increases strictly toward the ceiling $p_\infty = p / (p + (1-p)\rho)$ (for $\rho = 1$ it equals $p_\infty = p$ for every $k$). If instead $\rho > 0$ and $0 < \alpha < 1$, then:
+\begin{enumerate}
+  \item $P_{\mathrm{AND}}(k)$ falls strictly below the unverified baseline $p$ whenever $\alpha^k < \rho$; more precisely, $P_{\mathrm{AND}}(k) < p$ iff $\alpha^k < \rho + (1-\rho)\alpha_{\mathrm{vis}}^k$.
+  \item $\lim_{k\to\infty} P_{\mathrm{AND}}(k) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Bayes' rule, the joint probability of a correct answer passing all $k$ verifiers is $p\alpha^k$. A wrong answer passes all $k$ verifiers with probability $1$ if it lies in the shared blind spot (probability $\rho$) and with probability $\alpha_{\mathrm{vis}}^k$ if it is visible (probability $1-\rho$). Normalizing yields~\eqref{eq:p-and}.
+
+If $\alpha = 1$, the numerator is constant at $p$ while $\rho + (1-\rho)\alpha_{\mathrm{vis}}^k$ decreases toward $\rho$, strictly when $\rho < 1$ and being constant when $\rho = 1$, so $P_{\mathrm{AND}}(k) \uparrow p/(p+(1-p)\rho)$ for $0 < \rho < 1$ and $P_{\mathrm{AND}}(k) = p$ identically for $\rho = 1$.
+
+Now assume $\rho > 0$ and $0 < \alpha < 1$. Comparing~\eqref{eq:p-and} to $p$:
+\[
+  P_{\mathrm{AND}}(k) < p
+  \iff \alpha^k < p\alpha^k + (1-p)\bigl(\rho + (1-\rho)\alpha_{\mathrm{vis}}^k\bigr)
+  \iff \alpha^k < \rho + (1-\rho)\alpha_{\mathrm{vis}}^k,
+\]
+because $1-p > 0$. Since $(1-\rho)\alpha_{\mathrm{vis}}^k \ge 0$, the simpler condition $\alpha^k < \rho$ is sufficient. Finally, as $k\to\infty$, $\alpha^k \to 0$ and $\alpha_{\mathrm{vis}}^k \to 0$ while the denominator converges to $(1-p)\rho > 0$, hence $\lim_{k\to\infty} P_{\mathrm{AND}}(k) = 0$.
+\end{proof}
+
+\noindent\textbf{Worked example.} Take $p = 1/2$, $\rho = 1/4$, and $\alpha_{\mathrm{vis}} = 1/5$. Under perfect true-positive rate ($\alpha = 1$), $P_{\mathrm{AND}}(k)$ increases monotonically to $p_\infty = 4/5$, while removing the shared blind spot ($\rho = 0$) gives $P_{\mathrm{AND}}(2) = 25/26$. Introducing a modest rejection error $\alpha = 9/10$ destroys monotonicity:
+\[
+  P_{\mathrm{AND}}(1) = \frac{9}{13} \approx 0.6923,\quad
+  P_{\mathrm{AND}}(2) = \frac{81}{109} \approx 0.7431 \text{ (peak)},\quad
+  P_{\mathrm{AND}}(3) = \frac{729}{985} \approx 0.7401,
+\]
+and at $k=14$ we reach $(9/10)^{14} < 1/4$, giving
+\[
+  P_{\mathrm{AND}}(14) = \frac{22876792454961}{47876792467249} < \frac{1}{2} = p.
+\]
+From $k=2$ onward, adding another independent verifier strictly degrades accuracy (Figure~\ref{fig:dual}b).
+
+\begin{corollary}[Exact Optimal Verifier Count for Repeated AND-Verification]\label{cor:and-budget}
+Under Theorem~\ref{thm:and-collapse} with $0<\alpha<1$ and $0<\rho<1$, the inverse posterior odds of correctness are proportional to $R_k = (\rho+(1-\rho)\alpha_{\mathrm{vis}}^k)/\alpha^k$, satisfying
+\[
+  \alpha^{k+1}(R_{k+1}-R_k) = \rho(1-\alpha) - (1-\rho)(\alpha-\alpha_{\mathrm{vis}})\alpha_{\mathrm{vis}}^k.
+\]
+If $\alpha_{\mathrm{vis}}\ge \alpha$, then $R_{k+1}>R_k$ for all $k\ge 1$ and $k=1$ maximizes $P_{\mathrm{AND}}(k)$. If $\alpha_{\mathrm{vis}}<\alpha$, put $t=\rho(1-\alpha)/((1-\rho)(\alpha-\alpha_{\mathrm{vis}}))$ and let $m$ be the smallest positive integer with $\alpha_{\mathrm{vis}}^m\le t$. Then $P_{\mathrm{AND}}(k)$ strictly increases through $m$ and strictly decreases after $m$ unless $\alpha_{\mathrm{vis}}^m=t$, in which case $m$ and $m+1$ tie and strict decrease begins after $m+1$. Under a budget at least $1$ and smaller than $m$, using the full budget is optimal. The rule is independent of the prior $p$ (and for $\rho=1$, $P_{\mathrm{AND}}(k)$ strictly decreases for all $k\ge 1$).
+\end{corollary}
+
+\begin{proof}
+The sign of $R_{k+1}-R_k$ equals the sign of $\rho(1-\alpha)-(1-\rho)(\alpha-\alpha_{\mathrm{vis}})\alpha_{\mathrm{vis}}^k$. If $\alpha_{\mathrm{vis}}\ge\alpha$, both terms have nonnegative sign (the first strictly positive), so $R_k$ strictly increases and $P_{\mathrm{AND}}(k)$ strictly decreases. If $\alpha_{\mathrm{vis}}<\alpha$, the factor $\alpha_{\mathrm{vis}}^k$ strictly decreases in $k$, so the difference crosses zero at most once (from negative to positive), yielding the stated unique maximizer $m$ (or tied pair $m,m+1$ when $\alpha_{\mathrm{vis}}^m=t$).
+\end{proof}
+
+In the worked example above ($p=1/2$, $\rho=1/4$, $\alpha_{\mathrm{vis}}=1/5$, $\alpha=9/10$), $t=1/21$ satisfies $(1/5)^1 > 1/21 > (1/5)^2$, proving the exact peak at $m=2$. A tie occurs at $\alpha=3/4$, $\alpha_{\mathrm{vis}}=1/2$, $\rho=1/3$, where $t=1/2$ yields $P_{\mathrm{AND}}(1)=P_{\mathrm{AND}}(2)$.
+
+
+\section{Absorbing Markov Chain for Sequential Refinement}
+
+We now model a sequential verify-then-refine loop with fixed, time-homogeneous parameters: initial correctness $p \in (0,1)$, verifier acceptance rates $\alpha, \beta \in (0,1)$ for correct and wrong answers respectively, retention probability $r_{11} = \Pr(S_{t+1}=1 \mid S_t=1, \text{refine}) \in [0,1]$, and recovery probability $r_{01} = \Pr(S_{t+1}=1 \mid S_t=0, \text{refine}) \in [0,1]$.
+
+The Markov chain has two transient states---$C$ (current answer is correct) and $W$ (current answer is wrong)---and two absorbing states---$\mathsf{Acc}_C$ (accepted while correct) and $\mathsf{Acc}_W$ (accepted while wrong). In canonical block form $P = \bigl[\begin{smallmatrix} Q & R \\ 0 & I \end{smallmatrix}\bigr]$ (Kemeny and Snell, 1976), the transient-to-transient and transient-to-absorbing blocks are
+\[
+  Q = \begin{pmatrix}
+    (1-\alpha)r_{11} & (1-\alpha)(1-r_{11}) \\
+    (1-\beta)r_{01} & (1-\beta)(1-r_{01})
+  \end{pmatrix},
+  \qquad
+  R = \begin{pmatrix}
+    \alpha & 0 \\
+    0 & \beta
+  \end{pmatrix}.
+\]
+
+\begin{theorem}[Closed-Form Absorption Accuracy]\label{thm:absorbing}
+For every $(\alpha,\beta) \in (0,1)^2$ and $(r_{01}, r_{11}) \in [0,1]^2$, the matrix $I - Q$ is invertible with strictly positive determinant
+\begin{equation}\label{eq:delta}
+  \Delta = \det(I - Q) = \alpha\beta + \alpha(1-\beta)r_{01} + \beta(1-\alpha)(1-r_{11}) > 0.
+\end{equation}
+The limiting probability that the chain is absorbed in $\mathsf{Acc}_C$ is
+\begin{equation}\label{eq:ainf}
+  A_\infty = \frac{\alpha\bigl(p\beta + (1-\beta)r_{01}\bigr)}{\Delta}.
+\end{equation}
+Moreover, if the loop outputs at most $T$ drafts (verifying drafts $1,\dots,T-1$, accepting at the first acceptance, and outputting draft $T$ unconditionally), the one-step gain from $T=1$ to $T=2$ is
+\begin{equation}\label{eq:step-gain}
+  A_2 - A_1 = (1-p)(1-\beta)r_{01} - p(1-\alpha)(1-r_{11}).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $I - Q = \bigl(\begin{smallmatrix} a & -b \\ -c & d \end{smallmatrix}\bigr)$ with
+$a = 1 - (1-\alpha)r_{11}$, $b = (1-\alpha)(1-r_{11})$, $c = (1-\beta)r_{01}$, and $d = 1 - (1-\beta)(1-r_{01})$.
+Note that $a - b = \alpha$ and $d - c = \beta$, hence $a = \alpha + b$ and $d = \beta + c$.
+Expanding the determinant gives the exact cancellation:
+\[
+  \Delta = ad - bc = (\alpha + b)(\beta + c) - bc = \alpha\beta + \alpha c + \beta b
+  = \alpha\beta + \alpha(1-\beta)r_{01} + \beta(1-\alpha)(1-r_{11}).
+\]
+Since $\alpha, \beta \in (0,1)$, the first term $\alpha\beta$ is strictly positive and the remaining two terms are nonnegative, so $\Delta > 0$. By Kemeny and Snell (1976), the absorption matrix is $B = N R = (I-Q)^{-1} R$. The first column of $B$ (probabilities of absorption in $\mathsf{Acc}_C$ from starting states $C$ and $W$) is
+\[
+  B_{C,\mathsf{Acc}_C} = \frac{\alpha d}{\Delta} = \frac{\alpha\bigl(\beta + (1-\beta)r_{01}\bigr)}{\Delta},
+  \qquad
+  B_{W,\mathsf{Acc}_C} = \frac{\alpha c}{\Delta} = \frac{\alpha(1-\beta)r_{01}}{\Delta}.
+\]
+Weighting by the initial distribution $(p, 1-p)$ gives
+\[
+  A_\infty = p\,B_{C,\mathsf{Acc}_C} + (1-p)\,B_{W,\mathsf{Acc}_C}
+  = \frac{\alpha\bigl(p\beta + (1-\beta)r_{01}\bigr)}{\Delta}.
+\]
+For the finite-horizon gain, $A_1 = p$. After step 1, mass $\alpha p$ is absorbed in $\mathsf{Acc}_C$, mass $(1-\alpha)p$ refines from $C$, and mass $(1-\beta)(1-p)$ refines from $W$. Hence
+\[
+  A_2 = \alpha p + (1-\alpha)p\,r_{11} + (1-\beta)(1-p)\,r_{01},
+\]
+and subtracting $A_1 = \alpha p + (1-\alpha)p$ yields~\eqref{eq:step-gain}.
+\end{proof}
+
+\begin{corollary}[Exact Reduction to Independent Retries]\label{cor:reduction}
+When refinement forgets the previous draft ($r_{01} = r_{11} = p$), equation~\eqref{eq:ainf} reduces identically to $p_{\mathrm{ver}}$ in~\eqref{eq:pver}.
+\end{corollary}
+
+\begin{proof}
+Substituting $r_{01} = r_{11} = p$ into~\eqref{eq:delta} yields
+\[
+  \Delta = \alpha\beta + \alpha(1-\beta)p + \beta(1-\alpha)(1-p)
+  = \bigl(p\alpha + (1-p)\beta\bigr)\,\bigl(\beta + (1-\beta)\bigr)
+  = p\alpha + (1-p)\beta
+\]
+after grouping the $\alpha$-terms and $\beta$-terms:
+$\alpha[\beta + (1-\beta)p] + \beta[(1-\alpha)(1-p)] = \alpha[p + (1-p)\beta] + \beta(1-p)(1-\alpha) = p\alpha + (1-p)\beta$.
+The numerator of~\eqref{eq:ainf} factors as $\alpha[p\beta + (1-\beta)p] = p\alpha$. Thus $A_\infty = p\alpha / (p\alpha + (1-p)\beta) = p_{\mathrm{ver}}$.
+\end{proof}
+
+\begin{proposition}[Dominance and Degradation Criteria]\label{prop:criteria}
+Under the hypotheses of Theorem~\ref{thm:absorbing}:
+\begin{enumerate}
+  \item \emph{Beating the independent-retry ceiling:} with the one-step gain $G = A_2 - A_1$ of~\eqref{eq:step-gain} and $A_{\mathrm{ind}}(2) = p + p(1-p)(\alpha-\beta)$,
+  \begin{equation}\label{eq:beat-pver}
+    A_\infty - p_{\mathrm{ver}}
+    = \frac{\alpha\beta\,\bigl[G - p(1-p)(\alpha-\beta)\bigr]}{\Delta\,(p\alpha + (1-p)\beta)},
+  \end{equation}
+  so $A_\infty > p_{\mathrm{ver}}$ if and only if $G > p(1-p)(\alpha-\beta)$, equivalently
+  \[
+    (1-p)(1-\beta)(r_{01}-p) + p(1-\alpha)(r_{11}-p) > 0 \iff A_2 > A_{\mathrm{ind}}(2).
+  \]
+  The threshold $p(1-p)(\alpha-\beta)$ is the price of an informative verifier: when $\alpha \le \beta$ any positive one-step gain (and, when $\alpha < \beta$, even $G = 0$) already beats the ceiling, whereas for $\alpha = \beta$ the criterion reduces to $A_2 > A_1$.
+  \item \emph{Permanent degradation below initial accuracy:} $A_\infty < p$ if and only if
+  \begin{equation}\label{eq:below-p}
+    (1-p)\alpha(1-\beta)r_{01} < p\beta(1-\alpha)(1-r_{11}).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), set $q = p\alpha + (1-p)\beta$ and $S = G - p(1-p)(\alpha-\beta) = (1-p)(1-\beta)(r_{01}-p) + p(1-\alpha)(r_{11}-p) = A_2 - A_{\mathrm{ind}}(2)$. Clearing positive denominators in $A_\infty - p_{\mathrm{ver}}$ gives
+\[
+  \bigl(p\beta + (1-\beta)r_{01}\bigr)q - p\Delta = \beta\bigl[G - p(1-p)(\alpha-\beta)\bigr] = \beta S,
+\]
+and multiplying by $\alpha / (\Delta q) > 0$ yields~\eqref{eq:beat-pver}. (An earlier version omitted the term $-p(1-p)\beta(\alpha-\beta)$ on the right-hand side; at $(p,\alpha,\beta,r_{01},r_{11})=(1/10,1/10,1/5,0,1)$ we have $G=0$ yet $A_\infty=1/10 > 1/19 = p_{\mathrm{ver}}$.) Since $\alpha,\beta,\Delta,q>0$, the sign of $A_\infty - p_{\mathrm{ver}}$ equals the sign of $S$. For (2), clearing $\Delta > 0$ in $A_\infty - p$ gives
+\[
+  \alpha\bigl(p\beta + (1-\beta)r_{01}\bigr) - p\bigl(\alpha\beta + \alpha(1-\beta)r_{01} + \beta(1-\alpha)(1-r_{11})\bigr)
+  = (1-p)\alpha(1-\beta)r_{01} - p\beta(1-\alpha)(1-r_{11}),
+\]
+which yields~\eqref{eq:below-p}.
+\end{proof}
+
+\begin{proposition}[Three Structural Counterexamples]\label{prop:counterexamples}
+The absorbing chain exhibits three behaviors that are impossible in the independent-retry baseline:
+\begin{enumerate}
+  \item \emph{Permanent loss despite $\alpha > \beta$:} At $(p,\alpha,\beta,r_{01},r_{11}) = (3/4, 3/5, 2/5, 1/5, 1/2)$, the verifier is strictly informative ($\alpha > \beta$), yet $A_\infty = 9/14 \approx 0.6429 < 3/4 = p$ (and $A_2 < p$).
+  \item \emph{Non-monotone dip then recovery:} At $(p,\alpha,\beta,r_{01},r_{11}) = (3/4, 4/5, 1/5, 1/5, 1/2)$, accuracy drops from $A_1 = 3/4$ to $A_2 = 143/200 = 0.715$ (one-step gain $-7/200$) and stays below $p$ at $A_3 = 7411/10000 = 0.7411$, before recovering above $p$ to $A_\infty = 62/77 \approx 0.8052$.
+  \item \emph{Strict gain with a zero-signal verifier ($\alpha = \beta$):} At $(p,\alpha,\beta,r_{01},r_{11}) = (1/3, 1/2, 1/2, 1/2, 3/4)$, the verifier conveys no information ($\alpha = \beta$), so independent retries are stuck at $p_{\mathrm{ver}} = 1/3$, yet sequential refinement achieves $A_2 - A_1 = +1/8$ and $A_\infty = 10/21 \approx 0.4762 > 1/3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each claim follows by direct exact rational substitution into~\eqref{eq:delta}, \eqref{eq:ainf}, and~\eqref{eq:step-gain}, and is independently checked in \texttt{verify\_absorbing\_chain.py}.
+\end{proof}
+
+\noindent\textbf{Expected verification cost.} Using the fundamental matrix $N=(I-Q)^{-1}$ of Theorem~\ref{thm:absorbing}, the expected number of verification steps until absorption is $E[T] = [p(d+b)+(1-p)(c+a)]/\Delta$, where $a,b,c,d$ are the entries of $I-Q$. Together with~\eqref{eq:beat-pver}, this enables cost-normalized comparison of sequential refinement against independent retries.
+
+\noindent\textbf{Finite-horizon ceiling breakout.} Table~\ref{tab:cases} collects the main exact cases. For $(p,\alpha,\beta,r_{01},r_{11}) = (1/2, 4/5, 1/5, 3/5, 9/10)$, the independent-retry ceiling is $p_{\mathrm{ver}} = 4/5 = 0.800$. Sequential refinement stands below $p_{\mathrm{ver}}$ at $T=2$ ($A_2 = 73/100 = 0.730$), passes the infinite-retry ceiling already at $T=3$ ($A_3 = 161/200 = 0.805 > 4/5$), and converges to $A_\infty = 116/137 \approx 0.8467$ (Figure~\ref{fig:dual}a).
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Regime & $(p,\alpha,\beta,r_{01},r_{11})$ & $p_{\mathrm{ver}}$ & $A_2$ & $A_3$ & $A_\infty$ & Outcome \\
+\midrule
+Independent retry & $(\frac{1}{2},\frac{4}{5},\frac{1}{5},\frac{1}{2},\frac{1}{2})$ & $\frac{4}{5}$ & $\frac{13}{20}$ & $\frac{29}{40}$ & $\frac{4}{5}$ & Matches $p_{\mathrm{ver}}$ \\
+Ceiling breakout & $(\frac{1}{2},\frac{4}{5},\frac{1}{5},\frac{3}{5},\frac{9}{10})$ & $\frac{4}{5}$ & $\frac{73}{100}$ & $\frac{161}{200}$ & $\frac{116}{137}$ & Beats $p_{\mathrm{ver}}$ at $T=3$ \\
+Permanent drop & $(\frac{3}{4},\frac{3}{5},\frac{2}{5},\frac{1}{5},\frac{1}{2})$ & $\frac{9}{11}$ & $\frac{63}{100}$ & $\frac{783}{1250}$ & $\frac{9}{14}$ & Below $p=\frac{3}{4}$ \\
+Dip \& recover & $(\frac{3}{4},\frac{4}{5},\frac{1}{5},\frac{1}{5},\frac{1}{2})$ & $\frac{12}{13}$ & $\frac{143}{200}$ & $\frac{7411}{10000}$ & $\frac{62}{77}$ & Dips then $>p$ \\
+Zero-signal gain & $(\frac{1}{3},\frac{1}{2},\frac{1}{2},\frac{1}{2},\frac{3}{4})$ & $\frac{1}{3}$ & $\frac{11}{24}$ & $\frac{91}{192}$ & $\frac{10}{21}$ & Beats $p=\frac{1}{3}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational comparison of sequential verify-then-refine regimes against the infinite independent-retry ceiling $p_{\mathrm{ver}}$. All exact values are reproduced by \texttt{verify\_absorbing\_chain.py}.}\label{tab:cases}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_absorbing_chain.pdf}
+\caption{(a) Exact finite-horizon accuracy trajectories $A_T$ for the breakout, dip-and-recover, and permanent-drop regimes in Table~\ref{tab:cases}, with horizontal references at $p_{\mathrm{ver}}=4/5$ and $p=3/4$. (b) Repeated AND-verification accuracy $P_{\mathrm{AND}}(k)$ under shared blind-spot fraction $\rho=1/4$ and visible FPR $\alpha_{\mathrm{vis}}=1/5$: perfect TPR ($\alpha=1$) climbs monotonically to $p_\infty=4/5$, whereas imperfect TPR ($\alpha=9/10$) peaks at $k=2$ ($81/109$) and falls below the unverified baseline $p=1/2$ at $k=14$.}\label{fig:dual}
+\end{figure}
+
+\section{Confidence-Weighted Voting Thresholds}
+
+Building on unweighted self-consistency majority voting~\cite{wang2024}, ReVISE (Lee et al., ICML 2025, Section~3.3) aggregates $N$ candidate answers $y_1,\dots,y_N$ by summing each answer's predicted \texttt{[eos]} probability $c_i$ rather than counting unweighted votes: $y^\ast = \arg\max_y \sum_{i: y_i=y} c_i$. The exact algebraic thresholds below isolate when confidence weighting helps and when it reverses a correct majority.
+
+\begin{theorem}[Confidence-Weighted Voting Thresholds]\label{thm:voting}
+Let each sample be independently correct with probability $p \in (0,1)$, and let a fraction $\rho \in [0,1]$ of wrong answers be blind-spot errors that \emph{always} receive higher confidence than any correct answer (while the remaining $1-\rho$ \emph{always} receive lower confidence; $c_i\in[0,1]$).
+\begin{enumerate}
+  \item \emph{Case $N=2$ (tie-breaking):} Relative to unweighted majority voting with uniform random tie-breaking ($\mathrm{Acc}_{\mathrm{maj}}(2) = p$), confidence-weighted voting achieves
+  \begin{equation}\label{eq:n2-diff}
+    \mathrm{Acc}_{\mathrm{conf}}(2) - \mathrm{Acc}_{\mathrm{maj}}(2) = p(1-p)(1 - 2\rho).
+  \end{equation}
+  Thus confidence weighting strictly wins iff $\rho < 1/2$, ties at $\rho = 1/2$, and strictly loses iff $\rho > 1/2$.
+  \item \emph{Case $N=3$ (overconfident minority reversal):} Suppose two samples return the correct answer with confidence $c_+$ each, and one sample returns a blind-spot wrong answer with confidence $c_{\mathrm{blind}}$. Confidence-weighted voting agrees with unweighted $\mathrm{Maj}@3$ (and chooses correctly) if and only if $c_{\mathrm{blind}} \le 2c_+$ (with ties broken toward the majority).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $N=2$, both answers are correct with probability $p^2$, both wrong with probability $(1-p)^2$, and split (one correct, one wrong) with probability $2p(1-p)$. Unweighted majority with random tie-breaking picks correctly on half the split cases, giving $p^2 + p(1-p) = p$. Confidence-weighted voting picks the correct answer on a split pair iff the wrong answer is not in the blind spot, which happens with probability $1-\rho$. Hence $\mathrm{Acc}_{\mathrm{conf}}(2) = p^2 + 2p(1-p)(1-\rho)$, and subtracting $p = p^2 + p(1-p)$ gives~\eqref{eq:n2-diff}.
+
+For $N=3$, the total confidence on the correct answer is $2c_+$ and on the wrong answer is $c_{\mathrm{blind}}$, so the majority prevails iff $2c_+ \ge c_{\mathrm{blind}}$.
+\end{proof}
+
+At $p = 1/2$, equation~\eqref{eq:n2-diff} evaluates to $\mathrm{Acc}_{\mathrm{conf}}(2) = 5/8$ for $\rho = 1/4$, $1/2$ for $\rho = 1/2$, and $3/8$ for $\rho = 3/4$. For $N=3$, two correct answers with $c_+ = 2/5$ (sum $4/5$) lose to a single blind-spot error with $c_{\mathrm{blind}} = 9/10 > 4/5$, whereas $c_+ = 3/5$ (sum $6/5 > 9/10$) restores the correct choice.
+
+\section{Time-Varying Verifiers, Telescoping Dominance, and Stopping Certificates}\label{sec:drift}
+
+We now relax time homogeneity by allowing round-dependent verifier rates $(\alpha_t,\beta_t)$ and arbitrary history-dependent sequential replacement probabilities $r_t$ conditioned on rejection. Both policies start with correctness probability $p$, use the same time-varying verifier schedule $(\alpha_t,\beta_t)$, and keep the round-$T$ draft unconditionally at horizon $T$. The matched independent-retry policy draws a fresh $\mathrm{Bernoulli}(p)$ draft after each rejection.
+
+\begin{theorem}[Finite-Horizon Telescoping Identity]\label{thm:telescoping}
+Let $V_t(s)$ be the matched independent-retry probability of a correct final answer starting at round $t$ in state $s\in\{C,W\}$, so that $V_T(C)-V_T(W)=1$ and, for $t<T$ with $m_t = pV_{t+1}(C)+(1-p)V_{t+1}(W)$,
+\[
+  V_t(C)-V_t(W) = \alpha_t(1-m_t) + \beta_t m_t.
+\]
+Let $I_t$ denote the event that the sequential policy reaches round $t$ and rejects its draft, and let $r_t$ be the conditional correctness probability of the replacement draft given the rejected history. Then
+\begin{equation}\label{eq:telescoping}
+  A_{\mathrm{seq}}(T) - A_{\mathrm{retry}}(T)
+  = \sum_{t=1}^{T-1}\bigl(V_{t+1}(C)-V_{t+1}(W)\bigr)\,\mathbb{E}_{\mathrm{seq}}\!\bigl[\mathbf{1}_{I_t}(r_t-p)\bigr].
+\end{equation}
+In particular, if $\alpha_t,\beta_t>0$ for all $t<T$ and $\mathbb{E}_{\mathrm{seq}}[\mathbf{1}_{I_t}(r_t-p)]\ge 0$ at every round $t<T$, then sequential refinement weakly dominates the matched time-varying retry baseline at horizon $T$ (strictly if strict inequality holds at some reachable rejection).
+\end{theorem}
+
+\begin{proof}
+At any round $t<T$, the expected change in the retry continuation value $V_{t+1}(S_{t+1})$ under the sequential transition relative to the retry transition vanishes on acceptance (both absorb identically). On rejection ($I_t$), the two replacement distributions differ solely in their correctness probabilities ($r_t$ versus $p$), contributing $(V_{t+1}(C)-V_{t+1}(W))(r_t-p)$. Taking expectations and summing from $t=1$ to $T-1$ telescopes from the common initial distribution $(p,1-p)$ to the final payoff $V_T(S_T)=\mathbf{1}\{S_T=C\}$.
+\end{proof}
+
+\begin{proposition}[Global Finite Stopping Horizon Certificate]\label{prop:stopping}
+For a fixed sequence of verification and refinement transitions, let $C_t$ and $W_t$ be the unabsorbed masses of correct and wrong drafts at the beginning of round $t$, and let $Y_t$ be the correct mass already accepted before round $t$. Then $A(t) = Y_t + C_t$, and every later horizon $T\ge t$ satisfies
+\[
+  Y_t \le A(T) \le Y_t + C_t + W_t.
+\]
+Consequently, whenever $Y_t + C_t + W_t < \max_{1\le s\le t} A(s)$, the finite search over $1\le s\le t$ globally certifies the optimal stopping horizon over all $T\ge 1$.
+\end{proposition}
+
+\begin{proof}
+Accepted correct mass remains accepted, accepted wrong mass remains wrong, and only the unabsorbed mass $C_t+W_t$ can affect later absorption or fallback outcomes.
+\end{proof}
+
+\noindent\textbf{Worked stopping certificate.} Take $p=1/4$, $\beta_t=1/4$, $r_{11,t}=1/4$, $r_{01,t}=3/4$, and clipped linear decay $\alpha_t=\max(1/4,\,3/4-(t-1)/8)$. Exact rational propagation (checked in \texttt{verify\_absorbing\_\allowbreak chain.py}) yields a unique maximum over rounds $1$ through $18$ at $T^\ast=4$ with accuracy $A(4)=5255/8192$. At the start of round $18$, the global upper bound for all $T\ge 18$ is
+\[
+  Y_{18}+C_{18}+W_{18} = \frac{46193040046480795}{72057594037927936} < \frac{5255}{8192},
+\]
+globally certifying $T^\ast=4$ over the infinite schedule.
+
+\section{Reproducibility and Scope}
+
+The standalone verifier \texttt{verify\_absorbing\_chain.py} relies solely on the Python~3 standard library (\texttt{fractions.\allowbreak Fraction} and \texttt{sys}) with exact integer cross-products (no floating-point arithmetic, no division operators, no \texttt{assert}, no file writes). Running
+\begin{center}
+  \small\texttt{python3 -I -B verify\_absorbing\_chain.py}\\[2pt]
+  \small\texttt{python3 -I -B -O verify\_absorbing\_chain.py}
+\end{center}
+produces byte-identical output ending with \texttt{SUMMARY PASSED=26 FAILED=0 MUTATE=0} (26 exact checks: 8 for AND-verification, 8 for the absorbing chain including the 24-tuple determinant cancellation and one-step gain grid, the 1{,}600-tuple dominance threshold and gap grid with the counterexample $(1/10,1/10,1/5,0,1)$, and the expected absorption-step identity $E[T]$, 2 for confidence-weighted voting, 5 boundary checks, and 3 extension checks covering Corollary~\ref{cor:and-budget}, Theorem~\ref{thm:telescoping}, and Proposition~\ref{prop:stopping}). Four negative-control mutations (\texttt{--mutate 1}, \texttt{2}, \texttt{3}, \texttt{4}) each exit with status~\texttt{1}.
+
+What is \emph{proved} in general: Theorems~\ref{thm:and-collapse}, \ref{thm:absorbing}, \ref{thm:voting}, and~\ref{thm:telescoping}, Corollaries~\ref{cor:reduction} and~\ref{cor:and-budget}, and Propositions~\ref{prop:criteria} and~\ref{prop:stopping}. What is \emph{computed} exactly: the worked examples, Table~\ref{tab:cases}, the three witness tuples in Proposition~\ref{prop:counterexamples}, the stopping certificate values, and the 24-tuple consistency grid. As stated on page~1, this analysis does not estimate $(p, \alpha, \beta, r_{01}, r_{11})$ on any real language model or model time-varying verifier drift empirically (such as Stage~2 forgetting observed in Figure~3b of arXiv:\allowbreak 2502.14565v1).
+
+\section*{Open Questions}
+
+\noindent\textbf{Settled.} For any time-homogeneous two-state verify-then-refine loop with $(\alpha,\beta)\in(0,1)^2$, the closed-form limiting accuracy $A_\infty$ in Theorem~\ref{thm:absorbing}, its reduction to $p_{\mathrm{ver}}$ when $r_{01}=r_{11}=p$, the exact threshold criterion $A_\infty > p_{\mathrm{ver}} \iff A_2 - A_1 > p(1-p)(\alpha-\beta)$ (equivalently $A_2 > A_{\mathrm{ind}}(2)$) with its closed-form gap, the three structural counterexamples in Proposition~\ref{prop:counterexamples}, the collapse of repeated AND-verification for $\rho > 0$ and $\alpha < 1$, the exact optimal verifier count for repeated AND-verification (Corollary~\ref{cor:and-budget}), the finite-horizon telescoping identity against matched time-varying retries (Theorem~\ref{thm:telescoping}), the global stopping certificate method (Proposition~\ref{prop:stopping}), and the $N\in\{2,3\}$ confidence-voting thresholds are settled.
+
+\medskip
+\noindent\textbf{Open.} Real iterative refinement loops can exhibit step-dependent drift $\alpha_t, \beta_t$ and correlated errors across rounds (for example, the slight AUROC drop between Stage~1 and Stage~2 noted in arXiv:\allowbreak 2502.14565v1, Section~4.3). It remains open to obtain sharp, closed-form dominance criteria against independent retries when $(\alpha_t, \beta_t, r_{01,t}, r_{11,t})$ evolve with $t$ or depend on a $k$-step history.
+
+\medskip
+\noindent\textbf{Decisive step.} Formulate the inhomogeneous product $Q_1 Q_2 \cdots Q_T$ with a parametric decay model $\alpha_t = \alpha_0 - \delta(t-1)$ (bounded below) and determine the exact stopping horizon $T^\ast$ that maximizes $A_T$ against $A_{\mathrm{ind}}(T)$ using exact rational arithmetic over a representative grid.
+
+\medskip
+\noindent\textbf{Start here.} Extend \texttt{absorbing\_trajectory} in \texttt{verify\_absorbing\_chain.py} to accept a sequence of step-indexed tuples $(\alpha_t, \beta_t, r_{01,t}, r_{11,t})$, and compare the resulting optimum $T^\ast$ with the empirical three-round refinement curves reported in Appendix~B.1 (Figure~8) of arXiv:\allowbreak 2502.14565v1.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{han2026}
+J.~Han.
+Partially correlated verifier cascades in LLM harnesses: Concave log-odds, polynomial reliability, and blind-spot ceilings.
+arXiv:\allowbreak 2607.13918, 2026.
+
+\bibitem{huang2024}
+J.~Huang, X.~Chen, S.~Mishra, H.~S. Zheng, A.~W. Yu, X.~Song, and D.~Zhou.
+Large language models cannot self-correct reasoning yet.
+In \emph{International Conference on Learning Representations (ICLR)}, 2024.
+arXiv:\allowbreak 2310.01798.
+
+\bibitem{kemeny1976}
+J.~G. Kemeny and J.~L. Snell.
+\emph{Finite Markov Chains}.
+Springer-Verlag, New York, 1976 (first edition 1960).
+
+\bibitem{lee2025revise}
+H.~Lee, S.~Oh, J.~Kim, J.~Shin, and J.~Tack.
+ReVISE: Learning to refine at test-time via intrinsic self-verification.
+In \emph{International Conference on Machine Learning (ICML)}, 2025.
+\url{https://arxiv.org/abs/2502.14565}.
+
+\bibitem{madaan2023}
+A.~Madaan, N.~Tandon, P.~Gupta, S.~Hallinan, L.~Gao, S.~Wiegreffe, U.~Alon, N.~Dziri, S.~Prabhumoye, Y.~Yang, et~al.
+Self-refine: Iterative refinement with self-feedback.
+In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+
+\bibitem{shinn2024}
+N.~Shinn, F.~Cassano, A.~Gopinath, K.~Narasimhan, and S.~Yao.
+Reflexion: Language agents with verbal reinforcement learning.
+In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 36, 2024.
+
+\bibitem{snell2024}
+C.~Snell, J.~Lee, K.~Xu, and A.~Kumar.
+Scaling LLM test-time compute optimally can be more effective than scaling model parameters.
+arXiv:\allowbreak 2408.03314, 2024.
+
+\bibitem{wang2024}
+X.~Wang, J.~Wei, D.~Schuurmans, Q.~V. Le, E.~H. Chi, S.~Narang, A.~Chowdhery, and D.~Zhou.
+Self-consistency improves chain of thought reasoning in language models.
+In \emph{International Conference on Learning Representations (ICLR)}, 2024.
+arXiv:\allowbreak 2203.11171.
+
+\bibitem{yang2025}
+Z.~Yang, Y.~Zhang, Y.~Wang, Z.~Xu, J.~Lin, and Z.~Sui.
+A probabilistic inference scaling theory for LLM self-correction.
+In \emph{Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)}, 2025.
+arXiv:\allowbreak 2508.16456.
+
+\end{thebibliography}
+
+\end{document}

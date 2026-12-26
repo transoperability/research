@@ -1,26 +1,38 @@
 # Scalar Contraction for Rank-One Transfer Chains
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-06 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-09 · Preprint
 
-[Version DOI: 10.5281/zenodo.24874750](https://doi.org/10.5281/zenodo.24874750) · [Zenodo record](https://zenodo.org/records/24874750)
+[Version DOI: 10.5281/zenodo.24984364](https://doi.org/10.5281/zenodo.24984364) · [All versions: 10.5281/zenodo.24874749](https://doi.org/10.5281/zenodo.24874749) · [Zenodo record](https://zenodo.org/records/24984364) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+## Abstract
 
-## Research result and scope
+See the PDF.
 
-A product of rank-one transfer matrices reduces to a boundary outer product and a scalar product of consecutive contractions. We derive the reduction for varying factors, characterize when a chain of nonzero factors vanishes over an integral domain, and compare a univariate example with explicit weighted-walk enumeration.
+## Files of this version
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| rank-one-transfer-chains-1.0.1.zip |  | `58fda95e79efc2706a00c539f8e1e271e59a99af092ec578854b2fb815ba35f2` | [Zenodo](https://zenodo.org/records/24984364/files/rank-one-transfer-chains-1.0.1.zip?download=1) |
+| Jung_2026_rank-one-transfer-chains.pdf |  | `532c8820329aa2a9bda1a1ef045c5155af2daad64fad95a6195eb4832aa541b1` | [Zenodo](https://zenodo.org/records/24984364/files/Jung_2026_rank-one-transfer-chains.pdf?download=1) |
 
-## Public artifacts
+## Versions
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24984364](https://doi.org/10.5281/zenodo.24984364) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_rank-one-transfer-chains.pdf](https://zenodo.org/records/24874750/files/Jung_2026_rank-one-transfer-chains.pdf?download=1) | 45602 | `4c745fcefd0f635f3d5988b9944359dad084b9dd7b714aa235565e34d37ad909` |
-| [rank-one-transfer-chains-1.0.0.zip](https://zenodo.org/records/24874750/files/rank-one-transfer-chains-1.0.0.zip?download=1) | 49488 | `4508c020bb223d879c6681e3881be51112b3906ea9507e8c8d839c9b5d233758` |
+## Cite
 
-## Tags
+```bibtex
+@misc{jung24874749,
+  author = {Jung, Henry Chan},
+  title = {Scalar Contraction for Rank-One Transfer Chains},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24984364}
+}
+```
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

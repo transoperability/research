@@ -1,0 +1,205 @@
+\documentclass[10pt]{article}
+\usepackage{xcolor}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\title{Simultaneous Minimum Axis and Plaquette Repeats in Weighted Lockstep Fault Detours}
+\author{Henry Chan Jung\\[2pt]
+  {\small B2AGI\nobreak$\,\cdot\,$\nobreak TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}\;\textperiodcentered\;}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.1, 26 December 2026}
+
+\hypersetup{
+  pdftitle={Simultaneous Minimum Axis and Plaquette Repeats in Weighted Lockstep Fault Detours},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Simultaneous Double-Minimum Axis and Plaquette Scheduling for Weighted Lockstep Fault Detours},
+  pdfkeywords={quantum routing, fault-tolerant swap network, k-dimensional grid, axis scheduling, plaquette scheduling, crosstalk mitigation, multiset ordering, exact integer arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25640427}{\nolinkurl{doi:10.5281/zenodo.25640427}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25623953}{10.5281/zenodo.25623953} \;\textperiodcentered\; Previous version (1.0.0): \href{https://doi.org/10.5281/zenodo.25623954}{10.5281/zenodo.25623954}\end{center}
+
+
+\begin{abstract}
+\noindent\textbf{Question.} When a weighted plaquette allocation $h = (h_0, \dots, h_{P-1}) \in \mathbb{Z}_{\ge 0}^P$ forces consecutive same-axis repeats ($2H_{\max} > \mu + 1$), there is an unavoidable axis-repeat floor $R_{\mathrm{axis}}^{\min} = 2H_{\max} - \mu - 1$. Among all schedules attaining this axis-repeat floor, what is the exact minimum number of consecutive same-plaquette repeats $R_{\mathrm{plaq}}$?
+
+\noindent\textbf{One-sentence answer.} There is \emph{zero} trade-off between axis repeats and plaquette repeats: for every $h$ and every axis partition $\alpha$, a single schedule, linear in the output length $\mu$ up to sorting, simultaneously achieves both individual global lower bounds $R_{\mathrm{axis}}(S^*) = \max(0,\, 2H_{\max} - \mu - 1)$ and $R_{\mathrm{plaq}}(S^*) = \max(0,\, 2h_{\max} - \mu - 1)$, where $h_{\max} = \max_p h_p$.
+
+\noindent\textbf{Why it is beautiful.} Placing a currently heaviest remaining plaquette of the dominant axis $a^*$ before each non-$a^*$ separator preserves the invariant $2r_{\max} \le L_{\mathrm{rem}} + R_{\mathrm{other}} + 1$ in one line for both unique and tied maximizers, reducing the tail to the exact zero-repeat theorem.
+
+\noindent\textbf{Exact scope.} Theorem~\ref{thm:double} holds unconditionally for every $P \ge 1$, every nonempty allocation $\mu \ge 1$, and every axis map $\alpha$, resolving Open Question~2 of~\cite{OQ11}. All witnesses are certified against exact lexicographic dynamic programming in pure integer arithmetic with zero floating-point operations.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum routing, fault-tolerant swap network, $k$-dimensional grid, axis scheduling, plaquette scheduling, crosstalk mitigation, multiset ordering, exact integer arithmetic.\par}
+
+\section{Introduction}\label{sec:intro}
+
+In center-rooted $k$-dimensional power-of-two grids, single-edge Stage-$k$ fault detours preserve optimal $(\Delta D, \Delta G) = (3\mu_k, 4\mu_k)$ overhead under any hit allocation $h = (h_0, \dots, h_{P-1})$ across edge-disjoint partner plaquettes~\cite{OQ7}. Discrete KKT water-filling computes the globally optimal allocation $h^*$ under heterogeneous physical error and fatigue weights~\cite{OQ10}, and the axis-repeat theorem of~\cite{OQ11} (building on~\cite{OQ8,OQ9}) proves that the minimum number of consecutive same-axis repeats over all linear schedules is
+\begin{equation}\label{eq:oq11}
+R_{\mathrm{axis}}^{\min}(h, \alpha) = \max\bigl(0,\, 2H_{\max} - \mu - 1\bigr),
+\end{equation}
+where $\mu = \sum_{p=0}^{P-1} h_p$, $H_a = \sum_{\alpha(p)=a} h_p$, and $H_{\max} = \max_{a \in \mathcal{A}} H_a$.
+
+The single-partition lower bound $\max(0, 2H_{\max} - \mu - 1)$ and the even--odd interleaving construction used below are classical multiset rearrangement results (see, for example, standard expositions of distinct-adjacent-element rearrangement~\cite{GFG2026,LC767}). The contribution of this note is the two-level \emph{simultaneous} optimum across nested partitions (plaquettes grouped into axes): we do not claim priority on the single-partition bound itself.
+
+When $2H_{\max} \le \mu + 1$,~\cite{OQ11} guarantees $R_{\mathrm{axis}}(S) = R_{\mathrm{plaq}}(S) = 0$ simultaneously. When $2H_{\max} > \mu + 1$ (the \emph{forced-repeat regime}), however, naive round-robin ordering inside the heaviest axis $a^*$ can incur unnecessary same-plaquette repeats. For example, with $h = (4, 2, 1)$ and $\alpha = (0, 0, 1)$, round-robin inside axis $0$ yields $[0, 2, 1, 0, 1, 0, 0]$ with $R_{\mathrm{plaq}} = 1$, whereas $[0, 2, 0, 1, 0, 1, 0]$ achieves $R_{\mathrm{plaq}} = 0$ at the same optimal $R_{\mathrm{axis}} = 4$.
+
+This paper resolves Open Question~2 of~\cite{OQ11} completely: there is never a trade-off between minimizing $R_{\mathrm{axis}}$ and minimizing $R_{\mathrm{plaq}}$. Theorem~\ref{thm:double} establishes that both individual global lower bounds are attained simultaneously by a single algorithm running in time $O(\mu + P \log P)$ (linear in the output length $\mu$ up to sorting, or $O(\mu + P)$ with a bucketed priority queue), and Corollary~\ref{cor:no-tradeoff} records the exact zero-plaquette-repeat threshold inside forced-repeat regimes.
+
+\section{Simultaneous Double-Minimum Theorem}\label{sec:theory}
+
+Let $\mathcal{P} = \{0, \dots, P-1\}$, $h \in \mathbb{Z}_{\ge 0}^P$ with $\mu = \sum_p h_p \ge 1$, and $\alpha : \mathcal{P} \to \mathcal{A}$ be any axis map. Write $H_a = \sum_{\alpha(p)=a} h_p$, $H_{\max} = \max_a H_a$, and $h_{\max} = \max_p h_p$. Recall that for a valid schedule $S = (s_0, \dots, s_{\mu-1})$,
+\[
+R_{\mathrm{axis}}(S) = \bigl|\{i \in \{1,\dots,\mu-1\} : \alpha(s_i) = \alpha(s_{i-1})\}\bigr|, \qquad
+R_{\mathrm{plaq}}(S) = \bigl|\{i \in \{1,\dots,\mu-1\} : s_i = s_{i-1}\}\bigr|.
+\]
+
+\begin{theorem}[Simultaneous Double-Minimum Scheduling]\label{thm:double}
+For every $P \ge 1$, every hit vector $h \in \mathbb{Z}_{\ge 0}^P$ with $\mu \ge 1$, and every axis map $\alpha : \mathcal{P} \to \mathcal{A}$, there exists a valid linear schedule $S^*$ that simultaneously attains both individual global lower bounds:
+\begin{equation}\label{eq:double}
+R_{\mathrm{axis}}(S^*) = \max\bigl(0,\, 2H_{\max} - \mu - 1\bigr)
+\qquad\text{and}\qquad
+R_{\mathrm{plaq}}(S^*) = \max\bigl(0,\, 2h_{\max} - \mu - 1\bigr).
+\end{equation}
+Moreover, such a schedule $S^*$ can be constructed in time $O(\mu + P \log P)$, linear in the output length $\mu$ up to the sorting term (or $O(\mu + P)$ using a bucketed priority queue over counts $0, \dots, \mu$).
+\end{theorem}
+
+\begin{proof}
+\emph{Lower bounds.} Applying the classical gap lower bound (as stated in~\cite[Theorem~1]{OQ11}) to the axis partition $\alpha$ yields $R_{\mathrm{axis}}(S) \ge \max(0, 2H_{\max} - \mu - 1)$ for every valid schedule $S$. Applying the same bound to the discrete (singleton) partition $\alpha_{\mathrm{id}}(p) = p$ yields $R_{\mathrm{plaq}}(S) \ge \max(0, 2h_{\max} - \mu - 1)$ for every valid schedule $S$.
+
+\emph{Construction and upper bounds, Case 1: $2H_{\max} \le \mu + 1$.} By~\cite[Theorem~1]{OQ11}, heaviest-axis-first even--odd fill constructs $S^*$ with $R_{\mathrm{axis}}(S^*) = 0$. Since $0 \le R_{\mathrm{plaq}}(S^*) \le R_{\mathrm{axis}}(S^*) = 0$ and $h_{\max} \le H_{\max}$ implies $2h_{\max} \le \mu + 1$, both equalities in~\eqref{eq:double} hold with value $0$.
+
+\emph{Case 2: $2H_{\max} > \mu + 1$.} Because $H_{\max} > (\mu + 1)/2$, there is a unique heaviest axis $a^* \in \mathcal{A}$. Let $B = \mu - H_{\max} \ge 0$ be the total number of hits outside $a^*$, arranged in any order $(y_0, \dots, y_{B-1})$. Note that $H_{\max} - B = 2H_{\max} - \mu \ge 2$.
+
+Initialize remaining counts $r_p = h_p$ for all $p \in \alpha^{-1}(a^*)$, remaining $a^*$-load $L_{\mathrm{rem}} = H_{\max}$, and remaining separators $R_{\mathrm{other}} = B$. For $j = 0, 1, \dots, B-1$:
+\begin{enumerate}
+  \item Choose a plaquette $p_j \in \alpha^{-1}(a^*)$ maximizing the \emph{current} remaining count $r_p$.
+  \item Emit the pair $(p_j, y_j)$, decrement $r_{p_j}$ by $1$, decrement $L_{\mathrm{rem}}$ by $1$, and decrement $R_{\mathrm{other}}$ by $1$.
+\end{enumerate}
+After all $B$ pairs are emitted, a tail of length $L_{\mathrm{tail}} = H_{\max} - B$ remains, consisting solely of plaquettes from $a^*$ with updated remaining counts $r'_p$. Note that every pair $(p_j, y_j)$ has $\alpha(p_j) = a^* \ne \alpha(y_j)$, and each $y_j$ is followed by a token of axis $a^*$. Therefore, the prefix of length $2B$ and the boundary into the tail contribute $0$ to both $R_{\mathrm{axis}}$ and $R_{\mathrm{plaq}}$. Every repeat occurs strictly inside the tail of length $L_{\mathrm{tail}}$, so
+\[
+R_{\mathrm{axis}}(S^*) = L_{\mathrm{tail}} - 1 = (H_{\max} - B) - 1 = 2H_{\max} - \mu - 1.
+\]
+
+It remains to order the tail so that $R_{\mathrm{plaq}}(S^*) = \max(0, 2h_{\max} - \mu - 1)$. Write $r_{\max} = \max_{p \in a^*} r_p$. We consider two subcases according to the initial value of $2h_{\max} - \mu - 1$.
+
+\emph{Subcase 2a: $2h_{\max} \le \mu + 1$.} We prove by induction on $j = 0, \dots, B$ that the invariant
+\begin{equation}\label{eq:inv}
+2r_{\max} \le L_{\mathrm{rem}} + R_{\mathrm{other}} + 1
+\end{equation}
+holds after $j$ steps. At $j = 0$, $r_{\max} = h_{\max}$ and $L_{\mathrm{rem}} + R_{\mathrm{other}} = H_{\max} + B = \mu$, so~\eqref{eq:inv} holds by assumption. Now suppose~\eqref{eq:inv} holds before step $j$ and let $p_j$ maximize $r_p$.
+\begin{itemize}
+  \item If $p_j$ is the \emph{unique} maximizer, then $r_{\max}$ drops by exactly $1$ (since $p_j$ itself becomes $r_{\max} - 1$ while all other plaquettes already have count at most $r_{\max} - 1$), and $L_{\mathrm{rem}} + R_{\mathrm{other}}$ drops by exactly $2$, so both sides of~\eqref{eq:inv} decrease by exactly $2$ and the inequality is preserved.
+  \item If there are at least two distinct maximizers $p_j \ne q$ with $r_{p_j} = r_q = r_{\max}$, then $2r_{\max} = r_{p_j} + r_q \le L_{\mathrm{rem}}$. After decrementing $L_{\mathrm{rem}}$ by $1$ and $R_{\mathrm{other}}$ by $1$, the new maximum is still $r_{\max}$, and since $R_{\mathrm{other}} - 1 \ge 0$,
+  \[
+  2r_{\max} \le L_{\mathrm{rem}} = (L_{\mathrm{rem}} - 1) + 1 \le (L_{\mathrm{rem}} - 1) + (R_{\mathrm{other}} - 1) + 1.
+  \]
+\end{itemize}
+Thus~\eqref{eq:inv} holds at $j = B$ (where $R_{\mathrm{other}} = 0$), giving $2\max_p r'_p \le L_{\mathrm{tail}} + 1$. Applying heaviest-plaquette-first even--odd fill~\cite[Theorem~1]{OQ11} to the tail with respect to the discrete partition $\alpha_{\mathrm{id}}(p) = p$ produces $0$ consecutive same-plaquette repeats inside the tail, hence $R_{\mathrm{plaq}}(S^*) = 0$.
+
+\emph{Subcase 2b: $2h_{\max} > \mu + 1$.} Let $p^*$ be the unique plaquette achieving $h_{p^*} = h_{\max}$. Note that $p^* \in \alpha^{-1}(a^*)$, since $h_{\max} > (\mu + 1)/2$ forces $a^*$ to contain $p^*$. Writing $U = H_{\max} - h_{\max}$ for the total hits of all other plaquettes in $a^*$, the hypothesis $2h_{\max} > \mu + 1$ reads
+\[
+h_{\max} > \mu - h_{\max} + 1 = U + B + 1.
+\]
+Hence for every $j \in \{0, \dots, B\}$, we have $h_{\max} - j > U + (B - j) + 1 > U \ge h_q$ for all $q \in \alpha^{-1}(a^*) \setminus \{p^*\}$. Thus the greedy step selects $p_j = p^*$ at every separator $j = 0, \dots, B-1$. The remaining tail contains $r'_{p^*} = h_{\max} - B$ copies of $p^*$ and $U$ other tokens from $a^*$, satisfying $2r'_{p^*} > (r'_{p^*} + U) + 1$. Alternating $p^*$ with the $U$ other tokens for $U$ pairs and appending the excess $r'_{p^*} - U$ copies of $p^*$ yields
+\[
+R_{\mathrm{plaq}}(S^*) = (r'_{p^*} - U) - 1 = (h_{\max} - B - U) - 1 = 2h_{\max} - \mu - 1.
+\]
+This matches the lower bound and completes the proof.
+\end{proof}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.68]
+  \fill[blue!10] (0,0.5) -- (9,5.0) -- (9,0.5) -- cycle;
+  \draw[->,thick] (0,0) -- (9.8,0) node[right] {\small $L_{\mathrm{rem}} + R_{\mathrm{other}}$};
+  \draw[->,thick] (0,0) -- (0,5.6) node[above] {\small $r_{\max}$};
+  \draw[thick,blue!70!black] (0,0.5) -- (9,5.0) node[right] {\small $2r_{\max} = L_{\mathrm{rem}}+R_{\mathrm{other}}+1$};
+  \node[align=center,font=\small,blue!70!black] at (6.7,1.45) {Subcase 2a (safe region)\\$R_{\mathrm{plaq}}(S^*) = 0$};
+  \node[align=center,font=\small,red!70!black] at (2.1,4.35) {Subcase 2b\\$R_{\mathrm{plaq}}(S^*) > 0$};
+  \draw[->,thick,black!80] (7.2,3.6) -- (5.2,2.6);
+  \node[font=\scriptsize,above left,inner sep=1.5pt] at (6.2,3.1) {unique max: $(-2,-1)$};
+  \draw[->,thick,black!80] (7.2,2.5) -- (5.2,2.5);
+  \node[font=\scriptsize,below,inner sep=2pt] at (6.2,2.5) {tie: $(-2,0)$};
+  \fill (7.2,3.6) circle (2.2pt);
+  \fill (7.2,2.5) circle (2.2pt);
+\end{tikzpicture}
+\caption{Phase plane of the Subcase~2a invariant~\eqref{eq:inv}. Each separator step shifts $L_{\mathrm{rem}} + R_{\mathrm{other}}$ left by $2$; a unique maximizer also drops $r_{\max}$ by exactly $1$ (parallel to the boundary), while a tied maximizer satisfies $2r_{\max} \le L_{\mathrm{rem}}$ and stays strictly inside the safe region.}
+\label{fig:invariant}
+\end{figure}
+
+\begin{corollary}[Zero Plaquette Repeats Inside Forced-Repeat Regimes]\label{cor:no-tradeoff}
+Even when a weighted allocation forces consecutive same-axis repeats ($2H_{\max} > \mu + 1$), there exists an axis-optimal schedule with \emph{zero} consecutive same-plaquette repeats if and only if $2h_{\max} \le \mu + 1$.
+\end{corollary}
+
+\begin{remark}[Sharpness Over Naive Round-Robin]
+Define \emph{naive round-robin} inside $a^*$ to cycle deterministically through the distinct remaining plaquettes of $a^*$ in ascending index order whenever an $a^*$-token is emitted, ignoring their remaining counts. The dynamic re-selection of the current heaviest remaining plaquette before each separator (and re-sorting the tail by remaining counts) is essential. Both naive round-robin and static pre-sorting fail to attain $R_{\mathrm{plaq}} = 0$ on small tied or skewed instances: for $h = (4, 2, 1)$ with $\alpha = (0, 0, 1)$, naive round-robin produces the $a^*$-stream $(0, 1, 0, 1, 0, 0)$, giving $[0, 2, 1, 0, 1, 0, 0]$ with $R_{\mathrm{plaq}} = 1$; for $h = (3, 3, 1)$ with $\alpha = (0, 0, 1)$, omitting the tail re-sort gives $[0, 2, 0, 1, 0, 1, 1]$ with $R_{\mathrm{plaq}} = 1$, whereas re-sorting gives $[0, 2, 1, 0, 1, 0, 1]$ with $R_{\mathrm{plaq}} = 0$.
+\end{remark}
+
+\section{Exact Dynamic Programming Verification and OQ10 Re-Audit}\label{sec:verify}
+
+We verified Theorem~\ref{thm:double} using the pure-integer standard-library script \texttt{verify\_self\_w2\_p01\_oq12.py} (in \texttt{verification/}; \texttt{sys} only; zero floating-point values, zero divisions, zero \texttt{assert} statements). The script runs two suites:
+
+\begin{enumerate}
+  \item \textbf{Exact lexicographic DP cross-check ($13$ instances).} Over all states $(r_0, \dots, r_{P-1}, p_{\mathrm{last}})$, exact dynamic programming minimizes the pair $(R_{\mathrm{axis}}, R_{\mathrm{plaq}})$ lexicographically. Across all $13$ zero-repeat, forced-repeat, tied-maximum, and boundary cases---including $(4,2,1)$, $(5,1,1)$, $(3,3,1)$, $(3,3,2)$, $(3,2,1,1)$, $(2,2,2,1)$, $(4,2,1,1)$, and $(5,2,1)$---the constructive algorithm of Theorem~\ref{thm:double} matches the exact DP optimum $(R_{\mathrm{axis}}^{\min}, R_{\mathrm{plaq}}^{\min})$ identically.
+  \item \textbf{Forced-repeat optima from Table~1 of~\cite{OQ10} ($3$ instances).} All $3$ optimal allocations from~\cite{OQ10} that fall into the forced-repeat regime ($2H_{\max} > \mu + 1$) are certified double-optimal in Table~\ref{tab:forced}. (The other $5$ allocations already achieve $(R_{\mathrm{axis}}, R_{\mathrm{plaq}}) = (0, 0)$ by~\cite{OQ11}.)
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Exact double-optimal schedules for all three forced-repeat allocations from Table~1 of~\cite{OQ10} (Theorem~\ref{thm:double}), with axis assignment $\alpha = (0, 0, 1, 1)$ in all three rows as implemented in the accompanying verifier.}
+\label{tab:forced}
+\begin{tabular}{@{}lccccccl@{}}
+\toprule
+Instance & $\mu$ & $h^*$ & $\alpha$ & $(H_{\max}, h_{\max})$ & $(R_{\mathrm{axis}}^{\min}, R_{\mathrm{plaq}}^{\min})$ & Regime & Witness $S^*$ \\
+\midrule
+\texttt{hetero\_a\_5\_4} & $5$ & $(3,2,0,0)$ & $(0,0,1,1)$ & $(5, 3)$ & $(4, 0)$ & Subcase~2a & $[0,1,0,1,0]$ \\
+\texttt{skew\_7\_4}      & $7$ & $(6,1,0,0)$ & $(0,0,1,1)$ & $(7, 6)$ & $(6, 4)$ & Subcase~2b & $[0,1,0,0,0,0,0]$ \\
+\texttt{steep\_6\_4}     & $6$ & $(3,2,1,0)$ & $(0,0,1,1)$ & $(5, 3)$ & $(3, 0)$ & Subcase~2a & $[0,2,0,1,0,1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Independent replay summary.} Running \texttt{verify\_self\_w2\_p01\_oq12.py} under standard (\texttt{-I -B}) and optimized (\texttt{-O -I -B}) Python produces byte-identical output (\texttt{NORM\_RC=0}, \texttt{OPT\_RC=0}, \texttt{DUAL\_MODE\_DIFF=0}) with \texttt{PASSED=16 FAILED=0}. An intentional negative-control invocation (\texttt{--negative}), which simulates naive round-robin failure on \texttt{forced\_4\_2\_plus\_1} and underestimates \texttt{skew\_7\_4}'s plaquette repeats as $3$, exits with \texttt{RC=1} (\texttt{PASSED=14 FAILED=2}). Any undeclared command-line argument is rejected with exit code \texttt{2}.
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item \textbf{Joint error--fatigue--crosstalk Pareto frontier.} When an optimal allocation $h^*$ from~\cite{OQ10} violates $2H_{\max} \le \mu + 1$, characterize the minimum quadratic cost increase $\Delta C_{\mathrm{quad}}$ required to restore $R_{\mathrm{axis}}^{\min} = 0$ (Open Question~1 of~\cite{OQ11}).
+  \item \textbf{Triple-level hierarchical scheduling.} When plaquettes are grouped into a three-level nested hierarchy (plaquette $\to$ axis $\to$ module), does there still exist a single linear schedule simultaneously attaining all three individual global repeat lower bounds $\max(0, 2H_{\max}^{(\ell)} - \mu - 1)$ for $\ell \in \{1, 2, 3\}$? Note that nesting is essential: for two \emph{non-nested} partitions $\alpha_1 = (0,0,1)$ and $\alpha_2 = (0,1,0)$ with $h = (1,1,1)$, both individual lower bounds are $0$ yet no schedule can avoid repeating either $\alpha_1$ or $\alpha_2$ on consecutive steps.
+\end{enumerate}
+
+\section*{Acknowledgments and Disclosures}
+
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{GFG2026} GeeksforGeeks, \emph{Rearrange characters in a string such that no two adjacent are same / Distinct adjacent elements}, updated 19 July 2026, \href{https://www.geeksforgeeks.org/dsa/distinct-adjacent-elements-array/}{geeksforgeeks.org/dsa/distinct-adjacent-elements-array/}.
+\bibitem{LC767} LeetCode, \emph{Problem 767: Reorganize String}, \href{https://leetcode.com/problems/reorganize-string/}{leetcode.com/problems/reorganize-string/}.
+\bibitem{OQ7} H.~C.~Jung, \emph{Ancilla-Free Single-Edge Fault Detours in $k$-Dimensional Grids: Idle-Axis Immunity, Lockstep Optimality, and Descending-Axis Design}, Version 1.0.0, B2AGI\nobreak$\,\cdot\,$\nobreak TRANSOPERABILITY, 2026. (Companion manuscript; no external DOI recorded at time of writing.)
+\bibitem{OQ8} H.~C.~Jung, \emph{Zero-Overhead Plaquette Alternation for Lockstep Fault Detours in $k$-Dimensional Grids: Minimax Fatigue and Axis-Crosstalk Parity}, Version 1.0.0, B2AGI\nobreak$\,\cdot\,$\nobreak TRANSOPERABILITY, 2026. (Companion manuscript; no external DOI recorded at time of writing.)
+\bibitem{OQ9} H.~C.~Jung, \emph{The Exact Zero-Set $\{1,2,3,4,5,7\}$ for Non-Periodic Axis Balancing of Three-Plaquette Lockstep Fault Detours}, Version 1.0.0, B2AGI\nobreak$\,\cdot\,$\nobreak TRANSOPERABILITY, 2026. (Companion manuscript; no external DOI recorded at time of writing.)
+\bibitem{OQ10} H.~C.~Jung, \emph{Exact Integer Plaquette Allocation Under Heterogeneous Error and Fatigue Weights in $k$-Dimensional Lockstep Fault Detours}, Version 1.0.0, B2AGI\nobreak$\,\cdot\,$\nobreak TRANSOPERABILITY, 2026. (Companion manuscript; no external DOI recorded at time of writing.)
+\bibitem{OQ11} H.~C.~Jung, \emph{Exact Zero-Repeat and Minimum-Repeat Axis Scheduling for Weighted Lockstep Fault Detours}, Version 1.0.0, B2AGI\nobreak$\,\cdot\,$\nobreak TRANSOPERABILITY, 2026, doi:\href{https://doi.org/10.5281/zenodo.25623900}{10.5281/zenodo.25623900} (Concept DOI: \href{https://doi.org/10.5281/zenodo.25623899}{10.5281/zenodo.25623899}). The single-partition bound and even--odd fill used there are the classical rearrangement bound $\max(0, 2H_{\max} - \mu - 1)$.
+\end{thebibliography}
+}
+
+\end{document}

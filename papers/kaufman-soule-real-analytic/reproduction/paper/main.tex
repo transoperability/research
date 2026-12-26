@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Multistationarity with real-analytic rates: a counterexample to Kaufman and Soulé's conjecture and an unconditional edge-sense dichotomy},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={chemical reaction networks, multistationarity, real-analytic kinetics, Kaufman-Soul\'e conjecture, reaction-labelled influence graph, Cauchy-Binet, Cauchy-Riemann, Condition (C), B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{Multistationarity with real-analytic rates: a counterexample to Kaufman and Soul\'e's conjecture and an unconditional edge-sense dichotomy}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{25 December 2026 \quad (Version 1.0.3)}
+
+\begin{document}
+\emergencystretch=3em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25627358}{\nolinkurl{doi:10.5281/zenodo.25627358}}\end{center}
+
+\begin{center}\small Version~1.0.3 $\cdot$ Concept DOI: \href{https://doi.org/10.5281/zenodo.25548613}{\nolinkurl{doi:10.5281/zenodo.25548613}} $\cdot$ Previous version~1.0.2: \href{https://doi.org/10.5281/zenodo.25618211}{\nolinkurl{doi:10.5281/zenodo.25618211}}\end{center}
+
+\begin{abstract}
+Kaufman and Soul\'e (2019, arXiv:1903.06499) conjectured a necessary condition for multistationarity in chemical reaction networks: if the species formation rate map has multiple nondegenerate steady states and satisfies Condition~(C), then the reaction-labelled influence graph (RLIG) either contains two admissible $s$-hoopings of opposite signs at one concentration or contains a ``variable'' admissible $s$-hooping. The conjecture is known for strictly monotonic kinetics by work of Wiuf and Feliu (2013) and Feliu and Wiuf (2015), and a three-species counterexample with continuously differentiable ($C^1$) positive rates was constructed by T.~Correia (2026, Zenodo 10.5281/zenodo.24993086), who explicitly left the real-analytic ($C^\omega$) case outside its scope. Here we settle the real-analytic case on the positive orthant $\mathbb{R}_{>0}^n$ under the intended hooping-sign reading and prove an unconditional edge-sense variant. (1)~Under the intended hooping-sign reading of ``variable'' (where a hooping is variable if its total sign changes), we construct an explicit three-species strictly positive rational network satisfying Condition~(C) on all $528$ qualifying Jacobian-product pairs in which every admissible $2$-hooping has constant total sign $-1$ wherever it occurs (Theorem~\ref{thm:rational}), together with a five-parameter open rational family for which Cauchy--Riemann structure, global strict positivity, and steady-state determinants are certified (Condition~(C) is verified on the base instance $(2,1,2,10,10)$). (2)~Under our edge-sense variant (requiring an individual edge derivative $\partial K_j / \partial c_i$ to change sign), we prove unconditionally---without Condition~(C) or rate positivity, under the stated real-analyticity, same-class, and $d(c,K)\neq 0$ hypotheses---that two distinct nondegenerate steady states in one stoichiometric compatibility class force either opposite-sign admissible $s$-hoopings at a single point or an edge-variable admissible $s$-hooping (Theorem~\ref{thm:dichotomy}). (3)~We also record a cautionary polynomial example: if RLIG edges are labelled by the sign of the aggregate derivative (producing reaction if positive, consuming if negative) rather than by the contributing reaction, edge-sense variability becomes vacuous by construction and a strictly positive polynomial network satisfying Condition~(C) on all $306$ qualifying pairs has two disjoint fixed-sign labelled hoopings (Proposition~\ref{thm:poly}); this sign-labelling rule is not the one used in \cite[Example~4, Sections~7.2--7.3]{ks2019}. Finally, adding positive linear decay to Theorem~\ref{thm:rational} creates a hooping whose sign flips, so this particular construction does not survive that modification (Theorem~\ref{thm:decay}); whether a boundary-vanishing reactant-monotone counterexample exists remains open. All algebraic, positivity, and Condition~(C) checks are verified in exact rational arithmetic; the accompanying Lean~4 file checks only the finite algebraic sign-collapse lemmas, not the analytic steps of Theorem~\ref{thm:dichotomy}.
+\end{abstract}
+
+\section{Introduction and precise definitions}
+
+A chemical reaction network with $n$ species, $m$ reactions, stoichiometric matrix $A \in \mathbb{Z}^{n \times m}$ of rank $s = n - d$, and rate vector $K : \mathbb{R}_{>0}^n \to \mathbb{R}^m$ evolves according to $\dot{c} = F(c) = A K(c)$. Its steady states lie on affine stoichiometric compatibility classes $c_0 + \operatorname{im}(A)$. A central problem in chemical reaction network theory is to infer structural features of the network's influence graph from the mere existence of two distinct nondegenerate positive steady states $a \neq b$ in the same compatibility class.
+
+Kaufman and Soul\'e~\cite{ks2019} framed a conjectural necessary condition in terms of the \emph{reaction-labelled influence graph} (RLIG) $G(c)$ and its admissible $s$-hoopings (collections of disjoint directed circuits covering $s$ vertices that use each reaction at most once, with $\Lambda_H \neq 0$ in \cite[Definition~1]{ks2019}). Using the sign formula at the end of \cite[Section~7.3]{ks2019}, $\varepsilon(H) = (-1)^{s+1} \operatorname{sgn}(\sigma(H)\lambda(H))$ (which agrees with $(-1)^{p+1}$ where $p$ is the number of positive circuits in $H$), Conjecture~1 of~\cite[Section~4.1]{ks2019} states:
+\begin{quote}
+Assume that $F$ has several non-degenerate zeroes and that (C) is satisfied. If $F$ has $d$ conservation laws, and $s = n - d$, i)~either there exists $c \in \mathbb{R}_{>0}^n$ such that $G(c)$ has two admissible $s$-hoopings of opposite signs; ii)~or $G$ has a variable admissible $s$-hooping.
+\end{quote}
+For strictly monotonic kinetics, the conjecture holds by the determinant injectivity criterion of Wiuf and Feliu~\cite{wf2013} and the feedback-loop characterization of Feliu and Wiuf~\cite{fw2015} (see also~\cite[Theorem~3]{ks2019}). For general continuously differentiable ($C^1$) kinetics, Correia~\cite{correia2026} constructed a three-species counterexample with positive $C^1$ rates by threshold-splitting a quadratic term across two reaction rates, and explicitly noted that the real-analytic ($C^\omega$) case falls outside its scope. Note also that our hypothesis requiring both steady states to lie in the same stoichiometric compatibility class ($b - a \in \operatorname{im}(A)$) is an additional condition not explicitly written in Conjecture~1 verbatim.
+
+Two definitional distinctions in~\cite{ks2019} govern our results:
+\begin{enumerate}
+\item \textbf{Meaning of ``variable''.} Section~3.4 of~\cite{ks2019} defines a \emph{variable nucleus} via the total sign of a nucleus, and \cite[Theorem~2]{ks2019} likewise operates at the level of total hooping sign. Thus the source's intended reading of ``variable admissible $s$-hooping'' is the \emph{hooping-sign-sense reading}: $H$ is variable if its \emph{total sign} $\varepsilon(H)$ takes both values $+1$ and $-1$ on $\mathbb{R}_{>0}^n$. By contrast, we also introduce a weaker \emph{edge-sense alternative} (a hooping whose total sign flips has a constituent edge whose sign flips, but not conversely, by Theorem~\ref{thm:rational}): a hooping $H$ is edge-variable if at least one of its constituent edges $(j, i) \in H$ changes sign on $\mathbb{R}_{>0}^n$.
+\item \textbf{RLIG edge labels.} Section~3.1 of~\cite{ks2019} literally writes the edge sign using the aggregate derivative $\partial F_{i'}/\partial c_i$, whereas \cite[Example~4]{ks2019} (a ``sign-variable self-loop $R_1$'') keeps a single reaction label attached across a sign change, and the bipartite expansion in the proof of \cite[Theorem~3]{ks2019} (\cite[Sections~7.2--7.3]{ks2019}) uses the individual reaction derivatives $\lambda(s_i, r_j) = \partial K_j/\partial c_i$. The latter is not a separate RLIG definition, and both Example~4 and Sections~7.2--7.3 reflect the contributing-reaction labelling. In Section~4 (Proposition~\ref{thm:poly}) we record a cautionary example showing that if one instead adopts a \emph{sign-labelling rule}---labelling an edge $i \to k$ by a producing reaction when $\partial F_k/\partial c_i > 0$ and by a consuming reaction when $\partial F_k/\partial c_i < 0$---then edge-sense variability becomes vacuous by construction. (That rule is also undefined whenever multiple producing or consuming reactions act on a species, and it omits the admissibility check $\Lambda_H \neq 0$ of \cite[Definition~1]{ks2019}.)
+\end{enumerate}
+
+A third subtlety concerns \textbf{Condition~(C)} and \textbf{nondegeneracy}. In~\cite[Section~3.4]{ks2019} (in the special case of \cite[Section~2.2]{ks2019}), Condition~(C) is defined on the finite family $\mathcal{F}$ of signed Jacobian monomial products $\pm \prod_{i \in I} (\partial F_i / \partial x_{\tau(i)})$; we verify it on the $66$ nonempty products below, and the empty products $\pm 1$ satisfy (C) trivially against any somewhere-positive $g$:
+\begin{quote}
+Given two functions $f$ and $g$ in $\mathcal{F}$ such that $f$ is not identically zero and $g$ is strictly positive somewhere in $\mathbb{R}_{>0}^n$, there exists $x \in \mathbb{R}_{>0}^n$ such that $f(x) \neq 0$ and $g(x) > 0$.
+\end{quote}
+Throughout this paper, we verify Condition~(C) explicitly on the full $66$-element signed Jacobian-product family $\mathcal{F}$ for $n = 3$ (the $33$ unsigned products $\prod_{i \in I} \partial F_i / \partial x_{\tau(i)}$ of entries of the full Jacobian, with $9 + 18 + 6 = 33$ for $|I| = 1, 2, 3$, and both signs $\pm$). For \emph{nondegeneracy}, \cite[Section~3.2]{ks2019} refers to invertibility of the full Jacobian, whereas \cite[Section~4.2]{ks2019} calls the network non-degenerate when $d(c, K) \neq 0$ for some $c$ and $K$ ($d(c,K)$ the sum of the $s \times s$ principal minors of $J(c)$); since the full Jacobian is singular whenever $d \ge 1$, we call a steady state nondegenerate when $d(c, K) \neq 0$ at that point, throughout. Note also that the differential-kinetics definition in~\cite[Section~2.1]{ks2019} requires neither rate positivity $K_j > 0$ nor boundary vanishing when a reactant concentration hits zero.
+
+\paragraph{Motivating worked example.} Consider three species $(X, Y, Z)$ constrained to the invariant plane $x + y + z = 10$, with four reactions
+\begin{align*}
+r_1 &: Z \to X \quad (K_1 = 10 + u), &
+r_2 &: X \to Z \quad (K_2 = 10), \\
+r_3 &: Z \to Y \quad (K_3 = 10 + v), &
+r_4 &: Y \to Z \quad (K_4 = 10),
+\end{align*}
+where $u(x,y) + i v(x,y) = \bigl((z_{\mathbb{C}} - 2 - 2i)^2 - 1\bigr)/(z_{\mathbb{C}} + 1)^2$ for $z_{\mathbb{C}} = x + iy$. At both points $c_1 = (1, 2, 7)$ and $c_2 = (3, 2, 5)$, the numerator vanishes, so $K_1 = K_2 = K_3 = K_4 = 10$ and both points are steady states. The Cauchy--Riemann equations hold everywhere on $x, y > 0$, making the reduced $2 \times 2$ Jacobian determinant $\det J_{\mathrm{red}} = u_x^2 + v_x^2 \ge 0$ strictly positive at both steady states ($1/16$ at $c_1$, $1/100$ at $c_2$). Every admissible $2$-hooping keeps total sign $-1$ wherever it occurs (closing the real-analytic case left open by Correia~\cite{correia2026} under the intended hooping-sign reading), yet the individual partial derivatives $u_x$ and $v_x$ flip sign across $\mathbb{R}_{>0}^3$ (so both occurring admissible $2$-hoopings are edge-variable, confirming our edge-sense variant, Theorem~\ref{thm:dichotomy}).
+
+\paragraph{Relation to prior work.} We searched arXiv, Zenodo, aiXiv (specifically \texttt{aiXiv:2612.03051}, which indexes~\cite{correia2026}), and web indices for prior work treating Conjecture~1 under real-analytic rates. Within the sources we inspected, we did not find either the rational real-analytic counterexample (Theorem~\ref{thm:rational}) or the unconditional edge-sense dichotomy (Theorem~\ref{thm:dichotomy}). Table~\ref{tab:summary} summarizes our results.
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Formulation / reading & ``Variable'' reading & Outcome for $C^\omega$ rates & Result \\
+\midrule
+Intended RLIG (hooping-sign) & Hooping-sign-sense & Fails (strictly pos.\ rational, Cond.~(C)) & Theorem~\ref{thm:rational} \\
+Edge-sense variant & Edge-sense & Holds unconditionally & Theorem~\ref{thm:dichotomy} \\
+Sign-labelling rule (cautionary) & Edge-sense & Vacuous by construction (not \cite[Ex.~4]{ks2019}) & Proposition~\ref{thm:poly} \\
+Theorem~\ref{thm:rational} + linear decay & Hooping-sign-sense & Sign-flipping hooping $H_{14}$ & Theorem~\ref{thm:decay} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Summary of outcomes for real-analytic rates on $\mathbb{R}_{>0}^n$. Theorem~\ref{thm:rational} refutes the intended hooping-sign reading of Conjecture~1 of Kaufman and Soul\'e~\cite{ks2019}; Theorem~\ref{thm:dichotomy} proves our unconditional edge-sense variant; Proposition~\ref{thm:poly} is a cautionary example for an alternative sign-labelling rule rather than a failure of Conjecture~1.}
+\label{tab:summary}
+\end{table}
+
+\section{An unconditional real-analytic edge-sense dichotomy}
+
+We use the contributing-reaction RLIG (as reflected in \cite[Example~4]{ks2019} and the bipartite expansion of \cite[Sections~7.2--7.3]{ks2019}): a directed edge $\tau(i) \to i$ labelled by reaction $j(i)$ is present at $c$ when $A_{i,j(i)}\, m_{j(i),\tau(i)}(c) \neq 0$, with edge sign $\operatorname{sgn}(A_{i,j(i)} m_{j(i),\tau(i)}(c))$; a triple $H = (I, \tau, j)$ with $j$ injective is an admissible $s$-hooping when $\det A_{I, J(H)} \neq 0$ (this determinant is $\Lambda_H$ up to column order), and its sign $\varepsilon(H)$ is then given by the formula at the end of \cite[Section~7.3]{ks2019}. This differs from the aggregate-derivative edge test written in \cite[Section~3.1]{ks2019}, under which cancellation between reactions can remove an edge whose individual derivative is nonzero. For a reaction network $(A, K)$ of stoichiometric rank $s = n - d$, let $M(c) = DK(c) \in \mathbb{R}^{m \times n}$ denote the rate Jacobian, and let $d(c, K)$ be the sum of the $s \times s$ principal minors of $J(c) = A M(c)$. Since $\operatorname{im}(A M(c)) \subseteq \operatorname{im}(A)$ and $\dim \operatorname{im}(A) = s$, we have $d(c, K) = \det\bigl(A M(c)\big|_{\operatorname{im}(A)}\bigr)$. A steady state $c$ is \emph{nondegenerate} (in the sense of \cite[Section~4.2]{ks2019}) if $d(c, K) \neq 0$. Note that a triple $H = (I, \tau, j)$ with $\det A_{I, J(H)} \neq 0$ corresponds to an admissible $s$-hooping in the sense of \cite[Definition~1]{ks2019} ($\Lambda_H \neq 0$, which for a contributing-reaction hooping requires $\det A_{I, J(H)} \neq 0$).
+
+\begin{theorem}[Real-analytic dichotomy, edge-sense variant]\label{thm:dichotomy}
+Let $(A, K)$ be a chemical reaction network of stoichiometric rank $s = n - d$ whose individual rate functions $K_1, \dots, K_m : \mathbb{R}_{>0}^n \to \mathbb{R}$ are real-analytic ($C^\omega$) on the positive orthant. Assume neither Condition~(C) nor positivity $K_r > 0$. If $F(c) = A K(c)$ has two distinct nondegenerate steady states $a, b \in \mathbb{R}_{>0}^n$ in the same stoichiometric compatibility class ($b - a \in \operatorname{im}(A)$), then at least one of the following holds:
+\begin{enumerate}
+\item[(i)] there exists $c \in \mathbb{R}_{>0}^n$ at which $G(c)$ contains two admissible $s$-hoopings of opposite signs; or
+\item[(ii)] there exists an admissible $s$-hooping $H$ that is edge-variable, meaning some pair $(j, i) \in H$ satisfies $\partial K_j / \partial c_i > 0$ at one point of $\mathbb{R}_{>0}^n$ and $\partial K_j / \partial c_i < 0$ at another.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that neither (i) nor (ii) holds.
+
+\emph{Step 1: Global sign fixation of active edges.}
+For every pair $(j, i) \in \{1,\dots,m\} \times \{1,\dots,n\}$, the partial derivative $m_{ji}(c) = \partial K_j / \partial c_i(c)$ is real-analytic on the connected open set $\mathbb{R}_{>0}^n$. Suppose a pair $(j, i)$ belongs to some admissible $s$-hooping $H$ that is \emph{actually realized} at some point $c^* \in \mathbb{R}_{>0}^n$, meaning every edge derivative in $H$ is nonzero at $c^*$. Because (ii) fails, $m_{ji}$ never takes opposite signs on $\mathbb{R}_{>0}^n$: either $m_{ji}(c) \ge 0$ everywhere on $\mathbb{R}_{>0}^n$ or $m_{ji}(c) \le 0$ everywhere on $\mathbb{R}_{>0}^n$.
+
+\emph{Step 2: Why a hooping that never occurs contributes zero.}
+Expanding each principal minor of $A M$ and cancelling the terms that use a reaction twice (swap the two vertices in $\tau$) gives $d(c, K) = \sum_H t_H(c)$, where $H = (I, \tau, j)$ runs over subsets $I \subseteq \{1,\dots,n\}$ of size $s$, permutations $\tau$ of $I$, and injections $j : I \to \{1,\dots,m\}$, and
+\[
+t_H(c) = \operatorname{sgn}(\tau) \prod_{i \in I} A_{i, j(i)}\, m_{j(i), \tau(i)}(c).
+\]
+By the sign formula at the end of \cite[Section~7.3]{ks2019}, an occurring $H$ (with all $A_{i, j(i)}$ and $m_{j(i), \tau(i)}(c)$ nonzero) has term sign $(-1)^{s+1} \varepsilon(H)$. If $A_{i, j(i)} = 0$ the term is zero; if $\prod_{i \in I} m_{j(i), \tau(i)}(c)$ vanishes identically on the connected open set $\mathbb{R}_{>0}^n$, because the ring of real-analytic functions on a connected domain is an integral domain (by the identity theorem: if a product of real-analytic functions vanishes on a nonempty open set, some factor vanishes on an open subset and hence identically on $\mathbb{R}_{>0}^n$), at least one factor $m_{j(i), \tau(i)}$ is identically zero on $\mathbb{R}_{>0}^n$. Consequently, $t_H(c) \equiv 0$ everywhere on $\mathbb{R}_{>0}^n$, and the same factor satisfies $\bar{m}_{j(i), \tau(i)} = 0$ for any integral average $\bar{M}$ over $\mathbb{R}_{>0}^n$.
+
+\emph{Step 3: Convex integration along the segment $[a, b]$.}
+Because $\mathbb{R}_{>0}^n$ is convex, the closed segment $\gamma(t) = a + t(b - a)$, $t \in [0, 1]$, lies in $\mathbb{R}_{>0}^n$. Define the averaged rate Jacobian
+\[
+\bar{M} = \int_0^1 M\bigl(a + t(b - a)\bigr)\,dt \in \mathbb{R}^{m \times n}.
+\]
+By the Fundamental Theorem of Calculus, $K(b) - K(a) = \bar{M}(b - a)$, and therefore
+\[
+A \bar{M}(b - a) = A K(b) - A K(a) = F(b) - F(a) = 0.
+\]
+Since $b - a \in \operatorname{im}(A)$ and $b - a \neq 0$, the linear restriction $(A \bar{M})\big|_{\operatorname{im}(A)}$ has a nontrivial kernel. Hence
+\begin{equation}\label{eq:zero-det}
+\sum_{\substack{I \subseteq \{1,\dots,n\} \\ |I| = s}} \det\bigl((A \bar{M})_{I, I}\bigr) = \det\bigl((A \bar{M})\big|_{\operatorname{im}(A)}\bigr) = 0.
+\end{equation}
+
+\emph{Step 4: Cauchy--Binet grouping and common-sign collapse.}
+Expanding each principal minor on the left-hand side of~\eqref{eq:zero-det} as in Step~2 expresses it as a sum over all triples $H = (I, \tau, j)$:
+\[
+0 = \sum_H \operatorname{sgn}(\tau) \prod_{i \in I} A_{i, j(i)}\, \bar{m}_{j(i), \tau(i)}.
+\]
+Terms with $j$ non-injective cancel in pairs (swap the values of $\tau$ at two indices with the same $j(i)$; for $s = 1$ every $j$ is injective), so restrict to injective $j$ and group the entry-product terms by $(I, J)$, $J = j(I)$: the group sum is $\det A_{I, J} \det(\bar{M}_{J, I})$, so groups with $\det A_{I, J} = 0$ contribute $0$ as a group (their individual terms need not share a sign). Consider only triples $H$ with $\det A_{I, J} \neq 0$ and $t_H \not\equiv 0$; by Step~2 every edge derivative in such an $H$ is real-analytic and not identically zero, hence the common nonvanishing locus of the finitely many such derivatives is dense in $\mathbb{R}_{>0}^n$. At any of its points all these admissible hoopings occur simultaneously, so failure of~(i) gives them a single common sign $\sigma_0$, and by Step~2 every nonzero entry-product term in a $\det A_{I,J} \neq 0$ group has weak sign $(-1)^{s+1} \sigma_0$: each factor $m_{ji}$ in such a triple occurs in an admissible hooping, so by failure of~(ii) it has constant weak sign and $\bar{m}_{ji}$ carries the same weak sign (or vanishes).
+
+Thus~\eqref{eq:zero-det} is a sum of group contributions each of weak sign $(-1)^{s+1}\sigma_0$ or zero, summing to $0$; hence every $\det A_{I,J} \neq 0$ group contributes $0$, and within such a group every term vanishes. For every occurring hooping $H$ with $\det A_{I, J} \neq 0$ there is therefore an edge $(j, i) \in H$ with $\bar{m}_{ji} = 0$; since $m_{ji}$ is continuous and does not change sign on $[a, b]$, $m_{ji}$ vanishes on the whole segment, in particular $m_{ji}(a) = 0$. Grouping the Cauchy--Binet expansion of $d(a, K)$ the same way, the $\det A_{I,J} = 0$ groups contribute $0$ and every $\det A_{I,J} \neq 0$ term contains a factor $m_{ji}(a) = 0$ or vanishes identically, giving $d(a, K) = 0$, which contradicts the nondegeneracy of $a$.
+\end{proof}
+
+\begin{remark}[Scope of the formalization and algebraic checks]
+The accompanying Lean~4 file \nolinkurl{lean/KsDichotomyFiniteAlgebra.lean} (zero imports, pure \texttt{Init}) formalizes the finite algebraic sign-collapse lemmas (a list of integers of constant weak sign summing to zero must be identically zero). It does \emph{not} formalize the identity theorem or the Fundamental Theorem of Calculus used in Steps~1--3 of Theorem~\ref{thm:dichotomy}. Independently, \nolinkurl{verification/verify_ks_dichotomy.py} and \nolinkurl{verification/verify_ks_condition_c.py} verify the Cauchy--Binet engine in exact integer/rational arithmetic on two non-unimodular networks:
+\begin{itemize}
+\item a rank-$2$ network with $42$ admissible hoopings and exact determinant sum $136$;
+\item a rank-$3$ network ($n = 4$, $m = 5$, $s = 3$) with conservation law $2x_1 + x_2 + x_3 + x_4 = \mathrm{const}$, maximum absolute $3 \times 3$ stoichiometric minor $2$, positive steady states $a = (1, 3, 2, 2)$ and $b = (2, 1, 2, 2)$, and a Cauchy--Binet expansion over $10$ reaction triples containing $2$ strictly positive terms, $3$ strictly negative terms, and exact sum $0$.
+\end{itemize}
+\end{remark}
+
+\section{Counterexample under the intended hooping-sign reading}
+
+Theorem~\ref{thm:dichotomy} forces an edge-sign change, not a change in the total sign of a hooping. We now show that under the intended hooping-sign-sense reading of~\cite{ks2019}, Conjecture~1 fails even for strictly positive rational rates satisfying Condition~(C), closing the real-analytic case left outside the scope of Correia~\cite{correia2026}. In both Theorem~\ref{thm:rational} and Proposition~\ref{thm:poly}, the $z$-column of the full Jacobian $J(c)$ is identically zero, so $d(c, K) = \det J_{\mathrm{red}}(c)$.
+
+\begin{theorem}[Strictly positive rational counterexample, hooping-sign-sense]\label{thm:rational}
+Consider the three-species network on $\mathbb{R}_{>0}^3$ with conservation law $x + y + z = T = 10$ and reactions
+\begin{align*}
+r_1 &: Z \to X \quad (K_1 = 10 + u), &
+r_2 &: X \to Z \quad (K_2 = 10), \\
+r_3 &: Z \to Y \quad (K_3 = 10 + v), &
+r_4 &: Y \to Z \quad (K_4 = 10),
+\end{align*}
+where $u(x, y) + i v(x, y) = \bigl((z_{\mathbb{C}} - 2 - 2i)^2 - 1\bigr)/(z_{\mathbb{C}} + 1)^2$ for $z_{\mathbb{C}} = x + i y$. Then:
+\begin{enumerate}
+\item $K_1, K_2, K_3, K_4$ are real-analytic (rational) and strictly positive on all of $x \ge 0$, $y \ge 0$, $z \ge 0$.
+\item $c_1 = (1, 2, 7)$ and $c_2 = (3, 2, 5)$ are distinct nondegenerate positive steady states on $x + y + z = 10$, with reduced Jacobian determinants $d(c_1, K) = \det J_{\mathrm{red}}(c_1) = 1/16$ and $d(c_2, K) = \det J_{\mathrm{red}}(c_2) = 1/100$.
+\item Condition~(C) holds for the entire $66$-element signed Jacobian-product family $\mathcal{F}$: all $528/528$ qualifying pairs $(f, g)$ are simultaneously witnessed by four explicit interior points.
+\item Every admissible $2$-hooping ($H_{\mathrm{diag}}$ and $H_{\mathrm{cyc}}$) has constant total sign $-1$ wherever it occurs on $\mathbb{R}_{>0}^3$ (zero positive $2$-hoopings globally), so Conjecture~1 fails under the intended hooping-sign-sense reading. Both hoopings are edge-variable, consistent with Theorem~\ref{thm:dichotomy}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $(z_{\mathbb{C}} - 2 - 2i)^2 - 1 = n_r + i n_i$ and $D = (x + 1)^2 + y^2 \ge 1$ for all $x, y \ge 0$, so that $w(z_{\mathbb{C}}) = u + iv$ satisfies $|w|^2 = (n_r^2 + n_i^2)/D^2$. Because $w$ is holomorphic on the half-plane $\operatorname{Re}(z_{\mathbb{C}}) > -1$, the Cauchy--Riemann equations $u_y = -v_x$ and $v_y = u_x$ hold identically on $\mathbb{R}_{>0}^2$ (verified symbolically in exact polynomial arithmetic in \nolinkurl{verify_ks_dichotomy.py}).
+
+\emph{Global positivity.} Direct polynomial expansion yields the exact certificate
+\[
+100 D^2 - (n_r^2 + n_i^2) = 16(x - y)^2 + R(x, y),
+\]
+where every monomial coefficient of $R(x, y)$ is at least $8$ and the constant term is $35 > 0$. Thus $|w| < 10$ (i.e., $u^2 + v^2 < 100$) for all $x \ge 0, y \ge 0$, which guarantees $K_1 = 10 + u > 0$ and $K_3 = 10 + v > 0$ globally.
+
+\emph{Steady states and determinants.} Eliminating $z = 10 - x - y$ gives the reduced system $\dot{x} = u(x,y)$, $\dot{y} = v(x,y)$. The roots of $(z_{\mathbb{C}} - 2 - 2i)^2 = 1$ are $z_{\mathbb{C}} = 1 + 2i$ and $z_{\mathbb{C}} = 3 + 2i$, yielding the two positive steady states $c_1 = (1, 2, 7)$ and $c_2 = (3, 2, 5)$. By Cauchy--Riemann,
+\[
+\det J_{\mathrm{red}} = u_x v_y - u_y v_x = u_x^2 + v_x^2 = |w'(z_{\mathbb{C}})|^2.
+\]
+At $z_{\mathbb{C}} = 1 + 2i$, $w'(1 + 2i) = -2/(2 + 2i)^2 = i/4$, so $\det J_{\mathrm{red}}(c_1) = 1/16$. At $z_{\mathbb{C}} = 3 + 2i$, $w'(3 + 2i) = 2/(4 + 2i)^2$, so $\det J_{\mathrm{red}}(c_2) = 4/400 = 1/100$.
+
+\emph{Hooping signs and edge variability.} The $z$-column of $J$ is identically zero, so no admissible $2$-hooping using a $z$-edge ever occurs; for $I = \{1, 2\}$ the condition $A_{i,j(i)} \neq 0$ forces $j(1) \in \{1, 2\}$ and $j(2) \in \{3, 4\}$, and since $K_2, K_4$ are constant the only triples whose derivative product is not identically zero are $H_{\mathrm{diag}}$ ($j = (1,3)$, $\tau = \mathrm{id}$, term $u_x^2$) and $H_{\mathrm{cyc}}$ ($j = (1,3)$, $\tau$ the transposition, term $v_x^2$), using $J_{11} J_{22} = u_x^2 \ge 0$ and $-J_{12} J_{21} = v_x^2 \ge 0$ globally. Thus both occurring admissible $2$-hoopings contribute non-negative terms to $\det J_{\mathrm{red}}$, meaning their total hooping sign $\varepsilon(H)$ is identically $-1$ wherever each occurs (equivalently $+1$ in the reduced $\det J_{\mathrm{red}}$ convention); in either sign convention they have the \emph{same} constant total sign wherever they occur, so neither~(i) nor the hooping-sign reading of~(ii) in Conjecture~1 holds. On the other hand, exact rational evaluation of $u_x$ at four points confirms sign change:
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$(x, y)$ & $(1, 1)$ & $(1, 2)$ & $(3, 2)$ & $(10, 1)$ \\
+\midrule
+$u_x(x, y)$ & $-22/25$ & $0$ & $3/50$ & $9938/226981$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+and $v_x(1,2) = 1/4 > 0 > -2/25 = v_x(3,2)$, so both hoopings are edge-variable.
+
+\emph{Condition~(C).} In the $66$-element signed Jacobian-product family $\mathcal{F}$ for $n = 3$, exact evaluation in \nolinkurl{verify_ks_condition_c.py} partitions $\mathcal{F}$ into $42$ identically zero functions, $24$ nonzero functions $f$, $22$ functions $g$ that are strictly positive somewhere, and $2$ globally non-positive functions ($-J_{11} J_{22}$ and $+J_{12} J_{21}$). The four explicit rational interior points on $x + y + z = 10$,
+\[
+\bigl(\tfrac{1}{2}, \tfrac{1}{2}, 9\bigr), \quad
+\bigl(\tfrac{1}{2}, \tfrac{3}{2}, 8\bigr), \quad
+\bigl(\tfrac{1}{2}, 2, \tfrac{15}{2}\bigr), \quad
+\bigl(\tfrac{1}{2}, 3, \tfrac{13}{2}\bigr),
+\]
+simultaneously witness all $24 \times 22 = 528$ qualifying pairs $(f, g)$.
+\end{proof}
+
+\paragraph{A five-parameter open rational family.}
+The same construction extends to a five-parameter family $w(z_{\mathbb{C}}) = \bigl((z_{\mathbb{C}} - a - i y_0)^2 - h^2\bigr)/(z_{\mathbb{C}} + 1)^2$ with shift constant $C$ on $x + y + z = T$, on the open parameter domain
+\[
+a > h > 0, \qquad y_0 > 0, \qquad T > a + h + y_0, \qquad C > C_{\min} = 2 + 2\bigl((a+1)^2 + y_0^2\bigr) + h^2.
+\]
+Putting $s = (x + 1)^2 + y^2 \ge 1$, the triangle inequality gives $|(z_{\mathbb{C}} - a - i y_0)^2 - h^2| \le (x-a)^2 + (y-y_0)^2 + h^2$, and the exact polynomial identity
+\[
+2s + 2\bigl((a+1)^2 + y_0^2\bigr) - \bigl((x - a)^2 + (y - y_0)^2\bigr) = (x + a + 2)^2 + (y + y_0)^2 \ge 0
+\]
+bounds the numerator by $2s + C_{\min} - 2$. Hence $|w(z_{\mathbb{C}})| \le 2 + (C_{\min} - 2)/s \le C_{\min}$ on $x \ge 0, y \ge 0$ (strict unless $s = 1$, where the identity is strict since $a, y_0 > 0$), so $|w| < C$ everywhere whenever $C > C_{\min}$, and $K_1 = C + u$, $K_3 = C + v$ are strictly positive. The steady states are $c_\pm = (a \pm h, y_0, T - a \mp h - y_0)$ with exact determinants
+\[
+d_\pm = \frac{4 h^2}{\bigl((a \pm h + 1)^2 + y_0^2\bigr)^2}.
+\]
+Table~\ref{tab:family} lists five certified rational members verified in \nolinkurl{verify_ks_condition_c.py}. Note that the first row uses $C = 30$ (above the general parallelogram SOS threshold $C_{\min} = 29$), whereas Theorem~\ref{thm:rational} uses the sharper constant $C = 10$ certified by direct expansion of $100 D^2 - (n_r^2 + n_i^2)$. For the five-parameter family we certify Cauchy--Riemann, global positivity, and steady-state determinants only; Condition~(C) is verified on the base instance $(2,1,2,10,10)$ of Theorem~\ref{thm:rational}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Parameters $(a, h, y_0, C, T)$ & Threshold $C_{\min}$ & $d_-$ & $d_+$ & Checks \\
+\midrule
+$(2, 1, 2, 30, 10)$ & $29$ & $1/16$ & $1/100$ & CR $= 0$, SOS exact \\
+$(3, 1, 1, 38, 10)$ & $37$ & $1/25$ & $1/169$ & CR $= 0$, SOS exact \\
+$(5/2, 1/2, 3/2, 32, 8)$ & $125/4$ & $16/2025$ & $16/5329$ & CR $= 0$, SOS exact \\
+$(4, 2, 1, 59, 12)$ & $58$ & $4/25$ & $4/625$ & CR $= 0$, SOS exact \\
+$(3/2, 1/2, 1/2, 16, 5)$ & $61/4$ & $16/289$ & $16/1369$ & CR $= 0$, SOS exact \\
+\bottomrule
+\end{tabular}
+\caption{Five exact rational members of the open family generalizing Theorem~\ref{thm:rational}. Each satisfies the Cauchy--Riemann equations identically and global strict positivity via the parallelogram SOS certificate. Condition~(C) is verified on the base instance $(2,1,2,10,10)$ only.}
+\label{tab:family}
+\end{table}
+
+\section{A cautionary example under a sign-labelling rule}
+
+To clarify why the contributing-reaction labelling matters (and to distinguish it from an unsplit formation-map variant in the spirit of Correia~\cite{correia2026}), we record a cautionary proposition. Under the sign-labelling rule---where an edge $i \to k$ is labelled by a producing reaction if $\partial F_k/\partial c_i > 0$ and by a consuming reaction if $\partial F_k/\partial c_i < 0$---no labelled edge can ever carry both signs, so edge-sense variability~(ii) becomes vacuous by construction. This rule is \emph{not} the one used in \cite[Example~4, Sections~7.2--7.3]{ks2019}.
+
+\begin{proposition}[Cautionary polynomial example under the sign-labelling rule]\label{thm:poly}
+Consider the network with reactions $r_1 : Z \to X$, $r_2 : X \to Z$, $r_3 : Z \to Y$, $r_4 : Y \to Z$ on $\mathbb{R}_{>0}^3$, conservation law $x + y + z = 5$, and strictly positive polynomial rates
+\[
+K_1 = 4 + (x - 2)^2 + (y - 1)^2, \quad K_2 = 5, \quad K_3 = y, \quad K_4 = 1.
+\]
+Then:
+\begin{enumerate}
+\item $c_1 = (1, 1, 3)$ and $c_2 = (3, 1, 1)$ are distinct nondegenerate positive steady states with $d(c_1, K) = \det J_{\mathrm{red}}(c_1) = -2$ and $d(c_2, K) = \det J_{\mathrm{red}}(c_2) = +2$.
+\item Condition~(C) holds for the full $66$-element signed Jacobian-product family $\mathcal{F}$: all $306/306$ qualifying pairs are witnessed by six rational interior points on $x + y + z = 5$ ($48$ identically zero, $18$ nonzero $f$, $17$ somewhere-positive $g$).
+\item Under the sign-labelling rule, the $X$-loop label switches from $r_2$ (for $x < 2$) to $r_1$ (for $x > 2$) even though the aggregate derivative $\partial F_X / \partial x = 2(x - 2)$ comes entirely from $r_1$ ($\partial K_1 / \partial x = 2(x - 2)$, $\partial K_2 / \partial x = 0$). The two labelled hoopings are the $X$-loop/$Y$-loop pairs $(r_2, r_3)$ of sign $+1$ occurring for $x < 2$ and $(r_1, r_3)$ of sign $-1$ occurring for $x > 2$; their occurrence regions are disjoint. Each labelled hooping keeps fixed edge signs, making edge-sense variability vacuous by construction. By contrast, if edge-variability were evaluated on the aggregate derivative function as a whole, $(r_1, r_3)$ would be edge-variable; and under the contributing-reaction RLIG (\cite[Example~4, Sections~7.2--7.3]{ks2019}), the hooping is edge-variable, confirming Theorem~\ref{thm:dichotomy}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+At $(1, 1, 3)$ and $(3, 1, 1)$, $K_1 = 5 = K_2$ and $K_3 = 1 = K_4$, so both points are positive steady states on $x + y + z = 5$. The partial derivative $\partial K_1 / \partial x = 2(x - 2)$ equals $-2$ at $c_1$ and $+2$ at $c_2$, while $\partial K_2 / \partial x = 0$ and $\partial K_3 / \partial y = 1$, producing the opposite-sign determinants $-2$ and $+2$. The exact Condition~(C) count ($48$ zero, $18$ nonzero $f$, $17$ somewhere-positive $g$, $1$ globally non-positive spec $-J_{22} = -1$, and $306/306$ qualifying pairs witnessed) is certified in \nolinkurl{verify_ks_condition_c.py} at the six explicit interior points on $x + y + z = 5$:
+\[
+\bigl(\tfrac{1}{2}, \tfrac{1}{4}, \tfrac{17}{4}\bigr), \quad
+\bigl(\tfrac{1}{2}, \tfrac{3}{4}, \tfrac{15}{4}\bigr), \quad
+\bigl(\tfrac{1}{2}, \tfrac{3}{2}, 3\bigr), \quad
+\bigl(\tfrac{5}{2}, \tfrac{1}{4}, \tfrac{9}{4}\bigr), \quad
+\bigl(\tfrac{5}{2}, \tfrac{3}{4}, \tfrac{7}{4}\bigr), \quad
+\bigl(\tfrac{5}{2}, \tfrac{3}{2}, 1\bigr).
+\]
+The sign-labelling contrast is verified in \nolinkurl{verify_ks_dichotomy.py}.
+\end{proof}
+
+\section{Behavior under positive linear decay}
+
+The rates $K_2 = 10$ and $K_4 = 10$ in Theorem~\ref{thm:rational} do not vanish when $x = 0$ or $y = 0$, and $r_1, r_3$ do not depend on the reactant $Z$. Adding $\varepsilon x$ to $K_2$ and $\varepsilon y$ to $K_4$ immediately breaks the constant-sign property of the hooping family.
+
+\begin{theorem}[Sign flip under positive linear decay]\label{thm:decay}
+Modify Theorem~\ref{thm:rational} by setting $K_2(x) = 10 + \varepsilon x$ and $K_4(y) = 10 + \varepsilon y$ for any $\varepsilon > 0$. This introduces an admissible $2$-hooping $H_{14}$ whose signed weight is $-\varepsilon u_x(x, y)$. For $\varepsilon \in \{1/1000, 1/10, 1\}$, exact rational evaluation certifies a sign flip from
+\[
+H_{14}(1/2, 1/2, 9) = +\frac{408}{125}\,\varepsilon > 0
+\qquad\text{to}\qquad
+H_{14}(3, 2, 5) = -\frac{3}{50}\,\varepsilon < 0.
+\]
+\end{theorem}
+
+The exact evaluations are checked in \nolinkurl{verify_ks_condition_c.py}: at $\varepsilon = 1/1000$, $51/15625$ vs.\ $-3/50000$; at $\varepsilon = 1/10$, $204/625$ vs.\ $-3/500$; at $\varepsilon = 1$, $408/125$ vs.\ $-3/50$. Because $r_1$ and $r_3$ remain independent of $Z$ and steady-state persistence is not proved for the perturbed system, Theorem~\ref{thm:decay} shows only that this particular construction does not survive adding linear decay; whether a boundary-vanishing reactant-monotone counterexample exists remains open.
+
+\section{Open questions}
+
+\begin{description}
+\item[Settled.] For real-analytic rates on $\mathbb{R}_{>0}^n$, the intended hooping-sign reading of Conjecture~1 of Kaufman and Soul\'e fails even for strictly positive rational rates satisfying Condition~(C) (Theorem~\ref{thm:rational}), closing the real-analytic case left open by Correia~\cite{correia2026}. Our edge-sense variant holds unconditionally without Condition~(C) or rate positivity (Theorem~\ref{thm:dichotomy}). Proposition~\ref{thm:poly} records that a sign-labelling rule makes edge-sense variability vacuous by construction, and Theorem~\ref{thm:decay} shows that Theorem~\ref{thm:rational} does not survive adding positive linear decay.
+\item[Open 1 (Boundary-vanishing reactant-monotone rates).] Does there exist a chemical reaction network with real-analytic rates that are \emph{strictly boundary-vanishing and reactant-monotone} (i.e., $K_r(c) \to 0$ whenever a reactant of $r$ approaches $0$, and $\partial K_r / \partial c_i > 0$ for each reactant $i$ of $r$) exhibiting two nondegenerate steady states in one compatibility class while keeping every admissible $s$-hooping of constant total sign?
+\item[Open 2 (Aggregate edge-sense reading).] Does an edge-sense statement hold for real-analytic rates if edge-variability is defined on the aggregate derivative function $\partial F_k/\partial c_i$ as a whole rather than on individual reaction derivatives $\partial K_j/\partial c_i$?
+\item[Open 3 (Higher rank).] Do real-analytic hooping-sign counterexample families exist with stoichiometric rank $s \ge 3$ and non-unimodular stoichiometric minors ($|\det| > 1$)?
+\item[Start here.] Test three-species networks with $K_1(x, y, z) = z \cdot \phi(x, y)$ and $K_2 = \varepsilon x$, $K_4 = \varepsilon y$, checking whether the Cauchy--Binet weight of $H_{14}$ can stay sign-definite across a closed compatibility simplex $x + y + z = T$.
+\end{description}
+
+\section*{Reproducibility and scope of verification}
+
+Two standalone Python~3 scripts (standard library only, exact integer and \texttt{Fraction} arithmetic, zero floating-point literals, zero \texttt{assert} statements) reproduce every computational claim in this paper:
+\begin{verbatim}
+python3 -I -S -B -W error verification/verify_ks_dichotomy.py
+python3 -I -S -B -O -W error verification/verify_ks_dichotomy.py
+python3 -I -S -B -W error verification/verify_ks_condition_c.py
+python3 -I -S -B -O -W error verification/verify_ks_condition_c.py
+\end{verbatim}
+Both scripts produce identical output under standard and \texttt{-O} execution. Negative-control mutation checks all exit with status code~$2$: both scripts reject unrecognized command-line arguments and invalid \texttt{--mutate} modes with exit code~$2$; \nolinkurl{verify_ks_dichotomy.py} rejects all $4/4$ mutations (\texttt{M1\_CB\_MISMATCH}, \texttt{M2\_SHIFT\_TOO\_SMALL}, \texttt{M3\_BREAK\_CR}, \texttt{M4\_POLY\_DET\_FLIP}), and \nolinkurl{verify_ks_condition_c.py} rejects all $2/2$ mutations (\texttt{M1\_WITNESS\_FAIL}, \texttt{M2\_NONPOS\_SPEC}). The scripts do not check the analytic steps of Theorem~\ref{thm:dichotomy} (identity theorem, FTC, density), the completeness of the hooping enumeration in Theorem~\ref{thm:rational} (proved in the text), or Condition~(C) for the full five-parameter family (base instance only). The Lean~4 file \nolinkurl{lean/KsDichotomyFiniteAlgebra.lean} uses zero imports (pure \texttt{Init}) and checks only the finite algebraic sign-collapse lemmas; it does not formalize the analytic identity theorem or the Fundamental Theorem of Calculus used in Theorem~\ref{thm:dichotomy}.
+
+\section*{Changes from Version~1.0.2}
+Following independent post-release review of Version~1.0.2: (1)~explicitly defined contributing-reaction RLIG edge presence, sign, and admissible hoopings at the start of Section~2 (contrasted with the aggregate-derivative test of \cite[Section~3.1]{ks2019}) and corrected ``edge-sense strengthening'' to ``edge-sense variant'' (and ``stronger'' to ``weaker'' in Section~1); (2)~restricted Step~4 of Theorem~\ref{thm:dichotomy} to $\det A_{I,J} \neq 0$ groups and stated pair cancellation of non-injective $j$ terms; (3)~added the complete $2$-hooping enumeration and explicit $v_x(1,2)=1/4 > 0 > -2/25 = v_x(3,2)$ sign change to Theorem~\ref{thm:rational}; (4)~filled in the triangle-inequality, division, and strictness steps deriving $|w| < C$ for the five-parameter family; (5)~updated legacy Theorem~3/4 labels in both verification scripts to Proposition~1 and Theorem~3, removed the obsolete ``Conj1 FAILS'' stdout text from \nolinkurl{verify_ks_dichotomy.py}, and added strict CLI flag rejection (exit code~$2$) to \nolinkurl{verify_ks_dichotomy.py}; (6)~removed the contradictory ``Preprint (version DOI pending assignment)'' line from page~1 and removed internal keywords from \texttt{pdfkeywords}; (7)~refined Condition~(C) empty-product and \cite[Section~4.2]{ks2019} nondegeneracy wording, stated the disjoint occurrence regions in Proposition~\ref{thm:poly}(3), scoped ``unconditional'' in Abstract~(2), and documented what the verification scripts do not check.
+
+\section*{Changes from Version~1.0.1}
+Following independent post-release review of Version~1.0.1: (1)~demoted the former Theorem~3 to a cautionary proposition (Proposition~\ref{thm:poly}) clarifying that the sign-labelling rule makes edge-sense variability vacuous by construction and is not the rule used in \cite[Example~4, Sections~7.2--7.3]{ks2019}; (2)~removed the misattribution of an ``individual-rate RLIG'' to \cite[Sections~7.2--7.3]{ks2019} and reframed Theorem~\ref{thm:rational} as a counterexample to the intended hooping-sign reading and Theorem~\ref{thm:dichotomy} as an unconditional edge-sense strengthening; (3)~repaired Step~4 of Theorem~\ref{thm:dichotomy} with the Cauchy--Binet $(I,J)$-grouping and common nonvanishing-locus density argument, citing the sign formula of \cite[Section~7.3]{ks2019}; (4)~corrected the printed positivity certificate of Theorem~\ref{thm:rational} to $100 D^2 - (n_r^2 + n_i^2) = 16(x-y)^2 + R(x,y)$ matching the verifier; (5)~replaced the strictly-monotonic citation with Wiuf and Feliu (2013) and Feliu and Wiuf (2015), corrected ``reduced Jacobian'' to ``full Jacobian'' in the $33$-product count, clarified nondegeneracy ($d(c,K)\neq 0$ vs.\ full Jacobian invertibility) and the added compatibility-class hypothesis, and narrowed the claims for the five-parameter family and Theorem~\ref{thm:decay}; (6)~added \texttt{--mutate} negative controls and strict CLI flag rejection to \nolinkurl{verification/verify_ks_condition_c.py}, listed the explicit Condition~(C) witness points and $u_x$ table, and cleaned PDF metadata keywords.
+
+\section*{Acknowledgements}
+The author gratefully acknowledges M.~Kaufman and C.~Soul\'e for formulating Conjecture~1 and its bipartite expansion, C.~Wiuf and E.~Feliu for the determinant criteria for strictly monotonic kinetics, and T.~Correia for the $C^1$ counterexample whose explicit real-analytic scope note motivated this work.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{ks2019}
+M.~Kaufman and C.~Soul\'e,
+\emph{On the multistationarity of chemical reaction networks},
+Journal of Theoretical Biology \textbf{465} (2019), 126--133;
+\href{https://arxiv.org/abs/1903.06499}{arXiv:1903.06499v1}.
+
+\bibitem{wf2013}
+C.~Wiuf and E.~Feliu,
+\emph{Power-law kinetics and determinant criteria for the preclusion of multistationarity in networks of interacting species},
+SIAM Journal on Applied Dynamical Systems \textbf{12}(4) (2013), 1685--1721;
+\href{https://doi.org/10.1137/120873388}{doi:10.1137/120873388}.
+
+\bibitem{fw2015}
+E.~Feliu and C.~Wiuf,
+\emph{Finding the positive feedback loops underlying multi-stationarity},
+BMC Systems Biology \textbf{9} (2015), Article~22.
+
+\bibitem{correia2026}
+T.~Correia,
+\emph{Three-species counterexamples to Kaufman and Soul\'e's Conjecture~1 on multistationarity},
+Zenodo (9 December 2026);
+\href{https://doi.org/10.5281/zenodo.24993086}{doi:10.5281/zenodo.24993086}.
+\end{thebibliography}
+
+\end{document}

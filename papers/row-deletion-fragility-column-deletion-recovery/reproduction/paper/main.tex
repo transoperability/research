@@ -1,0 +1,247 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Row-Deletion Fragility and Column-Deletion Recovery\\in Roux Binary Covering Arrays of Strength Three}\\[0.4em]
+\large Version 1.0.2}
+
+\author{Henry Chan Jung\\{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+
+\date{25 December 2026}
+
+\hypersetup{pdftitle={Row-Deletion Fragility and Column-Deletion Recovery in Roux Binary Covering Arrays of Strength Three},pdfkeywords={covering arrays, Roux construction, row-deletion fragility, column-deletion recovery, Hall expansion, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25617876}{\nolinkurl{doi:10.5281/zenodo.25617876}}\end{center}
+
+\begin{center}\small
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25313491}{10.5281/zenodo.25313491} $\cdot$ Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25548813}{10.5281/zenodo.25548813} (v1.0.0: \href{https://doi.org/10.5281/zenodo.25313492}{10.5281/zenodo.25313492})\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+\end{center}
+
+
+\begin{abstract}
+We investigate the structural sensitivity of thirty-row and twenty-nine-row binary covering arrays of strength three under single-row deletion and minimal column-deletion recovery. Rather than testing whether a strength-three covering array admits an additional column, we ask: if one row $r$ is deleted from $\mathrm{CA}(N; 3, k, 2)$, what is the exact minimum number $\delta(r)$ of columns that must be removed so that the remaining $N-1$ rows still form a $\mathrm{CA}(N-1; 3, k-\delta(r), 2)$? For the 29-row array $C_{29,64} = R(M_{21}, M_2)$ on 64 columns obtained from the classical Roux doubling construction, we prove a sharp dichotomy between its 21 upper rows and its 8 lower rows. Every critical triple uniquely covered by any lower row $r \in \{21, \dots, 28\}$ is localized entirely to twin-pair triples $\{j, j+32, \ell\}$. Using an exact Hall-expansion bound on the resulting twin-failure graph $G_r$ (which has $58$ or $60$ conflict edges and independence number $\alpha(G_r) \in \{14, 15\}$), we prove that $\delta(r) = 32$ for every $r \in \{21, \dots, 28\}$, forcing an exact $50\%$ width collapse from $64$ to $32$ columns. In contrast, upper rows $r \in \{9, \dots, 20\}$ have nearly twice as many critical triples ($416$ to $478$ versus $232$ or $240$), yet constructive hitting sets restore strength-three coverage while deleting at most $20$ to $22$ columns; explicit $28$-column deletion sets also certify $\delta(r) \le 28 < 32$ for every remaining upper row $r \in \{0, \dots, 8\}$. Extending this analysis to the 30-row 65-column and 66-column arrays $A_{65}$ and $A_{66}$, we show that deleting the added row $r = 29$ costs $\delta(29) = 1$ and $\delta(29) = 2$, respectively, whereas deleting any lower row $r \in \{21, \dots, 28\}$ still caps surviving twin pairs at $\le 15$ even with the thirtieth row present. All structural premises, theorems, and exact bounds are confirmed by a deterministic pure-integer verifier with a negative control mode.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, covering array, Roux construction, row-deletion fragility, column-deletion recovery, Hall expansion.\par}
+
+\section{Introduction}
+
+Let $A$ be an $N \times k$ binary matrix over $\{0,1\}$. We say that $A$ is a \emph{binary covering array of strength three}, denoted $\mathrm{CA}(N; 3, k, 2)$, if every $N \times 3$ subarray of $A$ contains all $2^3 = 8$ binary triples $\{0,1\}^3$ at least once. Determining the maximum number of columns $k$ achievable for fixed $N$ is a central problem in combinatorial design and software interaction testing~\cite{roux-type,sloane1993,ck2002}. For thirty-row binary covering arrays of strength three, benchmark bounds from simulated annealing~\cite{torres} motivated the baseline study~\cite{zen24980947}, which established $A_{65} = \mathrm{CA}(30; 3, 65, 2)$ and $A_{66} = \mathrm{CA}(30; 3, 66, 2)$ by augmenting the 29-row array $C_{29,64}$ with a single additional row ($r = 29$) and one or two extra columns; the exact Roux twin-pair decomposition $C_{29,64} = R(M_{21}, M_2)$ was identified in~\cite{roux-decomp}.
+
+In this paper, we invert the classical column-extension perspective and analyze \emph{row-deletion fragility} and \emph{column-deletion recovery}. Suppose a single row $r \in \{0, \dots, N-1\}$ is lost from $A = \mathrm{CA}(N; 3, k, 2)$. Because $A$ is no longer guaranteed to cover all triples on $k$ columns, we seek the minimum number of columns $\delta_A(r)$ whose removal restores the strength-three covering property on the remaining $N-1$ rows:
+\begin{definition}[Column-Deletion Recovery Cost]
+For an array $A = \mathrm{CA}(N; 3, k, 2)$ and a row index $r \in \{0, \dots, N-1\}$, let $A_{-r}$ denote the $(N-1) \times k$ matrix obtained by deleting row $r$. The \emph{column-deletion recovery cost} $\delta_A(r)$ is
+\[
+\delta_A(r) \;=\; \min\bigl\{\, k - |S| \;:\; S \subseteq \{0, \dots, k-1\},\; A_{-r}[S] \text{ is a } \mathrm{CA}(N-1; 3, |S|, 2) \,\bigr\}.
+\]
+\end{definition}
+
+A triple of distinct columns $\{c_1, c_2, c_3\}$ is \emph{critical for row $r$} if there exists a binary pattern $(u_1, u_2, u_3) \in \{0,1\}^3$ that occurs in $A[\{c_1, c_2, c_3\}]$ exclusively in row $r$. Clearly, $S \subseteq \{0, \dots, k-1\}$ yields a valid $\mathrm{CA}(N-1; 3, |S|, 2)$ if and only if $S$ contains no triple critical for row $r$; equivalently, the complement $\overline{S}$ is a hitting set (vertex cover) of the 3-uniform hypergraph $\mathcal{H}_r$ of critical triples of row $r$. To the best of our search of the cited literature, this exact recovery-cost parameter $\delta_A(r)$ and the resulting collapse dichotomy for $C_{29,64}$, $A_{65}$, and $A_{66}$ have not previously been recorded.
+
+Our main contribution is an exact structural characterization of $\delta(r)$ across $C_{29,64}$, $A_{65}$, and $A_{66}$:
+\begin{enumerate}
+\item \textbf{Bottom-Row Twin Localization and $50\%$ Collapse (Theorem~\ref{thm:bottom}):} In $C_{29,64}$, every critical triple of every lower row $r \in \{21, \dots, 28\}$ contains a twin pair $\{j, j+32\}$ ($0 \le j < 32$). Via an exact Hall-expansion bound on the twin-failure graph $G_r$, we prove that $\delta_{C_{29,64}}(r) = 32$ identically for all $r \in \{21, \dots, 28\}$.
+\item \textbf{Top-versus-Bottom Fragility Paradox (Proposition~\ref{prop:top}):} Although upper rows $r \in \{9, \dots, 20\}$ possess $416$ to $478$ critical triples---nearly twice the $232$ or $240$ critical triples of the lower rows---greedy hypergraph hitting sets recover $\mathrm{CA}(28; 3, k', 2)$ with $\delta_{C_{29,64}}(r) \le 22$ (and $\delta \le 20$ for eight of these rows), leaving $42$ to $44$ columns intact. Explicit $28$-column deletion sets for rows $r \in \{0, \dots, 8\}$ further establish $\delta_{C_{29,64}}(r) \le 28 < 32$ across all $21$ upper rows.
+\item \textbf{Asymmetric Resilience in $A_{65}$ and $A_{66}$ (Theorem~\ref{thm:ext}):} Deleting the added row $r = 29$ in $A_{65}$ and $A_{66}$ costs only $\delta_{A_{65}}(29) = 1$ and $\delta_{A_{66}}(29) = 2$, whereas deleting any lower row $r \in \{21, \dots, 28\}$ still caps the number of surviving twin pairs at $\le 15$ ($15$ for $r \in \{21,22,23,27,28\}$ and $14$ for $r \in \{24,25,26\}$).
+\end{enumerate}
+
+\section{Roux Twin Localization in Lower Rows}
+
+Recall the classical Roux doubling construction~\cite{roux-type,sloane1993,ck2002} (due originally to G.~Roux's 1987 Ph.D.\ dissertation, Universit\'e Paris~6), in the specific instance $C_{29,64} = R(M_{21}, M_2)$ decomposed in~\cite{roux-decomp} from the baseline archive~\cite{zen24980947}:
+\[
+C_{29,64} \;=\;
+\begin{bmatrix}
+M_{21} & M_{21} \\
+M_2 & \overline{M_2}
+\end{bmatrix},
+\]
+where $M_{21}$ is a $21 \times 32$ binary $\mathrm{CA}(21; 3, 32, 2)$, $M_2$ is an $8 \times 32$ binary $\mathrm{CA}(8; 2, 32, 2)$ of strength two, and $\overline{M_2}$ denotes its bitwise complement. For each $j \in \{0, \dots, 31\}$, columns $j$ and $j+32$ form a \emph{twin pair}. All block-equality, bitwise-complement, and sub-array strength premises are verified directly by \texttt{verification/verify.py}.
+
+\begin{lemma}[Twin Localization of Lower-Row Critical Triples]\label{lem:loc}
+For every lower row $r \in \{21, \dots, 28\}$ of $C_{29,64}$, every critical triple $\{c_1, c_2, c_3\}$ uniquely covered by row $r$ contains a twin pair $\{j, j+32\}$ for some $j \in \{0, \dots, 31\}$. Equivalently, the count of non-twin critical triples is $0$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\{c_1, c_2, c_3\}$ contains no twin pair. Then projecting each column $c_i$ modulo $32$ gives three distinct indices $j_1, j_2, j_3 \in \{0, \dots, 31\}$. Let $\sigma_i = 0$ if $c_i < 32$ and $\sigma_i = 1$ if $c_i \ge 32$. Because the upper block is $[M_{21} \mid M_{21}]$, the upper 21 rows of $C_{29,64}$ restricted to $\{c_1, c_2, c_3\}$ coincide identically with $M_{21}[\{j_1, j_2, j_3\}]$. Since $M_{21}$ is a $\mathrm{CA}(21; 3, 32, 2)$, all $8$ binary triples already appear in rows $0, \dots, 20$ on $\{c_1, c_2, c_3\}$, so no lower row $r \in \{21, \dots, 28\}$ can uniquely cover any pattern on $\{c_1, c_2, c_3\}$.
+\end{proof}
+
+Now fix a lower row $r \in \{21, \dots, 28\}$ and delete it. Because the upper 21 rows of $C_{29,64}$ are identical across twin columns $j$ and $j+32$, any triple $\{j, j+32, \ell\}$ with $\ell \notin \{j, j+32\}$ can only achieve the patterns $(0,1,\star)$ and $(1,0,\star)$ in the remaining $7$ lower rows. Letting $j'=\ell \bmod 32$, the $28$ surviving rows cover all $8$ patterns on $\{j,j+32,\ell\}$ if and only if the $7$ surviving rows of $M_2$ cover all $4$ pairs on $\{j,j'\}$: the upper rows supply the four patterns $(a,a,b)$, since $M_{21}$ has strength three, and the lower rows must supply the four patterns $(a,1-a,b)$.
+
+\begin{definition}[Twin-Failure Graph $G_r$]
+For $r \in \{21, \dots, 28\}$, define the simple graph $G_r = (V, E_r)$ on $V = \{0, \dots, 31\}$ in which $\{j_1, j_2\} \in E_r$ if and only if the $7 \times 2$ subarray obtained by deleting row $r - 21$ from $M_2[\{j_1, j_2\}]$ omits at least one pair in $\{0,1\}^2$.
+\end{definition}
+
+If $S \subseteq \{0, \dots, 63\}$ is a surviving column set after deleting row $r$, partition $V = \{0, \dots, 31\}$ into:
+\begin{itemize}
+\item $T = \{j \in V : \{j, j+32\} \subseteq S\}$ (surviving twin pairs),
+\item $U = \{j \in V : |S \cap \{j, j+32\}| = 1\}$ (singleton columns),
+\item $Z = \{j \in V : S \cap \{j, j+32\} = \emptyset\}$ (fully deleted pairs).
+\end{itemize}
+Then $|S| = 2|T| + |U|$. If $j_1 \in T$ and $\{j_1, j_2\} \in E_r$, then neither $j_2$ nor $j_2+32$ can belong to $S$, because $\{j_1, j_1+32, j_2\}$ and $\{j_1, j_1+32, j_2+32\}$ would each miss a binary triple. Consequently, $T$ must be an independent set in $G_r$, and its neighbor set $N_{G_r}(T)$ must be disjoint from $T \cup U$, yielding the exact Hall-type bound:
+\begin{equation}\label{eq:hall}
+|S| \;=\; 2|T| + |U| \;\le\; 2|T| + \bigl(32 - |T| - |N_{G_r}(T)|\bigr) \;=\; 32 + |T| - |N_{G_r}(T)|.
+\end{equation}
+
+\begin{theorem}[Exact Lower-Row Recovery Collapse]\label{thm:bottom}
+For every lower row $r \in \{21, \dots, 28\}$ of $C_{29,64}$, we have
+\[
+|T| - |N_{G_r}(T)| \;\le\; 0 \quad \text{for every independent set } T \subseteq V \text{ in } G_r,
+\]
+and therefore $\delta_{C_{29,64}}(r) = 32$.
+\end{theorem}
+
+\begin{proof}
+Because $M_{21}$ is a $\mathrm{CA}(21; 3, 32, 2)$, keeping the left half $S = \{0, \dots, 31\}$ leaves a valid $\mathrm{CA}(28; 3, 32, 2)$ even after deleting any row $r \in \{21, \dots, 28\}$, which establishes $\delta_{C_{29,64}}(r) \le 32$. Conversely, exhaustive branch-and-bound over all independent sets $T$ of $G_r$ for each $r \in \{21, \dots, 28\}$ establishes $\max_{T} (|T| - |N_{G_r}(T)|) = 0$ (attained at $T = \emptyset$), whence $|S| \le 32$ by~\eqref{eq:hall} and $\delta_{C_{29,64}}(r) \ge 32$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact lower-row fragility invariants in $C_{29,64}$ ($r \in \{21, \dots, 28\}$). Every critical triple is twin-localized, and Hall expansion forces $\delta(r) = 32$.}
+\label{tab:bottom}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Row $r$ & Critical Triples & Non-Twin Triples & Conflict Edges $|E_r|$ & $\alpha(G_r)$ & Exact $\delta(r)$ \\
+\midrule
+21 & 232 & 0 & 58 & 15 & 32 \\
+22 & 232 & 0 & 58 & 15 & 32 \\
+23 & 232 & 0 & 58 & 15 & 32 \\
+24 & 240 & 0 & 60 & 14 & 32 \\
+25 & 240 & 0 & 60 & 14 & 32 \\
+26 & 240 & 0 & 60 & 14 & 32 \\
+27 & 232 & 0 & 58 & 15 & 32 \\
+28 & 232 & 0 & 58 & 15 & 32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bottom} summarizes the exact invariants across all eight lower rows: rows $\{21, 22, 23, 27, 28\}$ each have $232$ critical triples, $58$ conflict edges in $G_r$, and independence number $\alpha(G_r) = 15$, while rows $\{24, 25, 26\}$ each have $240$ critical triples, $60$ conflict edges, and $\alpha(G_r) = 14$.
+
+\section{The Top-versus-Bottom Fragility Paradox}
+
+One might expect that rows with more critical triples require deleting more columns to repair. Across the 21 upper rows $r \in \{0, \dots, 20\}$ of $C_{29,64}$, however, the opposite occurs for rows $r \in \{9, \dots, 20\}$.
+
+\begin{proposition}[Top-versus-Bottom Recovery Asymmetry]\label{prop:top}
+In $C_{29,64}$, the 12 upper rows $r \in \{9, \dots, 20\}$ each have between $416$ and $478$ critical triples (nearly double the $232$--$240$ critical triples of the lower rows), yet constructive greedy hitting sets restore $\mathrm{CA}(28; 3, 64-\delta, 2)$ with $\delta_{C_{29,64}}(r) \le 22$ (leaving $42$ to $44$ columns intact). Specifically, rows $12, 13, 14, 15, 16, 17, 19, 20$ recover with $\delta \le 20$ ($44$ surviving columns), row $11$ recovers with $\delta \le 21$ ($43$ columns), and rows $9, 10, 18$ recover with $\delta \le 22$ ($42$ columns). Moreover $\delta_{C_{29,64}}(r) \le 28$ for every $r \in \{0, \dots, 8\}$ (via explicit $28$-column deletion sets stored in \texttt{witnesses/upper\_rows\_delete\_sets.json}); hence every upper row has $\delta_{C_{29,64}}(r) \le 28 < 32$, while every lower row has $\delta_{C_{29,64}}(r) = 32$.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\caption{Critical-triple counts, greedy column-deletion bounds, and certified upper bounds $\delta \le 28$ for all 21 upper rows ($r \in \{0, \dots, 20\}$) of $C_{29,64}$. For rows $0$--$8$, the explicit $28$-column deletion sets improve upon the greedy hitting-set bounds ($30$--$38$).}
+\label{tab:top}
+\small
+\begin{tabular}{@{}ccccc|cccc@{}}
+\toprule
+Row $r$ & Crit. & Greedy $\delta$ & Cert.\ $\delta$ & Kept & Row $r$ & Crit. & Greedy $\delta$ & Kept \\
+\midrule
+0 & 583 & 34 & $\le 28$ & 36 & 11 & 425 & 21 & 43 \\
+1 & 646 & 35 & $\le 28$ & 36 & 12 & 471 & 20 & 44 \\
+2 & 651 & 34 & $\le 28$ & 36 & 13 & 443 & 20 & 44 \\
+3 & 552 & 30 & $\le 28$ & 36 & 14 & 426 & 20 & 44 \\
+4 & 651 & 32 & $\le 28$ & 36 & 15 & 478 & 20 & 44 \\
+5 & 654 & 31 & $\le 28$ & 36 & 16 & 469 & 20 & 44 \\
+6 & 581 & 32 & $\le 28$ & 36 & 17 & 439 & 20 & 44 \\
+7 & 652 & 37 & $\le 28$ & 36 & 18 & 425 & 22 & 42 \\
+8 & 691 & 38 & $\le 28$ & 36 & 19 & 416 & 20 & 44 \\
+9 & 463 & 22 & $\le 22$ & 42 & 20 & 417 & 20 & 44 \\
+10 & 460 & 22 & $\le 22$ & 42 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The contrast in Table~\ref{tab:top} reflects hitting-set geometry rather than raw triple count: in rows $9$--$20$, the critical triples admit hitting sets of only $20$--$22$ of the $64$ columns, which meet all $416$--$478$ critical triples simultaneously. In contrast, the lower rows distribute their $232$--$240$ critical triples across a sparse expanding twin-pair graph $G_r$ where every surviving twin pair forces at least one partner-pair deletion, locking $\delta(r)$ at $32$.
+
+\section{Asymmetric Resilience in \texorpdfstring{$A_{65}$ and $A_{66}$}{A65 and A66}}
+
+We next examine how the 30-row extensions $A_{65} = \mathrm{CA}(30; 3, 65, 2)$ and $A_{66} = \mathrm{CA}(30; 3, 66, 2)$~\cite{zen24980947} behave under row deletion. Both arrays append row $r = 29$ to $C_{29,64}$ and add one column ($c = 64$) or two columns ($c \in \{64, 65\}$).
+
+\begin{theorem}[Row-30 Recovery vs.\ Lower-Row Twin Caps]\label{thm:ext}
+In $A_{65}$ and $A_{66}$:
+\begin{enumerate}
+\item Deleting the thirtieth row $r = 29$ yields $\delta_{A_{65}}(29) = 1$ and $\delta_{A_{66}}(29) = 2$; specifically, removing $\{64\}$ from $A_{65}$ or $\{64, 65\}$ from $A_{66}$ restores $C_{29,64}$, whereas retaining column $64$ fails strength-three coverage.
+\item Deleting any lower row $r \in \{21, \dots, 28\}$ caps the maximum number of surviving twin pairs $\{j, j+32\}$ ($0 \le j < 32$) at $15$ for $r \in \{21, 22, 23, 27, 28\}$ and at $14$ for $r \in \{24, 25, 26\}$, identical to the independence numbers $\alpha(G_r)$ of $C_{29,64}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part (1), deleting row $29$ and columns $\{64\}$ (in $A_{65}$) or $\{64, 65\}$ (in $A_{66}$) yields $C_{29,64}$, which is a verified $\mathrm{CA}(29; 3, 64, 2)$; conversely, exhaustive triple checking confirms that $(A_{65})_{-29}$ on columns $\{0, \dots, 64\}$ and $(A_{66})_{-29}$ on $\{0, \dots, 64\}$ both fail strength-three coverage, forcing $\delta_{A_{65}}(29) = 1$. For the lower bound in $A_{66}$, after deleting row $29$ the columns $\{1,2,64\}$ miss the pattern $(0,1,1)$ and the columns $\{0,7,65\}$ miss the pattern $(1,1,1)$. These two triples are disjoint, so no single column meets both; hence $\delta_{A_{66}}(29) \ge 2$. For part (2), for each $r \in \{21, \dots, 28\}$, we construct the twin-compatibility graph on $\{0, \dots, 31\}$ over all $29$ remaining rows (including row $29$): two twin pairs $\{j_1, j_1+32\}$ and $\{j_2, j_2+32\}$ cannot both survive if any of the four triples $\{j_1, j_1+32, j_2\}$, $\{j_1, j_1+32, j_2+32\}$, $\{j_2, j_2+32, j_1\}$, $\{j_2, j_2+32, j_1+32\}$ misses a pattern in the $29$ surviving rows. Exact branch-and-bound confirms that the maximum independent set size is $15$ for $r \in \{21,22,23,27,28\}$ and $14$ for $r \in \{24,25,26\}$.
+\end{proof}
+
+\section{Computational Verification}
+
+All structural premises (upper-block twin equality, lower-block bitwise complement, nested $29 \times 64$ submatrices of $A_{65}$ and $A_{66}$, $M_{21}$ being $\mathrm{CA}(21; 3, 32, 2)$, and $M_2$ being $\mathrm{CA}(8; 2, 32, 2)$), counts, bitmask strength-three checks, constructive hitting sets, derived row-$29$ recovery costs, and exact branch-and-bound proofs in Theorems~\ref{thm:bottom} and~\ref{thm:ext} and Proposition~\ref{prop:top} are verified by the standalone read-only Python script \texttt{verification/verify.py} against the five witness files in \texttt{witnesses/}:
+\begin{itemize}
+\item \texttt{CA\_29\_3\_64\_2.txt}, \texttt{CA\_30\_3\_65\_2.txt}, and \texttt{CA\_30\_3\_66\_2.txt};
+\item \texttt{roux\_row\_deletion\_witnesses.json} and \texttt{upper\_rows\_delete\_sets.json}.
+\end{itemize}
+The verifier executes $86$ exact integer checks with $0$ failures, uses no floating-point arithmetic, division, modulo, assertions, dynamic evaluation, or file writes (audited via AST inspection including write calls), and produces identical output under standard (\texttt{-I -S -B -W error}) and optimized (\texttt{-I -S -B -O -W error}) Python execution. Invoking \texttt{verify.py --negative} flips a single entry of $C_{29,64}$ ($A_{29}[21][0] \oplus 1$) and exits with status~$1$ ($21$ failures detected).
+
+\section{Open Questions}
+
+\begin{enumerate}
+\item \textbf{Exact upper-row recovery costs.} Proposition~\ref{prop:top} establishes $\delta_{C_{29,64}}(r) \le 22$ for $r \in \{9, \dots, 20\}$ and $\delta_{C_{29,64}}(r) \le 28$ for $r \in \{0, \dots, 8\}$. Determining the exact minimum $\delta_{C_{29,64}}(r)$ for all $21$ upper rows---and certifying tight disjoint-triple packing lower bounds---remains open.
+\item \textbf{Lower-row recovery costs in $A_{65}$ and $A_{66}$.} Theorem~\ref{thm:ext}(2) caps surviving twin pairs at $14$ or $15$ when a lower row $r \in \{21, \dots, 28\}$ is deleted from $A_{65}$ or $A_{66}$. Determining the exact values $\delta_{A_{65}}(r)$ and $\delta_{A_{66}}(r)$ for these rows remains open.
+\item \textbf{General Roux arrays and higher strength.} The Hall-type inequality~\eqref{eq:hall} applies to any binary Roux doubling $R(M_1, M_2)$ on $2k$ columns. Characterizing when $|N_{G_r}(T)| \ge |T|$ holds for general strength-$t$ and $v$-ary Roux-type constructions~\cite{roux-type} is open.
+\item \textbf{Multi-row deletion.} Extending $\delta_A(r)$ to two-row deletions $\{r_1, r_2\}$ to measure whether deleting two lower rows triggers a sharper than linear column collapse in $C_{29,64}$ remains open.
+\end{enumerate}
+
+\section*{Declarations}
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{roux-type}
+C.~J. Colbourn, S.~S. Martirosyan, T.~van Trung, and R.~A. Walker~II,
+\emph{Roux-type constructions for covering arrays of strengths three and four},
+Designs, Codes and Cryptography \textbf{41} (2006), 33--57.
+(The doubling construction is due to G.~Roux's Ph.D.\ dissertation, Universit\'e Paris~6, 1987.)
+
+\bibitem{sloane1993}
+N.~J.~A. Sloane,
+\emph{Covering arrays and intersecting codes},
+Journal of Combinatorial Designs \textbf{1} (1993), 51--63.
+
+\bibitem{ck2002}
+M.~A. Chateauneuf and D.~L. Kreher,
+\emph{On the state of strength-three covering arrays},
+Journal of Combinatorial Designs \textbf{10} (2002), 217--238.
+
+\bibitem{torres}
+J.~Torres-Jimenez and E.~Rodriguez-Tello,
+\emph{New bounds for binary covering arrays using simulated annealing},
+Information Sciences \textbf{185} (2012), 137--152.
+
+\bibitem{zen24980947}
+H.~C. Jung,
+\emph{Thirty-row binary covering arrays of strength three with 65 and 66 columns},
+Zenodo, 2026,
+Concept DOI: \href{https://doi.org/10.5281/zenodo.24729153}{10.5281/zenodo.24729153},
+version 1.0.1 DOI: \href{https://doi.org/10.5281/zenodo.24980947}{10.5281/zenodo.24980947}.
+
+\bibitem{roux-decomp}
+H.~C. Jung,
+\emph{Roux Twin-Pair Decomposition and Exact Column-Maximality for Twenty-Nine- and Thirty-Row Strength-Three Covering Arrays},
+Zenodo, 2026,
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25301317}{10.5281/zenodo.25301317},
+version 1.0.3 DOI: \href{https://doi.org/10.5281/zenodo.25601892}{10.5281/zenodo.25601892}
+(v1.0.2 DOI: \href{https://doi.org/10.5281/zenodo.25548022}{10.5281/zenodo.25548022}).
+
+\end{thebibliography}
+
+\end{document}

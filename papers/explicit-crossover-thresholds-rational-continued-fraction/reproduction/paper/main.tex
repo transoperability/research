@@ -1,0 +1,326 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.25cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\operatorname{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\SNR}{\mathrm{SNR}}
+
+\title{\textbf{Explicit Crossover Thresholds and Rational Continued-Fraction\\
+Brackets for Log-Rice Bias in X-ray Grating Interferometry}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\[2pt]
+\small \url{https://www.transoperability.com/}\\[2pt]
+\small ORCID 0009-0007-6512-3326}
+\date{December 24, 2026 \quad Version 1.0.1}
+
+\hypersetup{pdftitle={Explicit Crossover Thresholds and Rational Continued-Fraction Brackets for Log-Rice Bias in X-ray Grating Interferometry},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25610829}{\nolinkurl{doi:10.5281/zenodo.25610829}}\end{center}
+
+
+\begin{abstract}
+In X-ray grating interferometry, Men et al.\ (\texttt{arXiv:2612.37197v1}) formulated a log-Rice bias model in which the single-scan logarithmic amplitude shift is $\frac{1}{2}\Gamma(0,x_j) = \frac{1}{2}E_1(x_j)$ (following earlier Rician log-amplitude derivations by Salvador et al.\ and Trist\'an-Vega et al.\ and extending second-order Taylor-bias analyses by Ji et al.\ and Wang et al.). Men et al.\ established the contrast-retention threshold $\SNR_{1,s} \ge \sqrt{-2\ln(1-\eta_0)}$ (giving $1.177$ at $50\%$, $3.035$ at $99\%$, and a $6.64\times$ photon-count ratio) and an implicit absolute-bias criterion involving $\Gamma^{-1}(0,\cdot)$, noting only that ``the higher of the two thresholds sets the minimum.'' Here we work strictly within their high-SNR-reference log-Rice model (Eq.~9) and contribute three exact results. First, we derive the explicit crossover condition separating the contrast-limited and bias-limited regimes: contrast retention dominates if and only if $2\delta - 1/N_s \ge E_1(x_0) = (1-\eta_0)F(x_0)$, where $F(x)=e^xE_1(x)$, yielding $\delta_{\mathrm{cross}}(99\%, N_s{=}800) \in (15397,15404)\times 10^{-7}$ ($\approx 0.001540$) and critical fringe visibilities $V_{s,\mathrm{crit}} \in (0.1998,0.2001)$ at $\delta=1/500$ and $(0.5784,0.5786)$ at $\delta=1/100$. Second, using the classical Stieltjes continued fraction for $E_1(x)$ (Abramowitz--Stegun~5.1.22 / DLMF~\S6.9), we certify explicit two-sided rational brackets from convergents $k \le 6$ with exact polynomial differential residuals $(x,-1,2x,-4,12x,-36)$, replacing the unquantified $O(e^{-x}/x)$ remainder estimate. Third, we certify rigorous rational digit windows for Men et al.'s benchmark quantities---$\SNR_{50}\in(1.17741,1.17742)$, $\SNR_{99}\in(3.03485,3.03486)$, exposure ratio $\in(6.64385,6.64386)$, and $|b_{p_1}^{\mathrm{Rice}}(99\%)| = \frac{1}{2}E_1(\ln 100)\in(9147,9154)\times 10^{-7}$---and prove the universal unimodal Rice-to-DC bias ratio peak at the unique root $x_*$ of $e^x E_1(x)=1$, localized to $(0.379,0.519)$ via $C_6/C_5$ and independently refined to $(0.4348,0.4349)$ via power-series bounds. All finite arithmetic gates are verified by two independent pure-\texttt{Fraction} Python verifiers and an independent power-series checker (13/13 mutation and negative controls killed).
+\end{abstract}
+
+\section{Introduction, Prior Work, and Exact Contribution}
+
+Systematic bias in X-ray dark-field signal estimation from photon-counting noise has an established literature. Second-order Taylor expansions quantified noise-induced bias in the first-harmonic amplitude (Ji et al.~\cite{Ji2017}) and in fringe visibility for dual phase-grating interferometry (Wang et al.~\cite{Wang2025}). For Rician-distributed magnitudes arising in diffusion magnetic resonance imaging, Salvador et al.~\cite{Salvador2005} and Trist\'an-Vega et al.~\cite{TristanVega2012} derived the exact expectation shift of the logarithmic amplitude, $\frac{1}{2}\Gamma(0,x) = \frac{1}{2}E_1(x)$. We make \emph{no} claim of discovering signal-estimation bias or the logarithmic Rician closed form.
+
+Building on those foundations, Men et al.~\cite{Men2026} recently introduced a log-Rice bias model for X-ray grating interferometry (Section~2.3 of~\cite{Men2026}) covering the full range of first-harmonic signal-to-noise ratios ($\SNR_1$). In particular, Men et al.\ already proved and reported:
+\begin{itemize}
+\item the closed-form log-amplitude bias $\frac{1}{2}\Gamma(0,x_j)$ (Eq.~(C6), p.~25, crediting~\cite{Salvador2005,TristanVega2012}) and the paired-scan bias equations (Eq.~(7), p.~6; high-SNR-reference limit Eq.~(9), p.~7);
+\item the exact Poisson Fourier variances and zero covariance for $K \ge 4$ equally spaced phase steps (Eq.~(2c), p.~4; Eq.~(A1), p.~20);
+\item the local dark-field sensitivity $\eta = 1 - e^{-x_s}$ (Eq.~(13), p.~8);
+\item the contrast-retention threshold $\SNR_{1,s} \ge \sqrt{-2\ln(1-\eta_0)}$ (Eqs.~(14a)--(14b), p.~8), reporting $1.177$ at $\eta_0 = 50\%$, $3.035$ at $\eta_0 = 99\%$, and the $6.64\times$ photon-count ratio (Abstract, p.~1; p.~8; p.~13); and
+\item the absolute-bias threshold $\SNR_{1,s} \ge \sqrt{2\,\Gamma^{-1}(0, 2\delta - 1/N_s)}$ (Eqs.~(15a)--(15b), p.~8), left implicit in the inverse incomplete gamma function.
+\end{itemize}
+
+Two analytical questions remained open in~\cite{Men2026}:
+\begin{enumerate}
+\item Immediately after Eq.~(15b) (p.~8), Men et al.\ state only that ``the higher of the two thresholds sets the minimum,'' without characterizing which criterion dominates as a function of tolerance $\delta$, photon count $N_s$, and fringe visibility $\bar{V}_s$.
+\item Eq.~(8) (p.~6) gives only the asymptotic estimate $O(e^{-x}/x)$ for $\Gamma(0,x) = E_1(x)$, without explicit two-sided finite-$x$ rational bounds.
+\end{enumerate}
+
+\noindent\textbf{Our contribution.} Working strictly inside Men et al.'s high-SNR-reference log-Rice model (Eq.~(9) of~\cite{Men2026}), we provide:
+\begin{enumerate}
+\item \emph{Explicit dual-criterion crossover and critical visibility} (Theorem~\ref{thm:crossover}): the exact equivalence showing when contrast retention dominates absolute bias, evaluated at Men et al.'s benchmark $N_s = 800$ (Section~3.1(ii), p.~9), together with the unique monotonicity proof and critical fringe visibility $V_{s,\mathrm{crit}}(\eta_0,\delta)$.
+\item \emph{Explicit $k \le 6$ rational continued-fraction certificates} (Theorem~\ref{thm:stieltjes}): drawing on the classical Stieltjes continued fraction for $E_1(x)$ (Abramowitz and Stegun~\cite[5.1.22]{AS1964}; NIST DLMF~\cite[\S6.9]{DLMF69}), we supply exact polynomial differential residuals and cross-multiplied nesting identities for convergents $C_1,\dots,C_6$ replacing the $O(e^{-x}/x)$ term.
+\item \emph{Certified rational digit windows and unimodal Rice-to-DC dichotomy} (Theorems~\ref{thm:digits} and~\ref{thm:ratio}): exact pure-\texttt{Fraction} intervals certifying the digits of $\SNR_{50}$, $\SNR_{99}$, the exposure ratio, $|b_{p_1}^{\mathrm{Rice}}(99\%)|$, and the unique peak location $x_*$ of $xE_1(x)$.
+\end{enumerate}
+For completeness, Section~\ref{sec:consistency} also records a $K=4$ Fourier variance consistency check replaying Men et al.'s exact identity (Eq.~(2c), p.~4) and a hypothetical low-reference-SNR illustration ($x_r = 1$) of Eq.~(7)'s reference tail decay alongside the paper's actual reference $\SNR_{1,r} = 11.64$ ($x_r \approx 68$, p.~24).
+
+\section{Model Scope and Sign Conventions}
+
+We adopt the exact notation of~\cite[Sec.~2.3]{Men2026}. Assume high DC signal-to-noise ratio $\SNR_{0,j}^2 = K a_{0,j} \gg 1$ ($j \in \{s,r\}$), where $K$ is the number of equally spaced phase steps, $a_{0,j}$ is the mean photon count per step, $N_j = K a_{0,j}$ is the expected total count, and $\bar{V}_j = a_{1,j}/a_{0,j}$ is the polychromatic fringe visibility. The dimensionless first-harmonic Rice parameter is
+\[
+x_j = \frac{\SNR_{1,j}^2}{2} = \frac{N_j \bar{V}_j^2}{4}.
+\]
+In the high-SNR reference limit $M_r x_r \to \infty$ (Eq.~(9), p.~7 of~\cite{Men2026}), the logarithmic systematic biases are
+\begin{equation}\label{eq:eq9}
+b_{p_0}^{\mathrm{Rice}} = \frac{1}{2N_s}, \qquad
+b_{p_1}^{\mathrm{Rice}} = -\frac{1}{2}E_1(x_s), \qquad
+b_{p_D}^{\mathrm{Rice}} = -\frac{1}{2}E_1(x_s) - \frac{1}{2N_s},
+\end{equation}
+where $E_1(x) = \Gamma(0,x) = \int_x^\infty t^{-1}e^{-t}\,\mathrm{d}t$ is the exponential integral. Note the negative sign of $b_{p_1}^{\mathrm{Rice}}$ in \eqref{eq:eq9}; throughout this paper we write $|b_{p_1}^{\mathrm{Rice}}| = \frac{1}{2}E_1(x_s) > 0$. By Eq.~(13) of~\cite{Men2026}, the local dark-field sensitivity is
+\begin{equation}\label{eq:eta}
+\eta(x_s) = 1 - e^{-x_s}.
+\end{equation}
+Discrete Poisson zero-count truncation, motor phase-step jitter, and polychromatic beam hardening lie strictly outside this continuous log-Rice model.
+
+\section{Explicit Rational Continued-Fraction Certificates (\texorpdfstring{$k \le 6$}{k <= 6})}
+
+Define $F(x) := e^x E_1(x)$ for $x > 0$. It satisfies the first-order linear differential equation
+\begin{equation}\label{eq:ode}
+F(x) - F'(x) = \frac{1}{x}.
+\end{equation}
+By the classical Stieltjes continued fraction for $E_1(x)$ (Abramowitz and Stegun~\cite[5.1.22]{AS1964}; NIST DLMF~\cite[\S6.9]{DLMF69}),
+\[
+F(x) = e^x E_1(x) = \cfrac{1}{x + \cfrac{1}{1 + \cfrac{1}{x + \cfrac{2}{1 + \cfrac{2}{x + \cfrac{3}{1 + \cdots}}}}}},
+\]
+whose partial numerators are $(1,1,1,2,2,3,3,\dots)$ and partial denominators alternate $(x,1,x,1,\dots)$. Because all terms are strictly positive for $x > 0$, the classical theory of Stieltjes continued fractions guarantees that the even convergents strictly lower-bound $F(x)$ and the odd convergents strictly upper-bound $F(x)$, converging monotonically to $F(x)$ as $k \to \infty$. We certify the explicit $k \le 6$ convergents $C_k(x) = P_k(x)/Q_k(x)$ directly by exact polynomial differential residuals.
+
+\begin{theorem}[Explicit $k \le 6$ Stieltjes rational brackets]\label{thm:stieltjes}
+For $k = 1,\dots,6$, let $C_k(x) = P_k(x)/Q_k(x)$ be the rational convergents listed in Table~\ref{tab:convergents}. Define the differential residual
+\[
+D_{C_k}(x) := C_k(x) - C_k'(x) - \frac{1}{x} = \frac{N_k(x)}{x Q_k(x)^2},
+\]
+where $N_k(x) = x P_k(x) Q_k(x) - x\bigl(P_k'(x)Q_k(x) - P_k(x)Q_k'(x)\bigr) - Q_k(x)^2$. Then:
+\begin{enumerate}
+\item As exact polynomial identities in $\Z[x]$,
+\[
+N_1(x) = x,\quad N_2(x) = -1,\quad N_3(x) = 2x,\quad N_4(x) = -4,\quad N_5(x) = 12x,\quad N_6(x) = -36.
+\]
+\item The cross-multiplied nesting differences across $C_2, C_4, C_6, C_5, C_3, C_1$ satisfy the exact polynomial identities
+\begin{align*}
+P_4 Q_2 - P_2 Q_4 &= 1, & P_6 Q_4 - P_4 Q_6 &= 4, & P_5 Q_6 - P_6 Q_5 &= 12,\\
+P_3 Q_5 - P_5 Q_3 &= 2x, & P_1 Q_3 - P_3 Q_1 &= x.
+\end{align*}
+\item Every denominator $Q_k(x)$ ($k \le 6$) has strictly nonnegative integer coefficients with at least one positive term, hence $Q_k(x) > 0$ for all $x > 0$. Consequently, for every $x_s > 0$ and $\eta = 1 - e^{-x_s}$,
+\begin{equation}\label{eq:sandwich}
+\tfrac{1}{2}(1-\eta)C_2(x_s) < \tfrac{1}{2}(1-\eta)C_4(x_s) < \tfrac{1}{2}(1-\eta)C_6(x_s) < |b_{p_1}^{\mathrm{Rice}}(x_s)|
+\end{equation}
+and
+\begin{equation}\label{eq:sandwich-upper}
+|b_{p_1}^{\mathrm{Rice}}(x_s)| < \tfrac{1}{2}(1-\eta)C_5(x_s) < \tfrac{1}{2}(1-\eta)C_3(x_s) < \tfrac{1}{2}(1-\eta)C_1(x_s).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Explicit convergents $C_k(x) = P_k(x)/Q_k(x)$ of $F(x) = e^x E_1(x)$ ($k \le 6$), differential residual numerators $N_k(x)$, and bracket direction for all $x > 0$.}\label{tab:convergents}
+\begin{tabular}{@{}clllc@{}}
+\toprule
+$k$ & $P_k(x)$ & $Q_k(x)$ & $N_k(x)$ & Bound \\
+\midrule
+$1$ & $1$ & $x$ & $+x$ & Upper \\
+$2$ & $1$ & $x+1$ & $-1$ & Lower \\
+$3$ & $x+1$ & $x^2+2x$ & $+2x$ & Upper \\
+$4$ & $x+3$ & $x^2+4x+2$ & $-4$ & Lower \\
+$5$ & $x^2+5x+2$ & $x^3+6x^2+6x$ & $+12x$ & Upper \\
+$6$ & $x^2+8x+11$ & $x^3+9x^2+18x+6$ & $-36$ & Lower \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Parts~(1) and~(2) are exact polynomial identities in $\Z[x]$, verified symbolically by all three scripts in the release archive and in \texttt{lean/LogRiceGrating.lean}. For part~(3), define the remainder $g_k(x) := E_1(x) - e^{-x}C_k(x)$. Differentiating gives
+\[
+g_k'(x) = -\frac{e^{-x}}{x} + e^{-x}\bigl(C_k(x) - C_k'(x)\bigr) = e^{-x}D_{C_k}(x) = \frac{e^{-x}N_k(x)}{x Q_k(x)^2}.
+\]
+Because $E_1(x) \to 0$ and $e^{-x}C_k(x) \to 0$ as $x \to \infty$, we have $\lim_{x\to\infty} g_k(x) = 0$. Hence
+\[
+g_k(x) = -\int_x^\infty g_k'(t)\,\mathrm{d}t = -\int_x^\infty \frac{e^{-t}N_k(t)}{t Q_k(t)^2}\,\mathrm{d}t.
+\]
+For even $k \in \{2,4,6\}$, $N_k(t) < 0$ for all $t > 0$, so $g_k(x) > 0$, i.e.\ $C_k(x) < F(x)$. For odd $k \in \{1,3,5\}$, $N_k(t) > 0$ for all $t > 0$, so $g_k(x) < 0$, i.e.\ $F(x) < C_k(x)$. Combining with part~(2), positivity of $Q_k(x)$, and $e^{-x_s} = 1 - \eta$ from \eqref{eq:eta} establishes \eqref{eq:sandwich}--\eqref{eq:sandwich-upper} identically for every $x_s > 0$.
+\end{proof}
+
+\begin{remark}
+The independent checker \allowbreak\texttt{scripts/check\_independent\_logrice.py} generates $C_1,\dots,C_8$ directly from the classical partial numerators $(1,1,1,2,2,3,3,4)$ (giving $N_7(x) = 144x$ and $N_8(x) = -576$) and confirms $C_6(x) < F(x) < C_5(x)$ via the convergent power series $E_1(x) = -\gamma - \ln x + \sum_{n=1}^\infty (-1)^{n+1}x^n/(n\cdot n!)$ at $x \in \{\frac{1}{4},\frac{1}{2},1,3,4.6,8\}$.
+\end{remark}
+
+\section{Certified Rational Digits for Benchmark Thresholds}
+
+Men et al.~\cite{Men2026} report the numerical thresholds $1.177$ ($\eta_0 = 50\%$), $3.035$ ($\eta_0 = 99\%$), and the exposure ratio $6.64\times$. Using pure-\texttt{Fraction} Mercator expansions with rigorous alternating-series remainder bounds (error below $10^{-13}$) for $\ln 2$ and $\ln 100$ together with Theorem~\ref{thm:stieltjes}, we certify exact rational intervals containing each constant.
+
+\begin{theorem}[Certified rational digit windows]\label{thm:digits}
+From $\ln 2 \in (69314718, 69314719)\times 10^{-8}$ and $\ln 100 \in (460517018, 460517019)\times 10^{-8}$:
+\begin{align*}
+\SNR_{1,s}(50\%) = \sqrt{2\ln 2} &\in \left(\frac{117741}{10^5},\,\frac{117742}{10^5}\right),\\
+\SNR_{1,s}(99\%) = \sqrt{2\ln 100} &\in \left(\frac{303485}{10^5},\,\frac{303486}{10^5}\right),\\
+\frac{N_s^{\min}(99\%)}{N_s^{\min}(50\%)} = \frac{\ln 100}{\ln 2} &\in \left(\frac{664385}{10^5},\,\frac{664386}{10^5}\right),\\
+|b_{p_1}^{\mathrm{Rice}}(99\%)| = \tfrac{1}{2}E_1(\ln 100) &\in \left(\frac{9147}{10^7},\,\frac{9154}{10^7}\right) < \frac{1}{1000}.
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+The first three intervals follow immediately by squaring (or cross-multiplying) the endpoint rationals against the certified Mercator intervals for $\ln 2$ and $\ln 100$ (e.g.\ $117741^2 < 2\cdot 69314718\cdot 10^2$ and $2\cdot 69314719\cdot 10^2 < 117742^2$). For the residual first-harmonic bias at $x_{99} = \ln 100$, we have $e^{-x_{99}} = 1 - \eta_0 = 1/100$ exactly, so $|b_{p_1}^{\mathrm{Rice}}(99\%)| = \frac{1}{200}F(\ln 100)$. Since $F(x) = \int_0^\infty \frac{e^{-u}}{x+u}\,\mathrm{d}u$ is strictly decreasing on $(0,\infty)$, $x_{\mathrm{lo}} = 460517018/10^8 < \ln 100 < 460517019/10^8 = x_{\mathrm{hi}}$ implies $F(x_{\mathrm{hi}}) < F(\ln 100) < F(x_{\mathrm{lo}})$; combining with Theorem~\ref{thm:stieltjes} gives
+\[
+\frac{9147}{10^7} < \frac{C_6(x_{\mathrm{hi}})}{200} < \frac{F(\ln 100)}{200} < \frac{C_5(x_{\mathrm{lo}})}{200} < \frac{9154}{10^7}.
+\]
+The independent series checker additionally computes $|b_{p_1}^{\mathrm{Rice}}(99\%)| \approx 0.0009148717$, well inside the certified bracket.
+\end{proof}
+
+\noindent In particular, guaranteeing $99\%$ local contrast retention in the high-SNR-reference model automatically suppresses the first-harmonic bias magnitude $|b_{p_1}^{\mathrm{Rice}}|$ strictly below $10^{-3}$.
+
+\section{Exact Dual-Criterion Crossover and Critical Visibility}
+
+We now resolve the open decision problem after Eq.~(15b) of~\cite{Men2026}.
+
+\begin{theorem}[Dual-criterion regime crossover and critical visibility]\label{thm:crossover}
+Fix target contrast retention $\eta_0 \in (0,1)$, set $x_0 = -\ln(1-\eta_0) > 0$, and fix absolute dark-field bias tolerance $\delta > 1/(2N_s)$ under the high-SNR-reference model \eqref{eq:eq9}.
+\begin{enumerate}
+\item \emph{Exact crossover.} The contrast-retention threshold (Eq.~(14a) of~\cite{Men2026}) is at least as strict as the absolute-bias threshold (Eq.~(15b) of~\cite{Men2026}) if and only if
+\begin{equation}\label{eq:crossover}
+2\delta - \frac{1}{N_s} \ge E_1(x_0) = (1-\eta_0)F(x_0).
+\end{equation}
+By Theorem~\ref{thm:stieltjes}, without inverting $\Gamma(0,\cdot)$:
+\begin{itemize}
+\item \emph{Contrast-limited regime guaranteed} whenever $2\delta - 1/N_s \ge (1-\eta_0)C_5(x_0)$;
+\item \emph{Bias-limited regime guaranteed} whenever $2\delta - 1/N_s \le (1-\eta_0)C_6(x_0)$.
+\end{itemize}
+At Men et al.'s fixed-count benchmark $N_s = 800$ (p.~9, so $1/(2N_s) = 1/1600 = 0.000625$), the crossover tolerance $\delta_{\mathrm{cross}}(N_s,\eta_0) = \frac{1}{2}E_1(x_0) + \frac{1}{2N_s}$ satisfies
+\[
+\delta_{\mathrm{cross}}(800, 50\%) \in \left(\frac{184}{1000},\,\frac{203}{1000}\right), \qquad
+\delta_{\mathrm{cross}}(800, 99\%) \in \left(\frac{15397}{10^7},\,\frac{15404}{10^7}\right).
+\]
+\item \emph{Monotonicity and critical fringe visibility.} Substituting $N_s = 4x_s/\bar{V}_s^2$ into \eqref{eq:eq9} yields the total bias magnitude as a function of $x_s$ at fixed visibility $\bar{V}_s \in (0,1]$:
+\[
+\Phi(x_s;\bar{V}_s) := |b_{p_D}^{\mathrm{Rice}}(x_s)| = \frac{1}{2}E_1(x_s) + \frac{\bar{V}_s^2}{8x_s}.
+\]
+Its derivative $\Phi'(x_s;\bar{V}_s) = -\frac{e^{-x_s}}{2x_s} - \frac{\bar{V}_s^2}{8x_s^2} < 0$ is strictly negative for all $x_s > 0$, ensuring a unique bias-threshold root $x_{\mathrm{bias}}^*(\delta,\bar{V}_s)$. Consequently, if $\delta \le \frac{1}{2}E_1(x_0)$ then $\Phi(x_0;\bar{V}_s) > \delta$ for every $\bar{V}_s > 0$, so the bias criterion dominates at every visibility and no real critical visibility exists. If $\delta > \frac{1}{2}E_1(x_0)$, contrast retention dominates at $(\eta_0,\delta)$ if and only if $\bar{V}_s \le V_{s,\mathrm{crit}}(\eta_0,\delta)$, where
+\begin{equation}\label{eq:vcrit}
+V_{s,\mathrm{crit}}^2(\eta_0,\delta) = 8 x_0\bigl(\delta - \tfrac{1}{2}E_1(x_0)\bigr);
+\end{equation}
+in particular, if $V_{s,\mathrm{crit}} \ge 1$ then contrast retention dominates for every physical visibility $\bar{V}_s \in (0,1]$.
+At $\eta_0 = 99\%$, the certified rational brackets are:
+\[
+\begin{aligned}
+V_{s,\mathrm{crit}}(99\%,\,1/500) &\in \left(\frac{1998}{10^4},\,\frac{2001}{10^4}\right) \approx 0.1999,\\
+V_{s,\mathrm{crit}}(99\%,\,1/100) &\in \left(\frac{5784}{10^4},\,\frac{5786}{10^4}\right) \approx 0.5785.
+\end{aligned}
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $E_1(x)$ is strictly decreasing on $(0,\infty)$, the inequality $\sqrt{2x_0} \ge \sqrt{2\,\Gamma^{-1}(0, 2\delta - 1/N_s)}$ is equivalent to $x_0 \ge \Gamma^{-1}(0, 2\delta - 1/N_s)$, which in turn is equivalent to $E_1(x_0) \le 2\delta - 1/N_s$, giving \eqref{eq:crossover}. The sufficient conditions follow immediately from Theorem~\ref{thm:stieltjes} ($C_6(x_0) < F(x_0) < C_5(x_0)$). Adding $1/1600 = 6250\times 10^{-7}$ to the certified interval for $|b_{p_1}^{\mathrm{Rice}}(99\%)|$ from Theorem~\ref{thm:digits} yields $\delta_{\mathrm{cross}}(800, 99\%) \in (15397, 15404)\times 10^{-7}$. Similarly, at $\eta_0 = 50\%$ ($x_0 = \ln 2$, $1-\eta_0 = 1/2$), applying $C_6$ and $C_5$ gives $\delta_{\mathrm{cross}}(800, 50\%) \in (184/1000, 203/1000)$; this width $0.019$ is the limit of the $C_5/C_6$ brackets alone at $x_0 = \ln 2 \approx 0.693$ (power-series evaluation gives $\approx 0.1899605$ inside the interval).
+
+For part~(2), differentiating $\Phi(x_s;\bar{V}_s)$ term by term gives $\Phi'(x_s;\bar{V}_s) < 0$ for all $x_s > 0$, with $\lim_{x_s\to 0^+}\Phi = +\infty$ and $\lim_{x_s\to\infty}\Phi = 0$. Therefore $\Phi(x_0;\bar{V}_s) \le \delta \iff \bar{V}_s^2/(8x_0) \le \delta - \frac{1}{2}E_1(x_0)$, which has no positive solution $\bar{V}_s > 0$ when $\delta \le \frac{1}{2}E_1(x_0)$, yields \eqref{eq:vcrit} when $\delta > \frac{1}{2}E_1(x_0)$, and holds for every $\bar{V}_s \in (0,1]$ when $V_{s,\mathrm{crit}} \ge 1$. At $\eta_0 = 99\%$, $\frac{1}{2}E_1(\ln 100) < 10^{-3}$, so both $\delta = 1/500$ and $\delta = 1/100$ satisfy $\delta > \frac{1}{2}E_1(x_0)$. Substituting the certified intervals for $\ln 100$ and $|b_{p_1}^{\mathrm{Rice}}(99\%)|$ at $\delta = 1/500 = 20000\times 10^{-7}$ (where $\delta - |b_{p_1}| \in (10846,10853)\times 10^{-7}$) and $\delta = 1/100 = 100000\times 10^{-7}$ (where $\delta - |b_{p_1}| \in (90846,90853)\times 10^{-7}$) and checking the cross-multiplied squares yields both $V_{s,\mathrm{crit}}$ intervals.
+\end{proof}
+
+\noindent In particular, for typical grating interferometers with sample fringe visibility $\bar{V}_s < 0.50$, meeting the $99\%$ contrast-retention threshold automatically guarantees absolute dark-field bias strictly below $0.010$.
+
+\section{Universal Unimodal Rice-to-DC Bias Ratio Dichotomy}
+
+In the high-SNR-reference model \eqref{eq:eq9}, compare the magnitude of the first-harmonic Rice bias to the DC Taylor bias:
+\begin{equation}\label{eq:ratio}
+R(x_s, \bar{V}_s) := \frac{|b_{p_1}^{\mathrm{Rice}}|}{|b_{p_0}^{\mathrm{Rice}}|} = N_s E_1(x_s) = \frac{4}{\bar{V}_s^2}\,x_s E_1(x_s).
+\end{equation}
+
+\begin{theorem}[Unimodal peak of $xE_1(x)$ and bias-ratio dichotomy]\label{thm:ratio}
+For every fixed visibility $\bar{V}_s \in (0,1]$:
+\begin{enumerate}
+\item The ratio $R(x_s,\bar{V}_s)$ is strictly unimodal on $(0,\infty)$ with a unique global maximum at the unique root $x_* > 0$ of $F(x_*) = e^{x_*}E_1(x_*) = 1$.
+\item Convergents $C_4$ and $C_3$ yield the algebraic bracket
+\[
+\frac{-3+\sqrt{13}}{2} < x_* < \frac{-1+\sqrt{5}}{2} = \frac{1}{\varphi}, \qquad\text{certified as } x_* \in \left(\frac{302}{1000},\,\frac{619}{1000}\right).
+\]
+Convergents $C_6$ and $C_5$ sharpen this to $x_* \in (379/1000, 519/1000)$, and the independent power-series check further refines the root to $x_* \in (0.4348, 0.4349)$ (where $x_* E_1(x_*) = x_* e^{-x_*} \approx 0.281494$).
+\item At the peak, $4 x_* e^{-x_*} > 103/100 > 1$ (and $< 125/100$). Hence for \emph{every} physically realizable visibility $0 < \bar{V}_s \le 1$, there is an open low-SNR interval around $x_*$ where first-harmonic Rice bias strictly exceeds DC absorption bias ($R > 1$). Conversely, for all $x_s \ge \ln(4/\bar{V}_s^2)$, $R(x_s,\bar{V}_s) < 1$ and DC bias strictly dominates.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Differentiating $x E_1(x)$ gives $\frac{\mathrm{d}}{\mathrm{d}x}[x E_1(x)] = E_1(x) - e^{-x} = e^{-x}(F(x)-1)$. Since $F(x) = e^x E_1(x)$ is strictly decreasing (indeed $F(x) = \int_0^\infty \frac{e^{-u}}{x+u}\,\mathrm{d}u$ after substituting $t = x + u$), with $\lim_{x\to 0^+}F(x) = +\infty$ and $\lim_{x\to\infty}F(x) = 0$, there is a unique root $x_* > 0$ of $F(x_*) = 1$, and $xE_1(x)$ increases strictly on $(0,x_*)$ and decreases strictly on $(x_*,\infty)$.
+
+By Theorem~\ref{thm:stieltjes}, $C_4(x) < F(x) < C_3(x)$ for all $x > 0$. Solving $C_4(x) = 1$, i.e.\ $x+3 = x^2+4x+2 \iff x^2+3x-1 = 0$, gives the positive root $(-3+\sqrt{13})/2 \approx 0.30278$, so $F(0.302) > C_4(0.302) > 1$. Solving $C_3(x) = 1$, i.e.\ $x+1 = x^2+2x \iff x^2+x-1 = 0$, gives the positive root $(-1+\sqrt{5})/2 = 1/\varphi \approx 0.61803$, so $F(0.619) < C_3(0.619) < 1$. Similarly, direct integer checks yield $C_6(379/1000) > 1$ and $C_5(519/1000) < 1$, sharpening the root to $(379/1000, 519/1000)$.
+
+At $x_*$, $E_1(x_*) = e^{-x_*}$, so $x_* E_1(x_*) = x_* e^{-x_*}$. Because $x e^{-x}$ is strictly increasing on $(0,1)$ and the exponential Taylor series certifies $e^{379/1000} < 147/100$ and $e^{519/1000} > 167/100$, the bracket $x_* \in (379/1000, 519/1000)$ yields $4x_*e^{-x_*} > 4\cdot\frac{379}{1000}\cdot\frac{100}{147} = \frac{758}{735} > \frac{103}{100}$ (as $75800 > 75705$) and $4x_*e^{-x_*} < 4\cdot\frac{519}{1000}\cdot\frac{100}{167} = \frac{1038}{835} < \frac{125}{100}$ (as $4152 < 4175$). Since $1/\bar{V}_s^2 \ge 1$ for all $\bar{V}_s \in (0,1]$, $R(x_*,\bar{V}_s) > 1$ unconditionally. Finally, from $C_1(x) = 1/x > F(x)$, we have $xE_1(x) = xe^{-x}F(x) < e^{-x}$, so whenever $x_s \ge \ln(4/\bar{V}_s^2)$ we obtain $R(x_s,\bar{V}_s) < (4/\bar{V}_s^2)e^{-x_s} \le 1$.
+\end{proof}
+
+\section{Consistency Checks and Hypothetical Finite-Reference Note}\label{sec:consistency}
+
+We explicitly separate two supporting checks from our primary results above:
+\begin{itemize}
+\item \textbf{$K = 4$ Fourier variance consistency check.} Gate \texttt{C07} of \texttt{verify\_\allowbreak logrice\_\allowbreak thresholds\_\allowbreak b.py} verifies algebraically that for $K = 4$ equally spaced phase steps, the phase-dependent Poisson variance terms proportional to $a_1$ cancel, reproducing Men et al.'s exact result $\Var(\hat{c}_j) = \Var(\hat{d}_j) = 2a_{0,j}/K$ and $\Cov(\hat{c}_j,\hat{d}_j) = 0$ (Eq.~(2c), p.~4; Eq.~(A1), p.~20 of~\cite{Men2026}), together with Eq.~(5)'s Taylor DC bias limit. Note that Men et al.'s simulation and experimental runs use $K = 5$ phase steps (Table~1, p.~9); this check is presented solely as a consistency verification.
+\item \textbf{Hypothetical finite-reference tail offset ($x_r = 1$).} In Eq.~(7) of~\cite{Men2026}, averaging $M_r$ independent reference scans produces a reference offset $\Delta_{\mathrm{ref}} = \frac{1}{2}E_1(M_r x_r)$, which by Theorem~\ref{thm:stieltjes} ($C_2 < F < C_1$) satisfies
+\[
+\frac{e^{-M_r x_r}}{2(M_r x_r + 1)} < \Delta_{\mathrm{ref}} < \frac{e^{-M_r x_r}}{2 M_r x_r}.
+\]
+Under a \emph{hypothetical} low-reference-SNR assumption $x_r = 1$ with $M_r = 25$ averaged scans, $\Delta_{\mathrm{ref}} < e^{-25}/50 < 10^{-12}$. By contrast, Men et al.'s actual experimental reference scan has $\SNR_{1,r} = 11.64$ (Appendix~C, p.~24 of~\cite{Men2026}), corresponding to $x_r = \SNR_{1,r}^2/2 \approx 68$, where the finite-reference offset is smaller by dozens of orders of magnitude.
+\end{itemize}
+
+\section{Deterministic Verification and Lean 4 Scope}
+
+All numerical and symbolic claims in this paper are checked by three Python scripts bundled with the release archive:
+\begin{itemize}
+\item \allowbreak\texttt{scripts/verify\_logrice\_thresholds\_a.py}: pure-\texttt{Fraction} verifier with strict AST self-audit (zero floating-point operations, zero division operators, zero asserts; 16/16 gates PASS, dual-mode \texttt{-I -B} and \texttt{-I -B -O} byte-identical stdout with stdout SHA-256 \texttt{f7011c39\ldots89415}).
+\item \allowbreak\texttt{scripts/verify\_logrice\_thresholds\_b.py}: independent pure-\texttt{Fraction} verifier (8/8 checks PASS, dual-mode byte-identical stdout, \texttt{CANONICAL\_DIGEST} \texttt{588d928b\ldots bb5d27}).
+\item \allowbreak\texttt{scripts/check\_independent\_logrice.py}: independent route-separated checker building convergents $C_1,\dots,C_8$ from the classical partial numerators and verifying numerical bounds via the convergent power series of $E_1(x)$ (13/13 checks PASS---A1--A3 and B1--B10, plus 2 INFO lines---dual-mode byte-identical stdout).
+\end{itemize}
+All 13 built-in negative and mutation controls across the three scripts (\texttt{--negative} and \texttt{--mutate 1..4} for A and B; \texttt{--mutate 1..3} for the independent checker) exit with nonzero status code $1$.
+
+An accompanying Lean~4 source file (\texttt{lean/LogRiceGrating.lean}) verifies the \emph{integer polynomial identities and integer endpoint inequalities only} (the differential residual numerators $N_1,\dots,N_6$, the five cross-multiplied nesting differences, and the integer inequalities underlying Theorems~\ref{thm:digits}--\ref{thm:ratio}). It does \emph{not} formalize the Mercator $\ln 2 / \ln 100$ bounds, the monotonicity of $F(x)$, or the analytic proof that $C_6(x) < F(x) < C_5(x)$. Lean is not installed in the present build environment, so the Lean file was not re-compiled during this run.
+
+\section{Open Questions}
+
+\begin{itemize}
+\item \textbf{Settled.} Within Men et al.'s high-SNR-reference log-Rice model (Eq.~(9) of~\cite{Men2026}), the exact crossover condition between contrast retention and absolute dark-field bias (Theorem~\ref{thm:crossover}), explicit two-sided rational continued-fraction brackets $C_1,\dots,C_6$ replacing the $O(e^{-x}/x)$ estimate (Theorem~\ref{thm:stieltjes}), certified rational digit windows for $\SNR_{50}$, $\SNR_{99}$, the exposure ratio, $|b_{p_1}^{\mathrm{Rice}}(99\%)|$, and $V_{s,\mathrm{crit}}$ (Theorems~\ref{thm:digits}--\ref{thm:crossover}), and the universal unimodal peak $x_*$ of $xE_1(x)$ (Theorem~\ref{thm:ratio}) are all established.
+\item \textbf{Open.} Extending the explicit crossover and critical-visibility formulas beyond the high-SNR-reference limit (finite $M_r x_r$ in Eq.~(7)) and beyond the continuous log-Rice model---incorporating discrete Poisson zero-count truncation, phase-step jitter, and polychromatic beam hardening---remains open. Formally verifying the analytic steps ($\ln$ series bounds, monotonicity of $F$, and $C_6 < F < C_5$) inside Lean~4 also remains open.
+\item \textbf{Decisive step.} Deriving a closed-form two-parameter crossover surface $(N_s, \bar{V}_s, M_r x_r)$ for the full difference $\frac{1}{2}[E_1(x_s) - E_1(M_r x_r)]$ in Eq.~(7) and benchmarking the resulting thresholds against discrete truncated-Poisson simulations at low photon counts ($N_s < 50$).
+\item \textbf{Start here.} Run \texttt{python3 -I -B scripts/verify\_logrice\_thresholds\_b.py} and \texttt{python3 -I -B scripts/check\_independent\_logrice.py} to reproduce all exact rational certificates, then adapt the $C_5/C_6$ bracketing inequalities in Theorem~\ref{thm:crossover} to include the finite-reference term $\frac{1}{2}(1-\eta_r)C_k(M_r x_r)$ for small $M_r x_r$.
+\end{itemize}
+
+\section*{Acknowledgments}
+We build directly on the log-Rice formulation of Longchao Men, Peiyuan Guo, Jincheng Lu, Yan Xu, Hongxia Yin, Zhenchang Wang, Li Zhang, and Zhentian Wang~\cite{Men2026}, the earlier dark-field bias analyses of Ji et al.~\cite{Ji2017} and Wang et al.~\cite{Wang2025}, the Rician log-amplitude derivations of Salvador et al.~\cite{Salvador2005} and Trist\'an-Vega et al.~\cite{TristanVega2012}, and the classical continued-fraction theory for exponential integrals~\cite{AS1964,DLMF69}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Men2026}
+L.~Men, P.~Guo, J.~Lu, Y.~Xu, H.~Yin, Z.~Wang, L.~Zhang, and Z.~Wang, \emph{Logarithmic Bias at Low First-Harmonic SNR in X-ray Grating Interferometry}, \texttt{arXiv:2612.37197v1} [physics.med-ph], December 22, 2026. \url{https://arxiv.org/html/2612.37197v1}.
+
+\bibitem{Ji2017}
+X.~Ji, Y.~Ge, R.~Zhang, K.~Li, and G.-H.~Chen, \emph{Studies of signal estimation bias in grating-based x-ray multicontrast imaging}, Medical Physics \textbf{44} (2017), 2453--2465. \url{https://doi.org/10.1002/mp.12235}.
+
+\bibitem{Wang2025}
+Z.~L.~Wang, Z.~Zhang, H.~Chen, and X.~Ge, \emph{Signal estimation bias in x-ray dark-field imaging using dual phase grating interferometer}, Chinese Physics B \textbf{34} (2025), 038701.
+
+\bibitem{Salvador2005}
+R.~Salvador, A.~Pe\~na, D.~K.~Menon, T.~A.~Carpenter, J.~D.~Pickard, and E.~T.~Bullmore, \emph{Formal characterization and extension of the linearized diffusion tensor model}, Human Brain Mapping \textbf{24} (2005), 144--155.
+
+\bibitem{TristanVega2012}
+A.~Trist\'an-Vega, S.~Aja-Fern\'andez, and C.-F.~Westin, \emph{Least squares for diffusion tensor estimation revisited: Propagation of uncertainty with Rician and non-Rician signals}, NeuroImage \textbf{59} (2012), 4032--4043.
+
+\bibitem{AS1964}
+M.~Abramowitz and I.~A.~Stegun (eds.), \emph{Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables}, National Bureau of Standards, 1964. Section~5.1.22 (continued fraction for $E_1$).
+
+\bibitem{DLMF69}
+NIST Digital Library of Mathematical Functions, \emph{Section~6.9: Continued Fractions for Exponential Integrals}. \url{https://dlmf.nist.gov/6.9}.
+\end{thebibliography}
+
+\end{document}

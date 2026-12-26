@@ -1,0 +1,55 @@
+# A Short Proof of the Lóczi–Ketcheson Dispersion Bound and Its Extremal Measures
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-26 · Preprint · 7 pages
+
+[Version DOI: 10.5281/zenodo.25636345](https://doi.org/10.5281/zenodo.25636345) · [All versions: 10.5281/zenodo.25636344](https://doi.org/10.5281/zenodo.25636344) · [Zenodo record](https://zenodo.org/records/25636345)
+
+**Keywords:** periodic wave equation, effective medium dispersion, Hill operator, extremal measures, Kolmogorov inequality, B2AGI, Transoperability, Theory of Transoperability, ToT
+
+## Abstract
+
+In their study of arbitrary-order effective medium equations for the one-dimensional periodic linear wave equation, Lóczi and Ketcheson (arXiv:2612.25594v1) conjectured that the first two dispersion coefficients satisfy r_2 ≤ (2)/(5)r_1^2 for all positive 1-periodic coefficients L and ρ. Ma and Zhang (doi:10.5281/zenodo.25617247, 25 December 2026) proved this conjecture first, deriving the integral identities r₁ = −A and r₂ = 2A² − 3B − C, establishing the sharp multiplier for bounded densities d ≤ w ≤ M, and proving the sum rule and the case N ≤ 5. Extending the inequality to arbitrary probability measures w on the circle ℝ/ℤ (with r₁ and r₂ defined by those two identities), we classify all extremal measures: equality r_2 = (2)/(5)r_1^2 holds if and only if w is either the uniform measure w = 1 or an equal-spacing comb of m point masses of weight 1/m (m ≥ 1). In particular, among positive integrable densities, only w = 1 attains equality. We obtain this classification from a short change-of-variable proof of A² ≤ 5B on each monotone component of the mean-zero potential v solving −v^(″) = w − 1. Exact rational arithmetic checks on 3,000 random media (including point masses and large contrasts) produce no violations, with maximum observed ratio r₂/r₁² ≈ 0.399966.
+
+Open question. Open: (1) Writing R(s)^(−1/2) = 1 + g₁s + g₂s² + ⋯ for the series L = sR(s), is g_3 ≥ (31)/(560)|r_1|^3 for every periodic medium? The mass–spring chain (m = 1 comb) gives equality, and in 3,000 random media the smallest observed ratio was 0.055361 against 31/560 ≈ 0.055357. A proof would remove the safeguard for N = 6, 7 in [cited in the paper]. (2) Similarly, is g_4 ≥ (381)/(22400)r_1^4? (3) Under a density floor w ≥ d, is d + (1 − d)(equal comb) the only extremal family? These are numerical … Start here: Consider two layers of equal travel time with impedance ratio χ > 1 and prove g₃/|r₁|³ ≥ 31/560 for all χ > 1. Run: python3 -I code/independent_check.py 3000
+
+## Files of this version
+
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf](Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf) | 166,286 | `43836ff0d2485e0beb17c3ba877bf410f41012ac2144a24e6302fcdd38329a86` | [Zenodo](https://zenodo.org/records/25636345/files/Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf?download=1) |
+| short-proof-l-czi-ketcheson-dispersion-reproduction-1.0.0.zip | 268,739 | `e25632f1a96b793dd5b94adc11967387e0a080a8a910092ade0e100c3ea16f7c` | [Zenodo](https://zenodo.org/records/25636345/files/short-proof-l-czi-ketcheson-dispersion-reproduction-1.0.0.zip?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `code`, `lean`, `paper`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+
+## Machine check before release
+
+- `verify_r2_bound.c` (-O0, -O3): `FNV1A_64=19605b42b0219852`
+- `LocziKetchesonAlgebra.lean`: `'LocziKetchesonAlgebra.T10_discrete_step_hamilton_jacobi' depends on axioms: [propext, Quot.sound]`
+- `independent_check.py` (-ISB, -ISBO): `FAILURES: none`
+- `verify_r2_bound.py` (-ISB, -ISBO): `FNV1A_64=19605b42b0219852`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-26 | [10.5281/zenodo.25636345](https://doi.org/10.5281/zenodo.25636345) |
+
+## Cite
+
+```bibtex
+@misc{jung25636344,
+  author = {Jung, Henry Chan},
+  title = {A Short Proof of the Lóczi–Ketcheson Dispersion Bound and Its Extremal Measures},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25636345}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

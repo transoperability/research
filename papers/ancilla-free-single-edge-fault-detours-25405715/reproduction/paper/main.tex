@@ -1,0 +1,181 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Ancilla-Free Single-Edge Fault Detours on the Center Row of 2D Grids with Exact Logarithmic Penalty},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Exact 1-plaquette detour penalty, center-edge immunity, and floor-midpoint left/right asymmetry for faulty-edge Move\_m routing on 2D grids},
+  pdfkeywords={quantum Fourier transform, Move\_m transversal, 2D grid routing, fault-tolerant detour, missing edge, plaquette conjugation, midpoint asymmetry, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\CSWAP}{\mathrm{CSWAP}}
+
+\title{\textbf{Ancilla-Free Single-Edge Fault Detours on the Center Row of 2D Grids with Exact Logarithmic Penalty}\\[4pt]
+\large A Technical Note on Open Question~2 of \texttt{SELF-W2-P01-OQ4} / \texttt{OQ5}}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{19 December 2026 $\cdot$ Version 1.0.0 (Autonomous Research Note)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25405716}{\nolinkurl{doi:10.5281/zenodo.25405716}}\end{center}
+
+
+\begin{abstract}
+Real planar quantum processors suffer defective nearest-neighbor couplers. We consider the center-rooted two-stage \texttt{Move}$_{rc}$ circuit on the 2D grid $G_{r \times c}$ ($r = 2^{d_1} \ge 2$, $c = 2^{d_2} \ge 2$, $m = rc$, source $s = (s_x, s_y) = (r/2, c/2)$) when a \emph{single} horizontal edge $e^* = \{(u, s_y), (u+1, s_y)\}$ ($0 \le u \le r - 2$) along the center row $y = s_y$ is removed. Using the intact 4-cycle plaquette connecting $e^*$ to the adjacent row $y = s_y - 1$ (which always exists since $s_y \ge 1$), we replace each swap or $\CSWAP$ across $e^*$ with a zero-ancilla three-step conjugation detour: two parallel vertical swaps pre, the intact horizontal swap or $\CSWAP$ on row $s_y - 1$, and two parallel vertical swaps post. This preserves exact routing for every target $(j_x, j_y)$, restores every vertex on row $s_y - 1$ identically before Stage~2, never touches $e^*$, leaves Stage~2 completely intact, and incurs \emph{zero} $\CSWAP$ penalty and \emph{zero} controlled-depth penalty (exact $m - 1$ $\CSWAP$s and $d_1 + d_2$ controlled depth). Each traversal of $e^*$ adds exactly $+2$ uncontrolled layers and $+4$ uncontrolled grid-edge swaps, yielding total penalties $\Delta D(e^*) = 2\mu(r, u)$ and $\Delta G(e^*) = 4\mu(r, u)$, where $\mu(r, u)$ is the edge multiplicity in the centered 1D Stage-1 circuit. We prove three exact multiplicity laws: (i) the central split edge $u = r/2 - 1$ has minimum multiplicity $\mu = 1$ for all $d_1 \ge 1$ ($\Delta D = 2, \Delta G = 4$); (ii) the left neighbor $u = r/2 - 2$ achieves the strict unique maximum $\mu_{\max} = 2d_1 - 3$ for all $d_1 \ge 3$ ($\Delta D_{\max} = 4\log_2 r - 6$, $\Delta G_{\max} = 8\log_2 r - 12$); and (iii) floor-midpoint rounding creates an exact left/right asymmetry, with the right neighbor $u = r/2$ having multiplicity $\mu = 2d_1 - 4$ for all $d_1 \ge 3$ (saving $2$ layers and $4$ swaps relative to the left neighbor). Pure integer Python verification (\texttt{sys} only; zero floats, divisions, or \texttt{assert}s) confirms all formulas and $408/408$ faulty-edge detour routes across $4$ grids and every center-row edge ($53/53$ checks, dual-mode zero diff, negative control exit status~$1$).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum Fourier transform, \texttt{Move}$_m$ transversal, 2D grid routing, fault-tolerant detour, missing edge, plaquette conjugation, midpoint asymmetry, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Question, answer, and why it matters.}
+In \texttt{SELF-W2-P01-OQ4} and \texttt{OQ5}, center-rooted routing halved the 2D grid light-cone bound to $(r+c)/2$ with additive overhead $\log_2 m - 4$. We asked what exact depth and $\CSWAP$ penalty is required to detour around a single broken horizontal edge $e^*$ on the center row $y = s_y$ with zero ancillas.\\
+\textbf{Answer in one sentence:} A single 4-cycle plaquette detour via row $s_y - 1$ incurs \emph{zero} $\CSWAP$ and \emph{zero} controlled-depth penalty, adding exactly $2\mu(r, u)$ uncontrolled layers and $4\mu(r, u)$ swaps---at most $4\log_2 r - 6$ layers and $8\log_2 r - 12$ swaps worst-case (at $u = r/2 - 2$), and just $2$ layers / $4$ swaps at the center split edge $u = r/2 - 1$.\\
+\textbf{Why it is beautiful:} Not only does the $O(\sqrt{m})$ light-cone scaling survive a broken center-row coupler intact, the \emph{most critical} edge in the circuit (the Step-0 center split) is the \emph{easiest} to detour around ($\mu = 1$), while floor-midpoint rounding makes the left neighbor of center strictly costlier than the right by exactly $1$ traversal.\\
+\textbf{Exact scope (proved vs.\ open):} Proved for any single missing horizontal center-row edge on power-of-two grids $G_{r \times c}$ ($r, c \ge 2$), with exact pure-integer verification across $d_1 \in \{1,2,3,4,5\}$ and $408$ simulated detour routes. Simultaneous multi-edge faults and vertical-edge faults during Stage~2 remain open.}}
+
+\section{Introduction and relation to prior work}
+Coherent coset-erasure subroutines for the inductive quantum Fourier transform over $S_n$~\cite{rrz2026}, cyclic wreath products~\cite{he2026}, and general finite-group wreath products~\cite{w2p01} implement a left transversal \texttt{Move}$_m$. Our preceding notes established universal graph light-cone and doubling bounds~\cite{oq12026}, midpoint-conjugation compilation on 1D paths~\cite{oq22026}, corner-rooted 2D grid routing~\cite{oq32026}, center-rooted 2D grid routing with halved light-cone depth~\cite{oq42026}, and $k$D tensorization with complete binomial tie classification~\cite{oq52026}.
+
+Here we answer Open Question~2 of~\cite{oq42026,oq52026}: given a single broken horizontal edge $e^* = \{(u, s_y), (u+1, s_y)\}$ along the Stage-1 center row $y = s_y$ of $G_{r \times c}$, we construct an exact zero-ancilla plaquette detour and derive its exact edge-by-edge penalty.
+
+\section{Plaquette detour and exact edge-multiplicity theorem}
+
+\begin{theorem}[Single-edge plaquette detour on $G_{r \times c} \setminus \{e^*\}$]\label{thm:detour}
+Let $G_{r \times c}$ ($r = 2^{d_1} \ge 2$, $c = 2^{d_2} \ge 2$, $m = rc$) be rooted at $s = (s_x, s_y) = (r/2, c/2)$, and remove a single horizontal edge $e^* = \{(u, s_y), (u+1, s_y)\}$ ($0 \le u \le r - 2$) from the center row $y = s_y$. Let $\mu(r, u)$ be the total number of times edge $(u, u+1)$ appears across all uncontrolled pre/post conjugation layers and active $\CSWAP$ layers of the centered 1D Stage-1 circuit~\cite{oq42026}.
+
+Define the \emph{1-plaquette detour} around $e^*$ using vertices $A = (u, s_y)$, $B = (u+1, s_y)$, $C = (u, s_y-1)$, and $D = (u+1, s_y-1)$ (which exist since $s_y = c/2 \ge 1$) by replacing every swap (or controlled $\CSWAP$) across $e^* = (A, B)$ with:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{Detour pre-layer:} simultaneously execute the two disjoint vertical swaps $(A, C)$ and $(B, D)$;
+\item \textbf{Active bottom swap:} execute the swap (or $\CSWAP$, with the same control bit) across the intact horizontal edge $(C, D)$ in parallel with all other intact horizontal swaps in that Stage-1 layer;
+\item \textbf{Detour post-layer:} simultaneously un-swap $(A, C)$ and $(B, D)$.
+\end{enumerate}
+Then the modified circuit uses zero ancillas, never traverses $e^*$, maps $s$ identically to every target $(j_x, j_y) \in \{0,\dots,r-1\} \times \{0,\dots,c-1\}$, restores every vertex on row $y = s_y - 1$ identically before Stage~2, leaves Stage~2 completely unchanged, preserves exact $\CSWAP$ count $m - 1$ and exact optimal controlled depth $d_1 + d_2 = \log_2 m$, and incurs worst-case penalties
+\begin{equation}\label{eq:detour-penalty}
+\Delta D(e^*) \;=\; 2\,\mu(r, u) \text{ uncontrolled layers}, \qquad
+\Delta G(e^*) \;=\; 4\,\mu(r, u) \text{ uncontrolled grid-edge swaps}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\tau_{X,Y}$ denote the transposition swapping vertices $X$ and $Y$, and let $\pi = \tau_{A,C}\tau_{B,D}$ be the involution executed in steps~1 and~3 (valid in parallel because $A, B, C, D$ are four distinct vertices). Conjugating $\tau_{C,D}$ by $\pi$ yields $\pi \tau_{C,D} \pi = \tau_{\pi(C), \pi(D)} = \tau_{A, B}$ identically on all $m$ vertices of the grid---both when $\tau_{C,D}$ is applied and when it is conditioned off (since $\pi^2 = \mathrm{id}$). Because all other swaps in any Stage-1 parallel layer lie on row $y = s_y$ and are disjoint from $\{A, B\}$, they are also disjoint from $\{C, D\}$, so step~2 executes in parallel with zero wire conflicts. Row $y = s_y - 1$ is restored identically after every detour, so the grid state entering Stage~2 is indistinguishable from the fault-free circuit; Stage~2 uses exclusively vertical edges and never touches $e^*$. Each of the $\mu(r, u)$ occurrences of $e^*$ replaces $1$ swap layer and $1$ swap with $3$ layers and $5$ swaps (an increment of $+2$ depth and $+4$ uncontrolled swaps), preserving $\CSWAP$ count and controlled depth identically.
+\end{proof}
+
+\begin{theorem}[Exact center-row edge multiplicities and midpoint asymmetry]\label{thm:multiplicity}
+For the centered 1D Stage-1 circuit of~\cite{oq42026} on $P_r$ with $r = 2^{d_1}$ and $s_x = r/2$:
+\begin{enumerate}
+\item \textbf{Center split immunity ($d_1 \ge 1$):} The central split edge $u = r/2 - 1$ satisfies $\mu(r, r/2 - 1) = 1$, incurring the minimum possible detour penalty $\Delta D = 2$ layers and $\Delta G = 4$ swaps for every $r = 2^{d_1}$.
+\item \textbf{Exact worst-case logarithmic penalty ($d_1 \ge 2$):} The maximum multiplicity across all $r - 1$ center-row edges is $\mu_{\max}(r) = 2d_1 - 3$, achieved at the left neighbor $u = r/2 - 2$ (and strictly uniquely for all $d_1 \ge 3$). Hence the worst-case single-edge fault penalty is
+\begin{equation}\label{eq:worst-detour}
+\Delta D_{\max}(r) \;=\; 4d_1 - 6 \;=\; 4\log_2 r - 6, \qquad
+\Delta G_{\max}(r) \;=\; 8d_1 - 12 \;=\; 8\log_2 r - 12.
+\end{equation}
+\item \textbf{Floor-midpoint left/right asymmetry ($d_1 \ge 3$):} The right neighbor $u = r/2$ satisfies $\mu(r, r/2) = 2d_1 - 4 = \mu(r, r/2 - 2) - 1$, strictly saving $2$ uncontrolled layers and $4$ uncontrolled swaps relative to a fault on the left neighbor.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Step~0 executes a single $\CSWAP$ on $(r/2 - 1, r/2)$ and partitions $P_r$ into strictly disjoint half-paths $L = \{0,\dots,r/2-1\}$ (rooted at $r/2-1$) and $R = \{r/2,\dots,r-1\}$ (rooted at $r/2$). Thus $(r/2 - 1, r/2)$ is never touched in Steps~$1,\dots,d_1-1$, proving~(1).
+
+For any power-of-two interval $[a, b]$ of length $b - a = 2^\ell$ ($\ell \ge 1$), the midpoint conjugation rule sets $M = a + \lfloor (2^\ell - 1)/2 \rfloor = a + 2^{\ell-1} - 1$. Its left wing contains $M - a = 2^{\ell-1} - 1$ edges and its right wing contains $b - (M+1) = 2^{\ell-1}$ edges.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \emph{Left neighbor $u = r/2 - 2$ in $L$:} Because $L$ is rooted at its right endpoint $b = r/2 - 1$, at every branching step $t = 1,\dots,d_1-2$ ($\ell = d_1 - 1 - t \ge 1$), the root's interval $[b - 2^\ell, b]$ contains edge $(b - 1, b) = (r/2 - 2, r/2 - 1)$ strictly inside its right wing (which is nonempty since $2^{\ell-1} \ge 1$). Thus edge $r/2 - 2$ is swapped twice per step (once in `pre', once in `post') for $t = 1,\dots,d_1-2$, and once as the active $\CSWAP$ at the final step $t = d_1 - 1$ ($\ell = 0$). Summing gives $\mu(r, r/2 - 2) = 2(d_1 - 2) + 1 = 2d_1 - 3$. Every other edge in $L$ skips at least one step as a midpoint or lies outside the active root interval in at least one step, making $u = r/2 - 2$ uniquely maximal for $d_1 \ge 3$.
+\item \emph{Right neighbor $u = r/2$ in $R$:} Because $R$ is rooted at its left endpoint $a = r/2$, the root's interval $[a, a + 2^\ell]$ has midpoint $M = a + 2^{\ell-1} - 1$. For $\ell = d_1 - 2, \dots, 2$, the left wing has length $2^{\ell-1} - 1 \ge 1$, so edge $(a, a+1) = (r/2, r/2+1)$ is swapped twice per step (`pre' and `post'), giving $2(d_1 - 3)$ hits. At $\ell = 1$, the left wing length vanishes ($2^0 - 1 = 0$), so $M = a = r/2$ is itself the midpoint $\CSWAP$ ($+1$ hit). At $\ell = 0$, edge $(a, a+1)$ is the final active $\CSWAP$ ($+1$ hit). Summing gives $\mu(r, r/2) = 2(d_1 - 3) + 1 + 1 = 2d_1 - 4$.
+\end{itemize}
+That exact difference of $1$ arises solely from the floor midpoint rounding $M = a + 2^{\ell-1} - 1$, yielding $\mu(r, r/2) = 2d_1 - 4$ for all $d_1 \ge 3$ and completing the proof.
+\end{proof}
+
+\section{Exact verification}
+A single pure Python standard-library script (\texttt{verify\_self\_w2\_p01\_oq6.py},\allowbreak\ \texttt{sys} only; zero floats, zero divisions, zero \texttt{assert}s) verifies: (i) exact edge-multiplicity laws of Theorem~\ref{thm:multiplicity} across $r \in \{2, 4, 8, 16, 32\}$ (including $\sum_u \mu(r, u) = G_{\mathrm{1D,ctr}}(r)$, $\mu(r, r/2-1)=1$, unique max $\mu(r, r/2-2)=2d_1-3$, and right neighbor $\mu(r, r/2)=2d_1-4$); and (ii) full 2D grid simulation of the 1-plaquette detour across \emph{every} center-row edge $u \in \{0,\dots,r-2\}$ and \emph{every} target $(j_x, j_y)$ on $G_{4\times 2}, G_{4\times 4}, G_{8\times 2}, G_{8\times 4}$, checking zero forbidden edge traversals, exact detour-row restoration before Stage~2, and worst-case penalty bounds $\Delta D \le 2\mu, \Delta G \le 4\mu, \Delta\CSWAP = 0$. Results: \texttt{53/53 PASS}, \texttt{408/408} faulty-edge detour routes exact, \texttt{DUAL\_MODE\_DIFF=0} (\texttt{-B} vs.\ \texttt{-O}), and \texttt{-{}-negative} exits with status~$1$ (\texttt{52/53}, $1$ caught failure).
+
+\begin{table}[htbp]\vspace{-4pt}
+\centering
+\small
+\caption{Exact center-row edge multiplicities and single-edge 1-plaquette detour penalties on $G_{r \times c}$ ($r = 2^{d_1}$).}\label{tab:detour}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$r$ & $d_1$ & $\mu_{\mathrm{ctr}}$ & $\mu_{\mathrm{left}}$ & $\mu_{\mathrm{right}}$ & $\Delta D_{\mathrm{ctr}}$ & $\Delta G_{\mathrm{ctr}}$ & $\Delta D_{\max}$ & $\Delta G_{\max}$ \\
+\midrule
+2  & 1 & 1 & -- & -- & 2 & 4 &  2 &  4 \\
+4  & 2 & 1 & 1  & -- & 2 & 4 &  2 &  4 \\
+8  & 3 & 1 & 3  & 2  & 2 & 4 &  6 & 12 \\
+16 & 4 & 1 & 5  & 4  & 2 & 4 & 10 & 20 \\
+32 & 5 & 1 & 7  & 6  & 2 & 4 & 14 & 28 \\
+\bottomrule
+\end{tabular}\vspace{-4pt}
+\end{table}
+
+\section{Open questions}
+\begin{enumerate}
+\item \textbf{Multi-edge center-row faults:} Characterize the exact depth penalty when two adjacent edges $(u, u+1)$ and $(u+1, u+2)$ on row $y = s_y$ fail simultaneously, requiring a length-2 plaquette detour along row $s_y - 1$ (and/or row $s_y + 1$).
+\item \textbf{Where to start tomorrow:} Analyze a faulty \emph{vertical} edge in Stage~2 on $G_{r \times c}$---since all $r$ columns execute simultaneously in parallel, detouring around a single broken vertical edge affects only one column $x^*$, testing whether neighboring columns can share a spare column or whether a $1$-column phase shift preserves $O(\sqrt{m})$ depth.
+\end{enumerate}
+
+\section*{Acknowledgements}
+This technical note builds on the symmetric-group QFT of Joel Rajakumar, Dikshant Rathore, and Leo Zhou (\texttt{arXiv:2612.17325v1}), the cyclic wreath-product erasure theorem of Zixuan He (Zenodo \href{https://doi.org/10.5281/zenodo.25116201}{10.5281/\allowbreak zenodo.25116201}), and our companion notes~\cite{w2p01,oq12026,oq22026,oq32026,oq42026,oq52026}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{rrz2026}
+J.~Rajakumar, D.~Rathore, and L.~Zhou,
+\emph{An efficient quantum Fourier transform over the symmetric group},
+arXiv:2612.17325v1 [quant-ph] (10 Dec 2026).
+\url{https://arxiv.org/abs/2612.17325}
+
+\bibitem{he2026}
+Z.~He,
+\emph{Exact coherent coset erasure for cyclic wreath-product Fourier induction},
+Zenodo (12 Dec 2026).
+\url{https://doi.org/10.5281/zenodo.25116201}
+
+\bibitem{w2p01}
+H.~C.~Jung,
+\emph{Zero-amplification non-abelian wreath-product quantum Fourier transform and exact adjacent-transposition depth of \texttt{Move}$_m$},
+v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq12026}
+H.~C.~Jung,
+\emph{Ancilla-free controlled-depth bounds for coherent \texttt{Move}$_m$ transversals on hypercube routing graphs},
+\texttt{SELF-W2-P01-OQ1}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq22026}
+H.~C.~Jung,
+\emph{Ancilla-free midpoint-conjugation compilation of hypercube \texttt{Move}$_m$ transversals in the adjacent Young basis},
+\texttt{SELF-W2-P01-OQ2}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq32026}
+H.~C.~Jung,
+\emph{Ancilla-free two-stage \texttt{Move}$_m$ routing on 2D grids with near-optimal light-cone depth},
+\texttt{SELF-W2-P01-OQ3}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq42026}
+H.~C.~Jung,
+\emph{Center-rooted two-stage \texttt{Move}$_m$ routing on 2D grids with halved light-cone depth},
+\texttt{SELF-W2-P01-OQ4}, v1.0.0 (19 Dec 2026, internal manuscript).
+
+\bibitem{oq52026}
+H.~C.~Jung,
+\emph{$k$-dimensional center-rooted \texttt{Move}$_m$ routing with exact light-cone overhead and complete tie classification},
+\texttt{SELF-W2-P01-OQ5}, v1.0.0 (19 Dec 2026, internal manuscript).
+\end{thebibliography}
+
+\end{document}

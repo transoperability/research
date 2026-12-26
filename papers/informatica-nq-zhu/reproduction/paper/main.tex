@@ -1,0 +1,424 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\title{Nonbinary deletion-ball intersections exceeding Zhu's binary substitution}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\hypersetup{
+  hidelinks,
+  pdftitle={Nonbinary deletion-ball intersections exceeding Zhu's binary substitution},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={deletion balls, sequence reconstruction, common subsequences, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+\date{Version 1.0.6, 24 December 2026 (first published 1 December 2026)}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ball}{\mathcal{D}}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25602700}{\nolinkurl{doi:10.5281/zenodo.25602700}}\end{center}
+
+\begin{center}\small Release candidate 1.0.6 (prior published version 1.0.5: \href{https://doi.org/10.5281/zenodo.25552214}{\nolinkurl{doi:10.5281/zenodo.25552214}})\end{center}
+
+\begin{center}\small Prior published Zenodo record and replay archive (1.0.3): \href{https://doi.org/10.5281/zenodo.25290676}{\nolinkurl{doi:10.5281/zenodo.25290676}}\end{center}
+
+\begin{center}\small Zenodo concept record (all versions): \href{https://doi.org/10.5281/zenodo.24706677}{\nolinkurl{doi:10.5281/zenodo.24706677}}. Earlier versions: 1.0.4 at \href{https://doi.org/10.5281/zenodo.25548239}{\nolinkurl{doi:10.5281/zenodo.25548239}}; 1.0.3 at \href{https://doi.org/10.5281/zenodo.25290676}{\nolinkurl{doi:10.5281/zenodo.25290676}}; 1.0.2 at \href{https://doi.org/10.5281/zenodo.24982796}{\nolinkurl{doi:10.5281/zenodo.24982796}}.\end{center}
+
+\begin{abstract}
+For the nonbinary deletion-ball problem in F.~Zhu's Open Question~1 (Section~5), three ternary words of length seven share \(18\) outputs after three deletions and three quaternary words of length eight share \(44\) after four deletions. The corresponding values obtained by substituting nonbinary single-ball maxima in Zhu's binary formula are \(16\) and \(32\). For Question~2, the exact maximum for three ternary words of length nine at pairwise deletion distance at least two is \(47\) shared outputs after four deletions. Exhaustive symmetry-reduced bitset search in Python further establishes the exact length-nine ternary maxima \(N_3(9,1,3,4)=61\), \(N_3(9,1,4,4)=57\), \(N_3(9,2,3,3)=15\), and \(N_3(9,2,3,5)=55\). Direct enumeration in Python checks the displayed intersections and distance conditions. The Lean~4 kernel checks binomial identities and inequalities associated with splitting an intersection by the initial symbol of its outputs. Zhu's Theorem~1 determines the binary maximum for \(\ell\) distinct words of length at least \(t+\ell-1\), where \(t\) is the number of deletions. The general ternary maximum for four deletions and closed-form formulas for the distance-constrained maxima remain open.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} deletion balls, sequence reconstruction, common subsequences, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Zhu's binary formula and the nonbinary substitution}
+
+A word sent through a deletion channel arrives shorter: \(t\) of its symbols are lost, and the receiver sees only the subsequence that remains. Levenshtein asked how many distinct received copies force the sent word to be determined, and for two candidate words over any alphabet he found the answer as the largest intersection of two deletion balls \cite{levenshtein}. Fengxing Zhu turned the question to lists. If the receiver may answer with \(\ell-1\) candidates, the relevant number is the largest set of outputs that \(\ell\) distinct words can share, since a common output leaves every one of those words possible. Theorem~1 of \cite{zhu} gives this number in closed form for binary words, for every \(\ell\ge 3\) and every length \(n\ge t+\ell-1\). Section~5 of the same paper asks for it over a \(q\)-ary alphabet (Question~1) and when the words must lie at a prescribed deletion distance from one another (Question~2).
+
+A larger alphabet does more than enlarge each ball. Three words can share a long suffix and differ only in the order of a short prefix, as in \(0120120\), \(1020120\) and \(0210120\), and their common outputs then begin in more ways than the binary count allows. Substituting the largest nonbinary ball sizes into Zhu's binary formula can therefore fall short. These three ternary words share \(18\) outputs after three deletions, where the substitution gives \(16\), and three quaternary words of length eight share \(44\) after four deletions, where it gives \(32\). At length nine we determine exact values: three ternary words at pairwise deletion distance at least two share at most \(15\), \(47\) and \(55\) outputs after three, four and five deletions, and the unconstrained four-deletion maxima are \(61\) for three words and \(57\) for four. Each value is attained.
+
+The rest of this section fixes notation and recalls the binary formula and the known pair results. Section~2 gives the explicit intersections and the proof of the value \(47\). Sections~3 and~4 state the binomial identities and inequalities, checked by the Lean~4 kernel, on which the proposed general formulas in the appendix rest, and Section~5 names the next cases.
+
+For integers \(q\ge 2\) and \(n\ge 1\), the alphabet is \(\Sigma_q=\{0,\ldots,q-1\}\). For a word \(x\) of length \(n\), its \(t\)-deletion ball \(\ball_t(x)\) consists of the distinct subsequences obtained by deleting exactly \(t\) positions. We use \(D_q(n,t)\) for the largest size of such a ball, with value zero for \(t<0\), \(t>n\), or \(n<0\). For two length-\(n\) words, their deletion distance \(d_L\) is \(n\) minus the length of a longest common subsequence. Write \(N_q(n,d,\ell,t)\) for the largest intersection of \(t\)-deletion balls of \(\ell\) length-\(n\) words over \(\Sigma_q\) whose pairwise deletion distances are at least \(d\). The condition \(d=1\) requires distinct sources.
+
+For \(t\ge 1\), \(\ell\ge 3\), and \(n\ge t+\ell-1\), Zhu's Theorem~1 gives
+\begin{multline*}
+N_2(n,1,\ell,t)
+=\sum_{i=1}^{\ell-2}D_2(n-2i,t-i)\\
+  +2D_2\bigl(n-2(\ell-1),t-(\ell-1)\bigr).
+\end{multline*}
+The binary census entries through length eight reproduce this formula in the covered cells. For triples, the substitution \(D_2\mapsto D_q\) on its right-hand side gives
+\[
+Z_q(n,t)=D_q(n-2,t-1)+2D_q(n-4,t-2).
+\]
+The next section gives two explicit counterexamples to using \(Z_q(n,t)\) as the nonbinary maximum.
+
+Levenshtein determines the maximum for two distinct sources over any alphabet. For \(n\ge t+1\) and \(t\ge 1\), his formula is
+\[
+N_q(n,1,2,t)
+ =D_q(n-2,t-1)+\sum_{i=1}^{q-1}D_q(n-i-1,t-i).
+\]
+At distance two, Gabrys and Yaakobi determine the binary pair maximum for \(n\ge\max\{8,2t+1\}\). Wang, Li and Fu treat the ternary and general-alphabet pair problems for sufficiently large lengths. Sun and Ge's Theorem~6, as cited by Wang, Li and Fu, gives
+\[
+N_q(n,d,2,t)\le \binom{2d}{d}\binom{n-d}{t-d}
+\qquad(n>t\ge d\ge 1).
+\]
+The same bound applies to an intersection of three or more balls under the same distance condition because that intersection lies inside each pair intersection. \cite{levenshtein,gabrysyaakobi,wangternary,wangqary,sunge}
+
+Zhu's binary theorem and the cited pair results of Levenshtein, Gabrys and Yaakobi, Sun and Ge, and Wang, Li and Fu give no values for the particular nonbinary triples and quadruple displayed below. The binary census reproduces known values. The displayed nonbinary intersections give finite lower bounds for the two questions Zhu posed. Appendix~\ref{sec:record} gives the replay commands for the accompanying reproduction ZIP.
+
+\section{Explicit intersections of three and four balls}
+
+Permuting the prefix of a common suffix allows common outputs with several initial symbols. For the ternary words \(0120,1020,0210\), the two-deletion intersection is
+\[
+\{00,02,10,20\}.
+\]
+The same choice of prefixes with the longer suffix \(0120\) gives the length-seven, three-deletion witness below.
+
+\begin{proposition}\label{prop:witnesses}
+In each row, the source words have length \(n\) over \(\Sigma_q\) and pairwise deletion distance at least \(d\). The intersection of their \(t\)-deletion balls has size \(I\).
+\[
+\begin{array}{@{}rrrrr@{\quad}l@{}}
+q&n&d&t&I&\text{Source words}\\ \hline
+3&7&1&3&18&0120120,\ 1020120,\ 0210120\\
+4&8&1&4&44&01230123,\ 01230132,\ 01230213\\
+3&7&1&4&20&0120120,\ 1020120,\ 0210120\\
+3&7&1&4&21&0120120,\ 0120102,\ 1020120\\
+3&9&1&4&61&012012012,\ 012012021,\ 012012102\\
+3&9&1&4&57&012012012,\ 012012021,\ 102012012,\ 102012021\\
+3&9&2&4&47&012012012,\ 012021021,\ 021021012
+\end{array}
+\]
+In particular, \(18>Z_3(7,3)=16\) and \(44>Z_4(8,4)=32\).
+\end{proposition}
+
+\begin{proof}
+The explicit word lists are checked by \nolinkurl{verify_nq_zhu_v3.py}. For each source word, the program enumerates all choices of retained positions and collects the resulting subsequences in a set. Intersecting those sets gives \(I\). The sources in each row are distinct. In the distance-two row the program checks that the one-deletion balls are pairwise disjoint, which excludes a common subsequence of length \(n-1\) for any pair.
+
+For the substitution values, choosing \(s\) deleted positions from a length-\(m\) word gives an upper bound of \(\binom{m}{s}\) on its ball size. The cyclic words used to evaluate the four terms attain that bound. At the earliest position where two deletion choices differ, one output keeps that symbol and the other advances between one and \(s\) positions to its next retained symbol. For each term here \(s<q\), so the residues of the two positions modulo \(q\) differ. Hence
+\[
+Z_3(7,3)=\binom{5}{2}+2\binom{3}{1}=16,
+\qquad
+Z_4(8,4)=\binom{6}{3}+2\binom{4}{2}=32.
+\]
+\end{proof}
+
+At ternary length seven, changing the sources raises the four-deletion count from \(20\) to \(21\). The length-nine rows give \(N_3(9,1,3,4)\ge 61\), \(N_3(9,1,4,4)\ge 57\), and \(N_3(9,2,3,4)\ge 47\). The next proposition proves equality in the last bound.
+
+
+\begin{proposition}\label{prop:nine}
+The maximum intersection of the four-deletion balls of three ternary words of length nine at pairwise deletion distance at least two is \(47\).
+\end{proposition}
+
+\begin{proof}
+The last row of Proposition~\ref{prop:witnesses} attains \(47\). To rule out \(48\), encode the distinct length-five outputs of each source as a bit set. Discard words with fewer than \(48\) outputs and pairs whose intersection has fewer than \(48\) outputs. In each remaining candidate, the one-deletion balls of each pair must be disjoint.
+
+The search sorts each triple lexicographically and considers its least sorted representative under simultaneous alphabet permutations. Its first word uses its symbols in order of first appearance. Otherwise, renaming the symbols in order of first appearance makes that word smaller, and re-sorting yields a lexicographically smaller triple. It is therefore enough to try first words with symbols in order of first appearance. For every such word, the checker tests pairs of larger words that pass both filters with it. Of the \(11{,}560\) pairs, \(8{,}289\) pass the remaining distance test. No surviving triple has \(48\) common outputs. The accompanying ZIP includes \nolinkurl{verification/verify_zhu_n9_exact.py}, which computes these counts and checks the achieving triple.
+\end{proof}
+
+Wang, Li and Fu's Theorem~4 gives a maximum of \(66\) for \emph{two} ternary sources with the same length, distance and deletion parameters \cite{wangternary}. The value \(47\) uses the requirement of a third source.
+
+\begin{proposition}\label{prop:nine_ext}
+For ternary words of length nine, the exact maxima in the unconstrained four-deletion triple and quadruple cells and in the distance-two three- and five-deletion triple cells are
+\[
+\begin{aligned}
+N_3(9,1,3,4)&=61,&\qquad N_3(9,1,4,4)&=57,\\
+N_3(9,2,3,3)&=15,&\qquad N_3(9,2,3,5)&=55.
+\end{aligned}
+\]
+The first two maxima are attained by the corresponding rows of Proposition~\ref{prop:witnesses}; the distance-two maxima \(15\) and \(55\) are attained by \(001202021\), \(010202012\), \(010220021\) and \(012012012\), \(012021021\), \(021021012\), respectively.
+\end{proposition}
+
+\begin{proof}
+Every \(\ell\)-tuple of distinct ternary words can be ordered lexicographically as \((w_1 < \dots < w_\ell)\). Simultaneous permutation of \(\{0,1,2\}\) preserves deletion-ball sizes, intersection sizes, and pairwise deletion distances. Mapping the distinct symbols of \(w_1\) in order of first appearance to \(0,1,2\) makes \(w_1\) alphabet-normalized; if \(w_1\) was not already normalized, this permutation produces a strictly smaller word and re-sorting yields a lexicographically smaller representative of the same orbit. It therefore suffices to search sorted tuples whose first word is alphabet-normalized. Moreover, because \(\bigl|\bigcap_{r=1}^{\ell}\ball_t(w_r)\bigr|\le\bigl|\bigcap_{r\in S}\ball_t(w_r)\bigr|\) for every nonempty subset \(S\subseteq\{1,\dots,\ell\}\), any tuple strictly exceeding a target value \(M\) must satisfy \(|\ball_t(w_r)|>M\) for every \(r\), \(|\ball_t(w_1)\cap\ball_t(w_2)|>M\) (together with \(\ball_1(w_1)\cap\ball_1(w_2)=\emptyset\) when \(d=2\)), and for \(\ell=4\) also \(|\ball_t(w_1)\cap\ball_t(w_2)\cap\ball_t(w_3)|>M\). Pruning by these necessary conditions is lossless.
+
+Using this alphabet-normalized bitset search and lossless subset pruning, \nolinkurl{verification/verify_zhu_n9_exact_ext.py} verifies each displayed witness and tests all surviving tuples. For \(N_3(9,1,3,4)=61\), \(1{,}290\) words exceed \(61\) and \(257\) surviving triples are tested. For \(N_3(9,1,4,4)=57\), \(1{,}794\) words exceed \(57\) and \(431\) surviving quadruples are tested. For \(N_3(9,2,3,3)=15\), \(17{,}220\) words exceed \(15\) and \(2{,}158{,}351\) distance-two triples are tested. For \(N_3(9,2,3,5)=55\), \(270\) words exceed \(55\) and \(104\) distance-two triples are tested. No surviving tuple exceeds the stated maximum in any of the four cells.
+\end{proof}
+
+\section{Binomial sums for the prefix counts}
+
+In the cyclic construction, the contributions grouped by initial output symbol have deletion costs \(1,2,2,3,\ldots\). For three deletions at length five, the corresponding binomial terms are \(3\), \(4\), and \(1\). Pascal's identity combines these contributions into two binomial coefficients.
+
+For integers \(s\ge 1\), \(m\ge s+1\), \(t\ge 2\), and \(n\ge t+2\), define
+\[
+A(m,s)=\binom{m-2}{s-1}+\binom{m-1}{s-1},
+\qquad
+B(n,t)=\binom{n-1}{t-1}+\binom{n-3}{t-2}.
+\]
+A binomial coefficient with nonnegative upper index is zero when its lower index exceeds the upper index.
+
+\begin{theorem}\label{thm:arithmetic}
+For \(s\ge 2\) and \(m\ge s+1\),
+\[
+2\binom{m-2}{s-1}+\sum_{j=2}^{s}\binom{m-j-1}{s-j}=A(m,s).
+\]
+For \(t\ge 3\) and \(n\ge t+2\),
+\[
+\binom{n-2}{t-1}+2\binom{n-3}{t-2}
+  +\sum_{j=3}^{t}\binom{n-j-1}{t-j}=B(n,t).
+\]
+The expressions satisfy
+\begin{align*}
+\binom{n-2}{t-1}+A(n-1,t-1)&=B(n,t)
+   &&(t\ge 2,\ n\ge t+2),\\
+B(n-1,t)+B(n-1,t-1)&=B(n,t)
+   &&(t\ge 3,\ n\ge t+3),\\
+(t+1)+B(t+1,t-1)&=B(t+2,t)
+   &&(t\ge 3).
+\end{align*}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The Lean proof derives the hockey-stick identity by induction on the upper summation index using Pascal's identity. Reversing the summation indices puts each sum in hockey-stick form. Pascal's identity then combines the coefficients and gives the two recurrences. The boundary identity at \(n=t+2\) uses the binomial coefficients on the two diagonals adjacent to the diagonal \(\binom{m}{m}\). The Lean~4 kernel checks the identities in \nolinkurl{ZhuNqGeneralBounds.lean} under the names listed in Appendix~\ref{sec:record}.
+\end{proof}
+
+\section{Arithmetic at three and four deletions}
+
+The three-deletion expressions differ by one, and the four-deletion expression for the four-symbol prefix count is one below \(B(n,4)\). The recurrences come from Pascal's identity, and the case inequalities compare sums of prefix contributions. At the smallest length in the four-deletion recurrence, the two contributions are \(4\) and \(8\), with sum \(12\).
+
+For \(n\ge 3\) put \(T(n)=\binom{n-2}{2}\) and, for \(r\in\{3,4\}\), put
+\[
+F_r(n)=T(n)+2(n-3)+(r-3).
+\]
+For \(n\ge 5\) put \(G(n)=\binom{n-1}{3}+\binom{n-3}{2}-1\).
+
+\begin{theorem}\label{thm:boundary}
+For \(r\in\{3,4\}\) and \(n\ge 3\),
+\[
+2F_r(n)=n^2-n-6+2(r-3).
+\]
+For \(n\ge 5\), \(F_r(n+1)=F_r(n)+n\). The three-deletion inequalities are
+\begin{align*}
+T(n)+n &\le F_3(n) &&(n\ge 6),\\
+3n-8 &\le F_3(n) &&(n\ge 6),\\
+(2n-7)+1 &\le 2(n-3) &&(n\ge 6),\\
+4n-11 &\le F_3(n) &&(n\ge 7),\\
+5n-16 &\le F_3(n) &&(n\ge 8).
+\end{align*}
+For \(n\ge 6\), the four-deletion identities are
+\begin{align*}
+G(n-1)+B(n-1,3)&=G(n),\\
+\binom{n-2}{3}+A(n-1,3)&=G(n)+1.
+\end{align*}
+For \(n\ge 7\),
+\[
+\binom{n-3}{2}+(2n-7)+1\le A(n-1,3).
+\]
+For \(n\ge 8\),
+\[
+\begin{aligned}
+&A(n-3,3)+(2n-9)+2\\
+&\qquad {}+A(n-2,3)+(2n-7)\le G(n).
+\end{aligned}
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The three-deletion proof computes the increment of \(T\) and splits according to the parity of \(n\) to evaluate \(2T(n)\). For the linear bounds it compares the product defining \(T\) with multiples of \(n-2\), treating \(n=8\) separately in the last bound. The four-deletion proof uses the recurrences of Theorem~\ref{thm:arithmetic} and proves the inequalities by induction using the increments of the binomial terms. The Lean~4 kernel checks these statements in \nolinkurl{ZhuNqBounds.lean} and \nolinkurl{ZhuNqGeneralBounds.lean} under the names listed in Appendix~\ref{sec:record}.
+\end{proof}
+
+\section{Ternary triples with four deletions}
+
+Proposition~\ref{prop:nine_ext} settles the ternary length-nine four-deletion cells at \(N_3(9,1,3,4)=61\) and \(N_3(9,1,4,4)=57\); the next open unconstrained length for Question~1 at four deletions is \(n=10\). A general formula for \(N_3(n,1,3,4)\) must account for the different counts possible even among triples with the same length, as the length-seven examples show. Partitioning by the initial output symbol gives arithmetic constraints, with the equal-initial-symbol and two-equal-initial-symbol source patterns requiring separate bounds. Quaternary triples with five deletions, higher multiplicities \(\ell\ge 4\), and general formulas under the distance constraint \(d\ge 2\) also remain open.
+
+\paragraph*{Acknowledgements}
+We thank Fengxing Zhu for Theorem~1 of \cite{zhu}, the binary formula from which the substitution values \(16\) and \(32\) are computed, and for Open Questions~1 and~2 of its Section~5, which this paper takes up. We thank Xiang Wang, Han Li and Fang-Wei Fu for the ternary pair maximum of their Theorem~4, which gives the value \(66\) set beside our \(47\), and Abraham Flaxman, Aram W. Harrow and Gregory B. Sorkin for the theorem that cyclically repeating strings maximize the number of distinct subsequences, on which the count in the appendix relies.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{zhu}
+F.~Zhu.
+\newblock Sequence Reconstruction over the Deletion Channel.
+\newblock \href{https://arxiv.org/abs/2511.01071v2}{arXiv:2511.01071v2}, 2025.
+
+\bibitem{levenshtein}
+V.~I. Levenshtein.
+\newblock Efficient reconstruction of sequences.
+\newblock \emph{IEEE Transactions on Information Theory}, 47(1):2--22, 2001.
+\newblock \href{https://doi.org/10.1109/18.904499}{DOI 10.1109/18.904499}.
+
+\bibitem{gabrysyaakobi}
+R.~Gabrys and E.~Yaakobi.
+\newblock Sequence reconstruction over the deletion channel.
+\newblock \emph{IEEE Transactions on Information Theory}, 64(4):2924--2931, 2018.
+\newblock \href{https://doi.org/10.1109/TIT.2018.2800044}{DOI 10.1109/TIT.2018.2800044}.
+
+\bibitem{wangternary}
+X.~Wang, H.~Li and F.-W. Fu.
+\newblock Sequence Reconstruction Problem for Ternary Deletion Channels.
+\newblock \href{https://arxiv.org/abs/2509.24237v1}{arXiv:2509.24237v1}, 2025.
+
+\bibitem{wangqary}
+X.~Wang, H.~Li and F.-W. Fu.
+\newblock On Sequence Reconstruction Problem for \(q\)-ary Deletion Channels.
+\newblock \href{https://arxiv.org/abs/2609.16837v1}{arXiv:2609.16837v1}, 2026.
+
+\bibitem{sunge}
+Y.~Sun and G.~Ge.
+\newblock Extremal Deletion-Ball Intersections under Run-Count and Lower-Order Deletion-Ball Intersection Constraints.
+\newblock \href{https://arxiv.org/abs/2606.25822}{arXiv:2606.25822}, 2026.
+
+\bibitem{nonbinarysubseq}
+H.~Li, X.~Wang and F.-W. Fu.
+\newblock On the Number of Subsequences in the Nonbinary Deletion Channel.
+\newblock In \emph{2026 IEEE International Symposium on Information Theory (ISIT)}, 1--6.
+\newblock \href{https://doi.org/10.1109/isit62367.2026.11653934}{DOI 10.1109/isit62367.2026.11653934}, 2026.
+
+\bibitem{multipleballs}
+M.~Abu-Sini and E.~Yaakobi.
+\newblock On the Intersection of Multiple Insertion (or Deletion) Balls and its Application to List Decoding Under the Reconstruction Model.
+\newblock \emph{IEEE Transactions on Information Theory}, 70(5):3262--3297, 2024.
+\newblock \href{https://doi.org/10.1109/tit.2023.3319608}{DOI 10.1109/tit.2023.3319608}.
+
+\bibitem{flaxman}
+A.~Flaxman, A.~W.~Harrow and G.~B.~Sorkin.
+\newblock Strings with maximally many distinct subsequences and substrings.
+\newblock \emph{Electronic Journal of Combinatorics}, 11(1), R8, 2004.
+\newblock \href{https://doi.org/10.37236/1761}{DOI 10.37236/1761}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:record}
+
+\subsection*{Lean theorem names and replay}
+
+Lean~4.35.0 checked both arithmetic files with \texttt{Init}. The axiom reports contained at most \texttt{propext} and \texttt{Quot.sound}. The commands below replay the kernel checks and the finite subsequence checks with Python~3.9 or later. The Lean commands print the axiom lists and the Python summary contains \verb|0 FAIL|.
+
+\begin{verbatim}
+lean verification/ZhuNqBounds.lean
+lean verification/ZhuNqGeneralBounds.lean
+python3 -I -B -O verification/verify_nq_zhu_v3.py
+\end{verbatim}
+
+In \nolinkurl{ZhuNqGeneralBounds.lean}, Theorem~\ref{thm:arithmetic} corresponds to \nolinkurl{M2_bin_eq_M2_sum}, \nolinkurl{M3_bin_eq_M3_sum}, \nolinkurl{M3_general_case_b}, \nolinkurl{M3_general_case_c_step}, and \nolinkurl{M3_general_case_c_base}. The sum identity used in the proof is \nolinkurl{hockey_stick}. The statements about \(G\) in Theorem~\ref{thm:boundary} correspond to \nolinkurl{q4_t4_case_c_step}, \nolinkurl{q4_t4_case_b_diff}, \nolinkurl{q4_t4_case_b_02}, and \nolinkurl{q4_t4_case_b_forced_0123}.
+
+In \nolinkurl{ZhuNqBounds.lean}, the formulas for \(F_3\) and \(F_4\) correspond to \nolinkurl{q3_t3_closed_form} and \nolinkurl{q4_t3_closed_form}. Their increments are \nolinkurl{q3_t3_case_c_step} and \nolinkurl{q4_t3_case_c_step}. The five inequalities about the three-deletion expressions, in display order, correspond to \nolinkurl{q3_t3_case_b_w3_1}, \nolinkurl{q3_t3_case_b_y3_ne0}, \nolinkurl{q3_t3_case_b_split_012}, \nolinkurl{q3_t3_case_b_w3_0}, and \nolinkurl{q3_t3_case_b_w3_2}. The two mapping files give the parameter ranges and relate the natural-number statements to the expressions in the counting argument.
+
+\subsection*{Finite enumerations and witness sizes}
+
+The Python program enumerated selected cyclic single-ball counts and evaluated the binomial expressions and recurrences at finite parameter values. It also enumerated the two-deletion pair maxima \(2m-3\) for ternary words of lengths \(3\) through \(6\) and \(2m-4\) for binary words of lengths \(3\) through \(7\). The small triple enumerations covered ternary lengths \(4\) through \(6\) and quaternary length \(5\) in the cells listed below. The last column requires distinct words.
+\[
+\begin{array}{@{}rrrr@{}}
+q&n&t&\text{Enumerated maximum}\\ \hline
+3&4&2&4\\
+3&5&2&5\\
+3&5&3&8\\
+3&6&3&13\\
+4&5&2&5\\
+4&5&3&8
+\end{array}
+\]
+At \(q=3\), \(n=8\), \(t=3\), the enumeration over triples with prefixes \(01,01,102\) gave a maximum of \(23\). This satisfies the arithmetic bound \(5\cdot 8-16=24\) in Theorem~\ref{thm:boundary}, and \(24<25\), the unrestricted census entry. The program also tested rejection of a triple violating the distance-two condition and checked that the cyclic length-seven triple gives \(20<21\) at four deletions.
+
+The bitset census tabulated binary triples and quadruples through length eight, unconstrained ternary triples through length eight and quadruples through length seven, unconstrained quaternary triples through length seven, and ternary triples at pairwise distance at least two through length eight. For unconstrained ternary triples the three-deletion entries at lengths seven and eight were \(18\) and \(25\), and the four-deletion entries at lengths six, seven, and eight were \(9,21,38\). For unconstrained quaternary triples the four-deletion entries at lengths six and seven were \(13\) and \(26\). A separate C enumeration gave \(44\) at quaternary length eight and four deletions. The Python program checks witnesses attaining \(18\) and \(44\) in the two base cells. The corresponding C files are included in the accompanying ZIP. From its root run
+\begin{verbatim}
+cc -std=c11 -O3 -o zhu_census verification/zhu_exact_explorer.c
+./zhu_census
+cc -std=c11 -O3 -o zhu_q4 verification/zhu_census_q4_n8.c
+./zhu_q4
+python3 -I -B verification/verify_zhu_n9_exact.py
+python3 -I -B verification/verify_zhu_n9_exact_ext.py
+\end{verbatim}
+The first C program prints the census through the lengths above. The second prints the quaternary length-eight maximum of \(44\). The first Python program prints \(47\) as the exact distance-two triple maximum at length nine and four deletions, and the second verifies the four exact length-nine maxima in Proposition~\ref{prop:nine_ext}.
+
+Besides the rows of Proposition~\ref{prop:witnesses}, the Python program checked the following intersections in the larger cells. Here \(\ell\) is the number of sources and \(I\) is the size for the checked word list.
+\[
+\begin{array}{@{}rrrrrr@{}}
+q&n&d&\ell&t&I\\ \hline
+3&8&1&3&3&25\\
+3&8&1&3&4&38\\
+3&10&1&3&3&42\\
+4&7&1&3&4&26\\
+4&8&1&3&3&26\\
+5&6&1&3&4&13\\
+5&7&1&3&4&26\\
+3&8&1&4&3&22\\
+3&9&1&4&3&29\\
+3&8&2&3&3&14\\
+3&8&2&3&4&34
+\end{array}
+\]
+The program used disjoint one-deletion balls to check the distance threshold in the last two rows, as in Proposition~\ref{prop:witnesses}.
+
+The SHA-256 values of all active public files (excluding root \nolinkurl{SHA256SUMS} itself) are listed in the single root \nolinkurl{SHA256SUMS} manifest and verified by \verb|sha256sum -c SHA256SUMS|. Archival digests from earlier workspace layouts are preserved separately in \nolinkurl{witnesses/HISTORICAL_RELEASES.md} for provenance only.
+\begin{quote}
+\nolinkurl{certificates/zhu_nq_proof.md}\\
+\nolinkurl{verification/ZhuNqBounds.lean}\\
+\nolinkurl{verification/ZhuNqGeneralBounds.lean}\\
+\nolinkurl{verification/mapping_zhu_nq_bounds.md}\\
+\nolinkurl{verification/mapping_zhu_nq_general.md}\\
+\nolinkurl{verification/verify_nq_zhu.py}\\
+\nolinkurl{verification/verify_nq_zhu_v2.py}\\
+\nolinkurl{verification/verify_nq_zhu_v3.py}\\
+\nolinkurl{verification/verify_zhu_census.py}\\
+\nolinkurl{verification/verify_zhu_n9_exact.py}\\
+\nolinkurl{verification/verify_zhu_n9_exact_ext.py}\\
+\nolinkurl{witnesses/HISTORICAL_RELEASES.md}\\
+\nolinkurl{witnesses/zhu_exact_out.txt}
+\end{quote}
+
+\subsection*{Cyclic construction and proposed general maxima}
+
+The general counting argument uses the triple \(012c,102c,021c\), where \(c\) is the word of residues modulo \(q\) of \(3,\ldots,n-1\). It assigns the following intersection size to this triple for \(q\ge 3\), \(t\ge 2\), and \(n\ge t+2\).
+\[
+M_q^{(3)}(n,t)
+ =D_q(n-2,t-1)+2D_q(n-3,t-2)
+   +\sum_{j=3}^{q-1}D_q(n-j-1,t-j).
+\]
+To count a class starting with symbol \(a\), take the first occurrence of \(a\) in each source. An output with that initial symbol is common exactly when its tail is a subsequence of every suffix after those occurrences. For these three words the suffixes coincide after position three. For \(a=0\), the latest first occurrence is at position two and the corresponding suffix is cyclic. It is a subsequence of the other two suffixes (they are \(12c\) and \(21c\); deleting the \(1\) from either leaves \(2c\)). For \(a=1,2\), the latest first occurrence is at position three. For \(a=j\ge3\), the three occurrences coincide at position \(j+1\) whenever that position is present. Each class is thus counted by subsequences of a cyclic suffix of the stated length. Such suffixes attain the fixed-length subsequence maximum by Flaxman, Harrow and Sorkin's Theorem~2 \cite{flaxman}. Terms for absent symbols vanish.
+
+For any triple with distinct initial symbols the latest first occurrence of any common symbol is at position two or later. At most one common symbol can have its latest occurrence at position two. Two such symbols would have to occur in the first two positions of all three sources, leaving only two possibilities for their initial symbols. For the \(k\)-th earliest latest occurrence there must also be at least \(k\) positions, since the first \(j\) positions of a source contain at most \(j\) distinct symbols. The lower bounds on these positions are therefore \(2,3,3,4,\ldots\). The maximum subsequence count at fixed retained length is nondecreasing with the suffix length. Consequently the same sum bounds triples with distinct initials, and the displayed construction realizes it. The Python record also compares this count with \(Z_q(n,t)\) at finite parameters.
+
+The argument derives \(D_q(m,s)=\binom{m}{s}\) for \(0\le s<q\), \(m\ge s\), and gives a derivation of the specialization \(N_q(m,1,2,s)=A(m,s)\) of Levenshtein's pair result for \(q\ge s+1\), \(s\ge 1\), \(m\ge s+1\). The checks cover the binomial sums and selected finite cells. The single-ball equality follows by the argument for the cyclic words in Proposition~\ref{prop:witnesses}. The stated pair expression also follows by substituting those single-ball counts in Levenshtein's formula.
+
+For triples, the proposed formulas are
+\[
+\begin{aligned}
+N_q(n,1,3,1)&=1
+   &&(q\ge 2,\ n\ge 3),\\
+N_q(n,1,3,2)&=n
+   &&(q\ge 2,\ n\ge 4),\\
+N_q(n,1,3,t)&=B(n,t)
+   &&(t\ge 2,\ q\ge t+1,\ n\ge t+2),\\
+N_3(n,1,3,3)&=F_3(n)
+   &&(n\ge 7),\\
+N_4(n,1,3,4)&=G(n)
+   &&(n\ge 8).
+\end{aligned}
+\]
+For three deletions and \(q\ge 4\), the third formula specializes to \(F_4(n)=(n^2-n-4)/2\) for \(n\ge 5\). The ternary three-deletion formula is \((n^2-n-6)/2\), and the quaternary four-deletion formula is \(\binom{n-1}{3}+\binom{n-3}{2}-1\). These last two arguments use the census base cells \(18\) and \(44\), respectively.
+
+\paragraph*{Proposed reductions}
+The construction partitions common subsequences by their initial symbol, using the first occurrence of that symbol in each source. The distinct-start upper bound counts available prefix positions. When exactly two starts agree, the argument uses a single-ball bound for outputs beginning with the repeated symbol and a pair bound for the other outputs. When all starts agree, stripping the common symbol gives smaller triple problems at two deletion counts. The small-alphabet arguments refine the two-equal-start case by splitting on further prefix symbols. The completeness of these combinatorial reductions and case splits lacks an independent check. The Lean statements concern only the arithmetic expressions. The displayed unrestricted formulas beyond the replayed cells remain conjectures until their full combinatorial reductions are proved.
+
+\subsection*{Sources for the finite comparison}
+
+On 1 December 2026 the sources used to assess the finite examples were Zhu's Theorem~1 and Section~5, Levenshtein's uncoded pair formula, and the descriptions of the pair results of Gabrys and Yaakobi, Sun and Ge, and Wang, Li and Fu. The descriptions of nonbinary single-ball counts and of multiple-ball intersections in \cite{nonbinarysubseq,multipleballs} were also considered. A full-text search of the related nonbinary and multiple-ball work for the specific word lists and the associated binomial identities remains to be made. \cite{zhu,levenshtein,gabrysyaakobi,sunge,wangternary,wangqary}
+
+\subsection*{Predictions and finite outcomes}
+
+The prediction record was fixed at 11:59 KST on 1 December 2026, before computation began at 11:59:49 KST. Its SHA-256 digest was
+\begin{center}
+\small
+\texttt{2c6c3e582875b9d55837483277b732e5ae}\\[-2pt]
+\texttt{0d294213e9ce7f8112c762b5f5ff4e}
+\end{center}
+The two lines form one digest.
+
+\begin{enumerate}
+\item The record predicted agreement with Zhu's binary formula for three and four sources and with Levenshtein's ternary pair formula. The covered binary cells through length eight and four deletions agreed within Zhu's range. The ternary pair checks also agreed.
+\item The record predicted discrepancies from the binary substitution for nonbinary triples and quadruples when the alphabet permits additional initial symbols. Proposition~\ref{prop:witnesses} gives two triple discrepancies. The ternary quadruple census lists \(12\) at length six and three deletions, whereas substitution into Zhu's four-source formula gives \(10\).
+\item The record predicted a drop of one in the degree of growth with length for ternary distance-two triples, with departures at small lengths. The census values were \(1\) at each length from three to eight for two deletions, \(3,7,9,11,14\) at lengths four through eight for three deletions, \(3,9,19,34\) at lengths five through eight for four deletions, and \(3,9,26\) at lengths six through eight for five deletions. Propositions~\ref{prop:nine} and~\ref{prop:nine_ext} extend length nine to \(15\) at three deletions, \(47\) at four deletions, and \(55\) at five deletions. At length six and four deletions both the distance-two and unconstrained entries are \(9\). These finite outcomes leave the predicted degree drop unresolved.
+\end{enumerate}
+
+\end{document}

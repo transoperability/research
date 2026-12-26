@@ -1,0 +1,291 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\title{Averaging Two Estimators Under Correlated Errors:\\
+Cross-Moment Bounds and Additive Error-Chain Growth}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{Version 1.0.4, December 26, 2026}
+
+\hypersetup{hidelinks,pdftitle={Averaging Two Estimators Under Correlated Errors: Cross-Moment Bounds and Additive Error-Chain Growth},pdfauthor={Henry Chan Jung},pdfkeywords={convex combination, correlated estimators, mean squared error, Hilbert space, cross-moments, additive error chains, forecast combination puzzle, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25639443}{\nolinkurl{doi:10.5281/zenodo.25639443}}\end{center}
+
+\begin{center}
+\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25522269}{10.5281/zenodo.25522269}
+$\cdot$ Previous public version (1.0.3): \href{https://doi.org/10.5281/zenodo.25633768}{10.5281/zenodo.25633768}\\
+\small Earlier: 1.0.2 (\href{https://doi.org/10.5281/zenodo.25616222}{10.5281/zenodo.25616222}) $\cdot$ 1.0.1 (\href{https://doi.org/10.5281/zenodo.25546466}{10.5281/zenodo.25546466}) $\cdot$ 1.0.0 (\href{https://doi.org/10.5281/zenodo.25522270}{10.5281/zenodo.25522270})
+\end{center}
+
+\begin{abstract}
+We determine when a convex combination of two square-integrable vector-valued estimators (allowing both nonzero bias and arbitrary cross-moment correlation) achieves strictly smaller mean squared error than either component alone, and, under an additive error model, we characterize the exact second-moment growth of finite additive error chains. Building on the two-forecast variance formula of Bates and Granger (1969), we prove in any real Hilbert space $\mathcal{H}$ that for errors $U,V$ with $a=\mathbb{E}\|U\|^2$, $b=\mathbb{E}\|V\|^2$, cross-moment $c=\mathbb{E}\langle U,V\rangle$ (which equals covariance only in the zero-mean case), and $D=a+b-2c=\mathbb{E}\|U-V\|^2>0$, the unique convex minimizer (weight on $V$) is $\lambda^*=\operatorname{clip}\bigl((a-c)/D,\,0,\,1\bigr)$, yielding strict improvement over $\min(a,b)$ if and only if $c<\min(a,b)$, with interior risk $R^*=(ab-c^2)/D$. We derive the exact penalty of substituting the uncorrelated weight $\lambda_{\mathrm{ind}}=a/(a+b)$ (weight on $V$): in the interior regime it equals $c^2(b-a)^2/\bigl((a+b)^2 D\bigr)$, and in the boundary regime at $(a,b,c)=(1,4,2)$ (where $c\ge\min(a,b)$) it raises risk from $1$ to $36/25$. For additive error chains $E_t=\sum_{i=1}^t\varepsilon_i$ with equal step second moments $v$, the linear law $\mathbb{E}\|E_t\|^2=tv$ holds whenever all pairwise cross-moments vanish; in general it holds exactly when their sum is zero. Without that assumption, $\mathbb{E}\|E_t\|^2$ lies in $[0,t^2v]$, and for $t\ge 2$ every value in this interval is attained when $\dim\mathcal{H}\ge 2$ (e.g., $0$ and $4$ at $t=2$, $1$ and $9$ at $t=3$ for unit-variance Rademacher increments). Every analytic theorem is proved in full; an accompanying standard-library exact rational script verifies the quadratic, gap, and penalty identities across $625$ two-point error pairs ($12{,}600$ grid comparisons, $600$ general penalty checks, and $392$ interior closed-form penalty checks), the shared-noise counterexample, and the $t=2,3$ chain extremes; the sharpness construction and monotonicity remark are proved analytically and are not covered by the script.
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+
+When two estimators $\hat{\theta}_1,\hat{\theta}_2$ target the same parameter $\theta$ with errors $U=\hat{\theta}_1-\theta$ and $V=\hat{\theta}_2-\theta$, practitioners frequently form a weighted average $\hat{\theta}_\lambda=(1-\lambda)\hat{\theta}_1+\lambda\hat{\theta}_2$ for $\lambda\in[0,1]$, where $\lambda$ denotes the weight on the second estimator (error $V$). Under zero-mean, uncorrelated scalar errors, the inverse-variance weight $\lambda_{\mathrm{ind}}=a/(a+b)$ (weight on $V$, where $a=\mathbb{E}U^2$ and $b=\mathbb{E}V^2$) strictly reduces risk whenever both variances are positive.
+
+Bates and Granger~\cite{bates1969} established the minimum-variance linear combination formula for two unbiased scalar forecasts with correlated errors, showing that the combined variance depends on the error covariance as well as the individual variances (in their convention, the weight on the first forecast is $(b-c)/D$, whereas $\lambda$ here denotes the weight on the second error $V$, so the interior optimum is $(a-c)/D$). In the literature on knowledge distillation for generative models, Cha and Cho~\cite{cha2025} studied a precision--recall trade-off arising from teacher entropy in a Gaussian-mixture setting; they do not study error accumulation over repeated distillation rounds, and the additive chain of Section~4 is a stylized model assumed here, not a consequence derived from their analysis.
+
+What remains after Bates and Granger~\cite{bates1969} is modest and completely precise:
+\begin{enumerate}
+\item stating and proving the \emph{clipped} convex-combination theorem in a general real Hilbert space $\mathcal{H}$ with \emph{possibly biased} errors ($U,V$ need not have zero mean), giving the exact necessary and sufficient condition $c<\min(a,b)$ for strict improvement over both endpoints;
+\item deriving the exact excess risk caused by applying the uncorrelated weight $\lambda_{\mathrm{ind}}=a/(a+b)$ (weight on $V$) when $c\neq 0$, including a sharp closed form in the interior regime and an explicit shared-noise counterexample where averaging hurts;
+\item characterizing the exact second-moment envelope of finite additive error chains $E_t=\sum_{i=1}^t\varepsilon_i$ so that linear growth $tv$ is separated cleanly from correlated drift.
+\end{enumerate}
+We treat only estimator averaging, misspecified independent weighting, and multi-step additive chains in this paper. In searches of the forecast-combination literature stemming from~\cite{bates1969} and related distillation literature~\cite{cha2025} (December 2026), we did not find a single short reference collecting the Hilbert-space clipped characterization, the exact interior independent-weight penalty formula $c^2(b-a)^2/((a+b)^2D)$, and the Rademacher chain extremes in this combined form; we do not claim priority beyond that search.
+
+\section{Hilbert-Space Clipped Convex Combination}
+
+Let $(\Omega,\mathcal{F},\mathbb{P})$ be a probability space and let $\mathcal{H}$ be a real Hilbert space with inner product $\langle\cdot,\cdot\rangle$ and norm $\|\cdot\|$. Let $U,V\in L^2(\Omega;\mathcal{H})$ be arbitrary square-integrable error vectors; neither $\mathbb{E}[U]=0$ nor $\mathbb{E}[V]=0$ is assumed. Define
+\begin{equation}
+a = \mathbb{E}\|U\|^2,\qquad
+b = \mathbb{E}\|V\|^2,\qquad
+c = \mathbb{E}\langle U,V\rangle,\qquad
+D = a+b-2c = \mathbb{E}\|U-V\|^2 \ge 0.
+\end{equation}
+For $\lambda\in[0,1]$, the mean squared error (risk) of the convex combination $(1-\lambda)U+\lambda V$ is
+\begin{equation}\label{eq:risk}
+R(\lambda) = \mathbb{E}\|(1-\lambda)U+\lambda V\|^2
+= (1-\lambda)^2 a + 2\lambda(1-\lambda)c + \lambda^2 b
+= a + 2(c-a)\lambda + D\lambda^2.
+\end{equation}
+Notice that $R(0)=a$, $R(1)=b$, $R'(\lambda)=2\bigl((c-a)+D\lambda\bigr)$, and $R''(\lambda)=2D\ge 0$.
+
+\begin{theorem}[Clipped Convex Combination in a Real Hilbert Space]\label{thm:main}
+Let $U,V\in L^2(\Omega;\mathcal{H})$ with moments $a,b,c$ and $D=a+b-2c$ as above.
+\begin{enumerate}
+\item If $D=0$, then $U=V$ almost surely, $a=b=c$, and $R(\lambda)=a$ for every $\lambda\in[0,1]$.
+\item If $D>0$, the risk $R(\lambda)$ is strictly convex on $[0,1]$ and attains its unique minimum on $[0,1]$ at
+\begin{equation}\label{eq:lamstar}
+\lambda^* = \operatorname{clip}\!\left(\frac{a-c}{D},\,0,\,1\right)
+= \min\!\left(1,\,\max\!\left(0,\,\frac{a-c}{D}\right)\right).
+\end{equation}
+For every $\lambda\in[0,1]$,
+\begin{equation}\label{eq:gap}
+R(\lambda) - R(\lambda^*)
+= D(\lambda-\lambda^*)^2 + 2\bigl((c-a)+D\lambda^*\bigr)(\lambda-\lambda^*)
+\ge D(\lambda-\lambda^*)^2.
+\end{equation}
+\item Strict improvement over both components holds on $[0,1]$, i.e., $\min_{\lambda\in[0,1]}R(\lambda)<\min(a,b)$, \emph{if and only if}
+\begin{equation}\label{eq:iff}
+c < \min(a,b).
+\end{equation}
+When~\eqref{eq:iff} holds, we automatically have $D>0$ and $\lambda^*=(a-c)/D\in(0,1)$, with
+\begin{equation}\label{eq:rstar}
+R^* = R(\lambda^*) = \frac{ab-c^2}{D},\qquad
+a - R^* = \frac{(a-c)^2}{D} > 0,\qquad
+b - R^* = \frac{(b-c)^2}{D} > 0.
+\end{equation}
+When $c\ge\min(a,b)$, the minimum over $[0,1]$ is achieved at a boundary point: $\lambda^*=0$ if $a\le b$ (so $R^*=a$), and $\lambda^*=1$ if $b<a$ (so $R^*=b$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $D=\mathbb{E}\|U-V\|^2$, $D=0$ implies $U=V$ almost surely. Hence $a=\mathbb{E}\|U\|^2=\mathbb{E}\|V\|^2=b$ and $c=\mathbb{E}\langle U,U\rangle=a$, so $R(\lambda)=\mathbb{E}\|U\|^2=a$ for all $\lambda\in[0,1]$.
+
+(2) Assume $D>0$. Expanding $R(\lambda)$ around any $\lambda^*\in[0,1]$ gives the exact Taylor identity for a quadratic polynomial:
+\[
+R(\lambda) - R(\lambda^*) = R'(\lambda^*)(\lambda-\lambda^*) + \tfrac{1}{2}R''(\lambda^*)(\lambda-\lambda^*)^2
+= 2\bigl((c-a)+D\lambda^*\bigr)(\lambda-\lambda^*) + D(\lambda-\lambda^*)^2.
+\]
+The unconstrained minimizer of $R$ on $\mathbb{R}$ is $\lambda_0=(a-c)/D$, where $R'(\lambda_0)=0$. Check the three mutually exclusive cases for $\lambda^*=\operatorname{clip}(\lambda_0,0,1)$:
+\begin{itemize}
+\item If $0<\lambda_0<1$, then $\lambda^*=\lambda_0$ and $R'(\lambda^*)=0$, so $R'(\lambda^*)(\lambda-\lambda^*)=0$ for all $\lambda\in[0,1]$.
+\item If $\lambda_0\le 0$, then $a-c\le 0$, $\lambda^*=0$, $R'(0)=2(c-a)\ge 0$, and $\lambda-\lambda^*=\lambda\ge 0$ for all $\lambda\in[0,1]$, so $R'(\lambda^*)(\lambda-\lambda^*)\ge 0$.
+\item If $\lambda_0\ge 1$, then $a-c\ge D$, i.e., $c-a+D\le 0$, $\lambda^*=1$, $R'(1)=2(c-a+D)\le 0$, and $\lambda-\lambda^*=\lambda-1\le 0$ for all $\lambda\in[0,1]$, so $R'(\lambda^*)(\lambda-\lambda^*)\ge 0$.
+\end{itemize}
+In all three cases, $R(\lambda)-R(\lambda^*)\ge D(\lambda-\lambda^*)^2>0$ for every $\lambda\in[0,1]\setminus\{\lambda^*\}$. This proves~\eqref{eq:gap} and uniqueness of $\lambda^*$.
+
+(3) If $c<\min(a,b)$, then $a-c>0$ and $b-c>0$, so $D=(a-c)+(b-c)>0$ and $0<(a-c)/D<1$. Thus $\lambda^*=(a-c)/D\in(0,1)$ and substituting into~\eqref{eq:risk} gives
+\[
+R(\lambda^*) = a - \frac{(a-c)^2}{D} = \frac{a(a+b-2c)-(a^2-2ac+c^2)}{D} = \frac{ab-c^2}{D}.
+\]
+Similarly, $b-R^* = b - (ab-c^2)/D = (b^2-2bc+c^2)/D = (b-c)^2/D$. Since $a-c>0$ and $b-c>0$, we have $R^*<\min(a,b)$.
+
+Conversely, suppose $c\ge\min(a,b)$. If $D=0$, part~(1) gives $R(\lambda)=a=\min(a,b)$ for all $\lambda$. If $D>0$ and $a\le b$, then $c\ge a$, so $(a-c)/D\le 0$, giving $\lambda^*=0$ and $R^*=a=\min(a,b)$. If $D>0$ and $b<a$, then $c\ge b$, so $a-c\le a-b$ and $D-(a-c)=b-c\le 0$, giving $(a-c)/D\ge 1$, $\lambda^*=1$, and $R^*=b=\min(a,b)$. In every case $R^*=\min(a,b)$, so strict improvement fails.
+\end{proof}
+
+\begin{remark}
+When $c=0$ and $a,b>0$, condition~\eqref{eq:iff} holds automatically, $\lambda^*=a/(a+b)=\lambda_{\mathrm{ind}}$, and $R^*=ab/(a+b)$. Theorem~\ref{thm:main} makes explicit that this classical formula is the $c=0$ special case and allows both nonzero bias (absorbed directly into $a,b,c$ since $U=\hat{\theta}_1-\theta$ is not required to be centered) and vector-valued targets.
+\end{remark}
+
+\section{Exact Penalty of Ignoring Cross-Moments}
+
+When $D>0$ and $a+b>0$, applying the uncorrelated weight $\lambda_{\mathrm{ind}}=a/(a+b)$ (weight on $V$) incurs a strictly positive excess risk whenever $\lambda_{\mathrm{ind}}\neq\lambda^*$, by the gap bound~\eqref{eq:gap}.
+
+\begin{proposition}[Exact Risk Excess of the Uncorrelated Weight]\label{prop:penalty}
+Suppose $D>0$ and $a+b>0$, and let $\lambda_{\mathrm{ind}}=a/(a+b)\in[0,1]$ (weight on $V$). Let $\lambda^*$ be given by~\eqref{eq:lamstar}. Then
+\begin{equation}\label{eq:pen-gen}
+R(\lambda_{\mathrm{ind}}) - R(\lambda^*)
+= D(\lambda_{\mathrm{ind}}-\lambda^*)^2 + 2\bigl((c-a)+D\lambda^*\bigr)(\lambda_{\mathrm{ind}}-\lambda^*)
+\ge D(\lambda_{\mathrm{ind}}-\lambda^*)^2.
+\end{equation}
+In the strict interior regime $c<\min(a,b)$, the linear term vanishes and the excess risk simplifies to
+\begin{equation}\label{eq:pen-int}
+R(\lambda_{\mathrm{ind}}) - R(\lambda^*)
+= \frac{c^2(b-a)^2}{(a+b)^2 D}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Inequality~\eqref{eq:pen-gen} follows directly by setting $\lambda=\lambda_{\mathrm{ind}}$ in~\eqref{eq:gap}. When $c<\min(a,b)$, we have $\lambda^*=(a-c)/D$ and $(c-a)+D\lambda^*=0$, while
+\[
+\lambda_{\mathrm{ind}} - \lambda^*
+= \frac{a}{a+b} - \frac{a-c}{a+b-2c}
+= \frac{a(a+b-2c)-(a-c)(a+b)}{(a+b)D}
+= \frac{c(b-a)}{(a+b)D}.
+\]
+Squaring and multiplying by $D$ gives $D(\lambda_{\mathrm{ind}}-\lambda^*)^2 = c^2(b-a)^2/\bigl((a+b)^2 D\bigr)$.
+\end{proof}
+
+\begin{corollary}[Boundary Penalty and the Harm Threshold]\label{cor:harm}
+In the boundary regime (with $D>0$ and $a+b>0$),
+\[
+R(\lambda_{\mathrm{ind}}) - \min(a,b) =
+\begin{cases}
+\dfrac{a\bigl(2bc - a(a+b)\bigr)}{(a+b)^2}, & \text{if } a\le b \text{ and } c\ge a,\\[8pt]
+\dfrac{b\bigl(2ac - b(a+b)\bigr)}{(a+b)^2}, & \text{if } b<a \text{ and } c\ge b.
+\end{cases}
+\]
+More generally, with $m=\min(a,b)$ and $M=\max(a,b)>0$, the uncorrelated-weight average is strictly worse than the better single estimator, $R(\lambda_{\mathrm{ind}}) > m$, if and only if
+\[
+c > \frac{m(a+b)}{2M},
+\]
+in either regime.
+\end{corollary}
+\begin{proof}
+Substituting $\lambda_{\mathrm{ind}}=a/(a+b)$ into~\eqref{eq:risk} gives the algebraic identity
+\[
+R(\lambda_{\mathrm{ind}}) - a
+= \frac{2a(c-a)(a+b) + a^2(a+b-2c)}{(a+b)^2}
+= \frac{a\bigl(2bc - a(a+b)\bigr)}{(a+b)^2},
+\]
+and exchanging $a$ and $b$ gives the symmetric identity for $R(\lambda_{\mathrm{ind}})-b$. When $c\ge\min(a,b)$, Theorem~\ref{thm:main} yields $R^*=\min(a,b)$, giving the boundary penalty formula. For the harm threshold, if $a\le b$ (so $m=a$ and $M=b>0$): when $a>0$, the identity shows $R(\lambda_{\mathrm{ind}})>a$ if and only if $2bc>a(a+b)$, i.e., $c>a(a+b)/(2b)$; when $a=0$, Cauchy--Schwarz forces $c=0$ and $\lambda_{\mathrm{ind}}=0$, so neither inequality holds. The case $b<a$ follows by symmetry.
+\end{proof}
+
+\begin{example}[Shared-Noise Failure]\label{ex:shared}
+Let $Z$ take values $-1$ and $+1$ each with probability $1/2$. Set $U=Z$ and $V=2Z$. Then
+\[
+a = \mathbb{E}[Z^2] = 1,\qquad b = \mathbb{E}[4Z^2] = 4,\qquad c = \mathbb{E}[2Z^2] = 2,\qquad D = 1+4-4 = 1.
+\]
+Because $c=2\ge\min(1,4)=1$, Theorem~\ref{thm:main} yields $\lambda^*=0$ and $R^*=1$ (retain $U$ and discard $V$). By contrast, the uncorrelated weight (weight on $V$) is $\lambda_{\mathrm{ind}}=1/(1+4)=1/5$, producing the combined error $(4/5)Z+(1/5)(2Z)=(6/5)Z$ and risk
+\[
+R\!\left(\tfrac{1}{5}\right) = \left(\tfrac{6}{5}\right)^2 = \frac{36}{25} = 1.44 > 1.
+\]
+Ignoring positive cross-moment correlation turns averaging into a $44\%$ risk increase over the better single estimator.
+\end{example}
+
+\begin{remark}
+Even when $c\neq 0$, Proposition~\ref{prop:penalty} shows that $\lambda_{\mathrm{ind}}$ suffers zero penalty if $a=b$ and $c<a$ (because $\lambda_{\mathrm{ind}}=\lambda^*=1/2$ by symmetry). In the interior regime, the penalty increases with $|c|$ (for fixed $a\neq b$ and fixed sign of $c$, as long as the variation stays in the interior regime $c<\min(a,b)$ and feasible, $|c|\le\sqrt{ab}$), and, for fixed $a+b$ and $c\neq 0$ under the same proviso, it increases with the variance asymmetry $|b-a|$.
+\end{remark}
+
+\section{Second-Moment Growth of Additive Error Chains}
+
+Suppose a cumulative error over $t\ge 1$ iterative rounds takes the stylized additive form $E_t=\sum_{i=1}^t\varepsilon_i$ with $\varepsilon_i\in L^2(\Omega;\mathcal{H})$.
+
+\begin{proposition}[Exact Expansion and Sharp Envelope]\label{prop:chain}
+For any $\varepsilon_1,\dots,\varepsilon_t\in L^2(\Omega;\mathcal{H})$,
+\begin{equation}\label{eq:chain-exp}
+\mathbb{E}\|E_t\|^2 = \sum_{i=1}^t \mathbb{E}\|\varepsilon_i\|^2 + 2\sum_{1\le i<j\le t}\mathbb{E}\langle\varepsilon_i,\varepsilon_j\rangle.
+\end{equation}
+If $\mathbb{E}\|\varepsilon_i\|^2=v$ for all $i=1,\dots,t$, then:
+\begin{enumerate}
+\item $\mathbb{E}\|E_t\|^2 = tv$ holds whenever $\mathbb{E}\langle\varepsilon_i,\varepsilon_j\rangle=0$ for all $i<j$ (in particular, if $(\varepsilon_i)_{i=1}^t$ is a martingale-difference sequence), and in general exactly when $\sum_{1\le i<j\le t}\mathbb{E}\langle\varepsilon_i,\varepsilon_j\rangle=0$.
+\item In general, by Cauchy--Schwarz,
+\begin{equation}\label{eq:chain-env}
+0 \le \mathbb{E}\|E_t\|^2 \le t^2 v.
+\end{equation}
+\item For $t=1$, $\mathbb{E}\|E_1\|^2=v$. For $t\ge 2$ and $\dim\mathcal{H}\ge 2$, every value in $[0,t^2v]$ is attained by a suitable choice of increments $(\varepsilon_i)_{i=1}^t$ with $\mathbb{E}\|\varepsilon_i\|^2=v$. The same holds for $\mathcal{H}=\mathbb{R}$ when $(\Omega,\mathcal{F},\mathbb{P})$ supports a uniform random phase $\Theta$ on $[0,2\pi)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Expanding $\langle\sum_{i=1}^t\varepsilon_i,\sum_{j=1}^t\varepsilon_j\rangle$ by bilinearity and taking expectations yields~\eqref{eq:chain-exp}. Part~(1) follows immediately from~\eqref{eq:chain-exp}. For part~(2), nonnegativity of the norm gives $\mathbb{E}\|E_t\|^2\ge 0$, while Cauchy--Schwarz gives $|\mathbb{E}\langle\varepsilon_i,\varepsilon_j\rangle|\le\sqrt{\mathbb{E}\|\varepsilon_i\|^2\,\mathbb{E}\|\varepsilon_j\|^2}=v$ for every pair $(i,j)$, so
+\[
+\mathbb{E}\|E_t\|^2 \le tv + 2\binom{t}{2}v = t^2 v.
+\]
+For part~(3), $t=1$ is immediate. For $t\ge 2$ and $\dim\mathcal{H}\ge 2$, pick orthonormal vectors $e_1,e_2\in\mathcal{H}$ and take deterministic increments $\varepsilon_i=\sqrt{v}\,(\cos\theta_i\,e_1+\sin\theta_i\,e_2)$. The map $(\theta_1,\dots,\theta_t)\mapsto\|\sum_{i=1}^t\varepsilon_i\|^2$ is continuous on the connected domain $\mathbb{R}^t$, equals $t^2v$ when all $\theta_i$ agree, and equals $0$ at $\theta_i=2\pi i/t$; along the line segment joining the two angle choices the map is continuous, so by the intermediate value theorem it attains every value between $0$ and $t^2v$, and by part~(2) no value outside $[0,t^2v]$; hence every value in $[0,t^2v]$ is attained. For $\mathcal{H}=\mathbb{R}$ with $\Theta\sim\mathrm{Unif}[0,2\pi)$, the same argument applies to $\varepsilon_i=\sqrt{2v}\cos(\Theta+\theta_i)$.
+\end{proof}
+
+The upper bound $t^2 v$ is always attained by setting $\varepsilon_1=\dots=\varepsilon_t=Z$ with $\mathbb{E}\|Z\|^2=v$. For unit-variance Rademacher increments $Z\in\{-1,1\}$, $t=2$ produces $\mathbb{E}[(Z+Z)^2]=4$ (identical noise) and $\mathbb{E}[(Z-Z)^2]=0$ (opposite noise), compared with $2$ for orthogonal increments. For $t=3$, $(Z,Z,Z)$ gives $9$ while $(Z,-Z,Z)$ gives $1$. Thus linear variance growth $tv$ holds whenever all pairwise cross-moments vanish (and in general exactly when their sum is zero), not as a universal law of additive error accumulation.
+
+\section{Exact Finite-Domain Verification}
+
+All analytic claims in Sections~2--4 are proved in full above. To double-check the algebra and boundary cases without floating-point rounding, the accompanying pure standard-library script \texttt{verify\_cross\_moment.py} (using Python's \texttt{fractions.Fraction} and executed with \texttt{python3 -I -S -B -W error} and \texttt{python3 -I -S -B -O -W error}) exhaustively tests all $5^4=625$ pairs of two-point equiprobable error vectors $(u_1,u_2),(v_1,v_2)\in\{-2,-1,0,1,2\}^2$.
+
+\begin{table}[h]
+\centering
+\caption{Summary of exact rational verification checks executed in \texttt{verify\_cross\_moment.py}.}
+\label{tab:verify}
+{\small
+\begin{tabular}{@{}p{0.26\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Check & Exact scope / instance & Result \\
+\midrule
+Exhaustive pairs & $u,v\in\{-2,-1,0,1,2\}^2$ (equiprobable) & $625$ pairs ($392$ interior, $208$ boundary, $25$ degen.) \\
+Quadratic \& gap identity & $21$ points $\lambda\in\{0,\tfrac{1}{20},\dots,1\}$ $\times$ $600$ nondegen. & $12{,}600$ checks, all pass \\
+Independent-weight penalty & Eq.~\eqref{eq:pen-gen} on $600$ nondegenerate pairs ($D>0$, $a+b>0$); Eq.~\eqref{eq:pen-int} on the $392$ interior pairs & all pass \\
+Shared-noise counterexample & $(a,b,c,D)=(1,4,2,1)$ & $\lambda^*=0,\;R^*=1$;\newline $\lambda_{\mathrm{ind}}=\tfrac{1}{5},\;R(\lambda_{\mathrm{ind}})=\tfrac{36}{25}$ \\
+Additive chain ($t=2$, $v=1$) & $(Z,Z)$ / orthogonal / $(Z,-Z)$ & $\mathbb{E}[E_2^2]=4,\;2,\;0$ \\
+Additive chain ($t=3$, $v=1$) & $(Z,Z,Z)$ / $(Z,-Z,Z)$ & $\mathbb{E}[E_3^2]=9,\;1$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Open Question}
+
+The estimation side of the question below is the forecast combination puzzle: Smith and Wallis~\cite{smithwallis2009} showed that finite-sample error in estimating the combining weights can make estimated optimal combinations lose to the simple average. What remains open here is the exact threshold form stated in item~2.
+
+\begin{enumerate}
+\item \textbf{Settled:} For any two square-integrable error vectors $U,V$ in a real Hilbert space (biased or unbiased, arbitrarily correlated), Theorem~\ref{thm:main} establishes the exact clipped minimizer $\lambda^*$, the necessary and sufficient strict-gain condition $c<\min(a,b)$, and the interior risk $R^*=(ab-c^2)/D$. Proposition~\ref{prop:penalty} gives the exact risk penalty of substituting the uncorrelated weight $\lambda_{\mathrm{ind}}=a/(a+b)$ (weight on $V$), and Proposition~\ref{prop:chain} gives the exact expansion and sharp $[0,t^2v]$ envelope for additive chains of length $t\ge 2$ (with $\dim\mathcal{H}\ge 2$) and equal step second moments $v$. The script \texttt{verify\_cross\_moment.py} checks the quadratic, gap, and penalty identities on the $625$ finite two-point pairs in Table~\ref{tab:verify} ($600$ general penalty checks and $392$ interior closed-form penalty checks); the sharpness construction and monotonicity remark are proved analytically and are not covered by the script.
+\item \textbf{Open:} When $k\ge 3$ estimators have unknown error second-moment matrix $\Sigma=\mathbb{E}[ee^\top]$ (the covariance matrix only in the zero-mean case) estimated by $\hat{\Sigma}$ from $n$ validation samples, with oracle weight $\lambda^*=\arg\min_{\lambda\in\Delta_{k-1}}\lambda^\top\Sigma\lambda$ and plug-in weight $\hat{\lambda}^*=\arg\min_{\lambda\in\Delta_{k-1}}\lambda^\top\hat{\Sigma}\lambda$, what exact threshold on $\|\hat{\Sigma}-\Sigma\|$ (in operator norm, deterministically or with probability at least $1-\delta$), in terms of the oracle gain $\gamma=\min\{\min_i\Sigma_{ii},\,k^{-2}\mathbf{1}^\top\Sigma\mathbf{1}\}-(\lambda^*)^\top\Sigma\lambda^*>0$, guarantees that $\hat{\lambda}^*$ achieves strictly lower out-of-sample risk than the uniform average $\lambda=1/k$ and than every single estimator?
+\item \textbf{Decisive step:} A finite-sample concentration bound or explicit counterexample comparing the excess risk $(\hat{\lambda}^*-\lambda^*)^\top \Sigma (\hat{\lambda}^*-\lambda^*) + 2(\Sigma\lambda^*)^\top(\hat{\lambda}^*-\lambda^*)$ (whose linear term vanishes in the interior and is nonnegative on the simplex boundary, as in~\eqref{eq:gap}) against the oracle gain $\gamma$ on the probability simplex $\Delta_{k-1}$. The present paper's exact two-estimator derivation does not resolve this because the moments $(a,b,c)$ are treated as known and $k=2$ avoids active-set transitions across higher-dimensional simplex faces.
+\item \textbf{Start here:} The smallest nontrivial open case is $k=3$ correlated scalar estimators with a rank-2 or nearly singular covariance matrix $\Sigma$ estimated from $n\in\{10,20,50\}$ samples. A researcher can extend the exact rational penalty check in \texttt{verify\_cross\_moment.py} to $3\times 3$ positive semidefinite matrices to test boundary active-set switches before proving a finite-sample risk inequality.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{Use of AI Tools}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{bates1969}
+J. M. Bates and C. W. J. Granger,
+\emph{The Combination of Forecasts},
+Operational Research Quarterly \textbf{20}(4), 451--468 (1969).
+\href{https://doi.org/10.1057/jors.1969.103}{doi:10.1057/jors.1969.103}.
+
+\bibitem{cha2025}
+S. Cha and K. Cho,
+\emph{Why Knowledge Distillation Works in Generative Models: A Minimal Working Explanation},
+NeurIPS 2025 (camera-ready version),
+\href{https://arxiv.org/abs/2505.13111}{arXiv:2505.13111v3} (revised January 14, 2026).
+
+\bibitem{smithwallis2009}
+J. Smith and K. F. Wallis,
+\emph{A Simple Explanation of the Forecast Combination Puzzle},
+Oxford Bulletin of Economics and Statistics \textbf{71}(3), 331--355 (2009).
+\href{https://doi.org/10.1111/j.1468-0084.2008.00541.x}{doi:10.1111/j.1468-0084.2008.00541.x}.
+\end{thebibliography}
+
+\end{document}

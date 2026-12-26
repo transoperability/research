@@ -1,27 +1,52 @@
 # Weak and ordinary Pareto optimality under EF1 on six goods
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.4 · 2026-12-25 · Preprint · 16 pages
 
-[Version DOI: 10.5281/zenodo.24705147](https://doi.org/10.5281/zenodo.24705147) · [Zenodo record](https://zenodo.org/records/24705147)
+[Version DOI: 10.5281/zenodo.25615505](https://doi.org/10.5281/zenodo.25615505) · [All versions: 10.5281/zenodo.24705146](https://doi.org/10.5281/zenodo.24705146) · [Zenodo record](https://zenodo.org/records/25615505) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** fair division, submodular valuations, EF1, Pareto optimality, weak Pareto optimality, valuation ties, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-At Chandramouleeswaran and Nimbhorkar’s six-good threshold for two agents [1, Lemmas 6.1 and 6.6], we give two monotone submodular valuations on classes of sizes 1, 2, 3, with integer values from 0 to 10. Of the 64 allocations, 23 are envy-free up to one good (EF1), and among these 17 are weakly Pareto optimal and none is Pareto optimal.
+At Chandramouleeswaran and Nimbhorkar’s six-good threshold for two agents, we give two monotone submodular valuations on classes of sizes 1, 2, 3, with integer values from 0 to 10. Of the 64 allocations, 23 are envy-free up to one good (EF1), and among these 17 are weakly Pareto optimal and none is Pareto optimal. The enumeration groups splits by their received values, and a Python program checks both valuations on all subsets and compares each EF1 allocation with every allocation. Chandramouleeswaran and Nimbhorkar guarantee EF1 with Pareto optimality through five goods. A vanishing perturbation of Teh’s theorem gives EF1 with weak Pareto optimality through seven goods, and Mackenzie and Suzuki’s eight-good construction makes that bound tight. We further separate the roles of goods count and valuation ties at both the allocation and existence levels: individual EF1 allocations already separate weak from ordinary Pareto optimality at one good via a zero-marginal-gain tie and at two goods under strictly increasing valuations via a cross-bundle tie, whereas injective valuations collapse the two notions everywhere; at the existence level, the six- and seven-good separation requires zero-marginal-gain ties and vanishes under exact cardinality perturbation, while the eight-good incompatibility persists under an exact injective binary-weight perturbation with no ties of any kind. The computational questions include an exact refutation for the unrestricted five-good Pareto system.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_ethos-lex-submodular-ef1-po-minimal.pdf](Jung_2026_ethos-lex-submodular-ef1-po-minimal.pdf) | 162,344 | `1191c9271c81fef8cb31eba1f6f4bdc517a76fb26352d9eeda97a656f1bcfff3` | [Zenodo](https://zenodo.org/records/25615505/files/Jung_2026_ethos-lex-submodular-ef1-po-minimal.pdf?download=1) |
+| ethos-lex-submodular-ef1-po-minimal-reproduction-1.0.4.zip | 259,776 | `318eea0caab9dcc5bb567f93458ff0ba32145cf768353f7cb2c5d303d48e30b6` | [Zenodo](https://zenodo.org/records/25615505/files/ethos-lex-submodular-ef1-po-minimal-reproduction-1.0.4.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-submodular-ef1-po-minimal.pdf](https://zenodo.org/records/24705147/files/Jung_2026_ethos-lex-submodular-ef1-po-minimal.pdf?download=1) | 121985 | `00af00c727ce42f77cfd08c62bc4afbbb453871f196fa746b11068ddf197b0b3` |
-| [ethos-lex-submodular-ef1-po-minimal-1.0.0.zip](https://zenodo.org/records/24705147/files/ethos-lex-submodular-ef1-po-minimal-1.0.0.zip?download=1) | 215972 | `bf1adf8066379b31392873352c86b6221f5480f8ec7294ed43f4f8659df8060c` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+- `verify_submod_ef1_po.py` (-ISB, -ISBO): `ALL SUBMODULAR EF1+PO CHECKS PASSED (-O IMMUNE): witnesses=4/4(m6_123_EF1=23,surv_under_wPO=17) farkas_refutations=13/13`
+- `verify_ties_and_goods.py` (-ISB, -ISBO): `ALL TIES AND GOODS-COUNT CHECKS PASSED (-O IMMUNE): checks=17/17 m1_sep=(2,2,1) m2_strict_sep=(2,2,1) m6_123_card=(20,17`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.4 | 2026-12-25 | [10.5281/zenodo.25615505](https://doi.org/10.5281/zenodo.25615505) |
+| 1.0.3 | 2026-12-22 | [10.5281/zenodo.25531564](https://doi.org/10.5281/zenodo.25531564) |
+
+## Cite
+
+```bibtex
+@misc{jung24705146,
+  author = {Jung, Henry Chan},
+  title = {Weak and ordinary Pareto optimality under EF1 on six goods},
+  year = {2026},
+  version = {1.0.4},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25615505}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

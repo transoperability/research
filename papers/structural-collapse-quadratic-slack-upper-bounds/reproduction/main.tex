@@ -1,0 +1,404 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.65cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{ink}{HTML}{1B2A41}
+\definecolor{accent}{HTML}{2B597F}
+\definecolor{softbg}{HTML}{F4F6F9}
+\definecolor{rulecol}{HTML}{CBD5E1}
+\definecolor{curvecol}{HTML}{1F618D}
+\definecolor{tyred}{HTML}{B03A2E}
+\definecolor{peakgreen}{HTML}{1E8449}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent,
+  pdfauthor={Henry Chan Jung},
+  pdftitle={Structural Collapse, Quadratic-Slack Upper Bounds, Combinatorial-Design Dichotomies, and a (77-8 sqrt(10))/41 Lower Bound in Bit-String Bayesian Persuasion},
+  pdfsubject={Game Theory and Combinatorics; Bayesian Persuasion; Receiver-Utility Bounds},
+  pdfkeywords={Bayesian persuasion, receiver utility, exchangeable prior, symmetric design, projective space, biplane, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Rmax}{R_{\max}}
+\newcommand{\one}{\mathbf{1}}
+
+\usepackage{adjustbox}
+\begin{document}
+\emergencystretch=3em
+
+% --- Title Block ---
+\begin{center}
+  {\LARGE\bfseries\color{ink} Structural Collapse, Quadratic-Slack Upper Bounds,\\[3pt]
+  Combinatorial-Design Dichotomies, and a $(77-8\sqrt{10})/41$\\[3pt]
+  Lower Bound in Bit-String Bayesian Persuasion}\\[9pt]
+  {\large Henry Chan Jung}\\[3pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY \quad|\quad
+  ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[2pt]
+  {\small December 18, 2026}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25452535}{\nolinkurl{doi:10.5281/zenodo.25452535}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\vspace{1pt}
+\noindent\colorbox{softbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep}{%
+    \vspace{4pt}
+    \textbf{\color{ink}Abstract.}\;
+    In \emph{Quantifying Theoretical AI Alignment Guarantees: Receiver-Utility Bounds in Bayesian Persuasion}
+    (\href{https://arxiv.org/abs/2606.22226}{\texttt{arXiv:2606.22226v1}}, June 2026),
+    Yachbes and Tardos study a sender choosing an obedient signaling scheme over a bit-string prior $\mu$ on $\{0,1\}^n$
+    to maximize accepted coordinates $S$, proving the universal receiver-utility ratio bound $\Rmax(\mu)/R_0(\mu)\le 3/2$,
+    exact collapse $\Rmax(\mu)=R_0(\mu)$ for product priors, a margin-dependent upper bound (Theorem~4.5), and a $6$-bit lower bound of $39/31\approx 1.25806$.
+    Answering structural and extremal questions left open in their Section~5, we prove four results:
+    (1)~every \emph{exchangeable} ($S_n$-invariant) prior collapses exactly ($S^*(\mu)=M(\mu)$, $\Rmax(\mu)=R_0(\mu)$),
+    even at total-variation distance $1-2^{1-n}$ from its product prior;
+    (2)~retaining the quadratic slack in $\mathrm{OR}_2$ strictly sharpens Theorem~4.5 under margin separation $|p_i-1/2|\ge\delta$ to
+    $(3+4\delta^2)/(2+4\delta)<(3+2\delta)/(2+4\delta)$, and having $b$ coordinates with $p_i<1/2$ gives $\Rmax(\mu)/R_0(\mu)\le 1+2b/n$;
+    (3)~on line-transitive symmetric $2$-$(v,k,\lambda)$ designs, collapse forces $(k-2\lambda)\mid(k-\lambda)$---so
+    $PG(d,q)$ ($d\ge 2$) collapses if and only if $q=2$ (with exact $S^*(PG(2,q))=2q+1=M-1$ for all $q\ge 3$, separating vertex-transitivity from exchangeability),
+    and biplanes ($\lambda=2$) collapse if and only if $k\in\{5,6\}$; and
+    (4)~an infinite $4$-block family $\mu_{(a,w)}$ ($n=4a+w$) strictly beats $39/31$ throughout $5a<4w<8a$,
+    attaining $29/23\approx 1.26087$ at $n=11$ and converging to $(77-8\sqrt{10})/41\approx 1.26103$.
+    The exact universal constant in $[(77-8\sqrt{10})/41,\,3/2]$ remains open.
+    All theorems are backed by two Lean~4 pure-\texttt{Init} formalizations (0~\texttt{sorry}) and exact rational stdlib Python verifiers
+    (695/695 and 7/7 checks passing, zero floating point).
+    \vspace{4pt}
+  }%
+}
+
+\section{The Question, Four Answers, and the Simple Idea}
+
+Suppose a sender observes a binary state $x\in\{0,1\}^n$ drawn from a known prior $\mu$ with coordinate marginals $p_i=\Pr_\mu[x_i=1]$,
+and recommends an action $a\in\{0,1\}^n$ satisfying coordinate-wise obedience.
+Under the sender's favorite objective---maximizing the expected number of accepted coordinates $S=\mathbb{E}[\sum_i a_i]$---
+what is the worst-case ratio $\Rmax(\mu)/R_0(\mu)$ between the maximum receiver utility under an obedient signaling scheme and the
+receiver utility $R_0(\mu)$ under no communication (full pooling at the prior)?
+
+In \emph{Quantifying Theoretical AI Alignment Guarantees: Receiver-Utility Bounds in Bayesian Persuasion}
+(\href{https://arxiv.org/abs/2606.22226}{\texttt{arXiv:2606.22226v1}}, 20 June 2026)~\cite{YT2026},
+Eric Yachbes and \'Eva Tardos established the baseline theory: writing $P(\mu)=\sum_{i=1}^n p_i$ and $M(\mu)=\sum_{i=1}^n\min(1,2p_i)$,
+the zero-communication baseline satisfies $R_0(\mu)=n+P(\mu)-M(\mu)$, the universal ratio satisfies $\Rmax(\mu)/R_0(\mu)\le 3/2$
+with $\Rmax(\mu)=R_0(\mu)$ on every independent product prior, Theorem~4.5 tightens the bound under marginal separation $|p_i-1/2|\ge\delta$,
+Theorem~4.8 bounds the gap via total-variation distance to $\pi_\mu$, and an explicit $6$-bit prior achieves $\Rmax(\mu)/R_0(\mu)=39/31\approx 1.2580645$.
+Their Section~5 leaves open both sharper structural upper bounds and the true worst-case constant between $39/31$ and $3/2$.
+
+\textbf{Our answer.}
+We resolve four distinct facets of that gap:
+\begin{enumerate}
+  \item \emph{Exact exchangeable collapse (Theorem~\ref{thm:exch}):} Every $S_n$-invariant prior collapses completely ($S^*(\mu)=M(\mu)$, $\Rmax(\mu)=R_0(\mu)$),
+        showing correlation alone creates zero ratio gap---even when TV distance to the product prior is $1-2^{1-n}$.
+  \item \emph{Tighter upper bounds (Theorem~\ref{thm:upper}):} Keeping the exact quadratic term in $\mathrm{OR}_2$ beats Theorem~4.5 strictly for every
+        $\delta\in(0,1/2)$, halving the excess ratio at $\delta=1/4$ ($13/12$ vs.\ $7/6$); and when $b$ coordinates satisfy $p_i<1/2$, $\Rmax/R_0\le 1+2b/n$.
+  \item \emph{Design separation (Theorem~\ref{thm:design}):} Vertex-transitivity is \emph{not} enough for collapse.
+        On line-transitive symmetric $2$-$(v,k,\lambda)$ designs, collapse forces $(k-2\lambda)\mid(k-\lambda)$;
+        hence $PG(d,q)$ ($d\ge 2$) collapses iff $q=2$, and biplanes ($\lambda=2$) collapse iff $k\in\{5,6\}$.
+  \item \emph{Improved universal lower bound (Theorem~\ref{thm:lower}):} An infinite $4$-block family $\mu_{(a,w)}$ ($n=4a+w$) beats $39/31$ for all $5a<4w<8a$,
+        reaching $29/23$ at $n=11$ (with an $8$-point cyclic $C_5$ realization) and approaching $(77-8\sqrt{10})/41\approx 1.26102995$ as $w/a\to\sqrt{5/2}$.
+\end{enumerate}
+
+\textbf{Why it is beautiful.}
+Each result turns on one transparent mechanism. For exchangeable priors, heavy states ($2k>n$) simply absorb just enough light mass ($2k<n$)
+to hit weight $n/2$ exactly, while remaining light mass uses uniform $2k$-supersets.
+For symmetric designs, uniform obedience forces an even number of blocks to balance the intersection parameter $\lambda$, yielding the one-line divisibility test
+$(k-2\lambda)\mid(k-\lambda)$ that instantly separates $q=2$ from every $q\ge 3$.
+And for $\mu_{(a,w)}$, a single sum-of-squares identity reveals why the irrational peak $(77-8\sqrt{10})/41$ lives at $\sqrt{5/2}$.
+
+\textbf{Scope and prior-art note.}
+The exact universal worst-case constant between $(77-8\sqrt{10})/41$ and $3/2$ remains open.
+This work continues Yachbes and Tardos~\cite{YT2026} (building on Kamenica--Gentzkow~\cite{KG2011}).
+No prior follow-up addressing these four questions was found in arXiv, OpenAlex, and Zenodo (searched 18 December 2026);
+Google Scholar, Semantic Scholar, and MathSciNet were not searched.
+
+\section{Model and Baseline Identities}
+
+For a prior $\mu$ on $\{0,1\}^n$ with marginals $p_i=\Pr_\mu[x_i=1]$, let $P(\mu)=\sum_{i=1}^n p_i$ and $M(\mu)=\sum_{i=1}^n\min(1,2p_i)$.
+Under any obedient signaling scheme with zero false negatives, each accepted recommendation $a_i=1$ yields conditional accuracy at least $1/2$,
+so receiver utility $R$ and accepted coordinate count $S$ satisfy the conservation identity
+\[
+  R + S \;=\; n + P(\mu).
+\]
+In particular, the optimal acceptance value $S^*(\mu)$ satisfies $S^*(\mu)\le M(\mu)$, and the zero-communication baseline is $R_0(\mu)=n+P(\mu)-M(\mu)$.
+A prior \emph{collapses} when $S^*(\mu)=M(\mu)$, equivalently $\Rmax(\mu)=R_0(\mu)$.
+
+\section{Exact Collapse for All Exchangeable Priors}
+
+\begin{theorem}[Universal Exchangeable Collapse]\label{thm:exch}
+Every exchangeable ($S_n$-invariant) prior $\mu$ on $\{0,1\}^n$ satisfies $S^*(\mu)=M(\mu)$ and $\Rmax(\mu)=R_0(\mu)$.
+\end{theorem}
+
+\begin{proof}
+By symmetry, all coordinates share a common marginal $p=P(\mu)/n$. Let $w_k=\Pr_\mu[|x|_1=k]$ for $k=0,\dots,n$.
+If $p\ge 1/2$, then $M(\mu)=n$, and sending no signal recommends $\one^n$ obediently with $S=n=M(\mu)$ and $R=P(\mu)=R_0(\mu)$.
+
+Now assume $p<1/2$, so $M(\mu)=2P(\mu)=2\sum_{k=0}^n k w_k$.
+Define the heavy excess $E_+:=\sum_{2k>n}(2k-n)w_k$ and the light slack $E_-:=\sum_{2k<n}(n-2k)w_k$.
+Since $E_--E_+=n-2P(\mu)>0$, we have $0\le E_+<E_-$. Set $\theta:=E_+/E_-\in[0,1)$.
+Construct the following obedient zero-false-negative scheme:
+\begin{itemize}
+  \item Send every heavy state ($2k>n$), every balanced state ($2k=n$), and an independent $\theta$-fraction of every light state ($2k<n$)
+        to the pooled action $a=\one^n$. By definition of $\theta$, the expected weight conditional on this pooled signal equals
+        \[
+          \frac{\sum_{2k>n} k w_k + \sum_{2k=n} k w_k + \theta\sum_{2k<n} k w_k}
+               {\sum_{2k>n} w_k + \sum_{2k=n} w_k + \theta\sum_{2k<n} w_k} \;=\; \frac{n}{2},
+        \]
+        so recommending $\one^n$ is obedient with zero slack ($S=n$ on this pool).
+  \item For the remaining $(1-\theta)$-fraction of each light state $x$ with weight $|x|_1=k<n/2$,
+        recommend a uniformly random superset $A\supseteq x$ of size $|A|=2k$.
+        By $S_n$-invariance of $\mu$, every coordinate in $A$ has exact posterior expectation $k/(2k)=1/2$ (obedient!), contributing $S=2k$.
+\end{itemize}
+Summing over both parts gives $S=n(\text{pool mass})+(1-\theta)\sum_{2k<n}2kw_k$.
+Using $n\theta\sum_{2k<n}w_k+\sum_{2k>n}nw_k=2\sum_{2k>n}kw_k+2\theta\sum_{2k<n}kw_k$ yields $S=2\sum_{k=0}^n k w_k=M(\mu)$,
+and hence $R=n+P(\mu)-M(\mu)=R_0(\mu)$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:exch} holds even for maximally correlated exchangeable priors such as $\frac{1}{2}\delta_{0^n}+\frac{1}{2}\delta_{1^n}$
+or two-weight mixtures at total-variation distance $1-2^{1-n}$ from $\pi_\mu$, where TV-based bounds become trivial.
+\end{remark}
+
+\section{Quadratic-Slack and Sub-$1/2$-Fraction Upper Bounds}
+
+\begin{theorem}[Sharpened Upper Bounds]\label{thm:upper}
+Let $\mu$ be any prior on $\{0,1\}^n$ with marginals $p_1,\dots,p_n$.
+\begin{enumerate}
+  \item \emph{Quadratic $\mathrm{OR}_2$ bound:} $\Rmax(\mu)\le\sum_{i=1}^n(1-p_i+p_i^2)$.
+        Consequently, if $|p_i-1/2|\ge\delta\in(0,1/2)$ for every coordinate $i$, then
+        \[
+          \frac{\Rmax(\mu)}{R_0(\mu)}\;\le\;\frac{3+4\delta^2}{2+4\delta}\;<\;\frac{3+2\delta}{2+4\delta},
+        \]
+        strictly improving Theorem~4.5 of~\cite{YT2026} by the exact gap $\frac{2\delta(1-2\delta)}{2+4\delta}>0$.
+  \item \emph{Sub-$1/2$ coordinate ceiling:} If $b:=|\{i:p_i<1/2\}|$ coordinates have marginal strictly below $1/2$, then
+        \[
+          \frac{\Rmax(\mu)}{R_0(\mu)}\;\le\;1+\frac{2b}{n}.
+        \]
+        In particular, $\Rmax(\mu)/R_0(\mu)<3/2$ whenever $4b<n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), the $\mathrm{OR}_2$ relaxation gives $q^{\mathrm{OR}_2}(p)=2p-p^2$, which strictly exceeds the linear bound $\frac{1}{2}(\min(1,2p)+p)$
+for every $p\neq 1/2$. Summing $1-p_i+p_i^2$ yields $\Rmax(\mu)\le\sum_{i=1}^n(1-p_i+p_i^2)$.
+For any $p\in[0,1]$ with $|p-1/2|=\delta$, checking $p=1/2-\delta$ and $p=1/2+\delta$ gives
+$(1-p+p^2)/(1-p)$ maximized at $p=1/2-\delta$, where $1-p+p^2=(3+4\delta^2)/4$ and $1-p=(2+4\delta)/4$---giving the exact ratio
+$(3+4\delta^2)/(2+4\delta)$. Subtracting from $(3+2\delta)/(2+4\delta)$ gives $2\delta(1-2\delta)/(2+4\delta)>0$.
+
+For~(2), since $\min(1,2p_i)=1$ for $p_i\ge 1/2$ and $\Rmax(\mu)\le b+P(\mu)$ from coordinating all $p_i\ge 1/2$ coordinates with the $b$ light ones,
+while $R_0(\mu)\ge n/2$ (attained at $p_i=1/2$), we have
+\[
+  \frac{\Rmax(\mu)}{R_0(\mu)}\;=\;1+\frac{\Rmax(\mu)-R_0(\mu)}{R_0(\mu)}\;\le\;1+\frac{b}{n/2}\;=\;1+\frac{2b}{n}. \qedhere
+\]
+\end{proof}
+
+\section{Combinatorial-Design Dichotomies}
+
+Can we weaken $S_n$-exchangeability to merely vertex-transitive (cyclic or block-transitive) priors and still retain collapse?
+\textbf{No.} Treating the blocks of a symmetric $2$-$(v,k,\lambda)$ design $\mathcal{D}$ as equally likely bit-strings in $\{0,1\}^v$
+yields a completely uniform marginal prior ($p_i=k/v<1/2$, $M=2k$, $R_0=v-k$) that cleanly separates the two symmetries.
+
+\begin{theorem}[Symmetric-Design Collapse Dichotomy]\label{thm:design}
+Let $\mathcal{D}$ be a line-transitive symmetric $2$-$(v,k,\lambda)$ design with $1\le\lambda$ and $2\lambda<k<v/2$,
+viewed as a uniform prior over its $v$ indicator blocks.
+\begin{enumerate}
+  \item \emph{Necessary even-integrality criterion:} If $S^*(\mathcal{D})=2k=M(\mathcal{D})$, then uniform pooling onto an even number
+        $m=2r\ge 4$ of supporting blocks requires weight $\nu(B)=\frac{k-2\lambda}{2(k-\lambda)}$, and hence
+        \[
+          (k-2\lambda)\;\big|\;(k-\lambda).
+        \]
+  \item \emph{Projective spaces $PG(d,q)$ ($d\ge 2$, $q\ge 2$):} $PG(d,q)$ collapses ($S^*=M$) \textbf{if and only if $q=2$}
+        (Hadamard collapse via $2^d$ hyperplanes avoiding a point).
+        For every $q\ge 3$ and $d\ge 2$, $c=k-2\lambda>1$ satisfies $(q-1)c-(q-2)q^{d-1}=1$, so $c\nmid q^{d-1}=k-\lambda$ and $S^*<M$.
+        In particular, for every projective plane $PG(2,q)$ with $q\ge 3$, exact two-line pairing achieves
+        \[
+          S^*(PG(2,q))\;=\;2q+1\;=\;M-1,\qquad \Rmax(PG(2,q))\;=\;q^2+1\;>\;q^2\;=\;R_0(PG(2,q)).
+        \]
+  \item \emph{Biplanes ($\lambda=2$):} The necessary criterion holds \textbf{if and only if $k\in\{5,6\}$},
+        attained explicitly by the Paley biplane $2$-$(11,5,2)$ ($m=6$) and the Menon--Hadamard rook biplane $2$-$(16,6,2)$ ($m=4$, $S^*=12=M$).
+        Every biplane with $k\ge 7$ strictly fails collapse.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), if a pooled obedient signal covers $m$ blocks containing a common point $x$ at conditional probability $1/2$,
+balance between the block size $k$ and pairwise intersection $\lambda$ forces $m\nu(B)=1$ and the exact equation
+$2(k-\lambda)\nu(B)=k-2\lambda$, i.e., $m=\frac{2(k-\lambda)}{k-2\lambda}$. Because $k-2\lambda$ divides $2(k-\lambda)$, integrality of the half-pooling
+balance forces $(k-2\lambda)\mid(k-\lambda)$.
+
+For~(2), in $PG(d,q)$ the complement of hyperplanes gives $k=\frac{q^d-1}{q-1}$ and $\lambda=\frac{q^{d-1}-1}{q-1}$, so
+$k-\lambda=q^{d-1}$ and $k-2\lambda=q^{d-1}-\frac{q^{d-1}-1}{q-1}$.
+When $q=2$, $k-2\lambda=1$, dividing $2^{d-1}$ trivially (and the $2^d$ hyperplanes avoiding a point realize collapse explicitly).
+When $q\ge 3$, $(q-1)(k-2\lambda)-(q-2)q^{d-1}=1$ implies $\gcd(k-2\lambda,q^{d-1})=1$ with $k-2\lambda>1$, so divisibility fails.
+For $PG(2,q)$ ($q\ge 3$), pairing two lines leaves a single uncovered point, achieving $S^*=2q+1=M-1$ and $\Rmax=q^2+1$.
+
+For~(3), setting $\lambda=2$ asks for $(k-4)\mid(k-2)$, i.e., $(k-4)\mid 2$, so $k-4\in\{1,2\}$, i.e., $k\in\{5,6\}$.
+Both cases are realized explicitly (and verified exactly in our Python suite alongside the second-moment barrier $|A|\le 3k-2\lambda$ for any $\lambda$-intersecting $k$-uniform family).
+\end{proof}
+
+\section{Breaking $39/31$: The Infinite Family $\mu_{(a,w)}$ and $(77-8\sqrt{10})/41$}
+
+For any integers $w\ge a\ge 1$, set $n=4a+w$ partitioned into four blocks of sizes $[a,a,a,a+w]$.
+Define $\mu_{(a,w)}$ on $\{0,1\}^n$ with:
+\begin{itemize}
+  \item $U_0=(0^a,1^a,0^a,1^{a+w})$ with probability $x=\frac{a+w}{2(a+2w)}$,
+  \item $U_1$: uniform over $(1^a,0^a,0^a,v)$ with $|v|_1=w$ on the $(a+w)$-block (all $\binom{a+w}{w}$ vectors, or at $(a,w)=(2,3)$ just the $5$ cyclic shifts of $(1,1,1,0,0)$ giving an $8$-point distribution), total probability $x$,
+  \item $U_2=(0^a,0^a,1^a,0^{a+w})$ and $U_3=(1^a,1^a,1^a,0^{a+w})$, each with probability $z=\frac{w}{2(a+2w)}$.
+\end{itemize}
+
+\begin{theorem}[Infinite Lower-Bound Family $\mu_{(a,w)}$]\label{thm:lower}
+For every $a\ge 1$ and $a\le w\le 2a$:
+\begin{enumerate}
+  \item Marginals are $p_j=1/2$ on blocks $0,1,3$ and $p_j=\frac{w}{a+2w}<1/2$ on block $2$, giving
+        \[
+          R_0(\mu_{(a,w)})=\frac{5a^2+9aw+2w^2}{2(a+2w)},\qquad
+          S^*(\mu_{(a,w)})=3a+w,\qquad
+          \Rmax(\mu_{(a,w)})=\frac{5a^2+13aw+2w^2}{2(a+2w)}.
+        \]
+  \item The ratio strictly exceeds Yachbes and Tardos's $39/31$ bound if and only if $5a<4w<8a$, since
+        \[
+          31(5a^2+13aw+2w^2)-39(5a^2+9aw+2w^2)\;=\;4(4w-5a)(2a-w).
+        \]
+  \item At $(a,w)=(2,3)$ ($n=11$, $8$-point cyclic $C_5$ realization), $\Rmax/R_0=29/23\approx 1.2608696>39/31$.
+  \item Via the exact sum-of-squares identity
+        \[
+          (45a^2+40aw+18w^2)^2\;=\;40(5a^2+9aw+2w^2)^2+41(5a^2-2w^2)^2,
+        \]
+        the supremum over all $a\ge 1,w\ge a$ is
+        \[
+          \sup_{a\ge 1,\,w\ge a}\frac{\Rmax(\mu_{(a,w)})}{R_0(\mu_{(a,w)})}\;=\;\frac{77-8\sqrt{10}}{41}\;\approx\;1.2610299474,
+        \]
+        approached along the continued-fraction convergents of $\sqrt{5/2}=[1;\overline{1,1,2}]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[xscale=6.6, yscale=280]
+  % Grid lines: y in [1.252, 1.263]
+  \draw[rulecol, thin] (1.0,1.254) -- (2.1,1.254);
+  \draw[rulecol, thin] (1.0,1.256) -- (2.1,1.256);
+  \draw[rulecol, thin] (1.0,1.258) -- (2.1,1.258);
+  \draw[rulecol, thin] (1.0,1.260) -- (2.1,1.260);
+  \draw[rulecol, thin] (1.0,1.262) -- (2.1,1.262);
+  % Axes
+  \draw[ink, thick, ->] (1.0,1.252) -- (2.14,1.252) node[right, font=\footnotesize] {$w/a$};
+  \draw[ink, thick, ->] (1.0,1.252) -- (1.0,1.2632) node[above, font=\footnotesize] {$\Rmax/R_0$};
+
+  % Yachbes-Tardos 39/31 = 1.2580645
+  \draw[tyred, thick, dashed] (1.0,1.2580645) -- (2.1,1.2580645);
+  \node[tyred, anchor=west, font=\scriptsize] at (2.115,1.2580645) {$39/31 \approx 1.25806$};
+
+  % Asymptotic peak (77 - 8 sqrt(10))/41 = 1.26102995
+  \draw[peakgreen, thick, dotted] (1.0,1.26103) -- (2.1,1.26103);
+  \node[peakgreen, anchor=west, font=\scriptsize] at (2.115,1.26103) {$(77-8\sqrt{10})/41 \approx 1.26103$};
+
+  % Curve f(t) = (5 + 13t + 2t^2)/(5 + 9t + 2t^2)
+  \draw[curvecol, very thick, domain=1.0:2.1, samples=100]
+    plot (\x, {(5 + 13*\x + 2*\x*\x)/(5 + 9*\x + 2*\x*\x)});
+
+  % Key points using nodes (invariant under axis scaling)
+  \node[circle, fill=curvecol, inner sep=1.8pt] at (1.25,1.2580645) {};
+  \node[ink, below right, font=\scriptsize] at (1.25,1.2577) {$t=5/4$};
+
+  \node[circle, fill=peakgreen, inner sep=2.0pt] at (1.5,1.2608696) {};
+  \node[peakgreen, above left, font=\scriptsize] at (1.49,1.26115) {$(2,3)\!:\!29/23$};
+
+  \node[circle, fill=peakgreen, inner sep=2.0pt] at (1.581139,1.26103) {};
+  \draw[peakgreen, thin, densely dashed] (1.581139,1.252) -- (1.581139,1.26103);
+  \node[peakgreen, above right, font=\scriptsize] at (1.59,1.26115) {peak at $\sqrt{5/2}$};
+
+  \node[circle, fill=curvecol, inner sep=1.8pt] at (2.0,1.2580645) {};
+  \node[ink, below left, font=\scriptsize] at (2.0,1.2577) {$t=2$};
+
+  % Axis ticks
+  \foreach \x in {1.0, 1.25, 1.5, 1.75, 2.0}
+    \node[below, font=\scriptsize] at (\x,1.2519) {$\x$};
+  \foreach \y in {1.254, 1.256, 1.258, 1.260, 1.262}
+    \node[left, font=\scriptsize] at (0.995,\y) {$\y$};
+\end{tikzpicture}
+\caption{Exact receiver-utility ratio $\Rmax(\mu_{(a,w)})/R_0(\mu_{(a,w)}) = \frac{5+13t+2t^2}{5+9t+2t^2}$ ($t=w/a$) across $t\in[1,2.1]$.
+It exceeds Yachbes and Tardos's $39/31$ line strictly throughout $(5/4,2)$, attaining $29/23$ at $n=11$ ($t=3/2$) and peaking at $(77-8\sqrt{10})/41$ at $t=\sqrt{5/2}$.}
+\label{fig:curve}
+\end{figure}
+
+Table~\ref{tab:ladder} lists the continued-fraction convergent ladder ascending toward the supremum.
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}r r r r@{}}
+\toprule
+$(a,w)$ & $n=4a+w$ & Exact $\Rmax/R_0$ & Decimal (approx.)\\
+\midrule
+$(2,3)$ & 11 & $29/23$ & $1.260869565$\\
+$(5,8)$ & 28 & $773/613$ & $1.261011419$\\
+$(7,11)$ & 39 & $372/295$ & $1.261016949$\\
+$(12,19)$ & 67 & $2203/1747$ & $1.261018890$\\
+$(191,302)$ & 1{,}066 & $1114679/883951$ & $1.261018993$\\
+\midrule
+Limit $w/a\to\sqrt{5/2}$ & $\infty$ & $(77-8\sqrt{10})/41$ & $1.261029947$\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\caption{Continued-fraction convergent ladder of $\mu_{(a,w)}$ exceeding Yachbes and Tardos's $39/31\approx 1.258064516$ bound.}
+\label{tab:ladder}
+\end{table}
+
+\section{Independent Verification Summary}
+
+All four theorems are accompanied by two Lean~4 pure-\texttt{Init} formalizations (zero \texttt{sorry}) and two exact rational stdlib Python verifiers
+(\texttt{fractions}, \texttt{sys}; zero floating point, zero \texttt{assert}, byte-identical output under \texttt{-I -B} and \texttt{-I -B -O}):
+\begin{itemize}
+  \item \textbf{Structure \& design dichotomy addendum:} Lean~4 \texttt{10/10} theorems (\texttt{-DwarningAsError=true});
+        Python verifier \texttt{695/695 PASS} (60 exchangeable priors, 50 quadratic/sub-$1/2$ bounds, $PG(2,3)$ and biplanes),
+        \texttt{--negative 1|2|3} exit \texttt{RC=1}, stdout SHA-256 \texttt{9db1e5f87da8\dots}.
+  \item \textbf{$\mu_{(a,w)}$ lower-bound family:} Lean~4 pure-\texttt{Init} formalization of the closed-form 3-branch dual certificate and SOS identity;
+        Python verifier \texttt{7/7 PASS} (\texttt{N11\_RATIO=29/23}, \texttt{TOP\_CONV=1114679/883951}).
+\end{itemize}
+
+\section{Open Questions}
+
+The central open problem remains narrowing the universal worst-case constant $C^*\in[(77-8\sqrt{10})/41,\,3/2]$:
+is there a $5$-block or asymmetric family that surpasses $1.26103$, or can the quadratic $\mathrm{OR}_2$ relaxation be strengthened globally below $3/2$?
+Second, on non-collapsing symmetric designs $PG(d,q)$ ($d\ge 3$, $q\ge 3$), determining the exact value of $S^*(PG(d,q))$---generalizing
+our exact formula $S^*(PG(2,q))=2q+1=M-1$---is a concrete next target.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\section*{Acknowledgments}
+This work builds directly on the cited papers listed below, especially E.~Yachbes and \'E.~Tardos~\cite{YT2026},
+whose framework and open directions motivated all four results.
+
+\begin{thebibliography}{9}
+\bibitem{YT2026}
+E.~Yachbes and \'E.~Tardos,
+\emph{Quantifying Theoretical AI Alignment Guarantees: Receiver-Utility Bounds in Bayesian Persuasion},
+\href{https://arxiv.org/abs/2606.22226}{\texttt{arXiv:2606.22226v1}} [cs.GT] (20 June 2026).
+
+\bibitem{KG2011}
+E.~Kamenica and M.~Gentzkow,
+\emph{Bayesian persuasion},
+Amer.\ Econ.\ Rev.\ \textbf{101} (2011), no.~6, 2590--2615.
+\end{thebibliography}
+
+\end{document}

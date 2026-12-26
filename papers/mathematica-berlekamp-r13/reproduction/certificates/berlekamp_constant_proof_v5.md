@@ -1,0 +1,22 @@
+# Unconditional Global Gale–Berlekamp / Bennett Upper Bound $531/65^{3/2} \approx 1.0132683703$
+
+## 1. Audit Correction (`v4` Bug Fix)
+- In `v4` (`verify_theorems_efg.py` line 264), `thm_g_gub(n, defect)` evaluated `ub_y` only at `v0 = k0`. Because $v + \sqrt{(n-1)(E - v^2)}$ is concave and peaks near $v \approx \sqrt{H}$, when $k_0 = 1$ (at $n = 33, d = 1$), $v_0 = 5$ attains $195 > 193$. Thus single-sided Theorem G alone gives $G_{33} \le 195$, not $193$.
+- We repair `Theorem G` to optimize over all odd $v_0 \ge k_0$, couple both row and column parity locks simultaneously (`coupled_thm_g_gub`), and resolve every bottleneck from $n = 26$ through $n = 112$ unconditionally via exact NEON enumeration and two new algebraic theorems (**Theorems H & I**).
+
+## 2. Exact Exhaustive & Pruned NEON Witness Bounds ($n = 26, 33, 37, 41$)
+Verified by `verify_witnesses_26_33_37_41.c` (with `POSCTRL` naive definition check + `NEGATIVE_CONTROL` 1-bit tamper rejection):
+- **$n = 26$ (`Paley-II 28 \ {0,1}`):** Exact $2^{25}$ sweep $\implies G_{26} \le 126$ ($R_{26} \ge 275$, ratio $0.950409 < 1$).
+- **$n = 33$ (`Paley-II 36 \ {0,1,2}`):** Exact $2^{32}$ sweep $\implies G_{33} \le 185$ ($R_{33} \ge 452$, ratio $0.975890 < 1$).
+- **$n = 37$ (`(H_2 \otimes \text{Paley-I 20}) \ {0,1,20}`):** Exact $2^{36}$ sweep $\implies G_{37} \le 221$ ($R_{37} \ge 574$, ratio $0.981960 < 1$).
+- **$n = 41$ (`Paley-I 44 \ {0,1,2}`):** Exact $2^{41}$ $k=2$ Cauchy–Schwarz pruned sweep ($M_2 = 42$, threshold $219$) $\implies G_{41} \le 259$ ($R_{41} \ge 711$, ratio $0.986561 < 1$).
+
+## 3. Theorems E, F, G (Coupled), H, and I
+- **Theorems E & F:** Retained ($G_{34} \le 198$, $n \equiv 2 \pmod 4$ congruence-energy splits).
+- **Coupled Theorem G:** Dual-side parity-locked optimization on explicit `Williamson 68` ($G_{65} \le 531$), `Paley-II 52` ($G_{49} \le 347$), `Paley-II 76` ($G_{73} \le 629$), `Paley-II 84` ($G_{81} \le 733$), and `H_2 \otimes H_{24}` ($G_{45} \le 305$).
+- **Theorem H (`Symmetric Single-Defect Collision`, `n = 57, 97`):** For symmetric `Paley-II` matrices of order $4m \equiv 4 \pmod 8$ (`H60`, `H100`), column sums satisfy $\equiv 2 \pmod 4$ and row/col $3$ collides with $h_0 h_1 h_2$ at the single diagonal entry $(3,3)$, enforcing the exact identities $|a_3| = |N_1(|b|) - N_3(|b|) - 2 c_3|$ and $|b_3| = |M_1(|a|) - M_3(|a|) - 2 d_3|$ where $c_3 = -1$ iff $|b_3| \equiv 3 \pmod 4$. At $n = 57$ ($G \ge 437$) only $\{5^2, 7^{34}, 9^{21}\}$ survives coupled Theorem G, where Theorem H forces $a_3, b_3 \in \{5,7,9\}$ with $a_3 = (\text{if } b_3 = 7 \text{ then } 9 \text{ else } 13)$ and $b_3 = (\text{if } a_3 = 7 \text{ then } 9 \text{ else } 13)$ — impossible (`theorem_h_collision_n57`), proving **$G_{57} \le 435$** ($1.010838$). The same collision on `GF(49)` `Paley-II 100` proves **$G_{97} \le 963$** ($1.008019$).
+- **Theorem I (`H_2 \otimes H_{4m}` Mod-8 Pair Bipartite Matching`, `n = 8m - 3`):** Normalize any Hadamard matrix $M_{4m}$ so column $0$ is $+1$ (giving column sums $0 \pmod 4$ on $j \ge 1$) and pick rows $r_0, r_1$ with $M_{r_0, 1} = +1, M_{r_1, 1} = -1$. In $H = H_2 \otimes M_{4m}$ deleting rows/cols $\{0, 1, 4m\}$, every intact column pair $(j, j+4m)$ ($j = 2..4m-1$) has $U_j = (b_j + b_{j+4m})/2 = (M^T y_{\text{top}})_j \equiv -(s_0 M_{0,j} + s_1 M_{1,j}) \pmod 4$ for an even extension $s_0, s_1 \in \{\pm 1\}$, forcing **$U_j \equiv 2 \pmod 4$ on exactly $2m - 1$ pairs**. Over signed odd integers with $V_j = (b_j - b_{j+4m})/2$ odd, $U_j \equiv 2 \pmod 4 \iff b_j + b_{j+4m} \equiv 4 \pmod 8$, which is impossible whenever $|b_j|, |b_{j+4m}| \in \{1, 7\} \pmod 8$ (`theorem_i_mod8_no_match`). Hence at least $2m - 1$ kept entries must have $|b| \equiv 3 \text{ or } 5 \pmod 8$, proving **$G_{53} \le 387$**, **$G_{61} \le 475$**, **$G_{69} \le 573$**, **$G_{77} \le 677$**, **$G_{85} \le 789$**, **$G_{101} \le 1023$**, and **$G_{109} \le 1145$**.
+
+## 4. All-$n$ Unconditional Closure
+Combining `witnesses_n13_to_n21` ($n=1..21 \le 1.0080$), our exact witness & theorem table ($n=22..112 \le 531/65^{3/2}$), unconditional Hadamard existence $H_{4m}$ for $4m \le 664$ with Cauchy–Schwarz ($G^2 \le (n+3)n^2 \implies 65^3 G^2 \le 531^2 n^3$ for $n \ge 113$), and Hadamard doubling density $H < n + 4\cdot 2^k < \frac{84}{83} n$ for $n \ge 665$ ($<\sqrt{84/83} \approx 1.006006$), `unified_531_65_bound` proves unconditionally:
+$$\sup_{n \ge 1} \frac{G_n}{n^{3/2}} \le \frac{531}{65^{3/2}} \approx 1.0132683703.$$

@@ -1,0 +1,324 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\ImSet}{\operatorname{Im}}
+
+\title{\textbf{Exact Fiber Polytopes, Interior Unique Recovery, and Central $q$-Nomial\\
+Collisions for $q$-ary Cyclic Moving Sums}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI \textperiodcentered{} TRANSOPERABILITY\\
+\small \url{https://www.transoperability.com/}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{\small December 2026 \quad\textbar\quad Version 1.0.0 \quad\textbar\quad \texttt{doi:10.5281/zenodo.25615180}}
+
+\hypersetup{pdftitle={Exact Fiber Polytopes, Interior Unique Recovery, and Central q-Nomial Collisions for q-ary Cyclic Moving Sums},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25615180}{\nolinkurl{doi:10.5281/zenodo.25615180}}\end{center}
+
+
+\begin{abstract}
+We determine the complete combinatorial fiber structure of the cyclic moving-sum operator $H_{N,W} : \{0, 1, \dots, q-1\}^N \to \Z_{\ge 0}^N$, defined by $(H_{N,W} x)_i = \sum_{j=0}^{W-1} x_{(i+j) \bmod N}$, for every alphabet size $q \ge 2$ and all integers $1 \le W \le N$. Setting $d = \gcd(N, W)$ and $m = N/d$, every signal $x$ decomposes across the $d$ residue classes modulo $d$ into a zero-grounded pattern with class slacks $s_r(x) \in \{0, \dots, q-1\}$ and total floor sum $T(x) = \sum_{r=0}^{d-1} L_r(x)$. We prove that the exact fiber size of $x$ is the restricted-composition coefficient $[t^{T(x)}] \prod_{r=0}^{d-1}(1 + t + \dots + t^{s_r(x)})$, which depends only on $(d, m, q)$ and is independent of $W/d$. Summing over all zero-grounded patterns yields three exact closed-form laws for all $(q, N, W)$: (i) the exact number of distinct outputs is $(q^m - (q-1)^m)^{d-1}(q^m + (d-1)(q-1)^m)$; (ii) the exact number of uniquely recoverable inputs is $2(q^m - (q-1)^m)^d - B_q(m)^d + d(q-2)^m B_q(m)^{d-1}$, where $B_q(m) = q^m - 2(q-1)^m + (q-2)^m$, revealing a genuinely non-binary class of \emph{interior uniquely recoverable signals} for $q \ge 3$ whose slack is isolated in a single residue class; and (iii) the maximum collision class size is the central $q$-nomial coefficient $M_q(N,W) = [t^{\lfloor d(q-1)/2 \rfloor}](1 + t + \dots + t^{q-1})^d$, yielding $M_q = q$ at $d=2$, $M_q = \lfloor (3q^2 + 1)/4 \rfloor$ at $d=3$, and the exact $d=2$ global Bayes error law $E_{\mathrm{global},q}(2m, 2) = (1 - 1/q)^N$. All closed-form laws and full fiber histograms are independently cross-checked by a standalone exact-rational Python verifier across $16$ exhaustive $(q, N, W)$ ensembles ($q \in \{2,3,4,5\}$).
+\end{abstract}
+
+\section{Introduction}
+
+Let $q \ge 2$ and $1 \le W \le N$ be integers, and let $H_{N,W} : \{0, 1, \dots, q-1\}^N \to \Z_{\ge 0}^N$ denote the cyclic moving-sum operator
+\begin{equation}\label{eq:def-H}
+  (H_{N,W} x)_i := \sum_{j=0}^{W-1} x_{(i+j) \bmod N}, \qquad i \in \Z/N\Z.
+\end{equation}
+For the binary hypercube $q = 2$, the injectivity condition $\gcd(N, W) = 1$, the exact image cardinality $(2^m - 1)^{d-1}(2^m + d - 1)$, and the worst collision class $\binom{d}{\lfloor d/2 \rfloor}$ arise from partitioning $\Z/N\Z$ into $d = \gcd(N, W)$ residue classes of size $m = N/d$, because a binary residue class can shift inside $\{0,1\}^m$ only when it is monochromatic.
+
+Passing from $q = 2$ to an arbitrary finite discrete alphabet $\{0, 1, \dots, q-1\}$ ($q \ge 3$) changes the geometry of collisions in an essential way. A residue class no longer needs to be constant to admit a nonzero integer shift: any class whose range $\max_{R_r} x - \min_{R_r} x$ is strictly less than $q - 1$ carries positive \emph{slack} $s_r(x) \in \{1, \dots, q-1\}$ and can shift up or down inside $\{0,\dots,q-1\}^m$ provided the total shift across all $d$ classes sums to zero. The fibers of $H_{N,W}$ are therefore integer lattice slices of rectangular boxes $\prod_{r=0}^{d-1}[0, s_r]$ by a constant-sum hyperplane, connecting classical circulant-matrix kernels~\cite{Davis1979}, one-dimensional discrete tomography~\cite{HermanKuba1999}, and $q$-nomial generating functions~\cite{Comtet1974,Stanley2012}.
+
+In searches of standard circulant-matrix texts~\cite{Davis1979}, discrete tomography references~\cite{HermanKuba1999}, and enumerative combinatorics treatises~\cite{Comtet1974,Stanley2012}, we did not find a closed-form derivation of the $q$-ary image cardinality, the interior-unique recovery term $d(q-2)^m B_q(m)^{d-1}$ that vanishes at $q = 2$ and activates at $q \ge 3$, or the exact $d = 2$ Bayes error law $E_{\mathrm{global},q}(2m,2) = (1 - 1/q)^N$.
+
+\section{Zero-Grounded Decomposition and Exact Fiber Polytopes}\label{sec:fibers}
+
+Throughout, set $d := \gcd(N, W)$, $m := N/d$, and $w := W/d$ (so $\gcd(m, w) = 1$), and partition $\Z/N\Z$ into its $d$ residue classes modulo $d$:
+\[
+  R_r := \{ r, r+d, \dots, r+(m-1)d \}, \qquad r \in \{0, 1, \dots, d-1\}.
+\]
+Recall that by circulant telescoping $(H_{N,W} z)_{i+1} - (H_{N,W} z)_i = z_{i+W} - z_i$~\cite{Davis1979}, a vector $z \in \Z^N$ lies in $\ker(H_{N,W})$ if and only if $z$ is $d$-periodic ($z|_{R_r} \equiv c_r \in \Z$) and $\sum_{r=0}^{d-1} c_r = 0$.
+
+\begin{definition}[Zero-Grounded Representative, Floor, and Slack]
+For $x \in \{0, 1, \dots, q-1\}^N$ and each residue class $r \in \{0, \dots, d-1\}$, define the \emph{floor}, \emph{zero-grounded representative}, and \emph{slack} on $R_r$ by
+\begin{align*}
+  L_r(x) &:= \min_{i \in R_r} x_i \in \{0, \dots, q-1\}, \qquad \tilde{x}_i := x_i - L_r(x) \quad (i \in R_r), \\
+  s_r(x) &:= (q - 1) - \max_{i \in R_r} \tilde{x}_i = (q - 1) - \bigl(\max_{i \in R_r} x_i - \min_{i \in R_r} x_i\bigr) \in \{0, \dots, q-1\}.
+\end{align*}
+Let $T(x) := \sum_{r=0}^{d-1} L_r(x)$ denote the \emph{total floor sum}, and $S(x) := \sum_{r=0}^{d-1} s_r(x)$ the \emph{total slack}.
+\end{definition}
+
+Note that $\min_{i \in R_r} \tilde{x}_i = 0$ and $\max_{i \in R_r} \tilde{x}_i = (q-1) - s_r(x)$, so $x|_{R_r}$ is uniquely reconstructed from $(\tilde{x}|_{R_r}, L_r(x))$ with $0 \le L_r(x) \le s_r(x)$.
+
+\begin{theorem}[Exact Fiber Polytope and Generating Function]\label{thm:polytope}
+Fix $q \ge 2$ and $1 \le W \le N$ with $d = \gcd(N, W)$ and $m = N/d$, and let $x \in \{0, \dots, q-1\}^N$.
+\begin{enumerate}
+  \item A signal $y \in \{0, \dots, q-1\}^N$ satisfies $H_{N,W} y = H_{N,W} x$ if and only if $\tilde{y} = \tilde{x}$ (identical zero-grounded pattern on every $R_r$) and $T(y) = T(x)$ (identical total floor sum).
+  \item The fiber $H_{N,W}^{-1}(H_{N,W}(x))$ is in bijection with the integer lattice slice
+  \[
+    \mathcal{P}(s_0,\dots,s_{d-1}; T) := \Bigl\{ (\ell_0,\dots,\ell_{d-1}) \in \Z^d : 0 \le \ell_r \le s_r(x),\ \sum_{r=0}^{d-1} \ell_r = T(x) \Bigr\},
+  \]
+  and its exact cardinality is the polynomial coefficient
+  \begin{equation}\label{eq:fiber-gf}
+    \bigl| H_{N,W}^{-1}(H_{N,W}(x)) \bigr| = [t^{T(x)}] \prod_{r=0}^{d-1} \bigl(1 + t + t^2 + \dots + t^{s_r(x)}\bigr).
+  \end{equation}
+  \item In particular, $H_{N,W}$ is injective on $\{0,\dots,q-1\}^N$ if and only if $d = 1$, and for all $(q, N, W)$ the complete fiber-size multiset depends only on $(d, m, q)$ and is independent of $w = W/d$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} We have $H_{N,W} y = H_{N,W} x$ if and only if $y - x \in \ker(H_{N,W})$, i.e., $y|_{R_r} = x|_{R_r} + c_r$ for integers $c_r \in \Z$ satisfying $\sum_{r=0}^{d-1} c_r = 0$. Adding a constant $c_r$ to every entry of $x|_{R_r}$ leaves the zero-grounded representative $\tilde{x}|_{R_r}$ unchanged and shifts the floor to $\ell_r := L_r(y) = L_r(x) + c_r$. The alphabet constraint $y_i \in \{0,\dots,q-1\}$ for all $i \in R_r$ holds if and only if $0 \le \ell_r$ and $\ell_r + \max_{R_r}\tilde{x} \le q - 1$, i.e., $0 \le \ell_r \le s_r(x)$. Finally, $\sum_{r=0}^{d-1} c_r = 0$ is equivalent to $\sum_{r=0}^{d-1} \ell_r = \sum_{r=0}^{d-1} L_r(x) = T(x)$.
+
+\emph{Part 2.} Expanding $\prod_{r=0}^{d-1} \sum_{\ell_r=0}^{s_r(x)} t^{\ell_r}$ counts each tuple $(\ell_0,\dots,\ell_{d-1}) \in \mathcal{P}(s_0,\dots,s_{d-1}; T)$ with weight $t^{\sum \ell_r}$, giving~\eqref{eq:fiber-gf}.
+
+\emph{Part 3.} When $d = 1$, $T = \ell_0$ fixes $\ell_0$ uniquely, so every fiber has size $1$. When $d \ge 2$, taking $\tilde{x} \equiv 0$ ($s_r = q - 1 \ge 1$ for all $r$) and $T = 1$ gives fiber size $d \ge 2$. Since neither the zero-grounded counts nor~\eqref{eq:fiber-gf} involve $w = W/d$, the fiber histogram is $w$-independent.
+\end{proof}
+
+\section{Exact Image Size, Interior Unique Recovery, and Worst Collisions}\label{sec:closed}
+
+We now sum Theorem~\ref{thm:polytope} over all zero-grounded patterns on $\{0,\dots,q-1\}^m$ to obtain exact closed-form laws for all $(q, N, W)$.
+
+\begin{lemma}[Telescoping Slack Identity]\label{lem:slack}
+Let $\mathcal{Z}_q(m) := \{ u \in \{0, \dots, q-1\}^m : \min_j u_j = 0 \}$ be the set of zero-grounded patterns of length $m$. Then
+\begin{equation}\label{eq:zq-sum}
+  \bigl|\mathcal{Z}_q(m)\bigr| = q^m - (q-1)^m, \qquad \sum_{u \in \mathcal{Z}_q(m)} s(u) = (q-1)^m.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The cardinality identity counts all vectors in $\{0,\dots,q-1\}^m$ minus those in $\{1,\dots,q-1\}^m$. For the second, for each $j \in \{1, \dots, q-1\}$, a zero-grounded vector $u \in \mathcal{Z}_q(m)$ satisfies $s(u) \ge j$ if and only if $\max u \le q - 1 - j$ and $\min u = 0$, which holds for $(q - j)^m - (q - 1 - j)^m$ vectors. Summing over $j = 1, \dots, q-1$ telescopes directly:
+\[
+  \sum_{u \in \mathcal{Z}_q(m)} s(u) = \sum_{j=1}^{q-1} \bigl|\{ u \in \mathcal{Z}_q(m) : s(u) \ge j \}\bigr| = \sum_{j=1}^{q-1} \bigl( (q-j)^m - (q-1-j)^m \bigr) = (q-1)^m - 0^m = (q-1)^m. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Exact $q$-ary Image Size, Interior Unique Recovery, and Central $q$-Nomial Max Fiber]\label{thm:main}
+For all integers $q \ge 2$ and $1 \le W \le N$ with $d = \gcd(N, W)$ and $m = N/d$, define
+\[
+  Z_q(m) := q^m - (q-1)^m, \qquad B_q(m) := q^m - 2(q-1)^m + (q-2)^m.
+\]
+Then:
+\begin{enumerate}
+  \item \textbf{Exact number of distinct outputs:}
+  \begin{equation}\label{eq:im-q}
+    \bigl|\ImSet\bigl(H_{N,W}(\{0,\dots,q-1\}^N)\bigr)\bigr| = Z_q(m)^{d-1}\bigl(q^m + (d - 1)(q - 1)^m\bigr).
+  \end{equation}
+  \item \textbf{Exact number of uniquely recoverable (singleton-fiber) inputs:}
+  \begin{equation}\label{eq:uniq-q}
+    U_q(N, W) = 2 Z_q(m)^d - B_q(m)^d + d\,(q - 2)^m B_q(m)^{d-1}.
+  \end{equation}
+  The third term $U_q^{\mathrm{int}}(N, W) := d\,(q - 2)^m B_q(m)^{d-1}$ vanishes identically at $q = 2$ and counts \emph{interior uniquely recoverable signals} for $q \ge 3$ that touch neither $0$ on all classes nor $q - 1$ on all classes, yet remain uniquely recoverable because $d - 1$ classes have zero slack.
+  \item \textbf{Exact maximum collision class size (central $q$-nomial coefficient):}
+  \begin{equation}\label{eq:max-q}
+    M_q(N, W) = [t^{\lfloor d(q-1)/2 \rfloor}] (1 + t + \dots + t^{q-1})^d = \sum_{j=0}^{\lfloor \frac{\lfloor d(q-1)/2 \rfloor}{q} \rfloor} (-1)^j \binom{d}{j} \binom{\lfloor d(q-1)/2 \rfloor - qj + d - 1}{d - 1},
+  \end{equation}
+  attained on $d$-periodic signals ($\tilde{x} \equiv 0$, $s_r = q - 1$ for all $r$) with total floor sum $T = \lfloor d(q-1)/2 \rfloor$ (and $T = \lceil d(q-1)/2 \rceil$ when $d(q-1)$ is odd).
+  \item \textbf{Exact worst-case and global Bayes decoding error floors (uniform prior):}
+  \begin{equation}\label{eq:bayes-q}
+    e_{\max,q}(N, W) = 1 - \frac{1}{M_q(N, W)}, \qquad E_{\mathrm{global},q}(N, W) = 1 - \frac{Z_q(m)^{d-1}\bigl(q^m + (d - 1)(q - 1)^m\bigr)}{q^N}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} By Theorem~\ref{thm:polytope}(1), each tuple of zero-grounded class patterns $(u_0,\dots,u_{d-1}) \in \mathcal{Z}_q(m)^d$ generates exactly $1 + \sum_{r=0}^{d-1} s(u_r)$ distinct fibers, one for each total floor sum $T \in \{0, 1, \dots, \sum_r s(u_r)\}$. Summing over $\mathcal{Z}_q(m)^d$ and applying Lemma~\ref{lem:slack}:
+\begin{align*}
+  \bigl|\ImSet\bigl(H_{N,W}(\{0,\dots,q-1\}^N)\bigr)\bigr|
+  &= \sum_{u_0,\dots,u_{d-1} \in \mathcal{Z}_q(m)} \Bigl(1 + \sum_{r=0}^{d-1} s(u_r)\Bigr) \\
+  &= Z_q(m)^d + d\, Z_q(m)^{d-1} (q - 1)^m \\
+  &= Z_q(m)^{d-1}\bigl(q^m - (q-1)^m + d(q-1)^m\bigr) \\
+  &= Z_q(m)^{d-1}\bigl(q^m + (d-1)(q-1)^m\bigr).
+\end{align*}
+
+\emph{Part 2.} Let $P(t) = \prod_{r=0}^{d-1} (1 + t + \dots + t^{s_r})$ with degree $S = \sum_r s_r$. We claim $[t^T] P(t) = 1$ if and only if either (a) $T = 0$, (b) $T = S$, or (c) at most one index $r^*$ satisfies $s_{r^*} \ge 1$ and $1 \le T \le S - 1$. Indeed, if at least two indices $r_1 \neq r_2$ have $s_{r_1}, s_{r_2} \ge 1$, then $(1 + t + \dots + t^{s_{r_1}})(1 + t + \dots + t^{s_{r_2}})$ has coefficient $\ge 2$ on every interior degree $1 \le j \le s_{r_1} + s_{r_2} - 1$, and multiplying by further nonnegative polynomials with constant term $1$ preserves coefficient $\ge 2$ on all $1 \le T \le S - 1$. Conversely, if at most one $r^*$ has $s_{r^*} \ge 1$, then $P(t) = 1 + t + \dots + t^{s_{r^*}}$, so every coefficient is $1$.
+
+Now count the signals in $\{0,\dots,q-1\}^N$ satisfying (a), (b), or (c):
+\begin{itemize}
+  \item Event (a) ($T = 0 \iff L_r = 0$ for all $r$, i.e., every class touches $0$): $Z_q(m)^d$ signals.
+  \item Event (b) ($T = S \iff \max_{R_r} x = q - 1$ for all $r$, i.e., every class touches $q - 1$): $Z_q(m)^d$ signals.
+  \item Intersection (a) $\cap$ (b) ($s_r = 0$ for all $r$, i.e., every class touches both $0$ and $q - 1$): by inclusion-exclusion on $\{0,\dots,q-1\}^m$, there are $B_q(m) = q^m - 2(q-1)^m + (q-2)^m$ such patterns per class, hence $B_q(m)^d$ signals.
+  \item Event (c) disjoint from (a) $\cup$ (b): exactly one class $r^*$ ($d$ choices) has $1 \le L_{r^*} \le s_{r^*} - 1$, meaning $x|_{R_{r^*}} \in \{1, \dots, q-2\}^m$ ($(q - 2)^m$ choices), while all remaining $d - 1$ classes have $s_r = 0$ ($B_q(m)^{d-1}$ choices). This gives $d(q-2)^m B_q(m)^{d-1}$ signals.
+\end{itemize}
+Combining by inclusion-exclusion proves~\eqref{eq:uniq-q}.
+
+\emph{Part 3.} Since $0 \le s_r \le q - 1$, each factor $1 + t + \dots + t^{s_r}$ is coefficient-wise bounded above by $1 + t + \dots + t^{q-1}$. Moreover, $(1 + t + \dots + t^{q-1})^d$ is symmetric and unimodal~\cite{Comtet1974,Stanley2012}, peaking at $T = \lfloor d(q-1)/2 \rfloor$. Writing $(1 + t + \dots + t^{q-1})^d = (1 - t^q)^d (1 - t)^{-d}$ and extracting $[t^{\lfloor d(q-1)/2 \rfloor}]$ gives the alternating binomial formula~\eqref{eq:max-q}.
+
+\emph{Part 4.} Follows directly from uniform-prior Bayes optimality on finite deterministic fibers, exactly as in the binary case.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact output counts, uniquely recoverable signals (including interior unique count $U_q^{\mathrm{int}}$), central $q$-nomial maximum collision classes, and optimal Bayes error floors across $q \in \{2, 3, 4, 5\}$ (Theorem~\ref{thm:main}). All rows match exhaustive enumeration.}
+\label{tab:qary}
+\small
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{cccrrrrrrr}
+\toprule
+$q$ & $(N, W)$ & $(d, m)$ & $q^N$ & $|\ImSet|$ & $U_q$ & $U_q^{\mathrm{int}}$ & $M_q$ & $e_{\max,q}$ & $E_{\mathrm{global},q}$ \\
+\midrule
+$2$ & $(6, 3)$ & $(3, 2)$ & $64$    & $54$    & $46$    & $0$  & $3$  & $2/3$   & $5/32$ \\
+$3$ & $(4, 2)$ & $(2, 2)$ & $81$    & $65$    & $50$    & $4$  & $3$  & $2/3$   & $16/81$ \\
+$3$ & $(5, 2)$ & $(1, 5)$ & $243$   & $243$   & $243$   & $0$  & $1$  & $0$     & $0$ \\
+$3$ & $(6, 2)$ & $(2, 3)$ & $729$   & $665$   & $602$   & $12$ & $3$  & $2/3$   & $64/729$ \\
+$3$ & $(6, 3)$ & $(3, 2)$ & $729$   & $425$   & $254$   & $12$ & $7$  & $6/7$   & $304/729$ \\
+$3$ & $(8, 4)$ & $(4, 2)$ & $6561$  & $2625$  & $1266$  & $32$ & $19$ & $18/19$ & $3936/6561$ \\
+$3$ & $(9, 3)$ & $(3, 3)$ & $19683$ & $15523$ & $12422$ & $108$& $7$  & $6/7$   & $4160/19683$ \\
+$4$ & $(4, 2)$ & $(2, 2)$ & $256$   & $175$   & $110$   & $16$ & $4$  & $3/4$   & $81/256$ \\
+$4$ & $(6, 3)$ & $(3, 2)$ & $4096$  & $1666$  & $726$   & $48$ & $12$ & $11/12$ & $1215/2048$ \\
+$5$ & $(4, 2)$ & $(2, 2)$ & $625$   & $369$   & $194$   & $36$ & $5$  & $4/5$   & $256/625$ \\
+$5$ & $(6, 3)$ & $(3, 2)$ & $15625$ & $4617$  & $1558$  & $108$& $19$ & $18/19$ & $11008/15625$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Interior unique recovery at $(q, N, W) = (3, 4, 2)$]
+At $q = 3, N = 4, W = 2$ ($d = 2, m = 2$), $Z_3(2) = 5$ and $B_3(2) = 2$. Without the interior term, $2 Z_3(2)^2 - B_3(2)^2 = 46$ accounts only for signals touching $0$ on both residue classes or touching $2$ on both residue classes. Yet $U_3^{\mathrm{int}}(4, 2) = 2 \cdot 1^2 \cdot 2^1 = 4$ additional signals are uniquely recoverable:
+\[
+  (1, 0, 1, 2),\quad (1, 2, 1, 0),\quad (0, 1, 2, 1),\quad (2, 1, 0, 1).
+\]
+Consider $x = (1, 0, 1, 2)$: on $R_0 = \{0, 2\}$ we have $x|_{R_0} = (1, 1)$ (which touches neither $0$ nor $2$, slack $s_0 = 2$), while on $R_1 = \{1, 3\}$ we have $x|_{R_1} = (0, 2)$ (touches both $0$ and $2$, slack $s_1 = 0$). Any shift $c_0 \neq 0$ on $R_0$ requires $c_1 = -c_0 \neq 0$ on $R_1$, which is impossible because $s_1 = 0$ pins $R_1$. Thus $H_{4,2}(1,0,1,2) = (1, 1, 3, 3)$ has fiber size $1$, raising $U_3(4, 2)$ from $46$ to $50$.
+\end{example}
+
+\begin{table}[t]
+\centering
+\caption{Complete fiber-size histogram for $(q, N, W) = (3, 6, 3)$ ($d = 3, m = 2$, $3^6 = 729$ inputs, $425$ distinct outputs, max central trinomial $T_3 = 7$), computed from Theorem~\ref{thm:polytope}(2) and verified exhaustively.}
+\label{tab:hist363}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Fiber size $k$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ \\
+\midrule
+Number of fibers $n_k$ & $254$ & $84$ & $60$ & $12$ & $12$ & $2$ & $1$ \\
+Inputs covered $k \cdot n_k$ & $254$ & $168$ & $180$ & $48$ & $60$ & $12$ & $7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Small-\texorpdfstring{$d$}{d} Formulas and Continuum Scaling}\label{sec:scaling}
+
+Specializing Theorem~\ref{thm:main} to $d = 2$, $d = 3$, and the large-alphabet limit $q \to \infty$ produces strikingly simple closed forms.
+
+\begin{theorem}[Small-$d$ Exact Laws and Large-Alphabet Codimension Scaling]\label{thm:scaling}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Exact $d = 2$ power law:} For every $q \ge 2$ and every $m \ge 1$ (e.g., $N = 2m$, $W = 2$),
+  \begin{equation}\label{eq:d2-q}
+    \bigl|\ImSet(H_{2m,2}(\{0,\dots,q-1\}^{2m}))\bigr| = q^{2m} - (q - 1)^{2m}, \qquad E_{\mathrm{global},q}(2m, 2) = \left(1 - \frac{1}{q}\right)^N,
+  \end{equation}
+  while $M_q(2m, 2) = q$ and $e_{\max,q}(2m, 2) = 1 - 1/q$.
+  \item \textbf{Exact $d = 3$ central $q$-nomial formula:} For every $q \ge 2$ and every $(N, W)$ with $\gcd(N, W) = 3$,
+  \begin{equation}\label{eq:d3-q}
+    M_q(N, W) = \left\lfloor \frac{3q^2 + 1}{4} \right\rfloor.
+  \end{equation}
+  \item \textbf{Large-alphabet continuum scaling ($q \to \infty$, fixed $d \ge 1, m \ge 1$):}
+  \begin{equation}\label{eq:q-inf}
+    \frac{\bigl|\ImSet(H_{N,W}(\{0,\dots,q-1\}^N))\bigr|}{q^N} = \frac{d\, m^{d-1}}{q^{d-1}} + O(q^{-d}),
+  \end{equation}
+  so the global survival fraction decays at exact rate $q^{-(d-1)}$, matching $\dim \ker(H_{N,W}) = d - 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.} Setting $d = 2$ in~\eqref{eq:im-q} gives $(q^m - (q-1)^m)(q^m + (q-1)^m) = q^{2m} - (q-1)^{2m}$. Dividing by $q^{2m} = q^N$ and subtracting from $1$ yields~\eqref{eq:d2-q}. In~\eqref{eq:max-q}, $[t^{q-1}](1 + t + \dots + t^{q-1})^2 = q$.
+
+\emph{Part 2.} For $d = 3$, $T = \lfloor 3(q-1)/2 \rfloor$. If $q = 2k$ is even, $T = 3k - 2$, so $T < 2q$ and only $j \in \{0, 1\}$ contribute in~\eqref{eq:max-q}:
+\[
+  M_{2k} = \binom{3k}{2} - 3\binom{k}{2} = \frac{3k(3k-1) - 3k(k-1)}{2} = 3k^2 = \frac{3q^2}{4} = \left\lfloor \frac{3q^2 + 1}{4} \right\rfloor.
+\]
+If $q = 2k + 1$ is odd, $T = 3k$, again $T < 2q$ (for $k \ge 1$), so $j \in \{0, 1\}$ gives
+\[
+  M_{2k+1} = \binom{3k + 2}{2} - 3\binom{k + 1}{2} = \frac{(3k+2)(3k+1) - 3(k+1)k}{2} = 3k^2 + 3k + 1 = \frac{3q^2 + 1}{4}.
+\]
+
+\emph{Part 3.} As $q \to \infty$ with $m$ fixed, $Z_q(m) = q^m - (q-1)^m = m q^{m-1} + O(q^{m-2})$ and $q^m + (d-1)(q-1)^m = d q^m + O(q^{m-1})$. Substituting into~\eqref{eq:im-q} and dividing by $q^{md}$ gives $(m q^{m-1})^{d-1}(d q^m)/q^{md} + O(q^{-d}) = d m^{d-1} q^{-(d-1)} + O(q^{-d})$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_qary_sum.pdf}
+  \caption{\textbf{(a)} Exact $d = 2$ global Bayes error law $E_{\mathrm{global},q}(N, 2) = (1 - 1/q)^N$ (Theorem~\ref{thm:scaling}(1)) for $q \in \{2, 3, 4, 5\}$ across even $N \in \{4, \dots, 20\}$, contrasting rapid binary decay with slow decay at larger alphabets. \textbf{(b)} Growth of the central $q$-nomial maximum collision class $M_q(N, W)$ across $d = \gcd(N, W) \in \{1, \dots, 6\}$ for $q \in \{2, 3, 4, 5\}$ (Theorem~\ref{thm:main}(3)).}
+  \label{fig:qary}
+\end{figure}
+
+Figure~\ref{fig:qary} illustrates both the exact $(1 - 1/q)^N$ decay at $d = 2$ and the rapid central $q$-nomial explosion of worst-case collisions as $d$ and $q$ grow.
+
+\section{Exact Computational Verification and Scope}\label{sec:verif}
+
+Theorems~\ref{thm:polytope}--\ref{thm:scaling} are proved analytically for all integers $q \ge 2$ and $1 \le W \le N$. In addition, the standalone exact-rational script \texttt{verify\_qary\_cyclic\_sum.py} (Python 3.9+ standard library only: \texttt{collections}, \texttt{fractions}, \texttt{itertools}, \texttt{math}, \texttt{sys}; zero floating-point arithmetic, zero \texttt{assert} statements, read-and-print only) runs identically under \texttt{python3 -I -B} and \texttt{python3 -I -B -O} (empty stderr, exit status~$0$) and verifies:
+\begin{enumerate}
+  \item \emph{Exhaustive enumeration ($16$ ensembles):} All $16$ cases across $q \in \{2, 3, 4, 5\}$ (including all $11$ rows of Table~\ref{tab:qary} and all $7$ bins of Table~\ref{tab:hist363}) match~\eqref{eq:im-q}--\eqref{eq:bayes-q} and the full fiber-size histogram of Theorem~\ref{thm:polytope}(2) ($16/16$ exact matches).
+  \item \emph{Interior unique recovery witnesses:} Direct enumeration at $(q, N, W) = (3, 4, 2)$ confirms all $4$ interior witnesses have fiber size $1$ while touching neither $0$ nor $2$ on both residue classes, and confirms $U_2^{\mathrm{int}} = 0$.
+  \item \emph{Exact laws and $w$-independence:} Confirms~\eqref{eq:d2-q} for $q \in \{2, 3, 4, 5\}$,~\eqref{eq:d3-q} for $2 \le q \le 10$, exact histogram identity between $(q, N, W) = (3, 6, 2)$ and $(3, 6, 4)$, and four adversarial negative controls via \texttt{-{}-negative} (exit status~$2$).
+\end{enumerate}
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item \textbf{Settled.} For any finite alphabet $\{0, 1, \dots, q-1\}^N$ ($q \ge 2$) under the uniform cyclic moving sum $H_{N,W}$ ($1 \le W \le N$, $d = \gcd(N,W)$, $m = N/d$), every fiber is a lattice slice of $\prod_{r=0}^{d-1}[0, s_r(x)]$ with exact size $[t^{T(x)}]\prod_r(1 + t + \dots + t^{s_r(x)})$, the exact image size is $(q^m - (q-1)^m)^{d-1}(q^m + (d-1)(q-1)^m)$, the exact unique-recovery count is $2(q^m - (q-1)^m)^d - B_q(m)^d + d(q-2)^m B_q(m)^{d-1}$ (isolating the interior-unique term for $q \ge 3$), the maximum collision class is the central $q$-nomial coefficient $M_q(N,W)$, and the exact $d = 2$, $d = 3$, and $q \to \infty$ laws hold (Theorems~\ref{thm:polytope}--\ref{thm:scaling}).
+
+  \item \textbf{Open.} Two directions remain open in closed form: (a) determining the exact image cardinality and worst collision class for \emph{non-uniform} positive integer cyclic kernels $(H_h x)_i = \sum_{j=0}^{W-1} h_j x_{(i+j)\bmod N}$ whose symbol polynomial $P_h(z) = \sum_{j=0}^{W-1} h_j z^j$ shares non-cyclotomic or higher-multiplicity roots with $z^N - 1$; and (b) computing the exact conditional Shannon entropy $H(X \mid H_{N,W}(X))$ asymptotically as $d \to \infty$ at fixed $(q, m)$.
+
+  \item \textbf{Decisive step.} For a general integer cyclic kernel $h$, the integer kernel $\ker_{\Z}(H_h)$ is a sublattice of $\Z^N$ determined by the cyclotomic divisors $\Phi_k(z) \mid \gcd(P_h(z), z^N - 1)$ rather than a single residue partition modulo $d$. Characterizing the minimal $\ell_\infty$-norm vectors of $\ker_{\Z}(H_h)$ via cyclotomic lattice reduction will determine the smallest alphabet size $q_{\min}(N, h)$ at which collisions begin to appear (note that unlike the boxcar case where $q_{\min} = 2$ whenever $d > 1$, weighted kernels can have $\ker_{\Z}(H_h) \cap \{-1,0,1\}^N = \{0\}$ while colliding at $q = 3$).
+
+  \item \textbf{Start here.} Test the weighted triangular kernel $h = (1, 2, 1)$ on $N = 6$ ($P_h(z) = (1+z)^2$, which has a root at $z = -1$ of multiplicity $2$): modify \texttt{cyclic\_window\_sum} in \texttt{verify\_qary\_cyclic\_sum.py} to compute $x_i + 2 x_{(i+1)\bmod 6} + x_{(i+2)\bmod 6}$ over $\{0,1\}^6$ and $\{0,1,2\}^6$, and compare the resulting fiber histogram against the uniform boxcar case $(N, W) = (6, 2)$ to isolate the effect of non-uniform weights with the same root $z = -1$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Davis1979}
+P.~J. Davis,
+\emph{Circulant Matrices},
+John Wiley \& Sons, New York, 1979.
+
+\bibitem{Comtet1974}
+L.~Comtet,
+\emph{Advanced Combinatorics: The Art of Finite and Infinite Expansions},
+D.~Reidel Publishing Company, Dordrecht, 1974.
+
+\bibitem{HermanKuba1999}
+G.~T. Herman and A.~Kuba (eds.),
+\emph{Discrete Tomography: Foundations, Algorithms, and Applications},
+Birkh\"auser, Boston, 1999.
+
+\bibitem{Stanley2012}
+R.~P. Stanley,
+\emph{Enumerative Combinatorics, Volume~1}, 2nd ed.,
+Cambridge University Press, Cambridge, 2012.
+
+\end{thebibliography}
+
+\end{document}

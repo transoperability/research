@@ -1,0 +1,5 @@
+# PREDICTIONS — Falsifiable Open Claims & Next Steps
+
+1. **Global `ES(7) = 33` Existence Question:** Every set of `33` planar points in general position contains a convex `7`-gon (`C3 OPEN`). Closing it requires an exhaustive symmetry-complete outer-layer case split (avoiding non-exhaustive `w` offsets) together with encoding compression eliminating the `9,493,440` `AX5` bottleneck.
+2. **Signotope / Monotone-Layer Extension for `h`-Templates:** If Dumitru's cyclic hull constraints are reformulated or bridged directly into `x`-monotone `3`-signotopes (`12` ternary clauses/4-set instead of `9.49M` `AX5` + `327k` `coarse8`), `(33, 7)` CNF clause volume shrinks by an additional **`~3x`** (`14.09M -> ~4.76M`), testable head-to-head on Table 1's harder `2.28e6s` configurations (`5^6, w=[0,1,1,1,0,0]`).
+3. **Unanchored `ES(6) = 17` (`n=17, k=6`) Pure-SAT Split:** Under `sig_12`, unanchored `n=17, k=6` timed out at `120s`; splitting by outer `k`-hull cardinality `h_0 in {3..5}` (`2`–`3` cases) with `coarse8`/`sig_12` is predicted to yield an exhaustive `ES(6)=17` DRAT suite in `< 10` minutes.

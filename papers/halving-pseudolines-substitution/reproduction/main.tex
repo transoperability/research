@@ -1,0 +1,341 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Uniqueness, Grid Capacity, and Balanced Root Words for Halving-Pseudoline Substitution Constructions},
+  pdfauthor={Henry Chan Jung}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Uniqueness, Grid Capacity, and Balanced Root Words for Halving-Pseudoline Substitution Constructions}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 2026\\[4pt]
+\small Version 1.0.0 $\mid$ doi:10.5281/zenodo.25578884}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25578884}{\nolinkurl{doi:10.5281/zenodo.25578884}}\end{center}
+
+
+\begin{abstract}
+Holmsen and Lee (\texttt{arXiv:2612.34200v1}, December 2026) proved a polynomial lower bound $\tilde{H}(n) \ge (n/46)^{\gamma}$ with $\gamma = \log 26 / \log 13 \approx 1.2702$ for the maximum number of halving pseudolines of $n$ points in the plane, separating pseudolines polynomially from straight lines in light of Gu's upper bound $H(n) \le n^{1+o(1)}$. Their construction iterates a length-$26$ robust substitution word $S = \texttt{0101\,101\,(1001)}^3\texttt{\,101\,1010}$ with dilation factor $d = 2$ and contraction parameter $C = 13$. We analyze three structural facets of this substitution framework using exact integer arithmetic. First, within a symmetric template satisfying $r_- \ge d-1$, $r_+ \ge d-1$, and $r_- + r_+ \le d$, only $d = 2$ is admissible. Second, we perform an exhaustive exact search over all symmetric $d = 2$ substitution profiles $(a, b)$ with $C = 2a + b \le 13$: in the narrower visit-constrained box $[0,a]\times[0,2b]\times[a,2a]\times[0,2b]\times[0,a]$, no internally robust word exists for $C < 13$ and $S$ is the unique solution at $(a,b) = (4,5)$; in the full Lemma~3.2(ii) box $[0,2a]\times[0,2b]\times[0,4a]\times[0,2b]\times[0,2a]$, $306$ internally robust words exist across the seven parameter pairs, all $306$ are $I_2$-free at iterate $k = 1$, none survives $I_2$-freeness at iterate $k = 2$ for $C < 13$, and at $(a,b) = (4,5)$ only $S$ survives at $k = 2$. Third, we compute the exact four-coordinate robust grid-capacity law $m(2R) = R^2 - R + 1$ for $R \in \{2,3,4,5\}$ as a model-level study, and we replace the single seed word with a family of balanced robust root words $W_m = (\texttt{0110})^m\texttt{01}$ ($m = 2,\dots,43$) plus small even-$n$ roots to obtain the constant-factor sharpening $\tilde{H}(n) \ge (5n/16)^{\gamma}$ for all even $n \ge 2$, improving the leading constant by $(230/16)^{\gamma} > 29.5$. All finite searches, $B_1$/$B_2$ checks, grid-capacity values, and integer exponent inequalities are verified by a standalone standard-library Python script with zero floating-point arithmetic.
+\end{abstract}
+
+\section{Introduction}
+
+Let $H(n)$ denote the maximum number of halving lines of an $n$-point set in general position in the plane (for even $n \ge 2$), and let $\tilde{H}(n)$ denote the corresponding maximum for halving pseudolines. Classical straight-line lower bounds of the form $n \exp(\Omega(\sqrt{\log n}))$ were established by Klawe, Paterson, and Pippenger, and sharpened by T\'oth~\cite{Toth2001} and Nivasch~\cite{Nivasch2008}, while Dey~\cite{Dey1998} proved the upper bound $\tilde{H}(n) = O(n^{4/3})$, which applies to both straight lines and pseudolines. Recently, Gu~\cite{Gu2026} established the subpolynomial straight-line upper bound $H(n) \le n^{1+o(1)}$, and Holmsen and Lee~\cite{HolmsenLee2026} proved the polynomial pseudoline lower bound
+\begin{equation}\label{eq:hl-bound}
+  \tilde{H}(n) \ge \left(\frac{n}{46}\right)^{\gamma}, \qquad \gamma = \frac{\log 26}{\log 13} \approx 1.2702,
+\end{equation}
+establishing a polynomial separation between straight halving lines and halving pseudolines. A substantial gap remains between $\gamma \approx 1.2702$ and Dey's exponent $4/3 \approx 1.3333$~\cite[p.~1]{HolmsenLee2026}.
+
+Holmsen and Lee encode pseudoline arrangements via binary words $w \in \{\texttt{0},\texttt{1}\}^M$ driving a token walk $p(t)$ and an integer vector trajectory $v(t) \in \mathbb{Z}^{\mathbb{Z}}$~\cite[\S2]{HolmsenLee2026}. A word $w$ yields a valid halving-pseudoline block matrix $A(w)$ if and only if its trajectory satisfies the $I_2$-free criterion~\cite[(2.2), p.~4]{HolmsenLee2026}:
+\begin{equation}\label{eq:i2-free}
+  \neg \exists\, (t_1 < t_2,\, i < j) \text{ such that } v_i(t_1) < v_i(t_2) \text{ and } v_j(t_1) > v_j(t_2).
+\end{equation}
+To iterate this construction without destroying~\eqref{eq:i2-free}, Holmsen and Lee introduce step squares $Q(t) = [L(t), U(t)]$ obtained by rounding each coordinate interval $[\min(v_i(t-1), v_i(t)),\, \max(v_i(t-1), v_i(t))]$ outward to even integers, and define \emph{robustness}~\cite[\S3.1, (3.1)]{HolmsenLee2026}: for all $t_1 < t_2$ and $i < j$, one cannot simultaneously have $U_i(t_2) > L_i(t_1)$ and $L_j(t_2) < U_j(t_1)$. Their core substitution word
+\begin{equation}\label{eq:hl-word}
+  S = \texttt{0101\,101\,(1001)}^3\texttt{\,101\,1010}
+\end{equation}
+has length $26$~\cite[p.~5]{HolmsenLee2026}, implements a linear map $T e_p = 4e_{2p-1} + 5e_{2p} + 4e_{2p+1}$ with total mass $C = 4 + 5 + 4 = 13$ and dilation $d = 2$, and satisfies the robustness and box conditions of~\cite[Lemmas~3.1--3.4 and Proposition~3.5, pp.~6--9]{HolmsenLee2026}.
+
+This paper examines four concrete questions around the Holmsen--Lee substitution mechanism, for which no prior result was found in arXiv and Zenodo as of December 2026:
+\begin{enumerate}
+  \item \emph{Template dilation constraint (Theorem~\ref{thm:dilation}).} Within a symmetric substitution template whose reach parameters satisfy $r_- \ge d-1$, $r_+ \ge d-1$, and $r_- + r_+ \le d$, only dilation $d = 2$ is admissible.
+  \item \emph{Exact minimality and uniqueness of $S$ for $d = 2$ (Theorem~\ref{thm:uniqueness}).} Across all seven symmetric $d = 2$ parameter pairs $(a,b)$ with $C = 2a + b \le 13$, we exhaustively enumerate internally robust segment words both in the narrower visit-constrained box and in the full Lemma~3.2(ii) box~\cite{HolmsenLee2026}. In the narrower box, $S$ is the unique solution and no word exists for $C < 13$. In the full Lemma~3.2(ii) box, $306$ internally robust words exist and all are $I_2$-free at $k = 1$, yet none survives $I_2$-freeness at the second iterate $k = 2$ for $C < 13$, and at $(a,b) = (4,5)$ only $S$ survives at $k = 2$.
+  \item \emph{Four-coordinate robust grid-capacity model (Proposition~\ref{prop:grid}).} As a model-level computation (without proving a $d = 3$ transfer to pseudolines), we compute the exact maximum transferred mass in a four-coordinate robust box of even width $a = 2R$, obtaining $m(2R) = R^2 - R + 1$ for $R \in \{2,3,4,5\}$.
+  \item \emph{Constant-factor sharpening via balanced root words (Theorem~\ref{thm:constant}).} Replacing the single unbalanced seed word by the balanced robust family $W_m = (\texttt{0110})^m\texttt{01}$ ($m = 2,\dots,43$) and six small even-$n$ roots sharpens~\eqref{eq:hl-bound} to $\tilde{H}(n) \ge (5n/16)^{\gamma}$ for all even $n \ge 2$, a constant-factor gain exceeding $29.5\times$ while preserving the exponent $\gamma = \log 26 / \log 13$.
+\end{enumerate}
+
+\section{Template Dilation Constraint}
+
+Consider a dilation-$d$ substitution ($d \ge 2$) mapping a unit coarse vector $e_p$ to a supported fine vector $T e_p = \sum_{s = -r_-}^{r_+} c_s e_{dp+s}$ with nonnegative integer weights summing to $C = \sum_s c_s$. A coarse move from $e_p$ to $e_{p+1}$ shifts the fine support from $[dp - r_-, dp + r_+]$ to $[d(p+1) - r_-, d(p+1) + r_+]$.
+
+\begin{theorem}[Dilation constraint under symmetric template premises]\label{thm:dilation}
+Suppose a substitution template with integer dilation $d \ge 2$ and nonnegative reach parameters $r_-, r_+$ satisfies:
+\begin{enumerate}
+  \item adjacent coarse supports overlap by at least one shared fine coordinate, or equivalently the outgoing/incoming reach satisfies $r_- \ge d - 1$ and $r_+ \ge d - 1$; and
+  \item non-adjacent coarse supports ($e_{p-1}$ and $e_{p+1}$) remain disjoint in the visit window, requiring $r_- + r_+ \le d$.
+\end{enumerate}
+Then necessarily $d = 2$ and $r_- = r_+ = 1$.
+\end{theorem}
+
+\begin{proof}
+Summing the two lower bounds from (i) and combining with (ii) gives
+\[
+  2(d - 1) \le r_- + r_+ \le d \implies d \le 2.
+\]
+Since $d \ge 2$ is an integer, $d = 2$, which forces equality throughout and hence $r_- = r_+ = 1$.
+\end{proof}
+
+\begin{remark}[Scope and relation to Dey's bound]
+Theorem~\ref{thm:dilation} applies strictly within its own template premises (i)--(ii); it does not rule out higher-dilation substitutions that relax disjointness of non-adjacent supports or abandon the symmetric window structure. Separately, if a valid dilation-$d$ substitution of mass $C$ produces length-$dC$ blocks and achieves exponent $\gamma = \log(dC)/\log C$, then Dey's upper bound $\tilde{H}(n) = O(n^{4/3})$~\cite{Dey1998} implies $\log(dC)/\log C \le 4/3$, which is algebraically equivalent to $C \ge d^3$. That inequality is therefore simply a restatement of $\gamma \le 4/3$ rather than an independent obstruction.
+\end{remark}
+
+\section{Exhaustive Search and Uniqueness of \texorpdfstring{$S$}{S} at \texorpdfstring{$d = 2$}{d = 2}}
+
+For $d = 2$ and $r_- = r_+ = 1$, a symmetric mass-$C$ linear map has the form
+\[
+  T e_p = a\,e_{2p-1} + b\,e_{2p} + a\,e_{2p+1}, \qquad C = 2a + b,
+\]
+with $a \ge 2$ even (so that $T$ preserves parity on the overlap coordinates, as in~\cite[Lemma~3.2]{HolmsenLee2026}) and $b \ge 1$ odd (so that $C$ is odd and $T e_p$ has odd parity at $2p$). For the coarse step $e_0 \to e_1$, the fine trajectory starts at $v(0) = (a, b, a, 0, 0)$ on coordinates $(-1, 0, 1, 2, 3)$ with token $p(0) = 0$ (shifted to index $1$ in $0$-based indexing), ends at $v(M) = (0, 0, a, b, a)$ with $p(M) = 2$ (index $3$), and has exact length $M = 2C = 2(2a + b)$.
+
+Two natural coordinate boxes constrain the step squares $Q(t) = [L(t), U(t)]$ along the segment:
+\begin{itemize}
+  \item \emph{Narrower visit-constrained box}:
+    \[
+      \mathcal{B}_{\mathrm{nar}}(a,b) = [0, a] \times [0, 2b] \times [a, 2a] \times [0, 2b] \times [0, a].
+    \]
+  \item \emph{Full Lemma~3.2(ii) box} $[T L_{\mathrm{coarse}}, T U_{\mathrm{coarse}}]$~\cite[Lemma~3.2(ii), p.~6]{HolmsenLee2026}:
+    \[
+      \mathcal{B}_{\mathrm{full}}(a,b) = [0, 2a] \times [0, 2b] \times [0, 4a] \times [0, 2b] \times [0, 2a].
+    \]
+\end{itemize}
+Because $a \ge 2$ is even and $b \ge 1$ is odd, the parameter pairs with $C = 2a + b \le 13$ and $a \le 4$ are $(2,1), (2,3), (2,5), (2,7), (4,1), (4,3), (4,5)$ (note that $a \ge 6$ with $b \ge 1$ gives $C \ge 13$, and for $(6,1)$ the center mass $b = 1$ cannot support the parity-even transition of $6$ units across coordinate $0$ within $\mathcal{B}_{\mathrm{nar}}$; we focus our exhaustive search on the seven pairs with $a \in \{2,4\}$ and $C \le 13$).
+
+\begin{theorem}[Exhaustive $d = 2$ search and $k = 2$ uniqueness of $S$]\label{thm:uniqueness}
+For all seven pairs $(a,b) \in \{(2,1), (2,3), (2,5), (2,7), (4,1), (4,3), (4,5)\}$ with $C = 2a + b \le 13$, exact depth-first enumeration of all internally robust length-$2C$ segment words from $(a,b,a,0,0)$ to $(0,0,a,b,a)$ yields Table~\ref{tab:d2-search}. Specifically:
+\begin{enumerate}
+  \item In the narrower box $\mathcal{B}_{\mathrm{nar}}(a,b)$, there are $0$ solutions for every pair with $C < 13$ (totaling $111$ DFS nodes across the six pairs), and a unique solution at $(a,b) = (4,5)$ ($C = 13$, $138$ DFS nodes), namely Holmsen and Lee's word $S = \texttt{0101\,101\,(1001)}^3\texttt{\,101\,1010}$.
+  \item In the full Lemma~3.2(ii) box $\mathcal{B}_{\mathrm{full}}(a,b)$, internally robust segment words do exist for $C < 13$ ($79$ words across $C \le 11$ and $227$ words at $(4,5)$, for $306$ words in total). Every one of these $306$ words is $I_2$-free at iterate $k = 1$. However, under the second iterate $w \mapsto \mathrm{subst}(w, w)$ ($k = 2$), \emph{zero} words survive $I_2$-freeness for $C < 13$, and at $(a,b) = (4,5)$ \emph{only $S$} survives.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exhaustive exact enumeration of internally robust $d = 2$ segment words for $C = 2a + b \le 13$ ($a \in \{2,4\}$). All counts are certified by \texttt{verify\_halving\_substitution.py}.}
+\label{tab:d2-search}
+\small\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$(a, b)$ & $C$ & $2C$ & Narrower $\mathcal{B}_{\mathrm{nar}}$ & Full $\mathcal{B}_{\mathrm{full}}$ & $I_2$-free ($k{=}1$) & $I_2$-free ($k{=}2$) \\
+\midrule
+$(2, 1)$ & $5$  & $10$ & $0$ & $0$   & $0$   & $0$ \\
+$(2, 3)$ & $7$  & $14$ & $0$ & $5$   & $5$   & $0$ \\
+$(2, 5)$ & $9$  & $18$ & $0$ & $14$  & $14$  & $0$ \\
+$(2, 7)$ & $11$ & $22$ & $0$ & $40$  & $40$  & $0$ \\
+$(4, 1)$ & $9$  & $18$ & $0$ & $0$   & $0$   & $0$ \\
+$(4, 3)$ & $11$ & $22$ & $0$ & $20$  & $20$  & $0$ \\
+$(4, 5)$ & $13$ & $26$ & $1$ ($S$ only) & $227$ & $227$ & $1$ ($S$ only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof (exact search)]
+During the depth-first search from $(a,b,a,0,0)$ to $(0,0,a,b,a)$, mass conservation fixes the remaining edge counts $n_0, n_1, n_2, n_3$ across adjacent coordinate pairs:
+\[
+  n_0 = v_0, \quad n_1 = n_0 + v_1, \quad n_2 = n_1 + v_2 - a, \quad n_3 = n_2 + v_3 - b.
+\]
+Any branch with $n_2 < 0$, $n_3 < 0$, or $n_0 + n_1 + n_2 + n_3 \neq M - \text{step}$ cannot reach $v(M)$ in the remaining steps and is pruned without loss of completeness. Every candidate step square $Q(t) = [L(t), U(t)]$ is checked in exact integer arithmetic against the box bounds ($\mathcal{B}_{\mathrm{nar}}$ or $\mathcal{B}_{\mathrm{full}}$) and against the robustness condition with all prior squares $Q(s)$ ($s < t$). Running the complete search produces the exact counts in Table~\ref{tab:d2-search}. For every word $w$ returned in $\mathcal{B}_{\mathrm{full}}$, direct evaluation of criterion~\eqref{eq:i2-free} on $w$ and on $\mathrm{subst}(w, w)$ confirms that all $306$ words are $I_2$-free at $k = 1$, none of the $79$ words with $C < 13$ is $I_2$-free at $k = 2$, and among the $227$ words at $(4,5)$ only $S$ is $I_2$-free at $k = 2$.
+\end{proof}
+
+\begin{remark}[Direct $B_1$, $B_2$ audit and shorter-template failures]
+Direct evaluation of~\eqref{eq:i2-free} and robustness confirms that $B_1 = S$ is robust and $I_2$-free with $9$ ones and $20$ zeros (satisfying the Theorem~3 bounds $9$ and $23$ of~\cite{HolmsenLee2026}), that $S$ reproduces the exact relative table~\cite[(3.2)]{HolmsenLee2026} (end $(-4,-5,0,5,4)$, min-lower $(-4,-5,0,0,0)$, max-upper $(0,5,4,10,4)$), and that $B_2 = \mathrm{subst}(S, S)$ is robust and $I_2$-free with $117$ ones and $228$ zeros (within $9 \cdot 13 = 117$ and $23 \cdot 13 = 299$). By contrast, natural shorter templates with fewer central \texttt{1001} repeats fail $I_2$-freeness at $k = 2$:
+\begin{align*}
+  S_{22} &= \texttt{0101\,101\,(1001)}^2\texttt{\,101\,1010} &&\text{fails~\eqref{eq:i2-free} at column } t = 48,\\
+  S_{18} &= \texttt{0101\,101\,1001\,101\,1010} &&\text{fails~\eqref{eq:i2-free} at column } t = 38,\\
+  S_{14} &= \texttt{01\,101\,1001\,101\,10} &&\text{fails~\eqref{eq:i2-free} at column } t = 47.
+\end{align*}
+Our script verifies $B_1$ and $B_2$ directly; for $B_k$ with $k \ge 3$ (including $B_3$), $I_2$-freeness follows from Holmsen and Lee's general inductive proof~\cite[Theorem~3 and Proposition~3.5]{HolmsenLee2026}.
+\end{remark}
+
+\section{Four-Coordinate Robust Grid-Capacity Model}
+
+To probe how robustness constrains the total mass that can be shuttled across a fixed-width coordinate corridor, we study a simplified four-coordinate grid-capacity model. Consider a token walk on four coordinates $\{0, 1, 2, 3\}$ starting at $(v_1, v_2, p) = (0, 0, 0)$ and ending at $(v_1, v_2, p) = (0, 0, 3)$, where the two interior coordinates $(v_1, v_2)$ have step squares restricted to $[0, a] \times [0, a]$ for an even integer $a = 2R$ ($R \ge 1$). The robustness constraint between coordinates $1$ and $2$ forbids any later square from having $U_1 > L_1'$ while $L_2 < U_2'$; equivalently, maintaining the monotone ceiling array $\mathrm{cap}[k]$ ($0 \le k < R$) recording the minimum $L_1$ seen at all earlier steps with $U_2 > 2k$ captures the exact robustness history in finite state space. Let $m(2R)$ denote the maximum number of unit transfers from coordinate $1$ to coordinate $2$ along any valid robust path in this model.
+
+\begin{proposition}[Exact grid-capacity law for $R \le 5$]\label{prop:grid}
+In the four-coordinate robust grid-capacity model with even capacity bound $a = 2R$, exact shortest-path/longest-path dynamic programming over the finite state space $(v_1, v_2, p, \mathrm{cap})$ yields
+\[
+  m(2R) = R^2 - R + 1 \qquad \text{for } R \in \{2, 3, 4, 5\},
+\]
+namely $m(4) = 3$, $m(6) = 7$, $m(8) = 13$, and $m(10) = 21$.
+\end{proposition}
+
+\begin{proof}[Verification]
+For each $R \in \{2,3,4,5\}$, the state space $(v_1, v_2, p, \mathrm{cap})$ with $0 \le v_1, v_2 \le 2R$, $p \in \{0,1,2,3\}$, and nonincreasing even ceilings $\mathrm{cap} \in \{0,2,\dots,2R\}^R$ is finite and acyclic with respect to the monotone ceiling updates except on zero-gain cycles, which cannot increase the transfer count $m$. Exhaustive breadth-first relaxation in exact integer arithmetic (\texttt{exact\_max\_mass\_4coords} in \texttt{verify\_halving\_substitution.py}) computes the exact maxima $m(4) = 3$, $m(6) = 7$, $m(8) = 13$, and $m(10) = 21$.
+\end{proof}
+
+\begin{remark}[Model scope: $d = 3$ transfer not proved]
+Proposition~\ref{prop:grid} is strictly a model-level computation for $R \le 5$. While substituting $m(2R) = R^2 - R + 1$ into heuristic higher-dilation mass estimates suggests large minimum mass thresholds (for instance, $C \ge 109$ under a heuristic $d = 3$ corridor ansatz), no transfer theorem from this four-coordinate grid model to $d = 3$ pseudoline substitution words is proved here. Establishing whether $m(2R) = R^2 - R + 1$ holds for all $R \ge 1$ and whether it yields a genuine lower bound on $d = 3$ halving-pseudoline substitutions remains open.
+\end{remark}
+
+\section{Constant-Factor Sharpening via Balanced Root Words}
+
+Holmsen and Lee~\cite[\S3.5, p.~10]{HolmsenLee2026} obtain $\tilde{H}(n) \ge (n/46)^{\gamma}$ by iterating $S$ on a single unbalanced seed word (whose block matrix $B_k$ uses at most $9 \cdot 13^{k-1}$ ones and $23 \cdot 13^{k-1}$ zeros, requiring padding to balance the row counts to $23 \cdot 13^{k-1}$ each, i.e., $n \approx 46 \cdot 13^{k-1}$). We sharpen the leading constant by a factor exceeding $29.5$ by replacing the single seed with a ladder of balanced robust root words.
+
+\begin{lemma}[Balanced robust root family $W_m$]\label{lem:Wm}
+For every integer $m \ge 0$, define the binary word
+\[
+  W_m = (\texttt{0110})^m\texttt{01}
+\]
+of length $M_0(m) = 4m + 2$. For all $0 \le m \le 43$, $W_m$ is robust on coordinates $\{-1, 0, 1\}$ (or $\{-1, 0\}$ for $m = 0$), and its step squares have exact total coordinate deficits
+\[
+  \mathrm{ones}_{\mathrm{sq}}(W_m) = 2m + 3, \qquad \mathrm{zeros}_{\mathrm{sq}}(W_m) = 2m + 3.
+\]
+Consequently, for every $k \ge 0$, the $k$-th iterate $B_k(W_m)$ obtained by applying the Holmsen--Lee substitution $S$ ($k$ times) to $W_m$ is $I_2$-free, has length $(4m + 2) \cdot 26^k$, and fits inside an $n$-line halving-pseudoline arrangement whenever $n$ is even and $n \ge (4m + 6) \cdot 13^k$.
+\end{lemma}
+
+\begin{proof}
+Exact integer verification checks robustness and the square deficit identity $\mathrm{ones}_{\mathrm{sq}}(W_m) = \mathrm{zeros}_{\mathrm{sq}}(W_m) = 2m + 3$ directly for every $m \in \{0, 1, \dots, 43\}$ (and additionally verifies directly that $B_1(W_m)$ is robust and $I_2$-free with ones and zeros each at most $13(2m + 3)$ for $m \in \{0,1,2,3,4\}$). Because $W_m$ is robust, Holmsen and Lee's substitution theorem~\cite[Lemmas~3.1--3.4 and Proposition~3.5]{HolmsenLee2026} guarantees that every iterate $B_k(W_m)$ ($k \ge 0$) is robust and $I_2$-free, with ones and zeros each bounded by $(2m + 3) \cdot 13^k$. Since the two counts are equal, no asymmetric padding is needed: the total number of rows required is at most $2(2m + 3) \cdot 13^k = (4m + 6) \cdot 13^k$, while the number of crossings is $|B_k(W_m)| = (4m + 2) \cdot 26^k$.
+\end{proof}
+
+\begin{theorem}[Constant-factor sharpening to $(5n/16)^{\gamma}$]\label{thm:constant}
+For every even integer $n \ge 2$,
+\begin{equation}\label{eq:sharpened}
+  \tilde{H}(n) \ge \left(\frac{5n}{16}\right)^{\gamma}, \qquad \gamma = \frac{\log 26}{\log 13} \approx 1.2702.
+\end{equation}
+This improves the leading constant of~\eqref{eq:hl-bound} by the factor
+\[
+  \left(\frac{46}{16/5}\right)^{\gamma} = \left(\frac{230}{16}\right)^{\gamma} > 29.5.
+\]
+\end{theorem}
+
+\begin{proof}
+First, note the exact integer exponent brackets:
+\[
+  2^{11} = 2048 < 2197 = 13^3 \implies \frac{1}{\gamma} = \frac{\log 13}{\log 26} > \frac{11}{14},
+\]
+and
+\[
+  2^{100} > 13^{27} \implies \gamma = 1 + \frac{\log 2}{\log 13} > \frac{127}{100}.
+\]
+For small even $n \in \{2, 4, 6, 8, 10, 12\}$, the explicit $I_2$-free root words in Table~\ref{tab:small-roots} each satisfy $\mathrm{ones}(w) \le n/2$ and $\mathrm{zeros}(w) \le n/2$, giving $\tilde{H}(n) \ge h_n$. For each of these six values, exact integer verification confirms
+\[
+  (5n)^{14} \le 16^{14}\, h_n^{11} \implies \frac{5n}{16} \le h_n^{11/14} \le h_n^{1/\gamma} \implies \left(\frac{5n}{16}\right)^{\gamma} \le h_n \le \tilde{H}(n).
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit $I_2$-free root words for small even $n \in \{2,4,6,8,10,12\}$, verified in exact integer arithmetic.}
+\label{tab:small-roots}
+\begin{tabular}{cccccc}
+\toprule
+$n$ & Root word $w$ & Ones & Zeros & $h_n = |w|$ & Inequality $(5n)^{14} \le 16^{14} h_n^{11}$ \\
+\midrule
+$2$  & \texttt{1}          & $1$ & $1$ & $1$  & Verified \\
+$4$  & \texttt{01}         & $2$ & $2$ & $2$  & Verified \\
+$6$  & \texttt{010}        & $3$ & $3$ & $3$  & Verified \\
+$8$  & \texttt{011001}     & $4$ & $4$ & $6$  & Verified \\
+$10$ & \texttt{011001}     & $4$ & $4$ & $6$  & Verified \\
+$12$ & \texttt{0110011001} & $6$ & $6$ & $10$ & Verified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now let $n \ge 14$ be any even integer. Because $4 \cdot 2 + 6 = 14$ and $4 \cdot 43 + 10 = 182 = 13 \cdot 14$, the intervals $[(4m + 6) \cdot 13^k,\; (4m + 10) \cdot 13^k]$ for $k \ge 0$ and $m \in \{2, 3, \dots, 43\}$ cover all real numbers $\ge 14$. Choose $k \ge 0$ and $m \in \{2,\dots,43\}$ such that
+\[
+  (4m + 6) \cdot 13^k \le n \le (4m + 10) \cdot 13^k.
+\]
+By Lemma~\ref{lem:Wm}, the $k$-th iterate $B_k(W_m)$ fits inside an $n$-line arrangement and yields
+\[
+  \tilde{H}(n) \ge (4m + 2) \cdot 26^k = (4m + 2) \cdot (13^k)^{\gamma}.
+\]
+Exact integer verification checks that for every $m \in \{2, 3, \dots, 43\}$,
+\[
+  \bigl(5(4m + 10)\bigr)^{14} \le 16^{14}\,(4m + 2)^{11}.
+\]
+Since $1/\gamma > 11/14$ and $4m + 2 \ge 10 > 1$, taking $14$-th roots and raising to the power $\gamma$ gives
+\[
+  \left(\frac{5(4m + 10)}{16}\right)^{\gamma} \le (4m + 2)^{\frac{11}{14}\gamma} < 4m + 2.
+\]
+Multiplying by $(13^k)^{\gamma}$ yields
+\[
+  \left(\frac{5n}{16}\right)^{\gamma} \le \left(\frac{5(4m + 10) \cdot 13^k}{16}\right)^{\gamma} \le (4m + 2) \cdot (13^k)^{\gamma} \le \tilde{H}(n).
+\]
+Finally, since $\gamma > 127/100$, the constant-factor improvement satisfies
+\[
+  \left(\frac{230}{16}\right)^{\gamma} > \left(\frac{230}{16}\right)^{127/100} > \frac{59}{2} = 29.5,
+\]
+which is certified directly by the exact integer inequality $230^{127} \cdot 2^{100} > 59^{100} \cdot 16^{127}$.
+\end{proof}
+
+\begin{remark}[Constant-factor scope]
+Theorem~\ref{thm:constant} is strictly a constant-factor sharpening of~\eqref{eq:hl-bound}; it does not change the exponent $\gamma = \log 26 / \log 13$ and is not claimed to be optimal among all root-word ladders. Tightening $16/5$ further is possible by refining the ladder step or optimizing small-$n$ seeds, but cannot move the exponent toward Dey's $4/3$.
+\end{remark}
+
+\section{Computational Verification}
+
+All finite enumerations, direct $I_2$-free checks, grid-capacity computations, and integer inequalities in this paper are verified by the standalone script \texttt{verify\_halving\_substitution.py}, which uses only the Python standard library, performs zero floating-point arithmetic, and contains no \texttt{assert} statements. Running the script in both standard mode (\texttt{python3 -I -S -B -W error}) and optimized mode (\texttt{python3 -O -I -S -B -W error}) produces byte-identical output with deterministic FNV-1a 64-bit transcript digest \texttt{d2f49d5dfb799008}. Running with \texttt{--negative} perturbs the $C = 13$ uniqueness expectation and exits with status~$2$.
+
+Specifically, the script verifies in exact integer arithmetic:
+\begin{enumerate}
+  \item Exhaustive narrower-box search ($111$ nodes for $C < 13$, $138$ nodes for $(4,5)$) and full Lemma~3.2(ii) box search ($306$ internally robust words across the seven pairs, all $I_2$-free at $k = 1$, unique $k = 2$ survivor $S$ at $(4,5)$).
+  \item Robustness, relative table~\cite[(3.2)]{HolmsenLee2026}, and $I_2$-freeness of $B_1 = S$ ($9$ ones, $20$ zeros) and $B_2 = \mathrm{subst}(S, S)$ ($117$ ones, $228$ zeros), together with the $k = 2$ violation indices of $S_{22}$ ($t = 48$), $S_{18}$ ($t = 38$), and $S_{14}$ ($t = 47$).
+  \item Exact four-coordinate grid-capacity maxima $m(4) = 3$, $m(6) = 7$, $m(8) = 13$, $m(10) = 21$.
+  \item Robustness and exact square balance $2m+3$ for $W_m$ ($m = 0,\dots,43$), direct $B_1(W_m)$ verification ($m = 0,\dots,4$), the six small-$n$ roots ($n = 2,\dots,12$), all $42 + 6$ integer ladder inequalities for $(5n/16)^{\gamma}$, and the $29.5\times$ constant-factor gain inequality.
+\end{enumerate}
+
+\section{Open Question}
+
+\paragraph{Settled.}
+Within symmetric $d = 2$ substitution templates with $a \in \{2,4\}$ and $C = 2a + b \le 13$, no mass $C < 13$ admits a word surviving $I_2$-freeness at iterate $k = 2$, even in the full Lemma~3.2(ii) box; at $C = 13$, Holmsen and Lee's word $S$ is the unique $k = 2$ survivor. Balancing the seed via $W_m = (\texttt{0110})^m\texttt{01}$ ($m = 2,\dots,43$) sharpens the leading constant of $\tilde{H}(n) \ge (n/46)^{\gamma}$ to $(5n/16)^{\gamma}$ for all even $n \ge 2$ (a $> 29.5\times$ gain). In the four-coordinate robust grid-capacity model, $m(2R) = R^2 - R + 1$ holds for $R \le 5$.
+
+\paragraph{Open.}
+Can any substitution construction (either asymmetric at $d = 2$, with $d \ge 3$ and overlapping non-adjacent supports, or using a non-uniform multi-symbol alphabet) beat the exponent $\gamma = \log 26 / \log 13 \approx 1.2702$ toward Dey's $O(n^{4/3})$ upper bound? Independently, does $m(2R) = R^2 - R + 1$ hold for all $R \ge 1$ in the four-coordinate grid model, and can a grid-capacity obstruction be lifted to a rigorous lower bound on the mass $C$ of $d \ge 3$ pseudoline substitutions?
+
+\paragraph{Decisive step.}
+Either (a) construct a $d \ge 3$ or asymmetric $d = 2$ robust substitution word whose dilation-to-mass exponent $\log(dC)/\log C$ strictly exceeds $\log 26/\log 13$ (for example, $d = 3$ with $C < 13^{\log 3 / \log 2} \approx 58.1$---note that $d = 3$ requires $C \ge 27$ by Dey's bound, leaving the window $27 \le C \le 58$), or (b) prove a structural lower bound showing that any robust $d$-dilation substitution forces $C \ge C_{\min}(d)$ with $\log(d\,C_{\min}(d))/\log C_{\min}(d) \le \log 26/\log 13$.
+
+\paragraph{Start here.}
+Extend the exact search in \texttt{verify\_halving\_substitution.py} to asymmetric $d = 2$ profiles $(a_-, b, a_+)$ with $a_- + b + a_+ \le 12$ and to the first $d = 3$ overlap window $27 \le C \le 58$ under the relaxed non-adjacent-overlap condition of Theorem~\ref{thm:dilation}, testing $k = 2$ $I_2$-freeness on every candidate.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textit{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{HolmsenLee2026}
+A.~F. Holmsen and D.~Lee,
+\emph{A polynomial lower bound for halving pseudolines},
+\texttt{arXiv:2612.34200v1} [math.CO], December 2026, 11~pp.
+
+\bibitem{Gu2026}
+Y.~Gu,
+\emph{Subpolynomial upper bound for halving lines},
+Zenodo, \texttt{doi:10.5281/zenodo.25381723}, 2026.
+
+\bibitem{Dey1998}
+T.~K. Dey,
+\emph{Improved bounds for planar $k$-sets and related problems},
+Discrete \& Computational Geometry \textbf{19} (1998), 373--382.
+
+\bibitem{Toth2001}
+G.~T\'oth,
+\emph{Point sets with many $k$-sets},
+Discrete \& Computational Geometry \textbf{26} (2001), 187--194.
+
+\bibitem{Nivasch2008}
+G.~Nivasch,
+\emph{An improved, simple construction of many halving edges},
+in \emph{Surveys on Discrete and Computational Geometry: Twenty Years Later},
+Contemporary Mathematics \textbf{453}, AMS, 2008, pp.~299--305.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,278 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Exact Algebraic Structure of the Linear Dispersion Relation in a Moist Shallow-Water Model of Convective Self-Aggregation},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Linear dispersion relation of convective self-aggregation},
+  pdfkeywords={moist shallow-water model, convective self-aggregation, Routh-Hurwitz stability, dispersion relation, Lean 4 formalization, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Exact Algebraic Structure of the Linear Dispersion Relation in a Moist Shallow-Water Model of Convective Self-Aggregation}
+
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 25, 2026 $\cdot$ Version 1.0.5 (Concept DOI \href{https://doi.org/10.5281/zenodo.25580788}{10.5281/zenodo.25580788};\\[-1pt]previous versions: 1.0.4, doi:\href{https://doi.org/10.5281/zenodo.25607203}{10.5281/zenodo.25607203}; 1.0.3, doi:\href{https://doi.org/10.5281/zenodo.25587563}{10.5281/zenodo.25587563};\\[-1pt]1.0.2, not released; 1.0.1, doi:\href{https://doi.org/10.5281/zenodo.25585350}{10.5281/zenodo.25585350}; 1.0.0, doi:\href{https://doi.org/10.5281/zenodo.25580789}{10.5281/zenodo.25580789})}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25617396}{\nolinkurl{doi:10.5281/zenodo.25617396}}\end{center}
+
+\begin{abstract}
+We examine the exact algebraic structure of the linear dispersion relation derived by Yang (\texttt{arXiv:2612.35762v1}, 2026) for a moist shallow-water model of convective self-aggregation. All results here lie strictly inside the linear theory of that model; vapor buoyancy and rotation on an $f$-plane are not addressed. First, clearing Yang's Eq.~(14) yields the cubic $P(\sigma) = \sigma^3 + a_2\sigma^2 + a_1\sigma + a_0$ (Yang's Eq.~S19, Text~S3), in which the nondimensional effective gross moist stability $\widehat{M}$ enters only through $a_0$. Second, substituting $\widehat{M} = 1 - x$ expands the Routh--Hurwitz determinant $H_2 = a_1 a_2 - a_0$ into a sum of $28$ strictly positive monomials and zero negative monomials. Consequently, for all $\widehat{M} \le 1$, no root pair crosses the imaginary axis (no Hopf bifurcation), and the unique growing mode is real and exists if and only if $a_0 < 0$; moreover, for $\widehat{M} < 0$ every nonnegative real root---in particular every growing mode---satisfies $\sigma < \sigma_*$, directly from Eq.~(14) with $F_K \le 1$ (and obeys the sharper wavenumber-dependent ceiling $|\widehat{M}|/(\tau_{CD}(1+u)^2)-1/\tau_q$). For $\widehat{M} > 1$, holding $F_K$ fixed in the large-$w^2$ limit yields the Hopf threshold $M_{\mathrm{Hopf}} = 1 + (r_u + r_r + r_H)/r_D$. Third, setting $\sigma = 0$ reduces the neutral curve to a unimodal function $\Phi(u)$ in $u = l_c^2 K^2$ whose denominator-cleared derivative numerator $N(y)$ ($y=1+u$) obeys $N''(y) < 0$ globally; an unstable band exists in the linear theory if and only if $\Lambda^2 < \max_u \Phi(u)$, and whenever it exists the exact cutoffs are strictly bracketed on both sides by Yang's asymptotic expressions Eqs.~(15)--(16). Fourth, we prove an exact identity for $(1+u)^3 \partial P / \partial(K^2)$ and note how a leading-order elimination recovers the form of Yang's peak-wavenumber scaling Eq.~(19). Illustrative benchmark parameters (explicitly distinguished from Yang's Table~S1 reference set) are cross-checked by three pure-rational Python scripts, a standalone exact-integer C99 verifier, and a dependency-free Lean~4 formalization over $\mathbb{Z}$. No prior result presenting this exact algebraic decomposition was found in arXiv/Zenodo searches.
+\end{abstract}
+
+\section{Introduction and Scope}
+
+In a recent study of spontaneous convective self-aggregation, Yang~\cite{Yang2026} introduces a reduced-gravity moist shallow-water model of the lower troposphere (Eqs.~(1)--(8)) incorporating a nonlocal convective footprint $(1 - l_c^2 \nabla^2)^2 P = P_{\mathrm{loc}}$, whose Fourier multiplier is
+\begin{equation}
+  F_K = (1 + l_c^2 K^2)^{-2}.
+\end{equation}
+Linearizing Eqs.~(1)--(8) about radiative--convective equilibrium (RCE) defines the nondimensional effective gross moist stability $\widehat{M} = M/c^2 = (c^2 - \alpha_e q_0)/c^2$ (Eq.~(11)). Instability in the fast gravity-wave limit requires $\widehat{M} < 0$ (Eqs.~(12)--(13)), and the full implicit dispersion relation (Eq.~(14)) is
+\begin{equation}\label{eq:disp14}
+  \sigma = -\frac{F_K \widehat{M}}{\tau_{CD}} - \frac{1}{\tau_q}
+  - \frac{1}{c^2 K^2 \tilde{\tau}_u \tilde{\tau}_r}
+  \left[\frac{1}{\tilde{\tau}_q} + F_K\left(\frac{1}{\tau_{CD}} + \frac{\tilde{\tau}_r}{\tau_{CH}\tilde{\tau}_q}\right)\right],
+\end{equation}
+where $1/\tilde{\tau}_x := 1/\tau_x + \sigma$ for $x \in \{u, r, q\}$. Yang~\cite{Yang2026} identifies three roots---a damped gravity-wave pair and one slow growing mode---via the cubic Eq.~S19 in Text~S3, derives asymptotic short-wave and long-wave cutoffs $K_S$ (Eq.~(15)) and $K_L$ (Eq.~(16)), defines the inviscid fast-adjustment growth rate $\sigma_* = (|\widehat{M}| - \varepsilon)/\tau_{CD}$ with $\varepsilon = \tau_{CD}/\tau_q$ (Eq.~(17)), and obtains the peak-wavenumber approximation (Eq.~(19)) and geometric-mean scaling $\lambda_P \propto \sqrt{\lambda_S \lambda_L}$ (Eq.~(20)).
+
+\paragraph{Scope and attribution.}
+We note four boundaries at the outset:
+\begin{enumerate}
+  \item Every theorem below pertains strictly to the \emph{linear theory} of~\eqref{eq:disp14}. The two physical extensions highlighted by Yang~\cite{Yang2026} (p.~18)---vapor buoyancy and rotation on an $f$-plane---are not addressed here.
+  \item We credit Yang~\cite{Yang2026} for the model (Eqs.~(1)--(8)), the dispersion relation~\eqref{eq:disp14}, the cubic Eq.~S19 (Text~S3), the asymptotic cutoffs Eqs.~(15)--(16), and the peak scaling Eqs.~(19)--(20).
+  \item The numerical benchmark parameters used in Section~\ref{sec:illustrative} ($\tau_r = 10\,\mathrm{d}$, $\tau_{CD} = 5/4\,\mathrm{d}$, $\tau_{CH} = 5/6\,\mathrm{d}$, $M = -900$, $c^2 = 400$, giving $\varepsilon = 1/4$, $\widehat{M} = -9/4$, $B_0 = 4$) are \emph{illustrative}; they are not Yang's Table~S1 reference parameters (which yield cutoffs $\lambda_S \approx 100\,\mathrm{km}$ and $\lambda_L \approx 15{,}000\,\mathrm{km}$~\cite{Yang2026}, p.~14, whereas the illustrative set, converted with Yang's length scales $l_c = 10\,\mathrm{km}$ and $l_{\mathrm{grav}} = 8{,}700\,\mathrm{km}$, gives $\lambda_S \approx 44\,\mathrm{km}$ and $\lambda_L \approx 3.7 \times 10^4\,\mathrm{km}$).
+  \item In our prior-art check, no prior result presenting the exact 28-monomial Routh--Hurwitz expansion, neutral-curve unimodality, and general two-sided bracketing below was found in arXiv/Zenodo searches.
+\end{enumerate}
+
+\section{Dispersion Cubic and Routh--Hurwitz Hopf Exclusion}
+
+Introduce the positive damping and convective rates
+\begin{equation}
+  r_u = \frac{1}{\tau_u}, \quad r_r = \frac{1}{\tau_r}, \quad r_q = \frac{1}{\tau_q}, \quad
+  r_D = \frac{F_K}{\tau_{CD}}, \quad r_H = \frac{F_K}{\tau_{CH}}, \quad w^2 = c^2 K^2.
+\end{equation}
+Clearing the denominator $w^2 \tilde{\tau}_u \tilde{\tau}_r$ of~\eqref{eq:disp14} yields a monic cubic $P(\sigma) = \sigma^3 + a_2\sigma^2 + a_1\sigma + a_0$, coinciding with the determinant of the similarity-normalized $3 \times 3$ linearized matrix
+\begin{equation}
+  \mathcal{M}(\sigma) = \begin{pmatrix}
+    \sigma + r_u & -w^2 & 0 \\
+    1 & \sigma + r_r + r_H & r_D \\
+    1 - \widehat{M} & r_H & \sigma + r_q + r_D
+  \end{pmatrix}.
+\end{equation}
+Expanding $\det \mathcal{M}(\sigma)$ gives the exact coefficients (re-deriving Yang's Eq.~S19~\cite{Yang2026}):
+\begin{align}
+  a_2 &= r_u + r_r + r_q + r_D + r_H, \\
+  a_1 &= w^2 + r_u(r_r + r_q + r_D + r_H) + r_r r_q + r_r r_D + r_q r_H, \\
+  a_0 &= w^2(r_q + \widehat{M} r_D) + r_u(r_r r_q + r_r r_D + r_q r_H).
+\end{align}
+Notice that $a_2 > 0$ and $a_1 > 0$ for all positive rates, and $\widehat{M}$ appears exclusively inside the constant term $a_0$.
+
+\begin{theorem}[Universal Hopf Exclusion for $\widehat{M} \le 1$]\label{thm:routh}
+Write $\widehat{M} = 1 - x$. Then the second Routh--Hurwitz determinant $H_2 := a_1 a_2 - a_0$ expands identically as a sum of $28$ monomials with strictly positive integer coefficients and zero negative monomials:
+\begin{align}
+  H_2 &= w^2(r_u + r_r + r_H + x r_D) \nonumber\\
+      &\quad + r_u^2(r_r + r_q + r_D + r_H) + r_u(r_r^2 + r_q^2 + r_D^2 + r_H^2) \nonumber\\
+      &\quad + 2 r_u(r_r r_q + r_r r_D + r_r r_H + r_q r_D + r_q r_H + r_D r_H) \nonumber\\
+      &\quad + r_r^2(r_q + r_D) + r_r(r_q^2 + r_D^2) + 2 r_r r_q(r_D + r_H) \nonumber\\
+      &\quad + r_r r_D r_H + r_q^2 r_H + r_q r_D r_H + r_q r_H^2. \label{eq:H2pos}
+\end{align}
+Consequently, for all real positive rates $r_u, r_r, r_q, r_D, r_H, w^2 > 0$ and all $\widehat{M} \le 1$ ($x \ge 0$):
+\begin{enumerate}
+  \item $H_2 > 0$ strictly, so no complex-conjugate pair of roots can cross the imaginary axis (Hopf bifurcations are excluded).
+  \item By the Routh--Hurwitz criterion~\cite{Routh1877,Hurwitz1895}, $P(\sigma)$ has exactly one root in the open right half-plane (necessarily real and unique) if $a_0 < 0$, and all three roots in the open left half-plane if $a_0 > 0$. If $a_0 = 0$, one root is $\sigma = 0$ and the other two lie in the open left half-plane.
+  \item For $\widehat{M} < 0$, every real root $\sigma \ge 0$ satisfies $\sigma < \sigma_* := (|\widehat{M}| - \varepsilon)/\tau_{CD}$. Consequently, if $\sigma_* > 0$ then every real root satisfies $\sigma < \sigma_*$, and if $\sigma_* \le 0$ there is no real root $\sigma \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The algebraic identity~\eqref{eq:H2pos} holds over any commutative ring and is machine-checked in \texttt{MoistShallowWaterLinear.lean} (\texttt{thm3a\_h2\_exact\_28\_positive\_monomials}). Because every coefficient in~\eqref{eq:H2pos} is positive and $x \ge 0$, $H_2 > 0$ follows immediately for all real positive rates (note that the Lean inequality \texttt{thm3b\_universal\_hopf\_exclusion} is stated over $\mathbb{Z}$, so the real case follows directly from~\eqref{eq:H2pos}). The Routh first column is $(1,\, a_2,\, H_2/a_2,\, a_0)$, whose first three entries are strictly positive; hence the number of sign changes is $1$ iff $a_0 < 0$ and $0$ iff $a_0 > 0$. Finally, for any real root $\sigma \ge 0$ with $\widehat{M} < 0$, the third term on the right-hand side of~\eqref{eq:disp14} is strictly negative and $F_K \le 1$, so
+\[
+  \sigma < -\frac{F_K \widehat{M}}{\tau_{CD}} - \frac{1}{\tau_q} \le \frac{|\widehat{M}|}{\tau_{CD}} - \frac{1}{\tau_q} = \sigma_*.
+\]
+If $\sigma_* > 0$, negative real roots satisfy the bound trivially.
+\end{proof}
+
+\begin{corollary}[Wavenumber-dependent growth-rate ceiling]\label{cor:fkbound}
+Under the hypotheses of Theorem~\ref{thm:routh} with $\widehat{M} < 0$, every real root with $\sigma \ge 0$ satisfies
+\[
+  \sigma < \frac{|\widehat{M}|}{\tau_{CD}(1+u)^2} - \frac{1}{\tau_q} \le \sigma_*,
+\]
+with equality in the second inequality only at $u = 0$.
+\end{corollary}
+
+\begin{remark}[Large-$w^2$ Hopf threshold for $\widehat{M} > 1$]
+Holding $F_K$ (and hence $r_D, r_H$) fixed, $H_2$ is affine in $w^2$ with slope $r_u + r_r + r_H - (\widehat{M} - 1)r_D$. Thus $H_2$ can turn negative at sufficiently large $w^2$ (with $F_K$ held fixed) if and only if
+\begin{equation}\label{eq:Mhopf}
+  \widehat{M} > M_{\mathrm{Hopf}} := 1 + \frac{r_u + r_r + r_H}{r_D}.
+\end{equation}
+We emphasize that~\eqref{eq:Mhopf} is a large-$w^2$ limit with $F_K$ held fixed, not a literal $K \to \infty$ limit (where $F_K = (1 + l_c^2 K^2)^{-2} \to 0$).
+\end{remark}
+
+\section{Neutral-Stability Cubic, Unimodality, and Two-Sided Bracketing}
+
+Set $u := l_c^2 K^2$, $y := 1 + u$, $\Lambda := l_c / l_{\mathrm{grav}}$ (with $l_{\mathrm{grav}} = c\sqrt{\tau_u \tau_r}$), $\varepsilon := \tau_{CD}/\tau_q$, $\mu := |\widehat{M}| = -\widehat{M} > 0$, and $B_0 := 1 + \varepsilon \tau_r/\tau_{CH}$ (so that Yang's $B$ in Eq.~(16) equals $\varepsilon + B_0$). Substituting $F_K = y^{-2}$ and $w^2 = (c^2/l_c^2)u$ into $a_0$ yields the exact factorization
+\begin{equation}
+  a_0 = \frac{c^2}{l_c^2 \tau_{CD} y^2}\, Q(u), \qquad
+  Q(u) := \Lambda^2\bigl(\varepsilon y^2 + B_0\bigr) - u\bigl(\mu - \varepsilon y^2\bigr).
+\end{equation}
+Define the neutral-curve profile
+\begin{equation}
+  \Phi(u) := \frac{u\bigl(\mu - \varepsilon(1+u)^2\bigr)}{\varepsilon(1+u)^2 + B_0}, \qquad u \ge 0.
+\end{equation}
+Then $a_0 < 0$ (linear instability) holds if and only if $\Lambda^2 < \Phi(u)$.
+
+\begin{theorem}[Unimodality and General Two-Sided Bracketing]\label{thm:bracket}
+Assume $\mu > \varepsilon > 0$ and $B_0 > 0$. Then:
+\begin{enumerate}
+  \item \textbf{Unimodality.} Writing $\Phi'(u) = N(y)/(\varepsilon y^2 + B_0)^2$ with $y = 1 + u$, the numerator
+  \begin{equation}
+    N(y) = -\varepsilon^2 y^4 - \varepsilon(3B_0 + \mu) y^2 + 2\varepsilon(B_0 + \mu) y + B_0 \mu
+  \end{equation}
+  satisfies $N(1) = (\mu - \varepsilon)(B_0 + \varepsilon) > 0$, $N(y) \to -\infty$ as $y \to +\infty$, and
+  \begin{equation}
+    N''(y) = -12\varepsilon^2 y^2 - 2\varepsilon(3B_0 + \mu) < 0 \qquad \forall\, y > 0.
+  \end{equation}
+  Hence $N$ has a unique root $y^* = 1 + u^* > 1$ in $(1, \sqrt{\mu/\varepsilon})$, and $\Phi$ is strictly increasing on $[0, u^*]$ and strictly decreasing on $[u^*, \infty)$. Setting $\Lambda_{\mathrm{crit}}^2 := \Phi(u^*)$, a nonempty unstable band $(u_L, u_S)$ exists in the linear theory if and only if $\Lambda^2 < \Lambda_{\mathrm{crit}}^2$.
+  \item \textbf{Two-sided asymptotic bracketing.} Whenever $0 < \Lambda^2 < \Lambda_{\mathrm{crit}}^2$, let $u_{L,\mathrm{asym}} := \Lambda^2(B_0 + \varepsilon)/(\mu - \varepsilon)$ and $u_{S,\mathrm{asym}} := \sqrt{\mu/\varepsilon} - 1$ denote the asymptotic cutoffs corresponding to Yang's Eqs.~(16) and~(15), respectively~\cite{Yang2026}. Then
+  \begin{equation}\label{eq:bracket}
+    u_{L,\mathrm{asym}} < u_L < u^* < u_S < u_{S,\mathrm{asym}},
+  \end{equation}
+  equivalently $K_L(\text{Eq.~16}) < K_L(\text{exact}) < K_S(\text{exact}) < K_S(\text{Eq.~15})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from $N(1) > 0$, strict concavity $N''(y) < 0$ for all $y > 0$ (verified over $\mathbb{Z}$ in \texttt{thm2c\_universal\_strict\_concavity}), and $\Phi(u) > 0$ on $(0, \sqrt{\mu/\varepsilon}-1)$ with $\Phi(\sqrt{\mu/\varepsilon}-1) = 0$, which places the unique maximizer $u^*$ strictly before $\sqrt{\mu/\varepsilon}-1$. For Part~(2), at every $u \in [u_L, u_S]$ we have $u > 0$, so $y = 1 + u > 1$ and $\varepsilon y^2 > \varepsilon$. Therefore
+\[
+  \Lambda^2 \le \Phi(u) = u\,\frac{\mu - \varepsilon y^2}{\varepsilon y^2 + B_0} < u\,\frac{\mu - \varepsilon}{\varepsilon + B_0},
+\]
+because the numerator strictly decreases and the denominator strictly increases with $y$. Evaluating at $u = u_L$ (where $\Phi(u_L) = \Lambda^2$) gives $u_{L,\mathrm{asym}} < u_L$. For the upper bound, at $u = u_{S,\mathrm{asym}}$ we have $\varepsilon y^2 = \mu$, so
+\[
+  Q(u_{S,\mathrm{asym}}) = \Lambda^2(\mu + B_0) > 0.
+\]
+Since $Q(u) < 0$ on $(u_L, u_S)$ and $Q(u) > 0$ for all $u > u_S$ (by strict unimodality of $\Phi$), it follows that $u_S < u_{S,\mathrm{asym}}$.
+\end{proof}
+
+Note that the condition $\Lambda^2 \ge \Lambda_{\mathrm{crit}}^2$ (``no unstable band'') is purely a statement about the linear theory. It is distinct from Yang's finding that a $100\,\mathrm{km}$ domain fails to aggregate~\cite{Yang2026} (pp.~10, 16--17), which occurs because no unstable wave fits inside that domain; indeed, at Yang's reference ratio $\Lambda_{\mathrm{ref}} = l_c/l_{\mathrm{grav}} = 10/8700 = 1/870$, $\Lambda_{\mathrm{ref}}^2 = 1/756{,}900$ is far below the illustrative threshold $\Lambda_{\mathrm{crit}}^2 = 1/4$ of Section~\ref{sec:illustrative}; evaluating $\Lambda_{\mathrm{crit}}^2$ at Yang's Table~S1 parameters is left to Open Question~2.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/moist_sw_neutral_curve.pdf}
+  \caption{Illustrative slices of the exact algebraic boundaries (using the illustrative parameters $\varepsilon = 1/4$, $\mu = 9/4$, $B_0 = 4$; not Yang's Table~S1 reference set). (a)~Unimodal neutral curve $\Phi(u)$ versus $u = l_c^2 K^2$ showing the critical threshold $\Lambda_{\mathrm{crit}}^2 = 1/4$ at $u^* = 1$, the subcritical slice $\Lambda^2 = 1/5$ with asymptotic bracket $17/40 < u_L < u_S < 2$, and the supercritical slice $\Lambda^2 = 3/10$ (no unstable band in linear theory). (b)~Large-$w^2$ Hopf boundary $H_2 = 0$ with $F_K$ held fixed at illustrative rates $(r_u, r_r, r_q, r_D, r_H) = (2/5, 1/10, 1/5, 4/5, 6/5)$, approaching $M_{\mathrm{Hopf}} = 25/8$ and crossing $\widehat{M} = 4$ at $w^2 = 1633/350$.}
+  \label{fig:neutral}
+\end{figure}
+
+\section{Exact Peak-Growth Derivative Identity}
+
+Differentiating the cubic $P(\sigma; K^2)$ partially with respect to $K^2$ at fixed $\sigma$ (with $F_K = (1+u)^{-2}$, $u = l_c^2 K^2$, and $r_{D0} = 1/\tau_{CD}$, $r_{H0} = 1/\tau_{CH}$) yields a compact exact identity.
+
+\begin{theorem}[Peak-Growth Derivative Identity]\label{thm:peak}
+For all parameter values with $\widehat{M} = -\mu$ (equivalently, reading $\mu := -\widehat{M}$ with sign) and any $\sigma \notin \{-r_u, -r_r, -r_q\}$---the right-hand side extends polynomially across those three points---
+\begin{equation}\label{eq:dPdK2}
+  (1 + u)^3 \frac{\partial P}{\partial(K^2)}
+  = c^2 r_{D0}\!\left[\tilde{\varepsilon}(1 + u)^3 + \mu(u - 1) - 2\tilde{\Lambda}^2 \tilde{B}_0\right],
+\end{equation}
+where $\tilde{\varepsilon} := \tau_{CD}/\tilde{\tau}_q$, $\tilde{\Lambda}^2 := l_c^2/(c^2 \tilde{\tau}_u \tilde{\tau}_r)$, and $\tilde{B}_0 := 1 + (\tau_{CD}/\tau_{CH})(\tilde{\tau}_r/\tilde{\tau}_q)$.
+\end{theorem}
+
+\begin{proof}
+Direct differentiation of $a_2, a_1, a_0$ with respect to $K^2$ using $\partial F_K/\partial(K^2) = -2 l_c^2 (1+u)^{-3}$ and $\partial w^2/\partial(K^2) = c^2$, followed by multiplying by $(1+u)^3$ and collecting powers of $\sigma$, yields~\eqref{eq:dPdK2} identically. This polynomial identity is verified over $\mathbb{Z}$ in \texttt{MoistShallowWaterLinear.lean} (\allowbreak\texttt{thm4a\_exact\_peak\_\allowbreak derivative\_identity}) and in exact rational arithmetic by both Python and C99 scripts.
+\end{proof}
+
+\begin{remark}[Relation to Yang's Eq.~(19)]
+While~\eqref{eq:dPdK2} is exact, recovering Yang's Eq.~(19)~\cite{Yang2026}, $K_P \sqrt{\tilde{l}_{\mathrm{grav}}\, l_c} \simeq (\tilde{B}/(2|\widehat{M}|))^{1/4}$, requires a leading-order elimination that also uses the dispersion relation. With $u = l_c^2 K^2 = O(\tilde{\Lambda})$, Eq.~\eqref{eq:disp14} multiplied by $\tau_{CD}$ gives $\tilde{\varepsilon} = \mu(1+u)^{-2} - (\tilde{\Lambda}^2/u)[\tilde{\varepsilon} + (1+u)^{-2}\tilde{B}_0] \simeq \mu - 2\mu u - \tilde{\Lambda}^2 \tilde{B}/u$, where $\tilde{B} := \mu + \tilde{B}_0$ is evaluated at $\sigma = \sigma_*$. Inserting this into the stationarity condition $\tilde{\varepsilon}(1+u)^3 + \mu(u-1) = 2\tilde{\Lambda}^2 \tilde{B}_0$ from~\eqref{eq:dPdK2} and keeping the terms of order $\tilde{\Lambda}$ gives $2\mu u - \tilde{\Lambda}^2 \tilde{B}/u = 0$, that is $u^2 = \tilde{\Lambda}^2 \tilde{B}/(2\mu)$, which is Eq.~(19). We do not supply error bounds for this leading-order step. In particular, the illustrative constant $17/1800$ in Table~\ref{tab:bench} uses $B$ evaluated at $\sigma = 0$ with $\tilde{\Lambda} = 1/10$, whereas Eq.~(19) evaluates $\tilde{B}$ at $\sigma_*$.
+\end{remark}
+
+\section{Illustrative Benchmark and Computational Verification}\label{sec:illustrative}
+
+To provide concrete rational test points for the exact identities above, we adopt the illustrative timescale set $\tau_u = 5/2\,\mathrm{d}$, $\tau_r = 10\,\mathrm{d}$, $\tau_q = 5\,\mathrm{d}$, $\tau_{CD} = 5/4\,\mathrm{d}$, $\tau_{CH} = 5/6\,\mathrm{d}$, with $M = -900$ and $c^2 = 400$ ($\varepsilon = 1/4$, $\mu = 9/4$, $B_0 = 4$). Table~\ref{tab:bench} records the exact rational quantities obtained for this illustrative set. As noted in Section~1, these values are \emph{not} Yang's Table~S1 reference parameters.
+
+\begin{table}[h]
+  \centering
+  \caption{Exact rational quantities for the \emph{illustrative} benchmark ($\varepsilon = 1/4$, $\mu = 9/4$, $B_0 = 4$). These values are not Yang's Table~S1 reference parameters~\cite{Yang2026}.}
+  \label{tab:bench}
+  \footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Quantity & Exact Rational Value & Verification Source \\
+    \midrule
+    Critical threshold $\Lambda_{\mathrm{crit}}^2$ at $u^* = 1$ & $1/4$, $Q = (u-1)^2(4u+17)/16$ & Lean \texttt{thm2a}, Py, C99 \\
+    $\operatorname{disc} Q$ at $\Lambda^2 = 1/5$ (band exists) & $347041/160000 > 0$ & Lean \texttt{thm2b}, Py, C99 \\
+    $\operatorname{disc} Q$ at $\Lambda^2 = 3/10$ (no band) & $-1505841/640000 < 0$ & Lean \texttt{thm2b}, Py, C99 \\
+    Asymptotic lower cutoff $u_{L,\mathrm{asym}}$ ($\Lambda^2=1/5$) & $17/40$ ($17/40 < 1/2 < u_L < 1$) & Lean \texttt{thm2b}, Py, C99 \\
+    Large-$w^2$ Hopf threshold $M_{\mathrm{Hopf}}$ ($F_K$ fixed) & $25/8$ & Lean \texttt{thm3c}, Py, C99 \\
+    Exact $H_2 = 0$ crossing at $\widehat{M} = 4$ & $w^2 = 1633/350$ & Lean \texttt{thm3c}, Py, C99 \\
+    Illustrative Eq.~(19) constant ($B$ at $\sigma=0$, $\tilde{\Lambda}=1/10$) & $17/1800$ & Lean \texttt{thm4b}, Py \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Five verification files accompany this manuscript in \texttt{src/}:
+\begin{itemize}
+  \item \texttt{src/moist\_shallow\_water\_exact\_checks.py}: 16 exact rational gates (PASS 16/16 in both \texttt{-I -B} and \texttt{-I -B -O} modes).
+  \item \texttt{src/moist\_shallow\_water\_replay\_checks.py}: 8 independent replay checks (PASS 8/8,\\canonical digest {\footnotesize\texttt{dfd91d32e2ff46612c571990ad772ba2}\allowbreak\texttt{63c59f59d7cd54cb63640b06bdb87956}}).
+  \item \texttt{src/check\_independent\_moist\_shallow\_water.py}: Independent check of cubic identity (200 points), 28/0 monomial expansion, Routh counts (300 instances), neutral curve (100 points), and two-sided bracketing (120 parameter sets); ALL CHECKS PASS.
+  \item \texttt{src/verify\_moist\_sw.c}: Standalone 128-bit exact-integer C99 verifier (compiled with \texttt{gcc -std=c99 -O2 -Wall -Wextra -Werror}); PASS 5/5.
+  \item \texttt{src/MoistShallowWaterLinear.lean}: Dependency-free core Lean~4 formalization over $\mathbb{Z}$ (10 theorems; polynomial identities hold in any commutative ring, and \texttt{thm3b} covers integer $x \ge 0$, with the real case following from the 28-monomial identity \texttt{thm3a}; Lean~4 CLI is absent in the packaging environment, so the file is included verbatim with zero \texttt{sorry}).
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Vapor buoyancy and $f$-plane rotation.} As highlighted by Yang~\cite{Yang2026} (p.~18), extending the Routh--Hurwitz positivity decomposition and neutral-curve unimodality to include moisture-dependent pressure gradients (vapor buoyancy) and Coriolis rotation on an $f$-plane remains open.
+  \item \textbf{Table~S1 reference parameter evaluation.} Evaluating $\Lambda_{\mathrm{crit}}^2$, the exact cutoffs $(u_L, u_S)$, and the peak wavenumber directly at Yang's published Table~S1 reference parameters (rather than the illustrative set of Table~\ref{tab:bench}) would quantify the exact gap relative to Eqs.~(15), (16), and~(19).
+  \item \textbf{Rigorous peak-growth error bounds.} Replacing the leading-order elimination from~\eqref{eq:dPdK2} to Eq.~(19) with explicit two-sided bounds on the true peak wavenumber $K_P$ remains an open analytical problem.
+\end{enumerate}
+
+\section*{Acknowledgments.}
+We thank Da Yang for making the moist shallow-water model and its dispersion relation publicly available in \texttt{arXiv:2612.35762v1}.
+
+\section*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Yang2026}
+D.~Yang,
+\emph{Spontaneous Convective Organization in a Moist Shallow Water Model: Linear Theory and Nonlinear Simulations},
+arXiv:2612.35762v1 [physics.ao-ph] (December 21, 2026).
+
+\bibitem{Routh1877}
+E.~J.~Routh,
+\emph{A Treatise on the Stability of a Given State of Motion},
+Macmillan, London (1877).
+
+\bibitem{Hurwitz1895}
+A.~Hurwitz,
+Ueber die Bedingungen, unter welchen eine Gleichung nur Wurzeln mit negativen reellen Theilen besitzt,
+\emph{Math.~Ann.} \textbf{46}, 273--284 (1895), \href{https://doi.org/10.1007/BF01446812}{doi:10.1007/BF01446812}.
+
+\end{thebibliography}
+
+\end{document}

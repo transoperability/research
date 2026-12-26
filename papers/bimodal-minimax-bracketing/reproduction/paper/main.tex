@@ -1,0 +1,128 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[left=0.85in,right=0.85in,top=0.72in,bottom=0.72in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Value-Certified Bracketing for Bimodal Scalar Local Minimax Problems}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.3, December 25, 2026\\[2pt]
+{\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25289155}{doi:10.5281/zenodo.25289155} $\cdot$ Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25615122}{doi:10.5281/zenodo.25615122} $\cdot$ Baseline Concept DOI: \href{https://doi.org/10.5281/zenodo.24974517}{doi:10.5281/zenodo.24974517}}}
+\hypersetup{
+  pdftitle={Value-Certified Bracketing for Bimodal Scalar Local Minimax Problems},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={local minimax, bimodal inner payoff, zero-order oracle, interval bisection, branch crossing, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25626210}{\nolinkurl{doi:10.5281/zenodo.25626210}}\end{center}
+
+
+
+\begin{abstract}
+The unimodal baseline (\href{https://doi.org/10.5281/zenodo.24979331}{\nolinkurl{doi:10.5281/zenodo.24979331}}) solved the scalar local minimax bracketing problem of Chae, Kim, and Kim \cite{chae23} under a single-maximizer assumption, leaving multiple inner local maxima open. Here we relax the single-crossing assumption to a bimodal inner payoff \(f(x,\cdot)\) with two separated inner local maxima \(b_1(x)\in J_1\) and \(b_2(x)\in J_2\) and upper envelope \(G(x)=\max\{G_1(x),G_2(x)\}\), where \(G_r(x)=f(x,b_r(x))\). First, we prove an exact gradient-only impossibility result (Theorem~\ref{thm:grad-impossible}): adding a smooth local shift \(\phi(y)\) constant on \(J_1\) and \(J_2\) leaves all partial derivatives \((\partial_x f,\partial_y f)\) identical on \(I\times(J_1\cup J_2)\) while inverting the dominant branch and the sign of \(G'(x)\). Second, pairing inner bisection on \(J_1,J_2\) with zero-order value queries yields a joint branch-and-sign certificate \(|f(x,u_1)-f(x,u_2)|>L_y(\rho_1+\rho_2)\) and \(|\partial_x f(x,u_{r^*})|>L_x\rho_{r^*}\). Under dyadic probing on power-of-two rounds with finite unknown stationary and branch-crossing set \(Z_{\mathrm{all}}=Z_1\cup Z_2\cup\{x:G_1(x)=G_2(x)\}\), every stage contracts the outer bracket to at most \(3/4\) of its length, and the brackets converge to a local minimizer of the envelope \(G\) (a local minimax point when one branch is active there; otherwise a branch crossing). If moreover \(|G_1-G_2|\ge c_0\operatorname{dist}(x,Z_{\mathrm{all}})^{p_0}\) and \(|G_r'|\ge c_1\operatorname{dist}(x,Z_{\mathrm{all}})^{p_1}\), width \(\epsilon\) is reached in \(O(\log^2(1/\epsilon)\log\log(1/\epsilon))\) combined value--gradient queries, with constants depending on \(z\) (exponentially via \(s_0=2^{m_0-1}\)) and the separation parameters (Theorem~\ref{thm:bimodal-bracket}). Pure-rational dual-mode replay verifies \(5\) bimodal instances (\(4\) nonsmooth branch crossings and \(1\) smooth dominant branch) over \(36\) outer stages (\(65{,}816\) total queries, \(\le 6\) probes per stage) and \(2\) negative controls.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} local minimax, bimodal inner payoff, zero-order oracle, interval bisection, branch crossing.\par}
+
+\section{Relaxing the Single-Maximizer Assumption}
+
+In the unimodal baseline (v1.0.1, \href{https://doi.org/10.5281/zenodo.24979331}{\nolinkurl{doi:10.5281/zenodo.24979331}}; Concept DOI \href{https://doi.org/10.5281/zenodo.24974517}{\nolinkurl{doi:10.5281/zenodo.24974517}}), \(\partial_y f(x,\cdot)\) crosses zero once from positive to negative, so \(G(x)=f(x,b(x))\) is continuously differentiable with \(G'(x)=\partial_x f(x,b(x))\), and first-order gradient queries alone suffice \cite{chae23,jin}. We relax this assumption to a \emph{bimodal inner payoff}: on a closed box \(I\times J\subset\mathbb R^2\), two disjoint closed subintervals \(J_1,J_2\subset J\) (\(J_1<J_2\)) each contain a unique interior zero \(b_r(x)\in\operatorname{int}(J_r)\) of \(\partial_y f(x,\cdot)\) where \(\partial_y f(x,\cdot)\) crosses from positive to negative, separated by an interior local minimum in between. Setting \(G_r(x):=f(x,b_r(x))\), the upper envelope is
+\begin{equation}\label{eq:envelope}
+G(x) := \max\bigl\{G_1(x),\, G_2(x)\bigr\},
+\end{equation}
+which can develop a nonsmooth V-shaped minimum at branch crossings \(G_1(x_*)=G_2(x_*)\) with \(G_1'(x_*)<0<G_2'(x_*)\). We assume \(f\) is \(C^1\) on a neighborhood of \(I\times(J_1\cup J_2)\), \(|\partial_x f(x,y_1)-\partial_x f(x,y_2)|\le L_x|y_1-y_2|\) and \(|\partial_y f(x,y)|\le L_y\) on \(I\times(J_1\cup J_2)\), with \(L_x,L_y>0\). The algorithm is given \(J_1,J_2,L_x,L_y\); the cardinality \(z\) and the separation constants below are not. Since \(b_r(x)\) is the unique maximizer of \(f(x,\cdot)\) on \(J_r\), \(b_r\) is continuous and the envelope identity \(G_r'(x)=\partial_x f(x,b_r(x))\) holds, so each \(G_r\) is \(C^1\).
+
+Two recent lines of work frame this note. Hu and Simchi-Levi~\cite{hu26} augment gradient updates with zeroth-order comparisons (CA-GDA) to converge to nondegenerate calm local minimax points in general dimension; here the scalar two-branch structure yields an exact finite certificate instead. Chen, Cui, Kim, and Tang~\cite{chen26} construct a gradient-only method whose limits are exactly the local minimax points, using gradient integration over a connected domain. Theorem~\ref{thm:grad-impossible}(a) does not contradict this: it restricts gradient queries to the disconnected set \(I\times(J_1\cup J_2)\), where the relative additive constant between the components is unidentifiable from derivatives alone.
+
+\section{Gradient-Only Impossibility and Value--Gradient Certification}
+
+\begin{theorem}[Gradient-only impossibility and joint branch certification]\label{thm:grad-impossible}
+Under the bimodal inner model~\eqref{eq:envelope}:
+\begin{enumerate}
+\item[(a)] \textbf{Impossibility without zero-order queries:} There exist smooth payoffs \(f,\tilde{f}\) sharing identical partial derivatives \((\partial_x f,\partial_y f)=(\partial_x\tilde{f},\partial_y\tilde{f})\) everywhere on \(I\times(J_1\cup J_2)\) such that \(G_1(x)>G_2(x)\) for \(f\) while \(\tilde{G}_2(x)>\tilde{G}_1(x)\) for \(\tilde{f}\), flipping the sign of \(G'(x)\) at the same \(x\). Hence no algorithm querying \((\partial_x f,\partial_y f)\) on \(J_1\cup J_2\) alone can certify the sign of \(G'(x)\).
+\item[(b)] \textbf{Joint value--gradient certificate:} Let \([y_{r,\mathrm{lo}},y_{r,\mathrm{hi}}]\subset J_r\) bracket \(b_r(x)\) with midpoint \(u_r\) and half-width \(\rho_r\) (\(r\in\{1,2\}\)). Then \(|f(x,u_r)-G_r(x)|\le L_y\rho_r\). Consequently, if
+\begin{equation}\label{eq:branch-cert}
+|f(x,u_1)-f(x,u_2)| > L_y(\rho_1+\rho_2)
+\quad\text{and}\quad
+|\partial_x f(x,u_{r^*})| > L_x\rho_{r^*},
+\end{equation}
+where \(r^*=\arg\max_{r\in\{1,2\}} f(x,u_r)\), then \(G_{r^*}(x)>G_{3-r^*}(x)\), hence \(G=G_{r^*}\) on a neighborhood of \(x\) by continuity, and \(G'(x)=G_{r^*}'(x)\) has the same sign as \(\partial_x f(x,u_{r^*})\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), let \(\phi\in C^\infty(\mathbb R)\) satisfy \(\phi|_{J_1}=0\) and \(\phi|_{J_2}=c>0\), and set \(\tilde{f}(x,y)=f(x,y)+\phi(y)\). On \(I\times(J_1\cup J_2)\), \(\phi'=0\), so \((\partial_x\tilde{f},\partial_y\tilde{f})=(\partial_x f,\partial_y f)\), while \(\tilde{G}_2(x)=G_2(x)+c\) and \(\tilde{G}_1(x)=G_1(x)\). Taking \(f(x,y)=-(y^2-1)^2+xy+\tfrac{1}{2}x^2\) on \(J_1=[-2,-1/2]\), \(J_2=[1/2,2]\) at \(x=-1/10\) gives \(G_1(-1/10)>G_2(-1/10)\) with \(G_1'(-1/10)<0\), whereas \(c=1\) gives \(\tilde{G}_2(-1/10)>\tilde{G}_1(-1/10)\) with \(\tilde{G}_2'(-1/10)>0\).
+
+For (b), the mean value theorem along \(y\) gives \(|f(x,u_r)-f(x,b_r(x))|\le L_y|u_r-b_r(x)|\le L_y\rho_r\). By the triangle inequality, \(G_{r^*}(x)-G_{3-r^*}(x)\ge |f(x,u_1)-f(x,u_2)| - L_y(\rho_1+\rho_2) > 0\), so \(G=G_{r^*}\) on a neighborhood of \(x\). Then \(|\partial_x f(x,u_{r^*})-G_{r^*}'(x)|\le L_x\rho_{r^*}\) certifies \(\operatorname{sgn}(G'(x))\).
+\end{proof}
+
+\section{Dyadic Two-Branch Bracketing and Convergence}
+
+\begin{theorem}[Bimodal dyadic bracketing]\label{thm:bimodal-bracket}
+Assume \(Z_{\mathrm{all}}:=\{x\in I: G_1'(x)=0\}\cup\{x\in I: G_2'(x)=0\}\cup\{x\in I: G_1(x)=G_2(x)\}\) is finite of unknown cardinality \(z=|Z_{\mathrm{all}}|<\infty\), and that one branch is active at each endpoint, with \(G'<0\) at the left endpoint and \(G'>0\) at the right. At each outer stage \([a,a+w]\), place dyadic probes \(x_k=a+w u_k\) with \(u_k=\frac{1}{4}+\frac{2t+1}{2^{j+2}}\) (\(j=\lfloor\log_2 k\rfloor\), \(t=k-2^j\)) on power-of-two rounds \(s=2^{k-1}\), bisecting both \(J_1\) and \(J_2\) once per round for every active probe until~\eqref{eq:branch-cert} holds. Then:
+\begin{enumerate}
+\item Every stage terminates in finite time, contracts the outer bracket to at most \(3/4\) of its length, and preserves a local minimizer \(x_*\) of the envelope \(G\). If \(G=G_r\) near \(x_*\), then \((x_*,b_r(x_*))\) is a local minimax point. At a transversal crossing (\(G_1(x_*)=G_2(x_*)\) with \(G_i'(x_*)<0<G_{3-i}'(x_*)\) for some \(i\in\{1,2\}\)), \(0\in\mathrm{conv}\{G_1'(x_*),G_2'(x_*)\}\), but neither \((x_*,b_r(x_*))\) is a local minimax point in the sense of \cite{jin}, since \(\partial_x f(x_*,b_r(x_*))=G_r'(x_*)\neq 0\).
+\item Under the quantitative separation \(|G_1(x)-G_2(x)|\ge c_0\operatorname{dist}(x,Z_{\mathrm{all}})^{p_0}\) and \(|G_r'(x)|\ge c_1\operatorname{dist}(x,Z_{\mathrm{all}})^{p_1}\) (\(c_0,c_1,p_0,p_1>0\)), reaching bracket width \(\epsilon\) requires \(O_{z,c_0,c_1,p_0,p_1,L_x,L_y,|I|,|J|}(\log^2(1/\epsilon)\log\log(1/\epsilon))\) combined value and gradient queries, where the hidden constant includes the separation round \(s_0=2^{m_0-1}\) with \(m_0=2^{\lceil\log_2(z+2)\rceil}-1\), hence is exponential in \(z\); one query returns one value or one partial derivative at one point.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+As in the unimodal unknown-\(M\) schedule, by round \(s_0=2^{m_0-1}\) with \(m_0=2^{\lceil\log_2(z+2)\rceil}-1\), at least one active probe \(x_{i^*}\) satisfies \(\operatorname{dist}(x_{i^*},Z_{\mathrm{all}})\ge \frac{w}{8(z+2)}>0\). Hence \(|G_1(x_{i^*})-G_2(x_{i^*})|>0\) and \(|G_{r^*}'(x_{i^*})|>0\) simultaneously. Since \(\rho_1,\rho_2\le |J|2^{-(s-s_0+1)}\),~\eqref{eq:branch-cert} must trigger once \(\max(L_y(\rho_1+\rho_2),L_x\rho_{r^*})\) falls below half of the true gap/slope. Replacing the matching-sign endpoint contracts the bracket to at most \(3/4\) of its length and preserves opposite endpoint signs; the certificate triggers because \(|f(x_{i^*},u_1)-f(x_{i^*},u_2)|\ge |G_1-G_2|-L_y(\rho_1+\rho_2)\) and \(|\partial_x f(x_{i^*},u_{r^*})|\ge |G_{r^*}'|-L_x\rho_{r^*}\) at the separated probe. The nested brackets shrink to a point \(x_*\); since \(Z_{\mathrm{all}}\) is finite, \(G\) coincides with a single branch of constant derivative sign on each side of \(x_*\) in a small neighborhood, and the endpoint signs force the left sign to be negative and the right sign positive (in particular \(x_*\) is interior to \(I\)), so \(x_*\) is a local minimizer of \(G\), contained in every bracket. If only one branch \(r\) is active at \(x_*\), then \(G=G_r\) near \(x_*\) and \((x_*,b_r(x_*))\) is a local minimax point; if both are active, \(x_*\) is a minimizer of \(\max\{G_1,G_2\}\) with \(0\in\mathrm{conv}\{G_1'(x_*),G_2'(x_*)\}\). With \(w\ge (1/4)^k|I|\), certification takes \(s_0+O(k)\) rounds over \(O(\log(s_0+k))\) active probes, giving \(O(K^2\log K)\) queries across \(K=O(\log(1/\epsilon))\) stages, with constants depending on the parameters in item~2.
+\end{proof}
+
+\section{Pure-Rational Verification}
+
+The standalone verifier \texttt{verification/verify\_bimodal\_minimax.py} runs in exact \texttt{fractions.Fraction} arithmetic with identical output under \texttt{python3 -I -B} and \texttt{python3 -I -B -O}:
+\begin{verbatim}
+BIMODAL_MINIMAX_PASS instances=5 stages=36 total_queries=65816 max_probes=6 neg_ctrl=2
+\end{verbatim}
+It verifies \(4\) nonsmooth branch-crossing instances defined by \(f(x,y)=-(y^2-1)^2+(x-s)y+\tfrac{1}{2}(x-s)^2\) with \(s\in\{0,1/5,-1/7,1/9\}\) and \(1\) smooth dominant-branch instance \(-(y^2-1)^2+\tfrac{1}{4}y+x^2\) on \([-1/2,1/2]\times[-2,2]\) (\(L_x\in\{1,2\}\), \(L_y=25\)) through \(36\) contractions to width \(\le 1/4096\), plus \(2\) negative controls (spurious stationary point at \(y=0\) for naive single-interval bisection, and gradient-only branch inversion). The verifier checks these finite instances only (all with \(z=1\)); it does not verify the impossibility statement, the limit-point classification, or the query bound, which are proved in the text.
+
+\noindent\textbf{Open Questions.}
+\begin{enumerate}
+\item \textbf{Settled.} Theorems~\ref{thm:grad-impossible} and~\ref{thm:bimodal-bracket} establish gradient-only impossibility, the joint value--gradient branch certificate~\eqref{eq:branch-cert}, \(3/4\)-contraction convergence to a local minimizer of \(G\) (identifying smooth single-branch points as local minimax points and transversal crossings as envelope minimizers with \(0\in\mathrm{conv}\{G_1'(x_*),G_2'(x_*)\}\) and \(\partial_x f(x_*,b_r(x_*))\neq 0\)), and the \(O(\log^2(1/\epsilon)\log\log(1/\epsilon))\) query bound under polynomial separation from \(Z_{\mathrm{all}}\).
+\item \textbf{Open.} Whether polylogarithmic query complexity remains achievable when separation from \(Z_{\mathrm{all}}\) is flatter than polynomial (e.g., exponentially flat \(|G_1-G_2|\sim \exp(-1/t^2)\)), and how to certify separated vs.\ coalescing inner maxima without pre-specified disjoint intervals \(J_1,J_2\).
+\item \textbf{Decisive step.} Construct an information-theoretic lower bound for exponentially flat crossings using the value--gradient oracle, and test \(z\ge 2\) instances to exercise the \(m_0=2^{\lceil\log_2(z+2)\rceil}-1\) separation stage beyond the \(z=1\) grid in \texttt{verify\_bimodal\_minimax.py}.
+\item \textbf{Start here.} Smallest open cases: a \(z=2\) bimodal instance with two crossings inside \([-1/2,1/2]\), and the flat crossing obtained by adding \(h(x)y\) with \(h(x)=\operatorname{sgn}(x-1/5)\,c\exp(-1/(x-1/5)^2)\) to \(-(y^2-1)^2+(x-1/5)^2/2\), so that \(|G_1-G_2|\sim 2|h(x)|\) is exponentially flat at \(x=1/5\) (adding \(h(x)\) alone would shift both branches equally and give \(G_1\equiv G_2\)). Reuse \texttt{verification/verify\_bimodal\_minimax.py} in the companion archive.
+\end{enumerate}
+
+\noindent\textbf{Acknowledgments.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{5}
+\small
+\bibitem{chae23}
+J.~Chae, K.~Kim, and D.~Kim (2023).
+\href{https://proceedings.mlr.press/v195/chae23a/chae23a.pdf}{Open Problem: Is There a First-Order Method that Only Converges to Local Minimax Optima?}
+\emph{Proc.\ Machine Learning Research} 195 (COLT 2023), 5957--5964.
+
+\bibitem{jin}
+C.~Jin, P.~Netrapalli, and M.~I.~Jordan (2020).
+\href{https://arxiv.org/abs/1902.00618}{What Is Local Optimality in Nonconvex-Nonconcave Minimax Optimization?}
+\emph{Proc.\ ICML 2020}, PMLR 119, 4880--4889 (arXiv:1902.00618).
+
+\bibitem{baseline}
+H.~C.~Jung (2026).
+Unimodal scalar local minimax bracketing baseline, v1.0.1,
+\href{https://doi.org/10.5281/zenodo.24979331}{doi:10.5281/zenodo.24979331} (Concept DOI \href{https://doi.org/10.5281/zenodo.24974517}{doi:10.5281/zenodo.24974517}).
+
+\bibitem{hu26}
+Hu and D.~Simchi-Levi (2026).
+Comparison-assisted gradient descent-ascent (CA-GDA) for nondegenerate calm local minimax points,
+arXiv:2611.38362.
+
+\bibitem{chen26}
+Chen, Cui, Kim, and Tang (2026).
+Gradient-only method converging to local minimax points via gradient integration over a connected domain,
+arXiv:2612.22308.
+\end{thebibliography}
+\end{document}

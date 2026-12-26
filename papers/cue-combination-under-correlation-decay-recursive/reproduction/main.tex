@@ -1,0 +1,232 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\title{Cue Combination Under Correlation and\\
+the Decay of Recursive Binary Channels}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 22, 2026}
+
+\hypersetup{pdftitle={Cue Combination Under Correlation and the Decay of Recursive Binary Channels},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25545011}{\nolinkurl{doi:10.5281/zenodo.25545011}}\end{center}
+
+
+\begin{center}
+\small Version 1.0.1 \quad \texttt{doi:10.5281/zenodo.25545011}\\
+\small Previous public version (1.0.0): \href{https://doi.org/10.5281/zenodo.25522480}{\nolinkurl{doi:10.5281/zenodo.25522480}}
+\end{center}
+
+\begin{abstract}
+We compute the exact quadratic optimality gap of inverse-variance cue combination under independent noise, record the covariance boundary where combining two cues yields zero variance reduction, and derive the exact correlation and accuracy decay along a finite cascade of binary symmetric channels. Under independent scalar cues with variances $a,b>0$, shifting the optimal weight $w^*=b/(a+b)$ by any perturbation $\delta$ increases variance by exactly $\delta^2(a+b)$. When the cues share covariance $c$, we invoke the general clipped-combination theorem proved in our companion paper (\emph{Averaging Two Estimators Under Correlated Errors}, 2026) rather than re-proving it: strict variance reduction over both cues holds if and only if $c<\min(a,b)$, and vanishes whenever $c\ge\min(a,b)$ (including equal variances with perfect correlation, $a=b=c$, as one boundary point). For a Markov chain of $k\ge 0$ independent binary symmetric channels $\mathrm{BSC}(\varepsilon)$ with $\varepsilon\in[0,1/2]$ and $\eta=1-2\varepsilon$, we prove by matrix induction that the end-to-end correlation is $\eta^k$ and the uniform-input accuracy is $(1+\eta^k)/2$; at $\varepsilon=1/8$ ($\eta=3/4$), correlation crosses below $1/3$ at $k=4$ ($\eta^4=81/256$, accuracy $337/512$) and drops to $243/1024$ at $k=5$ (accuracy $1267/2048$), while $\varepsilon=1/2$ collapses information immediately for all $k\ge 1$. A standard-library exact rational script verifies $100$ optimality-gap instances, $45$ correlated-cue consistency checks, and exact matrix powers for $k=0,\dots,6$ and the $\varepsilon=1/2$ collapse boundary.
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+
+Statistical cue combination asks how an observer should merge two noisy estimates $X_1,X_2$ of a latent scalar quantity $\theta$ using a convex weight $w\in[0,1]$, forming $\hat{\theta}(w)=wX_1+(1-w)X_2$. For unbiased, uncorrelated visual and haptic cues with variances $a$ and $b$, Ernst and Banks~\cite{ernst2002} showed that the maximum-likelihood integrator assigns inverse-variance weights $w^*=b/(a+b)$ and achieves the combined variance $ab/(a+b)$, strictly smaller than both $a$ and $b$. Oru\c{c}, Maloney, and Landy~\cite{oruc2003} extended weighted linear cue combination to the case of possibly correlated cue errors in human slant estimation, analyzing how covariance alters optimal weights and combined reliability.
+
+In parallel, modeling recursive belief transmission or iterated social inference as a chain of noisy binary steps connects directly to classical strong data-processing inequalities for binary symmetric channels (BSCs), where the total-variation contraction coefficient is $\eta_{\mathrm{TV}}=|1-2\varepsilon|$ and the Kullback--Leibler and $\chi^2$ contraction coefficients satisfy $\eta_{\mathrm{KL}}=\eta_{\chi^2}=(1-2\varepsilon)^2$~\cite{polyanskiy2017}.
+
+To avoid duplicating results across companion studies, we state clearly what is taken from prior work and what is proved here:
+\begin{itemize}
+\item The general Hilbert-space clipped convex-combination theorem, including the necessary and sufficient strict-gain condition $c<\min(a,b)$ for correlated errors, is proved in full in the companion paper~\cite{jung2026cross}. Here we cite that theorem directly and do not present it as new.
+\item We prove the exact independent-cue perturbation identity $\mathrm{Var}(w^*+\delta)-\mathrm{Var}(w^*)=\delta^2(a+b)$ (Section~2), highlight the zero-gain boundary $c\ge\min(a,b)$ (including the equal-variance perfect-correlation point $a=b=c$), and derive the exact $k$-step matrix power, accuracy, threshold crossing, and $\varepsilon=1/2$ collapse boundary for a $\mathrm{BSC}(\varepsilon)$ cascade (Section~3).
+\end{itemize}
+We did not find a single short exposition pairing the exact inverse-variance perturbation gap $\delta^2(a+b)$ with the rational $\mathrm{BSC}(1/8)$ threshold table ($k=0,\dots,6$) in our searches of the cue-combination literature following~\cite{ernst2002,oruc2003} and the binary-channel contraction literature cited above.
+
+\section{Optimality Gap and Covariance Boundary for Two Cues}
+
+Let $X_1=\theta+U$ and $X_2=\theta+V$ be two unbiased scalar cues with $\mathbb{E}[U]=\mathbb{E}[V]=0$, variances $a=\mathrm{Var}(U)>0$ and $b=\mathrm{Var}(V)>0$, and covariance $c=\mathrm{Cov}(U,V)$. For any weight $w\in\mathbb{R}$, the error variance of $\hat{\theta}(w)=wX_1+(1-w)X_2$ is
+\begin{equation}\label{eq:var-cue}
+v(w) = \mathrm{Var}\bigl(wU+(1-w)V\bigr) = w^2 a + (1-w)^2 b + 2w(1-w)c.
+\end{equation}
+
+\begin{proposition}[Exact Inverse-Variance Optimality Gap]\label{prop:gap}
+Assume the cues are uncorrelated ($c=0$) with $a,b>0$. Let $w^*=b/(a+b)\in(0,1)$. Then $v(w^*)=ab/(a+b)<\min(a,b)$, and for every perturbation $\delta\in\mathbb{R}$,
+\begin{equation}\label{eq:gap-ind}
+v(w^*+\delta) - v(w^*) = \delta^2(a+b).
+\end{equation}
+In particular, $w^*$ is the unique global minimizer of $v$ on $\mathbb{R}$, and the excess variance depends only on the squared weight error $\delta^2$ and the total variance $a+b$.
+\end{proposition}
+
+\begin{proof}
+Setting $c=0$ in~\eqref{eq:var-cue} gives
+\begin{align*}
+v(w^*+\delta)
+&= (w^*+\delta)^2 a + (1-w^*-\delta)^2 b \\
+&= (w^*)^2 a + (1-w^*)^2 b + 2\delta\bigl(w^*a - (1-w^*)b\bigr) + \delta^2(a+b).
+\end{align*}
+Since $w^*=b/(a+b)$ and $1-w^*=a/(a+b)$, the cross term vanishes:
+\[
+w^* a - (1-w^*)b = \frac{ab}{a+b} - \frac{ab}{a+b} = 0.
+\]
+Moreover,
+\[
+v(w^*) = \frac{b^2 a + a^2 b}{(a+b)^2} = \frac{ab(a+b)}{(a+b)^2} = \frac{ab}{a+b}.
+\]
+Because $a,b>0$, both $a/(a+b)<1$ and $b/(a+b)<1$, so $v(w^*)<\min(a,b)$, and subtracting $v(w^*)$ yields~\eqref{eq:gap-ind}.
+\end{proof}
+
+\begin{remark}[Correlated Cues and Zero-Gain Boundary]
+When $c\neq 0$, substituting $\lambda=1-w$ places~\eqref{eq:var-cue} directly in the setting of~\cite{jung2026cross}. By that theorem, some convex combination $w\in[0,1]$ achieves strictly smaller variance than both cues if and only if $c<\min(a,b)$. Variance reduction therefore vanishes on the whole boundary set $c\ge\min(a,b)$ (for example, $a=1$, $b=4$, $c=1$, as well as the equal-variance perfect-correlation point $a=b=c=1$). At $U=V$ almost surely with $a=b=c=1$, we have $\rho=c/\sqrt{ab}=1$ and
+\[
+v(w) = w^2 + (1-w)^2 + 2w(1-w) = (w+1-w)^2 = 1
+\]
+for every $w\in[0,1]$ (in particular $v(1/2)=(1+2+1)/4=1$). Variance reduction therefore relies strictly on the covariance remaining below $\min(a,b)$.
+\end{remark}
+
+\section{Decay Along Recursive Binary Symmetric Channels}
+
+Consider a Markov chain of binary variables $X_0\to X_1\to\dots\to X_k$ on $\{0,1\}$, where each step passes through an independent binary symmetric channel $\mathrm{BSC}(\varepsilon)$ with crossover probability $\varepsilon\in[0,1/2]$. Its transition matrix is
+\begin{equation}
+P_\varepsilon = \begin{pmatrix} 1-\varepsilon & \varepsilon \\ \varepsilon & 1-\varepsilon \end{pmatrix},
+\end{equation}
+and its single-step correlation factor is $\eta = 1 - 2\varepsilon \in [0,1]$.
+
+\begin{theorem}[Exact $k$-Step BSC Cascade]\label{thm:bsc}
+For every integer $k\ge 0$ and every $\varepsilon\in[0,1/2]$, let $\eta=1-2\varepsilon$.
+\begin{enumerate}
+\item The $k$-step transition matrix is
+\begin{equation}\label{eq:pk}
+P_\varepsilon^k = \frac{1}{2}\begin{pmatrix} 1+\eta^k & 1-\eta^k \\ 1-\eta^k & 1+\eta^k \end{pmatrix}.
+\end{equation}
+Thus the $k$-step retention (accuracy) probability is $p_k=\mathbb{P}(X_k=X_0)=(1+\eta^k)/2$ and the $k$-step crossover error probability is $\varepsilon_k=\mathbb{P}(X_k\neq X_0)=(1-\eta^k)/2$.
+\item If $X_0\sim\mathrm{Bern}(1/2)$, then the Pearson correlation between $X_0$ and $X_k$ equals the total-variation distance between the output distributions conditioned on $X_0=0$ and $X_0=1$:
+\begin{equation}\label{eq:corr}
+\operatorname{Corr}(X_0,X_k) = \mathrm{TV}\bigl(P_{X_k\mid X_0=0},\,P_{X_k\mid X_0=1}\bigr) = \eta^k = (1-2\varepsilon)^k.
+\end{equation}
+\item \emph{Collapse boundary:} If $\varepsilon=1/2$, then $\eta=0$, so $p_k=\varepsilon_k=1/2$ and $\operatorname{Corr}(X_0,X_k)=0$ for every $k\ge 1$.
+\item \emph{Threshold crossing:} If $\varepsilon\in(0,1/2)$ and $\tau\in(0,1)$, then $\operatorname{Corr}(X_0,X_k)<\tau$ if and only if
+\begin{equation}\label{eq:thresh}
+k > \frac{\ln(1/\tau)}{\ln(1/\eta)}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) We proceed by induction on $k\ge 0$. For $k=0$, $\eta^0=1$ and the right-hand side of~\eqref{eq:pk} is the $2\times 2$ identity matrix $P_\varepsilon^0$. Suppose~\eqref{eq:pk} holds for $k$. Writing $1-\varepsilon=(1+\eta)/2$ and $\varepsilon=(1-\eta)/2$, each diagonal entry of $P_\varepsilon^k P_\varepsilon$ equals
+\[
+\frac{1+\eta^k}{2}\cdot\frac{1+\eta}{2} + \frac{1-\eta^k}{2}\cdot\frac{1-\eta}{2}
+= \frac{2+2\eta^{k+1}}{4} = \frac{1+\eta^{k+1}}{2},
+\]
+and each off-diagonal entry equals $1-(1+\eta^{k+1})/2=(1-\eta^{k+1})/2$. This completes the induction.
+
+(2) Let $S_t=2X_t-1\in\{-1,+1\}$. Since $X_0\sim\mathrm{Bern}(1/2)$, we have $\mathbb{E}[S_0]=0$, $\mathrm{Var}(S_0)=1$, and by symmetry of $P_\varepsilon^k$, $X_k\sim\mathrm{Bern}(1/2)$ with $\mathbb{E}[S_k]=0$ and $\mathrm{Var}(S_k)=1$. Therefore,
+\[
+\operatorname{Corr}(X_0,X_k) = \operatorname{Corr}(S_0,S_k) = \mathbb{E}[S_0 S_k] = \mathbb{P}(X_k=X_0) - \mathbb{P}(X_k\neq X_0) = p_k - \varepsilon_k = \eta^k.
+\]
+For the total-variation distance between $(p_k,\varepsilon_k)$ and $(\varepsilon_k,p_k)$, we have $\tfrac{1}{2}(|p_k-\varepsilon_k|+|\varepsilon_k-p_k|)=|p_k-\varepsilon_k|=\eta^k$.
+
+(3) When $\varepsilon=1/2$, $\eta=1-2(1/2)=0$, so $\eta^k=0$ for every $k\ge 1$, giving $p_k=\varepsilon_k=1/2$ and $\operatorname{Corr}(X_0,X_k)=0$.
+
+(4) For $\varepsilon\in(0,1/2)$, we have $0<\eta<1$, so $\ln(1/\eta)>0$. Taking logarithms in $\eta^k<\tau$ yields $k\ln\eta<\ln\tau$, equivalently $k>\ln(1/\tau)/\ln(1/\eta)$.
+\end{proof}
+
+\begin{remark}[Strong Data Processing Connection]
+Equation~\eqref{eq:corr} matches the exact total-variation contraction rate of a $k$-fold $\mathrm{BSC}(\varepsilon)$ cascade, while by the strong data-processing inequality~\cite{polyanskiy2017} the mutual information decays at least at the quadratic rate $I(X_0;X_k)\le \eta^{2k} I(X_0;X_0)$ for any input distribution $X_0$.
+\end{remark}
+
+\section{Exact Rational Table and Computational Verification}
+
+Table~\ref{tab:bsc} records the exact rational values of $\operatorname{Corr}(X_0,X_k)$, accuracy $p_k$, and error $\varepsilon_k$ for $\varepsilon=1/8$ ($\eta=3/4$) at depths $k=0,\dots,6$. At $k=3$, the correlation is $27/64\approx 0.4219>1/3$; at $k=4$, it first falls below $1/3$, reaching $81/256\approx 0.3164<1/3$ with accuracy $337/512$; at $k=5$, it reaches $243/1024\approx 0.2373$ with accuracy $1267/2048$.
+
+\begin{table}[h]
+\centering
+\caption{Exact rational correlation, accuracy, and crossover error for a $k$-step $\mathrm{BSC}(1/8)$ cascade ($\eta=3/4$).}
+\label{tab:bsc}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Depth $k$ & $\operatorname{Corr}(X_0,X_k)=(3/4)^k$ & Accuracy $p_k$ & Error $\varepsilon_k$ & Below $1/3$? \\
+\midrule
+$0$ & $1$ & $1$ & $0$ & No \\
+$1$ & $3/4$ & $7/8$ & $1/8$ & No \\
+$2$ & $9/16$ & $25/32$ & $7/32$ & No \\
+$3$ & $27/64$ & $91/128$ & $37/128$ & No \\
+$4$ & $81/256$ & $337/512$ & $175/512$ & Yes (first) \\
+$5$ & $243/1024$ & $1267/2048$ & $781/2048$ & Yes \\
+$6$ & $729/4096$ & $4825/8192$ & $3367/8192$ & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All analytic results in Sections~2 and~3 are proved in full. As an independent arithmetic check with zero floating-point rounding, the accompanying standard-library script \texttt{verify\_cue\_bsc.py} (run with \texttt{python3 -I -B} and \texttt{python3 -I -B -O}) confirms:
+\begin{itemize}
+\item $100$ exact instances of Proposition~\ref{prop:gap} with $a,b\in\{1/2,1,2,3,5\}$ and $\delta\in\{-1/4,1/4,1/7,1/10\}$;
+\item $45$ correlated-cue consistency checks across $\sigma_1,\sigma_2\in\{1,2,3\}$ and $\rho\in\{0,1/4,1/2,3/4,1\}$ (including $3$ degenerate zero-gain cases with $a=b=c$ and the explicit case $a=b=c=1\Rightarrow v(1/2)=1$);
+\item exact $2\times 2$ rational matrix powers $P_{1/8}^k$ for $k=0,\dots,6$, verifying every entry of Table~\ref{tab:bsc} and the threshold crossing between $k=3$ and $k=4$;
+\item exact idempotence $P_{1/2}^k=P_{1/2}$ for $k=1,\dots,5$.
+\end{itemize}
+
+\section{Known Results and Next Step}
+
+\begin{enumerate}
+\item \textbf{Settled:} Proposition~\ref{prop:gap} proves the exact independent-cue perturbation identity $v(w^*+\delta)-v(w^*)=\delta^2(a+b)$ for all $a,b>0$ and $\delta\in\mathbb{R}$. Together with the companion clipped-combination theorem~\cite{jung2026cross}, this identifies $c<\min(a,b)$ as the exact strict-gain condition and documents the zero-gain boundary $c\ge\min(a,b)$ (including $a=b=c$). Theorem~\ref{thm:bsc} establishes the exact $k$-step transition matrix, correlation $\eta^k=(1-2\varepsilon)^k$, accuracy $(1+\eta^k)/2$, $\varepsilon=1/2$ collapse boundary, and threshold crossing~\eqref{eq:thresh} for any cascade of identical binary symmetric channels $\mathrm{BSC}(\varepsilon)$ with $\varepsilon\in[0,1/2]$.
+\item \textbf{Known:} For the $b$-ary tree of independent $\mathrm{BSC}(\varepsilon)$ channels, the threshold is $b(1-2\varepsilon)^2=1$, that is $\varepsilon_c=(1-b^{-1/2})/2$. Above it ($b\eta^2>1$), majority of the leaves keeps a positive limiting correlation with the root; at or below it, no estimator does~\cite{kesten1966,evans2000,mossel2003}. The decay is exponential when $b\eta^2<1$.
+\item \textbf{Start here:} Compute the exact finite-depth root-majority correlation for $b=3$ and $\mathrm{BSC}(1/8)$ (a ternary tree, avoiding the ties of the binary tree $b=2$, with $2^{1+3+9}$ configurations at depth $2$) and compare its approach to the limit with the path value $(3/4)^k$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{Use of AI Tools}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{ernst2002}
+M. O. Ernst and M. S. Banks,
+\emph{Humans integrate visual and haptic information in a statistically optimal fashion},
+Nature \textbf{415}(6870), 429--433 (2002).
+\href{https://doi.org/10.1038/415429a}{doi:10.1038/415429a}.
+
+\bibitem{oruc2003}
+\.{I}. Oru\c{c}, L. T. Maloney, and M. S. Landy,
+\emph{Weighted linear cue combination with possibly correlated error},
+Vision Research \textbf{43}(23), 2451--2468 (2003).
+\href{https://doi.org/10.1016/S0042-6989(03)00435-8}{doi:10.1016/S0042-6989(03)00435-8}.
+
+\bibitem{polyanskiy2017}
+Y. Polyanskiy and Y. Wu,
+\emph{Strong data-processing inequalities for channels and Bayesian networks},
+in \emph{Convexity and Concentration}, IMA Volumes in Mathematics and its Applications, vol.~161, Springer (2017), pp.~211--249.
+
+\bibitem{jung2026cross}
+H. C. Jung,
+\emph{Averaging Two Estimators Under Correlated Errors: Cross-Moment Bounds and Repeated-Distillation Growth},
+companion preprint (December 2026), \href{https://doi.org/10.5281/zenodo.25522270}{\nolinkurl{doi:10.5281/zenodo.25522270}}.
+
+\bibitem{kesten1966}
+H. Kesten and B. P. Stigum,
+\emph{Additional limit theorems for indecomposable multidimensional Galton--Watson processes},
+Ann. Math. Statist. \textbf{37}, 1463--1481 (1966).
+
+\bibitem{evans2000}
+W. Evans, C. Kenyon, Y. Peres, and L. J. Schulman,
+\emph{Broadcasting on trees and the Ising model},
+Ann. Appl. Probab. \textbf{10}, 410--433 (2000).
+
+\bibitem{mossel2003}
+E. Mossel and Y. Peres,
+\emph{Information flow on trees},
+Ann. Appl. Probab. \textbf{13}, 817--844 (2003).
+\end{thebibliography}
+
+\end{document}

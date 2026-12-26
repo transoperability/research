@@ -1,26 +1,38 @@
 # Collinearity counts on the 75×75 grid and symmetry on odd grids
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-09 · Preprint
 
-[Version DOI: 10.5281/zenodo.24712582](https://doi.org/10.5281/zenodo.24712582) · [Zenodo record](https://zenodo.org/records/24712582)
+[Version DOI: 10.5281/zenodo.24981023](https://doi.org/10.5281/zenodo.24981023) · [All versions: 10.5281/zenodo.24712581](https://doi.org/10.5281/zenodo.24712581) · [Zenodo record](https://zenodo.org/records/24981023) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+## Abstract
 
-## Research result and scope
+See the PDF.
 
-For the no-three-in-line problem studied by Guy and Kelly [1, p. 527], we give explicit sets of 146 and 138 points with no collinear triple on the 75 × 75 grid, and a set of 150 points with two in each row and exactly 10 collinear triples.
+## Files of this version
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| Jung_2026_mathematica-no3in-75.pdf |  | `024bda0e3aeb08ad191fc182fe42ce1e543d1ebdff63b9bf7435b998dc257ff0` | [Zenodo](https://zenodo.org/records/24981023/files/Jung_2026_mathematica-no3in-75.pdf?download=1) |
+| mathematica-no3in-75-1.0.2.zip |  | `3309f93bed42ba39d1a7c3fad44cda8570471c11bcfa2d07f1f331509d86e995` | [Zenodo](https://zenodo.org/records/24981023/files/mathematica-no3in-75-1.0.2.zip?download=1) |
 
-## Public artifacts
+## Versions
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981023](https://doi.org/10.5281/zenodo.24981023) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-no3in-75.pdf](https://zenodo.org/records/24712582/files/Jung_2026_mathematica-no3in-75.pdf?download=1) | 99248 | `5edbb2594e7febdfb4a06b18026d1148370455c3677c699160efd0a96dac88c3` |
-| [mathematica-no3in-75-1.0.0.zip](https://zenodo.org/records/24712582/files/mathematica-no3in-75-1.0.0.zip?download=1) | 618975 | `aa2deabd669be3abfb265559a63a0af3d6c8a2a24d20b8eb023029d1edf1dee3` |
+## Cite
 
-## Tags
+```bibtex
+@misc{jung24712581,
+  author = {Jung, Henry Chan},
+  title = {Collinearity counts on the 75×75 grid and symmetry on odd grids},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24981023}
+}
+```
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

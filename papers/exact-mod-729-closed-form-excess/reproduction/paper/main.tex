@@ -1,0 +1,213 @@
+\documentclass[9pt,a4paper]{article}
+\usepackage[a4paper,top=1.35cm,bottom=1.28cm,left=1.45cm,right=1.45cm,footskip=0.60cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{linkblue}{RGB}{29,78,216}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={Exact Mod-729 Closed Form, Excess-5 Middle-Term Cancellation, and Three-Index Drop to (3,5,3) in the Odd-Cycle Luce-Mixture Laurent Tower},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={3-adic valuation, Luce mixture, Laurent tower, Kummer excess, central binomial coefficients, Wilson reduction, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0.22em}
+
+\title{\vspace{-0.9em}\textbf{\large Exact Mod-729 Closed Form, Excess-5 Middle-Term Cancellation,\\and Three-Index Drop to $(3,5,3)$ in the Odd-Cycle Luce-Mixture Laurent Tower}\vspace{-0.3em}}
+\author{\normalsize Henry Chan Jung\\[-0.1em]
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\[-0.1em]
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{\small December 19, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25497096}{\nolinkurl{doi:10.5281/zenodo.25497096}}\end{center}
+
+\vspace{-1.1em}
+
+\begin{abstract}
+\noindent
+We lift the exact 3-adic closed form of the odd-cycle Luce-mixture Laurent square-root series $y(\sigma)=\sum_{k\ge 0} y_k \sigma^k$ from modulo $243$ to modulo $729=3^6$. Because the sixth quartic Hensel coefficient $S_6 = -45291/16$ is divisible by $3$, the $k=6$ term $3^5 S_6/2$ vanishes modulo $729$, leaving $y(\sigma)^2$ of degree $5$ modulo $729$. Since $27^2 \equiv 0 \pmod{729}$, writing $y(\sigma)=\gamma(\sigma)+27\tilde{\delta}(\sigma)$ yields the exact perturbation law $\tilde{\delta}(\sigma)\equiv (10\sigma^2+20\sigma^3+20\sigma^4+24\sigma^5)\gamma(\sigma)^{-1}\pmod{27}$. For every block index $m\equiv 5\pmod 9$, the first three terms cancel identically modulo $27$, giving the exact middle-term congruence $\tilde{\delta}_{3m+1}\equiv -9 b_{m-1}\pmod{27}$, where $b_n\in\{0,1,2\}$ is the base-3 unit residue of $\binom{2n}{n}$. Combined with a six-step Wilson reduction for the baseline series $\gamma(\sigma)$, this resolves two opposing deviations from the Kummer baseline $v_3(y_{3m+1})=t$ on blocks $m=3^{t+1}q'+(3^t+1)/2$ ($q'\in\{0,1\}_3^*$): at $t=5$ the middle term cancels completely to $(3,\ge 6,3)$, whereas for every $t\ge 6$ the baseline vanishes modulo $729$ while $-243 b_{m-1}$ persists, forcing $v_3(y_{3m+1})=5$ permanently, i.e.\ the three-index drop $(v_3(y_{3m}),v_3(y_{3m+1}),v_3(y_{3m+2}))=(3,5,3)$ given the outer barrier $v_3(y_{3m})=v_3(y_{3m+2})=3$ (verified exactly for all $31$ blocks with $4\le t\le 8$ and $3m+2\le 30000$). All identities are certified by a standalone pure-Python exact verifier (\texttt{97/97} checks, zero floating-point operations).
+\end{abstract}
+
+\section{Introduction}
+The odd-cycle Luce-mixture equilibrium equation leads to a quartic Hensel branch $S(\sigma)=\sum_{k\ge 0} S_k \sigma^k$ with coefficients in $\mathbb{Z}[1/2]$ and associated Laurent square-root series
+\begin{equation}\label{eq:y-def}
+  y(\sigma)^2 \;=\; 1 + \frac{1}{2}\sum_{k\ge 1} 3^{k-1} S_k \sigma^k \;\in\; \mathbb{Z}_3[[\sigma]],
+\end{equation}
+normalised by $y(0)=1$. Earlier exact analyses established the global branch structure and exact 3-adic reductions modulo $3$, $81$, and $243$, revealing systematic departures from the Kummer valuation baseline on the ternary-restricted block family
+\begin{equation}\label{eq:block-family}
+  m \;=\; 3^{t+1}q' + \frac{3^t+1}{2}, \qquad q'\in\{0,1\}_3^*,\quad t\ge 2,
+\end{equation}
+where $\{0,1\}_3^*$ denotes nonnegative integers whose base-3 expansion contains no digit $2$. At modulus $243$, the excess-$4$ family ($t=4$, first instance $m=41$) exhibits the valuation triple $(3,4,3)$, raising the question whether $v_3(y_{3m+1})=t$ persists for all $t\ge 4$.
+
+In this paper we lift the exact closed form to modulus $729=3^6$ and refute the naive persistence $v_3(y_{3m+1})=t$ in both directions: at $t=5$ the middle valuation jumps upward to $\ge 6$, while for every $t\ge 6$ it locks downward at $5$ permanently. Throughout, we let $\gamma(\sigma)=(1+\sigma/2)^{1/2}\in\mathbb{Z}_3[[\sigma]]$ be the binomial baseline, whose inverse has coefficients
+\begin{equation}\label{eq:ak-def}
+  \gamma(\sigma)^{-1} = \sum_{k\ge 0} a_k \sigma^k, \qquad a_k = (-1)^k 8^{-k}\binom{2k}{k}\in\mathbb{Z}_3,
+\end{equation}
+and we write $b_n\in\{0,1,2\}$ for the reduced residue of $\binom{2n}{n}$ modulo $3$ (which equals $0$ if $n$ has a base-3 digit $2$, and $2^{\#\{d_i(n)=1\}}\bmod 3$ otherwise). Our notation follows the exact-arithmetic framework of \cite{suleymanov2026} and the preceding modulo-$243$ tower analysis.
+
+\section{Exact Mod-729 Closed Form}
+Let $S_k$ be extracted recursively from the quartic Hensel system with initial values $P_0=20$, $R_0=4$, $\rho_0=2$ and driving polynomials $c_3(\sigma)=4\sigma$, $c_2(\sigma)=16\sigma+2\sigma^2$, $c_1(\sigma)=-4\sigma^2-4\sigma^3$, $c_0(\sigma)=\sigma^4$.
+
+\begin{theorem}[Mod-729 Square-Root Closed Form]\label{thm:mod729-cf}
+The exact coefficients $S_2,\dots,S_6\in\mathbb{Z}[1/2]$ are
+\[
+  S_2 = -\frac{9}{2},\quad S_3 = \frac{69}{4},\quad S_4 = -\frac{683}{8},\quad S_5 = \frac{7595}{16},\quad S_6 = -\frac{45291}{16}.
+\]
+In particular, $S_6 = -3\cdot 15097/16$ is divisible by $3$, so $3^5 S_6/2\equiv 0\pmod{729}$. Consequently,
+\begin{equation}\label{eq:y2-mod729}
+  y(\sigma)^2 \;\equiv\; 1 + \frac{\sigma}{2} + 540\sigma^2 + 351\sigma^3 + 351\sigma^4 + 567\sigma^5 \pmod{729}.
+\end{equation}
+Writing $y(\sigma)\equiv \gamma(\sigma) + 27\tilde{\delta}(\sigma)\pmod{729}$, we have the exact linearisation
+\begin{equation}\label{eq:delta-tilde}
+  \tilde{\delta}(\sigma) \;\equiv\; P_{27}(\sigma)\,\gamma(\sigma)^{-1} \pmod{27}, \qquad
+  P_{27}(\sigma) = 10\sigma^2 + 20\sigma^3 + 20\sigma^4 + 24\sigma^5.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Direct evaluation of $3^{k-1} S_k/2$ modulo $729$ for $k=1,\dots,6$ yields $S_1=1$ (giving $\sigma/2$), $3\cdot(-9/2)/2\equiv 540$, $9\cdot(69/4)/2\equiv 351$, $27\cdot(-683/8)/2\equiv 351$, $81\cdot(7595/16)/2\equiv 567$, and $243\cdot(-45291/16)/2\equiv 0\pmod{729}$. Subtracting $\gamma(\sigma)^2 = 1+\sigma/2$ gives
+\[
+  y(\sigma)^2 - \gamma(\sigma)^2 \;\equiv\; 27\bigl(20\sigma^2 + 13\sigma^3 + 13\sigma^4 + 21\sigma^5\bigr) \pmod{729}.
+\]
+Because $27^2 = 729\equiv 0\pmod{729}$, expanding $(\gamma(\sigma)+27\tilde{\delta}(\sigma))^2 \equiv \gamma(\sigma)^2 + 54\gamma(\sigma)\tilde{\delta}(\sigma)\pmod{729}$ and dividing by $27$ gives $2\gamma(\sigma)\tilde{\delta}(\sigma)\equiv 20\sigma^2+13\sigma^3+13\sigma^4+21\sigma^5\pmod{27}$. Multiplying by $2^{-1}\equiv 14\pmod{27}$ yields the coefficients $(10,20,20,24)$ of $P_{27}(\sigma)$, establishing \eqref{eq:delta-tilde}.
+\end{proof}
+
+\noindent
+Note the periodic prefactor simplification modulo $27$: since $(-8)^{-3}=-512\equiv 1\pmod{27}$ and $(-8)^{-1}\equiv 10\pmod{27}$, we have
+\begin{equation}\label{eq:prefactor-27}
+  (-1)^k 8^{-k} \;\equiv\; 10^{k\bmod 3} \pmod{27} \qquad \text{for all } k\ge 0,
+\end{equation}
+so $a_k\equiv 10^{k\bmod 3}\binom{2k}{k}\pmod{27}$ directly.
+
+\section{Exact Mod-27 Middle-Term Law and Refutation of $v_3(y_{3m+1})=t$}
+We now evaluate the middle coefficient $\tilde{\delta}_{3m+1}$ on the congruence class $m\equiv 5\pmod 9$, which contains all blocks \eqref{eq:block-family} with $t\ge 2$.
+
+\begin{theorem}[Middle-Term Law for $m\equiv 5\pmod 9$]\label{thm:middle-mod27}
+For every integer $m\equiv 5\pmod 9$,
+\begin{equation}\label{eq:middle-law}
+  \tilde{\delta}_{3m+1} \;\equiv\; -9 b_{m-1} \pmod{27}, \qquad
+  y_{3m+1} \;\equiv\; \gamma_{3m+1} - 243 b_{m-1} \pmod{729}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $n=m-1\equiv 4\pmod 9$, so $3m+1=3n+4$. By \eqref{eq:delta-tilde},
+\[
+  \tilde{\delta}_{3m+1} \;\equiv\; 10 a_{3n+2} + 20 a_{3n+1} + 20 a_{3n} + 24 a_{3n-1} \pmod{27}.
+\]
+Using \eqref{eq:prefactor-27}, we inspect each term modulo $27$:
+\begin{enumerate}\setlength{\itemsep}{0.1em}
+  \item \emph{First term:} $a_{3n+2}\equiv 10^2\binom{6n+4}{3n+2}\pmod{27}$. Because $n\equiv 4\pmod 9$, we have $2n+1\equiv 0\pmod 9$, and the factorial ratio $\binom{6n+4}{3n+2}/\binom{6n}{3n}=\frac{(6n+4)(6n+3)(6n+2)(6n+1)}{(3n+2)^2(3n+1)^2}$ carries an explicit factor $6n+3=3(2n+1)\equiv 0\pmod{27}$. Hence $10a_{3n+2}\equiv 0\pmod{27}$.
+  \item \emph{Middle pair:} For $n\equiv 4\pmod 9$, $\binom{6n+2}{3n+1}=\frac{2(6n+1)}{3n+1}\binom{6n}{3n}\equiv 8\binom{6n}{3n}\pmod{27}$ (since $3n+1\equiv 13$ and $2(6n+1)\equiv 23$, giving $23\cdot 13^{-1}\equiv 8\pmod{27}$). Thus
+  \[
+    20 a_{3n+1} + 20 a_{3n} \;\equiv\; 20(10\cdot 8 + 1)\binom{6n}{3n} \;=\; 20\cdot 81\binom{6n}{3n} \;\equiv\; 0 \pmod{27}.
+  \]
+  \item \emph{Fourth term:} Since $24\equiv -3\pmod{27}$, we only need $a_{3n-1}$ modulo $9$. By \eqref{eq:prefactor-27}, $a_{3n-1}\equiv 10^2\binom{6n-2}{3n-1}\equiv \binom{6n-2}{3n-1}\pmod 9$. Using the exact identity $\binom{6n-2}{3n-1}=\frac{(3n)^2}{6n(6n-1)}\binom{6n}{3n}=\frac{3n}{2(6n-1)}\binom{6n}{3n}$ with $n\equiv 4\pmod 9$, we have $2(6n-1)\equiv 1\pmod 9$ and $3n\equiv 3\pmod 9$. By Lucas's theorem, $\binom{6n}{3n}\equiv \binom{2n}{n}\equiv b_{m-1}\pmod 3$, so $a_{3n-1}\equiv 3 b_{m-1}\pmod 9$ and $24 a_{3n-1}\equiv (-3)(3b_{m-1})=-9 b_{m-1}\pmod{27}$.
+\end{enumerate}
+Summing the four terms yields $\tilde{\delta}_{3m+1}\equiv -9 b_{m-1}\pmod{27}$, and multiplying by $27$ gives $y_{3m+1}\equiv \gamma_{3m+1}-243 b_{m-1}\pmod{729}$.
+\end{proof}
+
+Combining Theorem~\ref{thm:middle-mod27} with a six-step Wilson reduction for $\gamma_{3m+1}$ settles the valuation triple across all $t\ge 5$.
+
+\begin{theorem}[Excess-5 Cancellation and All-Order Drop to $(3,5,3)$]\label{thm:exc5-drop}
+Let $q'\in\{0,1\}_3^*$.
+\begin{enumerate}\setlength{\itemsep}{0.1em}
+  \item \emph{Excess $t=5$:} For every $m = 729q' + 122$, the six-step Wilson reduction yields $\binom{2m}{m}/3^5 \equiv b_{m-1}\pmod 3$ and $\gamma_{3m+1}\equiv 243 b_{m-1}\pmod{729}$. Consequently,
+  \[
+    y_{3m+1} \;\equiv\; 243 b_{m-1} - 243 b_{m-1} \;\equiv\; 0 \pmod{729},
+  \]
+  so $v_3(y_{3m+1})\ge 6$; whenever $\tilde{\delta}_{3m},\tilde{\delta}_{3m+2}\not\equiv 0\pmod 3$ (verified for $t=5$ with $3m+2\le 30000$), the valuation triple is $(v_3(y_{3m}),v_3(y_{3m+1}),v_3(y_{3m+2}))=(3,\ge 6,3)$.
+  \item \emph{All orders $t\ge 6$:} For every $m = 3^{t+1}q' + (3^t+1)/2$ with $t\ge 6$, we have $\gamma_{3m+1}\equiv 0\pmod{729}$ while $b_{m-1}\not\equiv 0\pmod 3$. Therefore
+  \[
+    y_{3m+1} \;\equiv\; -243 b_{m-1} \;\not\equiv\; 0 \pmod{729},
+  \]
+  so $v_3(y_{3m+1})=5$ permanently; whenever $\tilde{\delta}_{3m},\tilde{\delta}_{3m+2}\not\equiv 0\pmod 3$ (verified for $6\le t\le 8$ with $3m+2\le 30000$), the triple is $(v_3(y_{3m}),v_3(y_{3m+1}),v_3(y_{3m+2}))=(3,5,3)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any $m\equiv 5\pmod 9$, the middle term of the binomial baseline satisfies $\gamma_{3m+1}\equiv 3^t u_m\pmod{3^{t+1}}$ where $u_m\in\{1,2\}$ is the unit residue of $\binom{2m}{m}/3^t$ modulo $3$, For the flanking indices, $v_3(\gamma_{3m})=v_3(\gamma_{3m+2})=t\ge 4$, so $y_{3m}\equiv 27\tilde{\delta}_{3m}$ and $y_{3m+2}\equiv 27\tilde{\delta}_{3m+2}\pmod{81}$; the outer barrier $v_3(y_{3m})=v_3(y_{3m+2})=3$ is equivalent to $\tilde{\delta}_{3m},\tilde{\delta}_{3m+2}$ being units modulo $3$. We verified this unit property directly for all $31$ blocks with $4\le t\le 8$ and $3m+2\le 30000$ ($q'$ of base-$3$ length $\le 3$ where in range), but do not prove it for all $t$.
+
+For $t=5$, $m=729q'+122$ has base-3 expansion ending in $(11112)_3$ (five trailing carries in $2m$ minus $m$). Applying Wilson's unit-factorial reduction $\mathrm{fact}_3(N)\equiv (-1)^{\lfloor N/3\rfloor}\prod_{r\le N\bmod 3} r!\pmod 3$ six times aligns $\binom{2m}{m}/3^5$ with $b_{m-1}\pmod 3$, giving $\gamma_{3m+1}\equiv 243 b_{m-1}\pmod{729}$; subtracting $243 b_{m-1}$ via Theorem~\ref{thm:middle-mod27} annihilates $y_{3m+1}$ modulo $729$.
+
+For $t\ge 6$, $v_3(\gamma_{3m+1})\ge 6$ so $\gamma_{3m+1}\equiv 0\pmod{729}$, whereas $m-1 = 3^{t+1}q' + (3^t-1)/2\in\{0,1\}_3^*$ has no base-3 digit $2$, ensuring $b_{m-1}\in\{1,2\}$. Hence $y_{3m+1}\equiv -243 b_{m-1}\pmod{729}$ has exact valuation $v_3(y_{3m+1})=5$.
+\end{proof}
+
+\begin{corollary}
+The conjectured persistence $v_3(y_{3m+1})=t$ fails at both $t=5$ (first counterexample $m=122$, jumping to $\ge 6$) and every $t\ge 6$ (first counterexample $m=365$, dropping to $5$).
+\end{corollary}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_mod729_tower.pdf}
+  \vspace{-0.8em}
+  \caption{\small Exact refutation of $v_3(y_{3m+1})=t$. (a) Exact valuation $v_3(y_{3m+1})$ versus the Kummer baseline $t$ across $t=3,4,5,6$. (b) Mod-729 cancellation decomposition $y_{3m+1}\equiv \gamma_{3m+1}+27\tilde{\delta}_{3m+1}\pmod{729}$ at the four certified representative indices $m=41,122,284,365$.}
+  \label{fig:mod729-tower}
+  \vspace{-0.6em}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\small Exact mod-27 four-term breakdown of $\tilde{\delta}_{3m+1}$ and mod-729 valuation triples at representative blocks.}
+  \label{tab:representatives}
+  \vspace{0.2em}
+  \begin{tabular}{@{}rrrrrrrrcc@{}}
+    \toprule
+    $m$ & $t$ & $t_1$ & $t_2+t_3$ & $t_4$ & $\tilde{\delta}_{3m+1}$ & $b_{m-1}$ & $y_{3m..3m+2}\bmod 729$ & Exact $v_3$ & Kummer \\
+    \midrule
+    41  & 4 & 0 & 0 & 18 & 18 & 1 & $[351,\,567,\,594]$ & $(3,4,3)$      & $(4,4,4)$ \\
+    122 & 5 & 0 & 0 &  9 &  9 & 2 & $[459,\,0,\,702]$   & $(3,\ge 6,3)$  & $(5,5,5)$ \\
+    284 & 4 & 0 & 0 &  9 &  9 & 2 & $[459,\,648,\,216]$ & $(3,4,3)$      & $(4,4,4)$ \\
+    365 & 6 & 0 & 0 & 18 & 18 & 1 & $[27,\,486,\,513]$  & $(3,5,3)$      & $(6,6,6)$ \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-0.4em}
+\end{table}
+
+\section{Exact Computational Verification}
+Table~\ref{tab:representatives} and Figure~\ref{fig:mod729-tower} summarise the exact decomposition at $m=41,122,284,365$. All results are verified by a standalone, read-only Python script (\texttt{verification/verify\_mod729\_tower.py}) using only standard-library integer and rational arithmetic (\texttt{fractions}, \texttt{math}, \texttt{sys}), with zero floating-point operations, zero assertions, and zero file writes. It passes \texttt{97/97} exact checks:
+\begin{itemize}\setlength{\itemsep}{0.1em}
+  \item \textbf{Section 1 (5 checks):} exact $S_2,\dots,S_6\in\mathbb{Z}[1/2]$ and mod-729 coefficients $(540,351,351,567,0)$ of \eqref{eq:y2-mod729}.
+  \item \textbf{Section 2 (31 checks):} prefactor law \eqref{eq:prefactor-27} for $0\le k\le 29$ (30 checks) and agreement of closed form \eqref{eq:delta-tilde} with direct mod-729 Hensel extraction across $0\le k<200$ (1 check).
+  \item \textbf{Section 3 (41 checks):} exact middle-term congruence $\tilde{\delta}_{3m+1}\equiv -9 b_{m-1}\pmod{27}$ for all $m\equiv 5\pmod 9$ with $1\le m\le 365$.
+  \item \textbf{Section 4 (20 checks):} six-step Wilson reduction for all $16$ values $q'\in\{0,1\}_3^*$ of base-3 length $\le 4$ on $m=729q'+122$ (16 checks) and exact mod-729 triples at $m=41,122,284,365$ (4 checks).
+\end{itemize}
+Repeated execution in isolated directories yields byte-identical output (exit code $0$, SHA-256\\\texttt{\footnotesize d9c2ee9e8e7899df267586ed95a3dbf309d711692a49aed8c5d80e8723299b6f}). Three targeted negative mutations (perturbing $S_6$, shifting $P_{27}$, altering the $m=365$ residue) each terminate with exit code $1$.
+
+\section{Open Questions}
+\begin{enumerate}\setlength{\itemsep}{0.1em}
+  \item \textbf{Exact valuation at excess $t=5$:} Theorem~\ref{thm:exc5-drop}(1) proves $v_3(y_{3m+1})\ge 6$ for every $m=729q'+122$ ($q'\in\{0,1\}_3^*$). Lifting the closed form to modulus $2187=3^7$ will determine whether $v_3(y_{3m+1})=6$ uniformly or splits further by $q'\bmod 3$.
+  \item \textbf{Flanking-index permanence:} We observe $v_3(y_{3m})=v_3(y_{3m+2})=3$ across all tested $t\ge 4$; extending the mod-27 analysis of $P_{27}(\sigma)$ to indices $3m$ and $3m+2$ should yield an all-order proof of the outer-$3$ barrier.
+  \item \textbf{Higher-prime analogues:} Does the odd-cycle Luce-mixture Laurent tower exhibit an analogous perturbation floor at $p=5$ or $p=7$ where a low-order Hensel term overrides the Kummer baseline for all sufficiently large $t$?
+\end{enumerate}
+
+\section*{AI Disclosure}
+\noindent
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{7}
+\small\setlength{\itemsep}{0.12em}
+\bibitem{suleymanov2026} E.~Suleymanov, \emph{3-adic valuation properties of central binomial related power series}, arXiv:2612.24954v1 (2026), \url{https://arxiv.org/abs/2612.24954v1}.
+\bibitem{kummer1852} E.~E.~Kummer, \emph{\"Uber die Erg\"anzungss\"atze zu den allgemeinen Reciprocit\"atsgesetzen}, J.~Reine Angew.~Math.\ \textbf{44} (1852), 93--146.
+\bibitem{lucas1878} \'E.~Lucas, \emph{Th\'eorie des fonctions num\'eriques simplement p\'eriodiques}, Amer.~J.~Math.\ \textbf{1} (1878), 184--240.
+\bibitem{granville1997} A.~Granville, \emph{Arithmetic properties of binomial coefficients. I. Binomial coefficients modulo prime powers}, CMS Conf.~Proc.\ \textbf{20} (1997), 253--276.
+\bibitem{hensel1908} K.~Hensel, \emph{Theorie der algebraischen Zahlen}, Teubner, Leipzig (1908).
+\bibitem{luce1959} R.~D.~Luce, \emph{Individual Choice Behavior: A Theoretical Analysis}, Wiley, New York (1959).
+\bibitem{stanley1999} R.~P.~Stanley, \emph{Enumerative Combinatorics, Vol.~2}, Cambridge University Press (1999).
+\end{thebibliography}
+
+\end{document}

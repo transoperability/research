@@ -1,0 +1,289 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Eleven votes beat forty-five under moment uncertainty},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={moment uncertainty, minimax optimization, majority voting, Bernstein polynomials, two-point distributions, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Eleven votes beat forty-five under moment uncertainty}}
+\author{
+  \textbf{Henry Chan Jung} \\
+  \small Affiliation: B2AGI $\cdot$ TRANSOPERABILITY \\
+  \small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} \\
+  \small Homepages: \url{https://www.transoperability.com/} \;\textbar\; \url{https://www.transoperability.org/}
+}
+\date{Version 1.0.1, 14 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25173461}{\nolinkurl{doi:10.5281/zenodo.25173461}}\end{center}
+
+
+
+\begin{abstract}
+When verification votes share a latent source of error, knowing only their mean error propensity ($\mu = 1/5$) and intraclass correlation ($\rho = 1/6$) leaves the optimal compute allocation undetermined. Under a fixed budget of $320$ units (unit candidate cost $1$, vote cost $1/4$, base accuracy $p = 1/10$), a smooth $\mathrm{Beta}(1,4)$ prior favors $m^* = 45$ votes per candidate ($k = 26$ candidates, $58.7064\%$ accuracy). Optimizing worst-case accuracy across the entire moment class $\mathcal{M}$ of distributions on $[0,1]$ with the same mean $1/5$ and variance $2/75$ instead uniquely selects $m^* = 11$ votes ($k^* = 85$ candidates), guaranteeing worst-case accuracy in $[46.0839\%, 46.0899\%]$ across all $638$ feasible odd schedules ($1 \le m \le 1275$). To separate full-range proof from finite computation, we combine: (i) a $3{,}072$-coefficient rational Bernstein certificate over $[0,1]$ bounding the $m=11$ majority-error probability above by $719/6250 = 0.115040$; (ii) a feasible two-point witness in $\mathcal{M}$ giving a lower bound on the worst majority-error probability $f_{\mathrm{lower}} \approx 0.115016$ (which brackets the worst-case accuracy rather than claiming exact attainment); and (iii) $10$ finite rational checks for $m \le 21$ paired with an analytic two-vote coupling bound covering all $627$ tail schedules $23 \le m \le 1275$ simultaneously.
+\end{abstract}
+
+\noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, moment uncertainty, minimax optimization, majority voting, Bernstein polynomials, two-point distributions.
+
+\section{Correlated votes and the value of another candidate}
+
+Snell et al.~\cite{Snell24} investigate how to allocate inference-time compute between generating candidate solutions and verifying them on reasoning tasks, while Bertsimas and Popescu~\cite{BP05} develop convex and polynomial moment-optimization methods for sharp probability bounds given partial moment information. Inspired by this trade-off between candidate breadth and verification depth, we analyze an idealized, purely mathematical confidence-aggregation model. We make no empirical performance claims about language models or deployed systems.
+
+Why can moment-robust allocation differ sharply from a smooth parametric prior with the same mean and correlation? Consider a small concrete example with $m = 3$ verification votes on a single candidate, where the mean error propensity is $\mu = \mathbb{E}[X] = 1/5$:
+\begin{itemize}
+\item \textbf{Independent votes ($X \equiv 1/5$):} Repeated independent draws concentrate rapidly. The majority-error probability is
+\[
+g_3\!\left(\tfrac{1}{5}\right) = \binom{3}{2}\left(\tfrac{1}{5}\right)^2\left(\tfrac{4}{5}\right) + \left(\tfrac{1}{5}\right)^3 = \frac{13}{125} = 0.1040.
+\]
+\item \textbf{Smooth correlated prior ($\mathrm{Beta}(1,4)$, $\rho = 1/6$):} Here $\mathbb{E}[X] = 1/5$ and $\operatorname{Var}(X) = \frac{1 \cdot 4}{5^2 \cdot 6} = 2/75$, giving intraclass correlation $\rho = \operatorname{Var}(X)/(\mu(1-\mu)) = 1/6$. Integrating $g_3(x)$ against $\mathrm{Beta}(1,4)$ raises the majority-error probability to
+\[
+\mathbb{E}_{\mathrm{Beta}(1,4)}[g_3(X)] = \frac{1}{7} \approx 0.1429.
+\]
+\item \textbf{Adversarial two-point law with the same two moments:} A discrete law supported at $a = 0$ (mass $2/5$) and $b = 1/3$ (mass $3/5$) also has $\mathbb{E}[X] = 1/5$ and $\operatorname{Var}(X) = 2/75$, yet produces majority-error probability
+\[
+\frac{2}{5}g_3(0) + \frac{3}{5}g_3\!\left(\tfrac{1}{3}\right) = \frac{3}{5}\left(\frac{7}{27}\right) = \frac{7}{45} \approx 0.1556.
+\]
+\end{itemize}
+Because majority voting cannot average away a latent propensity $X$ that shifts all $m$ votes on a candidate together, tail mass near $X = 1/2$ degrades verification much more severely under worst-case moment laws than under $\mathrm{Beta}(1,4)$. As a result, $\mathrm{Beta}(1,4)$ favors spending heavily on $m = 45$ votes per candidate, whereas minimax robustness over the entire moment class pulls the optimum back to $m = 11$ votes and $k = 85$ candidates.
+
+\section{Model Assumptions and Monotonicity}
+
+\subsection{Independent Candidate Draws and Symmetric Propensity}
+Let $k \ge 1$ candidates be drawn independently, each correct with Bernoulli probability $p = 1/10$. For each candidate $i \in \{1,\dots,k\}$, an independent latent error propensity $X_i \in [0,1]$ is drawn from a common marginal law $\mathcal{L}$, and conditional on $X_i = x$, $m$ odd verification votes are drawn independently. We assume \emph{symmetric incorrect-vote propensity}: conditional on $X_i = x$, an erroneous positive vote on an incorrect candidate and an erroneous negative vote on a correct candidate each occur with probability $x$. Let $f$ be the majority pass probability conditional on an incorrect candidate. The corresponding probability conditional on a correct candidate is $1-f$. For odd $m$, symmetry gives
+\[
+f=\mathbb{E}[g_m(X)],
+\]
+where $g_m(x) := \mathbb{P}(\mathrm{Bin}(m,x) > m/2) = \sum_{j=(m+1)/2}^{m} \binom{m}{j} x^j (1-x)^{m-j}$. This formulation assumes independent per-candidate draws from a common marginal propensity law; no claim is made for arbitrary exchangeable vote sequences or a shared cross-candidate latent variable.
+
+\subsection{Budget Constraint and Selection Rule}
+After collecting $m$ votes on each of $k$ candidates, the selector chooses uniformly at random among candidates passing the strict majority, or uniformly among all $k$ candidates if none pass. With unit generation cost $1$, per-vote verification cost $1/4$ (total cost $1 + m/4$ per candidate), and total budget $320$, the maximum number of candidates for odd $m$ is
+\[
+k(m) = \left\lfloor \frac{320}{1 + m/4} \right\rfloor = \left\lfloor \frac{1280}{m+4} \right\rfloor.
+\]
+Feasibility ($k(m) \ge 1$) holds for $1 \le m \le 1275$, giving exactly $638$ feasible odd vote counts.
+
+\subsection{Closed-Form Accuracy and Monotonicity}
+
+\begin{proposition}[Exact accuracy, $f < 2/5$ bound, and monotonicity]
+\label{prop:acc}
+Let $q := p + (1-2p)f$ be the marginal probability that a candidate passes the majority vote. For any $k \ge 1$ and $f \in [0,1]$, the probability $A(k,f)$ of selecting a correct candidate is
+\begin{equation}
+\label{eq:A_closed}
+A(k,f) = \bigl[1 - (1-q)^k\bigr]\frac{p(1-f)}{q} + (1-q)^k \frac{pf}{1-q} = p + p(1-p)(1-2f)\sum_{j=0}^{k-2} (1-q)^j,
+\end{equation}
+where the sum is empty when $k=1$. Moreover:
+\begin{enumerate}
+\item[\textup{(a)}] If $\mathbb{E}[X] = 1/5$, then for every odd $m \ge 1$ and every law $\mathcal{L}$ on $[0,1]$,
+\[
+f = \mathbb{E}[g_m(X)] \le \frac{2m}{m+1}\mathbb{E}[X] = \frac{2m}{5(m+1)} < \frac{2}{5} < \frac{1}{2}.
+\]
+\item[\textup{(b)}] For $p = 1/10$ and $f \in [0, 1/2)$, $A(k,f)$ is strictly increasing in $k$, nonincreasing in $f$ for $k=1$, and strictly decreasing in $f$ for all $k \ge 2$. Consequently, for fixed $m$ and any such law class, spending the full budget $k = k(m)$ is optimal, and
+\[
+A(k,f) \le A_\infty(f) := \frac{p(1-f)}{p + (1-2p)f}, \qquad A(k,f) \le 1 - (1-p)^k.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By exchangeability across the $k$ independent candidates, if at least one candidate passes (probability $1 - (1-q)^k$), a uniformly chosen passing candidate is correct with probability $\mathbb{P}(\text{correct} \mid \text{pass}) = p(1-f)/q$; if no candidate passes (probability $(1-q)^k$), a uniformly chosen candidate is correct with probability $\mathbb{P}(\text{correct} \mid \text{fail}) = pf/(1-q)$. This gives the first equality in~\eqref{eq:A_closed}. Next, observe that
+\[
+\frac{p(1-f)}{q} - p = \frac{p(1-p)(1-2f)}{q}, \qquad \frac{pf}{1-q} - p = -\frac{p(1-p)(1-2f)}{1-q}.
+\]
+Subtracting $p$ from the first expression in~\eqref{eq:A_closed} and substituting $1 - (1-q)^k = q \sum_{j=0}^{k-1}(1-q)^j$ yields
+\begin{align*}
+A(k,f) - p
+&= \bigl[1 - (1-q)^k\bigr]\frac{p(1-p)(1-2f)}{q} - (1-q)^k \frac{p(1-p)(1-2f)}{1-q} \\
+&= p(1-p)(1-2f)\left(\sum_{j=0}^{k-1}(1-q)^j - (1-q)^{k-1}\right)
+= p(1-p)(1-2f)\sum_{j=0}^{k-2}(1-q)^j,
+\end{align*}
+which establishes the second equality in~\eqref{eq:A_closed}.
+
+For~(a), let $S_m \sim \mathrm{Bin}(m,X)$. Conditional on $X$, $\mathbb{E}[S_m \mid X] = mX$, so by Markov's inequality on the integer threshold $(m+1)/2$,
+\[
+g_m(x) = \mathbb{P}\!\left(S_m \ge \frac{m+1}{2} \,\middle|\, X=x\right) \le \frac{2mx}{m+1}.
+\]
+Taking expectations over $X$ gives $f \le \frac{2m}{m+1}\mathbb{E}[X] = \frac{2m}{5(m+1)} < \frac{2}{5} < \frac{1}{2}$.
+
+For~(b), since $f < 1/2$ and $p = 1/10 < 1/2$, we have $1 - 2f > 0$ and $q = p + (1-2p)f \in (0,1)$, so $(1-q)^j > 0$ for every $j \ge 0$. Adding a candidate appends the positive term $p(1-p)(1-2f)(1-q)^{k-1}$ to~\eqref{eq:A_closed}, so $A(k,f)$ is strictly increasing in $k$ and strictly bounded above by the $k \to \infty$ geometric limit $A_\infty(f) = p + p(1-p)(1-2f)/q = p(1-f)/q$. When $k \ge 2$, each factor $(1-2f)$ and $(1-q)^j$ ($j \ge 1$, with $q$ strictly increasing in $f$) is strictly positive and strictly decreasing in $f$, so $A(k,f)$ is strictly decreasing in $f$. Finally, $A(k,f) \le 1 - (1-p)^k$ holds trivially because the selected candidate cannot be correct when no correct candidate is generated.
+\end{proof}
+
+\section{Parametric Scans versus Moment-Certified Minimax}
+
+We compare four parametric regimes with the distribution-free minimax problem over the moment class
+\[
+\mathcal{M} := \left\{\mathcal{L} \text{ on } [0,1] : \mathbb{E}_{\mathcal{L}}[X] = \frac{1}{5},\; \operatorname{Var}_{\mathcal{L}}(X) = \frac{2}{75}\right\},
+\]
+whose intraclass vote correlation is $\rho = \operatorname{Var}(X)/(\mu(1-\mu)) = \frac{2/75}{(1/5)(4/5)} = \frac{1}{6}$, matching $\mathrm{Beta}(1,4)$.
+
+For the four parametric regimes, we scan all $638$ feasible odd counts $1 \le m \le 1275$ using the trivial ceiling $1 - (1-p)^{k(m)}$ to prune schedules guaranteed to fall below the running incumbent, and evaluate exact rational beta-binomial or binomial majority probabilities on all remaining schedules. Table~\ref{tab:parametric} summarizes the unique global optima.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Error law & $\rho$ & Scans & Votes $m^*$ & Candidates & Accuracy (rounded) \\
+\midrule
+Independent ($X \equiv 1/5$) & $0$ & $13$ & $23$ & $47$ & $98.7791\%$ \\
+$\mathrm{Beta}(4,16)$ & $1/21$ & $27$ & $37$ & $31$ & $89.4381\%$ \\
+$\mathrm{Beta}(2,8)$ & $1/11$ & $44$ & $37$ & $31$ & $76.2993\%$ \\
+$\mathrm{Beta}(1,4)$ & $1/6$ & $69$ & $45$ & $26$ & $58.7064\%$ \\
+\midrule
+Minimax over $\mathcal{M}$ & $1/6$ & All $638$ & $11$ & $85$ & $[46.0839\%, 46.0899\%]$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact parametric global optima across all $638$ feasible odd schedules (pruned by $1-(1-p)^k$) versus the distribution-free minimax optimum over $\mathcal{M}$.}
+\label{tab:parametric}
+\end{table}
+
+At the identical mean $1/5$ and correlation $1/6$, $\mathrm{Beta}(1,4)$ favors $m^* = 45$ votes ($k = 26$, achieving $58.7064\%$ under $\mathrm{Beta}(1,4)$), whereas minimax optimization over $\mathcal{M}$ favors $m^* = 11$ votes ($k = 85$, achieving $52.2124\%$ under $\mathrm{Beta}(1,4)$ and guaranteeing at least $46.0839\%$ across all laws in $\mathcal{M}$).
+
+\begin{figure}[ht]
+\centering
+
+\begin{minipage}[t]{0.80\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.88, >=Stealth]
+  \node[font=\bfseries\footnotesize] at (3.3, 2.85) {Full-Range Proof ($638$ Odd Schedules)};
+  % 4 clean stacked/staggered rows
+  \fill[red!70!black, opacity=0.8] (0.2, 2.05) rectangle (1.5, 2.30);
+  \node[right, font=\scriptsize] at (1.65, 2.175) {$m=1$ (mean) \& $3 \le m \le 9$ ($4$ witnesses)};
+
+  \fill[blue!70!black, opacity=0.85] (0.2, 1.55) rectangle (1.5, 1.80);
+  \node[right, font=\scriptsize, blue!70!black] at (1.65, 1.675) {$m^*=11$: $3{,}072$ Bernstein terms + $b{=}0.5175$};
+
+  \fill[red!70!black, opacity=0.8] (0.2, 1.05) rectangle (1.5, 1.30);
+  \node[right, font=\scriptsize] at (1.65, 1.175) {$13 \le m \le 21$ ($5$ two-point witnesses)};
+
+  \fill[orange!85!black, opacity=0.85] (0.2, 0.55) rectangle (2.6, 0.80);
+  \node[right, font=\scriptsize, orange!70!black] at (2.75, 0.675) {$23 \le m \le 1275$ ($627$ tail): analytic coupling};
+
+  \node[font=\scriptsize, black!75] at (3.3, 0.15) {Finite checks ($m \le 21$) $+$ Analytic tail ($m \ge 23$) $=$ All $638$};
+\end{tikzpicture}
+\end{minipage}
+\caption{Division of labor between exact finite certificates ($m \le 21$, $3{,}072$ Bernstein terms at $m=11$) and the analytic two-vote coupling bound covering all $627$ odd schedules $23 \le m \le 1275$.}
+\label{fig:proof_arch}
+\end{figure}
+
+\section[The exact minimax certificate]{The exact minimax certificate}
+
+\begin{theorem}[Unique minimax-optimal schedule]
+\label{thm:minimax}
+Over all propensity laws $\mathcal{L} \in \mathcal{M}$ and all $638$ feasible odd schedules $(m, k(m))$, the unique minimax-optimal schedule is $m^* = 11$, $k^* = 85$. The worst-case accuracy at this schedule satisfies
+\[
+46.0839\% < \inf_{\mathcal{L} \in \mathcal{M}} A(85, \mathbb{E}_{\mathcal{L}}[g_{11}(X)]) < 46.0899\%.
+\]
+\end{theorem}
+
+The proof separates \emph{full-range mathematical certification} from \emph{finite sample verification} using three exact rational certificates (Figure~\ref{fig:proof_arch}):
+
+\subsection{Full-Interval Bernstein Lower Bound for $m=11$}
+Consider the quadratic majorant
+\[
+Q(x) = \frac{418}{10000} - \frac{739}{1000}x + \frac{33156}{10000}x^2.
+\]
+Partitioning $[0,1]$ into $256$ equal subintervals $[i/256, (i+1)/256]$ ($i = 0,\dots,255$) and expanding $Q(x) - g_{11}(x)$ in the degree-$11$ Bernstein basis on each subinterval produces $256 \times 12 = 3{,}072$ exact rational Bernstein coefficients, all of which are nonnegative. Writing the local power expansion as $\sum_{k=0}^{11} a_{ik}t^k$ with $x=(i+t)/256$, the coefficient of $\binom{11}{r}t^r(1-t)^{11-r}$ is $\sum_{k=0}^r a_{ik}\binom{r}{k}/\binom{11}{k}$. Each Bernstein basis term is nonnegative on $0\le t\le 1$, so $g_{11}(x) \le Q(x)$ holds pointwise for \emph{all} $x \in [0,1]$. Taking expectations over any $\mathcal{L} \in \mathcal{M}$ (with $\mathbb{E}[X] = 1/5$ and $\mathbb{E}[X^2] = 1/25 + 2/75 = 1/15$) yields the universal upper bound
+\[
+f = \mathbb{E}_{\mathcal{L}}[g_{11}(X)] \le \mathbb{E}_{\mathcal{L}}[Q(X)] = \frac{418}{10000} - \frac{739}{1000}\left(\frac{1}{5}\right) + \frac{33156}{10000}\left(\frac{1}{15}\right) = \frac{719}{6250} = 0.115040.
+\]
+By Proposition~\ref{prop:acc}(b), this gives the rigorous lower bound on worst-case accuracy:
+\[
+A_{\mathrm{lower}} := A\!\left(85, \frac{719}{6250}\right) \approx 46.083985\% > 46.0839\%.
+\]
+
+\subsection{Two-Point Moment Witnesses for $m=11$ and Odd Competitors $m \le 21$}
+For any $b \in (\mu, 1]$ with $\mu = 1/5$ and $v = 2/75$, the two-point law supported at
+\[
+a(b) = \mu - \frac{v}{b-\mu}, \qquad w(b) = \frac{v}{v + (b-\mu)^2} \quad (\text{mass } w(b) \text{ at } b,\; 1-w(b) \text{ at } a(b))
+\]
+belongs to $\mathcal{M}$ whenever $0 \le a(b) < b \le 1$. Evaluating this witness at $b = 207/400 = 0.5175$ gives $a = 221/1905 \approx 0.116010$, $w = 12800/61187$, and $f_{\mathrm{lower}} \approx 0.115016 < 0.115040$, yielding the upper witness
+\[
+A_{\mathrm{upper}} := A(85, f_{\mathrm{lower}}) \approx 46.089772\% < 46.0899\%.
+\]
+Here $f_{\mathrm{lower}} \approx 0.115016$ is an explicit feasible lower witness on $\sup_{\mathcal{L}\in\mathcal{M}}\mathbb{E}_{\mathcal{L}}[g_{11}(X)]$ (certifying $A_{\mathrm{upper}}$ as an upper bound on $\inf_{\mathcal{L}\in\mathcal{M}}A$), not the exact supremum. Combined with $A_{\mathrm{lower}}$, this brackets $\inf_{\mathcal{L}\in\mathcal{M}} A(85, \mathbb{E}_{\mathcal{L}}[g_{11}(X)]) \in [46.0839\%, 46.0899\%]$.
+
+For $m = 1$, $\mathbb{E}[g_1(X)] = \mu = 1/5$ gives $A(256, 1/5) \approx 30.7692\% < A_{\mathrm{lower}}$. For every odd competitor $3 \le m \le 21$ ($m \neq 11$), Table~\ref{tab:competitors} lists an explicit valid two-point law in $\mathcal{M}$ whose accuracy $A(k(m), f)$ lies strictly below $A_{\mathrm{lower}}$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$m$ & $k(m)$ & Witness $b$ & Lower point $a(b)$ & Mass $w(b)$ & Witness accuracy \\
+\midrule
+$1$ & $256$ & (mean only) & --- & --- & $30.7692\%$ \\
+$3$ & $182$ & $1/3$ & $0.0000$ & $0.6000$ & $37.6238\%$ \\
+$5$ & $142$ & $0.3855$ & $0.0562$ & $0.4366$ & $42.9264\%$ \\
+$7$ & $116$ & $0.4550$ & $0.0954$ & $0.2908$ & $45.2183\%$ \\
+$9$ & $98$ & $0.4940$ & $0.1093$ & $0.2358$ & $45.9882\%$ \\
+$13$ & $75$ & $0.5320$ & $0.1197$ & $0.1948$ & $45.9028\%$ \\
+$15$ & $67$ & $0.5420$ & $0.1220$ & $0.1857$ & $45.5976\%$ \\
+$17$ & $60$ & $0.5480$ & $0.1234$ & $0.1805$ & $45.2508\%$ \\
+$19$ & $55$ & $0.5530$ & $0.1245$ & $0.1763$ & $44.8964\%$ \\
+$21$ & $51$ & $0.5570$ & $0.1253$ & $0.1730$ & $44.5499\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact two-point moment witnesses in $\mathcal{M}$ showing every odd $m \le 21$ ($m \neq 11$) has worst-case accuracy strictly below $A_{\mathrm{lower}} > 46.0839\%$.}
+\label{tab:competitors}
+\end{table}
+
+\subsection{Analytic Tail Bound for All Odd $m \ge 23$ ($23 \le m \le 1275$)}
+Any finite numerical check (such as evaluating a prefix $m \le 99$ or $m \le 21$) cannot by itself exhaust $23 \le m \le 1275$ without an analytic monotonicity step. To eliminate all $627$ odd schedules $m \ge 23$ simultaneously, we show that $g_m(x)$ is nondecreasing in odd $m$ whenever $x > 1/2$. Appending two independent $\mathrm{Bernoulli}(x)$ votes to $2j+1$ trials changes the majority outcome only when the initial count is $j$ (newly won if both appended votes are $1$, probability $x^2$) or $j+1$ (newly lost if both appended votes are $0$, probability $(1-x)^2$). Hence
+\[
+g_{2j+3}(x) - g_{2j+1}(x) = \binom{2j+1}{j} x^{j+1}(1-x)^{j+1}(2x-1),
+\]
+which is strictly positive for $x \in (1/2, 1)$. Evaluating the single two-point law in $\mathcal{M}$ at $b = 14/25 = 0.56 > 1/2$ ($a = 17/135 \approx 0.1259$, $w = 50/293 \approx 0.1706$) gives, for every odd $m \ge 23$,
+\[
+\mathbb{E}[g_m(X)] \ge w\, g_m\!\left(\frac{14}{25}\right) \ge w\, g_{23}\!\left(\frac{14}{25}\right) =: f_{\mathrm{tail}} \approx 0.1229.
+\]
+By Proposition~\ref{prop:acc}(b), for every odd $m \ge 23$,
+\[
+A(k(m), \mathbb{E}[g_m(X)]) \le A_\infty(f_{\mathrm{tail}}) = \frac{p(1-f_{\mathrm{tail}})}{p + (1-2p)f_{\mathrm{tail}}} \approx 44.2201\% < 46.0839\% < A_{\mathrm{lower}},
+\]
+certifying uniqueness of $m^*=11, k^*=85$ across all $638$ feasible odd schedules and completing the proof of Theorem~\ref{thm:minimax}.
+
+\section*{Reproduction and Verification Scope}
+From the unpacked archive root, check \nolinkurl{SHA256SUMS} and run \texttt{python3 -I -B verification/verify.py} (and with \nolinkurl{-O}). The exact rational (\texttt{fractions.Fraction}) script verifies: (i) all $3{,}072$ nonnegative Bernstein coefficients for $Q(x) - g_{11}(x) \ge 0$ on $[0,1]$; (ii) the $m=11$ witness $f_{\mathrm{lower}} < 719/6250 = 0.115040$; (iii) the $10$ competitor witnesses for $m \le 21$; (iv) the $m=23$ tail anchor $A_\infty(f_{\mathrm{tail}}) < A_{\mathrm{lower}}$ (supplemented by explicit sample checks for $23 \le m \le 99$, while the analytic two-vote coupling proof covers all $23 \le m \le 1275$); and (v) all four parametric scans over the $638$ feasible schedules.
+
+\paragraph{Acknowledgments.} The author thanks Bertsimas and Popescu for their work on moment bounds and Snell, Lee, Xu, and Kumar for framing the trade-off between generation and verification.
+\paragraph{Use of AI Tools.}
+AI-assisted tools were used for manuscript drafting, LaTeX typesetting, and formatting of exact-arithmetic verification scripts. The author is responsible for the mathematical arguments, numerical examples, and final text.
+
+\begin{thebibliography}{9}
+\bibitem{BP05}
+D.~Bertsimas and I.~Popescu,
+\emph{Optimal Inequalities in Probability Theory: A Convex Optimization Approach},
+SIAM Journal on Optimization \textbf{15}(3) (2005), 780--804,
+\href{https://doi.org/10.1137/S1052623401399903}{doi:10.1137/S1052623401399903}.
+
+\bibitem{Snell24}
+C.~Snell, J.~Lee, K.~Xu, and A.~Kumar,
+\emph{Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters},
+arXiv:2408.03314 (2024),
+\href{https://arxiv.org/abs/2408.03314}{https://arxiv.org/abs/2408.03314}.
+\end{thebibliography}
+
+\end{document}

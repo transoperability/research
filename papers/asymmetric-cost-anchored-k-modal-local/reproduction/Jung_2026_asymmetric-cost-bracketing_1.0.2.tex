@@ -1,0 +1,157 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.50in,top=0.56in,bottom=0.44in,headsep=10pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,
+  pdfauthor={Henry Chan Jung},
+  pdftitle={Asymmetric-Cost Anchored k-Modal Local Minimax Bracketing on Finite Integer Grids},
+  pdfkeywords={local minimax bracketing, asymmetric probe cost, anchored bracket, mirror-cost dominance, capacity identity, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{B2AGI $\cdot$ TRANSOPERABILITY}}
+\fancyhead[R]{\small\textsc{Asymmetric-Cost Grid Bracketing}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\date{\vspace{-0.5em}Version 1.0.2 --- December 24, 2026}
+\title{\vspace{-1.2em}\textbf{Asymmetric-Cost Anchored $k$-Modal Local Minimax Bracketing on Finite Integer Grids}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\linespread{0.92}\setlength{\textfloatsep}{7pt}\setlength{\intextsep}{7pt}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25601988}{\nolinkurl{doi:10.5281/zenodo.25601988}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25314010}{\nolinkurl{10.5281/zenodo.25314010}} $\cdot$ Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25548115}{\nolinkurl{10.5281/zenodo.25548115}}\end{center}
+\vspace{-0.4em}
+
+\begin{abstract}
+We switch the unit-cost probe assumption of $k$-modal local minimax bracketing on finite integer grids (baseline Concept DOI \href{https://doi.org/10.5281/zenodo.24974517}{10.5281/zenodo.24974517}) to \emph{directional asymmetric probe costs} $(a,b)\in\mathbb{Z}_{>0}^2$, where querying strictly left of the current incumbent anchor costs $a$ and querying strictly right costs $b$. We prove three exact discrete results: (1) an \emph{arm-transfer recurrence} $S_{a,b}(B)$ characterizing all minimax-resolvable anchored brackets $(\ell,r)$ within budget $B$, together with downward closure; (2) for $a\le b$, \emph{mirror-cost dominance} $(1,r)\in S_{a,b}(B)\Rightarrow(r,1)\in S_{a,b}(B)$, the exact \emph{endpoint-capacity identity} $M_{a,b}(B)=L_{a,b}(B+a)-1$, and a coupled arm-sum envelope together with an exact Fibonacci recovery $M_{1,1}(B)=F_{B+3}-1$, while proving that for every $a<b$ the box bound is strict at budget $B=b$ (e.g., $M_{1,2}(2)=3<4$; strictness also occurs at later budgets such as $M_{1,2}(6)=14<16$); and (3) an \emph{anchored valley reduction} (requiring no modality assumption beyond the sentinel inequalities, with the $k$-modal baseline as the motivating case) guaranteeing local-minimum resolution within budget $B$ whenever $(\ell,r)\in S_{a,b}(B)$, with an explicit orientation-reversal separation where $(N=5,x=4)$ resolves in $B=3$ for $(a,b)=(1,2)$ whereas $(N=5,x=2)$ requires $B=5$. All claims are verified by a pure-integer Python suite ($85$ test cases, zero floats, dual-mode invariant).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} local minimax bracketing, asymmetric probe cost, anchored bracket, mirror-cost dominance, capacity identity.\par}
+
+\section{Asymmetric-Cost Anchored Model}
+Let $f:\{0,1,\dots,N+1\}\to\mathbb{Q}$ be any function on a finite integer grid with boundary sentinels $f(0)>f(x)<f(N+1)$ at a known interior anchor $x\in\{1,\dots,N\}$. (The $k$-modal baseline~\cite{baseline24974517}---where $f$ has at most $k$ strict local minima---is the motivating case; the valley reduction in Theorem~\ref{thm:kmodal} requires no modality assumption beyond the sentinel inequalities.) Set the \emph{left arm} $\ell:=x\ge 1$ and \emph{right arm} $r:=N-x+1\ge 1$, so the interior grid size is $N=\ell+r-1$. Each probe $y\in\{1,\dots,N\}\setminus\{x\}$ incurs cost $a\in\mathbb{Z}_{>0}$ if $y<x$ and cost $b\in\mathbb{Z}_{>0}$ if $y>x$.
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{3pt}
+  \item \emph{Left probe} ($y=x-k$ with $1\le k\le\ell-1$, cost $a$): if $f(y)\le f(x)$, the surviving bracket $\{1,\dots,x-1\}$ has anchor $y$, giving arms $(\ell-k,k)$; if $f(y)>f(x)$, the surviving bracket $\{y+1,\dots,N\}$ has anchor $x-y=k$, giving arms $(k,r)$.
+  \item \emph{Right probe} ($y=x+k$ with $1\le k\le r-1$, cost $b$): if $f(y)\le f(x)$, the surviving bracket $\{x+1,\dots,N\}$ has anchor $k$, giving arms $(k,r-k)$; if $f(y)>f(x)$, the surviving bracket $\{1,\dots,y-1\}$ has anchor $x$, giving arms $(\ell,k)$.
+\end{itemize}
+Whenever $N=1$ ($\ell=r=1$), $x$ is already a certified discrete local minimum at zero additional cost. Because this initial anchor is pre-evaluated and the boundary sentinels $f(0)>f(x)<f(N+1)$ are given, zero additional probes already resolve $N=1=F_3-1$, producing the unit-cost capacity $M_{1,1}(B)=F_{B+3}-1$ rather than Kiefer's unanchored index $F_{B+2}-1$~\cite{kiefer1953}.
+
+Classical asymmetric-cost search models differ structurally from the anchored directional model studied here:\newline Efraimidis~\cite{efraimidis2010} assigns unequal costs $(\alpha,\beta)$ according to the \emph{outcome} of a comparison (independent of anchor orientation), and unequal-cost prefix-tree models such as Altenkamp and Mehlhorn~\cite{altenkamp1980} optimize \emph{average} code length under unequal letter costs rather than worst-case minimax bracketing around a moving anchor.
+
+This version (1.0.2) incorporates revisions from post-release review: supplying a self-contained induction proof of the $a=b=1$ Fibonacci recovery in Theorem~\ref{thm:env}(3), replacing the downward-closure argument in Theorem~\ref{thm:arm} with a recurrence induction, clarifying that Theorem~\ref{thm:kmodal} requires no modality assumption beyond the sentinel inequalities, explaining the Kiefer index offset, adding asymmetric-cost literature~\cite{efraimidis2010,altenkamp1980}, correcting the $N=10$ local-minima count label in Table~\ref{tab:ver} and the $B=b=2$ example placement in Theorem~\ref{thm:env}(3), and printing the exact verifier success token in Section~\ref{sec:ver}.
+
+\section{Main Theorems}
+
+\begin{theorem}[Arm-Transfer Recurrence and Downward Closure]\label{thm:arm}
+Under the bracketing protocol of Section~1, for any $(a,b)\in\mathbb{Z}_{>0}^2$ and $B\in\mathbb{Z}_{\ge 0}$, an anchored bracket with arms $(\ell,r)$ is minimax-resolvable within budget $B$ if and only if $(\ell,r)\in S_{a,b}(B)$, where $S_{a,b}(0):=\{(1,1)\}$ and for $B\ge 1$,
+\begin{align}\label{eq:arm}
+S_{a,b}(B) := S_{a,b}(B-1)
+&\cup \bigl\{(\ell,r) : B\ge a,\ \exists k\in\{1,\dots,\ell-1\},\ (\ell-k,k),(k,r)\in S_{a,b}(B-a)\bigr\} \nonumber\\
+&\cup \bigl\{(\ell,r) : B\ge b,\ \exists k\in\{1,\dots,r-1\},\ (k,r-k),(\ell,k)\in S_{a,b}(B-b)\bigr\}.
+\end{align}
+Moreover, $S_{a,b}(B)$ is downward closed: $(\ell,r)\in S_{a,b}(B)$ implies $(\ell',r')\in S_{a,b}(B)$ for all $1\le\ell'\le\ell$ and $1\le r'\le r$.
+\end{theorem}
+\begin{proof}
+For $B=0$, no probe is affordable, so resolution holds if and only if $N=1$, i.e., $(\ell,r)=(1,1)$. For $B\ge 1$, a minimax strategy either takes no probe (remaining in $S_{a,b}(B-1)$) or submits a first probe $y<x$ (cost $a$, requiring both worst-case branches $(\ell-k,k)$ and $(k,r)$ to lie in $S_{a,b}(B-a)$) or $y>x$ (cost $b$, requiring $(k,r-k)$ and $(\ell,k)$ to lie in $S_{a,b}(B-b)$). Downward closure follows by induction on $B$ directly from~\eqref{eq:arm}: the base $B=0$ is trivial. For $B\ge 1$, if $(\ell,r)\in S_{a,b}(B-1)$ the claim follows by induction. If $(\ell,r)$ enters by a left probe $k$ and $1\le\ell'\le\ell$, $1\le r'\le r$, then: (i) when $\ell'=1$, $(k,r)\in S_{a,b}(B-a)$ yields $(1,r')\in S_{a,b}(B-a)\subseteq S_{a,b}(B)$ by the induction hypothesis; (ii) when $\ell'\ge 2$ and $k\le\ell'-1$, taking $k'=k$ gives $(\ell'-k,k),(k,r')\in S_{a,b}(B-a)$ by induction (from $(\ell-k,k),(k,r)$); (iii) when $\ell'\ge 2$ and $k\ge\ell'$, taking $k'=\ell'-1$ gives $(1,\ell'-1)\in S_{a,b}(B-a)$ (from $(\ell-k,k)$) and $(\ell'-1,r')\in S_{a,b}(B-a)$ (from $(k,r)$) by induction. In each case $(\ell',r')\in S_{a,b}(B)$. The right-probe case is symmetric.
+\end{proof}
+
+Define $M_{a,b}(B):=\max\{\ell+r-1:(\ell,r)\in S_{a,b}(B)\}$, $L_{a,b}(B):=\max\{\ell:(\ell,1)\in S_{a,b}(B)\}$, and $R_{a,b}(B):=\max\{r:(1,r)\in S_{a,b}(B)\}$.
+
+\begin{theorem}[Mirror Dominance, Endpoint Identity, and Coupled Envelope]\label{thm:env}
+Assume $a\le b$. For every $B\in\mathbb{Z}_{\ge 0}$:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{3pt}
+  \item \emph{Mirror-cost dominance:} $(1,r)\in S_{a,b}(B)\Rightarrow(r,1)\in S_{a,b}(B)$, hence $L_{a,b}(B)\ge R_{a,b}(B)$.
+  \item \emph{Endpoint-capacity identity:} $M_{a,b}(B)=L_{a,b}(B+a)-1$. (Symmetrically, $M_{a,b}(B)=R_{a,b}(B+b)-1$ when $b\le a$.)
+  \item \emph{Coupled envelope and Pareto separation:} $L_{a,b}(B)\le L_{a,b}(B-a)+R_{a,b}(B-a)$ for $B\ge a$, $R_{a,b}(B)\le L_{a,b}(B-b)+R_{a,b}(B-b)$ for $B\ge b$, and $M_{a,b}(B)\le L_{a,b}(B)+R_{a,b}(B)-1$. When $a=b=1$, this recovers $M_{1,1}(B)=F_{B+3}-1$ and $L_{1,1}(B)=R_{1,1}(B)=F_{B+2}$~\cite{baseline24974517}. For every $a<b$, at $B=b$ one has $M_{a,b}(b)=L_{a,b}(b)<L_{a,b}(b)+R_{a,b}(b)-1$ (e.g., $M_{1,2}(2)=3<4$); strictness also occurs at later budgets, e.g., $M_{1,2}(6)=14<16$, while equality occurs at some budgets (such as $B=0,1,3$ for $(1,2)$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) We induct on $B$. The base $B=0$ has $r=1$ and is trivial. For $B\ge 1$ and $r\ge 2$ with $(1,r)\in S_{a,b}(B)$, if $(1,r)\in S_{a,b}(B-1)$ the claim follows by induction. Otherwise, since $\ell=1$, the first probe on $(1,r)$ must be a right probe (cost $b$), so $B\ge b\ge a$ and there exists $k\in\{1,\dots,r-1\}$ with $(k,r-k)\in S_{a,b}(B-b)\subseteq S_{a,b}(B-a)$. By downward closure (Theorem~\ref{thm:arm}), $(1,r-k)\in S_{a,b}(B-a)$, and by the induction hypothesis at budget $B-a<B$, $(r-k,1)\in S_{a,b}(B-a)$. Setting $k':=r-k\in\{1,\dots,r-1\}$, the left-probe rule of~\eqref{eq:arm} at cost $a$ applied to $(k,k')$ and $(k',1)$ in $S_{a,b}(B-a)$ yields $(r,1)\in S_{a,b}(B)$.
+
+(2) Let $(\ell,r)\in S_{a,b}(B)$ achieve $\ell+r-1=M_{a,b}(B)$. By downward closure, $(1,r)\in S_{a,b}(B)$, so $(r,1)\in S_{a,b}(B)$ by part (1). Applying the left-probe rule of~\eqref{eq:arm} with $k=r$ to $(\ell,r),(r,1)\in S_{a,b}(B)$ yields $(\ell+r,1)\in S_{a,b}(B+a)$, so $L_{a,b}(B+a)\ge \ell+r=M_{a,b}(B)+1$. Conversely, since $(2,1)\in S_{a,b}(a)\subseteq S_{a,b}(B+a)$ (by a left probe $k=1$ from $(1,1)\in S_{a,b}(0)$), we have $\ell'=L_{a,b}(B+a)\ge 2$. Let $B_0\le B+a$ be the least budget with $(\ell',1)\in S_{a,b}(B_0)$. It has no right probe, so $B_0\ge a$ and there exists $k\in\{1,\dots,\ell'-1\}$ with $(\ell'-k,k)\in S_{a,b}(B_0-a)\subseteq S_{a,b}(B)$, giving $M_{a,b}(B)\ge (\ell'-k)+k-1=\ell'-1$. (The symmetric identity for $b\le a$ follows by interchanging left and right arms.)
+
+(3) Let $(\ell,1)\in S_{a,b}(B)$ with $\ell=L_{a,b}(B)\ge 2$ and let $B_0\le B$ be the least budget containing it. It splits as $(\ell-k,k)\in S_{a,b}(B_0-a)\subseteq S_{a,b}(B-a)$, so by downward closure $(\ell-k,1),(1,k)\in S_{a,b}(B-a)$, giving $\ell-k\le L_{a,b}(B-a)$ and $k\le R_{a,b}(B-a)$, hence $L_{a,b}(B)\le L_{a,b}(B-a)+R_{a,b}(B-a)$ (if $\ell=1$ the bound is trivial). The bound on $R_{a,b}(B)$ is symmetric, and $M_{a,b}(B)\le L_{a,b}(B)+R_{a,b}(B)-1$ follows from downward closure via $\ell\le L_{a,b}(B)$ and $r\le R_{a,b}(B)$.
+
+For $a=b=1$, symmetry gives $L_{1,1}(B)=R_{1,1}(B)$. \emph{Upper bound:} if $(\ell,r)\in S_{1,1}(B)$ ($B\ge 2$) enters by a left probe $k$, then $(\ell-k,k),(k,r)\in S_{1,1}(B-1)$, so $\ell-1=(\ell-k)+(k-1)\le M_{1,1}(B-1)$ and $r\le R_{1,1}(B-1)=L_{1,1}(B-1)=M_{1,1}(B-2)+1$ by part (2); the right-probe case is symmetric. Hence $M_{1,1}(B)\le M_{1,1}(B-1)+M_{1,1}(B-2)+1$. \emph{Lower bound:} we verify by induction on $B$ that $(F_{B+2},F_{B+1})$ and $(F_{B+1},F_{B+2})$ lie in $S_{1,1}(B)$. At $B=0$, $(F_2,F_1)=(1,1)\in S_{1,1}(0)$. For $B\ge 1$, applying a left probe with $k=F_B$ to $(F_{B+2},F_{B+1})$ produces $(F_{B+2}-F_B,F_B)=(F_{B+1},F_B)$ and $(F_B,F_{B+1})$, both in $S_{1,1}(B-1)$ by induction; symmetry gives $(F_{B+1},F_{B+2})$. Thus $M_{1,1}(B)\ge F_{B+2}+F_{B+1}-1=F_{B+3}-1$. With base values $M_{1,1}(0)=1=F_3-1$ and $M_{1,1}(1)=2=F_4-1$, induction gives $M_{1,1}(B)=F_{B+3}-1$, and part (2) yields $L_{1,1}(B)=R_{1,1}(B)=F_{B+2}$.
+
+Finally, observe by induction on $B$ that every $(\ell,r)\in S_{a,b}(B)$ with $r\ge 2$ satisfies $B\ge b$: if the first probe is right, cost is at least $b$; if left at cost $a$, the surviving branch $(k,r)$ has $r\ge 2$ and budget $B-a$, so $B-a\ge b$ by induction. For every $a<b$, at $B=b$ a right probe is affordable only with both branches in $S_{a,b}(0)$, which adds exactly $(1,2)$, and no left probe produces $r\ge 2$ (as $b-a<b$). Hence $R_{a,b}(b)=2$, $(\ell,r)\in S_{a,b}(b)$ with $r=2$ forces $\ell=1$, and $L_{a,b}(b)\ge 2$ (since $b\ge a$), so $M_{a,b}(b)=L_{a,b}(b)<L_{a,b}(b)+R_{a,b}(b)-1$. For $(a,b)=(1,2)$, $B=2$ gives $L_{1,2}(2)=3$, $R_{1,2}(2)=2$, $M_{1,2}(2)=3<4$, and $B=6$ gives $L_{1,2}(6)=11$, $R_{1,2}(6)=6$, and $M_{1,2}(6)=14<11+6-1=16$.
+\end{proof}
+
+\begin{theorem}[Anchored Valley Reduction and Orientation Separation]\label{thm:kmodal}
+Let $f:\{0,1,\dots,N+1\}\to\mathbb{Q}$ be any function with $f(0)>f(x)<f(N+1)$ at anchor $x\in\{1,\dots,N\}$ and arms $(\ell,r)=(x,N-x+1)$. Every probe $y\neq x$ preserves the weak valley invariant $f(L)\ge f(x')\le f(R)$ (strict when values of $f$ are distinct) on the surviving bracket $(L,R)$ and strictly reduces its interior size. Whenever $(\ell,r)\in S_{a,b}(B)$, the recursive arm-transfer policy locates a discrete local minimum within total cost at most $B$. Conversely, reversing orientation ($x\mapsto N+1-x$) can strictly increase minimax cost when $a\neq b$: for $(a,b)=(1,2)$ and $N=5$, $(N=5,x=4)$ has arms $(4,2)\in S_{1,2}(3)$ (cost $\le 3$), whereas $(N=5,x=2)$ has arms $(2,4)\notin S_{1,2}(4)$ and requires $B=5$.
+\end{theorem}
+\begin{proof}
+Under a left probe $y<x$, if $f(y)\le f(x)$ the surviving bracket $(L,R)=(0,x)$ satisfies $f(0)>f(x)\ge f(y)$; if $f(y)>f(x)$ then $(L,R)=(y,N+1)$ satisfies $f(y)>f(x)<f(N+1)$. Symmetrically, a right probe $y>x$ preserves $f(L)\ge f(x')\le f(R)$ (strict if $f$ has distinct values), and each step strictly shrinks $R-L$. When $(\ell,r)\in S_{a,b}(B)$, Theorem~\ref{thm:arm} ensures every branch terminates at $R-L=2$ ($(\ell',r')=(1,1)$) with total cost at most $B$, certifying $f(x'-1)\ge f(x')\le f(x'+1)$. For $(a,b)=(1,2)$, direct evaluation of~\eqref{eq:arm} yields $(4,2)\in S_{1,2}(3)$ (first probe $y=3$ at cost $1$; both branches $(3,1),(1,2)$ lie in $S_{1,2}(2)$), whereas $(2,4)\notin S_{1,2}(4)$ and $(2,4)\in S_{1,2}(5)$.
+\end{proof}
+
+\section{Pure-Integer Verification}\label{sec:ver}
+All three theorems and boundary controls were verified by the pure-integer Python script \texttt{verify\_\-asymmetric\_\-cost\_\-bracketing\_\-20261215.py} using \texttt{fractions.Fraction} and integer arithmetic only (zero floats, zero divisions, zero assertions, identical output under \texttt{python3 -I -S -B} and \texttt{python3 -I -S -B -O}). The script ignores command-line arguments and includes $2$ built-in boundary controls; it exits with status $0$ and prints the success token
+\begin{center}
+\small\texttt{ASYMMETRIC\_COST\_BRACKETING\_PASS total=85 T1=36 T2=45 T3=2 boundary=2}
+\end{center}
+Table~\ref{tab:ver} summarizes the $85$ verified cases ($36+45+2+2=85$).
+
+\begin{table}[ht]
+\centering
+\caption{Pure-Integer Verification Summary ($85$ Cases; \texttt{T1}, \texttt{T2} Count $(a,b,B)$ Triples Plus the $B=6$ Witness)}\label{tab:ver}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Suite & Scope & Cases & Result \\
+\midrule
+Theorem~\ref{thm:arm} (\texttt{T1}) & $(a,b)\in\{(1,1),(1,2),(1,3),(2,3)\}$ vs.\ exact DP & $36$ & \texttt{PASS}; downward closure \& DP exact \\
+Theorem~\ref{thm:env} (\texttt{T2}) & Mirror dominance, $M=L(B+a)-1$, $B=6$ witness & $45$ & \texttt{PASS}; Fibonacci \& $14<16$ separation \\
+Theorem~\ref{thm:kmodal} (\texttt{T3}) & 2 local minima ($N=5,x=4$), 4 local minima ($N=10,x=8$) & $2$ & \texttt{PASS}; valley invariant, cost $\le B$ \\
+Boundary & $(4,2)\in S_{1,2}(3)$ vs.\ $(2,4)\notin S_{1,2}(4)$, $(1,2)\notin S_{1,2}(1)$ & $2$ & \texttt{PASS}; orientation \& anchor separation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{-0.5em}\section*{Open Questions}
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{3pt}
+  \item \textbf{Settled.} Theorem~\ref{thm:arm} characterizes minimax-resolvable anchored brackets $(\ell,r)\in S_{a,b}(B)$ for all $(a,b)\in\mathbb{Z}_{>0}^2$ and $B\ge 0$ with downward closure. Theorem~\ref{thm:env} establishes mirror dominance, $M_{a,b}(B)=L_{a,b}(B+a)-1$, the coupled envelope for all $B\ge 0$ when $a\le b$, the exact Fibonacci recovery at $(1,1)$, and strict box separation at $B=b$ for every $a<b$. Theorem~\ref{thm:kmodal} proves the weak valley reduction for any sentinel-bracketed function and the $(1,2)$, $N=5$ orientation separation.
+  \item \textbf{Open.} For fixed $a<b$, characterize the exact set of budgets $B$ at which equality $M_{a,b}(B)=L_{a,b}(B)+R_{a,b}(B)-1$ holds (for $(1,2)$ and $B\le 10$, equality holds only at $B=0,1,3$), and determine the asymptotic growth constant of $M_{a,b}(B)$ as $B\to\infty$ relative to the unique positive root $\lambda$ of $x^{-a}+x^{-b}=1$ from the coupled envelope recurrence (for $(1,2)$, $\lambda=\varphi$).
+  \item \textbf{Decisive step.} Solving the exact Pareto frontier of $S_{a,b}(B)$ as a function of $B\pmod{\gcd(a,b)}$ and the shift between left- and right-optimal splits is needed to classify all equality budgets and test whether $M_{a,b}(B)=o(\lambda^B)$.
+  \item \textbf{Start here.} The smallest uncharacterized pair is $(a,b)=(1,2)$ beyond $B=10$: extending the recurrence in \texttt{verify\_asymmetric\_cost\_bracketing\_20261215.py} tracks both $L_{1,2}(B)+R_{1,2}(B)-1-M_{1,2}(B)$ and the ratio $M_{1,2}(B+1)/M_{1,2}(B)$.
+\end{enumerate}
+
+\vspace{-0.6em}\section*{Acknowledgments.}
+The author thanks J.~Kiefer~\cite{kiefer1953}, P.~S.~Efraimidis~\cite{efraimidis2010}, and K.~Altenkamp and K.~Mehlhorn~\cite{altenkamp1980} for the classical foundations and asymmetric-cost search models against which this work is framed. The anchored baseline setting follows~\cite{baseline24974517}.
+
+\vspace{-0.6em}\section*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\vspace{-0.8em}\begin{thebibliography}{9}\setlength{\itemsep}{1pt}\small
+\raggedright
+\bibitem{baseline24974517}
+H.~C. Jung, ``$k$-Modal Local Minimax Bracketing,'' Zenodo, Concept DOI \href{https://doi.org/10.5281/zenodo.24974517}{10.5281/zenodo.24974517}, 2026.
+
+\bibitem{kiefer1953}
+J.~Kiefer, ``Sequential minimax search for a maximum,'' \emph{Proc.\ Amer.\ Math.\ Soc.}, vol.~4, no.~3, pp.~502--506, 1953.
+
+\bibitem{efraimidis2010}
+P.~S. Efraimidis, ``$(\alpha,\beta)$-Fibonacci search,'' \emph{arXiv preprint} \href{https://arxiv.org/abs/1012.0259}{arXiv:1012.0259}, 2010.
+
+\bibitem{altenkamp1980}
+K.~Altenkamp and K.~Mehlhorn, ``Codes: Unequal probabilities, unequal letter costs,'' \emph{J.\ ACM}, vol.~27, no.~3, pp.~412--427, 1980.
+\end{thebibliography}
+
+\end{document}

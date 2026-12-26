@@ -1,0 +1,572 @@
+\documentclass[11pt]{article}
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,xleftmargin=0pt,aboveskip=2pt,belowskip=2pt}
+
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{A compact stage family on $n$ arguments with no compact stable or preferred realization, for every $n \ge 7$: from one copying family to $7!\,S(n,7)/2$ block-replication witnesses}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[2pt]
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.1 $\cdot$ 15 December 2026}
+
+\hypersetup{pdftitle={A compact stage family on n arguments with no compact stable or preferred realization, for every n ≥ 7: from one copying family to 7! S(n,7)/2 block-replication witnesses},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={abstract argumentation, compact argumentation frameworks, stage semantics, stable semantics, preferred semantics, realizability, signatures, Lean 4, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\AtBeginDocument{\font\leanlisting="Menlo" at 8pt\relax\lstset{basicstyle=\leanlisting}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25508965}{\nolinkurl{doi:10.5281/zenodo.25508965}}\end{center}
+
+\begin{center}\small Baseline Zenodo record and replay archive (v1.0.0): \href{https://doi.org/10.5281/zenodo.24995968}{\nolinkurl{doi:10.5281/zenodo.24995968}}\end{center}
+
+\begin{abstract}
+Baumann, Dvo\v{r}\'ak, Linsbichler, Strass and Woltran introduced compact argumentation frameworks, in which every argument lies in some extension, and with Spanring compared the families of extensions that compact frameworks realize under different semantics; Section~6.2 of that article separates such families with printed witnesses of nine and eleven arguments. For every $n \ge 7$ we give a loopless framework $F_n$ on the arguments $0,\dots,n-1$ whose stage extensions are six explicit sets covering all $n$ arguments, and we prove that no attack relation on these arguments has this family as its preferred or as its stable extensions; so no compact framework realizes it under either semantics. $F_7$ has seven arguments, and the remaining arguments of $F_n$ are copies of argument~$0$. The five statements for $F_n$ (Theorem~\ref{thm:main}) are proved in a Lean~4 file that uses only the core library and elaborates with warnings treated as errors; the replay record in the appendix gives the file's digest, its pinned toolchain and the axioms each theorem depends on. A hand argument shows the obstruction on these arguments: a stable realizer on these arguments would have to accept the set $\{2,5,6\}$ as a stable extension, and a preferred realizer would have to place it inside a preferred one, while no member of the family contains it. Replacing single-vertex copying of argument~$0$ by arbitrary seven-block partitions $\mathcal{B} = (B_0,\dots,B_6)$ of $\{0,\dots,n-1\}$ into nonempty blocks (Theorem~\ref{thm:multiblock}, proved by hand and not formalized in the Lean file) yields $7!\,S(n,7)/2 = 2520\,S(n,7)$ distinct compact stage families $\mathcal{S}(\mathcal{B})$ on $n$ arguments, where $S(n,7)$ is the Stirling number of the second kind, none of which admits a stable or preferred realization on $\{0,\dots,n-1\}$ even without assuming that a candidate realizer treats members of the same block uniformly. This count enumerates only the families produced by this seven-block construction and does not classify all separating families or alter the open question for $n \le 6$. Three earlier records by the present author describe separations at orders $7$, $8$ and from $10$; $F_7$ is the witness of the first, and $F_8$ is not isomorphic to the order-eight witness of the second.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} abstract argumentation, compact argumentation frameworks, stage semantics, stable semantics, preferred semantics, realizability, signatures, Lean~4, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}
+
+In 2014 Baumann, Dvo\v{r}\'ak, Linsbichler, Strass and Woltran~\cite{BDLSW14} asked what happens to abstract argumentation when no argument is idle. They called a framework \emph{compact} for a semantics if every argument belongs to at least one extension. In an ordinary framework an argument that is never accepted can still attack others and so shape the extensions; in a compact framework every attacker is itself acceptable somewhere, and the families of extensions a semantics can produce become a sharper measure of what the semantics can express. Their journal article with Spanring~\cite{BDLSSW16} turned this into a comparison of \emph{compact signatures}, the collections of extension families that compact frameworks realize under a given semantics, and Section~6.2 of that article separates compact signatures of different semantics by printing explicit frameworks: a nine-argument directed cycle $C_9$ that separates the compact stage signature from the compact stable one, and an eleven-argument completion witness of its Proposition~16 at order eleven, with numbering as in the journal article (AIJ 241 (2016) 244--284). Those witnesses are at fixed orders; we did not compare them with the family below, and none of them is stated for every order. What $F_n$ and $\mathcal{S}_n$ add is one family, for every $n \ge 7$, that obstructs both the stable and the preferred realization at once, obtained by one uniform lifting step from a single seven-argument core.
+
+A separating family has a number of arguments, and two questions follow. How few arguments can a family have that is realized compactly under stage semantics but by no compact framework under stable or preferred semantics? And can one construction give such a family at every order, for both semantics at once? A recent Zenodo preprint of the present author~\cite{Z7} states in its title that seven is the least order of a compact stage family without a stable realization, which bounds the first question for stable semantics.
+
+We give one family for every order $n \ge 7$. A seven-argument framework $F_7$ has six stage extensions which together cover all seven arguments; adding copies of argument~$0$ gives a framework $F_n$ with the same behaviour for every $n \ge 7$. Theorem~\ref{thm:main} states the five properties, all proved in one Lean~4 file. The realizations fail because of a single set: $\{2,5,6\}$ is conflict-free in any candidate realizer and lies in no member of the family, yet a stable realizer on these arguments must accept it as a stable extension and a preferred realizer on these arguments must place it inside a preferred one (Section~\ref{sec:why}). Extending the single-vertex copying of argument~$0$ to simultaneous replication of all seven arguments of $F_7$ into nonempty blocks $B_0,\dots,B_6$ partitioning $\{0,\dots,n-1\}$ (Section~\ref{sec:multiblock}, Theorem~\ref{thm:multiblock}) shows that the same $\{2,5,6\}$-block obstruction $T = B_2 \cup B_5 \cup B_6$ persists without assuming block-uniformity in a candidate realizer, and that automorphism deduplication of the base family yields $7!\,S(n,7)/2 = 2520\,S(n,7)$ distinct separating families at order~$n$.
+
+Three earlier Zenodo records, all by the present author, treat the same question; Table~\ref{tab:prior} lists what their records describe and how their witnesses relate to $F_n$. The order-seven witness of~\cite{Z7} is the framework $F_7$ itself: its printed attack rows $(10,20,1,64,40,16,1)$ and its six stage sets are those of Table~\ref{tab:stage}. The order-eight witness of~\cite{Z8} is a different framework: it has eight arguments and fifteen attacks and eight stage extensions, while $F_8$ has fourteen attacks and the six sets of $\mathcal{S}_8$, and no bijection of the eight arguments maps one attack relation onto the other. So $F_8$ is not isomorphic to that witness, and the overlap at order~$8$ is a shared question, not a shared witness. The record of~\cite{Z10} covers every order from $10$ with a different family and separates stage and preferred signatures from stable ones, not stage from preferred. None of the three describes a single family separating stage from both stable and preferred realizability at every order from $7$; that, the Lean statement quantified over all $n \ge 7$, the hand argument through $\{2,5,6\}$, and the $7!\,S(n,7)/2$ seven-block replication family are what this paper provides.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{0.11\textwidth}p{0.12\textwidth}p{0.43\textwidth}p{0.18\textwidth}}
+\hline
+source & orders & what is separated (as described on the record) & relation to $F_n$ \\
+\hline
+\cite{Z7} & $7$ & two compact stage witnesses with neither a stable nor a preferred realization, verified in Lean~4; seven is the least such order for stable semantics; the preferred--stage inclusion in the stable class holds through order six & $F_7$ is this witness \\
+\cite{Z8} & $8$ & preferred-compact frameworks on one through eight arguments each have a stable extension, and a stage family at order~$8$ with fifteen attacks lies outside the compact preferred signature & not isomorphic to $F_8$ \\
+\cite{Z10} & every $n \ge 10$ & compact preferred and stage signatures from stable ones, by a Lean-verified copying construction on a different family; direct Python evaluation of two ten-argument frameworks & different family \\
+this paper & every $n \ge 7$ & one stage family $\mathcal{S}_n$ from both stable and preferred, all orders in one Lean~4 statement; extended by hand to $7!\,S(n,7)/2$ seven-block families $\mathcal{S}(\mathcal{B})$ & \\
+\hline
+\end{tabular}
+\caption{Orders at which a compact stage family is separated from stable or preferred realizability, as described on the records cited. All three records are by the present author.}\label{tab:prior}
+\end{table}
+
+Section~\ref{sec:defs} recalls the definitions. Section~\ref{sec:seven} describes $F_7$ and finds its stage extensions by hand. Section~\ref{sec:all} lifts $F_7$ to every order, states the main theorem, explains why no realizer exists, shows that compactness confines a realizer to the arguments $0,\dots,n-1$, and extends the construction in Section~\ref{sec:multiblock} to all seven-block partitions of $\{0,\dots,n-1\}$. Section~\ref{sec:scope} says what the formal statement covers, and Appendix~\ref{app:record} gives the replay commands and pairs the Lean statements with the paper.
+
+\section{Frameworks, extensions and compactness}\label{sec:defs}
+
+Stable and preferred semantics are Dung's~\cite{DUN95}, stage semantics is Verheij's~\cite{VER96}, and the notion of a signature is due to Dunne, Dvo\v{r}\'ak, Linsbichler and Woltran~\cite{DDLW15}; we use them in the form recalled in~\cite{BDLSSW16}, and the notion of compactness and the notation $\Sigma^{\sigma}_{\mathrm{CAF}}$ are those of~\cite{BDLSW14,BDLSSW16}. An \emph{argumentation framework} is a pair $F = (A,R)$ with $A$ a finite set of arguments and $R \subseteq A \times A$ the attack relation; $a$ attacks $b$ when $(a,b) \in R$. The framework is \emph{loopless} if no argument attacks itself. For $E \subseteq A$, the \emph{range} of $E$ is
+\[
+E^{+} = E \cup \{\, b \in A : \text{some } a \in E \text{ attacks } b \,\}.
+\]
+
+\begin{definition}\label{def:sem}
+Let $F = (A,R)$ and $E \subseteq A$.
+\begin{itemize}
+\item $E$ is \emph{conflict-free} if no member of $E$ attacks a member of $E$.
+\item $E$ is a \emph{stage} extension if it is conflict-free and no conflict-free set has a range strictly containing $E^{+}$.
+\item $E$ is \emph{stable} if it is conflict-free and $E^{+} = A$.
+\item $E$ is \emph{admissible} if it is conflict-free and attacks every argument that attacks a member of $E$; it is \emph{preferred} if it is a $\subseteq$-maximal admissible set.
+\end{itemize}
+We write $\mathrm{stg}$, $\mathrm{stb}$ and $\mathrm{prf}$ for the stage, stable and preferred semantics, and $\sigma(F)$ for the set of $\sigma$-extensions of $F$. $F$ is \emph{compact} for $\sigma$ if every argument of $A$ lies in some member of $\sigma(F)$. For a semantics $\sigma$, $\Sigma^{\sigma}_{\mathrm{CAF}}$ is the compact signature of~\cite{BDLSSW16}, the families $\sigma(F)$ with $F$ compact for $\sigma$; indexed by order, $\Sigma^{\sigma}_{\mathrm{CAF}}(n)$ is the set of families $\mathcal{S} \in \Sigma^{\sigma}_{\mathrm{CAF}}$ with $\bigl|\bigcup \mathcal{S}\bigr| = n$, which for a compact realizer is its number of arguments.
+\end{definition}
+
+A family $\mathcal{S}$ of subsets of $A$ is \emph{realized} under $\sigma$ by a framework $G$ on $A$ if $\sigma(G) = \mathcal{S}$. Theorem~\ref{thm:main} concerns realization by an arbitrary attack relation on $\{0,\dots,n-1\}$, self-attacks allowed; Remark~\ref{rem:compact} explains why this already covers every compact realizer.
+
+\section{A seven-argument framework and its stage extensions}\label{sec:seven}
+
+The framework $F_7$ has arguments $0,\dots,6$. The proof file encodes it by the attack masks
+\[
+(10,\,20,\,1,\,64,\,40,\,16,\,1),
+\]
+where bit $v$ of the mask of $u$ records an attack of $u$ on $v$; for instance $10 = 2^1 + 2^3$, so argument~$0$ attacks $1$ and $3$. Table~\ref{tab:attacks} spells out all seven masks. No argument attacks itself.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{ccc}
+\hline
+argument & attacks & attacked by \\
+\hline
+$0$ & $1,\,3$ & $2,\,6$ \\
+$1$ & $2,\,4$ & $0$ \\
+$2$ & $0$ & $1$ \\
+$3$ & $6$ & $0,\,4$ \\
+$4$ & $3,\,5$ & $1,\,5$ \\
+$5$ & $4$ & $4$ \\
+$6$ & $0$ & $3$ \\
+\hline
+\end{tabular}
+\caption{The attacks of $F_7$, read from the masks $(10,20,1,64,40,16,1)$.}\label{tab:attacks}
+\end{table}
+
+The file gives the stage extensions by the masks $17, 33, 42, 44, 84, 98$, read in the same way as sets of arguments: $42 = 2^1 + 2^3 + 2^5$ is the set $\{1,3,5\}$, and $98 = 2^1 + 2^5 + 2^6$ is $\{1,5,6\}$. Table~\ref{tab:stage} lists all six with their ranges.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{cccc}
+\hline
+mask & extension $E$ & range $E^{+}$ & outside $E^{+}$ \\
+\hline
+$17$ & $\{0,4\}$ & $\{0,1,3,4,5\}$ & $2,\,6$ \\
+$33$ & $\{0,5\}$ & $\{0,1,3,4,5\}$ & $2,\,6$ \\
+$42$ & $\{1,3,5\}$ & $\{1,2,3,4,5,6\}$ & $0$ \\
+$44$ & $\{2,3,5\}$ & $\{0,2,3,4,5,6\}$ & $1$ \\
+$84$ & $\{2,4,6\}$ & $\{0,2,3,4,5,6\}$ & $1$ \\
+$98$ & $\{1,5,6\}$ & $\{0,1,2,4,5,6\}$ & $3$ \\
+\hline
+\end{tabular}
+\caption{The six stage extensions of $F_7$ and their ranges.}\label{tab:stage}
+\end{table}
+
+\begin{example}
+The sets $\{0,4\}$ and $\{0,5\}$ are different stage extensions with the same range $\{0,1,3,4,5\}$, and so are $\{2,3,5\}$ and $\{2,4,6\}$; the six ranges are four distinct sets, none contained in another. Every argument $0,\dots,6$ occurs in some row, so $F_7$ is compact for stage semantics. No range is the whole of $\{0,\dots,6\}$, so $F_7$ has no stable extension; Step~1 below proves this.
+\end{example}
+
+\begin{proof}[Proof that Table~\ref{tab:stage} is complete]
+The rows are conflict-free with the ranges shown. Throughout, an argument $b \notin E$ lies in $E^{+}$ only if one of its attackers is in $E$; so once every attacker of $b$ is excluded from $E$, the argument $b$ must itself be in $E$ if it is to lie in $E^{+}$.
+
+\emph{Step 1: ranges containing $0$, $1$ and $3$.} Let $E$ be conflict-free with $\{0,1,3\} \subseteq E^{+}$, and suppose $0 \notin E$. The only attacker of $1$ is $0$, so $1 \in E$, which excludes $2$ and $4$. To cover $0$, the set $E$ contains $6$; this excludes $3$, whose remaining attacker $4$ is already excluded, so $3 \notin E^{+}$, a contradiction. Hence $0 \in E$, which excludes $1$, $2$, $3$ and $6$; since $4$ and $5$ attack each other, $E \subseteq \{0,4\}$ or $E \subseteq \{0,5\}$, and $E^{+} \subseteq \{0,1,3,4,5\}$ with equality exactly for $\{0,4\}$ and $\{0,5\}$. In particular no range contains all seven arguments.
+
+\emph{Step 2: ranges missing exactly $0$, $1$ or $3$.} Table~\ref{tab:onemiss} determines the conflict-free sets $E$ whose range misses exactly one argument $a \in \{0,1,3\}$. Such an $E$ excludes $a$ and every attacker of $a$; the remaining arguments are then forced into $E$ in the order shown.
+
+\emph{Step 3: maximality.} A conflict-free range either misses $0$, and then lies in $\{1,\dots,6\}$, the range of $\{1,3,5\}$; or misses $1$, and lies in the range of $\{2,3,5\}$; or misses $3$, and lies in the range of $\{1,5,6\}$; or contains $0$, $1$ and $3$, and lies in $\{0,1,3,4,5\}$ by Step~1. These four ranges are attained and pairwise incomparable, so they are exactly the maximal ones. By Steps~1 and~2 the conflict-free sets attaining them are the six rows of Table~\ref{tab:stage}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{0.11\textwidth}p{0.13\textwidth}p{0.44\textwidth}p{0.15\textwidth}}
+\hline
+missing $a$ & excluded at once & forced into $E$, in order & result \\
+\hline
+$0$ & $0,\,2,\,6$ & $1$ (only attacker of $2$), which excludes $4$; then $3$ (to cover $6$) and $5$ (its attacker $4$ is gone) & $\{1,3,5\}$ \\
+$1$ & $0,\,1$ & $2$ (its attacker $1$ is gone). With $3 \in E$: $4,6$ excluded, then $5$ to cover $4$. With $3 \notin E$: $4$ to cover $3$, which excludes $5$, then $6$ (its only attacker $3$ is not in $E$) & $\{2,3,5\}$ or $\{2,4,6\}$ \\
+$3$ & $0,\,3,\,4$ & $1$ (its attacker $0$ is gone), which excludes $2$; then $6$ (to cover $0$) and $5$ (its attacker $4$ is gone) & $\{1,5,6\}$ \\
+\hline
+\end{tabular}
+\caption{Conflict-free sets of $F_7$ whose range misses exactly one argument $a \in \{0,1,3\}$.}\label{tab:onemiss}
+\end{table}
+
+The family hides the set that decides everything below. The pairs $\{2,5\}$, $\{5,6\}$ and $\{2,6\}$ each sit inside a row of Table~\ref{tab:stage} (in $\{2,3,5\}$, $\{1,5,6\}$ and $\{2,4,6\}$), yet no row contains all of $\{2,5,6\}$. Section~\ref{sec:why} shows that a stable or preferred realizer would be forced to accept this set.
+
+\section{Copies of argument 0 carry the family to every order}\label{sec:all}
+
+\subsection{The frameworks $F_n$ and the family $\mathcal{S}_n$}
+
+To pass from $7$ to $n$ arguments we let every argument $u \ge 7$ behave as argument~$0$. Write
+\[
+\nu(x) = \begin{cases} 0 & \text{if } x \ge 7,\\ x & \text{otherwise,}\end{cases}
+\]
+and say that $u$ attacks $v$ in $F_n$ when $\nu(u)$ attacks $\nu(v)$ in $F_7$; $F_n$ is the framework on $\{0,\dots,n-1\}$ with this attack relation. A copy $u \ge 7$ attacks exactly $1$ and $3$ and is attacked by exactly $2$ and $6$, as argument~$0$ is; copies do not attack one another or argument~$0$, because $0$ does not attack itself. Put $C_n = \{7,\dots,n-1\}$, empty for $n = 7$. For a mask $m < 2^7$ let $B(m)$ be the set of positions $i < 7$ at which $m$ has bit~$1$, and put
+\[
+\mathrm{sig}_n(m) = \begin{cases} B(m) \cup C_n & \text{if } 0 \in B(m),\\ B(m) & \text{otherwise.}\end{cases}
+\]
+Let $\mathcal{S}_n = \{\mathrm{sig}_n(m) : m \in \{17,33,42,44,84,98\}\}$, that is,
+\[
+\begin{aligned}
+\mathcal{S}_n = \bigl\{\, &\{0,4\} \cup C_n,\ \{0,5\} \cup C_n,\\
+&\{1,3,5\},\ \{2,3,5\},\ \{2,4,6\},\ \{1,5,6\} \,\bigr\}.
+\end{aligned}
+\]
+Each set of Table~\ref{tab:stage} that contains $0$ receives all copies, and the others are unchanged. The Lean file writes the members of its family as $\mathrm{sigExt}(n,m)$; Section~\ref{sec:scope} says how $\mathrm{sigExt}$ relates to $\mathrm{sig}_n$.
+
+For a set $E$ containing neither $0$ nor any copy, a copy lies in $E^{+}$ exactly when $0$ does. For a conflict-free set containing $0$, a copy lies in $E^{+}$ only if it lies in $E$, since its attackers $2$ and $6$ conflict with $0$. This is why the stage sets containing $0$ must contain all copies.
+
+\subsection{The main theorem}
+
+\begin{theorem}\label{thm:main}
+For every $n \ge 7$:
+\begin{enumerate}
+\item[(i)] $F_n$ is loopless;
+\item[(ii)] a set $E \subseteq \{0,\dots,n-1\}$ is a stage extension of $F_n$ if and only if $E \in \mathcal{S}_n$;
+\item[(iii)] every argument $u < n$ lies in some stage extension of $F_n$;
+\item[(iv)] no attack relation on $\{0,\dots,n-1\}$ has $\mathcal{S}_n$ as its set of preferred extensions;
+\item[(v)] no attack relation on $\{0,\dots,n-1\}$ has $\mathcal{S}_n$ as its set of stable extensions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Formal proof]
+Each part is a theorem of the Lean~4 file \nolinkurl{proof_files/CompactAFStg7Inf.lean}, which uses only the core library \nolinkurl{Init} and elaborates with warnings treated as errors:
+\begin{center}
+\small
+\begin{tabular}{cl}
+(i) & \nolinkurl{hStgInf_loopless} \\
+(ii) & \nolinkurl{hStgInf_stg_iff} \\
+(iii) & \nolinkurl{hStgInf_stg_compact} \\
+(iv) & \nolinkurl{s7bInf_not_prf_realizable} \\
+(v) & \nolinkurl{s7bInf_not_stb_realizable}
+\end{tabular}
+\end{center}
+In the file, $F_n$ is \nolinkurl{hStgInf}, the map $\nu$ is \nolinkurl{norm0}, $F_7$ is \nolinkurl{fStg7b}, and the family is \nolinkurl{S7b} at order~$n$. Appendix~\ref{app:replay} gives the commands that elaborate the file and print the axioms each theorem depends on; Appendix~\ref{app:lean} pairs each statement with the paper, and Section~\ref{sec:scope} says what the Lean kernel establishes and what is read from the file.
+\end{proof}
+
+Part (i) can be read off Table~\ref{tab:attacks}, and part (iii) follows from (ii) by inspection of $\mathcal{S}_n$. The argument below proves (ii) by hand from the case $n=7$, and (iv) and (v) directly; the Lean file is an independent check of all five parts.
+
+\begin{proof}[Proof of (ii) from the case $n=7$]
+For $D \subseteq \{0,\dots,6\}$ let $D^{\uparrow} = D \cup C_n$ if $0 \in D$ and $D^{\uparrow} = D$ otherwise. A conflict-free set containing $0$ contains neither $2$ nor $6$, so every copy can be added to it without conflict; a conflict-free set containing a copy contains none of $1,2,3,6$, so $0$ can be added. If a conflict-free set contains $0$ but misses a copy $u$, or contains a copy but misses $0$, the missing argument lies outside the range (its only attackers are $2$ and $6$), and adding it enlarges the range. So every stage extension of $F_n$ has the form $D^{\uparrow}$ with $D$ conflict-free in $F_7$. For such $D$, the range of $D^{\uparrow}$ in $F_n$ is the range of $D$ in $F_7$, together with $C_n$ exactly when $0$ lies in that range. Every conflict-free set $E$ of $F_n$ has range contained in that of $D^{\uparrow}$, where $D$ is $E \cap \{0,\dots,6\}$ with $0$ added if $E$ meets $C_n$. Hence strict inclusion between ranges of lifted sets matches strict inclusion between ranges in $F_7$, and $D^{\uparrow}$ is a stage extension of $F_n$ exactly when $D$ is one of $F_7$. By the completeness of Table~\ref{tab:stage}, applying ${}^{\uparrow}$ to its rows gives $\mathcal{S}_n$.
+\end{proof}
+
+\subsection{Why no realization exists: the set $\{2,5,6\}$}\label{sec:why}
+
+Parts (iv) and (v) have a short argument, uniform in $n$, that uses the co-occurrence relation of $\mathcal{S}_n$ together with the listed members of Tables~\ref{tab:stb} and~\ref{tab:prf}: which arguments occur together in some member, that no member contains $T$, and that the members cover $0,\dots,n-1$. Write $T = \{2,5,6\}$, and say that two arguments \emph{co-occur} if some member of $\mathcal{S}_n$ contains both; this is the relation $\mathrm{Pairs}_{\mathcal{S}}$ of Dunne et al.~\cite{DDLW15}, read on the family. The stage property of $F_n$ plays no role. What is specific here is the set $T$ and its use at every order $n \ge 7$.
+
+\begin{lemma}\label{lem:force}
+Let $G$ be an attack relation on $\{0,\dots,n-1\}$ whose stable, or preferred, extensions are exactly the members of a family $\mathcal{S}$ covering $\{0,\dots,n-1\}$. Co-occurring arguments (those lying together in some member of $\mathcal{S}$) do not attack each other in $G$, and no argument attacks itself. Consequently, if $x$ attacks $y$ in $G$ then $x$ and $y$ do not co-occur; in particular, if $E$ attacks $y$, then some element of $E$ attacks $y$.
+\end{lemma}
+
+\begin{proof}
+Every member of $\mathcal{S}$ is conflict-free in $G$, two co-occurring arguments lie in one member, and every argument lies in some member, which excludes self-attacks. An attacker of $y$ and $y$ itself never co-occur, because a member containing both would not be conflict-free; the last sentence follows.
+\end{proof}
+
+The pairs inside $T$ lie in $\mathrm{Pairs}_{\mathcal{S}_n}$, so $T$ is conflict-free in $G$, and no member of $\mathcal{S}_n$ contains $T$. Every argument except $4$ co-occurs with $5$; the arguments co-occurring with $2$ are $3$, $4$, $5$ and $6$; those co-occurring with $6$ are $1$, $2$, $4$ and $5$. By Lemma~\ref{lem:force}, any attacker of $2$ in $G$ therefore lies in $\{0,1\} \cup C_n$, any attacker of $5$ is $4$, and any attacker of $6$ lies in $\{0,3\} \cup C_n$. Tables~\ref{tab:stb} and~\ref{tab:prf} record the attacks that Lemma~\ref{lem:force} forces.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{0.17\textwidth}p{0.18\textwidth}p{0.29\textwidth}p{0.17\textwidth}}
+\hline
+member $E$ & outside argument $y$ & co-occur with $y$ (in) & forced attack \\
+\hline
+$\{2,3,5\}$ & $1$ & $3,5$ \ ($\{1,3,5\}$) & $2 \to 1$ \\
+$\{1,5,6\}$ & $3$ & $1,5$ \ ($\{1,3,5\}$) & $6 \to 3$ \\
+$\{2,4,6\}$ & $0$ and each copy & $4$ \ ($\{0,4\}\cup C_n$) & $2$ or $6 \to y$ \\
+$\{0,5\}\cup C_n$ & $4$ & $0$, $C_n$ \ ($\{0,4\}\cup C_n$) & $5 \to 4$ \\
+\hline
+\end{tabular}
+\caption{Stable case: each member attacks every argument outside it.}\label{tab:stb}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{0.22\textwidth}p{0.16\textwidth}p{0.26\textwidth}p{0.17\textwidth}}
+\hline
+possible attack on $T$ & member to defend & co-occur with attacker (in) & forced counter-attack \\
+\hline
+$1 \to 2$ & $\{2,3,5\}$ & $3,5$ \ ($\{1,3,5\}$) & $2 \to 1$ \\
+$3 \to 6$ & $\{1,5,6\}$ & $1,5$ \ ($\{1,3,5\}$) & $6 \to 3$ \\
+$4 \to 5$ & $\{0,5\}\cup C_n$ & $0$, $C_n$ \ ($\{0,4\}\cup C_n$) & $5 \to 4$ \\
+$x \to 2$ or $x \to 6$, with $x \in \{0\}\cup C_n$ & $\{2,4,6\}$ & $4$ \ ($\{0,4\}\cup C_n$) & $2$ or $6 \to x$ \\
+\hline
+\end{tabular}
+\caption{Preferred case: each member is admissible, so it counter-attacks every attacker.}\label{tab:prf}
+\end{table}
+
+\begin{proof}[Proof of (iv) and (v)]
+Let $G$ be as in Lemma~\ref{lem:force} for $\mathcal{S} = \mathcal{S}_n$. In the stable case, Table~\ref{tab:stb} shows that $T$ attacks $0$, $1$, $3$, $4$ and every copy, so $T^{+}$ is all of $\{0,\dots,n-1\}$ and the conflict-free set $T$ is a stable extension of $G$ outside $\mathcal{S}_n$. In the preferred case, the attackers of $T$ allowed by Lemma~\ref{lem:force} are those listed before Table~\ref{tab:stb}, so the first column of Table~\ref{tab:prf} lists every possible attack on $T$, and the last column shows that $T$ answers each one; so $T$ is admissible and lies in some preferred extension of $G$, while no member of $\mathcal{S}_n$ contains $T$. Both cases contradict the choice of $G$.
+\end{proof}
+
+\subsection{Compact realizers use exactly these arguments}
+
+\begin{remark}\label{rem:compact}
+Let $G = (A,R)$ be any framework, compact for $\sigma \in \{\mathrm{stb},\mathrm{prf}\}$, with $\sigma(G) = \mathcal{S}_n$. Each member is a subset of $A$, and by compactness every argument of $A$ lies in some member, so $A = \bigcup \mathcal{S}_n$, which is $\{0,\dots,n-1\}$ by inspection of $\mathcal{S}_n$. Hence $G$ is an attack relation on $\{0,\dots,n-1\}$, which parts (iv) and (v) exclude. So no compact framework realizes $\mathcal{S}_n$ under stable or preferred semantics, while $F_n$ realizes it as a compact framework under stage semantics. A realizer with arguments outside $\{0,\dots,n-1\}$ contains arguments that no extension accepts and is therefore not compact; Theorem~\ref{thm:main} says nothing about such frameworks, and the title is restricted to compact realizations for that reason.
+
+The non-compact side is settled for stable semantics. The family $\mathcal{S}_n$ is incomparable, and it is tight: for each member $E$ and each argument $a$ outside $E$ some $s \in E$ does not co-occur with $a$. We checked this over the six members of $\mathcal{S}_7$, reading every copy as argument~$0$. By the characterization of stable signatures in~\cite{DDLW15}, $\mathcal{S}_n$ is the family of stable extensions of some framework $G'$ whose argument set strictly contains $\{0,\dots,n-1\}$, the added arguments lying in no extension; so every stable realizer of $\mathcal{S}_n$ has more than $n$ arguments, and by part~(v) none has exactly the $n$ arguments $\{0,\dots,n-1\}$. Thus, for stable semantics, compactness causes the separation. For preferred semantics the same conclusion is not established here: part~(iv) covers the $n$ arguments only, and this remark does not claim a non-compact preferred realizer. The framework $F_n$ has no stable extension either: the ranges of the six members of $\mathcal{S}_n$ miss $\{2,6\}$, $\{2,6\}$, $\{0\}$, $\{1\}$, $\{1\}$ and $\{3\}$ respectively (Table~\ref{tab:stage}, with copies following argument~$0$), and every stable extension of a framework on $\{0,\dots,n-1\}$ is also a stage extension, so no member has full range. Appendix~\ref{app:sig} restates the remark in signature notation.
+\end{remark}
+
+\subsection{Replicating all seven arguments: $7!\,S(n,7)/2$ distinct witnesses}\label{sec:multiblock}
+
+Copying argument~$0$ alone produces one family $\mathcal{S}_n$ at each order $n \ge 7$. Replicating all seven arguments of $F_7$ simultaneously into arbitrary nonempty blocks produces $7!\,S(n,7)/2 = 2520\,S(n,7)$ distinct families at order~$n$, where $S(n,7)$ denotes the Stirling number of the second kind (the number of unordered partitions of $\{0,\dots,n-1\}$ into $7$ nonempty blocks).
+
+Let $n \ge 7$, and let $\mathcal{B} = (B_0, B_1, \dots, B_6)$ be an ordered $7$-tuple of pairwise disjoint nonempty subsets whose union is $\{0,\dots,n-1\}$. Define the projection $\pi_{\mathcal{B}} : \{0,\dots,n-1\} \to \{0,\dots,6\}$ by $\pi_{\mathcal{B}}(x) = i$ if and only if $x \in B_i$. Let $F(\mathcal{B})$ be the framework on $\{0,\dots,n-1\}$ in which $u$ attacks $v$ if and only if $\pi_{\mathcal{B}}(u)$ attacks $\pi_{\mathcal{B}}(v)$ in $F_7$; thus each block $B_i$ is an independent set, and every attack of $F_7$ from $i$ to $j$ becomes the complete directed bipartite attack relation $B_i \times B_j$. Define the lifted family
+\[
+\mathcal{S}(\mathcal{B}) = \bigl\{\, \pi_{\mathcal{B}}^{-1}(D) : D \in \mathcal{S}_7 \,\bigr\},
+\]
+where $\mathcal{S}_7 = \bigl\{\{0,4\},\{0,5\},\{1,3,5\},\{2,3,5\},\{2,4,6\},\{1,5,6\}\bigr\}$ as in Table~\ref{tab:stage}. Note that $F_n$ and $\mathcal{S}_n$ correspond to the special choice $B_0 = \{0\} \cup C_n$ and $B_i = \{i\}$ for $1 \le i \le 6$.
+
+\begin{theorem}\label{thm:multiblock}
+For every $n \ge 7$ and every ordered $7$-block partition $\mathcal{B} = (B_0,\dots,B_6)$ of $\{0,\dots,n-1\}$ into nonempty blocks:
+\begin{enumerate}
+\item[(i)] $F(\mathcal{B})$ is loopless and compact for stage semantics, with $\mathrm{stg}(F(\mathcal{B})) = \mathcal{S}(\mathcal{B})$;
+\item[(ii)] no attack relation $G$ on $\{0,\dots,n-1\}$ (with or without self-attacks, and without assuming that elements of the same block have identical attacks in $G$) has $\mathcal{S}(\mathcal{B})$ as its set of preferred extensions or as its set of stable extensions, so no compact framework realizes $\mathcal{S}(\mathcal{B})$ under either semantics;
+\item[(iii)] as $\mathcal{B}$ ranges over all $7!\,S(n,7)$ ordered $7$-block partitions of $\{0,\dots,n-1\}$, the collection $\{\mathcal{S}(\mathcal{B})\}$ contains exactly $7!\,S(n,7)/2 = 2520\,S(n,7)$ distinct families.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of (i).} Since $F_7$ is loopless, $(\pi_{\mathcal{B}}(u),\pi_{\mathcal{B}}(u)) \notin R(F_7)$ for every $u < n$, so $F(\mathcal{B})$ is loopless. Let $E \subseteq \{0,\dots,n-1\}$ be conflict-free in $F(\mathcal{B})$, and put $D = \pi_{\mathcal{B}}(E) = \{i < 7 : E \cap B_i \ne \emptyset\}$. Since $E$ is conflict-free and every attack in $F(\mathcal{B})$ pulls back along $\pi_{\mathcal{B}}$, the set $D$ is conflict-free in $F_7$, hence $\pi_{\mathcal{B}}^{-1}(D)$ is also conflict-free in $F(\mathcal{B})$. Moreover, an element $w \notin E$ lies in $E^{+}$ if and only if some $u \in E$ attacks $w$, that is, $\pi_{\mathcal{B}}(u)$ attacks $\pi_{\mathcal{B}}(w)$ in $F_7$; hence
+\[
+E^{+} = E \cup \pi_{\mathcal{B}}^{-1}(D^{+} \setminus D),
+\]
+where $D^{+}$ is the range of $D$ in $F_7$. Suppose that $E$ meets some block $B_i$ only partially, so that $E \cap B_i \ne \emptyset$ and there exists $w \in B_i \setminus E$. Because $i \in D$ and $D$ is conflict-free in $F_7$, no $j \in D$ attacks $i$ in $F_7$, so $w \notin E^{+}$. Adding $w$ to $E$ (or passing to $\pi_{\mathcal{B}}^{-1}(D)$) remains conflict-free and yields $(E \cup \{w\})^{+} \supseteq E^{+} \cup \{w\} \supsetneq E^{+}$, so $E$ is not a stage extension of $F(\mathcal{B})$.
+
+Every stage extension of $F(\mathcal{B})$ therefore has the saturated form $\pi_{\mathcal{B}}^{-1}(D)$ with $D$ conflict-free in $F_7$. For such a set, $\pi_{\mathcal{B}}^{-1}(D)^{+} = \pi_{\mathcal{B}}^{-1}(D^{+})$. Because every block $B_0,\dots,B_6$ is nonempty, $\pi_{\mathcal{B}}^{-1}(D_1^{+}) \subsetneq \pi_{\mathcal{B}}^{-1}(D_2^{+})$ holds if and only if $D_1^{+} \subsetneq D_2^{+}$. Thus $\pi_{\mathcal{B}}^{-1}(D)$ is a stage extension of $F(\mathcal{B})$ if and only if $D$ is a stage extension of $F_7$, giving $\mathrm{stg}(F(\mathcal{B})) = \mathcal{S}(\mathcal{B})$. Since $\bigcup \mathcal{S}_7 = \{0,\dots,6\}$, we have $\bigcup \mathcal{S}(\mathcal{B}) = \bigsqcup_{i=0}^6 B_i = \{0,\dots,n-1\}$, so $F(\mathcal{B})$ is compact for stage semantics.
+
+\emph{Proof of (ii).} Let $G$ be any attack relation on $\{0,\dots,n-1\}$ with $\mathrm{stb}(G) = \mathcal{S}(\mathcal{B})$ or $\mathrm{prf}(G) = \mathcal{S}(\mathcal{B})$. We make no assumption that members of the same block $B_i$ share identical attacks in $G$. Since $\mathcal{S}(\mathcal{B})$ covers $\{0,\dots,n-1\}$, Lemma~\ref{lem:force} applies to $\mathcal{S} = \mathcal{S}(\mathcal{B})$: no argument has a self-attack in $G$, and no two arguments that co-occur in a member of $\mathcal{S}(\mathcal{B})$ attack each other in $G$.
+
+Set $T = B_2 \cup B_5 \cup B_6 = \pi_{\mathcal{B}}^{-1}(\{2,5,6\})$. Every pair of elements $u, v \in T$ co-occurs in $\mathcal{S}(\mathcal{B})$: if $\pi_{\mathcal{B}}(u), \pi_{\mathcal{B}}(v) \in \{2,5\}$ they lie in $\pi_{\mathcal{B}}^{-1}(\{2,3,5\})$; if in $\{5,6\}$ they lie in $\pi_{\mathcal{B}}^{-1}(\{1,5,6\})$; and if in $\{2,6\}$ they lie in $\pi_{\mathcal{B}}^{-1}(\{2,4,6\})$ (this covers $u,v$ in the same block as well as distinct blocks). Hence $T$ is conflict-free in $G$. Because every block is nonempty, no member $\pi_{\mathcal{B}}^{-1}(D)$ of $\mathcal{S}(\mathcal{B})$ contains $T$.
+
+Now let $y \in \{0,\dots,n-1\} \setminus T = B_0 \cup B_1 \cup B_3 \cup B_4$, and choose the member $E = \pi_{\mathcal{B}}^{-1}(D_y) \in \mathcal{S}(\mathcal{B})$ according to the block index $\pi_{\mathcal{B}}(y)$:
+\begin{itemize}
+\item if $\pi_{\mathcal{B}}(y) = 0$, take $D_y = \{2,4,6\}$, so $E \setminus T = B_4$ and $T \setminus E = B_5$;
+\item if $\pi_{\mathcal{B}}(y) = 1$, take $D_y = \{2,3,5\}$, so $E \setminus T = B_3$ and $T \setminus E = B_6$;
+\item if $\pi_{\mathcal{B}}(y) = 3$, take $D_y = \{1,5,6\}$, so $E \setminus T = B_1$ and $T \setminus E = B_2$;
+\item if $\pi_{\mathcal{B}}(y) = 4$, take $D_y = \{0,5\}$, so $E \setminus T = B_0$ and $T \setminus E = B_2 \cup B_6$.
+\end{itemize}
+In each of the four cases, $y \notin E$, every element of $E \setminus T$ co-occurs with $y$ (in $\pi_{\mathcal{B}}^{-1}(\{0,4\})$ for $\pi_{\mathcal{B}}(y) \in \{0,4\}$ and in $\pi_{\mathcal{B}}^{-1}(\{1,3,5\})$ for $\pi_{\mathcal{B}}(y) \in \{1,3\}$), and every element of $T \setminus E$ also co-occurs with $y$ (in $\pi_{\mathcal{B}}^{-1}(\{0,5\})$, $\pi_{\mathcal{B}}^{-1}(\{1,5,6\})$, $\pi_{\mathcal{B}}^{-1}(\{2,3,5\})$, and $\pi_{\mathcal{B}}^{-1}(\{2,4,6\})$ respectively). By Lemma~\ref{lem:force}, no element of $E \setminus T$ attacks $y$ or is attacked by $y$ in $G$, and $y$ attacks no element of $T \setminus E$ in $G$.
+
+If $\mathrm{stb}(G) = \mathcal{S}(\mathcal{B})$, then $E \in \mathrm{stb}(G)$ must attack $y \notin E$; since no element of $E \setminus T$ attacks $y$, some element of $E \cap T \subseteq T$ attacks $y$. As $y \notin T$ was arbitrary, $T^{+} = \{0,\dots,n-1\}$, so $T$ is a stable extension of $G$ outside $\mathcal{S}(\mathcal{B})$, a contradiction. If $\mathrm{prf}(G) = \mathcal{S}(\mathcal{B})$ and some $y \notin T$ attacks an element $t \in T$, then $t \notin T \setminus E$ and hence $t \in E \cap T \subseteq E$. Since $E \in \mathrm{prf}(G)$ is admissible, some defender $d \in E$ attacks $y$; since no element of $E \setminus T$ attacks $y$, we must have $d \in E \cap T \subseteq T$. Thus $T$ is admissible in $G$ and lies inside some preferred extension of $G$, contradicting that no member of $\mathcal{S}(\mathcal{B})$ contains $T$. Finally, any compact realizer $G'$ of $\mathcal{S}(\mathcal{B})$ under $\sigma \in \{\mathrm{stb},\mathrm{prf}\}$ has argument set $A = \bigcup \mathcal{S}(\mathcal{B}) = \{0,\dots,n-1\}$, which is excluded.
+
+\emph{Proof of (iii).} Two arguments $x,y \in \{0,\dots,n-1\}$ lie in the same block of $\mathcal{B}$ if and only if they belong to the exact same members of $\mathcal{S}(\mathcal{B})$: by Table~\ref{tab:stage}, each $i \in \{0,\dots,6\}$ has a distinct membership profile in $\mathcal{S}_7$ (namely $0$ in $\{\{0,4\},\{0,5\}\}$, $1$ in $\{\{1,3,5\},\{1,5,6\}\}$, $2$ in $\{\{2,3,5\},\{2,4,6\}\}$, $3$ in $\{\{1,3,5\},\{2,3,5\}\}$, $4$ in $\{\{0,4\},\{2,4,6\}\}$, $5$ in four sets, and $6$ in $\{\{2,4,6\},\{1,5,6\}\}$), and because every block is nonempty, $\pi_{\mathcal{B}}^{-1}(D_1) = \pi_{\mathcal{B}}^{-1}(D_2)$ implies $D_1 = D_2$. Hence $\mathcal{S}(\mathcal{B})$ uniquely determines the unordered partition $\{B_0,\dots,B_6\}$ as the equivalence classes of identical membership in $\mathcal{S}(\mathcal{B})$, and every member of $\mathcal{S}(\mathcal{B})$ is a union of a well-defined number of these seven blocks.
+
+Two ordered $7$-block partitions $\mathcal{B}$ and $\mathcal{B}'$ on the same unordered partition $\{B_0,\dots,B_6\}$ satisfy $\mathcal{S}(\mathcal{B}) = \mathcal{S}(\mathcal{B}')$ if and only if the permutation $\tau \in S_7$ defined by $B'_{\tau(i)} = B_i$ preserves $\mathcal{S}_7$ as a family of sets ($\tau(\mathcal{S}_7) = \mathcal{S}_7$). We determine the automorphism group $\mathrm{Aut}(\mathcal{S}_7)$ of such permutations:
+\begin{itemize}
+\item Exactly two members of $\mathcal{S}_7$ have block-size~$2$, namely $\{0,4\}$ and $\{0,5\}$, so $\tau$ preserves $\{\{0,4\},\{0,5\}\}$ and fixes their intersection $0$: $\tau(0) = 0$.
+\item Counting how many sets of $\mathcal{S}_7$ contain each element gives $4$ for $5$ and $2$ for every other element, so $\tau(5) = 5$. Consequently $\tau$ fixes $\{0,5\}$ and $\{0,4\}$ individually, forcing $\tau(4) = 4$.
+\item Among the four $3$-element sets of $\mathcal{S}_7$, $\{2,4,6\}$ is the unique one containing $4$, so $\tau(\{2,4,6\}) = \{2,4,6\}$ and $\tau$ preserves $\{2,6\}$ setwise.
+\item If $\tau(2) = 2$ and $\tau(6) = 6$, then $\{2,3,5\}$ (the unique one of the remaining three $3$-sets containing $2$) and $\{1,5,6\}$ (the unique one containing $6$) are fixed, forcing $\tau(3) = 3$ and $\tau(1) = 1$, so $\tau = \mathrm{id}$.
+\item If $\tau(2) = 6$ and $\tau(6) = 2$, then $\tau$ swaps $\{2,3,5\}$ and $\{1,5,6\}$ (since $\tau(2)=6$ sends $\{2,3,5\}$ to the unique remaining $3$-set containing $6$ and $5$, namely $\{1,5,6\}$), forcing $\tau(3) = 1$ and $\tau(1) = 3$. Checking directly shows that $\tau = (1\;3)(2\;6)$ preserves $\{1,3,5\}$, swaps $\{2,3,5\}$ with $\{1,5,6\}$, and preserves $\{0,4\}$, $\{0,5\}$, and $\{2,4,6\}$.
+\end{itemize}
+Thus $\mathrm{Aut}(\mathcal{S}_7) = \{\mathrm{id}, (1\;3)(2\;6)\}$ has order~$2$. Each of the $S(n,7)$ unordered $7$-partitions of $\{0,\dots,n-1\}$ therefore admits $7!$ ordered labelings that collide in pairs, producing exactly $7!\,S(n,7)/2 = 2520\,S(n,7)$ distinct families $\mathcal{S}(\mathcal{B})$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:multiblock}(iii) counts only the distinct families $\mathcal{S}(\mathcal{B})$ produced by this seven-block replication of $F_7$; it does not claim a classification of all separating families in $\Sigma^{\mathrm{stg}}_{\mathrm{CAF}}(n) \setminus \bigl(\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}(n) \cup \Sigma^{\mathrm{prf}}_{\mathrm{CAF}}(n)\bigr)$. For instance, at $n=7$ the construction gives $2520$ families, and at $n=8$ it gives $2520 \cdot \binom{8}{2} = 70{,}560$ families, whereas the order-eight witness of~\cite{Z8} has eight stage extensions and is outside this construction.
+\end{remark}
+
+\section{What the Lean statement covers}\label{sec:scope}
+
+The file \nolinkurl{proof_files/CompactAFStg7Inf.lean} defines conflict-free sets, ranges, stage, admissible, preferred and stable extensions itself, for attack relations given as Boolean functions on pairs of natural numbers and restricted to $\{0,\dots,n-1\}$; sets are Boolean predicates restricted in the same way, so arguments $\ge n$ play no part. The kernel verifies the five theorems of Theorem~\ref{thm:main} (for the single-vertex-copying family $F_n$) against these definitions, and their agreement with Definition~\ref{def:sem} is seen by reading the file: no formal statement links the two. Theorem~\ref{thm:multiblock} (the seven-block replication extension and the $7!\,S(n,7)/2$ count in Section~\ref{sec:multiblock}) is proved by hand in this revision and is not formalized in \nolinkurl{CompactAFStg7Inf.lean}. This paper does not reproduce the Lean proofs, and Appendix~\ref{app:replay} records where the archive that carries the file is hosted; Appendix~\ref{app:lean} quotes the definitions and the five statements verbatim and states each of them in mathematical form. In particular the identification of the file's $\mathrm{sigExt}(n,m)$ with $\mathrm{sig}_n(m)$ on $\{0,\dots,n-1\}$ is made by reading the file. It agrees with the hand computation: by Lean part (ii) the stage extensions of $F_n$ are the file's family, and by the proof of (ii) they are $\mathcal{S}_n$.
+
+Two points of the Lean statements should be compared with Theorem~\ref{thm:main}: the hypothesis $7 \le n$, under which all five statements are quantified, and the relation in (iv) and (v), which is any Boolean function on $\{0,\dots,n-1\}^2$, so self-attacks are not excluded. The arguments of Sections~\ref{sec:seven} and~\ref{sec:all} prove every part by hand, and the Lean file checks the same five statements against its own definitions.
+
+Formalisations of abstract argumentation exist in other systems; Steen and Fuenmayor~\cite{SF21} encode the standard semantics in higher-order logic. The file here is narrower: it fixes finite frameworks over the natural numbers and proves only the five statements of Theorem~\ref{thm:main}.
+
+\section{Open questions}
+
+Is there a compact stage family on at most six arguments with no preferred realization? By~\cite{Z7} no compact stage family on at most six arguments lacks a stable realization, so every such family lies in $\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}(n)$ for $n \le 6$. That record obtains the bound by subset enumeration through order four and LRAT refutations of the Boolean exclusions at orders five through seven, the Lean kernel checking the structural lemmas and the finite witness evaluations. For the preferred side it already records an obstruction at order seven, which Theorem~\ref{thm:main} carries to every order $n \ge 7$. The record of~\cite{Z7} states that the preferred--stage inclusion in the stable class holds through order six, and the record of~\cite{Z8} that every preferred-compact framework on one through eight arguments has a stable extension; neither record decides whether a compact stage family exists at these orders without a preferred realization. The question therefore reduces to whether $\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}(n) \setminus \Sigma^{\mathrm{prf}}_{\mathrm{CAF}}(n)$ contains a family realized compactly under stage semantics, for some $n \le 6$; we did not enumerate the case. The family $\mathcal{S}_n$ and its seven-block lifts $\mathcal{S}(\mathcal{B})$ give nothing below order~$7$.
+
+Does every compact stage family $\mathcal{S}$ that has neither a stable nor a preferred realization on its own arguments contain a set $T$, like $\{2,5,6\}$ here, such that every pair of $T$ lies in $\mathrm{Pairs}_{\mathcal{S}}$ while no member of $\mathcal{S}$ contains $T$, and such that $\mathrm{Pairs}_{\mathcal{S}}$ forces $T$ into every stable or preferred realizer? A positive answer would reduce these separations to a property of the graph $\mathrm{Pairs}_{\mathcal{S}}$.
+
+\paragraph{Acknowledgements.}
+We thank Ringo Baumann, Wolfgang Dvo\v{r}\'ak, Thomas Linsbichler, Christof Spanring, Hannes Strass and Stefan Woltran for the notion of compact argumentation frameworks in~\cite{BDLSW14} and for the compact signatures $\Sigma^{\sigma}_{\mathrm{CAF}}$ of~\cite{BDLSSW16}, whose fixed-order separating witnesses in Section~6.2 this paper complements with one family uniform in $n$ and its seven-block replication family.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations for the baseline $n \ge 7$ Lean~4 formalization, search the literature, and edit the text, including the hand-proved seven-block replication extension in Version~1.0.1. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{DUN95}
+P.~M.~Dung,
+\emph{On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and $n$-person games},
+Artificial Intelligence 77 (1995), 321--357.
+\href{https://doi.org/10.1016/0004-3702(94)00041-X}{doi:10.1016/0004-3702(94)00041-X}.
+
+\bibitem{VER96}
+B.~Verheij,
+\emph{Two approaches to dialectical argumentation: admissible sets and argumentation stages},
+in: Proceedings of the Eighth Dutch Conference on Artificial Intelligence (NAIC'96), Utrecht, 1996, 357--368.
+
+\bibitem{DDLW15}
+P.~E.~Dunne, W.~Dvo\v{r}\'ak, T.~Linsbichler and S.~Woltran,
+\emph{Characteristics of multiple viewpoints in abstract argumentation},
+Artificial Intelligence 228 (2015), 153--178.
+\href{https://doi.org/10.1016/j.artint.2015.07.006}{doi:10.1016/j.artint.2015.07.006}.
+
+\bibitem{BDLSW14}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, H.~Strass and S.~Woltran,
+\emph{Compact argumentation frameworks},
+in: Proceedings of the 21st European Conference on Artificial Intelligence (ECAI 2014),
+Frontiers in Artificial Intelligence and Applications 263, IOS Press, 2014, 69--74.
+\href{https://doi.org/10.3233/978-1-61499-419-0-69}{doi:10.3233/978-1-61499-419-0-69};
+see also the NMR 2014 version, \href{https://arxiv.org/abs/1404.7734}{arXiv:1404.7734}.
+
+\bibitem{BDLSSW16}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, C.~Spanring, H.~Strass and S.~Woltran,
+\emph{On rejected arguments and implicit conflicts: The hidden power of argumentation semantics},
+Artificial Intelligence 241 (2016), 244--284.
+\href{https://doi.org/10.1016/j.artint.2016.09.004}{doi:10.1016/j.artint.2016.09.004}.
+
+\bibitem{SF21}
+A.~Steen and D.~Fuenmayor,
+\emph{A formalisation of abstract argumentation in higher-order logic},
+\href{https://arxiv.org/abs/2110.09174}{arXiv:2110.09174}, 2021.
+
+\bibitem{Z7}
+H.~C.~Jung (the present author),
+\emph{The minimum order of a compact stage signature without a stable realization is seven},
+Zenodo preprint, version 1.0.1, 2026.
+\href{https://doi.org/10.5281/zenodo.24782406}{doi:10.5281/zenodo.24782406}.
+
+\bibitem{Z8}
+H.~C.~Jung (the present author),
+\emph{Stable extensions and stage separation in compact argumentation frameworks through order eight},
+Zenodo preprint, version 1.0.0, 2026.
+\href{https://doi.org/10.5281/zenodo.24766427}{doi:10.5281/zenodo.24766427}.
+
+\bibitem{Z10}
+H.~C.~Jung (the present author),
+\emph{Compact preferred and stage signatures separate from stable signatures at every order from ten},
+Zenodo preprint, version 1.0.0, 2026.
+\href{https://doi.org/10.5281/zenodo.24784762}{doi:10.5281/zenodo.24784762}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:record}
+
+\subsection{Replaying the formal proof}\label{app:replay}
+The archive contains \nolinkurl{proof_files/CompactAFStg7Inf.lean}, its toolchain file and \nolinkurl{SHA256SUMS}. The opening comment was edited for this release. The theorem statements and proofs are unchanged from version 1.0.0.
+The replay below used Lean 4.35.0, commit \nolinkurl{eb6cafb7}, on arm64-apple-darwin, the release named in that \nolinkurl{lean-toolchain} file. The files named below are in the ZIP attached to the baseline v1.0.0 Zenodo record; its record page carries that ZIP and its version DOI, which is printed under the title. The digest above identifies the file independently of the record. Only release v4.35.0 has been checked; a reader who elaborates with another release should keep both the release and the digest with any transcription of the result. From the top directory of the unpacked archive:
+\begin{small}
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean --version
+lean -DwarningAsError=true \
+    proof_files/CompactAFStg7Inf.lean
+grep -n '^import' proof_files/CompactAFStg7Inf.lean
+grep -nE 'set_option|prelude|#exit' \
+    proof_files/CompactAFStg7Inf.lean
+grep -nE 'axiom|native|ofReduceBool|reduceBool' \
+    proof_files/CompactAFStg7Inf.lean
+grep -nE 'implemented_by|extern|unsafe' \
+    proof_files/CompactAFStg7Inf.lean
+\end{verbatim}
+\end{small}
+The first command confirms that the unpacked Lean file matches the digest listed beside it; since the list travels inside the same ZIP, it detects damage to the file, not replacement of the whole archive. The second records the Lean release used for the replay, which a reader should keep with the result. The third elaborates the file; a clean run prints the five lines of Table~\ref{tab:axioms} and no warning and no error, and since a \nolinkurl{sorry} raises a warning that the option turns into an error, a clean run means no theorem rests on \nolinkurl{sorry}. The fourth lists the import lines: \nolinkurl{Init} is loaded without an import line, so any line printed other than \nolinkurl{import Init} would contradict the statement that the file uses only the core library. The last two are text searches only: they list lines that mention axiom declarations, compiled evaluation (\nolinkurl{native_decide}, \nolinkurl{decide +native}, \nolinkurl{Lean.ofReduceBool}), \nolinkurl{implemented_by}, \nolinkurl{extern} or \nolinkurl{unsafe}, for a reader to inspect; on this file the axiom search hits only the five \texttt{\#print axioms} lines listed below and the elaboration of the third command prints one \texttt{depends on axioms:} line per theorem, so a hit anywhere else would be a failure; an empty result does not replace the axiom list below.
+
+The axiom list settles what each theorem rests on. The file itself ends with the five commands
+\begin{small}
+\begin{verbatim}
+#print axioms hStgInf_loopless
+#print axioms hStgInf_stg_iff
+#print axioms hStgInf_stg_compact
+#print axioms s7bInf_not_prf_realizable
+#print axioms s7bInf_not_stb_realizable
+\end{verbatim}
+\end{small}
+and the elaboration above prints, for each theorem, one line giving the printed name, the words \texttt{depends on axioms:} and the list of axioms. The lists are as follows; the module prefix \texttt{CompactAFStg7Inf.} is dropped from the first column only so that the names fit the text width, and the names are otherwise as printed.
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{0.42\textwidth}p{0.5\textwidth}}
+\hline
+Theorem & Axioms printed\\
+\hline
+\nolinkurl{hStgInf\_loopless} & propext, Quot.sound\\
+\nolinkurl{hStgInf\_stg\_iff} & propext, Quot.sound\\
+\nolinkurl{hStgInf\_stg\_compact} & propext, Quot.sound\\
+\nolinkurl{s7bInf\_not\_prf\_realizable} & propext, Classical.choice, Quot.sound\\
+\nolinkurl{s7bInf\_not\_stb\_realizable} & propext, Quot.sound\\
+\hline
+\end{tabular}
+\caption{Axioms printed by the five \texttt{\#print axioms} commands at the end of the file, elaborated as above with the digest and release of Appendix~\ref{app:replay}.}\label{tab:axioms}
+\end{table}
+The output names only \nolinkurl{propext}, \nolinkurl{Quot.sound} and, for part~(iv), \nolinkurl{Classical.choice}. Those are the kernel together with the standard axioms, not the kernel alone: no theorem depends on \nolinkurl{Lean.ofReduceBool} or on a compiled evaluation, and the text searches above return no hit for \texttt{set\_option}, \texttt{prelude}, \texttt{\#exit}, \texttt{axiom}, \texttt{implemented\_by}, \texttt{extern} or \texttt{unsafe}. The five lines are the recorded output of the run described here; the Lean claims of Theorem~\ref{thm:main} are those of the file, and a reader who re-elaborates the same file obtains the same five lines. A second checker such as \texttt{lean4checker} can be run on the same file; it is not part of this record.
+
+\subsection{The Lean statements and definitions beside the paper}\label{app:lean}
+The file builds the frameworks from the following definitions; the block below quotes them, and the five statements, verbatim from lines 23--82 of the file (the three helper lemmas \texttt{norm0\_lt7}, \texttt{norm0\_of\_lt7} and \texttt{norm0\_of\_ge7} between the definitions are omitted) and the five statements from lines 110, 337--338, 471--472, 585--586 and 767--768, with the file's own two-space indentation. Definitions and statements are quoted verbatim; every proof after \texttt{:= by} is omitted:
+\begin{itemize}
+\item $\texttt{norm0}\ x := \textbf{if}\ 7 \le x\ \textbf{then}\ 0\ \textbf{else}\ x$, the map $\nu$ of Section~\ref{sec:all};
+\item $\texttt{fStg7b}$, the framework $F_7$ with attack masks $[10,20,1,64,40,16,1]$ (Table~\ref{tab:attacks});
+\item $\texttt{hStgInf}\ u\ v := \texttt{fStg7b}\ (\texttt{norm0}\ u)\ (\texttt{norm0}\ v)$, the framework $F_n$;
+\item $\texttt{S7b}^{(n)} := \{\, \mathrm{sigExt}(n,m) : m \in [17,33,42,44,84,98] \,\}$, the family $\mathcal{S}_n$, with $\mathrm{sigExt}(n,m)$ read as $\mathrm{sig}_n(m)$ of Section~\ref{sec:all} on $[0,n)$.
+\end{itemize}
+\begin{lstlisting}
+def norm0 (x : Nat) : Nat :=
+  if 7 ≤ x then 0 else x
+
+def fStg7bList : List Nat := [10, 20, 1, 64, 40, 16, 1]
+
+def fStg7b (u v : Nat) : Bool :=
+  (fStg7bList.getD u 0).testBit v
+
+def hStgInf (u v : Nat) : Bool :=
+  fStg7b (norm0 u) (norm0 v)
+
+def s7bTarget : List Nat := [17, 33, 42, 44, 84, 98]
+
+def sigExt (n m x : Nat) : Bool :=
+  decide (x < n) && m.testBit (norm0 x)
+
+def isCF (n : Nat) (G : Nat → Nat → Bool) (E : Nat → Bool) : Prop :=
+  ∀ u < n, E u = true → ∀ v < n, E v = true → G u v = false
+
+def inRange (n : Nat) (G : Nat → Nat → Bool) (E : Nat → Bool) (w : Nat) : Prop :=
+  E w = true ∨ ∃ u < n, E u = true ∧ G u w = true
+
+def isRangeFull (n : Nat) (G : Nat → Nat → Bool) (E : Nat → Bool) : Prop :=
+  ∀ w < n, inRange n G E w
+
+def isStb (n : Nat) (G : Nat → Nat → Bool) (E : Nat → Bool) : Prop :=
+  isCF n G E ∧ isRangeFull n G E
+
+def rangeSubset (n : Nat) (G : Nat → Nat → Bool) (E F : Nat → Bool) : Prop :=
+  ∀ w < n, inRange n G E w → inRange n G F w
+
+def isStg (n : Nat) (G : Nat → Nat → Bool) (E : Nat → Bool) : Prop :=
+  isCF n G E ∧ ∀ F : Nat → Bool, isCF n G F → rangeSubset n G E F → rangeSubset n G F E
+
+def isAdm (n : Nat) (G : Nat → Nat → Bool) (E : Nat → Bool) : Prop :=
+  isCF n G E ∧
+    ∀ b < n, (∃ u < n, E u = true ∧ G b u = true) → (∃ u < n, E u = true ∧ G u b = true)
+
+def subSet (n : Nat) (A B : Nat → Bool) : Prop :=
+  ∀ u < n, A u = true → B u = true
+
+def isPrf (n : Nat) (G : Nat → Nat → Bool) (E : Nat → Bool) : Prop :=
+  isAdm n G E ∧ ∀ F : Nat → Bool, isAdm n G F → subSet n E F → subSet n F E
+
+def sameSet (n : Nat) (A B : Nat → Bool) : Prop :=
+  ∀ x < n, A x = B x
+
+-- Finite Bool-decidable versions on 7 vertices
+
+theorem hStgInf_loopless (u : Nat) : hStgInf u u = false := by
+
+theorem hStgInf_stg_iff (n : Nat) (hn : 7 ≤ n) (E : Nat → Bool) :
+    isStg n hStgInf E ↔ ∃ m ∈ s7bTarget, sameSet n E (sigExt n m) := by
+
+theorem hStgInf_stg_compact (n : Nat) (hn : 7 ≤ n) :
+    ∀ u < n, ∃ E : Nat → Bool, isStg n hStgInf E ∧ E u = true := by
+
+theorem s7bInf_not_prf_realizable (n : Nat) (hn : 7 ≤ n) (G : Nat → Nat → Bool) :
+    ¬ (∀ E : Nat → Bool, isPrf n G E ↔ ∃ m ∈ s7bTarget, sameSet n E (sigExt n m)) := by
+
+theorem s7bInf_not_stb_realizable (n : Nat) (hn : 7 ≤ n) (G : Nat → Nat → Bool) :
+    ¬ (∀ E : Nat → Bool, isStb n G E ↔ ∃ m ∈ s7bTarget, sameSet n E (sigExt n m)) := by
+\end{lstlisting}
+The five theorems correspond to the parts of Theorem~\ref{thm:main} as follows; each carries the hypothesis $7 \le n$.
+\begin{center}
+\footnotesize
+\begin{tabular}{p{0.3\textwidth}p{0.06\textwidth}p{0.48\textwidth}}
+\hline
+Lean theorem & part & content, over arguments $[0,n)$ \\
+\hline
+\nolinkurl{hStgInf_loopless} & (i) & \nolinkurl{hStgInf} has no self-attack \\
+\nolinkurl{hStgInf_stg_iff} & (ii) & $E$ is stage for \nolinkurl{hStgInf} iff $E$ agrees on $[0,n)$ with a member of $\texttt{S7b}^{(n)}$ \\
+\nolinkurl{hStgInf_stg_compact} & (iii) & every $u < n$ lies in some stage extension \\
+\nolinkurl{s7bInf_not_prf_realizable} & (iv) & no attack relation $G$ on $n$ arguments has preferred extensions exactly $\texttt{S7b}^{(n)}$ \\
+\nolinkurl{s7bInf_not_stb_realizable} & (v) & no attack relation $G$ on $n$ arguments has stable extensions exactly $\texttt{S7b}^{(n)}$ \\
+\hline
+\end{tabular}
+\end{center}
+In (iv) and (v) the relation $G$ ranges over Boolean functions on pairs of natural numbers restricted to $[0,n)$, with no looplessness condition, so self-attacks are allowed as in Theorem~\ref{thm:main}. The file's definitions of conflict-free sets, range, stage, admissible, preferred and stable extensions correspond to the items of Definition~\ref{def:sem} in that order, with sets given as Boolean predicates on $[0,n)$.
+
+\subsection{Signature form of the result}\label{app:sig}
+With the notation of Definition~\ref{def:sem}, by Theorem~\ref{thm:main}(i)--(iii) and Theorem~\ref{thm:multiblock}(i), $\mathcal{S}_n \in \Sigma^{\mathrm{stg}}_{\mathrm{CAF}}(n)$ and every seven-block family $\mathcal{S}(\mathcal{B}) \in \Sigma^{\mathrm{stg}}_{\mathrm{CAF}}(n)$; by Remark~\ref{rem:compact} with Theorem~\ref{thm:main}(iv)--(v) and Theorem~\ref{thm:multiblock}(ii), none of these $7!\,S(n,7)/2$ families lies in $\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}(n)$ or $\Sigma^{\mathrm{prf}}_{\mathrm{CAF}}(n)$, so
+\[
+\bigl|\Sigma^{\mathrm{stg}}_{\mathrm{CAF}}(n) \setminus \bigl(\Sigma^{\mathrm{stb}}_{\mathrm{CAF}}(n) \cup \Sigma^{\mathrm{prf}}_{\mathrm{CAF}}(n)\bigr)\bigr| \ge \frac{7!}{2}\,S(n,7) = 2520\,S(n,7) \qquad (n \ge 7).
+\]
+The step from the Lean theorems and Theorem~\ref{thm:multiblock} to this display is the hand argument of Remark~\ref{rem:compact} and Section~\ref{sec:multiblock}; it lies outside the formal proof.
+
+\subsection{Sources for the prior-work sentences}
+The statements attributed to~\cite{Z7,Z8,Z10} in the introduction and in Table~\ref{tab:prior} are taken from the descriptions on their Zenodo records. Two of the witnesses were compared. The order-seven witness of~\cite{Z7} is $F_7$ itself: its printed attack rows $(10,20,1,64,40,16,1)$ and its six stage sets are those of Tables~\ref{tab:attacks} and~\ref{tab:stage}. The order-eight witness of~\cite{Z8} was compared with $F_8$ by enumerating all $8! = 40{,}320$ bijections of the eight arguments; none carries one attack relation to the other, and the two frameworks already differ in attack count (fifteen against fourteen) and in the number of stage sets (eight against six). The copying construction of~\cite{Z10} and the witnesses of~\cite{BDLSSW16}, Section~6.2, were not compared with $\mathcal{S}_n$.
+
+\end{document}

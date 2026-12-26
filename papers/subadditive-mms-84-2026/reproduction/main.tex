@@ -1,0 +1,514 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdftitle={Polynomial-Time 1/84-Maximin Share Allocations for Subadditive Valuations},pdfauthor={Henry Chan Jung}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}{Example}
+
+\DeclareMathOperator{\MMS}{MMS}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\poly}{poly}
+
+\title{\textbf{Polynomial-Time $\frac{1}{84}$-Maximin Share Allocations for Subadditive Valuations}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 2026\\[4pt]
+\small Version 1.0.0 $\mid$ doi:10.5281/zenodo.25579943}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25579943}{\nolinkurl{doi:10.5281/zenodo.25579943}}\end{center}
+
+
+\begin{abstract}
+Neogi, Pashkovich, and Swamy (\texttt{arXiv:2612.35816v1}) established constant-factor maximin share (MMS) guarantees for subadditive valuations---proving $\frac{1}{9}$-MMS existence and a randomized polynomial-time $\frac{1}{271}$-MMS demand-oracle algorithm---while explicitly noting that they did not optimize the algorithmic constant. By tightening three components of their polynomial-time framework (a lower-envelope $\frac{\mu}{2}-v_{\max}$ set-splitting lemma, an unbalanced item partition analyzed via a self-contained martingale proof of the Frankl--Tokushige $q$-wise $p$-biased concentration bound, and an LP-scaling singleton bound), we improve the expected polynomial-time guarantee to $\frac{1}{84}$-MMS for every $n \ge 1$ (with a unified $\frac{1}{85}$-MMS branch for all $n \ge 2$ and asymptotic limit $\frac{1}{80}$). We also give an elementary tightness example for the $\frac{1}{2}$ factor in the mirroring-bid step.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Allocating $m$ indivisible goods among $n$ agents with equal entitlements under the maximin share ($\MMS$) fairness criterion is a central problem in algorithmic fair division. For normalized, monotone, subadditive valuations, prior guarantees progressed through $\Omega(1/(\log n \log\log n))$~\cite{Seddighin2024} and $\Omega(1/\log\log n)$~\cite{Feige2026} before Neogi, Pashkovich, and Swamy~\cite{NPS2026} established the first constant-factor guarantees: Theorem~1 of~\cite{NPS2026} proves that a $\frac{1}{9}$-MMS allocation always exists, and Theorem~2 gives a Las Vegas randomized polynomial-time algorithm in the demand-oracle model producing a $\frac{1}{271}$-MMS allocation.
+
+As Neogi, Pashkovich, and Swamy plainly state on page~2 of~\cite{NPS2026}: \emph{``We have not attempted to optimize the constant in Theorem~2 and instead prioritized simplicity of exposition.''} The present paper provides an optimized constant within their polynomial-time framework rather than resolving an open question they posed. By tightening three independent components of their Theorem~2 analysis---with no additional oracle assumptions and completely self-contained proofs---we improve the expected polynomial-time guarantee from $\frac{1}{271}$ to $\frac{1}{84}$ for all $n \ge 1$ (and to $\frac{1}{80 + O((\log n)/n)}$ for large $n$).
+
+\begin{example}[Why $\frac{\mu}{2}-v_{\max}$ beats $\frac{\mu}{3}-v_{\max}$ on set-splitting]
+\label{ex:page1}
+Suppose a subadditive valuation $v$ has singleton maximum $v_{\max} = \frac{1}{4}$ and a distribution $x$ puts weight $\frac{1}{2}$ on each of two disjoint bundles $S_1, S_2$ with $v(S_1) = v(S_2) = 3$, so $\mu = \mathbb{E}_{S \sim x}[v(S)] = 3$. The set-splitting lemma of Dobzinski, Li, Rubinstein, and Vondr\'ak~\cite{DLRV2024} (Lemma~2 of~\cite{NPS2026}) guarantees a renormalized distribution over sub-bundles of value at least $\frac{\mu}{3} - v_{\max} = 1 - \frac{1}{4} = \frac{3}{4}$ with unchanged item marginals. Using the lower envelope $\lfloor v(S)/t \rfloor > v(S)/t - 1$ at $t = \frac{\mu}{2} = \frac{3}{2}$, each $S_i$ peels into $k_{S_i} = \lfloor 3/(3/2) \rfloor = 2$ disjoint sub-bundles of value at least $\frac{\mu}{2} - v_{\max} = \frac{3}{2} - \frac{1}{4} = \frac{5}{4}$ while preserving the same marginal bound---a $50\%$ gain in the leading $\mu$-term ($67\%$ on this instance).
+\end{example}
+
+\subsection{Summary of Results}
+
+\begin{theorem}[Main Polynomial-Time Guarantees]
+\label{thm:main}
+Given demand-oracle access to $n \ge 1$ normalized, monotone, subadditive valuations $v_1, \dots, v_n : 2^M \to \mathbb{R}_{\ge 0}$, there exists a Las Vegas randomized algorithm running in expected $\poly(n, m)$ time and demand queries that computes:
+\begin{enumerate}
+  \item a $\frac{1}{84}$-MMS allocation for every $n \ge 1$ (using $O(m)$ value queries via greedy cut-and-choose for $n = 2$, and an unbalanced $(2/5, 3/5)$ random partition with success probability at least $\frac{1}{10}$ for all $n \ge 3$);
+  \item a unified single-branch $\frac{1}{85}$-MMS allocation for every $n \ge 2$ without a separate $n = 2$ case;
+  \item a $\bigl(80 + O\bigl(\frac{\log n}{n}\bigr)\bigr)^{-1}$-MMS allocation as $n \to \infty$.
+\end{enumerate}
+Moreover, replacing only the set-splitting step in the symmetric $p = \frac{1}{2}$ analysis of~\cite{NPS2026} already improves $\frac{1}{271}$ to $\frac{1}{127}$ for all $n \ge 2$ (Corollary~\ref{cor:sym127}).
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Algorithmic regime & $(M_1, M_2)$ & $c$ & $\Pr[\Gamma]$ & MMS ratio \\
+\midrule
+Neogi--Pashkovich--Swamy~\cite{NPS2026} (Thm.~2) & $(1/2, 1/2)$ & $28/271$ & $> 1/20$ & $1/271$ \\
+Symmetric + $\mu/2$ split (Cor.~\ref{cor:sym127}) & $(1/2, 1/2)$ & $19/127$ & $\ge 1/20$ & $1/127$ \\
+Unified branch, $n \ge 2$ (Thm.~\ref{thm:main}(2)) & $(2/5, 3/5)$ & $11/50$ & $\ge 1/10$ & $1/85$ \\
+Full algorithm, $n \ge 1$ (Thm.~\ref{thm:main}(1)) & $(2/5, 3/5)$ & $221/1000$ & $\ge 1/10$ & $1/84$ \\
+Large-$n$ limit (Thm.~\ref{thm:main}(3)) & $(2/5, 3/5)$ & $\to 9/40$ & $\ge 1/10$ & $1/(80 + O(\frac{\log n}{n}))$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of expected polynomial-time demand-oracle MMS guarantees for subadditive valuations.}
+\label{tab:summary}
+\end{table}
+
+We also record a tightness example for one constituent step of the existential mirroring-bid analysis in~\cite{NPS2026}.
+
+\begin{proposition}[Tightness example for the $\frac{1}{2}$ mirroring-bid step]
+\label{prop:tightness}
+For every integer $k \ge 2$, the symmetric valuation $v_k$ on a $k$-element bundle $\widetilde T$ defined by $v_k(\emptyset) = 0$, $v_k(S) = 1$ for $1 \le |S| \le k-1$, and $v_k(\widetilde T) = 2$ is normalized, monotone, and subadditive, yet every leave-one-out subset $Y_p = \widetilde T \setminus \{p\}$ satisfies $v_k(Y_p) = \frac{1}{2} v_k(\widetilde T)$ simultaneously.
+\end{proposition}
+
+\subsection{Overview of the Three Refinements and Attribution}
+
+\begin{enumerate}
+  \item \emph{Lower-envelope set-splitting (Section~\ref{sec:splitting}).} Lemma~2 of~\cite{NPS2026}---initially proved by Dobzinski, Li, Rubinstein, and Vondr\'ak~\cite{DLRV2024}---splits a sub-distribution of expectation $\mu$ into bundles of value at least $\frac{\mu}{3} - v_{\max}$ while preserving marginals. Observing that $\lfloor v(S)/t \rfloor > v(S)/t - 1$ for every real $v(S) \ge 0$ and $t > 0$, choosing $t = \beta \mu$ yields value at least $\beta \mu - v_{\max}$ with marginal factor $\frac{\beta}{1-\beta}$. At $\beta = \frac{1}{2}$, marginals are preserved identically while the value threshold increases by $50\%$ to $\frac{\mu}{2} - v_{\max}$.
+  \item \emph{Unbalanced partitioning via Frankl--Tokushige concentration (Section~\ref{sec:concentration}).} As noted on page~30 of~\cite{NPS2026}, subadditive concentration reduces to $p$-biased measure bounds on $q$-wise $t$-intersecting families, a line developed by Frankl~\cite{Frankl1987} and Frankl and Tokushige~\cite{FranklTokushige2016,Tokushige2023,Tokushige2024} via the random-walk method. We give a short, self-contained martingale proof of the general bound $\Pr[f(R) < (f(M) - (t-1)\delta)/q] \le x_q(p)^t$ for all $q \ge 2$ and $p \in (0, \frac{q-1}{q})$, where $(1-p)x_q(p)^q - x_q(p) + p = 0$ and $R$ includes each item with probability $1-p$. Putting each item in $M_1$ with probability $\frac{2}{5}$ and in $M_2 = M \setminus M_1$ with probability $\frac{3}{5}$ enables $q = 3$ on $M_1$ ($1-p = \frac{2}{5}$, so $p = \frac{3}{5}$ and $x_3(\frac{3}{5}) = \frac{\sqrt{7}-1}{2}$) paired with $q = 2$ on $M_2$ ($1-p = \frac{3}{5}$, so $p = \frac{2}{5}$ and $x_2(\frac{2}{5}) = \frac{2}{3}$), replacing a factor-$3$ concentration loss on $M_2$ by a factor-$2$ loss.
+  \item \emph{Concavity singleton tightening (Section~\ref{sec:mainproof}).} In~\cite{NPS2026}, the first-phase configuration-LP function $f_i(S) = V_i(\kappa_i, S)$ is bounded on singletons by $f_i(\{e\}) \le \frac{1}{n} v_{\max}^i$. Scaling an optimal solution of $\mathrm{LP2}(\frac{1}{n}, M)$ by $c$ shows $\kappa_i \le \frac{c}{n}$, tightening the singleton bound to $f_i(\{e\}) \le \frac{c}{n} v_{\max}^i$ (a factor exceeding $4.5$ at $c = \frac{221}{1000}$).
+\end{enumerate}
+
+\section{Preliminaries and Configuration-LP Framework}
+\label{sec:prelim}
+
+Let $N = \{1, \dots, n\}$ be the set of agents and $M$ the set of $m$ indivisible goods. Each agent $i \in N$ has a valuation $v_i : 2^M \to \mathbb{R}_{\ge 0}$ that is \emph{normalized} ($v_i(\emptyset) = 0$), \emph{monotone} ($v_i(S) \le v_i(T)$ for $S \subseteq T$), and \emph{subadditive} ($v_i(S \cup T) \le v_i(S) + v_i(T)$ for all $S, T \subseteq M$). Let $v_{\max}^i := \max_{e \in M} v_i(\{e\})$. An allocation $Q = (Q_1, \dots, Q_n)$ partitions $M$ into pairwise disjoint bundles. Agent $i$'s maximin share is
+\[
+  \MMS_i^n(M) := \max_{(P_1, \dots, P_n) \in \Pi_n(M)} \min_{j \in [n]} v_i(P_j),
+\]
+where $\Pi_n(M)$ is the set of all $n$-partitions of $M$. An allocation $Q$ is $\rho$-MMS if $v_i(Q_i) \ge \rho \MMS_i^n(M)$ for every $i \in N$. We assume demand-oracle access to each $v_i$, which given item prices $w \in \mathbb{R}_{\ge 0}^M$ returns a bundle $S \in \arg\max_{T \subseteq M} \bigl(v_i(T) - \sum_{e \in T} w_e\bigr)$.
+
+Following Section~4 of~\cite{NPS2026}, for any agent $i$, marginal parameter $\kappa \in [0, 1]$, and subset $S \subseteq M$, define the configuration linear program $\mathrm{LP2}_i(\kappa, S)$:
+\begin{equation}
+\label{eq:lp2}
+  V_i(\kappa, S) := \max \Bigl\{ \sum_{T \subseteq S} v_i(T)\, x_T \;\Bigm|\; \sum_{T \subseteq S} x_T \le 1,\; \sum_{T \ni e} x_T \le \kappa \;\forall e \in S,\; x_T \ge 0 \Bigr\}.
+\end{equation}
+Because the uniform distribution over an optimal $n$-partition achieving $\MMS_i^n(M)$ places weight $\frac{1}{n}$ on each bundle, it is feasible for $\mathrm{LP2}_i(\frac{1}{n}, M)$, giving the standard upper bound
+\begin{equation}
+\label{eq:lp_ge_mms}
+  V_i\Bigl(\frac{1}{n}, M\Bigr) \ge \MMS_i^n(M).
+\end{equation}
+Moreover, as established in~\cite{NPS2026}, for every fixed $\kappa \in [0, 1]$, the set function $S \mapsto V_i(\kappa, S)$ is normalized, monotone, and subadditive on $2^M$, and $\mathrm{LP2}_i(\kappa, S)$ can be solved (and a polynomial-support optimal distribution $x$ extracted) in polynomial time using demand oracles via the ellipsoid method on the dual.
+
+\paragraph{Singleton preprocessing.}
+For any target ratio $\rho \in (0, 1)$, if some agent $i$ and good $e \in M$ satisfy $v_i(\{e\}) \ge \rho V_i(\frac{1}{n}, M)$, we assign $\{e\}$ to agent $i$ (who receives at least $\rho \MMS_i^n(M)$ by~\eqref{eq:lp_ge_mms}) and remove agent $i$ and item $e$ from the instance. Removing one agent and one good does not decrease $\MMS_j^{n-1}(M \setminus \{e\})$ for any remaining agent $j$ (in any optimal $n$-partition for $j$, deleting the single bundle containing $e$ leaves $n-1$ disjoint bundles of value at least $\MMS_j^n(M)$). Repeating until no such pair exists, we may assume without loss of generality that
+\begin{equation}
+\label{eq:singleton_pre}
+  v_{\max}^i < \rho\, V_i\Bigl(\frac{1}{n}, M\Bigr) \qquad \text{for all } i \in N.
+\end{equation}
+
+\paragraph{Two-phase framework of~\cite{NPS2026}.}
+Fix a threshold parameter $c \in (0, 1)$. For each agent $i \in N$, define
+\[
+  \kappa_i := \min\Bigl\{ \kappa \ge 0 : V_i(\kappa, M) \ge c\, V_i\Bigl(\frac{1}{n}, M\Bigr) \Bigr\},
+\]
+and set $f_i(S) := V_i(\kappa_i, S)$ and $g_i(S) := V_i(\frac{1}{n}, S)$. By continuity and monotonicity of $\kappa \mapsto V_i(\kappa, M)$, we have $f_i(M) = c\, V_i(\frac{1}{n}, M)$ and $g_i(M) = V_i(\frac{1}{n}, M)$. The algorithm randomly partitions $M = M_1 \sqcup M_2$, solves $\mathrm{LP2}_i(\kappa_i, M_1)$ and $\mathrm{LP2}_i(\frac{1}{n}, M_2)$ for each $i$, checks whether the concentration event $\Gamma$ holds (restarting if not), and conditioned on $\Gamma$:
+\begin{itemize}
+  \item \emph{Phase~1 (on $M_1$):} Applies set-splitting to each agent's $\mathrm{LP2}_i(\kappa_i, M_1)$ distribution and runs the local-search / mirroring-bid allocation procedure of~\cite{NPS2026} (Section~4.3) on $M_1$. Every allocated agent $i \notin U$ receives a bundle $Q_i \subseteq M_1$ of value at least $\frac{1}{2}$ times her post-split bundle threshold, while the remaining unallocated set $U \subseteq N$ has size $|U|$ such that every $i \in U$ has marginal interference bounded by $\kappa_i$ on $M_2$ (specifically, the items claimed by other agents on $M_2$ cost agent $i$ at most $V_i(\kappa_i, M_2) \le f_i(M) = c\, V_i(\frac{1}{n}, M)$ in expected or worst-case loss; see Section~\ref{sec:mainproof} for the exact accounting).
+  \item \emph{Phase~2 (on $M_2$):} Applies set-splitting to each $i \in U$'s $\mathrm{LP2}_i(\frac{1}{n}, M_2)$ distribution and allocates disjoint bundles in $M_2$ to all $i \in U$ so that each $i \in U$ receives at least her post-split bundle threshold minus $V_i(\kappa_i, M_2)$.
+\end{itemize}
+Because $\Gamma$ is directly checkable in polynomial time by solving the configuration LPs on $M_1$ and $M_2$, the expected number of restarts is $1/\Pr[\Gamma]$.
+
+\section{Lower-Envelope Set-Splitting Lemma}
+\label{sec:splitting}
+
+We strengthen Lemma~2 of~\cite{NPS2026} (originally proved by Dobzinski, Li, Rubinstein, and Vondr\'ak~\cite{DLRV2024}) by replacing the threshold $\frac{\mu}{3} - v_{\max}$ with $\frac{\mu}{2} - v_{\max}$ while preserving all item marginals.
+
+\begin{theorem}[Lower-envelope set-splitting]
+\label{thm:splitting}
+Let $v : 2^M \to \mathbb{R}_{\ge 0}$ be normalized, monotone, and subadditive with $v_{\max} = \max_{e \in M} v(\{e\})$. Let $(x_S)_{S \subseteq M}$ be a sub-distribution ($\sum_{S \subseteq M} x_S \le 1$, $x_S \ge 0$) of polynomial support size with $\sum_{S \ni e} x_S \le \kappa$ for every $e \in M$ and expectation $\mu := \sum_{S \subseteq M} v(S)\, x_S > 0$. For any $\beta \in (0, 1)$ with $\beta \mu > v_{\max}$, one can compute in $\poly(m, |\supp(x)|)$ time a probability distribution $(\widehat{x}_T)_{T \subseteq M}$ with $|\supp(\widehat{x})| \le m \cdot |\supp(x)|$ such that:
+\begin{enumerate}
+  \item $v(T) \ge \beta \mu - v_{\max}$ for every $T \in \supp(\widehat{x})$;
+  \item $\Pr_{T \sim \widehat{x}}[e \in T] \le \frac{\beta}{1 - \beta}\, \kappa$ for every $e \in M$.
+\end{enumerate}
+In particular, setting $\beta = \frac{1}{2}$ preserves the marginal bound $\Pr_{T \sim \widehat{x}}[e \in T] \le \kappa$ identically while guaranteeing $v(T) \ge \frac{\mu}{2} - v_{\max}$ for every $T \in \supp(\widehat{x})$.
+\end{theorem}
+
+\begin{proof}
+Set $t := \beta \mu > v_{\max}$. For each $S \in \supp(x)$, define the non-negative integer $k_S := \lfloor v(S)/t \rfloor$. Because $\lfloor y \rfloor > y - 1$ for every real $y \ge 0$, summing over $S \in \supp(x)$ gives
+\begin{equation}
+\label{eq:floor_env}
+  Z := \sum_{S \subseteq M} k_S x_S \;>\; \sum_{S \subseteq M} \Bigl(\frac{v(S)}{t} - 1\Bigr) x_S \;=\; \frac{\mu}{t} - \sum_{S \subseteq M} x_S \;\ge\; \frac{1}{\beta} - 1 \;=\; \frac{1 - \beta}{\beta}.
+\end{equation}
+Now fix any $S \in \supp(x)$ with $k_S \ge 1$. We greedily partition $S$ into $k_S$ pairwise disjoint subsets $S_1, \dots, S_{k_S} \subseteq S$ as follows. Initialize the remaining set $R_0 := S$. For $\ell = 1, \dots, k_S - 1$, add elements of $R_{\ell - 1}$ one by one into $S_\ell$ until the first moment that $v(S_\ell) \ge t - v_{\max}$, and set $R_\ell := R_{\ell - 1} \setminus S_\ell$. Finally, let $S_{k_S} := R_{k_S - 1}$.
+
+We verify by induction on $\ell \in \{0, 1, \dots, k_S - 1\}$ that $v(R_\ell) > (k_S - \ell) t$ (for $\ell = 0$, $v(R_0) = v(S) \ge k_S t$; for $\ell \ge 1$, the inequality is strict). Suppose $v(R_{\ell-1}) \ge (k_S - \ell + 1) t$. Since $k_S - \ell + 1 \ge 2 > 1$, we have $v(R_{\ell-1}) \ge t > t - v_{\max}$, so the greedy loop terminates with $S_\ell \subseteq R_{\ell-1}$ satisfying $v(S_\ell) \ge t - v_{\max}$. Let $e^*$ be the last item added to $S_\ell$; by minimality of the stopping index, $v(S_\ell \setminus \{e^*\}) < t - v_{\max}$. By subadditivity,
+\[
+  v(S_\ell) \;\le\; v(S_\ell \setminus \{e^*\}) + v(\{e^*\}) \;<\; (t - v_{\max}) + v_{\max} \;=\; t.
+\]
+Again by subadditivity, $v(R_{\ell-1}) \le v(S_\ell) + v(R_\ell)$, so
+\[
+  v(R_\ell) \;\ge\; v(R_{\ell-1}) - v(S_\ell) \;>\; (k_S - \ell + 1) t - t \;=\; (k_S - \ell) t.
+\]
+At $\ell = k_S - 1$, this yields $v(S_{k_S}) = v(R_{k_S - 1}) > t \ge t - v_{\max}$ (if $k_S = 1$, then $S_1 = S$ satisfies $v(S_1) \ge t \ge t - v_{\max}$ directly). Thus every $S_\ell$ ($1 \le \ell \le k_S$) satisfies $v(S_\ell) \ge t - v_{\max} = \beta \mu - v_{\max} > 0$. In particular, every $S_\ell$ is nonempty and pairwise disjoint inside $S$, forcing $k_S \le |S| \le m$ and total support size at most $m \cdot |\supp(x)|$.
+
+Define unnormalized weights $x'_T := \sum_{S \in \supp(x)} \sum_{\ell=1}^{k_S} x_S \mathbf{1}[S_\ell = T]$ and normalize $\widehat{x}_T := x'_T / Z$, where $\sum_T x'_T = \sum_S k_S x_S = Z > \frac{1-\beta}{\beta} > 0$. Then $\widehat{x}$ is a probability distribution supported on bundles of value at least $\beta \mu - v_{\max}$. Finally, because $S_1, \dots, S_{k_S}$ are pairwise disjoint subsets of $S$, every item $e \in M$ appears in at most one $S_\ell$ per $S \ni e$, so
+\[
+  \Pr_{T \sim \widehat{x}}[e \in T] \;=\; \frac{1}{Z} \sum_{T \ni e} x'_T \;\le\; \frac{1}{Z} \sum_{S \ni e} x_S \;<\; \frac{\beta}{1 - \beta}\, \kappa. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Symmetric $p = \frac{1}{2}$ upgrade: $\frac{1}{271} \to \frac{1}{127}$]
+\label{cor:sym127}
+Keeping the symmetric $p = \frac{1}{2}$ partition and $q = 3$ concentration of~\cite{NPS2026} (with $t = n + 1$ and $\theta = \frac{\sqrt{5}-1}{2}$) and substituting only Theorem~\ref{thm:splitting} ($\beta = \frac{1}{2}$) with $c = \frac{19}{127}$ improves the expected polynomial-time guarantee of Theorem~2 in~\cite{NPS2026} from $\frac{1}{271}$-MMS to $\frac{1}{127}$-MMS for every $n \ge 2$, with $\Pr[\Gamma] \ge \frac{1}{20}$.
+\end{corollary}
+
+\begin{proof}
+At $p = \frac{1}{2}$ and $q = 3$, Lemma~\ref{lem:conc} below gives $x_3(\frac{1}{2}) = \frac{\sqrt{5}-1}{2} < \frac{619}{1000}$ (since $619^2 + 619 \cdot 1000 = 1002161 > 10^6$). With $t = n + 1$, the union bound over $n$ agents and two halves $M_1, M_2$ gives $\Pr[\neg \Gamma] \le 2n \cdot (\frac{619}{1000})^{n+1}$. At $n = 2$, $4 \cdot (\frac{619}{1000})^3 = \frac{948706636}{10^9} < \frac{19}{20}$, and for $n \ge 2$ the ratio of consecutive terms is $\frac{n+1}{n}\cdot\frac{619}{1000} \le \frac{3}{2}\cdot\frac{619}{1000} = \frac{1857}{2000} < 1$, so $\Pr[\Gamma] \ge \frac{1}{20}$ for all $n \ge 2$. Conditioned on $\Gamma$, using the baseline singleton bounds $\delta_{f_i}, \delta_{g_i} \le \frac{1}{n} v_{\max}^i \le \frac{\rho}{n} V_i(\frac{1}{n}, M)$ gives $f_i(M_1) \ge \frac{1}{3}(c - \rho) V_i(\frac{1}{n}, M)$ and $g_i(M_2) \ge \frac{1}{3}(1 - \rho) V_i(\frac{1}{n}, M)$. Applying Theorem~\ref{thm:splitting} ($\beta = \frac{1}{2}$) yields, for $i \notin U$,
+\[
+  v_i(Q_i) \;\ge\; \frac{1}{2}\Bigl(\frac{1}{2} f_i(M_1) - v_{\max}^i\Bigr) \;\ge\; \Bigl(\frac{c}{12} - \frac{7}{12}\rho\Bigr) V_i\Bigl(\frac{1}{n}, M\Bigr),
+\]
+and for $i \in U$,
+\[
+  v_i(Q_i) \;\ge\; \Bigl(\frac{1}{2} g_i(M_2) - v_{\max}^i\Bigr) - V_i(\kappa_i, M_2) \;\ge\; \Bigl(\frac{1}{6} - \frac{7}{6}\rho - c\Bigr) V_i\Bigl(\frac{1}{n}, M\Bigr).
+\]
+At $\rho = \frac{1}{127}$ and $c = \frac{19}{127}$, we have $\frac{19 - 7}{12 \cdot 127} = \frac{1}{127}$ and $\frac{127 - 7 - 114}{6 \cdot 127} = \frac{1}{127}$.
+\end{proof}
+
+\section{Self-Contained Martingale Proof of \texorpdfstring{$q$}{q}-Wise \texorpdfstring{$p$}{p}-Biased Concentration}
+\label{sec:concentration}
+
+As remarked on page~30 of~\cite{NPS2026}, tail bounds for subadditive functions under independent item sampling reduce to $p$-biased measure bounds on $q$-wise $t$-intersecting set families. This extremal line was developed by Frankl~\cite{Frankl1987} and Frankl and Tokushige~\cite{FranklTokushige2016,Tokushige2023,Tokushige2024} using the shifting and random-walk method (which yields the characteristic equation $(1-p)x^q - x + p = 0$ for the hitting probability of an asymmetric walk). To supply the exact biased parameters $(q=3, p=3/5)$ and $(q=2, p=2/5)$ needed by our unbalanced partition without external citations, we present a short, self-contained martingale proof of this bound.
+
+\begin{lemma}[$q$-wise, $p$-biased subadditive concentration; Frankl--Tokushige line]
+\label{lem:conc}
+Let $q \ge 2$ be an integer, let $p \in \bigl(0, \frac{q-1}{q}\bigr)$, and let $x_q(p) \in (0, 1)$ be the unique root in $(0, 1)$ of
+\begin{equation}
+\label{eq:char_poly}
+  \phi(x) := (1 - p) x^q - x + p = 0.
+\end{equation}
+Let $f : 2^M \to \mathbb{R}_{\ge 0}$ be normalized, monotone, and subadditive with $f(\{e\}) \le \delta$ for all $e \in M$. If $R \subseteq M$ includes each item independently with probability $1 - p$ (so its complement $A := M \setminus R$ follows the $p$-biased product measure $\mu_p$), then for every integer $t \ge 1$,
+\[
+  \Pr\left[ f(R) < \frac{f(M) - (t - 1)\delta}{q} \right] \;\le\; x_q(p)^t.
+\]
+\end{lemma}
+
+\begin{proof}
+We first verify existence and uniqueness of $x_q(p) \in (0, 1)$. On $[0, 1]$, $\phi(0) = p > 0$, $\phi(1) = 0$, $\phi'(x) = q(1-p)x^{q-1} - 1$, and $\phi''(x) = q(q-1)(1-p)x^{q-2} > 0$ on $(0, 1)$, so $\phi$ is strictly convex on $[0, 1]$. Because $p < \frac{q-1}{q}$, we have $\phi'(1) = q(1-p) - 1 > 0$, so $\phi(x) < 0$ for $x$ just below $1$. By strict convexity and the intermediate value theorem, $\phi$ has a unique root $x_q(p) \in (0, 1)$.
+
+\smallskip
+\noindent\textbf{Step 1: Reduction to a left-shifted $q$-wise $t$-intersecting family.}
+Identify $M = [m] = \{1, \dots, m\}$ and define the bad complement family
+\[
+  \mathcal{F} := \Bigl\{ A \subseteq [m] : f([m] \setminus A) < \frac{f([m]) - (t - 1)\delta}{q} \Bigr\}.
+\]
+Clearly $\Pr[f(R) < (f(M) - (t-1)\delta)/q] = \mu_p(\mathcal{F})$. We claim that $\mathcal{F}$ is $q$-wise $t$-intersecting: for any $A_1, \dots, A_q \in \mathcal{F}$, letting $I := \bigcap_{r=1}^q A_r$, we have $[m] = I \cup \bigcup_{r=1}^q ([m] \setminus A_r)$. By monotonicity and subadditivity,
+\[
+  f([m]) \;\le\; f(I) + \sum_{r=1}^q f([m] \setminus A_r) \;<\; |I|\delta + q \cdot \frac{f([m]) - (t - 1)\delta}{q} \;=\; f([m]) + (|I| - t + 1)\delta.
+\]
+If $\delta = 0$ then $f([m]) = 0$ and $\mathcal{F} = \emptyset$, so the bound holds trivially; if $\delta > 0$, the strict inequality forces $|I| > t - 1$, hence $|I| \ge t$.
+
+For $1 \le i < j \le m$, define the standard $(i, j)$-left-shift operator $S_{ij}$ on $\mathcal{F}$ by replacing $A \in \mathcal{F}$ with $A' := (A \setminus \{j\}) \cup \{i\}$ whenever $j \in A$, $i \notin A$, and $A' \notin \mathcal{F}$, and leaving $A$ unchanged otherwise. Because $|A'| = |A|$, we have $\mu_p(S_{ij}(\mathcal{F})) = \mu_p(\mathcal{F})$. We verify that $S_{ij}(\mathcal{F})$ remains $q$-wise $t$-intersecting. Take any $B_1, \dots, B_q \in S_{ij}(\mathcal{F})$ and set $J := \bigcap_{r=1}^q B_r$. For each $r \in [q]$, let $A_r \in \mathcal{F}$ be the preimage of $B_r$ under $S_{ij}$ (so $A_r = B_r$ if $B_r \in \mathcal{F}$, and $A_r = (B_r \setminus \{i\}) \cup \{j\}$ if $B_r \notin \mathcal{F}$), and set $U := \{r \in [q] : B_r \notin \mathcal{F}\}$. If $U = \emptyset$, then $B_1, \dots, B_q \in \mathcal{F}$ and $|J| \ge t$. Assume $U \neq \emptyset$; then for every $r \in U$, $i \in B_r$, $j \notin B_r$, $j \in A_r$, and $i \notin A_r$. Because $A_r$ and $B_r$ agree outside $\{i, j\}$ for all $r$, the intersections $\bigcap_{r=1}^q A_r$ and $J$ agree outside $\{i, j\}$, and $i \notin \bigcap_{r=1}^q A_r$. If $j \notin \bigcap_{r=1}^q A_r$, then $\bigcap_{r=1}^q A_r \subseteq J$ and hence $|J| \ge |\bigcap_{r=1}^q A_r| \ge t$. Otherwise $j \in \bigcap_{r=1}^q A_r$, so $j \in B_r \in \mathcal{F}$ for every $r \notin U$. If $i \in B_r$ for all $r \notin U$, then $i \in J$ while $j \notin J$, so $|J| = |J \setminus \{i\}| + 1 = |\bigcap_{r=1}^q A_r \setminus \{j\}| + 1 = |\bigcap_{r=1}^q A_r| \ge t$. If instead some $r_0 \notin U$ has $j \in B_{r_0}$ and $i \notin B_{r_0}$, then because $B_{r_0}$ did not shift under $S_{ij}$, the set $\widetilde{A}_{r_0} := (B_{r_0} \setminus \{j\}) \cup \{i\}$ already lies in $\mathcal{F}$; replacing $A_{r_0}$ by $\widetilde{A}_{r_0}$ gives $q$ sets in $\mathcal{F}$ whose intersection contains neither $i$ (as $U \neq \emptyset$) nor $j$ (as $j \notin \widetilde{A}_{r_0}$), hence is contained in $J$, yielding $|J| \ge t$.
+
+Since each nontrivial shift strictly decreases $\sum_{A \in \mathcal{F}} \sum_{a \in A} a$, finitely many shifts yield a left-shifted $q$-wise $t$-intersecting family $\mathcal{F}^*$ with $\mu_p(\mathcal{F}^*) = \mu_p(\mathcal{F})$.
+
+\smallskip
+\noindent\textbf{Step 2: Greedy left-shift matching equals the prefix-walk maximum.}
+For any $A \subseteq [m]$ and $0 \le k \le m$, define the prefix walk
+\[
+  S_k(A) := |A \cap [k]| - (q - 1)\,|[k] \setminus A|,
+\]
+with $S_0(A) = 0$. We prove that every $A \in \mathcal{F}^*$ satisfies $\max_{0 \le k \le m} S_k(A) \ge t$.
+
+Initialize $q$ copies $A_1 = \dots = A_q = A \in \mathcal{F}^*$, an empty pool of available target slots, and counters $u_0 = s_0 = 0$. Scan $k = 1, \dots, m$ in order:
+\begin{itemize}
+  \item If $k \notin A$, add $q - 1$ new target slots $(k, 1), \dots, (k, q - 1)$ to the pool (never assigning $k$ to $A_q$), so $u_k = u_{k-1}$ and $s_k = s_{k-1} + (q - 1)$.
+  \item If $k \in A$ and $s_{k-1} > 0$, remove one available slot $(b, r)$ from the pool (necessarily $b < k$ and $r \in \{1, \dots, q-1\}$), perform the left-shift $A_r \leftarrow (A_r \setminus \{k\}) \cup \{b\}$, and set $u_k = u_{k-1}$, $s_k = s_{k-1} - 1$.
+  \item If $k \in A$ and $s_{k-1} = 0$, leave $k$ unmatched in all $q$ copies, and set $u_k = u_{k-1} + 1$, $s_k = 0$.
+\end{itemize}
+Because $\mathcal{F}^*$ is left-shifted, $b < k$, and $b \notin A$ (and each slot $(b, r)$ is used at most once, so $b \notin A_r$ before the shift while $k \in A_r$), every shift keeps $A_r \in \mathcal{F}^*$. At termination, every $k \notin A$ is absent from $A_q$, and every matched $k \in A$ was removed from some $A_r$ ($1 \le r \le q-1$); hence $\bigcap_{r=1}^q A_r$ consists precisely of the $u_m$ unmatched elements of $A$, giving $u_m = |\bigcap_{r=1}^q A_r| \ge t$.
+
+We show by induction on $k \in \{0, \dots, m\}$ that $S_k(A) = u_k - s_k$ and $\max_{0 \le r \le k} S_r(A) = u_k$. For $k = 0$, $S_0 = 0 = u_0 - s_0$ and $\max_{0 \le r \le 0} S_r = 0 = u_0$. For the inductive step from $k - 1$ to $k$:
+\begin{itemize}
+  \item If $k \notin A$: $S_k = S_{k-1} - (q - 1) = u_{k-1} - (s_{k-1} + q - 1) = u_k - s_k$, and since $S_k \le S_{k-1} \le u_{k-1} = u_k$, $\max_{0 \le r \le k} S_r = u_k$.
+  \item If $k \in A$ and $s_{k-1} > 0$: $S_k = S_{k-1} + 1 = u_{k-1} - (s_{k-1} - 1) = u_k - s_k$, and since $s_{k-1} - 1 \ge 0$, $S_k \le u_{k-1} = u_k$, so $\max_{0 \le r \le k} S_r = u_k$.
+  \item If $k \in A$ and $s_{k-1} = 0$: $S_k = S_{k-1} + 1 = u_{k-1} + 1 = u_k - 0 = u_k - s_k$, and since $u_k = u_{k-1} + 1 > u_{k-1} = \max_{0 \le r \le k-1} S_r$, we have $\max_{0 \le r \le k} S_r = u_k$.
+\end{itemize}
+Therefore $\max_{0 \le k \le m} S_k(A) = u_m \ge t$ for every $A \in \mathcal{F}^*$.
+
+\smallskip
+\noindent\textbf{Step 3: Zero-overshoot finite-horizon optional stopping.}
+Under $A \sim \mu_p$, the increments $\Delta_k := S_k(A) - S_{k-1}(A)$ are i.i.d.\ with $\Pr[\Delta_k = +1] = p$ and $\Pr[\Delta_k = -(q-1)] = 1 - p$. Let $x := x_q(p) \in (0, 1)$ and define $M_k := x^{-S_k(A)} > 0$. By~\eqref{eq:char_poly},
+\[
+  \mathbb{E}[x^{-\Delta_k}] \;=\; p x^{-1} + (1 - p) x^{q-1} \;=\; x^{-1}\bigl(p + (1 - p)x^q\bigr) \;=\; x^{-1} \cdot x \;=\; 1,
+\]
+so $(M_k)_{k=0}^m$ is a positive martingale with $M_0 = 1$. Define the bounded stopping time $\tau := \min(\{k \le m : S_k(A) \ge t\} \cup \{m\})$. By the optional stopping theorem for bounded stopping times, $\mathbb{E}[M_\tau] = M_0 = 1$. Crucially, because every upward step is strictly $+1$, whenever the event $E := \{\max_{0 \le k \le m} S_k(A) \ge t\}$ occurs, the walk hits level $t$ with \emph{zero overshoot}: $S_\tau(A) = t$ and $M_\tau = x^{-t}$. Since $M_\tau > 0$ everywhere,
+\[
+  1 \;=\; \mathbb{E}[M_\tau] \;\ge\; \mathbb{E}[M_\tau \mathbf{1}_E] \;=\; x^{-t} \Pr[E] \;\ge\; x^{-t} \mu_p(\mathcal{F}^*) \;=\; x^{-t} \mu_p(\mathcal{F}),
+\]
+which gives $\mu_p(\mathcal{F}) \le x_q(p)^t$.
+\end{proof}
+
+\begin{remark}[Exact biased parameters for the $(2/5, 3/5)$ partition]
+\label{rem:biased_roots}
+When each item is placed independently in $M_1$ with probability $\frac{2}{5}$ and in $M_2 = M \setminus M_1$ with probability $\frac{3}{5}$:
+\begin{itemize}
+  \item For $R = M_1$, items enter $M_1$ with probability $1 - p = \frac{2}{5}$, so the complement $A = M_2$ has bias $p = \frac{3}{5} < \frac{2}{3}$. Taking $q = 3$ in~\eqref{eq:char_poly} gives $\frac{2}{5}x^3 - x + \frac{3}{5} = \frac{1}{5}(x - 1)(2x^2 + 2x - 3) = 0$, whose unique root in $(0, 1)$ is
+  \[
+    \theta_3 := x_3\Bigl(\frac{3}{5}\Bigr) = \frac{\sqrt{7} - 1}{2} \in \Bigl(\frac{822}{1000},\, \frac{823}{1000}\Bigr),
+  \]
+  certified by $2 \cdot 822^2 + 2 \cdot 822 \cdot 1000 = 2{,}995{,}368 < 3 \cdot 10^6 < 3{,}000{,}658 = 2 \cdot 823^2 + 2 \cdot 823 \cdot 1000$.
+  \item For $R = M_2$, items enter $M_2$ with probability $1 - p = \frac{3}{5}$, so the complement $A = M_1$ has bias $p = \frac{2}{5} < \frac{1}{2}$. Taking $q = 2$ in~\eqref{eq:char_poly} gives $\frac{3}{5}x^2 - x + \frac{2}{5} = \frac{1}{5}(x - 1)(3x - 2) = 0$, whose unique root in $(0, 1)$ is $\theta_2 := x_2\bigl(\frac{2}{5}\bigr) = \frac{2}{3}$ exactly.
+\end{itemize}
+\end{remark}
+
+\section{Concavity Singleton Bound, \texorpdfstring{$n = 2$}{n = 2} Cut-and-Choose, and Proof of Theorem~\ref{thm:main}}
+\label{sec:mainproof}
+
+We now assemble the remaining three ingredients---concavity singleton tightening, the $n = 2$ cut-and-choose subroutine, and the exact union bound---and complete the MMS accounting for Theorem~\ref{thm:main}.
+
+\begin{lemma}[Concavity singleton tightening]
+\label{lem:concavity}
+For every agent $i \in N$ and threshold $c \in (0, 1)$, the parameter $\kappa_i = \min\{\kappa \ge 0 : V_i(\kappa, M) \ge c\, V_i(\frac{1}{n}, M)\}$ satisfies $\kappa_i \le \frac{c}{n}$. Consequently, the singleton sensitivity of $f_i(S) = V_i(\kappa_i, S)$ satisfies
+\[
+  \delta_{f_i} := \max_{e \in M} f_i(\{e\}) \;\le\; \kappa_i v_{\max}^i \;\le\; \frac{c}{n}\, v_{\max}^i.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $x^*$ be an optimal solution of $\mathrm{LP2}_i(\frac{1}{n}, M)$ in~\eqref{eq:lp2}, so $\sum_T x_T^* \le 1$, $\sum_{T \ni e} x_T^* \le \frac{1}{n}$ for all $e \in M$, and $\sum_T v_i(T) x_T^* = V_i(\frac{1}{n}, M)$. Because $c \in (0, 1)$, the scaled vector $y := c\, x^*$ satisfies $y_T \ge 0$, $\sum_T y_T = c \sum_T x_T^* \le c < 1$, and $\sum_{T \ni e} y_T \le \frac{c}{n}$ for all $e \in M$. Thus $y$ is feasible for $\mathrm{LP2}_i(\frac{c}{n}, M)$, giving $V_i(\frac{c}{n}, M) \ge \sum_T v_i(T) y_T = c\, V_i(\frac{1}{n}, M) = V_i(\kappa_i, M)$. By definition of $\kappa_i$ as the minimum such $\kappa$, it follows that $\kappa_i \le \frac{c}{n}$. Finally, for any single good $e \in M$, every feasible solution of $\mathrm{LP2}_i(\kappa_i, \{e\})$ places weight $x_{\{e\}} \le \kappa_i$ on $\{e\}$, so $f_i(\{e\}) = V_i(\kappa_i, \{e\}) = \kappa_i v_i(\{e\}) \le \frac{c}{n} v_{\max}^i$.
+\end{proof}
+
+\begin{lemma}[$n = 2$ greedy cut-and-choose]
+\label{lem:n2}
+For $n = 2$ agents with normalized, monotone, subadditive valuations $v_1, v_2$ after singleton preprocessing~\eqref{eq:singleton_pre} with any $\rho \le \frac{1}{3}$, a $\frac{1}{3}$-MMS allocation can be computed deterministically using $O(m)$ value queries.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:lp2}, $V_i(\frac{1}{2}, M) \le v_i(M)$, so singleton preprocessing~\eqref{eq:singleton_pre} guarantees $v_{\max}^i \le \rho v_i(M) \le \frac{1}{3} v_i(M)$ for $i \in \{1, 2\}$. Agent~1 scans the goods in $M$ in arbitrary order, adding goods one by one to a bundle $S_1$ until the first moment that $v_1(S_1) \ge \frac{1}{2}(v_1(M) - v_{\max}^1)$, and sets $S_2 := M \setminus S_1$. Let $e^*$ be the last good added to $S_1$. By minimality of the stopping step and subadditivity,
+\[
+  v_1(S_1) \;\le\; v_1(S_1 \setminus \{e^*\}) + v_1(\{e^*\}) \;<\; \frac{v_1(M) - v_{\max}^1}{2} + v_{\max}^1 \;=\; \frac{v_1(M) + v_{\max}^1}{2}.
+\]
+Again by subadditivity, $v_1(S_2) \ge v_1(M) - v_1(S_1) > \frac{1}{2}(v_1(M) - v_{\max}^1)$. Since $v_{\max}^1 \le \frac{1}{3} v_1(M)$, both bundles satisfy
+\[
+  v_1(S_j) \;\ge\; \frac{v_1(M) - \frac{1}{3} v_1(M)}{2} \;=\; \frac{1}{3}\, v_1(M) \;\ge\; \frac{1}{3} \MMS_1^2(M) \qquad (j \in \{1, 2\}).
+\]
+Agent~2 selects her preferred bundle $Q_2 \in \arg\max_{j \in \{1, 2\}} v_2(S_j)$, obtaining $v_2(Q_2) \ge \frac{1}{2}(v_2(S_1) + v_2(S_2)) \ge \frac{1}{2} v_2(M) \ge \frac{1}{2} \MMS_2^2(M)$, and agent~1 receives the other bundle, obtaining at least $\frac{1}{3} \MMS_1^2(M)$.
+\end{proof}
+
+\begin{lemma}[Union bound for the $(2/5, 3/5)$ partition]
+\label{lem:union}
+Let $M = M_1 \sqcup M_2$ place each good independently in $M_1$ with probability $\frac{2}{5}$ and in $M_2$ with probability $\frac{3}{5}$. For integers $t_1, t_2 \ge 1$, let $\Gamma(t_1, t_2)$ be the event that for all $i \in N$,
+\[
+  f_i(M_1) \;\ge\; \frac{f_i(M) - (t_1 - 1)\delta_{f_i}}{3}
+  \qquad\text{and}\qquad
+  g_i(M_2) \;\ge\; \frac{g_i(M) - (t_2 - 1)\delta_{g_i}}{2}.
+\]
+Then:
+\begin{enumerate}
+  \item For every $n \ge 3$ with $t_1(n) = \lfloor 7n/3 \rfloor + 1$ and $t_2(n) = \lfloor 5n/3 \rfloor + 1$, $\Pr[\Gamma(t_1, t_2)] \ge \frac{1}{10}$.
+  \item For every $n \ge 2$ with $t_1(n) = \lfloor 5n/2 \rfloor + 1$ and $t_2(n) = 2n + 1$, $\Pr[\Gamma(t_1, t_2)] \ge \frac{1}{10}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:conc}, Remark~\ref{rem:biased_roots}, and a union bound over all $n$ agents and both halves,
+\[
+  \Pr[\neg \Gamma(t_1, t_2)] \;\le\; n\,\theta_3^{t_1(n)} + n\,\theta_2^{t_2(n)} \;<\; n\Bigl(\frac{823}{1000}\Bigr)^{t_1(n)} + n\Bigl(\frac{2}{3}\Bigr)^{t_2(n)} =: B(n).
+\]
+\emph{Part~(1) (mod-$3$ induction for $n \ge 3$).} Direct exact-rational evaluation at the three base cases gives:
+\begin{align*}
+  B(3) &= 3\Bigl(\frac{823}{1000}\Bigr)^8 + 3\Bigl(\frac{2}{3}\Bigr)^6 \approx 0.894797 \;\le\; \frac{9}{10},\\
+  B(4) &= 4\Bigl(\frac{823}{1000}\Bigr)^{10} + 4\Bigl(\frac{2}{3}\Bigr)^7 \approx 0.806577 \;\le\; \frac{9}{10},\\
+  B(5) &= 5\Bigl(\frac{823}{1000}\Bigr)^{12} + 5\Bigl(\frac{2}{3}\Bigr)^9 \approx 0.616476 \;\le\; \frac{9}{10}.
+\end{align*}
+When $n$ increases to $n + 3$, we have $t_1(n + 3) = t_1(n) + 7$ and $t_2(n + 3) = t_2(n) + 5$, while $\frac{n + 3}{n} \le 2$ for all $n \ge 3$. Since
+\[
+  2\Bigl(\frac{823}{1000}\Bigr)^7 \;=\; \frac{2 \cdot 823^7}{10^{21}} \;<\; 0.512 \;<\; 1
+  \qquad\text{and}\qquad
+  2\Bigl(\frac{2}{3}\Bigr)^5 \;=\; \frac{64}{243} \;<\; 1,
+\]
+both summands of $B(n)$ strictly decrease whenever $n$ increases by $3$. By induction on $n \bmod 3$, $B(n) \le \frac{9}{10}$ for all $n \ge 3$, so $\Pr[\Gamma] \ge \frac{1}{10}$.
+
+\emph{Part~(2) (mod-$2$ induction for $n \ge 2$).} At the two base cases $n = 2$ ($t_1 = 6, t_2 = 5$) and $n = 3$ ($t_1 = 8, t_2 = 7$), exact arithmetic gives $B(2) \approx 0.884857 \le \frac{9}{10}$ and $B(3) \approx 0.807006 \le \frac{9}{10}$. Advancing $n \mapsto n + 2$ increments $t_1$ by $5$ and $t_2$ by $4$, with $\frac{n + 2}{n} \le 2$ for $n \ge 2$, and
+\[
+  2\Bigl(\frac{823}{1000}\Bigr)^5 \;<\; 0.756 \;<\; 1
+  \qquad\text{and}\qquad
+  2\Bigl(\frac{2}{3}\Bigr)^4 \;=\; \frac{32}{81} \;<\; 1.
+\]
+By induction on $n \bmod 2$, $B(n) \le \frac{9}{10}$ for all $n \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $R := 1/\rho$. After singleton preprocessing~\eqref{eq:singleton_pre}, we have $v_{\max}^i < \rho V_i(\frac{1}{n}, M)$ for every $i \in N$. For $n = 1$, assigning $M$ to the sole agent achieves $1$-MMS. For $n = 2$ in part~(1), Lemma~\ref{lem:n2} gives $\frac{1}{3}$-MMS $\ge \frac{1}{84}$-MMS in $O(m)$ value queries.
+
+Now consider any $n \ge 3$ (for part~(1)) or $n \ge 2$ (for part~(2)), with parameters $(t_1, t_2)$ satisfying $t_1 - 1 \le a_1 n$ and $t_2 - 1 \le a_2 n$, and suppose the good event $\Gamma(t_1, t_2)$ of Lemma~\ref{lem:union} occurs (which happens with probability at least $\frac{1}{10}$, so expected restarts are at most $10$).
+
+\smallskip
+\noindent\textbf{Phase~1 accounting ($i \notin U$, allocated on $M_1$).}
+Since $f_i(M) = c\, V_i(\frac{1}{n}, M)$ and Lemma~\ref{lem:concavity} gives $\delta_{f_i} \le \frac{c}{n} v_{\max}^i \le \frac{c\rho}{n} V_i(\frac{1}{n}, M)$, on $\Gamma$ we obtain
+\[
+  f_i(M_1) \;\ge\; \frac{f_i(M) - (t_1 - 1)\delta_{f_i}}{3} \;\ge\; \frac{c}{3}\Bigl(1 - \frac{a_1}{R}\Bigr) V_i\Bigl(\frac{1}{n}, M\Bigr).
+\]
+Applying Theorem~\ref{thm:splitting} with $\beta = \frac{1}{2}$ to the optimal distribution of $\mathrm{LP2}_i(\kappa_i, M_1)$ yields a probability distribution over subsets of $M_1$ with item marginals at most $\kappa_i$ and bundle values at least $\frac{1}{2} f_i(M_1) - v_{\max}^i$. Running the local-search / mirroring-bid phase of~\cite{NPS2026} (Section~4.3) on $M_1$ allocates to every $i \notin U$ a bundle $Q_i \subseteq M_1$ of value at least half of this post-split threshold:
+\begin{equation}
+\label{eq:alloc1_bound}
+  v_i(Q_i) \;\ge\; \frac{1}{2}\Bigl(\frac{1}{2} f_i(M_1) - v_{\max}^i\Bigr) \;\ge\; \left[\frac{c}{12}\Bigl(1 - \frac{a_1}{R}\Bigr) - \frac{1}{2R}\right] V_i\Bigl(\frac{1}{n}, M\Bigr).
+\end{equation}
+
+\smallskip
+\noindent\textbf{Phase~2 accounting ($i \in U$, allocated on $M_2$).}
+Since $g_i(M) = V_i(\frac{1}{n}, M)$ and $\delta_{g_i} \le \frac{1}{n} v_{\max}^i \le \frac{\rho}{n} V_i(\frac{1}{n}, M)$, on $\Gamma$ we obtain
+\[
+  g_i(M_2) \;\ge\; \frac{g_i(M) - (t_2 - 1)\delta_{g_i}}{2} \;\ge\; \frac{1}{2}\Bigl(1 - \frac{a_2}{R}\Bigr) V_i\Bigl(\frac{1}{n}, M\Bigr).
+\]
+Applying Theorem~\ref{thm:splitting} with $\beta = \frac{1}{2}$ to the optimal distribution of $\mathrm{LP2}_i(\frac{1}{n}, M_2)$ yields a probability distribution over subsets of $M_2$ with item marginals at most $\frac{1}{n}$ and bundle values at least $\frac{1}{2} g_i(M_2) - v_{\max}^i$. In Phase~2 of~\cite{NPS2026} (Section~4.3), each $i \in U$ receives a bundle $Q_i \subseteq M_2$ whose value is at least her post-split threshold minus $V_i(\kappa_i, M_2) \le V_i(\kappa_i, M) = c\, V_i(\frac{1}{n}, M)$, giving
+\begin{equation}
+\label{eq:alloc2_bound}
+  v_i(Q_i) \;\ge\; \Bigl(\frac{1}{2} g_i(M_2) - v_{\max}^i\Bigr) - V_i(\kappa_i, M_2) \;\ge\; \left[\frac{1}{4}\Bigl(1 - \frac{a_2}{R}\Bigr) - \frac{1}{R} - c\right] V_i\Bigl(\frac{1}{n}, M\Bigr).
+\end{equation}
+
+By~\eqref{eq:lp_ge_mms}, the allocation $Q$ is $\frac{1}{R}$-MMS whenever the bracketed coefficients in~\eqref{eq:alloc1_bound} and~\eqref{eq:alloc2_bound} are both at least $\frac{1}{R}$, i.e.,
+\begin{equation}
+\label{eq:balance}
+  \frac{18}{R - a_1} \;\le\; c \;\le\; \frac{1}{4} - \frac{a_2 + 8}{4R}.
+\end{equation}
+
+\emph{Part~(1) ($R = 84$, $n \ge 3$).} Here $a_1 = \frac{7}{3}$, $a_2 = \frac{5}{3}$, and $c = \frac{221}{1000}$. Substituting into~\eqref{eq:balance}:
+\begin{align*}
+  \frac{18}{84 - 7/3} &= \frac{54}{245} \approx 0.220408 \;\le\; \frac{221}{1000} \;\le\; \frac{223}{1008} = \frac{1}{4} - \frac{29}{12 \cdot 84} \approx 0.221230.
+\end{align*}
+Equivalently, the exact coefficients in~\eqref{eq:alloc1_bound} and~\eqref{eq:alloc2_bound} are $\frac{7229}{604800} > \frac{1}{84}$ and $\frac{1529}{126000} > \frac{1}{84}$. (Under the same $(a_1, a_2) = (\frac{7}{3}, \frac{5}{3})$, $R = 83$ is infeasible because $\frac{18}{83 - 7/3} = \frac{27}{121} > \frac{55}{249} = \frac{1}{4} - \frac{29}{12 \cdot 83}$, since $27 \cdot 249 = 6723 > 6655 = 55 \cdot 121$.)
+
+\emph{Part~(2) ($R = 85$, $n \ge 2$).} Here $a_1 = \frac{5}{2}$, $a_2 = 2$, and $c = \frac{11}{50}$. In~\eqref{eq:balance},
+\[
+  \frac{18}{85 - 5/2} = \frac{36}{165} = \frac{12}{55} \approx 0.218182 \;\le\; \frac{11}{50} = 0.22 \;\le\; \frac{75}{340} = \frac{15}{68} \approx 0.220588.
+\]
+
+\emph{Part~(3) (Large-$n$ limit).} Choosing $t_1(n) = \lceil \frac{\log(20n)}{\log(1/\theta_3)} \rceil$ and $t_2(n) = \lceil \frac{\log(20n)}{\log(1/\theta_2)} \rceil$ ensures $n\theta_3^{t_1} + n\theta_2^{t_2} \le \frac{1}{10}$ (so $\Pr[\Gamma] \ge \frac{9}{10}$) while $a_1, a_2 = O\bigl(\frac{\log n}{n}\bigr) \to 0$. Solving~\eqref{eq:balance} at $a_1 = a_2 = 0$ gives $\frac{18}{R} = \frac{1}{4} - \frac{2}{R}$, hence $R = 80$ and $c = \frac{9}{40}$. For finite $n$, setting $c = \frac{9}{40}$ yields $R = 80 + O\bigl(\frac{\log n}{n}\bigr)$.
+
+Finally, each iteration solves $2n$ configuration LPs via demand oracles, runs Theorem~\ref{thm:splitting} in $\poly(n, m)$ time, and executes the polynomial-time local-search and Phase~2 routines of~\cite{NPS2026}; since $\Pr[\Gamma] \ge \frac{1}{10}$, the expected running time is $\poly(n, m)$.
+\end{proof}
+
+\section{A Tightness Example for the \texorpdfstring{$\frac{1}{2}$}{1/2} Mirroring-Bid Step and Scope Boundaries}
+\label{sec:tightness}
+
+In the existential and algorithmic mirroring-bid analysis of~\cite{NPS2026}, an agent's bundle is guaranteed value at least $\frac{1}{2}\tau_i$ with probability at least $1 - \frac{1}{d_i + 1}$ by comparing the value of a $k$-element block $\widetilde T$ ($k = d_i + 1$) against its leave-one-out subsets $Y_p = \widetilde T \setminus \{p\}$. Proposition~\ref{prop:tightness} shows that this $\frac{1}{2}$ threshold is tight for general subadditive valuations for every $k \ge 2$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:tightness}]
+Clearly $v_k(\emptyset) = 0$. For $S \subseteq T \subseteq \widetilde T$, if $S = \emptyset$ then $v_k(S) = 0 \le v_k(T)$; if $1 \le |S| \le k - 1$ then $|T| \ge 1$ so $v_k(S) = 1 \le v_k(T)$; if $|S| = k$ then $T = \widetilde T$ so $v_k(S) = v_k(T) = 2$. Thus $v_k$ is monotone. For subadditivity, take any $A, B \subseteq \widetilde T$. If $A = \emptyset$ or $B = \emptyset$, then $v_k(A \cup B) = v_k(A) + v_k(B)$. If both $A$ and $B$ are nonempty, then $v_k(A) \ge 1$ and $v_k(B) \ge 1$, so $v_k(A) + v_k(B) \ge 2 \ge v_k(A \cup B)$. Finally, every leave-one-out subset $Y_p = \widetilde T \setminus \{p\}$ has $|Y_p| = k - 1 \in \{1, \dots, k - 1\}$, so $v_k(Y_p) = 1 = \frac{1}{2} v_k(\widetilde T)$ simultaneously for all $p \in \widetilde T$.
+\end{proof}
+
+\paragraph{Scope boundaries.}
+We emphasize three explicit boundaries on our results:
+\begin{enumerate}
+  \item \emph{No optimality claim for $\frac{1}{84}$ or $\frac{\mu}{2}$.} Nothing in this paper shows that $\frac{1}{84}$ is the best polynomial-time constant, nor that the $\frac{\mu}{2} - v_{\max}$ set-splitting threshold is optimal. Proposition~\ref{prop:tightness} demonstrates tightness only for the single $\frac{1}{2}$ factor in the mirroring-bid leave-one-out step.
+  \item \emph{Existential $\frac{1}{9}$-MMS unchanged.} We do not improve Theorem~1 ($\frac{1}{9}$-MMS existence) of~\cite{NPS2026}.
+  \item \emph{Concavity barrier against $\beta < \frac{1}{2}$ marginal contraction.} Although Theorem~\ref{thm:splitting} yields smaller marginals $\frac{\beta}{1-\beta}\kappa < \kappa$ when $\beta < \frac{1}{2}$, concavity of $\kappa \mapsto V_i(\kappa, M_2)$ runs in the opposite direction ($V_i(\theta \kappa, M_2) \ge \theta V_i(\kappa, M_2)$ for $\theta \in (0, 1)$), so shrinking $\kappa_i$ does not yield a proportional reduction in $V_i(\theta \kappa_i, M_2)$ without additional structure.
+\end{enumerate}
+
+\section{Computational Verification}
+\label{sec:verify}
+
+The accompanying standalone Python script \texttt{verify\_subadditive\_mms\_84.py} uses only the Python standard library (\texttt{sys}) with exact integer arithmetic (zero floating-point operations, zero division operators, and zero \texttt{assert} statements). It independently verifies:
+\begin{enumerate}
+  \item the lower-envelope inequality $t(\lfloor v/t \rfloor + 1) > v$ on $1 \le t \le 60$, $0 \le v \le 120$ ($7{,}260$ cases) and the $n = 2$ cut-and-choose inequalities ($4{,}529$ cases);
+  \item the greedy matching identity $u_m = \max_{0 \le k \le m} S_k(A)$ exhaustively across all $2^{10} = 1{,}024$ binary strings for $q \in \{2, 3, 4\}$ ($3{,}072$ walks), plus exact integer dynamic-programming verification of the finite-horizon hitting bounds $\Pr[\max_{k \le m} S_k \ge t] \le x_q(p)^t$ for $(q = 2, p = \frac{2}{5})$ on $m = 12$ and $(q = 3, p = \frac{3}{5})$ on $m = 10$, along with the root bracket $\frac{822}{1000} < \frac{\sqrt{7}-1}{2} < \frac{823}{1000}$;
+  \item the exact rational union bounds and induction steps for $\frac{1}{127}$ (Corollary~\ref{cor:sym127}), $\frac{1}{84}$ ($n = 3 \dots 20$ plus mod-$3$ step), $\frac{1}{85}$ ($n = 2 \dots 15$ plus mod-$2$ step), the exact rational balance inequalities~\eqref{eq:balance} (and infeasibility of $R = 83$ under $a_1 = \frac{7}{3}, a_2 = \frac{5}{3}$), the concavity ratio $\frac{1}{c} > 4.5$, and the asymptotic $\frac{1}{80}$ balance;
+  \item normalization, monotonicity, subadditivity, and the $\frac{1}{2}$ leave-one-out property of $v_k$ in Proposition~\ref{prop:tightness} for $2 \le k \le 20$ ($3{,}306$ checks).
+\end{enumerate}
+Running the verifier in both standard and optimized isolated modes,
+\begin{center}
+\small
+\texttt{python3 -I -S -B -W error verify\_subadditive\_mms\_84.py}\\
+\texttt{python3 -O -I -S -B -W error verify\_subadditive\_mms\_84.py}
+\end{center}
+produces byte-identical output ending in \texttt{STATUS=PASS\_ALL} with digest \texttt{430f3e32fe9fbbb3}. Three fail-closed negative modes (\texttt{-{}-negative 1}, \texttt{-{}-negative 2}, \texttt{-{}-negative 3}, perturbing $R = 84 \to 83$, $R = 85 \to 84$, and the $\theta_3$ upper bound $\frac{823}{1000} \to \frac{822}{1000}$) each exit with status code~$1$.
+
+\section{Open Questions}
+\label{sec:open}
+
+\paragraph{Settled.}
+Constant-factor MMS allocations for normalized, monotone, subadditive valuations exist at ratio $\frac{1}{9}$~\cite{NPS2026} and are computable in expected polynomial time with demand oracles at ratio $\frac{1}{84}$ for all $n \ge 1$ ($\frac{1}{85}$ via a single branch for all $n \ge 2$, and $\bigl(80 + O(\frac{\log n}{n})\bigr)^{-1}$ asymptotically), improving the unoptimized $\frac{1}{271}$ constant of~\cite{NPS2026}.
+
+\paragraph{Open.}
+Two natural quantitative problems remain open:
+\begin{enumerate}
+  \item \emph{Best polynomial-time constant:} What is the largest constant $\rho$ for which a $\rho$-MMS allocation for subadditive valuations can be computed in (expected or deterministic) polynomial time with demand oracles, and in particular can one beat the $\frac{1}{80}$ asymptotic floor of the present two-phase pipeline?
+  \item \emph{Closing the gap to $\frac{1}{9}$ existence:} Can a polynomial-time demand-oracle algorithm match or approach the existential $\frac{1}{9}$-MMS guarantee of Theorem~1 in~\cite{NPS2026}---and can the existential $\frac{1}{9}$ bound itself be improved?
+\end{enumerate}
+
+\paragraph{Decisive step.}
+In the current framework, the $\frac{1}{80}$ floor arises directly from multiplying three separate losses on $M_1$ ($12 = 2 \text{ [mirroring]} \times 2 \text{ [set-splitting]} \times 3 \text{ [3-wise concentration]}$) and two losses on $M_2$ ($4 = 2 \text{ [set-splitting]} \times 2 \text{ [2-wise concentration]}$). Breaking $\frac{1}{80}$ requires eliminating at least one of these multiplicative factors---either by coupling set-splitting directly with the mirroring-bid distribution without paying two separate factor-$2$ losses, by replacing the $2$-multiallocation conversion step in polynomial time, or by proving a tighter concentration inequality specialized to configuration-LP value functions $V_i(\kappa, S)$ rather than arbitrary subadditive functions.
+
+\paragraph{Start here.}
+Examine the exact balance inequality~\eqref{eq:balance} in Section~\ref{sec:mainproof} and test whether the $\beta = \frac{1}{2}$ greedy peeling of Theorem~\ref{thm:splitting} can be integrated directly into the mirroring-bid rounding on $M_1$ so that the factor-$12$ denominator in~\eqref{eq:alloc1_bound} drops to $6$, which would immediately raise the asymptotic constant from $\frac{1}{80}$ toward $\frac{1}{44}$.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{DLRV2024}
+S.~Dobzinski, W.~Li, A.~Rubinstein, and J.~Vondr\'ak.
+\newblock A constant-factor approximation for Nash social welfare with subadditive valuations.
+\newblock In \emph{Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024)}, pages 467--478, 2024. \texttt{arXiv:2309.04656}.
+
+\bibitem{Feige2026}
+U.~Feige.
+\newblock On best of both worlds allocations with subadditive valuations.
+\newblock \emph{arXiv preprint arXiv:2609.33588}, September 2026.
+
+\bibitem{Frankl1987}
+P.~Frankl.
+\newblock The shifting technique in extremal set theory.
+\newblock In \emph{Surveys in Combinatorics 1987}, London Math.\ Soc.\ Lecture Note Ser.~123, pages 81--110. Cambridge University Press, 1987.
+
+\bibitem{FranklTokushige2016}
+P.~Frankl and N.~Tokushige.
+\newblock Invitation to intersection problems for finite sets.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 144:157--211, 2016. \texttt{doi:10.1016/j.jcta.2016.06.017}.
+
+\bibitem{NPS2026}
+R.~Neogi, K.~Pashkovich, and C.~Swamy.
+\newblock Constant-factor maximin share allocations over subadditive valuations.
+\newblock \emph{arXiv preprint arXiv:2612.35816v1}, December 2026.
+
+\bibitem{Seddighin2024}
+M.~Seddighin and S.~Seddighin.
+\newblock Improved maximin guarantees for subadditive and fractionally subadditive fair allocation problem.
+\newblock \emph{Artificial Intelligence}, 327:104049, 2024.
+
+\bibitem{Tokushige2023}
+N.~Tokushige.
+\newblock The maximum measure of non-trivial $3$-wise intersecting families.
+\newblock \emph{arXiv preprint arXiv:2203.17158v2}, April 2023.
+
+\bibitem{Tokushige2024}
+N.~Tokushige.
+\newblock Strong stability of $3$-wise $t$-intersecting families.
+\newblock \emph{arXiv preprint arXiv:2304.13466v3}, February 2024.
+
+\end{thebibliography}
+
+\end{document}

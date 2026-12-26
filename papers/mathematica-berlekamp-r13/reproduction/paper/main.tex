@@ -1,0 +1,689 @@
+\documentclass[11pt]{article}
+\hbadness=10000\vbadness=10000
+\usepackage{url}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 1mu\relax
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}[proposition]{Theorem}
+
+\title{Hadamard submatrix bounds for the Gale--Berlekamp switching game}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdftitle={Hadamard submatrix bounds for the Gale–Berlekamp switching game},pdfauthor={Henry Chan Jung},pdfkeywords={Gale--Berlekamp switching game, Bennett inequality, Hadamard matrices, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\date{Version 1.0.7, 13 December 2026 (first published 1 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25536714}{\nolinkurl{doi:10.5281/zenodo.25536714}}\\\url{https://www.transoperability.com/}\end{center}
+
+\begin{abstract}
+In David Gale and Elwyn Berlekamp's square switching game, let \(G_n\) be the minimum, over initial boards, of the maximum switched sum. It satisfies \(G_n\le433n^{3/2}/57^{3/2}\) for every positive board size \(n\) \cite{Dum,PR}. At orders \(13\) through \(22\), explicit boards force at least \(62,73,85,100,110,125,142,160,174,\) and \(193\) lamps, respectively, to remain lit after optimal switching. Squared-norm and congruence constraints give bounds for finite Hadamard submatrices, and tensor products cover larger orders. Integer enumeration checks the lamp counts, integer multiplier certificates check selected threshold exclusions, and Lean~4 checks the arithmetic implication from the finite table and the large-order estimates. Pellegrino and Raposo gave the coefficient \(75\sqrt{17}/289\), and Banica obtained the lower bounds at orders \(16\) and \(20\) \cite{PR,Banica}. The classical mean bound, sharpened by a four-column Walsh expansion of the sign sum, gives \(62\le R_{13}\le64\) when combined with the order-\(13\) board, where \(R_{13}\) is the worst-case number of lamps left lit. The exact value at order \(13\) and a strict asymptotic bound below \(1\) for \(G_n/n^{3/2}\) remain open.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} Gale--Berlekamp switching game, Bennett inequality, Hadamard matrices, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}
+
+Picture an \(n\times n\) board of lamps with a switch for every row and every column; a switch reverses every lamp in its line. From a given starting pattern a player uses the switches to turn off as many lamps as possible. David Gale and Elwyn Berlekamp's switching game asks how many lamps the worst starting pattern forces to stay lit \cite[Section~1]{Dum}. Some lamps can be unavoidable: on a \(2\times2\) board with three lamps lit, every switch changes two lamps, so the number of lit lamps stays odd and at least one remains. Brown and Spencer recast the game as the minimization of sign matrices under line shifts \cite{BS}. Carlson and Stolarski determined the worst case for every square board through order \(12\), as recorded in Pellegrino and Raposo's Table~1 \cite{CS,PR}. At order \(12\), every starting board can be switched to leave at most \(54\) lamps lit, and some board requires \(54\).
+
+Beyond order \(12\) only bounds are known. Pellegrino and Raposo connected the game with the constants of Bennett's inequality and used submatrices of Hadamard matrices, sign matrices with mutually orthogonal rows, as boards on which switching gains little \cite{PR}. This raised the lower bounds at orders \(15\), \(17\), \(18\) and \(19\) \cite[Theorem~5.1]{PR}. It also showed that for every board size \(n\) some board holds the player to a margin of at most \(c\,n^{3/2}\) more unlit than lit lamps, with \(c=75\sqrt{17}/289\approx1.070\) \cite[Theorem~5.2]{PR}. N\'u\~nez-Alarc\'on, Pellegrino, Raposo and Serrano-Rodr\'\i guez then determined the Bennett constant over all rectangular sizes, which bounds the square-board coefficient by \(3\sqrt3/5\approx1.039\) \cite{NPRS}. Banica computed the switched sums of specified Hadamard matrices of orders \(16\) and \(20\) \cite{Banica}. Two questions follow: how many lamps the worst boards force at orders \(13\) through \(22\), and how far the coefficient can come down for square boards.
+
+This paper gives explicit boards at orders \(13\) through \(22\) that force \(62,73,85,100,110,125,142,160,174\) and \(193\) lamps to stay lit. At orders \(13\), \(14\), \(15\), \(17\), \(18\) and \(19\) these exceed the cited lower bounds by two or three lamps, at order \(21\) they also exceed them, and at orders \(16\) and \(20\) they give separate witnesses for Banica's values. At order \(13\) a sharpened mean bound shows that no board forces more than \(64\) lamps, so the worst case there is \(62\), \(63\) or \(64\). For every board size the coefficient comes down to \(433/57^{3/2}\approx1.006\). Section~\ref{sec:published} fixes notation and lists the published bounds, Section~\ref{sec:boards} gives the boards, Section~\ref{sec:mean} the order-\(13\) upper bound, Sections~\ref{sec:energy}--\ref{sec:finite} the Hadamard submatrix bounds, Section~\ref{sec:uniform} the uniform coefficient and Section~\ref{sec:gap} the open cases. Appendix~\ref{sec:verification} gives the verification details.
+
+\section{Square boards and the published bounds}\label{sec:published}
+
+Encode lit and unlit lamps by \(+1\) and \(-1\), respectively. For a sign matrix \(A\) of order \(n\), let \(r(A)\) be the least number of lit lamps after switching. Sign vectors \(x,y\in\{-1,1\}^n\) specify the row and column switches. Define the maximum switched sum by
+\begin{equation}
+\begin{aligned}
+ F(A)&=\max_{x,y\in\{-1,1\}^n}x^{\mathsf T}Ay\\
+     &=\max_{x\in\{-1,1\}^n}\sum_{j=1}^n |(A^{\mathsf T}x)_j|.
+\end{aligned}
+\label{eq:score}
+\end{equation}
+For each fixed \(x\), choosing the signs of the column sums gives the second equality. Reversing every column sign negates the switched sum, so \(r(A)=(n^2-F(A))/2\). In the notation of Pellegrino and Raposo \cite[Section~5]{PR}, let
+\begin{align}
+ R_n&=\max_{A\in\{-1,1\}^{n\times n}}r(A),\notag\\
+ G_n&=\min_{A\in\{-1,1\}^{n\times n}}F(A)=n^2-2R_n.
+ \label{eq:game}
+\end{align}
+The square \((\infty,\infty)\) Bennett constant is \(C=\sup_{n\ge1}G_n/n^{3/2}\) \cite[Theorem~5.2]{PR}. N\'u\~nez-Alarc\'on, Pellegrino, Raposo and Serrano-Rodr\'\i guez determined the Bennett constant over all rectangular sizes, \(C(\infty,\infty)=3\sqrt3/5\approx1.0392\) \cite{NPRS}; since square boards are among those sizes, this gives \(C\le3\sqrt3/5\). The uniform coefficient \(433/57^{3/2}\approx1.0062\) of Section~\ref{sec:uniform} is below \(3\sqrt3/5\) for square boards. On the board
+\[
+ H_2=\begin{pmatrix}1&1\\1&-1\end{pmatrix},
+\]
+the switched column sums are \(x_1+x_2\) and \(x_1-x_2\). Their magnitudes add to \(2\) for either relative sign, so \(r(H_2)=1\).
+
+Carlson and Stolarski gave lower bounds \(60,71,82,94\) at orders \(13\) through \(16\) and \(106,120,132,148\) at orders \(17\) through \(20\) \cite[Table~1]{PR}. Brown and Spencer gave \(R_{16}\ge96\) and \(R_{20}\ge156\) \cite[Table~1]{PR}. Pellegrino and Raposo used Hadamard submatrices to obtain \(R_{15}\ge83\), \(R_{17}\ge107\), \(R_{18}\ge122\), and \(R_{19}\ge139\) \cite[Theorem~5.1]{PR}. The estimate \(G_{17}\le75\) in their Table~3 supplies \(75\sqrt{17}/289\) in Theorem~5.2. Banica obtained maximum switched sums \(56\) and \(80\) on specified Hadamard matrices of orders \(16\) and \(20\), giving \(R_{16}\ge100\) and \(R_{20}\ge160\) \cite[Sections~6 and~8]{Banica}.
+
+Our explicit boards improve the cited comparison bounds at orders \(13,14,15,17,18,19,21\) and give separate witnesses for Banica's bounds at \(16\) and \(20\). We found neither the strengthened entries at those seven orders nor the coefficient \(433/57^{3/2}\) in Pellegrino and Raposo's two papers, Banica's \emph{Ising spins with Hadamard couplings}, or the square-board discussion in Dumitrescu's \emph{Geometric variants of the Gale--Berlekamp switching game} \cite{PR,PRasy,Banica,Dum}. The mean at order \(13\) recovers the classical upper bound; a four-column Walsh expansion of the switched sums improves it to \(62\le R_{13}\le64\). Appendix~\ref{sec:verification} gives the verification details and the scope of the source coverage.
+
+\section{Explicit boards at orders \(13\) through \(22\)}\label{sec:boards}
+
+Each board in Table~\ref{tab:boards} gives a lower bound on the number of lamps that switching can be forced to leave lit. Once the row switches are fixed, each column contributes the smaller of its lit and unlit counts. For example, a maximum switched sum of \(45\) at order \(13\) gives a minimum of \((169-45)/2=62\) lit lamps on that board.
+
+\begin{proposition}\label{prop:boards}
+Integer row-switch enumeration checks the maximum switched sum \(F(A)\) and minimum lit-lamp count \(r(A)\) for each explicit board in Table~\ref{tab:boards}.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{r l r r}
+Order \(n\) & Starting board \(A\) & \(F(A)\) & \(r(A)\)\\
+\hline
+13 & Binary array & 45 & 62\\
+14 & Binary array & 50 & 73\\
+15 & Binary array & 55 & 85\\
+16 & Twisted Hadamard array & 56 & 100\\
+17 & Binary array & 69 & 110\\
+18 & Binary array & 74 & 125\\
+19 & Binary array & 77 & 142\\
+20 & Paley array & 80 & 160\\
+21 & Binary array & 97 & 172\\
+21 & Paley tensor submatrix & 93 & 174\\
+22 & Paley tensor submatrix & 98 & 193
+\end{tabular}
+\caption{Exact scores on the specified starting boards. Each value in the last column is a lower bound on \(R_n\).}
+\label{tab:boards}
+\end{table}
+
+\begin{proof}
+For fixed row switches, let \(w_j\) be the number of lit lamps in column \(j\). Optimal column switches leave \(\sum_{j=1}^n\min(w_j,n-w_j)\) lamps lit. Complementing the row-switch vector interchanges \(w_j\) and \(n-w_j\) in every column. For each of the nine arrays encoded as binary strings, the checker minimizes this expression over \(2^{n-1}\) representatives, covering all \(2^n\) row assignments by symmetry. At order \(13\), evaluation of \eqref{eq:score} over the full set of \(2^{13}\) row assignments also gives \(45\).
+
+A Hadamard matrix of order \(m\) is a sign matrix \(H\) with \(HH^{\mathsf T}=mI_m\), where \(I_m\) is the identity matrix \cite[Section~3]{PR}. For the tensor submatrices let \(P\) be the normalized Paley type-I matrix of order \(12\), indexed from \(0\). Row and column \(0\) are all \(+1\). For positive indices \(i,j\), the entry is \(+1\) when \(j-i\) is a nonzero square modulo \(11\) and \(-1\) otherwise. In the Kronecker order of \(P\otimes H_2\), retain rows and columns \(24-n,\ldots,23\). Reversing both index orders makes these leading principal submatrices and preserves the scores and multiplicities.
+
+Gray-code enumeration evaluates \eqref{eq:score} by updating the column sums after each single row flip. At orders \(21\) and \(22\), the maxima \(93\) and \(98\) occur in \(1{,}405\) and \(3{,}960\) row-sign classes modulo global reversal, respectively. These boards give \(R_{21}\ge174\) and \(R_{22}\ge193\).
+\end{proof}
+
+The order-\(16\) witness has the block form
+\[
+ \begin{pmatrix}H_8&H_8\\K_8&-K_8\end{pmatrix},
+\]
+where \(H_8\) and \(K_8\) are the two Hadamard blocks of order \(8\) in the array. Its maximum switched sum is \(56\), compared with \(64\) for the order-\(16\) Sylvester matrix. The Paley witness at order \(20\) has maximum switched sum \(80\). Both scores agree with Banica's calculations \cite[Sections~6 and~8]{Banica}.
+
+At order \(21\), applying Pellegrino and Raposo's estimate to a Hadamard matrix of order \(24\) gives \(G_{21}\le21\sqrt{24}\) \cite[proof of Theorem~5.1, Eq.~(5.5)]{PR}. Since the score is odd, it gives \(G_{21}\le101\) and \(R_{21}\ge170\). The binary array leaves at least \(172\) lamps lit and the tensor submatrix leaves at least \(174\). The gains over the cited lower bounds at orders \(13,14,15,17,18,19\) are \(2,2,2,3,3,3\) lamps, respectively.
+
+\section{The mean at order \(13\) and a second moment at order \(16\)}\label{sec:mean}
+
+Fix a board \(A\) of order \(n\), choose \(x\) uniformly from \(\{-1,1\}^n\), and let \(f(x)=\sum_{j=1}^n |(A^{\mathsf T}x)_j|\). Each switched column sum has the distribution of a sum of \(n\) independent uniform signs. Consequently
+\[
+ \mathbb E f=\frac{n}{2^n}\sum_{k=0}^n\binom nk|2k-n|.
+\]
+At order \(13\) the mean is \(39{,}039/1{,}024\). The maximum \(F(A)\) is at least this mean and has the parity of \(n^2\). Hence \(G_{13}\ge39\) and \(R_{13}\le65\), reproducing the classical mean bound \cite{BS}. Proposition~\ref{prop:boards} gives the other endpoint. The following refinement replaces the upper endpoint by \(64\).
+
+\begin{proposition}\label{prop:four}
+For \(n\ge9\) with \(n\equiv1\pmod4\), put \(b_n=2^{1-n}\binom{n-1}{(n-1)/2}\). Then
+\[
+ G_n\ge b_n\left(n^2+6-\frac{n}{n-2}\right).
+\]
+At \(n=13\) this gives \(62\le R_{13}\le64\).
+\end{proposition}
+
+\begin{proof}
+For a sign matrix \(A\), put \(f_A(y)=\sum_i|(Ay)_i|\) for
+\(y\in\{\pm1\}^n\), so \(F(A)=\max_y f_A(y)\). Reversing a column
+permutes the sign vectors in this maximum. We therefore choose its
+sign so that the product of its entries is \(+1\) in every column.
+
+Let \(Z=\sum_j y_j\) for independent uniform signs, and let
+\(\beta_k\) be the Walsh coefficient for any fixed subset \(S\) of size \(k\):
+\[
+ \beta_k=\mathbb E\!\left[|Z|\prod_{j\in S}y_j\right].
+\]
+Odd coefficients vanish under simultaneous sign reversal.
+For the constant term, exchangeability gives
+\(\mathbb E|Z|=n\mathbb E[y_1\operatorname{sgn}(Z)]\). Conditioning on
+the sum of the other \(n-1\) signs shows the last expectation is their
+probability of summing to zero, namely \(b_n\).
+For the coefficient of degree two, condition on the sum \(T\) of
+the remaining signs. Averaging with the product of the two selected
+signs as weight gives
+\[
+ \frac{|T+2|+|T-2|-2|T|}{4}.
+\]
+This is \(1/2\) at \(|T|=1\) and zero otherwise. The probability
+of \(|T|=1\) is \(2b_n\), so \(\beta_2=b_n\).
+For degree four, the analogous weighted average is
+\[
+ \frac{|T+4|-4|T+2|+6|T|-4|T-2|+|T-4|}{16}.
+\]
+It is \(-1/8\) at \(|T|=1\), \(+1/8\) at \(|T|=3\) and zero
+otherwise. For a sum of \(n-4\) signs, these two probabilities differ,
+in the order \(1\) then \(3\), by \(8b_n/(n-2)\). Indeed, for
+\(n=2m+1\) their difference is
+\(2(\binom{2m-3}{m-2}-\binom{2m-3}{m-3})/2^{2m-3}\).
+Thus \(\beta_4=-b_n/(n-2)\).
+
+Applying these coefficients to each row gives
+\[
+ f_A(y)=n^2b_n+b_n\sum_{j<k}c_{jk}y_jy_k
+ -\frac{b_n}{n-2}\sum_{|S|=4}d_S\prod_{j\in S}y_j+H(y),
+\]
+where \(c_{jk}=\sum_i a_{ij}a_{ik}\), \(d_S=\sum_i\prod_{j\in S}a_{ij}\)
+and \(|d_S|\le n\). Every monomial of \(H\) has degree at least six.
+For a pair with \(|c_{jk}|\ge5\), fix \(y_j=1\) and
+\(y_k=\operatorname{sgn}(c_{jk})\). Leave the other signs independent
+and uniform. Only the constant and that pair term have nonzero
+averages, giving a mean at least \(b_n(n^2+5)\).
+
+Now suppose \(|c_{jk}|\le3\) for all pairs. Each product column
+\((a_{ij}a_{ik})_i\) has product \(+1\), so the two columns disagree
+in an even number of rows. Thus \(c_{jk}\equiv n\equiv1\pmod4\)
+and \(c_{jk}\in\{1,-3\}\). Form the graph on the \(n\) columns whose edges are the pairs with \(c_{jk}=-3\), and take any four columns carrying an even number of edges. Such a four-set exists among any six columns: each edge lies in six of the fifteen four-element subsets, so the sum of the fifteen edge counts is even, and if all fifteen were odd their sum would be odd. If the four columns carry \(a\) edges and a choice of signs \(s\in\{\pm1\}^4\) crosses \(c_e\) edges and \(c_o\) non-edges, then
+\[
+ W=\sum_{j<k}c_{jk}s_js_k=6-4a+6c_e-2c_o .
+\]
+The four even cases give \(W\ge6\): with \(a=0\) all signs equal give \(6\); with \(a=2\) two adjacent edges give \(8\) after flipping the shared column sign and two disjoint edges give \(6\) across a balanced cut; with \(a=4\) each edge crosses two of the three balanced cuts, so one cut crosses at least three edges and gives \(W=-18+8c_e\ge6\); with \(a=6\) every balanced cut crosses four edges and gives \(6\). Fixing these four signs leaves only the constant, the pairs inside the four-set and the monomial of that four-set. Since \(|d_S|\le n\), the mean is at least \(b_n(n^2+6-n/(n-2))\). The pair case also reaches this bound since \(5\ge6-n/(n-2)\).
+
+At \(n=13\) the two branches give \(20{,}097/512=39.252\ldots\) and \(5{,}019/128=39.211\ldots\), both above \(39\). Since \(F(A)\) is an odd integer, \(F(A)\ge41\) and \(R_{13}=(169-G_{13})/2\le64\). The explicit board of Proposition~\ref{prop:boards} has minimum lit count \(62\) over its switches.
+\end{proof}
+
+For two columns agreeing in \(a\) positions and disagreeing in \(b=n-a\), their switched sums have the joint distribution of \(S+T,S-T\), where \(S,T\) are independent sums of \(a,b\) uniform signs, respectively. Put \(s_u=2u-a\) for \(0\le u\le a\) and \(t_v=2v-b\) for \(0\le v\le b\). The expected product of the magnitudes is
+\[
+ m(a,b)=2^{-n}\sum_{u=0}^{a}\sum_{v=0}^{b}
+   \binom au\binom bv |s_u+t_v|\,|s_u-t_v|.
+\]
+Each diagonal term in \(\mathbb E f^2\) contributes \(n\). Each unordered pair of distinct columns contributes \(2m(a,b)\). For the order-\(16\) Hadamard witness, orthogonality gives \(a=b=8\) for every distinct pair, and
+\[
+ \frac{\mathbb E f^2}{\mathbb E f}=\frac{25{,}136}{495}
+ \qquad\text{(\(50.7798\) rounded to four decimal places).}
+\]
+Since \(f^2\le F(A)f\) and \(F(A)\) is even, every order-\(16\) board with this second moment satisfies \(F(A)\ge52\) and \(r(A)\le102\). This second-moment argument uses the stated moment of the board.
+
+Bowlin's Corollary~28 gives the general upper endpoint by a separate bound \cite{Bowlin}. Use the rows and columns as the two parts of a complete bipartite graph and assign a negative edge to each lit lamp. Switching at a vertex reverses the corresponding line, so the frustration index, the minimum number of negative edges after switching, is \(r(A)\). Bowlin's bound becomes
+\[
+ R_n\le \frac{n^2}{2}
+  \left(1-\frac{\binom{n-1}{\lfloor(n-1)/2\rfloor}}{2^{n-1}}\right).
+\]
+Integrality gives \(R_{13}\le65\) and \(R_{16}\le102\); Proposition~\ref{prop:four} sharpens the first of these to \(R_{13}\le64\). Together with Banica's bound it gives \(100\le R_{16}\le102\) \cite{Banica}.
+
+\section{Squared column sums after Hadamard deletion}
+\label{sec:energy}
+
+Let \(A\) retain \(n\) rows and \(n\) columns of a Hadamard matrix \(H\) of order \(m\). Extend a row-sign vector by zeros at the deleted rows. Applying \(H^{\mathsf T}\) to this vector gives squared norm \(mn\). Cauchy--Schwarz gives the submatrix estimate used by Pellegrino and Raposo \cite[Lemma~3.1 and Theorem~5.1]{PR},
+\begin{equation}
+ F(A)\le n\sqrt m.
+ \label{eq:CS}
+\end{equation}
+
+Put \(a_j=|(A^{\mathsf T}x)_j|\) for \(1\le j\le n\). Each deleted column sum has the parity of \(n\), so when \(n\) is odd its square contributes at least \(1\) to the total squared norm. If \(q\) is a nonnegative integer of the same parity as \(n\), then \((a_j-q)(a_j-q-2)\ge0\). Summing gives
+\begin{equation}
+ \sum_{j=1}^n a_j
+ \le \frac{mn-(m-n)(n\bmod2)+nq(q+2)}{2(q+1)}.
+ \label{eq:discrete}
+\end{equation}
+We round down to an integer of parity \(n^2\bmod2\) and minimize over \(q\). At order \(189\), \eqref{eq:CS} with \(m=192\) and odd parity gives \(G_{189}\le2{,}617\), with normalized bound \(1.007189\) to six decimal places. Equation~\eqref{eq:discrete} gives \(G_{189}\le2{,}611\) with \(q=13\), and \(G_{264}\le4{,}286\) with \(m=264\) and \(q=16\).
+
+Write \(P_1(q)\) and \(P_2(q)\) for Paley type-I and type-II matrices over the field \(\mathbb F_q\) of \(q\) elements. Their orders in the cases below are \(q+1\) and \(2(q+1)\), respectively. Deleting rows and columns \(0,1\) from the interleaved \(P_2(25)\) of order \(52\) leaves \(25\) column sums in each of the residue classes \(0,2\bmod4\). Each row switch exchanges the classes. For every even magnitude \(u\), \((u-6)(u-8)=u^2-14u+48\ge0\). Summing and using the squared-norm bound gives \(\sum_j a_j\le357\). The sum of the magnitudes is \(2\bmod4\), so this submatrix gives \(G_{50}\le354\).
+
+For three deletions, suppose a retained row agrees, up to sign, with the entrywise product of the three deleted rows except in at most \(d\) retained columns. Let \(N_1,N_3\) count retained column-sum magnitudes in the classes \(1,3\bmod4\). With optimal column signs the distinguished row-sum magnitude is at least \(|N_3-N_1|-2d\). The two-sided calculation imposes the corresponding condition for columns and optimizes both distinguished magnitudes subject to the squared-norm and residue constraints. At order \(33\), the one-sided optimization with one exceptional column yields \(195\), with distinguished magnitude \(5\) attaining the upper estimate in that optimization. The resulting coefficient is \(195/33^{3/2}\approx1.028641\). Direct enumeration gives the smaller score \(185\) on the specified Paley submatrix.
+
+\section{Threshold exclusions at orders \(46\), \(57\), \(109\), and \(145\)}
+\label{sec:exceptions}
+
+A board with a small maximum switched sum gives an upper bound on \(G_n\). Near a proposed threshold, the squared norm leaves little room for switched magnitudes outside two adjacent values of the required parity. At order \(57\), for example, the score is odd, and excluding scores of at least \(435\) gives the bound \(433\).
+
+\begin{proposition}\label{prop:exceptions}
+The submatrices specified below have the following checked upper bounds on their maximum switched sums.
+\[
+\begin{array}{c|rrrr}
+ n&46&57&109&145\\ \hline
+ \text{Upper bound on }F(A)&310&433&1{,}143&1{,}755
+\end{array}
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+All deletion indices start at zero and apply to both rows and columns. At order \(46\), delete \(0,24\) from \(H_2\otimes P_1(23)\) in block order. The \(23\) intact row-sign pairs give complementary supports of their half-sums and half-differences. Reversing signs in the second row block exchanges the supports and preserves the sum of output magnitudes, so the half-sum support size \(s\) can be taken even. The first output block has magnitudes divisible by \(4\) and squared norm at most \(96s\). The second has magnitudes \(2\bmod4\) and squared norm at most \(96(23-s)-4\). In each class, the squared-norm cost of raising a magnitude by \(4\) increases with the magnitude. Maximizing the sum under these constraints for \(s=0,2,\ldots,22\) gives \(310\).
+
+At order \(57\), delete \(0,1,2\) from the symmetric \(P_2(29)\) constructed in \nolinkurl{verification/verify_berlekamp_v6.py}. In the interleaved convention of \nolinkurl{build_paley2_prime}, the symmetric conference matrix has zero diagonal, first row and column equal to \(+1\) off the diagonal, and the quadratic character of \(i-j\) on the remaining off-diagonal. Its entries multiply the off-diagonal blocks \(\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)\), with diagonal blocks \(\left(\begin{smallmatrix}1&-1\\-1&-1\end{smallmatrix}\right)\). Normalize the retained rows and columns by the signed products of the three deleted columns and rows, respectively. This preserves the switching score. In the normalized board the distinguished row and column, of original index \(3\), are constant away from their common entry. All row sums share one residue modulo \(4\), and all column sums share that same residue. A sign flip on either side changes every sum on the other side by \(2\bmod4\).
+
+For a maximizing pair \((x,y)\), the two sums of magnitudes are equal to the score. The odd magnitudes \(u\) on either side have squared sum at most \(3417\). At threshold \(435\) their total cost \(\sum(u-7)(u-9)\) is at most \(3417-16\cdot435+63\cdot57=48\). Thus every magnitude is at most \(15\). In \nolinkurl{get_sols}, the recursion enumerates the count of each odd magnitude subject to the remaining count and squared norm. For \(r\) remaining magnitudes and squared budget \(E\), their sum is at most \(\lfloor\sqrt{rE}\rfloor\). It also requires at least one unit of squared budget per remaining magnitude. These cuts retain every feasible histogram. In \nolinkurl{build_3del_context}, choosing the two common odd residues fixes the signed histograms and hence the sums of the two optimal sign vectors. Trying the signs at the distinguished row and column fixes their signed sums, which must occur in the histograms with the prescribed residues. There are \(59\) one-sided histograms and \(106\) surviving pairs with their residue and sign choices. The census script \nolinkurl{verification/census_r57.py} drives the same recursion over the sealed inputs and prints \texttt{one\_sided\_histograms=59}, \texttt{surviving\_pairs=106} and \texttt{cert\_min\_positive\_gap=924} in one second; the 924 is the smallest positive slack among the 106 integer certificates. The checker rebuilds one system per case and checks it against the supplied certificate at the same index. Each gives linear constraints on binary sign variables and, where used, indicators of allowed magnitudes. Write the inequalities as \(Lz\le b\), with \(z\) in the unit cube. For each case, a nonnegative integer multiplier vector \(\lambda\) gives \(c^{\mathsf T}=\lambda^{\mathsf T}L\) with
+\[
+ c^{\mathsf T}z\ge\sum_{j:\,c_j<0}c_j>\lambda^{\mathsf T}b.
+\]
+The constraints also imply \(c^{\mathsf T}z\le\lambda^{\mathsf T}b\), a contradiction.
+
+At order \(109\), take \(H_2\otimes H_{56}\), where \(H_{56}\) is the interleaved tensor with entry \((H_2)_{\epsilon\eta}(P_1(27))_{ij}\) at \(2i+\epsilon,2j+\eta\), for \(0\le i,j\le27\) and \(0\le\epsilon,\eta\le1\). The outer tensor uses blocks of size \(56\). Deleting \(0,56,1\) gives \(54\) intact pairs and one singleton. A score of at least \(1{,}145\) leaves a budget of \(99\) for the sum of the costs \((u-9)(u-11)\) at retained magnitudes \(u\) and the squares at deleted coordinates. On the intact pairs the half-sum and half-difference supports have sizes \(s\) and \(54-s\). The function \nolinkurl{verify_n109_paired_energy} in \nolinkurl{verification/verify_berlekamp_v10.py} enumerates these multisets for blocks with one and two deletions. For each half-sum support size \(s\), it enforces full squared energy \(224s+56\) and half-sum squared energy \(56s\), counting the deleted coordinates in both tests. It retains the cheapest histogram for each support size. The two supports are complementary among the \(54\) intact pairs, so the compatibility test pairs \(s\) with \(54-s\). The smallest combined cost is \(139\), exceeding \(99\).
+
+At order \(145\), delete \(0,74,1\) from \(P_2(73)\) in block order with blocks of size \(74\). The retained squared norm is at most \(21{,}457\). A score of at least \(1{,}757\) leaves a budget of \(24\) for the costs \((u-11)(u-13)\). Each magnitude outside \(\{11,13\}\) costs at least \(8\). Within that set the signed residue modulo \(4\) determines the residue modulo \(8\), since \(11\equiv-13\pmod8\) and \(13\equiv-11\pmod8\). Departures allowed by the budget change this residue by \(4\bmod8\).
+
+Represent the row switches by a binary vector \(z\) of weight \(w\). Let \(c_j\) be the unswitched sum of column \(j\) and set \(N_{ji}=(1-A_{ij})/2\). The switched sum is \(c_j-2w+4\sum_iN_{ji}z_i\). Fixing \(w\equiv s\pmod4\) converts the residue constraints to equations over \(\mathbb F_2\). For each coordinate choose \(r_j\in\{11,13\}\) in the class \(c_j-2s\pmod4\). The ordinary right-hand side is \((r_j-c_j+2s)/4\bmod2\). A departure changes at most that one bit. The parity row has right-hand side \(s\bmod2\) and is held fixed. With the parity row included, the system has \(145\) columns and rank \(145\). The function \nolinkurl{verify_n145_gf2_mitm} in \nolinkurl{verification/verify_berlekamp_v10.py} combines one or two distinct bit changes with at most one further change and also tests zero changes. It reconstructs each consistent switch vector and tests its actual weight class, cost, and score. No vector meets the threshold.
+\end{proof}
+
+\section{The Paley core at order \(23\) and other finite bounds}
+\label{sec:finite}
+
+Deleting row and column \(0\) from \(P_1(23)\) gives a core whose line sums are all \(1\). This core gives \(G_{23}\le109\).
+
+\begin{proof}
+All switched sums on a fixed side have the same odd residue modulo \(4\). By global sign reversal take it to be \(1\). The squared norm is at most \(24\cdot23-1=551\). For a score of at least \(111\), the magnitudes \(u_j\) obey
+\[
+ \sum_{j=1}^{23}(u_j-3)(u_j-5)
+ \le551-8\cdot111+15\cdot23=8.
+\]
+Thus the signed sums are \(5\) or \(-3\), with at most one exception of \(1\) or \(-7\). An ordinary signed sum \(v\) satisfies \(v=4|v|-15\). With no exception, the threshold requires a total signed sum of at least \(4\cdot111-15\cdot23=99\). With exceptional value \(v\), it requires at least \(4(111-|v|)-15\cdot22+v\ge79\). The line sums of the core imply that the total signed sum equals the sum of the \(23\) switching signs, which is at most \(23\). Hence the odd score is at most \(109\).
+\end{proof}
+
+The finite table uses \eqref{eq:discrete} wherever it suffices. Direct evaluation on the specified submatrices gives \(G_{25}\le123\), \(G_{26}\le126\), \(G_{29}\le155\), \(G_{33}\le185\), \(G_{37}\le221\), and \(G_{41}\le259\). Table~\ref{tab:finite} gives further estimates.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.34\linewidth}p{0.22\linewidth}p{0.35\linewidth}@{}}
+Restriction & Orders & Upper bounds on \(G_n\)\\
+\hline
+Two-sided residues & \(45,49,65\) & \(305,347,531\)\\
+Two-sided residues & \(73,81\) & \(629,733\)\\
+Symmetric Paley exclusion & \(57,97\) & \(435,963\)\\
+Tensor residues modulo \(8\) & \(53,61,69,77\) & \(387,475,573,677\)\\
+Tensor residues modulo \(8\) & \(85,101,109\) & \(789,1{,}023,1{,}145\)\\
+Integer certificates & \(45,47,49,57\) & \(303,323,345,433\)\\
+Integer certificates & \(65,73,93,97\) & \(527,627,903,961\)\\
+Williamson or Paley deletion & \(89,105,113\) & \(845,1{,}083,1{,}207\)\\
+Integer certificates & \(85,89,93,105\) & \(787,843,901,1{,}081\)\\
+Paired norms or binary residues & \(101,137\) & \(1{,}019,1{,}613\)\\
+Williamson deletion & \(129,153\) & \(1{,}473,1{,}901\)\\
+Williamson deletion & \(169,217\) & \(2{,}203,3{,}205\)\\
+Tensor residues at order \(224\) & \(221\) & \(3{,}293\)
+\end{tabular}
+\caption{Bounds supplied by selected Hadamard submatrices. Orders and bounds are paired in the sequence shown.}
+\label{tab:finite}
+\end{table}
+
+\paragraph*{Proof sketch.}
+For two-row and two-column deletion, orthogonality restricts the number of retained column sums in each even residue class modulo \(4\). Summing a quadratic bound for each class and maximizing over the admissible counts gives \(164,198,234,272,488\) at orders \(30,34,38,42,62\), respectively. For three deletions the calculation imposes the residue condition of Section~\ref{sec:energy} on both sides. In the symmetric Paley submatrices at orders \(57\) and \(97\), the product of the three deleted rows agrees with the distinguished row except at its diagonal position. At order \(57\), the remaining candidate at threshold \(437\) has two magnitudes \(5\), thirty-four \(7\), and twenty-one \(9\) on each side. Each distinguished magnitude must be \(9\) if the other is \(7\), and \(13\) otherwise. The two constraints are incompatible with both magnitudes belonging to \(\{5,7,9\}\).
+
+For the tensor restrictions, take \(H_2\otimes M\) with \(M\) Hadamard of order \(4k\), column \(0\) normalized to all \(+1\), and the initial two rows chosen to disagree at column \(1\). After deleting \(0,1,4k\), the column congruences force the half-sum in \(2k-1\) intact pairs to be \(2\bmod4\). The signed sums in such a pair add to \(4\bmod8\). Two magnitudes in the classes \(1,7\bmod8\) have no signed sum in that residue. Thus at least \(2k-1\) retained magnitudes lie in the classes \(3,5\bmod8\). Summing quadratic bounds in these classes also covers \(117\le n\le181\) with \(n\equiv5\pmod8\).
+
+The integer exclusions use the unit-cube inequality in Proposition~\ref{prop:exceptions}. At order \(65\), the cases indexed \(638\) and \(639\) for threshold \(529\) each have six deleted sums of magnitude \(1\). Each case splits into \(64\) assignments to their signs. In each case, an integer multiplier vector excludes each of \(63\) assignments, and a binary tree with integer exclusions at its leaves covers the remaining assignment. At order \(101\), compatible tensor blocks have minimum combined cost \(123\) against a budget of \(83\). At order \(137\), the full-column-rank system over \(\mathbb F_2\) and a budget of \(8\) permit at most one departure from the two central magnitudes. The enumeration gives zero survivors.
+
+Paley type-I matrices at field orders \(131\) and \(139\) supply the submatrices for the residue calculations at orders \(129\) and \(137\), respectively. The Williamson constructions use circulant quadruples tabulated in SageMath \cite{Williamson,Sage}. The quadruple of order \(23\) gives the order-\(92\) parent for \(G_{89}\le845\). The Paley type-II construction at field order \(53\) gives \(G_{105}\le1{,}083\), and the order-\(116\) Williamson matrix gives \(G_{113}\le1{,}207\). Di Matteo, Djokovi\'c and Kotsireas established symmetric Hadamard existence at orders \(116\) and \(172\) \cite{DDK}.
+
+At order \(169\), the order-\(172\) Williamson matrix with circulant blocks of order \(43\) gives \(G_{169}\le2{,}215\) by \eqref{eq:discrete} with \(q=13\). Equality in the score bound for this submatrix forces nine retained magnitudes \(15\), all other retained magnitudes \(13\), and three deleted magnitudes \(1\) on each side. Orthogonality at a retained row with switched magnitude \(15\) then gives the contradiction
+\[
+ 172\ge13\cdot15-2\cdot9-3=174.
+\]
+Thus \(G_{169}\le2{,}213\), with normalized bound \(2{,}213/2{,}197\approx1.007283\). The two-sided estimate in Table~\ref{tab:finite} gives \(G_{169}\le2{,}203\).
+
+At order \(129\), delete \(0,1,2\) from \(P_1(131)\). A score of at least \(1{,}477\) allows a budget of \(24\) for the costs \((u-11)(u-13)\), permitting at most three residue changes. The binary residue system has column rank \(129\). Of \(357{,}890\) consistent vectors, \(139{,}457\) satisfy the prescribed weight class modulo \(4\), and zero satisfy the cost constraint. Hence \(G_{129}\le1{,}475\), with normalized bound \(1{,}475/129^{3/2}\approx1.006717\). The stronger bounds \(1{,}473\) at order \(129\) and \(2{,}203\) at order \(169\) in Table~\ref{tab:finite} use Williamson parents of orders \(4m\) with \(m=33,43\). In each parent delete rows and columns \(0,m,2m\). The retained row and column of original index \(3m\) each have one exception to the product of the deleted lines. The function \nolinkurl{verify_williamson_locks_and_h224} in \nolinkurl{verification/verify_berlekamp_v9_r2.py} specifies the quadruples, checks orthogonality and the two exception counts, and applies \nolinkurl{coupled_thm_g_gub} from the version-six checker to the two-sided bound.
+
+\section{The uniform coefficient \(433/57^{3/2}\)}\label{sec:uniform}
+
+The bounds on individual boards control the small orders. The archived checkers track the finite inputs in successive tables. The version-six checker assembles \nolinkurl{g_map} from the board evaluations, the integer exclusions and the two- and three-deletion bounds. The version-eight checker repeats that assembly with the order-\(129\) and \(169\) overrides of version seven and computes the discrete tail. The version-nine checker supplies the Williamson and residue updates and checks its entries from \(189\) through \(231\) against the discrete estimate where it applies. The version-ten checker verifies the remaining updates at \(46,109,145\), compares the inherited entries with version nine, and computes the entries from \(232\) through \(241\). For larger orders the coefficient in \eqref{eq:CS} depends on how close an available Hadamard order is to the board size. For example, an order-\(665\) board fits inside order \(672\), obtained by doubling a Hadamard matrix of order \(336\).
+
+\begin{proposition}\label{prop:uniform}
+The finite submatrix estimates and the Hadamard embedding bounds give, for every positive integer \(n\),
+\[
+ G_n\le\frac{433}{57^{3/2}}\,n^{3/2}.
+\]
+In particular, \(C\le433/57^{3/2}\approx1.00617984\).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The argument uses finite bounds through order \(241\), Hadamard matrices at the nearest multiples of four through \(664\), and tensor products for all larger orders. The arithmetic implication below combines the three ranges.
+
+For \(1\le n\le12\), use the exact square-board values in Pellegrino and Raposo's Table~1 \cite{PR}. Proposition~\ref{prop:boards} supplies the bounds for \(13\le n\le22\). For \(23\le n\le241\), the table used in Theorem~\ref{thm:arithmetic} combines the parity-adjusted estimate \eqref{eq:discrete}, the finite submatrix calculations of Section~\ref{sec:finite}, and the exclusions in Proposition~\ref{prop:exceptions}.
+
+For \(242\le n\le664\), take \(m=4\lceil n/4\rceil\). We use the established Hadamard orders \(4,8,\ldots,664\) cited by Pellegrino and Raposo in Theorem~3.3, including Kharaghani and Tayfeh-Rezaie's construction at order \(428\) \cite{PR,KTR}. Equation~\eqref{eq:CS} gives \(G_n^2\le(n+3)n^2\).
+
+For \(n\ge665\), choose \(t\ge1\) with \(332<n/2^t\le664\), and put \(h=4\lceil n/(4\cdot2^t)\rceil\). Tensor a Hadamard matrix of order \(h\) with the \(t\)-fold tensor power of \(H_2\). The resulting order \(m=2^t h\) satisfies
+\[
+ n\le m<n+4\cdot2^t,\qquad 83m<84n.
+\]
+Equation~\eqref{eq:CS} gives \(G_n/n^{3/2}<\sqrt{84/83}\approx1.00600606\).
+\end{proof}
+
+Squaring the uniform estimate allows comparison by integers. For instance, substituting the order-\(57\) upper estimate \(433\) gives equality in the comparison. The following implication concerns the numerical inputs to the switching bound.
+
+\begin{theorem}[Arithmetic implication]\label{thm:arithmetic}
+Let \(U_n\) be the finite table in \nolinkurl{verification/BerlekampConstant_v10.lean}, given by \nolinkurl{G_bound_v10} for \(1\le n\le22\) and \nolinkurl{G_ub_mid_v10} for \(23\le n\le241\). Let \(n\) be a positive integer and \(g\) a nonnegative integer. Suppose one of the following holds.
+\begin{enumerate}
+\item \(1\le n\le241\) and \(g\le U_n\).
+\item \(242\le n\le664\) and \(g^2\le(n+3)n^2\).
+\item \(n\ge665\) and there exist positive integers \(d,m\) with \(332d<n\), \(m<n+4d\), and \(g^2\le mn^2\).
+\end{enumerate}
+Then \(57^3g^2\le433^2n^3\). The Lean~4 kernel checks the implication as \nolinkurl{unified_433_57_bound}.
+\end{theorem}
+
+\begin{proof}
+The finite comparison gives \(57^3U_n^2\le433^2n^3\) at every entry. In the second range use \(185{,}193(n+3)\le187{,}489n\), valid for \(n\ge242\). In the third range, \(332d<n\) and \(m<n+4d\) give \(83m<84n\). Combine \(g^2\le mn^2\) with \(57^3\cdot84\le433^2\cdot83\).
+\end{proof}
+
+Applying \eqref{eq:discrete} also at orders \(242\) through \(664\) leaves order \(57\) as the only finite entry whose normalized upper estimate exceeds \(\sqrt{84/83}\). Among the other entries through order \(664\), the largest estimate is \(3{,}395/225^{3/2}\approx1.005926\).
+
+\section{Separating the order-\(13\) construction, the all-order bound, and open exact values}\label{sec:gap}
+
+It is important to separate what the order-\(13\) construction establishes from the mechanism that governs the all-order uniform bound and from the exact values that remain open (Table~\ref{tab:stages}).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.23\linewidth}p{0.24\linewidth}p{0.22\linewidth}@{}}
+Stage & Range & Proved bound & Status / bottleneck\\
+\hline
+Order-\(13\) witness & \(n=13\) & \(R_{13}\ge62\) (\(G_{13}\le45\)) & \(45/13^{3/2}<1\); not global peak\\
+Order-\(13\) Walsh bound & \(n=13\) & \(R_{13}\le64\) (\(G_{13}\ge41\)) & Exact \(R_{13}\in\{62,63,64\}\) open\\
+Finite boards & \(13\le n\le22\) & \(R_n\) lower bounds (Table~\ref{tab:boards}) & Exact \(R_n\) open for all \(n\ge13\)\\
+Finite submatrices & \(23\le n\le241\) & \(G_n\le U_n\) & Global peak at \(n=57\) (\(433/57^{3/2}\))\\
+Hadamard embedding & \(242\le n\le664\) & \(G_n^2\le(n+3)n^2\) & \(57^3(n+3)\le433^2n\)\\
+Dyadic embedding & \(n\ge665\) & \(G_n/n^{3/2}<\sqrt{84/83}\) & \(\limsup G_n/n^{3/2}<1\) open
+\end{tabular}
+\caption{Separation of the order-\(13\) bounds, the all-order uniform bound stages, and the open exact values.}
+\label{tab:stages}
+\end{table}
+
+\paragraph*{Order-\(13\) window versus the all-order constant.}
+At order \(13\), the explicit binary board of Proposition~\ref{prop:boards} gives \(F(A_{13})=45\) and \(r(A_{13})=62\), so \(G_{13}\le45\) and \(45/13^{3/2}\approx0.9601<1\). Proposition~\ref{prop:four} excludes an order-\(13\) board forcing \(65\) lamps, narrowing the exact value to \(R_{13}\in\{62,63,64\}\) (\(41\le G_{13}\le45\)). Settling whether \(R_{13}\) equals \(62\), \(63\), or \(64\) would not alter the all-order constant \(433/57^{3/2}\), because \(G_{13}/13^{3/2}\) is already strictly below \(1\). Conversely, the uniform bound \(G_n\le(433/57^{3/2})n^{3/2}\) passes through three distinct stages:
+\begin{enumerate}
+\item \emph{Finite table (\(1\le n\le241\)):} combines exact values (\(n\le12\)), explicit boards (\(13\le n\le22\)), and Hadamard deletion/integer-multiplier exclusions (\(23\le n\le241\)), with its unique normalized maximum at \(n=57\) (\(G_{57}\le433\), \(433/57^{3/2}\approx1.00617984\)).
+\item \emph{Middle Hadamard embedding (\(242\le n\le664\)):} taking \(m=4\lceil n/4\rceil\le n+3\) yields \(G_n^2\le(n+3)n^2\), which satisfies \(57^3(n+3)\le433^2n\) for all \(n\ge242\) (and fails at \(n=241\)).
+\item \emph{Dyadic tensor embedding (\(n\ge665\)):} doubling Hadamard orders in \([333,664]\) gives \(83m<84n\) and \(G_n/n^{3/2}<\sqrt{84/83}\approx1.00600606<433/57^{3/2}\).
+\end{enumerate}
+
+\paragraph*{Open exact values and asymptotic gap.}
+The exact values \(R_n\) for \(13\le n\le22\) remain open, including \(R_{13}\in\{62,63,64\}\) and \(100\le R_{16}\le102\). At order \(57\), a board with maximum switched sum at most \(431\) would bring every finite estimate through order \(664\) below \(\sqrt{84/83}\) (since \(431^2\cdot83<84\cdot57^3\)). Pellegrino and Raposo proved \(\limsup_{n\to\infty}G_n/n^{3/2}\le1\) \cite[Section~5]{PRasy}; whether this limit superior is strictly below \(1\) remains open.
+
+\paragraph*{Acknowledgements}
+The question of this paper is the switching game of David Gale and Elwyn Berlekamp. We thank Jordan Carlson and Daniel Stolarski for the square-board values through order \(12\), which fix where the open range begins; Daniel Pellegrino and Anselmo Raposo Jr.\ for Table~1, for the Hadamard submatrix estimates of Theorems~5.1 and~5.2 that the boards and the coefficient here improve, and for the asymptotic bound; and Teodor Banica for the switched sums at orders \(16\) and \(20\) that our witnesses reproduce.
+
+\medskip
+\noindent\textbf{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{Banica}
+T.~Banica, \emph{Ising spins with Hadamard couplings},
+Hexagon 2611.01100v1, 26 November 2026.
+\href{https://zenodo.org/records/24546490}{Zenodo 24546490}.
+
+\bibitem{Berger}
+B.~Berger, \emph{The fourth moment method},
+SIAM J. Comput. \textbf{26} (1997), 1188--1207.
+\href{https://doi.org/10.1137/S0097539792240005}{DOI}.
+
+\bibitem{Best}
+M.~R. Best, \emph{The excess of a Hadamard matrix},
+Indag. Math. \textbf{39} (1977), 357--361.
+\href{https://doi.org/10.1016/1385-7258(77)90049-X}{DOI}.
+
+\bibitem{Bowlin}
+G.~S. Bowlin, \emph{Maximum frustration in bipartite signed graphs},
+Electron. J. Combin. \textbf{19}(4) (2012), \#P10.
+\href{https://doi.org/10.37236/2204}{DOI}.
+
+\bibitem{BS}
+T.~A. Brown and J.~H. Spencer,
+\emph{Minimization of \(\pm1\) matrices under line shifts},
+Colloq. Math. \textbf{23} (1971), 165--171.
+\href{https://doi.org/10.4064/cm-23-1-165-171}{DOI}.
+
+\bibitem{CS}
+J.~Carlson and D.~Stolarski,
+\emph{The correct solution to Berlekamp's switching game},
+Discrete Math. \textbf{287} (2004), 145--150.
+\href{https://doi.org/10.1016/j.disc.2004.06.015}{DOI}.
+
+\bibitem{CK}
+R.~Craigen and H.~Kharaghani,
+\emph{Weaving Hadamard matrices with maximum excess and classes with small excess},
+J. Combin. Des. \textbf{12} (2004), 233--255.
+\href{https://doi.org/10.1002/jcd.20012}{DOI}.
+
+\bibitem{DDK}
+O.~Di Matteo, D.~\v{Z}. Djokovi\'c and I.~S. Kotsireas,
+\emph{Symmetric Hadamard matrices of order 116 and 172 exist},
+Spec. Matrices \textbf{3} (2015).
+\href{https://doi.org/10.1515/spma-2015-0022}{DOI};
+\href{https://arxiv.org/abs/1503.04226}{arXiv:1503.04226}.
+
+\bibitem{Dum}
+A.~Dumitrescu, \emph{Geometric variants of the Gale--Berlekamp switching game},
+2024. \href{https://arxiv.org/abs/2412.16994}{arXiv:2412.16994}.
+
+\bibitem{FK}
+N.~Farmakis and S.~Kounias,
+\emph{The excess of Hadamard matrices and optimal designs},
+Discrete Math. \textbf{67} (1987), 165--176.
+\href{https://doi.org/10.1016/0012-365X(87)90025-2}{DOI}.
+
+\bibitem{FS}
+P.~C. Fishburn and N.~J.~A. Sloane,
+\emph{The solution to Berlekamp's switching game},
+Discrete Math. \textbf{74} (1989), 263--290.
+\href{https://doi.org/10.1016/0012-365X(89)90141-6}{DOI}.
+
+\bibitem{KTR}
+H.~Kharaghani and B.~Tayfeh-Rezaie,
+\emph{A Hadamard matrix of order 428},
+J. Combin. Des. \textbf{13} (2005), 435--440.
+\href{https://doi.org/10.1002/jcd.20043}{DOI}.
+
+\bibitem{KF}
+S.~Kounias and N.~Farmakis, \emph{On the excess of Hadamard matrices},
+Discrete Math. \textbf{68} (1988), 59--69.
+\href{https://doi.org/10.1016/0012-365X(88)90041-6}{DOI}.
+
+\bibitem{OEIS}
+The On-Line Encyclopedia of Integer Sequences,
+\emph{Berlekamp's switching game}, sequence
+\href{https://oeis.org/A005311}{A005311}.
+
+\bibitem{NPRS}
+D.~N\'u\~nez-Alarc\'on, D.~Pellegrino, A.~Raposo Jr. and D.~Serrano-Rodr\'\i guez,
+\emph{The optimal constants in Bennett's bilinear inequality} (2026).
+\href{https://arxiv.org/abs/2611.41426v2}{arXiv:2611.41426v2}.
+
+\bibitem{PR}
+D.~Pellegrino and A.~Raposo Jr.,
+\emph{Upper bounds for the constants of Bennett's inequality and the Gale--Berlekamp switching game},
+Mathematika \textbf{70} (2024), e12229.
+\href{https://doi.org/10.1112/mtk.12229}{DOI}.
+The numbering used here follows
+\href{https://arxiv.org/abs/2111.00445v3}{arXiv:2111.00445v3}.
+
+\bibitem{PRasy}
+D.~Pellegrino and A.~Raposo Jr.,
+\emph{Constants of the Kahane--Salem--Zygmund inequality asymptotically bounded by \(1\)},
+J. Funct. Anal. \textbf{282} (2022), 109293.
+\href{https://doi.org/10.1016/j.jfa.2021.109293}{DOI}.
+\href{https://arxiv.org/abs/2006.12892v6}{arXiv:2006.12892v6}.
+
+\bibitem{Sage}
+The SageMath Developers, \emph{Hadamard matrices}, SageMath Reference Manual,
+\nolinkurl{williamson_type_quadruples_smallcases}.
+\href{https://doc.sagemath.org/html/en/reference/combinat/sage/combinat/matrices/hadamard_matrix.html}{Reference manual}.
+
+\bibitem{Williamson}
+J.~Williamson, \emph{Hadamard's determinant theorem and the sum of four squares},
+Duke Math. J. \textbf{11} (1944), 65--81.
+\href{https://doi.org/10.1215/S0012-7094-44-01108-7}{DOI}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+The ZIP \nolinkurl{mathematica-berlekamp-r13-1.0.7.zip} attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.25536714}{\nolinkurl{doi:10.5281/zenodo.25536714}}) contains the files in the archive inventory. Their SHA-256 values are in its top-level \nolinkurl{SHA256SUMS}.
+\subsection{Switched sums and rational moments}
+
+The program \nolinkurl{verification/verify_berlekamp_r13.py} used Python~3.9-compatible standard-library code to check the nine minima in \nolinkurl{witnesses/witnesses_n13_to_n21.json}. It obtained the comparison minima \(4\) and \(54\) on the order-\(4\) Sylvester and order-\(12\) Paley boards, checked orthogonality of the order-\(16\) and order-\(20\) witnesses, and obtained \(62\) in both order-\(13\) evaluations. The program evaluated the moment sums in rational arithmetic. Run the following from the top level of the extracted ZIP.
+\begin{verbatim}
+cd verification
+python3 -I -B verify_berlekamp_r13.py
+\end{verbatim}
+The expected output includes the nine lamp counts in Table~\ref{tab:boards}, \(39{,}039/1{,}024\) for the order-\(13\) mean, and \(50.779798\) as the six-decimal order-\(16\) second-moment lower estimate.
+
+The Gray-code calculation in \nolinkurl{verification/verify_berlekamp_v8.py} evaluated \(2^{20}\) and \(2^{21}\) row-sign representatives for the Paley tensor submatrices. Their row-major signed-byte SHA-256 digests in the checker's index order are shown below. Join the two lines for each digest.
+\begin{center}
+\small
+\begin{tabular}{r l}
+\(21\) & \nolinkurl{85379c77bf2ef2a77eeffcba1a22db8c}\\
+       & \nolinkurl{dcacc974590ebf5c2a6a7eee2c8f0f09}\\
+\(22\) & \nolinkurl{f4c6df62479eb69b1cf189f9d5290805}\\
+       & \nolinkurl{bb6df2ca8cb19b5305da8fb1fd63c273}
+\end{tabular}
+\end{center}
+
+The C program \nolinkurl{verification/paley_25_29.c} evaluated the two Paley submatrices at orders \(25\) and \(29\), with maxima \(123,155\). The program \nolinkurl{verification/verify_witnesses_26_33_37_41.c} used ARM NEON for the order-\(26,33,37,41\) boards. It covered \(2^{25},2^{32},2^{36}\) row representatives at the first three orders and checked order \(41\) after fixing one sign by global reversal. For each assignment with two free columns, let \(u\) be its partial vector and let \(c,d\) be the free columns. The triangle inequality bounds every completion by \(\lVert u\rVert_1+\max(\lVert c+d\rVert_1,\lVert c-d\rVert_1)=\lVert u\rVert_1+42\). The checker tests all four free choices whenever this bound is at least \(261\). It evaluates an attaining vector separately. Its expected maxima are \(126,185,221,259\), respectively. From the ZIP directory \nolinkurl{verification}, run
+\begin{verbatim}
+d=$(mktemp -d)
+clang -O3 paley_25_29.c -o "$d/paley"
+"$d/paley"
+clang -O3 -mcpu=apple-m1 \
+  verify_witnesses_26_33_37_41.c -lpthread -o "$d/check"
+"$d/check"
+\end{verbatim}
+
+\subsection{Integer multipliers and finite threshold calculations}
+
+The file \nolinkurl{verification/farkas_certs_v6.json.gz} supplied \(1{,}126\) case records. At order \(65\), records \(638\) and \(639\) each cover \(64\) deleted-sign assignments. The two branch trees have \(44\) and \(78\) leaves, respectively. The function \nolinkurl{verify_farkas_bundle} in \nolinkurl{verification/verify_berlekamp_v6.py} reconstructs the case systems and requires the record count to match. For a branching record it opens both values of every binary branch variable and checks a nonnegative integer multiplier with strictly positive gap at each leaf. The file \nolinkurl{verification/farkas_certs_v9.json.gz} contains \(1{,}183\) multiplier vectors, of which \(1{,}136\) concern orders \(85,89,93,105\) and \(47\) concern the order-\(23\) Paley core at threshold \(111\). The proof in Section~\ref{sec:finite} establishes the order-\(23\) exclusion directly in the signed variables. The replay reconstructs the systems from the magnitude bounds and sign constraints. The program that searched for the multipliers is outside the archive. The residue exclusions used binary elimination and integer costs.
+
+The matrix descriptions and deletion indices at orders \(46,109,145\) are specified in \nolinkurl{verification/mapping_berlekamp_constant_v12.md}, with matrix digests in \nolinkurl{witnesses/v10_witness_hashes.json}. The following programs use the Python standard library and run from the ZIP directory \nolinkurl{verification}.
+\begin{verbatim}
+python3 -I -B verify_berlekamp_v5.py
+python3 -I -B verify_berlekamp_v8.py
+python3 -I -B verify_berlekamp_v9_r2.py
+python3 -I -B verify_berlekamp_v10.py
+\end{verbatim}
+The program \nolinkurl{verification/verify_berlekamp_v5.py} checked Hadamard orthogonality and the residue conditions used in the two-sided estimates. The run of \nolinkurl{verification/verify_berlekamp_v8.py} covered the \(1{,}126\) case records, the residue calculation for \(P_1(131)\) at order \(129\), and both Gray-code enumerations. The program \nolinkurl{verification/verify_berlekamp_v9_r2.py} checked integer multiplier gaps, the paired squared-norm calculation at order \(101\), the residue exclusion for \(P_1(139)\) at order \(137\), and the selected Williamson and tensor conditions.
+
+The program \nolinkurl{verification/verify_berlekamp_v10.py} evaluated the constraints at orders \(46,109,145\), checked every other middle-range entry through \(231\) directly against \(433/57^{3/2}\), the superseded coefficient \(314/46^{3/2}\) surviving only as a negative control at order \(46\), and recomputed the discrete entries from \(232\) through \(241\). It checked the integer comparisons through \(664\) and the scalar inequality for the dyadic range. A successful run exits with status zero and identifies order \(57\), entry \(433\), and coefficient \(1.00617984\) to eight decimal places.
+
+\subsection{Kernel checks for the uniform inequalities}
+
+Lean~4.35.0 with \texttt{Init} checked Theorem~\ref{thm:arithmetic}. Its hypotheses supply the finite bounds and the inequalities for the two large-order ranges. The switching interpretation, the justification of the table entries as game bounds, and Hadamard existence lie outside the kernel check. From the ZIP directory \nolinkurl{verification}, run
+\begin{verbatim}
+lean BerlekampConstant_v10.lean
+\end{verbatim}
+The expected axiom listing for \nolinkurl{unified_433_57_bound} is \texttt{propext} and \texttt{Quot.sound}.
+
+Table~\ref{tab:arithmetic} gives the other uniform coefficients obtained by combining the corresponding finite estimates with Hadamard embedding bounds. Each listed file checks the arithmetic implication from its numerical hypotheses.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.23\linewidth}p{0.20\linewidth}p{0.48\linewidth}@{}}
+Coefficient & Approximation & Lean file\\
+\hline
+\(531/65^{3/2}\) & \(1.013268\) & \nolinkurl{verification/BerlekampConstant_v5.lean}\\
+\(2{,}215/2{,}197\) & \(1.00819299\) & \nolinkurl{verification/BerlekampConstant_v6.lean}\\
+\(97/21^{3/2}\) & \(1.00795883\) & \nolinkurl{verification/BerlekampConstant_v7_r2.lean}\\
+\(1{,}023/101^{3/2}\) & \(1.00784460\) & \nolinkurl{verification/BerlekampConstant_v8.lean}\\
+\(314/46^{3/2}\) & \(1.00645161\) & \nolinkurl{verification/BerlekampConstant_v9.lean}
+\end{tabular}
+\caption{Uniform coefficients and files for the corresponding arithmetic implications.}
+\label{tab:arithmetic}
+\end{table}
+
+The comparison \(65^3G_n^2\le531^2n^3\) uses finite estimates through \(112\), with the largest normalized entry at order \(65\), and Cauchy--Schwarz for \(113\le n\le664\). The coefficients \(2{,}215/2{,}197\) and \(97/21^{3/2}\) use finite submatrix estimates through \(188\) and Cauchy--Schwarz for \(189\le n\le664\). Relative to the excess above \(1\) for \(531/65^{3/2}\), the reductions are between \(38.25\%\) and \(38.26\%\) for \(2{,}215/2{,}197\) and \(40.02\%\) to two decimal places for \(97/21^{3/2}\). The exact values through order \(12\) and the nine binary boards through order \(21\) give a normalized bound below \(1.0080\) on that range.
+
+The Paley tensor submatrices supply \(G_{21}\le93\) and \(G_{22}\le98\) for the comparison with \(1{,}023/101^{3/2}<\sqrt{64/63}\approx1.00790526\). Over \(189\le n\le664\), the maximum normalized bound from \eqref{eq:discrete} alone is \(3{,}307/221^{3/2}\approx1.006574\). The order-\(224\) tensor submatrix gives the smaller entry \(3{,}293\) at order \(221\).
+
+The comparison \(46^3G_n^2\le314^2n^3\) uses the finite entries through \(231\), Cauchy--Schwarz from \(232\) through \(664\), and the dyadic estimate thereafter. The coefficient \(314/46^{3/2}\) is below \(1.00645238\), and its excess above \(1\) is more than \(17.75\%\) smaller than that of \(1{,}023/101^{3/2}\).
+
+\subsection{Sources for the square-board bounds}
+
+The sources read in full for the comparison in Section~1 were both Pellegrino and Raposo preprints and Banica's Hexagon preprint. Coverage of Dumitrescu was pages \(1\)--\(4\) \cite{PR,PRasy,Banica,Dum}. Pellegrino and Raposo's Table~1 and OEIS A005311 supplied the earlier square-board entries attributed to Carlson and Stolarski and to Brown and Spencer \cite{PR,OEIS}. Priority for the witness bounds and individual congruence inequalities remains undetermined against the full texts of Carlson and Stolarski, Brown and Spencer, Fishburn and Sloane, Best, Farmakis and Kounias, Kounias and Farmakis, and Craigen and Kharaghani \cite{CS,BS,FS,Best,FK,KF,CK}. Bowlin supplies the prior upper endpoints through the signed-graph formulation. The relation of the order-\(16\) second-moment calculation to Berger's fourth-moment argument remains unchecked \cite{Bowlin,Berger}.
+
+\subsection{The order-\(13\) upper bound}\label{sec:bound64}
+
+The earlier checker \nolinkurl{verification/verify_berlekamp_r13.py} reports the first-moment interval \([62,65]\). The improvement to \([62,64]\) uses Proposition~\ref{prop:four} and the checks below. The program \nolinkurl{verification/verify_r13_bound64.py} checked the Walsh coefficients of \(|z|\) as exact rationals for \(n=9,13,\ldots,101\), the case analysis \(W\ge6\) on the \(32\) four-vertex graphs with an even number of negative edges, the parity statement on all \(32{,}768\) six-vertex graphs, the two conditional means \(20{,}097/512\) and \(5{,}019/128\), and the maximum \(45\) of the inherited board over its \(8{,}192\) column-sign vectors, whose matrix is \nolinkurl{witnesses/alpha_witness_r13.json}. From the top level of the extracted ZIP run
+\begin{verbatim}
+cd verification
+python3 -I -B verify_r13_bound64.py
+\end{verbatim}
+The expected output is four lines: the four-coordinate cut score, the six-coordinate parity check, the pair and quartet certificates with \(G_{13}\ge41\), and the witness replay with \(R_{13}\ge62\). The program reported \(0.12\) seconds.
+
+\subsection{The order-\(13\) prediction}
+
+A prediction was sealed on 1 December 2026 at 01:28 KST: it anticipated a lower bound of at least \(61\) at order \(13\) and targeted an upper bound below \(67\). The sealed text is not part of the archive; its SHA-256 digest is published in \nolinkurl{inputs/PRESEAL.sha256} as a commitment made before the computation. The witness bound of \(62\) and the mean bound of \(65\) met both targets; Proposition~\ref{prop:four} later improved the upper endpoint to \(64\).
+
+\subsection{Stage-separation verification}\label{sec:stage_ver}
+
+The pure-integer checker \nolinkurl{verification/verify_stage_separation_v1.py} independently verifies the four-stage separation in Table~\ref{tab:stages}: exact enumeration of all \(2^{13}\) row sign choices on \nolinkurl{witnesses/alpha_witness_r13.json} (\(F(A_{13})=45\), \(45^2<13^3\)), the order-\(13\) Walsh window \(R_{13}\in[62,64]\), the bottleneck equality at \(n=57\) versus the \(431\) threshold, the middle Hadamard inequality \(57^3(n+3)\le433^2n\) across \(242\le n\le664\) (and its failure at \(n=241\)), and the dyadic inequality \(84\cdot57^3\le83\cdot433^2\). Running \texttt{python3 -I -B verification/verify\_stage\_separation\_v1.py} and \texttt{-I -B -O} both return \texttt{VERIFIED\_STAGE\_SEPARATION checks=13 fails=0 f13=45 r13\_window=[62,64] mid\_start=242 bottleneck\_n=57}. In the current Python-only environment, \nolinkurl{verify_berlekamp_r13.py}, \nolinkurl{verify_r13_bound64.py}, \nolinkurl{verify_berlekamp_v10.py}, and \nolinkurl{verify_stage_separation_v1.py} were re-executed; the Lean~4 kernel files and C programs are carried over unchanged from Version~1.0.6.
+
+\subsection{Archive inventory}
+
+{\small
+\noindent\textbf{Proof descriptions.}
+\nolinkurl{certificates/berlekamp_constant_proof.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v2.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v3.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v4.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v5.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v6.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v7.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v8.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v9.md},
+\nolinkurl{certificates/berlekamp_constant_proof_v10.md}.
+
+\medskip
+\noindent\textbf{Lean files.}
+\nolinkurl{verification/BerlekampConstant.lean},
+\nolinkurl{verification/BerlekampConstant_v2.lean},
+\nolinkurl{verification/BerlekampConstant_v3.lean},
+\nolinkurl{verification/BerlekampConstant_v4.lean},
+\nolinkurl{verification/BerlekampConstant_v4_r2.lean},
+\nolinkurl{verification/BerlekampConstant_v5.lean},
+\nolinkurl{verification/BerlekampConstant_v6.lean},
+\nolinkurl{verification/BerlekampConstant_v7.lean},
+\nolinkurl{verification/BerlekampConstant_v7_r2.lean},
+\nolinkurl{verification/BerlekampConstant_v8.lean},
+\nolinkurl{verification/BerlekampConstant_v9.lean},
+\nolinkurl{verification/BerlekampConstant_v10.lean}.
+
+\medskip
+\noindent\textbf{Correspondence between arguments and programs.}
+\nolinkurl{verification/mapping_berlekamp_constant.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v2.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v3.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v4.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v5.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v6.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v7.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v8.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v9.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v10.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v11.md},
+\nolinkurl{verification/mapping_berlekamp_constant_v12.md}.
+
+\medskip
+\noindent\textbf{Programs.}
+\nolinkurl{verification/berlekamp_search.c},
+\nolinkurl{verification/focus_climb.c},
+\nolinkurl{verification/paley20_scan.c},
+\nolinkurl{verification/paley_25_29.c},
+\nolinkurl{verification/twisted_scan.c},
+\nolinkurl{verification/verify_witnesses_26_33_37_41.c},
+\nolinkurl{verification/verify_berlekamp_r13.py},
+\nolinkurl{verification/verify_berlekamp_v5.py},
+\nolinkurl{verification/verify_berlekamp_v6.py},
+\nolinkurl{verification/verify_berlekamp_v7.py},
+\nolinkurl{verification/verify_berlekamp_v7_r2.py},
+\nolinkurl{verification/verify_berlekamp_v8.py},
+\nolinkurl{verification/verify_berlekamp_v9.py},
+\nolinkurl{verification/verify_berlekamp_v9_r2.py},
+\nolinkurl{verification/verify_berlekamp_v10.py},
+\nolinkurl{verification/verify_theorems_efg.py},
+\nolinkurl{verification/verify_theorems_efg_r2.py},
+\nolinkurl{verification/verify_r13_bound64.py},
+\nolinkurl{verification/verify_stage_separation_v1.py},
+
+
+\medskip
+\noindent\textbf{Inputs and certificates.}
+\nolinkurl{witnesses/witnesses_n13_to_n21.json},
+\nolinkurl{witnesses/alpha_witness_r13.json},
+\nolinkurl{witnesses/v10_witness_hashes.json},
+\nolinkurl{verification/farkas_certs_v6.json.gz},
+\nolinkurl{verification/farkas_certs_v9.json.gz},
+\nolinkurl{witnesses/SHA256SUMS}.
+}
+
+\end{document}

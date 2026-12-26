@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,
+  pdftitle={Exact Icosic Closure Modulo 3^(62): Frobenius Block Factorization and Quadratic Balance Break},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={3-adic power series, Hensel lifting, Frobenius factorization, Catalan numbers, Gauss factorial, quadratic balance, shifted factorial, B2AGI, Transoperability, Theory of Transoperability, ToT}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{\textbf{Exact Icosic Closure Modulo $3^{62}$:\\
+Frobenius Block Factorization and Quadratic Balance Break}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.1 $\cdot$ December 24, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25615777}{\nolinkurl{doi:10.5281/zenodo.25615777}}\end{center}
+
+\begin{center}\small
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25541640}{\texttt{https://doi.org/10.5281/zenodo.25541640}} $\cdot$
+Prior version 1.0.0: \href{https://doi.org/10.5281/zenodo.25541641}{\texttt{https://doi.org/10.5281/zenodo.25541641}}
+\end{center}
+
+\begin{abstract}
+We lift the exact coefficient identity for the normalized quartic Hensel root $y(\sigma) = (1 + \sigma/2 + 54 Q(\sigma))^{1/2}$ to modulus $3^{62} = 381{,}520{,}424{,}476{,}945{,}831{,}628{,}649{,}898{,}809$, opening the icosic ($m = 20$) truncation window at shifted precision $h - 3 = 59$. The icosic truncation ($1 \le m \le 20$) matches $(y_k - \gamma_k)/27 \bmod 3^{59}$ identically on $0 \le k < 120$ ($0/120$ mismatches), while truncating at $m = 19$ leaves exactly $42$ mismatches starting at $k = 40$, distributed $(12, 18, 12)$ modulo $3$. Because $20 = 2 \cdot 9 + 2$ and $Q_3(\sigma) = \sigma^2 + 2\sigma^3 + 2\sigma^4 \in \mathbb{F}_3[\sigma]$, the Frobenius endomorphism yields $Q_3(\sigma)^{20} \equiv Q_3(\sigma^9)^2 Q_3(\sigma)^2 \pmod{3}$, factoring into $5 \times 5 = 25$ disjoint terms supported on $9j + \{4,5,6,7,8\}$ ($4 \le j \le 8$), with maximum shift $80$, modulo-$3$ split $(5, 10, 10)$, and residue counts $\{1: 13,\ 2: 12\}$. At block size $B = 3^{13} = 1{,}594{,}323$, an exact sub-block computation certifies $B S_1 - B^2 e_2 \equiv 2 \cdot 3^{64} \pmod{3^{65}}$ while $P_B^{\mathrm{direct}} = P_B^{\mathrm{quad}} \pmod{3^{65}}$. Base block $m = 122$ ($y_{366}, y_{367}, y_{368}$) is certified independently by direct Hensel series expansion, and the accompanying shifted-factorial algorithm evaluates the twin repunit tower transition window $45 \le m \le 50$ (where $m = 48$ splits with lift digits $(0, 1)$, $m = 49$ coincides at $3^{61}$, and $m = 50$ vanishes modulo $3^{62}$). A standalone pure-Python exact integer verifier passes $73/73$ checks deterministically in both normal and optimized modes (about $40$\,s CPU time).
+\end{abstract}
+
+\section{Introduction and Quartic Hensel System}
+Consider the monic quartic polynomial over $\mathbb{Z}_3[[\sigma]]$:
+\[
+  F(x;\sigma) = x^4 + c_3(\sigma) x^3 + c_2(\sigma) x^2 + c_1(\sigma) x + c_0(\sigma),
+\]
+where
+\[
+  c_3(\sigma) = -20 + 4\sigma, \qquad
+  c_2(\sigma) = 4 + 16\sigma + 2\sigma^2, \qquad
+  c_1(\sigma) = -4\sigma^2 - 4\sigma^3, \qquad
+  c_0(\sigma) = \sigma^4.
+\]
+At $\sigma = 0$, $F(x;0) = x^2(x^2 - 20x + 4)$ factors into coprime quadratics over $\mathbb{Z}_3$. By Hensel lifting, there is a unique factorization $F(x;\sigma) = (x^2 + p_0(\sigma)x + r_0(\sigma))(x^2 - P(\sigma)x + R(\sigma))$ in $\mathbb{Z}_3[[\sigma]][x]$ with $p_0(0) = r_0(0) = 0$, $P(0) = 20$, and $R(0) = 4$, satisfying
+\[
+  r_0 R = c_0, \qquad p_0 R - r_0 P = c_1, \qquad P - p_0 = -c_3, \qquad r_0 + R - p_0 P = c_2.
+\]
+Since $R(0) = 4 \in \mathbb{Z}_3^\times$, the coefficients $r_{0,k}, p_{0,k}, P_k, R_k$ are uniquely determined inductively for all $k \ge 1$. Extracting the unique square root $\rho(\sigma) \in \mathbb{Z}_3[[\sigma]]$ of $R(\sigma)$ with $\rho(0) = 2$ (unique since $2\rho(0) = 4 \in \mathbb{Z}_3^\times$), we set
+\[
+  S(\sigma) = \sum_{k \ge 0} s_k \sigma^k = \frac{P(\sigma) + 2\rho(\sigma)}{4} \in \mathbb{Z}_3[[\sigma]], \qquad S(0) = 6.
+\]
+
+At ambient precision $h$ (here $h = 62$), define for $k \ge 2$:
+\[
+  T_k \equiv 3^{k-1} s_k \cdot 2^{-1} \pmod{3^h}, \qquad
+  q_k \equiv (T_k / 27) \cdot 2^{-1} \pmod{3^{h-3}},
+\]
+with $T_k = q_k = 0$ for $k < 2$, and set $Q(\sigma) = \sum_{k \ge 2} q_k \sigma^k$, $y(\sigma) = (1 + \sigma/2 + 54 Q(\sigma))^{1/2} = \sum_{k \ge 0} y_k \sigma^k$, and $\gamma(\sigma) = (1 + \sigma/2)^{1/2} = \sum_{k \ge 0} \gamma_k \sigma^k$. Write $Q_3(\sigma) = Q(\sigma) \bmod 3$. Because $s_k \in \mathbb{Z}_3$, we have $v_3(T_k) \ge k - 1$ for all $k \ge 2$, which implies both $T_k \equiv 0 \pmod{3^{62}}$ for \emph{all} $k \ge 63$ and $3 \mid q_k$ for \emph{all} $k \ge 5$ (since $q_k = 3^{k-4} s_k / 4$).
+
+Expanding $y(\sigma) = \gamma(\sigma)(1 + 54 u)^{1/2}$ with $u = Q(\sigma)/\gamma(\sigma)^2$ gives
+\[
+  \frac{y(\sigma) - \gamma(\sigma)}{27} = \sum_{m \ge 1} c_m Q(\sigma)^m \gamma(\sigma)^{1-2m},
+  \qquad
+  c_m = \frac{(-1)^{m-1} 3^{3m-3} C_{m-1}}{2^{m-1}},
+\]
+where $C_j = \frac{1}{j+1}\binom{2j}{j}$ is the $j$-th Catalan number. With $v_3(c_{20}) = 58$ and $v_3(c_{21}) = 61$, lifting to $h = 62$ opens the icosic ($m = 20$) window modulo $3$:
+\begin{align*}
+M_Y &= 3^{62} = 381520424476945831628649898809, \\
+M_D &= 3^{59} = 14130386091738734504764811067, \\
+M_{\mathrm{prev}} &= 3^{61} = 127173474825648610542883299603, \\
+M_{\mathrm{chk}} &= 3^{65} = 10301051460877537453973547267843.
+\end{align*}
+This paper sits between the companion layers at $3^{60}$ \cite{companion60} and $3^{64}$ \cite{companion64}. Classical references on Lagrange inversion~\cite{Gessel2016}, $p$-adic harmonic sums for $p \ge 5$~\cite{Rosen2013}, and Gauss factorials~\cite{CosgraveDilcher2011} provide background context rather than direct proofs of our $p = 3$ Hensel coefficients.
+
+\section{Icosic Closure Modulo $3^{59}$}
+Table~\ref{tab:tq} records the boundary coefficients $T_k \bmod 3^{62}$ and $q_k \bmod 3^{59}$ for $56 \le k \le 64$, with $v_3(s_{62}) = v_3(s_{63}) = 0$ and $T_k \equiv 0 \pmod{3^{62}}$ for all $k \ge 63$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$k$ & $T_k \bmod 3^{62}$ & $q_k \bmod 3^{59}$ \\
+\midrule
+56 & 165726750458664170117611981650 & 3069013897382669816992814475 \\
+57 & 280514331302665247946442175256 & 5194709838938245332341521764 \\
+58 & 172704718899028977280458801930 & 3198235535167203282971459295 \\
+59 & 4710128697246244834921603689   & 7152417651373927341917990787 \\
+60 & 155434247009126079552412921737 & 9943605027519850207056718899 \\
+61 & 169564633100864814057177732804 & 3140085798164163223281069126 \\
+62 & 254346949651297221085766599206 & 4710128697246244834921603689 \\
+63--64 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Boundary coefficients $T_k \bmod 3^{62}$ and $q_k \bmod 3^{59}$.}
+\label{tab:tq}
+\end{table}
+
+\begin{theorem}[Icosic Closure Modulo $3^{59}$]
+Modulo $M_D = 3^{59}$, the leading icosic coefficient and vanishing tail satisfy
+\[
+  c_{20} \equiv 9420257394492489669843207378 = 2 \cdot 3^{58} \pmod{3^{59}},
+\]
+with $(c_{20}/3^{58}) \bmod 27 = 2$, and $c_m \equiv 0 \pmod{3^{59}}$ for all $m \ge 21$. Over $0 \le k < 120$, the icosic truncation ($1 \le m \le 20$) matches $(y_k - \gamma_k)/27 \bmod 3^{59}$ identically ($0/120$ mismatches), while truncating at $m = 19$ leaves exactly $42$ mismatches starting at $k = 40$, distributed $(12, 18, 12)$ modulo $3$.
+\end{theorem}
+
+\begin{proof}
+For $m = 21$, Legendre's formula gives $v_3(C_{20}) = v_3(40!) - 2 v_3(20!) - v_3(21) = 18 - 16 - 1 = 1$, so $v_3(c_{21}) = 60 + 1 = 61 > 59$. For every $m \ge 22$, $v_3(c_m) = 3m - 3 + v_3(C_{m-1}) \ge 3m - 3 \ge 63 > 59$. Thus every term with $m \ge 21$ vanishes identically modulo $3^{59}$. Exact integer evaluation (including exact divisibility $27 \mid T_k$ and $27 \mid (y_k - \gamma_k)$ across $0 \le k < 120$) verifies $0/120$ mismatches for $1 \le m \le 20$ and $42/120$ mismatches for $1 \le m \le 19$ with the stated distribution.
+\end{proof}
+
+\section{Frobenius Block Factorization of $Q_3(\sigma)^{20}$}
+\begin{proposition}[Disjoint $5 \times 5$ Frobenius Blocks]
+Modulo $3$, $Q_3(\sigma) = \sigma^2 + 2\sigma^3 + 2\sigma^4$ satisfies
+\[
+Q_3(\sigma)^{20} \equiv Q_3(\sigma^9)^2 Q_3(\sigma)^2
+\equiv \bigl(\sigma^{36} + \sigma^{45} + 2\sigma^{54} + 2\sigma^{63} + \sigma^{72}\bigr)
+\bigl(\sigma^4 + \sigma^5 + 2\sigma^6 + 2\sigma^7 + \sigma^8\bigr) \pmod{3}.
+\]
+Because the five inner exponents $\{4,5,6,7,8\}$ are distinct modulo $9$, no terms collide. Thus $Q_3(\sigma)^{20} \pmod{3}$ consists of exactly $5 \times 5 = 25$ nonzero terms on the five disjoint blocks $9j + \{4,5,6,7,8\}$ ($4 \le j \le 8$), with maximum shift $80$, modulo-$3$ split $(5, 10, 10)$, and residue counts $\{1: 13,\ 2: 12\}$.
+\end{proposition}
+
+\begin{proof}
+Since $s_k \in \mathbb{Z}_3$, $q_k = 3^{k-4} s_k / 4$ is divisible by $3$ for all $k \ge 5$, so $Q_3(\sigma)$ terminates strictly at degree $4$ with $(q_2, q_3, q_4) \bmod 3 = (1, 2, 2)$. Because the coefficients of $Q_3$ lie in $\mathbb{F}_3$ (where $a^3 = a$), the Frobenius endomorphism yields $Q_3(\sigma)^9 \equiv Q_3(\sigma^9) \pmod{3}$, so $Q_3(\sigma)^{20} = (Q_3(\sigma)^9)^2 Q_3(\sigma)^2 \equiv Q_3(\sigma^9)^2 Q_3(\sigma)^2 \pmod{3}$. Direct squaring gives $Q_3(\sigma)^2 \equiv \sigma^4 + \sigma^5 + 2\sigma^6 + 2\sigma^7 + \sigma^8 \pmod{3}$, and the five shifts $\{4,5,6,7,8\}$ are pairwise distinct modulo $9$, producing $25$ non-colliding terms with the stated split and residue counts.
+\end{proof}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig1_icosic_3p62.pdf}
+\caption{(a) The five disjoint Frobenius blocks of $Q_3(\sigma)^{20} \pmod{3}$ ($5 \times 5 = 25$ terms on $[40, 80]$). (b) Residue-class counts modulo $3$ for $Q_3(\sigma)^{20} \pmod{3}$ and the $42$ nonadecic-only mismatches.}
+\label{fig:frob}
+\end{figure}
+
+\section{Quadratic Balance Break, Base Block, and Twin Repunit Tower}
+For a block size $B = 3^a$, define the Gauss-factorial partial products and inverse harmonic symmetric sums modulo $M_{\mathrm{chk}}$:
+\[
+  P_0 = \prod_{\substack{1 \le j < B \\ 3 \nmid j}} j, \qquad
+  S_1 = \sum_{\substack{1 \le j < B \\ 3 \nmid j}} j^{-1}, \qquad
+  e_2 = \sum_{\substack{1 \le i < j < B \\ 3 \nmid ij}} (ij)^{-1},
+\]
+\[
+  P_B^{\mathrm{direct}} = \prod_{\substack{B < j < 2B \\ 3 \nmid j}} j, \qquad
+  P_B^{\mathrm{quad}} = P_0 \bigl(1 + B S_1 + B^2 e_2\bigr).
+\]
+At $B = 3^{13} = 1{,}594{,}323$, factoring $B = b \cdot 3^6$ with $b = 3^7 = 2187$ and degree-$9$ sub-block polynomials (exact modulo $3^{65}$ since $b^{10} = 3^{70} \equiv 0 \pmod{3^{65}}$) certifies in under $0.1$\,s:
+\begin{align*}
+P_0 \bmod 3^{62} &= 6397095241543078276052394563, \\
+B S_1 \equiv B^2 e_2 \pmod{3^{62}} &= 376004774196913564643969565693, \\
+B S_1 - B^2 e_2 &\equiv 2 \cdot 3^{64} \pmod{3^{65}}, \qquad P_B^{\mathrm{direct}} = P_B^{\mathrm{quad}} \pmod{3^{65}}.
+\end{align*}
+For smaller powers $B = 3^a$ ($2 \le a \le 11$), independent computation observes $v_3(B S_1 - B^2 e_2) = 5a - 1$ with unit $2$ and $v_3(P_B^{\mathrm{direct}} - P_B^{\mathrm{quad}}) = 5a$ (with $a = 13$ matching one point of this pattern; the general proof remains open).
+
+At base block $m = 122$ ($k \in \{366, 367, 368\}$), \emph{independent direct Hensel series expansion} through degree $368$ modulo $3^{62}$ certifies:
+\begin{align*}
+y_{366} &\equiv 318175888307011812038083092597 \pmod{3^{62}} & (v_3 &= 3), \\
+y_{367} &\equiv 241080020271988287572096912394 \pmod{3^{62}} & (v_3 &= 6), \\
+y_{368} &\equiv 159928506585361732640786763804 \pmod{3^{62}} & (v_3 &= 3).
+\end{align*}
+
+For the twin repunit sequences $k_1(m) = (3^{m+11} + 1)/2 + 12395$ and $k_2(m) = (3^{m+12} + 1)/2 + 71444$ (from the companion archive \cite{companion60,companion64}), Table~\ref{tab:tower} records the output of the accompanying shifted-factorial algorithm (\texttt{eval\_yk\_fast}, using truncation moduli $m_{\mathrm{sub}} = 3^{59}/3^{v_3(c_m)}$ and working precision $3^{62 + \max(3, v_3(2k-1))}$, cross-checked against the direct series at $k \in \{70, 85, 119, 366, 367, 368\}$; an end-to-end proof of its truncation exactness at astronomical $k$ is not included here). At $m = 48$, both residues agree modulo $3^{61}$ and split with lift digits $(0, 1)$ at $3^{62}$; at $m = 49$, both coincide at $3^{61}$; and at $m = 50$, both equal $0 \pmod{3^{62}}$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrc@{}}
+\toprule
+$m$ & $y_{k_1(m)} \bmod 3^{62}$ & $y_{k_2(m)} \bmod 3^{62}$ & Coincide \\
+\midrule
+45 & 124033389027484447319602230477 & 317148665614580485551387981726 & no \\
+46 & 9420257394492489669843207378   & 193115276587096038231785751249 & no \\
+47 & 353259652293468362619120276675 & 183695019192603548561942543871 & no \\
+48 & 84782316550432407028588866402  & 211955791376081017571472166005 & no \\
+49 & 127173474825648610542883299603 & 127173474825648610542883299603 & yes \\
+50 & 0 & 0 & yes \\
+\bottomrule
+\end{tabular}
+\caption{Twin repunit tower transition window $45 \le m \le 50$ modulo $3^{62}$ (computed by \texttt{eval\_yk\_fast}).}
+\label{tab:tower}
+\end{table}
+
+\section{Computational Verification}
+The standalone read-only verifier uses only Python standard-library modules (\texttt{fractions}, \texttt{sys}) with zero floats, zero asserts, zero \texttt{eval}/\texttt{exec}, and zero file writes. It passes $73/73$ exact checks identically under \texttt{python3 -I -B} and \texttt{python3 -I -B -O} (about $40$\,s CPU time), emits partial progress tokens, provides \texttt{--skip-b} for fast prefix replay ($50/50$), enforces fail-fast mutation checks (\texttt{--negative} and \texttt{--mutate \{1,2,3\}}, exit code $1$), and rejects unknown arguments (exit code $2$).
+
+\paragraph{Start here.}
+From the archive root, run:
+\begin{quote}\small
+\texttt{python3 -I -B verification/\\}
+\texttt{\quad verify\_mod381520424476945831628649898809\_icosic.py}
+\end{quote}
+
+\newpage
+\section*{Open Questions}
+\begin{enumerate}
+\item \textbf{Inter-block gap filling at $3^{63}$.} \emph{Question:} Upon lifting from $3^{62}$ to $3^{63}$ (modulo $9$ inside the icosic window), how do the inter-block gaps between $9j + \{4,5,6,7,8\}$ fill, and does the $v_3 = 59$ layer preserve the $(12, 18, 12)$ residue split? \emph{Why it matters:} Tests whether Frobenius block isolation is strictly a mod-$3$ phenomenon. \emph{Concrete test:} Lift the Hensel and docosic-prefix series to $h = 63$. \emph{Falsification:} Any nonzero term outside $9j + \{4,5,6,7,8\}$ at $v_3 = 59$ breaks block isolation.
+\item \textbf{Proof of the $v_3(B S_1 - B^2 e_2) = 5a - 1$ balance pattern.} \emph{Question:} Does $v_3(B S_1 - B^2 e_2) = 5a - 1$ with unit $2$ hold for all $B = 3^a$ with $a \ge 2$ (and why does $a = 1$ fail)? \emph{Why it matters:} Turns the isolated $a = 13$ measurement into a universal $3$-adic harmonic-sum theorem governing block-size upgrades. \emph{Concrete test:} Prove the exact leading term using $3$-adic symmetric sums of inverse units, or check $a = 14, 15$ by sub-block polynomials. \emph{Falsification:} Any $a \ge 2$ where $v_3(B S_1 - B^2 e_2) \ne 5a - 1$ or the unit differs from $2$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{Use of AI Tools}
+AI tools were used to write code, run computations, search the literature, and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Gessel2016}
+I.~M. Gessel, Lagrange inversion, \emph{Journal of Combinatorial Theory, Series A} \textbf{144} (2016), 212--249. \url{https://doi.org/10.1016/j.jcta.2016.06.018}
+
+\bibitem{Rosen2013}
+J.~Rosen, Multiple harmonic sums and Wolstenholme's theorem, \emph{International Journal of Number Theory} \textbf{9}(8) (2013), 2033--2052. \url{https://doi.org/10.1142/S1793042113500735}
+
+\bibitem{CosgraveDilcher2011}
+J.~B. Cosgrave and K.~Dilcher, Mod $p^3$ analogues of theorems of Gauss and Jacobi on binomial coefficients, \emph{Acta Arithmetica} \textbf{142}(2) (2010), 103--118. \url{https://doi.org/10.4064/aa142-2-1}
+
+\bibitem{companion60}
+H.~C. Jung, Exact $3$-adic closure modulo $3^{60}$ (companion Zenodo archive). \url{https://doi.org/10.5281/zenodo.25541856}
+
+\bibitem{companion64}
+H.~C. Jung, Exact $3$-adic icosic closure modulo $3^{64}$ (companion Zenodo archive). \url{https://doi.org/10.5281/zenodo.25541205}
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,402 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[breaklinks=true]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\newcommand{\BoxAlg}{\operatorname{BOX}}
+\newcommand{\Select}{\operatorname{Select}}
+\newcommand{\SelectBranch}{\operatorname{SelectBranch}}
+\newcommand{\Sat}{\operatorname{Sat}}
+\newcommand{\LP}{\operatorname{LP}}
+
+\title{Greedy clip-set selection fails at a three-bank inverter stall in CDS clearing}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$ \href{https://www.transoperability.com/}{transoperability.com} $\cdot$ \href{https://www.transoperability.org/}{transoperability.org}}}
+\date{\small Version 1.0.2-rc2, 13 December 2026 (first published 4 December 2026)}
+\hypersetup{pdftitle={Greedy clip-set selection fails at a three-bank inverter stall in CDS clearing},pdfauthor={Henry Chan Jung},pdfkeywords={CDS clearing networks, inverter stalls, clip-set selection, linear programming, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25243500}{\nolinkurl{doi:10.5281/zenodo.25243500}}\end{center}
+
+\begin{abstract}
+Michal \v{C}ert\'ik's greedy clip-set procedure, whose completeness he asks about in Appendix~L.1 and Section~13, item~4, fails for every choice of optimum at a Round~2 inverter stall with three unsettled banks and tolerance $1/10$ \cite{certik}. The only feasible clip set is $\{2\}$, yet a single nonnegative linear combination of the initial LP constraints yields $52\xi_0 + 49\xi_2 \ge 81/500$, forcing $\xi_0 > 0$ on every optimal solution (minimum $81/26000$ versus at least $81/24500$ whenever $\xi_0 = 0$, a strict gap of $243/1274000$) so the procedure must clip bank~$0$ permanently. Parametrically in tolerance $E$, the dual margin remains positive on $(0,355/3469)$, whereas unique feasibility $\mathcal{F}(E)=\{\{2\}\}$ holds only on the strictly narrower window $(70/851,355/3469)$, blocked first from below by entry of $\{0\}$ at $70/851$ and from above by collapse of the dual margin and entry of $\varnothing$ at $355/3469$. The Lean~4 kernel checks the stall arithmetic, the attaining witness and the scaled dual bound at $E=1/10$, while exact rational verifiers check the seven Farkas exclusions and the full parametric tolerance windows. \v{C}ert\'ik's Proposition~L.7 network also gives a failure of union closure at tolerance $17/100$, and branching on one bank at a time preserves compatibility with any fixed feasible clip set.
+\end{abstract}
+
+\noindent{\small\textbf{Keywords:} CDS clearing networks, inverter stalls, clip-set selection, linear programming, B2AGI, Transoperability, Theory of Transoperability, ToT.}
+
+\section{Introduction}
+
+When banks owe one another and some cannot pay in full, a clearing vector records how much each bank recovers consistently with all counterparties \cite{eisenberg-noe}. Credit default swaps reverse monotonicity—one bank's loss can become another's payout—creating default ambiguity \cite{ssb}. Michal \v{C}ert\'ik studies approximate clearing within tolerance~$E$ via an interval algorithm $\BoxAlg(E)$ \cite{certik}. When $\BoxAlg(E)$ stops shrinking with banks still unsettled (an inverter stall), his greedy rule $\Select$ solves a slackened linear program, clips every saturated bank with positive optimal slack at $1-E$, and never releases a clipped bank. He proves $\Select$ sound in Proposition~L.4 and asks in Appendix~L.1 and Section~13, item~4 whether it is complete.
+
+It is not, and at $E=1/10$ on the three-bank stall of Theorem~\ref{thm:forced}, a one-line dual inequality shows why bank~$0$ is forced regardless of which LP optimum is chosen. Combining the upper constraint at bank~$1$ (weight~$158$), the slackened lower constraints at banks~$0$ and~$2$ (weights~$52$ and~$49$), and the box lower bound $r_0 \ge 19/50$ (weight~$499/10$) eliminates $r_1$ and $r_2$ identically and gives
+\begin{equation}\label{eq:p1-dual}
+52\xi_0 + 49\xi_2 \ge \frac{81}{500}.
+\end{equation}
+Because $52 > 49$ and $\xi_i \ge 0$, every feasible slack satisfies $\xi_0+\xi_1+\xi_2 \ge \frac{81}{500\cdot 52} = \frac{81}{26000}$, attained at $\xi=(\frac{81}{26000},0,0)$. By contrast, any feasible point with $\xi_0=0$ must satisfy $49\xi_2 \ge \frac{81}{500}$, raising the total slack to at least $\frac{81}{24500}$—a strict optimality gap of $\frac{81}{24500}-\frac{81}{26000} = \frac{243}{1274000} > 0$. Hence $\xi_0 > 0$ holds across the entire optimal face, forcing $\Select$ to clip bank~$0$ permanently even though the unique feasible clip set is $\{2\}$.
+
+Section~\ref{sec:lp} sets up the linear programs. Section~\ref{sec:forced} proves Theorem~\ref{thm:forced} and separates the parametric tolerance range of the positive dual margin, $(0,355/3469)$, from the strictly narrower range where $\mathcal{F}(E)=\{\{2\}\}$, $(70/851,355/3469)$, showing which exact constraint blocks first at each end. Sections~5--\ref{sec:traces} give the union obstruction on \v{C}ert\'ik's Proposition~L.7 network, the single-bank branching invariant, and five exact stall traces; Section~\ref{sec:window} discusses the writer-solvent window; and Appendix~\ref{sec:verification} records the Lean and rational verification artifacts.
+
+\section{The clip-set question}
+
+Michal \v{C}ert\'ik asks in Appendix~L.1 and Section~13, item~4 whether $\Select$ always finds an approximate clearing vector at an exact inverter stall reached by his interval algorithm $\BoxAlg$ \cite{certik}. At a stall the recovery intervals stop shrinking while banks remain unsettled. Clipping a bank fixes its recovery at one minus the tolerance and removes a lower inequality from the linear program. The selector seeks an in-box vector satisfying $(\mathrm{I})$-$E$. When only a relaxed optimum exists, it clips the previously unclipped saturated banks whose lower-bound relaxation variable is positive at the chosen optimum. A bank outside the stalled box is never returned.
+
+\v{C}ert\'ik proves soundness in Proposition~L.4. In his Proposition~L.5 at tolerance $1/10$, clipping bank~$0$ alone or bank~$1$ alone is feasible, while the empty clip set is infeasible. This establishes failure of intersection closure on an input where $\Select$ succeeds. Proposition~L.7 establishes affine-band infeasibility at tolerance $17/100$ inside the writer-solvent window \cite{certik}. The companion Zenodo deposit describes exact-arithmetic checkers and certificates for instances from the preprint \cite{certik-support}.
+
+\section{Linear programs at a stalled box}\label{sec:lp}
+
+A credit default swap (CDS) obliges its writer to pay its holder an amount proportional to the shortfall in a reference bank's recovery. Let $U$ be the set of unsettled banks and $r_i$ the recovery of bank $i\in U$. In the inverter inputs used here, $N$ is the nonnegative coefficient matrix on $U$ and $e_i^{\mathrm{ext}}$ is the external-asset term for bank~$i$. With $\widetilde a_i=e_i^{\mathrm{ext}}+\sum_{j\in U}N_{ij}$, the affine and clipped maps are
+\[
+\Psi_i(r)=\widetilde a_i-(Nr)_i,
+\qquad
+\Phi_i(r)=\min\{1,\Psi_i(r)\}.
+\]
+For tolerance $E$ and recovery box $P=\prod_{i\in U}[\ell_i,h_i]$, a vector $r\in P$ satisfies the clearing condition $(\mathrm{I})$-$E$ if $|r_i-\Phi_i(r)|\leq E$ for every $i\in U$.
+
+We use $\BoxAlg(E)$ from \v{C}ert\'ik's Section~6.1 and the exact inverter stalls of Section~10.2 and Proposition~10.4 \cite{certik}. The inputs below start in $[E,1-E]^U$. At the lower and upper corners $\ell$ and $h$ of the current box, put $\lambda_i=\Phi_i(h)$ and $\mu_i=\Phi_i(\ell)$. When $\lambda_i\geq0$ and $\mu_i-\lambda_i>2E$, the interval update at bank~$i$ is
+\[
+[\ell_i,h_i]\longmapsto
+[\max\{\ell_i,\lambda_i+E\},\min\{h_i,\mu_i-E\}].
+\]
+At the stalls considered here, the update repeats the box with every bank in $U$ still unsettled.
+
+Let $I$ be the identity matrix on $U$, put $A=I+N$, and write $\Sat=\{i\in U:h_i=1-E\}$. For $C\subseteq\Sat$, the polyhedron $\LP(C)$ of \v{C}ert\'ik's Appendix~L.1, Propositions~L.1 and~L.2, consists of the vectors $r\in P$ satisfying \cite{certik}
+\begin{align}
+r_i &= 1-E && (i\in C),\label{eq:clip}\\
+(Ar)_i &\leq \widetilde a_i+E && (i\in U),\label{eq:upper}\\
+(Ar)_i &\geq \widetilde a_i-E && (i\in U\setminus C).\label{eq:lower}
+\end{align}
+The feasible clip sets form the family
+$\mathcal F=\{C\subseteq\Sat\mid\LP(C)\ne\varnothing\}$.
+
+Starting with $C=\varnothing$, $\Select$ tests the box constraints, the fixed recoveries \eqref{eq:clip} and the upper inequalities \eqref{eq:upper} for feasibility. If these constraints are feasible, $\Select$ adds a nonnegative slack $\xi_i$ to the left side of each lower inequality \eqref{eq:lower} and minimizes $\sum_{i\in U\setminus C}\xi_i$. A zero minimum gives a vector in $\LP(C)$. At a positive minimum, $\Select$ adjoins to $C$ the set $V$ of banks in $\Sat\setminus C$ with positive slack in the chosen optimum. An infeasible initial test at any iteration or an empty $V$ at a positive minimum stops the procedure with failure. Each bank added to $C$ stays there.
+
+\section{Bank zero is forced at tolerance \(1/10\)}\label{sec:forced}
+
+Consider the one-writer input with zero external assets, $U=\{0,1,2\}$, and matrix in that bank order
+\[
+N=\begin{pmatrix}
+0&2/5&12/5\\
+4/5&0&11/10\\
+1/2&14/5&0
+\end{pmatrix}.
+\]
+We work in \v{C}ert\'ik's inverter form: the stalled input is the box, the matrix $N$ above and the vector $\widetilde a$ below, and the theorems concern this input. A network realizing it must give each bank in $U$ positive ordinary debt to an outside sink, so that the normalized matrix $N$ is defined; we do not construct such a network here. With a writer outside $U$ that is solvent ex ante and writes every contract in $N$, each payment $N_{ij}(1-r_j)$ on the notional that holder~$i$ holds referencing bank~$j$ is made in full, so
+\[
+\Psi_i(r)=\widetilde a_i-(Nr)_i=\sum_jN_{ij}(1-r_j),\qquad \widetilde a_i=\sum_jN_{ij},
+\]
+and the displayed matrix is the notional matrix read by holder rows. Before the box iteration begins, the writer and every settled party are at recovery one, so precisely $U$ is unsettled and its intervals start at $[E,1-E]$.
+
+The recovery vector $(19/50,253/500,9/10)$ belongs to $\LP(\{2\})$. The greedy decision instead depends on the cost of keeping the lower inequality at bank~$0$ satisfied without slack. Imposing that condition raises the minimum of the initial linear program.
+
+\begin{theorem}\label{thm:forced}
+On this input, $\BoxAlg(1/10)$ stalls in Round~2 at
+\[
+P=[19/50,9/10]\times[29/100,9/10]\times[43/100,9/10],
+\qquad \Sat=\{0,1,2\}.
+\]
+The feasible clip-set family is $\mathcal F=\{\{2\}\}$. The initial slack objective for $\Select$ has minimum $81/26000$, and every feasible point with $\xi_0=0$ has objective at least $81/24500$. Consequently, $\Select$ fails for every choice of optimum.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Evaluating the map at the initial upper corner gives
+\[
+(28/100,\;19/100,\;33/100).
+\]
+Adding $E$ gives the lower corner in the theorem. The affine map is at least $1$ in each coordinate at this updated lower corner and hence also at the initial lower corner. The upper endpoints stay at $9/10$, the spreads exceed $2E$, and the Round~2 update repeats the box.
+
+The displayed recovery vector satisfies the box and upper inequalities and the two lower inequalities at banks~$0$ and~$1$. For each of the other seven clip sets, Appendix~\ref{sec:farkas} records rational multipliers for a Farkas certificate in the shifted variables $y=r-\ell$: the weighted coefficient of every $y_j$ is nonnegative, the weighted constant is $-1$, and $y_j\ge0$ makes the combination impossible. This excludes real solutions for every point of each set. The seven excluded sets are all subsets of $\Sat=\{0,1,2\}$ other than $\{2\}$.
+
+With $C=\varnothing$, the vector $(19/50,323/416,4347/5200)$ is feasible with slack $(81/26000,0,0)$. In upper-bound form, combine the upper inequality at bank~$1$ with multiplier $158$, the slackened lower inequalities at banks~$0$ and~$2$ with multipliers $52$ and $49$, and the lower box bound $r_0 \ge 19/50$ with multiplier $499/10$. This yields \eqref{eq:p1-dual}:
+\[
+52\xi_0+49\xi_2\geq\frac{81}{500}.
+\]
+Nonnegativity gives a total slack of at least $81/26000$, attained by the displayed point. With $\xi_0=0$, the total is at least $81/24500$, a strict gap of $243/1274000$. Thus bank~$0$ enters $C$ at the initial update and stays in every later clip set. The sole feasible clip set is $\{2\}$.
+\end{proof}
+
+The Lean~4 kernel checks the stall arithmetic in \path{box_stall_exact_e10}, the witnesses in \path{cex_e10_c2_witness} and \path{select_e10_optimal_witness}, and the scaled dual bound in \path{select_e10_universal_dual_bound}, all in \path{CdsSelectObstruction.lean}. Appendix~\ref{sec:kernel} gives the coordinate scales and distinguishes the integer exclusions from the rational multiplier argument over the reals.
+
+\subsection{Tolerance ranges for the dual margin and for unique feasibility of $\{2\}$}\label{sec:ranges}
+
+Keeping the same three-bank matrix $N$ and $e^{\mathrm{ext}}=0$ while varying the tolerance $E>0$ separates two distinct phenomena: the tolerance range where the dual bound forces bank~$0$ in Phase~1, and the strictly narrower range where $\{2\}$ remains the sole feasible clip set so that forcing bank~$0$ breaks $\Select$.
+
+\begin{proposition}\label{prop:ranges}
+For the three-bank matrix $N$ of Theorem~\ref{thm:forced} with $e^{\mathrm{ext}}=0$:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Round~2 stall regime.} $\BoxAlg(E)$ stalls in Round~2 at the affine box $\ell(E)=(\frac{19}{5}E,\frac{29}{10}E,\frac{43}{10}E)$, $h(E)=(1-E,1-E,1-E)$ with $\Sat=\{0,1,2\}$ if and only if
+\[
+0 < E \le \frac{30}{259} \approx 0.115830.
+\]
+Above $E=30/259$, bank~$1$'s lower-endpoint saturation $\Psi_1(\ell(E))=\frac{19}{10}-\frac{777}{100}E\ge 1$ fails first.
+\item[\textup{(b)}] \emph{Positive dual-margin range.} Inside the stall regime, the fixed dual combination $158\,U_1+52\,L_0+49\,L_2+\frac{499}{10}(r_0\ge\ell_0(E))$ yields
+\begin{equation}\label{eq:param-dual}
+52\xi_0 + 49\xi_2 \ge \Delta(E) := \frac{71}{10} - \frac{3469}{50}E = \frac{355 - 3469E}{50}.
+\end{equation}
+The margin $\Delta(E)$ is strictly positive if and only if
+\[
+0 < E < \frac{355}{3469} \approx 0.102335.
+\]
+Across this entire open interval, the primal optimum equals $\Delta(E)/52$ (attained with $\xi_0=\Delta(E)/52$, $\xi_1=\xi_2=0$) while $\xi_0=0$ forces objective at least $\Delta(E)/49$, so bank~$0$ is forced on every Phase-1 optimum for all $E\in(0,355/3469)$.
+\item[\textup{(c)}] \emph{Unique feasibility of $\{2\}$ and blocking constraints.} Inside the stall regime, the feasible family satisfies $\mathcal F(E)=\{\{2\}\}$—and greedy $\Select$ fails—if and only if
+\[
+\frac{70}{851} < E < \frac{355}{3469}
+\qquad (\approx 0.082256 < E < 0.102335),
+\]
+an interval of exact width $\frac{59275}{2952119}\approx 0.020079$. Widening upward is blocked first at $E=355/3469$ by the collapse $\Delta(E)=0$, which admits the unclipped set $\varnothing\in\mathcal F(E)$ well before the stall breaks at $30/259$. Widening downward is blocked first at $E=70/851$ by the entry of $\{0\}\in\mathcal F(E)$, certified by the Farkas combination $140\,U_1+50\,L_2+87(r_0\ge 1-E)+104(r_2\ge\ell_2(E))$, which yields $0\le(70-851E)/5$ on $\LP(\{0\})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), evaluating $\Psi$ at $h=(1-E,1-E,1-E)$ gives $\lambda_i=\widetilde a_i E$, so Round~1 sets $\ell_i(E)=(\widetilde a_i+1)E=(\frac{19}{5}E,\frac{29}{10}E,\frac{43}{10}E)$ whenever $\widetilde a_i E\le 1$. At $\ell(E)$, the three lower-endpoint saturations are $\Psi_0(\ell(E))=\frac{14}{5}-\frac{287}{25}E\ge 1$ ($E\le 45/287$), $\Psi_1(\ell(E))=\frac{19}{10}-\frac{777}{100}E\ge 1$ ($E\le 30/259$), and $\Psi_2(\ell(E))=\frac{33}{10}-\frac{501}{50}E\ge 1$ ($E\le 115/501$); the spread conditions $1-\widetilde a_i E>2E$ hold for $E<10/53$. Thus $E\le 30/259$ is the tightest stall condition, controlled by bank~$1$.
+
+For (b), multiplying $U_1$, $L_0$, $L_2$, and $-r_0\le -\frac{19}{5}E$ by $158$, $52$, $49$, and $499/10$ cancels $r_0,r_1,r_2$ identically and leaves $-52\xi_0-49\xi_2\le -\frac{71}{10}+\frac{3469}{50}E$, which is \eqref{eq:param-dual}. For every $E\in(0,355/3469]$, the closed-form point
+\[
+r^*(E)=\left(\frac{19}{5}E,\;\frac{173-115E}{208},\;\frac{1010-703E}{1040}\right),
+\qquad
+\xi^*(E)=\left(\frac{355-3469E}{2600},\;0,\;0\right)
+\]
+satisfies $\ell(E)\le r^*(E)\le h(E)$, all three upper bounds $U_i$, and all three slackened lower bounds $L_i$, attaining $\Delta(E)/52$. At $E=355/3469$, $\xi^*(E)=0$, so $r^*(355/3469)=(1349/3469,2689/3469,2889/3469)\in\LP(\varnothing)$.
+
+For (c), exact elimination over all eight subsets of $\Sat$ across $(0,30/259]$ shows that $\{2\}$ is feasible throughout $(0,30/259]$; $\{1\}$, $\{1,2\}$, $\{0,2\}$, and $\{0,1,2\}$ are infeasible throughout $(0,30/259]$; $\varnothing$ is feasible iff $E\ge 355/3469$; $\{0,1\}$ is feasible iff $E\le 10/193$; and $\{0\}$ is feasible iff $E\le 70/851$. For $\LP(\{0\})$, combining $140\,U_1$, $50\,L_2$, $87(-r_0\le -1+E)$, and $104(-r_2\le -\frac{43}{10}E)$ cancels $r_0,r_1,r_2$ identically and gives $0\le 14-\frac{851}{5}E=(70-851E)/5$, proving infeasibility for $E>70/851$. At $E=70/851$, the boundary witness $(781/851,731/851,301/851)$ belongs to $\LP(\{0\})$. Consequently, although $\Delta(E)>0$ still forces bank~$0$ for $E\le 70/851$, clipping bank~$0$ is then feasible and $\Select$ succeeds; greedy failure occurs precisely on $(70/851,355/3469)$.
+\end{proof}
+
+The hierarchy of exact thresholds and first blocking constraints for the three-bank matrix $N$ is summarized below (verified by \path{verification/verify_e10_tolerance_ranges.py}):
+\begingroup
+\small
+\setlength{\arraycolsep}{4pt}
+\[
+\begin{array}{@{}llll@{}}
+\text{Threshold }E & \text{First blocking constraint / event} & \mathcal F(E)\text{ at }E & \Select\\[2pt]
+10/193\ (\approx 0.051813) & \LP(\{0,1\})\text{ upper boundary} & \{\{0\},\{0,1\},\{2\}\} & \text{succeeds}\\
+70/851\ (\approx 0.082256) & 140\,U_1+50\,L_2+87(r_0\ge 1-E)+104(r_2\ge\ell_2) & \{\{0\},\{2\}\} & \text{succeeds}\\
+1/10\ (=0.100000) & \text{interior counterexample (Theorem~\ref{thm:forced})} & \{\{2\}\} & \text{fails}\\
+355/3469\ (\approx 0.102335) & 158\,U_1+52\,L_0+49\,L_2+\frac{499}{10}(r_0\ge\ell_0):\ \Delta=0 & \{\varnothing,\{2\}\} & \text{succeeds}\\
+30/259\ (\approx 0.115830) & \text{bank~1 stall ceiling }\Psi_1(\ell(E))=1 & \{\varnothing,\{2\}\} & \text{succeeds}
+\end{array}
+\]
+\endgroup
+In particular, $E=1/10$ sits only $81/34690\approx 0.002335$ below the upper collapse $355/3469$ and $151/8510\approx 0.017744$ above the lower entry $70/851$. Trying to widen the failing window upward runs first into the dual-margin collapse $\Delta(E)=0$ (making $\varnothing$ feasible), not the stall ceiling; trying to widen it downward runs first into the feasibility of $\{0\}$, even though the dual inequality continues to force bank~$0$ all the way down to $E\to 0^+$.
+
+\section{Infeasible unions on the Proposition L.7 network}
+
+Let $\alpha$ denote the lower hardness threshold of the writer-solvent regime in \v{C}ert\'ik's Table~1. Its upper algorithmic threshold is $3-2\sqrt{2}$. At $E=17/100$ in the open interval between these thresholds, \v{C}ert\'ik's Proposition~L.7 uses the zero-external-asset input \cite{certik}
+\[
+P=[68/125,83/100]^2\times[1037/1250,83/100],
+\qquad
+N=\begin{pmatrix}
+0&11/5&0\\
+11/5&0&0\\
+97/50&97/50&0
+\end{pmatrix}.
+\]
+The vector $(83/100,68/125,83/100)$ clips banks~$0$ and~$2$. Interchanging banks~$0$ and~$1$ gives another feasible choice. Clipping the union fixes the vector at the upper corner, where the upper inequality at bank~$0$ fails.
+
+\begin{theorem}\label{thm:union}
+On \v{C}ert\'ik's Proposition~L.7 input at $E=17/100$, the sets $\{0,2\}$ and $\{1,2\}$ belong to $\mathcal F$, and $\{0,1,2\}$ is infeasible.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The displayed vector satisfies the inequalities for $\LP(\{0,2\})$. The matrix, external assets and box are invariant under interchange of banks~$0$ and~$1$, so $(68/125,83/100,83/100)$ belongs to $\LP(\{1,2\})$. At the all-clipped corner, multiplying the upper inequality at bank~$0$ by $10{,}000$ gives the false inequality $26{,}560\leq23{,}700$.
+\end{proof}
+
+The Lean~4 kernel checks the feasibility arithmetic for the witness clipping banks~$0$ and~$2$ and the upper-bound violation at the all-clipped corner in \path{CdsSelectObstruction.lean}, theorem \path{prop_L7_non_union_closure}.
+
+\section{Preserving a feasible clip set by branching}
+
+A node of $\SelectBranch$ records disjoint sets $C_{\mathrm{in}},C_{\mathrm{out}}\subseteq\Sat$. It clips the banks in $C_{\mathrm{in}}$, omits their lower inequalities and forces zero slack in the lower inequalities for banks in $C_{\mathrm{out}}$. If an optimum has positive slack at an undecided bank in $\Sat$, the procedure can try both decisions for that bank. Membership in a feasible clip set determines which child preserves compatibility with it. In Theorem~\ref{thm:forced}, the child excluding bank~$0$ preserves compatibility with $\{2\}$.
+
+\begin{theorem}\label{thm:branch}
+Let $C_r\in\mathcal F$ satisfy $C_{\mathrm{in}}\subseteq C_r$ and $C_{\mathrm{out}}\cap C_r=\varnothing$. For every $b\in\Sat\setminus(C_{\mathrm{in}}\cup C_{\mathrm{out}})$, at least one of the two children obtained by adding $b$ to $C_{\mathrm{in}}$ or to $C_{\mathrm{out}}$ satisfies both relations with $C_r$.
+\end{theorem}
+
+\begin{proof}
+If $b\in C_r$, then $C_{\mathrm{in}}\cup\{b\}\subseteq C_r$ and the disjointness relation still holds. If $b\notin C_r$, then $(C_{\mathrm{out}}\cup\{b\})\cap C_r=\varnothing$ and the inclusion still holds.
+\end{proof}
+
+The Lean~4 kernel checks the Boolean set implications in \path{CdsSelectObstruction.lean}, theorem \path{select_branch_invariant}.
+
+\section{Greedy traces and vectors satisfying $(\mathrm{I})$-$E$ on five stalls}\label{sec:traces}
+
+\begin{example}[Five exact stalls]\label{ex:five}
+The rational verifier enumerates $\mathcal F$ at each of the five stalls below. It checks the displayed recovery vector returned by $\SelectBranch$ directly against $(\mathrm{I})$-$E$. The set $C_{\mathrm{in}}$ belongs to the node that returned the vector, and the node count includes every linear program visited by the branching search.
+\begingroup
+\small
+\setlength{\arraycolsep}{3pt}
+\[
+\begin{array}{@{}lcccc@{}}
+\text{Input and }E & \mathcal F & C_{\mathrm{in}} & r & \text{Nodes}\\[2pt]
+\text{Three banks},\ 1/10
+ &\{\{2\}\}&\{2\}&(19/50,253/500,9/10)&6\\
+\text{Three banks},\ 3/25
+ &\{\{2\}\}&\{2\}&(1511/2500,171/500,22/25)&6\\
+\text{Four banks},\ 1/10
+ &\{\{0,1\}\}&\{0,1\}&(9/10,9/10,659/1000,33/100)&3\\
+\text{Prop.\ L.5},\ 1/10
+ &\{\{0\},\{1\},\{0,1\}\}&\{0\}&(9/10,51/100,23/30)&2\\
+\text{Prop.\ L.7},\ 17/100
+ &\{\{2\},\{0,2\},\{1,2\}\}&\{2\}&(203/320,203/320,83/100)&2
+\end{array}
+\]
+\endgroup
+
+The first row is Theorem~\ref{thm:forced}. Where one-based labels $b_1,b_2,b_3$ are used for a three-bank input, they correspond to banks~$0,1,2$ here; every bank in this paper is indexed from zero.
+
+The three-bank input at $E=3/25$ and the four-bank input at $E=1/10$ both have zero external assets. Their matrices, with banks indexed from zero, are
+\[
+\begin{pmatrix}
+0&4/5&33/20\\
+4/5&0&21/20\\
+11/10&39/20&0
+\end{pmatrix},
+\qquad
+\begin{pmatrix}
+0&1/2&3/5&11/5\\
+7/10&0&13/10&19/10\\
+7/5&3/2&0&7/10\\
+7/10&4/5&4/5&0
+\end{pmatrix}.
+\]
+Both boxes stall in Round~2 with $\Sat=U$. Their endpoints are
+\[
+{\small
+\begin{array}{@{}lcc@{}}
+\text{Input} & \text{Lower corner} & \text{Upper endpoint}\\[2pt]
+\text{Three banks},\ 3/25 &(207/500,171/500,243/500)&22/25\\
+\text{Four banks},\ 1/10 &(43/100,49/100,23/50,33/100)&9/10
+\end{array}
+}
+\]
+
+For the three-bank stall at $E=3/25$, exact simplex returns the initial minimum $20887/460000$, attained at $r=(80483/92000,34953/46000,243/500)$ with slack $(20887/460000,0,0)$. With $\xi_0=0$ the exact minimum is $2377/40500$, attained at $r=(22/25,472/675,1093/2025)$ with slack $(0,0,2377/40500)$. The gap $494993/37260000$ forces bank~$0$ into the initial update for every choice of optimum. For the zero-bank-$0$-slack bound, combining the upper inequality at bank~$1$ with weight $967$ and the two slackened lower inequalities with weights $419$ and $324$ gives
+\[
+\tfrac95 r_0+324\xi_2\geq\tfrac{103}{5};
+\]
+with $r_0\leq22/25$ this yields $\xi_2\geq2377/40500$. The executed greedy traces on the two three-bank stalls both visit $\varnothing$, $\{0\}$ and $\{0,2\}$, where the feasibility test fails. At $\{0\}$ the respective objectives are $151/2500$ and $477/200000$.
+
+On the four-bank stall, the executed greedy trace visits three nodes. At $\varnothing$ the phase-1 test is feasible and the simplex optimum is $53/150$ with $V=\{1,2\}$; at $\{1,2\}$ the phase-1 test is feasible and the optimum is $1651/5000$ with $V=\{0\}$; at $\{0,1,2\}$ the phase-1 test is infeasible, which stops the procedure. Feasibility, optimality and termination are therefore each decided by a stated simplex test: feasibility by the phase-1 objective, optimality by the reduced-cost condition at a basic feasible solution, termination by phase-1 infeasibility at $\{0,1,2\}$, where bank~$3$ is still unclipped. The sole feasible clip set is $\{0,1\}$. On \v{C}ert\'ik's Proposition~L.5 and Proposition~L.7 networks, the greedy runs return vectors with clip sets $\{0\}$ and $\{2\}$, respectively.
+\end{example}
+
+\section{Selection inside the writer-solvent window}\label{sec:window}
+
+Let
+\[
+\alpha=\frac{13-\sqrt{153}}{4}\approx0.1577
+\]
+be the lower hardness threshold for writer-solvent networks in \v{C}ert\'ik's Table~1, and let $3-2\sqrt{2}$ be the upper algorithmic threshold. The decimal value of $\alpha$ is for orientation only: every comparison in this paper is exact rational, the Lean kernel checks the stall arithmetic, and no decimal or real-arithmetic approximation enters a claim. A writer is solvent ex ante when its external assets cover its total CDS notional. Whether greedy $\Select$ fails at an exact inverter stall with $|U|\geq4$ strictly inside $(\alpha,3-2\sqrt{2})$ remains open. The three-bank failure alone answers the completeness question, and Proposition~\ref{prop:ranges} shows quantitatively why the three-bank matrix of Theorem~\ref{thm:forced} cannot be pushed into $(\alpha,3-2\sqrt{2})$ by increasing~$E$: its dual margin collapses at $355/3469\approx 0.1023$ and its Round~2 stall breaks at $30/259\approx 0.1158$, both well below $\alpha$. The union obstruction in Theorem~\ref{thm:union} lies inside the window on an input where the greedy run succeeds. The branching invariant explains how to preserve a feasible clip set through a binary decision. It gives no polynomial bound on the number of linear programs visited.
+
+\v{C}ert\'ik's Question~10.8 has two components: which inverter stalls admit an exact clearing vector inside the stalled box, and whether a rule computable in polynomial time resolves every stall of $\BoxAlg(E)$ for $E$ in the writer-solvent window. It adds that a positive answer must also cover stalls violating condition~$(\mathrm{H})$ and boxes that shrink forever without stalling. The subproblem treated here is polynomial-time selection at a supplied exact stall, whose input is the encoded rational box, matrix and external-asset vector of a stall reached by $\BoxAlg(E)$. Selection inside the window, the stalls violating $(\mathrm{H})$, the runs that never stall, and the two continuous approximation windows of his Table~1, $[E_I^*,\varepsilon_{\mathrm{lad}}]$ and $[\alpha,3-2\sqrt{2}]$, all remain open.
+
+\begin{thebibliography}{9}
+
+\bibitem{certik}
+Michal \v{C}ert\'ik.
+\newblock Approximate clearing in financial networks with credit default swaps: hardness thresholds, a box algorithm, barriers, and exact solvency at bounded degree.
+\newblock \href{https://arxiv.org/abs/2611.00855v1}{arXiv:2611.00855v1}, 31 October 2026.
+
+\bibitem{certik-support}
+Michal \v{C}ert\'ik.
+\newblock Scientific support for \emph{Approximate clearing in financial networks with credit default swaps: hardness thresholds, a box algorithm, barriers, and exact solvency at bounded degree}.
+\newblock Zenodo, \href{https://doi.org/10.5281/zenodo.23834656}{doi:10.5281/zenodo.23834656}.
+
+\bibitem{eisenberg-noe}
+Larry Eisenberg and Thomas H.\ Noe.
+\newblock Systemic risk in financial systems.
+\newblock \emph{Management Science}, 47(2):236--249, 2001. \href{https://doi.org/10.1287/mnsc.47.2.236.9835}{doi:10.1287/mnsc.47.2.236.9835}.
+
+\bibitem{ssb}
+Steffen Schuldenzucker, Sven Seuken, and Stefano Battiston.
+\newblock Default ambiguity: credit default swaps create new systemic risks in financial networks.
+\newblock \emph{Management Science}, 66(5):1981--1998, 2020. \href{https://doi.org/10.1287/mnsc.2019.3304}{doi:10.1287/mnsc.2019.3304}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+The replay archive \path{oikos-cds-select-incompleteness-1.0.2-rc2.zip}, associated with this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.24984996}{\nolinkurl{doi:10.5281/zenodo.24984996}}), contains the Lean module \path{verification/CdsSelectObstruction.lean}, the statement map \path{verification/lean_scope.md}, and the transcript \path{verification/REPLAY_LOG_20261203.txt}. It also contains the rational verifiers \path{verification/verify_cds_select_20261203_v2.py} and \path{verification/verify_e10_tolerance_ranges.py}, the output snapshot \path{witnesses/cds_select_certificates.json}, and the report \path{raw/REPORT.md}. The checksum command below reads the expected SHA-256 digests for these files from the ZIP's \path{SHA256SUMS}.
+
+\subsection{Integer coordinates in the Lean declarations}\label{sec:kernel}
+
+Lean~4.35.0 checked the module with \texttt{Init} and with warnings treated as errors (preserved unchanged from v1.0.1). In \path{box_stall_exact_e10}, three equalities evaluated $\Psi$ at the upper corner, three inequalities established $\Psi_i(\ell)\geq1$ at the updated lower corner, and the last three established $\mu_i-\lambda_i>2E$. These are the arithmetic conditions for the repeated box update.
+
+The declaration \path{cex_e10_c2_witness} used coordinates $1{,}000r_i$ for the point in $\LP(\{2\})$. In those coordinates, \path{UpperBoundsE10} expresses \eqref{eq:upper} multiplied by $10{,}000$. The two remaining inequalities express the lower bounds at banks~$0$ and~$1$ with the same multiplier. At this fixed scale, \path{cex_e10_farkas_all_other_subsets} excluded the empty set using its three lower inequalities, the singletons $\{0\}$ and $\{1\}$ using their clip and lower inequalities, and all sets containing a pair using three pairwise clip exclusions. The rational multipliers in Appendix~\ref{sec:farkas} exclude real solutions.
+
+The declaration \path{select_e10_optimal_witness} used $52{,}000r_i$ and $52{,}000\xi_i$ to verify the box and all six linear inequalities at the attaining point. In \path{select_e10_universal_dual_bound}, for a positive integer scale parameter $K$, the recovery and slack coordinates are $R_i=1{,}000Kr_i$ and $X_i=10{,}000K\xi_i$. The kernel checked $1{,}620K\leq52X_0+49X_2$ and its consequences for the total slack and the case $X_0=0$. The linear combination in the proof of Theorem~\ref{thm:forced} gives the real inequality.
+
+The declaration \path{prop_L7_non_union_closure} verified the scaled inequalities for the witness clipping banks~$0$ and~$2$ and the strict upper-bound violation at the all-clipped corner. Symmetry supplies the witness for $\{1,2\}$. The declaration \path{select_branch_invariant} checked the two membership implications for Boolean sets.
+
+\subsection{Rational multipliers for the seven excluded sets}\label{sec:farkas}
+
+For a clip set $C$ of the $E=1/10$ input of Theorem~\ref{thm:forced}, put $\ell_j=1-E$ for $j\in C$ and $\ell_j$ equal to the box lower endpoint otherwise, and set $y_j=r_j-\ell_j$. Then $y_j\ge0$ with upper bounds $y_j\le h_j-\ell_j$, where $h_j-\ell_j=0$ at clipped coordinates. Writing $(A\ell)_i=\sum_jA_{ij}\ell_j$, the rows of $\LP(C)$ become
+\[
+(Ay)_i\le\widetilde a_i+E-(A\ell)_i\quad(i\in U),
+\qquad
+-(Ay)_i\le-\widetilde a_i+E+(A\ell)_i\quad(i\notin C).
+\]
+The lower rows are carried in upper-bound form, and the clip equalities are carried as the zero-width bounds above.
+
+A certificate is a nonnegative weight on each used row, written $U_i$ for the upper row of bank~$i$ and $L_i$ for its slackened lower row, together with a nonnegative weight on each upper bound $B_j$. The weighted coefficient of every $y_j$ must be nonnegative and the weighted constant must be $-1$. Then the combination reads $\sum_jc_jy_j\le-1$ with $c_j\ge0$ and $y_j\ge0$, which is impossible. The weights for the seven excluded sets are
+\[
+\begin{array}{@{}lll@{}}
+C & \text{weights on }U_i,L_i & \text{weights on }B_j\\[2pt]
+\varnothing & U_1:79000/81,\ L_0:26000/81,\ L_2:24500/81 & \text{none}\\
+\{0\} & U_1:7000/151,\ L_2:2500/151 & \text{none}\\
+\{1\} & U_2:100/11,\ L_0:50/11 & B_2:20/11\\
+\{0,1\} & U_1:1000/93 & \text{none}\\
+\{0,2\} & U_0:250/69 & \text{none}\\
+\{1,2\} & U_1:500/97 & \text{none}\\
+\{0,1,2\} & U_0:25/13 & \text{none}
+\end{array}
+\]
+Each row of the table has constant $-1$ and a nonnegative weighted coefficient vector; the weights were computed by an exact simplex routine on these shifted rows. The enumeration covers every subset of $\Sat=\{0,1,2\}$; the set $\{2\}$ is the only feasible one.
+
+\subsection{Replay of the five stalled boxes and parametric tolerance ranges}
+
+The baseline verifier \path{verification/verify_cds_select_20261203_v2.py} uses standard-library \texttt{Fraction} arithmetic and two-phase simplex with Bland's rule, with no decimal approximation and no Python assertions. It evaluates the box updates, computes the feasible families, and verifies Farkas multipliers for the excluded sets (exclusion counts $7$, $7$, $15$, $5$ and $5$ in the order of Example~\ref{ex:five}), runs both selectors, and checks the $28$ verification entries including the four negative controls.
+
+The companion verifier \path{verification/verify_e10_tolerance_ranges.py} (101 exact \texttt{Fraction} checks, zero floats, zero \texttt{assert} statements, zero division operators, tested under both \texttt{-I -B} and \texttt{-I -B -O}) independently checks Proposition~\ref{prop:ranges}: symbolic cancellation for the fixed dual \eqref{eq:param-dual} and the $\LP(\{0\})$ Farkas certificate, the Round~2 stall ceiling $30/259$, the closed-form primal optimal witness $r^*(E)$, exact boundary witnesses at $70/851$ and $355/3469$, and full box, feasible-family, LP, and $\Select$ checks at and around every threshold.
+
+From the extracted ZIP, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean -DwarningAsError=true \
+  verification/CdsSelectObstruction.lean
+python3 -I -B verification/verify_cds_select_20261203_v2.py
+python3 -I -B verification/verify_e10_tolerance_ranges.py
+python3 -I -B -O verification/verify_e10_tolerance_ranges.py
+\end{verbatim}
+A successful replay prints \texttt{OK} for each checksum entry, Lean~4.35.0 exits after printing the axiom dependencies of seven declarations (drawn from \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, with no \texttt{sorryAx}), the baseline verifier prints \verb|"checks": 28|, \verb|"fails": 0|, and \verb|"status": "ALL_PASS"|, and the tolerance-range verifier prints \texttt{VERIFIED\_E10\_TOLERANCE\_RANGES checks=101 fails=0}.
+
+\subsection{Computations without an independent check}
+
+General completeness of the implemented $\SelectBranch$ at arbitrary exact inverter stalls lacks an independent verification of the relaxation, branch selection, pruning and termination argument. Theorem~\ref{thm:branch} shows that one child decision remains compatible with any fixed feasible clip set. The Lean declaration \path{select_branch_invariant} checks that membership implication. Example~\ref{ex:five} supplies five checked outputs of the implementation. For the four-bank greedy example, the rational replay verifies the executed trace. Failure for every choice of optimum on that input would require a bound over its full optimal face.
+
+\subsection{Sources for the clip-set comparison}
+
+On 3 December 2026, we compared the forced clip and the closure obstruction with the full text of \v{C}ert\'ik's version~1 preprint, including Appendix~L.1, Section~13, item~4, Question~10.8, and Table~1. The preprint poses the greedy completeness question and supplies the two networks used to compare intersection and union closure \cite{certik}. The citation identifies the version~2.0 record under DOI \path{10.5281/zenodo.23834656}, as given in reference~26 of the preprint; the description of its contents is taken from the preprint text, not from inspected deposit files. Priority beyond that record was outside the scope of the comparison \cite{certik-support}.
+
+\subsection{Predictions before computation}
+
+The predictions were recorded at 14:15 Korea Standard Time on 3 December 2026, before the computations. They stated that $\Select$ would fail on small three-bank inverter stalls, that the failure would be unconditional over the optimal face at $E=1/10$ and $E=3/25$, that union closure would fail on \v{C}ert\'ik's Proposition~L.7 network inside the window, and that a zero-slack binary branching would repair all tested stalls. The prediction text had SHA-256 digest
+\begin{quote}
+\small\path{c9e6e43fc0b5059b8dda96ee83017408155aa25fa24332b288be2a681c0f92fa}
+\end{quote}
+The sealed file is \path{raw/PRESEAL.md}, $3{,}955$ bytes, file timestamp 2026-12-03 14:13 KST; the run record opens at 14:15 KST with the same digest. The ordering of prediction before computation is author-reported: it rests on these file timestamps and the recorded digest pairing, not on an external time-stamping authority.
+The strict gaps at $E=1/10$ and $E=3/25$ agreed with the prediction of forced greedy failure on three-bank stalls. The two feasible clip sets and the infeasible union on Proposition~L.7 agreed with the prediction of failure of union closure inside the writer-solvent window. The branching prediction agreed with the results on the five tested inputs, which returned vectors satisfying $(\mathrm{I})$-$E$ after visiting two to six linear programming nodes.
+
+\paragraph{Acknowledgements.}
+We thank Michal \v{C}ert\'ik for the box algorithm of Section~6.1 and the exact inverter stalls of Section~10.2, on which every construction here is built; for the selection rule of Appendix~L.1, its soundness proof in Proposition~L.4 and the completeness question in Section~13, item~4, which this paper answers; and for the networks of Propositions~L.5 and~L.7, used in the union obstruction and the greedy traces.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

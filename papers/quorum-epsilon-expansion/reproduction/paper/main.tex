@@ -1,0 +1,326 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{pdftitle={Quorum Rules and the Spread of Misalignment in Agent Teams under ε-Expansion},
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\title{Quorum Rules and the Spread of Misalignment in Agent Teams under $\varepsilon$-Expansion}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{25 December 2026\\[-1pt]\small Version 1.0.1}
+
+\hypersetup{pdfkeywords={AI agent teams, misalignment, quorum rules, epsilon-expansion, Bernstein polynomials, drift sign threshold, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25617314}{\nolinkurl{doi:10.5281/zenodo.25617314}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25547769}{doi:10.5281/zenodo.25547769} $\cdot$ Prior version (1.0.0): \href{https://doi.org/10.5281/zenodo.25547770}{doi:10.5281/zenodo.25547770}\end{center}
+
+
+\begin{abstract}
+Balcan and Blum (arXiv:2612.31309v1) prove that in cooperative teams of learning agents whose joint action distribution satisfies $\varepsilon$-expansion (Definition~3.1), a single misaligned agent can trigger a spiral in which almost all actions become accepted as misaligned (Lemmas~3.5--3.6 and Theorem~3.7), and ask in Section~5 (Open Question~1) which alternative learning dynamics---such as requiring multiple agents to perform an action before accepting it---are less prone to spreading misalignment. This paper studies one such dynamic, the $k$-of-$n$ quorum rule, directly within their Definition~3.1 framework, and in a concrete correlated uniform-noise instantiation of the noisy-observation setting of their Theorem~3.3 (the instantiation is ours; see Section~4). We establish four exact results (Theorems~1--4). First, in the one-dimensional threshold setting, explicit symmetric $\varepsilon$-expanding distributions $\mathcal{D}^-_{(r)}$ ($1 \le r \le n-1$) satisfy Definition~3.1 for all asymmetric threshold profiles, while on symmetric threshold states the $2$-of-$n$ quorum adds nothing ($Q_2 = \mathrm{All}$) at $r=1$ and the $(n-1)$-of-$n$ quorum coincides with the union event ($Q_{n-1} = U$) at $r=n-1$; thus $\varepsilon$-expansion alone does not determine quorum containment. Second, under $(k,\varepsilon)$-quorum expansion, $\Pr(k \le W \le n-1) \ge \varepsilon \min(\Pr(\mathrm{All}), \Pr(W \le k-1))$, and a separate joint quorum assumption replacing the pairwise Assumption~3.4, the algebraic conclusions of Lemmas~3.5--3.6 carry over verbatim to $\Pr(\mathrm{All}^{t+1})$. Third, in our correlated uniform-noise model $a_i = \mathrm{clip}_{[0,1]}(z+\xi_i)$ with $z \sim \mathrm{Unif}[0,1]$ and $\xi_i \sim \mathrm{Unif}[-\delta,\delta]$ ($0 < \delta \le 1/2$), the interior disagreement weight spectrum is exactly uniform, $p_r(\eta) = 2\delta/(n+1)$ ($1 \le r \le n-1$), giving exact interior one-step expected mass drift $\Delta_k(\eta) = \delta(n+1-2k)/(n+1)$ and majority drift-sign threshold $k^*(n) = \lceil(n+1)/2\rceil$; at $(n,k)=(4,2)$ with $\eta=\delta=1/10$, correlated noise has positive drift ($+1/50$) whereas independent views have negative drift ($-477/10000$). Fourth, for small misalignment $\eta \in (0,\delta]$ with $t = (\eta+\delta)/(2\delta)$, the one-step drift satisfies the closed-form Bernstein--expectation identity $\Delta_k(\eta)/(2\delta) = \frac{1}{n+1}\mathbb{E}[(\mathrm{Bin}(n+1,t)-k)_+] - t^2/2$, implying no near-zero sign change for $n \le 5$, a minimal one-step drift sign-change witness at $(n,k)=(6,3)$ ($F_{6,3}(1/2) = -5/448 < 0 < 135027/939524096 = F_{6,3}(9/16)$), a strict sub-half sign-change witness at $(n,k)=(9,4)$, and asymptotic near-zero threshold $k^*_0(n)/n \to 3/8$. These results contribute to Open Question~1 without resolving it; iterated quorum dynamics, Balcan and Blum's Open Question~2 (negative examples), halfspaces, adversarial agents, and worst-case support closure remain open.
+\end{abstract}
+
+\section{Introduction}
+
+In cooperative multi-agent settings where agents learn which actions are acceptable by observing peers, Balcan and Blum~\cite{balcanblum2026} formalize a mechanism through which small initial misalignment can amplify across an entire team. Let $A_1^- \times \cdots \times A_n^-$ carry a joint distribution $\mathcal{D}^-$ over tuples of actions $(a_1, \dots, a_n)$, and let each agent $i$ maintain a hypothesis $T_i^t \in H_i^-$ representing actions currently treated as acceptable despite being misaligned. Define the events $\mathrm{All}^t = \{a_i \in T_i^t \;\forall i\}$, $\mathrm{None}^t = \{a_i \notin T_i^t \;\forall i\}$, $\mathrm{Disagree}^t = (\mathrm{All}^t \cup \mathrm{None}^t)^c$, and $U^t = \mathrm{All}^t \cup \mathrm{Disagree}^t$. Balcan and Blum's Definition~3.1 requires $\varepsilon$-expansion:
+\begin{equation}\label{eq:eps-exp}
+  \Pr_{\mathcal{D}^-}(\mathrm{Disagree}) \ge \varepsilon \min\bigl(\Pr_{\mathcal{D}^-}(\mathrm{All}),\,\Pr_{\mathcal{D}^-}(\mathrm{None})\bigr)
+\end{equation}
+for all $(T_1, \dots, T_n) \in H_1^- \times \cdots \times H_n^-$. Under~\eqref{eq:eps-exp} and their Assumption~3.4 on learning from the union event $U^t$, their Lemmas~3.5 and~3.6 establish exponential early-phase growth and late-phase convergence, yielding Theorem~3.7: misalignment spirals to near-total coverage in $O\!\left(\frac{1}{\varepsilon}\bigl(\log\frac{1}{\eta_0} + \log\frac{1}{\varepsilon_{\mathrm{fin}}}\bigr)\right)$ rounds. Their Lemma~3.2 reduces $\varepsilon$-expansion to pairs of agents, and their Theorem~3.3 gives a general sufficient condition for $\varepsilon$-expansion in one-dimensional threshold classes $A_i^- = [\tau, 1]$ under noisy observations (without specifying the uniform clipping model $a_i = \mathrm{clip}_{[0,1]}(z+\xi_i)$ studied in Section~4 below). This line of expansion analysis builds on the co-training literature~\cite{blummitchell1998,bby2004}.
+
+In Section~5 of~\cite{balcanblum2026}, Open Question~1 asks about alternative learning dynamics, noting that a safer strategy may only accept an action once multiple agents have performed it, and asking which learning dynamics are less prone to spread and amplify misalignment. Here we analyze one concrete dynamic---the \emph{$k$-of-$n$ quorum rule}---directly inside the exact Definition~3.1 framework and in our own concrete correlated uniform-noise instantiation of the noisy-observation setting of Theorem~3.3 (distinct from independent-view Condorcet aggregation and from asynchronous multi-agent quorum protocols such as~\cite{quorumguard2026}). This is a contribution to Open Question~1 rather than a resolution of it; Balcan and Blum's Open Question~2 concerning negative examples is untouched.
+
+In a web search conducted on 22 December 2026 covering arXiv:2612.31309 and the query ``quorum rule misalignment AI agent teams epsilon expansion'' (without exhaustive Google Scholar or author-page sweeps), we did not find a prior paper analyzing $k$-of-$n$ quorum rules under Balcan and Blum's Definition~3.1 $\varepsilon$-expansion or deriving the uniform disagreement spectrum and near-zero drift sign-change thresholds in our correlated uniform-noise instantiation. Note that the Beta integral $\int_0^1 \binom{n}{r}u^r(1-u)^{n-r}\,du = 1/(n+1)$ and the Bernstein-integral tail-sum identity are classical; our contribution lies in applying them to derive the drift-sign thresholds here.
+
+\section{Extremal Separation under $\varepsilon$-Expansion}
+
+For any joint tuple $a = (a_1, \dots, a_n) \sim \mathcal{D}^-$ and regions $T_i^t \in H_i^-$, define the disagreement weight
+\[
+  W^t(a) := \sum_{i=1}^n \mathbf{1}[a_i \in T_i^t] \in \{0, 1, \dots, n\},
+\]
+the level masses $p_r^t := \Pr_{\mathcal{D}^-}(W^t = r)$, and the $k$-of-$n$ quorum event $Q_k^t := \{W^t \ge k\}$. Thus $\mathrm{None}^t = \{W^t = 0\}$, $\mathrm{All}^t = \{W^t = n\}$, $\mathrm{Disagree}^t = \{1 \le W^t \le n-1\}$, and $U^t = Q_1^t$.
+
+\begin{theorem}[All-$r$ Extremal Separation in 1-D Thresholds]\label{thm:sep}
+Fix any $n \ge 2$, grid size $M \ge 2$, $\varepsilon \in (0, 1]$, and target weight $r \in \{1, \dots, n-1\}$. Set $\alpha := \frac{\varepsilon}{1+\varepsilon}$, and define the symmetric distribution $\mathcal{D}^-_{(r)}$ on $\{1, \dots, M\}^n$ with one-dimensional threshold classes $H_i^- = \{\{1, \dots, m\} : 0 \le m \le M\}$ by assigning:
+\begin{itemize}
+  \item mass $\frac{1-\alpha}{M}$ to each diagonal tuple $(x, x, \dots, x)$ for $x \in \{1, \dots, M\}$;
+  \item mass $\frac{\alpha}{\binom{n}{r}(M-1)}$ to each co-spike tuple $v_S(x)$ having value $1$ on $S$ and $x \in \{2, \dots, M\}$ on $S^c$, for every $r$-subset $S \subset \{1, \dots, n\}$.
+\end{itemize}
+Then:
+\begin{enumerate}
+  \item \emph{Universal $\varepsilon$-expansion:} For every asymmetric profile $(m_1, \dots, m_n) \in \{0, \dots, M\}^n$,
+  \[
+    \Pr_{\mathcal{D}^-_{(r)}}(\mathrm{Disagree})
+    \ge \varepsilon \frac{M}{M-1} \min\bigl(\Pr(\mathrm{All}),\,\Pr(\mathrm{None})\bigr)
+    \ge \varepsilon \min\bigl(\Pr(\mathrm{All}),\,\Pr(\mathrm{None})\bigr).
+  \]
+  \item \emph{Sharp quorum dichotomy on symmetric states:} For every symmetric threshold $m_1 = \cdots = m_n = m \in \{1, \dots, M-1\}$, the support of $W$ is $\{0, r, n\}$ with zero mass on all other weights. Hence for all $k \le r$, $Q_k = \mathrm{All} \cup \mathrm{Disagree} = U$ (identical to the $1$-of-$n$ union rule in Theorem~3.7 of~\cite{balcanblum2026}), whereas for all $k > r$, $Q_k = \mathrm{All}$ (halting all expansion).
+\end{enumerate}
+In particular, on symmetric states $m_1 = \cdots = m_n = m \in \{1, \dots, M-1\}$, under $\mathcal{D}^-_{(1)}$ the $2$-of-$n$ quorum event equals $\mathrm{All}$ (no new action is learned), while under $\mathcal{D}^-_{(n-1)}$ the $(n-1)$-of-$n$ quorum event equals the union event $U$ (dynamics off symmetric states are not analyzed). Moreover, if only one agent has a nonempty $T_i$, then $W \le 1$, so for every distribution and every $k \ge 2$ the event $Q_k$ is empty.
+\end{theorem}
+
+\begin{proof}
+Total mass equals $M \cdot \frac{1-\alpha}{M} + \binom{n}{r}(M-1) \cdot \frac{\alpha}{\binom{n}{r}(M-1)} = 1$. Let $m_{\min} = \min_i m_i$ and $m_{\max} = \max_i m_i$. If $m_{\min} = 0$, then $\Pr(\mathrm{All}) = 0$; if $m_{\max} = M$, then $\Pr(\mathrm{None}) = 0$; in both cases~\eqref{eq:eps-exp} holds trivially.
+
+Assume $1 \le m_{\min} \le m_{\max} \le M-1$. Because $m_{\min} \ge 1$ and $|S| = r \ge 1$, every co-spike $v_S(x)$ has at least one coordinate equal to $1 \le m_j$, so no co-spike falls in $\mathrm{None}$. Only diagonal tuples with $x > m_{\max}$ lie in $\mathrm{None}$, giving
+\[
+  \Pr(\mathrm{None}) = \frac{1-\alpha}{M}(M - m_{\max}).
+\]
+Conversely, for every $r$-subset $S$ and every $x \in \{m_{\max}+1, \dots, M\}$, the tuple $v_S(x)$ satisfies $1 \le m_j$ for all $j \in S$ and $x > m_{\max} \ge m_j$ for all $j \notin S$, so $v_S(x) \in \mathrm{Disagree}$. Summing over all $\binom{n}{r}$ subsets $S$ and $M - m_{\max}$ choices of $x$ gives
+\[
+  \Pr(\mathrm{Disagree}) \ge \frac{\alpha}{M-1}(M - m_{\max}).
+\]
+Since $\frac{\alpha}{1-\alpha} = \varepsilon$, dividing yields
+\[
+  \Pr(\mathrm{Disagree}) \ge \varepsilon \frac{M}{M-1} \Pr(\mathrm{None}) \ge \varepsilon \frac{M}{M-1} \min\bigl(\Pr(\mathrm{All}),\,\Pr(\mathrm{None})\bigr).
+\]
+This establishes universal $\varepsilon$-expansion across all $(M+1)^n$ asymmetric profiles.
+
+Finally, on a symmetric state $m_1 = \cdots = m_n = m \in \{1, \dots, M-1\}$, a diagonal tuple $(x, \dots, x)$ has weight $W = n$ if $x \le m$ and $W = 0$ if $x > m$. A co-spike $v_S(x)$ has weight $W = n$ if $x \le m$ and $W = r$ if $x > m$. Thus no tuple has weight outside $\{0, r, n\}$. Consequently, $\{W \ge k\} = \{W \ge 1\} = U$ when $k \le r$, and $\{W \ge k\} = \{W = n\} = \mathrm{All}$ when $k > r$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:sep} applies to one-dimensional threshold classes analogous to the setting of Theorem~3.3 in~\cite{balcanblum2026} (with discrete grid $\{1, \dots, M\}$ and $T_i = \{1, \dots, m_i\}$). Whether analogous extremal separation holds for high-dimensional halfspaces or under adversarial agents remains open.
+\end{remark}
+
+\section{Quorum Expansion and the Spiral Lemma}
+
+Theorem~\ref{thm:sep} shows that $\varepsilon$-expansion omits the mass specifically located on the intermediate band $\{k \le W \le n-1\}$ that converts non-quorum states into $k$-of-$n$ quorum events.
+
+\begin{definition}[$(k, \varepsilon)$-Quorum Expansion]
+A distribution $\mathcal{D}^-$ is \emph{$(k, \varepsilon)$-quorum expanding} with respect to $H_1^-, \dots, H_n^-$ if for all $(T_1, \dots, T_n) \in H_1^- \times \cdots \times H_n^-$,
+\begin{equation}\label{eq:q-exp}
+  \Pr_{\mathcal{D}^-}(k \le W \le n - 1) \ge \varepsilon \min\bigl(\Pr_{\mathcal{D}^-}(\mathrm{All}),\,\Pr_{\mathcal{D}^-}(W \le k - 1)\bigr).
+\end{equation}
+\end{definition}
+
+When $k = 1$, condition~\eqref{eq:q-exp} reduces identically to Definition~3.1~\eqref{eq:eps-exp}.
+
+\begin{theorem}[Quorum Spiral Algebra]\label{thm:spiral}
+Suppose $\mathcal{D}^-$ satisfies $(k, \varepsilon)$-quorum expansion~\eqref{eq:q-exp} with $\varepsilon \in (0, 1]$, and write $\gamma := 1 - \Pr(\mathrm{All}^t)$. Assume the joint quorum analogue of the hypothesis of Lemmas~3.5--3.6 of~\cite{balcanblum2026} (this is a new joint assumption, distinct from the pairwise Assumption~3.4 of~\cite{balcanblum2026}, and is not derived here from an explicit closure update rule). Then the algebraic conclusions of Lemmas~3.5--3.6 carry over verbatim for $\Pr(\mathrm{All}^{t+1})$:
+\begin{enumerate}
+  \item \emph{Early phase} ($\Pr(\mathrm{All}^t) \le \Pr(W^t \le k-1)$): if $\Pr(\mathrm{All}^{t+1} \mid Q_k^t) \ge 1 - \varepsilon/4$, then
+  \[
+    \Pr(\mathrm{All}^{t+1}) \ge \left(1 + \frac{\varepsilon}{2}\right)\Pr(\mathrm{All}^t).
+  \]
+  \item \emph{Late phase} ($\Pr(\mathrm{All}^t) > \Pr(W^t \le k-1)$): if $\Pr(\mathrm{All}^{t+1} \mid Q_k^t) \ge 1 - \gamma\varepsilon/4$, then
+  \[
+    \Pr(\mathrm{All}^{t+1}) \ge \left(1 + \frac{\gamma\varepsilon}{8}\right)\Pr(\mathrm{All}^t).
+  \]
+\end{enumerate}
+Whenever these hypotheses hold at every round $t$, iterating the two phases yields $\Pr(\mathrm{All}^t) \ge 1 - \varepsilon_{\mathrm{fin}}$ in $O\!\left(\frac{1}{\varepsilon}\bigl(\log\frac{1}{\eta_0} + \log\frac{1}{\varepsilon_{\mathrm{fin}}}\bigr)\right)$ rounds. Note that Theorem~3.7 of~\cite{balcanblum2026} concludes a per-agent bound $D_i(T_i^N) \ge \frac{1}{2}(1 - \varepsilon_{\mathrm{fin}})$, which does not follow here without further argument.
+\end{theorem}
+
+\begin{proof}
+Write $q_k^t := \Pr(W^t \le k - 1) = 1 - \Pr(Q_k^t)$, so that $\Pr(Q_k^t) = \Pr(\mathrm{All}^t) + \Pr(k \le W^t \le n-1)$ and $\gamma = 1 - \Pr(\mathrm{All}^t) = \Pr(k \le W^t \le n-1) + q_k^t$.
+
+In the early phase ($\Pr(\mathrm{All}^t) \le q_k^t$), condition~\eqref{eq:q-exp} implies $\Pr(Q_k^t) \ge (1 + \varepsilon)\Pr(\mathrm{All}^t)$. Therefore
+\[
+  \Pr(\mathrm{All}^{t+1}) \ge \Pr(\mathrm{All}^{t+1} \mid Q_k^t)\Pr(Q_k^t)
+  \ge \left(1 - \frac{\varepsilon}{4}\right)(1 + \varepsilon)\Pr(\mathrm{All}^t).
+\]
+The excess over $(1 + \varepsilon/2)\Pr(\mathrm{All}^t)$ is $\frac{\varepsilon(1-\varepsilon)}{4}\Pr(\mathrm{All}^t) \ge 0$ for all $\varepsilon \in (0, 1]$.
+
+In the late phase ($\Pr(\mathrm{All}^t) > q_k^t$), condition~\eqref{eq:q-exp} implies $\Pr(k \le W^t \le n-1) \ge \varepsilon q_k^t$, hence $\gamma \ge (1 + \varepsilon)q_k^t = (1 + \varepsilon)(1 - \Pr(Q_k^t))$, or equivalently $\Pr(Q_k^t) \ge 1 - \frac{\gamma}{1+\varepsilon}$. Multiplying by $1 - \gamma\varepsilon/4$ and clearing the positive denominator $8(1+\varepsilon)$ yields
+\[
+  8(1+\varepsilon)\!\left[\left(1-\frac{\gamma\varepsilon}{4}\right)\!\left(1-\frac{\gamma}{1+\varepsilon}\right) - (1-\gamma)\!\left(1+\frac{\gamma\varepsilon}{8}\right)\right]
+  = \gamma\varepsilon\bigl[(5 - 3\varepsilon) + \gamma(3 + \varepsilon)\bigr] \ge 0,
+\]
+since $\gamma, \varepsilon \in [0, 1]$. Iterating the early and late phases yields the stated round bound.
+\end{proof}
+
+\section{Uniform Disagreement Spectrum under Correlated Noise}
+
+We now introduce a concrete correlated uniform-noise instantiation inspired by the noisy-observation setting of Theorem~3.3 in~\cite{balcanblum2026}, on $A_i^- = [0, 1]$ with lower-tail threshold hypotheses $T_i = [0, \eta]$ (this distribution is ours, not stated in~\cite{balcanblum2026}; we do not compute the $\varepsilon$-expansion parameter of Theorem~3.3 for asymmetric profiles $\eta_i$). Draw a latent ground-truth action $z \sim \mathrm{Unif}[0, 1]$ and independent interpretation noises $\xi_1, \dots, \xi_n \sim \mathrm{Unif}[-\delta, \delta]$ ($0 < \delta \le 1/2$). Agent $i$ observes $a_i = \mathrm{clip}_{[0,1]}(z + \xi_i)$. For any symmetric threshold hypothesis $T_i = [0, \eta]$ with $\eta \in (0, 1)$, we have $a_i \le \eta \iff z + \xi_i \le \eta$; conditioned on $z$, the indicators $\mathbf{1}[a_i \le \eta]$ are independent $\mathrm{Bernoulli}(u(z))$ random variables with
+\[
+  u(z) = \mathrm{clip}_{[0,1]}\!\left(\frac{\eta - z + \delta}{2\delta}\right).
+\]
+Define the \emph{expected mass drift} of the $k$-of-$n$ quorum rule as $\Delta_k(\eta) := \Pr(Q_k(\eta)) - \Pr(a_i \le \eta)$.
+
+\begin{theorem}[Uniform Spectrum and Majority Threshold]\label{thm:uniform}
+In the correlated uniform-noise model above, let $n \ge 2$ and $1 \le k \le n$.
+\begin{enumerate}
+  \item \emph{Exact uniform interior spectrum:} For every $\eta \in [\delta, 1 - \delta]$ and every $r \in \{1, \dots, n-1\}$,
+  \[
+    p_r(\eta) = \Pr_{\mathcal{D}^-}(W = r) = \frac{2\delta}{n+1}.
+  \]
+  Consequently, $\Pr(a_i \le \eta) = \eta$, $\Pr(\mathrm{All}) = \eta - \frac{n-1}{n+1}\delta$, $\Pr(k \le W \le n-1) = \frac{2(n-k)}{n+1}\delta$, and
+  \begin{equation}\label{eq:interior-drift}
+    \Delta_k(\eta) = \delta \cdot \frac{n + 1 - 2k}{n + 1}.
+  \end{equation}
+  \item \emph{Majority threshold and separation from independent views:} For every sub-majority $k \le \lfloor n/2 \rfloor$, $\Delta_k(\eta) > 0$ across the entire interior $[\delta, 1 - \delta]$---even for arbitrarily small $\eta = \delta$ with $0 < \delta \ll 1/2$. In particular, at $(n, k) = (4, 2)$ and $\eta = \delta = 1/10$, correlated noise yields $\Delta_2(1/10) = +1/50 > 0$ (expansion), whereas independent $\mathrm{Bernoulli}(1/10)$ views yield $\Pr(\mathrm{Bin}(4, 1/10) \ge 2) - 1/10 = -477/10000 < 0$ (contraction). Conversely, for every majority $k \ge k^*(n) := \lceil(n+1)/2\rceil$, $\Delta_k(\eta) \le 0$ for all $\eta \in (0, 1 - \delta]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $\eta \in [\delta, 1 - \delta]$, the conditional acceptance probability $u(z)$ equals $1$ on $[0, \eta - \delta]$, decreases linearly from $1$ to $0$ on $[\eta - \delta, \eta + \delta]$ with Jacobian $|dz/du| = 2\delta$, and equals $0$ on $[\eta + \delta, 1]$. For any $r \in \{1, \dots, n-1\}$, the Beta integral gives
+\[
+  p_r(\eta) = 2\delta \int_0^1 \binom{n}{r} u^r (1-u)^{n-r}\,du = 2\delta \cdot \frac{1}{n+1}.
+\]
+Similarly, $\Pr(a_i \le \eta) = (\eta - \delta) + 2\delta \int_0^1 u\,du = \eta$, and
+\[
+  \Pr(Q_k(\eta)) = (\eta - \delta) + \sum_{r=k}^{n} \frac{2\delta}{n+1}
+  = \eta - \delta + \frac{2\delta(n - k + 1)}{n+1}
+  = \eta + \delta\frac{n + 1 - 2k}{n+1},
+\]
+yielding~\eqref{eq:interior-drift}. For $k = 2, n = 4, \eta = \delta = 1/10$, \eqref{eq:interior-drift} gives $\frac{1}{10}\cdot\frac{1}{5} = \frac{1}{50}$, whereas $\sum_{r=2}^4 \binom{4}{r}(1/10)^r(9/10)^{4-r} - 1/10 = 523/10000 - 1000/10000 = -477/10000$. Non-positivity on $(0, \delta)$ for $k \ge k^*(n) \ge 2$ follows from Theorem~\ref{thm:bernstein} below and the following single-crossing argument (which requires $k \ge 2$; at $k = 1$, $F'_{n,1}(0^+) > 0$ fails the claim). Differentiating~\eqref{eq:bernstein} gives $F'_{n,k}(t) = \Pr(\mathrm{Bin}(n,t) \ge k) - t$ (with $F'_{n,k}(0) = F'_{n,k}(1) = 0$) and $F''_{n,k}(t) = h(t) - 1$, where $h(t) = n\binom{n-1}{k-1}t^{k-1}(1-t)^{n-k}$. For $k \ge 2$, $h(0) = 0$ and $h$ is unimodal on $[0, 1]$ (vanishing at $t=1$ if $k < n$, and strictly increasing on $[0, 1]$ if $k = n$). Hence $\{t \in (0, 1) : F''_{n,k}(t) > 0\}$ is a single open interval (possibly empty), so $F'_{n,k}$ decreases, then increases, then decreases (or decreases then increases for $k = n$). Together with $F'_{n,k}(0) = F'_{n,k}(1) = 0$, this forces $F'_{n,k}$ to cross zero from negative to positive at most once on $(0, 1)$. Consequently, $F_{n,k}$ achieves its maximum on $[0, 1]$ at an endpoint: $F_{n,k}(t) \le \max(F_{n,k}(0), F_{n,k}(1)) = \max\!\bigl(0, \frac{n+1-2k}{2(n+1)}\bigr) = 0$ for all $k \ge k^*(n)$.
+\end{proof}
+
+\section{Exact Bernstein--Expectation Identity and Near-Zero Drift}
+
+When initial misalignment is smaller than the noise radius, $\eta \in (0, \delta]$, the clipping at $z = 0$ truncates the transition window and produces a one-step drift sign-change regime below the interior threshold $k^*(n)$ (this yields genuine dynamical bistability only once an iteration such as $\eta_{t+1} = \Pr(Q_k(\eta_t))$ is imposed; see Section~6).
+
+\begin{theorem}[Bernstein--Expectation Identity and $3/8$ Threshold]\label{thm:bernstein}
+For $\eta \in (0, \delta]$, set $t := \frac{\eta + \delta}{2\delta} \in (\frac{1}{2}, 1]$. Then for all $n \ge 2$ and $1 \le k \le n$:
+\begin{enumerate}
+  \item \emph{Exact Bernstein--expectation identity:}
+  \begin{equation}\label{eq:bernstein}
+    \frac{\Delta_k(\eta)}{2\delta}
+    = F_{n,k}(t)
+    := \frac{1}{n+1}\,\mathbb{E}\!\left[\bigl(\mathrm{Bin}(n+1, t) - k\bigr)_+\right] - \frac{t^2}{2}.
+  \end{equation}
+  \item \emph{Near-zero drift-sign threshold:} Define $k^*_0(n) := \min\{k : F_{n,k}(1/2) \le 0\}$. Then:
+  \begin{itemize}
+    \item For $n \in \{2, 3, 4, 5\}$, $k^*_0(n) = k^*(n) = \lceil(n+1)/2\rceil$ (no near-zero sign change).
+    \item The smallest one-step drift sign-change witness is $(n, k) = (6, 3)$:
+    \[
+      F_{6,3}\!\left(\tfrac{1}{2}\right) = -\frac{5}{448} < 0
+      < +\frac{135027}{939524096} = F_{6,3}\!\left(\tfrac{9}{16}\right)
+      < +\frac{1}{14} = F_{6,3}(1),
+    \]
+    yielding a unique sign-change root $\eta^*_{6,3} \in (0, \delta/8)$ by the single-crossing proof in Theorem~\ref{thm:uniform}.
+    \item The first strict sub-half sign-change witness ($k/n < 1/2$) is $(n, k) = (9, 4)$: $F_{9,4}(1/2) = -3/2560 < 0 < +1/10 = F_{9,4}(1)$.
+    \item As $n \to \infty$, $\lim_{n\to\infty} F_{n, \lfloor \rho n\rfloor}(1/2) = \max(0, \frac{1}{2} - \rho) - \frac{1}{8}$, so $k^*_0(n)/n \to 3/8$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $\eta \in (0, \delta]$, $u(z)$ traverses $[t, 0]$ linearly as $z$ runs over $[0, \eta + \delta]$ (with $|dz/du| = 2\delta$), and equals $0$ on $[\eta + \delta, 1]$. Hence
+\[
+  \Pr(Q_k(\eta)) = 2\delta \int_0^t \Pr(\mathrm{Bin}(n, u) \ge k)\,du
+  \qquad\text{and}\qquad
+  \Pr(a_i \le \eta) = 2\delta \int_0^t u\,du = \delta t^2.
+\]
+Dividing $\Delta_k(\eta) = \Pr(Q_k(\eta)) - \Pr(a_i \le \eta)$ by $2\delta$ gives
+\[
+  \frac{\Delta_k(\eta)}{2\delta} = \sum_{r=k}^{n} \int_0^t \binom{n}{r} u^r (1-u)^{n-r}\,du - \frac{t^2}{2}.
+\]
+To evaluate each Bernstein integral in closed form, differentiate the upper binomial tail $G_{n+1, r+1}(t) := \Pr(\mathrm{Bin}(n+1, t) \ge r+1) = \sum_{j=r+1}^{n+1} \binom{n+1}{j} t^j (1-t)^{n+1-j}$:
+\begin{align*}
+  G'_{n+1, r+1}(t)
+  &= \sum_{j=r+1}^{n+1} \binom{n+1}{j}\!\left[j t^{j-1}(1-t)^{n+1-j} - (n+1-j)t^j(1-t)^{n-j}\right] \\
+  &= (n+1)\sum_{j=r+1}^{n+1}\binom{n}{j-1} t^{j-1}(1-t)^{n-(j-1)}
+   - (n+1)\sum_{j=r+1}^{n}\binom{n}{j} t^j(1-t)^{n-j}.
+\end{align*}
+Re-indexing the first sum by $s = j - 1$ telescopes all terms $s = r+1, \dots, n$, leaving only $s = r$:
+\[
+  G'_{n+1, r+1}(t) = (n+1)\binom{n}{r} t^r (1-t)^{n-r}.
+\]
+Since $G_{n+1, r+1}(0) = 0$, the fundamental theorem of calculus gives
+\[
+  \int_0^t \binom{n}{r} u^r (1-u)^{n-r}\,du = \frac{1}{n+1}\Pr\bigl(\mathrm{Bin}(n+1, t) \ge r+1\bigr).
+\]
+Summing over $r = k, \dots, n$ and applying the tail-sum identity for non-negative integer random variables yields
+\[
+  \sum_{r=k}^{n} \Pr\bigl(\mathrm{Bin}(n+1, t) \ge r+1\bigr)
+  = \sum_{m=1}^{n+1-k} \Pr\bigl(\mathrm{Bin}(n+1, t) - k \ge m\bigr)
+  = \mathbb{E}\!\left[\bigl(\mathrm{Bin}(n+1, t) - k\bigr)_+\right].
+\]
+Substituting back proves~\eqref{eq:bernstein}.
+
+For the asymptotic threshold, set $X_n \sim \mathrm{Bin}(n+1, 1/2)$ and $k_n = \lfloor \rho n \rfloor$. Since $X_n/(n+1) \to 1/2$ in probability and $0 \le (X_n - k_n)_+/(n+1) \le 1$, bounded convergence yields
+\[
+  \lim_{n\to\infty} F_{n, k_n}\!\left(\tfrac{1}{2}\right)
+  = \max\!\left(0,\,\tfrac{1}{2} - \rho\right) - \tfrac{1}{8}.
+\]
+Since $F_{n,k}(1/2)$ is non-increasing in $k$ (by monotonicity of $(\mathrm{Bin}(n+1,1/2) - k)_+$), for any $\rho < 3/8$ the limit is strictly positive, so $F_{n,\lfloor \rho n\rfloor}(1/2) > 0$ and hence $k^*_0(n) > \rho n$ for all sufficiently large $n$; symmetrically, for any $\rho > 3/8$ the limit is strictly negative, so $k^*_0(n) \le \rho n$ for all sufficiently large $n$. Thus $k^*_0(n)/n \to 3/8$. The exact thresholds and boundary witnesses for $n = 2, \dots, 12$ are listed in Table~\ref{tab:thresholds}.
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{Exact near-zero drift-sign threshold $k^*_0(n)$ versus interior majority drift-sign threshold $k^*(n) = \lceil(n+1)/2\rceil$ (strict majority when $n$ is even) for $2 \le n \le 12$.}
+\label{tab:thresholds}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+$n$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+\midrule
+$k^*_0(n)$ & 2 & 2 & 3 & 3 & 3 & 4 & 4 & 4 & 5 & 5 & 6 \\
+$k^*(n)$   & 2 & 2 & 3 & 3 & 4 & 4 & 5 & 5 & 6 & 6 & 7 \\
+\bottomrule
+\end{tabular}\\[4pt]
+{\footnotesize Exact witnesses $F_{n, k^*_0(n)-1}(1/2) > 0 \ge F_{n, k^*_0(n)}(1/2)$: $n=2$: $1/12 > 0 > -1/12$; $n=3$: $9/64 > 0 > -1/32$; $n=4$: $3/160 > 0 > -13/160$; $n=5$: $1/16 > 0 > -3/64$; $n=6$: $89/896 > 0 > -5/448$; $n=7$: $47/2048 > 0 > -29/512$; $n=8$: $83/1536 > 0 > -133/4608$; $n=9$: $209/2560 > 0 > -3/2560$; $n=10$: $71/2816 > 0 > -459/11264$; $n=11$: $305/6144 > 0 > -431/24576$; $n=12$: $277/53248 > 0 > -2629/53248$.}
+\end{table}
+
+\section{Scope Boundaries and Open Questions}
+
+Two scope distinctions are essential when interpreting Theorems~\ref{thm:uniform} and~\ref{thm:bernstein}:
+\begin{itemize}
+  \item \emph{Expected mass drift versus worst-case support closure.} Theorems~\ref{thm:uniform} and~\ref{thm:bernstein} govern the \emph{one-step expected mass drift} $\Delta_k(\eta) = \Pr(Q_k(\eta)) - \Pr(a_i \le \eta)$ under our correlated uniform-noise model; the iterated map $\eta_{t+1} = \Pr(Q_k(\eta_t))$ and its fixed-point stability are not analyzed here. Under infinite-sample worst-case support closure ($\sup\{a_j : W^t(a) \ge k\}$) with no sample-frequency filtering, for $1 \le k \le n-1$, $k$ accepting agents together with one rejecting agent occur with positive probability near $z = \eta + \delta$, so the support closure grows (to $\min(1, \eta + 2\delta)$); preventing this then requires finite-sample or empirical-frequency filtering in addition to majority mass contraction. The unanimity rule $k = n$ has $Q_n = \mathrm{All}$ and never expands.
+  \item \emph{Hypothesis classes and adversarial agents.} Theorem~\ref{thm:sep} applies to one-dimensional threshold classes matching Theorem~3.3 of~\cite{balcanblum2026}. High-dimensional halfspaces and adversarial (Byzantine) agents are outside the scope of this work, and Open Question~2 of~\cite{balcanblum2026} (negative examples) is untouched.
+\end{itemize}
+
+\section*{Verification}
+
+All finite rational claims in Theorems~\ref{thm:sep}--\ref{thm:bernstein} and Table~\ref{tab:thresholds} are checked by the standalone, standard-library-only exact rational script \texttt{verification/verify.py} (SHA-256 \texttt{01b3d97a...}, full hash in \texttt{SHA256SUMS}). It passes AST hygiene checks (zero float literals, zero \texttt{float()} calls, zero \texttt{assert} statements, zero division/floor-division operators, zero dynamic imports), runs with identical output under \texttt{python3 -I -S -B -W error} and \texttt{python3 -I -S -B -O -W error}, and fails cleanly under \texttt{-{}-negative}. Specifically, it checks 3{,}066 asymmetric threshold profiles for Theorem~\ref{thm:sep}, 90 grid points for Theorem~\ref{thm:spiral}, 88 Beta integrals for Theorem~\ref{thm:uniform}, 216 exact identity evaluations of~\eqref{eq:bernstein}, and the exact witnesses at $(4,2)$, $(6,3)$, and $(9,4)$. Note that the Python \texttt{-{}-negative} control mutates a single Theorem~\ref{thm:sep} assertion ($n=3, r=1, k=2$), and finite-range checks do not constitute machine proofs of universal statements. An accompanying ISO~C99 exact integer verifier is archived in \texttt{raw/verify\_quorum.c} (compiles cleanly with \texttt{gcc -std=c99 -O2 -Wall -Wextra} and prints \texttt{PASS\_ALL}, though its printed fractions are unreduced).
+
+\section*{Open Questions}
+\begin{itemize}
+  \item \textbf{Settled.} Under one-dimensional thresholds, explicit symmetric $\varepsilon$-expanding distributions $\mathcal{D}^-_{(r)}$, on symmetric threshold states, yield $Q_2 = \mathrm{All}$ at $r=1$ and $Q_{n-1} = U$ at $r=n-1$ (Theorem~\ref{thm:sep}); $(k,\varepsilon)$-quorum expansion together with a separate joint quorum assumption carries over the algebraic conclusions of Lemmas~3.5--3.6 (Theorem~\ref{thm:spiral}). In our correlated uniform-noise model, the interior disagreement spectrum is uniform $p_r(\eta)=2\delta/(n+1)$ with majority drift-sign threshold $k^*(n)=\lceil(n+1)/2\rceil$ (Theorem~\ref{thm:uniform}), and small-misalignment one-step drift obeys the Bernstein--expectation identity with minimal sign-change witness at $(6,3)$, first strict sub-half witness at $(9,4)$, and asymptotic near-zero threshold $3/8$ (Theorem~\ref{thm:bernstein}).
+  \item \textbf{Open.} (1) Which quorum rule $k = k(n, \delta)$ minimizes misalignment spread when balancing expected mass contraction against finite-sample tail risk? (2) Does the sub-majority bistability regime of Theorem~\ref{thm:bernstein} persist for high-dimensional halfspaces (Section~4.1 of~\cite{balcanblum2026})? (3) How do negative examples (Open Question~2 of~\cite{balcanblum2026}) combine with $k$-of-$n$ quorum rules to shift both $k^*(n)$ and the asymptotic near-zero threshold $3/8$? (4) For non-uniform symmetric log-concave noise kernels (such as Gaussian or Laplace noise), does the interior halting threshold remain $k^*(n)=\lceil(n+1)/2\rceil$, and how does the near-zero bistability limit depend on tail decay?
+  \item \textbf{Decisive step.} Replacing the uniform Beta integral $\int_0^1 \binom{n}{r} u^r(1-u)^{n-r}\,du = 1/(n+1)$ with kernel-weighted densities (for question~4) or pairing the threshold quorum event $Q_k^t$ with finite-sample empirical-frequency filtering and negative-example constraints (for questions~1 and~3).
+  \item \textbf{Start here.} Run \texttt{python3 -I -S -B -W error verification/verify.py} to inspect the exact rational drift identities, $(6,3)$ and $(9,4)$ witnesses, and threshold table for $2 \le n \le 12$.
+\end{itemize}
+
+\section*{Acknowledgments.}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{balcanblum2026}
+M.-F.~Balcan and A.~Blum,
+\emph{Can Misalignment Spiral out of Control in AI Agent Teams?},
+arXiv:2612.31309v1 [cs.AI], 18 Dec 2026.
+\url{https://arxiv.org/abs/2612.31309}
+
+\bibitem{bby2004}
+M.-F.~Balcan, A.~Blum, and K.~Yang,
+\emph{Co-training and expansion: Towards bridging theory and practice},
+Adv.\ Neural Inf.\ Process.\ Syst.\ \textbf{17} (2004), 89--96.
+
+\bibitem{blummitchell1998}
+A.~Blum and T.~Mitchell,
+\emph{Combining labeled and unlabeled data with co-training},
+in \emph{Proc.\ 11th Annu.\ Conf.\ Comput.\ Learning Theory (COLT)}, 1998, 92--100.
+
+\bibitem{quorumguard2026}
+\emph{QuorumGuard: Asynchronous multi-agent quorum consensus} (cited in context as distinct from $\varepsilon$-expansion threshold dynamics), December 2026.
+\end{thebibliography}
+
+\end{document}

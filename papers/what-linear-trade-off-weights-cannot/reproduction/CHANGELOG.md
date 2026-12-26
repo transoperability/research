@@ -1,0 +1,15 @@
+# Changelog
+
+## Version 1.0.3 (2026-12-25)
+
+- **Negative-control output alignment:** Renamed the failure token printed by `verify_plural_separations.py --negative` to `NEGATIVE_CONTROL_CAUGHT` (and error token to `NEGATIVE_CONTROL_ERROR`) so that the script output matches `README.md` verbatim (`PLURAL_SEPARATIONS_FAIL: NEGATIVE_CONTROL_CAUGHT (26 failures; first=lin_gap_0)`, exit 1) with no internal abbreviations. Re-executed dual-mode (`-I -B` and `-I -B -O`) plus `--negative`.
+- **Metadata and erratum fix:** Actually removed `B2AGI, Transoperability, Theory of Transoperability, ToT` from `pdfkeywords` in `main.tex` and actually added `https://www.transoperability.org/` alongside `www.transoperability.com` on Page 1. *Erratum:* the v1.0.2 changelog had prematurely claimed both edits were applied and left "placeholder pending release" wording in `README.md`. Both edits are now verified directly by `grep` and `pdfinfo`.
+- **Lineage & versioning:** Updated version to `1.0.3` (`CITATION.cff` uses placeholder DOI `10.5281/zenodo.25621851`), moved `doi:10.5281/zenodo.25615598` to previous version `v1.0.2`, and removed the placeholder wording from `README.md`.
+- **Minor proof clarifications:** Explicitly named the three cycle-generating groups `(A > B > C, B > C > A, C > A > B)` in Theorem 1, and stated nonnegativity of `a = pi - p_min` and `b = p_max - pi` in Theorem 4's proof.
+
+## Version 1.0.2 (post-release review)
+
+- **Expected vs. worst-case regret (Theorem 4(2) and Abstract):** Clarified that under misclassification probability `eta` to the opposing extreme group, `eta * Delta` is the **expected regret** in the worst case over the true group, which improves upon the optimal single policy's worst-case regret `Delta / 2` iff `eta < 1/2`. Noted explicitly that in the literal worst case over the misclassification event itself, any `eta > 0` admits regret `Delta`.
+- **Version and DOI synchronization:** Aligned version `1.0.2`, Concept DOI `10.5281/zenodo.25526271`, and previous version v1.0.1 `10.5281/zenodo.25547218` across `main.tex`, `README.md`, `CITATION.cff` (version DOI `10.5281/zenodo.25615598`), `CHANGELOG.md`, and the archive top folder.
+- **Notation, citations, and clarity:** Standardized Atkinson inequality-aversion parameter to `\varepsilon` throughout and defined `W_2` as the two-juror equal-weight equally-distributed-equivalent (EDE). Added classical citations for unsupported Pareto points (Miettinen 1999, Ehrgott 2005). Formalized the group-conditioned vector reward in Theorem 1. Replaced `pdfkeywords` with topic keywords only, narrowed Acknowledgments to name cited foundational authors, and added `https://www.transoperability.org/` alongside `https://www.transoperability.com/` on page 1.
+- **Verifier upgrades (`verify_plural_separations.py`):** Added normalization label `lin_gap>=1/10_at_w1+w2=1` (and updated Table 1 to `(1/10)(w_1+w_2)`), added built-in `--negative` control (mutating `y_2` from `(2/5, 2/5)` to `(1/2, 1/2)`, exiting with status `1`), and rejected unknown CLI arguments with exit status `2`.

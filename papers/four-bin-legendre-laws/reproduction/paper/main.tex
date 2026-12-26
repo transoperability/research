@@ -1,0 +1,249 @@
+\documentclass[10pt]{article}
+\usepackage{url,amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.65in}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newtheorem{proposition}{Proposition}
+
+\title{Four-bin Legendre laws with prescribed uniform moments}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$ \href{https://www.transoperability.com/}{transoperability.com} $\cdot$ \href{https://www.transoperability.org/}{transoperability.org}}}
+\date{Version 1.0.1, 14 December 2026}
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Four-bin Legendre laws with prescribed uniform moments},pdfkeywords={convex regression, moment constraints, Legendre polynomials, adaptive sampling, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25174309}{\nolinkurl{doi:10.5281/zenodo.25174309}}\end{center}
+
+
+\begin{abstract}
+In a prescribed-moment variant of the convex regression problem studied by Simchowitz, Jamieson, Suchow and Griffiths \cite{sjsg}, four signed Legendre perturbations give \(16\) probability laws per degree, with the moments of the uniform law through order one for degree two and through order three for degree four. A unified Rodrigues-formula integration-by-parts argument simultaneously proves lower-moment cancellation (\(j<d\)) and shows that adding a shifted degree-\(d\) Legendre polynomial on a single bin of width \(h\) first perturbs the \(d\)-th moment by \(h^{d+1}(d!)^2/(2d+1)!\), so opposite signs differ by twice this quantity while signs across multiple bins can cancel globally when their sum vanishes; a degree-two sign flip separates the two responses by \(h^3/30\) in \(L_1\). Two lower bounds are proved in the main text. Proposition~\ref{prop:adaptive}: when the moment vector lies in the interior of \(K_r\), every adaptive design loses at least \(c\min\{1,(\sigma^2/(qA^2))^{2/5}\}\) in \(L_1\), \(L_2\) and \(L_\infty\), with \(c=\alpha\|g\|_{L_1}/64\). Proposition~\ref{prop:fixed} gives a two-point supremum-loss lower bound, equal to \(\sigma/(4\sqrt q)\) for sufficiently large \(q\) at fixed noise level. A Python program checks \(96\) moment equalities, exact unit-interval and width-\(1/4\) moment perturbations for \(d=2,\dots,20\), multi-bin sign cancellation, the signed degree-two integral at widths \(1\) and \(1/4\) (\(1/30\) and \(1/1920\)), a vanishing degree-four integral and six negative controls. The matching upper bounds, and the question whether adaptive designs change the exponent under supremum loss, remain open.
+\end{abstract}
+
+\noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, convex regression, moment constraints, Legendre polynomials, adaptive sampling.
+
+\section{Gaussian queries with prescribed moments}
+
+Simchowitz, Jamieson, Suchow and Griffiths study how sequential sample placement affects supremum-norm estimation of convex functions \cite{sjsg}; their worst-case passive and adaptive guarantees are stated for unconstrained convex functions, and the interest here is what a fixed moment vector does to them. The unknown convex function is the response of a probability law \(\mu\) on \([0,1]\). With \(u_+=\max\{u,0\}\), put
+\[
+H_\mu(c)=\int_{[0,1]}(x-c)_+\,d\mu(x),\qquad 0\le c\le1.
+\]
+The map \(c\mapsto H_\mu(c)\) is the stop-loss transform of \(\mu\): it is convex, nonincreasing, \(1\)-Lipschitz, and its extension to \(c\in\mathbb R\) satisfies \(H_\mu''=\mu\) in the distributional sense, so \(\mu\) is recovered from \(H_\mu\) by differentiating twice. The moments \(\int x^j\,d\mu\) are therefore the moments of the second derivative of the estimated object, and they are the quantities an observer of \(H_\mu\) could measure directly.
+
+For an integer \(r\ge1\), let \(K_r\) be the set of vectors \((\int_{[0,1]}x^j\,d\mu(x))_{j=1}^r\) of such laws. The estimator knows the moment vector \(M\in K_r\) and receives \(q\ge1\) response values with independent centered Gaussian errors of variance \(\sigma^2>0\). A fixed design chooses all query points in advance; an adaptive design may use earlier observations to choose the next point. For \(p=1,2,\infty\) the minimax risk is
+\[
+\inf_{\hat H}\ \sup_{\mu:\ m(\mu)=M}\ \mathbb E\bigl\|\hat H-H_\mu\bigr\|_{L_p([0,1])},
+\]
+the infimum over the allowed query and estimation procedures, where \(\hat H\) is an arbitrary estimate of the response \(H_\mu\) and is not required to be a response itself.
+
+Groeneboom, Jongbloed and Wellner derive pointwise asymptotics at positive curvature \cite{gjw}. For \(n\) observations, Guntuboyina and Sen give an empirical squared-error upper bound at the \(n^{-4/5}\) scale up to logarithmic factors and a local minimax lower bound of order \(n^{-4/5}\) at functions with curvature \cite{gs}. Bellec credits Guntuboyina and Sen with the \(n^{-4/5}\) squared-error rate for equispaced convex regression and states the bound with a \(\log(en)\) factor \cite{bellec}; that factor is not removed here, and no log-free version of the cited rates is claimed in this note. Lebair, Shen and Wang study minimax supremum-norm rates for H\"older classes of convex functions \cite{lsw}. Guntuboyina and Sen use localized Assouad alternatives and Lebair, Shen and Wang use localized alternatives for their supremum-loss lower bound \cite{gs,lsw}. The four-bin example below uses local perturbations to isolate the Legendre cancellations that keep the prescribed uniform moments fixed.
+
+\section{Uniform moments under four independent signs}
+
+Let \(P_d\) be the Legendre polynomial of integer degree \(d\ge2\), normalized by \(P_d(1)=1\). For a partition into \(N\) equal bins take \([a,a+h]\) with \(h=1/N\) and \(a\in\{0,h,2h,\dots,1-h\}\), and on a bin with left endpoint \(a\) use the density
+\begin{equation}\label{eq:legendre}
+1+sP_d\!\left(\frac{2(x-a)}{h}-1\right),
+\qquad a<x<a+h,\quad s\in\{-1,1\}.
+\end{equation}
+The sign vectors index the vertices of Assouad's hypercube \cite{assouad}. A sign change preserves the bin's mass and each of its moments of order \(j<d\), so it changes the response only inside the bin. The hinge is the map \(x\mapsto(x-c)_+\). The examples below use \(h=1/4\) and the admissible endpoints \(a\in\{0,1/4,1/2,3/4\}\); the separation computation that follows holds for every bin width \(h>0\) in \([0,1]\), not only at \(h=1/4\). The simplest flip uses \(P_2(t)=(3t^2-1)/2\).
+
+\begin{example}[Four-bin Legendre laws]
+For each \(d\in\{2,4\}\), the \(2^4=16\) sign choices in \eqref{eq:legendre} give probability laws with moments \(\int_{[0,1]}x^j\,d\mu(x)=1/(j+1)\) for \(0\le j<d\). The archived Python program checks the equalities below as exact rationals, verifies the exact \(d\)-th moment perturbation formula on \([0,1]\) and at width \(1/4\) for \(d=2,\dots,20\), and evaluates the signed degree-two response integral on a bin of width \(h\), which is \(h^3/30\): at \(h=1\) it obtains \(1/30\) and at \(h=1/4\) it obtains \(1/1920\), both checked against the closed form.
+\[
+\begin{array}{c|c|c|c}
+d & \text{Sign choices} & \text{Moment orders} & \text{Equalities checked}\\ \hline
+2 & 16 & 0,1     & 32\\
+4 & 16 & 0,1,2,3 & 64
+\end{array}
+\]
+\end{example}
+
+\begin{proposition}[Single-bin moment cancellation and first nonvanishing perturbation]\label{prop:rodrigues}
+For every integer \(d\ge2\), every bin \([a,a+h]\subseteq[0,1]\) of width \(h>0\), and every sign \(s\in\{-1,1\}\), the shifted Legendre perturbation \(sP_d(2(x-a)/h-1)\) satisfies
+\[
+\int_a^{a+h} x^j\, P_d\!\left(\frac{2(x-a)}{h}-1\right)dx
+=\begin{cases}
+0, & 0\le j<d,\\[6pt]
+\dfrac{h^{d+1}(d!)^2}{(2d+1)!}, & j=d.
+\end{cases}
+\]
+Consequently, comparing the two opposite signs \(s=+1\) and \(s=-1\) on a single bin changes the \(d\)-th moment by \(2h^{d+1}(d!)^2/(2d+1)!\). Across \(N\) disjoint bins \([a_m,a_m+h]\) with sign vector \(s\in\{-1,1\}^N\), the total \(d\)-th moment perturbation equals \(\bigl(\sum_{m=1}^N s_m\bigr)h^{d+1}(d!)^2/(2d+1)!\), so signs across multiple bins cancel globally whenever \(\sum_{m=1}^N s_m=0\).
+\end{proposition}
+
+\begin{proof}
+The bound \(|P_d(t)|\le1\) on \([-1,1]\) ensures that the bin densities \(1+sP_d(2(x-a)/h-1)\) in \eqref{eq:legendre} are nonnegative. By Rodrigues' formula,
+\[
+P_d(t)=\frac{1}{2^d d!}\,\frac{d^d}{dt^d}\bigl[(t^2-1)^d\bigr],\qquad t\in[-1,1].
+\]
+Substituting \(x=a+\frac{h}{2}(1+t)\) (so \(dx=\frac{h}{2}\,dt\)) gives, for every integer \(j\ge0\),
+\[
+\int_a^{a+h} x^j\, P_d\!\left(\frac{2(x-a)}{h}-1\right)dx
+=\frac{h}{2^{d+1}d!}\int_{-1}^1 \left(a+\frac{h}{2}(1+t)\right)^j \frac{d^d}{dt^d}\bigl[(t^2-1)^d\bigr]\,dt.
+\]
+Integrate by parts \(d\) times. For each intermediate order \(0\le k<d\), the derivative \(\frac{d^k}{dt^k}[(t^2-1)^d]\) carries a factor \((t^2-1)^{d-k}\) and therefore vanishes at both endpoints \(t=\pm1\), so all boundary terms drop out simultaneously and
+\[
+\int_a^{a+h} x^j\, P_d\!\left(\frac{2(x-a)}{h}-1\right)dx
+=\frac{(-1)^d h}{2^{d+1}d!}\int_{-1}^1 \left[\frac{d^d}{dt^d}\left(a+\frac{h}{2}(1+t)\right)^j\right](t^2-1)^d\,dt.
+\]
+When \(0\le j<d\), the \(d\)-th derivative of the degree-\(j\) polynomial \(\bigl(a+\frac{h}{2}(1+t)\bigr)^j\) is identically zero, which cancels both mass (\(j=0\)) and all lower moments (\(1\le j<d\)) in one step. When \(j=d\), that \(d\)-th derivative equals \(d!(h/2)^d\); using \((-1)^d(t^2-1)^d=(1-t^2)^d\) and the substitution \(t=2y-1\) (\(1-t^2=4y(1-y)\), \(dt=2\,dy\)) yields
+\[
+\int_a^{a+h} x^d\, P_d\!\left(\frac{2(x-a)}{h}-1\right)dx
+=\frac{h^{d+1}}{2^{2d+1}}\int_{-1}^1 (1-t^2)^d\,dt
+=h^{d+1}\int_0^1 y^d(1-y)^d\,dy
+=\frac{h^{d+1}(d!)^2}{(2d+1)!},
+\]
+where the last equality is Euler's Beta integral \(B(d+1,d+1)=(d!)^2/(2d+1)!\). Since opposite signs \(s=+1\) and \(s=-1\) contribute \(+\Delta\) and \(-\Delta\) with \(\Delta=h^{d+1}(d!)^2/(2d+1)!\), their difference is \(2\Delta\). Summing over \(N\) disjoint bins of width \(h\) with signs \(s_m\in\{-1,1\}\) yields \(\bigl(\sum_{m=1}^N s_m\bigr)\Delta\), which vanishes whenever \(\sum_{m=1}^N s_m=0\) (for example, the \(\binom{4}{2}=6\) balanced sign vectors on four bins) even though each bin remains locally perturbed.
+\end{proof}
+
+Write \(H_+\) and \(H_-\) for responses that differ in one degree-two sign. The hinge is affine in \(x\) on that bin when \(c\le a\) and vanishes there when \(c\ge a+h\). For \(a<c<a+h\), integration gives
+\[
+H_+(c)-H_-(c)=h^2u^2(1-u)^2,\qquad u=\frac{c-a}{h}.
+\]
+The difference is nonnegative. Differentiating twice in \(c\) on the bin interior gives
+\[
+\frac{d^2}{dc^2}\bigl(H_+-H_-\bigr)=2P_2(2u-1),
+\]
+which is a nonzero polynomial on the bin, so the bin response difference is neither linear nor identically zero, and both \(\|H_+-H_-\|_{L_1}\) and \(\|H_+-H_-\|_{L_\infty}\) are positive; the per-error cost below is therefore not vacuous. Reversing the order of integration gives
+\[
+\|H_+-H_-\|_{L_1([0,1])}
+=\int_a^{a+h}(x-a)^2 P_2\!\left(\frac{2(x-a)}{h}-1\right)\,dx
+=\frac{h^3}{30}.
+\]
+
+On each bin, decode an estimated response by choosing the closer of the two candidate restrictions in \(L_1\), with ties resolved arbitrarily. The other signs leave both restrictions unchanged. If the decoded degree-two sign is wrong, the triangle inequality gives local \(L_1\) error at least \(h^3/60\).
+
+\section{Lower bounds}
+
+\begin{proposition}\label{prop:adaptive}
+Let \(r\ge1\), \(M\in\operatorname{int}(K_r)\), let \(d>r\) be even, let \(g\) be the difference between the two responses of the unit-bin degree-\(d\) construction, and let \(0<\alpha<1\) with \((M-\alpha U)/(1-\alpha)\in K_r\), where \(U\) is the uniform moment vector. Put \(A=\alpha\|g\|_{L_\infty([0,1])}\). For every adaptive design and every estimate \(\hat H\),
+\[
+\sup_{\mu:\ m(\mu)=M}\mathbb E\bigl\|\hat H-H_\mu\bigr\|_{L_p([0,1])}
+\ \ge\ \frac{\alpha\|g\|_{L_1([0,1])}}{64}\min\Bigl\{1,\Bigl(\frac{\sigma^2}{qA^2}\Bigr)^{2/5}\Bigr\},
+\qquad p=1,2,\infty .
+\]
+\end{proposition}
+
+\begin{proof}
+By interiority of \(M\) there is a law \(\rho\) with \(m(\rho)=(M-\alpha U)/(1-\alpha)\). Fix any adaptive design and write \(P_s\) for the transcript law when the sign vector is \(s\in\{-1,1\}^N\); the query rule is the same under every sign, so the conditional laws given the past coincide except in their Gaussian means. Let \(\mu_s=(1-\alpha)\rho+\alpha\mu_s^{(1)}\), where \(\mu_s^{(1)}\) applies signs \(s\) to the \(N\) bins of width \(h=1/N\); every \(\mu_s\) has moment vector \(M\) because each bin perturbation has vanishing moments of orders \(0\le j\le r<d\) by Proposition~\ref{prop:rodrigues}.
+
+Half-open bins partition \([0,1]\), so \(\sum_jN_j=q\) with \(N_j\) the number of queries in bin \(j\). A sign flip in bin \(j\) changes the conditional mean by at most \(Ah^2\) at a query inside that bin and by zero elsewhere. Telescoping the Gaussian chain rule over the flipped coordinate gives, for each \(s\),
+\[
+\frac1N\sum_{j=1}^N\mathrm{KL}(P_s\|P_{s^{(j)}})
+\le\frac{A^2h^4}{2\sigma^2N}\sum_{j=1}^N\mathbb E_sN_j
+\le\frac{qA^2}{2\sigma^2N^5}.
+\]
+Since \(g\not\equiv0\) for every even \(d>r\) — by Proposition~\ref{prop:rodrigues}, the unit-bin perturbation of order \(j=d\) is \((d!)^2/(2d+1)!>0\) while all lower moments vanish, and the two responses have different second derivatives on the bin — the perturbation is nondegenerate for each such even degree.
+
+Choose \(N=\lceil (4qA^2/\sigma^2)^{1/5}\rceil\), which makes the average \(\mathrm{KL}\) at most \(1/2\); write \(T=qA^2/\sigma^2\). Assouad's lemma \cite{assouad,tsybakov} then gives, under the uniform sign average, an expected number of sign errors at least \(\tfrac N2(1-\overline{\mathrm{TV}})\), where the bar is the average total variation over the pairs \((s,s^{(j)})\): Pinsker bounds each total variation by \(\sqrt{\mathrm{KL}/2}\), and Jensen moves the average inside the square root, so \(\overline{\mathrm{TV}}\le\sqrt{\tfrac12\overline{\mathrm{KL}}}\le1/2\) and the expected error count is at least \(N/4\).
+
+Each error costs at least \(\alpha h^3\|g\|_{L_1}/2\) under nearest-response decoding, and the bin losses add, so the \(L_1\) risk is at least
+\[
+\frac N4\cdot\frac{\alpha h^3\|g\|_{L_1}}{2}=\frac{\alpha\|g\|_{L_1}}{8N^2}.
+\]
+If \(T\ge1\), then \(N\le2(4T)^{1/5}\), so \(1/N^2\ge T^{-2/5}/(4\cdot4^{2/5})>T^{-2/5}/8\) and the risk is at least \(\alpha\|g\|_{L_1}T^{-2/5}/64\). If \(0<T<1\), then \(N\le2\), giving risk at least \(\alpha\|g\|_{L_1}/32\). Both cases are covered by the single factor \(\min\{1,(\sigma^2/(qA^2))^{2/5}\}=\min\{1,T^{-2/5}\}\). On \([0,1]\), \(\|f\|_{L_1}\le\|f\|_{L_2}\) and \(\|f\|_{L_1}\le\|f\|_{L_\infty}\), so the same bound holds for \(p=2\) and \(p=\infty\).
+\end{proof}
+
+\begin{proposition}\label{prop:fixed}
+Let \(r\ge1\), let \(M\in\operatorname{int}(K_r)\), and fix an even \(d>r\).
+There is \(D=D(M,d)>0\) such that for any fixed design of \(q\ge1\) queries and any estimate \(\hat H\),
+\[
+\sup_{\mu:\ m(\mu)=M}\mathbb E\|\hat H-H_\mu\|_{L_\infty([0,1])}
+\ \ge\ \frac14\min\{D,\sigma/\sqrt q\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let \(\nu_\pm\) be the probability laws with unit-bin densities \(1\pm P_d(2x-1)\), rescaled onto \([0,w]\) for \(0<w\le1\). They have the same \(r\) moments by Proposition~\ref{prop:rodrigues}. The set \(K_r\) is bounded and \(M\) is interior, so one can fix \(0<\beta<1\) small enough, uniformly for \(V\in K_r\), that \((M-\beta V)/(1-\beta)\in K_r\). For the common \(V=m(\nu_\pm)\), choose a probability law \(\rho\) with these residual moments and set \(\mu_\pm=(1-\beta)\rho+\beta\nu_\pm\).
+
+Let \(g_d(c)=2\int_c^1(v-c)P_d(2v-1)\,dv\) on \([0,1]\). Since \(g_d''=2P_d(2c-1)\) on the interior, \(g_d\) is nonzero. Set \(D=\beta\|g_d\|_\infty\). The response difference equals \(\beta w g_d(c/w)\) on \([0,w]\) and vanishes outside it, so its exact supremum norm is \(\Delta=Dw\). Choose \(w=\min\{1,\sigma/(D\sqrt q)\}\). For the two experiment laws \(P_\pm\), each query contributes Gaussian divergence at most \(\Delta^2/(2\sigma^2)\). Hence \(\mathrm{KL}(P_+\|P_-)\le1/2\) and \(\mathrm{TV}(P_+,P_-)\le1/2\) by Pinsker's inequality. This bound also holds after averaging any external design randomization.
+
+Pointwise the two estimation losses sum to at least \(\Delta\) by the triangle inequality. Integrating against the common part of the two data laws gives the sum of the two risks at least \(\Delta(1-\mathrm{TV})\), so their maximum is at least \(\Delta/4\).
+\end{proof}
+
+At fixed noise level and sufficiently large \(q\), Proposition~\ref{prop:fixed} is log-free and of order \(q^{-1/2}\), weaker than the \((\sigma^2\ln q/q)^{1/3}\) upper bound of the appendix. Whether that third-root scale is attained, and whether adaptive designs improve it under supremum loss, is not settled here. A localized Fano route would need a family whose responses differ by \(A_\square/N\) on bins carrying reference mass at least \(A_\square\); since each point lies in at most two closed bins the reference masses sum to at most \(2\), so such a family fails once \(N>2/A_\square\). That counts one attempted construction, not a theorem.
+
+\begin{thebibliography}{7}
+\small
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+
+\bibitem{assouad}
+P. Assouad, Deux remarques sur l'estimation.
+\emph{C. R. Acad. Sci. Paris S\'er. I Math.} \textbf{296} (1983), 1021--1024.
+
+\bibitem{bellec}
+{\sloppy\hbadness=10000 P. C. Bellec, Sharp oracle inequalities for least squares estimators in shape restricted regression.
+\emph{Ann. Statist.} \textbf{46} (2018).
+\href{https://arxiv.org/abs/1510.08029v3}{arXiv:1510.08029v3}.\par}
+
+\bibitem{gjw}
+{\sloppy\hbadness=10000 P. Groeneboom, G. Jongbloed and J. A. Wellner, Estimation of a convex function: characterizations and asymptotic theory.
+\emph{Ann. Statist.} \textbf{29} (2001), 1653--1698.
+\href{https://doi.org/10.1214/aos/1015345958}{doi:10.1214/aos/1015345958}.\par}
+
+\bibitem{gs}
+{\sloppy\hbadness=10000 A. Guntuboyina and B. Sen, Global risk bounds and adaptation in univariate convex regression.
+\emph{Probab. Theory Related Fields} \textbf{163} (2015).
+\href{https://doi.org/10.1007/s00440-014-0595-3}{doi:10.1007/s00440-014-0595-3}.\par}
+
+\bibitem{lsw}
+{\sloppy\hbadness=10000 Lebair, Shen and Wang, Minimax lower bound and optimal estimation of convex functions in the sup-norm.
+\emph{IEEE Trans. Automat. Control} (2017).
+\href{https://doi.org/10.1109/TAC.2016.2612543}{doi:10.1109/TAC.2016.2612543}.\par}
+
+\bibitem{sjsg}
+M. Simchowitz, K. Jamieson, J. W. Suchow and T. L. Griffiths, Adaptive sampling for convex regression.
+\href{https://arxiv.org/abs/1808.04523}{arXiv:1808.04523} (2018).
+
+\bibitem{tsybakov}
+A. B. Tsybakov, \emph{Introduction to Nonparametric Estimation}.
+Springer, 2009.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+\small
+
+The replay archive contains the manuscript PDF, source, verifier and SHA-256 digests in \texttt{SHA256SUMS}. From the extracted folder run
+\vspace{-4pt}\begin{verbatim}
+sha256sum -c SHA256SUMS
+python3 -I -B verification/verify_legendre.py
+python3 -I -B -O verification/verify_legendre.py
+\end{verbatim}\vspace{-4pt}
+Both Python modes produce identical output beginning \texttt{LEGENDRE\_MOMENTS\_PASS}. It records four exact scale substitutions, \(96\) hypercube moment equalities, \(19\) unit-interval and width-\(1/4\) moment-perturbation checks across \(d=2,\dots,20\), \(16\) multi-bin sign patterns checked at both degrees, the degree-two integral \(1/30\) at unit width, and six negative controls.
+The program contains no \texttt{assert} statement and no floating-point literals; every failed check reaches \verb|fail()|, which raises \nolinkurl{RuntimeError}, so the checks stay active under \verb|-O| and a failure exits with status \(1\). The checks it performs, each in exact rational arithmetic, are these:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+\item the \(32\) degree-two moment equalities (orders \(0\) and \(1\) for each of the \(16\) sign choices) and the \(64\) degree-four equalities (orders \(0\) to \(3\)), reported together as \verb|moments=96|;
+\item for every \(d\in\{2,\dots,20\}\) on \([0,1]\), exact vanishing of all lower moments \(0\le j<d\), exact \(d\)-th moment perturbation \((d!)^2/(2d+1)!\), two-sign difference \(2(d!)^2/(2d+1)!\), and width-\(1/4\) scaling \((1/4)^{d+1}(d!)^2/(2d+1)!\), reported as \verb|unit_moments_d2_to_20=19/19|;
+\item across the four bins of width \(1/4\) at \(d=2,4\), exact match of the \(d\)-th moment sum with \((\sum s_m)h^{d+1}(d!)^2/(2d+1)!\) and global cancellation for all \(6\) balanced sign vectors (\verb|multibin_cancellation=16/16|);
+\item the signed degree-two response integral \(\int_a^{a+h}(x-a)^2P_2(2(x-a)/h-1)\,dx=h^3/30\) at \(h=1\), giving \(1/30\) (reported as \verb|integral_p2=1/30|) and at \(h=1/4\), giving \(1/1920\);
+\item the signed degree-four integral at unit width, which vanishes, and the four exact Assouad scaling instances at \(N=2,4,8,16\) with \(q=N^5\) and \(\sigma=1/48\), reported as \verb|exact_scales=4|;
+\item the six negative controls, reported as \verb|negative_controls=6/6|: false cancellation of the first affected moment for degrees two and four, replacing \(N^5\) by \(N^4\), using \(h^2\) in the signed integral, claiming strict improvement at \(N=1\), and treating the degree-four signed integral as nonzero.
+\end{enumerate}
+
+\vspace{-4pt}\subsection{Rate computations and their scope}
+
+The program also evaluated arithmetic substitutions for the rates. For the average divergence expression below, the substitution \(q=N^5\) and \(A=\sigma=1/48\), where \(A\) is the response amplitude coefficient, gives \(qA^2/(2\sigma^2N^5)=1/2\) identically. The other substitutions compared \(q^{-5}\) and \(q^{-6}\) at \(q=2,32,1024\) and evaluated the allocation identity at eight bins and sixteen queries. These are arithmetic identities, not proofs; the proofs are Propositions~\ref{prop:adaptive} and~\ref{prop:fixed} above, and the upper bound quoted next is an upper bound only.
+
+For supremum loss with a uniform grid of \(\lfloor q/N\rfloor\) replicates per knot, \(N\) capped at \(q\), the bias \(O(1/N)\) balances the Gaussian maximum error \(O(\sigma\sqrt{N\ln N/q})\) at the scale \(O((\sigma^2\ln q/q)^{1/3})\) for fixed \(\sigma>0\) as \(q\to\infty\), the interpolation bias retained. Proposition~\ref{prop:fixed} is weaker than that scale, so the third-root exponent is an upper bound with no matching lower bound here.
+
+On the joint recovery of signs under adaptive queries: on each query path at least half of the bins receive at most \(2q/N\) queries, and nearest-response decoding in supremum norm costs at least \(A_\square/(2N^2)\) for one sign error, with \(A_\square=\alpha\|g\|_{L_\infty}\) as in Proposition~\ref{prop:adaptive}. A proof by this route of a joint lower bound at the \((\sigma^2\ln q/q)^{2/5}\) scale would need a recovery argument forcing a signal-to-noise ratio of order \(\ln N\) under observation-dependent allocation; no such argument is given here, and no separation between fixed and adaptive designs under supremum loss is claimed.
+
+The 6 December 2026 comparison used Bellec's abstract, the abstract of Lebair, Shen and Wang, and the bibliographic record for Guntuboyina and Sen \cite{bellec,lsw,gs}. That scope leaves unchecked whether the four-bin identities appear elsewhere and whether the cited rate results extend to Gaussian queries with prescribed moments.
+
+\small
+\paragraph*{Acknowledgements.}
+We thank Max Simchowitz, Kevin Jamieson, Jordan W.~Suchow and Thomas L.~Griffiths for the adaptive sampling problem for convex regression, whose passive and adaptive guarantees frame the moment-constrained question studied here, and Adityanand Guntuboyina, Bodhisattva Sen and Pierre C.~Bellec for the global risk bounds against which the rates are compared.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

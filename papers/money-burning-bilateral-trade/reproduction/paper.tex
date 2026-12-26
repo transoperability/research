@@ -1,0 +1,369 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=1.85cm}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Henry Chan Jung},
+  pdftitle={Money burning can raise traders' utility by a factor approaching 4/3 under independent values},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Money burning in bilateral trade under independent values}
+\fancyhead[R]{\small Version 1.0.1}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Money burning can raise traders' utility by a factor approaching $4/3$ under independent values}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 25, 2026\\
+\small Version 1.0.1 (Concept DOI \href{https://doi.org/10.5281/zenodo.25614577}{\nolinkurl{10.5281/zenodo.25614577}})}
+
+\hypersetup{pdfkeywords={bilateral trade, money burning, weak budget balance, dominant-strategy incentive compatibility, traders' utility, independent valuations, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25620363}{\nolinkurl{doi:10.5281/zenodo.25620363}}\end{center}
+
+\begin{center}\small Concept DOI (prior release v1.0.0: \href{https://doi.org/10.5281/zenodo.25614578}{\nolinkurl{10.5281/zenodo.25614578}}): \href{https://doi.org/10.5281/zenodo.25614577}{\nolinkurl{10.5281/zenodo.25614577}}\end{center}
+
+
+\begin{abstract}
+In single-item bilateral trade with independent private valuations, Babaioff, Nisan, and Shaulker (arXiv:2611.05505v1) showed that for randomized dominant-strategy incentive-compatible (DSIC), ex-post individually rational (IR) mechanisms, allowing weak budget balance (WBB, i.e., money burning) yields a ratio $R_{\mathrm{TU}}^{\mathrm{indep}}$ strictly greater than $1$ and at most approximately $1.355$ relative to strongly budget-balanced (SBB) mechanisms, leaving the exact ratio open. We construct an explicit one-parameter family of randomized continuum-DSIC, ex-post IR, ex-post WBB mechanisms $M_N$ (for every integer $N \ge 2$) together with a $2 \times 2$ independent prior on $\{0, N^2+1\} \times \{N^2, N^6\}$. We prove that $M_N$ achieves scaled expected traders' utility $W(N) = 4N^7 - N^6 + N^5 - 2N^3$ while every posted-price (hence every SBB-DSIC) mechanism achieves at most $S(N) = 3N^7 + N^5 - N^3$ on the same prior, with equality at price $p = N^2$. Consequently, $W(N)/S(N) = 4/3 - (3N^3+N^2+2)/(3(3N^4+N^2-1)) > 4/3 - 1/(2N)$ for all $N \ge 2$, establishing the unconditional lower bound $R_{\mathrm{TU}}^{\mathrm{indep}} \ge 4/3$. The constant $4/3$ is approached as $N \to \infty$ and is not attained by any finite member of the family; the interval $[4/3, 1.355]$ remains open. All mechanism axioms, closed-form identities, and rational inequalities are verified by exact integer/rational Python and ISO~C99 programs and a standalone Lean~4 formalization using only the standard \texttt{Init} library.
+\end{abstract}
+
+\section{Introduction}
+In the classical bilateral-trade problem, a seller owns a single indivisible item with private value $s \in \mathbb{R}_{\ge 0}$, a buyer has private value $b \in \mathbb{R}_{\ge 0}$, and $(s,b)$ are drawn independently from known distributions $F_S \times F_B$. A direct mechanism specifies an allocation probability $x(s,b) \in [0,1]$, a buyer payment $p_B(s,b)$, and a seller payment $p_S(s,b)$. Under \emph{strong budget balance} (SBB), $p_B(s,b) = p_S(s,b)$ for all $(s,b)$; under \emph{weak budget balance} (WBB), $p_B(s,b) \ge p_S(s,b)$, allowing the mechanism to burn the difference $p_B(s,b) - p_S(s,b) \ge 0$.
+
+For Bayesian incentive-compatible mechanisms, money burning cannot improve traders' utility. Babaioff, Nisan, and Shaulker~\cite{BNS26} asked whether money burning helps under \emph{dominant-strategy incentive compatibility} (DSIC) and ex-post individual rationality (IR) when values are independent, focusing on both traders' surplus and \emph{traders' utility}:
+\[
+  \mathrm{TU}_M(s,b) \;=\; s(1 - x(s,b)) + p_S(s,b) + b x(s,b) - p_B(s,b)
+  \;=\; \mathrm{SW}_M(s,b) - \bigl(p_B(s,b) - p_S(s,b)\bigr),
+\]
+where $\mathrm{SW}_M(s,b) = s + (b-s)x(s,b)$ is the social welfare. Define the worst-case ratio
+\[
+  R_{\mathrm{TU}}^{\mathrm{indep}}
+  \;=\; \sup_{F_S,\, F_B}
+  \frac{\sup_{M \in \mathcal{M}_{\mathrm{WBB}}} \mathbb{E}_{(s,b)\sim F_S \times F_B}[\mathrm{TU}_M(s,b)]}
+       {\sup_{M \in \mathcal{M}_{\mathrm{SBB}}} \mathbb{E}_{(s,b)\sim F_S \times F_B}[\mathrm{TU}_M(s,b)]},
+\]
+where the supremum is over independent distributions $F_S \times F_B$ with finite means and $\sup_{M \in \mathcal{M}_{\mathrm{SBB}}} \allowbreak \mathbb{E}[\mathrm{TU}_M(s,b)] > 0$, and $\mathcal{M}_{\mathrm{WBB}}$ and $\mathcal{M}_{\mathrm{SBB}}$ denote the classes of randomized DSIC, ex-post IR mechanisms satisfying ex-post WBB and ex-post SBB, respectively, on $\mathbb{R}_{\ge 0}^2$.
+
+Table~1 of~\cite{BNS26} summarizes the known bounds on $R_{\mathrm{TU}}^{\mathrm{indep}}$:
+\begin{itemize}
+  \item Every SBB DSIC mechanism is a distribution over posted prices~\cite{HR87,CP16}. For deterministic mechanisms, money burning offers no gain: Table~1 and Proposition~3.7 of~\cite{BNS26} establish that the ratio is $1$.
+  \item For randomized DSIC mechanisms with independent values, Theorem~1 and Observation~A.3 of~\cite{BNS26} prove $R_{\mathrm{TU}}^{\mathrm{indep}} > 1$ (without giving a numeric lower bound).
+  \item The upper bound $R_{\mathrm{TU}}^{\mathrm{indep}} \le 1/\alpha_{\mathrm{FP}} \approx 1.355$ follows because a single fixed price achieves a fraction $\alpha_{\mathrm{FP}} = 0.738024\ldots$ of the first-best social welfare~\cite{JGC26,LSD26}.
+\end{itemize}
+The text below Table~1 of~\cite{BNS26} explicitly leaves the determination of the exact ratio open.
+
+The geometric intuition behind our construction is simple. On our $2 \times 2$ independent prior, total first-best welfare consists of four nearly equal contributions of size approximately $N^2/2$ (scaled). Any single posted price captures only three of those four pieces, losing roughly $N^2/2$. By contrast, our randomized mechanism $M_N$ uses the decoupling of buyer and seller prices introduced in Sections~1.1.1 and~1.2 of~\cite{BNS26} to capture all four pieces while burning only $N - 1$ on a single rectangle of the valuation plane. As $N \to \infty$, the burnt fraction vanishes relative to $N^2$, driving the ratio $W(N)/S(N)$ upward toward $4/3$.
+
+\paragraph{Literature check.}
+In arXiv (\texttt{cs.GT}), BNS citation follow-up, fixed-price welfare constant, and web searches performed on 23~December~2026 (updated check 25~December~2026), we did not find a published or preprint numeric lower bound exceeding $4/3$ within the scope searched.
+
+\section{Preliminaries and Mechanism Definition}
+Fix any integer $N \ge 2$, and define the strictly ordered thresholds
+\[
+  G_1 = N^2, \qquad G_2 = N^2 + 1, \qquad G_3 = N^2 + N, \qquad B_2 = N^6.
+\]
+Clearly $0 < G_1 < G_2 < G_3 < B_2$ for all $N \ge 2$ (since $N^2 + N \le 2N^2 < N^6$ for $N \ge 2$). Set the randomization weight
+\[
+  \alpha \;=\; \frac{G_3 - G_2}{G_3 - G_1} \;=\; \frac{N - 1}{N} \;\in\; (0,1).
+\]
+
+We define the direct mechanism $M_N : \mathbb{R}_{\ge 0}^2 \to [0,1] \times \mathbb{R}_{\ge 0}^2$ with allocation $x(s,b)$, buyer payment $p_B(s,b)$, and seller payment $p_S(s,b)$. Multiplying by the common denominator $N$ gives the scaled triple $(X, P_B, P_S) = N \cdot (x, p_B, p_S)$ defined by six regions (so that region~2 trades with probability $\alpha = (N-1)/N$):
+\begin{equation}\label{eq:MN}
+  (X(s,b), P_B(s,b), P_S(s,b)) =
+  \begin{cases}
+    (0,\; 0,\; 0), & s \le G_1,\; b < G_1, \\
+    (N-1,\; (N-1)G_1,\; (N-1)G_1), & s \le G_1,\; G_1 \le b < G_3, \\
+    (N,\; N G_2,\; N G_2), & s \le G_1,\; b \ge G_3, \\
+    (0,\; 0,\; 0), & G_1 < s \le G_2,\; b < G_3, \\
+    (N,\; N G_3,\; N G_2), & G_1 < s \le G_2,\; b \ge G_3, \\
+    (0,\; 0,\; 0), & s > G_2.
+  \end{cases}
+\end{equation}
+Notice the exact Myerson payment identity on the transition $b = G_3$ for $s \le G_1$:
+\[
+  (N-1) G_1 + 1 \cdot G_3
+  \;=\; (N-1)N^2 + (N^2 + N)
+  \;=\; N^3 + N
+  \;=\; N(N^2 + 1)
+  \;=\; N G_2.
+\]
+Hence the buyer pays $(N-1)/N \cdot G_1 + (1/N) \cdot G_3 = G_2$ when trading with probability $1$ against a seller reporting $s \le G_1$.
+
+\begin{theorem}[Feasibility, WBB, ex-post IR, and continuum DSIC]\label{thm:axioms}
+For every integer $N \ge 2$, the mechanism $M_N$ defined by~\eqref{eq:MN} satisfies:
+\begin{enumerate}
+  \item \emph{Feasibility:} $0 \le x(s,b) \le 1$ for all $(s,b) \in \mathbb{R}_{\ge 0}^2$.
+  \item \emph{Ex-post WBB:} $p_B(s,b) \ge p_S(s,b)$ for all $(s,b) \in \mathbb{R}_{\ge 0}^2$, with strict inequality (money burned $p_B - p_S = G_3 - G_2 = N - 1$) exclusively on $(G_1, G_2] \times [G_3, \infty)$.
+  \item \emph{Ex-post IR:} For all $(s,b) \in \mathbb{R}_{\ge 0}^2$, the buyer's utility $u_B(s,b) = b x(s,b) - p_B(s,b) \ge 0$ and the seller's utility $u_S(s,b) = p_S(s,b) - s x(s,b) \ge 0$.
+  \item \emph{Continuum DSIC:} For all $s, s', b, b' \in \mathbb{R}_{\ge 0}$,
+  \[
+    b x(s,b) - p_B(s,b) \ge b x(s,b') - p_B(s,b')
+    \qquad\text{and}\qquad
+    p_S(s,b) - s x(s,b) \ge p_S(s',b) - s x(s',b).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We verify each property on the scaled quantities $(X, P_B, P_S) = N(x, p_B, p_S)$ with $N \ge 2$.
+
+\emph{Feasibility.} The possible values of $X(s,b)$ are $0$, $N-1$, and $N$, all lying in $[0, N]$ since $N \ge 2$.
+
+\emph{Ex-post WBB.} In regions~1, 2, 3, 4, and~6 we have $P_B(s,b) = P_S(s,b)$. In region~5 ($G_1 < s \le G_2$ and $b \ge G_3$), $P_B - P_S = N(G_3 - G_2) = N(N-1) > 0$, so $p_B - p_S = N - 1 > 0$.
+
+\emph{Ex-post IR.} In regions~1, 4, and~6, both utilities vanish. In region~2 ($s \le G_1 \le b < G_3$), $N u_B = (N-1)(b - G_1) \ge 0$ and $N u_S = (N-1)(G_1 - s) \ge 0$. In region~3 ($s \le G_1$ and $b \ge G_3$), $N u_B = N(b - G_2) \ge N(G_3 - G_2) = N(N-1) > 0$ and $N u_S = N(G_2 - s) \ge N(G_2 - G_1) = N > 0$. In region~5 ($G_1 < s \le G_2$ and $b \ge G_3$), $N u_B = N(b - G_3) \ge 0$ and $N u_S = N(G_2 - s) \ge 0$.
+
+\emph{Buyer DSIC.} Fix $s \in \mathbb{R}_{\ge 0}$ and consider the menu of $(X, P_B)$ induced as $b'$ varies.
+\begin{itemize}
+  \item If $s > G_2$, the outcome is $(0,0,0)$ for all $b'$, so buyer utility is identically $0$.
+  \item If $G_1 < s \le G_2$, the buyer faces a deterministic posted price $G_3$: $(0,0)$ for $b' < G_3$ and $(N, N G_3)$ for $b' \ge G_3$. Thus $N u_B(s,b) = \max(0, N(b - G_3)) \ge b X(s,b') - P_B(s,b')$ for all $b'$.
+  \item If $s \le G_1$, the buyer has three choices: $(0,0)$ (for $b' < G_1$), $(N-1, (N-1)G_1)$ (for $G_1 \le b' < G_3$), and $(N, N G_2)$ (for $b' \ge G_3$). Using the identity $N G_2 = (N-1)G_1 + G_3$, the scaled buyer utilities of these three choices at true value $b$ are
+  \[
+    U_0(b) = 0, \qquad U_1(b) = (N-1)(b - G_1), \qquad U_2(b) = N(b - G_2) = U_1(b) + (b - G_3).
+  \]
+  Hence $U_0(b) \ge U_1(b) \ge U_2(b)$ when $b < G_1$; $U_1(b) \ge U_0(b)$ and $U_1(b) \ge U_2(b)$ when $G_1 \le b < G_3$; and $U_2(b) \ge U_1(b) \ge U_0(b)$ when $b \ge G_3$. Therefore reporting $b$ maximizes buyer utility over all $b' \in \mathbb{R}_{\ge 0}$.
+\end{itemize}
+
+\emph{Seller DSIC.} Fix $b \in \mathbb{R}_{\ge 0}$ and consider the menu of $(X, P_S)$ induced as $s'$ varies.
+\begin{itemize}
+  \item If $b < G_1$, the outcome is $(0,0,0)$ for all $s'$.
+  \item If $G_1 \le b < G_3$, the seller faces two choices: $(N-1, (N-1)G_1)$ (for $s' \le G_1$) and $(0,0)$ (for $s' > G_1$). Reporting $s$ achieves $\max(0, (N-1)(G_1 - s))$.
+  \item If $b \ge G_3$, the seller faces two choices: $(N, N G_2)$ (for $s' \le G_2$) and $(0,0)$ (for $s' > G_2$). Reporting $s$ achieves $\max(0, N(G_2 - s))$.
+\end{itemize}
+In all cases truthful reporting maximizes seller utility over all $s' \in \mathbb{R}_{\ge 0}$.
+\end{proof}
+
+\section{Main Theorem: Asymptotic Lower Bound \texorpdfstring{$R_{\mathrm{TU}}^{\mathrm{indep}} \ge 4/3$}{R\_TU\^{}indep >= 4/3}}
+Define the independent $2 \times 2$ prior $F_S^{(N)} \times F_B^{(N)}$ by
+\[
+  S = \begin{cases} 0 & \text{w.p. } 1/2, \\ G_2 & \text{w.p. } 1/2, \end{cases}
+  \qquad\text{and}\qquad
+  B = \begin{cases} G_1 & \text{w.p. } (N^4 - 1)/N^4, \\ B_2 & \text{w.p. } 1/N^4, \end{cases}
+\]
+where $G_1 = N^2$, $G_2 = N^2 + 1$, and $B_2 = N^6$. All expected values below are multiplied by the positive common denominator $2 N^5$.
+
+\begin{theorem}[WBB traders' utility of $M_N$]\label{thm:wbb}
+For every integer $N \ge 2$, the scaled expected traders' utility of $M_N$ under $F_S^{(N)} \times F_B^{(N)}$ is
+\[
+  W(N) \;=\; 2 N^5 \, \mathbb{E}\bigl[\mathrm{TU}_{M_N}(S,B)\bigr]
+  \;=\; 4 N^7 - N^6 + N^5 - 2 N^3.
+\]
+\end{theorem}
+
+\begin{proof}
+Each support point $(s,b)$ contributes $2 N^5 \cdot \Pr(s,b) \cdot \mathrm{TU}_{M_N}(s,b) = w(s,b) \cdot \bigl(N \cdot \mathrm{TU}_{M_N}(s,b)\bigr)$, where the integer weight is $w(s, G_1) = N^4 - 1$ and $w(s, B_2) = 1$ for both $s \in \{0, G_2\}$. Since $G_1 < G_2 < G_3 < B_2$, evaluating~\eqref{eq:MN} on the four support points gives:
+\begin{enumerate}
+  \item $(s,b) = (0, G_1)$ (region~2): $(X, P_B, P_S) = (N-1, (N-1)G_1, (N-1)G_1)$, no money burned, so $N \cdot \mathrm{TU} = (N-1)G_1 = N^3 - N^2$. Contribution: $(N^4 - 1)(N^3 - N^2) = N^7 - N^6 - N^3 + N^2$.
+  \item $(s,b) = (0, B_2)$ (region~3): $(X, P_B, P_S) = (N, N G_2, N G_2)$, no money burned, so $N \cdot \mathrm{TU} = N B_2 = N^7$. Contribution: $1 \cdot N^7 = N^7$.
+  \item $(s,b) = (G_2, G_1)$ (region~4): $(X, P_B, P_S) = (0,0,0)$, no trade, so $N \cdot \mathrm{TU} = N G_2 = N^3 + N$. Contribution: $(N^4 - 1)(N^3 + N) = N^7 + N^5 - N^3 - N$.
+  \item $(s,b) = (G_2, B_2)$ (region~5): $(X, P_B, P_S) = (N, N G_3, N G_2)$, money burned $P_B - P_S = N(G_3 - G_2) = N(N-1)$, so $N \cdot \mathrm{TU} = N B_2 - N(N-1) = N^7 - N^2 + N$. Contribution: $1 \cdot (N^7 - N^2 + N) = N^7 - N^2 + N$.
+\end{enumerate}
+Summing the four contributions yields
+\begin{align*}
+  W(N) &= (N^7 - N^6 - N^3 + N^2) + N^7 + (N^7 + N^5 - N^3 - N) + (N^7 - N^2 + N) \\
+       &= 4 N^7 - N^6 + N^5 - 2 N^3. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{theorem}[Optimal SBB-DSIC traders' utility]\label{thm:sbb}
+For every integer $N \ge 2$, every randomized SBB DSIC ex-post IR mechanism satisfies
+\[
+  2 N^5 \, \mathbb{E}\bigl[\mathrm{TU}_M(S,B)\bigr]
+  \;\le\; S(N) \;=\; 3 N^7 + N^5 - N^3,
+\]
+with equality attained by the fixed posted price $p = G_1 = N^2$.
+\end{theorem}
+
+\begin{proof}
+By the characterization of SBB DSIC mechanisms as distributions over posted prices~\cite{HR87,CP16}, the expected traders' utility of any SBB DSIC mechanism is a convex combination of expected traders' utilities of deterministic posted prices $p \in \mathbb{R}$. Hence the supremum over all SBB DSIC mechanisms equals $\sup_{p \in \mathbb{R}} 2 N^5 \, \mathbb{E}[\mathrm{TU}_{\mathrm{posted}(p)}(S,B)]$.
+
+A posted price $p$ induces trade at $(s,b)$ if and only if $s \le p \le b$, with zero money burned, so $N \cdot \mathrm{TU}_{\mathrm{posted}(p)}(s,b) = N b$ if $s \le p \le b$ and $N s$ otherwise. We examine every price interval relative to $0 < G_1 < G_2 < B_2$:
+\begin{enumerate}
+  \item $p < 0$: No trade occurs anywhere. The scaled utility is $0 \cdot (N^4 - 1) + 0 \cdot 1 + N G_2 (N^4 - 1) + N G_2 \cdot 1 = N^5 G_2 = N^7 + N^5 < S(N)$.
+  \item $0 \le p < G_1$: Trade occurs only at $(0, B_2)$. Scaled utility: $N G_2 \cdot N^4 + N B_2 = N^7 + N^5 + N^7 = 2N^7 + N^5 < S(N)$.
+  \item $G_1 \le p < G_2$: Trade occurs at $(0, G_1)$ and $(0, B_2)$, and not when $s = G_2$. Scaled utility:
+  \[
+    (N^4 - 1) N G_1 + N B_2 + N^5 G_2
+    \;=\; (N^7 - N^3) + N^7 + (N^7 + N^5)
+    \;=\; 3 N^7 + N^5 - N^3 \;=\; S(N).
+  \]
+  In particular, $p = G_1$ attains $S(N)$.
+  \item $G_2 \le p \le B_2$: Since $p \ge G_2 > G_1$, no trade occurs at $(0, G_1)$ or $(G_2, G_1)$; trade occurs only at $(0, B_2)$ and $(G_2, B_2)$. Scaled utility:
+  \[
+    0 \cdot (N^4 - 1) + N B_2 + (N^4 - 1) N G_2 + N B_2
+    \;=\; 2 N^7 + (N^4 - 1)(N^3 + N)
+    \;=\; 3 N^7 + N^5 - N^3 - N \;<\; S(N).
+  \]
+  \item $p > B_2$: No trade occurs anywhere. Scaled utility is $N^5 G_2 = N^7 + N^5 < S(N)$.
+\end{enumerate}
+In every case, the scaled expected traders' utility is at most $S(N)$, and equality holds at $p = G_1$ (and throughout $[G_1, G_2)$).
+\end{proof}
+
+\begin{theorem}[Exact gap and asymptotic bound]\label{thm:main}
+For every integer $N \ge 2$:
+\begin{enumerate}
+  \item The exact gap identity holds:
+  \[
+    4 S(N) - 3 W(N) \;=\; 3 N^6 + N^5 + 2 N^3 \;>\; 0.
+  \]
+  \item The ratio satisfies
+  \[
+    \frac{W(N)}{S(N)}
+    \;=\; \frac{4}{3} - \frac{3 N^3 + N^2 + 2}{3(3 N^4 + N^2 - 1)}
+    \;>\; \frac{4}{3} - \frac{1}{2 N}.
+  \]
+  \item For every rational $\varepsilon = a/b > 0$ (with integers $a, b \ge 1$), taking $N = b + 2$ yields $W(N)/S(N) > 4/3 - a/b$. Consequently,
+  \[
+    R_{\mathrm{TU}}^{\mathrm{indep}} \;\ge\; \frac{4}{3}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct expansion gives
+\[
+  4 S(N) - 3 W(N)
+  \;=\; 4(3 N^7 + N^5 - N^3) - 3(4 N^7 - N^6 + N^5 - 2 N^3)
+  \;=\; 3 N^6 + N^5 + 2 N^3 \;>\; 0.
+\]
+Dividing numerator and denominator of $(4S(N) - 3W(N))/(3 S(N))$ by $N^3$ gives the stated exact expression for $4/3 - W(N)/S(N)$. To prove the universal bound $W(N)/S(N) > 4/3 - 1/(2N)$, it suffices to verify
+\[
+  3 S(N) - 2 N \bigl(4 S(N) - 3 W(N)\bigr) \;>\; 0.
+\]
+Expanding the left-hand side gives
+\begin{align*}
+  3(3 N^7 + N^5 - N^3) - 2 N(3 N^6 + N^5 + 2 N^3)
+  &= 3 N^7 - 2 N^6 + 3 N^5 - 4 N^4 - 3 N^3 \\
+  &= N^3 \bigl(3 N^4 - 2 N^3 + 3 N^2 - 4 N - 3\bigr).
+\end{align*}
+For $N \ge 2$, we have $3N^4 - 2N^3 = N^3(3N - 2) \ge 4N^3$ and $3N^2 - 4N - 3 = N(3N - 4) - 3 \ge 2 \cdot 2 - 3 = 1 > 0$, so the entire expression is strictly positive for all $N \ge 2$. Finally, for any integers $a, b \ge 1$, setting $N = b + 2 \ge 3$ gives
+\[
+  \frac{W(N)}{S(N)} \;>\; \frac{4}{3} - \frac{1}{2(b+2)} \;>\; \frac{4}{3} - \frac{1}{b} \;\ge\; \frac{4}{3} - \frac{a}{b}.
+\]
+Taking the supremum over $N \ge 2$ yields $R_{\mathrm{TU}}^{\mathrm{indep}} \ge 4/3$. Note that $4 S(N) - 3 W(N) > 0$ for every finite $N \ge 2$, so the value $4/3$ is approached as a supremum and not attained by any finite $M_N$.
+\end{proof}
+
+\section{Worked Example (\texorpdfstring{$N = 2$}{N = 2}) and Exact Evaluation Table}
+For $N = 2$, the thresholds are $G_1 = 4$, $G_2 = 5$, $G_3 = 6$, and $B_2 = 64$, with randomization weight $\alpha = 1/2$. The independent prior assigns $S \in \{0, 5\}$ with probability $(1/2, 1/2)$ and $B \in \{4, 64\}$ with probability $(15/16, 1/16)$. Table~\ref{tab:N2} lists the mechanism outcome on each of the four support points.
+
+\begin{table}[h]
+\centering
+\caption{Outcome of $M_2$ on the four support points of $F_S^{(2)} \times F_B^{(2)}$ ($N = 2$, common weight denominator $2N^5 = 64$).}
+\label{tab:N2}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Support $(s,b)$ & Region & $w(s,b)$ & $x(s,b)$ & $p_B(s,b)$ & $p_S(s,b)$ & Burnt & $w \cdot N \cdot \mathrm{TU}$ \\
+\midrule
+$(0, 4)$  & 2 & 15 & $1/2$ & $2$ & $2$ & $0$ & $60$ \\
+$(0, 64)$ & 3 &  1 & $1$   & $5$ & $5$ & $0$ & $128$ \\
+$(5, 4)$  & 4 & 15 & $0$   & $0$ & $0$ & $0$ & $150$ \\
+$(5, 64)$ & 5 &  1 & $1$   & $6$ & $5$ & $1$ & $126$ \\
+\midrule
+Total $W(2)$ & & & & & & & $464$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the same prior, the posted-price optimum is attained at $p \in [4, 5)$ (e.g., $p = 4$), yielding $S(2) = 15 \cdot 8 + 1 \cdot 128 + 15 \cdot 10 + 1 \cdot 10 = 408$ (whereas $p \in [5, 64]$ yields $406$). Thus $W(2)/S(2) = 464/408 = 58/51 \approx 1.1372549019$.
+
+Table~\ref{tab:exact} reports exact values computed by \texttt{verify\_exact.py} (and independently checked in integer C99 for $N \le 1002$).
+
+\begin{table}[h]
+\centering
+\caption{Exact values of $W(N)$, $S(N)$, and $W(N)/S(N)$ for selected $N$.}
+\label{tab:exact}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$N$ & $W(N) = 4N^7 - N^6 + N^5 - 2N^3$ & $S(N) = 3N^7 + N^5 - N^3$ & $W(N)/S(N)$ (trunc.\ 10 dec.) \\
+\midrule
+$2$     & $464$ & $408$ & $1.1372549019$ \\
+$10$    & $39098000$ & $30099000$ & $1.2989800325$ \\
+$100$   & $399009998000000$ & $300009999000000$ & $1.3299889981$ \\
+$1002$  & $4055326072120517656464$ & $3042253851721091412408$ & $1.3330005547$ \\
+$10002$ & $40055032510702118251616560464$ & $30042025308501719209014120408$ & $1.3333000055$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Remark on Multi-Level Priors}
+In exploratory finite-grid linear-programming computations (not included in the companion archive), spreading support across intermediate levels reduced the achievable WBB-DSIC ratio on those tested priors; we make no claim from those numbers.
+
+\section{Scope, Verification, and Open Question}
+\paragraph{Scope.}
+All theorems apply strictly to independent valuations, randomized DSIC, ex-post IR, ex-post WBB mechanisms, and the traders' utility objective. We make no claims for correlated valuations, BIC mechanisms, or gains-from-trade. Deterministic mechanisms already have ratio $1$ (Table~1 and Proposition~3.7 of~\cite{BNS26}). No upper bound below $1.355$ is proved here; the interval $[4/3, 1.355]$ remains open.
+
+\paragraph{Verification.}
+The companion package contains three independent checks:
+\begin{itemize}\sloppy
+  \item \texttt{verify\_exact.py} (Python~3 standard library only; integer and \texttt{Fraction} arithmetic, no floats, no asserts, no true division, no \texttt{eval}/\texttt{exec}): exits $0$ under both \texttt{python3 -I -B} and \texttt{python3 -I -B -O} with identical output ($6{,}120$ DSIC/IR/WBB checks across $N \in \{2, 10, 100, 1002, 10002\}$), and exits $1$ under \texttt{--negative}.
+  \item \texttt{verify\_exact.c} (ISO~C99, integer arithmetic only, compiled with \texttt{gcc -std=c99 -O2 -Wall -Wextra -Werror}): exits $0$ ($4{,}896$ checks across $N \in \{2, 10, 100, 1002\}$), and exits $1$ under \texttt{--negative}.
+  \item \texttt{MoneyBurningBilateral\allowbreak Trade.lean} (Lean~4, standard \texttt{Init} library only, no Mathlib, zero \texttt{sorry}): formalizes threshold ordering, feasibility, ex-post WBB, buyer and seller ex-post IR, continuum DSIC, the closed-form $W(N)$ and $S(N)$ bounds over all integer posted prices $p$, the exact gap identity, the universal bound $W(N)/S(N) > 4/3 - 1/(2N)$, the asymptotic supremum $R_{\mathrm{TU}}^{\mathrm{indep}} \ge 4/3$ (the posted-price characterization of SBB mechanisms and the passage from integer to real prices are cited, not formalized), and the concrete witnesses $N = 1002$ and $N = 10002$ (14 main theorems plus 2 helper lemmas; not re-executed in this packaging run).
+\end{itemize}
+
+\paragraph{Open Question.}
+\begin{enumerate}
+  \item \emph{Precise question.} What is the exact value of $R_{\mathrm{TU}}^{\mathrm{indep}}$ in the remaining interval $[4/3, 1/\alpha_{\mathrm{FP}}] \approx [1.3333, 1.3550]$? Specifically, does any continuous or multi-threshold independent prior together with a randomized DSIC, ex-post IR, ex-post WBB mechanism achieve a traders' utility ratio strictly greater than $4/3$?
+  \item \emph{Why it is open.} Our family $M_N$ uses randomization on a single rectangle $[0, G_1] \times [G_1, G_3)$ and approaches $4/3$ on a $2 \times 2$ support. On the other hand, the upper bound $1/\alpha_{\mathrm{FP}}$ compares $\mathrm{TU}_{\mathrm{WBB}}$ against the first-best social welfare rather than taking into account the money-burning cost forced by WBB and Myerson monotonicity across multiple thresholds.
+  \item \emph{What would settle it.} Either an explicit family of independent priors and randomized DSIC, ex-post IR, ex-post WBB mechanisms achieving a ratio strictly above $4/3$ (with exact lower-bound verification against all posted prices), or a proof that for every independent prior and every such mechanism $\mathbb{E}[\mathrm{TU}_M] \le c \cdot \sup_p \mathbb{E}[\mathrm{TU}_{\mathrm{posted}(p)}]$ for some constant $c < 1/\alpha_{\mathrm{FP}}$ (in particular, $c = 4/3$).
+  \item \emph{First concrete test case.} Characterize the maximum of $\mathbb{E}[\mathrm{TU}_M]/\sup_p \mathbb{E}[\mathrm{TU}_{\mathrm{posted}(p)}]$ over all $3 \times 3$ independent supports with continuous (piecewise-linear) DSIC WBB menus, testing whether the third support level can improve upon $4/3$ once threshold placement is optimized jointly with the prior weights.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{BNS26}
+M.~Babaioff, N.~Nisan, and A.~Shaulker.
+\newblock The power and limits of money burning in bilateral trade.
+\newblock \emph{arXiv:2611.05505v1 [cs.GT]}, November 2026.
+
+\bibitem{CP16}
+J.~\v{C}opi\v{c} and C.~Ponsat\'{i}.
+\newblock Optimal robust bilateral trade: Risk neutrality.
+\newblock \emph{Journal of Economic Theory}, 163(C):276--287, 2016.
+
+\bibitem{HR87}
+K.~M.~Hagerty and W.~P.~Rogerson.
+\newblock Robust trading mechanisms.
+\newblock \emph{Journal of Economic Theory}, 42(1):94--107, 1987.
+
+\bibitem{JGC26}
+T.~Jiang, M.~Gao, and S.~Cai.
+\newblock The exact approximation ratio of the optimal fixed-price mechanism in bilateral trade.
+\newblock \emph{arXiv:2609.27878 [cs.DS]}, August 2026 (revised October 2026).
+
+\bibitem{LSD26}
+T.~Lin, Y.~Shi, K.~Dong, J.~Li, S.~Yu, and H.~Zhang.
+\newblock The exact welfare guarantee of fixed-price bilateral trade.
+\newblock \emph{arXiv:2609.35888v2 [cs.GT]}, September 2026.
+\end{thebibliography}
+
+\end{document}

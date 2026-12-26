@@ -1,0 +1,314 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Wild-Matching Ramsey Numbers: Conjecture 2.2 for K3, Exact C4 Values, and Long Cycles},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={wild-matching Ramsey numbers, graph Ramsey theory, cycles, C4-free graphs, strongly regular graphs, Chvatal-Erdos theorem, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\srg}{\operatorname{srg}}
+
+\title{\textbf{Wild-Matching Ramsey Numbers: Conjecture 2.2 for $K_3$, Exact $C_4$ Values, and Long Cycles}}
+
+\author{
+  Henry Chan Jung\\
+  B2AGI $\cdot$ TRANSOPERABILITY\\
+  \texttt{transoperability.com} $\cdot$ \texttt{.org} $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+
+\date{December 25, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25630507}{\nolinkurl{doi:10.5281/zenodo.25630507}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+Nicholas Crawford, Aleyah Dawkins, Emily Heath, Owen Henderschedt, and Coy Schwieder (\href{https://arxiv.org/abs/2612.40025}{arXiv:2612.40025v1}, 23 Dec 2026) introduced the wild-matching Ramsey number $r_M(G_1,\dots,G_k)$, in which a fixed maximum matching $M$ of $K_n$ may be used freely by every colour class. We resolve three questions left open by their paper and sharpen their cycle bounds. First, a multicolour blow-up extending their Lemma~6.4 proves Conjecture~2.2 for $K_3$: $r_M(K_3;k)=r(K_3;k)^{1-O(\log k/k)}=r(K_3;k)^{1+o(1)}$, even though $r(K_3;k)$ grows superpolynomially. Second, we show that for every $k\ge 3$ no $C_4$-free graph on $k^2-k+2$ vertices has minimum degree at least $k$ (the sole spectral survivor $k=6$ is ruled out by an $\F_2$ obstruction on the two $\srg(16,6,2,2)$ quotients). Combining this with F\"uredi's extremal bound $\ex(q^2+q+1,C_4)\le \frac12 q(q+1)^2$ for every integer $q\notin\{1,7,9,11,13\}$ yields $r_M(C_4;k)\le k^2-k+2$ for all $k\ge 3$ with $k\notin\{8,10,12,14\}$, and exact equality $r_M(C_4;k)=k^2-k+2$ whenever $k-1$ is a prime power and $k\notin\{8,10,12,14\}$, including $r_M(C_4;6)=32$ and $r_M(C_4;9)=74$. Third, using the Chv\'atal--Erd\H{o}s theorem we prove $r_M(C_s,C_t)=t+\lfloor(s-1)/3\rfloor$ for all $s\ge 5$ and $t\ge 4s+\lfloor(s-1)/3\rfloor-10$. Combined with finite exhaustive searches, this completes $r_M(C_5,C_t)=t+1$ for all $t\ge 5$ and $r_M(C_6,C_t)=t+1$ for all $t\ge 7$, while on the diagonal $r_M(C_{3j},C_{3j})\ge 4j$ for all $j\ge 2$, with $r_M(C_6,C_6)=8$ (matching the classical value $r(C_6,C_6)=8$) and $r_M(C_9,C_9)=12$.
+\end{abstract}
+
+\noindent\textbf{At a Glance.}
+\begin{itemize}
+  \item \emph{Setting:} Colour the edges of $K_n - M$ with $k$ colours, where $M$ is a maximum matching coloured \emph{wild} (usable by every colour). Write $R=\text{red}\cup M$ and $B=\text{blue}\cup M$ for $k=2$.
+  \item \emph{Key results:} Conjecture~2.2 holds for $K_3$ (Theorem~\ref{thm:k3}); $r_M(C_4;k)=k^2-k+2$ for every prime power $k-1\notin\{1,7,9,11,13\}$ (Corollary~\ref{cor:c4}); $r_M(C_s,C_t)=t+\lfloor(s-1)/3\rfloor$ for $s\ge 5$ and $t\ge 4s+\lfloor(s-1)/3\rfloor-10$ (Theorem~\ref{thm:long-cycles}); complete rows for $C_5$ ($t\ge 5$) and $C_6$ ($t\ge 6$).
+  \item \emph{Verification boundary:} Theorems~\ref{thm:blowup}, \ref{thm:k3}, \ref{lem:c4-deg}, \ref{cor:c4}, and~\ref{thm:long-cycles} are proved analytically. Finite cases and algebraic identities are checked by independent pure-Python verifiers; the bundled Lean~4 files verify arithmetic inequalities and explicit finite graph certificates only (no Ramsey upper bound, Lemma~\ref{lem:c4-deg}, or Chv\'atal--Erd\H{o}s step).
+\end{itemize}
+
+\section{Introduction}
+
+Let $M$ be a maximum matching of the complete graph $K_n$ (so $|M|=\lfloor n/2\rfloor$, with one unmatched vertex when $n$ is odd). In a \emph{wild-matching $k$-colouring} of $K_n$, every edge in $E(K_n)\setminus M$ receives one of $k$ colours, and every edge in $M$ is coloured \emph{wild}. A copy of a graph $G_i$ is \emph{coloured $i$} if each of its edges has colour $i$ or is wild. The \emph{wild-matching Ramsey number} $r_M(G_1,\dots,G_k)$ is the least integer $n$ such that every wild-matching $k$-colouring of $K_n$ contains a copy of $G_i$ coloured $i$ for some $i\in\{1,\dots,k\}$. When $G_1=\dots=G_k=G$, we write $r_M(G;k)$. A graph $G$ is \emph{matching immune} if $G-S$ is connected for every matching $S\subseteq E(G)$.
+
+This notion was introduced by Nicholas Crawford, Aleyah Dawkins, Emily Heath, Owen Henderschedt, and Coy Schwieder in \emph{Wild-matching Ramsey numbers} (\href{https://arxiv.org/abs/2612.40025}{arXiv:2612.40025v1}, 23 Dec 2026), building on Lesgourgues, Liebenau, and Taylor~\cite{LLT2025}. An arXiv metadata search found no follow-up paper (the target paper is two days old). Throughout, page references to~\cite{CDHHS2026} denote PDF pages.
+
+\begin{remark}[Monotonicity]
+Because wild edges may be used by any colour class, $r_M(G_1,\dots,G_k)\le r(G_1,\dots,G_k)$, and if $H_i\subseteq G_i$ for each $i$ then $r_M(H_1,\dots,H_k)\le r_M(G_1,\dots,G_k)$.
+\end{remark}
+
+In~\cite{CDHHS2026}, the authors establish the following baseline results:
+\begin{itemize}
+  \item \textbf{Conjecture~2.2 (p.~4).} For every fixed connected graph $G$ with at least one edge and $G\notin\{P_2,P_3,P_4\}$, $r_M(G;k)=r(G;k)^{1+o(1)}$. Their Theorem~2.5 (p.~6) proves this for every $G$ whose classical Ramsey number $r(G;k)$ grows polynomially in $k$.
+  \item \textbf{Theorem~4.1 (p.~13).} $r_M(C_s,C_t)\ge t+\lfloor(s-1)/3\rfloor$ for all $t\ge s\ge 3$. Equality holds for $s=3$ ($t\ge 4$, Theorem~4.3) and $s=4$ ($t\ge 4$, Corollary~4.2, p.~14). For $s\ge 5$, no upper bound beyond $r_M(C_s,C_t)\le r(C_s,C_t)$ is given.
+  \item \textbf{Theorem~4.4 (p.~15).} $r_M(C_4;k)\le k^2-k+4$ for $k\ge 3$, and $k^2-k+2\le r_M(C_4;k)$ whenever $k-1$ is a prime power (via a Singer difference-set colouring, p.~16).
+  \item \textbf{Lemma~6.4 (p.~21).} $r_M(K_t,G)\ge (t-1)(n-1)+1$ for every matching-immune graph $G$ on $n\ge 3$ vertices and every $t\ge 3$.
+\end{itemize}
+
+The present paper resolves Conjecture~2.2 for $K_3$ (Section~\ref{sec:k3}), closes the additive gap of~$2$ for $r_M(C_4;k)$ outside $k\in\{8,10,12,14\}$ (Section~\ref{sec:c4}), and proves an exact long-cycle formula $r_M(C_s,C_t)=t+\lfloor(s-1)/3\rfloor$ for all $s\ge 5$ and $t\ge 4s+\lfloor(s-1)/3\rfloor-10$, completing the $C_5$ and $C_6$ rows and identifying a $3\mid s$ diagonal bump (Section~\ref{sec:cycles}).
+
+\section{Multicolour Blow-Up and Conjecture 2.2 for \texorpdfstring{$K_3$}{K3}}\label{sec:k3}
+
+\begin{theorem}[Multicolour blow-up]\label{thm:blowup}
+Let $k\ge 2$. Let $G_1,\dots,G_{k-1}$ be matching-immune graphs, and let $\chi(G_k)=t\ge 3$. Then
+\[
+  r_M(G_1,\dots,G_k)\ \ge\ (t-1)\bigl(r(G_1,\dots,G_{k-1})-1\bigr)+1.
+\]
+\end{theorem}
+
+\begin{proof}
+Set $N=r(G_1,\dots,G_{k-1})-1$ and fix a classical $(k-1)$-colouring $\psi$ of $K_N$ with no copy of $G_i$ in colour $i$ ($1\le i\le k-1$). Take $t-1\ge 2$ disjoint vertex blocks $V_1,\dots,V_{t-1}$ of size $N$, and colour the edges inside each block using a copy of $\psi$. Because there are at least two blocks and all blocks have equal size, $K_{(t-1)N}$ admits a maximum matching $M$ using only edges between distinct blocks. Colour $M$ wild, and give every other edge between distinct blocks colour $k$.
+
+For colour $k$, the graph formed by colour-$k$ and wild edges is contained in the complete $(t-1)$-partite graph on $(V_1,\dots,V_{t-1})$. Its chromatic number is at most $t-1<\chi(G_k)$, so it contains no copy of $G_k$.
+
+For any colour $i<k$, consider a hypothetical copy $H$ of $G_i$ whose edges are all coloured $i$ or wild. If $H$ lies entirely inside a single block $V_j$, it avoids $M$ and therefore forms a copy of $G_i$ in colour $i$ under $\psi$, a contradiction. Otherwise, some block $V_j$ intersects $V(H)$ properly, partitioning $V(H)$ into two nonempty sets $V(H)\cap V_j$ and $V(H)\setminus V_j$. Every edge of $H$ crossing this partition lies in $M$, so those crossing edges form a matching cut of $H$. This contradicts the assumption that $G_i$ is matching immune.
+\end{proof}
+
+For $k=2$, Theorem~\ref{thm:blowup} reduces to Lemma~6.4 of~\cite{CDHHS2026}.
+
+\begin{theorem}[Conjecture~2.2 holds for $K_3$]\label{thm:k3}
+For every $k\ge 2$,
+\[
+  \frac{2}{k}\bigl(r(K_3;k)-2\bigr)+1\ \le\ r_M(K_3;k)\ \le\ r(K_3;k).
+\]
+In particular, $r_M(K_3;k)\ge \frac{2}{k}\,r(K_3;k)$ for all $k\ge 4$, and hence
+\[
+  r_M(K_3;k)\ =\ r(K_3;k)^{1-O(\log k/k)}\ =\ r(K_3;k)^{1+o(1)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Because $K_3$ is matching immune and $\chi(K_3)=3$, Theorem~\ref{thm:blowup} gives $r_M(K_3;k)\ge 2r(K_3;k-1)-1$. By the classical neighbourhood argument, deleting a vertex of colour degree at least $\lceil(n-1)/k\rceil$ yields $r(K_3;k)\le k(r(K_3;k-1)-1)+2$. Substituting the lower bound on $r(K_3;k-1)-1$ yields
+\[
+  k\bigl(r_M(K_3;k)-1\bigr)+4\ \ge\ 2r(K_3;k).
+\]
+For $k\ge 4$, $k-4\ge 0$, so $kr_M(K_3;k)\ge 2r(K_3;k)$. Since $r(K_3;k)\ge 2^k+1$ by repeated doubling, we have $\log r(K_3;k)\ge k\log 2$, while the multiplicative loss is only $k/2$, giving $\log r_M(K_3;k)/\log r(K_3;k)\ge 1-\frac{\log(k/2)}{k\log 2}=1-O(\log k/k)$.
+\end{proof}
+
+Because $r(K_3;k)$ grows superpolynomially, Theorem~2.5 of~\cite{CDHHS2026} does not cover $K_3$. The same argument settles Conjecture~2.2 for any matching-immune graph $G$ with $\chi(G)\ge 3$ and $\log r(G;k-1)/\log r(G;k)\to 1$.
+
+\section{Exact Multicolour \texorpdfstring{$C_4$}{C4} Ramsey Numbers}\label{sec:c4}
+
+\begin{lemma}\label{lem:c4-deg}
+For every integer $k\ge 3$, no $C_4$-free graph on $n=k^2-k+2$ vertices has minimum degree at least $k$.
+\end{lemma}
+
+\begin{proof}
+Suppose $G$ is a $C_4$-free graph on $n=k^2-k+2$ vertices with $\delta(G)\ge k$, and let $A$ be its adjacency matrix.
+
+\emph{Step 1: $G$ is $k$-regular.} Fix $v\in V(G)$ and let $t(v)$ be the number of triangles containing $v$. Since $G$ is $C_4$-free, $N(v)$ induces a matching, so $2t(v)\le d_v$. Moreover, no two neighbours of $v$ share a common neighbour other than $v$. Counting vertices at distance $1$ or $2$ from $v$ gives
+\[
+  n-1\ \ge\ d_v + \sum_{u\in N(v)}(d_u-1) - 2t(v)\ \ge\ d_v(k-1).
+\]
+If $d_v\ge k+1$, then $k^2-1\le n-1=k^2-k+1$, which fails for all $k\ge 3$. Thus $G$ is $k$-regular.
+
+\emph{Step 2: Structure of $A^2$.} With $d_v=k$, the distance count reads $2t(v)\ge k-1$.
+\begin{itemize}
+  \item If $k$ is odd, then $2t(v)$ is even and $k-1\le 2t(v)\le k$, so $2t(v)=k-1$. Each vertex has exactly one incident edge lying in no triangle; these edges form a perfect matching $M^*$. Every other pair of distinct vertices has a unique common neighbour.
+  \item If $k$ is even, then $2t(v)=k$, so $N(v)$ is a perfect matching. Hence exactly one vertex $v^*$ lies at distance at least $3$ from $v$, and the pairs $\{v,v^*\}$ form a perfect matching $M^*$ of non-edges.
+\end{itemize}
+In both cases, $A^2=(k-1)I+J-P^*$, where $P^*$ is the permutation matrix of $M^*$. If $T$ is the number of triangles in $G$, then $6T=\tr(A^3)=n(k-1)$ for odd $k$ and $6T=nk$ for even $k$.
+
+\emph{Step 3: Eigenvalues.} Since $P^*$ commutes with $A$, we can simultaneously diagonalize them on $\mathbf{1}^\perp$. The eigenvalues of $P^*$ are $+1$ (multiplicity $n/2-1$ on $\mathbf{1}^\perp$) and $-1$ (multiplicity $n/2$). Correspondingly, $A$ has eigenvalues $\pm\sqrt{k-2}$ with total multiplicity $n/2-1$, and $\pm\sqrt{k}$ with total multiplicity $n/2$. Because $k(k-2)=(k-1)^2-1$ is never a perfect square for $k\ge 3$, the condition $\tr(A)=0$ forces the rational multiplicities to cancel in pairs:
+\begin{itemize}
+  \item If $k=s^2$, then the eigenvalues $\pm\sqrt{k-2}$ must cancel equally, leaving $\tr(A^3)=k^3+m_+(k^{3/2})-m_-(-k^{3/2})$ with $m_+-m_-=-k$. Hence $\tr(A^3)=k^3-k^2$. For $k=s^2$ ($k\ge 4$), even $k$ gives $6T=nk=k(k^2-k+2)\ne k^3-k^2$.
+  \item If $k-2=s^2$, then $s\mid 2$, leaving $k=3$ ($s=1$) or $k=6$ ($s=2$). For $k=3$, $n=8$ and $\tr(A^3)=24\ne 16=6T$.
+\end{itemize}
+An exact integer scan verifies that $k=6$ ($n=32$) is the unique survivor for all $3\le k\le 10^5$ (and algebraically the only survivor overall).
+
+\emph{Step 4: Elimination of $k=6$.} For $k=6$ and $n=32$, no vertex is adjacent to both endpoints of an edge in $M^*$. Thus the quotient $H=G/M^*$ is a simple graph, and $G$ is a $2$-lift of $H$ with edge signs in $\F_2$. Counting common neighbours shows that $H$ is a strongly regular graph $\srg(16,6,2,2)$. By Shrikhande's uniqueness theorem (1959), $H$ is isomorphic to either $L_2(4)$ or the Shrikhande graph $\mathrm{Cay}(\Z_4^2,\{\pm(1,0),\pm(0,1),\pm(1,1)\})$. Because $G$ is $C_4$-free, every $4$-cycle in $H$ must have odd sign sum in $\F_2$.
+\begin{itemize}
+  \item In $L_2(4)$, the three $4$-cycles inside a single row $K_4$ cover every edge of that $K_4$ exactly twice; their sign sum over $\F_2$ is $0$, contradicting $3\equiv 1\pmod 2$.
+  \item In the Shrikhande graph (indexing $(r,c)\in\Z_4^2$ as $4r+c$), the nine $4$-cycles $(0,1,2,3)$, $(0,1,13,12)$, $(0,3,7,4)$, $(0,4,8,12)$, $(1,2,13,12)$, $(1,12,8,13)$, $(2,3,4,7)$, $(2,7,8,13)$, $(3,4,8,7)$ cover every edge an even number of times; their sign sum over $\F_2$ is $0$, contradicting $9\equiv 1\pmod 2$.
+\end{itemize}
+No valid signing exists, so $G$ cannot exist.
+\end{proof}
+
+\begin{corollary}\label{cor:c4}
+Let $k\ge 3$ and $q=k-1$. If $\ex(q^2+q+1,C_4)\le \frac12 q(q+1)^2$, then $r_M(C_4;k)\le k^2-k+2$. In particular:
+\begin{enumerate}
+  \item $r_M(C_4;k)\le k^2-k+2$ for every $k\ge 3$ with $k\notin\{8,10,12,14\}$;
+  \item $r_M(C_4;k)=k^2-k+2$ whenever $k-1$ is a prime power and $k\notin\{8,10,12,14\}$, including $r_M(C_4;3)=8$, $r_M(C_4;4)=14$, $r_M(C_4;5)=22$, $r_M(C_4;6)=32$, $r_M(C_4;9)=74$, and every $k$ with $k-1\ge 16$ a prime power.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Suppose $K_n$ with $n=k^2-k+2=q^2+q+2$ admits a wild-matching $k$-colouring avoiding $C_4$ in every colour. Since $|M|=n/2$ is contained in every colour class, by pigeonhole some colour class (together with $M$) forms a $C_4$-free graph $G$ with
+\[
+  e(G)\ \ge\ \frac{1}{k}\left(\binom{n}{2}-\frac{n}{2}\right)+\frac{n}{2}\ =\ \frac{kn}{2}.
+\]
+By Lemma~\ref{lem:c4-deg}, $G$ contains a vertex $v$ of degree at most $k-1=q$. Deleting $v$ leaves a $C_4$-free graph on $q^2+q+1$ vertices with at least
+\[
+  \frac{kn}{2}-q\ =\ \frac{q(q+1)^2}{2}+1
+\]
+edges, contradicting the extremal bound. For $q=5$ ($k=6,n=32$), this gives $96-5=91>90$; for $q=8$ ($k=9,n=74$), it gives $333-8=325>324$.
+
+By F\"uredi~\cite{Furedi1996} (p.~2, combining his 1983 result for even $q$ with Theorem~1 there for $q\ge 15$) and the survey of F\"uredi and Simonovits~\cite{FS2013} (Theorem~1.7, p.~5 and Theorem~3.8, p.~29), the hypothesis $\ex(q^2+q+1,C_4)\le \frac12 q(q+1)^2$ holds for every integer $q\notin\{1,7,9,11,13\}$. This yields~(1). Combining~(1) with the prime-power lower bound in Theorem~4.4 of~\cite{CDHHS2026} yields~(2). For $k\in\{8,10,12,14\}$, the bound $k^2-k+4$ from~\cite{CDHHS2026} remains the best known upper bound.
+\end{proof}
+
+\section{Long Cycles and Complete \texorpdfstring{$C_5$}{C5}, \texorpdfstring{$C_6$}{C6} Rows}\label{sec:cycles}
+
+For $s\ge 5$, set $a=\lfloor(s-1)/3\rfloor$, $h=a+1=\lceil s/3\rceil$, $b=s-2h$, and $D=s+2a-3$. Note that $1\le b\le h$.
+
+\begin{theorem}[Long cycles]\label{thm:long-cycles}
+For every $s\ge 5$ and every $t\ge 4s+a-10$,
+\[
+  r_M(C_s,C_t)\ =\ t+\lfloor(s-1)/3\rfloor.
+\]
+\end{theorem}
+
+\begin{proof}
+The lower bound $r_M(C_s,C_t)\ge t+a$ is Theorem~4.1 of~\cite{CDHHS2026}. For the upper bound, put $n=t+a$ and assume for contradiction that a wild-matching $2$-colouring of $K_n$ has no $C_s$ in $R$ and no $C_t$ in $B$.
+
+\emph{Step 1: At most $a$ vertices have $B$-degree at most $D$.} Suppose $h$ distinct vertices $x_1,\dots,x_h$ each satisfy $d_B(x_j)\le D$. We attempt to build a red $C_s$ of the cyclic form $x_1 g_1 x_2 g_2 \dots x_h g_h x_1$, where $b$ of the gaps $g_i$ are oriented matching edges $(u,v)$ with $uv\in M$ and $x_iu,vx_{i+1}\in R$, and the remaining $h-b$ gaps are single vertices $w$ with $x_iw,wx_{i+1}\in R$. The total length is $h+2b+(h-b)=s$.
+
+Fill the $b$ matching gaps first. There are $2\lfloor n/2\rfloor\ge n-1$ oriented matching edges in total. Those touching some $x_j$ or a previously used matching edge remove at most $2h+2(b-1)$ orientations. For a gap between $x_i$ and $x_{i+1}$, if $x_j$ is matched then its own matching edge is wild (hence in $R$), so it has at most $D-1$ neighbours outside $R$, each removing one orientation from its end. If $x_j$ is unmatched, its forbidden count increases by $1$ while the orientations touching $x_j$ decrease by $2$. Thus at least
+\[
+  2\lfloor n/2\rfloor - 2h - 2(b-1) - 2(D-1)\ \ge\ 1
+\]
+choices remain at each step, because $n=t+a\ge 4s+2a-10$.
+
+Next, fill the $h-b$ single-vertex gaps. At most $s-1$ vertices are already used, and at most $2D-1$ vertices fail to be $R$-adjacent to both endpoints of a gap (at most one endpoint is unmatched). Thus at least $n-(s-1)-(2D-1)\ge b\ge 1$ choices remain. This produces a red $C_s$, a contradiction.
+
+\emph{Step 2: The remaining $B$-subgraph is Hamiltonian.} Delete the $a$ vertices of smallest $B$-degree to obtain a graph $G\subseteq B$ on $t$ vertices with minimum degree $\delta(G)\ge D+1-a=s+a-2$. An independent set of size $s$ in $G$ would form a red $K_s$, so $\alpha(G)\le s-1$.
+
+Suppose for contradiction that some vertex cut $Z\subseteq V(G)$ of size $|Z|\le s-2$ disconnects $G$ into two nonempty parts $X$ and $Y$ with no $B$-edges between them, ordered so that $|X|\le |Y|$. Every edge between $X$ and $Y$ lies in $R$, and no edge of $M$ crosses between $X$ and $Y$. Each part has size at least $\delta(G)-|Z|+1\ge h$, and since $|X|+|Y|\ge t-s+2$, we have $|Y|\ge s-h$. Inside $X\cup Y$, at least $\lfloor n/2\rfloor-a-|Z|\ge s-3$ matching edges remain.
+\begin{itemize}
+  \item If $Y$ contains at least $b$ matching edges, pick $h$ hub vertices in $X$ and fill the $b$ matching gaps and $h-b$ single-vertex gaps inside $Y$. This yields a red $C_s$.
+  \item Otherwise, $X$ contains at least $s-2-b$ matching edges. Because $h=\lceil s/3\rceil$ and $s\ge 5$, we have $s-2-b\ge b$ and $|X|\ge 2(s-2-b)\ge s-h$, so the same construction works with $X$ and $Y$ swapped.
+\end{itemize}
+Hence $G$ is $(s-1)$-connected and satisfies $\alpha(G)\le s-1$. By the theorem of Chv\'atal and Erd\H{o}s~\cite{CE1972} (Theorem~1, p.~111), $G$ is Hamiltonian. That gives a blue $C_t$, a contradiction.
+\end{proof}
+
+\begin{remark}[Sharpness of Step~1]\label{rem:step1}
+At $t=4s+a-11$ (so $n=4s+2a-11$ is odd), Step~1 fails on an explicit graph $R_s^*$: take $H=\{0,2,\dots,2h-2\}$, let $A$ consist of one endpoint from each of $D-1$ other matching edges, and put $R=M$ together with all edges between $H$ and $V\setminus A$. Every vertex of $H$ has $B$-degree exactly $D$, and exactly $b-1$ matching edges avoid $H\cup A$, so every red cycle has length at most $h+2(b-1)+(h-b+1)=s-1$. Our independent checker verifies $R_s^*$ for $s=5,\dots,9$. Because $R_s^*$ contains a blue $C_t$, this remark limits only the proof method and says nothing about $r_M(C_s,C_t)$ itself (which satisfies the formula below the threshold, e.g., $C_6$ at $t=13,14$).
+\end{remark}
+
+\begin{corollary}[Complete $C_5$ row]\label{cor:c5}
+For every $t\ge 5$, $r_M(C_5,C_t)=t+1$.
+\end{corollary}
+
+\begin{proof}
+For $t\ge 11$, Theorem~\ref{thm:long-cycles} applies with $s=5$ and $a=1$. Table~\ref{tab:c5} records the small cases $t=5,\dots,10$ verified computationally. Classical values are $r(C_5,C_t)=2t-1$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact values for $r_M(C_5,C_t)=t+1$ on the small cases $5\le t\le 10$ (all matching the lower bound of Theorem~4.1 in~\cite{CDHHS2026}).}\label{tab:c5}
+\medskip
+\begin{tabular}{@{}ccccl@{}}
+\toprule
+$t$ & $r_M(C_5,C_t)$ & Classical $r(C_5,C_t)$ & Verification method & Package check \\
+\midrule
+$5$ & $6$ & $9$ & Backtracking + SAT & Independent checker \& B\&B \\
+$6$ & $7$ & $11$ & Backtracking + SAT & Independent checker \& B\&B \\
+$7$ & $8$ & $13$ & Backtracking + SAT & Independent checker \& B\&B \\
+$8$ & $9$ & $15$ & Backtracking + SAT & Independent checker \& B\&B \\
+$9$ & $10$ & $17$ & SAT + B\&B & Packaged Python/C B\&B \\
+$10$ & $11$ & $19$ & SAT + B\&B & Packaged Python/C B\&B \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Complete $C_6$ row and diagonal behaviour]\label{thm:c6}
+\begin{enumerate}
+  \item $r_M(C_6,C_6)=8$, and $r_M(C_6,C_t)=t+1$ for every $t\ge 7$.
+  \item For every integer $j\ge 2$ and $s=3j$, $r_M(C_{3j},C_{3j})\ge 4j = s+\lfloor(s-1)/3\rfloor+1$.
+  \item Exact search yields $r_M(C_7,C_7)=9$ and $r_M(C_8,C_8)=10$ (meeting Theorem~4.1), as well as $r_M(C_9,C_9)=12$ (matching~(2)); $r_M(C_{10},C_{10})$ is undecided.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1) at the diagonal, $r_M(C_6,C_6)\le r(C_6,C_6)=8$ is classical (Faudree--Schelp; see~\cite{CDHHS2026}, p.~13), so the wild matching saves nothing on the diagonal at $s=6$. For the lower bound, on $K_7$ let $R$ consist of $K_5$ on $\{0,1,2,3,6\}$ together with the triangle $\{1,4,5\}$; vertex~$1$ is a cut vertex between blocks of sizes $5$ and $3$, so $R$ has no $C_6$, while in $B$ vertex~$1$ has degree $1$ and removing $\{4,5\}$ from $B-1$ leaves three components, so $B$ has no $C_6$.
+
+For~(1) off the diagonal, Theorem~\ref{thm:long-cycles} covers $t\ge 15$ with $s=6$ and $a=1$. The small cases $t=7,\dots,14$ are closed by exhaustive branch-and-bound (extending the packaged C loop to $t=13,14$ visits $1{,}812{,}249$ and $13{,}826{,}199$ nodes) and an independent SAT search with lazy blue-cycle clauses. The packaged independent Python checker verifies $C_6/C_6$ at $n=7,8$ and $C_6/C_7$ at $n=8$. For even $t$, the classical value is $r(C_6,C_t)=t+2$~\cite{CDHHS2026}.
+
+For~(2), let $s=3j$ ($j\ge 2$) and $n=4j-1$. Let $Y=\{1,3,\dots,2j-1\}$ consist of one endpoint from each of the first $j$ matching edges, and let $X=V(K_n)\setminus Y$ have size $3j-1=s-1$. Colour every non-matching edge inside $X$ red and all other edges blue. Then $R$ contains no $C_s$ because all red cycles lie inside $X$. A blue cycle uses at most $j$ vertices of $Y$; its segments inside $X$ contain at most $2$ vertices each, and at most $j-1$ segments can contain $2$ vertices because only $j-1$ matching edges lie inside $X$. Thus every blue cycle has length at most $j+2(j-1)+1=3j-1=s-1$. Hence $r_M(C_{3j},C_{3j})\ge 4j$.
+\end{proof}
+
+\section{Computational Verification and Lean Scope}\label{sec:verify}
+
+The accompanying archive bundles the following verification scripts and formal certificates:
+\sloppy
+\begin{itemize}
+  \item \texttt{code/\allowbreak independent\_check\_wild\_matching.py} (standard library only, verifier of record for Sections~\ref{sec:k3} and~\ref{sec:c4}): verifies all small-case avoiding/non-avoiding colourings, both $\srg(16,6,2,2)$ quotients and their $\F_2$ obstructions, the exact spectral scan for $3\le k\le 10^5$ (sole survivor $k=6$), Singer difference-set colourings for $q\in\{2,3,4,5,7,8\}$, blow-up witnesses for $(K_3;3)$, $(K_4;3)$, $(K_3;4)$, and Corollary~\ref{cor:c4} arithmetic for $3\le k\le 2000$. Result: \texttt{RESULT ALL\_OK}.
+  \item \texttt{code/\allowbreak independent\_check\_cycles\_v1\_1.py} (standard library only, verifier of record for Section~\ref{sec:cycles}): verifies Theorem~4.1 colourings, the $s=3j$ diagonal family for $s=6,9,12$, exhaustive backtracking for $C_5/C_5$ ($n=6$), $C_6/C_6$ ($n=7,8$), and $C_6/C_7$ ($n=8$), the Step-1 sharpness witnesses $R_5^*,\dots,R_9^*$, the long-cycle inequalities for $5\le s\le 3000$, and $C_4$ arithmetic at $q=5,8$. Result: \texttt{RESULT ALL\_OK}.
+  \item \texttt{code/verify\_\allowbreak wild\_\allowbreak matching\_\allowbreak ramsey.\{py,c\}} and \texttt{code/verify\_\allowbreak wild\_\allowbreak matching\_\allowbreak cycles\_\allowbreak v1\_1.\{py,c\}}: mirrored Python and C verifiers. Note that check \texttt{C01\_\allowbreak K3\_\allowbreak STABILITY\_\allowbreak AND\_\allowbreak BRIDGE} in \texttt{verify\_wild\_matching\_ramsey\allowbreak .\{py,c\}} is vacuous (it checks the algebraic inequality over substituted upper/lower bounds rather than computing an independent Ramsey value). Note also that the SAT script referenced for $C_6/C_{13}, C_6/C_{14}$ and the diagonal $C_7,C_8,C_9$ searches is not bundled in this archive.
+  \item \texttt{lean/\allowbreak WildMatchingRamseyExact.lean} and \texttt{lean/\allowbreak WildMatchingCyclesV11.lean}: Lean~4 core-library certificates (no Mathlib, no \texttt{sorry}). The first proves integer inequalities, the $\srg(16,6,2,2)$ properties and $\F_2$ obstructions, and explicit lower-bound colourings; it does \emph{not} formalize any Ramsey upper bound, Theorem~\ref{thm:blowup}, or Lemma~\ref{lem:c4-deg} as a general graph statement. The second proves integer inequalities and finite graph facts about the $K_7$ colouring and the Step-1 witnesses $R_5^*,R_6^*$ (using axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} from \texttt{omega}); it does \emph{not} state or prove any Ramsey number, Theorem~\ref{thm:long-cycles}, Chv\'atal--Erd\H{o}s, F\"uredi's bound, or exhaustive searches. No \texttt{lean} binary is installed on the packaging machine, so the Lean files are included verbatim without local replay.
+\end{itemize}
+\fussy
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item Does Conjecture~2.2 hold for $K_t$ with $t\ge 4$? Theorem~\ref{thm:blowup} reduces this to showing $\log r(K_t;k-1)/\log r(K_t;k)\to 1$.
+  \item Determine $r_M(C_4;k)$ for $k\in\{8,10,12,14\}$ (i.e., $q=k-1\in\{7,9,11,13\}$), and determine whether a matching lower bound holds when $k-1$ is not a prime power.
+  \item Does $r_M(C_{3j},C_{3j})=4j$ hold for all $j\ge 2$, and does $r_M(C_s,C_s)=s+\lfloor(s-1)/3\rfloor$ hold when $3\nmid s$? In particular, determine $r_M(C_{10},C_{10})$.
+  \item Close the gap $7\le s<t<4s+\lfloor(s-1)/3\rfloor-10$, and determine whether the threshold in Theorem~\ref{thm:long-cycles} can be lowered by a refined Step~1 accounting for overlapping forbidden directions.
+\end{enumerate}
+
+\section*{Acknowledgments}
+This work builds directly on the definitions and theorems of Crawford, Dawkins, Heath, Henderschedt, and Schwieder~\cite{CDHHS2026}, and uses the classical results of Chv\'atal and Erd\H{o}s~\cite{CE1972} and F\"uredi~\cite{Furedi1996}.
+
+\medskip
+\noindent\textbf{Use of AI tools.} Portions of the exposition, verification scripting, and LaTeX preparation were assisted by AI tools under human direction; all mathematical proofs, literature attributions, and computational claims were independently checked against primary sources and reproducible scripts.
+
+\begin{thebibliography}{9}
+
+\bibitem{CE1972}
+V.~Chv\'atal and P.~Erd\H{o}s,
+\emph{A note on Hamiltonian circuits},
+Discrete Mathematics \textbf{2} (1972), 111--113.
+
+\bibitem{CDHHS2026}
+N.~Crawford, A.~Dawkins, E.~Heath, O.~Henderschedt, and C.~Schwieder,
+\emph{Wild-matching Ramsey numbers},
+arXiv:2612.40025v1 [math.CO], 23 Dec 2026.
+
+\bibitem{Furedi1996}
+Z.~F\"uredi,
+\emph{On the number of edges of quadrilateral-free graphs},
+Journal of Combinatorial Theory, Series~B \textbf{68} (1996), 1--6.
+
+\bibitem{FS2013}
+Z.~F\"uredi and M.~Simonovits,
+\emph{The history of degenerate (bipartite) extremal graph problems},
+arXiv:1306.5167v1 [math.CO], 2013.
+
+\bibitem{LLT2025}
+T.~Lesgourgues, A.~Liebenau, and A.~Taylor,
+\emph{Ramsey with purple edges},
+arXiv:2505.01034 [math.CO], 2025.
+
+\end{thebibliography}
+
+\end{document}

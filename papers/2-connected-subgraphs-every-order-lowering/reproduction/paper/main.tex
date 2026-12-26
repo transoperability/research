@@ -1,0 +1,170 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[hypertexnames=false,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Toward Minimum-Degree Constant 2 for 2-Connected Subgraphs of Every Order: A Proof Strategy with Machine-Checked Arithmetic},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={2-connected subgraphs, minimum degree, vertex connectivity, disjoint paths, Ozeki--Ueoro counting, polynomial-time algorithm, B2AGI, Transoperability, Theory of Transoperability, ToT}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+
+\title{\textbf{Toward Minimum-Degree Constant $2$ for 2-Connected Subgraphs\\
+of Every Order: A Proof Strategy with Machine-Checked Arithmetic}}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small \href{https://orcid.org/0009-0007-6512-3326}{ORCID 0009-0007-6512-3326}}
+
+\date{December 26, 2026 \quad Version 1.0.2}
+
+\begin{document}
+\emergencystretch=1.5em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25642606}{\nolinkurl{doi:10.5281/zenodo.25642606}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25618244}{\nolinkurl{doi:10.5281/zenodo.25618244}} $\cdot$ Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25628825}{\nolinkurl{doi:10.5281/zenodo.25628825}}\end{center}
+
+\begin{abstract}
+We outline a proof strategy, with machine-checked integer inequalities and finite instance tests, for the claim that every $2$-connected $n$-vertex simple graph $G$ with minimum degree $\delta(G) \ge 2\sqrt{n} + 8$ contains a $2$-connected subgraph of order $\ell$ for every integer $\ell \in \{4, \dots, n\}$ in $O(n^3)$ time; the graph-theoretic steps of Theorems~1--3 are at present proof sketches, and the constant $2$ should be read as a target supported by the arithmetic and instances below, not as an established theorem. If completed, this would lower the leading constant in the theorem of Tian and Ye (\texttt{arXiv:2612.39670v1}) from $1+\sqrt{7} \approx 3.65$ to $2$, approaching Kashima's conjectured constant $\sqrt{3} \approx 1.73$ (Conjecture~2 of Ozeki and Ueoro, \texttt{arXiv:2608.17478v2}). The proof has two cases according to the minimum total vertex count $L$ of two disjoint $(X,Y)$-paths: when $L \le r-1$, we extend a $6$-vertex $K_{2,4}$ seed via a grouped insertion order; when $L \ge r$, we build a prefix-bridge chain by extending the every-third-vertex counting method of Ozeki and Ueoro's Lemma~5 without needing their global path-length bound. We state explicitly that the graph-theoretic arguments of Theorems~1--3 are hand proofs, while the accompanying Pure \texttt{Init} Lean~4 file (16 theorems, zero \texttt{sorry}) and independent Python verifier certify the integer inequalities, the finite threshold checks up to $n=2500$, the 10-vertex reordering example, and the inductive-step instance tests. The bound is vacuous for $n \le 17$, is implied by Liu--Ning's $\delta \ge \ceil{n/4}+2$ for $93$ values of $n$ (largest $n=112$), and first strictly beats the ceiling of Tian and Ye's threshold at $n=25$.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C40, 05C35, 05C85.\\
+{\footnotesize \textbf{Keywords:} $2$-connected subgraphs, minimum degree, vertex-disjoint paths, prefix-bridge chain, grouped extension, polynomial-time algorithm.\par}
+
+\section{Introduction, Scope, and Prior-Art Boundary}
+
+A classical extremal problem asks for the smallest minimum degree $\delta(G)$ forcing a $2$-connected $n$-vertex simple graph $G$ to contain a $2$-connected subgraph of order $\ell$ for every $\ell \in \{4, \dots, n\}$. Ozeki and Ueoro~\cite{OU2026} (\texttt{arXiv:2608.17478v2}) proved that $\delta(G) \ge 2n^{2/3} + 6n^{1/3} + 2$ suffices (Theorem~3), and recorded Kashima's conjecture that $\delta(G) \ge \sqrt{3n}$ suffices (Conjecture~2, Kashima, private communication) together with Kashima's construction (p.~1 of~\cite{OU2026}) with $n = t(3t-2)$ and $\delta = \sqrt{3n+1}-2$ having no $2$-connected subgraph of order $3t-1$. Recently, Tian and Ye~\cite{TY2026} (\texttt{arXiv:2612.39670v1}, Theorem~1.4, p.~2) improved the threshold to $\delta(G) \ge (1+\sqrt{7})\sqrt{n}$ and showed (Corollary~1.5) that the desired subgraph can be found in $O(n^3)$ time.
+
+\textbf{Prior-art boundary.} Searched December~25, 2026: no follow-up work after \texttt{arXiv:2612.39670v1} was found in a limited search, and the $\sqrt{3n}$ conjecture remains listed as open. Our proof builds directly on Tian and Ye's seed-and-path framework~\cite{TY2026} and on the every-third-vertex counting technique of Ozeki and Ueoro's Lemma~5~\cite{OU2026} (p.~3), extending the latter to a \emph{prefix-bridge chain} that eliminates the need for their global path-length bound $(3|V|-6)/\delta$.
+
+\textbf{Numerical scope.} For every integer $n$ and $d = \delta(G)$:
+\begin{itemize}
+\item The condition $d \ge 2\sqrt{n} + 8$ (equivalently $4n \le (d-8)^2$ for $d \ge 8$) is \emph{vacuous} for $n \le 17$, because $d + 1 \le n$ and $4n \le (d-8)^2$ force $d \ge 17$ and $n \ge 18$.
+\item For $93$ values of $n$ (the largest being $n = 112$), $d \ge 2\sqrt{n}+8$ implies Liu--Ning's linear condition $d \ge \ceil{n/4}+2$~\cite{LN2020}.
+\item As a real inequality, $2\sqrt{n}+8 < (1+\sqrt{7})\sqrt{n}$ holds for all $n \ge 24$ (since $28n^2 < (8n-64)^2$); as an integer minimum-degree threshold, $\ceil{2\sqrt{n}+8} < \ceil{(1+\sqrt{7})\sqrt{n}}$ first occurs at $n = 25$ ($18 < 19$).
+\end{itemize}
+
+\section{Main Results}
+
+Throughout, write $d := \delta(G)$, $r(n,d) := 3\ceil{\frac{n-1}{d-6}} + 6$, and $r_{\max}(n,d) := d - 2 - \floor{\frac{n-1}{d}}$. The following three graph-theoretic statements are targets of the strategy; their proofs below are sketches with the gaps listed in the Open Questions, and the integer inequalities cited inside them are certified in Pure \texttt{Init} Lean~4 (Section~\ref{sec:scope}).
+
+\begin{theorem}[Prefix-Bridge Chain for Two Shortest Disjoint Paths]\label{thm:prefix}
+Let $G$ be a $2$-connected $n$-vertex simple graph with $d = \delta(G) \ge 2\sqrt{n}+8$. Let $X, Y \subset V(G)$ be disjoint vertex sets with $|X| \ge 4$ and $|Y| = 6$, and let $P_1 = (a_1, \dots, a_{p_1})$ and $P_2 = (b_1, \dots, b_{p_2})$ be two vertex-disjoint $(X,Y)$-paths minimizing $L := p_1 + p_2$ (with interiors avoiding $X \cup Y$). Let $S_1^\circ = \{a_j : 3 \le j \le p_1-2,\; j \equiv 0 \pmod 3\}$ and $S_2^\circ = \{b_k : 3 \le k \le p_2-2,\; k \equiv 0 \pmod 3\}$ be the every-third-vertex interior sets of Ozeki and Ueoro's Lemma~5~\cite{OU2026}. Then:
+\begin{enumerate}
+\item No vertex $w \in V(G) \setminus (X \cup Y \cup P_1 \cup P_2)$ has two neighbors in $S_1^\circ$ or two neighbors in $S_2^\circ$.
+\item Let $W$ be the set of vertices $w \in V(G) \setminus (X \cup Y \cup P_1 \cup P_2)$ having a neighbor $a_j \in S_1^\circ$ and a neighbor $b_k \in S_2^\circ$. Then the index pairs $(j,k)$ realized by $W$ are non-crossing: if $(j_1, k_1)$ and $(j_2, k_2)$ occur with $j_1 < j_2$, then $k_1 \le k_2$.
+\item When $L \ge r(n,d)$, the joint degree-sum inequality over $S_1^\circ \cup S_2^\circ$ implies
+\[
+(d - 3)(|S_1^\circ| + |S_2^\circ|) \le n - 2 + |W|,
+\]
+and hence $|W| \ge (d-3)\floor{(L-6)/3} - (n-2)$, where $j(w), k(w)$ denote the unique neighbor indices of $w \in W$ on $S_1^\circ, S_2^\circ$. In particular $|W| \ge L - 7$ whenever $(n-2)+(L-7) \le (d-3)\floor{(L-6)/3}$. Passing from $|W|$ to a chain-prefix bound $|W_{t^*}|$ with the no-overshoot property for $J = 3q+6 \ge r(n,d)+2$, and closing the remaining gap of $4$ to $|W| \ge L-3$, remain open.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Hand proof sketch]
+We adapt the counting argument of Ozeki and Ueoro~\cite[Lemma~5, p.~3]{OU2026} directly to the pair $(P_1, P_2)$, without invoking their global path-length bound $(3|V|-6)/\delta$. Because $P_1, P_2$ minimize $p_1 + p_2$, any two vertices in $S_1^\circ$ are separated by at least $3$ steps along $P_1$; hence a single external vertex adjacent to both would strictly shorten $P_1$ (and similarly for $S_2^\circ$). For~(2), a crossing pair of bridges $(j_1, k_1), (j_2, k_2)$ with $j_1 + 3 \le j_2$ and $k_2 + 3 \le k_1$ permits rerouting into two disjoint $(X,Y)$-paths of total order $(j_1 + 1 + p_2 - k_1 + 1) + (k_2 + 1 + p_1 - j_2 + 1) \le p_1 + p_2 - 2$, contradicting minimality of $L$. The same swap rules out crossing edges between $S_1^\circ$ and $V(P_2)$.
+
+For~(3), set $s_1 = |S_1^\circ|$ and $s_2 = |S_2^\circ|$. Each vertex in $S_1^\circ$ has at most $2$ neighbors in $P_1$ (by minimality of $P_1$), and by the non-crossing property of edges between $S_1^\circ$ and $V(P_2)$, the non-crossing bipartite graph between $S_1^\circ$ and $V(P_2)$ is acyclic, so the sum of degrees of $S_1^\circ$ into $V(P_2)$ is at most $s_1 + p_2 - 1$ (and symmetrically at most $s_2 + p_1 - 1$ from $S_2^\circ$ into $V(P_1)$). Assuming $X \cup Y \subseteq V(P_1) \cup V(P_2)$ (as the endpoints of $P_1, P_2$), every vertex in $R := V(G) \setminus (V(P_1) \cup V(P_2))$ lies outside $X \cup Y \cup P_1 \cup P_2$ and sends at most one edge to $S_1^\circ$ and at most one to $S_2^\circ$, contributing at most $1$ unless it lies in $W$ (where it contributes $2$). Summing degrees over $S_1^\circ \cup S_2^\circ$ therefore gives
+\[
+d(s_1 + s_2) \le 2s_1 + 2s_2 + (s_1 + p_2 - 1) + (s_2 + p_1 - 1) + (n - p_1 - p_2) + |W|.
+\]
+The path-length terms $p_1 + p_2$ cancel identically under the partition $V(G) = P_1 \sqcup P_2 \sqcup R$ ($|R| = n - p_1 - p_2$), yielding $(d-3)(s_1 + s_2) \le n - 2 + |W|$. (An earlier version double-counted $X \cup Y$ and stated $n-6$ on the right-hand side.) Combining this with the mod-$3$ lower bound $\floor{(L-6)/3} \le \floor{(p_1-2)/3} + \floor{(p_2-2)/3} \le s_1 + s_2$ gives $|W| \ge (d-3)\floor{(L-6)/3} - (n-2)$; closing the $4$-vertex gap to the stronger surplus $|W_m| \ge L-3$ and verifying the no-overshoot bound with $n-2$ remain open.
+\end{proof}
+
+\begin{theorem}[Grouped Extension and Main Minimum-Degree Bound (target; proof sketch)]\label{thm:main}
+Every $2$-connected $n$-vertex simple graph $G$ with $\delta(G) \ge 2\sqrt{n} + 8$ contains a $2$-connected subgraph of order $\ell$ for every integer $\ell \in \{4, \dots, n\}$.
+\end{theorem}
+
+\begin{proof}[Hand proof sketch]
+By the base-case inequality $r(n,d) \le r_{\max}(n,d) = d - 2 - \floor{(n-1)/d}$ and existence of a vertex of degree at least $3$ (Lean Theorems~1--3 and~9), we first construct a $2$-connected subgraph of order at most $r(n,d)$ (and by extension all orders $4, \dots, r(n,d)$). For the inductive step, assume $G$ contains a $2$-connected subgraph $X$ of order $\ell - r(n,d) \ge 4$ for a target order $\ell \le n$. Greedily add vertices outside $X$ having at least two neighbors in the current set until either order $\ell$ is reached or no such vertex remains. In the latter case, let $Q := G - X'$ be the residual graph (with $|Q| \ge r(n,d)$).
+
+Using the seed-existence inequality $\floor{3(n-5)/(d-1)} + 2 \le d - 1$ (Lean Theorem~8) and the inductive threshold $r(n,d) \le d - \floor{(n-5)/(d-1)}$ (Lean Theorem~4), we select $u \in V(Q)$, a neighbor $v_0 \in N_Q(u)$, a vertex $x_1$ having at least $4$ neighbors in $N_Q(u)$ (including $v_0$), and three additional neighbors $y_1, y_2, y_3 \in N_Q(u) \setminus \{v_0\}$ of $x_1$, forming the $6$-vertex $K_{2,4}$ seed $Y_0 = \{u, v_0, x_1, y_1, y_2, y_3\}$. Let $P_1, P_2$ be two disjoint $(X', Y_0)$-paths minimizing $L = |P_1| + |P_2|$.
+
+\textbf{Case 1 ($L \le r(n,d) - 1$).} Pick $y^* \in \{y_1, y_2, y_3\}$ not used as an endpoint of $P_1$ or $P_2$, and set $H_0 := (X' \cup Y_0 \cup P_1 \cup P_2) \setminus \{y^*\}$. Let $T$ be the remaining vertices of $N_Q(v_0)$ with at least two neighbors in $N_Q(u)$. We extend $H_0$ to exact order $\ell$ using a \emph{grouped insertion order}: (i) insert all \emph{direct} vertices $x \in T$ that already have a neighbor in $N_Q(u) \cap H_0$ (one at a time, preserving $2$-connectivity); (ii) insert \emph{pair} vertices $(x, x')$ whose neighbor $x' \neq y^*$ is not yet in $H$ (if $|H|+1 = \ell$, insert $y^*$ alone to finish; otherwise insert both $x, x'$); (iii) insert $y^*$; and (iv) insert all remaining \emph{$y^*$-dependent} vertices one at a time. Each step maintains $2$-connectivity and avoids breaking the invariant on $y^*$.
+
+\textbf{Case 2 ($L \ge r(n,d)$).} Apply Theorem~\ref{thm:prefix} to $(X', Y_0, P_1, P_2)$. Because $j_1 + k_1 - 1 \le r(n,d) - 1$ (no overshoot), there is a largest index $t^*$ along the non-crossing bridge chain such that $a_{t^*} := |X'| + j_{t^*} + k_{t^*} - 1 \le \ell$. Taking $H := X' \cup P_1[:j_{t^*}] \cup P_2[:k_{t^*}] \cup \{w_{t^*}\}$ (a $2$-connected subgraph of order $a_{t^*} \le \ell$), the surplus bound of Theorem~\ref{thm:prefix}(3) guarantees enough remaining bridges in $W_{t^*}$ to add one by one (each having neighbors on both $P_1[:j_{t^*}]$ and $P_2[:k_{t^*}]$) until exact order $\ell$ is achieved.
+\end{proof}
+
+\begin{remark}[Reordering one step in the proof of Tian--Ye Lemma~2.1]\label{rem:ty-order}
+In the proof of Lemma~2.1 of Tian and Ye~\cite[pp.~2--3]{TY2026}, the vertex-by-vertex insertion procedure maintains the invariant ``$y_2 \notin H$ or $y_2$ is the last vertex added.'' On the $10$-vertex graph included in our verification script (\texttt{check\_independent\_tianye.py}, Part~A), both literal readings of the step sequence break that invariant and yield a non-$2$-connected output ($H$ of order $7$ under the literal reading and order $9$ under reprocessing), whereas the grouped insertion order of Case~1 produces $2$-connected subgraphs of every order $4, \dots, 10$. Crucially, this $10$-vertex example has $\delta = 2$ (so $\delta^2 = 4 < 30 = 3n$), which lies \emph{outside} the hypothesis of Lemma~2.1; \textbf{the statement of Lemma~2.1 stands}, and our observation is simply that one step of the proof needs reordering. Separately, in the proof of Theorem~1.4 of~\cite{TY2026}, Lemma~2.1 is applied to $Q$ to obtain a $2$-connected subgraph $Y$ of order $\ceil{\sqrt{n}}$; since Lemma~2.1 applied to $Q$ directly reaches only orders up to $(c-1/c)\sqrt{|Q|}+1$ with $c=\delta(Q)/\sqrt{|Q|}$, this step needs the additional check $(c-1/c)\sqrt{|Q|}+1 \ge \ceil{\sqrt{n}}$, which we do not carry out here.
+\end{remark}
+
+\begin{theorem}[Algorithmic Complexity (target; proof sketch)]\label{thm:alg}
+Given a $2$-connected $n$-vertex graph $G$ with $\delta(G) \ge 2\sqrt{n} + 8$ and an integer $\ell \in \{4, \dots, n\}$, a $2$-connected subgraph of order $\ell$ can be found in $O(n^3)$ time.
+\end{theorem}
+
+\begin{proof}[Hand proof sketch]
+Each inductive step is designed to reduce the target gap by $r(n,d)$; for every $n \ge 18$ and $d \ge 2\sqrt{n}+8$, the function $r_{\max}(n,d) = d - 2 - \floor{(n-1)/d} \ge d - 2 - (n-1)/d$ is increasing in $d$; evaluating at $d = 2\sqrt{n}+8$ gives $r_{\max} > \tfrac{3}{2}\sqrt{n} + 6 > n/\floor{\sqrt{n}}$, so $\ceil{n/r_{\max}(n,d)} \le \sqrt{n}$ holds for all $n \ge 18$. However, because the inductive step advances by $r(n,d) \le r_{\max}(n,d)$, closing the recursion depth still requires a bound on $r$ (and the auxiliary inequality $\ceil{n/r} \le \sqrt{n}$ fails at $(133,72)$), as do the costs of greedy extension, seed search, and grouped insertion. The $O(n^3)$ bound is therefore conditional on completing these steps. Computing two minimum-weight disjoint $(X', Y_0)$-paths via Suurballe--Tarjan (cf.~\cite[Proposition~3.1]{TY2026}) takes $O(m + n \log n) = O(n^2)$ time per step on a dense graph, giving total time $O(\sqrt{n} \cdot n^2) = O(n^{2.5}) \subset O(n^3)$, matching Tian and Ye's $O(n^3)$ bound~\cite[Corollary~1.5]{TY2026}. (Note that using the smaller threshold parameter $r(n,d) = 3\ceil{(n-1)/(d-6)} + 6$ instead of $r_{\max}(n,d)$ fails the auxiliary inequality $\ceil{n/r} \le \sqrt{n}$, first at $(n,d) = (133, 72)$ where $r = 12$ and $\ceil{133/12} = 12$ gives $12^2 = 144 > 133$; using $r_{\max}$ avoids that issue without changing the $O(n^3)$ bound.)
+\end{proof}
+
+\begin{remark}[Kashima's cyclic block-chain family]\label{rem:kashima}
+Ozeki and Ueoro~\cite[p.~1]{OU2026} cite a construction of Kashima (private communication): take $t \ge 2$ disjoint cliques of size $B = 3t - 2$ (so $n = tB$), delete one edge $x_i y_i$ from each clique, and connect $x_i$ to $y_{i+1 \bmod t}$ in a cycle. This graph is $2$-connected with $\delta = 3t - 3$ satisfying $(\delta + 2)^2 = 3n + 1$, and has no $2$-connected subgraph of order $3t - 1$. In our accompanying package, the identity $(\delta + 2)^2 = 3n + 1$ and $B + 1 < 3t$ are proved in Lean~4 (\texttt{kashima\_cyclic\_block\_sharpness}), and the missing order $3t - 1$ (with all other orders $4, \dots, n$ present) is checked exhaustively for $t = 2$ ($n = 8, \delta = 3$, missing order $5$) and $t = 3$ ($n = 21, \delta = 6$, missing order $8$). We record this only as a remark rather than a uniqueness or sharpness theorem: hop-distance $\ge 4$ is not analyzed here, and the conjecture $\delta(G) \ge \sqrt{3n}$ remains open.
+\end{remark}
+
+\section{Machine-Checked Scope vs.\ Hand-Proof Scope}\label{sec:scope}
+
+Table~\ref{tab:scope} states the exact boundary between the hand proofs in Section~2 and the programmatic / formal checks in our companion files.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Artifact & What Is Machine-Checked & Not Covered (Hand Proof) \\
+\midrule
+\texttt{tianye\_2612\_39670\_\allowbreak arith.lean} & Pure \texttt{Init} Lean~4.35.0 (16 theorems, 0 \texttt{sorry}, 0 imports): integer inequalities (Theorems~1--14), Kashima identity $(\delta+2)^2 = 3n+1$ (Theorem~15), 10-vertex bitmask check (Theorem~16) & Graph-theoretic proofs of Theorems~\ref{thm:prefix}--\ref{thm:alg}; Kashima $d_{\mathrm{hop}} \ge 4$ \\
+\texttt{check\_independent\_\allowbreak tianye.py} & 12/12 checks, dual-mode diff $= 0$, mutations \texttt{--mutate 1..5} exit~1: 10-vertex reordering (A0--A2), $2{,}938{,}411$ valid $(n,d)$ pairs for $18 \le n \le 2500$ (B1), $r$ vs.\ $r_{\max}$ depth (B2--B3), scope (B4--B5), Kashima $t=2,3$ (C1--C2), clique-plus-chain instance $n=266, d=41, r=30$ reaching Case~1 (60) and Case~2 (30) (D1) & General-graph validity beyond tested instances and the $n \le 2500$ arithmetic range \\
+\bottomrule
+\end{tabular}
+\caption{Explicit boundary between machine-checked integer/finite facts and hand-proved graph-theoretic theorems.}
+\label{tab:scope}
+\end{table}
+
+\section{Open Questions}
+
+\begin{itemize}
+\item \textbf{Claimed, proof incomplete:} $\delta(G) \ge 2\sqrt{n} + 8$ forcing a $2$-connected subgraph of every order $\ell \in \{4, \dots, n\}$ in $O(n^3)$ time (Theorems~\ref{thm:prefix}--\ref{thm:alg} are sketches; the integer inequalities are Lean-certified and the finite checks pass, but the base case, the degree-$4$ seed, the Case~1 insertion invariant, the Case~2 exact-order filling, and the general recursion-depth bound remain to be written). All $2{,}938{,}411$ valid $(n,d)$ pairs with $18 \le n \le 2500$ satisfy the threshold inequalities with zero violations, and the $r_{\max}$ recursion depth satisfies $\ceil{n/r_{\max}} \le \sqrt{n}$ over the same range.
+\item \textbf{Open:} (a) Can the gap between $2\sqrt{n} + 8$ and Kashima's conjectured $\sqrt{3n}$ (Conjecture~2 of Ozeki and Ueoro) be closed, or lowered below $2$? (b) Can the hand proofs of Theorems~\ref{thm:prefix}--\ref{thm:alg} be formalized directly in a graph-theory library (e.g., Mathlib)? (c) Does a sharper analysis of Kashima-type cyclic block-chains rule out other extremal families at $\delta = \sqrt{3n+1}-2$?
+\item \textbf{Decisive step:} For~(a), tighten the factor of $2$ in the degree-sum bound of Theorem~\ref{thm:prefix}(3) by distinguishing bridges from $S_1^\circ \cup S_2^\circ$ into $X \cup Y \cup (P_1 \setminus S_1^\circ) \cup (P_2 \setminus S_2^\circ)$ rather than reserving $3$ edges per vertex uniformly.
+\item \textbf{Start here:} Examine the slack in the joint degree-sum inequality of Theorem~\ref{thm:prefix}(3) on the clique-plus-chain instance $(n, d, r) = (266, 41, 30)$ from \texttt{check\_independent\_tianye.py} (Part~D) to identify which degree-loss term dominates at threshold.
+\end{itemize}
+
+\section*{Acknowledgments.}
+We thank L.~Tian and D.~Ye (\texttt{arXiv:2612.39670v1}) and K.~Ozeki and T.~Ueoro (\texttt{arXiv:2608.17478v2}) for their foundational constructions and counting techniques.
+
+\section*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{TY2026}
+L.~Tian and D.~Ye,
+\emph{Minimum degree and 2-connected subgraphs},
+arXiv:2612.39670v1 (2026).
+\url{https://arxiv.org/abs/2612.39670}
+
+\bibitem{OU2026}
+K.~Ozeki and T.~Ueoro,
+\emph{A sublinear minimum-degree condition for 2-connected subgraphs of all orders},
+arXiv:2608.17478v2 (2026).
+\url{https://arxiv.org/abs/2608.17478}
+
+\bibitem{LN2020}
+H.~Liu and B.~Ning,
+\emph{An improved interpolation theorem and disproofs of two conjectures on 2-connected subgraphs},
+arXiv:2603.11662 (2026). Background bound $\delta \ge \ceil{n/4}+2$.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,27 +1,52 @@
 # Donor thresholds for pairwise kidney exchange on triangles and five-vertex cliques
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-19 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24705629](https://doi.org/10.5281/zenodo.24705629) · [Zenodo record](https://zenodo.org/records/24705629)
+[Version DOI: 10.5281/zenodo.25396363](https://doi.org/10.5281/zenodo.25396363) · [All versions: 10.5281/zenodo.24705628](https://doi.org/10.5281/zenodo.24705628) · [Zenodo record](https://zenodo.org/records/25396363) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** kidney exchange, weak core, altruistic donors, matchings, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In Gergely Csáji and Thanh Nguyen’s pairwise kidney exchange model [1, Definitions 2.1–2.4], four unions of triangles and five-vertex cliques on 21, 42, 63, 84 vertices require exactly 1, 3, 5, 7 altruistic donors, respectively, for a nonempty supplemented weak core. Exhaustive enumeration combines the transplant counts attainable in separate cliques and compares the resulting outcomes with the exchanges available to coalitions.
+In Gergely Csáji and Thanh Nguyen’s pairwise kidney exchange model, four unions of triangles and five-vertex cliques on 21, 42, 63, 84 vertices require exactly 1, 3, 5, 7 altruistic donors, respectively, for a nonempty supplemented weak core. Exhaustive enumeration combines the transplant counts attainable in separate cliques and compares the resulting outcomes with the exchanges available to coalitions. Edge-level mixed-integer feasibility tests cover the two smallest graphs, and the Lean 4 kernel checks an arithmetic lemma for strictly reducing two unmatched counts. Csáji and Nguyen give the one-donor threshold on the 21-vertex instance and exhibit arbitrarily large three-organization instances with empty supplemented weak core at donor budget |V|/18 − 3, where |V| counts the original vertices. A subsequent companion paper adopts the identical model, coalition-blocking, and donor-budget definitions and proves d^(*)(H_(a)) = 2a − 1 for all a ≥ 1 as well as the sharp ⌊2|V|/21⌋ ceiling for S₃-symmetric disjoint unions of odd cliques; the a = 1, …, 4 exhaustive computations here serve as an independent finite verification of that general formula, while the asymptotic threshold for unrestricted three-organization graphs remains open.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_oikos-kidney-core.pdf](Jung_2026_oikos-kidney-core.pdf) | 132,022 | `cf3e3b7beff2a810a0013415f2bdc31cc641f903f224af57e6db27921071dc4b` | [Zenodo](https://zenodo.org/records/25396363/files/Jung_2026_oikos-kidney-core.pdf?download=1) |
+| oikos-kidney-core-reproduction-1.0.2.zip | 155,435 | `e831d7b5ac1027e84fcae3e3d4d1151de9a946b61a08881a15ed7ea6ef9b0eaf` | [Zenodo](https://zenodo.org/records/25396363/files/oikos-kidney-core-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_oikos-kidney-core.pdf](https://zenodo.org/records/24705629/files/Jung_2026_oikos-kidney-core.pdf?download=1) | 99901 | `2fab551426e61d4f1432ac7c9300b87436a2173192045a8ec95a6007c3002324` |
-| [oikos-kidney-core-1.0.0.zip](https://zenodo.org/records/24705629/files/oikos-kidney-core-1.0.0.zip?download=1) | 117332 | `30a29886a6d667cb8c9d5f84cbebdcf10eba48100531274d4e08724571525f06` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+- `Kidney2_21.lean`: `'kidney_2_21_empty' depends on axioms: [propext, Quot.sound]`
+- `verify_2_21_milp.py` (-ISB, -ISBO): `Unrestricted LP ceiling (all K_3..K_11 incl zeros) = 2/15 (0.13333333; 2/21=0.09523810)`
+- `verify_core_exhaustive.py` (-ISB, -ISBO): `  d=7: NONEMPTY u=[5, 4, 4] m=[23, 24, 24]`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-19 | [10.5281/zenodo.25396363](https://doi.org/10.5281/zenodo.25396363) |
+
+## Cite
+
+```bibtex
+@misc{jung24705628,
+  author = {Jung, Henry Chan},
+  title = {Donor thresholds for pairwise kidney exchange on triangles and five-vertex cliques},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25396363}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

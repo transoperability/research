@@ -1,0 +1,10 @@
+# Changelog
+
+## Version 1.0.1
+
+Revision addressing items from post-release review of version 1.0.0 (`doi:10.5281/zenodo.25535717`; Concept DOI `doi:10.5281/zenodo.25535716`):
+
+1. **All-orders verification and scope qualification (Theorem 1, Section 4):** Added `verify_allorders_h139.py`, a pure standard-library certified-integer interval-arithmetic verifier (precision `2^1200` with exact binary-splitting `Fraction` fallback; zero floating-point operations, zero `assert` statements, zero file writes) covering all 442 consecutive orders `6 <= m <= 447` for `k = 2m - 10 + o(m)` and `k + 1, k + 2, k + 3` over `c in [max(k_i + 2, c_lo_ref(m) - 20), c_hi_ref(m) + 20]` (`100,078` evaluations, `0` fallbacks, all `45` printed windows matched exactly, `SUMMARY: 3/3 checks PASSED`, byte-identical under `-I -S -B` and `-I -B -O`). Qualified "maximal failing gap" in Theorem 1 and the Reproducibility claim in Section 4 as holding within the stated search range, and noted that an analytic bound excluding all larger `k` and `c` is not proved here.
+2. **Table 1 pre-jump column indexing:** Added explicit definition `L_pre(o) := L(m_o - 1)` and `L_res(o) := L(m_o)` before Table 1 and in its caption, explaining that row `o` prints the pre-jump window at `m_{o+1} - 1` (length `L_pre(o+1)`), and renamed the column header from `L_pre` to `L_pre(o+1)`.
+3. **Minor exposition clarifications:** In the proof of Theorem 2, replaced the endpoint phrasing with "From `m_9 = 131` to `m_{22} = 447`, there are `316` orders and `13` jumps (`m_{10}, ..., m_{22}`)". In Section 3 Discussion, added the remark covering the other two 25-order plateaus (`o = 9` with `L_res = 3` and increment `+3`, and `o = 12` with `L_res = 4` and increment `+2`).
+4. **Metadata and front matter:** Updated Page 1 author block to include both `https://www.transoperability.com/` and `https://www.transoperability.org/`, added explicit `Concept DOI: 10.5281/zenodo.25535716` and `Previous version (v1.0.0): 10.5281/zenodo.25535717` labels, and updated `CITATION.cff` (`version: "1.0.1"`, `type: article`, placeholder DOI `10.5281/zenodo.25556088`, `date-released` omitted).

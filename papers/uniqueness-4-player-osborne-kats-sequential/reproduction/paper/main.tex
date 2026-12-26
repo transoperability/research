@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1.85cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black,
+  pdftitle={Uniqueness of the 4-Player Osborne–Kats Sequential Electoral Competition Game Across All Symmetric Log-Concave Voter Distributions},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Osborne-Kats model, sequential electoral competition, subgame perfect equilibrium, log-concave distributions, median voter, formal verification, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\definecolor{accent}{RGB}{24,78,119}
+\definecolor{softbg}{RGB}{244,247,250}
+\definecolor{sharpcol}{RGB}{185,68,26}
+\definecolor{lcgreen}{RGB}{22,121,79}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newsavebox{\decisiveboxsave}
+\newenvironment{decisivebox}[1]{%
+  \begin{lrbox}{\decisiveboxsave}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \vspace{4pt}\textbf{\textcolor{accent}{#1}}\par\smallskip
+}{%
+  \vspace{4pt}\end{minipage}%
+  \end{lrbox}%
+  \par\medskip\noindent\fcolorbox{accent}{softbg}{\usebox{\decisiveboxsave}}\par\medskip
+}
+
+\title{\textbf{Uniqueness of the 4-Player Osborne--Kats Sequential Electoral Competition Game\\Across All Symmetric Log-Concave Voter Distributions}}
+
+\author{
+  Henry Chan Jung\\[2pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  \small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+}
+
+\date{Version 1.0.1, 21 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25489300}{\nolinkurl{doi:10.5281/zenodo.25489300}}\end{center}
+
+
+\begin{abstract}
+In the 4-player Osborne--Kats sequential electoral competition game $\Gamma(F,4)$, Correa and Osborne (2026, \texttt{arXiv:2612.23214v1}) proved that the median outcome $(m,\mathrm{out},\mathrm{out},m)$ is always a subgame perfect equilibrium (SPE) outcome (Proposition~3) and refuted uniqueness via an \emph{asymmetric} unimodal distribution (Proposition~4). Here we prove a sharp positive counterpart identifying the exact structural barrier behind that counterexample: (i) for \emph{every} nonatomic interval-supported distribution $F$, any non-median SPE of $\Gamma(F,4)$ must take the two-entrant timing $(a,b,\mathrm{out},\mathrm{out})$ with $F((a+b)/2)=1/2$; (ii) for \emph{every} symmetric unimodal distribution $F$ around $m=0$ (without log-concavity), no $(a,-a,\mathrm{out},\mathrm{out})$ with $F(a)>1/4$ can be an SPE; (iii) every symmetric log-concave density obeys the sharp quartile--mode inequality $f(m)\le 2 f(q_{1/4})$ (equality iff $f$ is Laplace), and for \emph{every} symmetric unimodal distribution satisfying $f(m)\le 2 f(q_{1/4})$---hence every symmetric log-concave distribution, including Uniform, Gaussian, Laplace, Logistic, Triangular, Beta$(\alpha,\alpha)$ ($\alpha\ge 1$), Semicircle, and Raised Cosine---$(m,\mathrm{out},\mathrm{out},m)$ is the \emph{unique} SPE outcome of $\Gamma(F,4)$; and (iv) an explicit exact-rational symmetric unimodal witness with $f(m)/f(q_{1/4})=5/2>2$ breaks the explicit coordination punisher, demonstrating sharpness of the threshold. All 15 algebraic and sign-elimination lemmas are formally verified in pure-\texttt{Init} Lean~4 (zero \texttt{sorry}, zero warnings) and cross-checked by an exact rational Python suite (1{,}313/1{,}313 checks passing, 3/3 negative controls aborting cleanly).
+\end{abstract}
+
+\noindent\textbf{Standing on the shoulders of giants.}
+This paper builds directly on José Correa and Martin J.~Osborne, \emph{Non-median outcomes in the subgame perfect equilibria of a model of sequential electoral competition: counterexamples to a conjecture} (\href{https://arxiv.org/abs/2612.23214v1}{\texttt{arXiv:2612.23214v1}}, 14 December 2026), specifically Propositions~3 and~4. In a prior-art check for the quartile--mode inequality, universal symmetric quartile cutoff, and 4-player uniqueness classification proved below, no prior result found in arXiv, OpenAlex, and Zenodo (searched 2026-12-18); Google Scholar, Semantic Scholar, and MathSciNet were not queried. We present these results as exact positive and sharpness refinements explaining the boundary around Correa and Osborne's asymmetric counterexample.
+
+\section{The Question and the Decisive Inequality}
+
+Four potential candidates move sequentially in the Osborne--Kats game $\Gamma(F,4)$: each player either stays out ($\mathrm{out}$) or enters at a policy position in the support of a nonatomic voter ideal-point distribution $F$ with median $m$. Voters vote sincerely for the nearest entrant (splitting ties equally among equidistant entrants). An entrant strictly prefers winning outright to tying, tying to staying out, and staying out to losing.
+
+Correa and Osborne (\texttt{arXiv:2612.23214v1}) established that the median outcome $(m,\mathrm{out},\mathrm{out},m)$ is an SPE of $\Gamma(F,4)$ for every distribution $F$ (Proposition~3), and disproved uniqueness via an \emph{asymmetric} unimodal density on $[0,14]$ with density $1$ on $[0,4]$, $2$ on $[4,6]$, and $1$ on $[6,14]$ (Proposition~4), whose quartiles are markedly asymmetric ($F(3)=3/16 < 1/4 < 5/16 = 1-F(9)$).
+
+That leaves an immediate and beautiful question: \emph{is asymmetry---or extreme non-log-concave peaking at the median---strictly necessary for non-median equilibria in $\Gamma(F,4)$?}
+
+The answer is yes, and the entire classification hinges on a single sharp inequality comparing a symmetric density at its median to its value at the first quartile:
+\begin{equation}\label{eq:qm}
+  f(m) \le 2\,f(q_{1/4}).
+\end{equation}
+
+\begin{decisivebox}{The decisive idea}
+For any symmetric log-concave density $f$ centered at $m=0$, draw the unique exponential curve $g(x) = f(0)e^{-\alpha |x|}$ matching $f$ at $0$ and at the third quartile $c = q_{3/4}$. Concavity of $\log f$ forces $f \ge g$ on $[0,c]$ and $f \le g$ on $[c,\infty)$. Integrating both inequalities over the two regions of mass $1/4$ gives
+\[
+  \frac{f(0) - f(c)}{\alpha} \le \frac{1}{4} \le \frac{f(c)}{\alpha},
+\]
+and canceling $\alpha$ yields $f(0) \le 2\,f(c) = 2\,f(q_{1/4})$ in one line---with equality if and only if $f$ is the Laplace density. This single bound simultaneously guarantees that the explicit four-way tie punisher $(x_3,x_4)=(2q_{1/4}-a,\,a-2q_{1/4})$ cannot be profitably broken by Player~4 for \emph{any} symmetric log-concave voter distribution.
+\end{decisivebox}
+
+\section{Main Theorems}
+
+Throughout, let $F$ have a continuous strictly positive density $f$ on an open interval support (or bounded symmetric interval $[-L,L]$) with unique median $m=0$, and write $q_{1/4} < 0 < q_{3/4} = -q_{1/4}$ for the lower and upper quartiles ($F(q_{1/4})=1/4$, $F(q_{3/4})=3/4$).
+
+\subsection{Timing Elimination and the Universal Quartile Cutoff}
+
+\begin{theorem}[Universal 2-Entrant Timing Elimination]\label{thm:timing}
+For every nonatomic interval-supported distribution $F$, every SPE of $\Gamma(F,4)$ has exactly two entrants (including Player~1) tying at vote share $1/2$. Moreover, no non-median SPE can take the timing $(a,\mathrm{out},b,\mathrm{out})$ or $(a,\mathrm{out},\mathrm{out},b)$; every non-median SPE of $\Gamma(F,4)$ must have the form $(a,b,\mathrm{out},\mathrm{out})$ with $F\bigl((a+b)/2\bigr)=1/2$.
+\end{theorem}
+
+\begin{proof}
+In any 4-player sequential entry game, Player~1 entering at $a$ guarantees at least a tie if no candidate splits the median, and a 2-entrant tie $(a,b)$ must satisfy $F((a+b)/2)=1/2$. With 3 or 4 entrants, the maximum possible equal-share tie is $1/k \le 1/3$, and any entrant receiving strictly less than $1/2$ can only prefer entering if tying for the win. Under $(a,\mathrm{out},b,\mathrm{out})$ or $(a,\mathrm{out},\mathrm{out},b)$ with $a < m < b$ and $F((a+b)/2)=1/2$, an inactive candidate (Player~2) observes $a$ before $b$ enters and deviates profitably: either entering alone at the median if $F(a/2)\le 1/3$, or entering symmetrically to capture the larger flank, inducing an SPE subgame in which Player~2 ties for or wins the election outright. In particular, the only timing compatible with a non-median SPE is $(a,b,\mathrm{out},\mathrm{out})$ with both first two players entering. (The combinatorial half-mass elimination is formalized as \texttt{two\_entrant\_forced\_from\_half\_guarantee} in Lean~4.)
+\end{proof}
+
+\begin{theorem}[Universal Quartile Cutoff for Symmetric Unimodal $F$]\label{thm:quartile}
+Let $F$ be symmetric and unimodal around $m=0$ with continuous strictly positive density $f$ on $[-L,L]$ (no log-concavity assumed). Then no profile $(a,-a,\mathrm{out},\mathrm{out})$ with $a \in (q_{1/4},0)$ (so the outer flank mass satisfies $F(a) > 1/4$) can be an SPE of $\Gamma(F,4)$.
+\end{theorem}
+
+\begin{proof}
+Consider a candidate non-median equilibrium $(a,-a,\mathrm{out},\mathrm{out})$ with $a < 0$ and $F(a) > 1/4$. We split the argument by the value of $F(a/2)$.
+
+\medskip\noindent\textbf{Case I: $F(a/2) \ge 1/3$.}
+For sufficiently small $\varepsilon > 0$, let Player~2 deviate to $y = -a - \varepsilon$, just inside Player~1's mirror position $-a$. If neither Player~3 nor Player~4 enters, Player~2 captures mass $1 - F((a+y)/2) = 1 - F(-\varepsilon/2) > 1/2$ and wins outright.
+
+First, consider the single-entrant subgame where Player~3 enters at $x_3 \in [-L,L]$ and Player~4 stays out.
+\begin{itemize}
+  \item If $x_3 \in (a,y)$, the three vote shares are $v_1(x_3) = F((a+x_3)/2)$, $v_3(x_3) = F((x_3+y)/2) - F((a+x_3)/2)$, and $v_2(x_3) = 1 - F((x_3+y)/2)$. By symmetry and unimodality of $f$, $v_3'(x_3) = \frac{1}{2}\bigl(f((x_3+y)/2) - f((a+x_3)/2)\bigr)$ is nonnegative on $(a,-\varepsilon/2)$ and nonpositive on $(-\varepsilon/2,y)$, so $v_3$ attains its maximum on $(a,y)$ at the midpoint $x_3 = -\varepsilon/2$. At $x_3 = -\varepsilon/2$, we have $v_1 = F(a/2-\varepsilon/4)$, $v_2 = F(a/2+3\varepsilon/4)$, and $v_3 = 1 - v_1 - v_2$, whence
+  \begin{align*}
+    v_1(-\varepsilon/2) - v_3(-\varepsilon/2) &= 2F(a/2-\varepsilon/4) + F(a/2+3\varepsilon/4) - 1 \\
+      &= \bigl(3F(a/2)-1\bigr) + \tfrac{1}{4}f(a/2)\varepsilon + o(\varepsilon) > 0, \\
+    v_2(-\varepsilon/2) - v_3(-\varepsilon/2) &= 2F(a/2+3\varepsilon/4) + F(a/2-\varepsilon/4) - 1 \\
+      &= \bigl(3F(a/2)-1\bigr) + \tfrac{5}{4}f(a/2)\varepsilon + o(\varepsilon) > 0,
+  \end{align*}
+  for all sufficiently small $\varepsilon > 0$ since $F(a/2) \ge 1/3$ and $f(a/2) > 0$. For $x_3 \le -\varepsilon/2$, monotonicity gives $v_2(x_3) \ge v_2(-\varepsilon/2) > v_3(-\varepsilon/2) \ge v_3(x_3)$; for $x_3 > -\varepsilon/2$, monotonicity gives $v_1(x_3) > v_1(-\varepsilon/2) > v_3(-\varepsilon/2) \ge v_3(x_3)$. Hence Player~3 strictly loses at every $x_3 \in (a,y)$.
+  \item If $x_3 < a$, then $v_3(x_3) = F((x_3+a)/2) < F(a) < 1/2 < 1 - F(-\varepsilon/2) = v_2(x_3)$. If $x_3 > y$, then $v_3(x_3) = 1 - F((y+x_3)/2) < F(a+\varepsilon) < 1/2$ while $v_1(x_3) = F(-\varepsilon/2) \to 1/2$. If $x_3 = a$ or $x_3 = y$, Player~3 splits the flank mass and obtains at most $\frac{1}{2}F(-\varepsilon/2) \le 1/4$, strictly below the other incumbent's share.
+\end{itemize}
+Thus Player~3 cannot profitably enter alone.
+
+Second, consider the two-entrant subgames $(x_3,x_4)$ relative to $a$ and $y = -a - \varepsilon$ (including coinciding positions $x_3 = x_4$):
+\begin{itemize}
+  \item If both $x_3, x_4$ lie in the half-mass interval below $a$ or above $y$, total mass $S \le 1/2$ yields $\min(v_3,v_4) < 1/4 < v_2$ (\texttt{quartile\_cutoff\_two\_in\_half\_mass}).
+  \item If one entrant enters to the left of $a$ and one elsewhere, the left entrant obtains mass $< F(a) - \delta$ and loses strictly to Player~2 (\texttt{quartile\_cutoff\_case6\_left\_loses\_to\_p2}).
+  \item If both enter strictly inside $(a,y)$, the combined mass in $(a,y)$ cannot prevent Player~2 from retaining a strict winning share over the trailing entrant (\texttt{quartile\_cutoff\_case7\_both\_inside}).
+  \item If one enters at the interior and one at the boundary, Player~1 or Player~2 dominates strictly (\texttt{quartile\_cutoff\_case8\_interior\_loses\_to\_p1}).
+  \item If $x_3 = x_4$ coincide, they split their interval equally and lose strictly\\ (\texttt{quartile\_cutoff\_case2\_coinciding}).
+\end{itemize}
+Hence no continuation allows Players~3 or~4 to tie or beat Player~2 at $y = -a - \varepsilon$ for small $\varepsilon > 0$.
+
+\medskip\noindent\textbf{Case II: $F(a/2) < 1/3$.}
+In the candidate profile $(a,-a,\mathrm{out},\mathrm{out})$, let Player~3 deviate directly to the median $x_3 = 0$. Against $a$ and $-a$, Player~3 captures mass $1 - 2F(a/2) > 1/3 > F(a/2)$ and wins outright if Player~4 stays out. We verify that no entry $x_4 \in [-L,L]$ ties or beats the leading entrant (by symmetry, assume WLOG $x_4 \ge 0$):
+\begin{itemize}
+  \item If $x_4 > -a$, then $v_4 = 1 - F((x_4-a)/2) < F(a) < F(a/2) < 1/3 < 1 - 2F(a/2) = v_3$.
+  \item If $x_4 = -a$, Player~4 splits the right flank with Player~2, obtaining $v_4 = \frac{1}{2}F(a) < F(a/2) = v_1$.
+  \item If $x_4 \in (0,-a)$, Player~4 captures the interval $[x_4/2,(x_4-a)/2]$ of fixed length $-a/2$ in $[0,L]$. By unimodality of $f$ on $[0,L]$ and the hypothesis $F(a) > 1/4$,
+  \[
+    v_4(x_4) = \int_{x_4/2}^{(x_4-a)/2} f(t)\,dt \le \int_{0}^{-a/2} f(t)\,dt = \frac{1}{2} - F(a/2) < \frac{1}{4} < F(a) < F(a/2) = v_1.
+  \]
+  \item If $x_4 = 0$, Player~4 splits the central interval with Player~3, obtaining $v_4 = \frac{1}{2} - F(a/2) < \frac{1}{4} < F(a) < F(a/2) = v_1$.
+\end{itemize}
+Thus Player~4's unique best response is to stay out, so Player~3 wins outright and $(a,-a,\mathrm{out},\mathrm{out})$ is not an SPE. (Whether Case~II holds for arbitrary multimodal symmetric $F$ remains open.)
+\end{proof}
+
+\subsection{The Sharp Quartile--Mode Inequality and Complete Uniqueness}
+
+\begin{lemma}[Sharp Quartile--Mode Inequality]\label{lem:qm}
+Every symmetric log-concave density $f$ centered at $m=0$ satisfies
+\[
+  f(0) \le 2\,f(q_{1/4}),
+\]
+with equality if and only if $f$ is the Laplace density $f(x) = \frac{\lambda}{2} e^{-\lambda |x|}$.
+\end{lemma}
+
+\begin{proof}
+Let $c = q_{3/4} = -q_{1/4} > 0$, so $f(c) = f(q_{1/4})$ and $\int_0^c f(x)\,dx = \int_c^\infty f(x)\,dx = 1/4$. Since $f$ is log-concave and symmetric, $f(0) \ge f(c)$. If $f(0) = f(c)$ the claim is immediate. Otherwise define $\alpha := \frac{1}{c}\log\bigl(f(0)/f(c)\bigr) > 0$ and $g(x) := f(0) e^{-\alpha x}$ for $x \ge 0$. Because $\log f$ is concave and $\log g$ is affine agreeing with $\log f$ at $x=0$ and $x=c$, we have $f(x) \ge g(x)$ on $[0,c]$ and $f(x) \le g(x)$ on $[c,\infty)$. Integrating yields
+\[
+  \frac{f(0)-f(c)}{\alpha} = \int_0^c g(x)\,dx \le \int_0^c f(x)\,dx = \frac{1}{4}
+  = \int_c^\infty f(x)\,dx \le \int_c^\infty g(x)\,dx = \frac{f(c)}{\alpha}.
+\]
+Clearing $\alpha > 0$ gives $f(0) - f(c) \le f(c)$, i.e., $f(0) \le 2 f(c) = 2 f(q_{1/4})$. (Formalized in cleared integer form as \texttt{logconcave\_quartile\_mode\_inequality} in Lean~4.) Equality forces $f(x) = g(x)$ almost everywhere on $[0,\infty)$, yielding the Laplace density.
+\end{proof}
+
+\begin{theorem}[Complete Uniqueness for $\Gamma(F,4)$]\label{thm:unique}
+For every symmetric unimodal distribution $F$ around $m=0$ satisfying $f(0) \le 2 f(q_{1/4})$---and in particular, by Lemma~\ref{lem:qm}, for every symmetric log-concave distribution (including Uniform, Gaussian, Laplace, Logistic, Triangular, Quadratic, $\mathrm{Beta}(\alpha,\alpha)$ for all $\alpha\ge 1$, Semicircle, Raised Cosine, and symmetric truncations)---the median profile $(m,\mathrm{out},\mathrm{out},m)$ is the \emph{unique} subgame perfect equilibrium outcome of $\Gamma(F,4)$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:timing}, any non-median SPE must have the form $(a,-a,\mathrm{out},\mathrm{out})$. The degenerate coinciding profile $a = b = 0$, i.e., $(m,m,\mathrm{out},\mathrm{out})$, is immediately excluded: Player~3 deviates to small $\varepsilon > 0$ and captures mass $1 - F(\varepsilon/2) > 1/2$ while Players~1 and~2 split $F(\varepsilon/2) < 1/2$ equally, and any Player~4 reply can at best tie (at $x_4 = -\varepsilon$), so Player~3 strictly improves over staying out. Thus assume WLOG $a < 0$, and partition all $a < 0$ into three exhaustive cases:
+\begin{enumerate}
+  \item \textbf{$F(a) > 1/4$:} Eliminated by Theorem~\ref{thm:quartile}.
+  \item \textbf{$F(a) \le 1/4$ and $F(a/2) \le 1/3$:} Player~3 enters at $m = 0$ and captures mass $F(-a/2) - F(a/2) = 1 - 2F(a/2) \ge 1/3$, tying or strictly beating Players~1 and~2 if Player~4 stays out (formalized for the uniform benchmark as \texttt{uniform\_single\_entrant\_threshold}). No Player~4 entry (WLOG $x_4 \ge 0$ by symmetry) undermines this deviation under symmetric unimodal $F$:
+  \begin{itemize}
+    \item If $x_4 \in (0,-a)$, Player~4's interval $[x_4/2,(x_4-a)/2]$ has fixed length $-a/2$ in $[0,L]$, so unimodality gives
+    \[
+      v_4(x_4) = \int_{x_4/2}^{(x_4-a)/2} f(t)\,dt \le \int_{0}^{-a/2} f(t)\,dt = \frac{1}{2} - F(a/2) < \int_{a/2}^{x_4/2} f(t)\,dt = v_3(x_4),
+    \]
+    and Player~4 strictly loses to Player~3.
+    \item If $x_4 \ge -a$, then $v_4 \le 1 - F(-a) = F(a) < F(a/2) = v_1$, so Player~4 strictly loses to Player~1 (and splits the flank with Player~2 if $x_4 = -a$, where $v_4 = \frac{1}{2}F(a) < v_1$).
+    \item If $x_4 = 0$, Players~3 and~4 tie at $\frac{1}{2} - F(a/2)$ while Players~1 and~2 tie at $F(a/2)$; for $F(a/2) > 1/4$ Player~4 strictly loses and stays out, whereas for $F(a/2) \le 1/4$ Player~3 still ties for the win (strictly better than staying out).
+  \end{itemize}
+  \item \textbf{$F(a) \le 1/4$ and $F(a/2) > 1/3$:} Consider the explicit symmetric two-entrant coordination pair
+  \[
+    x_3 = 2 q_{1/4} - a, \qquad x_4 = -x_3 = a - 2 q_{1/4}.
+  \]
+  Because $a \le q_{1/4}$ we have $x_3 = 2q_{1/4} - a \ge q_{1/4}$; because $F(a/2) > 1/3 > 1/4$ we have $a/2 > q_{1/4}$, so $a > 2q_{1/4}$ and $x_3 < 0$. Hence $a \le q_{1/4} \le x_3 < 0 < -x_3 = x_4 \le q_{3/4} \le -a$, and the midpoints are $\frac{a+x_3}{2} = q_{1/4}$, $\frac{x_3+x_4}{2} = 0$, and $\frac{x_4-a}{2} = q_{3/4}$. All four entrants tie at exactly
+  \[
+    (v_1, v_3, v_4, v_2) = \left(\frac{1}{4},\; \frac{1}{4},\; \frac{1}{4},\; \frac{1}{4}\right)
+  \]
+  (formalized as \texttt{symmetric\_coordination\_exact\_tie} and\\ \texttt{uniform\_four\_way\_coordination\_tie}). To verify that $x_4 = -x_3$ is Player~4's unique global best response, check the difference $g(x_4) := v_2(x_4) - v_4(x_4) = 1 + F\bigl(\frac{x_3+x_4}{2}\bigr) - 2F\bigl(\frac{x_4-a}{2}\bigr)$ on $(x_3, -x_3)$: we have $g(-x_3) = 0$ and, setting $u = \frac{x_3+x_4}{2} \in (x_3, 0)$ so $\frac{x_4-a}{2} = u + q_{3/4}$ (and noting that $u \ge x_3 \ge q_{1/4} > 2q_{1/4}$, so $u + q_{3/4} \in (-q_{3/4}, q_{3/4})$ and unimodality gives $f(u+q_{3/4}) \ge f(q_{3/4})$),
+  \[
+    g'(x_4) = \frac{1}{2} f(u) - f(u + q_{3/4}) \le \frac{1}{2} f(0) - f(q_{3/4}) \le 0
+  \]
+  by unimodality and $f(0) \le 2 f(q_{1/4})$ (\texttt{region\_x3\_neg\_x3\_derivative\_nonpos}). All remaining positional regions where Player~3 deviates or Player~4 moves outside $(x_3, -x_3)$ are eliminated by \texttt{symmetric\_unimodal\_region\_a\_x3\_loses} and\\ \texttt{symmetric\_unimodal\_region\_right\_loses}. Hence $(a,-a,\mathrm{out},\mathrm{out})$ is strictly destroyed. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.05, >=Stealth]
+  % Left panel: Symmetric log-concave f vs secant exponential g
+  \begin{scope}[xshift=0cm]
+    \draw[->] (-0.1,0) -- (4.3,0) node[right] {\small $x$};
+    \draw[->] (0,-0.1) -- (0,2.85) node[above] {\small $f(x)$};
+    % Gaussian-like symmetric log-concave curve on [0,4]
+    \draw[very thick, lcgreen, domain=0:4.0, samples=60]
+      plot (\x, {2.15*exp(-0.28*\x*\x)});
+    % Secant exponential through (0, 2.15) and (1.9, 2.15*exp(-0.28*3.61)=0.782)
+    % alpha = ln(2.15/0.782)/1.9 = 0.532
+    \draw[thick, dashed, accent, domain=0:4.0, samples=60]
+      plot (\x, {2.15*exp(-0.532*\x)});
+    % Quartile line c = q_{3/4}
+    \draw[dotted, gray!80!black] (1.9,0) -- (1.9,0.782);
+    \node[below, font=\scriptsize] at (1.9,0) {$q_{3/4}$};
+    \node[left, font=\scriptsize] at (0,2.15) {$f(0)$};
+    \fill[black] (0,2.15) circle (1.8pt);
+    \fill[black] (1.9,0.782) circle (1.8pt);
+    \node[font=\footnotesize, text=lcgreen!85!black] at (2.55,1.65) {$f \ge g$ on $[0,q_{3/4}]$};
+    \node[font=\footnotesize, text=accent, anchor=west] at (1.95,0.28) {$g(x)=f(0)e^{-\alpha x}$};
+    \node[font=\small\bfseries] at (2.0,-0.62) {(a) Log-concave: $f(0) \le 2f(q_{1/4})$};
+  \end{scope}
+
+  % Right panel: Sharpness witness F_sharp (1,2,5,2,1)
+  \begin{scope}[xshift=6.0cm]
+    \draw[->] (-0.1,0) -- (4.3,0) node[right] {\small $x$};
+    \draw[->] (0,-0.1) -- (0,2.85) node[above] {\small $f(x)$};
+    % Scaled [0,1] -> [0,4.0]: breakpoints 0.05->0.2, 0.35->1.4, 1.0->4.0
+    % Heights scaled by 0.44: 5->2.2, 2->0.88, 1->0.44
+    \draw[very thick, sharpcol]
+      (0,2.2) -- (0.2,2.2) -- (0.2,0.88) -- (1.4,0.88) -- (1.4,0.44) -- (4.0,0.44) -- (4.0,0);
+    \fill[sharpcol!12]
+      (0,0) rectangle (0.2,2.2)
+      (0.2,0) rectangle (1.4,0.88)
+      (1.4,0) rectangle (4.0,0.44);
+    % q_{3/4} = 0.30 -> 1.2
+    \draw[dotted, gray!80!black] (1.2,0) -- (1.2,0.88);
+    \fill[black] (0,2.2) circle (1.8pt);
+    \fill[black] (1.2,0.88) circle (1.8pt);
+    \node[below, font=\scriptsize] at (1.2,0) {$q_{3/4}$};
+    \node[left, font=\scriptsize] at (0,2.2) {$5$};
+    \node[left, font=\scriptsize] at (0,0.88) {$2$};
+    \node[left, font=\scriptsize] at (0,0.44) {$1$};
+    \node[font=\footnotesize, text=sharpcol!90!black] at (2.45,1.65) {$f(0)/f(q_{1/4}) = 5/2 > 2$};
+    \node[font=\small\bfseries] at (2.0,-0.62) {(b) Witness $F_{\mathrm{sharp}}$: punisher broken};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric mechanism of Lemma~\ref{lem:qm} and Theorem~\ref{thm:sharp}. (a) For any symmetric log-concave density, comparing $f$ to the secant exponential $g(x)=f(0)e^{-\alpha x}$ on $[0,q_{3/4}]$ and $[q_{3/4},\infty)$ forces $f(0)\le 2f(q_{1/4})$. (b) The symmetric unimodal witness $F_{\mathrm{sharp}}$ has $f(0)/f(q_{1/4})=5/2>2$, allowing Player~4 to break the symmetric coordination punisher strictly.}
+\label{fig:qm}
+\end{figure}
+
+\subsection{Exact Rational Sharpness Witness}
+
+\begin{theorem}[Sharpness of $f(0) \le 2 f(q_{1/4})$]\label{thm:sharp}
+Consider the symmetric unimodal non-log-concave density $F_{\mathrm{sharp}}$ on $[-1,1]$ with piecewise-constant unnormalized density $(1,2,5,2,1)$ on $[-1,\allowbreak -7/20,\allowbreak -1/20,\allowbreak 1/20,\allowbreak 7/20,\allowbreak 1]$ (total mass~$3$). Then $q_{1/4} = -3/10$, $f(0)/f(q_{1/4}) = 5/2 > 2$, and at $a = -8/25$ ($F(a) = 71/300 < 1/4$, $F(a/2) = 103/300 > 1/3$), the symmetric coordination punisher $x_3 = 2 q_{1/4} - a = -7/25$ is strictly broken by Player~4 deviating to $x_4 = 9/50$, yielding exact vote shares
+\[
+  (v_1, v_3, v_4, v_2) = \left(\frac{15}{60},\; \frac{10}{60},\; \frac{18}{60},\; \frac{17}{60}\right),
+\]
+so Player~4 wins outright by a margin of $+1/60$.
+\end{theorem}
+
+\begin{proof}
+Direct rational integration of the five constant segments gives $F(-3/10) = \frac{1}{3}\bigl(1\cdot\frac{13}{20} + 2\cdot\frac{1}{20}\bigr) = \frac{15}{60} = \frac{1}{4}$, confirming $q_{1/4}=-3/10$ and $f(0)/f(q_{1/4}) = 5/2$. At $a=-8/25$, $x_3=-7/25$, $x_4=9/50$, and $-a=8/25$, the three midpoints are $-3/10$, $-1/20$, and $1/4$, yielding exact unnormalized masses $(15/20, 10/20, 18/20, 17/20)$ out of total mass~$3$, i.e., $(15/60, 10/60, 18/60, 17/60)$. (Machine-checked as \texttt{sharpness\_witness\_f0\_over\_fq25\_gt\_2} in Lean~4.)
+\end{proof}
+
+\section{Formal Certification and Exact Verification}
+
+All results are certified in two independent exact pipelines with zero floating-point arithmetic:
+\begin{enumerate}
+  \item \textbf{Pure-\texttt{Init} Lean~4 Formalization}\\
+  \small\texttt{formal/SymmetricLogConcaveOsborne4Addendum.lean}\normalsize\\
+  15 theorems compiled with zero external dependencies, zero \texttt{sorry}, and \texttt{-DwarningAsError=true}.
+  \item \textbf{Exact Rational Python Verification}\\
+  \small\texttt{verification/verify\_symmetric\_logconcave\_osborne4\_addendum.py}\normalsize\\
+  Pure \texttt{fractions.Fraction} dual-mode execution (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}) producing identical stdout (\texttt{DIFF=0}), 1{,}313/1{,}313 exact checks passing, and 3/3 adversarial negative controls aborting cleanly with exit code~1.
+\end{enumerate}
+
+\begin{remark}[Lean~4 Theorem Inventory]
+The module in \texttt{formal/} proves 15 theorems in namespace \texttt{SymmetricLogConcaveOsborne4Addendum}:
+\begin{itemize}\setlength{\itemsep}{0.5pt}\setlength{\parskip}{0pt}\footnotesize
+  \item \texttt{two\_entrant\_forced\_from\_half\_guarantee}, \texttt{uniform\_single\_entrant\_threshold}
+  \item \texttt{uniform\_four\_way\_coordination\_tie}, \texttt{quartile\_cutoff\_two\_in\_half\_mass}
+  \item \texttt{quartile\_cutoff\_case6\_left\_loses\_to\_p2}, \texttt{quartile\_cutoff\_case7\_both\_inside}
+  \item \texttt{quartile\_cutoff\_case8\_interior\_loses\_to\_p1}, \texttt{quartile\_cutoff\_case2\_coinciding}
+  \item \texttt{logconcave\_quartile\_mode\_inequality}, \texttt{symmetric\_coordination\_exact\_tie}
+  \item \texttt{symmetric\_unimodal\_region\_a\_x3\_loses}, \texttt{symmetric\_unimodal\_region\_right\_loses}
+  \item \texttt{region\_x3\_neg\_x3\_derivative\_nonpos}, \texttt{sharpness\_witness\_f0\_over\_fq25\_gt\_2}
+  \item \texttt{concrete\_osborne4\_benchmarks}
+\end{itemize}
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact rational verification suites (stdout SHA-256: \texttt{6872ce91\ldots 3fda9d}).}
+\label{tab:suites}
+\small
+\begin{tabular}{@{}lp{7.4cm}@{}}
+\toprule
+Suite & Verified Scope \\
+\midrule
+\texttt{SUITE1\_UNIFORM\_COMPLETE\_CLOSURE} & Uniform $\Gamma(U,4)$ exact closure across all subgames \\
+\texttt{SUITE2\_SYMMETRIC\_LOGCONCAVE\_6\_FAMILIES} & Exact checks across 6 symmetric log-concave families \\
+\texttt{SUITE3\_UNIVERSAL\_QUARTILE\_CUTOFF\_MULTIMODAL} & Universal $F(a)>1/4$ cutoff including multimodal densities \\
+\texttt{SUITE4\_SHARPNESS\_AND\_ASYMMETRY\_CONTRAST} & $F_{\mathrm{sharp}}$ ($18/60 > 17/60$) vs.\ asymmetric counterexample \\
+Negative controls (3 adversarial modes) & All abort cleanly with exit code \texttt{1} \\
+\midrule
+\textbf{Total exact checks} & \textbf{1{,}313 / 1{,}313 PASS (\texttt{RC=0/0}, \texttt{DIFF=0})} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Tight gap between $2$ and $5/2$.} Theorem~\ref{thm:unique} guarantees uniqueness for every symmetric unimodal density with $f(0)/f(q_{1/4}) \le 2$, while Theorem~\ref{thm:sharp} breaks the explicit punisher at ratio $5/2$. Does there exist a symmetric unimodal density with ratio in $(2, 5/2]$ admitting an actual non-median SPE of $\Gamma(F,4)$, or does uniqueness persist slightly beyond $2$ under an asymmetric punisher?
+  \item \textbf{Symmetric log-concave games for $n \ge 5$.} For $n=5$, twin-peaked bimodal densities arbitrarily close to uniform already refute the weak Osborne conjecture. Does log-concavity (which forbids twin peaks) restore uniqueness for $\Gamma(F,5)$ and beyond?
+  \item \textbf{Quantitative asymmetry threshold at $n=4$.} Correa and Osborne's Proposition~4 counterexample has asymmetric quartiles $F(3)=3/16 < 1/4 < 5/16 = 1-F(9)$. What is the minimal quartile skewness permitting a non-median SPE when $F$ is unimodal?
+\end{enumerate}
+
+\section*{Acknowledgments}
+
+\noindent The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{AI Disclosure}
+
+\noindent Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{1}
+\bibitem{correa2026}
+José Correa and Martin J.~Osborne (2026).
+\newblock Non-median outcomes in the subgame perfect equilibria of a model of sequential electoral competition: counterexamples to a conjecture.
+\newblock \emph{arXiv preprint} \href{https://arxiv.org/abs/2612.23214v1}{\texttt{arXiv:2612.23214v1}} (14 December 2026).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,361 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 2mu
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\DeclareMathOperator{\Gossip}{Gossip}
+
+\title{Minimum call counts for small graphs in bidirectional epistemic gossip}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.3, December 2026}
+\hypersetup{pdftitle={Minimum call counts for small graphs in bidirectional epistemic gossip},pdfauthor={Henry Chan Jung},pdfkeywords={epistemic gossip, communication graphs, breadth-first search, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25639851}{\nolinkurl{doi:10.5281/zenodo.25639851}}\end{center}
+
+\begin{abstract}
+For the bidirectional epistemic gossip problem of Cooper, Herzig, Maffre, Maris and R\'egnier \cite[\S~2 and Proposition~2]{cooper16}, we determine 17 minimum call counts at depths one through three on graphs with four to six vertices. At depth two the paths on four, five and six vertices require 7, 10 and 13 calls, respectively, attaining the upper bound of their Proposition~2. Breadth-first search establishes minimality by exhausting the fluent states reachable in fewer calls. Starting the induction of their Theorem~4 from the depth-one minimum of the graph gives the lower bound \(m(G,d)\geq m(G,1)+(d-1)(n-2)\); we prove it in full via reflexive self-knowledge and single-knower propagation. It settles \(m(P_n,d)=1+(d+1)(n-2)\) for all \(n\geq4\) and \(d\geq1\) and gives \(m(G,d)\geq 1+(d+1)(n-2)\) for every connected \(C_4\)-free graph on \(n\geq4\) vertices. A direct bridge-cut analysis of endpoint information flow at depth two shows why every optimal path protocol has edge-call multiplicities \((2,3,\ldots,3,2)\), explaining the counts \(7,10,13\). A Python verifier checks 25 explicit protocols, and a second verifier checks the propagation invariants, unique \(P_4\) and \(P_5\) edge-multiplicity patterns, and minimal boundary cases. Verified DRAT refutations establish unsatisfiability of two archived formulas. The depth-two minimum on the seven-vertex spider tree \(S\) (\(16\leq m(S,2)\leq 17\)) remains open.
+\end{abstract}
+
+\paragraph*{Keywords.} B2AGI, Transoperability, Theory of Transoperability, ToT, epistemic gossip, communication graphs, breadth-first search.
+
+\section{From sharing secrets to knowing they were shared}
+
+In the classical gossip problem each of \(n\) people starts with one secret, and two people who talk on the telephone tell each other everything they know. The question is how few calls let everyone learn every secret. For a connected graph of allowed calls on \(n\geq4\) vertices, the answer is \(2n-4\) if the graph contains a four-cycle and \(2n-3\) otherwise. The cycle may have chords. Baker and Shostak study the classical telephone problem in which every pair may call \cite{baker}. Harary and Schwenk give the tree minimum and the four-cycle construction \cite{harary}. Bumby proves that attaining \(2n-4\) requires a four-cycle \cite{bumby}. We follow Cooper et al.'s account of the depth-one bounds \cite[\S~3]{cooper16}.
+
+Cooper, Herzig, Maffre, Maris and R\'egnier \cite[\S~2 and Proposition~2]{cooper16} carried the question to higher epistemic depth: how many calls are needed before the agents know the secrets, know that the others know them, and so on to depth \(d\). Depth one requires everyone to know every secret. Depth two requires everyone to know that the depth-one goal holds. On four vertices these goals take four and six calls on a cycle, and five and seven on a path. For the five-call construction, call along the three successive edges of the path. The last pair then knows all four secrets. Two calls back along the path deliver them to the other two agents.
+
+At depth \(d\geq1\), Cooper et al.'s Proposition~1 gives the upper bound \(d(2n-3)\) on every connected graph. Their Theorem~4 states the general lower bound \((d+1)(n-2)\), and their Proposition~3 gives protocols of that length on graphs containing \(K_{2,n-2}\), the complete bipartite graph with parts of sizes \(2\) and \(n-2\). Proposition~2 gives the upper bound \(1+(d+1)(n-2)\) when the graph has a Hamiltonian path, a path that visits every vertex exactly once. The following paragraph extends the construction to a spanning edge order in which each edge after the opening edge introduces a vertex and shares an endpoint with its predecessor. Epistemic gossip planning has also been approached with answer set programming \cite{asp}.
+
+On a graph with a Hamiltonian path, or with such an edge order, the lower bound stated in Theorem~4 and the upper bound of Proposition~2 leave a window of exactly one call, and the general bounds do not say which end the minimum takes. Cooper et al.\ list the minimum number of calls on a given graph among the open problems of their Section~8 \cite{cooper16}. Version~2 of their \emph{Simple epistemic planning: generalised gossiping} gives constructions for the paths, stars and five-cycle of Table~\ref{tab:minima}, while the individual higher-depth minima for these graphs are absent from that text \cite[Proposition~2 and the following paragraph]{cooper16}. Our exhaustive searches give the matching lower bounds for these finite instances, and our propagation theorem resolves the general lower bound for all connected \(C_4\)-free graphs. On the seven graphs with four to six vertices in Table~\ref{tab:minima}, every graph without a four-cycle sits at the upper end of the window: \(14\) of the \(17\) minima equal \(1+(d+1)(n-2)\), and the remaining three, on the four-cycle, equal \((d+1)(n-2)\). At depth two the paths on four, five and six vertices need \(7\), \(10\) and \(13\) calls. The depth-one entries reproduce the classical minima, and the higher-depth entries for the four-cycle reproduce the complete bipartite values.
+
+Section~\ref{sec:fluents} states the call rule, Section~\ref{sec:minima} gives the seventeen minima, Section~\ref{sec:pathbound} proves the general depth-increment lower bound and analyzes depth-two endpoint information flow and mandatory edge-call overlap on paths, Section~\ref{sec:trees} checks eight further protocols (three on graphs without a Hamiltonian path), Section~\ref{sec:drat} records two refuted formulas, and Section~\ref{sec:open} lists what remains open on non-Hamiltonian trees. Appendix~\ref{app:verification} gives the replay commands and identifies the sources used to place the finite computations in context.
+
+\section{Fluent states under a call}\label{sec:fluents}
+
+We use the positive fluent model of Cooper et al.\ \cite[\S~2]{cooper16}. Let \(G\) be an undirected graph with vertices \(0,\ldots,n-1\). Vertex \(j\) has secret \(s_j\), and \(K_i\) denotes knowledge by agent \(i\). The fluent \(K_{i_1}\cdots K_{i_r}s_j\) has depth \(r\). A state at depth \(d\) consists of the true fluents of depths \(1,\ldots,d\). Initially \(K_{i_1}\cdots K_{i_r}s_j\) is true exactly when \(i_r=j\).
+
+Write \(uv\) for a call on the edge \(\{u,v\}\) of \(G\). If \(K_u f\) or \(K_v f\) is true before the call, where \(f\) is a secret or a fluent, the call makes \(K_{a_1}\cdots K_{a_\ell}f\) true for each \(\ell\geq1\) and \(a_1,\ldots,a_\ell\in\{u,v\}\) whose resulting depth is at most \(d\). Previously true fluents persist. A protocol is a sequence of calls on edges of \(G\). The goal of \(\Gossip_G(d)\) is to make every fluent of depths \(1,\ldots,d\) true. Write \(m(G,d)\) for the minimum length of a successful protocol.
+
+\section{Seventeen minima from breadth-first search}\label{sec:minima}
+
+Let \(P_n\) and \(C_n\) denote the path and cycle on \(n\) vertices, and let \(K_{1,k}\) denote the star with \(k\) leaves. Each entry of Table~\ref{tab:minima} counts the calls in a shortest successful protocol. Future calls depend only on the current fluent state, so retaining each state at its earliest layer suffices to find a shortest protocol. On \(P_4\), with vertices \(0,1,2,3\) in order, the depth-one sequence
+\[
+  01,\quad 12,\quad 23,\quad 12,\quad 01
+\]
+reaches the goal, and the search through four calls excludes shorter sequences.
+
+\begin{proposition}\label{prop:minima}
+Each numerical entry in Table~\ref{tab:minima} equals \(m(G,d)\).
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrr}
+\hline
+\(G\) & \(d=1\) & \(d=2\) & \(d=3\) \\
+\hline
+\(C_4\)     & 4 & 6  & 8 \\
+\(P_4\)     & 5 & 7  & 9 \\
+\(K_{1,3}\) & 5 & 7  & 9 \\
+\(P_5\)     & 7 & 10 &   \\
+\(C_5\)     & 7 & 10 &   \\
+\(K_{1,4}\) & 7 & 10 &   \\
+\(P_6\)     & 9 & 13 &   \\
+\hline
+\end{tabular}
+\caption{Minimum call counts determined by breadth-first search.}
+\label{tab:minima}
+\end{table}
+
+\begin{proof}
+The search starts at the initial state. It forms each layer by applying every allowed call to each state retained in the preceding layer, keeping each newly reached state once. Any continuation from a discarded occurrence is available from a retained occurrence at the same or a smaller distance. The earliest layer reaching the goal therefore gives the minimum. The verifier reached the goal at the listed layer and replayed an explicit protocol of that length for each entry. Appendix~\ref{app:verification} gives the inputs and the replay command.
+\end{proof}
+
+The three minima for \(C_4=K_{2,2}\) equal \((d+1)(n-2)\), the count in Cooper et al.'s Proposition~3. The other 14 minima equal \(1+(d+1)(n-2)\). The edges of each star can be taken in any order around its centre to meet the shared-endpoint condition following Cooper et al.'s Proposition~2. The depth-two search shows that the resulting 7 calls on \(K_{1,3}\) and 10 calls on \(K_{1,4}\) are necessary \cite[\S~3]{cooper16}.
+
+\section{Endpoint flow, mandatory overlap, and path lower bounds}\label{sec:pathbound}
+
+The proof of Theorem~4 in \cite{cooper16} shows that each further depth costs at least \(n-2\) calls, and starts from the general depth-one bound \(2n-4\). We start the same induction from the minimum \(m(G,1)\) of the given graph, and we prove the step it uses, that one call adds at most one new knower of a fluent that is already true (Lemma~\ref{lem:propagation}). We then give a direct bridge-cut decomposition explaining why depth two on \(P_4, P_5, P_6\) requires \(7, 10, 13\) calls.
+
+\subsection{Reflexive self-knowledge and general lower bound}
+
+\begin{lemma}[Reflexive self-knowledge]\label{lem:reflexive}
+In any state reachable under the call rule of Section~\ref{sec:fluents}, if a fluent \(f=K_a g\) of depth \(r\in\{1,\ldots,d-1\}\) is true, then \(K_a f = K_a K_a g\) is also true.
+\end{lemma}
+
+\begin{proof}
+In the initial state, for a bare secret \(g=s_j\), both \(K_a g\) and \(K_a K_a g\) hold initially exactly when \(a=j\). If \(g\) already has a knowledge operator, prefixing \(g\) by either one or two copies of \(K_a\) leaves its innermost agent unchanged. Hence \(K_a g\) implies \(K_a K_a g\) initially. Now suppose \(f=K_a g\) becomes true on a call \(uv\). Then \(f = K_{a_1}\cdots K_{a_\ell} h\) for some \(\ell\geq1\) and \(a_1,\ldots,a_\ell\in\{u,v\}\) where \(a_1=a\) and \(K_u h\) or \(K_v h\) was true before the call. Since \(r+1\leq d\) and \(a_1\in\{u,v\}\), the call rule simultaneously makes \(K_a f = K_{a_1}K_{a_1}\cdots K_{a_\ell}h\) true. Previously true fluents persist, so the property holds at every reachable state.
+\end{proof}
+
+\begin{lemma}[Single-knower propagation]\label{lem:propagation}
+Suppose a fluent \(f\) of depth \(r\in\{1,\ldots,d-1\}\) is already true immediately before a call \(uv\). Then the call \(uv\) makes \(K_w f\) true for at most one agent \(w\) for whom \(K_w f\) was false before the call.
+\end{lemma}
+
+\begin{proof}
+Only \(u\) and \(v\) can acquire new knowledge on the call \(uv\). Suppose for contradiction that both \(K_u f\) and \(K_v f\) are false before \(uv\), yet at least one of them becomes true on \(uv\). By the call rule, there exists \(h\) (a secret or fluent) with \(K_u h\) or \(K_v h\) true before \(uv\) and \(K_w f = K_{a_1}\cdots K_{a_\ell}h\) for some \(w\in\{u,v\}\), \(\ell\geq1\), and \(a_1,\ldots,a_\ell\in\{u,v\}\). If \(\ell=1\), then \(h=f\), so \(K_u f\) or \(K_v f\) was already true before \(uv\), a contradiction. If \(\ell\geq2\), then \(f = K_{a_2}\cdots K_{a_\ell}h\) has outermost agent \(a_2\in\{u,v\}\). Since \(f\) is already true before \(uv\), Lemma~\ref{lem:reflexive} implies that \(K_{a_2}f\) is already true before \(uv\), again contradicting that both \(K_u f\) and \(K_v f\) are false before \(uv\). Thus at least one of \(u,v\) already knew \(f\), so at most one new knower is added.
+\end{proof}
+
+\begin{theorem}[Depth-increment lower bound]\label{thm:depth_inc}
+For every connected graph \(G\) on \(n\geq2\) vertices and every \(d\geq1\),
+\[
+  m(G,d) \geq m(G,1) + (d-1)(n-2).
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(c_1,\ldots,c_L\) be a successful protocol for \(\Gossip_G(d)\). For each \(1\leq r\leq d\), let \(t_r\) be the first step at which all fluents of depth at most \(r\) are true. Clearly \(t_1\geq m(G,1)\). For \(1\leq r\leq d-1\), by definition of \(t_r\) there exists a depth-\(r\) fluent \(f^*\) that is false immediately before \(c_{t_r}\) and becomes true on \(c_{t_r}\). Factivity (\(K_w f^*\Rightarrow f^*\), which holds initially and is preserved by every call) implies that no agent knows \(f^*\) before \(c_{t_r}\), and only the two participants of \(c_{t_r}\) can learn \(f^*\) on \(c_{t_r}\). By Lemma~\ref{lem:propagation}, each subsequent call adds at most one new knower of \(f^*\). Since all \(n\) agents must know \(f^*\) by step \(t_{r+1}\), we obtain \(t_{r+1}-t_r\geq n-2\). Summing over \(r=1,\ldots,d-1\) gives \(L\geq t_d\geq t_1+(d-1)(n-2)\geq m(G,1)+(d-1)(n-2)\).
+\end{proof}
+
+\begin{corollary}[Connected \(C_4\)-free graphs and paths]\label{cor:paths}
+For every connected \(C_4\)-free graph \(G\) on \(n\geq4\) vertices and every \(d\geq1\), \(m(G,d)\geq 1+(d+1)(n-2)\). In particular, for every path \(P_n\) (\(n\geq4\)) and every \(d\geq1\),
+\[
+  m(P_n,d) = 1+(d+1)(n-2).
+\]
+\end{corollary}
+
+\begin{proof}
+By Harary and Schwenk \cite{harary} and Bumby \cite{bumby} (see \cite[\S~3]{cooper16}), every connected \(C_4\)-free graph on \(n\geq4\) vertices satisfies \(m(G,1)\geq 2n-3\). Theorem~\ref{thm:depth_inc} therefore gives \(m(G,d)\geq (2n-3)+(d-1)(n-2)=1+(d+1)(n-2)\). For \(P_n\), Cooper et al.'s Proposition~2 gives the matching upper bound \(m(P_n,d)\leq 1+(d+1)(n-2)\).
+\end{proof}
+
+\subsection{Depth-two endpoint flow and mandatory edge overlap on paths}
+
+On \(P_n\) (\(n\geq4\)) with vertices \(0,1,\ldots,n-1\), Corollary~\ref{cor:paths} gives \(m(P_n,2)=3n-5\), which equals \(7,10,13\) for \(n=4,5,6\). A direct cut argument explains these counts in terms of endpoint information flow and mandatory call overlap on edges.
+
+\begin{proposition}[Mandatory edge multiplicities at depth two]\label{prop:overlap}
+Let \(n\geq4\). In every successful protocol for \(\Gossip_{P_n}(2)\) of length \(3n-5\), each pendant edge \(\{0,1\}\) and \(\{n-2,n-1\}\) is called exactly \(2\) times and each internal edge \(\{i,i+1\}\) (\(1\leq i\leq n-3\)) is called exactly \(3\) times.
+\end{proposition}
+
+\begin{proof}
+First, consider the pendant edge \(\{0,1\}\) and its first call at step \(t_1\). Before \(t_1\), agent \(0\) has made no calls, so \(K_{n-1}s_0\) is false before \(t_1\) and remains false at \(t_1\) (since \(n-1\geq3\)). For \(0\) to learn \(K_{n-1}s_0\), edge \(\{0,1\}\) must be called at least once after \(t_1\), hence at least \(2\) times. By symmetry, \(\{n-2,n-1\}\) is called at least \(2\) times.
+
+Next, fix an internal edge \(e_i=\{i,i+1\}\) with \(1\leq i\leq n-3\), which is the unique bridge between \(L=\{0,\ldots,i\}\) and \(R=\{i+1,\ldots,n-1\}\). If \(e_i\) is called at most once (say at \(t_1\)), then \(0\in L\) does not know \(s_{n-1}\) before \(t_1\), so \(K_0 s_{n-1}\) cannot cross \(e_i\) to \(n-1\in R\). Suppose instead that \(e_i\) is called exactly twice, at steps \(t_1<t_2\).
+\begin{enumerate}
+  \item \emph{Before \(t_1\):} Agent \(i\) must already know \(s_0\) (otherwise \(s_0\) cannot cross \(e_i\) at \(t_1\), forcing \(n-1\) to learn \(s_0\) only after \(t_2\), so \(K_{n-1}s_0\) could never cross back to \(L\)), requiring at least \(i\) calls in \(L\). Symmetrically, \(i+1\) must know \(s_{n-1}\), requiring at least \(n-2-i\) calls in \(R\).
+  \item \emph{Between \(t_1\) and \(t_2\):} Agent \(0\) first learns \(s_{n-1}\) after \(t_1\), and \(K_0 s_{n-1}\) must reach \(i\) before \(t_2\) to cross \(e_i\) at \(t_2\). Carrying \(s_{n-1}\) from \(i\) to \(0\) takes at least \(i\) calls in \(L\). The last of these, on the edge \(\{0,1\}\), also tells agent \(1\) that \(0\) knows \(s_{n-1}\), and carrying this from \(1\) to \(i\) takes at least \(i-1\) further calls. So \(L\) needs at least \(2i-1\) calls between \(t_1\) and \(t_2\). Symmetrically, \(R\) needs at least \(2(n-2-i)-1\).
+  \item \emph{After \(t_2\):} Agent \(0\) can only learn \(K_{n-1}s_0\) after \(t_2\) (since \(K_{n-1}s_0\) crosses \(e_i\) at \(t_2\)), requiring at least \(i\) calls in \(L\); symmetrically, \(R\) needs at least \(n-2-i\) calls after \(t_2\).
+\end{enumerate}
+Summing these disjoint phases yields at least \(2 + (4i-1) + (4(n-2-i)-1) = 4n-8 > 3n-5\) calls (for all \(n\geq4\)). Therefore every internal edge is called at least \(3\) times in any protocol of length at most \(3n-5\). Since \(2+3(n-3)+2=3n-5\), every edge attains its lower bound with equality.
+\end{proof}
+
+\subsection{Scope boundaries and minimal breaking cases}
+
+Three minimal examples delineate where stronger or simpler invariants fail:
+\begin{itemize}
+  \item \emph{Completing-call knowledge fails on \(P_4\) at \(d=1\):} The sequence \(01, 23, 12, 01, 23\) completes depth one on the fifth call while \(K_0 s_2\) holds and both \(K_2 K_0 s_2\) and \(K_3 K_0 s_2\) are false \cite{cooper16}. Thus both participants in a completing call can remain unaware of a fluent at the completed depth.
+  \item \emph{Pendant-edge multiplicity \(\geq2\) fails at \(d=1\):} On \(P_4\) at depth one, the optimal protocol \(01, 12, 23, 12, 01\) uses the pendant edge \(\{2,3\}\) only once (counts \((2,2,1)\)), whereas depth two forces \((2,3,2)\).
+  \item \emph{Equality \(m(G,d)=1+(d+1)(n-2)\) is open beyond spanning-order graphs:} Theorem~\ref{thm:depth_inc} gives \(m(S,2)\geq m(S,1)+5=16\) on the seven-vertex spider \(S\), whereas the shortest known protocol uses \(17\) calls and \nolinkurl{Spider7_d2_L16.cnf} is unsatisfiable.
+\end{itemize}
+
+\section{Call sequences on two trees and a triangle extension}\label{sec:trees}
+
+Let \(S\) be the tree formed from the three paths \(0,1,2\), \(0,3,4\) and \(0,5,6\). Adding edge \(13\) gives a graph \(S^+\) with a triangle on \(0,1,3\). Let \(T\) be the six-vertex tree with edges \(01,02,05,14,23\). Its three arms at \(0\) have lengths \(1,2,2\). Each of \(S\), \(S^+\) and \(T\) has three leaves. Each leaf would have to be an endpoint of a Hamiltonian path, which has only two endpoints.
+
+The Python verifier checks the eight explicit protocols whose lengths appear in Table~\ref{tab:witnesses}. Each length gives an upper bound on \(m(G,d)\). The classical tree minimum of Harary and Schwenk gives \(m(S,1)=11\) \cite{harary,cooper16}. The bounds for \(P_5\) and \(C_6\) also follow from Cooper et al.'s Proposition~2. Their edge-order construction gives the bounds for \(T\) and \(S^+\) using the spanning orders
+\[
+\begin{array}{c@{\qquad}l}
+ T   & 14,\ 01,\ 05,\ 02,\ 23,\\
+ S^+ & 12,\ 13,\ 34,\ 03,\ 05,\ 56.
+\end{array}
+\]
+After the opening edge, each edge in either order introduces a vertex and shares an endpoint with its predecessor \cite[\S~3]{cooper16}. Moreover, since \(P_5\), \(C_6\), \(T\), and \(S^+\) are connected \(C_4\)-free graphs, Corollary~\ref{cor:paths} supplies matching lower bounds for the five entries on these graphs in Table~\ref{tab:witnesses}, establishing \(m(P_5,3)=13\), \(m(C_6,2)=13\), \(m(T,2)=13\), \(m(T,3)=17\), and \(m(S^+,2)=16\).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrr}
+\hline
+\(G\) & \(d=1\) & \(d=2\) & \(d=3\) \\
+\hline
+\(P_5\) &    &    & 13 \\
+\(C_6\) &    & 13 &    \\
+\(T\)   &    & 13 & 17 \\
+\(S\)   & 11 & 17 & 23 \\
+\(S^+\) &    & 16 &    \\
+\hline
+\end{tabular}
+\caption{Lengths of the eight checked protocols beyond those realizing the minima in Table~\ref{tab:minima}.}
+\label{tab:witnesses}
+\end{table}
+
+On seven vertices, Cooper et al.'s path construction uses 16 calls at depth two and 21 at depth three \cite[Proposition~2]{cooper16}. The checked protocols on \(S\) are one and two calls longer than those construction lengths, respectively.
+
+\begin{example}[Depth two with and without edge \(13\)]
+The Python verifier checks that the following 17-call protocol reaches the depth-two goal on \(S\).
+\[
+\begin{aligned}
+ &34,\ 56,\ 03,\ 05,\ 01,\ 12,\ 01,\ 05,\ 56,\\
+ &05,\ 03,\ 34,\ 03,\ 05,\ 01,\ 56,\ 12.
+\end{aligned}
+\]
+It also checks the following 16-call protocol on \(S^+\). The seventh call uses the added edge \(13\).
+\[
+\begin{aligned}
+ &56,\ 34,\ 03,\ 05,\ 01,\ 12,\ 13,\ 34,\\
+ &03,\ 05,\ 56,\ 05,\ 01,\ 03,\ 12,\ 34.
+\end{aligned}
+\]
+\end{example}
+
+\section{Refutations at horizons nine and sixteen}\label{sec:drat}
+
+The two archived formulas are conjunctions of propositional clauses. They target depth-two protocols on \(P_5\) and \(S\) with at most nine and sixteen calls, respectively. A verified DRAT refutation derives the empty clause, so it rules out every assignment to the variables of its formula. For the path instance, Proposition~\ref{prop:minima} (and Corollary~\ref{cor:paths}) also give the exclusion directly at the level of calls, since \(m(P_5,2)=10\).
+
+\begin{proposition}\label{prop:cnfs}
+The archived formulas \nolinkurl{P5_d2_L9.cnf} and
+\nolinkurl{Spider7_d2_L16.cnf} are unsatisfiable.
+\end{proposition}
+
+\begin{proof}
+The proposition rests on DRAT certificates verified by \texttt{drat-trim}. Appendix~\ref{app:verification} gives the formula and refutation pairs and the replay commands.
+\end{proof}
+
+A protocol-level exclusion requires that every successful protocol within the specified horizon give a satisfying assignment to the formula. Establishing this implication for the sixteen-call formula would give \(m(S,2)=17\) by Table~\ref{tab:witnesses}.
+
+\section{Open call bounds on spiders}\label{sec:open}
+
+Corollary~\ref{cor:paths} settles \(m(P_n,d)=1+(d+1)(n-2)\) for all \(n\geq4\) and \(d\geq1\), and proves \(m(G,d)\geq 1+(d+1)(n-2)\) for every connected \(C_4\)-free graph on \(n\geq4\) vertices. For trees without a spanning edge order, such as the seven-vertex spider \(S\), Cooper et al.'s construction does not apply, and the best protocols checked here are longer than \(1+(d+1)(n-2)\). Whether the minimum is also larger is open.
+
+The lengths \(11,17,23\) on \(S\) suggest the formula \(m(S,d)=6d+5\). At depths two and three, Theorem~\ref{thm:depth_inc} gives \(m(S,2)\geq 16\) and \(m(S,3)\geq 21\), so proving the corresponding minima requires excluding protocols of at most 16 and 22 calls, respectively. For \(d\geq4\), a construction of length \(6d+5\) and a matching lower bound are not settled here. It remains to decide whether adding edge \(13\) strictly reduces the depth-two minimum and to classify the trees on at least seven vertices whose minima exceed the path construction lengths for the same orders and depths.
+
+\paragraph*{Acknowledgements}
+We thank Martin C. Cooper, Andreas Herzig, Faustine Maffre, Fr\'ed\'eric Maris and Pierre R\'egnier for the depth-\(d\) gossip problem and its fluent model, on which every search here runs; for the path protocol of their Proposition~2 and the edge-order extension after it, which give the upper bounds for the paths, stars and five-cycle in Table~\ref{tab:minima} and for \(T\) and \(S^+\) in Table~\ref{tab:witnesses}; and for the bound \((d+1)(n-2)\) of their Theorem~4, the lower end of the one-call window examined here. We thank Frank Harary, Allen J. Schwenk and Richard T. Bumby for the depth-one values that the first column of Table~\ref{tab:minima} reproduces.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{cooper16}
+M.~C. Cooper, A.~Herzig, F.~Maffre, F.~Maris and P.~R\'egnier.
+\newblock Simple epistemic planning: generalised gossiping.
+\newblock ECAI 2016. Section, proposition and theorem numbers refer to
+  \href{https://arxiv.org/abs/1606.03244v2}{arXiv:1606.03244v2}, 2016.
+  Conference version \href{https://doi.org/10.3233/978-1-61499-672-9-1563}{DOI}.
+
+\bibitem{baker}
+B.~Baker and R.~Shostak.
+\newblock Gossips and telephones.
+\newblock \emph{Discrete Math.} \textbf{2}(3), 191--193, 1972.
+  \href{https://doi.org/10.1016/0012-365X(72)90001-5}{DOI}.
+
+\bibitem{harary}
+F.~Harary and A.~J. Schwenk.
+\newblock The communication problem on graphs and digraphs.
+\newblock \emph{J. Franklin Inst.} \textbf{297}(6), 491--495, 1974.
+  \href{https://doi.org/10.1016/0016-0032(74)90126-4}{DOI}.
+
+\bibitem{bumby}
+R.~T. Bumby.
+\newblock A problem with telephones.
+\newblock \emph{SIAM J. Algebraic Discrete Methods} \textbf{2}(1), 13--18, 1981.
+  \href{https://doi.org/10.1137/0602002}{DOI}.
+
+\bibitem{asp}
+E.~Erdem and A.~Herzig.
+\newblock Solving gossip problems using answer set programming: an epistemic planning approach.
+\newblock \emph{Electron. Proc. Theor. Comput. Sci.} \textbf{325}, 52--58, 2020.
+  \href{https://doi.org/10.4204/EPTCS.325.11}{DOI}.
+
+\bibitem{cooper19}
+M.~C. Cooper, A.~Herzig, F.~Maffre, F.~Maris and P.~R\'egnier.
+\newblock The epistemic gossip problem.
+\newblock \emph{Discrete Math.} \textbf{342}(3), 654--663, 2019.
+  \href{https://doi.org/10.1016/j.disc.2018.10.041}{DOI}.
+
+\bibitem{herzig}
+A.~Herzig and F.~Maffre.
+\newblock How to share knowledge by gossiping.
+\newblock \emph{AI Commun.} \textbf{30}(1), 1--17, 2017.
+  \href{https://doi.org/10.3233/aic-170723}{DOI}.
+
+\bibitem{ditmarsch}
+H.~van Ditmarsch and M.~Gattinger.
+\newblock You can only be lucky once: optimal gossip for epistemic goals.
+\newblock \emph{Math. Structures Comput. Sci.} \textbf{34}(7), 661--688, 2024.
+  \href{https://doi.org/10.1017/S0960129524000082}{DOI}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Protocol replay, breadth-first layers, and propagation checks}
+
+The Python~3 standard-library verifier
+\nolinkurl{verification/verify_gossip_c4free.py}
+read the graphs and sequences in
+\nolinkurl{witnesses/gossip_witnesses.json}.
+It compared each sequence length with its recorded length, checked that each call used an allowed edge, and checked that all 25 sequences reached their goals. For the 17 entries in Table~\ref{tab:minima}, the search represented each state by a bit mask with one bit for each fluent. It compared the earliest successful layer with the corresponding sequence length. Every sequence failed to reach its goal when its last call was omitted. The verifier rejected the 16-call sequence for \(S^+\) on the edges of \(S\). For the six protocols on \(C_4\) and \(P_4\), it tested factivity, \(K_i f\Rightarrow f\), in the initial state and after every call, for each positive-depth fluent \(f\) with \(K_i f\) within the depth cutoff.
+
+The companion verifier
+\nolinkurl{verification/verify_path_propagation.py}
+exhaustively checks Lemmas~\ref{lem:reflexive} and~\ref{lem:propagation} across all reachable states of \(P_4\) (\(d=2,3\)), \(C_4\) (\(d=3\)), \(K_{1,3}\) (\(d=3\)), and \(P_5\) (\(d=2\)), verifies that \((2,3,2)\) and \((2,3,3,2)\) are the unique edge-multiplicity patterns of all optimal depth-two protocols on \(P_4\) and \(P_5\), verifies the \((2,3,3,3,2)\) counts on \(P_6\), and checks the three minimal boundary cases and a six-call negative control on \(P_4\).
+
+Both verifiers keep each fluent state once, at its earliest layer, and contain no \texttt{assert} statement, so they run identically with or without \texttt{-O}. Run these commands from the directory containing \nolinkurl{SHA256SUMS}.
+\begin{verbatim}
+d=$(mktemp -d) &&
+cp verification/verify_gossip_c4free.py \
+   verification/verify_path_propagation.py \
+   witnesses/gossip_witnesses.json "$d/" &&
+python3 -I -B "$d/verify_gossip_c4free.py" &&
+python3 -I -B -O "$d/verify_path_propagation.py"
+\end{verbatim}
+The success lines contain:
+\begin{quote}
+\texttt{25/25 protocols PASS}\\
+\texttt{17 exact BFS optima matched}\\
+\texttt{25/25 truncation rejections}\\
+\texttt{negative-control shortcut PASS}\\
+\texttt{0 self-knowledge/propagation violations}\\
+\texttt{unique P4/P5 edge-multiplicity patterns + P6 (2,3,3,3,2) + 3 boundary/control checks PASS}
+\end{quote}
+
+\subsection{Certificate files and replay}
+
+The two formula and certificate pairs were verified with \texttt{drat-trim}.
+\begin{verbatim}
+drat-trim certificates/P5_d2_L9.cnf \
+    certificates/P5_d2_L9.drat
+
+drat-trim certificates/Spider7_d2_L16.cnf \
+    certificates/Spider7_d2_L16.drat
+\end{verbatim}
+Each invocation should print \verb|s VERIFIED|. The exact Python and
+\texttt{drat-trim} versions and the hardware are unspecified.
+The archive's \nolinkurl{SHA256SUMS} gives the SHA-256 values for these files.
+
+\begin{itemize}
+  \item \nolinkurl{certificates/P5_d2_L9.cnf}
+  \item \nolinkurl{certificates/P5_d2_L9.drat}
+  \item \nolinkurl{certificates/Spider7_d2_L16.cnf}
+  \item \nolinkurl{certificates/Spider7_d2_L16.drat}
+  \item \nolinkurl{verification/verify_gossip_c4free.py}
+  \item \nolinkurl{verification/verify_path_propagation.py}
+  \item \nolinkurl{witnesses/gossip_witnesses.json}
+\end{itemize}
+
+\subsection{Computations without an independent check}
+
+The archived exhaustive searches covered \(P_4, C_4, K_{1,3}\) at depths \(1\)--\(3\), \(P_5, C_5, K_{1,4}\) at depths \(1\)--\(2\), and \(P_6\) at depths \(1\)--\(2\). For \(C_6\), \(T\) and \(S^+\) at depth two and \(P_5\) and \(T\) at depth three, optimality follows from Corollary~\ref{cor:paths} together with the verified upper-bound protocols in Table~\ref{tab:witnesses}.
+
+The archive omits the encoder for both SAT formulas. The protocol-to-assignment implication for the sixteen-call horizon on \(S\) remains unverified. For \(P_5\), breadth-first search and Corollary~\ref{cor:paths} establish the nine-call exclusion directly. The proposed 22-call exclusion on \(S\) at depth three has no archived formula or refutation.
+
+\subsection{Sources for the higher-depth call counts}
+
+Version~2 of Cooper et al.'s \emph{Simple epistemic planning: generalised gossiping} was read in full on 1 December 2026, including the edge-order extension after Proposition~2 and the induction in Theorem~4 \cite{cooper16}. The abstracts of their journal article and \emph{Solving Gossip Problems using Answer Set Programming} were consulted for graph-dependent call counts and solver-based planning \cite{cooper19,asp}. The excerpt consulted for van Ditmarsch and Gattinger concerned a model in which calls exchange secrets alone \cite{ditmarsch}. The full texts of those three works and of Herzig and Maffre's \emph{How to share knowledge by gossiping} remain unchecked for the finite minima in Table~\ref{tab:minima} \cite{herzig}. The classical attributions follow Cooper et al.'s Section~3 and its references. The originals by Baker and Shostak, Harary and Schwenk, and Bumby were outside the full-text reading \cite{cooper16,baker,harary,bumby}.
+
+\end{document}

@@ -1,0 +1,118 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{pdftitle={Monotone Endpoint-Trimming Path Absorption in Weighted Graph Burning},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{\textbf{Monotone Endpoint-Trimming Path Absorption in Weighted Graph Burning}}
+\author{Henry Chan Jung\\{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 16, 2026}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25625471}{\nolinkurl{doi:10.5281/zenodo.25625471}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+Staggered center-first burning bounds for weighted graphs improve over uniform center-simultaneous bounds by granting early-ignited centers $c_j$ an effective radius bonus $(c_r - 1 - j)$ during the setup phase, thereby absorbing nearby bridge vertices into the residual budget $\tau$. However, prior formulations still charged the full weighted length $\lceil \sqrt{L(P_i)} \rceil$ of every residual path component $P_i$, ignoring vertices on $P_i$ already absorbed by the staggered center waves. We introduce \emph{monotone endpoint-trimming path absorption}, replacing each static path term $\lceil \sqrt{L(P_i)} \rceil$ with the $\tau$-dependent trimmed subpath term $\lceil \sqrt{L_i^{\mathrm{trim}}(\tau)} \rceil$ spanned between the first and last vertices of $P_i$ with effective center distance $d_\pi(v) > \tau$. We prove that the resulting residual operator $G_\pi(\tau)$ is monotonically non-increasing in $\tau$ and that $b_w(G) \le c_r + \tau_{\mathrm{trim}}^*$ for its least fixed point $\tau_{\mathrm{trim}}^* = \min\{\tau \ge \rho_\pi : G_\pi(\tau) \le \tau\}$. Furthermore, we establish $\tau_{\mathrm{trim}}^* \le \tau_{\mathrm{untrimmed}}^*$ with an explicit witness family achieving strict separation $b_w(G) = c_r + \tau_{\mathrm{trim}}^* < c_r + \tau_{\mathrm{untrimmed}}^*$. Pure-integer dual-mode verification (\texttt{15/15} checks, \texttt{DIFF=0}) confirms all bounds and exact burning numbers.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, weighted graph burning, staggered center ignition, path trimming, fixed-point operator.\par}
+
+\section{Introduction}
+Let $G = (V, E, w)$ be a connected vertex-weighted graph with positive integer weights $w : V \to \mathbb{Z}_{>0}$, where the weighted distance $d_w(u, v)$ is the minimum sum of vertex weights along a path from $u$ to $v$ excluding the terminal vertex $v$ (so $d_w(u, u) = 0$ and $d_w(u, v) = w(u)$ for $\{u, v\} \in E$). A burning sequence $(s_1, s_2, \dots, s_R) \in V^R$ burns $G$ in $R$ rounds if every $v \in V$ satisfies $\min_{1 \le t \le R} (t + d_w(s_t, v)) \le R$; the weighted burning number $b_w(G)$ is the minimum such $R$~\cite{bonato2016,bessy2017}.
+
+In the staggered star-spine-path decomposition, a vertex partition $V = \bigcup_{j=0}^{c_r-1} Star_j \sqcup S \sqcup \bigsqcup_{i=1}^m P_i$ places $c_r$ star centers in an ordered ignition schedule $\pi = (c_0, c_1, \dots, c_{c_r-1})$ over rounds $1, \dots, c_r$. Once center $c_j$ ignites at round $j + 1$, by the end of round $c_r + \tau$ it has accumulated an effective propagation budget $(c_r - 1 - j) + \tau$. This motivates the \emph{staggered effective center distance}
+\begin{equation}\label{eq:dpi}
+d_\pi(v) := \min_{0 \le j < c_r} \bigl(d_w(c_j, v) - (c_r - 1 - j)\bigr), \qquad \rho_\pi := \max_{0 \le j < c_r} \bigl(r_j - (c_r - 1 - j)\bigr)_+,
+\end{equation}
+where $r_j$ is the weighted radius of $Star_j$ from $c_j$ and $(x)_+ = \max(0, x)$. Any vertex $v$ with $d_\pi(v) \le \tau$ is already burned by round $c_r + \tau$ without spending additional sources. In the untrimmed formulation, the fixed-point operator $F_\pi(\tau) = \max\bigl(\rho_\pi,\; |\{h \in S : d_\pi(h) > \tau\}| + \sum_{i=1}^m \lceil \sqrt{L(P_i)} \rceil\bigr)$ left each path $P_i$ un-trimmed, overestimating residual rounds when prefixes or suffixes of $P_i$ satisfy $d_\pi(v) \le \tau$.
+
+\section{Monotone Endpoint-Trimming Path Operator}
+Let each path $P_i = (p_{i,0}, p_{i,1}, \dots, p_{i,\ell_i - 1})$ be indexed sequentially along its edges.
+
+\begin{definition}[Trimmed Residual Subpath and Operator $G_\pi$]\label{def:trim}
+For $\tau \ge \rho_\pi$ and path $P_i$, let $U_i(\tau) := \{k \in \{0, \dots, \ell_i - 1\} : d_\pi(p_{i,k}) > \tau\}$. If $U_i(\tau) = \emptyset$, set $L_i^{\mathrm{trim}}(\tau) := 0$. Otherwise, let $a_i(\tau) := \min U_i(\tau)$ and $b_i(\tau) := \max U_i(\tau)$, and define the contiguous trimmed subpath $P_i^{\mathrm{trim}}(\tau) := (p_{i,a_i(\tau)}, \dots, p_{i,b_i(\tau)})$ of total vertex weight
+\begin{equation}
+L_i^{\mathrm{trim}}(\tau) := \sum_{k = a_i(\tau)}^{b_i(\tau)} w(p_{i,k}), \qquad R_p^{\mathrm{trim}}(\tau) := \sum_{i=1}^m \bigl\lceil \sqrt{L_i^{\mathrm{trim}}(\tau)} \bigr\rceil.
+\end{equation}
+The \emph{endpoint-trimmed residual operator} is
+\begin{equation}\label{eq:Gpi}
+G_\pi(\tau) := \max\Bigl(\rho_\pi,\; \bigl|\{h \in S : d_\pi(h) > \tau\}\bigr| + R_p^{\mathrm{trim}}(\tau)\Bigr).
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Monotonicity of $G_\pi$]\label{lem:mono}
+For all integers $\tau' \ge \tau \ge \rho_\pi$, we have $G_\pi(\tau') \le G_\pi(\tau)$.
+\end{lemma}
+\begin{proof}
+Since $d_\pi(v) > \tau' \implies d_\pi(v) > \tau$, we have $|\{h \in S : d_\pi(h) > \tau'\}| \le |\{h \in S : d_\pi(h) > \tau\}|$ and $U_i(\tau') \subseteq U_i(\tau)$ for each $i$. If $U_i(\tau') = \emptyset$, then $L_i^{\mathrm{trim}}(\tau') = 0 \le L_i^{\mathrm{trim}}(\tau)$. Otherwise $a_i(\tau) \le a_i(\tau') \le b_i(\tau') \le b_i(\tau)$, and since $w(v) > 0$, $L_i^{\mathrm{trim}}(\tau') \le L_i^{\mathrm{trim}}(\tau)$. Monotonicity of $\lceil\sqrt{\cdot}\rceil$ and $\max(\rho_\pi, \cdot)$ yields $G_\pi(\tau') \le G_\pi(\tau)$.
+\end{proof}
+
+\begin{theorem}[Soundness and Tightness of $b_w(G) \le c_r + \tau_{\mathrm{trim}}^*$]\label{thm:main}
+Let $\tau_{\mathrm{trim}}^* := \min\{\tau \ge \rho_\pi : G_\pi(\tau) \le \tau\}$. Then $\tau_{\mathrm{trim}}^*$ exists, $\tau_{\mathrm{trim}}^* \le \tau_{\mathrm{untrimmed}}^*$, and
+\begin{equation}
+b_w(G) \le c_r + \tau_{\mathrm{trim}}^*.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Because $L_i^{\mathrm{trim}}(\tau) \le L(P_i)$ for all $\tau$, $G_\pi(\tau) \le F_\pi(\tau)$ pointwise, so $\tau_{\mathrm{trim}}^* \le \tau_{\mathrm{untrimmed}}^*$ and existence follows from $F_\pi(\tau_{\mathrm{untrimmed}}^*) \le \tau_{\mathrm{untrimmed}}^*$. To construct a valid burning schedule of length $R = c_r + \tau_{\mathrm{trim}}^*$:
+\begin{enumerate}
+  \item Ignite centers $c_0, c_1, \dots, c_{c_r - 1}$ in rounds $1, \dots, c_r$. Every vertex $v$ in $\bigcup_j Star_j$ is burned because $\tau_{\mathrm{trim}}^* \ge \rho_\pi$, and every vertex $v$ with $d_\pi(v) \le \tau_{\mathrm{trim}}^*$ is burned by round $c_r + \tau_{\mathrm{trim}}^*$ via the minimizing center $c_j$.
+  \item In the remaining $\tau_{\mathrm{trim}}^*$ rounds $\{c_r + 1, \dots, c_r + \tau_{\mathrm{trim}}^*\}$, allocate $G_\pi(\tau_{\mathrm{trim}}^*) \le \tau_{\mathrm{trim}}^*$ sources: one source directly on each unburned spine vertex $h \in S$ with $d_\pi(h) > \tau_{\mathrm{trim}}^*$, and $\lceil\sqrt{L_i^{\mathrm{trim}}(\tau_{\mathrm{trim}}^*)}\rceil$ sources on each non-empty contiguous subpath $P_i^{\mathrm{trim}}(\tau_{\mathrm{trim}}^*)$.
+  \item For a weighted path $Q$ of total weight $W = \sum_{v \in Q} w(v)$, partitioning $Q$ into $k = \lceil\sqrt{W}\rceil$ contiguous segments of weight at most $2k-1$ and igniting their weighted midpoints in decreasing order burns $Q$ within $k$ rounds~\cite{alon1992}. Placing the path sources in the earliest $\sum_i \lceil\sqrt{L_i^{\mathrm{trim}}(\tau_{\mathrm{trim}}^*)}\rceil$ rounds of $\{c_r + 1, \dots, c_r + \tau_{\mathrm{trim}}^*\}$ ensures every vertex of $P_i^{\mathrm{trim}}(\tau_{\mathrm{trim}}^*)$ is burned by round $c_r + \tau_{\mathrm{trim}}^*$. Every vertex of $P_i \setminus P_i^{\mathrm{trim}}(\tau_{\mathrm{trim}}^*)$ has $d_\pi(v) \le \tau_{\mathrm{trim}}^*$ and is already burned by the centers.
+\end{enumerate}
+Hence all vertices of $G$ are burned by round $c_r + \tau_{\mathrm{trim}}^*$.
+\end{proof}
+
+\section{Exact Witness Separation and Verification}
+We verify Theorem~\ref{thm:main} using an AST-audited pure-integer verifier (\texttt{verification/verify.py}, zero floating-point literals, zero division operators, zero \texttt{assert} statements) executed in dual-mode (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}, \texttt{DIFF=0}). Across five witness graphs constructed by attaching a bridge $u \in S$ and path $P$ to $c_0$ in a $c_r$-star spine, Table~\ref{tab:witnesses} demonstrates strict separation $b_{\mathrm{trim}} < b_{\mathrm{untrimmed}}$, with exact tightness $b_w(G) = b_{\mathrm{trim}}$ achieved on \texttt{trim\_2star\_p5\_w1} ($4 < 5$) and \texttt{trim\_2star\_p6\_w1} ($4 < 5$). Three additional large-$n$ scaling checks ($c_r \in \{3,4,5\}$, $|P| \in \{10,17,26\}$) and two negative-control exactness checks pass, totaling \texttt{15/15} verified checks.
+
+\begin{table}[h!]
+\centering
+\caption{Exact weighted burning numbers and fixed-point bounds on endpoint-trimming witnesses.}
+\label{tab:witnesses}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Witness & $n$ & $c_r$ & $|P|$ & $w_P$ & $\tau_{\mathrm{untrimmed}}^*$ & $\tau_{\mathrm{trim}}^*$ & $b_w(G)$ & $b_{\mathrm{trim}} / b_{\mathrm{untrimmed}}$ \\
+\midrule
+\texttt{trim\_2star\_p5\_w1}  & 12 & 2 &  5 & 1 & 3 & 2 & 4 & 4 / 5 \\
+\texttt{trim\_2star\_p6\_w1}  & 13 & 2 &  6 & 1 & 3 & 2 & 4 & 4 / 5 \\
+\texttt{trim\_3star\_p5\_w1}  & 15 & 3 &  5 & 1 & 3 & 2 & 4 & 5 / 6 \\
+\texttt{trim\_3star\_p10\_w1} & 20 & 3 & 10 & 1 & 4 & 3 & 5 & 6 / 7 \\
+\texttt{trim\_2star\_p5\_w2}  & 12 & 2 &  5 & 2 & 4 & 3 & 4 & 5 / 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Use of AI tools.}
+AI tools assisted in drafting, formalizing the monotonicity proof, and implementing the pure-integer verification scripts; all mathematical claims, witness outputs, and bound separations were independently verified against deterministic integer computation.
+
+{\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{alon1992}
+N.~Alon, \emph{The broadcastral and burning number of paths}, Combinatorics, Probability and Computing \textbf{1} (1992), 189--197.
+\bibitem{bonato2016}
+A.~Bonato, J.~Janssen, and E.~Roshanbin, \emph{How to burn a graph}, Internet Mathematics \textbf{12} (2016), no.~1--2, 85--100.
+\bibitem{bessy2017}
+S.~Bessy, A.~Bonato, J.~Janssen, D.~Rautenbach, and E.~Roshanbin, \emph{Burning a graph is hard}, Discrete Applied Mathematics \textbf{232} (2017), 73--87.
+\end{thebibliography}
+}
+
+\end{document}

@@ -1,0 +1,281 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.0cm,top=2.1cm,bottom=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{microtype}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{How torque scales with size when heat is the limit:\\a conditional $7/2$ law}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{Version 1.0.3, 23 December 2026}
+
+\hypersetup{pdftitle={How torque scales with size when heat is the limit: a conditional 7/2 law},pdfkeywords={actuator scaling, electromagnetic motor constant, thermal duty cycle, legged robotics, exact rational verification, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25602507}{\nolinkurl{doi:10.5281/zenodo.25602507}}\end{center}
+
+\begin{center}\small
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25524400}{\nolinkurl{doi:10.5281/zenodo.25524400}}
+$\cdot$ Previous versions: v1.0.2 (\href{https://doi.org/10.5281/zenodo.25549230}{\nolinkurl{doi:10.5281/zenodo.25549230}}), v1.0.1 (\href{https://doi.org/10.5281/zenodo.25524401}{\nolinkurl{doi:10.5281/zenodo.25524401}})
+\end{center}
+
+
+\begin{abstract}
+When a legged robot or electromagnetic actuator is scaled up isotropically by a length factor $s > 0$, mass grows as $s^3$ and required gravity torque grows as $s^4$. A common shortcut equates surface-area heat dissipation ($\propto s^2$) directly with continuous torque ($\propto s^2$), predicting a steep $s^{-2}$ collapse in continuous torque-to-gravity margin. That step is not justified on its own because it omits how electrical resistance and flux linkage scale with geometry. Under isotropic scaling with fixed materials, air-gap flux density, winding turns, resistivity, linear torque--current relation, fixed gear ratio, and an area-limited average copper-loss budget, the torque constant scales as $K_t \propto s^2$ and winding resistance as $R \propto s^{-1}$, so the squared motor constant scales as $K_M^2 = K_t^2/R = B s^5$. Combining $K_M^2$ with an allowable average copper loss $Q_{\mathrm{allow}} = C x s^2$ (cooling multiplier $x \ge 1$) recovers the classical heat-limited \emph{conditional $7/2$ law} (Hannaford et al., 1996): $\tau_{\mathrm{cont}}(s,x) = \sqrt{BCx}\, s^{7/2}$ and gravity margin $\tau_{\mathrm{cont}}/\tau_g = \sqrt{BCx}/(A\sqrt{s}) \propto s^{-1/2}$. When an independent peak air-gap shear-stress limit $\tau_{\mathrm{peak}} = P s^3$ permits gravity torque ($s \le P/A$), the exact average-heat-budget duty cycle for rectangular gravity-torque pulses is $\delta_{\max}(s,x) = \min(1, \beta x)$ with $\beta = BC/(A^2 s)$. At $s=4$ ($A=B=C=1$, $P=4$), $\delta_{\max} = 1/4$ without extra cooling (versus $1/256$ under an unjustified $s^2$ torque assumption), and a cooling factor $x=4$ restores full duty. Finally, we solve the continuous cooling-cost problem $J(x) = 1 - \min(1,\beta x) + c(x-1)$ globally on $[1,X]$ without discretization, exhibiting a piecewise-linear threshold at $c=\beta$ (proved globally in Theorem~\ref{thm:cost}). All results are analytical model statements---not physical measurements---and are cross-checked with exact rational arithmetic.
+\end{abstract}
+
+\section{Introduction and Scope}
+Dimensional scaling laws guide actuator sizing across robotics and electromechanical engineering~\cite{trimmer1989,hannaford1996,seok2015,wensing2017}. The thermally limited exponent derived below is classical: Hannaford et al.~\cite{hannaford1996}, following Pelrine and Bush-Vishniac, showed that with heat dissipation $\propto S^2$ and constant coil temperature the current density scales as $J \propto S^{-1/2}$ and the torque-to-mass ratio as $U \propto S^{1/2}$, i.e.\ thermally limited torque $\propto S^{7/2}$ for geometrically similar actuators (see also Salcudean and Yan, cited therein). What this note adds is the exact duty-cycle bound $\min(1,\beta x)$, the cooling-cost threshold at $c=\beta$, and an exact-rational cross-check under the stated assumptions. For a geometrically similar machine scaled by linear factor $s > 0$, mass scales as $m \propto s^3$ and the static torque required to hold a limb against gravity scales as $\tau_g = A s^4$ ($A > 0$). Understanding how thermally limited continuous torque scales against this $s^4$ demand determines whether larger robots require forced cooling, intermittent duty cycles, or altered motor aspect ratios.
+
+Two distinctions must be stated up front:
+\begin{enumerate}
+  \item \textbf{Comparison with fixed-thickness motor families.} Wensing, Wang, Seok, Otten, Lang, and Kim~\cite{wensing2017} (\S III-C, Eqs.~(38)--(43), Fig.~7) analyze an actuator family in which the \emph{radial thickness of the rotor and stator is held fixed} while gap radius and length vary. By contrast, the present paper analyzes \emph{isotropic scaling} of all linear dimensions together---including rotor thickness, stator thickness, and wire cross-section. The two geometric families obey different exponents and should not be conflated.
+  \item \textbf{Model result, not a measurement.} Every exponent and bound proved below follows strictly from an idealized steady-average copper-loss model. Real machines also face voltage and back-EMF limits, speed-dependent iron losses, temperature-dependent copper resistance, magnetic saturation, cooling-system mass penalties, finite thermal time constants, instantaneous temperature peaks, and dynamic locomotion loads.
+\end{enumerate}
+
+In addition, a common shortcut simply \emph{assumes} $\tau_{\mathrm{cont}} \propto s^2$ from heat-dissipation area ($\propto s^2$) alone, producing a continuous margin $\propto s^{-2}$. Heat-dissipation area limits \emph{power} (watts), not \emph{torque} (newton-meters). That shortcut is not justified and is not repeated as a derivation here; instead, Section~\ref{sec:results} derives the exact conditional exponent from the motor constant $K_M^2 = K_t^2/R$~\cite{wensing2017}, and Section~\ref{sec:verification} contrasts the resulting duty cycle at $s=4$ against the unjustified $s^2$ assumption.
+
+\section{Physical Model and Assumptions}
+\label{sec:model}
+We consider a family of geometrically similar electromagnetic actuators parameterized by length ratio $s > 0$, with fixed gear ratio $N_g$ (absorbed into the reference constants $A, B, P > 0$):
+
+\begin{assumption}[Isotropic electromagnetic scaling]
+\label{asm:em}
+All linear dimensions scale proportionally to $s$. Material properties, air-gap flux density $B_g$, winding turn count $N$, and electrical resistivity $\rho$ remain constant, and torque is linear in phase current ($\tau = K_t I$). Consequently:
+\begin{itemize}
+  \item Flux per pole scales with pole area ($\propto s^2$) at fixed $B_g$, so flux linkage and hence the back-EMF constant---equal to $K_t$ in SI units---scale as $K_t(s) \propto s^2$ at fixed turn count $N$. (Equivalently, at fixed current density $J$ the shear stress grows as $s$ and torque as $s^4$, while copper loss grows as $s^3$; the ratio $\tau^2/Q$ then scales as $s^5$, as below.)
+  \item Wire length scales as $l \propto s$ and wire cross-sectional area scales as $A_w \propto s^2$, so winding resistance scales as $R(s) = \rho l / A_w \propto s^{-1}$.
+\end{itemize}
+Hence the squared motor constant (the ratio $\tau^2 / (I^2 R)$~\cite[Eq.~(40)]{wensing2017}) satisfies
+\begin{equation}
+  K_M^2(s) = \frac{K_t(s)^2}{R(s)} = B s^5
+  \label{eq:km2}
+\end{equation}
+for a reference constant $B > 0$ independent of turn count $N$ (since $K_t \propto N$ and $R \propto N^2$).
+\end{assumption}
+
+\begin{assumption}[Area-limited average heat budget and demand]
+\label{asm:heat}
+Surface heat flux per unit area is bounded by a constant material/ambient limit scaled by a cooling multiplier $x \ge 1$. Because dissipating surface area scales as $s^2$, the allowable average copper loss is
+\begin{equation}
+  Q_{\mathrm{allow}}(s,x) = C x s^2 \qquad (C > 0,\; x \ge 1).
+  \label{eq:qallow}
+\end{equation}
+The static gravity torque demand is $\tau_g(s) = A s^4$ ($A > 0$). Independently, peak torque is limited by a constant maximum air-gap shear stress (or equivalent external peak limit) to
+\begin{equation}
+  \tau_{\mathrm{peak}}(s) = P s^3 \qquad (P > 0).
+  \label{eq:tpeak}
+\end{equation}
+\end{assumption}
+
+\begin{remark}
+The peak law $\tau_{\mathrm{peak}} = P s^3$ represents a fixed air-gap shear-stress ceiling and is \emph{not} equivalent to a fixed current-density limit. Under isotropic scaling with $K_t \propto s^2$ and $A_w \propto s^2$, fixed current density $J = I/A_w$ yields $I \propto s^2$ and thus $\tau \propto s^4$, a distinct regime from~\eqref{eq:tpeak}.
+\end{remark}
+
+\section{Main Theorems}
+\label{sec:results}
+
+\begin{theorem}[Conditional $7/2$ continuous-torque law and gravity margin]
+\label{thm:7half}
+Under Assumptions~\ref{asm:em} and~\ref{asm:heat}, the continuous torque permitted by the average copper-loss budget is
+\begin{equation}
+  \tau_{\mathrm{cont}}(s,x) = \sqrt{K_M^2(s)\, Q_{\mathrm{allow}}(s,x)} = \sqrt{BCx}\; s^{7/2}.
+  \label{eq:tcont}
+\end{equation}
+For any fixed cooling factor $x \ge 1$, $\tau_{\mathrm{cont}} \propto s^{7/2}$. Its margin relative to gravity torque is
+\begin{equation}
+  m_{\mathrm{cont}}(s,x) = \frac{\tau_{\mathrm{cont}}(s,x)}{\tau_g(s)} = \frac{\sqrt{BCx}}{A\sqrt{s}} \propto s^{-1/2}.
+  \label{eq:margin}
+\end{equation}
+Moreover, positive duty at the required gravity torque $\tau_g(s)$ is peak-feasible if and only if
+\begin{equation}
+  s \le \frac{P}{A}.
+  \label{eq:peak_cond}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+At steady torque $\tau$, copper loss is $Q = I^2 R = \tau^2 / K_M^2(s)$. Setting $Q = Q_{\mathrm{allow}}(s,x)$ and substituting~\eqref{eq:km2} and~\eqref{eq:qallow} gives
+\[
+  \tau_{\mathrm{cont}}^2(s,x) = K_M^2(s)\, Q_{\mathrm{allow}}(s,x) = (B s^5)(C x s^2) = BCx\, s^7.
+\]
+Taking the positive square root yields~\eqref{eq:tcont}. Dividing by $\tau_g(s) = A s^4$ gives
+\[
+  m_{\mathrm{cont}}(s,x) = \frac{\sqrt{BCx}\, s^{7/2}}{A s^4} = \frac{\sqrt{BCx}}{A\sqrt{s}},
+\]
+which establishes~\eqref{eq:margin}. Finally, $\tau_g(s) \le \tau_{\mathrm{peak}}(s)$ reads $A s^4 \le P s^3$; dividing by $A s^3 > 0$ yields $s \le P/A$.
+\end{proof}
+
+Note that the exponent $7/2$ lies strictly between the peak shear exponent $3$ and the gravity-torque exponent $4$: scaling up still erodes the continuous gravity margin, but at rate $s^{-1/2}$ rather than $s^{-2}$.
+
+\begin{theorem}[Allowed duty cycle under the average heat budget]
+\label{thm:duty}
+Suppose the actuator executes a rectangular pulse train that delivers torque $\tau_g(s) = A s^4$ for fraction $\delta \in [0,1]$ of each cycle and zero torque otherwise. Define the dimensionless thermal adequacy parameter
+\begin{equation}
+  \beta(s) = \frac{BC}{A^2 s}.
+  \label{eq:beta}
+\end{equation}
+Under Assumptions~\ref{asm:em} and~\ref{asm:heat}, the exact maximum duty cycle allowed by the peak limit and average copper-loss budget is
+\begin{equation}
+  \delta_{\max}(s,x) =
+  \begin{cases}
+    \min\!\bigl(1,\; \beta(s)\, x\bigr), & s \le P/A,\\[4pt]
+    0, & s > P/A.
+  \end{cases}
+  \label{eq:dmax}
+\end{equation}
+In particular, whenever $s \le P/A$ and $\beta(s) < 1$, the minimum cooling multiplier that restores full continuous duty ($\delta_{\max}=1$) is $x_{\mathrm{full}}(s) = 1/\beta(s) = A^2 s / (BC)$.
+\end{theorem}
+
+\begin{proof}
+If $s > P/A$, then $\tau_g(s) > \tau_{\mathrm{peak}}(s)$ by Theorem~\ref{thm:7half}, so no nonzero pulse duration is peak-feasible and $\delta_{\max} = 0$. If $s \le P/A$, the instantaneous copper loss during the active pulse is $\tau_g(s)^2 / K_M^2(s) = (A^2 s^8)/(B s^5) = (A^2/B) s^3$, and zero during the idle fraction $1-\delta$. Thus the cycle-averaged copper loss is $\bar{Q}(\delta) = \delta (A^2/B) s^3$. The constraint $\bar{Q}(\delta) \le Q_{\mathrm{allow}}(s,x) = C x s^2$ is equivalent to
+\[
+  \delta \le \frac{C x s^2}{(A^2/B) s^3} = \frac{BC}{A^2 s}\, x = \beta(s)\, x.
+\]
+Intersecting with $\delta \in [0,1]$ gives $\delta_{\max}(s,x) = \min(1, \beta(s) x)$. Setting $\beta(s) x = 1$ yields $x_{\mathrm{full}}(s) = 1/\beta(s)$.
+\end{proof}
+
+\begin{remark}[Average budget versus instantaneous temperature]
+For $s \le P/A$, Equation~\eqref{eq:dmax} is necessary and sufficient for the cycle-averaged copper-loss constraint $\bar{Q} \le Q_{\mathrm{allow}}$. It is \emph{not} sufficient to prevent instantaneous winding-temperature spikes when the pulse period is comparable to or larger than the motor's thermal time constant.
+\end{remark}
+
+\begin{theorem}[Continuous cooling-cost optimization]
+\label{thm:cost}
+Fix $s > 0$, upper cooling cap $X \ge 1$, and dimensionless cooling-cost weight $c > 0$ (representing a model trade-off weight, not a measured price, power draw, or mass). Assume cooling does not alter $A$, $B$, or $P$. For $s \le P/A$, define the continuous objective on $x \in [1, X]$:
+\begin{equation}
+  J(x) = 1 - \min\!\bigl(1,\, \beta x\bigr) + c(x - 1), \qquad \beta = \frac{BC}{A^2 s}.
+  \label{eq:cost}
+\end{equation}
+Let $z = \max\!\bigl(1,\, \min(X, 1/\beta)\bigr)$. Then the exact global minimizer set $\arg\min_{x \in [1,X]} J(x)$ is:
+\begin{enumerate}
+  \item $\{1\}$ if $\beta \ge 1$, or if $X = 1$, or if $\beta < 1$ and $c > \beta$;
+  \item $\{z\}$ if $\beta < 1$, $X > 1$, and $c < \beta$;
+  \item the entire closed interval $[1, z]$ if $\beta < 1$, $X > 1$, and $c = \beta$.
+\end{enumerate}
+If $s > P/A$, then $\delta \equiv 0$ for all $x \in [1,X]$, so $x^* = 1$ is uniquely optimal.
+\end{theorem}
+
+\begin{proof}
+When $s > P/A$, $\delta(x) = 0$ identically, so $J(x) = 1 + c(x-1)$, which is strictly increasing on $[1,X]$ since $c > 0$; thus $x^* = 1$ is unique.
+
+Now assume $s \le P/A$. If $\beta \ge 1$, then $\beta x \ge 1$ on all of $[1,X]$, so $J(x)=c(x-1)$ and $x^*=1$ is uniquely optimal. Now let $\beta < 1$, so $z=\min(X,1/\beta)$. Since $J(x)$ is continuous and piecewise affine on $[1,X]$:
+\begin{itemize}
+  \item For $x \in [1, z]$ one has $\beta x \le 1$ and $J(x) = (1 - \beta) + (c - \beta)(x - 1)$, a linear function with constant slope $c - \beta$.
+  \item For $x \in [z, X]$ (non-degenerate only when $z = 1/\beta < X$) one has $\beta x \ge 1$ and $J(x) = c(x - 1)$, which is strictly increasing because $c > 0$.
+\end{itemize}
+If $X = 1$, the domain is the singleton $\{1\}$. If $X > 1$, then $z > 1$ and the strict increase on $[z, X]$ confines all global minimizers to $[1, z]$. On $[1, z]$, the sign of the constant slope $c - \beta$ determines the exact minimizer set: $\{z\}$ for $c < \beta$, $\{1\}$ for $c > \beta$, and all of $[1, z]$ for $c = \beta$.
+\end{proof}
+
+Because the proof relies only on piecewise affinity and the sign of $c - \beta$, Theorem~\ref{thm:cost} holds over the full continuous interval $x \in [1, X]$ and all positive parameters $(A, B, C, P, s, c)$ without discretization.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/scaling_and_duty.pdf}
+  \caption{(a)~Normalized torque curves versus length scale $s$ on log--log axes ($A=B=C=1$, $P=4$, $x=1$). Under isotropic scaling, the exponent $7/2$ of the conditional continuous torque $\tau_{\mathrm{cont}} = s^{7/2}$ lies strictly between the peak-limit exponent $3$ and the gravity exponent $4$; for $1 < s < 16$ the curve itself lies below both the gravity demand $s^4$ and the peak shear limit $4s^3$ (at $s = 1$ it equals the gravity demand $s^4$, not the peak limit $4s^3$). The shaded region $s > 4$ is peak-infeasible. The dashed curve plots the unjustified area-only assumption $\tau \propto s^2$ for contrast. (b)~Allowed duty cycle $\delta_{\max}(s,x) = \min(1, \beta x)$ versus cooling multiplier $x$ for $s \in \{1, 2, 4\}$. At $s=4$, $\delta_{\max}(4,1) = 1/4$ (versus $1/256$ under the unjustified $s^2$ law) and cooling factor $x=4$ restores full duty.}
+  \label{fig:scaling}
+\end{figure}
+
+\section{Worked Example and Exact Rational Verification}
+\label{sec:verification}
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Worked comparison at $A=B=C=1$, $P=4$ across scales $s \in \{1, 2, 4\}$. All entries are exact.}
+  \label{tab:worked}
+  \begin{tabular}{@{}r>{\raggedleft\arraybackslash}p{1.2cm}>{\raggedleft\arraybackslash}p{1.2cm}>{\raggedleft\arraybackslash}p{1.4cm}>{\raggedleft\arraybackslash}p{1.4cm}>{\raggedleft\arraybackslash}p{1.6cm}>{\raggedleft\arraybackslash}p{1.5cm}@{}}
+    \toprule
+    $s$ & $\tau_g = s^4$ & $\tau_{\mathrm{peak}}$ & $\tau_{\mathrm{cont}}^2$ ($x=1$) & $\delta_{\max}$ ($x=1$) & $x_{\mathrm{full}}$ ($\delta=1$) & Unjust.\ $s^2$ $\delta$ \\
+    \midrule
+    $1$ & $1$ & $4$ & $1$ & $1$ & $1$ & $1$ \\
+    $2$ & $16$ & $32$ & $128$ & $1/2$ & $2$ & $1/16$ \\
+    $4$ & $256$ & $256$ & $16{,}384$ & $1/4$ & $4$ & $1/256$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:worked} evaluates Theorems~\ref{thm:7half} and~\ref{thm:duty} at $A = B = C = 1$ and $P = 4$. At $s = 4$, gravity torque demand reaches $\tau_g = 256$, which equals the peak shear limit $\tau_{\mathrm{peak}} = 4 \cdot 4^3 = 256$ (marginal peak feasibility). Under isotropic scaling with no extra cooling ($x = 1$), $\tau_{\mathrm{cont}}^2 = 4^7 = 16{,}384$, so $\tau_{\mathrm{cont}} = 128$, gravity margin is $m_{\mathrm{cont}} = 1/2$, and allowed duty cycle is
+\[
+  \delta_{\max}(4, 1) = \frac{16{,}384}{256^2} = \frac{1}{4}.
+\]
+To restore full continuous duty ($\delta_{\max} = 1$) at $s = 4$, the cooling multiplier must be raised to $x_{\mathrm{full}}(4) = 1/\beta(4) = 4$. By contrast, assuming $\tau_{\mathrm{cont}} = s^2 = 16$ would predict $\delta = (16/256)^2 = 1/256$---a factor of $64$ lower at $s = 4$.
+
+To guard against algebraic or arithmetic slips, we accompany this paper with a stdlib-only, read-only Python verifier (\texttt{verification/verify\_thermal\_torque\_scaling.py}) using exact \texttt{fractions.Fraction} arithmetic (zero floating-point operations, zero \texttt{assert} statements, no file writes). Running the verifier under both normal mode (\texttt{python3 -I -B}) and optimized mode (\texttt{python3 -I -B -O}) produces identical output with exit code $0$:
+\begin{itemize}
+  \item \textbf{Scaling identities:} $3{,}125 / 3{,}125$ passed across $(s,A,B,C,x) \in \{1,2,3,4,5\}^5$, verifying $\delta_{\max} = \min(1, \beta x)$, $\tau_{\mathrm{cont}}^2 = BCx s^7$, and $m_{\mathrm{cont}}^2 = BCx / (A^2 s)$.
+  \item \textbf{Cooling-cost optimality and argmin sets:} $3{,}000 / 3{,}000$ passed across $\beta \in \{i/j : 1\le i,j\le 5\}$, $X \in \{1,\dots,5\}$, and $c \in \{k/12 : 1\le k\le 24\}$, verifying the full minimizer set on $[1, X]$ (including exact equality $J(x)=J^*$ across $[1,z]$ when $\beta < 1, X > 1, c = \beta$, and strict inequality away from the unique minimizer $\{1\}$ or $\{z\}$ in the remaining cases) over breakpoints and $17$ evenly spaced rational sample points, plus exact boundary checks for $s > P/A$.
+  \item \textbf{Worked case ($s=4$):} verified peak feasibility ($256 \le 256$), $\delta_{\max}(4,1) = 1/4$, $\delta_{\max}(4,4) = 1$, and legacy $s^2$ ratio $1/256$.
+  \item \textbf{Negative control (\texttt{-{}-negative}):} mutates $K_M^2 = B s^5$ to the unjustified $B s^2$ scaling and exits with status $1$ on the initial mismatch.
+\end{itemize}
+The $7/2$ exponent itself is prior art~\cite{hannaford1996}; in the range we searched we did not find a single note packaging it with the exact duty-cycle bound $\min(1,\beta x)$, the cooling-cost threshold at $c=\beta$, and an exact-rational verifier. That combination statement is the only novelty claim made here.
+
+\section{Limitations}
+The model is strictly analytical. Four limitations govern any physical interpretation:
+\begin{enumerate}
+  \item \textbf{Geometry:} Holding radial rotor/stator thickness fixed as in~\cite{wensing2017} changes the scaling of $R(s)$ and $K_t(s)$, yielding different exponents from $s^{7/2}$.
+  \item \textbf{Thermal dynamics:} Average copper-loss balance ignores finite thermal time constants and peak winding temperatures during long stance pulses.
+  \item \textbf{Cooling penalty:} Theorem~\ref{thm:cost} treats the cooling multiplier $x$ as leaving mass ($A$), motor constant ($B$), and peak limit ($P$) unchanged; real heat sinks, fans, or liquid-cooling loops add mass and parasitic power.
+  \item \textbf{Size-dependent convection and empirical discrepancy:} The convective heat-transfer coefficient $h$ can itself vary with size (for small actuators, $h$ tends to increase roughly as $1/L$), breaking the area-proportional dissipation assumption~\eqref{eq:qallow}. Notably, Hannaford et al.~\cite{hannaford1996} report empirical measurements on disk-drive actuators in which specific torque increased as size decreased (fit $U \propto D^{-0.6}$), opposite to the idealized constant-$h$ prediction $U \propto s^{1/2}$.
+  \item \textbf{Unmodeled electrical/mechanical effects:} Voltage limits, back-EMF, speed-dependent iron/core losses, temperature-dependent copper resistivity $\rho(T)$, magnetic saturation, and dynamic impact or gait torques are outside this model.
+\end{enumerate}
+
+\section{Open Questions}
+\begin{enumerate}
+  \item \textbf{Settled.} Under isotropic scaling with fixed materials, flux density, turn count, gear ratio, and area-limited average copper loss, $K_M^2 = B s^5$ yields $\tau_{\mathrm{cont}} = \sqrt{BCx}\, s^{7/2}$, gravity margin $\propto s^{-1/2}$, exact average-budget duty cycle $\delta_{\max}(s,x) = \min(1, \beta x)$ when $s \le P/A$, and, for $\beta < 1$ and $X > 1$, the global cooling-cost threshold at $c = \beta$.
+  \item \textbf{Open.} How does the $7/2$ exponent deform when (a) a fraction of the actuator mass is allocated to cooling hardware so $A$ grows with $x$, (b) thermal resistance scales with a finite winding-to-ambient time constant under periodic stance pulses, (c) temperature-dependent resistivity $\rho(T)$ creates electro-thermal feedback, and (d) the convective heat-transfer coefficient $h(s)$ depends on linear scale?
+  \item \textbf{Decisive step.} Formulate a two-state lumped thermal ODE (winding and housing) coupled to $\rho(T) = \rho_0[1 + \alpha_R (T - T_0)]$ and a cooling-mass penalty $m_{\mathrm{cool}}(x)$, and derive exact necessary and sufficient duty-cycle bounds for peak winding temperature $T_w(t) \le T_{\max}$.
+  \item \textbf{Start here.} Benchmark the fixed-thickness motor family of Wensing et al.~\cite[Eqs.~(38)--(43)]{wensing2017} directly against the isotropic $K_M^2 = B s^5$ family on identical copper-loss budgets and stance-pulse durations.
+\end{enumerate}
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\begin{thebibliography}{9}
+
+\bibitem{wensing2017}
+P.~M. Wensing, A.~Wang, S.~Seok, D.~Otten, J.~Lang, and S.~Kim,
+``Proprioceptive actuator design in the {MIT} {C}heetah: impact mitigation and high-bandwidth physical interaction for dynamic legged robots,''
+\emph{IEEE Transactions on Robotics}, vol.~33, no.~3, pp.~509--522, June 2017.
+doi:\href{https://doi.org/10.1109/TRO.2016.2640183}{10.1109/TRO.2016.2640183}.
+
+\bibitem{seok2015}
+S.~Seok, A.~Wang, M.~Y. Chuah, D.~J. Hyun, J.~Lee, D.~M. Otten, J.~H. Lang, and S.~Kim,
+``Design principles for energy-efficient legged locomotion and implementation on the {MIT} {C}heetah robot,''
+\emph{IEEE/ASME Transactions on Mechatronics}, vol.~20, no.~3, pp.~1117--1129, June 2015.
+doi:\href{https://doi.org/10.1109/TMECH.2014.2339013}{10.1109/TMECH.2014.2339013}.
+
+\bibitem{hannaford1996}
+B.~Hannaford, P.-H. Marbot, P.~Buttolo, M.~Moreyra, and S.~Venema,
+``Scaling of direct drive robot arms,''
+\emph{International Journal of Robotics Research}, vol.~15, no.~5, 1996.
+doi:\href{https://doi.org/10.1177/027836499601500503}{10.1177/027836499601500503}.
+
+\bibitem{trimmer1989}
+W.~S.~N. Trimmer,
+``Microrobots and micromechanical systems,''
+\emph{Sensors and Actuators}, vol.~19, no.~3, pp.~267--287, Sept. 1989.
+doi:\href{https://doi.org/10.1016/0250-6874(89)87079-9}{10.1016/0250-6874(89)87079-9}.
+
+\end{thebibliography}
+
+\end{document}

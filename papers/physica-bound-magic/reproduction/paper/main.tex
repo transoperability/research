@@ -1,0 +1,267 @@
+\documentclass{article}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\hbadness=10000\vbadness=10000
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\STAB}{STAB}
+\DeclareMathOperator{\PPT}{PPT}
+\DeclareMathOperator{\EB}{EB}
+\DeclareMathOperator{\Tr}{Tr}
+
+\title{PPT Pauli channels generate the two-qubit stabilizer polytope}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 15 December 2026 (first published 1 December 2026)}
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={PPT Pauli channels generate the two-qubit stabilizer polytope},pdfkeywords={magic state distillation, stabilizer polytope, Pauli channels, Clifford group, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25222390}{\nolinkurl{doi:10.5281/zenodo.25222390}}\\\url{https://www.transoperability.com/}\quad\url{https://www.transoperability.org/}\end{center}
+
+\begin{abstract}
+The two-qubit bound-magic region of Kitzinger, Eisert and Kunjwal equals the two-qubit stabilizer polytope, and the convex hull of the outputs of entanglement-breaking Pauli channels equals the same polytope, as asserted by their Conjecture~4 for two qubits \cite[Proposition~1 and Conjecture~4]{kek}. We enumerate the channel vertices and stabilizer facet normals by following rational tangent-cone edges modulo Clifford symmetry. A standalone Python program reconstructs the four channel orbits and all \(22{,}320\) facet normals and checks the principal minors of \(89{,}280\) Hermitian matrices over the Gaussian integers. Kitzinger, Eisert and Kunjwal established the one-qubit equality analytically and verified the two-qubit equality numerically. Lluis Eriksson's preprint of 26 November 2026 reports an exact proof of the two-qubit PPT equality \cite{eriksson}, and the computation here is a separate exact check. Conjecture~4 for three or more qubits and the existence of asymptotic bound magic for one- and two-qubit inputs under arbitrary stabilizer distillation protocols lie outside the scope of this verification.
+\end{abstract}
+
+\noindent\textbf{Keywords:} magic state distillation, stabilizer polytope, Pauli channels, Clifford group, B2AGI, Transoperability, Theory of Transoperability, ToT.
+
+\section{Introduction}\label{sec:intro}
+
+Magic, or nonstabilizerness, is a resource that quantum computers need for their speedups \cite{kek}. States without it form the stabilizer polytope, and magic-state distillation uses stabilizer operations to turn many noisy copies of a state outside the polytope into fewer, purer ones. Some states outside the polytope might resist every such protocol. They would be the analogue for magic of bound entangled states such as entangled states with positive partial transpose (PPT). Kitzinger, Eisert and Kunjwal point out that such bound magic states were known only in odd Hilbert-space dimensions, where positivity of discrete Wigner functions plays the part of the PPT criterion, and they introduce a PPT analogue for many qubits that is closed under tensor products and stabilizer operations \cite{kek}. With it they prove that bound magic exists for every number of qubits from three onward.
+
+Their construction applies Pauli channels with positive partial transpose to arbitrary inputs, and the outputs resist magic-state distillation by stabilizer protocols \cite[Proposition~1 and Eqs.~(13)--(16)]{kek}. It gives exactly the stabilizer polytope for one qubit. For two qubits they verified the equality numerically and left an exact proof open. The two-qubit case matters because it marks where the construction stops finding magic: if the equality holds, no two-qubit state is certified as bound magic by this route. For every number of qubits from three onward they exhibit a state in the construction outside the stabilizer polytope. Their Conjecture~4 asks whether restricting the construction to entanglement-breaking Pauli channels gives exactly the stabilizer polytope for every number of qubits.
+
+Dephasing in the joint \(X\)-eigenbasis of two qubits sends any input to a mixture of the four product \(X\)-eigenstates and fixes each of them. These are pure stabilizer states. To establish the two-qubit equality, it suffices to show that every channel in the construction sends every input into the stabilizer polytope. For a fixed channel and a fixed facet, a single matrix inequality tests this condition for all inputs at once.
+
+We give an exact verification of the November 2026 numerical equality of Kitzinger, Eisert and Kunjwal using rational orbit enumeration and Gaussian-integer principal minors \cite{kek}. The PPT Pauli channels on two qubits form a polytope with \(252\) vertices in four Clifford orbits, the stabilizer polytope has \(22{,}320\) facets, and the positivity test passes for all \(89{,}280\) pairs of channel representative and facet, so the equality holds and Conjecture~4 is true for two qubits. Eriksson's 26 November preprint, posted on AIRR.SCIENCE, reports an exact proof of the two-qubit PPT equality \cite{eriksson}. Its abstract gives the same total of \(252\) channel vertices and describes two projective Clifford orbits for the channel vertices \cite{eriksson}. The enumeration here gives four orbits under the unsigned Clifford action on Pauli eigenvalues. Section~\ref{sec:facets} sets up the channels and the facet test, Section~\ref{sec:orbits} enumerates the orbits and checks the minors, Section~\ref{sec:equal} derives the two equalities, and Section~\ref{sec:beyond} turns to three qubits and to the distillation question. Appendix~\ref{app:verification} gives the replay procedure and identifies the sources for these attributions.
+
+\section{Pauli channels and stabilizer facets}\label{sec:facets}
+
+We use the channel and stabilizer notation of Kitzinger, Eisert and Kunjwal \cite[Proposition~1 and Eqs.~(13)--(16)]{kek}. For \(n\) qubits let \(d=2^n\). Let \(P_0,\ldots,P_{d^2-1}\) be the tensor products of the single-qubit identity \(I\) and Pauli matrices \(X,Y,Z\), in lexicographic order with \(P_0=I_d\). We write \(IX\) for \(I\otimes X\) and use the same convention for other two-qubit products. For a density matrix \(\rho\), the vector \(c(\rho)\) of traceless Pauli expectations has entries \(c_a(\rho)=\Tr(\rho P_a)\) for \(1\leq a<d^2\). A pure stabilizer state is a joint eigenstate of a maximal commuting family of Pauli operators. We write \(\STAB_n\) for their convex hull, also represented in Pauli expectation coordinates.
+
+A Pauli channel is a completely positive, trace-preserving map diagonal in the Pauli basis. Its eigenvalues \(\lambda_a\) on the traceless Pauli operators give
+\[
+\Lambda(\rho)=\frac{1}{d}
+ \left(I_d+\sum_{a=1}^{d^2-1}\lambda_a c_a(\rho)P_a\right).
+\]
+The normalized Choi matrix is obtained by applying the channel to one half of a normalized maximally entangled state. Write \(\PPT_n\) for the polytope of Pauli channels whose Choi matrices have positive semidefinite partial transpose. Define the transpose and commutation signs by
+\[
+P_a^{\mathsf T}=\theta_a P_a,
+\qquad
+P_aP_b=\chi(a,b)P_bP_a.
+\]
+For two qubits, the Choi matrix and its partial transpose are diagonal in the Bell basis obtained by applying \(P_b\) to one half of the maximally entangled state. Their respective eigenvalues are
+\begin{equation}
+ p_b=\frac{1+\sum_{a=1}^{15}\chi(a,b)\lambda_a}{16},
+ \qquad
+ q_b=\frac{1+\sum_{a=1}^{15}\theta_a\chi(a,b)\lambda_a}{16},
+ \qquad 0\leq b\leq15 .
+ \label{eq:bell}
+\end{equation}
+The \(32\) inequalities \(p_b\geq0\) and \(q_b\geq0\) define \(\PPT_2\) in \(\mathbb R^{15}\).
+
+Write \(\mathcal B_n\) for the convex hull of the states \(\Lambda(\rho)\) over \(\Lambda\in\PPT_n\) and all density matrices \(\rho\). A channel is entanglement breaking if applying it to one part of any bipartite state gives a separable state. The set \(\EB_n\) of entanglement-breaking Pauli channels lies in \(\PPT_n\) because their Choi matrices are separable. Conjecture~4 asserts that the convex hull of the outputs of \(\EB_n\) is \(\STAB_n\) \cite[Conjecture~4]{kek}.
+
+In Pauli expectation coordinates the polar of \(\STAB_2\) is
+\[
+\STAB_2^\circ
+ =\{y\in\mathbb R^{15}:y\cdot c(\sigma)\leq1
+                 \text{ for every pure stabilizer state }\sigma\}.
+\]
+Its vertices are the normals to the facets of \(\STAB_2\), normalized so that each facet inequality has right-hand side one. For a channel eigenvalue vector \(\lambda\) and a facet normal \(y\), the facet value on \(\Lambda(\rho)\) is the expectation of \(\sum_{a=1}^{15}\lambda_a y_aP_a\) in \(\rho\). Its maximum over all density matrices is the largest eigenvalue of that operator. Thus the facet inequality holds for every input exactly when
+\begin{equation}
+ I_4-\sum_{a=1}^{15}\lambda_a y_aP_a\succeq0,
+ \label{eq:psd}
+\end{equation}
+where \(\succeq0\) denotes positive semidefiniteness.
+
+\section{Clifford orbits and principal minors}\label{sec:orbits}
+
+The two-qubit Clifford group consists of the unitaries that permute the Pauli operators up to sign. We identify unitaries that differ by a scalar phase. Write \(UP_aU^\dagger=s_aP_{\pi(a)}\), where \(\pi\) permutes the \(15\) traceless Pauli indices and \(s_a\in\{1,-1\}\). On Pauli expectation vectors and on their polar, conjugation moves coordinate \(a\) to \(\pi(a)\) and multiplies it by \(s_a\). Conjugating a channel by the same change of basis moves its eigenvalue coordinates by \(\pi\) alone. The actions satisfy
+\[
+ U\left(\sum_{a=1}^{15}\lambda_a y_aP_a\right)U^\dagger
+   =\sum_{a=1}^{15}\lambda_a(s_a y_a)P_{\pi(a)}.
+\]
+A channel representative tested against all facet normals therefore accounts for its entire Clifford orbit.
+
+The finite check covers every facet for each channel orbit. Its completeness comes from following every incident edge at one vertex per orbit, since the vertex graph of a polytope is connected. The starting channel dephases in the joint \(X\)-eigenbasis, with eigenvalues one on \(IX,XI,XX\) and zero elsewhere. The starting polar vertex is the coefficient vector of \(-XI+YX-YY-YZ+ZI\). For this pair the matrix in \eqref{eq:psd} is \(I_4+XI\), with eigenvalues \(0\) and \(2\), each of multiplicity two. The zero eigenvalue means that some output of the channel lies on that facet.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrl@{}}
+Polytope & Orbit size & Number of orbits & Action \\
+\hline
+\(\PPT_2\) & \(15\) & \(1\) & unsigned \\
+ & \(45\) & \(1\) & \\
+ & \(72\) & \(1\) & \\
+ & \(120\) & \(1\) & \\
+\hline
+\(\STAB_2^\circ\) & \(192\) & \(1\) & signed \\
+ & \(240\) & \(1\) & \\
+ & \(1{,}920\) & \(1\) & \\
+ & \(2{,}304\) & \(2\) & \\
+ & \(3{,}840\) & \(1\) & \\
+ & \(5{,}760\) & \(2\) &
+\end{tabular}
+\caption{The four channel orbits contain \(252\) vertices. The eight polar orbits contain \(22{,}320\) vertices, one for each stabilizer facet.}
+\label{tab:orbits}
+\end{table}
+
+\begin{proposition}
+The exact rational enumeration checked by the program in Appendix~\ref{app:verification} gives the Clifford orbits in Table~\ref{tab:orbits}. For the four channel representatives and the \(22{,}320\) polar vertices reconstructed by the program, all \(89{,}280\) matrices in \eqref{eq:psd} are positive semidefinite. Exactly \(44{,}352\) are singular.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The program composes the signed permutations induced by the Hadamard and phase gates on each qubit and by controlled \(X\). This generates \(11{,}520\) signed permutations. The orbit of \(\lvert00\rangle\) gives the \(60\) pure stabilizer states and hence the \(60\) inequalities for the polar. For each of the \(11{,}520\) elements, the unsigned permutation preserves the set of \(32\) inequalities in \eqref{eq:bell}.
+
+At each orbit representative, the active inequalities define the tangent cone. The enumeration starts with \(15\) independent active rows and inserts the remaining active rows by rational Motzkin--Burger double description. It follows each extreme ray of the resulting cone to an adjacent vertex, stopping at the earliest blocking inequality. When it reaches a new orbit, it adds all vertices in that orbit and examines the incident edges at one representative. The two traversals examine \(412\) and \(2{,}154\) incident edge directions at the channel and polar representatives, respectively. The group actions carry this adjacency closure to every vertex in the enumerated orbits. Connectedness then gives the full vertex set of each polytope.
+
+For a channel representative \(\lambda\) and polar vertex \(y\), choose positive common denominators \(d_\lambda\) and \(d_y\). Put \(\widetilde\lambda=d_\lambda\lambda\), \(\widetilde y=d_yy\), and \(D=d_\lambda d_y\). Multiplying \eqref{eq:psd} by \(D\) gives the matrix
+\[
+ D I_4-\sum_{a=1}^{15}\widetilde\lambda_a\widetilde y_aP_a
+    \in\mathbb Z[i]^{4\times4},
+ \qquad i^2=-1.
+\]
+A Hermitian matrix of this size is positive semidefinite exactly when all its nonempty principal minors are nonnegative. The program evaluates the four minors of order one, the six of order two, the four of order three, and the determinant. All are nonnegative, and \(44{,}352\) of the determinants vanish.
+\end{proof}
+
+\section{The two-qubit output equalities}\label{sec:equal}
+
+The equality \(\mathcal B_2=\STAB_2\) and Conjecture~4 at \(n=2\) combine two structurally distinct directions: an extreme-point positivity bound from channels into the polytope, and an elementary stabilizer-dephasing construction in the reverse direction.
+
+\begin{proposition}[Forward inclusion: \(\mathcal B_2\subseteq\STAB_2\)]\label{prop:forward}
+Every output of every two-qubit PPT Pauli channel lies in \(\STAB_2\).
+\end{proposition}
+
+\begin{proof}
+By Proposition~1, the matrix inequality \eqref{eq:psd} holds for the four \(\PPT_2\) orbit representatives against all \(22{,}320\) vertices of \(\STAB_2^\circ\). Clifford equivariance (Section~\ref{sec:orbits}) extends this positivity to all \(252\) extreme points of \(\PPT_2\). Because \(I_4-\sum_{a=1}^{15}\lambda_a y_a P_a\) is affine in \(\lambda\) for each fixed \(y\), convexity of the positive semidefinite cone extends \eqref{eq:psd} to every \(\Lambda\in\PPT_2\). In particular, even the non-dephasing rank-\(6\) vertices in the \(72\)- and \(120\)-element orbits (where \(\lvert\lambda_a\rvert=1/3\) on all \(15\) traceless Paulis) satisfy every stabilizer facet inequality. Hence \(\mathcal B_2\subseteq\STAB_2\).
+\end{proof}
+
+\begin{proposition}[Reverse construction: \(\STAB_2\subseteq\operatorname{conv}\EB_2(\mathcal D_4)\subseteq\mathcal B_2\)]\label{prop:reverse}
+The convex hull of outputs of entanglement-breaking Pauli channels contains \(\STAB_2\), and hence \(\mathcal B_2=\operatorname{conv}\EB_2(\mathcal D_4)=\STAB_2\).
+\end{proposition}
+
+\begin{proof}
+Every pure two-qubit stabilizer state \(\sigma\) belongs to a complete orthonormal stabilizer basis determined by a maximal commuting Pauli subgroup (modulo phases) \(\mathcal S=\{I_4,S_1,S_2,S_3\}\). Complete dephasing in this basis is the Pauli channel \(\Lambda_{\mathcal S}\) with \(\lambda_a=1\) for \(P_a\in\{S_1,S_2,S_3\}\) and \(\lambda_a=0\) otherwise; these \(15\) channels form the \(15\)-vertex orbit of \(\PPT_2\). Because \(\Lambda_{\mathcal S}(\rho)=\sum_{k=1}^4\langle\psi_k\rvert\rho\lvert\psi_k\rangle\lvert\psi_k\rangle\langle\psi_k\rvert\) is measure-and-prepare, \(\Lambda_{\mathcal S}\in\EB_2\subseteq\PPT_2\), and \(\Lambda_{\mathcal S}(\sigma)=\sigma\). Taking convex combinations over all \(60\) pure stabilizer states gives \(\STAB_2\subseteq\operatorname{conv}\EB_2(\mathcal D_4)\subseteq\mathcal B_2\). Combining with Proposition~\ref{prop:forward} yields \(\mathcal B_2=\operatorname{conv}\EB_2(\mathcal D_4)=\STAB_2\).
+\end{proof}
+
+\noindent\textbf{Example 1 (Explicit boundary decomposition).}
+To see both directions on a non-dephasing channel, take the \(72\)-orbit \(\PPT_2\) representative \(\Lambda_{72}\), which has \(\lambda_a\in\{\pm1/3\}\) for all \(15\) traceless Paulis (specifically \(\lambda_{IY}=\lambda_{XI}=1/3\) and \(\lambda_{XY}=-1/3\)), and apply it to the pure product stabilizer input \(\sigma=\lvert-_X\rangle\langle-_X\rvert\otimes\lvert-_Y\rangle\langle-_Y\rvert\), whose only nonzero Pauli expectations are \(c_{IY}(\sigma)=-1\), \(c_{XI}(\sigma)=-1\), and \(c_{XY}(\sigma)=+1\). The output \(\Lambda_{72}(\sigma)\) has nonzero coordinates
+\[
+ c_{IY}\bigl(\Lambda_{72}(\sigma)\bigr)=-\frac{1}{3},
+ \qquad
+ c_{XI}\bigl(\Lambda_{72}(\sigma)\bigr)=-\frac{1}{3},
+ \qquad
+ c_{XY}\bigl(\Lambda_{72}(\sigma)\bigr)=-\frac{1}{3},
+\]
+and \(c_a=0\) elsewhere. Against the \(240\)-orbit facet normal \(y=-(IX+IY+IZ+XI+XX+XY+XZ)\in\STAB_2^\circ\), this output saturates the facet bound:
+\[
+ y\cdot c\bigl(\Lambda_{72}(\sigma)\bigr)=(-1)\!\left(-\frac{1}{3}\right)+(-1)\!\left(-\frac{1}{3}\right)+(-1)\!\left(-\frac{1}{3}\right)=1.
+\]
+Moreover, \(\Lambda_{72}(\sigma)\) admits the direct equal-weight stabilizer decomposition
+\[
+ \Lambda_{72}(\sigma)=\frac{1}{3}(\sigma_1+\sigma_2+\sigma_3),
+\]
+Here \(\sigma_1=\lvert-_X -_X\rangle\langle-_X -_X\rvert\) has coordinates \((c_{IX},c_{XI},c_{XX})=(-1,-1,+1)\), \(\sigma_2=\lvert+_X -_Y\rangle\langle+_X -_Y\rvert\) has coordinates \((c_{IY},c_{XI},c_{XY})=(-1,+1,-1)\), and \(\sigma_3=\lvert-_X +_X\rangle\langle-_X +_X\rvert\) has coordinates \((c_{IX},c_{XI},c_{XX})=(+1,-1,-1)\). Averaging these three vectors cancels \(IX\) and \(XX\) while matching \(IY\), \(XI\), and \(XY\) at \(-1/3\), and each \(\sigma_j\) satisfies \(y\cdot c(\sigma_j)=1\) and is fixed by its own stabilizer-basis dephasing channel \(\Lambda_{\mathcal S_j}\in\EB_2\).
+
+\section{Entanglement-breaking outputs beyond two qubits}\label{sec:beyond}
+
+Kitzinger, Eisert and Kunjwal exhibit outputs of PPT Pauli channels outside \(\STAB_n\) for every \(n\geq3\) \cite{kek}. Thus the facet inequality for the full PPT channel polytope already fails at three qubits. Extending Conjecture~4 to three qubits requires controlling the facet values specifically for entanglement-breaking channels.
+
+The question in the Discussion of Kitzinger, Eisert and Kunjwal is whether a state outside \(\STAB_n\) for \(n=1\) or \(n=2\) can resist distillation under arbitrary multi-copy stabilizer protocols \cite[Discussion]{kek}. Our channel argument does not settle this question for either input size. Related results concern finite-resource nondistillability outside the stabilizer octahedron and limitations of single-qubit distillation schemes \cite{finite,triangle}.
+
+\paragraph{Acknowledgements.}
+We thank Jonas Kitzinger, Jens Eisert and Ravi Kunjwal for the PPT analogue for magic and the channel construction of their Proposition~1 that every step here follows, for the numerical two-qubit equality that told us what an exact check had to show, and for Conjecture~4 and the distillation question of their Discussion. We thank Lluis Eriksson for making public the vertex counts of his exact two-qubit results, against which our counts could be compared.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{kek}
+J.~Kitzinger, J.~Eisert and R.~Kunjwal,
+\emph{Bound magic in multi-qubit systems},
+\href{https://arxiv.org/abs/2611.34872v1}{arXiv:2611.34872v1},
+25 November 2026.
+
+\bibitem{eriksson}
+L.~Eriksson,
+\emph{Exact Extremal Geometry of Two-Qubit PPT Pauli Channels,
+Arf-Invariant Parity Dichotomy, and Irreducible Even-Qubit Bound Magic},
+AIRR.SCIENCE preprint ARR-2026-5653A5SAM19S2T7V, 26 November 2026.
+\href{https://airr.science/papers/ARR-2026-5653A5SAM19S2T7V/}{airr.science record}.
+
+\bibitem{finite}
+E.~T. Campbell and D.~E. Browne,
+\emph{Bound States for Magic State Distillation in Fault-Tolerant Quantum
+Computation}, \emph{Physical Review Letters} \textbf{104}, 030503 (2010).
+\href{https://doi.org/10.1103/PhysRevLett.104.030503}{doi:10.1103/PhysRevLett.104.030503}.
+
+\bibitem{triangle}
+Z.~Liu, T.~Haug, Q.~Ye, Z.-W.~Liu and I.~Roth,
+\emph{Triangle Criterion: A Mixed-State Magic Criterion with Applications
+in Distillation and Detection}, \emph{PRX Quantum} \textbf{7}, 033016 (2026).
+\href{https://doi.org/10.1103/rcpf-8nh9}{doi:10.1103/rcpf-8nh9}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+\subsection{Rational enumeration and Gaussian-integer replay}
+
+The version~1 verifier used the Python~3 standard library. It generated the Clifford action from exact conjugations, reconstructed the two vertex sets with rational tangent-cone arithmetic, and evaluated the principal minors with integer arithmetic. It needs only the Python~3 standard library, and a run takes about ten seconds. From the directory containing \texttt{SHA256SUMS}, run
+\begin{verbatim}
+python3 -I -B -O verification/verify_bound_magic_v1.py
+\end{verbatim}
+The output gives the orbit sizes in Table~\ref{tab:orbits} and the incident-edge counts \(412\) and \(2{,}154\). The principal-minor summary gives \texttt{neg=0} and \texttt{tight=44352}, and the boundary decomposition check verifies the rank-\(6\) \(72\)-orbit output \(\Lambda_{72}(\sigma)=(\sigma_1+\sigma_2+\sigma_3)/3\) on the \(240\)-orbit facet. A completed run prints \texttt{ALL STANDALONE VERIFICATIONS PASSED}.
+
+The archive's \texttt{SHA256SUMS} gives the SHA-256 values of the following files.
+
+\begin{itemize}
+\item \path{certificates/physica_bound_magic_proof.md} gives the argument connecting orbit enumeration and matrix positivity.
+\item \path{verification/mapping_bound_magic_v1.md} identifies the Pauli, channel and stabilizer coordinates used by the program.
+\item \path{verification/verify_bound_magic_v1.py} reconstructs the orbits and evaluates the principal minors.
+\item \path{witnesses/ppt2_stab2_orbit_reps.json} records the two starting vertices, the orbit sizes and the verification totals. The program compares the two stored orbit-size lists with the enumerated lists.
+\end{itemize}
+
+\subsection{Postselection threshold and boundary checks}
+
+For a one-qubit state on the positive Hadamard axis, write its Bloch vector as \((c,0,c)\), where \(c=r/\sqrt{2}\) and \(0\leq r\leq1\). Apply controlled \(X\) to two copies and retain the control qubit when measuring \(Z\) on the target gives \(+1\). The retained qubit has Pauli expectations
+\[
+ a'_X=\frac{c^2}{1+c^2},
+ \qquad a'_Y=0,
+ \qquad a'_Z=\frac{2c}{1+c^2}.
+\]
+The stabilizer octahedron consists of the Bloch vectors whose absolute Pauli expectations sum to at most one. For the retained state this is the inequality \(c^2+2c\leq1+c^2\). It holds exactly when \(r\leq1/\sqrt{2}\). The program evaluated the inequality at \(c=2/5,1/2,3/5\) using rational arithmetic.
+
+The Holevo--Werner map \(\rho\mapsto(I_4-\rho^{\mathsf T})/3\) is completely positive and fails the partial-transpose condition with \(q_0=-1/4\) in \eqref{eq:bell}. The reduction map \(\rho\mapsto(I_4-\rho)/3\) has positive Choi partial transpose and fails complete positivity with \(p_0=-1/4\). Each map failed \eqref{eq:psd} at \(1{,}968\) of the \(2{,}000\) polar vertices in the test slice. The program also counted \(33\) active stabilizer inequalities at the representative of the \(240\)-element polar orbit.
+
+\subsection{Computations without an independent check}
+
+The archive's orbit descriptions identify the \(15\)-vertex channel orbit with stabilizer-basis dephasings and the \(45\)-vertex orbit with dephasings followed by nontrivial Pauli coset shifts. In those descriptions the Choi matrix and its partial transpose each have rank four, with four nonzero eigenvalues of \(1/4\). The other two orbits, of sizes \(72\) and \(120\), have \(\lvert\lambda_a\rvert=1/3\) on all \(15\) traceless Pauli operators, giving \(\sum_{a=1}^{15}\lambda_a^2=5/3\). Both matrices are described as having rank six in these orbits. The replay reconstructed the vertices and checked the orbit sizes. Tests of the coset labels, eigenvalue patterns and ranks are outside the replay's scope.
+
+For a pure state vector \(\psi\), write \(c(\psi)=c(\lvert\psi\rangle\langle\psi\rvert)\), and let \(\odot\) denote entrywise multiplication. A numerical comparison of Pauli-twirled outputs with vectors of the form \(c(\psi)\odot c(\phi)\odot c(\eta)\) recorded a maximum discrepancy of \(2.22\times10^{-16}\). The three-qubit search used SciPy HiGHS linear programs over the \(1{,}080\) stabilizer vertices and \(40\) momentum subgradient steps. The seed labels were \texttt{CCZ}, \texttt{CSxT}, \(\mathrm H^3\) and \texttt{W\_phase}, together with \(25\) Haar-random triples. It tested \(80\) of \(144\) selected polar vertices, with squared Euclidean norm at most \(15\). The largest value returned for \(y\cdot(c(\psi)\odot c(\phi)\odot c(\eta))\) was \(1.0000000000\). The three-qubit bilinear comparison reached \(2.217\), and the two-qubit comparison using uniform four-element subsets reached \(1.644\). The twirl calculation and the optimization runs had no independent replay. An exact upper bound over all pure state triples and all polar vertices does not follow from this search.
+
+The finite two- and three-copy calculations gave the stabilizer entry threshold \(p=2-\sqrt{2}\) for the mixture
+\[
+ p\lvert TT\rangle\langle TT\rvert+(1-p)I_4/4,
+ \qquad 0\leq p\leq1,
+\]
+where \(\lvert TT\rangle\) is the product of two single-qubit \(T\) magic states. For the transversal \([[3,1,1]]^{\otimes2}\) protocol, the calculations gave output dual robustness of magic \(1.048377\) at \(p=0.85\) and \(0.637174\) at \(p=0.72\), on opposite sides of the stabilizer cutoff \(1\). The two-qubit threshold and the transversal values had no independent check in the public files.
+
+\subsection{Sources for the two-qubit claims}
+
+We used the full text of Kitzinger, Eisert and Kunjwal (25 November 2026) for the definitions, numerical equality and questions \cite{kek}. We consulted only the abstracts of Eriksson and of the two distillation studies \cite{eriksson,finite,triangle}. We make no priority claim. A full comparison would need to relate the two Clifford actions and positivity tests, and distinguish finite-resource results from arbitrary multi-copy protocols.
+
+\subsection{Precomputation prediction record}
+
+The predictions made before the computation are kept in the author's dated private record of 1 December 2026, whose SHA-256 digest is
+\begin{center}
+\footnotesize\texttt{ae7620420904db8b365c1bd56f6832ce7d8d7962fec3c7199624882a435bbd63}.
+\end{center}
+
+\end{document}

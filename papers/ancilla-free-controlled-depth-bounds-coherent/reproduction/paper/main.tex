@@ -1,0 +1,150 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Ancilla-Free Controlled-Depth Bounds for Coherent textttMovem Transversals on Hypercube Routing Graphs A Technical Note on Open Question 1 of textttnonabelian-wreath-qft},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Exact depth and control-count bounds for coherent Move\_m swap networks},
+  pdfkeywords={quantum Fourier transform, Move\_m transversal, hypercube routing, controlled depth, swap networks, wreath products, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\CSWAP}{\mathrm{CSWAP}}
+
+\title{\textbf{Ancilla-Free Controlled-Depth Bounds for Coherent \texttt{Move}$_m$ Transversals on Hypercube Routing Graphs}\\[4pt]
+\large A Technical Note on Open Question~1 of \texttt{nonabelian-wreath-qft}}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{December 22, 2026 $\cdot$ Version 1.0.1}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25502065}{\nolinkurl{doi:10.5281/zenodo.25502065}}\end{center}
+
+
+\begin{abstract}
+Coherent coset-erasure subroutines for the symmetric-group and wreath-product quantum Fourier transforms require implementing a left transversal $\{r_j : j \in \{0,\dots,m-1\}\} \subset S_m$ satisfying $r_j(m-1) = j$ (\texttt{Move}$_m$). While adjacent-transposition circuits are locked at total parallel depth $\ge m-1$ even under midpoint factorization (which lowers controlled depth to $\lfloor m/2 \rfloor$), relaxing adjacency raises the question of how tightly total depth, single-bit controlled depth, and gate count can be minimized without ancilla registers. We prove three exact statements. First, any parallel swap circuit whose controlled layers each depend on a single binary control bit satisfies the universal doubling lower bound $D_{\mathrm{ctrl}}^{\mathrm{bin}}(m) \ge \lceil \log_2 m \rceil$ over every finite routing graph $H$. Second, for every integer $m \ge 2$ (not merely powers of two), a trimmed MSB-to-LSB spanning tree of the hypercube $Q_{\lceil \log_2 m \rceil}$ restricted to $\{0,\dots,m-1\}$ realizes an exact \texttt{Move}$_m$ transversal with total depth $\lceil \log_2 m \rceil$, binary-controlled depth $\lceil \log_2 m \rceil$, and identically $m-1$ controlled-$\SWAP$ gates---saturating both lower bounds and the minimum edge count simultaneously. Third, for $m = 2^d$, naively expanding each bit-flip edge $(u, u \oplus 2^\ell)$ into adjacent transpositions yields total depth $2(m-1) - d$, strictly worse than the direct adjacent path ($m-1$) for all $d \ge 2$; for general $m \ge 2$ the same expansion costs $\sum_{\ell=0}^{d-1}(2^{\ell+1}-1) = 2^{d+1} - 2 - d$ with $d = \lceil \log_2 m \rceil$, which is again strictly larger than $m-1$ for all $d \ge 2$, isolating the exact obstruction separating abstract register routing from local Young-basis compilation. Pure integer Python verification (\texttt{sys} only; zero floats, divisions, or \texttt{assert}s) confirms all bounds across $m = 2,\dots,64$ ($379/379$ checks, $2{,}079/2{,}079$ target routes, dual-mode zero diff, and negative control exit status~$1$).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum Fourier transform, \texttt{Move}$_m$ transversal, hypercube routing, controlled depth, swap networks, wreath products, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Question, answer, and why it matters.}
+In \texttt{arXiv:2612.17325v1} (Section~5), Rajakumar, Rathore, and Zhou asked whether the sequential ladder depth of the \texttt{Move}$_m$ transversal can be compressed. Our companion wreath-product QFT note (\texttt{nonabelian-wreath-qft}, v1.0.0, Open Question~1) proved an adjacent-transposition lower bound of $m-1$ and asked for the exact ancilla-free controlled-depth trade-off on non-adjacent swap networks.\\
+\textbf{Answer in one sentence:} On every graph, single-bit binary-controlled depth is at least $\lceil \log_2 m \rceil$; for every integer $m \ge 2$, a trimmed MSB-to-LSB hypercube spanning tree achieves total depth $\lceil \log_2 m \rceil$, binary-controlled depth $\lceil \log_2 m \rceil$, and exactly $m-1$ controlled-$\SWAP$ gates simultaneously, while naive adjacent expansion inflates depth to $2^{\lceil\log_2 m\rceil+1}-2-\lceil\log_2 m\rceil$ ($= 2(m-1)-\log_2 m$ when $m$ is a power of two).\\
+\textbf{Why it is beautiful:} Both bounds collapse to one-line combinatorics: each binary-controlled matching layer at most doubles the reachable set, and trimming the hypercube MSB-to-LSB keeps every intermediate vertex inside $\{0,\dots,m-1\}$.\\
+\textbf{Exact scope (proved vs.\ open):} Proved for all integers $m \ge 2$ in the abstract register-routing model with exact Python verification for $m = 2,\dots,64$. Optimal Young-basis compilation of non-adjacent swaps without ancillas and bounded-degree expander constants remain open.}}
+
+\section{Introduction and relation to prior work}
+In the inductive quantum Fourier transform over $S_n$~\cite{rrz2026} and its cyclic~\cite{he2026} and arbitrary finite-group wreath-product generalizations~\cite{w2p01}, each induction level $m$ applies a coherent left transversal \texttt{Move}$_m$: conditioned on a coset index $j \in \{0,\dots,m-1\}$, a distinguished position $m-1$ must be mapped to $j$. On the path graph $P_m$ of adjacent transpositions $\sigma_i = (i,i+1)$, every parallel layer moves a label by at most distance~$1$, forcing total depth $D_{\mathrm{total}}(P_m, m) \ge m - 1$, whereas midpoint factorization lowers the controlled depth from $m-1$ to $\lfloor m/2 \rfloor$~\cite{w2p01}.
+
+When non-adjacent swaps are permitted---for instance, across a qubit register or QROM routing network---a natural question is whether reducing total depth to $O(\log m)$ forces extra ancilla registers, super-logarithmic control depth, or more than $m-1$ controlled-$\SWAP$ gates. This note resolves that question for the hypercube family $Q_d$ and every trimmed size $m \ge 2$ within the registered routing model. No claim of historical priority is made beyond the prior-art channels noted in~\cite{w2p01} (arXiv, OpenAlex, and Zenodo; Google Scholar and MathSciNet were not searched).
+
+\section{Main theorems}
+
+\begin{theorem}[Universal ancilla-free binary-controlled doubling bound]\label{thm:doubling}
+Let $H = (V, E)$ be any finite graph with $|V| = m \ge 2$ and distinguished source vertex $s \in V$. Suppose a circuit implements a left transversal $\{r_j : j \in V\}$ satisfying $r_j(s) = j$ using parallel layers of pairwise-disjoint transpositions along $E$, where each layer is either uncontrolled (fixed matching) or controlled by a single binary predicate $b_t(j) \in \{0,1\}$. Then:
+\begin{equation}\label{eq:bounds}
+D_{\mathrm{total}}(H, m) \;\ge\; \operatorname{ecc}_H(s)
+\qquad\text{and}\qquad
+D_{\mathrm{ctrl}}^{\mathrm{bin}}(m) \;\ge\; \lceil \log_2 m \rceil.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The first inequality is the graph light-cone bound: each disjoint matching moves $s$ by graph distance at most~$1$ in $H$, so reaching a vertex at distance $\operatorname{ecc}_H(s)$ requires at least $\operatorname{ecc}_H(s)$ layers. For the second inequality, let $R_t \subseteq V$ denote the set of all positions reachable by the label $s$ after $t$ layers over all inputs $j \in V$. Clearly $|R_0| = |\{s\}| = 1$. An uncontrolled layer applies a fixed bijection, preserving $|R_{t+1}| = |R_t|$. A layer controlled by a single bit $b_t(j) \in \{0,1\}$ applies one of two fixed bijections to each element of $R_t$, so $|R_{t+1}| \le 2|R_t|$. By induction, $|R_D| \le 2^{D_{\mathrm{ctrl}}}$. Since $\{r_j(s)\} = V$ has cardinality $m$, we require $2^{D_{\mathrm{ctrl}}} \ge m$, i.e., $D_{\mathrm{ctrl}}^{\mathrm{bin}}(m) \ge \lceil \log_2 m \rceil$.
+\end{proof}
+
+\begin{theorem}[Trimmed hypercube spanning-tree \texttt{Move}$_m$ theorem]\label{thm:trimmed}
+Fix any integer $m \ge 2$ and set $d = \lceil \log_2 m \rceil$. Label the vertices $\{0,\dots,m-1\}$ by $d$-bit binary strings, with source $s = m - 1$. Construct layers $L_0, L_1, \dots, L_{d-1}$ sequentially for bit positions $\ell = d-1, d-2, \dots, 0$: initialize the active set $A_0 = \{s\}$, and at step $t$ (corresponding to bit $\ell = d-1-t$), include the hypercube edge $(u, u \oplus 2^\ell)$ in $L_t$ whenever $u \in A_t$ and $v = u \oplus 2^\ell$ satisfies $v < m$ and $v \notin A_t$; then set $A_{t+1} = A_t \cup \{v : (u,v) \in L_t\}$. Condition each edge $(u,v) \in L_t$ on bit $\ell$ of $j \oplus u$ (swapping $u \leftrightarrow v$ iff bit $\ell$ of $j$ differs from bit $\ell$ of $u$). Then:
+\begin{enumerate}
+\item \emph{Spanning tree and exact routing.} $A_d = \{0,\dots,m-1\}$, and for every $j \in \{0,\dots,m-1\}$ the circuit maps $s = m-1$ identically to $j$ with all intermediate positions strictly in $\{0,\dots,m-1\}$.
+\item \emph{Parallel disjointness and simultaneous optimality.} Every layer $L_t$ is a matching of pairwise-disjoint edges in $Q_d$, giving total depth $D_{\mathrm{total}} = d = \lceil \log_2 m \rceil$ and single-bit controlled depth $D_{\mathrm{ctrl}}^{\mathrm{bin}} = d = \lceil \log_2 m \rceil$.
+\item \emph{Exact minimal gate count.} The total number of controlled-$\SWAP$ gates across all $d$ layers is identically $|E(T)| = m - 1$ for every $m \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At step $t$, each newly added vertex $v = u \oplus 2^\ell$ agrees with $u$ on all bits strictly above $\ell$ and differs on bit $\ell$. Because all vertices in $A_t$ were generated by flipping only bits in $\{\ell+1,\dots,d-1\}$, the map $u \mapsto u \oplus 2^\ell$ is injective on $A_t$ and its image is disjoint from $A_t$; hence every layer $L_t$ consists of pairwise-disjoint edges.
+
+For spanning coverage, take any target $j \in \{0,\dots,m-1\}$ and let $p_t$ agree with $j$ on bits $\{d-1,\dots,d-t\}$ and with $s = m-1$ on all lower bits. We check $p_t < m$ by induction on $t$. At $t=0$, $p_0 = m-1 < m$. If $p_t$ already has some bit above $\ell = d-1-t$ strictly smaller than the corresponding bit of $m-1$, then flipping bit $\ell$ (even from $0$ to $1$) preserves $p_{t+1} < m$. Otherwise, $p_t$ matches $m-1$ on all bits above $\ell$; since $j \le m-1$, we cannot have $j_\ell = 1$ while $(m-1)_\ell = 0$, so either $j_\ell = (m-1)_\ell$ (no flip) or $j_\ell = 0 < 1 = (m-1)_\ell$ (flipping $1 \to 0$ decreases the integer value, giving $p_{t+1} < m-1 < m$). Thus $p_t \in A_t$ for all $t$, and $p_d = j \in A_d$. Because each edge connects an existing vertex in $A_t$ to a unique fresh vertex in $A_{t+1} \setminus A_t$, the union $\bigcup_{t=0}^{d-1} L_t$ is a tree on $m$ vertices, so it has exactly $m - 1$ edges.
+\end{proof}
+
+\begin{remark}[Adjacent Young-generator expansion dichotomy]
+When compiling a non-adjacent bit-flip edge $(u, u \oplus 2^\ell)$ in the linear ordering $\{0,\dots,m-1\}$ into adjacent transpositions $\sigma_i = (i, i+1)$, the naive conjugation sequence requires $2^{\ell+1} - 1$ adjacent swaps. Summing over $\ell = 0,\dots,d-1$ with $d = \lceil \log_2 m \rceil$ gives total depth $2^{d+1} - 2 - d$ for general $m \ge 2$, which reduces for $m = 2^d$ to
+\[
+\sum_{\ell=0}^{d-1} (2^{\ell+1} - 1) \;=\; 2(m - 1) - d,
+\]
+which is strictly greater than the direct path depth $m - 1$ for every $d \ge 2$ (Table~\ref{tab:compare}). Thus, achieving $O(\log m)$ total depth directly inside the Young orthogonal basis requires either non-local basis conjugations or ancilla-assisted routing.
+\end{remark}
+
+\section{Exact verification}
+Two pure Python standard-library scripts (\texttt{sys} only; zero floating-point operations, zero divisions, zero \texttt{assert}s) verify Theorems~\ref{thm:doubling}--\ref{thm:trimmed} and the expansion remark:
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \texttt{verify\_self\_w2\_p01\_oq1.py}: $m = 2^d$ ($d=1,\dots,5$) and doubling lower bound ($m=2,\dots,32$), yielding \texttt{92/92 PASS}, \texttt{DUAL\_MODE\_DIFF=0}, and \texttt{--negative} exit code~$1$.
+\item \path{verify_self_w2_p01_oq1_allm.py}: trimmed spanning-tree construction for every integer $m \in \{2,\dots,64\}$, yielding \texttt{379/379 PASS} across \texttt{2,079/2,079} target routes, \texttt{DUAL\_MODE\_DIFF=0}, and \texttt{--negative} exit code~$1$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact comparison of ancilla-free \texttt{Move}$_m$ routing families for $m = 2^d$ ($d=1,\dots,5$).}\label{tab:compare}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$d$ & $m$ & Path total & Path midpoint ctrl & $Q_d$ total & $Q_d$ ctrl & $Q_d$ CSWAP & Adj.\ expanded \\
+\midrule
+1 &  2 &  1 &  1 & 1 & 1 &  1 &  1 \\
+2 &  4 &  3 &  2 & 2 & 2 &  3 &  4 \\
+3 &  8 &  7 &  4 & 3 & 3 &  7 & 11 \\
+4 & 16 & 15 &  8 & 4 & 4 & 15 & 26 \\
+5 & 32 & 31 & 16 & 5 & 5 & 31 & 57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open questions}
+\begin{enumerate}
+\item \textbf{Bounded-degree expander routing:} For a $\Delta$-regular expander on $m$ vertices, $\operatorname{diam}(H) = \Theta(\log_\Delta m)$ still leaves room for a constant-factor trade-off between routing depth and single-bit control overhead.
+\item \textbf{Where to start tomorrow:} Characterize the minimum Young-basis Toffoli depth when compiling a trimmed $Q_d$ \texttt{Move}$_m$ layer via a single ancilla register compared against the direct midpoint path factorization ($\lfloor m/2 \rfloor$ controlled swaps).
+\end{enumerate}
+
+\section*{Acknowledgements}
+This technical note builds on the symmetric-group QFT of Joel Rajakumar, Dikshant Rathore, and Leo Zhou (\texttt{arXiv:2612.17325v1}), the cyclic wreath-product erasure theorem of Zixuan He (Zenodo \href{https://doi.org/10.5281/zenodo.25116201}{10.5281/\allowbreak zenodo.25116201}), and our companion note \texttt{nonabelian-wreath-qft} (v1.0.0).
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{rrz2026}
+J.~Rajakumar, D.~Rathore, and L.~Zhou,
+\emph{An efficient quantum Fourier transform over the symmetric group},
+arXiv:2612.17325v1 [quant-ph] (10 Dec 2026).
+\url{https://arxiv.org/abs/2612.17325}
+
+\bibitem{he2026}
+Z.~He,
+\emph{Exact coherent coset erasure for cyclic wreath-product Fourier induction},
+Zenodo (12 Dec 2026).
+\url{https://doi.org/10.5281/zenodo.25116201}
+
+\bibitem{w2p01}
+H.~C.~Jung,
+\emph{Zero-amplification non-abelian wreath-product quantum Fourier transform and exact adjacent-transposition depth of \texttt{Move}$_m$},
+v1.0.0 (18 Dec 2026).
+\end{thebibliography}
+
+\end{document}

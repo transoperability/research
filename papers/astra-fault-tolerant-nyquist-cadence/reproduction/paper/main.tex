@@ -1,0 +1,961 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\Urlmuskip=0mu plus 1mu
+\def\UrlBreaks{\do\/\do\-\do\_\do\.\do\:\do\=}
+
+\title{Four-slot obstructions and residue bounds for fault-tolerant Nyquist cadences}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[2pt]
+  {\footnotesize \url{https://www.transoperability.com/} $\cdot$ \url{https://www.transoperability.org/}}}
+\date{Version 1.0.3, 16 December 2026}
+\hypersetup{pdftitle={Four-slot obstructions and residue bounds for fault-tolerant Nyquist cadences},pdfauthor={Henry Chan Jung},pdfkeywords={irregular sampling, Nyquist frequency, slot deletion, residue classes, bipartite flow, fractional matching, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25278532}{\nolinkurl{doi:10.5281/zenodo.25278532}}\end{center}
+
+\begin{abstract}
+For the common-step Nyquist criterion of Eyer and Bartholdi
+\cite[Section~2, Eq.~(1)]{eyer}, the repeating window
+\(\{0,6,7,13\}\) modulo \(15\) needs four slots to withstand one
+deletion, while \(\{0,1,2\}\) (three slots) suffices on the full grid.
+The difference is a missing residue class: the full grid occupies all
+three classes modulo \(3\), whereas \(\{0,6,7,13\}\) omits \(2\bmod 3\),
+so every triple repeats a class modulo \(3\) and raises both the integer
+and fractional minima to four.
+By a separate condition, the three-prime window \(\{0,16,21,25\}\)
+modulo \(30\) needs three slots at deletion budget zero while its
+fractional relaxation has minimum two: here half-weights meet every
+prime-residue constraint, yet every pair of slots shares a residue
+modulo \(2\), \(3\), or \(5\).
+The Lean~4 kernel checks the finite obstructions and the
+underlying occupancy arithmetic, and a Python verifier checks
+both explicit windows. The cap-one packing maxima modulo \(30\)
+recover the integer value one and fractional value two of
+F\"uredi's truncated Fano plane \cite[Sections~3.2--3.3]{furedi}.
+This record does not determine minimal facet descriptions in
+slot coordinates or the dependence of search time on the deletion
+budget and prime count; candidate upper- and lower-bound arguments
+for the latter are sketched without a check.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} B2AGI; Transoperability; Theory of Transoperability; ToT; irregular sampling; Nyquist frequency; slot deletion; residue classes; bipartite flow; fractional matching.
+
+\section{The common step after a slot is lost}
+
+Observations of variable stars are rarely evenly spaced. For evenly spaced data the Nyquist frequency is half the sampling rate. Eyer and Bartholdi asked what takes its place for uneven sampling and found that it is often pushed very high, so that very short periods can be detected \cite[Abstract]{eyer}. They give the Nyquist frequency of irregular
+observations as \(1/(2a)\) when their time differences have a greatest
+positive common step \(a\). They also use the spectral window to
+place an additional observation so as to reduce a specified alias
+peak \cite[Sections~2--3, Eq.~(1) and footnote~1, and Section~7,
+Eq.~(4)]{eyer}.
+
+Their criterion concerns a fixed set of observation times. A planned observation can be lost, and a cadence that reaches the grid Nyquist frequency can lose it with the observation. We ask for the fewest slots in a repeating
+observing window that keep the common step equal to the grid
+spacing after any deletion within a given budget. Deleting a
+slot removes it from every repetition.
+
+Why does losing one slot require three slots on the full grid modulo \(15\)
+but four slots in the window \(W_{15}=\{0,6,7,13\}\)? On the full grid,
+\(\{0,1,2\}\) occupies all three residue classes modulo \(3\) (and three
+distinct classes modulo \(5\)); after any single deletion, the two
+surviving slots still differ modulo both \(3\) and \(5\), keeping the
+common step equal to \(\Delta\). By contrast, \(W_{15}\) occupies only
+two of the three classes modulo \(3\) (\(0\equiv 6\equiv 0\pmod 3\) and
+\(7\equiv 13\equiv 1\pmod 3\); residue \(2\bmod 3\) is absent). By the
+pigeonhole principle, every \(3\)-slot subset of \(W_{15}\) places two
+slots in the same class modulo \(3\), so deleting the lone slot in the
+other class leaves a common step of at least \(3\Delta\). Selecting all
+four slots works, since every surviving triple spans both occupied
+classes modulo \(3\) and has distinct residues modulo \(5\); moreover,
+the two occupied classes modulo \(3\) force even the fractional
+minimum to be four.
+
+The window \(W_{30}=\{0,16,21,25\}\) modulo \(30\) exhibits a separate
+obstruction—an integer--fractional gap that cannot occur for two-prime
+periods. At deletion budget zero, uniform half-weights \((1/2,1/2,1/2,1/2)\)
+satisfy every prime-residue constraint modulo \(2,3,5\) with total
+fractional weight two, even though every pair of slots agrees in at
+least one prime residue and therefore at least three integer slots are
+needed.
+
+Koen obtains the irregular-sampling limit from the least strictly
+positive zero of a sum of squared sines, when the zero exists.
+VanderPlas gives the precision bound \(10^D/2\) per unit of time
+for timestamps recorded to \(D\) decimal places
+\cite[Section~2, Eqs.~(5)--(7)]{koen}%
+\cite[Section~4.1.2, Eq.~(30) of the preprint]{vanderplas}.
+Related treatments address ambiguities in finite-sample period
+searches, alias discrimination under periodic cadence modulation,
+and a cadence offset at a TESS downlink
+\cite{pelt,shibahashi,murphy}.
+
+The common-step calculations of Eyer and Bartholdi, Koen, and
+VanderPlas leave the effect of adversarial slot deletion on the
+minimum size of a repeating window undetermined
+\cite{eyer,koen,vanderplas}. For two windows this paper determines it (Proposition~\ref{prop:optima}). In \(\{0,6,7,13\}\) modulo \(15\), withstanding one deletion takes all four slots, one more than the three that suffice on the full grid, and the fractional relaxation also needs four. In \(\{0,16,21,25\}\) modulo \(30\), three slots are needed even without deletion, against two on the full grid and a fractional minimum of two. Its cap-one packing maxima, one and two, recover F\"uredi's values for the truncated Fano plane in prime residue coordinates \cite{furedi}. Section~\ref{sec:residues} states feasibility as a condition on prime residue classes, Section~\ref{sec:ceilings} gives the ceiling bounds, Section~\ref{sec:windows} treats the two windows, and Section~\ref{sec:facets} lists what remains open about facets and search time. Appendix~\ref{app:verification}
+gives the checks and the sources consulted.
+
+\section{Prime residue constraints for a repeating cadence}\label{sec:residues}
+
+Let \(L\ge2\) be an integer and let \(\Delta>0\) be the grid
+spacing. Write \(\mathbb Z_L=\mathbb Z/L\mathbb Z\) for the slots
+in one period. An observing window \(W\subseteq\mathbb Z_L\)
+specifies the available slots, and a cadence is a subset
+\(T\subseteq W\). Let \(\mathcal P(L)\) be the set of distinct
+prime divisors of \(L\), let \(k=\omega(L)=|\mathcal P(L)|\), and
+put \(p_{\min}=\min\mathcal P(L)\). For \(p\in\mathcal P(L)\) and
+\(r\in\mathbb Z_p\), write
+\[
+ C_{p,r}=\{t\in\mathbb Z_L:t\equiv r\pmod p\}.
+\]
+
+For nonempty \(T\), take representatives in \(0,\ldots,L-1\)
+and an anchor \(t_0\in T\). The observation times are
+\(\Delta(t+jL)\), with \(t\in T\) and \(j\in\mathbb Z\).
+The differences between the anchor and the slots in its period,
+together with the difference to its next occurrence, generate all
+time differences over the integers. Thus, for frequency \(\nu\),
+Koen's test applied to these observations has the zeros of
+\[
+\begin{aligned}
+ S_T(\nu)={}&\sin^2(2\pi\nu L\Delta)\\
+ &+\sum_{t\in T}\sin^2\!\bigl(2\pi\nu(t-t_0)\Delta\bigr).
+\end{aligned}
+\]
+With \(g=\gcd\bigl(L,\{t-t_0:t\in T\}\bigr)\), B\'ezout's identity
+makes simultaneous vanishing equivalent to
+\(2\nu\Delta g\in\mathbb Z\). The least strictly positive zero is
+\(1/(2\Delta g)\) \cite[Section~2, Eqs.~(5)--(7)]{koen}.
+
+A singleton has common step \(L\Delta\). By Eyer and Bartholdi's
+criterion, a nonempty cadence attains the grid Nyquist frequency
+\(1/(2\Delta)\) exactly when \(g=1\). This is equivalent to
+having a selected slot outside every prime residue class
+\cite[Section~2, Eq.~(1)]{eyer}.
+
+Let \(d\ge0\) be an integer deletion budget and put \(c=d+1\).
+Leaving all survivors in \(C_{p,r}\) requires deleting the
+\(|T\setminus C_{p,r}|\) slots outside that class. The cadence is
+feasible, meaning that it retains the grid Nyquist frequency
+after any deletion of at most \(d\) slots, exactly when
+\begin{equation}\label{eq:outside}
+ |T\setminus C_{p,r}|\ge c
+ \qquad(p\in\mathcal P(L),\ r\in\mathbb Z_p).
+\end{equation}
+The empty cadence fails this condition. Define
+\[
+ d_{\mathrm{Ny}}(T;L)
+ =|T|-1-\max_{\substack{p\in\mathcal P(L)\\ r\in\mathbb Z_p}}
+       |T\cap C_{p,r}|.
+\]
+Thus feasibility means \(d_{\mathrm{Ny}}(T;L)\ge d\). Adding slots
+preserves \eqref{eq:outside}, so \(W\) contains a feasible cadence
+exactly when \(W\) itself is feasible.
+
+Write \(m^*(L,d;W)\) for the minimum size of a feasible cadence
+and \(m^*(L,d)=m^*(L,d;\mathbb Z_L)\) for the full-grid minimum.
+The fractional minimum \(m^*_{\mathrm{LP}}(L,d;W)\) minimizes
+\(\sum_{t\in W}x_t\) over \(0\le x_t\le1\) subject to
+\[
+ \sum_{t\in W\setminus C_{p,r}}x_t\ge c
+ \qquad(p\in\mathcal P(L),\ r\in\mathbb Z_p).
+\]
+An infeasible minimum has value \(+\infty\).
+
+\section{Ceiling bounds for occupancies and saturated cuts}\label{sec:ceilings}
+
+The average occupancy of a residue class gives a lower bound on
+cadence size. Consecutive slots make the maximum occupancy equal
+to the ceiling of that average. For example, the two slots \(0,1\)
+have largest occupancy one modulo every prime divisor of the
+period. The same arithmetic section records the inequality used
+when one column of a bipartite cut reaches its cap.
+
+\begin{theorem}\label{thm:arithmetic}
+Let \(p,q,m,a,c,h,s\) be nonnegative integers with \(2\le p\le q\)
+and \(c\ge1\).
+\begin{enumerate}
+\item If \(m\le pa\) and \(a+c\le m\), then
+\[
+ pc\le(p-1)m,\qquad m\ge\ceil{\frac{pc}{p-1}}.
+\]
+\item If \(pc\le(p-1)m\), then
+\[
+ qc\le(q-1)m,\qquad \ceil{m/q}+c\le m.
+\]
+The hypothesis holds for \(m=\ceil{pc/(p-1)}\).
+\item If \(h\ge c\) and \(s\ge c\), then
+\(\min(c,h)+s\ge2c\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~1, the hypotheses give \(m\le pa\le p(m-c)\).
+Rearranging yields \(pc\le(p-1)m\), and integrality gives
+the ceiling bound. For part~2, \(q/(q-1)\le p/(p-1)\), hence
+\[
+ m\ge \frac{pc}{p-1}\ge \frac{qc}{q-1}.
+\]
+It follows that \(m/q\le m-c\). Since \(m-c\) is an integer,
+taking the ceiling of \(m/q\) preserves the inequality. The
+proposed ceiling satisfies the hypothesis by its definition.
+For part~3, \(\min(c,h)=c\) and \(s\ge c\).
+\end{proof}
+
+The Lean~4 kernel checks the arithmetic in
+\nolinkurl{AstraNyquistCadence.lean} through
+\nolinkurl{pigeonhole_residue_lower_bound},
+\nolinkurl{monotonicity_in_prime},
+\nolinkurl{consecutive_ceiling_feasible},
+\nolinkurl{consecutive_quotient_bound}, and
+\nolinkurl{even_two_prime_cut_sufficient}.
+Appendix~\ref{app:lean} gives the declaration scope and replay.
+
+\section{Two four-slot windows and their fractional minima}\label{sec:windows}
+
+A triple fails at budget one if deleting a slot leaves a pair in
+a common prime residue class. In the window modulo \(15\), the
+pair \(0,6\) agrees modulo \(3\). At budget zero the pair \(0,16\)
+in the window modulo \(30\) already fails because both slots are
+even. The residue arrays show how these coincidences cover all
+triples and pairs, respectively.
+
+\begin{theorem}\label{thm:obstructions}
+Let \(W_{15}=\{0,6,7,13\}\subseteq\mathbb Z_{15}\) and
+\(W_{30}=\{0,16,21,25\}\subseteq\mathbb Z_{30}\).
+Every triple in \(W_{15}\) contains a pair congruent modulo a
+prime divisor of \(15\). Every pair in \(W_{30}\) is congruent
+modulo a prime divisor of \(30\).
+\end{theorem}
+
+\begin{proof}
+The prime residues of the slots modulo \(15\) are
+\[
+\begin{array}{c|rrrr}
+ t &0&6&7&13\\ \hline
+ t\bmod3 &0&0&1&1\\
+ t\bmod5 &0&1&2&3 .
+\end{array}
+\]
+Any three columns repeat a residue in the row for modulus \(3\).
+For the slots modulo \(30\) the array is
+\[
+\begin{array}{c|rrrr}
+ t &0&16&21&25\\ \hline
+ t\bmod2 &0&0&1&1\\
+ t\bmod3 &0&1&0&1\\
+ t\bmod5 &0&1&1&0 .
+\end{array}
+\]
+Any two columns agree in one row.
+\end{proof}
+
+The Lean~4 kernel checks these obstructions in
+\nolinkurl{AstraNyquistCadence.lean} through
+\nolinkurl{odd_2prime_15_d1_exceeds_3} and
+\nolinkurl{three_prime_30_d0_witness}.
+
+A cap-one packing selects as many slots as possible while using
+at most one slot in each prime residue class. Its fractional
+relaxation maximizes total weight with slot weights in \([0,1]\)
+and class weights at most one. Modulo \(30\), the triple
+\(\{0,16,21\}\) meets the outside demand of one. Giving all four
+slots weight \(1/2\) also meets that demand and satisfies the
+packing caps. In \(W_{30}\), the parity classes give tight
+fractional bounds for both the selection and the packing problem;
+in \(W_{15}\) the classes modulo \(3\) play that role, since
+parity is not defined on \(\mathbb Z_{15}\).
+
+\begin{proposition}\label{prop:optima}
+For \(W_{15}\) at \(d=1\) and \(W_{30}\) at \(d=0\), the
+minimum sizes are as follows.
+\begin{center}
+\small
+\begin{tabular}{c c c c c}
+ \(W\) & \(d\) & \shortstack{Window\\integer}
+ & \shortstack{Window\\fractional} & \shortstack{Full grid\\integer}\\
+ \hline
+ \(W_{15}\)&1&4&4&3\\
+ \(W_{30}\)&0&3&2&2
+\end{tabular}
+\end{center}
+For \(W_{30}\), the integer cap-one packing maximum is \(1\)
+and the fractional maximum is \(2\).
+\end{proposition}
+
+\begin{proof}
+The four slots of \(W_{15}\) and the triple \(\{0,16,21\}\)
+in \(W_{30}\) meet \eqref{eq:outside}.
+Theorem~\ref{thm:obstructions} excludes triples in \(W_{15}\)
+and pairs in \(W_{30}\). Adding slots preserves feasibility,
+so the obstructions also exclude smaller cadences. On the
+full grids, \(\{0,1,2\}\) modulo \(15\) and \(\{0,1\}\)
+modulo \(30\) meet \eqref{eq:outside}. They attain the minima
+since at least two slots must survive.
+
+This contrast reflects two separate mechanisms. In \(W_{15}\), the
+complements of the two occupied classes modulo \(3\) are \(\{7,13\}\)
+and \(\{0,6\}\). Each requires
+weight at least two, so the total is at least four. Unit
+weights attain four. In \(W_{30}\), the parity outside
+constraints give a selection weight of at least two, and the
+parity packing caps give a packing weight of at most two.
+Weight \(1/2\) on every slot attains both bounds. Each occupied
+class has weight one inside and one outside. An unoccupied
+class has weight zero inside and two outside. Every pair
+shares a class, so a singleton attains the integer packing
+maximum. Thus \(W_{15}\) suffers a missing-class obstruction with zero
+integrality gap (\(m^*=m^*_{\mathrm{LP}}=4\)), whereas \(W_{30}\)
+suffers a three-prime integrality gap (\(m^*=3 > 2 = m^*_{\mathrm{LP}}\))
+as a separate condition.
+\end{proof}
+
+The explicit windows in Proposition~\ref{prop:optima} are checked
+by \nolinkurl{verify_astra_nyquist_v1.py}. The verifier enumerates
+the obstructed triples and pairs and compares the optimization
+objectives with the witness data. Appendix~\ref{app:finite}
+gives the replay command.
+
+The packing values \(1\) and \(2\) are those of F\"uredi's
+truncated Fano plane \cite[Sections~3.2--3.3]{furedi}. To see the
+identification, take the occupied prime residues as vertices
+and each slot as an edge through its three residues. In
+\(\mathbb F_2^3\), the three-dimensional space over the
+two-element field, represent residues \(\alpha,\beta,\gamma\)
+for \(2,3,5\) by \((1,0,\alpha)\), \((0,1,\beta)\), and
+\((1,1,\gamma)\), respectively. The four slots satisfy
+\(\alpha+\beta+\gamma=0\) in \(\mathbb F_2\). They are the
+four lines of the Fano plane avoiding \((0,0,1)\), where a
+line consists of three distinct nonzero vectors whose sum is
+zero. Integer packing selects disjoint edges, and fractional
+packing caps the weights incident to each vertex. The dual
+assigns nonnegative weights to vertices with total weight at
+least one on each edge. The ratio \(2/1\) attains the bound
+for three-partite hypergraphs that F\"uredi credits to
+Gy\'arf\'as \cite[Section~3.3, Corollary~5]{furedi}.
+
+\section{Facets in slot coordinates and search exponents}\label{sec:facets}
+
+For a window \(W\) feasible at budget \(d\), let \(P(W,d)\)
+be the convex hull in \(\mathbb R^W\) of incidence vectors
+of feasible cadences. At \(W_{30}\) and budget zero the
+half-weight vector meets the box and outside constraints.
+It lies outside \(P(W_{30},0)\) because its total weight is
+two and every feasible cadence has at least three slots.
+For \(k\ge3\) and \(d\ge1\), this record does not determine a
+minimal facet description in the original slot coordinates or an
+output-polynomial enumeration of the facets for fixed \(k,d\).
+
+Von zur Gathen and Shparlinski prove that MinGcd, the
+decision problem of finding a greatest-common-divisor-preserving
+subset of bounded size, is NP-complete. Their Set Cover
+reduction uses one prime per ground-set element
+\cite[Theorem~5 and Section~2.6]{gathen}. At budget zero,
+fix an anchor and take the representatives in
+\(\{1,\ldots,L-1\}\) of the differences from that anchor to
+the other slots. A cadence through the anchor of size at
+most \(m\) corresponds to a selection of at most \(m-1\)
+of these representatives whose greatest common divisor
+together with the mandatory integer \(L\) is one. If the
+full set of candidates together with \(L\) has greatest
+common divisor one, this gives a MinGcd formulation with a
+mandatory integer. A larger greatest common divisor means
+the full window is infeasible.
+
+Let \(N\) denote the binary input length when the period, its
+prime factorization, the budget, and the available slots are
+given. For \(k\ge3\) and \(d\ge1\), this record does not determine
+the joint dependence of search time on \(k\) and \(d\).
+Appendix~\ref{app:general} sketches two candidate arguments: an
+upper bound of \(2^{O((d+1)k)}N^{O(1)}\) through exterior products
+of truncated partition matroids, and, on the slice \(d=1\), a Set
+Cover encoding that would exclude \(2^{o((d+1)k)}N^{O(1)}\) time
+under the sparse form of the exponential time hypothesis. Neither
+argument has a formal or computational check, and neither is
+claimed as a result here. In the rounding problem, two prime partitions
+give an edge between two residues for each slot. The third
+partition adds an incident vertex, and \(W_{30}\) exhibits an
+integer minimum above the rounded fractional minimum.
+
+\section*{Acknowledgements}
+
+We thank Laurent Eyer and Paul Bartholdi for the common-step
+criterion of their Section~2, on which every feasibility condition
+here rests, and for their Section~7 calculation of where to add
+one observation, the converse of the question asked here. We thank
+Chris Koen for the positive-zero formula that turns the criterion
+into the test of Section~\ref{sec:residues}, and Zolt\'an F\"uredi
+for the truncated projective plane and its fractional matching
+value, which the modulo-\(30\) window recovers.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{eyer}
+L.~Eyer and P.~Bartholdi,
+\emph{Variable stars: Which Nyquist frequency?}
+Astron. Astrophys. Suppl. Ser. \textbf{135} (1999), 1--3.
+\href{https://doi.org/10.1051/aas:1999102}
+  {\nolinkurl{doi:10.1051/aas:1999102}}.
+\href{https://arxiv.org/abs/astro-ph/9808176}
+  {\nolinkurl{arXiv:astro-ph/9808176}}.
+
+\bibitem{koen}
+C.~Koen,
+\emph{The Nyquist frequency for irregularly spaced time-series:
+a calculation formula}.
+Mon. Not. R. Astron. Soc. \textbf{371} (2006), 1390--1394.
+\href{https://doi.org/10.1111/j.1365-2966.2006.10762.x}
+  {\nolinkurl{doi:10.1111/j.1365-2966.2006.10762.x}}.
+
+\bibitem{vanderplas}
+J.~T.~VanderPlas,
+\emph{Understanding the Lomb--Scargle periodogram}.
+Astrophys. J. Suppl. Ser. \textbf{236} (2018), article~16.
+\href{https://doi.org/10.3847/1538-4365/aab766}
+  {\nolinkurl{doi:10.3847/1538-4365/aab766}}.
+\href{https://arxiv.org/abs/1703.09824v1}
+  {\nolinkurl{arXiv:1703.09824v1}}.
+
+\bibitem{pelt}
+J.~Pelt,
+\emph{High frequency limits in periodicity search from irregularly
+spaced data}.
+2009. \href{https://arxiv.org/abs/0904.3880}
+  {\nolinkurl{arXiv:0904.3880}}.
+
+\bibitem{shibahashi}
+H.~Shibahashi and S.~J.~Murphy,
+\emph{Super-Nyquist asteroseismology with future space missions}.
+2018. \href{https://arxiv.org/abs/1811.10205}
+  {\nolinkurl{arXiv:1811.10205}}.
+
+\bibitem{murphy}
+S.~J.~Murphy,
+\emph{The potential for super-Nyquist asteroseismology with TESS}.
+Mon. Not. R. Astron. Soc. \textbf{453} (2015), 2570--2576.
+\href{https://doi.org/10.1093/mnras/stv1842}
+  {\nolinkurl{doi:10.1093/mnras/stv1842}}.
+
+\bibitem{furedi}
+Z.~F\"uredi,
+\emph{Maximum degree and fractional matchings in uniform hypergraphs}.
+Combinatorica \textbf{1} (1981), 155--162.
+\href{https://doi.org/10.1007/BF02579271}
+  {\nolinkurl{doi:10.1007/BF02579271}}.
+
+\bibitem{gathen}
+J.~von zur Gathen and I.~E.~Shparlinski,
+\emph{Circulant graphs and GCD and LCM of subsets}.
+Inform. Process. Lett. \textbf{115} (2015), 134--138.
+\href{https://doi.org/10.1016/j.ipl.2014.07.014}
+  {\nolinkurl{doi:10.1016/j.ipl.2014.07.014}}.
+\href{https://arxiv.org/abs/1402.5449}
+  {\nolinkurl{arXiv:1402.5449}}.
+
+\bibitem{ford}
+L.~R.~Ford, Jr.\ and D.~R.~Fulkerson,
+\emph{Maximal flow through a network}.
+Canad. J. Math. \textbf{8} (1956), 399--404.
+\href{https://doi.org/10.4153/CJM-1956-045-5}
+  {\nolinkurl{doi:10.4153/CJM-1956-045-5}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Lean declarations for arithmetic and finite obstructions}
+\label{app:lean}
+
+The Lean~4 kernel checked seven public declarations and three
+private helpers in \nolinkurl{AstraNyquistCadence.lean}, all in
+the namespace \nolinkurl{AstraNyquistCadence}. The private helpers
+are \nolinkurl{sub_one_mul_add}, \nolinkurl{sub_p_mul_add}, and
+\nolinkurl{d_add_one_le_m}; they are used only inside the proofs of
+the arithmetic declarations. The source used \texttt{Init} only,
+and the declarations had zero dependencies on \texttt{sorryAx}.
+The declaration mapping is in \nolinkurl{mapping_astra_nyquist.md}.
+
+\begin{itemize}
+\item \nolinkurl{pigeonhole_residue_lower_bound} used \(m\le pa\)
+as a hypothesis and checked the ensuing arithmetic bound.
+\item \nolinkurl{monotonicity_in_prime} passed from
+\(pc\le(p-1)m\) to \(qc\le(q-1)m\) for \(2\le p\le q\).
+\item \nolinkurl{consecutive_ceiling_feasible} and
+\nolinkurl{consecutive_quotient_bound} checked the ceiling
+choice and quotient bound used for consecutive slots.
+\item \nolinkurl{even_two_prime_cut_sufficient} checked
+\(\min(c,h)+s\ge2c\) under \(h\ge c\) and \(s\ge c\).
+\item \nolinkurl{odd_2prime_15_d1_exceeds_3} and
+\nolinkurl{three_prime_30_d0_witness} checked the finite
+obstructions in Theorem~\ref{thm:obstructions}. Both evaluate a
+Boolean test \nolinkurl{okCadence} on lists of slot
+representatives; it returns true exactly when, for each listed
+prime \(p\) and each \(r<p\), at least \(d+1\) listed slots are
+not congruent to \(r\) modulo \(p\), which is
+\eqref{eq:outside}. The first declaration states that the test
+is false for the four triples of \(W_{15}\) with primes \(3,5\)
+and \(d=1\) and true for \(W_{15}\) itself. The second states
+that it is false for the six pairs of \(W_{30}\) with primes
+\(2,3,5\) and \(d=0\) and true for \(\{0,16,21\}\).
+\end{itemize}
+
+Residue counting supplies \(m\le pa\) in the cadence argument.
+The definitions of cadence resilience and the optimization
+problems, and the Hall and bipartite flow arguments, lie outside
+the kernel check. The Lean release number is unspecified.
+
+From the top directory of the extracted archive, run
+\begin{verbatim}
+src=$(find . -name AstraNyquistCadence.lean -print)
+lean "$src"
+\end{verbatim}
+The expected exit status is zero. The source ends with
+\verb|#print axioms| for the seven public declarations. In the
+recorded run, the five arithmetic declarations depended on the
+axioms \texttt{propext} and \texttt{Quot.sound}, and the two
+finite declarations depended on no axioms. Axiom lists are
+collected through all dependencies, so these lists cover the
+three private helpers. To inspect the public types, run the
+following directives in a copy of the source within the scope
+of the declarations.
+\begin{verbatim}
+#check pigeonhole_residue_lower_bound
+#check monotonicity_in_prime
+#check consecutive_ceiling_feasible
+#check consecutive_quotient_bound
+#check even_two_prime_cut_sufficient
+#check odd_2prime_15_d1_exceeds_3
+#check three_prime_30_d0_witness
+
+#print axioms pigeonhole_residue_lower_bound
+#print axioms monotonicity_in_prime
+#print axioms consecutive_ceiling_feasible
+#print axioms consecutive_quotient_bound
+#print axioms even_two_prime_cut_sufficient
+#print axioms odd_2prime_15_d1_exceeds_3
+#print axioms three_prime_30_d0_witness
+\end{verbatim}
+For each private helper, apply \verb|#check| and
+\verb|#print axioms| to its source name in that scope.
+The expected axiom lists contain no \verb|sorryAx|.
+The statements and hypotheses of all ten declarations can be
+read directly in the distributed Lean source.
+
+\subsection{Computations without an independent check}
+\label{app:general}
+
+Sections~2--3 of \nolinkurl{astra_nyquist_proof.md} give the
+full-grid and two-prime arguments. The arithmetic declarations
+and finite comparisons have the scopes given in
+Appendices~\ref{app:lean} and~\ref{app:finite}. The general
+cadence conclusions have no end-to-end kernel check or
+certificate.
+
+\paragraph{Full-grid feasibility and the consecutive cadence.}
+The proposed feasibility range is \(d\le L-L/p_{\min}-1\),
+with minimum
+\[
+ m^*(L,d)=\ceil{\frac{p_{\min}(d+1)}{p_{\min}-1}}
+\]
+in that range. For even \(L\) the expression is \(2(d+1)\).
+The proposed cadence consists of consecutive slots starting
+at zero.
+
+\begin{proof}[Proof sketch]
+For \(m=|T|\), a largest class modulo \(p_{\min}\) has at least
+\(m/p_{\min}\) slots. Hence
+\[
+ \begin{aligned}
+ d_{\mathrm{Ny}}(T;L)
+ &\le m-m/p_{\min}-1\\
+ &\le L-L/p_{\min}-1 .
+ \end{aligned}
+\]
+The full grid attains the last bound because its largest prime
+residue class has \(L/p_{\min}\) slots. For a feasible cadence,
+summing the occupancy caps modulo \(p_{\min}\) gives
+\(m\le p_{\min}(m-d-1)\). Theorem~\ref{thm:arithmetic}
+gives the ceiling lower bound. In the feasible range that ceiling
+is at most \(L\). The consecutive slots of that size occupy each
+class modulo \(q\in\mathcal P(L)\) at most \(\ceil{m/q}\) times.
+The quotient inequality gives \(\ceil{m/q}+d+1\le m\).
+\end{proof}
+
+\paragraph{Bipartite cuts and rounded minima.}
+For \(\mathcal P(L)=\{p,q\}\) with \(p<q\), the proposed relation
+on feasible windows is
+\[
+ m^*(L,d;W)=\ceil{m^*_{\mathrm{LP}}(L,d;W)}.
+\]
+For \(p=2\), the proposed minimum is \(2(d+1)\) for every feasible
+window. The argument encodes fixed-size cadences by integer
+flows, extends fractional weights to an integer total, and
+evaluates cuts for the two parity rows.
+
+\begin{proof}[Proof sketch]
+For an integer target \(m\ge d+2\), put the residues modulo \(p\)
+on the left and the residues modulo \(q\) on the right. Each
+slot gives a unit-capacity arc between its residues. The arcs
+from the source to the left residues and from the right residues
+to the sink have capacity \(m-d-1\). An integral flow of value
+\(m\) selects \(m\) slots meeting the residue caps. Suppressing
+unoccupied residues leaves at most \(2|W|+2\) vertices and
+\(3|W|\) arcs.
+
+For packing with a prescribed nonnegative integer cap \(b\),
+give the endpoint arcs capacity \(b\). For \(A\subseteq\mathbb Z_p\)
+and \(r\in\mathbb Z_q\), let \(n_{A,r}\) count the slots with left
+residue in \(A\) and right residue \(r\). If \(A\) is the set of
+left vertices on the source side of a cut, the source arcs
+contribute \(b(p-|A|)\). Putting right vertex \(r\) on the source
+or sink side contributes \(b\) or \(n_{A,r}\), respectively.
+The fixed-cap comparison uses
+\begin{equation}\label{eq:cut}
+ \begin{aligned}
+ F_W(b)
+   &=\min_{A\subseteq\mathbb Z_p} G_b(A),\\
+ G_b(A)
+   &= b(p-|A|)+\sum_{r\in\mathbb Z_q}\min(b,n_{A,r}).
+ \end{aligned}
+\end{equation}
+The max-flow min-cut theorem and integrality for integer
+capacities identify \(F_W(b)\) with the packing maximum
+\cite[Section~1]{ford}.
+
+Let \(u=m^*_{\mathrm{LP}}(L,d;W)\) be finite and put \(M=\ceil{u}\).
+A positive entry of an optimal solution belongs to a residue
+class with outside weight at least \(d+1\), so \(u>d+1\).
+Since \(M\le |W|\), increase the weights within the unit box to
+total \(M\). Each residue sum increases by at most \(M-u\),
+the increase in its cap. The new weights give a flow of value
+\(M\). An integral maximum flow selects at least \(M\) slots.
+Retaining \(M\) preserves the caps for that target. The fractional
+minimum bounds the integer minimum from below. For an infeasible
+window the relaxation is infeasible as well, since the all-one
+vector maximizes all outside weights within the box. Feasibility
+persists at larger integer sizes by adding slots. Binary search
+uses \(O(\log(|W|+1))\) flow tests, with polynomial running time
+when the prime factors are supplied.
+
+For \(p=2\), call the parity classes rows and the classes modulo
+\(q\) columns. Feasibility gives at least \(c\) slots in each
+row and at least \(c\) slots outside every column. Use target
+\(2c\), so the caps are \(c\). If both rows are on the sink side,
+the row arcs contribute \(2c\). If one row is on the source side,
+its column counts truncated at \(c\) sum to at least \(c\), and
+the other row contributes \(c\). With both rows on the source
+side, a column with at least \(c\) slots contributes \(c\) to
+the minimized cut. At least \(c\) slots lie outside that column,
+so the other truncated counts sum to at least \(c\), and
+Theorem~\ref{thm:arithmetic} gives \(2c\). If every column has
+fewer than \(c\) slots, the minimized cut has capacity
+\(|W|\ge2c\). An integral flow selects \(2c\) slots, and the
+two parity outside constraints give the matching lower bound.
+\end{proof}
+
+\paragraph{Small feasible subsets and bounded-exclusion search.}
+Section~4 of \nolinkurl{astra_nyquist_proof.md} records a
+partition bound with one outside demand \(D_i\ge1\) for every
+class of partition \(i\), for \(1\le i\le k\). The proposed
+upper bound on the size of a feasible subset is
+\[
+ \min\left\{|W|,\,
+   \max\left\{2\max_{1\le i\le k}D_i,\ \sum_{i=1}^{k}D_i\right\}
+ \right\}.
+\]
+For prime residue partitions, \(D_i=c\) gives
+\(\min\{|W|,c\max(2,k)\}\). For \(k\ge2\) this improves
+\(\min\{|W|,2ck\}\) whenever the window size exceeds
+\(c\max(2,k)\).
+
+\begin{proof}[Proof sketch]
+Take an inclusion-minimal feasible subset \(S\) of size \(n\).
+If \(n\le2\max_iD_i\), the bound holds. Otherwise any class of
+partition \(i\) whose outside demand is tight contains
+\(n-D_i>n/2\) slots of \(S\). Each partition then has at most
+one tight class. Removing any slot violates an outside demand,
+so every slot lies outside at least one tight class. The union
+of the outside sets of the tight classes within \(S\) has size
+at most \(\sum_iD_i\).
+\end{proof}
+
+The proposed search combines the subset bound with
+bounded-exclusion branching to give fixed-parameter
+tractability in \((k,d)\).
+
+\begin{proof}[Proof sketch]
+Fix a target size \(m>c\). Tag each slot by its identity and
+its residue in each partition, distinguishing tags from
+different partitions. At a nonempty node of a search tree,
+record one remaining slot, then branch by excluding the carriers
+of each of its \(k+1\) tags. Stop at depth \(H=(k+1)(m-1)\).
+A set of at most \(H\) forbidden tags that leaves any slot
+admissible leaves a recorded slot admissible. When the recorded
+slot at a node is blocked, branching on one of its forbidden
+tags keeps every admissible slot and removes the carriers of
+that tag from later nodes.
+
+In a feasible \(m\)-slot selection, remove a slot outside the
+recorded pool. Forbid the identities of the other \(m-1\) slots
+and the residue tags of classes that have reached the target
+cap \(m-c\). Since the cap is positive, each partition supplies
+at most \(m-1\) forbidden tags. The removed slot witnesses that
+a replacement is admissible. A recorded replacement preserves
+the caps. Repeating this step puts the selection in the recorded
+pool. Search the \(m\)-element subsets of the corresponding pools
+through target \(\min\{|W|,c\max(2,k)\}\).
+\end{proof}
+
+At \(d=0\), the proposed fixed-anchor dynamic program uses
+\(O(|W|^2 2^k)\) operations on \(k\)-bit masks.
+
+\begin{proof}[Proof sketch]
+For each anchor, give every other slot the mask of primes at
+which it differs from the anchor. Process the slots in turn.
+For each mask, store the least number of processed slots whose
+masks have that union. Initialize the empty mask at zero and
+all others at \(+\infty\). Skipping a slot keeps the state.
+Taking it forms a union and adds one to the cost. Keep the
+lesser cost at each destination. A finite full-mask cost gives
+feasibility through the anchor by the greatest common divisor
+criterion. Add one for the anchor and minimize over the finite
+costs. If every full-mask cost is infinite, the window is
+infeasible. There are \(2^k\) states per processed slot and at
+most \(|W|\) anchors. Forming the masks takes
+\(O(k|W|^2)\) comparisons of stored residues.
+\end{proof}
+
+The partition bound, branching search, and dynamic program
+have no formal or computational check in this record.
+
+\paragraph{Candidate search bounds.}
+A candidate \(2^{O(ck)}N^{O(1)}\) bound uses exterior products
+for the union of witnesses to the individual partition
+constraints. For one partition the size bound gives a witness
+with between \(c+1\) and \(2c\) slots, so the sum of the witness
+sizes is at most \(2ck\). The proposed operation count uses
+this sum as the rank of a direct sum of truncated partition
+matroids. The deterministic truncation with polynomial bit
+overhead, the rank-cost analysis, and an implementation remain
+to be checked.
+
+A candidate lower bound on the slice \(d=1\) uses a Set Cover
+encoding with two extra residue partitions to force three anchor
+slots. At each item prime the anchors supply one of the two
+required outside hits for residue zero. A chosen set slot must
+supply the other. With one prime per item, the proposed
+reduction from sparse \(3\)-SAT would exclude
+\(2^{o((d+1)k)}N^{O(1)}\) time on that slice under the sparse form
+of the exponential time hypothesis. The reduction has no formal
+or computational check in this record, and the dependence on a
+growing \(d\) is not addressed here. Both paragraphs describe
+candidate arguments, not results of this record.
+
+\subsection{Finite residue, flow, and optimization checks}
+\label{app:finite}
+
+The verifier \nolinkurl{verify_astra_nyquist_v1.py} read
+\nolinkurl{astra_nyquist_witnesses.json}. The recorded run used
+Python~3.14.3, NumPy~2.4.4, SciPy~1.17.1 with its
+\nolinkurl{milp} interface to HiGHS, and a Dinic implementation
+with integer capacities. The solver received the default options
+of the installed interface. The hardware and effective solver
+settings were not recorded. The recorded run of all checks took
+\(3.76\) seconds.
+
+The routine \nolinkurl{solve_min_cadence_milp} imposed the lower
+bound \(d+1\) outside each class. The routine
+\nolinkurl{max_cap_milp} imposed a cap inside each class.
+The integer problems used binary variables and the relaxations
+used variables in \([0,1]\). The verifier read the
+\nolinkurl{status} field of the SciPy \nolinkurl{milp} result.
+It accepted the value \(2\), which SciPy reports for an
+infeasible problem, as infeasibility for binary minimization,
+required the value \(0\), reported for an optimal solution,
+when reading an optimum, and stopped with an error on any other
+value. Objective values are those reported by the solver. For
+solver objective \(u\) it used
+\(\ceil{u-10^{-9}}\) in rounding comparisons. Direct fractional
+comparisons used absolute tolerance \(10^{-9}\).
+
+The solver comparisons used objective values and status codes.
+Validation of solver assignments, objective bounds, and
+infeasibility certificates was outside their scope. The other
+integer checks used residue counts for consecutive full-grid
+cadences and for the displayed obstructions, and integer flows
+for the two-prime minima. The routine
+\nolinkurl{solve_two_prime_flow} added one unit arc per slot to
+an adjacency list, so equal residue pairs, as can occur modulo
+\(12\) and \(20\), gave separate parallel arcs. The routine
+\nolinkurl{theorem_a_fc}, separate from the flow routine,
+evaluated \eqref{eq:cut} by enumerating left residue subsets
+and summing truncated column counts.
+
+\paragraph{Full-grid cases.}
+The cutoff and ceiling expression agreed with the solver on
+all \(99\) instances formed by crossing eleven periods with
+\(d=0,\ldots,8\). For each feasible case the verifier counted
+the prime residues of the consecutive cadence.
+\begin{center}
+\small
+\begin{tabular}{c c}
+ Period \(L\) & \shortstack{Largest feasible\\tested budget \(d\)}\\
+ \hline
+ \(6\)&2\\
+ \(10\)&4\\
+ \(12\)&5\\
+ \(15,24,30,42\)&8\\
+ \(60,105,120,210\)&8
+\end{tabular}
+\end{center}
+
+\paragraph{Two-prime windows.}
+The verifier used budgets \(0,1,2\) on all \(63\) nonempty
+windows modulo \(6\) and on \(512\) windows modulo \(10\),
+for \(1{,}725\) cases. The rule modulo \(10\) included every
+positive bit mask at most \(256\) and every larger mask divisible
+by three, with bit \(i\) indicating slot \(i\).
+
+For the next comparison, the verifier initialized NumPy's
+\nolinkurl{default_rng} with seed \(20261128\) and drew \(25\)
+windows per period in the order \(12,14,15,20,21,35\).
+It chose each size uniformly among the integers from \(4\)
+through \(\min(L,14)-1\), sampled that many slots without
+replacement, and sorted the sample. Budgets \(0,1,2\) on each
+window gave \(450\) cases. In both collections Dinic and the
+solver agreed on feasibility and on the finite integer minima.
+The rounded fractional objectives agreed with those minima
+under the stated tolerance rule. Every finite minimum at an
+even period was \(2(d+1)\).
+
+\paragraph{Fixed caps and the displayed windows.}
+The \(200\) fixed-cap comparisons continued from the generator
+state after the \(450\) cases. In prime-pair order
+\((2,3),(2,5),(2,7),(3,5),(3,7)\), the verifier set \(L=pq\)
+and drew \(20\) windows per pair. It chose each size uniformly
+from \(3\) through \(L-1\), sampled slots without replacement,
+and sorted the sample. It used caps \(1,2\) on each window.
+The cut value \eqref{eq:cut} agreed with both solver objectives
+under the stated comparison rules.
+
+The verifier enumerated the four triples in \(W_{15}\) and
+the six pairs in \(W_{30}\) with integer residue counts.
+It compared both restricted integer and fractional minima
+and the cap-one packing maxima for \(W_{30}\) with the values
+in Proposition~\ref{prop:optima}. The two full-grid minima
+were among the \(99\) full-grid comparisons.
+
+\paragraph{Replay and SHA-256 digests.}
+Keep the verifier and witness data in their distributed relative
+locations. To run the pure standard-library exact verifier (Python~3.9+, zero floats,
+zero \texttt{assert}s, identical under \texttt{-I -B} and \texttt{-I -B -O}),
+run from the top directory of the extracted archive
+\begin{verbatim}
+python3 -I -B verification/verify_nyquist_exact_v2.py
+\end{verbatim}
+which prints \texttt{NYQUIST\_EXACT\_V2\_PASS grid=99/99 l6\_flow=189/189
+w15\_int\_lp=4/4 w30\_int\_lp=3/2 controls=2/2} and exits with status zero.
+Separately, with NumPy and SciPy installed, run
+\begin{verbatim}
+python3 -I -B verification/verify_astra_nyquist_v1.py --all
+\end{verbatim}
+A successful run exits with status zero and prints a line
+ending with the following fields, displayed here on two lines.
+\begin{verbatim}
+grid=99 even2=1725 two_prime=450
+thmA=200 w15_opt=4 w30_gap=3/2.0
+\end{verbatim}
+
+The following files ship in the archive accompanying this record,
+at the relative paths shown, and the archive's
+\nolinkurl{SHA256SUMS} gives their SHA-256 values.
+
+\begin{itemize}
+\item \nolinkurl{certificates/astra_nyquist_proof.md}
+\item \nolinkurl{proof_files/AstraNyquistCadence.lean}
+\item \nolinkurl{verification/mapping_astra_nyquist.md}
+\item \nolinkurl{verification/verify_nyquist_exact_v2.py}
+\item \nolinkurl{verification/verify_astra_nyquist_v1.py}
+\item \nolinkurl{witnesses/astra_nyquist_witnesses.json}
+\item \nolinkurl{raw/PREDICTIONS_SEALED_20261128_ROUND39.md}
+\end{itemize}
+
+From the directory containing the manifest, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+The expected status is zero, with \texttt{OK} for each listed
+file. The verifier supplies the generation procedure and seed,
+and it regenerates the sampled windows on each run; no separate
+list of sampled windows is included.
+
+\subsection{Predictions for the finite tests}
+
+The prediction document is the author's dated private record,
+dated 28~November~2026. The author wrote it before running the
+computations, but it carries no independent timestamp, so it
+documents the expectations without establishing a prospective
+test. Its SHA-256 digest, displayed on two lines, identifies the
+contents of the document.
+\begin{center}
+\texttt{f8d1ca72b93a48685ee90b6d2aa9b519}\\
+\texttt{18adc630c82dc8a2c9437155d4f01b5c}
+\end{center}
+
+\begin{enumerate}
+\item The predicted full-grid cutoff and ceiling formula agreed
+with all \(99\) grid cases.
+\item The even two-prime comparisons gave the stronger outcome
+\(2(d+1)\) in every feasible tested window. The modulo-\(15\)
+example separates the restricted and full-grid minima. The
+modulo-\(30\) example separates the integer minimum from its
+rounded fractional relaxation.
+\item The predicted agreement held on full grids and on the
+selected windows. The part concerning realistic periodic
+daylight and cloud masks was untested.
+\end{enumerate}
+
+\subsection{Sources for the Nyquist and packing comparisons}
+
+The sources consulted, as of 28~November~2026, are the
+common-step derivation and extra-observation calculation of
+Eyer and Bartholdi, the positive-zero test of Koen, and the
+timestamp precision bound of VanderPlas. Those passages give
+the fixed-sample criterion used here, while the finite
+obstructions concern minimum sizes under repeated slot deletion
+\cite[Sections~2--3 and~7]{eyer}%
+\cite[Section~2]{koen}%
+\cite[Section~4.1.2]{vanderplas}.
+
+The comparison identified related treatments of finite-sample
+phase ambiguity, periodic cadence modulation, and a downlink
+offset in the works of Pelt, Shibahashi and Murphy, and Murphy,
+respectively. Full-text comparison of these three treatments
+for the deletion optima and the two specific windows remains
+outstanding \cite{pelt,shibahashi,murphy}.
+
+F\"uredi's truncated plane supplies the packing comparison,
+Ford and Fulkerson supply the cut theorem, and von zur Gathen
+and Shparlinski supply the general MinGcd hardness comparison.
+Coverage beyond these sources was not checked for the
+cyclic deletion formulation, the general full-grid and
+two-prime formulas, and the two specified cyclic windows
+\cite[Sections~3.2--3.3]{furedi}%
+\cite[Section~1]{ford}%
+\cite[Theorem~5 and Section~2.6]{gathen}.
+
+\end{document}

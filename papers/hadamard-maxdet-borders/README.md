@@ -1,26 +1,38 @@
-# Bordered sign matrices of orders 7, 11, 15, 19 and 27
+# Asymptotically optimal bordering of doubled regular Barba matrices
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-05 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-09 · Preprint
 
-[Version DOI: 10.5281/zenodo.24860151](https://doi.org/10.5281/zenodo.24860151) · [Zenodo record](https://zenodo.org/records/24860151)
+[Version DOI: 10.5281/zenodo.24985499](https://doi.org/10.5281/zenodo.24985499) · [All versions: 10.5281/zenodo.24860150](https://doi.org/10.5281/zenodo.24860150) · [Zenodo record](https://zenodo.org/records/24985499) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+## Abstract
 
-## Research result and scope
+See the PDF.
 
-We give five sign-matrix witnesses of orders 7, 11, 15, 19, 27 produced by adding one row and one column to circulant Ehlich–Wojtas cores. Exact determinants and Schur complements agree for all five.
+## Files of this version
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| hadamard-maxdet-borders-1.0.3.zip |  | `07e504c6a89d6011b38b78f7c3827117ab18e4925e39fbb5e53892d5db3a0608` | [Zenodo](https://zenodo.org/records/24985499/files/hadamard-maxdet-borders-1.0.3.zip?download=1) |
+| Jung_2026_hadamard-maxdet-borders.pdf |  | `f590288152f8be02ce24efa18317d34c7284697026a5b6b9fc6ecc3cc8a21f70` | [Zenodo](https://zenodo.org/records/24985499/files/Jung_2026_hadamard-maxdet-borders.pdf?download=1) |
 
-## Public artifacts
+## Versions
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 5 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-09 | [10.5281/zenodo.24985499](https://doi.org/10.5281/zenodo.24985499) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_hadamard-maxdet-borders.pdf](https://zenodo.org/records/24860151/files/Jung_2026_hadamard-maxdet-borders.pdf?download=1) | 106527 | `7d7f06c2cf46659fe8b14c186385b2429ae7e8e32baafbbb97bebc0637f15c73` |
-| [hadamard-maxdet-borders-1.0.0.zip](https://zenodo.org/records/24860151/files/hadamard-maxdet-borders-1.0.0.zip?download=1) | 123099 | `de99374c2f991957d359b983ef8d3039c9717c937e71e0455a482356e6d5faa4` |
+## Cite
 
-## Tags
+```bibtex
+@misc{jung24860150,
+  author = {Jung, Henry Chan},
+  title = {Asymptotically optimal bordering of doubled regular Barba matrices},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.24985499}
+}
+```
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

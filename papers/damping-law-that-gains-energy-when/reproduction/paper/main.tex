@@ -1,0 +1,196 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{pdftitle={A Damping Law That Gains Energy When Sampled, and a Midpoint Rule That Does Not},
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\title{A Damping Law That Gains Energy When Sampled,\\ and a Midpoint Rule That Does Not}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.3 $\cdot$ prior v1.0.2 doi:10.5281/zenodo.25551981}
+
+\hypersetup{pdfkeywords={sampled-data passivity, zero-order hold, implicit midpoint rule, discrete energy balance, damping, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25613027}{\nolinkurl{doi:10.5281/zenodo.25613027}}\end{center}
+
+\begin{center}\small Concept record: \href{https://doi.org/10.5281/zenodo.25522352}{\nolinkurl{doi:10.5281/zenodo.25522352}} $\cdot$ Prior v1.0.2 archive: \href{https://doi.org/10.5281/zenodo.25551981}{\nolinkurl{doi:10.5281/zenodo.25551981}}\end{center}
+
+
+\begin{abstract}
+When a continuous-time feedback law with nonnegative damping, $u(q,v) = -kq - d(v)\,v$ ($k > 0$, $d(v) \ge 0$), is implemented on a single rotational joint of inertia $I > 0$ under exact zero-order hold (ZOH) of step size $h > 0$, does dissipation persist at the sampling instants? Starting from rest ($v = 0$, $q \ne 0$), we prove that holding the step-start torque constant yields the exact energy increase $\Delta E = k^3 h^4 q^2 / (8I^2) > 0$, independent of the damping law $d(\cdot) \ge 0$ (for example, $1/16384\,\mathrm{J}$ at $I = 1/10$, $k = 50$, $h = 1/400$, $q = 1$). No amount of velocity damping at the step start can eliminate this positive $O(h^4)$ term. Beside this counterexample, we give the closed-form causal implicit midpoint torque $u = -[k(q + hv/2) + dv]/[1 + kh^2/(4I) + dh/(2I)]$, which requires no future observation and satisfies the exact discrete energy balance $E(Q,V) - E(q,v) = -h\,d\,w^2 \le 0$ for every step size $h > 0$, state $(q,v) \in \mathbb{R}^2$, and finite nonnegative history-dependent coefficient $d \ge 0$ (with exact conservation at $d = 0$). Both theorems are proved analytically on their stated domains (Theorems~\ref{thm:ce} and~\ref{thm:mid}) and cross-checked on the tested grid by an exact rational standard-library verifier across $2{,}700$ grid identities, $108$ start-from-rest counterexamples, the $400\,\mathrm{Hz}$ worked case, and a $10$-step history-dependent softsign damping trajectory. The results apply strictly to a single isolated joint with a fixed target, no contact, no sensor delay, no saturation, and no external force.
+\end{abstract}
+
+\section{Question, Background, and Model}
+Consider a single rotational joint with inertia $I > 0$, angle $q(t)$, angular velocity $v(t) = \dot q(t)$, and desired rest position $q^* = 0$, driven by a piecewise-constant torque $u$ held over each sampling interval $[t_n, t_{n+1}]$ of length $h > 0$. With no contact, delay, saturation, or external force, the continuous equation $I \ddot q = u$ integrates exactly over one step to the zero-order-hold (ZOH) map
+\begin{equation}\label{eq:zoh}
+  Q = q + h v + \frac{h^2}{2I} u, \qquad V = v + \frac{h}{I} u,
+\end{equation}
+and the mechanical energy associated with a virtual stiffness $k > 0$ is
+\begin{equation}\label{eq:energy}
+  E(q, v) = \frac{1}{2} I v^2 + \frac{1}{2} k q^2.
+\end{equation}
+In continuous time, any feedback law $u(q,v) = -kq - d(v)\,v$ with $d(v) \ge 0$ satisfies $\frac{d}{dt} E = -d(v)\,v^2 \le 0$ and is therefore passive and dissipative. In sampled-data control, however, holding the controller output constant introduces phase lag that can destroy passivity. Colgate and Schenkel~\cite{CS1997} established passivity bounds for linear sampled-data haptic walls under ZOH, characterizing the interplay between sampling period, physical damping, and virtual stiffness/damping. Their model includes physical interface damping $b > 0$, and passivity holds when $b > KT/2 + B$ for a virtual wall $K + sB$. The model below has no physical damping term: $d$ is purely virtual, and it is this case that Theorem~\ref{thm:ce} shows cannot be energy-monotone for all states. Separately, in geometric numerical integration, discrete-gradient discretizations preserve the energy of Hamiltonian systems exactly~\cite{Gon1996}, and the implicit midpoint rule preserves quadratic invariants such as~\eqref{eq:energy} exactly (with exact dissipation when linear damping is added)~\cite{HLW2006}. In legged robotics, Hwangbo et al.~\cite{Hwa2019} collected series-elastic actuator data at $400\,\mathrm{Hz}$ and used $\operatorname{softsign}(x) = x/(1 + |x|)$ activations in the learned actuator network; we borrow only the step size $h = 1/400\,\mathrm{s}$ and the softsign shape as test parameters.
+
+In the literature we searched (Colgate and Schenkel~\cite{CS1997}, Gonzalez~\cite{Gon1996}, Hairer, Lubich, and Wanner~\cite{HLW2006}, Kotyczka and Thoma~\cite{KT2021}, who impose implicit-midpoint target dynamics by feedback for nonlinear mechanical systems, and Hwangbo et al.~\cite{Hwa2019}), we did not find the elementary exact start-from-rest ZOH counterexample placed side by side with the closed-form causal implicit midpoint torque rule and exact rational verification. The energy dissipation of the midpoint rule itself is classical; the contribution here is the exact, assumption-minimal pairing of the damping-independent ZOH counterexample with the causal midpoint repair, keeping analytic proofs strictly separate from finite rational checks.
+
+\section{Exact Counterexample and Causal Midpoint Repair}
+
+\begin{theorem}[Damping-independent energy gain under start-state ZOH]\label{thm:ce}
+Let $I > 0$, $k > 0$, $h > 0$, and let $d : \mathbb{R} \to [0, \infty)$ be any nonnegative damping function. Suppose the feedback law $u(q,v) = -kq - d(v)\,v$ is evaluated at the step-start state $(q, v)$ and held constant via~\eqref{eq:zoh}. If the joint starts from rest with $v = 0$ and $q \ne 0$, then $u = -kq$ regardless of $d$, and the exact one-step energy change is
+\begin{equation}\label{eq:ce}
+  E(Q, V) - E(q, 0) = \frac{k^3 h^4 q^2}{8 I^2} > 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $v = 0$, the damping term $-d(0)\cdot 0$ vanishes identically, so $u = -kq$. Substituting $(q, 0, u)$ into~\eqref{eq:zoh} gives
+\[Q = q\left(1 - \frac{k h^2}{2I}\right), \qquad V = -\frac{k h}{I} q.\]
+Evaluating the kinetic and potential energy increments separately yields
+\[\frac{1}{2} I V^2 = \frac{k^2 h^2 q^2}{2I}, \qquad \frac{1}{2} k (Q^2 - q^2) = \frac{k q^2}{2}\left(-\frac{k h^2}{I} + \frac{k^2 h^4}{4 I^2}\right) = -\frac{k^2 h^2 q^2}{2I} + \frac{k^3 h^4 q^2}{8 I^2}.\]
+Adding the two expressions cancels the $O(h^2)$ terms identically and gives~\eqref{eq:ce}. Because $k, h, I > 0$ and $q \ne 0$, the difference is strictly positive for every choice of $d \ge 0$.
+\end{proof}
+
+\begin{corollary}[Failure of unconditional energy monotonicity under start-state ZOH]\label{cor:nopass}
+For any $I > 0$, $k > 0$, $h > 0$, and any damping law $d(\cdot) \ge 0$, the step-start ZOH map~\eqref{eq:zoh} with $u = -kq - d(v)\,v$ cannot satisfy $E(Q,V) \le E(q,v)$ for all $(q,v) \in \mathbb{R}^2$.
+\end{corollary}
+
+\begin{proof}
+Evaluate at $(q, v) = (1, 0)$ and apply Theorem~\ref{thm:ce}.
+\end{proof}
+
+\noindent\textbf{Worked example ($400\,\mathrm{Hz}$).} Take $h = 1/400\,\mathrm{s}$, $I = 1/10\,\mathrm{kg\,m^2}$, $k = 50\,\mathrm{N\,m/rad}$, $q = 1\,\mathrm{rad}$, and $v = 0$. Then $u = -50\,\mathrm{N\,m}$, $Q = 1 - 50/(32000) = 639/640\,\mathrm{rad}$, $V = -5/4\,\mathrm{rad/s}$, and
+\[\Delta E = \frac{50^3 \cdot (1/400)^4 \cdot 1^2}{8 \cdot (1/10)^2} = \frac{125000}{2048000000} = \frac{1}{16384}\,\mathrm{J} > 0.\]
+Note that this parameter triple is an analytical test model, not a hardware measurement.
+
+\begin{theorem}[Exact discrete energy balance of the causal midpoint rule]\label{thm:mid}
+Let $I > 0$, $k > 0$, $h > 0$, $(q, v) \in \mathbb{R}^2$, and let $d \ge 0$ be any finite nonnegative scalar (which may depend arbitrarily on past state history). Define the causal torque
+\begin{equation}\label{eq:mid_u}
+  u = -\frac{k\bigl(q + \tfrac{h}{2} v\bigr) + d v}{1 + \tfrac{k h^2}{4I} + \tfrac{d h}{2I}}.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item The denominator $1 + k h^2/(4I) + d h/(2I)$ is strictly positive, so $u$ is uniquely defined using only quantities available at the start of the step.
+  \item Under the exact ZOH transition~\eqref{eq:zoh}, letting $\bar q = (q + Q)/2$ and $w = (v + V)/2$, we have
+  \[Q - q = h w, \qquad I(V - v) = h u, \qquad u = -k \bar q - d w.\]
+  \item The exact one-step energy balance is
+  \begin{equation}\label{eq:mid_bal}
+    E(Q, V) - E(q, v) = -h\,d\,w^2 \le 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is immediate because $k, h, I > 0$ and $d \ge 0$. For Part~(2), from~\eqref{eq:zoh} we directly obtain $I(V - v) = h u$ and
+\[w = \frac{v + V}{2} = v + \frac{h}{2I} u, \qquad Q - q = h v + \frac{h^2}{2I} u = h\left(v + \frac{h}{2I} u\right) = h w.\]
+Consequently, $\bar q = (q + Q)/2 = q + \frac{h}{2} v + \frac{h^2}{4I} u$. Expanding the linear relation gives
+\[u + k \bar q + d w = u\left(1 + \frac{k h^2}{4I} + \frac{d h}{2I}\right) + k\left(q + \frac{h}{2} v\right) + d v = 0\]
+by~\eqref{eq:mid_u}, hence $u = -k \bar q - d w$. Finally, using the identity $\frac{1}{2}(b^2 - a^2) = \frac{a+b}{2}(b - a)$ on both kinetic and potential terms yields
+\[E(Q, V) - E(q, v) = I w (V - v) + k \bar q (Q - q) = h w u + k \bar q (h w) = h w (u + k \bar q) = -h\,d\,w^2 \le 0,\]
+establishing Part~(3).
+\end{proof}
+
+\begin{corollary}[Variable step sizes, history-dependent damping, and conservative limit]\label{cor:var}
+Consider any sequence of positive step sizes $\{h_n\}_{n \ge 0}$ and any finite nonnegative history-dependent coefficients $d_n = d(q_0,v_0,\dots,q_n,v_n) \ge 0$ (for instance, $d_n = d_0 + \operatorname{softsign}(\beta v_n)^2$ with $d_0 \ge 0$). If $u_n$ is chosen by~\eqref{eq:mid_u} with $(h_n, d_n)$, then $E(q_{n+1}, v_{n+1}) \le E(q_n, v_n)$ holds at every step $n \ge 0$. In particular, when $d_n = 0$, mechanical energy is conserved identically: $E(q_{n+1}, v_{n+1}) = E(q_n, v_n)$.
+\end{corollary}
+
+\begin{proof}
+Because $d_n$ is held fixed over step $n$, Theorem~\ref{thm:mid} applies directly to each transition independently of how $d_n$ and $h_n$ were selected from prior history.
+\end{proof}
+
+\section{Exact Rational Verification and Scope}
+All theorems above are proved analytically for all real parameters in their stated domains. To provide an independent executable audit over exact rationals ($\mathbb{Q}$), the script \texttt{verification/\allowbreak verify\_\allowbreak sampled\_\allowbreak damping\_\allowbreak midpoint.py} imports only standard-library modules (\texttt{fractions}, \texttt{itertools}, \texttt{sys}), uses zero floating-point operations, zero \texttt{assert} statements, and performs no file writes. Table~\ref{tab:ver} summarizes the dual-mode (\texttt{-I -B} and \texttt{-I -B -O}, byte-identical) and negative-control (\texttt{-{}-negative}, replacing~\eqref{eq:mid_u} with start-state PD and shifting the expected counterexample by $+1$) results.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_energy_comparison.png}
+  \caption{Comparison of start-state ZOH damping and the causal implicit midpoint rule ($I = 0.1$, $k = 50$, $q_0 = 1$, $v_0 = 0$). (a) Exact one-step energy gain from rest $\Delta E = k^3 h^4 q^2/(8I^2)$ across step size $h$, highlighting the $400\,\mathrm{Hz}$ point $1/16384\,\mathrm{J}$. (b) Multi-step energy evolution at coarse step $h = 50\,\mathrm{ms}$: start-state ZOH ($d = 2$) jumps upward on the first step from rest ($E_0 = 25\,\mathrm{J}$ to $E_1 = 2225/64\,\mathrm{J} \approx 34.8\,\mathrm{J}$) and then decays overall, with further upward steps, midpoint with $d = 0$ conserves energy identically at $25\,\mathrm{J}$, and midpoint with $d = 2$ decreases monotonically.}
+  \label{fig:energy}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}p{5.3cm}>{\raggedright\arraybackslash}p{6.0cm}cc@{}}
+    \toprule
+    Check & Exact parameter domain & Standard & Neg. ctrl \\
+    \midrule
+    \texttt{G1\_midpoint\_identity} & $I{\in}\{\frac{1}{10},1,3\}$, $k{\in}\{1,50,100\}$,
+      $h{\in}\{\frac{1}{400},\frac{1}{20},1\}$, $d{\in}\{0,2,3,100\}$, $q,v{\in}\{-2..2\}$ & $2700/2700$ & $110/2700$ \\
+    \texttt{G1\_d0\_conservation} & $d = 0$ slice of G1 & $675/675$ & $29/675$ \\
+    \texttt{G2\_start\_rest\_counterexample} & $(I,k,h,q)$ from G1 grid with $q \ne 0$, $v = 0$, $u = -kq$ ($d$ not swept) & $108/108$ & $0/108$ \\
+    \texttt{G2\_worked\_400Hz\_1\_over\_16384} & $(I,k,h,q,v) = (\frac{1}{10},50,\frac{1}{400},1,0)$ & PASS ($\frac{1}{16384}$) & FAIL \\
+    \texttt{G3\_softsign\_damping\_steps} & $10$ steps, $d_n = 2 + \operatorname{softsign}(10 v_n)^2$ & $10/10$ & $0/10$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Exact rational verification summary for \texttt{verify\_sampled\_damping\_midpoint.py} (exit $0$ in both \texttt{-I -B} and \texttt{-I -B -O} with identical stdout; exit $1$ under \texttt{-{}-negative}). In the negative control, $108$ of the $110$ passing cases of G1 are the fixed points $q=v=0$; the other two are undamped velocity reversals, $(I,k,h,d)=(1,1,1,0)$ and $(q,v)=\pm(2,1)$, where $(Q,V)=(q,-v)$, so that $-kq-dv$ still agrees with the midpoint rule.}
+  \label{tab:ver}
+\end{table}
+
+\noindent\textbf{Scope and limitations.} Theorems~\ref{thm:ce} and~\ref{thm:mid} cover a single rigid rotational joint with a fixed reference position $q^* = 0$, exact ZOH actuation, zero sensor/communication delay, zero torque saturation, no contact impulses, and no external forces. They do not address series-elastic internal states, moving targets, multi-joint coupling, or empirical stability of any physical legged robot. The midpoint torque also assumes $I$, $k$, $h$, and the step's coefficient $d$ are known exactly at the step start; parameter error breaks the exact balance, and a coefficient depending on the within-step state $w$ would make the rule implicit rather than closed-form.
+
+\section{Open Questions}
+\begin{enumerate}
+  \item \textbf{(1) Settled:} For a single isolated joint under exact ZOH, Theorem~\ref{thm:ce} proves the damping-independent start-from-rest energy gain $\Delta E = k^3 h^4 q^2 / (8I^2) > 0$ for all $I, k, h > 0$, $q \ne 0$, and $d(\cdot) \ge 0$; Theorem~\ref{thm:mid} and Corollary~\ref{cor:var} prove the exact causal implicit midpoint energy balance $E(Q,V) - E(q,v) = -h\,d\,w^2 \le 0$ for all $h > 0$ and finite history-dependent $d \ge 0$ (verified over exact $\mathbb{Q}$ in Table~\ref{tab:ver}).
+  \item \textbf{(2) Open:} First, under torque saturation $|u| \le u_{\max}$, what is the exact discrete dissipation inequality when~\eqref{eq:mid_u} is clipped? Second, when a known $m$-step delay $m h$ is present, can a causal passivity-preserving torque rule maintain a modified storage function without future observations? Third, does a closed-form block-midpoint generalization hold for multi-joint manipulators with configuration-dependent inertia $M(q)$?
+  \item \textbf{(3) Decisive step:} For torque saturation, compute the sign of $E(Q,V) - E(q,v) = h w (u_{\mathrm{sat}} + k \bar q)$ when $u_{\mathrm{sat}} = \operatorname{clip}(u, -u_{\max}, u_{\max})$ and identify the exact subset of states where saturation injects positive energy relative to the unconstrained midpoint rule.
+  \item \textbf{(4) Start here:} Add a saturation wrapper \texttt{clip(u, -u\_max, u\_max)} to \texttt{midpoint\_torque} inside the verifier script \texttt{verification/\allowbreak verify\_\allowbreak sampled\_\allowbreak damping\_\allowbreak midpoint.py} and test the sign of $\Delta E$ on the existing grid $(I, k, h, d, q, v)$ for $u_{\max} \in \{5, 10, 25\}$.
+\end{enumerate}
+
+\section*{Use of AI Tools}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\begin{thebibliography}{9}
+\bibitem{CS1997}
+J.~E.~Colgate and G.~G.~Schenkel,
+\emph{Passivity of a class of sampled-data systems: Application to haptic interfaces},
+J. Robot. Syst. \textbf{14} (1997), 37--47.
+\href{https://doi.org/10.1002/(SICI)1097-4563(199701)14:1<37::AID-ROB4>3.0.CO;2-V}{doi:10.1002/(SICI)1097-4563(199701)14:1<37::AID-ROB4>3.0.CO;2-V}.
+
+\bibitem{Gon1996}
+O.~Gonzalez,
+\emph{Time integration and discrete Hamiltonian systems},
+J. Nonlinear Sci. \textbf{6} (1996), 449--467.
+\href{https://doi.org/10.1007/BF02440162}{doi:10.1007/BF02440162}.
+
+\bibitem{HLW2006}
+E.~Hairer, C.~Lubich, and G.~Wanner,
+\emph{Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations},
+2nd ed., Springer Series in Computational Mathematics, vol.~31, Springer, Berlin, 2006.
+ISBN~978-3-540-30663-4, \href{https://doi.org/10.1007/3-540-30666-8}{doi:10.1007/3-540-30666-8}.
+
+\bibitem{KT2021}
+P.~Kotyczka and T.~Thoma,
+\emph{Symplectic discrete-time energy-based control for nonlinear mechanical systems},
+\href{https://arxiv.org/abs/2104.14153}{arXiv:2104.14153} (2021).
+
+\bibitem{Hwa2019}
+J.~Hwangbo, J.~Lee, A.~Dosovitskiy, D.~Bellicoso, V.~Tsounis, V.~Koltun, and M.~Hutter,
+\emph{Learning agile and dynamic motor skills for legged robots},
+Science Robotics \textbf{4} (2019), eaau5872.
+\href{https://doi.org/10.1126/scirobotics.aau5872}{doi:10.1126/scirobotics.aau5872},
+\href{https://arxiv.org/abs/1901.08652}{arXiv:1901.08652}.
+\end{thebibliography}
+
+\end{document}

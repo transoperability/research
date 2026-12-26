@@ -1,9 +1,5 @@
-# Manuscripts
+# Papers
 
-Place only approved manuscript versions here, organized by research family and manuscript identifier.
+1045 papers with 1978 public versions, mirrored from Zenodo. One folder per paper: README (abstract, keywords, files with SHA-256, every version, citation), record.json, CITATION.cff, the PDF of the latest version, reproduction/ (text files of its reproduction archive) and machine-check.json (verifier output recorded before release). The Zenodo record is authoritative.
 
-Suggested path: `papers/<family>/<manuscript>/<version>/`.
-
-Include the paper PDF or approved archival link, source where releasable, bibliographic record, a claim-to-evidence map and a reproduction note. Keep large archives in an approved external repository and reference their exact version and digest.
-
-No manuscripts have been imported yet. Do not populate from working drafts or unreviewed internal reports.
+Index: [../CONTENTS.md](../CONTENTS.md).

@@ -1,0 +1,353 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.62in,top=0.56in,bottom=0.56in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage[
+  pdftitle={Almost-Symmetry Dichotomy, Exact Defect Gap, and Type-4 Inversion for <x, x-d, x-1, x+1>},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={numerical semigroup, almost symmetric, Cohen-Macaulay type, symmetry defect, Frobenius number, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,
+  linkcolor=accentcol,
+  citecolor=accentcol,
+  urlcolor=accentcol
+]{hyperref}
+
+\definecolor{accentcol}{HTML}{1B3A5C}
+\definecolor{mutcol}{HTML}{5A6878}
+\definecolor{okcol}{HTML}{1D6F42}
+\definecolor{warncol}{HTML}{B03A2E}
+\definecolor{boxbg}{HTML}{F4F7FA}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\PF}{\operatorname{PF}}
+\newcommand{\sd}{\operatorname{sd}}
+\newcommand{\Ap}{\operatorname{Ap}}
+
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.4em}\textbf{\Large\color{accentcol} Almost-Symmetry Dichotomy, Exact Defect Gap, and Type-$4$ Inversion\\for $\langle x,\,x-d,\,x-1,\,x+1\rangle$}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\[1pt]
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{\small December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25467709}{\nolinkurl{doi:10.5281/zenodo.25467709}}\end{center}
+
+\vspace{-1.6em}
+
+\begin{abstract}
+\noindent
+For integers $p\ge 4$ and $d\ge 2$, let $S(p,d)=\langle x,\,x-d,\,x-1,\,x+1\rangle$ with $x=pd+2$. A numerical semigroup $S$ is \emph{almost symmetric} if its symmetry defect $\sd(S)=2g(S)-F(S)-1$ equals $t(S)-1$, where $g(S)$ is the genus, $F(S)$ is the Frobenius number, and $t(S)=|\PF(S)|$ is the Cohen--Macaulay type. We define the \emph{almost-symmetry gap} $\Delta(S)=\sd(S)-(t(S)-1)=2g(S)-F(S)-t(S)\ge 0$ and classify it completely across all $p\ge 4$ and $d\ge 2$. First, we prove a sharp \emph{almost-symmetry dichotomy}: $S(p,d)$ is almost symmetric ($\Delta(S)=0$) if and only if it is symmetric ($t(S)=1$, $\sd(S)=0$). Second, we show that $\Delta(S)=1$ never occurs and that $\Delta(S)=2$ holds precisely at $(p,d)\in\{(6,3),(4,4)\}$, both of type~$2$. Third, we derive exact closed-form minimum gaps for every parity and type class, uncovering a surprising \emph{type-$4$ inversion}: for every even $d\ge 6$, the minimum gap among type-$4$ semigroups ($\Delta_{\min,4}=11d/2-8$, attained uniquely at $p=5$ for $d\ge 6$) is strictly smaller than the minimum gap among type-$3$ semigroups ($\Delta_{\min,3}=26$ for $d=6$, and $13d/2-11$ for even $d\ge 8$). All theorems and benchmark witnesses are verified by a pure-integer standard-library script with zero floating-point arithmetic, zero division/modulo operators, and dual-mode reproducibility.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, numerical semigroup, almost symmetric, Cohen--Macaulay type, symmetry defect, Frobenius number, type inversion.\par}
+
+\medskip
+\noindent\fcolorbox{accentcol!45}{boxbg}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{\color{accentcol}At a Glance}\\[2pt]
+\textbf{Question.} Beyond the symmetric locus ($t=1$, $\sd=0$), does any semigroup $S(p,d)=\langle x,x-d,x-1,x+1\rangle$ ($x=pd+2$) achieve almost symmetry ($\sd=t-1$), and how close to almost symmetry can each type $t\in\{2,3,4\}$ come?\\
+\textbf{One-sentence answer.} Never: $\Delta(S)=2g-F-t=0$ holds iff $S(p,d)$ is symmetric, $\Delta(S)=1$ is impossible, $\Delta(S)=2$ holds uniquely at $(6,3)$ and $(4,4)$, and for every even $d\ge 6$ type-$4$ pairs come strictly closer to almost symmetry than type-$3$ pairs.\\
+\textbf{Why it is beautiful.} Combining exact linearity of $\sd$ with exact $(d+1)$-periodicity of $t$ turns a global Diophantine classification into a three-line concave-quadratic endpoint check---and reveals the exact identity $(2k^2+3k+3)-(11k-5)=2(k-2)^2\ge 0$ driving the type-$4$ inversion.\\
+\textbf{Exact scope.} All integers $p\ge 4$ and $d\ge 2$ with $x=pd+2$; no heuristic assumptions.
+}}
+
+\section{Introduction and Preliminaries}
+
+Let $S\subseteq\mathbb{N}$ be a numerical semigroup with finite complement $\mathbb{N}\setminus S$ (its \emph{gaps}). Its genus is $g(S)=|\mathbb{N}\setminus S|$, its Frobenius number is $F(S)=\max(\mathbb{Z}\setminus S)$, and its pseudo-Frobenius set is
+\[
+\PF(S)=\{\,z\in\mathbb{Z}\setminus S : z+s\in S\text{ for all }s\in S\setminus\{0\}\,\}.
+\]
+The cardinality $t(S)=|\PF(S)|$ is the \emph{Cohen--Macaulay type} of $S$ \cite{rosales,barucci}. The \emph{symmetry defect}
+\[
+\sd(S) := 2g(S) - F(S) - 1
+\]
+measures how far $S$ deviates from symmetry ($\sd(S)=0\iff t(S)=1$). Because every gap $z\in\mathbb{N}\setminus S$ pairs with $F(S)-z$ unless both lie in $\mathbb{N}\setminus S$, the classical bound of Fr\"oberg--Gottlieb--H\"aggkvist \cite{barucci} yields
+\begin{equation}
+\sd(S) \ge t(S) - 1,
+\qquad\text{so that}\qquad
+\Delta(S) := \sd(S) - (t(S)-1) = 2g(S) - F(S) - t(S) \ge 0.
+\label{eq:gap-def}
+\end{equation}
+Equality $\Delta(S)=0$ (equivalently $\sd(S)=t(S)-1$, or $g(S)=(F(S)+t(S))/2$) defines an \emph{almost-symmetric} numerical semigroup \cite{barucci,nari}. Almost-symmetric semigroups generalize both symmetric ($t=1$, $\sd=0$) and pseudo-symmetric ($t=2$, $\sd=1$) semigroups, and play a central role in the study of one-dimensional analytically irreducible local domains and Gorenstein-adjacent rings \cite{barucci,nari,herzog}.
+
+In this paper, we complete the classification of almost symmetry and measure the exact \emph{almost-symmetry gap} $\Delta(S)$ for the four-generator family
+\[
+S(p,d) = \langle x,\, x-d,\, x-1,\, x+1\rangle, \qquad x = pd + 2,\qquad p\ge 4,\; d\ge 2.
+\]
+Writing $p-3 = m(d+1)+r$ with integer $m\ge 0$ and residue $r\in\{0,\dots,d\}$, we recall the two exact structural inputs established for this family:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{Exact linearity of $\sd(S)$:} For every $(d,r)$, setting $m_0=1$ if $r=0$ and $m_0=0$ if $r\ge 1$, we have
+\begin{equation}
+\sd\big(S(m(d+1)+3+r,\,d)\big) = \alpha(d,r)\,m + \beta(d,r) \qquad \text{for all } m\ge m_0,
+\label{eq:sd-lin}
+\end{equation}
+with nonnegative integer slopes
+\begin{equation}
+\alpha(d,r) = \begin{cases}
+0, & (d=2,\,r=1)\text{ or }(d\ge 3\text{ odd},\,r=0),\\
+d(d+1-r), & d\ge 3\text{ odd},\; 1\le r\le d,\\
+dk, & d=2k\text{ even},\; r=0,\\
+(d-2)k, & d=2k\text{ even},\; r=1,\\
+d(d+1-r+k), & d=2k\text{ even},\; 2\le r\le d,
+\end{cases}
+\label{eq:alpha}
+\end{equation}
+and exact intercepts $\beta(d,r)$ given as follows. For $d=2$: $\beta(2,0)=2$, $\beta(2,1)=0$, $\beta(2,2)=6$. For $d\ge 3$ odd and $1\le r\le d$, writing $M=d+1-r\in\{1,\dots,d\}$ and $q=\lfloor M/2\rfloor$:
+\begin{equation}
+\beta(d,r) = \begin{cases}
+(d+3)/2 + q(d+3-2q), & M=2q+1\text{ odd},\\
+q(d+5-2q), & M=2q\text{ even}.
+\end{cases}
+\label{eq:beta-odd}
+\end{equation}
+For $d=2k\ge 4$ even: $\beta(d,0)=3k-1$, $\beta(d,1)=3(k-1)$, and for $2\le r\le d$ with $M=d+1-r\in\{1,\dots,d-1\}$ and $q=\lfloor M/2\rfloor$:
+\begin{equation}
+\beta(d,r) = \begin{cases}
+(2k+1)(k+1) + 2q(2-q), & M=2q+1\text{ odd},\\
+(2k+1)(k+1) + 2q(3-q) - 2, & M=2q\text{ even}.
+\end{cases}
+\label{eq:beta-even}
+\end{equation}
+\item \textbf{Exact $(d+1)$-periodicity of $t(S)$:} For all $p\ge 4$ and $d\ge 2$, the Cohen--Macaulay type satisfies $t(S(p,d))\in\{1,2,3,4\}$ and depends only on $(d,r)$:
+\begin{equation}
+t(S(p,d)) = \begin{cases}
+2\ (r=0),\;\; 1\ (r=1),\;\; 3\ (r=2), & d=2,\\[2pt]
+1\ (r=0),\;\; 3\ (r\text{ odd},\,1\le r\le d-2),\;\; 2\ (\text{otherwise}), & d\ge 3\text{ odd},\\[2pt]
+2\ (r\in\{0,1\}),\;\; 4\ (r\text{ even},\,2\le r\le d-2),\;\; 3\ (\text{otherwise}), & d\ge 4\text{ even}.
+\end{cases}
+\label{eq:type}
+\end{equation}
+\end{enumerate}
+
+\section{Almost-Symmetry Dichotomy and Exact Defect Gap}
+
+Combining \eqref{eq:sd-lin} and \eqref{eq:type} yields exact linearity of $\Delta(S)$ immediately.
+
+\begin{proposition}[Exact Linearity of $\Delta(S)$]
+\label{prop:lin}
+For every $d\ge 2$ and $r\in\{0,\dots,d\}$, let $t(d,r)$ denote the constant value in \eqref{eq:type}. Then for all $m\ge m_0$,
+\begin{equation}
+\Delta\big(S(m(d+1)+3+r,\,d)\big) = \alpha(d,r)\,m + \big(\beta(d,r) - t(d,r) + 1\big).
+\label{eq:gap-lin}
+\end{equation}
+In particular, $\Delta$ attains its minimum along the residue class $(d,r)$ at $m=m_0$:
+\[
+\Delta_{\min}(d,r) := \alpha(d,r)\,m_0 + \beta(d,r) - t(d,r) + 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $t(S(m(d+1)+3+r,d))=t(d,r)$ is independent of $m$, subtracting $t(d,r)-1$ from \eqref{eq:sd-lin} gives \eqref{eq:gap-lin}. Because $\alpha(d,r)\ge 0$ in all five branches of \eqref{eq:alpha}, the minimum over $m\ge m_0$ occurs at $m=m_0$.
+\end{proof}
+
+We now determine the exact minimum gap for every parity and type class. The key mechanism is that \eqref{eq:beta-odd} and \eqref{eq:beta-even} are concave quadratics in $q$, so their global minima on any discrete interval are attained at an endpoint and compared by exact factorizations.
+
+\begin{theorem}[Exact Per-Type Minimum Gaps]
+\label{thm:min-gaps}
+For every $d\ge 2$ and each type $t$ realized by $S(p,d)$, define $\Delta_{\min,t}(d)=\min\{\Delta(S(p,d)) : p\ge 4,\;t(S(p,d))=t\}$. Then:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item For $d=2$: $\Delta_{\min,1}(2)=0$ ($r=1,p=4$), $\Delta_{\min,2}(2)=3$ ($r=0,p=6$), and $\Delta_{\min,3}(2)=4$ ($r=2,p=5$).
+\item For odd $d\ge 3$:
+\begin{align*}
+\Delta_{\min,1}(d) &= 0 && (\text{all } p\equiv 3\pmod{d+1}),\\
+\Delta_{\min,2}(d) &= (d+1)/2 && (\text{uniquely at } r=d,\,p=d+3),\\
+\Delta_{\min,3}(d) &= (3d+1)/2 && (\text{at } r=d-2,\,p=d+1;\text{ tied with } r=1,\,p=4\text{ for }d=3).
+\end{align*}
+\item For even $d=2k\ge 4$:
+\begin{align*}
+\Delta_{\min,2}(d) &= 3k - 4 && (\text{uniquely at } r=1,\,p=4),\\
+\Delta_{\min,4}(d) &= 11k - 8 && (\text{uniquely at } r=2,\,p=5),\\
+\Delta_{\min,3}(d) &= \begin{cases}
+2k^2 + 3k - 1, & k\in\{2,3\}\quad (\text{uniquely at } r=d,\,p=d+3),\\
+13k - 11, & k\ge 4\quad (\text{uniquely at } r=3,\,p=6).
+\end{cases}
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:lin}, it suffices to minimize $\Delta_{\min}(d,r)=\alpha(d,r)m_0+\beta(d,r)-t(d,r)+1$ over the residue classes $r$ corresponding to each type $t$ in \eqref{eq:type}.
+
+\emph{Case $d=2$.} Direct evaluation of \eqref{eq:sd-lin} at $m_0$ gives: $r=1$ ($m_0=0,p=4,t=1$): $\Delta=0$; $r=0$ ($m_0=1,p=6,t=2$): $\Delta=(2+2)-1=3$; $r=2$ ($m_0=0,p=5,t=3$): $\Delta=6-2=4$.
+
+\emph{Case $d\ge 3$ odd.} Here $r=0$ gives $\alpha=\beta=0,t=1,\Delta=0$. For $1\le r\le d$, $m_0=0$ and $M=d+1-r\in\{1,\dots,d\}$.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item For $t=2$: either $r=d$ ($M=1,q=0$, giving $\beta=(d+3)/2$ and $\Delta=(d+1)/2$), or $r\in\{2,4,\dots,d-1\}$ ($M=2q$ even with $1\le q\le (d-1)/2$). In the even-$M$ subcase, $q(d+5-2q)$ is concave on $[1,(d-1)/2]$ with endpoint values $d+3$ ($q=1$) and $3(d-1)$ ($q=(d-1)/2$), both strictly exceeding $(d+3)/2$ since $d\ge 3$ (for $q=(d-1)/2$, $3(d-1)-(d+3)/2=(5d-9)/2\ge 3>0$). Thus $\Delta_{\min,2}(d)=(d+1)/2$ uniquely at $r=d,p=d+3$.
+\item For $t=3$: $r$ is odd with $1\le r\le d-2$, so $M=d+1-r=2q+1$ is odd with $1\le q\le (d-1)/2$. By \eqref{eq:beta-odd}, $\Delta_{\min}(d,r)=\beta(d,r)-2=(d+1)/2-1+q(d+3-2q)$ is concave in $q$. At the left endpoint $q=1$ ($r=d-2,p=d+1$), $\beta=(d+3)/2+(d+1)=(3d+5)/2$ and $\Delta=(3d+1)/2$. At the right endpoint $q=(d-1)/2$ ($r=1,p=4$), $\beta=(d+3)/2+2(d-1)=(5d-1)/2$ and $\Delta=(5d-5)/2$. Their difference is $(5d-1)/2-(3d+5)/2=d-3\ge 0$, with equality iff $d=3$ (where $r=d-2=1$). Thus $\Delta_{\min,3}(d)=(3d+1)/2$.
+\end{itemize}
+
+\emph{Case $d=2k\ge 4$ even.} Every residue class has $\alpha(d,r)>0$.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item For $t=2$: $r\in\{0,1\}$. At $r=1$ ($m_0=0,p=4$), $\Delta=3(k-1)-1=3k-4$. At $r=0$ ($m_0=1,p=d+4$), $\Delta=2k^2+(3k-1)-1=2k^2+3k-2>3k-4$ since $2k^2+2>0$. Thus $\Delta_{\min,2}(d)=3k-4$ uniquely at $r=1,p=4$.
+\item For $t=4$: $r$ is even with $2\le r\le d-2$, so $M=d+1-r=2q+1$ is odd with $1\le q\le k-1$. By \eqref{eq:beta-even}, $\beta(d,r)=(2k+1)(k+1)+2q(2-q)$ is concave in $q$, with endpoint values $2k^2+3k+3$ ($q=1$, $r=d-2$) and $11k-5$ ($q=k-1$, $r=2,p=5$). Because
+\begin{equation}
+(2k^2+3k+3) - (11k-5) = 2(k-2)^2 \ge 0,
+\label{eq:t4-id}
+\end{equation}
+with equality iff $k=2$ (where $q=1=k-1$ is the single point $r=2$), we obtain $\min\beta=11k-5$ uniquely at $r=2,p=5$, hence $\Delta_{\min,4}(d)=11k-8$.
+\item For $t=3$: either $r=d$ ($M=1,q=0,p=d+3$), giving $\beta=(2k+1)(k+1)=2k^2+3k+1$ and $\Delta=2k^2+3k-1$; or $r$ is odd with $3\le r\le d-1$, so $M=d+1-r=2q$ is even with $1\le q\le k-1$. In the even-$M$ subcase, $\beta(d,r)=(2k+1)(k+1)+2q(3-q)-2$ is concave in $q$, with endpoint values $2k^2+3k+3$ ($q=1$, $r=d-1$) and $13k-9$ ($q=k-1$, $r=3,p=6$). Since
+\[
+(2k^2+3k+3) - (13k-9) = 2(k-2)(k-3) \ge 0
+\]
+for every integer $k\ge 2$, the even-$M$ minimum is always $13k-9$ (so $\Delta=13k-11$). Comparing the $r=d$ value $2k^2+3k-1$ with $13k-11$ gives
+\[
+(2k^2+3k-1) - (13k-11) = 2k^2 - 10k + 10.
+\]
+For $k\in\{2,3\}$, this difference equals $-2<0$, so $r=d,p=d+3$ is the unique minimizer with $\Delta_{\min,3}(d)=2k^2+3k-1$. For $k\ge 4$, $2k^2-10k+10=2(k-4)(k-1)+2\ge 2>0$, so $r=3,p=6$ is the unique minimizer with $\Delta_{\min,3}(d)=13k-11$.
+\end{itemize}
+This completes the proof of all three parity cases.
+\end{proof}
+
+\begin{corollary}[Almost-Symmetry Dichotomy and Small-Gap Classification]
+\label{cor:dichotomy}
+For all integers $p\ge 4$ and $d\ge 2$:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{Almost-symmetry dichotomy:} $S(p,d)$ is almost symmetric ($\Delta(S)=0$) if and only if it is symmetric ($t(S)=1$, $\sd(S)=0$), i.e., $(d=2,\,p\equiv 1\pmod 3)$ or $(d\ge 3\text{ odd},\,p\equiv 3\pmod{d+1})$.
+\item \textbf{No gap~$1$, exact gap~$2$ locus:} $\Delta(S(p,d))\ne 1$ for every pair $(p,d)$, and $\Delta(S(p,d))=2$ if and only if $(p,d)\in\{(6,3),\,(4,4)\}$.
+\item \textbf{Global per-type lower bounds:} $\Delta(S)\ge 2$ for $t=2$, $\Delta(S)\ge 4$ for $t=3$ (uniquely at $(5,2)$), and $\Delta(S)\ge 14$ for $t=4$ (uniquely at $(5,4)$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+From Theorem~\ref{thm:min-gaps}: for $t=2$, $\Delta_{\min,2}(2)=3$, $\Delta_{\min,2}(d)=(d+1)/2\ge 2$ for odd $d\ge 3$ (equality iff $d=3,p=6$), and $\Delta_{\min,2}(2k)=3k-4\ge 2$ for $k\ge 2$ (equality iff $k=2,d=4,p=4$). For $t=3$, $\Delta_{\min,3}(2)=4$, $\Delta_{\min,3}(d)=(3d+1)/2\ge 5$ for odd $d\ge 3$, and $\Delta_{\min,3}(2k)\ge 13$ for $k\ge 2$. For $t=4$, $\Delta_{\min,4}(2k)=11k-8\ge 14$ for $k\ge 2$ (equality iff $k=2,p=5$). Because every non-symmetric class satisfies $\alpha(d,r)>0$, each equality in $m$ requires $m=m_0$, yielding all three claims.
+\end{proof}
+
+\begin{corollary}[Type-$4$ Inversion]
+\label{cor:inversion}
+For every even $d=2k\ge 6$,
+\[
+\Delta_{\min,4}(d) < \Delta_{\min,3}(d).
+\]
+Specifically, the difference $\Delta_{\min,3}(d)-\Delta_{\min,4}(d)$ equals $1$ at $d=6$ ($26-25$) and $2k-3=d-3\ge 5$ for all even $d\ge 8$.
+\end{corollary}
+
+\begin{proof}
+For $k=3$ ($d=6$), Theorem~\ref{thm:min-gaps}(3) gives $\Delta_{\min,3}(6)=26>25=\Delta_{\min,4}(6)$. For $k\ge 4$, $\Delta_{\min,3}(2k)-\Delta_{\min,4}(2k)=(13k-11)-(11k-8)=2k-3\ge 5>0$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[xscale=0.58,yscale=0.042]
+% Axes
+\draw[->,thick,accentcol] (3.2,0) -- (15.0,0) node[right,font=\small] {even $d=2k$};
+\draw[->,thick,accentcol] (3.5,-2.5) -- (3.5,86) node[above,font=\small] {$\Delta_{\min,t}(d)$};
+% Gridlines
+\foreach \y in {20,40,60,80} {
+  \draw[gray!25,thin] (3.5,\y) -- (14.4,\y);
+  \node[left,font=\scriptsize,mutcol] at (3.35,\y) {\y};
+}
+\node[left,font=\scriptsize,mutcol] at (3.35,0) {0};
+\foreach \x in {4,6,8,10,12,14} {
+  \draw[gray!25,thin] (\x,0) -- (\x,82);
+  \node[below,font=\scriptsize,mutcol] at (\x,-1.8) {\x};
+}
+% Type 2: (4,2),(6,5),(8,8),(10,11),(12,14),(14,17)
+\draw[thick,okcol,dotted] (4,2) -- (6,5) -- (8,8) -- (10,11) -- (12,14) -- (14,17);
+\foreach \x/\y in {4/2,6/5,8/8,10/11,12/14,14/17} {
+  \fill[okcol] (\x,\y) circle (0.14 and 1.9);
+}
+% Type 3: (4,13),(6,26),(8,41),(10,54),(12,67),(14,80)
+\draw[thick,accentcol,dashed] (4,13) -- (6,26) -- (8,41) -- (10,54) -- (12,67) -- (14,80);
+\foreach \x/\y in {4/13,6/26,8/41,10/54,12/67,14/80} {
+  \fill[accentcol] (\x,\y) circle (0.14 and 1.9);
+}
+% Type 4: (4,14),(6,25),(8,36),(10,47),(12,58),(14,69)
+\draw[thick,warncol] (4,14) -- (6,25) -- (8,36) -- (10,47) -- (12,58) -- (14,69);
+\foreach \x/\y in {4/14,6/25,8/36,10/47,12/58,14/69} {
+  \fill[warncol] (\x,\y) circle (0.14 and 1.9);
+}
+% Highlight crossing between d=4 and d=6
+\draw[warncol,thick] (6,25) circle (0.28 and 3.8);
+\node[below right,font=\scriptsize,text=warncol,fill=white,inner sep=1pt] at (6.2,23.5) {inversion ($25<26$)};
+% Value labels at d=14
+\node[right,font=\scriptsize,text=accentcol] at (14.2,80) {$t=3$: $80$};
+\node[right,font=\scriptsize,text=warncol] at (14.2,69) {$t=4$: $69$};
+\node[right,font=\scriptsize,text=okcol] at (14.2,17) {$t=2$: $17$};
+% Legend
+\draw[thick,accentcol,dashed] (4.1,76) -- (5.2,76);
+\node[right,font=\scriptsize,accentcol] at (5.35,76) {$\Delta_{\min,3}(d)$};
+\draw[thick,warncol] (4.1,67) -- (5.2,67);
+\node[right,font=\scriptsize,warncol] at (5.35,67) {$\Delta_{\min,4}(d)=11k-8$};
+\draw[thick,okcol,dotted] (4.1,58) -- (5.2,58);
+\node[right,font=\scriptsize,okcol] at (5.35,58) {$\Delta_{\min,2}(d)=3k-4$};
+\end{tikzpicture}
+\caption{Type-$4$ inversion along even $d=2k\in\{4,6,8,10,12,14\}$. At $d=4$, type~$3$ lies slightly below type~$4$ ($13<14$). Starting at $d=6$ (circled), type-$4$ semigroups come strictly closer to almost symmetry than type-$3$ semigroups, with the gap widening as $d-3$ for all even $d\ge 8$.}
+\label{fig:inversion}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrr|l@{}}
+\toprule
+$p$ & $d$ & $r$ & $t(S)$ & $F(S)$ & $g(S)$ & $\sd(S)$ & $\Delta(S)$ & Extremal / benchmark role \\
+\midrule
+4 & 2 & 1 & 1 & 23 & 12 & 0 & 0 & Symmetric ($\Delta=0$) \\
+6 & 2 & 0 & 2 & 47 & 26 & 4 & 3 & $\Delta_{\min,2}(2)=3$ \\
+5 & 2 & 2 & 3 & 29 & 18 & 6 & 4 & Global $\min$ for $t=3$ ($\Delta=4$) \\
+6 & 3 & 3 & 2 & 86 & 45 & 3 & 2 & Global $\min$ non-symmetric ($\Delta=2$) \\
+4 & 3 & 1 & 3 & 34 & 21 & 7 & 5 & $\Delta_{\min,3}(3)=5$ \\
+4 & 4 & 1 & 2 & 58 & 31 & 3 & 2 & Global $\min$ non-symmetric ($\Delta=2$) \\
+5 & 4 & 2 & 4 & 74 & 46 & 17 & 14 & Global $\min$ for $t=4$ ($\Delta=14$) \\
+7 & 4 & 4 & 3 & 158 & 87 & 15 & 13 & $\Delta_{\min,3}(4)=13$ ($k=2$ case) \\
+8 & 5 & 5 & 2 & 303 & 154 & 4 & 3 & $\Delta_{\min,2}(5)=3$ \\
+6 & 5 & 3 & 3 & 169 & 90 & 10 & 8 & $\Delta_{\min,3}(5)=8$ \\
+5 & 6 & 2 & 4 & 139 & 84 & 28 & 25 & First type-$4$ inversion ($25<26$) \\
+9 & 6 & 6 & 3 & 459 & 244 & 28 & 26 & $\Delta_{\min,3}(6)=26$ ($k=3$ case) \\
+\bottomrule
+\end{tabular}
+\caption{Exact benchmark witnesses for $S(p,d)=\langle x,x-d,x-1,x+1\rangle$ ($x=pd+2$), showing $r=(p-3)\bmod(d+1)$, type $t(S)$, Frobenius number $F(S)$, genus $g(S)$, symmetry defect $\sd(S)=2g-F-1$, and almost-symmetry gap $\Delta(S)=\sd(S)-(t(S)-1)$.}
+\label{tab:witnesses}
+\end{table}
+
+\section{Exact Computational Verification}
+
+All theorems, corollaries, and Table~\ref{tab:witnesses} rows are verified by the standalone pure-integer script \texttt{verify\_self\_w2\_p01\_oq61.py} (under \texttt{verification/}), using only the Python standard library (\texttt{sys}) with zero floating-point arithmetic, zero division/modulo operators (\texttt{/}, \texttt{//}, \texttt{\%}), and zero \texttt{assert} statements:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{Gate 1 (Direct Ap\'ery cross-check):} checks $(t,\sd,\Delta)$ against direct $\Ap(S,x)$ shortest-path maxima over $d\in[2,10]$, $p\in[4,16]$ (117 pairs).
+\item \textbf{Gate 2 (Almost-symmetry dichotomy):} checks $(\Delta=0)\iff(t=1)$ and $\Delta\ge 0$ over $d\in[2,30]$, $p\in[4,60]$ (1,653 pairs).
+\item \textbf{Gate 3 (Gap~$1$ absent, gap~$2$ locus):} checks $\Delta\ne 1$ and $(\Delta=2)\iff(p,d)\in\{(6,3),(4,4)\}$ (1,653 pairs).
+\item \textbf{Gate 4 (Exact linearity of $\Delta$):} checks \eqref{eq:gap-lin} over $d\in[2,24]$, $r\in[0,d]$, $m\in[m_0,m_0+5]$ (1,932 checks).
+\item \textbf{Gate 5 (Per-type lower bounds):} verifies $\Delta\ge 2$ ($t=2$), $\Delta\ge 4$ ($t=3$), $\Delta\ge 14$ ($t=4$) (1,653 pairs).
+\item \textbf{Gate 6 (Exact min-gap formulas):} checks Theorem~\ref{thm:min-gaps}(2)--(3) across $d\in[3,24]$ (55 checks).
+\item \textbf{Gate 7 (Type-$4$ inversion):} checks $\Delta_{\min,4}(d)<\Delta_{\min,3}(d)$ across all even $d\in[6,40]$ (18 checks).
+\item \textbf{Gate 8 (Table~\ref{tab:witnesses}):} verifies all 12 benchmark rows directly from $\Ap(S,x)$.
+\end{enumerate}
+Executing under both \texttt{python3 -I -B} and \texttt{python3 -I -B -O} returns \texttt{8/8 PASS} with zero output difference. Passing \texttt{--negative} perturbs $\sd(6,3)$ and $\Delta(6,3)$ by $-1$, causing 6 of 8 gates to fail (exit code~1).
+
+\section{Open Questions}
+
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{Nearly Gorenstein classification.} A numerical semigroup is \emph{nearly Gorenstein} if its trace ideal satisfies $\mathfrak{m}\subseteq\operatorname{tr}(S)$, a strictly weaker condition than almost symmetry when $t(S)\ge 2$ \cite{herzog}. Which pairs $(p,d)$ in $S(p,d)$ are nearly Gorenstein?
+\item \textbf{Threshold offset for almost symmetry.} When $x=pd+2$ is replaced by $x=pd+c$ ($c\ge 3$), does the almost-symmetry dichotomy ($\Delta=0\iff t=1$) persist, or do non-symmetric almost-symmetric semigroups emerge at a critical offset $c$?
+\item \textbf{Type-$4$ inversion beyond $x=pd+2$.} Whenever a parametric family exhibits bounded Cohen--Macaulay type with maximum $t_{\max}\ge 4$, under what structural condition does $\Delta_{\min,t_{\max}}<\Delta_{\min,t_{\max}-1}$ occur?
+\end{enumerate}
+
+\section*{Acknowledgments and Disclosures}
+\small
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\vspace{-0.3em}\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\small
+\bibitem{rosales} J.~C. Rosales and P.~A. Garc\'ia-S\'anchez, \emph{Numerical Semigroups}, Developments in Mathematics 20, Springer, New York, 2009.
+\bibitem{barucci} V.~Barucci, D.~E. Dobbs, and M.~Fontana, \emph{Maximality Properties in Numerical Semigroups and Applications to One-Dimensional Analytically Irreducible Local Domains}, Memoirs of the AMS 598, 1997.
+\bibitem{nari} H.~Nari, \emph{Symmetries on almost symmetric numerical semigroups}, Semigroup Forum \textbf{86} (2013), 140--154.
+\bibitem{herzog} J.~Herzog, T.~Hibi, and D.~I. Stamate, \emph{The trace of the canonical module}, Israel J.\ Math.\ \textbf{233} (2019), 133--165.
+\end{thebibliography}
+
+\end{document}

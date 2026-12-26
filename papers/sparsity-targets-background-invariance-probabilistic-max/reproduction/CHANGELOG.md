@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.2 — 2026-12-23
+- Post-release review update (scope of sparsity boundary): clarified in Abstract, Introduction, Theorem 1, and Section 3.1 that $\rho_{\det} < 1/m$ applies to a common target on every detector unit simultaneously (equivalently, the block-average detector marginal controlled by Lee et al.'s group sparsity penalty), whereas a single named detector under a strong input is not bounded by $1/m$ (e.g., $P(h_1=1)=2/7$ at $m=25, W=10, w_0=1$). Added context noting Lee et al. trained with target sparsity $0.003$--$0.005$ at $C=2$ ($m=4$).
+- Post-release review update (inverse-temperature scope and trade-off): clarified in Abstract, Introduction, and Theorem 3(2) that $P_{\mathrm{bg}}=1/2$ is preserved only at unit background $w_0=1$ (for general $w_0$, $P_{\mathrm{bg}}$ moves from $w_0/(1+w_0)$ to $w_0^\beta/(1+w_0^\beta)$), and framed $\beta=2$ as a temperature change of the model that suppresses weaker signals $W < (2m-1)/m$ and rescales gradients.
+- Post-release review strengthening: generalised Theorem 3(2) to arbitrary $\beta > 1$ with exact crossover $W > ((2m-1)/m)^{1/(\beta-1)}$ at $w_0=1$; unified Theorem 2 into a single exact loss formula over all $w_0 \ge 0$ (stating $w_0=0$ as the limit $w_0\to 0^+$); renamed $R_{\mathrm{sig}}/R_{\mathrm{bg}} = W/(mw_0)$ to match its definition; upgraded `verify_maxpool_invariance.py` with explicit $m$-weight squared normalisation, general $w_0$ and $\beta\in\{2,3,4\}$ checks, and built-in deterministic negative controls (`neg_ctrl=2/2` and `--negative`).
+- Minor hygiene: added `https://www.transoperability.org/` to Page 1 author block alongside `.com`, clarified Figure 1(b) caption ($m$ integer; shading indicates continuous boundary), removed stray phrase in Section 1, stripped legacy metadata abbreviations from PDF keywords, and updated `CITATION.cff` to `version: "1.0.2"` with placeholder DOI `10.5281/zenodo.25577807`.
+
+## 1.0.1 — 2026-12-23
+- Post-release review fix (Abstract, `Third, ...` sentence): clarified that uniform weight scaling $w_i \mapsto c w_i$ ($c>0$) leaves the odds ratio $W/(mw_0)$ invariant so no linear rescaling can improve that ratio, and every rescaling that suppresses background pooling ($c<1$) also lowers the lone-feature detection probability $cW/\bigl(1+c(W+(m-1)w_0)\bigr)$.
+- Post-release review fix (Section 5 Open Questions, `Start here`): corrected the exact-rational applicability condition from "whenever $\beta$ is rational and $W$ is rational" to "when $\beta$ is a positive integer and the weights are rational (more generally, whenever every $w_i^\beta$ is rational)", noting that cases such as $\beta=3/2, W=2$ require algebraic or interval arithmetic.
+- Aligned Page 1 author block, labeled `Concept DOI` (`10.5281/zenodo.25526163`) and `Previous version (v1.0.0)` (`10.5281/zenodo.25526164`), and updated `CITATION.cff` (`version: "1.0.1"`, `type: article`, no `date-released`).
+
+## 1.0.0 — 2026-12-22
+- Initial public release (`doi:10.5281/zenodo.25526164`).

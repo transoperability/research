@@ -1,0 +1,114 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.58in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{pdftitle={Monotone Optimal-Cover Path-Splitting Absorption in Weighted Graph Burning},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{\textbf{Monotone Optimal-Cover Path-Splitting Absorption in Weighted Graph Burning}}
+\author{Henry Chan Jung\\{\small B2AGI $\cdot$ TRANSOPERABILITY}\\{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 16 December 2026 \quad$\cdot$\quad Concept DOI: \href{https://doi.org/10.5281/zenodo.25064290}{10.5281/zenodo.25064290}}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25625511}{\nolinkurl{doi:10.5281/zenodo.25625511}}\\\url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+Endpoint-trimming path absorption shrinks each residual path $P_i$ to the contiguous span $P_i^{\mathrm{trim}}(\tau)$ between its first and last vertices with staggered effective center distance $d_\pi(v) > \tau$, but still pays across any heavy interior bridge vertices on $P_i$ already absorbed by the staggered centers. Conversely, naive splitting of $U_i(\tau) = \{k : d_\pi(p_{i,k}) > \tau\}$ into maximal contiguous unburned components is \emph{non-monotone} in $\tau$: absorbing the middle vertex of a $[2,1,2]$ weight subpath raises $\lceil\sqrt{5}\rceil = 3$ to $\lceil\sqrt{2}\rceil + \lceil\sqrt{2}\rceil = 4$. We resolve this via \emph{monotone optimal-cover path-splitting absorption}, defining $C_i^{\mathrm{opt}}(\tau)$ as the minimum sum $\sum_{r=1}^k \lceil\sqrt{L(Q_r)}\rceil$ over all families of disjoint contiguous subpaths of $P_i$ covering $U_i(\tau)$. Because $\tau' \ge \tau \implies U_i(\tau') \subseteq U_i(\tau)$, every valid cover at $\tau$ remains valid at $\tau'$, yielding exact monotonicity of the residual operator $H_\pi(\tau)$, pointwise dominance $H_\pi(\tau) \le G_\pi(\tau)$, and $O(\ell_i^2)$ integer dynamic programming evaluation. Pure-integer dual-mode verification (\texttt{16/16} checks, \texttt{DIFF=0}) confirms the $[2,1,2]$ counterexample and strict separation $b_w(G) < b_{\mathrm{opt}} < b_{\mathrm{trim}}$ (e.g., $6 < 7 < 11$).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, weighted graph burning, path splitting, optimal contiguous cover, dynamic programming.\par}
+
+\section{Introduction and Non-Monotonicity Trap}
+Let $G = (V, E, w)$ be a connected vertex-weighted graph with $w : V \to \mathbb{Z}_{>0}$ and weighted distance $d_w(u, v)$ equal to the minimum sum of vertex weights along a path from $u$ to $v$ excluding $v$~\cite{Bonato2016,Bessy2017}. Under the staggered star-spine-path decomposition $V = \bigcup_{j=0}^{c_r-1} Star_j \sqcup S \sqcup \bigsqcup_{i=1}^m P_i$ with ordered center schedule $\pi = (c_0, \dots, c_{c_r-1})$, the staggered effective center distance is $d_\pi(v) := \min_{0 \le j < c_r} (d_w(c_j, v) - (c_r - 1 - j))$ and $\rho_\pi := \max_{0 \le j < c_r} (r_j - (c_r - 1 - j))_+$.
+
+Under endpoint-trimming absorption, each path $P_i = (p_{i,0}, \dots, p_{i,\ell_i - 1})$ is trimmed only at its endpoints via $U_i(\tau) := \{k : d_\pi(p_{i,k}) > \tau\}$, leaving $P_i^{\mathrm{trim}}(\tau)$ spanning $[\min U_i(\tau), \max U_i(\tau)]$. If an interior vertex $b \in P_i$ has $d_\pi(b) \le \tau$ and large weight $w(b)$, $P_i^{\mathrm{trim}}(\tau)$ still charges $\lceil\sqrt{\cdot}\rceil$ across $b$. Yet replacing $\lceil\sqrt{L_i^{\mathrm{trim}}(\tau)}\rceil$ with the naive component sum $\sum_{r=1}^{q_i(\tau)} \lceil\sqrt{L(I_{i,r}(\tau))}\rceil$ over maximal contiguous intervals of $U_i(\tau)$ violates monotonicity: on a $[2,1,2]$ subpath, $\lceil\sqrt{2+1+2}\rceil = 3$, whereas absorbing the middle weight-$1$ vertex splits the component into $[2]$ and $[2]$ of cost $\lceil\sqrt{2}\rceil + \lceil\sqrt{2}\rceil = 4 > 3$.
+
+\section{Monotone Optimal-Cover Path Operator}
+\begin{definition}[Optimal Contiguous Cover Cost and Operator $H_\pi$]\label{def:optcover}
+For $\tau \ge \rho_\pi$ and path $P_i$, a \emph{contiguous cover} of $U_i(\tau)$ is a family $\mathcal{Q} = \{Q_1, \dots, Q_k\}$ of pairwise disjoint contiguous subpaths of $P_i$ whose union contains $\{p_{i,k} : k \in U_i(\tau)\}$. Define
+\begin{equation}\label{eq:Copt}
+C_i^{\mathrm{opt}}(\tau) := \min_{\mathcal{Q} \text{ covers } U_i(\tau)} \sum_{r=1}^{k} \bigl\lceil \sqrt{L(Q_r)} \bigr\rceil, \qquad L(Q_r) := \sum_{v \in Q_r} w(v),
+\end{equation}
+with $C_i^{\mathrm{opt}}(\tau) = 0$ when $U_i(\tau) = \emptyset$. The \emph{optimal-cover residual operator} is
+\begin{equation}\label{eq:Hpi}
+H_\pi(\tau) := \max\Bigl(\rho_\pi,\; \bigl|\{h \in S : d_\pi(h) > \tau\}\bigr| + \sum_{i=1}^m C_i^{\mathrm{opt}}(\tau)\Bigr).
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Exact $O(\ell_i^2)$ Dynamic Programming]\label{prop:dp}
+Let $\mathrm{dp}[0] = 0$. For $j = 1, \dots, \ell_i$, set $\mathrm{dp}[j] = \mathrm{dp}[j-1]$ if $j-1 \notin U_i(\tau)$, and otherwise
+\begin{equation}
+\mathrm{dp}[j] = \min_{0 \le a < j} \Bigl(\mathrm{dp}[a] + \Bigl\lceil \sqrt{\sum_{t=a}^{j-1} w(p_{i,t})} \Bigr\rceil\Bigr).
+\end{equation}
+Then $C_i^{\mathrm{opt}}(\tau) = \mathrm{dp}[\ell_i]$.
+\end{proposition}
+\begin{proof}
+In an optimal disjoint cover covering $U_i(\tau) \cap \{0, \dots, j-1\}$, either index $j-1 \notin U_i(\tau)$ is uncovered (cost $\mathrm{dp}[j-1]$) or some contiguous subpath $[a, j-1]$ covers $j-1$ (minimized over $0 \le a < j$).
+\end{proof}
+
+\begin{lemma}[Monotonicity and Dominance]\label{lem:mono}
+For all integers $\tau' \ge \tau \ge \rho_\pi$, $H_\pi(\tau') \le H_\pi(\tau)$, and for all $\tau \ge \rho_\pi$, $H_\pi(\tau) \le G_\pi(\tau)$.
+\end{lemma}
+\begin{proof}
+Since $\tau' \ge \tau \implies U_i(\tau') \subseteq U_i(\tau)$, any contiguous cover of $U_i(\tau)$ also covers $U_i(\tau')$, so $C_i^{\mathrm{opt}}(\tau') \le C_i^{\mathrm{opt}}(\tau)$ and $H_\pi(\tau') \le H_\pi(\tau)$. Moreover, $\{P_i^{\mathrm{trim}}(\tau)\}$ is a valid single-subpath cover of $U_i(\tau)$, giving $C_i^{\mathrm{opt}}(\tau) \le \lceil\sqrt{L_i^{\mathrm{trim}}(\tau)}\rceil$ and $H_\pi(\tau) \le G_\pi(\tau)$.
+\end{proof}
+
+\begin{theorem}[Soundness of $b_w(G) \le c_r + \tau_{\mathrm{opt}}^*$]\label{thm:main}
+Let $\tau_{\mathrm{opt}}^* := \min\{\tau \ge \rho_\pi : H_\pi(\tau) \le \tau\}$ and $\tau_{\mathrm{trim}}^* := \min\{\tau \ge \rho_\pi : G_\pi(\tau) \le \tau\}$. Then $\tau_{\mathrm{opt}}^*$ exists, $\tau_{\mathrm{opt}}^* \le \tau_{\mathrm{trim}}^*$, and $b_w(G) \le c_r + \tau_{\mathrm{opt}}^*$.
+\end{theorem}
+\begin{proof}
+Pointwise dominance $H_\pi(\tau) \le G_\pi(\tau)$ guarantees existence and $\tau_{\mathrm{opt}}^* \le \tau_{\mathrm{trim}}^*$. Igniting $c_0, \dots, c_{c_r - 1}$ in rounds $1, \dots, c_r$ burns $\bigcup_j Star_j$ and every vertex with $d_\pi(v) \le \tau_{\mathrm{opt}}^*$ by round $c_r + \tau_{\mathrm{opt}}^*$. In rounds $\{c_r + 1, \dots, c_r + \tau_{\mathrm{opt}}^*\}$, we place one source on each $h \in S$ with $d_\pi(h) > \tau_{\mathrm{opt}}^*$ and, for each $i$, burn each subpath $Q_r$ in an optimal cover $\mathcal{Q}_i^*$ of $U_i(\tau_{\mathrm{opt}}^*)$ using $\lceil\sqrt{L(Q_r)}\rceil$ midpoint sources placed in the earliest $\sum_i C_i^{\mathrm{opt}}(\tau_{\mathrm{opt}}^*)$ residual rounds. Because every vertex of $P_i$ either lies in $\bigcup \mathcal{Q}_i^*$ or satisfies $d_\pi(v) \le \tau_{\mathrm{opt}}^*$, all of $V$ is burned by round $c_r + \tau_{\mathrm{opt}}^*$.
+\end{proof}
+
+\section{Witness Separation and Verification}
+Using an AST-audited pure-integer verifier (\texttt{verification/verify.py}, zero float literals, zero division, zero \texttt{assert}) in dual-mode (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}, \texttt{DIFF=0}), Table~\ref{tab:witnesses} reports five interior-bridge witness graphs where an absorbed vertex $b \in P$ adjacent to $c_0$ separates two unburned segments. Together with the $[2,1,2]$ counterexample check, three large-$n$ scaling checks ($c_r \in \{3,4,5\}$), and two negative-control exactness checks, all \texttt{16/16} checks pass.
+
+\begin{table}[h!]
+\centering
+\caption{Exact weighted burning numbers and fixed-point bounds on interior-bridge witnesses ($b_{\mathrm{opt}} = c_r + \tau_{\mathrm{opt}}^*$, $b_{\mathrm{trim}} = c_r + \tau_{\mathrm{trim}}^*$).}
+\label{tab:witnesses}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Witness & $n$ & $c_r$ & $\ell_L$ & $w_b$ & $\ell_R$ & $\tau_{\mathrm{trim}}^*$ & $\tau_{\mathrm{opt}}^*$ & $b_w(G)$ & $b_{\mathrm{opt}} / b_{\mathrm{trim}}$ \\
+\midrule
+\texttt{split\_2star\_b25}      & 11 & 2 & 2 & 25 & 2 & 6 & 4 & 5 & 6 / 8 \\
+\texttt{split\_2star\_b40}      & 13 & 2 & 3 & 40 & 3 & 7 & 4 & 5 & 6 / 9 \\
+\texttt{split\_3star\_b25}      & 14 & 3 & 2 & 25 & 2 & 6 & 4 & 6 & 7 / 9 \\
+\texttt{split\_3star\_b45}      & 16 & 3 & 3 & 45 & 3 & 8 & 4 & 6 & 7 / 11 \\
+\texttt{split\_2star\_b45\_asym} & 12 & 2 & 2 & 45 & 3 & 8 & 4 & 5 & 6 / 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Use of AI tools}
+AI tools assisted in drafting, formalizing the optimal-cover dynamic programming proof, and implementing the pure-integer verification scripts; all mathematical claims, witness outputs, and bound separations were independently verified against deterministic integer computation.
+
+{\small\begin{thebibliography}{9}
+\bibitem{Bonato2016}
+A.~Bonato, J.~Janssen, and E.~Roshanbin, ``How to burn a graph,'' \emph{Internet Mathematics}, vol.~12, no.~1--2, pp.~85--100, 2016.
+
+\bibitem{Bessy2017}
+S.~Bessy, A.~Bonato, J.~Janssen, D.~Rautenbach, and E.~Roshanbin, ``Burning a graph is hard,'' \emph{Discrete Applied Mathematics}, vol.~232, pp.~73--87, 2017.
+
+\bibitem{ToT2026}
+H.~C.~Jung, ``Theory of Transoperability: Weighted Graph Burning and Fixed-Point Absorption Series,'' B2AGI $\cdot$ TRANSOPERABILITY, Concept DOI: \href{https://doi.org/10.5281/zenodo.25064290}{10.5281/zenodo.25064290}, 2026.
+\end{thebibliography}}
+
+\end{document}

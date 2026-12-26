@@ -1,0 +1,388 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{amsmath,amssymb,amsthm,url,hyperref}
+
+\setlength{\textwidth}{468pt}
+\setlength{\oddsidemargin}{0pt}
+\setlength{\evensidemargin}{0pt}
+\setlength{\topmargin}{-43pt}
+\setlength{\textheight}{700pt}
+\setlength{\emergencystretch}{2em}
+
+\title{Soft rounding raises the Brown--Spencer lower bound\\ for the Gale--Berlekamp switching game}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.4, 24 December 2026 (first published 2 December 2026)}
+\hypersetup{pdftitle={Soft rounding raises the Brown–Spencer lower bound for the Gale–Berlekamp switching game},pdfauthor={Henry Chan Jung},pdfkeywords={Gale--Berlekamp switching game, unbalancing lights, sign matrices, randomized rounding, Stein's method, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\clip}{clip}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25601734}{\nolinkurl{doi:10.5281/zenodo.25601734}}\end{center}
+
+\begin{center}\small \url{https://www.transoperability.com/}\\[2pt] Concept DOI: \href{https://doi.org/10.5281/zenodo.24748766}{\nolinkurl{doi:10.5281/zenodo.24748766}} $\cdot$ Previous version (1.0.3): \href{https://doi.org/10.5281/zenodo.25546749}{\nolinkurl{doi:10.5281/zenodo.25546749}}\end{center}
+
+\begin{abstract}
+For an $n\times n$ sign matrix $A$ let $G(A)=\max_{x,y\in\{\pm1\}^n}x^\top Ay$ and $G_n=\min_A G(A)$.
+Brown and Spencer showed in 1971 that $G_n\ge(\sqrt{2/\pi}-o(1))\,n^{3/2}$, and this constant
+$\sqrt{2/\pi}=0.79788\ldots$ is the lower bound restated in the recent works listed in Section~\ref{sec:prior}.
+We prove that for every $n\ge 4000$ and every sign matrix $A$,
+$G(A)\ge(0.8036158195-50/\sqrt n)\,n^{3/2}$, and that
+$\liminf_{n\to\infty}G_n/n^{3/2}\ge 0.8036158526$.
+The proof keeps the random row switches of Brown and Spencer, chooses the column switches by
+independent rounding with clipped linear means instead of signs, and then lets the rows respond.
+A normal approximation that is uniform in the matrix, joint convexity of
+$\psi(a,s)=\mathbb E|a+sZ|$, and a Hermite bound on the fluctuation of the conditional variance give
+the constant $\psi(\mu(t),\sigma(t))$ for a clipping threshold $t$. Matrices with strongly
+correlated columns are handled separately with Sheppard's formula. The numerical constants are
+certified by rational interval arithmetic, and selected algebraic steps and integer comparisons
+are checked in Lean~4; Monte Carlo runs on particular boards are reported as observations and
+are not used in the proof. The asymptotic gap $[0.8036,1]$ remains open.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} Gale--Berlekamp switching game, unbalancing lights, sign matrices, randomized rounding, Stein's method, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{The switching game and the bound to beat}
+
+A square board carries $n^2$ lights, and every row and column has a switch that flips all its lights.
+An adversary sets the board; the player then switches to get as many lights on as possible. The surplus the player can always guarantee grows like $n^{3/2}$, with an asymptotic constant known to
+lie between $\sqrt{2/\pi}$ (Brown and Spencer~\cite{BS}) and $1$ (Pellegrino and Raposo~\cite{PR22}).
+
+An $n\times n$ board of lights is a matrix $A\in\{\pm1\}^{n\times n}$; row switches $x$ and column
+switches $y$ change it to $(x_iA_{ij}y_j)$. The switching value
+\[
+G(A)=\max_{x,y\in\{\pm1\}^n}x^\top Ay=\max_{y\in\{\pm1\}^n}\lVert Ay\rVert_1,
+\qquad G_n=\min_{A}G(A),
+\]
+is this guarantee, and $x^\top Ay$ is the surplus after the switches $x$ and $y$. Brown and Spencer~\cite{BS} proved the lower bound
+$G_n\ge\sqrt{2/\pi}\,n^{3/2}(1-o(1))$; the matching asymptotic upper bound
+$G_n\le n^{3/2}(1+o(1))$ is due to Pellegrino and Raposo~\cite{PR22}. The lower bound comes from choosing
+$x$ uniformly at random and $y=\operatorname{sgn}(A^\top x)$; it is the textbook example in Alon and
+Spencer~\cite[\S2.5]{AS}. Pellegrino and Raposo~\cite{PR} state the same asymptotic window and lower the
+upper-bound constants that hold for every $n$; Dumitrescu~\cite[Theorem~3 and \S5.3, Open Question~1]{D}
+restates the lower constant $\sqrt{2/\pi}$ and asks whether the gap can be closed, and Giliberti and
+Harris~\cite{GH} derandomize the $\sqrt{2/\pi}$ guarantee. None of these sources, nor the other works
+listed in Section~\ref{sec:prior}, states an asymptotic lower bound above $\sqrt{2/\pi}$.
+
+Brown and Spencer set each column switch deterministically to the sign of its column sum after the row switches.
+Because hard rounding leaves zero residual column variance ($V=0$, $\sigma=0$), the Brown--Spencer estimate sees no column-side spread
+and certifies only $\psi(\sqrt{2/\pi},0)=\sqrt{2/\pi}$, although particular boards can do much better.
+We toss a biased coin for each column instead, with a clipped linear mean $m_t(s_j)=\clip_{[-1,1]}(s_j/t)$,
+so that for boards with weakly correlated columns the conditional variance satisfies $V/n\to\sigma(t)^2>0$ in probability over $x$ (the strongly correlated boards are treated separately).
+When the rows respond to these partly random columns, the Gaussian spread $\sigma(t)Z$ lifts $\mathbb E|a+\sigma(t)Z|=\psi(a,\sigma(t))$
+strictly above $|a|$, raising the asymptotic constant from $0.79788\ldots$ to $0.80361585\ldots$.
+Section~2 separates the asymptotic lower bound from the explicit finite-order bound and explains the threshold trade-off,
+Section~3 proves both bounds with an itemized finite-order error budget, Section~4 explains the choice of clipped means,
+and Section~\ref{sec:prior} compares with the literature.
+
+\paragraph{Notation.} $Z$ is a standard normal variable, $\phi$ and $\Phi$ its density and
+distribution function. For $a\in\mathbb R$ and $s\ge0$ put $\psi(a,s)=\mathbb E|a+sZ|$, so that
+$\psi(a,s)=a(2\Phi(a/s)-1)+2s\phi(a/s)$ for $s>0$. For $t>0$ let $m_t(u)=\clip_{[-1,1]}(u/t)=\min\{1,\max\{-1,u/t\}\}$; a column switch with mean $m_t(u)$
+is $+1$ with probability $(1+m_t(u))/2$. Put
+\[
+\mu(t)=\mathbb E[Zm_t(Z)]=\frac{2\Phi(t)-1}{t},\qquad
+\sigma(t)^2=1-\mathbb E[m_t(Z)^2]=(2\Phi(t)-1)\Bigl(1-\frac1{t^2}\Bigr)+\frac{2\phi(t)}{t}.
+\]
+
+\section{Main result}
+
+\begin{theorem}\label{thm:main}
+The soft-rounding bound separates into an asymptotic limit and an explicit finite-order estimate:
+\begin{enumerate}
+\item[(a)] \emph{Asymptotic lower bound.} At the threshold $t=6309/5000$,
+\[
+\liminf_{n\to\infty}\frac{G_n}{n^{3/2}}\;\ge\;\psi\bigl(\mu(\tfrac{6309}{5000}),\sigma(\tfrac{6309}{5000})\bigr)
+\;>\;0.80361585268\;>\;\sqrt{2/\pi}+0.0057312918 .
+\]
+\item[(b)] \emph{Explicit finite-order bound.} At the threshold $t=63/50$, for every $n\ge4000$ and every $A\in\{\pm1\}^{n\times n}$,
+\[
+\frac{G(A)}{n^{3/2}}\;\ge\;\psi\bigl(\mu(\tfrac{63}{50}),\sigma(\tfrac{63}{50})\bigr)-\frac{49.68}{\sqrt n}
+\;>\;0.8036158195-\frac{50}{\sqrt n}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The threshold $t=6309/5000$ is a rational trial value near the maximum of $t\mapsto\psi(\mu(t),\sigma(t))$;
+we do not claim it is the maximizer.
+Table~\ref{tab:t} shows how the constant depends on the threshold. The two rows marked $\ast$ are the
+values certified by interval arithmetic in the theorem; the others are numerical quadrature and are
+given only to show the shape of the curve. The gain is not monotone in $t$: for small $t$ the rounding
+is close to the sign, and at $t=1/2$ the value $0.79547$ lies below $\sqrt{2/\pi}$.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rccc}
+$t$ & $\mu(t)$ & $\sigma(t)$ & $\psi(\mu(t),\sigma(t))$\\
+\hline
+$\to0$ & $0.7978845608$ & $0$ & $0.7978845608=\sqrt{2/\pi}$\\
+$0.5$ & $0.7658498451$ & $0.5093982130$ & $0.7954741187$\\
+$1.0$ & $0.6826894921$ & $0.6956590034$ & $0.8027820402$\\
+$63/50^{\ast}$ & $0.6288338395$ & $0.7612881161$ & $0.8036158195$\\
+$6309/5000^{\ast}$ & $0.6284508146$ & $0.7616870341$ & $0.8036158527$\\
+$1.5$ & $0.5775903983$ & $0.8087122229$ & $0.8031766004$\\
+$2.0$ & $0.4772498681$ & $0.8774199500$ & $0.8011607048$
+\end{tabular}
+\caption{The constant of Theorem~\ref{thm:main} as a function of the clipping threshold.}
+\label{tab:t}
+\end{table} As $t\to0$ the clipped mean becomes the sign and
+$\psi(\mu(t),\sigma(t))\to\psi(\sqrt{2/\pi},0)=\sqrt{2/\pi}$, which is the Brown--Spencer argument.
+The gain comes from leaving the column switches partly random: the rows then respond to a
+random vector whose spread $\sigma(t)$ adds to $|a|$ in $\mathbb E|a+sZ|$. The price is alignment: softer column
+choices follow the first row signs less closely, so $\mu(t)=\sqrt{2/\pi}(1-t^2/6+O(t^4))$ falls quadratically as $t$ grows,
+whereas for small $s=\sigma(t)$ the fold gain $\psi(a,s)-a\sim \frac{2s^3}{a^2}\phi(a/s)$ is exponentially tiny in $-a^2/(2s^2)$.
+That asymmetry explains why small thresholds ($t=1/4$, $t=1/2$) fall strictly below $\sqrt{2/\pi}$ while moderate thresholds
+($t\approx 1.26$, where $\sigma(t)\approx 0.761$ matches $\mu(t)\approx 0.629$ in scale) surpass it.
+For the finite-order form in Theorem~\ref{thm:main}(b), solving $50/\sqrt n < 0.8036158195 - \sqrt{2/\pi}$
+gives $\sqrt n > 8724.087$, so the bound already exceeds $\sqrt{2/\pi}\,n^{3/2}$ for $n\ge 8725^2=76{,}125{,}625$
+(and already at $n\ge 8668^2$ with the unrounded error constant $49.67779\ldots/\sqrt n$; with the rounded-up $49.68/\sqrt n$ it holds at $8669^2$).
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Fix $A$ and write $\rho_{j\ell}=\frac1n(A^\top A)_{j\ell}$ and $R=\sum_{j\ne\ell}\rho_{j\ell}^2$
+(ordered pairs).
+
+\paragraph{Strongly correlated columns ($R\ge\frac\pi2n^{3/2}$).}
+Let $g\sim N(0,I_n)$ and $y=\operatorname{sgn}(A^\top g)$. The pair
+$((A^\top g)_j,(A^\top g)_\ell)/\sqrt n$ is standard bivariate normal with correlation
+$\rho_{j\ell}$, so Sheppard's formula~\cite{Sh} gives $\mathbb E[y_jy_\ell]=\frac2\pi\arcsin\rho_{j\ell}$.
+Since $u\arcsin u\ge u^2$ on $[-1,1]$,
+\[
+\mathbb E\lVert Ay\rVert_2^2=n^2+\frac{2n}{\pi}\sum_{j\ne\ell}\rho_{j\ell}\arcsin\rho_{j\ell}\ge n^2+\frac{2n}{\pi}R .
+\]
+Every row sum is at most $n$ in absolute value, so $\lVert Ay\rVert_2^2\le n\lVert Ay\rVert_1\le nG(A)$,
+and $G(A)\ge n+\frac2\pi R\ge n^{3/2}+n$.
+
+\paragraph{Weakly correlated columns ($R<\frac\pi2n^{3/2}$).}
+Draw $x$ uniformly from $\{\pm1\}^n$ and put $s_j=(A^\top x)_j/\sqrt n$. Given $x$, draw the column
+switches $y_1,\dots,y_n$ independently with $\mathbb E[y_j\mid x]=m_t(s_j)$. For every realization,
+$G(A)\ge\lVert Ay\rVert_1$, so
+\begin{equation}\label{eq:start}
+G(A)\ge\mathbb E_x\,\mathbb E_{y\mid x}\sum_{i=1}^n|(Ay)_i| .
+\end{equation}
+
+\begin{lemma}[normal approximation]\label{lem:stein}
+Let $\xi_1,\dots,\xi_k$ be independent, centred, with $\sum\mathbb E\xi_j^2=1$, and $W=\sum\xi_j$. Then
+$d_{W_1}(W,Z)\le3\sum_j\mathbb E|\xi_j|^3$. Here $d_{W_1}(X,Y)=\sup_h|\mathbb Eh(X)-\mathbb Eh(Y)|$ over $1$-Lipschitz $h$; equivalently it is the least value of $\mathbb E|X-Y|$ over couplings of $X$ and $Y$.
+\end{lemma}
+\begin{proof}
+For a $1$-Lipschitz $h$ the solution $f_h$ of Stein's equation $f'(w)-wf(w)=h(w)-\mathbb Eh(Z)$
+has a derivative $f_h'$ that is Lipschitz with constant at most $2$~\cite[Lemma~2.4]{CGS}. With
+$W^{(j)}=W-\xi_j$,
+\[
+\mathbb E[Wf_h(W)-f_h'(W)]=\sum_j\mathbb E\bigl[\xi_j\bigl(f_h(W)-f_h(W^{(j)})-\xi_jf_h'(W^{(j)})\bigr)\bigr]
++\sum_j\mathbb E\xi_j^2\,\mathbb E\bigl[f_h'(W^{(j)})-f_h'(W)\bigr].
+\]
+The first bracket is at most $\xi_j^2$ in absolute value and the second at most $2|\xi_j|$; with
+$\mathbb E\xi_j^2\,\mathbb E|\xi_j|\le\mathbb E|\xi_j|^3$ the right side is at most $3\sum\mathbb E|\xi_j|^3$.
+\end{proof}
+
+\emph{Rows.} Fix $x$ and a row $i$. Write $(Ay)_i=M_i+\sum_jZ_{ij}$ with $M_i=\sum_jA_{ij}m_t(s_j)$ and
+$Z_{ij}=A_{ij}(y_j-m_t(s_j))$. Given $x$ the $Z_{ij}$ are independent and centred, with total variance
+$V=\sum_j(1-m_t(s_j)^2)$, the same for every row because $A_{ij}^2=1$, and
+$\mathbb E|Z_{ij}|^3=(1-m_t(s_j)^2)(1+m_t(s_j)^2)\le2(1-m_t(s_j)^2)$. If $V>0$, Lemma~\ref{lem:stein} applied
+to $Z_{ij}/\sqrt V$ and the $\sqrt V$-Lipschitz map $w\mapsto|M_i+\sqrt Vw|$ give
+\[
+\Bigl|\mathbb E_{y\mid x}|(Ay)_i|-\mathbb E|M_i+\sqrt VZ|\Bigr|\le\sqrt V\cdot3\cdot\frac{2V}{V^{3/2}}=6,
+\]
+uniformly in $i$, $x$ and $A$; if $V=0$ the two sides agree. Since $\psi$ is even in its first argument,
+$\mathbb E|M_i+\sqrt VZ|=\sqrt n\,\psi(x_iM_i/\sqrt n,\sqrt{V/n})$.
+
+\emph{Averaging.} The map $(a,s)\mapsto|a+sz|$ is jointly convex for each $z$, hence so is $\psi$.
+Jensen's inequality over the uniform pair $(i,x)$ and \eqref{eq:start} give
+\begin{equation}\label{eq:jensen}
+\frac{G(A)}{n^{3/2}}\ge\psi\Bigl(\mathbb E_x\frac1n\sum_i\frac{x_iM_i}{\sqrt n},\;\mathbb E_x\sqrt{V/n}\Bigr)-\frac6{\sqrt n}.
+\end{equation}
+Exchanging the sums, $\frac1n\sum_ix_iM_i/\sqrt n=\frac1n\sum_js_jm_t(s_j)$ for every $x$. Each $s_j$ is
+distributed as $S_n/\sqrt n$ with $S_n$ a sum of $n$ independent signs, whatever $A$ is. Because
+$u\mapsto um_t(u)$ is $2$-Lipschitz and $d_{W_1}(S_n/\sqrt n,Z)\le3/\sqrt n$, the first argument of $\psi$ in
+\eqref{eq:jensen} lies within $6/\sqrt n$ of $\mu(t)$.
+
+\emph{Concentration of $V/n$.} Put $h=m_t^2$, an even function with values in $[0,1]$ and Lipschitz
+constant $2/t$, and $Y=V/n=1-\frac1n\sum_jh(s_j)$. Then $|\mathbb EY-\sigma(t)^2|\le6/(t\sqrt n)$. For $j\ne\ell$
+split the rows into $I_+=\{i:A_{ij}=A_{i\ell}\}$ and $I_-$, of sizes $a$ and $b$, and let
+$S_\pm=\sum_{i\in I_\pm}A_{ij}x_i$, which are independent; an empty sum is $0$. Then $s_j=(S_++S_-)/\sqrt n$ and
+$s_\ell=(S_+-S_-)/\sqrt n$. Couple $S_\pm/\sqrt n$ with independent normals $G_\pm$ of variances $a/n$ and
+$b/n$ at $W_1$-distance at most $3/\sqrt n$ each (Lemma~\ref{lem:stein}, rescaled; a block of size $0$ is
+paired with the constant $0$). The pair
+$(U,V')=(G_++G_-,G_+-G_-)$ is standard bivariate normal with correlation $(a-b)/n=\rho_{j\ell}$, and the
+coupling gives $\operatorname{Cov}(h(s_j),h(s_\ell))\le\operatorname{Cov}(h(U),h(V'))+36/(t\sqrt n)$: the function
+$(u,v)\mapsto h(u)h(v)$ moves by at most $\frac2t(|\Delta u|+|\Delta v|)$ because $0\le h\le1$, and
+$|\Delta s_j|,|\Delta s_\ell|\le|S_+/\sqrt n-G_+|+|S_-/\sqrt n-G_-|$, so the expected products differ by at most
+$24/(t\sqrt n)$; the products of the means differ by at most $12/(t\sqrt n)$, since each marginal
+$s_j$ is distributed as $S_n/\sqrt n$ and hence $|\mathbb Eh(s_j)-\mathbb Eh(U)|\le\frac2t d_{W_1}(S_n/\sqrt n,Z)\le6/(t\sqrt n)$, and likewise for $\ell$. If $|\rho_{j\ell}|=1$, then $V'=\pm U$ and, $h$ being even, $\operatorname{Cov}(h(U),h(V'))=\operatorname{Var}h(Z)\le\frac14=\frac14\rho_{j\ell}^2$.
+Such pairs can occur in the weakly correlated case, for instance when a column is repeated. If
+$|\rho_{j\ell}|<1$, expand $h=\sum_kc_kH_k$ in the orthonormal Hermite basis of $L^2$ of the Gaussian measure;
+$c_k=0$ for odd $k$, and Mehler's formula for the bivariate normal density gives
+\[
+\operatorname{Cov}(h(U),h(V'))=\sum_{k\ge2,\,k\text{ even}}c_k^2\rho_{j\ell}^k\le\rho_{j\ell}^2\operatorname{Var}h(Z)\le\tfrac14\rho_{j\ell}^2 .
+\]
+Summing over all pairs, $\operatorname{Var}Y\le\frac1{4n}+\frac{R}{4n^2}+\frac{36}{t\sqrt n}\le\bigl(\frac1{4\sqrt n}+\frac\pi8+\frac{36}t\bigr)\frac1{\sqrt n}$.
+
+\emph{Assembly: asymptotic limit versus finite-order error budget.} For $Y\ge0$ with mean $\mu_Y>0$, the identity
+$\sqrt{\mu_Y}-\sqrt Y-\frac{\mu_Y-Y}{2\sqrt{\mu_Y}}=\frac{(\sqrt{\mu_Y}-\sqrt Y)^2}{2\sqrt{\mu_Y}}\le\frac{(\mu_Y-Y)^2}{2\mu_Y^{3/2}}$
+gives, after taking expectations, $\mathbb E\sqrt Y\ge\sqrt{\mu_Y}-\operatorname{Var}Y/(2\mu_Y^{3/2})$, and
+$\sqrt{\mu_Y}\ge\sigma(t)-|\mu_Y-\sigma(t)^2|/\sigma(t)$. The function $\psi$ is $1$-Lipschitz in $a$,
+$\sqrt{2/\pi}$-Lipschitz in $s$ and nondecreasing in $s\ge0$.
+Every error term above is $O(n^{-1/2})$ with constants independent of $A$, so letting $n\to\infty$ at $t=6309/5000$
+eliminates all finite-order terms and proves the asymptotic lower bound in Theorem~\ref{thm:main}(a).
+
+For the explicit finite-order bound in Theorem~\ref{thm:main}(b), take $t=63/50$ and $n\ge4000$.
+Then $\mu_Y\ge\sigma(t)^2-6/(t\sqrt{4000})>1/2$, so $1/(2\mu_Y^{3/2})<\sqrt2$, and the four finite-order error terms
+sum to at most $C/\sqrt n$ with
+\[
+C=12+\sqrt{2/\pi}\Bigl[\frac{6}{t\,\sigma(t)}+\sqrt2\Bigl(\frac1{4\sqrt{4000}}+\frac\pi8+\frac{36}t\Bigr)\Bigr]
+<49.67782<49.68<50,
+\]
+broken down term by term in Table~\ref{tab:error} (Appendix~\ref{app:verify}). Together with the strongly correlated case,
+this proves Theorem~\ref{thm:main}(b). \qed
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llr}
+Source of finite-order error & Explicit $n^{-1/2}$ coefficient at $t=63/50$, $n\ge 4000$ & Rational upper bound \\
+\hline
+Row-wise Stein approximation & $6$ & $6.0000$ \\
+First-moment alignment ($\mu_X\to\mu(t)$) & $6$ & $6.0000$ \\
+Variance mean shift ($|\mu_Y-\sigma(t)^2|$) & $\sqrt{2/\pi}\cdot\frac{6}{t\,\sigma(t)}$ & $4.9909$ \\
+Variance concentration ($\mathbb E\sqrt Y$ vs.\ $\sqrt{\mu_Y}$) & $\sqrt{2/\pi}\cdot\sqrt2\bigl(\frac{1}{4\sqrt{4000}}+\frac{\pi}{8}+\frac{36}{t}\bigr)$ & $32.6870$ \\
+\hline
+Total finite-order error constant $C$ & Sum of the four $O(n^{-1/2})$ terms & $49.6778 < 49.68 < 50$
+\end{tabular}
+\caption{Separation of the finite-order $O(n^{-1/2})$ error budget in Theorem~\ref{thm:main}(b) from the asymptotic constant $\psi(\mu(t),\sigma(t))$.}
+\label{tab:error}
+\end{table}
+
+\section{Clipped means are optimal at fixed energy}
+
+The choice of $m_t$ is not arbitrary.
+
+\begin{proposition}\label{prop:clip}
+Let $q\in(0,1)$ and let $t>0$ satisfy $\mathbb E[m_t(Z)^2]=q$. Among measurable $m:\mathbb R\to[-1,1]$
+with $\mathbb E[m(Z)^2]=q$, the quantity $\psi(\mathbb E[Zm(Z)],\sqrt{1-q})$ is maximal exactly when
+$m=\pm m_t$ almost everywhere.
+\end{proposition}
+\begin{proof}
+At fixed $s=\sqrt{1-q}>0$, $\psi(a,s)$ is even in $a$ and strictly increasing in $|a|$, so it suffices
+to maximize $\mathbb E[Zm(Z)]$ after a sign change. For each $z$, $u^2-\frac2tzu=(u-z/t)^2-z^2/t^2$ is
+minimized over $u\in[-1,1]$ only at $u=m_t(z)$. Taking expectations and using equal second moments gives
+$\mathbb E[Zm(Z)]\le\mathbb E[Zm_t(Z)]$, with equality only when $m=m_t$ almost everywhere; since $\mu(t)=\mathbb E[Zm_t(Z)]>0$, maximizing $|\mathbb E[Zm(Z)]|$ yields equality exactly when $m=\pm m_t$ almost everywhere.
+\end{proof}
+
+Within this rounding scheme the search is therefore over the one parameter $t$; the scheme itself,
+with independent column rounding and a single row response, is a choice, and other schemes may do better.
+
+\section{Prior work and what remains open}\label{sec:prior}
+
+The lower constant $\sqrt{2/\pi}$ is due to Brown and Spencer~\cite{BS}. On 2 December 2026 we read
+the statements of the bounds in Pellegrino and Raposo~\cite{PR} (which give the window
+$\sqrt{2/\pi}+o(1)\le G_n/n^{3/2}\le1+o(1)$ and improve the constants valid for every $n$), Dumitrescu~\cite{D}
+(Theorem~3 and Open Question~1), Giliberti and Harris~\cite{GH}, Pellegrino and Raposo~\cite{PR22}
+(constructive finite-$n$ bounds with $C_m < 1 + \epsilon$ for $n > N$), and the recent work of N\'u\~nez-Alarc\'on, Pellegrino, Raposo and
+Serrano-Rodr\'\i guez on Bennett's inequality~\cite{NPRS}; none states an asymptotic lower bound above
+$\sqrt{2/\pi}$. For Gordon and Witsenhausen~\cite{GW}, who bound a family of switching problems that contains the square
+game, we consulted only the publisher's abstract, so the comparison at the square case is left open; a
+search of indexed sources cannot rule out unindexed work.
+
+Whether $\lim G_n/n^{3/2}$ exists and what it is remain open, as does Dumitrescu's question whether
+$G_n\ge(1-o(1))n^{3/2}$. The bound is a statement about the worst board, and the scheme does better on the boards we tried
+(seeded Monte Carlo, script and output in the archive's \nolinkurl{raw/} folder). On Sylvester--Hadamard
+boards of orders $256$ and $1024$ the one-step value $\mathbb E\lVert Ay\rVert_1/n^{3/2}$ was $0.811$ and $0.813$
+(standard errors below $0.001$), and on one uniformly random board of order $256$ it was $0.951$ (standard error $0.003$). Letting the
+columns respond once more to the rows raised the Hadamard values to about $0.856$. (On those Hadamard boards the hard-rounding one-step limit is $\psi(\sqrt{2/\pi},\sqrt{1-2/\pi})\approx 0.850$, above the soft-rounding values around $0.813$; the gain of Theorem~\ref{thm:main} is a worst-case certificate valid for every $A$.) These are observations
+about particular boards, not bounds; turning such multi-step gains into a bound that is uniform in $A$ is
+the next question.
+
+\section*{Acknowledgements}
+We thank Thomas A. Brown and Joel H. Spencer for the random-row argument and the constant $\sqrt{2/\pi}$ that this note starts from and keeps, Adrian Dumitrescu for posing the asymptotic gap as Open Question~1 in~\cite{D}, and Daniel Pellegrino and Anselmo Raposo Jr.\ for the window $\sqrt{2/\pi}+o(1)\le G_n/n^{3/2}\le1+o(1)$ stated with their constants for every $n$.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begingroup\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1pt}
+\bibitem{BS} T.~A. Brown and J.~H. Spencer, Minimization of $\pm1$ matrices under line shifts,
+\emph{Colloq. Math.} 23 (1971), 165--171.
+\href{https://doi.org/10.4064/cm-23-1-165-171}{\nolinkurl{doi:10.4064/cm-23-1-165-171}}.
+\bibitem{AS} N.~Alon and J.~H. Spencer, \emph{The Probabilistic Method}, 4th ed., Wiley, 2016.
+\bibitem{PR} D.~Pellegrino and A.~Raposo Jr., Upper bounds for the constants of Bennett's inequality and
+the Gale--Berlekamp switching game, \emph{Mathematika} 70(1) (2024), e12229.
+\href{https://doi.org/10.1112/mtk.12229}{\nolinkurl{doi:10.1112/mtk.12229}}; \href{https://arxiv.org/abs/2111.00445}{arXiv:2111.00445}.
+\bibitem{D} A.~Dumitrescu, Geometric variants of the Gale--Berlekamp switching game (2024).
+\href{https://arxiv.org/abs/2412.16994}{arXiv:2412.16994}.
+\bibitem{GH} J.~Giliberti and D.~G. Harris, Improved parallel derandomization via finite automata with
+applications, ESA 2025, LIPIcs 351.
+\href{https://arxiv.org/abs/2411.18028}{arXiv:2411.18028}.
+\bibitem{PR22} D.~Pellegrino and A.~Raposo Jr., Constants of the Kahane--Salem--Zygmund inequality asymptotically bounded by $1$, \emph{J. Funct. Anal.} 282(2) (2022), 109293.
+\href{https://doi.org/10.1016/j.jfa.2021.109293}{\nolinkurl{doi:10.1016/j.jfa.2021.109293}}; \href{https://arxiv.org/abs/2006.12892v6}{arXiv:2006.12892v6} (v1 originally appeared as F.~Costa J\'unior, D.~Pellegrino and J.~Silva, 2020).
+\bibitem{NPRS} D.~N\'u\~nez-Alarc\'on, D.~Pellegrino, A.~Raposo Jr. and D.~Serrano-Rodr\'\i guez,
+The optimal constants in Bennett's bilinear inequality (2026).
+\href{https://arxiv.org/abs/2611.41426}{arXiv:2611.41426}.
+\bibitem{GW} Y.~Gordon and H.~S. Witsenhausen, On extensions of the Gale--Berlekamp switching problem
+and constants of $\ell_p$-spaces, \emph{Israel J. Math.} 11 (1972), 216--229.
+\href{https://doi.org/10.1007/bf02762622}{\nolinkurl{doi:10.1007/bf02762622}}.
+\bibitem{Sh} W.~F. Sheppard, On the application of the theory of error to cases of normal distribution
+and normal correlation, \emph{Phil. Trans. R. Soc. A} 192 (1899), 101--167.
+\href{https://doi.org/10.1098/rsta.1899.0003}{\nolinkurl{doi:10.1098/rsta.1899.0003}}.
+\bibitem{CGS} L.~H.~Y. Chen, L.~Goldstein and Q.-M. Shao, \emph{Normal Approximation by Stein's Method},
+Springer, 2011.
+\href{https://doi.org/10.1007/978-3-642-15007-4}{\nolinkurl{doi:10.1007/978-3-642-15007-4}}.
+\end{thebibliography}
+\endgroup
+
+\appendix
+\section{Verification record}\label{app:verify}
+
+\begin{sloppypar}
+The ZIP attached to this paper's Zenodo record (Concept DOI \href{https://doi.org/10.5281/zenodo.24748766}{doi:10.5281/zenodo.24748766}; previous version 1.0.3 at \href{https://doi.org/10.5281/zenodo.25546749}{doi:10.5281/zenodo.25546749}) contains the proof notes \nolinkurl{inputs/REPORT.md},
+the script \nolinkurl{verification/verify_berlekamp_lb_20261202.py}, its output
+\nolinkurl{witnesses/berlekamp_lb_certificates.json}, the Lean file
+\nolinkurl{certificates/BerlekampAsymptoticLower.lean}, the observation script
+\nolinkurl{raw/observe_soft_rounding.py} with its output, and \nolinkurl{SHA256SUMS}. From an extracted copy:
+\end{sloppypar}
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+/usr/bin/python3 -I -B verification/verify_berlekamp_lb_20261202.py
+/usr/bin/python3 -I -B verification/verify_berlekamp_finite_asymptotic_v2.py
+lean -DwarningAsError=true certificates/BerlekampAsymptoticLower.lean
+\end{verbatim}
+We ran the commands with Python~3.9.6 and Lean~4.35.0. The script uses only the Python standard
+library and exact fractions and contains no \texttt{assert} statements: each test is an explicit
+condition counted in a failure total, and the script exits with a nonzero status if that total is
+positive, so the \texttt{-O} flag disables nothing. It writes nothing; it reads the archived JSON file and compares only the \texttt{checks} and \texttt{fails} counts
+(not the individual certified endpoints). It encloses $\pi$ by Machin's formula with $14$ pairs of alternating terms, $e^{-x}$ and
+$2\Phi-1$ by alternating Taylor series with $18$ pairs, rounds outward on a grid of $10^{-15}$, and encloses
+square roots by integer square roots (routines \texttt{pi\_interval}, \texttt{exp\_neg\_interval},
+\texttt{two\_Phi\_minus\_1\_interval}, \texttt{isqrt\_interval}, \texttt{psi\_point\_interval}; each alternating
+series is bracketed by two consecutive partial sums, whose terms decrease on the argument ranges used),
+and certifies $0.797884560802<\sqrt{2/\pi}<0.797884560803$,
+$\psi(\mu(63/50),\sigma(63/50))>0.803615819504$, $\psi(\mu(6309/5000),\sigma(6309/5000))>0.803615852681$, and the
+error constant $49.67782<49.68$ for $n\ge4000$. It also checks, by enumerating all row-switch vectors, the alignment identity, the
+conditional variance and the Sheppard comparison on four boards of order $4$ (Sylvester--Hadamard,
+circulant, duplicated columns, all ones) and four of order $9$ (circulant, Kronecker product, positive block,
+all ones), and a hard-rounding symmetry identity on a Paley board of order $7$ and three order-$9$ boards, certifying the hard-rounding (sign) Hadamard one-step limit $\psi(\sqrt{2/\pi},\sqrt{1-2/\pi})\approx 0.85007582$ inside the same check; three positive and four
+negative controls must behave as expected. The seven counted checks are, in order: the certified constant
+against $\sqrt{2/\pi}$, the error constant for $n\ge4000$, the enumeration identities on the order-$4$ and
+order-$9$ boards, the hard-rounding identity, the clipping inequality on a grid of $425$ points, the
+positive controls and the negative controls; a check fails if any of its sub-tests fails. On success the
+first script prints a line beginning \texttt{BERLEKAMP\_LB\_PASS checks=7 fails=0}, and the companion script \nolinkurl{verification/verify_berlekamp_finite_asymptotic_v2.py} prints \texttt{BERLEKAMP\_V2\_PASS checks=17 fails=0} (verifying the separated error terms, 12-digit certified lower bounds, small-$t$ non-monotonicity, and exact $8725^2=76{,}125{,}625$ crossover); and prints the ceiling-rounded upper bounds \texttt{err3\_hi=4.9909}, \texttt{err4\_hi=32.6870}, and \texttt{c\_hi=49.67780}.
+
+\begin{sloppypar}
+The Lean file (core Lean~4, no external library) contains, among others, these declarations:
+\texttt{isometric\_alignment\_swap} (the summation exchange behind the alignment identity, for arbitrary
+dimensions), \texttt{l2\_le\_linf\_l1} (the bound $\lVert v\rVert_2^2\le\lVert v\rVert_\infty\lVert v\rVert_1$ of the first
+case), \texttt{clip\_variational\_optimal} (the pointwise inequality of Proposition~\ref{prop:clip}, with
+$u,g$ scaled to integers; it shows that over integers $-B\le u\le B$ the quantity $u^2-2gu$ is least at
+the clipped value, the same completing-the-square step that proves the real statement in the text), \texttt{sqrt\_concavity\_identity} and \texttt{sqrt\_concavity\_nonneg} (the
+square-root step of the assembly, after clearing denominators), and \texttt{machin\_pi\_lower},
+\texttt{machin\_pi\_upper}, \texttt{psi\_beats\_08036157}, \texttt{gain\_over\_bs71\_gt\_00057311},
+\texttt{rate\_mu\_y\_gt\_half\_n4000}, \texttt{rate\_c\_eff\_lt\_50\_n4000} (the rational inequalities, each
+multiplied by a common denominator and decided as an integer comparison). The file ends with
+\texttt{\#print axioms} for these declarations (omitting \texttt{machin\_pi\_upper}, \texttt{sqrt\_concavity\_nonneg}, and \texttt{rate\_mu\_y\_gt\_half\_n4000});
+several declarations depend on Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no \texttt{sorryAx}. The analytic steps (Sheppard's formula, Lemma~\ref{lem:stein}, the
+Hermite expansion) are not formalized.
+\end{sloppypar}
+
+\end{document}

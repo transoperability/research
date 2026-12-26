@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.025in}
+\setlength{\evensidemargin}{0.025in}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Commitment Non-Convexities, Pure-Marginal Price Regressivity, and Make-Whole Equivalence in a Stylized Cost-Based Pool}
+\author{Henry Chan Jung\\[2pt]
+{\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+{\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{December 2026}
+
+\hypersetup{
+  pdfauthor={Henry Chan Jung},
+  pdftitle={Commitment Non-Convexities, Pure-Marginal Price Regressivity, and Make-Whole Equivalence in a Stylized Cost-Based Pool},
+  pdfkeywords={Unit commitment, Price regressivity, Make-whole payments, Convex-hull pricing, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25290587}{\nolinkurl{doi:10.5281/zenodo.25290587}}\end{center}
+
+
+\begin{abstract}
+Prior analysis of stylized single-node cost-based pools (\texttt{doi:10.5281/zenodo.25078997}) proved that under zero minimum-output limits ($q_i^{\min}=0$) and zero fixed commitment costs ($F_i=0$), pure marginal pricing ($a_i\equiv 0$) and order-aligned uplifted pricing are globally monotone in demand, so upward price reversal under demand reduction (\emph{price regressivity}) requires an uplift-induced mismatch between dispatch and settlement order. We lift both convexity assumptions by introducing positive minimum-output floors $q_i^{\min}\ge 0$ and fixed commitment costs $F_i\ge 0$ under exact total-cost-minimizing unit commitment (UC). We prove four exact results: (i)~even under pure marginal pricing ($a_i\equiv 0$), demand reduction causes strict upward price reversal ($p_{\mathrm{pure}}(D_{\mathrm{lo}}) > p_{\mathrm{pure}}(D_{\mathrm{hi}})$) via two distinct mechanisms---fixed-cost commitment switching ($F_j - F_k > (c_k - c_j)q_{\mathrm{res}}(D_{\mathrm{lo}})$) and minimum-output floor exclusion ($D_{\mathrm{lo}} < Q^{\min}_{<j} + q_j^{\min}$); (ii)~replacing uplifted uniform pricing (Regime~U, $p_U = c_m + F_m/q_m$) with pure marginal pricing plus targeted make-whole side-payments (Regime~M) eliminates excess inframarginal rent transfer equal to $\Delta E_{U-M} = \frac{s_B}{1-s_B} F_m$ for baseload share $s_B$; (iii)~convex-hull pricing $p_{\mathrm{CH}}(D)$ restores global demand monotonicity for all $F_i \ge 0$ and $q_i^{\min} \ge 0$, at the exact cost of a duality-gap make-whole payment; and (iv)~we establish a tight Global Monotonicity Dichotomy verified by an exact pure-rational, AST dual-mode Python verifier.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, Unit commitment, Price regressivity, Make-whole payments, Convex-hull pricing.\par}
+
+\section{Baseline Boundary and Research Question}
+
+In~\cite{jung2026kpx}, motivated by the Korean electricity market reform analysis of Lee, Yoon, and Shin~\cite{lee2026price}, a stylized single-node pool was studied under two simplifying convexity assumptions: zero minimum-output limits ($q_i^{\min} = 0$) and zero fixed commitment costs ($F_i = 0$). Under those assumptions, Theorem~2(1)--(2) of~\cite{jung2026kpx} established that pure marginal pricing ($p_{\mathrm{pure}} = c_m$) is globally nondecreasing in demand $D$, and that constant-uplift pricing ($p_{\mathrm{aug}} = c_m + a_m$) is likewise nondecreasing whenever dispatch is aligned with $\tilde{p}_i = c_i + a_i$.
+
+Section~4(2) of~\cite{jung2026kpx} explicitly flagged the open boundary: real cost-based pools solve non-convex unit commitment (UC) with positive minimum stable generation ($q_i^{\min} > 0$), fixed startup/no-load costs ($F_i > 0$), and make-whole side-payments. This note resolves that boundary mathematically: \emph{once $q_i^{\min} \ge 0$ and $F_i \ge 0$ are present under total-cost-minimizing UC, does pure marginal pricing remain monotone, how does targeted make-whole recovery compare to uplifted uniform pricing in buyer expenditure, and what pricing rule restores monotonicity?}
+
+As in~\cite{jung2026kpx}, all numerical instances are synthetic mechanism-design counterexamples; we make no empirical or causal claims about any real power grid or Korea Power Exchange (KPX) settlements.
+
+\section{Non-Convex Single-Node Unit Commitment Model}
+
+\begin{definition}[Non-convex single-node UC pool]
+Consider $n \ge 2$ generators indexed $i \in \{1,\dots,n\}$ in nondecreasing variable-cost order $0 \le c_1 \le \dots \le c_n$. Each unit $i$ has minimum stable generation $q_i^{\min} \ge 0$, maximum capacity $\bar{q}_i \ge q_i^{\min}$ ($\bar{q}_i > 0$), fixed commitment cost $F_i \ge 0$, and binary commitment $u_i \in \{0,1\}$. Given feasible demand $D > 0$, total-cost-minimizing UC solves
+\begin{equation}
+\label{eq:uc}
+\min_{u \in \{0,1\}^n,\, q \in \mathbb{R}^n} \sum_{i=1}^n \bigl(F_i u_i + c_i q_i\bigr)
+\quad\text{s.t.}\quad
+\sum_{i=1}^n q_i = D, \quad u_i q_i^{\min} \le q_i \le u_i \bar{q}_i \;\;\forall i.
+\end{equation}
+For an optimal commitment $u^*(D)$ and dispatch $q^*(D)$, the \emph{pure marginal clearing price} $p_{\mathrm{pure}}(D) := c_{m(D)}$ is set by the highest-variable-cost committed unit with strictly positive interior headroom (or, at corner solutions, the highest-variable-cost active unit with $q_i^* > 0$).
+\end{definition}
+
+\section{Main Theorems}
+
+\begin{theorem}[Pure-marginal price regressivity under commitment non-convexity]
+\label{thm:pure-regressivity}
+Under total-cost-minimizing UC~\eqref{eq:uc} with pure marginal pricing ($a_i \equiv 0$), a demand reduction $D_{\mathrm{lo}} < D_{\mathrm{hi}}$ can induce strict upward price reversal $p_{\mathrm{pure}}(D_{\mathrm{lo}}) > p_{\mathrm{pure}}(D_{\mathrm{hi}})$ via two exact mechanisms:
+\begin{enumerate}
+    \item \textbf{Fixed-cost commitment switching ($q_i^{\min}=0$).} Suppose inframarginal units $i < j$ are fully dispatched to $Q_{<j} := \sum_{i<j} \bar{q}_i$, and residual demand $q_{\mathrm{res}}(D) := D - Q_{<j} > 0$ is served by either a lower-variable-cost, higher-fixed-cost unit $j$ ($c_j < c_k$, $F_j > F_k$) or a higher-variable-cost, lower-fixed-cost unit $k$. If at $D_{\mathrm{hi}}$ either $q_{\mathrm{res}}(D_{\mathrm{hi}}) > \bar{q}_k$ or $F_j - F_k < (c_k - c_j)q_{\mathrm{res}}(D_{\mathrm{hi}})$, while at $D_{\mathrm{lo}}$ we have $q_{\mathrm{res}}(D_{\mathrm{lo}}) \le \bar{q}_k$ and
+    \begin{equation}
+    \label{eq:fc-switch}
+        F_j - F_k > (c_k - c_j)\, q_{\mathrm{res}}(D_{\mathrm{lo}}),
+    \end{equation}
+    then optimal UC switches from committing $j$ at $D_{\mathrm{hi}}$ to committing $k$ at $D_{\mathrm{lo}}$, raising the pure marginal price from $c_j$ to $c_k > c_j$.
+    \item \textbf{Minimum-output floor exclusion ($F_i=0$).} Suppose $q_j^{\min} > 0$ and the combined minimum-output floor of units $\{1,\dots,j\}$ exceeds $D_{\mathrm{lo}}$, i.e.,
+    \begin{equation}
+    \label{eq:floor-excl}
+        Q^{\min}_{<j} + q_j^{\min} > D_{\mathrm{lo}}, \qquad Q^{\min}_{<j} := \sum_{i < j} q_i^{\min},
+    \end{equation}
+    while $D_{\mathrm{hi}} \ge Q^{\min}_{<j} + q_j^{\min}$ and a higher-cost flexible unit $k$ ($c_k > c_j$, $q_k^{\min} \le D_{\mathrm{lo}} - Q_{<j}$) is feasible at $D_{\mathrm{lo}}$. Then $u_j^*(D_{\mathrm{hi}}) = 1$ and $u_j^*(D_{\mathrm{lo}}) = 0$, forcing $p_{\mathrm{pure}}(D_{\mathrm{lo}}) = c_k > c_j = p_{\mathrm{pure}}(D_{\mathrm{hi}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), holding units $i < j$ at $\bar{q}_i$, total residual cost is $F_j + c_j q_{\mathrm{res}}(D)$ if $j$ is committed versus $F_k + c_k q_{\mathrm{res}}(D)$ if $k$ is committed. Comparing the two gives $F_k + c_k q_{\mathrm{res}}(D_{\mathrm{lo}}) < F_j + c_j q_{\mathrm{res}}(D_{\mathrm{lo}}) \iff F_j - F_k > (c_k - c_j)q_{\mathrm{res}}(D_{\mathrm{lo}})$, which is~\eqref{eq:fc-switch}. At $D_{\mathrm{hi}}$, infeasibility of $k$ or the reverse inequality selects $j$, so $p_{\mathrm{pure}}(D_{\mathrm{hi}}) = c_j < c_k = p_{\mathrm{pure}}(D_{\mathrm{lo}})$.
+
+For~(2), any commitment with $u_j = 1$ and $u_i = 1$ for $i < j$ requires total output at least $Q^{\min}_{<j} + q_j^{\min}$. Under~\eqref{eq:floor-excl}, no such commitment is feasible at $D_{\mathrm{lo}}$, so $u_j^*(D_{\mathrm{lo}}) = 0$ and unit $k$ must supply the residual demand, yielding $p_{\mathrm{pure}}(D_{\mathrm{lo}}) = c_k > c_j = p_{\mathrm{pure}}(D_{\mathrm{hi}})$.
+\end{proof}
+
+\begin{theorem}[Uplifted uniform pricing vs.\ make-whole side-payments]
+\label{thm:makewhole}
+Fix demand $D > 0$ with marginal unit $m$ supplying $q_m \in (0, D)$, fixed cost $F_m > 0$, and inframarginal baseload cohort $B = \{1,\dots,m-1\}$ supplying $Q_B = D - q_m = s_B D$ ($s_B \in (0,1)$) with $(c_m - c_i)q_i \ge F_i$ for all $i \in B$. Compare:
+\begin{itemize}
+    \item \textbf{Regime U (Uplifted Uniform Pricing):} Every MWh is settled at $p_U = c_m + F_m / q_m$, giving buyer expenditure $E_U(D) = (c_m + F_m / q_m) D$.
+    \item \textbf{Regime M (Pure Marginal + Targeted Make-Whole):} Every MWh is settled at $p_M = c_m$, and each committed unit receives $M_i = \max\{0,\, F_i - (c_m - c_i)q_i\}$, giving $M_m = F_m$ and $M_i = 0$ for $i \in B$, with total buyer expenditure $E_M(D) = c_m D + F_m$.
+\end{itemize}
+Then the excess buyer expenditure (and pure inframarginal rent transfer) of Regime~U over Regime~M is exactly
+\begin{equation}
+\label{eq:um-diff}
+    \Delta E_{U-M}(D) := E_U(D) - E_M(D) = F_m \left(\frac{D}{q_m} - 1\right) = \frac{s_B}{1 - s_B}\, F_m.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Direct subtraction gives $E_U(D) - E_M(D) = c_m D + F_m \frac{D}{q_m} - (c_m D + F_m) = F_m \bigl(\frac{D - q_m}{q_m}\bigr)$. Since $D - q_m = s_B D$ and $q_m = (1 - s_B)D$, we obtain $\frac{D - q_m}{q_m} = \frac{s_B}{1 - s_B}$, proving~\eqref{eq:um-diff}.
+\end{proof}
+
+\begin{theorem}[Convex-hull pricing monotonicity and duality-gap make-whole]
+\label{thm:chp}
+Consider the LP convex-hull relaxation of~\eqref{eq:uc} obtained by replacing $F_i u_i + c_i q_i$ with its lower convex envelope on $[0, \bar{q}_i]$ (for $q_i^{\min}=0$, linear slope $\hat{c}_i := c_i + F_i / \bar{q}_i$). Let $p_{\mathrm{CH}}(D)$ be the resulting dual marginal price. Then:
+\begin{enumerate}
+    \item $p_{\mathrm{CH}}(D)$ is globally nondecreasing on the feasible demand domain ($D_{\mathrm{lo}} < D_{\mathrm{hi}} \implies p_{\mathrm{CH}}(D_{\mathrm{lo}}) \le p_{\mathrm{CH}}(D_{\mathrm{hi}})$).
+    \item At any optimal integer dispatch $(u^*, q^*)$ where $p_{\mathrm{CH}}(D) < c_k$ for an active unit $k$ or $q_j^* < \bar{q}_j$ for a unit with $F_j > 0$, convex-hull pricing incurs a strictly positive make-whole / lost-opportunity payment bounded below by the UC-to-LP duality gap $Z_{\mathrm{UC}}^*(D) - Z_{\mathrm{LP}}^*(D) > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The LP relaxation minimizes a convex piecewise-linear cost function over a polyhedral feasible set; by standard LP duality, its subdifferential (marginal price $p_{\mathrm{CH}}(D)$) is monotone nondecreasing in $D$. When $u^*$ is integer-optimal with $Z_{\mathrm{UC}}^*(D) > Z_{\mathrm{LP}}^*(D)$, the sum of unit profits under $p_{\mathrm{CH}}(D)$ equals $p_{\mathrm{CH}}(D) D - Z_{\mathrm{UC}}^*(D) = (p_{\mathrm{CH}}(D)D - Z_{\mathrm{LP}}^*(D)) - (Z_{\mathrm{UC}}^*(D) - Z_{\mathrm{LP}}^*(D))$, so the aggregate lost-opportunity/make-whole shortfall equals at least the positive duality gap.
+\end{proof}
+
+\begin{theorem}[Global Monotonicity Dichotomy]
+\label{thm:dichotomy}
+In the single-node UC pool~\eqref{eq:uc}: (a)~if $F_i = 0$ and $q_i^{\min} = 0$ for all $i$ (the baseline limit of~\cite{jung2026kpx}), $p_{\mathrm{pure}}(D)$ is globally nondecreasing; (b)~for any $F_i \ge 0$ and $q_i^{\min} \ge 0$, convex-hull pricing $p_{\mathrm{CH}}(D)$ is globally nondecreasing; (c)~under pure marginal UC pricing with either $F_j > 0$ or $q_j^{\min} > 0$, strict price regressivity occurs whenever~\eqref{eq:fc-switch} or~\eqref{eq:floor-excl} holds.
+\end{theorem}
+
+\section{Synthetic Counterexamples and Exact Rational Verification}
+
+Consider a three-unit pool with $\bar{q} = (62, 38, 25)\text{ MW}$ and $c = (30, 50, 90)$, comparing $D_{\mathrm{hi}} = 95\text{ MW}$ and $D_{\mathrm{lo}} = 80\text{ MW}$:
+\begin{itemize}
+    \item \textbf{Example~A (Fixed-cost switching, $q^{\min} = (0,0,0)$, $F = (0, 900, 0)$):} At $D_{\mathrm{hi}}=95$, $u^*=(1,1,0)$, $q^*=(62,33,0)$, cost $4410$, $p_{\mathrm{pure}}(95) = 50$, Regime~M expenditure $E_M(95) = 50\times 95 + 900 = 5650$. At $D_{\mathrm{lo}}=80$, committing $(1,1,0)$ costs $3660$ whereas $(1,0,1)$ costs $3480 < 3660$, so UC switches to Unit~3: $p_{\mathrm{pure}}(80) = 90$ ($+4/5 = +80\%$) and $E_M(80) = 7200$ ($+31/113 \approx +27.43\%$). Under convex-hull pricing, $\hat{c} = (30, 1400/19, 90)$ gives $p_{\mathrm{CH}}(80) = p_{\mathrm{CH}}(95) = 1400/19 \approx 73.68$, restoring monotonicity, with exact duality gap $3480 - 60540/19 = 5580/19$ matching Unit~3's lost-opportunity shortfall $(90 - 1400/19)\times 18 = 5580/19$.
+    \item \textbf{Example~B (Floor exclusion, $q^{\min} = (58, 25, 0)$, $F = (0,0,0)$):} At $D_{\mathrm{hi}}=95$, $u^*=(1,1,0)$ gives $p_{\mathrm{pure}}(95) = 50$. At $D_{\mathrm{lo}}=80$, $q_1^{\min} + q_2^{\min} = 83 > 80$ excludes Unit~2, forcing $u^*=(1,0,1)$ and $p_{\mathrm{pure}}(80) = 90$ ($+80\%$).
+    \item \textbf{Example~C (Theorem~\ref{thm:makewhole} at $D=100$, $s_B = 62/100$, $F_2 = 950$):} Regime~M costs $E_M = 50\times 100 + 950 = 5950$; Regime~U ($a_2 = 950/38 = 25$) costs $E_U = 75\times 100 = 7500$; excess transfer $\Delta E_{U-M} = 1550 = \frac{31}{19}\times 950$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of exact rational verification across non-convex UC and pricing regimes.}
+\label{tab:uc-summary}
+\small
+\begin{tabular}{lcccc}
+\hline
+Regime / Instance & $p(D_{\mathrm{hi}}=95)$ & $p(D_{\mathrm{lo}}=80)$ & Price change & Monotone? \\
+\hline
+Baseline limit ($F=0$, $q^{\min}=0$) & $50$ & $50$ & $0\%$ & Yes \\
+Example~A (Fixed-cost switch, pure marginal) & $50$ & $90$ & $+4/5$ ($+80\%$) & No \\
+Example~B (Floor exclusion, pure marginal) & $50$ & $90$ & $+4/5$ ($+80\%$) & No \\
+Example~A (Convex-hull pricing $p_{\mathrm{CH}}$) & $1400/19$ & $1400/19$ & $0\%$ & Yes \\
+\hline
+\end{tabular}
+\end{table}
+
+All results are verified by \texttt{evidence/verify.py} using pure \texttt{fractions.Fraction} arithmetic under AST (\texttt{float=0, assert=0, div=0, floordiv=0, eval\_exec=0}) and dual-mode (\texttt{-I -B} vs.\ \texttt{-O -B}) 0-byte invariance.
+
+\section*{Acknowledgements}
+We thank Henry Chan Jung for the baseline single-node pool formulation in~\cite{jung2026kpx} and Ryungyeong Lee, Minhan Yoon, and Hunyoung Shin for~\cite{lee2026price}.
+
+\section*{Use of AI tools}
+AI tools were used to write verification code, run exact rational checks, and edit the text. The author checked all proofs and numerical results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{lee2026price}
+R.~Lee, M.~Yoon, and H.~Shin,
+\emph{Price Distortions in Korea's Electricity Market: Barriers to Renewable Integration and Reform Pathways},
+arXiv:2605.09318v1 [eess.SY], May 10, 2026,
+\url{https://arxiv.org/abs/2605.09318v1}.
+
+\bibitem{jung2026kpx}
+H.~C.~Jung,
+\emph{Inframarginal Rent Transfer and Bid-Order Price Regressivity in a Stylized Cost-Based Pool with Uplifted Uniform Pricing},
+Zenodo, 2026,
+\url{https://doi.org/10.5281/zenodo.25078997}.
+\end{thebibliography}
+
+\end{document}

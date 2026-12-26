@@ -1,0 +1,209 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Center-Rooted Two-Stage Move\_m Routing on 2D Grids with Halved Light-Cone Depth},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Exact halved light-cone depth, controlled depth, and swap-count asymmetry for center-rooted Move\_m on 2D grids},
+  pdfkeywords={quantum Fourier transform, Move\_m transversal, 2D grid routing, center-rooted routing, midpoint conjugation, controlled depth, light-cone lower bound, Young orthogonal basis, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\CSWAP}{\mathrm{CSWAP}}
+
+\title{\textbf{Center-Rooted Two-Stage \texttt{Move}$_m$ Routing on 2D Grids with Halved Light-Cone Depth}\\[4pt]
+\large A Technical Note on Open Question~2 of \texttt{SELF-W2-P01-OQ3} (v1.0.0)}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{19 December 2026 $\cdot$ Version 1.0.0 (Autonomous Research Note)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25405663}{\nolinkurl{doi:10.5281/zenodo.25405663}}\end{center}
+
+
+\begin{abstract}
+Moving the distinguished source vertex of a \texttt{Move}$_m$ transversal from a corner $s = (r-1, c-1)$ to the center $s = (2^{d_1-1}, 2^{d_2-1})$ of a 2D nearest-neighbor grid $G_{r \times c}$ ($m = rc$, $d_1 = \lceil \log_2 r \rceil$, $d_2 = \lceil \log_2 c \rceil$) halves the physical light-cone lower bound from $r + c - 2$ to $(r + c)/2$ (from $2\sqrt{m} - 2$ to $\sqrt{m}$ on square power-of-two grids). We prove that a single zero-conjugation adjacent split edge at step~$0$ partitions any 1D path $P_m$ into two strictly vertex-disjoint half-paths routed simultaneously in parallel by our corner-rooted midpoint-conjugation compiler (\texttt{SELF-W2-P01-OQ2}), achieving exact $\CSWAP$ count $m - 1$, optimal binary-controlled depth $\lceil \log_2 m \rceil$, total parallel adjacent-swap depth $m/2 + d - 2$ (for $m = 2^d \ge 4$; depth~$1$ for $m = 2$), and adjacent-swap count $(d - 2)m + 3$---saving exactly $m - 2$ swaps relative to corner-rooted 1D routing. Composing this centered 1D primitive across Stage~1 (the center line $y = s_y$) and Stage~2 (all $r$ disjoint vertical lines simultaneously) gives an ancilla-free 2D grid circuit with exact $\CSWAP$ count $m - 1$, exact controlled depth $d_1 + d_2$ (optimal $\log_2 m$ for powers of two, at most $\lceil \log_2 m \rceil + 1$ in general), total parallel depth $(r + c)/2 + (d_1 + d_2 - 4)$ for $r = 2^{d_1} \ge 4, c = 2^{d_2} \ge 4$ (only $\log_2 m - 4$ uncontrolled layers above the halved light cone, hitting the exact light-cone bound~$4$ on $G_{4 \times 4}$), and total grid-edge swap count $(d_2 - 2)rc + (d_1 + 1)r + 3$. Compared to corner-rooted 2D routing, centering saves exactly $r(c - 1) - 2$ swaps. Moreover, long-side-first routing ($r > c$) exhibits a unique exact tie on $G_{4 \times 2}$ ($7$ vs.\ $7$ swaps) and strictly saves $(d_1 - d_2)rc - (d_1 + 1)r + (d_2 + 1)c > 0$ swaps on every other rectangular power-of-two grid. Pure integer Python verification (\texttt{sys} only; zero floats, divisions, or \texttt{assert}s) confirms all formulas and $521/521$ simulated 2D routes across power-of-two and general grids ($189/189$ checks, dual-mode zero diff, and negative control exit status~$1$).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum Fourier transform, \texttt{Move}$_m$ transversal, 2D grid routing, center-rooted routing, midpoint conjugation, controlled depth, light-cone lower bound, Young orthogonal basis, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Question, answer, and why it matters.}
+In our preceding note (\texttt{SELF-W2-P01-OQ3}, v1.0.0), two-stage corner-rooted routing on $G_{r \times c}$ reached depth $(r+c-2)+(\log_2 m - 2)$ with zero ancillas and $m-1$ $\CSWAP$ gates. We asked whether placing the source at the grid \emph{center} cuts the light-cone bound in half to $\approx \sqrt{m}$ while folding both halves in parallel with exact $m-1$ $\CSWAP$ gates.\\
+\textbf{Answer in one sentence:} Yes---a single adjacent split $\CSWAP$ at step~$0$ unfolds both halves in parallel with zero ancillas, exact $m-1$ $\CSWAP$ count, exact $\log_2 m$ controlled depth, total depth $(r+c)/2 + (\log_2 m - 4)$ (for $r=2^{d_1}\ge 4, c=2^{d_2}\ge 4$), and $r(c-1)-2$ fewer swaps than corner routing.\\
+\textbf{Why it is beautiful:} The first split edge is already nearest-neighbor, so it requires \emph{zero} conjugation swaps---cutting both the depth leading term and the additive overhead (from $\log_2 m - 2$ down to $\log_2 m - 4$), hitting the exact light-cone optimum on $G_{4\times 4}$ ($4$ layers, $15$ swaps), and revealing a unique long-side-first tie at $G_{4 \times 2}$.\\
+\textbf{Exact scope (proved vs.\ open):} Proved for all $r, c \ge 2$ with exact closed forms for powers of two and pure-integer Python verification across $16$ power-of-two grids plus $6$ general grids ($521$ simulated routes). Higher-dimensional centered grids $G_{n_1 \times \dots \times n_k}$ and fault-tolerant center-to-boundary defect routing remain open.}}
+
+\section{Introduction and relation to prior work}
+Coherent coset-erasure subroutines for the inductive quantum Fourier transform over $S_n$~\cite{rrz2026}, cyclic wreath products~\cite{he2026}, and general finite-group wreath products~\cite{w2p01} implement a left transversal \texttt{Move}$_m$ sending a distinguished source index $s$ to a target $j \in \{0,\dots,m-1\}$. In~\cite{oq12026}, we proved the universal graph light-cone lower bound $D_{\mathrm{total}}(H, m) \ge \operatorname{ecc}_H(s)$ and the single-bit binary-controlled doubling bound $D_{\mathrm{ctrl}}^{\mathrm{bin}}(m) \ge \lceil \log_2 m \rceil$. In~\cite{oq22026}, parallel midpoint conjugation compiled the trimmed hypercube onto the 1D path $P_m$ with $D_{\mathrm{ctrl}}^{\mathrm{bin}} = \lceil \log_2 m \rceil$, total depth $m + d - 2$, and swap count $(d-1)m + 1$ for $m = 2^d$. In~\cite{oq32026}, orthogonal two-stage composition lifted this to the corner-rooted 2D grid $G_{r \times c}$ with depth $(r+c-2)+(d_1+d_2-2)$ and swap count $(d_2-1)rc + d_1 r + 1$.
+
+Here we answer Open Question~2 of~\cite{oq32026} in the affirmative by relocating the source from the corner $(r-1, c-1)$ to the center $(2^{d_1-1}, 2^{d_2-1})$, halving the physical light-cone bound and cutting both depth and total swap count strictly below corner-rooted routing.
+
+\section{Centered 1D primitive and 2D grid theorem}
+
+\begin{theorem}[Centered 1D midpoint-conjugation \texttt{Move}$_m$]\label{thm:1d-ctr}
+Let $P_m$ be the path graph on $\{0,\dots,m-1\}$ ($m \ge 2$), set $d = \lceil \log_2 m \rceil$, and fix the interior source $s = 2^{d-1}$. Partition $P_m$ into $L = \{0,\dots,s-1\}$ and $R = \{s,\dots,m-1\}$. Define a centered swap circuit for target $j \in \{0,\dots,m-1\}$ as follows:
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{Step 0 (adjacent split):} Apply a single $\CSWAP$ on the nearest-neighbor edge $(s-1, s)$ conditioned on the most significant bit $j_{d-1} = 0$.
+\item \textbf{Steps $1,\dots,d-1$ (parallel half-paths):} Simultaneously run the corner-rooted midpoint-conjugation circuit of~\cite{oq22026} on $L$ (rooted at its right endpoint $s-1$) and its mirror image on $R$ (rooted at its left endpoint $s$), controlled on bits $j_0,\dots,j_{d-2}$.
+\end{itemize}
+Then the circuit uses zero ancillas, maps $s$ to $j$ for every $j \in \{0,\dots,m-1\}$, uses only nearest-neighbor edges, executes $m - 1$ $\CSWAP$ gates, and has controlled depth $D_{\mathrm{ctrl}}^{\mathrm{bin}} = d = \lceil \log_2 m \rceil$. Moreover, for powers of two $m = 2^d$:
+\begin{equation}\label{eq:1d-ctr}
+D_{\mathrm{total}}^{\mathrm{1D,ctr}}(m) =
+\begin{cases}
+1, & d = 1,\\
+\frac{m}{2} + d - 2, & d \ge 2,
+\end{cases}
+\qquad
+G_{\mathrm{1D,ctr}}(m) = (d - 2)m + 3 \quad (d \ge 1),
+\end{equation}
+saving exactly $m - 2$ adjacent swaps relative to the corner-rooted 1D count $(d-1)m + 1$ of~\cite{oq22026}.
+\end{theorem}
+
+\begin{proof}
+Because $2^{d-1} < m \le 2^d$, the membership predicate $[j < s]$ equals the single bit $j_{d-1} = 0$. Thus Step~0 routes $s$ to $s-1 \in L$ when $j \in L$ and leaves $s$ at $s \in R$ when $j \in R$, using $1$ adjacent $\CSWAP$ and zero conjugation swaps. The two subpaths $L$ (size $s = 2^{d-1}$) and $R$ (size $m - s \in \{1,\dots,2^{d-1}\}$) are strictly vertex-disjoint, so Steps~$1,\dots,d-1$ execute in parallel with no wire conflicts. Since every $j \in R$ has offset $j - s \in \{0,\dots,m-s-1\}$ encoded in the exact same lower bits $j_0,\dots,j_{d-2}$, both halves use the same bit controls simultaneously. Total $\CSWAP$ count is $1 + (|L|-1) + (|R|-1) = m - 1$, and binary-controlled depth is $1 + (d-1) = d$.
+
+For $m = 2^d$, $|L| = |R| = m/2 = 2^{d-1}$. For $d = 1$, Step~0 alone gives depth~$1$ and swap count~$1 = (1-2)(2)+3$. For $d \ge 2$, each half-path achieves depth $(m/2) + (d-1) - 2$ and swap count $(d-2)(m/2) + 1$ by Theorem~2 of~\cite{oq22026}. Adding Step~0 yields $D_{\mathrm{total}}^{\mathrm{1D,ctr}}(m) = 1 + (m/2 + d - 3) = m/2 + d - 2$ and $G_{\mathrm{1D,ctr}}(m) = 1 + 2\bigl((d-2)(m/2)+1\bigr) = (d-2)m + 3$. Subtracting from $(d-1)m + 1$ gives $m - 2$.
+\end{proof}
+
+\begin{theorem}[Center-rooted two-stage \texttt{Move}$_{rc}$ on $G_{r \times c}$]\label{thm:grid-ctr}
+Let $G_{r \times c}$ be the $r \times c$ 2D grid ($r, c \ge 2$, $m = rc$) with $d_1 = \lceil \log_2 r \rceil$, $d_2 = \lceil \log_2 c \rceil$, and center source $s = (s_x, s_y) = (2^{d_1-1}, 2^{d_2-1})$. Apply the centered 1D circuit of Theorem~\ref{thm:1d-ctr} in two orthogonal stages:
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{Stage 1 (center row $y = s_y$):} Run centered \texttt{Move}$_r$ along $\{(x, s_y) : 0 \le x < r\}$ conditioned on the bits of $j_x$.
+\item \textbf{Stage 2 (parallel columns):} Simultaneously for every $x \in \{0,\dots,r-1\}$, run centered \texttt{Move}$_c$ along $\{(x, y) : 0 \le y < c\}$ conditioned on the bits of $j_y$.
+\end{itemize}
+Then the circuit uses zero ancillas, maps $s$ identically to $(j_x, j_y)$ for all $(j_x, j_y)$, executes exclusively nearest-neighbor grid edges with exactly $(r-1) + r(c-1) = m - 1$ $\CSWAP$ gates, with binary-controlled depth $D_{\mathrm{ctrl}}^{\mathrm{bin}} = d_1 + d_2 \le \lceil \log_2 m \rceil + 1$. For $r = 2^{d_1}$ and $c = 2^{d_2}$:
+\begin{enumerate}
+\item $D_{\mathrm{ctrl}}^{\mathrm{bin}} = \log_2 m$ (exact universal optimum);
+\item for $r, c \ge 4$ ($d_1, d_2 \ge 2$), total parallel grid-edge swap depth is
+\begin{equation}\label{eq:grid-ctr-depth}
+D_{\mathrm{total}}^{\mathrm{grid,ctr}}(r, c) \;=\; \frac{r + c}{2} + (d_1 + d_2 - 4),
+\end{equation}
+which lies only $\log_2 m - 4$ uncontrolled layers above the halved physical light-cone bound $\operatorname{ecc}_{G_{r \times c}}(s) = (r + c)/2$;
+\item for all $r, c \ge 2$ ($d_1, d_2 \ge 1$), total grid-edge swap count is
+\begin{equation}\label{eq:grid-ctr-swaps}
+G_{\mathrm{grid,ctr}}(r, c) \;=\; (d_2 - 2)rc + (d_1 + 1)r + 3.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Stage~1 routes $s$ from $(s_x, s_y)$ to $(j_x, s_y)$ in $r - 1$ $\CSWAP$ gates and $d_1$ controlled layers. Stage~2 runs $r$ copies of centered \texttt{Move}$_c$ in parallel across the strictly vertex-disjoint columns $\{x\} \times \{0,\dots,c-1\}$, carrying $s$ from $(j_x, s_y)$ to $(j_x, j_y)$ in $r(c-1)$ $\CSWAP$ gates and $d_2$ controlled layers. Summing gives $m - 1$ $\CSWAP$ gates and $D_{\mathrm{ctrl}}^{\mathrm{bin}} = d_1 + d_2 \le \lceil \log_2 m \rceil + 1$ (with equality to $\log_2 m$ for powers of two).
+
+For $r = 2^{d_1}, c = 2^{d_2}$, substituting~\eqref{eq:1d-ctr} gives (when $d_1, d_2 \ge 2$)
+\[
+D_{\mathrm{total}}^{\mathrm{grid,ctr}}(r, c) = \bigl(\tfrac{r}{2} + d_1 - 2\bigr) + \bigl(\tfrac{c}{2} + d_2 - 2\bigr) = \frac{r + c}{2} + (d_1 + d_2 - 4),
+\]
+and (for all $d_1, d_2 \ge 1$)
+\[
+G_{\mathrm{grid,ctr}}(r, c) = \bigl((d_1 - 2)r + 3\bigr) + r\bigl((d_2 - 2)c + 3\bigr) = (d_2 - 2)rc + (d_1 + 1)r + 3. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Savings over corner routing and unique $4 \times 2$ tie]\label{cor:ctr-asym}
+For all power-of-two grids $r = 2^{d_1} \ge 2, c = 2^{d_2} \ge 2$:
+\begin{enumerate}
+\item Center-rooted routing strictly reduces total grid-edge swaps relative to corner-rooted routing~\cite{oq32026} for all $rc > 4$, by exactly
+\[
+G_{\mathrm{grid}}(r, c) - G_{\mathrm{grid,ctr}}(r, c) \;=\; r(c - 1) - 2.
+\]
+\item For rectangular grids $r = 2^{d_1} > c = 2^{d_2}$ ($d_1 > d_2 \ge 1$), long-side-first routing satisfies
+\[
+G_{\mathrm{grid,ctr}}(c, r) - G_{\mathrm{grid,ctr}}(r, c) \;=\; (d_1 - d_2)rc - (d_1 + 1)r + (d_2 + 1)c,
+\]
+which equals $0$ uniquely at $(r, c) = (4, 2)$ ($7$ vs.\ $7$ swaps) and is strictly positive for every other rectangular power-of-two pair.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(1) follows directly by subtracting~\eqref{eq:grid-ctr-swaps} from $(d_2 - 1)rc + d_1 r + 1$. For Part~(2), rewrite the difference as $r\bigl((d_1 - d_2)(c - 1) - (d_2 + 1)\bigr) + (d_2 + 1)c$. When $d_2 = 1$ ($c = 2$), this simplifies to $r(d_1 - 3) + 4$, which vanishes at $d_1 = 2$ ($r = 4$) and is at least $4 > 0$ for all $d_1 \ge 3$. When $d_2 \ge 2$ ($c = 2^{d_2} \ge 4$), we have $d_1 - d_2 \ge 1$ and $2^{d_2} - d_2 - 2 \ge 0$ (equality at $d_2 = 2$), so the expression is at least $(d_2 + 1)c > 0$.
+\end{proof}
+
+\section{Exact verification}
+A single pure Python standard-library script (\texttt{verify\_self\_w2\_p01\_oq4.py},\allowbreak\ \texttt{sys} only; zero floats, zero divisions, zero \texttt{assert}s) directly simulates nearest-neighbor 2D grid swaps across: (i) 1D centered formulas for $m \in \{2,4,8,16,32\}$; (ii) all $16$ power-of-two grids $r, c \in \{2,4,8,16\}$ (simulating all target pairs for $m \le 64$); (iii) Corollary~\ref{cor:ctr-asym} including the unique $4 \times 2$ tie; and (iv) $6$ non-power-of-two grids $(3,3), (3,5), (5,3), (6,4), (7,5), (5,7)$. Results: \texttt{189/189 PASS}, \texttt{521/521} simulated 2D routes exact, \texttt{DUAL\_MODE\_DIFF=0} (\texttt{-B} vs.\ \texttt{-O}), and \texttt{-{}-negative} control exits with status~$1$ (\texttt{188/189}, $1$ caught failure).
+
+\begin{table}[htbp]\vspace{-4pt}
+\centering
+\small
+\caption{Exact comparison: center-rooted vs.\ corner-rooted~\cite{oq32026} two-stage \texttt{Move}$_{rc}$ on power-of-two grids.}\label{tab:grid-ctr}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$r \times c$ & $m$ & $\operatorname{ecc}_{\mathrm{ctr}}$ & $D_{\mathrm{ctr}}$ & $D_{\mathrm{cor}}$ & $G_{\mathrm{ctr}}$ (long) & $G_{\mathrm{ctr}}$ (rev.) & $G_{\mathrm{cor}}$ \\
+\midrule
+$2 \times 2$   &   4 &  2 &  2 &  2 &   3 &   3 &   3 \\
+$4 \times 4$   &  16 &  4 &  4 &  8 &  15 &  15 &  25 \\
+$8 \times 8$   &  64 &  8 & 10 & 18 &  99 &  99 & 153 \\
+$16 \times 16$ & 256 & 16 & 20 & 36 & 595 & 595 & 833 \\
+$4 \times 2$   &   8 &  3 &  3 &  5 &   7 &   7 &   9 \\
+$8 \times 2$   &  16 &  5 &  6 & 10 &  19 &  23 &  25 \\
+$8 \times 4$   &  32 &  6 &  7 & 13 &  35 &  47 &  57 \\
+$16 \times 4$  &  64 & 10 & 12 & 22 &  83 & 143 & 129 \\
+$16 \times 8$  & 128 & 12 & 15 & 27 & 211 & 291 & 321 \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}\end{table}
+
+\section{Open questions}
+\begin{enumerate}
+\item \textbf{$k$-dimensional centered grid tensorization:} Extend Theorem~\ref{thm:grid-ctr} and Corollary~\ref{cor:ctr-asym} to $k$D grids $G_{n_1 \times \dots \times n_k}$ ($n_1 \ge \dots \ge n_k$), testing whether the overhead above the $k$D center light cone $\frac{1}{2}\sum_i n_i$ shrinks further to $\log_2 m - 2k$ and classifying all exact swap-count ties generalizing $(4, 2)$.
+\item \textbf{Where to start tomorrow:} Introduce a single missing/faulty interior edge along the center row $y = s_y$ of $G_{r \times c}$ and measure the exact depth and $\CSWAP$ penalty required to detour around the defect without adding ancillas.
+\end{enumerate}
+
+\section*{Acknowledgements}
+This technical note builds on the symmetric-group QFT of Joel Rajakumar, Dikshant Rathore, and Leo Zhou (\texttt{arXiv:2612.17325v1}), the cyclic wreath-product erasure theorem of Zixuan He (Zenodo \href{https://doi.org/10.5281/zenodo.25116201}{10.5281/\allowbreak zenodo.25116201}), and our companion notes~\cite{w2p01,oq12026,oq22026,oq32026}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{rrz2026}
+J.~Rajakumar, D.~Rathore, and L.~Zhou,
+\emph{An efficient quantum Fourier transform over the symmetric group},
+arXiv:2612.17325v1 [quant-ph] (10 Dec 2026).
+\url{https://arxiv.org/abs/2612.17325}
+
+\bibitem{he2026}
+Z.~He,
+\emph{Exact coherent coset erasure for cyclic wreath-product Fourier induction},
+Zenodo (12 Dec 2026).
+\url{https://doi.org/10.5281/zenodo.25116201}
+
+\bibitem{w2p01}
+H.~C.~Jung,
+\emph{Zero-amplification non-abelian wreath-product quantum Fourier transform and exact adjacent-transposition depth of \texttt{Move}$_m$},
+v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq12026}
+H.~C.~Jung,
+\emph{Ancilla-free controlled-depth bounds for coherent \texttt{Move}$_m$ transversals on hypercube routing graphs},
+\texttt{SELF-W2-P01-OQ1}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq22026}
+H.~C.~Jung,
+\emph{Ancilla-free midpoint-conjugation compilation of hypercube \texttt{Move}$_m$ transversals in the adjacent Young basis},
+\texttt{SELF-W2-P01-OQ2}, v1.0.0 (18 Dec 2026, internal manuscript).
+
+\bibitem{oq32026}
+H.~C.~Jung,
+\emph{Ancilla-free two-stage \texttt{Move}$_m$ routing on 2D grids with near-optimal light-cone depth},
+\texttt{SELF-W2-P01-OQ3}, v1.0.0 (18 Dec 2026, internal manuscript).
+\end{thebibliography}
+
+\end{document}

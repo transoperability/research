@@ -1,0 +1,200 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Test-Targeted Alternative Fitting and Training-Split Separation\\
+for Gaffke Universal Inference}}
+
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{Version 1.0.1, December 25, 2026}
+
+\emergencystretch=1.5em
+\hypersetup{
+  pdftitle={Test-Targeted Alternative Fitting and Training-Split Separation for Gaffke Universal Inference},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={universal inference, Gaffke test, Bahadur rate, exponential family, data splitting, e-values, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25629248}{\nolinkurl{doi:10.5281/zenodo.25629248}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25615609}{\nolinkurl{doi:10.5281/zenodo.25615609}} (prior v1.0.0: \href{https://doi.org/10.5281/zenodo.25615610}{\nolinkurl{doi:10.5281/zenodo.25615610}})\end{center}
+
+
+\begin{abstract}
+In \emph{Gaffke likelihood ratio test and universal inference} (arXiv:2612.37368v1), Y.~Pull and A.~Ramdas establish the pointwise ordering $p_{\mathrm{GUI}} \le p_{\mathrm{SPUI}} \le p_{\mathrm{SUI}}$ across Gaffke (GUI), subsampled (SPUI), and split universal inference (SUI), and raise two questions in their Discussion: (Q1) whether fitting the alternative specifically for testing can improve power, and (Q2) whether GUI's robustness to a misfitted alternative favors a smaller training fraction $\gamma = m/N$. Here we answer the existence part of Q1 in general for mean-matched regular exponential families, and give an exact example for Q2; the general training-fraction question remains open. First, on the \emph{population/asymptotic} scale, for any regular natural exponential family $\mathcal{Q}$ containing $p$ and any mean-matched alternative $h$ that is strictly overdispersed relative to $p$, the population MLE satisfies $\hat{q}_{\mathrm{MLE}} = p$ (zero Bahadur rate $J(p;\hat{q}_{\mathrm{MLE}}) = 0$), every $\theta \neq 0$ yields strictly negative SUI drift $-\mathrm{KL}(p\|q_\theta) < 0$, yet a test-targeted alternative $q_{\theta^*} \in \mathcal{Q}$ achieves strictly positive GUI Bahadur rate $J(p;q_{\theta^*}) > 0$. On $p = \mathrm{Bin}(2,1/2)$ vs.\ $h_\delta = (1/4+\delta, 1/2-2\delta, 1/4+\delta)$ ($\delta \in (0,1/4]$), $J(p;q_u)$ is strictly increasing on $[1/2,1]$ and maximized at the boundary $u^* \in \{0,1\}$, where \emph{finite-sample} GUI power at $\alpha = 1/20$ under $h_{1/4}$ reaches $37.70\%$ ($n=10$), $74.83\%$ ($n=20$), and $92.31\%$ ($n=40$) versus $\le 5.77\%$ for the best SUI power over the grid $u \in \{1/20,\dots,19/20\}$ (Table~\ref{tab:suiteA}). Second, on a Bernoulli support-discovery problem ($p = \mathrm{Bern}(1/4)$ vs.\ $h = \mathrm{Bern}(9/10)$, $\alpha = 1/20$), \emph{asymptotically} GUI retains the oracle Bahadur rate even when $\hat{q}_m = \delta_1$, whereas SUI collapses; \emph{in finite samples} ($N = 20, 25, 30$), the peak of the certified GUI power lower-bound curve sits at a training fraction $\gamma_{\mathrm{GUI}}^{lb} \le \frac{1}{2}\gamma_{\mathrm{SUI}}^*$ (the exact GUI argmax is not certified here). All finite rational identities and finite-sample tables are verified by exact Python and ISO C99 verifiers and a pure \texttt{Init} Lean~4.35 formalization.
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+
+Universal inference~\cite{wasserman2020} constructs valid finite-sample tests for composite nulls by splitting observations into a training fold (of size $m$, fraction $\gamma = m/N$) that fits an alternative $\hat{q}_m$ and a holdout fold (of size $n = N - m$) that evaluates a likelihood-ratio e-value. Building on Gaffke's~\cite{gaffke2005} likelihood-ratio statistic, whose finite-sample validity was proved by Vlassis and Thomas~\cite{vlassis2026}, Pull and Ramdas~\cite{pull2026} introduce \emph{Gaffke universal inference} ($p_{\mathrm{GUI}}$) and prove the pointwise dominance chain
+\begin{equation}
+p_{\mathrm{GUI}} \le p_{\mathrm{SPUI}} \le p_{\mathrm{SUI}},
+\end{equation}
+where $p_{\mathrm{SPUI}}$ denotes the subsampled/symmetric-polynomial merger and $p_{\mathrm{SUI}}$ denotes split universal inference. Under a fixed alternative $h \ll p$ with $\mathrm{KL}(h\|p) < \infty$ and a fixed misfitted plug-in $\hat{q} \ll p$, their Theorem~3.3 gives the exact asymptotic Bahadur rate
+\begin{equation}
+J(p;\hat{q}) = \sup_{t \in (0,1)} \mathbb{E}_h\!\left[\log\!\left(1 - t + t\,\frac{\hat{q}(X)}{p(X)}\right)\right]
+= \mathrm{KL}(h\|p) - \inf_{t \in [0,1]} \mathrm{KL}\!\big(h \,\|\, (1-t)p + t\hat{q}\big).
+\end{equation}
+With an $L^1$-consistent estimator $\hat{q}_m$, their Proposition~3.4 and the discussion following it show that the training fraction $\gamma$ may tend to $0$ without losing asymptotic exponential rate under a fixed alternative.
+
+In Section~6 (Discussion) of~\cite{pull2026}, the authors leave open two questions:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Q1 (Test-targeted fitting):} Since a smaller $\mathrm{KL}(h\|\hat{q})$ need not yield a larger rate $J(p;\hat{q})$, can fitting the alternative specifically for testing improve power?
+  \item \textbf{Q2 (Training fraction):} Does the robustness of $p_{\mathrm{GUI}}$ to a misfitted alternative favor a smaller training fraction $\gamma$?
+\end{itemize}
+In this paper we keep \emph{asymptotic/population} statements and \emph{finite-sample} power curves strictly separate. We answer the existence part of Q1 in general for mean-matched regular exponential families (with an exact $\mathrm{Bin}(2,u)$ boundary-optimality example), and we give an exact Bernoulli support-discovery example for Q2. The general training-fraction question remains open and is listed in Section~\ref{sec:open}.
+
+\section{Asymptotic Overdispersion Separation (Q1)}
+
+\begin{theorem}[Mean-matched exponential families: existence of test-targeted gain]
+\label{thm:ef}
+Let $\mathcal{Q} = \{q_\theta(x) = p(x)\exp(\theta^\top T(x) - \psi(\theta)) : \theta \in \Theta\}$ be any regular minimal natural exponential family containing the null $p = q_0$, and let $h \ll p$ be any alternative matching the sufficient-statistic mean $\mathbb{E}_h[T] = \mathbb{E}_p[T]$, with $\mathbb{E}_h\|T\|^2 < \infty$ and $\mathbb{E}_h[e^{\delta\|T\|}] < \infty$ for some $\delta > 0$ (automatic when $T$ is bounded, as in both examples below). Then:
+\begin{enumerate}\renewcommand{\labelenumi}{(\roman{enumi})}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item The population MLE (minimizer of $\mathrm{KL}(h\|q_\theta)$ over $\mathcal{Q}$) is $\hat{q}_{\mathrm{MLE}} = p$, so MLE-fitted GUI has exact asymptotic Bahadur rate $J(p;\hat{q}_{\mathrm{MLE}}) = 0$.
+  \item For every $\theta \neq 0$ in $\Theta$, split universal inference (SUI) has strictly negative expected log-likelihood ratio $\mathbb{E}_h[\log(q_\theta/p)] = -\mathrm{KL}(p\|q_\theta) < 0$, so no choice of $q_\theta \in \mathcal{Q}$ yields positive SUI drift.
+  \item Setting $g(\theta) = \mathbb{E}_h[q_\theta(X)/p(X)]$, we have $g(0)=1$, $\nabla g(0)=0$, and $\nabla^2 g(0) = \operatorname{Cov}_h(T) - \operatorname{Cov}_p(T)$. Whenever $h$ is strictly overdispersed in some direction $v$ ($v^\top(\operatorname{Cov}_h(T) - \operatorname{Cov}_p(T))v > 0$), there exists $\theta^* = \varepsilon v \in \Theta$ with strictly positive asymptotic GUI Bahadur rate $J(p;q_{\theta^*}) > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\psi(0)=0$, $\nabla\psi(0)=\mathbb{E}_p[T]=\mathbb{E}_h[T]$, and $\psi$ is strictly convex, $\nabla_\theta \mathrm{KL}(h\|q_\theta) = \nabla\psi(\theta) - \mathbb{E}_h[T]$ vanishes uniquely at $\theta = 0$, proving~(i). For~(ii),
+\[
+\mathbb{E}_h\!\left[\log\frac{q_\theta(X)}{p(X)}\right] = \theta^\top \mathbb{E}_h[T] - \psi(\theta) = \theta^\top \mathbb{E}_p[T] - \psi(\theta) = -\mathrm{KL}(p\|q_\theta) < 0.
+\]
+For~(iii), the exponential moment condition $\mathbb{E}_h[e^{\delta\|T\|}] < \infty$ justifies differentiating $g(\theta) = e^{-\psi(\theta)}\mathbb{E}_h[e^{\theta^\top T(X)}]$ twice under the expectation at $\theta = 0$, yielding $\nabla g(0) = \mathbb{E}_h[T] - \mathbb{E}_p[T] = 0$ and $\nabla^2 g(0) = \operatorname{Cov}_h(T) - \operatorname{Cov}_p(T)$ (well-defined since $\mathbb{E}_h\|T\|^2 < \infty$). Thus $g(\varepsilon v) > 1$ for sufficiently small $\varepsilon > 0$. By Pull--Ramdas Proposition~3.4(iii)~\cite{pull2026} (and directly from the rate formula in Theorem~3.3 at fixed $p$), $J(p;q_{\varepsilon v}) > 0$ holds whenever $\mathbb{E}_h[q_{\varepsilon v}/p] > 1$.
+\end{proof}
+
+\begin{theorem}[Exact boundary optimality on $\mathrm{Bin}(2, u)$]
+\label{thm:bin2}
+Let $p = \mathrm{Bin}(2,1/2) = (1/4, 1/2, 1/4)$, $\mathcal{Q} = \{\mathrm{Bin}(2,u) : u \in [0,1]\}$, and $h_\delta = (1/4+\delta, 1/2-2\delta, 1/4+\delta)$ with $\delta \in (0, 1/4]$. Then:
+\begin{enumerate}\renewcommand{\labelenumi}{(\roman{enumi})}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item $\mathbb{E}_{h_\delta}[q_u/p] = 1 + 4\delta(2u-1)^2$ identically, whereas $\mathbb{E}_{h_\delta}[\log(q_u/p)] = \log(4u(1-u)) < 0$ for all $u \neq 1/2$.
+  \item Writing $w = 2u-1 \in (0,1]$ and $s = t w^2 \in [0, w^2]$ for the mixture $m = (1-t)p + t q_u$, the mixture product satisfies $16 m_0 m_2 = (1+s)^2 - 4s^2/w^2$, which is strictly increasing in $w$ for every $s > 0$. Consequently, the asymptotic rate $J(p;q_u)$ is strictly increasing on $[1/2,1]$ and uniquely maximized at the extreme boundary $u^* \in \{0,1\}$ (maximally far from $\hat{u}_{\mathrm{MLE}} = 1/2$).
+  \item At $u^* = 1$ ($q_1 = \delta_2$), the optimal mixture weight is $t^* = 4\delta/3$, yielding the exact Bahadur rate $J(p;q_1) = \mathrm{KL}\bigl(\mathrm{Bern}(\tfrac{1}{4}+\delta) \,\|\, \mathrm{Bern}(\tfrac{1}{4})\bigr) > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct substitution gives~(i): with $q_u = ((1-u)^2, 2u(1-u), u^2)$,
+\[
+\mathbb{E}_{h_\delta}[q_u/p] = 1 + 4\delta(2u-1)^2 \quad \text{and} \quad \mathbb{E}_{h_\delta}[\log(q_u/p)] = \log(4u(1-u)).
+\]
+For~(ii), write $m = (1-t)p + t q_u$. Then $m_1 = (1-s)/2$ depends only on $s = t w^2$, and expanding $m_0 m_2$ gives
+\[
+16 m_0 m_2 = (1+s)^2 - \frac{4s^2}{w^2},
+\]
+which is strictly increasing in $w$ for each fixed $s > 0$. Since $h_\delta$ is symmetric ($h_{\delta,0} = h_{\delta,2}$), $\mathrm{KL}(h_\delta \| m)$ depends on $m$ only through $m_1$ and $m_0 m_2$, hence strictly decreases as $w$ grows at fixed $s$; the admissible range $s \in [0, w^2]$ also grows with $w$. Therefore $\inf_t \mathrm{KL}(h_\delta \| m)$ strictly decreases and $J(p;q_u) = \mathrm{KL}(h_\delta \| p) - \inf_t \mathrm{KL}(h_\delta \| m)$ strictly increases on $[1/2,1]$, maximized at $u^* \in \{0,1\}$ by symmetry. For~(iii), at $u = 1$ the mixture is $m(t) = ((1-t)/4, (1-t)/2, (1-t)/4 + t)$, so up to a constant independent of $t$,
+\[
+\mathrm{KL}(h_\delta \| m(t)) = \mathrm{const} - \Bigl(\tfrac{3}{4} - \delta\Bigr)\log(1 - t) - \Bigl(\tfrac{1}{4} + \delta\Bigr)\log(1 + 3t).
+\]
+Setting the derivative with respect to $t \in [0,1)$ to zero yields $(3/4-\delta)(1+3t) = 3(1/4+\delta)(1-t)$, i.e., $t^* = 4\delta/3$, for which $1 - t^* = (3/4-\delta)/(3/4)$ and $1 + 3t^* = (1/4+\delta)/(1/4)$. Substituting into $J(p;q_1) = \mathrm{KL}(h_\delta\|p) - \mathrm{KL}(h_\delta\|m(t^*))$ gives
+\[
+J(p;q_1) = \Bigl(\tfrac{3}{4} - \delta\Bigr)\log\frac{3/4-\delta}{3/4} + \Bigl(\tfrac{1}{4} + \delta\Bigr)\log\frac{1/4+\delta}{1/4} = \mathrm{KL}\!\left(\mathrm{Bern}\!\left(\tfrac{1}{4}+\delta\right) \,\middle\|\, \mathrm{Bern}\!\left(\tfrac{1}{4}\right)\right). \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Underdispersed alternatives]
+If $\delta < 0$ (underdispersed mean-matched alternative), then $\mathbb{E}_{h_\delta}[q_u/p] = 1 + 4\delta(2u-1)^2 < 1$ for every $u \neq 1/2$ and, by Pull--Ramdas Proposition~3.4(i)~\cite{pull2026}, GUI power against $h_\delta$ is at most $\alpha$ at every $n$ using the family $\mathrm{Bin}(2,u)$; SUI drift is likewise negative.
+\end{remark}
+
+\section{Finite-Sample Power Separation and Data Splitting (Q2)}
+
+For binary e-values $e_i \in \{0, M\}$ with $K$ entries equal to $M$ and $n-K$ entries equal to $0$, the Dirichlet--Beta representation of the exact finite-sample Gaffke $p$-value gives
+\begin{equation}
+p_{\mathrm{GUI}, n}(e) = I_{1/M}(K, n+1-K) = \sum_{j=K}^{n} \binom{n}{j}\left(\frac{1}{M}\right)^j\left(1 - \frac{1}{M}\right)^{n-j}.
+\end{equation}
+In the $\mathrm{Bin}(2,u)$ example at $u^* = 1$ ($M = 4$), Table~\ref{tab:suiteA} reports \emph{exact finite-sample} powers at $\alpha = 1/20$ under $h_{1/4} = (1/2, 0, 1/2)$, where MLE-fitted GUI ($u=1/2$) has exact power $0\%$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$n$ & Critical count $K_{\mathrm{crit}}$ & GUI power ($u^*=1$) & Best SUI power ($u \in \{1/20,\dots,19/20\}$) \\
+\midrule
+$10$ & $6$ & $37.70\%$ ($193/512$) & $5.47\%$ ($u = 3/20$) \\
+$20$ & $9$ & $74.83\%$ ($392313/524288$) & $5.77\%$ ($u = 1/4$) \\
+$30$ & $13$ & $81.92\%$ ($879612197/1073741824$) & $4.94\%$ ($u = 3/10$) \\
+$40$ & $16$ & $92.31\%$ ($253731557237/274877906944$) & $4.03\%$ ($u = 3/10$) \\
+\bottomrule
+\end{tabular}
+\caption{Exact finite-sample power comparison ($\alpha = 1/20$) for $p = \mathrm{Bin}(2,1/2)$ vs.\ $h_{1/4} = (1/2, 0, 1/2)$.}
+\label{tab:suiteA}
+\end{table}
+
+\paragraph{Exact Bernoulli support-discovery split example (Q2).}
+Consider $p = \mathrm{Bern}(\pi)$ vs.\ $h = \mathrm{Bern}(1-\varepsilon)$ with $1 - \varepsilon > \pi$, split into $m$ training draws and $n = N - m$ holdout draws ($\gamma = m/N$) with empirical plug-in $\hat{q}_m$:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Asymptotic separation (fixed fit).} Conditional on the event that all $m$ training draws equal $1$ (probability $(1-\varepsilon)^m$), the fit is $\hat{q}_m = \delta_1$: SUI then rejects only if every holdout draw equals $1$ (conditional non-rejection probability $1 - (1-\varepsilon)^n \to 1$ as $n \to \infty$ with $m$ fixed), whereas GUI with the same fixed fit $\hat{q}_m = \delta_1$ retains the full oracle Bahadur rate $\mathrm{KL}(h\|p)$ per holdout observation. With $\gamma$ fixed and $m \to \infty$ the plug-in is consistent and this collapse event vanishes; the separation above is a fixed-$m$ (equivalently $\gamma \to 0$) statement.
+  \item \emph{Finite-sample lower-bound peak.} Table~\ref{tab:suiteB} summarizes exact rational power evaluations at $\pi = 1/4$, $1-\varepsilon = 9/10$, $\alpha = 1/20$ over all $m \in \{1, \dots, N-1\}$. For $k_{\mathrm{tr}} \in \{0, m\}$ (including all of $m = 1$) we evaluate the exact Dirichlet--Beta tail $p_{\mathrm{GUI}}$; for interior fits $0 < k_{\mathrm{tr}} < m$ we use the rigorous product-bound upper bound from~\cite{pull2026}, so exact GUI power is at least as large as the certified curve. In all three sample sizes, the lower-bound curve peaks at $m_{\mathrm{GUI}}^{lb}$ with $\gamma_{\mathrm{GUI}}^{lb} = m_{\mathrm{GUI}}^{lb}/N \le \frac{1}{2}\gamma_{\mathrm{SUI}}^*$; exact GUI power is at least the certified curve pointwise, but its own argmax could lie elsewhere and is not determined here.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$N$ & $m_{\mathrm{GUI}}^{lb}$ ($\gamma_{\mathrm{GUI}}^{lb}$) & Certified GUI lower-bound peak & $m_{\mathrm{SUI}}^*$ ($\gamma_{\mathrm{SUI}}^*$) & SUI peak & At $m=1$ (GUI vs.\ SUI) \\
+\midrule
+$20$ & $6$ ($0.300$) & $99.966\%$ & $12$ ($0.600$) & $81.18\%$ & $90.00\%$ vs.\ $12.16\%$ \\
+$25$ & $8$ ($0.320$) & $99.997\%$ & $16$ ($0.640$) & $84.64\%$ & $90.00\%$ vs.\ $7.18\%$ \\
+$30$ & $9$ ($0.300$) & $>99.999\%$ & $21$ ($0.700$) & $88.81\%$ & $90.00\%$ vs.\ $4.24\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Finite-sample training fractions $\gamma = m/N$ for $p = \mathrm{Bern}(1/4)$ vs.\ $h = \mathrm{Bern}(9/10)$ at $\alpha = 1/20$. The GUI column reports the peak of the certified lower-bound curve ($\gamma_{\mathrm{GUI}}^{lb}$), not the uncertified exact GUI argmax.}
+\label{tab:suiteB}
+\end{table}
+
+\section{Verification and Open Questions}
+\label{sec:open}
+
+The asymptotic statements (Theorems~\ref{thm:ef} and~\ref{thm:bin2}) are proved in the text; the verifier checks the finite rational identities and tables below. The read-only exact rational Python verifier \texttt{evidence/\allowbreak verify\_gaffke\_\allowbreak test\_targeted\_\allowbreak split.py} checks 200 rational $(\delta, u)$ points, all four finite-sample cases in Table~\ref{tab:suiteA}, and all three split regimes in Table~\ref{tab:suiteB}, passing identically under \texttt{-I -S -B -W error} and \texttt{-I -S -B -O -W error} (checksum \texttt{351e14825638e84b}, \texttt{STATUS=PASS\_ALL}) and rejecting \texttt{--negative \{1,2,3\}} with exit code~1. An independent pure-integer ISO C99 verifier (\texttt{evidence/\allowbreak verify\_gaffke\_\allowbreak test\_targeted\_\allowbreak split\_c99.c}) matches the same digest, and 12 theorems are encoded in pure \texttt{Init} Lean~4.35 (\texttt{evidence/\allowbreak gaffke\_test\_\allowbreak targeted\_split\_\allowbreak proof.lean}, 0 \texttt{sorryAx}, checked externally).
+
+\paragraph{Settled vs.\ open.}
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Settled.} Existence of strictly positive test-targeted GUI Bahadur gain over both MLE-GUI and SUI for mean-matched, strictly overdispersed regular exponential families (Theorem~\ref{thm:ef}); exact boundary optimality on $\mathrm{Bin}(2,u)$ and finite-sample separation (Theorem~\ref{thm:bin2}, Table~\ref{tab:suiteA}); exact Bernoulli support-discovery split example whose certified GUI lower-bound curve peaks at $\gamma_{\mathrm{GUI}}^{lb} \le \frac{1}{2}\gamma_{\mathrm{SUI}}^*$ (Table~\ref{tab:suiteB}; exact GUI argmax not certified here).
+  \item \emph{Open.} (1) \emph{General training-fraction question (Q2 in full generality):} Beyond discrete support-discovery examples, under what general structural conditions on $(\mathcal{P}, h, \hat{q}_m)$ does $\gamma_{\mathrm{GUI}}^* < \gamma_{\mathrm{SUI}}^*$ hold? (2) \emph{Test-targeted empirical risk minimization (GUI-ERM):} Given a training fold $\mathcal{T}_m$ and composite null $\mathcal{P}$, what are the minimax convergence rates of maximizing the empirical GUI objective over $\mathcal{Q}$ compared to standard MLE? (3) \emph{Continuous nonparametric scaling:} In $d$-dimensional continuous density testing, does $\gamma_{\mathrm{GUI}}^*(N,d) = o(\gamma_{\mathrm{SUI}}^*(N,d))$ hold as $d$ grows? (4) \emph{Underdispersed alternatives:} Can variance-shrinking alternative families (mirroring $\mathrm{Bin}(2,u)$) recover positive Bahadur rates when $\delta < 0$?
+\end{itemize}
+
+\paragraph{Acknowledgments.}
+The author thanks Y.~Pull and A.~Ramdas for making arXiv:2612.37368v1 publicly available and builds on the universal-inference framework of Wasserman, Ramdas, and Balakrishnan~\cite{wasserman2020}, Gaffke~\cite{gaffke2005}, and Vlassis and Thomas~\cite{vlassis2026}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{pull2026}
+Y.~Pull and A.~Ramdas, \emph{Gaffke likelihood ratio test and universal inference},
+arXiv:2612.37368v1 (2026),
+\url{https://arxiv.org/abs/2612.37368}.
+
+\bibitem{gaffke2005}
+N.~Gaffke, \emph{Three test statistics for a nonparametric one-sided hypothesis on the mean of a nonnegative variable},
+Math.\ Methods Statist.\ \textbf{14} (2005), no.~4, 451--467.
+
+\bibitem{vlassis2026}
+N.~Vlassis and P.~S.~Thomas, \emph{An exact distribution-free test for means of nonnegative random variables},
+Biometrika (2026),
+\href{https://doi.org/10.1093/biomet/asag081}{doi:10.1093/biomet/asag081}.
+
+\bibitem{wasserman2020}
+L.~Wasserman, A.~Ramdas, and S.~Balakrishnan, \emph{Universal inference},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{117} (2020), no.~29, 16880--16890.
+\end{thebibliography}
+
+\end{document}

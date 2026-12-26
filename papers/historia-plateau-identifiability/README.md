@@ -1,27 +1,52 @@
 # Sequence Span and Calendar Ambiguity on Radiocarbon Calibration Plateaus
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 14 pages
 
-[Version DOI: 10.5281/zenodo.24704752](https://doi.org/10.5281/zenodo.24704752) · [Zenodo record](https://zenodo.org/records/24704752)
+[Version DOI: 10.5281/zenodo.25217153](https://doi.org/10.5281/zenodo.25217153) · [All versions: 10.5281/zenodo.24704751](https://doi.org/10.5281/zenodo.24704751) · [Zenodo record](https://zenodo.org/records/25217153) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** radiocarbon calibration, IntCal20, calibration plateaus, sequence span, wiggle matching, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Manning’s Therasia fits on the 1620–1540 BC radiocarbon calibration plateau [1, Table 1] motivate an integer model in which any two placements within a constant plateau have identical residual sums of squares for every sample count. For n determinations, if the curve and measurements depart from a common level by at most η and M , respectively, the difference is at most 4nη(M +η).
+An integer model of radiocarbon calibration gives a sharp bound on the change in residual sum of squares when a sequence moves within a nearly flat interval. Two examples attain the bound. Simulations on IntCal20 compare order alone with fixed spacings in 36 settings. The archive includes the curve, Python checks, Lean proofs of the earlier bound and geometric statements, and the numerical results. Previous version: https://doi.org/10.5281/zenodo.24976315.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| historia-plateau-identifiability-reproduction-1.0.2.zip | 248,954 | `ed51b4ee53b269ab474df49584c233ef50eabf0c71f0d62b6850cc9641437aaa` | [Zenodo](https://zenodo.org/records/25217153/files/historia-plateau-identifiability-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_historia-plateau-identifiability.pdf](Jung_2026_historia-plateau-identifiability.pdf) | 140,892 | `c63f71a19498285cb7a0e46ab0fe0054d45e4ca84d9421195b808e8cc047ad2f` | [Zenodo](https://zenodo.org/records/25217153/files/Jung_2026_historia-plateau-identifiability.pdf?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_historia-plateau-identifiability.pdf](https://zenodo.org/records/24704752/files/Jung_2026_historia-plateau-identifiability.pdf?download=1) | 126404 | `6edb106207016a452d16b69cb672ed55c6dbbf590bf1236b3544f73cfe9446cd` |
-| [historia-plateau-identifiability-1.0.0.zip](https://zenodo.org/records/24704752/files/historia-plateau-identifiability-1.0.0.zip?download=1) | 230302 | `1b5b01a1d003730e2623a9e4287bc9aa599c83a8c9af5ae7afe668fdc7230fa4` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #HistoryOfScience #Archaeoastronomy
+- `verification/verify_sharp_residual_bound.py`: `compiled, no output`
+- `verification/verify_historia_plateau_v1.py`: `compiled, no output`
+- `verification/replay_plateau_binding_20261201.py`: `compiled, no output`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25217153](https://doi.org/10.5281/zenodo.25217153) |
+
+## Cite
+
+```bibtex
+@misc{jung24704751,
+  author = {Jung, Henry Chan},
+  title = {Sequence Span and Calendar Ambiguity on Radiocarbon Calibration Plateaus},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25217153}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

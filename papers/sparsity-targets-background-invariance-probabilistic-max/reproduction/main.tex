@@ -1,0 +1,260 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=1.50cm,right=1.50cm,top=1.05cm,bottom=1.05cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black,
+  citecolor=blue!55!black,
+  pdftitle={Sparsity Targets and Background Invariance in Probabilistic Max-Pooling},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={probabilistic max-pooling, convolutional deep belief networks, sparsity regularization, partition normalisation, exact rational verification, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+\emergencystretch=3em
+
+\title{\bfseries Sparsity Targets and Background Invariance in Probabilistic Max-Pooling}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{\small Version 1.0.2, December 23, 2026}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25577807}{\nolinkurl{doi:10.5281/zenodo.25577807}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25526163}{\nolinkurl{doi:10.5281/zenodo.25526163}} $\cdot$ Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25550573}{\nolinkurl{doi:10.5281/zenodo.25550573}}\end{center}
+
+
+\begin{abstract}
+Probabilistic max-pooling, introduced by Lee, Grosse, Ranganath, and Ng (2009, 2011) for convolutional deep belief networks (CDBNs), enforces mutual exclusivity across every $m$-unit pooling block so that at most one detector unit activates at a time. While the block partition function $Z = 1 + \sum_{i=1}^m w_i$ supports exact bottom-up and top-down inference, three algebraic consequences govern how sparsity targets and block-size normalisation behave as $m$ grows. First, imposing a \emph{common} target sparsity $\rho_{\det} \in (0,1)$ on every detector unit of a block at once---equivalently, on the block-average detector marginal, which is the quantity Lee et al.'s group sparsity penalty controls---admits a positive finite neutral weight $w_0 = \rho_{\det}/(1-m\rho_{\det})$ if and only if $\rho_{\det} < 1/m$, since $\sum_{i=1}^m P(h_i=1) = P(p_\alpha=1) < 1$ for any weights (a single named detector under a strong input is not bounded by $1/m$, e.g., $P(h_1=1)=2/7$ at $m=25$, $W=10$, $w_0=1$); for $\rho_{\det}=1/10$, block sizes $m=16$ and $m=25$ are infeasible ($1-m\rho_{\det}=-3/5$ and $-3/2$), whereas fixing the pooling-unit target $\rho_{\mathrm{pool}}$ is always feasible at the cost of a $1/m$ collapse in individual detector marginals. Second, normalising the partition function by block size, $Z_{\mathrm{norm}} = 1 + \frac{1}{m}\sum_{i=1}^m w_i$, is algebraically equivalent to shifting every detector bias by $-\ln m$: it leaves background pooling probability invariant at $w_0/(1+w_0)$ but strictly lowers the lone-feature detection probability for every $m\ge 2$, $W>0$, and $w_0 \ge 0$ by exactly $(m-1)W/\bigl((1+W+(m-1)w_0)(m+W+(m-1)w_0)\bigr)$, recovering $(m-1)W/\bigl((m+W)(2m-1+W)\bigr)$ at $w_0=1$ and $(m-1)W/\bigl((1+W)(m+W)\bigr)$ in the zero-background limit $w_0\to 0^+$. Third, uniform weight scaling $w_i \mapsto c w_i$ ($c>0$) leaves the defined ratio $R_{\mathrm{sig}}/R_{\mathrm{bg}} = W/(mw_0)$ of lone-signal weight relative to the empty state over background pooling odds invariant, so no linear rescaling can improve that ratio, and every rescaling that suppresses background pooling ($c<1$) also lowers the lone-feature detection probability $cW/\bigl(1+c(W+(m-1)w_0)\bigr)$; by contrast, combining inverse temperature $\beta > 1$ with $1/m$ normalisation maintains $P_{\mathrm{bg}}=1/2$ only at unit background $w_0=1$ (for general $w_0$, $P_{\mathrm{bg}}$ moves from $w_0/(1+w_0)$ to $w_0^\beta/(1+w_0^\beta)$) while exceeding the unnormalised detector probability at $w_0=1$ whenever $W > \bigl((2m-1)/m\bigr)^{1/(\beta-1)}$ (for $\beta=2$, $W>(2m-1)/m$; at $m=25$, $W=10$, raising detection from $10/59$ and $2/7$ to $100/149$). We give complete elementary proofs of all three theorems and confirm finite witnesses, negative controls, and exhaustive state-space checks ($m=4,9$) with a standalone pure-rational Python script using zero floating-point arithmetic.
+\end{abstract}
+
+\section{Introduction and Prior Work}
+
+Lee, Grosse, Ranganath, and Ng~\cite{lee2009,lee2011} formulated probabilistic max-pooling to combine translation-invariant pooling with exact undirected inference inside convolutional deep belief networks (CDBNs). In a pooling block $B_\alpha$ of size $m = C^2$ (for a $C\times C$ spatial window), binary detector units $h_1,\dots,h_m \in \{0,1\}$ satisfy the hard mutual-exclusivity constraint $\sum_{i=1}^m h_i \le 1$, and the binary pooling unit is deterministically coupled as $p_\alpha = \sum_{i=1}^m h_i$. Writing the positive Boltzmann factor of detector $i$ conditioned on the visible layer and hidden bias as $w_i = \exp(I_i) > 0$, the constrained block distribution reduces from $2^m$ binary states to only $m+1$ valid configurations:
+\begin{equation}\label{eq:block}
+Z = 1 + \sum_{i=1}^m w_i,
+\qquad
+P(h_i = 1) = \frac{w_i}{1 + \sum_{j=1}^m w_j},
+\qquad
+P(p_\alpha = 1) = \frac{\sum_{j=1}^m w_j}{1 + \sum_{j=1}^m w_j}.
+\end{equation}
+In Sections~3.2--3.4 of~\cite{lee2009,lee2011}, the authors derive~\eqref{eq:block} and note that encouraging sparse activations via a sparsity target regularises the hidden-unit biases during contrastive divergence training.
+
+A subtle distinction arises when evaluating how block size $m$ interacts with two natural design choices: (i) where the sparsity target $\rho$ is placed (on the pooling unit $p_\alpha$ versus as a common/block-average target on the detector units $h_i$), and (ii) whether replacing $Z$ by a size-normalised partition function $Z_{\mathrm{norm}} = 1 + \frac{1}{m}\sum_{i=1}^m w_i$ can eliminate the background pooling inflation $P(p_\alpha=1) = mw_0/(1+mw_0) \to 1$. In our literature search of~\cite{lee2009,lee2011} and standard energy-based pooling analyses, we did not find the exact finite-weight feasibility boundary $\rho_{\det} < 1/m$, the closed-form signal-loss identity for $Z_{\mathrm{norm}}$, and the inverse-temperature crossover $W > \bigl((2m-1)/m\bigr)^{1/(\beta-1)}$ stated and proved together with exact rational verification.
+
+This paper establishes those three results in complete algebraic generality:
+\begin{enumerate}
+\item \textbf{Sparsity-target feasibility (Theorem~\ref{thm:feasibility}):} A positive finite neutral weight $w_0$ satisfying a common (or block-average) detector sparsity target $\rho_{\det}$ exists if and only if $\rho_{\det} < 1/m$, whereas a pooling-unit target $\rho_{\mathrm{pool}}$ is feasible for all $m \ge 1$ and $\rho_{\mathrm{pool}} \in (0,1)$ with detector marginal $\rho_{\mathrm{pool}}/m$.
+\item \textbf{Exact signal loss of size normalisation (Theorem~\ref{thm:loss}):} Normalising $Z$ by $1/m$ strictly reduces the detection probability of a lone active feature for every $m\ge 2$, $W>0$, and $w_0\ge 0$, by the single closed-form loss formula $(m-1)W/\bigl((1+W+(m-1)w_0)(m+W+(m-1)w_0)\bigr)$, with unit background ($w_0=1$) and the limiting case $w_0\to 0^+$ as special cases.
+\item \textbf{Ratio invariance and inverse-temperature trade-off (Theorem~\ref{thm:odds}):} Uniform scaling $w_i \mapsto c w_i$ ($c>0$) leaves the defined ratio $R_{\mathrm{sig}}/R_{\mathrm{bg}} = W/(mw_0)$ unchanged, whereas pairing inverse temperature $\beta=2$ with $1/m$ normalisation preserves $P_{\mathrm{bg}}=1/2$ at unit background $w_0=1$ for all $m$---and only there: at general $w_0$ the background pooling probability moves from $w_0/(1+w_0)$ to $w_0^2/(1+w_0^2)$---and strictly beats the unnormalised detector whenever $W > (2m-1)/m$ (for general $\beta>1$, $W > \bigl((2m-1)/m\bigr)^{1/(\beta-1)}$), at the price of further suppressing weaker signals $W < (2m-1)/m$ and rescaling every gradient. It is a temperature change of the model, not a repair of the normalisation.
+\end{enumerate}
+
+The analysis is intentionally confined to exact probabilistic max-pooling blocks as defined in~\eqref{eq:block}. Empirical GPU training of full CDBNs lies outside the scope of this paper.
+
+\section{State-Space Preliminaries}
+
+For an arbitrary block $B_\alpha$ with positive weights $(w_1,\dots,w_m)$, the unconstrained independent restricted Boltzmann machine (RBM) assigns partition function $Z_{\mathrm{ind}} = \prod_{i=1}^m (1+w_i)$ and permits pairwise co-activation with probability $P_{\mathrm{ind}}(h_i=h_j=1) = \frac{w_i}{1+w_i}\frac{w_j}{1+w_j} > 0$ for all $i\neq j$. By contrast, mutual exclusivity retains only the empty state $\mathbf{0}$ (weight $1$) and the $m$ standard basis states $\mathbf{e}_1,\dots,\mathbf{e}_m$ (weights $w_1,\dots,w_m$), giving $m+1$ valid states out of $2^m$ and exact zero co-occurrence $P(h_i=h_j=1)=0$.
+
+Exhaustive enumeration in \texttt{verify\_\allowbreak{}maxpool\_\allowbreak{}invariance.py} confirms these counts and exact identities on two concrete blocks:
+\begin{itemize}
+\item For a $2\times 2$ block ($m=4$) with weights $(2,3,5,7)$: $5$ valid states out of $16$, $Z = 1+2+3+5+7 = 18$, $P(p_\alpha=1) = 17/18$, zero co-occurrence, and $\sum_{i=1}^4 P(h_i=1) = 17/18$, compared with $Z_{\mathrm{ind}} = 3\cdot 4\cdot 6\cdot 8 = 576$.
+\item For a $3\times 3$ block ($m=9$) with weights $(1/2, 1, 3/2, \dots, 9/2)$: $10$ valid states out of $512$, $Z = 1 + 45/2 = 47/2$, zero co-occurrence, and exact marginal sum equal to $P(p_\alpha=1)$.
+\end{itemize}
+
+\section{Main Theorems and Proofs}
+
+\subsection{Sparsity-Target Feasibility Boundary}
+
+Suppose all $m$ detectors in a block share a common neutral weight $w_0 = \exp(b) > 0$ (representing background input with zero feature signal). Then $P(h_i=1) = w_0/(1+mw_0)$ for every $i$, and by mutual exclusivity $P(p_\alpha=1) = \sum_{i=1}^m P(h_i=1) = mw_0/(1+mw_0)$. Note that even for \emph{arbitrary} unequal weights $w_1,\dots,w_m > 0$, mutual exclusivity gives $\sum_{i=1}^m P(h_i=1) = P(p_\alpha=1) < 1$, so the block-average detector marginal satisfies $\frac{1}{m}\sum_{i=1}^m P(h_i=1) < 1/m$. By contrast, a single named detector receiving a strong input is not bounded by $1/m$ (for example, $P(h_1=1) = 10/35 = 2/7 \approx 0.286 > 1/10$ at $m=25$, $W=10$, $w_0=1$).
+
+\begin{theorem}[Detector vs.\ Pooling Sparsity Targets]\label{thm:feasibility}
+Fix an integer block size $m \ge 1$ and a target probability $\rho \in (0,1)$.
+\begin{enumerate}
+\item \emph{(Pooling-unit target.)} The equation $P(p_\alpha=1) = \rho$ admits a unique positive finite solution
+\begin{equation}\label{eq:w_pool}
+w_0^{\mathrm{pool}} = \frac{\rho}{m(1-\rho)} > 0,
+\end{equation}
+for every $m \ge 1$ and $\rho \in (0,1)$, yielding individual detector probability $P(h_i=1) = \rho/m$.
+\item \emph{(Common / block-average detector target.)} For arbitrary positive weights $(w_1,\dots,w_m)$, the block-average marginal satisfies $\frac{1}{m}\sum_{i=1}^m P(h_i=1) < 1/m$. Under a common neutral weight $w_0 > 0$, the equation $P(h_i=1) = \rho$ (for all $i$ simultaneously) admits a positive finite solution $w_0^{\det} > 0$ if and only if $\rho < 1/m$, in which case the unique solution is
+\begin{equation}\label{eq:w_det}
+w_0^{\det} = \frac{\rho}{1 - m\rho},
+\qquad
+P(p_\alpha=1) = m\rho.
+\end{equation}
+When $\rho \ge 1/m$, no finite real bias $b \in \mathbb{R}$ ($w_0 = e^b > 0$) satisfies $P(h_i=1) = \rho$ for all $i$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), solving $mw_0/(1+mw_0) = \rho$ gives $mw_0(1-\rho) = \rho$. Since $m \ge 1$ and $1-\rho > 0$, dividing by $m(1-\rho)$ produces the unique positive finite value~\eqref{eq:w_pool}. Substituting back gives
+\[
+P(h_i=1) = \frac{w_0^{\mathrm{pool}}}{1 + m w_0^{\mathrm{pool}}}
+= \frac{1}{m} \cdot \frac{m w_0^{\mathrm{pool}}}{1 + m w_0^{\mathrm{pool}}}
+= \frac{\rho}{m}.
+\]
+For (2), mutual exclusivity gives $\sum_{i=1}^m P(h_i=1) = \bigl(\sum_{i=1}^m w_i\bigr)/\bigl(1+\sum_{i=1}^m w_i\bigr) < 1$ for any positive weights, proving the average bound $< 1/m$. Under a common weight $w_0 > 0$, solving $w_0/(1+mw_0) = \rho$ yields $w_0(1 - m\rho) = \rho$. Because $\rho > 0$, the left-hand side can match $\rho$ with $w_0 > 0$ if and only if $1 - m\rho > 0$, i.e., $\rho < 1/m$. When $\rho < 1/m$, the unique solution is $w_0^{\det} = \rho/(1-m\rho) > 0$, and mutual exclusivity immediately yields $P(p_\alpha=1) = m P(h_i=1) = m\rho$. When $\rho \ge 1/m$, for every $w_0 > 0$ we have $P(h_i=1) = w_0/(1 + mw_0) < 1/m \le \rho$, so the common target is strictly unattainable by any finite bias $b = \ln w_0$.
+\end{proof}
+
+Table~\ref{tab:sparsity} evaluates both targets at $\rho = 1/10$ across $m = C^2$ for $C \in \{1,2,3,4,5\}$, alongside the unregularised unit-weight background pooling probability $P_{\mathrm{bg}}(w_0=1) = m/(m+1)$, which increases strictly from $1/2$ at $m=1$ to $25/26$ at $m=25$. Lee et al.~\cite{lee2009,lee2011} trained with target sparsity $0.003$--$0.005$ at $C=2$ ($m=4$), far inside the feasible region; the $\rho = 1/10$ column of Table~\ref{tab:sparsity} is an algebraic witness, not a recommended operating point.
+
+\begin{table}[H]
+\centering
+\caption{Exact comparison at target sparsity $\rho = 1/10$ across square pooling blocks $m = C^2$. Under a common/block-average detector target $\rho_{\det}=1/10$, block sizes $m=16$ and $m=25$ have negative denominators $1-m\rho_{\det}$ and admit no positive finite weight $w_0$.}\label{tab:sparsity}
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}rccrcc@{}}
+\toprule
+$m$ & $P_{\mathrm{bg}}(w_0=1)$ & $w_0^{\mathrm{pool}}$ & $P(h_i=1)\mid_{\rho_{\mathrm{pool}}}$ & $1 - m\rho_{\det}$ & $w_0^{\det}$ / $P(p_\alpha=1)$ \\
+\midrule
+$1$  & $1/2$   & $1/9$   & $1/10$  & $+9/10$ & $1/9$ / $1/10$ \\
+$4$  & $4/5$   & $1/36$  & $1/40$  & $+3/5$  & $1/6$ / $2/5$ \\
+$9$  & $9/10$  & $1/81$  & $1/90$  & $+1/10$ & $1$ / $9/10$ \\
+$16$ & $16/17$ & $1/144$ & $1/160$ & $-3/5$  & infeasible \\
+$25$ & $25/26$ & $1/225$ & $1/250$ & $-3/2$  & infeasible \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Signal Loss of Size-Normalised Partition Functions}
+
+A tempting attempt to remove background inflation $P(p_\alpha=1) = mw_0/(1+mw_0)$ is to replace $Z = 1 + \sum_{i=1}^m w_i$ with the block-size-normalised partition function
+\begin{equation}\label{eq:znorm}
+Z_{\mathrm{norm}} = 1 + \frac{1}{m}\sum_{i=1}^m w_i,
+\qquad
+P_{\mathrm{norm}}(h_i=1) = \frac{w_i/m}{1 + \frac{1}{m}\sum_{j=1}^m w_j},
+\qquad
+P_{\mathrm{norm}}(p_\alpha=1) = \frac{\frac{1}{m}\sum_{j=1}^m w_j}{1 + \frac{1}{m}\sum_{j=1}^m w_j}.
+\end{equation}
+On uniform background $w_1 = \cdots = w_m = w_0$, this indeed holds $P_{\mathrm{norm}}(p_\alpha=1) = w_0/(1+w_0)$ independently of $m$. However, because $w_i/m = \exp(I_i - \ln m)$, the substitution~\eqref{eq:znorm} is algebraically identical to shifting every detector bias downward by $-\ln m$. The next theorem quantifies the exact penalty paid on a lone active feature for any background weight $w_0 \ge 0$ (where $w_0=0$ denotes the limiting case $w_0\to 0^+$, i.e., $b\to -\infty$, evaluated by continuity in $Z$).
+
+\begin{theorem}[Exact Signal Loss Under $1/m$ Normalisation]\label{thm:loss}
+Fix any integer block size $m \ge 2$, active feature weight $W > 0$, and background weight $w_0 \ge 0$, with $h_1$ carrying weight $w_1 = W$ and the remaining $m-1$ detectors carrying weight $w_2 = \cdots = w_m = w_0$. The unnormalised and $1/m$-normalised detection probabilities are
+\[
+P_{\mathrm{orig}}(h_1=1) = \frac{W}{1 + W + (m-1)w_0},
+\qquad
+P_{\mathrm{norm}}(h_1=1) = \frac{W}{m + W + (m-1)w_0},
+\]
+and the exact signal loss is strictly positive for all $m \ge 2$, $W > 0$, and $w_0 \ge 0$:
+\begin{equation}\label{eq:loss_gen}
+P_{\mathrm{orig}}(h_1=1) - P_{\mathrm{norm}}(h_1=1) = \frac{(m-1)W}{\bigl(1 + W + (m-1)w_0\bigr)\bigl(m + W + (m-1)w_0\bigr)} > 0.
+\end{equation}
+In particular, unit background ($w_0=1$) gives
+\begin{equation}\label{eq:loss_unit}
+P_{\mathrm{orig}}(h_1=1) - P_{\mathrm{norm}}(h_1=1) = \frac{(m-1)W}{(m+W)(2m-1+W)} > 0,
+\end{equation}
+and the zero-background limit ($w_0 \to 0^+$, evaluated by setting $w_0 = 0$ in $Z$) gives
+\begin{equation}\label{eq:loss_zero}
+P_{\mathrm{orig}}(h_1=1) - P_{\mathrm{norm}}(h_1=1) = \frac{(m-1)W}{(1+W)(m+W)} > 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Substituting $w_1 = W$ and $w_2=\cdots=w_m=w_0$ gives $\sum_{j=1}^m w_j = W + (m-1)w_0$. Thus $Z = 1 + W + (m-1)w_0$, giving $P_{\mathrm{orig}}(h_1=1) = W/\bigl(1+W+(m-1)w_0\bigr)$. Multiplying numerator and denominator of~\eqref{eq:znorm} by $m$ gives $P_{\mathrm{norm}}(h_1=1) = W/\bigl(m+W+(m-1)w_0\bigr)$. Subtracting over the common denominator yields
+\[
+\frac{W\bigl(m+W+(m-1)w_0\bigr) - W\bigl(1+W+(m-1)w_0\bigr)}{\bigl(1+W+(m-1)w_0\bigr)\bigl(m+W+(m-1)w_0\bigr)}
+= \frac{(m-1)W}{\bigl(1+W+(m-1)w_0\bigr)\bigl(m+W+(m-1)w_0\bigr)}.
+\]
+Since $m \ge 2$, $W > 0$, and $w_0 \ge 0$, both numerator and denominator are strictly positive. Specialising to $w_0=1$ and the limit $w_0\to 0^+$ yields~\eqref{eq:loss_unit} and~\eqref{eq:loss_zero}.
+\end{proof}
+
+At the representative witness $m = 25$ ($5\times 5$ block) and $W = 10$:
+\begin{itemize}
+\item Under unit background ($w_0=1$): $P_{\mathrm{orig}} = 10/35 = 2/7 \approx 0.2857$, $P_{\mathrm{norm}} = 10/59 \approx 0.1695$, exact loss $= 48/413 \approx 0.1162$.
+\item In the zero-background limit ($w_0\to 0^+$): $P_{\mathrm{orig}} = 10/11 \approx 0.9091$, $P_{\mathrm{norm}} = 10/35 = 2/7 \approx 0.2857$, exact loss $= 48/77 \approx 0.6234$.
+\item At non-unit background $m=9, W=3/2, w_0=2/3$: exact loss $= 432/4465$.
+\end{itemize}
+Additionally, when $k \ge 2$ distinct detectors simultaneously carry equal large weight $W$ against zero background ($w_0\to 0^+$), mutual exclusivity produces competitive suppression $P(h_i=1) = W/(1+kW) < 1/k$; for $W=100$, this yields $100/201$ ($k=2$) and $100/301$ ($k=3$).
+
+\subsection{Ratio Invariance and Inverse-Temperature Trade-Off}
+
+\begin{theorem}[Ratio Invariance and Tempered $1/m$ Normalisation]\label{thm:odds}
+Let $m \ge 1$, $w_0 > 0$, and $W > 0$.
+\begin{enumerate}
+\item \emph{(Uniform scaling invariance.)} For any uniform positive rescaling $w_i \mapsto c w_i$ ($c > 0$), the background pooling odds $R_{\mathrm{bg}}(c) = c m w_0$ and the lone-signal weight relative to the empty state $R_{\mathrm{sig}}(c) = c W$ satisfy
+\begin{equation}\label{eq:odds}
+\frac{R_{\mathrm{sig}}(c)}{R_{\mathrm{bg}}(c)} = \frac{W}{m w_0},
+\end{equation}
+which is independent of $c$ (in particular, setting $c = 1/m$ leaves~\eqref{eq:odds} unchanged).
+\item \emph{(Inverse temperature $\beta > 0$ with $1/m$ normalisation.)} Define the tempered normalised block distribution by replacing each weight $w_i$ with $w_i^\beta / m$:
+\begin{equation}\label{eq:beta_norm}
+P_{\beta,\mathrm{norm}}(h_i = 1) = \frac{w_i^\beta}{m + \sum_{j=1}^m w_j^\beta},
+\qquad
+P_{\beta,\mathrm{norm}}(p_\alpha = 1) = \frac{\frac{1}{m}\sum_{j=1}^m w_j^\beta}{1 + \frac{1}{m}\sum_{j=1}^m w_j^\beta}.
+\end{equation}
+For general uniform background $w_0 > 0$, the background pooling probability shifts from $w_0/(1+w_0)$ (at $\beta=1$) to $w_0^\beta/(1+w_0^\beta)$; thus $P_{\beta,\mathrm{norm}}(p_\alpha = 1) = 1/2$ is preserved independently of $\beta$ and $m$ \emph{only} at unit background $w_0 = 1$. For any $\beta > 1$ and a lone active feature $w_1 = W$ against unit background ($w_0=1$),
+\begin{equation}\label{eq:beta_cross}
+P_{\beta,\mathrm{norm}}(h_1=1) = \frac{W^\beta}{2m - 1 + W^\beta} > \frac{W}{m+W} = P_{\mathrm{orig}}(h_1=1)
+\iff W > \left(\frac{2m-1}{m}\right)^{1/(\beta-1)}.
+\end{equation}
+In particular, for $\beta = 2$, $P_{2,\mathrm{norm}}(h_1=1) > P_{\mathrm{orig}}(h_1=1) \iff W > (2m-1)/m$, while weaker signals $W < (2m-1)/m$ are further suppressed.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is immediate by cancelling $c > 0$ in $(cW)/(cmw_0) = W/(mw_0)$. Note that uniform scaling covers both global bias shifts $b \mapsto b + \ln c$ and the $1/m$ partition normalisation $c = 1/m$.
+
+For Part~(2), on uniform background $w_1 = \cdots = w_m = w_0$, we have $\frac{1}{m}\sum_{j=1}^m w_j^\beta = w_0^\beta$, so $P_{\beta,\mathrm{norm}}(p_\alpha=1) = w_0^\beta/(1+w_0^\beta)$. This equals $w_0/(1+w_0)$ for $\beta > 1$ if and only if $w_0^\beta = w_0$, i.e., $w_0 = 1$, where $P_{\beta,\mathrm{norm}}(p_\alpha=1) = 1/2$ for all $m \ge 1$ and $\beta > 0$ (whereas, e.g., for $\beta=2$: $w_0=1/2$ shifts $1/3 \to 1/5$, and $w_0=2$ shifts $2/3 \to 4/5$). For $\beta > 1$, $w_1 = W$, and $w_2 = \cdots = w_m = 1$, we obtain $\sum_{j=1}^m w_j^\beta = W^\beta + m - 1$ and $P_{\beta,\mathrm{norm}}(h_1=1) = W^\beta/(2m-1+W^\beta)$. Since $W > 0$ and both denominators are positive,
+\begin{align*}
+\frac{W^\beta}{2m-1+W^\beta} > \frac{W}{m+W}
+&\iff W^{\beta-1}(m+W) > 2m - 1 + W^\beta \\
+&\iff m W^{\beta-1} > 2m - 1 \\
+&\iff W > \left(\frac{2m-1}{m}\right)^{1/(\beta-1)}. \qedhere
+\end{align*}
+\end{proof}
+
+As $\beta$ increases from $1^+$ to $\infty$, the unit-background crossover $\bigl((2m-1)/m\bigr)^{1/(\beta-1)} = (2-1/m)^{1/(\beta-1)}$ decreases monotonically from $+\infty$ to $1$. At $m=25$, the crossover is $W = 49/25 = 1.96$ for $\beta=2$, $W = (49/25)^{1/2} = 7/5 = 1.4$ for $\beta=3$, and $W = (49/25)^{1/3} \approx 1.2515$ for $\beta=4$. For the witness $m=25, W=10$ at $\beta=2$, we have $P_{2,\mathrm{norm}}(h_1=1) = 100/149 \approx 0.6711$ against unit background (exceeding both $P_{\mathrm{orig}} = 2/7$ and $P_{\mathrm{norm}} = 10/59$), and $P_{2,\mathrm{norm}}(h_1=1) = 100/125 = 4/5 = 0.8000$ in the zero-background limit. At $m=25, W=10, w_0=1$, the invariant ratio in~\eqref{eq:odds} is $10/25 = 2/5$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig1_maxpool.png}
+\caption{(a) Lone-feature detection probability $P(h_1=1)$ at block size $m=25$ under unit background ($w_0=1$): $1/m$ normalisation lowers detection below the original model for all $W>0$, whereas pairing $\beta=2$ with $1/m$ normalisation keeps $P_{\mathrm{bg}}=1/2$ (at $w_0=1$ only) and crosses above the original model at $W=49/25$ (reaching $100/149$ vs.\ $2/7$ and $10/59$ at $W=10$). (b) Detector sparsity-target feasibility boundary $\rho_{\det} < 1/m$ evaluated at $\rho_{\det}=1/10$, separating feasible blocks ($m=1,4,9$) from algebraically infeasible blocks ($m=16,25$); $m$ is an integer and shading indicates the continuous boundary.}\label{fig:maxpool}
+\end{figure}
+
+\section{Exact Computational Verification}
+
+The general statements in Theorems~\ref{thm:feasibility}--\ref{thm:odds} are proved algebraically above. Their finite witnesses, exact rational tables, negative controls, and exhaustive state-space checks ($m=4,9$) are independently verified by the standalone script \texttt{verify\_\allowbreak{}maxpool\_\allowbreak{}invariance.py}, which imports only \texttt{fractions.Fraction}, \texttt{itertools}, and \texttt{sys}. Static AST inspection confirms zero \texttt{assert} statements, zero floating-point literals or \texttt{float()} calls, zero file I/O, and zero \texttt{exec}/\texttt{eval} calls.
+
+Running the verifier in both isolated modes (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}) yields byte-identical output across six check groups (\texttt{checks=6/6}):
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Exhaustive enumeration: $m=4$ ($5/16$ valid states, $Z=18$ vs.\ $Z_{\mathrm{ind}}=576$) and $m=9$ ($10/512$ valid states, $Z=47/2$), zero co-occurrence.
+\item Theorem~\ref{thm:feasibility} ($\rho=1/10$): feasible common detector targets at $m=1,4,9$ ($w_0=1$ and $P_{\mathrm{pool}}=9/10$ at $m=9$); infeasible denominators $-3/5$ ($m=16$) and $-3/2$ ($m=25$); single-detector witness $P(h_1=1)=2/7 > 1/25$ at $m=25, W=10, w_0=1$.
+\item Theorem~\ref{thm:loss}: general $w_0\ge 0$ identity verified across $m \in \{2,4,9,16,25,49\}$, $W \in \{1/2,1,5,10,100\}$, and $w_0 \in \{0, 2/3, 1, 2\}$; witness losses $48/413$ ($w_0=1$), $48/77$ ($w_0=0$), and $432/4465$ ($m=9, W=3/2, w_0=2/3$); competitive suppression $100/201$ ($k=2$) and $100/301$ ($k=3$).
+\item Theorem~\ref{thm:odds}: ratio invariance $W/(mw_0) = 2/5$ across six scaling factors $c \in \{1/100, 1/25, 1/5, 1, 7/3, 100\}$; explicit $m$-weight squared normalisation confirming $P_{\mathrm{bg}}=1/2$ at $w_0=1$ for $m \in \{1,4,9,16,25\}$ and non-unit shifts ($1/3\to 1/5$ at $w_0=1/2$, $2/3\to 4/5$ at $w_0=2$); witness $100/149$ ($w_0=1$) and $4/5$ ($w_0=0$); exact $\beta=2$ crossover equality at $W=(2m-1)/m$ and general integer $\beta\in\{2,3,4\}$ sign equivalence against $mW^{\beta-1}-(2m-1)$.
+\item Built-in negative control: confirms that replacing $Z = 1 + \sum w_i$ with the wrong normalisation $Z' = 1 + \frac{1}{m}\sum w_i$ fails equality on both $m=4$ and $m=9$ (\texttt{neg\_ctrl=2/2}); passing \texttt{--negative} exits with status~$1$.
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{Settled.} For any single probabilistic max-pooling block of size $m \ge 1$ under the hard mutual-exclusivity constraint $\sum_{i=1}^m h_i \le 1$, we established the common/block-average detector-target feasibility condition $\rho_{\det} < 1/m$, the unified closed-form signal loss identity~\eqref{eq:loss_gen} for $1/m$ partition normalisation over all $w_0\ge 0$, the uniform scaling invariance of $R_{\mathrm{sig}}/R_{\mathrm{bg}} = W/(mw_0)$, and the general inverse-temperature crossover $W > \bigl((2m-1)/m\bigr)^{1/(\beta-1)}$ at $w_0=1$ (with $P_{\mathrm{bg}}=1/2$ preserved only at $w_0=1$). All finite cases, negative controls, and exhaustive $m=4,9$ checks are certified in exact rational arithmetic by \texttt{verify\_\allowbreak{}maxpool\_\allowbreak{}invariance.py}.
+\item \textbf{Open.} For a general inverse temperature $\beta > 1$ combined with $1/m$ normalisation, does annealing $\beta$ during contrastive divergence training on natural images trade off below-threshold signal suppression against bounded block-mean gradient variance? Also, when a block-average sparsity target $\rho$ is imposed across a dataset mixing multiple block sizes, is the single-bias fixed point unique?
+\item \textbf{Decisive step.} Deriving the exact Fisher information (or log-likelihood gradient variance) of $P_{\beta,\mathrm{norm}}$ with respect to detector biases under a realistic feature-weight distribution, and benchmarking $\beta \in \{1, 3/2, 2\}$ on Lee et al.'s original setting ($C=2$, $p=0.003$--$0.005$) and larger blocks, would determine whether the exact single-block advantage proved here survives multi-layer contrastive divergence updates.
+\item \textbf{Start here.} Because~\eqref{eq:beta_cross} solves the general $\beta$-crossover in closed form at $w_0=1$ (e.g., $W=7/5$ at $m=25,\beta=3$), the smallest open starting point is computing the gradient variance of $P_{\beta,\mathrm{norm}}$ at $m=4$ for $\beta=1$ versus $\beta=2$ and checking non-unit background $w_0 \in \{1/2, 2\}$ using \texttt{verify\_\allowbreak{}maxpool\_\allowbreak{}invariance.py} in the companion ZIP. Our exact rational method applies directly when $\beta$ is a positive integer and the weights are rational (more generally, whenever every $w_i^\beta$ is rational); fractional exponents such as $\beta=3/2$ with $W=2$ require algebraic or interval arithmetic, and full gradient-descent dynamics require empirical simulation.
+\end{enumerate}
+
+\paragraph{Acknowledgments.}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{lee2009} H.~Lee, R.~Grosse, R.~Ranganath, and A.~Y.~Ng, ``Convolutional deep belief networks for scalable unsupervised learning of hierarchical representations,'' in \emph{Proceedings of the 26th Annual International Conference on Machine Learning (ICML 2009)}, pp.~609--616, ACM, 2009. \url{https://web.eecs.umich.edu/~honglak/icml09-ConvolutionalDeepBeliefNetworks.pdf}
+\bibitem{lee2011} H.~Lee, R.~Grosse, R.~Ranganath, and A.~Y.~Ng, ``Unsupervised learning of hierarchical representations with convolutional deep belief networks,'' \emph{Communications of the ACM}, vol.~54, no.~10, pp.~95--103, 2011. \url{https://doi.org/10.1145/2001269.2001295}
+\end{thebibliography}
+
+\end{document}

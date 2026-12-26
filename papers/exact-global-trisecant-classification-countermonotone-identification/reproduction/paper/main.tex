@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black,
+  pdftitle={Exact Global Trisecant Classification, Countermonotone Identification, and Exponential Non-Identifiability in Finite Luce Mixtures},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Luce mixtures, discrete choice identification, trisecant classification, countermonotone identification, bipartite graphs, formal verification, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\definecolor{accent}{RGB}{24,78,119}
+\definecolor{softbg}{RGB}{244,247,250}
+\definecolor{wedgecol}{RGB}{217,119,6}
+\definecolor{coneid}{RGB}{22,121,79}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newsavebox{\decisiveboxsave}
+\newenvironment{decisivebox}[1]{%
+  \begin{lrbox}{\decisiveboxsave}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \vspace{4pt}\textbf{\textcolor{accent}{#1}}\par\smallskip
+}{%
+  \vspace{4pt}\end{minipage}%
+  \end{lrbox}%
+  \par\medskip\noindent\fcolorbox{accent}{softbg}{\usebox{\decisiveboxsave}}\par\medskip
+}
+
+\title{\textbf{Exact Global Trisecant Classification, Countermonotone Identification,\\and Exponential Non-Identifiability in Finite Luce Mixtures}}
+
+\author{
+  Henry Chan Jung\\[2pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  \small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+}
+
+\date{Version 1.0.0, 18 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25406518}{\nolinkurl{doi:10.5281/zenodo.25406518}}\end{center}
+
+
+\begin{abstract}
+When does a finite mixture of Luce (multinomial logit) decision-makers fail to be globally identified from menu variation? Suleymanov (2026, \texttt{arXiv:2612.24954v1}) established generic global identification once the menu design contains a pair-augmentation graph with at least $K$ edges (for $K$ mixture types) and proved sharpness via Example~2 and Proposition~2(b)--(c). Here we answer three exact structural questions left open by those sharpness constructions: (i) for $K=2$ types observed on a single pair ($e=1 < K$), we derive the exact closed-form third intersection point of any secant line with the Luce hypersurface in terms of three bilinear invariants $(\Delta_1, \Delta_2, \Delta_{12})$, proving that every countermonotone pair of types---as well as the entire comonotone middle cone containing all proportional utilities---is globally identified even below the $e \ge K$ threshold, and characterizing the exact open-wedge iff condition for non-identifiability; (ii) at Suleymanov's $e = K-1$ disjoint-pair boundary, we show that open-set non-identifiability scales exponentially to at least $2^{K-1}$ distinct, invertible, pairwise non-relabelable mixtures for every $K \ge 2$; and (iii) we prove that Proposition~2(b)'s private-pair hypothesis can be replaced by bipartiteness: every bipartite pair-augmentation graph, even with zero private pairs and arbitrarily many edges $e \gg K$, admits exact collinear non-identifiability, while any odd cycle breaks the construction. All algebraic identities and sign dichotomies are machine-checked in pure-\texttt{Init} Lean~4 (10 theorems, zero \texttt{sorry}, zero warnings) and cross-verified by an exact rational Python suite (2{,}512/2{,}512 checks passing, with 3/3 negative controls aborting cleanly).
+\end{abstract}
+
+\noindent\textbf{Standing on the shoulders of giants.}
+This paper builds directly on Elchin Suleymanov's \emph{Generic Identification of Finite Luce Mixtures from Menu Variation} (\href{https://arxiv.org/abs/2612.24954v1}{\texttt{arXiv:2612.24954v1}}, 15 December 2026), specifically Example~2 and Proposition~2(b)--(c). In a prior-art check for the three exact extensions proved below, no prior result found in arXiv, OpenAlex, and Zenodo (searched 2026-12-18); Google Scholar, Semantic Scholar, and MathSciNet were not queried. We therefore present these results as exact algebraic and combinatorial refinements of Suleymanov's sharpness analysis, without claiming broader priority beyond the searched indices.
+
+\section{The Question and Why It Matters}
+
+A finite Luce mixture posits that aggregate choice probabilities from a menu $M$ are a convex combination of $K$ latent Luce types, each assigning a positive utility weight $u_k(a) > 0$ to every alternative $a$ and choosing $a$ from $M$ with probability $u_k(a)/\sum_{b \in M} u_k(b)$. Observing how the aggregate probability of choosing a fixed baseline pool $B$ shifts as we add alternatives $p_1, \dots, p_q$ individually and in pairs $p_i, p_j$ produces linear mixtures of latent points
+\begin{equation}\label{eq:luce-point}
+  d_k = \bigl(1,\; h_{k,1},\; h_{k,2},\; \dots,\; h_{k,12},\; \dots\bigr),
+\end{equation}
+where $h_{k,S} = \bigl(1 + \sum_{j \in S} u_{k,j}\bigr)^{-1}$ under the normalization $u_k(B) = 1$.
+
+Geometrically, identification asks whether an affine combination of $K$ positive Luce points can masquerade as a different affine combination of $K$ positive Luce points. For $K=2$ types and a single pair $\{p_1, p_2\}$ ($N = 4$ alternatives, $4$ menus, $e = 1$ edge), Suleymanov's Example~2 exhibits an explicit trisecant---a line through two positive Luce points $d_1, d_2$ that hits the Luce hypersurface at a third positive point $d_*$---showing that $e = 1$ fails generic global identification.
+
+That leaves a striking geometric question: \emph{is non-identifiability at $e = 1$ an exception or the rule, and can one write down in closed form exactly which pairs of types $(u_1, u_2) \in \mathbb{R}_{>0}^2 \times \mathbb{R}_{>0}^2$ admit a positive third Luce point?}
+
+When the third intersection point of the line $\operatorname{aff}(d_1, d_2)$ with the pair-cubic hypersurface is factored by hand, a remarkably simple structure emerges. All three coordinates of the third root collapse into products of just three $2 \times 2$ determinants---the bilinear invariants $\Delta_1, \Delta_2, \Delta_{12}$. The entire positive orthant splits cleanly into a rigid \emph{countermonotone} half where global identification never fails, a rigid \emph{comonotone middle cone} containing every proportional pair of types, and two thin open bilinear wedges where trisecant non-identifiability lives.
+
+\section{Main Theorems}
+
+\subsection{Complete $K=2, e=1$ Trisecant Classification}
+
+Let $u_1 = (x_1, y_1)$ and $u_2 = (x_2, y_2)$ be positive utility vectors in $\mathbb{R}_{>0}^2$ (normalized so $u_k(B) = 1$), with corresponding observed menu-choice coordinates
+\[
+  d_k = \left(1,\; \frac{1}{x_k+1},\; \frac{1}{y_k+1},\; \frac{1}{x_k+y_k+1}\right), \qquad k \in \{1,2\}.
+\]
+Every positive Luce point $(1, h_1, h_2, h_{12})$ satisfies the reciprocal additivity identity $\frac{1}{h_{12}} - 1 = (\frac{1}{h_1} - 1) + (\frac{1}{h_2} - 1)$, which clears denominators to the degree-3 pair-cubic polynomial
+\begin{equation}\label{eq:pair-cubic}
+  P(h_1, h_2, h_{12}) := h_1 h_2 (1 + h_{12}) - h_{12}(h_1 + h_2) = 0.
+\end{equation}
+
+\begin{definition}[Bilinear Invariants]
+For $(x_1, y_1), (x_2, y_2) \in \mathbb{R}_{>0}^2$, define
+\begin{align*}
+  \Delta_1 &:= (x_1 + 1) y_2 - (x_2 + 1) y_1,\\
+  \Delta_2 &:= x_1 (y_2 + 1) - x_2 (y_1 + 1),\\
+  \Delta_{12} &:= (x_1 + 1)(y_2 + 1) - (x_2 + 1)(y_1 + 1).
+\end{align*}
+\end{definition}
+
+\begin{decisivebox}{The decisive idea}
+Along the line $h(\tau) = (1-\tau) d_1 + \tau d_2$, the cubic $P(h(\tau))$ already vanishes at $\tau = 0$ and $\tau = 1$. Factoring out $\tau(\tau-1)$ leaves a single linear equation for the third root $\tau^*$. Substituting $\tau^*$ back into $h(\tau)$ produces a complete factorization into $\Delta_1, \Delta_2, \Delta_{12}$---turning a four-dimensional positivity problem into three elementary sign checks.
+\end{decisivebox}
+
+\begin{theorem}[Complete $K=2, e=1$ Global Trisecant Classification]\label{thm:trisecant}
+Let $u_1 = (x_1, y_1), u_2 = (x_2, y_2) \in \mathbb{R}_{>0}^2$ lie outside the three degenerate walls $x_1 = x_2$, $y_1 = y_2$, and $x_1 + y_1 = x_2 + y_2$ (on which the restriction of $P$ to $\operatorname{aff}(d_1, d_2)$ drops to degree $\le 2$ and has no third finite intersection point). Then the unique third intersection point $h(\tau^*) = (1, h_1^*, h_2^*, h_{12}^*)$ of $\operatorname{aff}(d_1, d_2)$ with $\{P=0\}$ is given identically by
+\begin{align}
+  h_1^* &= \frac{\Delta_1 \Delta_{12}}{(x_1+1)(x_2+1)(y_1-y_2)(x_1-x_2+y_1-y_2)}, \label{eq:h1}\\
+  h_2^* &= \frac{\Delta_2 \Delta_{12}}{(x_1-x_2)(y_1+1)(y_2+1)(x_1-x_2+y_1-y_2)}, \label{eq:h2}\\
+  h_{12}^* &= \frac{\Delta_1 \Delta_2}{(x_1-x_2)(y_1-y_2)(x_1+y_1+1)(x_2+y_2+1)}. \label{eq:h12}
+\end{align}
+Moreover, $h(\tau^*)$ corresponds to a strictly positive Luce type $(x_*, y_*) \in \mathbb{R}_{>0}^2$ if and only if $0 < h_1^* < 1$, $0 < h_2^* < 1$, and $h_{12}^* > 0$. This yields a complete dichotomy:
+\begin{enumerate}
+  \item \textbf{Countermonotone global identification.} Whenever $(x_1 - x_2)(y_1 - y_2) < 0$, we have $h_{12}^* < 0$ strictly. Consequently, no third positive Luce point lies on $\operatorname{aff}(d_1, d_2)$, and every countermonotone $K=2$ Luce mixture (with distinct types and positive weights) is globally identified from $e=1$ pair ($N=4$ alternatives, $4$ menus)---strictly below the $e \ge K$ threshold.
+  \item \textbf{Comonotone iff dichotomy.} Without loss of generality assume $0 < x_1 < x_2$ and $0 < y_1 < y_2$. Then $\Delta_2 < \Delta_{12} < \Delta_1$ strictly, and $(x_*, y_*) \in \mathbb{R}_{>0}^2$ holds if and only if exactly one of the two disjoint open bilinear wedges holds:
+  \begin{equation}\label{eq:wedges}
+    \begin{aligned}
+      0 < \Delta_2 &< \frac{(x_2-x_1)(y_1+1)(x_2+y_2+1)}{x_1+1}\\
+      \text{or}\quad -\frac{(y_2-y_1)(x_1+1)(x_2+y_2+1)}{y_1+1} < \Delta_1 &< 0.
+    \end{aligned}
+  \end{equation}
+  In particular, the entire \emph{middle cone} $\Delta_2 \le 0 \le \Delta_1$ (which contains all proportional pairs $x_1 y_2 = x_2 y_1$) and both extreme-steep complements are globally identified at $e=1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct substitution of~\eqref{eq:h1}--\eqref{eq:h12} into the cleared pair-cubic $P$ and into the $2 \times 2$ collinearity determinant $\det\begin{pmatrix}h_1^*-h_{1,1} & h_2^*-h_{1,2}\\ h_{2,1}-h_{1,1} & h_{2,2}-h_{1,2}\end{pmatrix}$ yields exact polynomial identities vanishing identically in $\mathbb{Z}[x_1,y_1,x_2,y_2]$ (machine-checked as \texttt{thm\_trisecant\_third\_point\_satisfies\_pair\_cubic} and \texttt{thm\_trisecant\_third\_point\_collinear\_with\_d1\_d2} in Lean~4).
+
+For part~1, assume by symmetry that $x_1 < x_2$ and $y_1 > y_2$ with $x_1, y_1, x_2, y_2 > 0$. Then
+\[
+  \Delta_1 = (x_1+1)(y_2 - y_1) - (x_2 - x_1) y_1 < 0,
+  \qquad
+  \Delta_2 = x_1(y_2 - y_1) - (x_2 - x_1)(y_1 + 1) < 0,
+\]
+so $\Delta_1 \Delta_2 > 0$, while the denominator of $h_{12}^*$ is $(x_1-x_2)(y_1-y_2)(x_1+y_1+1)(x_2+y_2+1) < 0$. Hence $h_{12}^* < 0$, ruling out any positive third Luce point.
+
+For part~2, let $0 < x_1 < x_2$ and $0 < y_1 < y_2$. Direct subtraction gives $\Delta_{12} - \Delta_2 = y_2 - y_1 > 0$ and $\Delta_1 - \Delta_{12} = x_2 - x_1 > 0$.
+Hence $\Delta_2 < \Delta_{12} < \Delta_1$ strictly. Note that the denominator of $h_{12}^*$ is strictly positive, while the denominators of $h_1^*$ and $h_2^*$ are strictly positive because $(y_1-y_2) < 0$, $(x_1-x_2) < 0$, and $(x_1-x_2+y_1-y_2) < 0$.
+\begin{itemize}
+  \item In the middle cone $\Delta_2 \le 0 \le \Delta_1$, we have $\Delta_1 \Delta_2 \le 0$, so $h_{12}^* \le 0$ and no positive third Luce point exists. Every proportional pair satisfies $x_1 y_2 = x_2 y_1$, which implies $\Delta_2 = x_1 - x_2 < 0$ and $\Delta_1 = y_2 - y_1 > 0$, placing it strictly inside the middle cone.
+  \item In the upper region $\Delta_2 > 0$, ordering gives $0 < \Delta_2 < \Delta_{12} < \Delta_1$, so $h_1^*, h_2^*, h_{12}^* > 0$ automatically. Moreover, clearing denominators yields the exact identities
+  \begin{align*}
+    \mathrm{den}(h_1^*) - \mathrm{num}(h_1^*) &= (x_2-x_1)\bigl[(y_1+1)\Delta_1 + (y_2-y_1)(x_1+1)(x_2+y_2+1)\bigr],\\
+    \mathrm{den}(h_2^*) - \mathrm{num}(h_2^*) &= (y_2-y_1)\bigl[(x_2-x_1)(y_1+1)(x_2+y_2+1) - (x_1+1)\Delta_2\bigr].
+  \end{align*}
+  Thus $h_1^* < 1$ holds automatically, while $h_2^* < 1$ holds if and only if $(x_1+1)\Delta_2 < (x_2-x_1)(y_1+1)(x_2+y_2+1)$.
+  \item In the lower region $\Delta_1 < 0$, ordering gives $\Delta_2 < \Delta_{12} < \Delta_1 < 0$, so again $h_1^*, h_2^*, h_{12}^* > 0$ automatically. By the same two identities, $h_2^* < 1$ holds automatically, while $h_1^* < 1$ holds if and only if $-(y_1+1)\Delta_1 < (y_2-y_1)(x_1+1)(x_2+y_2+1)$.
+\end{itemize}
+Finally, for any valid $(h_1^*, h_2^*, h_{12}^*)$ satisfying $0 < h_1^* < 1$, $0 < h_2^* < 1$, $h_{12}^* > 0$, and $P(h_1^*, h_2^*, h_{12}^*) = 0$, setting $x_* = 1/h_1^* - 1 > 0$ and $y_* = 1/h_2^* - 1 > 0$ recovers a unique positive Luce type whose pair probability is $1/(x_*+y_*+1) = h_{12}^*$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92, >=Stealth]
+  % Axes
+  \draw[->] (-0.2,0) -- (6.2,0) node[right] {\small $x$};
+  \draw[->] (0,-0.2) -- (0,5.2) node[above] {\small $y$};
+
+  % Base point u1
+  \coordinate (u1) at (2.0, 1.8);
+
+  % Countermonotone quadrants (shaded light green-gray)
+  \fill[coneid!14] (0,1.8) rectangle (2.0,4.8);
+  \fill[coneid!14] (2.0,0) rectangle (5.8,1.8);
+  \node[align=center, font=\footnotesize, text=coneid!85!black] at (1.0,3.4) {Countermonotone\\$h_{12}^* < 0$ (ID)};
+  \node[align=center, font=\footnotesize, text=coneid!85!black] at (4.0,0.85) {Countermonotone\\$h_{12}^* < 0$ (ID)};
+
+  % Comonotone region: x > 2, y > 1.8
+  % Ray Delta_2 = 0: x1(y2+1) = x2(y1+1) -> slope (y1+1)/x1 = 2.8/2 = 1.4
+  % Ray Delta_1 = 0: (x1+1)y2 = (x2+1)y1 -> slope y1/(x1+1) = 1.8/3 = 0.6
+  % Middle cone
+  \fill[coneid!22] (2.0,1.8) -- (4.14,4.8) -- (5.8,4.8) -- (5.8,4.08) -- cycle;
+  % Upper valid wedge (schematic between Delta_2=0 and steep boundary)
+  \fill[wedgecol!32] (2.0,1.8) -- (4.14,4.8) -- (3.05,4.8) -- cycle;
+  % Lower valid wedge (schematic between Delta_1=0 and steep boundary)
+  \fill[wedgecol!32] (2.0,1.8) -- (5.8,4.08) -- (5.8,2.90) -- cycle;
+
+  % Dashed threshold lines
+  \draw[dashed, gray!70] (2.0,0) -- (2.0,4.8);
+  \draw[dashed, gray!70] (0,1.8) -- (5.8,1.8);
+
+  % Invariant lines
+  \draw[thick, accent] (2.0,1.8) -- (4.14,4.8) node[above left, font=\scriptsize, text=accent] {$\Delta_2 = 0$};
+  \draw[thick, accent] (2.0,1.8) -- (5.8,4.08) node[right, font=\scriptsize, text=accent] {$\Delta_1 = 0$};
+  \draw[thin, wedgecol!80!black, dotted] (2.0,1.8) -- (3.05,4.8);
+  \draw[thin, wedgecol!80!black, dotted] (2.0,1.8) -- (5.8,2.90);
+
+  % Proportional ray
+  \draw[thin, coneid!80!black, dash dot] (2.0,1.8) -- (5.33,4.8) node[above right, font=\scriptsize, text=coneid!80!black] {$y/x = y_1/x_1$};
+
+  % Labels in comonotone region
+  \node[font=\footnotesize, text=wedgecol!80!black, align=center] at (2.95,3.85) {Upper\\wedge};
+  \node[font=\footnotesize, text=wedgecol!80!black, align=center] at (5.05,2.75) {Lower\\wedge};
+  \node[font=\footnotesize, text=coneid!85!black, align=center] at (4.95,3.95) {Middle cone\\(ID)};
+  \node[font=\scriptsize, text=black!65] at (2.25,4.62) {steep};
+  \node[font=\scriptsize, text=black!65] at (5.45,2.15) {steep};
+
+  % Point u1
+  \fill[black] (u1) circle (2.2pt) node[below left, font=\footnotesize] {$u_1$};
+\end{tikzpicture}
+\caption{Schematic phase diagram of Theorem~\ref{thm:trisecant} in the $(x_2, y_2)$ plane relative to a fixed positive type $u_1 = (x_1, y_1)$ (at $e=1$ pair). Countermonotone quadrants and the comonotone middle cone $\Delta_2 \le 0 \le \Delta_1$ (containing the proportional ray) admit no third positive Luce point and are globally identified. Non-identifiable trisecants occur solely inside the two shaded open wedges bounded by~\eqref{eq:wedges}.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Exponential $2^{K-1}$-Fold Open-Set Non-Identifiability at $e = K-1$}
+
+Suleymanov's Proposition~2(c) constructs a disjoint-pair menu family with $e = K-1$ edges and exhibits two distinct observationally equivalent mixtures ($\ge 2$) on a nonempty open set. Because the $K-1$ pairs act on disjoint coordinate blocks, the trisecant swap can be applied independently to every subset of pairs.
+
+\begin{theorem}[Exponential $2^{K-1}$-Fold Multiplicity at $e = K-1$]\label{thm:exp}
+Consider Suleymanov's $e = K-1$ disjoint-pair family for any $K \ge 2$, where type~$0$ has utilities $(2,2)$ on every pair and each type $k \in \{1,\dots,K-1\}$ has utilities $(3,4)$ on pair~$k$ and $(2,2)$ on all other pairs. For every subset $S \subseteq \{1,\dots,K-1\}$, define the modified type matrix $D^{(S)}$ by replacing pair~$k$'s utilities in type~$k$ with $(5,14)$ for each $k \in S$, and define the modified weight row $t^{(S)}$ by
+\[
+  t_{a,0}^{(S)} := t_{a,0} + \frac{1}{2}\sum_{k \in S} t_{a,k},
+  \qquad
+  t_{a,k}^{(S)} := \begin{cases} \tfrac{1}{2} t_{a,k}, & k \in S,\\ t_{a,k}, & k \notin S. \end{cases}
+\]
+Then for every strictly positive, invertible mixing matrix $T$ and every subset $S \subseteq \{1,\dots,K-1\}$:
+\begin{enumerate}
+  \item $t_{a,j}^{(S)} > 0$ for all $a,j$ and $\det(T^{(S)}) = 2^{-|S|} \det(T) \neq 0$;
+  \item $T^{(S)} D^{(S)} = T D$ identically across all $3K - 2$ observed menus;
+  \item the $2^{K-1}$ mixtures $\{(T^{(S)}, D^{(S)})\}_{S \subseteq \{1,\dots,K-1\}}$ are pairwise distinct up to type relabeling.
+\end{enumerate}
+By the implicit function theorem, every parameter vector in a nonempty open neighborhood of $(T,D)$ admits at least $2^{K-1}$ distinct observationally equivalent mixtures.
+\end{theorem}
+
+\begin{proof}
+On any single pair~$k$, the three Luce points for $u_0 = (2,2)$, $u_1 = (3,4)$, and $u_* = (5,14)$ are $d_0 = \bigl(1, \frac{1}{3}, \frac{1}{3}, \frac{1}{5}\bigr)$,
+for $u_1 = (3,4)$ we have $d_1 = \bigl(1, \frac{1}{4}, \frac{1}{5}, \frac{1}{8}\bigr)$;
+for $u_* = (5,14)$ we have $d_* = \bigl(1, \frac{1}{6}, \frac{1}{15}, \frac{1}{20}\bigr)$.
+Checking $2 d_1 - d_0$ coordinate by coordinate:
+\[
+  2(1) - 1 = 1,\qquad
+  2\cdot\frac{1}{4} - \frac{1}{3} = \frac{1}{6},\qquad
+  2\cdot\frac{1}{5} - \frac{1}{3} = \frac{1}{15},\qquad
+  2\cdot\frac{1}{8} - \frac{1}{5} = \frac{1}{20}.
+\]
+Hence $d_* = 2 d_1 - d_0$ holds identically on every menu of pair~$k$, and trivially on all other pairs where all three types equal $(2,2)$. Therefore
+\[
+  \bigl(t_{a,0} + \tfrac{1}{2} t_{a,k}\bigr) d_0 + \tfrac{1}{2} t_{a,k} d_*
+  = t_{a,0} d_0 + \tfrac{1}{2} t_{a,k}(d_0 + 2 d_1 - d_0)
+  = t_{a,0} d_0 + t_{a,k} d_1.
+\]
+Applying this linear swap independently to every $k \in S$ preserves $T^{(S)} D^{(S)} = T D$ (machine-checked as \texttt{thm\_exponential\_2powKm1\_swap\_step} in Lean~4). The transformation $T \mapsto T^{(S)}$ multiplies each column $k \in S$ by $\frac{1}{2}$ and adds a multiple of those columns to column~$0$, so $\det(T^{(S)}) = 2^{-|S|} \det(T) \neq 0$. Finally, for distinct $S \neq S'$, pick $k \in S \triangle S'$: the maximum pair-$k$ utility across all types is $14$ in one mixture and $4$ in the other, ruling out relabeling.
+\end{proof}
+
+\subsection{Universal Bipartite Zero-Private-Pair Non-Identifiability}
+
+Suleymanov's Proposition~2(b) relies on a \emph{private pair} in the menu graph $\mathcal{F}$ to produce a local non-identifiability example. The same midpoint triple $(2,2)$, $(3,4)$, $(5,14)$ shows that the true combinatorial obstruction is bipartiteness rather than the presence of a private pair.
+
+\begin{theorem}[Bipartite Zero-Private-Pair Non-Identifiability]\label{thm:bipartite}
+Let $G = ([q], \mathcal{E})$ be any bipartite pair-augmentation graph with bipartition $[q] = V_L \sqcup V_R$ (allowing zero private pairs and arbitrarily many edges $e = |\mathcal{E}| \gg K$, such as $P_3$, $C_4$, or $K_{3,3}$). Assign utilities across alternatives by
+\[
+  u_0(v) = 2\ (\forall v), \qquad
+  u_1(v) = \begin{cases} 3, & v \in V_L,\\ 4, & v \in V_R, \end{cases} \qquad
+  u_*(v) = \begin{cases} 5, & v \in V_L,\\ 14, & v \in V_R. \end{cases}
+\]
+Then $d_* = 2 d_1 - d_0$ holds identically across the baseline menu, every singleton menu, and every pair menu $\{i,j\} \in \mathcal{E}$. In particular, any mixture containing $(d_0, d_1)$ with positive weights fails pointwise identification at every edge count $e$. Conversely, adding any monochromatic odd-cycle edge $\{i,j\} \subseteq V_L$ (as in $K_3$) breaks collinearity strictly:
+\[
+  2 \cdot \frac{1}{3+3+1} - \frac{1}{2+2+1} = \frac{3}{35} \neq \frac{1}{11} = \frac{1}{5+5+1}.
+\]
+\end{theorem}
+
+\begin{proof}
+Because $G$ is bipartite, every edge $\{i,j\} \in \mathcal{E}$ joins a vertex in $V_L$ to a vertex in $V_R$. Thus the restricted utility pair $(u_k(i), u_k(j))$ equals $(2,2)$ for type~$0$, $(3,4)$ for type~$1$, and $(5,14)$ for type~$*$ (up to coordinate order). By the exact four-coordinate identity verified in the proof of Theorem~\ref{thm:exp}, $d_* = 2 d_1 - d_0$ holds on every singleton and every edge menu. For a monochromatic edge $\{i,j\} \subseteq V_L$, the direct check gives $2/7 - 1/5 = 3/35 \neq 1/11$.
+\end{proof}
+
+\section{Formal Certification and Exact Verification}
+
+Every theorem above is verified in two independent exact pipelines with zero floating-point arithmetic:
+\begin{enumerate}
+  \item \textbf{Pure-\texttt{Init} Lean~4 Formalization}\\
+  \small\texttt{formal/LuceMixtureTrisecantClassificationAddendum.lean}\normalsize\\
+  10 theorems compiled with zero external dependencies, zero \texttt{sorry}, and \texttt{-DwarningAsError=true}.
+  \item \textbf{Exact Rational Python Verification}\\
+  \small\texttt{verification/verify\_luce\_mixture\_trisecant\_classification\_addendum.py}\normalsize\\
+  Pure \texttt{fractions.Fraction} dual-mode execution (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}) producing identical stdout (\texttt{DIFF=0}) with 2{,}512/2{,}512 checks passing and 3/3 adversarial negative controls aborting with exit code~1.
+\end{enumerate}
+
+\begin{remark}[Lean~4 Theorem Inventory]
+The module in \texttt{formal/} proves ten theorems in namespace \texttt{LuceMixtureTrisecantClassification}:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\small
+  \item \texttt{thm\_trisecant\_third\_point\_satisfies\_pair\_cubic}
+  \item \texttt{thm\_trisecant\_third\_point\_collinear\_with\_d1\_d2}
+  \item \texttt{thm\_countermonotone\_h12\_strictly\_neg}
+  \item \texttt{thm\_comonotone\_delta\_ordering}
+  \item \texttt{thm\_comonotone\_middle\_cone\_h12\_nonpos}
+  \item \texttt{thm\_one\_minus\_h1\_h2\_exact\_identities}
+  \item \texttt{thm\_comonotone\_upper\_wedge\_iff}
+  \item \texttt{thm\_comonotone\_lower\_wedge\_iff}
+  \item \texttt{thm\_exponential\_2powKm1\_swap\_step}
+  \item \texttt{thm\_bipartite\_zero\_private\_pair\_collinearity\_and\_odd\_cycle\_break}
+\end{itemize}
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact partition of the $2{,}352$-point positive integer grid verified in Suite~1 of the pure-\texttt{Fraction} checker (matching Theorem~\ref{thm:trisecant} with zero discrepancies).}
+\label{tab:suite1}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Regime (Theorem~\ref{thm:trisecant}) & Grid points & Valid positive $d_*$? \\
+\midrule
+Degenerate walls ($x_1=x_2$, $y_1=y_2$, or $x_1+y_1=x_2+y_2$) & 666 & None (deg $\le 2$) \\
+Countermonotone ($(x_1-x_2)(y_1-y_2) < 0$) & 804 & No ($h_{12}^* < 0$) \\
+Comonotone middle cone ($\Delta_2 \le 0 \le \Delta_1$) & 358 & No ($h_{12}^* \le 0$) \\
+Comonotone upper open wedge~\eqref{eq:wedges} & 214 & Yes ($d_* \in \mathbb{R}_{>0}^2$) \\
+Comonotone upper steep complement & 48 & No ($h_2^* \ge 1$) \\
+Comonotone lower open wedge~\eqref{eq:wedges} & 214 & Yes ($d_* \in \mathbb{R}_{>0}^2$) \\
+Comonotone lower steep complement & 48 & No ($h_1^* \ge 1$) \\
+\midrule
+\textbf{Total checked (100\% exact match)} & \textbf{2{,}352} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact verification suites (SHA-256 of stdout: \texttt{f210a82f\ldots db6cf0}).}
+\label{tab:suites}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Suite & Checks & Key verified outcome \\
+\midrule
+Suite 1: Trisecant classification & 2{,}352 & Exact $(\Delta_1,\Delta_2,\Delta_{12})$ closed form \& sign partition \\
+Suite 2: Exponential $2^{K-1}$ multiplicity & 150 & $K=2..5$: $2+4+8+16=30$ distinct equivalent mixtures \\
+Suite 3: Bipartite graph \& $K_3$ break & 10 & $P_3, C_4, K_{3,3}$ equiv.; $K_3$ breaks ($3/35 \neq 1/11$) \\
+Negative controls (3 adversarial modes) & 3 & All abort cleanly with \texttt{RC=1} \\
+\midrule
+\textbf{Total exact checks} & \textbf{2{,}512} & \textbf{PASS (\texttt{RC=0/0}, \texttt{DIFF=0})} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Higher-order classification ($K \ge 3$).} For $K=2, e=1$, the bilinear invariants $(\Delta_1, \Delta_2, \Delta_{12})$ completely separate global identification from non-identification. Does an analogous determinant-factorization exist for the $(K+1)$-secant variety of $K=3$ Luce mixtures when $e = 2$?
+  \item \textbf{Non-bipartite graphs without private pairs.} Theorem~\ref{thm:bipartite} proves that every bipartite graph admits exact pointwise collinearity via the triple $(2,2),(3,4),(5,14)$, and that a single odd cycle breaks that triple. Does a different rational Luce triple (or higher-$K$ configuration) restore non-identifiability on $K_3$ or arbitrary non-bipartite graphs with $e \ge K$?
+  \item \textbf{Finite-sample stability near the wedge boundaries.} As a comonotone pair approaches either boundary of~\eqref{eq:wedges}, the third point escapes toward the boundary of the positive orthant ($h_1^* \to 1$ or $h_2^* \to 1$). Quantifying the exact conditioning of finite-sample estimation across the middle cone versus the open wedges remains a natural next step for empirical demand estimation.
+\end{enumerate}
+
+\section*{Disclosure}
+
+\noindent Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{1}
+\bibitem{suleymanov2026}
+Elchin Suleymanov (2026).
+\newblock Generic Identification of Finite Luce Mixtures from Menu Variation.
+\newblock \emph{arXiv preprint} \href{https://arxiv.org/abs/2612.24954v1}{\texttt{arXiv:2612.24954v1}} (15 December 2026).
+\end{thebibliography}
+
+\end{document}

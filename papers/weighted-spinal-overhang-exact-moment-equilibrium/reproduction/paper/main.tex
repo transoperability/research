@@ -1,0 +1,177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=21mm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Weighted Spinal Overhang: Exact Moment Equilibrium, Running-Average Dominance, and Bounded-Ratio Bounds for $20$ through $31$ Blocks}
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.1, 23 December 2026\\
+\small Previous public version DOI: \href{https://doi.org/10.5281/zenodo.25314988}{doi:10.5281/zenodo.25314988} $\cdot$ Concept DOI \href{https://doi.org/10.5281/zenodo.24731867}{10.5281/zenodo.24731867} (baseline \href{https://doi.org/10.5281/zenodo.24980872}{10.5281/zenodo.24980872})}
+
+\hypersetup{pdftitle={Weighted Spinal Overhang: Exact Moment Equilibrium, Running-Average Dominance, and Bounded-Ratio Bounds for 20 through 31 Blocks},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25548917}{\nolinkurl{doi:10.5281/zenodo.25548917}}\end{center}
+
+
+\begin{abstract}
+Classical spinal overhang assumes $N$ identical unit-mass, unit-length blocks, yielding the harmonic limit $S_{\mathrm{unif}}(N) = \frac{1}{2}H_N$, which first exceeds $2$ at $N=31$. We relax the uniform-mass assumption by assigning arbitrary positive masses $\mathbf{m} = (m_1, \dots, m_N) \in \mathbb{R}_{>0}^N$ from top ($k=1$) to bottom ($k=N$). First, we prove that the unique maximum feasible weighted spinal overhang is $S(\mathbf{m}) = \frac{1}{2}\sum_{k=1}^N m_k / M_k$, where $M_k = \sum_{j=1}^k m_j$, attained by exact tipping equilibrium $\delta_k = m_k / (2M_k)$ at every level. Second, we establish a sharp termwise running-average dominance criterion: $\delta_k(\mathbf{m}) \ge \frac{1}{2k}$ if and only if $m_k \ge \frac{1}{k-1}\sum_{j=1}^{k-1} m_j$, proving that every non-decreasing (bottom-heavy) mass schedule satisfies $S(\mathbf{m}) \ge S_{\mathrm{unif}}(N)$, strictly if $m_1 < m_N$, whereas every non-increasing (top-heavy) schedule satisfies $S(\mathbf{m}) \le S_{\mathrm{unif}}(N)$, strictly if $m_1 > m_N$. Third, we prove the exact identity $S_{\mathrm{lin}}(N) = H_{N+1} - 1 = 2 S_{\mathrm{unif}}(N) - \frac{N}{N+1}$ for the linear mass gradient $m_k = k$ (crossing $3$ at $N=30$), show linear scaling $S_{\mathrm{geo},q}(N) \ge \frac{q-1}{2q}N + \frac{1}{2q}$ (strict for $N \ge 2$) for geometric mass tapers $m_k = q^{k-1}$ ($q > 1$), and derive a closed-form rational upper bound $S(\mathbf{m}) \le \frac{R}{2}\sum_{k=1}^N \frac{1}{R + k - 1}$ for all bounded-ratio schedules $m_k \in [m_{\min}, R m_{\min}]$ ($R \ge 1$), which is strictly unattainable for all $N \ge 3$ and $R > 1$. All equilibrium conditions, identities, and $N \in \{20, \dots, 31\}$ benchmarks are verified by an independent pure-rational replay script.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, spinal overhang, weighted block stacking, harmonic series, moment equilibrium, bounded-ratio bounds.\par}
+
+\section{Introduction and Model}
+Consider a spinal stack of $N$ rigid rectangular blocks of unit length $L = 1$ and positive masses $m_1, \dots, m_N > 0$, indexed from the top block ($k=1$) down to the bottom block ($k=N$) resting on a flat table $(-\infty, 0]$. Each block $k$ has uniform linear density, so if its right edge lies at horizontal coordinate $x_k$, its center of mass is at $x_k - \frac{1}{2}$. Defining $x_{N+1} := 0$ for the table edge and $\delta_k := x_k - x_{k+1} \ge 0$ for the overhang of block $k$ past block $k+1$ (or past the table for $k=N$), the total overhang is $x_1 = \sum_{k=1}^N \delta_k$.
+
+This note extends the exact spinal overhang study for $20$ through $31$ blocks (Concept DOI \href{https://doi.org/10.5281/zenodo.24731867}{10.5281/zenodo.24731867}; baseline v1.0.2 \href{https://doi.org/10.5281/zenodo.24980872}{10.5281/zenodo.24980872}) by changing a single structural assumption: replacing uniform block masses ($m_k \equiv 1$) with arbitrary positive mass schedules $\mathbf{m} \in \mathbb{R}_{>0}^N$.
+
+\section{Exact Weighted Spinal Equilibrium}
+For every sub-stack $\{1, \dots, k\}$ ($1 \le k \le N$), static stability against forward tipping over the right edge $x_{k+1}$ requires the combined center of mass of blocks $1, \dots, k$ to lie at or to the left of $x_{k+1}$:
+\begin{equation}\label{eq:moment-ineq}
+\sum_{j=1}^k m_j \left(x_j - \frac{1}{2}\right) \le M_k x_{k+1}, \qquad M_k := \sum_{j=1}^k m_j.
+\end{equation}
+
+\begin{theorem}[Exact Weighted Spinal Overhang]\label{thm:weighted-eq}
+For any positive mass vector $\mathbf{m} = (m_1, \dots, m_N) \in \mathbb{R}_{>0}^N$, the unique maximum feasible spinal overhang subject to \eqref{eq:moment-ineq} and $\delta_k \ge 0$ is
+\begin{equation}\label{eq:weighted-sum}
+S(\mathbf{m}) = \frac{1}{2} \sum_{k=1}^N \frac{m_k}{M_k},
+\end{equation}
+attained uniquely by the simultaneous tipping-threshold configuration
+\begin{equation}\label{eq:delta-k}
+\delta_k(\mathbf{m}) = \frac{m_k}{2 M_k} \qquad (k = 1, \dots, N).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Rewrite \eqref{eq:moment-ineq} in terms of the step overhangs $\delta_i = x_i - x_{i+1}$. Since $x_j - \frac{1}{2} - x_{k+1} = \sum_{i=j}^k \delta_i - \frac{1}{2}$, summing over $j=1,\dots,k$ gives
+\[
+\sum_{j=1}^k m_j \left(\sum_{i=j}^k \delta_i - \frac{1}{2}\right) = \sum_{i=1}^k M_i \delta_i - \frac{M_k}{2} \le 0,
+\]
+so every feasible configuration satisfies the triangular system
+\begin{equation}\label{eq:tri-sys}
+\sum_{i=1}^k M_i \delta_i \le \frac{M_k}{2} \qquad (k = 1, \dots, N).
+\end{equation}
+Conversely, setting $\delta_i = \frac{m_i}{2M_i} > 0$ yields $\sum_{i=1}^k M_i \delta_i = \frac{1}{2}\sum_{i=1}^k m_i = \frac{M_k}{2}$ with exact equality for every $k \in \{1,\dots,N\}$. To prove optimality and uniqueness, apply Abel summation to any feasible $\boldsymbol{\delta} \ge \mathbf{0}$ satisfying \eqref{eq:tri-sys}:
+\[
+\sum_{k=1}^N \delta_k = \sum_{k=1}^N \frac{1}{M_k} (M_k \delta_k) = \frac{1}{M_N}\sum_{i=1}^N M_i \delta_i + \sum_{k=1}^{N-1} \left(\frac{1}{M_k} - \frac{1}{M_{k+1}}\right) \sum_{i=1}^k M_i \delta_i.
+\]
+Because $M_{k+1} > M_k > 0$, every coefficient $\frac{1}{M_k} - \frac{1}{M_{k+1}} = \frac{m_{k+1}}{M_k M_{k+1}}$ is strictly positive. Replacing each partial sum $\sum_{i=1}^k M_i \delta_i$ by its upper bound $M_k / 2$ yields
+\[
+\sum_{k=1}^N \delta_k \le \frac{1}{2} + \sum_{k=1}^{N-1} \frac{M_k}{2}\left(\frac{1}{M_k} - \frac{1}{M_{k+1}}\right) = \frac{1}{2} + \frac{1}{2}\sum_{k=1}^{N-1} \frac{m_{k+1}}{M_{k+1}} = \frac{1}{2}\sum_{k=1}^N \frac{m_k}{M_k},
+\]
+with equality if and only if equality holds in \eqref{eq:tri-sys} for every $k=1,\dots,N$, which forces $\delta_k = \frac{M_k - M_{k-1}}{2M_k} = \frac{m_k}{2M_k}$. Finally, since $\delta_k \in (0, 1/2]$, each block $k$ overlaps block $k+1$ by $1 - \delta_k \ge 1/2$, and the center of mass of $\{1,\dots,k\}$ sits at $x_{k+1} \in [x_{k+1}-1, x_{k+1}]$, preventing backward tipping.
+\end{proof}
+
+\section{Running-Average Dominance and Harmonic Separation}
+For uniform masses $m_k \equiv 1$, Theorem~\ref{thm:weighted-eq} recovers $S_{\mathrm{unif}}(N) = \frac{1}{2}H_N$, where $H_N = \sum_{k=1}^N \frac{1}{k}$.
+
+\begin{theorem}[Running-Average Dominance Criterion]\label{thm:running-avg}
+For any positive mass schedule $\mathbf{m} \in \mathbb{R}_{>0}^N$ and every level $k \in \{2, \dots, N\}$,
+\begin{equation}\label{eq:avg-crit}
+\delta_k(\mathbf{m}) \ge \frac{1}{2k} \iff m_k \ge \frac{1}{k-1}\sum_{j=1}^{k-1} m_j,
+\end{equation}
+with equality if and only if $m_k$ equals the arithmetic mean of the upper $k-1$ blocks. Consequently:
+\begin{enumerate}
+\item Every non-decreasing (bottom-heavy) schedule $0 < m_1 \le m_2 \le \dots \le m_N$ satisfies $S(\mathbf{m}) \ge S_{\mathrm{unif}}(N)$, with strict inequality whenever $m_1 < m_N$.
+\item Every non-increasing (top-heavy) schedule $m_1 \ge m_2 \ge \dots \ge m_N > 0$ satisfies $S(\mathbf{m}) \le S_{\mathrm{unif}}(N)$, with strict inequality whenever $m_1 > m_N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:delta-k}, $\delta_k(\mathbf{m}) \ge \frac{1}{2k}$ holds if and only if $k m_k \ge M_k = m_k + M_{k-1}$, i.e., $(k-1)m_k \ge M_{k-1}$, which is \eqref{eq:avg-crit}. If $m_1 \le \dots \le m_N$, then $m_k \ge m_j$ for all $j < k$, so $m_k \ge \frac{1}{k-1}M_{k-1}$ for all $k \ge 2$; if $m_1 < m_N$, at least one step $m_k > m_1$ gives strict inequality $m_k > \frac{1}{k-1}M_{k-1}$, hence $S(\mathbf{m}) > S_{\mathrm{unif}}(N)$. Reversing all inequalities yields (2).
+\end{proof}
+
+\section{Closed-Form Regimes and Bounded-Ratio Upper Bounds}
+
+\begin{theorem}[Linear Gradient, Geometric Taper, and Bounded-Ratio Bounds]\label{thm:regimes}
+Let $N \ge 1$ and $H_N = \sum_{k=1}^N 1/k$.
+\begin{enumerate}
+\item \textbf{Linear gradient ($m_k = k$).} The exact overhang satisfies the doubling identity
+\begin{equation}\label{eq:lin-id}
+S_{\mathrm{lin}}(N) = H_{N+1} - 1 = 2 S_{\mathrm{unif}}(N) - \frac{N}{N+1}.
+\end{equation}
+\item \textbf{Geometric taper ($m_k = q^{k-1}$, $q > 1$).} Breaking the logarithmic barrier,
+\begin{equation}\label{eq:geo-lb}
+S_{\mathrm{geo},q}(N) = \frac{1}{2}\sum_{k=1}^N \frac{q^{k-1}(q-1)}{q^k - 1} \ge \frac{q-1}{2q}N + \frac{1}{2q}, \qquad \text{with equality if and only if } N = 1.
+\end{equation}
+\item \textbf{Bounded mass-ratio upper bound ($m_k \in [m_{\min}, R m_{\min}]$, $R \ge 1$).} Every schedule with max-to-min mass ratio at most $R$ satisfies the exact algebraic bound
+\begin{equation}\label{eq:ratio-ub}
+S(\mathbf{m}) \le \frac{R}{2}\sum_{k=1}^N \frac{1}{R + k - 1}.
+\end{equation}
+For $R = 1$, equality holds uniquely at $m_k \equiv m_{\min}$. For $R > 1$ and $N = 2$, equality holds uniquely at $(m_{\min}, R m_{\min})$. For every $R > 1$ and $N \ge 3$, inequality \eqref{eq:ratio-ub} is strict for all $\mathbf{m} \in [m_{\min}, R m_{\min}]^N$. In particular, for $R = 2$ and $N \ge 3$, $S(\mathbf{m}) < H_{N+1} - 1 = S_{\mathrm{lin}}(N)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), $M_k = \frac{k(k+1)}{2}$ gives $\delta_k = \frac{k}{k(k+1)} = \frac{1}{k+1}$, so $S_{\mathrm{lin}}(N) = \sum_{k=1}^N \frac{1}{k+1} = H_{N+1} - 1 = H_N + \frac{1}{N+1} - 1 = 2S_{\mathrm{unif}}(N) - \frac{N}{N+1}$.
+
+For (2), $M_k = \frac{q^k - 1}{q - 1}$, so $\frac{m_k}{M_k} = \frac{q^{k-1}(q-1)}{q^k - 1} = \frac{q-1}{q} + \frac{q-1}{q(q^k - 1)} > \frac{q-1}{q}$ for all $k \ge 2$, while for $k=1$, $\frac{m_1}{M_1} = 1 = \frac{q-1}{q} + \frac{1}{q}$. Summing $k=1,\dots,N$ gives \eqref{eq:geo-lb}, with equality at $N=1$ (where no $k \ge 2$ term appears) and strict inequality for every $N \ge 2$.
+
+For (3), at each level $k \ge 1$, $M_k = m_k + \sum_{j=1}^{k-1} m_j \ge m_k + (k-1)m_{\min}$. Since $x \mapsto \frac{x}{x + (k-1)m_{\min}}$ is strictly increasing on $(0, \infty)$ and $m_k \le R m_{\min}$,
+\[
+\frac{m_k}{M_k} \le \frac{R m_{\min}}{R m_{\min} + (k-1)m_{\min}} = \frac{R}{R + k - 1},
+\]
+with equality at level $k \ge 2$ if and only if $m_k = R m_{\min}$ and $m_1 = \dots = m_{k-1} = m_{\min}$. Summing over $k=1,\dots,N$ yields \eqref{eq:ratio-ub}. When $R > 1$ and $N \ge 3$, simultaneous equality at $k=2$ and $k=3$ would require $m_2 = R m_{\min}$ and $m_2 = m_{\min}$, which is impossible. For $R=2$, $\frac{2}{2}\sum_{k=1}^N \frac{1}{k+1} = H_{N+1} - 1 = S_{\mathrm{lin}}(N)$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact weighted spinal overhang benchmarks across $N \in \{20, 24, 28, 30, 31\}$ blocks (rounded to 6 decimal places; exact rational certificates verified in \texttt{verification/verify\_release.py}).}
+\label{tab:benchmarks}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$N$ & Reverse ($N{+}1{-}k$) & Uniform ($1$) & Linear ($k$, $R{=}2$ bd) & $R{=}3$ Upper Bound & Geometric ($2^{k-1}$) \\
+\midrule
+$20$ & $1.510645$ & $1.798870$ & $2.645359$ & $3.286220$ & $5.401674$ \\
+$24$ & $1.592058$ & $1.887979$ & $2.815958$ & $3.531630$ & $6.401674$ \\
+$28$ & $1.661888$ & $1.963586$ & $2.961654$ & $3.742481$ & $7.401674$ \\
+$30$ & $1.693412$ & $1.997494$ & $3.027245$ & $3.837743$ & $7.901674$ \\
+$31$ & $1.708449$ & $2.013623$ & $3.058495$ & $3.883197$ & $8.151674$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:benchmarks}, uniform blocks first cross $2$ block lengths at $N=31$ ($2.013623 > 2$), whereas the linear gradient $m_k = k$ already exceeds $2$ before $N=20$ and crosses $3$ block lengths at $N=30$ ($3.027245 > 3$). Under a geometric taper $m_k = 2^{k-1}$, $31$ blocks achieve an overhang exceeding $8.15$ block lengths.
+
+\section*{Open Questions}
+\begin{description}
+\item[Settled.] Exact weighted spinal overhang $S(\mathbf{m})=\frac{1}{2}\sum_{k=1}^N m_k/M_k$ and unique tipping equilibrium $\delta_k=m_k/(2M_k)$ for all $\mathbf{m}\in\mathbb{R}_{>0}^N$ (Theorem~\ref{thm:weighted-eq}); running-average dominance and weak/strict monotone comparisons against $S_{\mathrm{unif}}(N)$ (Theorem~\ref{thm:running-avg}); closed-form linear identity, geometric lower bound with equality iff $N=1$, and bounded-ratio upper bound strict for all $N\ge 3$ and $R>1$ (Theorem~\ref{thm:regimes}).
+\item[Open.] Determining the exact supremum $\sup\{S(\mathbf{m}) : m_k \in [m_{\min}, R m_{\min}]\}$ for $N \ge 3$ and $R > 1$, where the termwise upper bound \eqref{eq:ratio-ub} is strictly unattainable.
+\item[Decisive step.] Characterizing the maximizing mass vector inside the box $[1,R]^N$ via first-order optimality conditions of $S(\mathbf{m})$ and verifying whether every maximizer is a monotone corner sequence $(1,\dots,1,R,\dots,R)$ or contains interior masses.
+\item[Start here.] Solve the $N=3$ problem directly on $[1,R]^3$ by maximizing $\frac{1}{2}\bigl(1 + \frac{m_2}{m_1+m_2} + \frac{m_3}{m_1+m_2+m_3}\bigr)$ with $m_1=1$ and $m_3=R$, giving $m_2^* = \min\!\bigl(R,\,\frac{R}{\sqrt{R}-1}-1\bigr)$ for $R > 1$ (e.g., $m_2^*=3$ at $R=4$ and $m_2^*=2$ at $R=2$).
+\end{description}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Baseline} H.~C.~Jung, \emph{Exact spinal overhang for 20 through 31 blocks}, Zenodo preprint, v1.0.2, \href{https://doi.org/10.5281/zenodo.24980872}{10.5281/zenodo.24980872} (concept DOI \href{https://doi.org/10.5281/zenodo.24731867}{10.5281/zenodo.24731867}), 2026.
+\bibitem{PatersonZwick2009} M.~Paterson and U.~Zwick, \emph{Overhang}, American Mathematical Monthly, 116 (2009), 19--44.
+\end{thebibliography}
+
+\appendix
+\section{Verification Record}\label{app:verify}
+All moment-equilibrium conditions (Theorem~\ref{thm:weighted-eq}, $60$ cases), running-average dominance checks including constant-schedule equality cases for $N \in \{1, 2, 31\}$ (Theorem~\ref{thm:running-avg}, $12+3$ cases), closed-form identities, geometric taper boundary checks ($N=1$ equality and $N=2$ strict inequality for $q \in \{3/2, 2, 10\}$), and bounded-ratio strictness checks (Theorem~\ref{thm:regimes}, $12+6$ cases), threshold crossings ($N=30,31$), and $3$ negative controls are verified by \texttt{verification/verify\_release.py} using pure exact rational arithmetic (\texttt{fractions.Fraction}):
+\begin{verbatim}
+python3 -I -S -B -W error verification/verify_release.py
+python3 -I -S -B -O -W error verification/verify_release.py
+# WEIGHTED_OVERHANG_PASS thm1=60 thm2=12 thm2_eq=3 thm3=12 thm3_geo_bd=6 neg_ctrl=3
+\end{verbatim}
+\end{document}

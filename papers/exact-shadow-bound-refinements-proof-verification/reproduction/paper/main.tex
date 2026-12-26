@@ -1,0 +1,357 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+
+\title{\textbf{Exact Shadow-Bound Refinements and Proof Verification for Approximate $k$-Uniform Quantum States}}
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.4, December 25, 2026}
+
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Exact Shadow-Bound Refinements and Proof Verification for Approximate k-Uniform Quantum States},pdfkeywords={approximate k-uniform quantum states, shadow inequalities, exact integer verification, Lean 4, linear programming denominator, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\usepackage{adjustbox}
+\begin{document}
+\emergencystretch=3em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25624922}{\nolinkurl{doi:10.5281/zenodo.25624922}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25574656}{\nolinkurl{doi:10.5281/zenodo.25574656}} $\cdot$ Prior version~1.0.3: \href{https://doi.org/10.5281/zenodo.25619584}{\nolinkurl{doi:10.5281/zenodo.25619584}}\end{center}
+
+
+\begin{abstract}
+We present an exact-integer verification and analytic refinement of shadow-inequality bounds for approximate $k$-uniform $n$-qudit states of local dimension $q$, targeting Ning, Shi, Zhang, and Ling (\emph{arXiv:2612.31922v1}, submitted December~19, 2026). We keep this study strictly separated from the sibling Scott-type work \emph{arXiv:2612.27314}. Four results are established using pure-integer arithmetic, one complete analytic proof (the gate-conditional odd-$k$ refinement), finite exact sweeps, and a conditional algebraic repair, paired with a standalone pure-\texttt{Init} Lean~4 file (not machine-checked; textually audited for zero \texttt{sorry}/\texttt{admit}/\texttt{axiom}). First, we give a complete all-odd-$k$ hand proof showing that at the even index $i = k - 1$ (with $n \ge 2k$, $C_{k-2}(n,k-1,q) > 0$, and the even-$i$ bound $\alpha_{k-1,r} \le \binom{n-r}{k-1-r}$), the LP denominator $M_{k-1}$ improves on the crude denominator $\binom{n}{k-1}$ \emph{at the same index $i=k-1$} via the exact per-term identity $\binom{n-r}{k-1-r}\binom{n}{r}/\binom{k}{r} = \frac{k-r}{k}\binom{n}{k-1}$, guaranteeing a same-index factor of at least $k/(k-1)$ (and witnessed factor $k$ when $r^* = k-1$ dominates with $\alpha_{k-1,k-1} = 1$), with exact same-index ratios up to $47$ at $(3,99,47)$ and $(4,97,47)$ and $2565/58 \approx 44.22$ at $(2,100,45)$. We explicitly distinguish this same-index refinement from beating $b_k$ (Theorem~IV.1 at $i=k$): the flagship witnesses do not beat $b_k$ (e.g.\ $b_4/b_5 = 15/23$ at $(2,10,5)$), and within $n \le 60$ the inequality $b_{k-1} > b_k$ holds in $115/117$ ($q=2$), $34/40$ ($q=3$), and $2/7$ ($q=4$) cases. Second, for even $k$, optimizing over smaller even shadow indices $i < k$ (sweep $n \le 60$, positivity gate $C_{i-1}(n,i,q) > 0$) yields the first crossover at $(q,n,k)=(2,20,10)$, where $i^* = 8$ beats $i = 10$ by $16335/16103$, improving $90$ cases for $q=2$ and $15$ cases for $q=3$ (and $0$ for $q=4$) against both Theorem~IV.1@$k$ and LP@$k$. Third, conditional on the printed form of the Lemma~V.7 proof step (pp.~18--19, following Eqs.~(50) and~(52); verbatim wording to be confirmed against the source), we identify a missing $1/(i+1)$ step: the unnormalized combination $-(q-2)i + (4q-2)$ falls strictly below $3q$ for all $q \ge 3$ and $i \ge 2$, whereas restoring the divisor $i+1$ yields $-(q-2)\frac{i}{i+1} + (4q-2) = 3q + \frac{q-2}{i+1} > 3q$ for $q \ge 3$ (and exact equality $6 = 3q$ for $q = 2$). The conclusion of Lemma~V.7 holds in all 242/242 independently tested tuples, even though $4q-2-(q-2)i < 0$ in 55 cases. Fourth, we independently reproduce Ning et al.'s all-$n$ exception sets $\{4,8,21,38\}$ for $q=4$ (Lemma~V.2, cross-checked by direct series expansion) and $\{4,9,23,37,51\}$ for $q=3$ (Lemma~IV.4, verified via the Eq.~(50) recurrence evaluator), and run a sign audit across all $1 \le i \le k$.
+\end{abstract}
+
+\noindent\textbf{Worked Example (Page~1 Snapshot).}
+Two concrete rational evaluations capture the two main mechanisms of this note:
+\begin{enumerate}
+\item \emph{Same-index odd-$k$ LP refinement at $(q,n,k)=(2,10,5)$.} At the even index $i = k - 1 = 4$, the LP denominator $M_4$ beats the crude denominator $\binom{10}{4}$ \emph{at the same index $i=4$} by a guaranteed factor of at least $k/(k-1) = 5/4$, and with $r^* = 4$ dominating ($\alpha_{4,4} = 1$) the same-index ratio $\binom{10}{4}/M_4$ reaches $5$ (and similarly $9$ at $(3,18,9)$ and $21$ at $(4,42,21)$). By contrast, comparing against $i = k = 5$ yields $b_4 = 5/21 < b_5 = 23/63$ ($b_4/b_5 = 15/23$).
+\item \emph{Missing $1/(i+1)$ step in the proof of Lemma~V.7 at $(q,i)=(3,2)$.} Conditional on the printed intermediate expression, omitting the divisor $i+1$ gives
+\[
+-(q-2)i + (4q-2) = -(1)(2) + 10 = 8 < 9 = 3q.
+\]
+Restoring the factor $1/(i+1)$ gives the exact identity
+\[
+-(q-2)\frac{i}{i+1} + (4q-2) = -\frac{2}{3} + 10 = \frac{28}{3} = 9 + \frac{1}{3} > 3q.
+\]
+Thus, conditional on the printed intermediate expression, the conclusion of Lemma~V.7 holds while the intermediate step omits a divisor $i+1$.
+\end{enumerate}
+
+\section{Introduction and Scope}
+
+Ning, Shi, Zhang, and Ling~\cite{NSZL26} (\emph{arXiv:2612.31922v1}, cross-listed \texttt{quant-ph}/\texttt{cs.IT}, submitted December~19, 2026) develop shadow-inequality bounds for approximate $k$-uniform $n$-qudit quantum states of local dimension $q$, building on the approximate $k$-uniform state formulation of Guo, Shi, Zhou, and Zhao~\cite{GSZZ25} (\emph{arXiv:2507.19018}), the exact $k$-uniform state framework of Shi, Ning, Zhao, and Zhang~\cite{SNZZ25} (\emph{IEEE Trans.\ Inf.\ Theory} \textbf{71}, 413--425, 2025), and the classical shadow-inequality lineage of Rains~\cite{Rains99} and Scott~\cite{Scott04}. Throughout this paper, we consider \emph{only} \cite{NSZL26} and explicitly exclude the sibling Scott-type bound paper \emph{arXiv:2612.27314}.
+
+Using pure-integer Python verifiers and an independent direct series-product checker, we examine four aspects of~\cite{NSZL26}, preserving the source paper's own equation and lemma numbering:
+\begin{enumerate}
+\item \textbf{Gate-conditional odd-$k$ same-index LP denominator refinement.} We give a complete analytic proof for all odd $k \ge 3$ and $n \ge 2k$ satisfying the positivity gate $C_{k-2}(n,k-1,q) > 0$ and the even-index coefficient bound $\alpha_{k-1,r} \le \binom{n-r}{k-1-r}$ that at the even shadow index $i = k - 1$, the LP denominator $M_{k-1}$ strictly improves on the crude denominator $\binom{n}{k-1}$ \emph{at the same index $i = k - 1$} by a guaranteed factor of at least $k/(k-1)$ (and witnessed factor $k$ when $r^* = k-1$ dominates with $\alpha_{k-1,k-1} = 1$). Outside the gate the guarantee fails: at $(q,n,k) = (3,14,5)$, $C_3(14,4,3) = -344 \le 0$ and $\binom{14}{4}/M_4 = 110/93 < 5/4$. We separately tabulate when $b_{k-1}$ also exceeds $b_k$ (Theorem~IV.1@$k$).
+\item \textbf{Even-$k$ multi-shadow optimization.} We sweep $n \le 60$ for $q \in \{2,3,4\}$ to locate cases where a smaller even shadow index $i < k$ yields a strictly stronger bound than $i = k$ (both against Theorem~IV.1@$k$ and against LP@$k$, which give identical counts).
+\item \textbf{Missing $1/(i+1)$ step in the proof of Lemma~V.7.} Conditional on the printed form of the Lemma~V.7 proof step (pp.~18--19, following Eqs.~(50) and~(52); verbatim wording to be confirmed against the source), we isolate an omitted $1/(i+1)$ divisor, prove the exact repaired identity splitting $q = 2$ from $q \ge 3$, and verify directly that Lemma~V.7's stated conclusion holds in all 242/242 tested tuples.
+\item \textbf{Independent reproduction of the $q=3$ and $q=4$ exception sets.} Ning et al.\ already establish the exact exception sets $\{4,8,21,38\}$ for $q=4$ (Lemma~V.2) and $\{4,9,23,37,51\}$ for $q=3$ (Lemma~IV.4) for \emph{all} $n$. We do not claim a finite-range closure; we independently reproduce those sets (the $q = 4$ values by direct generating-function expansion, the $q = 3$ values by the Eq.~(50) recurrence evaluator), report their exact integer values, and perform a sign audit across all $1 \le i \le k$.
+\end{enumerate}
+
+\section{Generating-Function Setup and Pass Signals}
+
+Following~\cite{NSZL26}, the shadow coefficients $C_\ell(n,i,q)$ are defined as the power-series coefficients
+\begin{equation}\label{eq:genfunc}
+C_\ell(n,i,q) \;=\; [y^\ell]\,(1 + (q-1)y)^{-(n+1-2i)}\,(1 - y)^{-i},
+\end{equation}
+which admit the explicit alternating sum
+\[
+C_\ell(n,i,q) \;=\; \sum_{j=0}^{\ell} \bin{n - 2i + j}{j}\,(-(q-1))^j\,\bin{i + \ell - j - 1}{\ell - j}
+\]
+when $n + 1 - 2i > 0$ and $i > 0$ (with the standard boundary convention that a factor with zero exponent contributes only the constant term $1$). For fixed $(n,i,q)$ and $1 \le r \le i$, the shadow inequality quantities appearing in~\cite{NSZL26} and implemented identically in our verifiers are:
+\begin{align*}
+i\,\alpha_{i,r}(n,q) &\;=\; r\,C_{i-r}(n,i,q) - (q-1)(n-r)\,C_{i-r-1}(n,i,q), \\
+M_i &\;=\; \max_{1 \le r \le i} \alpha_{i,r}(n,q)\,\frac{\bin{n}{r}}{\bin{k}{r}},
+\qquad
+b_i \;=\; \begin{cases} -\alpha_{i,0}(n,q)/M_i & \text{if }\alpha_{i,0}(n,q) < 0,\\ 0 & \text{otherwise,}\end{cases}
+\end{align*}
+with the conventions $C_{-1} := 0$ (so $\alpha_{i,i}(n,q) = 1$) and $\alpha_{i,0}(n,q) = -(q-1)n\,C_{i-1}(n,i,q)/i$ from the same formula at $r = 0$; since the $r = i$ term of $M_i$ equals $\binom{n}{i}/\binom{k}{i} > 0$, we have $M_i > 0$ and $b_i$ is well defined. The Theorem~IV.1 bound at index $i$ is $-\alpha_{i,0}(n,q)/\binom{n}{i}$ (for $\alpha_{i,0} < 0$, else $0$), against which $b_i$ is the LP-denominator refinement. For \emph{even} $i$ with $C_{i-1}(n,i,q) > 0$, we have $\alpha_{i,r}(n,q) \le \bin{n-r}{i-r}$ for every $1 \le r \le i$ (attributed in code notes to Lemma~IV.3 of~\cite{NSZL26}, exact lemma numbering pending direct full-text confirmation). The upper bound fails for odd $i$ in general: for example, at $(q,n,i,r) = (3,9,3,1)$ we have $C_2(9,3,3) = 22 > 0$, yet $\alpha_{3,1}(9,3) = 34 > \binom{8}{2} = 28$.
+
+\paragraph{Verification artifacts and pass signals.}
+All numerical assertions in this paper are generated by two shipped pure-integer Python~3 scripts requiring zero floating-point arithmetic:
+\begin{itemize}
+\item \texttt{code/verify\_\allowbreak{}kuniform\_\allowbreak{}shadow.py}: the 26-gate suite returning \texttt{26/26 ALL\_\allowbreak{}PASS} (\texttt{RC=0}) under both standard (\texttt{-I -S -B -W error}) and optimized (\texttt{-O -W error}) execution, with strict mutation guards \texttt{--mutate 1..4} and \texttt{--negative} each returning \texttt{RC=1} (and rejecting undeclared mutation IDs such as \texttt{0, 5, 6, 9, -1, abc}).
+\item \texttt{code/check\_\allowbreak{}series\_\allowbreak{}product.py}: an independent direct series-product evaluator of~\eqref{eq:genfunc} (not using the Eq.~(50) recurrence) checking the $q=4$ exceptions up to $n \le 400$ and the 242 Lemma~V.7 tuples.
+\end{itemize}
+Only these two scripts serve as the verification pass signals for this package; no exploratory scout script is shipped or relied upon. Note that the sweep counts $115/117$, $34/40$, $2/7$ (for $b_{k-1} > b_k$), minimum same-$i$ ratios $5, 9, 21$, and even-$k$ LP@$k$ counts $90, 15, 0$ are stated from the sweep output but are not individually asserted as pass/fail gates inside \texttt{verify\_\allowbreak{}kuniform\_\allowbreak{}shadow.py}.
+
+A pure-\texttt{Init} Lean~4 proof file is provided at \texttt{lean/KUniformShadowBounds.lean} (SHA-256 prefix \texttt{67ea5230}; full digest in \texttt{SHA256SUMS}).
+Because no \texttt{lean} binary is installed in the build environment, the file has \emph{not} been machine-checked in this VM; textual audit confirms zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{unsafe}, \texttt{implemented\_\allowbreak{}by}, or \texttt{extern}.
+
+\section{Gate-Conditional Odd-\texorpdfstring{$k$}{k} Improvement via the LP Denominator}
+
+A central observation of our study is that when $k$ is odd, $n \ge 2k$, the positivity gate $C_{k-2}(n,k-1,q) > 0$ holds, and the even-index coefficient bound $\alpha_{k-1,r}(n,q) \le \binom{n-r}{k-1-r}$ applies, evaluating the LP denominator $M_{k-1}$ at the even index $i = k - 1$ strictly improves on the crude denominator $\binom{n}{k-1}$ \emph{at the same index $i = k - 1$}. (Outside this gate the guarantee fails, e.g.\ at $(q,n,k)=(3,14,5)$ where $C_3(14,4,3)=-344$ and $\binom{14}{4}/M_4 = 110/93 < 5/4$.) Because our verification script tests $n \le 60$ plus three large-$n$ witnesses, we supply the complete analytic proof valid for all odd $k \ge 3$ and $n \ge 2k$ satisfying the gate hypotheses. Note that beating the crude denominator at $i = k - 1$ is distinct from beating $b_k$ (Theorem~IV.1 at $i = k$); we separate the two comparisons explicitly in Table~\ref{tab:odd-k}.
+
+\begin{lemma}[Knapsack binomial identity]\label{lem:knapsack}
+For all integers $0 \le r \le k \le n$,
+\begin{equation}\label{eq:knapsack}
+\bin{n}{k}\bin{k}{r} \;=\; \bin{n}{r}\bin{n-r}{k-r}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding both sides in factorials gives
+\[
+\frac{n!}{k!(n-k)!}\cdot\frac{k!}{r!(k-r)!}
+\;=\; \frac{n!}{r!(n-k)!(k-r)!}
+\;=\; \frac{n!}{r!(n-r)!}\cdot\frac{(n-r)!}{(k-r)!(n-k)!}
+\;=\; \bin{n}{r}\bin{n-r}{k-r}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Gate-conditional odd-$k$ bound improvement]\label{thm:odd-k}
+Let $q \ge 2$, $n \ge 2k$ with odd $k \ge 3$. Assume the positivity condition $C_{k-2}(n,k-1,q) > 0$ and the coefficient bound $\alpha_{k-1,r}(n,q) \le \bin{n-r}{k-1-r}$ for every $1 \le r \le k - 1$. Then
+\begin{equation}\label{eq:odd-k-id}
+k\,\bin{n-r}{k-1-r}\bin{n}{r} \;=\; (k-r)\,\bin{n}{k-1}\bin{k}{r}.
+\end{equation}
+Equivalently, dividing by $k\bin{k}{r} > 0$ yields the exact per-term upper bound
+\begin{equation}\label{eq:odd-k-ratio}
+\frac{\bin{n-r}{k-1-r}\bin{n}{r}}{\bin{k}{r}}
+\;=\; \frac{k-r}{k}\,\bin{n}{k-1},
+\qquad\text{so}\qquad
+M_{k-1} \;\le\; \frac{k-1}{k}\,\bin{n}{k-1}.
+\end{equation}
+Thus when $\alpha_{k-1,0} < 0$, evaluating $b_{k-1} = (-\alpha_{k-1,0})/M_{k-1}$ yields the exact lower bound
+\[
+b_{k-1} \;\ge\; \frac{k}{k-1}\cdot\frac{-\alpha_{k-1,0}}{\bin{n}{k-1}},
+\]
+i.e.\ a \emph{guaranteed} same-index improvement factor $\binom{n}{k-1}/M_{k-1} \ge k/(k-1)$ over the crude denominator $\binom{n}{k-1}$ at $i = k - 1$ (bottlenecked by $r = 1$). When the maximizing term occurs at $r^* = k-1$ with $\alpha_{k-1,k-1} = 1$, the \emph{witnessed} same-index ratio reaches $k$. This theorem does \emph{not} assert $b_{k-1} > b_k$.
+\end{theorem}
+
+\begin{proof}
+Applying Lemma~\ref{lem:knapsack} with $k$ replaced by $k - 1$ gives
+\[
+\bin{n}{r}\bin{n-r}{k-1-r} \;=\; \bin{n}{k-1}\bin{k-1}{r}.
+\]
+Multiplying both sides by $k$ yields
+\[
+k\,\bin{n-r}{k-1-r}\bin{n}{r} \;=\; k\,\bin{n}{k-1}\bin{k-1}{r}.
+\]
+Now use the absorption identity for binomial coefficients:
+\[
+k\,\bin{k-1}{r}
+\;=\; k\,\frac{(k-1)!}{r!(k-1-r)!}
+\;=\; \frac{k!}{r!(k-r)!}\cdot(k-r)
+\;=\; (k-r)\,\bin{k}{r}.
+\]
+Substituting this into the right-hand side establishes~\eqref{eq:odd-k-id}.
+
+Dividing~\eqref{eq:odd-k-id} by $k\bin{k}{r} > 0$ gives $\frac{\bin{n-r}{k-1-r}\bin{n}{r}}{\bin{k}{r}} = \frac{k-r}{k}\bin{n}{k-1}$. Since $\alpha_{k-1,r}(n,q) \le \bin{n-r}{k-1-r}$ and $1 \le r \le k-1$, every $r \ge 1$ term is bounded above by $\frac{k-r}{k}\bin{n}{k-1} \le \frac{k-1}{k}\bin{n}{k-1}$. Thus $M_{k-1} \le \frac{k-1}{k}\bin{n}{k-1}$, yielding the guaranteed factor $k/(k-1)$, while dominance of the $r^* = k-1$ term with $\alpha_{k-1,k-1} = 1$ yields the witnessed factor $k$.
+\end{proof}
+
+The binomial identity of Lemma~\ref{lem:knapsack} and the per-term identity~\eqref{eq:odd-k-id} (not the $M_{k-1}$ maximization) are stated as \texttt{thm1a\_\allowbreak{}knapsack\_\allowbreak{}binomial\_\allowbreak{}identity} and \texttt{thm1b\_\allowbreak{}universal\_\allowbreak{}odd\_\allowbreak{}k\_\allowbreak{}improvement} in \texttt{lean/KUniformShadowBounds.lean} (not machine-checked; see \S{}2) and checked over 1,771 and 1,330 triples respectively in \texttt{code/verify\_\allowbreak{}kuniform\_\allowbreak{}shadow.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact odd-$k$ same-index refinements ($n \le 60$, $2k \le n$, positivity gate $C_{i-1}(n,i,q) > 0$): ratios are $\binom{n}{k-1}/M_{k-1}$, i.e.\ the LP denominator at $i=k-1$ against the crude denominator $\binom{n}{k-1}$ at the same index---not against $b_k$, which the flagship witnesses do not beat ($b_4/b_5 = 15/23$ at $(2,10,5)$, $b_8/b_9 = 45/317$ at $(3,18,9)$, and $b_{20}/b_{21} = 608517833/1518113281$ at $(4,42,21)$). Factor $k$ occurs when $r^* = k-1$ dominates with $\alpha_{k-1,k-1}=1$.}
+\label{tab:odd-k}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrrl@{}}
+\toprule
+Scope / Witness & $(q,n,k)$ & $M_{k-1} < \binom{n}{k-1}$ & Best $r^*$ & Same-$i$ Ratio \\
+\midrule
+Sweep $n \le 60$, $q=2$ & $q=2$ & 117 / 117 & --- & Min $5$ \\
+Sweep $n \le 60$, $q=3$ & $q=3$ & 40 / 40 & --- & Min $9$ \\
+Sweep $n \le 60$, $q=4$ & $q=4$ & 7 / 7 & --- & Min $21$ \\
+\midrule
+Witness $q=2$ & $(2,10,5)$ & --- & $4$ & $5$ \\
+Witness $q=3$ & $(3,18,9)$ & --- & $8$ & $9$ \\
+Witness $q=4$ & $(4,42,21)$ & --- & $20$ & $21$ \\
+First $r^* < i$ crossover & $(2,30,15)$ & --- & $13$ & $85/6$ \\
+Large-$n$ witness & $(2,100,45)$ & --- & $43$ & $2565/58$ \\
+Large-$n$ witness & $(3,99,47)$ & --- & $45$ & $47$ \\
+Large-$n$ witness & $(4,97,47)$ & --- & $46$ & $47$ \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+Table~\ref{tab:odd-k} summarizes the exact verification output. Across the $n \le 60$ sweeps, the minimum observed same-index ratios $\binom{n}{k-1}/M_{k-1}$ are $5$ ($q=2$), $9$ ($q=3$), and $21$ ($q=4$). At $(q,n,k)=(2,30,15)$, the optimal index shifts strictly below $i = 14$ to $r^* = 13$, where $\alpha_{14,13} = 9$ and $T_{13}/T_{14} = 18/17$, producing an overall exact same-index ratio of $85/6 \approx 14.17$. Separately comparing $b_{k-1}$ against $b_k$ (Theorem~IV.1@$k$) over the same $n \le 60$ sweep gives $b_{k-1} > b_k$ in $115/117$ cases for $q=2$, $34/40$ for $q=3$, and $2/7$ for $q=4$.
+
+\section{Even-\texorpdfstring{$k$}{k} Multi-Shadow Optimization}
+
+When $k$ is even, $i = k$ is already even, yet Lemma~IV.1 can still be evaluated at strictly smaller even indices $i < k$. Exhaustive exact-rational sweeps over $(n,k)$ pairs with $n \le 60$, $2k \le n$, $k$ even, and $C_{k-1}(n,k,q) > 0$, optimizing over even $2 \le i < k$ with $C_{i-1}(n,i,q) > 0$, yield the counts in Table~\ref{tab:even-k}: no improvement occurs for $q = 4$ within $n \le 60$, while $q = 2$ shows 90 improved cases and $q = 3$ shows 15 improved cases.
+
+\begin{table}[htbp]
+\centering
+\caption{Even-$k$ multi-shadow sweeps ($n \le 60$) optimizing over even indices $i < k$.}
+\label{tab:even-k}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lrrlr@{}}
+\toprule
+$q$ & Cases ($n \le 60$) & First / Max Witness $(n,k,i^*)$ & Bound Ratio & Decimal \\
+\midrule
+$2$ & 90 & First: $(20,10,8)$ & $16335/16103$ & $> 1.014$ \\
+$2$ & 90 & Max: $(60,26,22)$ & $9490394550/877410127$ & $> 10.816$ \\
+$3$ & 15 & Max: $(59,28,26)$ & $19587312/10071145$ & $> 1.944$ \\
+$4$ & 0 & --- & --- & --- \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+The first $q = 2$ crossover $(2,20,10)$ with $i^* = 8$ beats $i = 10$ (Theorem~IV.1@$k$) by the exact rational factor $16335/16103$ (the cross-multiplied identity is stated in \texttt{thm4\_\allowbreak{}flagship\_\allowbreak{}odd\_\allowbreak{}and\_\allowbreak{}even\_\allowbreak{}k\_\allowbreak{}witnesses}; the $r$-dominance of $M_8$ is verified by the Python sweep, not in Lean). Independently switching the baseline to the LP-refined bound at $i = k$ (LP@$k$) yields the exact same crossover counts ($90$, $15$, and $0$ for $q = 2, 3, 4$ respectively within $n \le 60$).
+
+\section{A Missing \texorpdfstring{$1/(i+1)$}{1/(i+1)} Step in the Proof of Lemma~V.7 (Conditional on the Printed Form)}
+
+We examine the algebraic step reported as the proof of Lemma~V.7 in~\cite{NSZL26} (pp.~18--19, following Eqs.~(50) and~(52); direct verification of the exact printed HTML wording of those lines was unavailable during preparation). We emphasize that \emph{the stated inequality of Lemma~V.7 holds in every tested case}; conditional on the printed form of the intermediate expression, what we identify is strictly a missing $1/(i+1)$ step in the proof of Lemma~V.7.
+
+\begin{theorem}[Exact accounting of the missing $1/(i+1)$ step]\label{thm:v7}
+For all integers $q$ and $i$:
+\begin{enumerate}
+\item If $q \ge 3$ and $i \ge 2$, the unnormalized combination satisfies
+\begin{equation}\label{eq:v7-deficit}
+-(q-2)i + (4q-2) \;<\; 3q.
+\end{equation}
+\item Restoring the divisor $i + 1$ yields the exact polynomial identity
+\begin{equation}\label{eq:v7-repair}
+-(q-2)i + (4q-2)(i+1) \;=\; 3q(i+1) + (q-2).
+\end{equation}
+Dividing by $i + 1 > 0$ gives
+\[
+-\frac{(q-2)i}{i+1} + (4q-2) \;=\; 3q + \frac{q-2}{i+1},
+\]
+which gives \emph{exact equality} $6 = 3q$ for $q = 2$ (for every $i \ge 0$) and \emph{strict inequality} $> 3q$ for all $q \ge 3$ (with exact positive excess $(q-2)/(i+1)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), subtract $3q$ from the left-hand side of~\eqref{eq:v7-deficit}:
+\[
+-(q-2)i + (4q-2) - 3q \;=\; -(q-2)i + (q-2) \;=\; -(q-2)(i-1).
+\]
+When $q \ge 3$ and $i \ge 2$, both factors $(q-2) \ge 1$ and $(i-1) \ge 1$ are positive, so $-(q-2)(i-1) < 0$.
+
+For (2), expand both sides of~\eqref{eq:v7-repair}:
+\begin{align*}
+-(q-2)i + (4q-2)(i+1)
+&= (-qi + 2i) + (4qi + 4q - 2i - 2) \\
+&= 3qi + 4q - 2 \\
+&= 3q(i+1) + (q-2).
+\end{align*}
+When $q = 2$, the excess $q - 2$ vanishes, so both forms evaluate to $6 = 3q$ for all $i \ge 0$. When $q \ge 3$ and $i \ge 0$, $(q-2)/(i+1) > 0$, closing the proof step.
+\end{proof}
+
+\paragraph{Why Lemma~V.7's conclusion still holds.}
+Running \texttt{code/check\_\allowbreak{}series\_\allowbreak{}product.py} over $q \in \{2,\dots,6\}$, $4 \le n \le 80$, and even $i \ge 2$ with $i+2 \le \lfloor n/2\rfloor$ and all $C_\ell(n,i,q) > 0$ on $0 \le \ell \le i$ yields:
+\begin{itemize}
+\item \textbf{242 / 242 cases satisfy} $C_{i+1}(n,i+2,q) \ge 3q\,C_i(n,i,q)$.
+\item The \textbf{minimum observed ratio} is attained at $(q,n,i)=(2,16,6)$, where
+\[
+\left\lfloor 10^6 \cdot \frac{C_7(16,8,2)}{C_6(16,6,2)} \right\rfloor = 40{,}517{,}857,
+\]
+i.e., a ratio exceeding $40.51$ against the threshold $3q = 6$.
+\item In \textbf{55 of those 242 cases}, the unnormalized printed factor $4q - 2 - (q-2)i$ is strictly negative, consistent with the printed proof step omitting a $1/(i+1)$ factor (verbatim wording to be confirmed against the source) rather than with an invalid lemma conclusion.
+\end{itemize}
+Gates \texttt{G4A}, \texttt{G4B} (2,277 pairs), and \texttt{G4C} (2,424 pairs) verify both branches of Theorem~\ref{thm:v7}, which is formalized as \texttt{thm2\_\allowbreak{}lemma\_\allowbreak{}v7\_\allowbreak{}step\_\allowbreak{}and\_\allowbreak{}exact\_\allowbreak{}repair}.
+
+\section{Independent Reproduction of the \texorpdfstring{$q=4$}{q=4} and \texorpdfstring{$q=3$}{q=3} Exception Sets}
+
+In~\cite{NSZL26}, the complete exception sets where $C_{i-1}(n,i,q) \le 0$ are already proved for \emph{all} $n$:
+\begin{itemize}
+\item For $q = 4$ (Lemma~V.2): $\{4, 8, 21, 38\}$;
+\item For $q = 3$ (Lemma~IV.4): $\{4, 9, 23, 37, 51\}$.
+\end{itemize}
+We emphasize that our finite computations are \emph{not} a new finite-range closure; they serve solely as an independent exact-integer reproduction of these all-$n$ sets (via both \path{verify_kuniform_shadow.py} for $m \le 8$, $n \in [2,150]$ and \path{check_series_product.py} for $n \le 400$ at $q = 4$) and as a sign audit across all $1 \le i \le k$ (gate \texttt{G3D} checks $(-1)^i \cdot i\,\alpha_{i,0}(n,q) \ge 0$; 88 entries across all 9 exception pairs). We do not claim irreducibility in the sense of smaller indices: smaller even indices are typically also non-positive (e.g.\ $(4,21,10)$ is non-positive at $i'=2,4,6,8$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer values of $C_{i-1}(n,i,q)$ at all exceptions in Lemma~V.2 ($q=4$) and Lemma~IV.4 ($q=3$), plus the neighboring positive $q=4$ case $(42,20)$.}
+\label{tab:exceptions}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}rrrrc@{}}
+\toprule
+$q$ & $n$ & $i$ & $C_{i-1}(n,i,q)$ & Status \\
+\midrule
+$4$ & $4$ & $2$ & $-1$ & Exception (Lemma~V.2) \\
+$4$ & $8$ & $4$ & $-1$ & Exception (Lemma~V.2) \\
+$4$ & $21$ & $10$ & $-6{,}520$ & Exception (Lemma~V.2) \\
+$4$ & $38$ & $18$ & $-50{,}910{,}498$ & Exception (Lemma~V.2) \\
+$4$ & $42$ & $20$ & $+948{,}339{,}480$ & Positive neighbor \\
+\midrule
+$3$ & $4$ & $2$ & $0$ & Exception (Lemma~IV.4) \\
+$3$ & $9$ & $4$ & $-4$ & Exception (Lemma~IV.4) \\
+$3$ & $23$ & $10$ & $-1{,}540$ & Exception (Lemma~IV.4) \\
+$3$ & $37$ & $16$ & $-619{,}344$ & Exception (Lemma~IV.4) \\
+$3$ & $51$ & $22$ & $-124{,}587{,}320$ & Exception (Lemma~IV.4) \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+The four $q = 4$ exception values in Table~\ref{tab:exceptions} match between the Eq.~(50) recurrence evaluator (\texttt{verify\_\allowbreak{}kuniform\_\allowbreak{}shadow.py}) and the direct series product (\texttt{check\_\allowbreak{}series\_\allowbreak{}product.py}, $n \le 400$); the five $q = 3$ values are verified by the recurrence evaluator (gate \texttt{G3C}, $m \le 8$, $n \in [2,150]$) and are not covered by the shipped direct-series script. Eight of the nine exception values are formalized via \texttt{decide} in \texttt{thm3\_\allowbreak{}exact\_\allowbreak{}q4\_\allowbreak{}and\_\allowbreak{}q3\_\allowbreak{}exceptions}; the $(51,22)$ value ($-124{,}587{,}320$) is verified by the recurrence evaluator only.
+
+\section{Open Questions}
+
+\noindent\textbf{Settled.}
+At the even index $i = k - 1$ (with $n \ge 2k$, $C_{k-2}(n,k-1,q) > 0$, and the even-$i$ bound $\alpha_{k-1,r} \le \binom{n-r}{k-1-r}$), the LP denominator $M_{k-1}$ yields the same-index per-term bound $\frac{k-r}{k}\binom{n}{k-1}$ and guaranteed ratio $\binom{n}{k-1}/M_{k-1} \ge k/(k-1)$, with witnessed ratio $k$ when $r^* = k-1$ dominates (Theorem~\ref{thm:odd-k}); separately, $b_{k-1} > b_k$ holds in $115/117$ ($q=2$), $34/40$ ($q=3$), and $2/7$ ($q=4$) cases for $n \le 60$. Conditional on the printed form of the Lemma~V.7 proof step, the missing $1/(i+1)$ step is repaired with the exact $q=2$ vs.\ $q \ge 3$ split (Theorem~\ref{thm:v7}), and Lemma~V.7's conclusion passes 242/242 direct checks. All nine exception values in Lemma~V.2 ($q=4$) and Lemma~IV.4 ($q=3$) are verified by \texttt{verify\_\allowbreak{}kuniform\_\allowbreak{}shadow.py} (with the four $q=4$ values also cross-checked by \texttt{check\_\allowbreak{}series\_\allowbreak{}product.py}; eight values are stated in Lean \texttt{thm3}, not machine-checked) and pass the \texttt{G3D} sign audit across all $1 \le i \le k$. A natural open problem is characterizing exactly when $b_{k-1} > b_k$ holds across $(q,n,k)$, given why $q = 4$ succeeds only in $2/7$ cases within $n \le 60$.
+
+\medskip
+\noindent\textbf{Open.}
+Two natural directions remain open. First, regarding local dimension $q = 5$, Ning et al.\ explicitly note on page~4 of~\cite{NSZL26}: ``For $q = 5$, there is also a conjectured shadow bound in [18, Conjecture~9], but weaker than the generalized Scott's bound.'' Determining whether a refined multi-shadow choice or higher-order approximate constraint can beat the generalized Scott bound at $q = 5$ remains open. Second, for even $k$ and $q = 4$, our sweep found $0$ cases with $i^* < k$ for $n \le 60$; whether any crossover exists at larger $n$ is unresolved.
+
+\medskip
+\noindent\textbf{Decisive step.}
+For $q = 4$ even-$k$ crossovers, extend the exact-rational Lemma~IV.1 sweep beyond $n = 60$ using generating-function positivity gates to identify the first threshold (if any) where $i^* < k$. For $q = 5$, compare multi-shadow bounds against the generalized Scott bound directly in exact rational arithmetic.
+
+\medskip
+\noindent\textbf{Start here.}
+Begin by running:
+\begin{quote}\small
+\texttt{python3 -I -S -B -W error code/verify\_\allowbreak{}kuniform\_\allowbreak{}shadow.py}\\
+\texttt{python3 -I -S -B -W error code/check\_\allowbreak{}series\_\allowbreak{}product.py 400}
+\end{quote}
+Then inspect the Lemma~V.7 branch split in the Lean file \path{lean/KUniformShadowBounds.lean}.
+
+\section*{Acknowledgments}
+We thank Yu Ning, Fei Shi, Xiande Zhang, and San Ling for making their study publicly available as \emph{arXiv:2612.31922v1} with clear equation and lemma numbering that enabled exact independent verification. We also acknowledge the authors of~\cite{SNZZ25} for the foundational $k$-uniform state shadow bounds.
+
+\paragraph{Use of AI tools.}
+AI tools assisted with drafting, literature verification, exact-computation script preparation, and LaTeX formatting; all mathematical claims, proofs, numerical values, and source citations were verified by exact pure-integer computation and direct inspection against the cited literature, except for the Lemma~IV.3 attribution and the verbatim Lemma~V.7 wording, which remain pending direct full-text confirmation.
+
+\begin{thebibliography}{9}
+\bibitem{NSZL26}
+Y.~Ning, F.~Shi, X.~Zhang, and S.~Ling,
+``Bounds on Approximate $k$-Uniform States,''
+\emph{arXiv:2612.31922v1} [quant-ph] (cross-list cs.IT), submitted December~19, 2026.
+\url{https://arxiv.org/abs/2612.31922}
+
+\bibitem{GSZZ25}
+K.~Guo, F.~Shi, Y.~Zhou, and Q.~Zhao,
+``Approximate $k$-uniform states: definition, construction and applications,''
+\emph{arXiv:2507.19018} [quant-ph] (2025).
+\url{https://arxiv.org/abs/2507.19018}
+
+\bibitem{SNZZ25}
+F.~Shi, Y.~Ning, Q.~Zhao, and X.~Zhang,
+``Bounds on $k$-Uniform Quantum States,''
+\emph{IEEE Transactions on Information Theory} \textbf{71} (2025), 413--425.
+\emph{arXiv:2310.06378} (arXiv version titled ``Bounds and Constructions on $k$-Uniform Quantum States''). \url{https://arxiv.org/abs/2310.06378}
+
+\bibitem{Rains99}
+E.~M.~Rains,
+``Quantum shadow enumerators,''
+\emph{IEEE Transactions on Information Theory} \textbf{45} (1999), 2361--2366.
+
+\bibitem{Scott04}
+A.~J.~Scott,
+``Multipartite entanglement, quantum-error-correcting codes, and entangling power of quantum evolutions,''
+\emph{Physical Review A} \textbf{69} (2004), 052330.
+\end{thebibliography}
+
+\end{document}

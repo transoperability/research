@@ -1,0 +1,259 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={A Distribution-Swap Corollary for Non-Adaptive Distribution-Robust k-Junta Testing},pdfauthor={Henry Chan Jung},pdfkeywords={property testing, k-junta testing, distribution-robust testing, non-adaptive lower bound, total variation distance, B2AGI, Transoperability, Theory of Transoperability, ToT}]{hyperref}
+\usepackage{tikz}
+\usepackage{array}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\eps}{\varepsilon}
+
+\title{A Distribution-Swap Corollary for Non-Adaptive Distribution-Robust $k$-Junta Testing}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{December 25, 2026 \quad (Version 1.0.1)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25619655}{\nolinkurl{doi:10.5281/zenodo.25619655}}\end{center}
+
+\begin{center}\small Preprint (version DOI pending assignment) $\cdot$ Concept DOI: \href{https://doi.org/10.5281/zenodo.25615689}{\nolinkurl{10.5281/zenodo.25615689}} $\cdot$ Prior v1.0.0: \href{https://doi.org/10.5281/zenodo.25615690}{\nolinkurl{10.5281/zenodo.25615690}}\end{center}
+
+
+\begin{abstract}
+Chen, Ferreira Pinto Jr., Harms, and Servedio (\emph{Testable Testing: Distribution-Robust Property Testing}, arXiv:2611.27033v1) ask whether there exists a non-adaptive distribution-robust $k$-junta tester with $\poly(k)$ complexity (Problem~1.17) and ask for a separation between adaptive and non-adaptive distribution-robust testing (Problem~1.13). In this short note we observe that a direct distribution-swap step applied to the non-adaptive lower bound of Chen, Liu, Servedio, Sheng, and Xie (arXiv:1802.04859, Theorem~1.2 and Lemma~5.1) answers Problem~1.17 in the negative: any non-adaptive $\{\Unif(\{0,1\}^n)\}$-robust $k$-junta tester with $\eps = 1/3$ and $\delta = 1/4$ requires $\Omega(2^{k/3})$ samples plus queries (for $k \le n/200$, $k$ sufficiently large), which is tight up to the constant in the exponent against the $O(2^k/\eps)$ non-adaptive distribution-free upper bound obtained from Halevy--Kushilevitz and the Alon--Weinstein self-corrector. Combined with Bshouty's adaptive $\tilde{O}(k/\eps)$ $k$-junta tester, this yields an exponential adaptive versus non-adaptive separation as a corollary, strengthening the polynomial gap already implied by arXiv:2611.27033v1. For the swap step, replacing the YES distribution $D = \Unif(S)$ ($|S| = m = \lceil 36 \cdot 2^k \ln n \rceil$) by $\Unif(\{0,1\}^n)$ changes a non-adaptive tester's $s$-sample view by at most $\binom{s}{2}/m$ in total variation distance. An appendix records the arithmetic lemmas for an alternative construction (targeting roughly $1.075^k$, with the finite inequalities certified at $2^{\lfloor k/12 \rfloor - 3}$ for $k \ge 48$, $n \ge 8k^2$); the construction itself is not proved there and is superseded by the main corollary. Exact finite arithmetic checks in Python, C99, and Lean~4 accompany the note.
+\end{abstract}
+
+\section{Introduction and Problem Statement}
+
+In distribution-robust property testing (Definition~1.2, PDF p.~4 of \cite{CFHS26}), a tester receives i.i.d.\ labeled samples from an unknown distribution $D$ over $\{0,1\}^n$ and query access to a Boolean function $f:\{0,1\}^n \to \{0,1\}$. On a YES instance, $f$ belongs to the property $\mathcal{P}$ and the tester must accept with high probability (when $D \in \mathbb{D}$, assertiveness requires acceptance with probability at least $1 - \delta$). On a NO instance, $f$ is $\eps$-far from $\mathcal{P}$ under $D$ (rather than under the uniform distribution), and the tester must reject or abstain. Figure~1 (PDF p.~7), Table~1 (PDF p.~8), Theorem~1.9 (PDF p.~11), Theorem~1.12 (PDF p.~13), Definition~3.4 (the non-adaptive model, PDF p.~17), and Theorem~7.1 (PDF p.~32) of \cite{CFHS26} develop the framework and situate $k$-juntas within it. In particular, \S1.4 (PDF p.~13 [printed p.~11]) of \cite{CFHS26} states verbatim:
+\begin{quote}
+\textbf{Problem 1.13.} Show a separation between adaptive and non-adaptive distribution-robust testing.
+
+\textbf{Problem 1.17.} Is there a non-adaptive distribution-robust $k$-junta tester with $\poly(k)$ complexity?
+\end{quote}
+(We cite \cite{CFHS26} by PDF page number, where PDF page = printed page + 2.)
+
+As noted in \cite{CFHS26}, p.~13, a \emph{polynomial} separation for Problem~1.13 already follows from comparing known adaptive upper bounds with non-adaptive lower bounds ($\tilde{O}(k/\eps)$ adaptive vs.\ $\tilde{\Omega}(k^{3/2})$ non-adaptive). Moreover, in the companion paper \cite{CFHS26b} (\emph{Distribution-Robust Halfspace Testing}, arXiv:2611.27062v1), the same four authors formulate Conjecture~1.9 (p.~12), parts~2--3 of which would itself separate adaptive from non-adaptive distribution-robust testing.
+
+The purpose of this note is strictly modest: neither \cite{CFHS26} nor Chen, Liu, Servedio, Sheng, and Xie \cite{CLSSX18} explicitly states the one-step hybrid argument that lifts the non-adaptive lower bound of \cite{CLSSX18} from its YES distribution $D = \Unif(S)$ to the uniform distribution $\Unif(\{0,1\}^n)$. Performing that swap immediately answers Problem~1.17 in the negative with an $\Omega(2^{k/3})$ lower bound and yields an exponential separation for Problem~1.13 as a corollary.
+
+\begin{remark}[Credit and Attribution]
+The $\Omega(2^{k/3})$ lower bound is due to Chen, Liu, Servedio, Sheng, and Xie \cite{CLSSX18} (Theorem~1.2, p.~4; Lemma~5.1 and YES/NO construction, pp.~20--21). The non-adaptive $O(2^k/\eps)$ upper bound follows from Halevy--Kushilevitz \cite{HK07} together with the $O(2^k)$-query self-corrector for $k$-juntas of Alon--Weinstein \cite{AW12}, as recorded in \cite{CLSSX18} (p.~3). The adaptive $\tilde{O}(k/\eps)$ $k$-junta tester is due to Bshouty \cite{Bsh19} (\cite{CLSSX18} gives $\tilde{O}(k^2)/\eps$). Our contribution here is solely the explicit distribution-swap step connecting \cite{CLSSX18} to Problem~1.17 and Problem~1.13 of \cite{CFHS26}, plus the arithmetic ingredients for an alternative construction in Appendix~\ref{app:alt} and finite arithmetic verification artifacts.
+\end{remark}
+
+\section{The Swap Step and Main Corollary}
+
+Recall the structure of the non-adaptive $k$-junta lower bound in \cite{CLSSX18} (Theorem~1.2, p.~4; Lemma~5.1 and YES/NO construction, pp.~20--21) for $k \le n/200$. There, a random subset $S \subset \{0,1\}^n$ of size
+\begin{equation}\label{eq:m-def}
+  m \;=\; \lceil 36 \cdot 2^k \cdot \ln n \rceil
+\end{equation}
+(note that $m \le 2^n$ for all $k \le n/200$ and sufficiently large $k$) is drawn uniformly at random among all $m$-element subsets of $\{0,1\}^n$, together with a random $k$-junta $h:\{0,1\}^n \to \{0,1\}$. The YES instance sets $f = h$ and $D_{\mathrm{YES}} = \Unif(S)$. A coupled NO instance $(g, D_{\mathrm{NO}})$ is defined on the same domain so that $g$ is $1/3$-far from every $k$-junta under $D_{\mathrm{NO}} = \Unif(S)$ with probability $1 - o_k(1)$ (Lemma~5.3 of \cite{CLSSX18}), and Lemma~5.1 of \cite{CLSSX18} bounds the distinguishing advantage of any non-adaptive algorithm making at most $2^{k/3}$ samples and $2^{k/3}$ queries.
+
+In distribution-robust testing (Definition~1.2 and Definition~3.4 of \cite{CFHS26}) with $\mathbb{D} = \{\Unif(\{0,1\}^n)\}$, a non-adaptive tester first draws a batch of $s$ labeled samples from the input distribution $D$, then chooses a set of $q$ query points based on those samples, queries them in one round, and outputs $\mathsf{Accept}$, $\mathsf{Reject}$, or $\mathsf{Abstain}$. We count complexity as $s + q$, as in \cite{CLSSX18}; there a ``$q$-query'' algorithm makes $q$ sample draws and $q$ black-box queries.
+
+\begin{lemma}[Random-Subset-to-Uniform Swap]\label{lem:swap}
+Let $N = 2^n$, let $1 \le m \le N$, and let $S$ be a uniformly random $m$-subset of $\{0,1\}^n$. Let $P$ be the law of $s$ i.i.d.\ samples drawn from $\Unif(S)$ (marginalized over $S$), and let $U^{\otimes s}$ be the law of $s$ i.i.d.\ uniform samples from $\{0,1\}^n$. Then
+\begin{equation}\label{eq:tv-swap}
+  \TV\!\bigl(P,\, U^{\otimes s}\bigr) \;\le\; \frac{\binom{s}{2}}{m}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $P$, we generate $(X_1,\dots,X_s)$ by first choosing a uniform $m$-subset $S$ and then sampling $X_1,\dots,X_s \sim \Unif(S)$ independently. For each pair $1 \le i < j \le s$, $\Prb[X_i = X_j \mid S] = 1/m$, so by a union bound the collision probability satisfies $a := \Prb_P[\text{collision}] \le \binom{s}{2}/m$. Similarly, under $U^{\otimes s}$ the collision probability satisfies $b := \Prb_{U^{\otimes s}}[\text{collision}] \le \binom{s}{2}/N \le \binom{s}{2}/m$.
+
+Conditioned on all $s$ draws being distinct, symmetry of the uniformly random $m$-subset $S$ implies that $(X_1,\dots,X_s)$ is uniform over ordered $s$-tuples of distinct elements of $\{0,1\}^n$; the same holds for $U^{\otimes s}$. Writing $Q$ for this common collision-free conditional law, we have the mixture decompositions
+\[
+  P = (1 - a)Q + aP' \qquad\text{and}\qquad U^{\otimes s} = (1 - b)Q + bU'
+\]
+for some distributions $P', U'$ supported on colliding tuples. Since the two mixtures agree on the shared component $Q$ up to mass $\min(1-a, 1-b) = 1 - \max(a,b)$, we obtain
+\[
+  \TV(P, U^{\otimes s}) \;\le\; \frac{1}{2}\bigl(|a - b| + a + b\bigr) \;=\; \max(a, b) \;\le\; \frac{\binom{s}{2}}{m}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The bound $\TV(P, U^{\otimes s}) \le \binom{s}{2}/m$ is the exact bound verified numerically on small hypercubes in \texttt{check\_independent\_\allowbreak robust\_junta.py} (check \texttt{C1\_HYBRID\_SAMPLE\_TV}). For example, at $(n,m,s) = (2,2,2)$ the exact TV is $1/4 \le 1/2$; at $(3,5,3)$ it is $141/800 \le 3/5$; at $(3,3,3)$ it is $125/288 \le 1$.
+\end{remark}
+
+\begin{theorem}[Negative Answer to Problem~1.17 via \cite{CLSSX18}]\label{thm:main}
+For $k \le n/200$ and $k$ sufficiently large, any non-adaptive $\{\Unif(\{0,1\}^n)\}$-robust $k$-junta tester (Definitions~1.2 and~3.4 of \cite{CFHS26}) with $\eps = 1/3$ and $\delta = 1/4$ has sample-plus-query complexity $\Omega(2^{k/3})$. In particular there is no such tester with $\poly(k)$ complexity, answering Problem~1.17 of \cite{CFHS26} in the negative.
+\end{theorem}
+
+\begin{proof}
+Suppose a non-adaptive $\{\Unif(\{0,1\}^n)\}$-robust tester $T$ with $\eps = 1/3$, $\delta = 1/4$ uses $s$ samples and $q$ queries with $\max(s, q) \le 2^{k/3}$ (as any $\poly(k)$-complexity tester does for large $k$). Consider the YES and NO distributions of \cite{CLSSX18} (Section~5.1): in YES, $f = h$ is a $k$-junta and $D = \Unif(S)$ for a uniformly random $m$-subset $S$ with $m = \lceil 36 \cdot 2^k \ln n \rceil$; in NO, $g$ is $1/3$-far from every $k$-junta under $D = \Unif(S)$ with probability $1 - o_k(1)$ (Lemma~5.3 of \cite{CLSSX18}). Write $\mathrm{YES}_S$ for this YES distribution and $\mathrm{YES}_U$ for the same random junta $h$ paired with $D = \Unif(\{0,1\}^n)$.
+
+By completeness and assertiveness in Definition~1.2 of \cite{CFHS26}, $T$ accepts $\mathrm{YES}_U$ with probability at least $3/4$, since $h$ is a $k$-junta and the distribution is uniform. By soundness, $T$ accepts NO with probability at most $1/4 + o_k(1)$. By Lemma~5.1 of \cite{CLSSX18} (applied via Yao's principle to the randomized tester $T$, which uses at most $2^{k/3}$ samples and $2^{k/3}$ queries),
+\[
+  \bigl|\E[\text{accept } \mathrm{YES}_S] - \E[\text{accept NO}]\bigr| \;\le\; \frac{1}{4}.
+\]
+It remains to compare $\mathrm{YES}_U$ with $\mathrm{YES}_S$. The tester's entire view consists of its $s$ labeled samples, its internal coins, the query points chosen from the samples, and the answers $h(\cdot)$ at those points. Since the function $h$ and the coin distribution are identical in both cases, the total variation distance between the two views is at most the distance between the $s$-sample laws, which by Lemma~\ref{lem:swap} is at most
+\[
+  \frac{\binom{s}{2}}{m} \;\le\; \frac{2^{2k/3}}{2 \cdot 36 \cdot 2^k \ln n} \;=\; \frac{1}{72 \cdot 2^{k/3} \ln n} \;=\; o_k(1).
+\]
+Hence
+\[
+  \E[\text{accept } \mathrm{YES}_U] \;\le\; \E[\text{accept } \mathrm{YES}_S] + o_k(1) \;\le\; \E[\text{accept NO}] + \frac{1}{4} + o_k(1) \;\le\; \frac{1}{2} + o_k(1),
+\]
+contradicting the lower bound $3/4$ for $k$ sufficiently large.
+\end{proof}
+
+\begin{corollary}[Exponential Separation for Problem~1.13]\label{cor:sep}
+For $k \le n/200$, there is an exponential separation between adaptive and non-adaptive distribution-robust $k$-junta testing: adaptive testing requires $\tilde{O}(k/\eps)$ queries by Bshouty \cite{Bsh19} ($\tilde{O}(k^2)/\eps$ via \cite{CLSSX18}), whereas non-adaptive testing requires $\Omega(2^{k/3})$ samples plus queries by Theorem~\ref{thm:main}. (A distribution-free tester never abstains, so Bshouty's tester is in particular distribution-robust for every $\mathbb{D}$.)
+\end{corollary}
+
+Note that Corollary~\ref{cor:sep} sharpens the polynomial gap ($\tilde{O}(k/\eps)$ adaptive vs.\ $\tilde{\Omega}(k^{3/2})$ non-adaptive) already available from \cite{CFHS26} (p.~13), and complements the halfspace separation conjecture in \cite{CFHS26b} (Conjecture~1.9, p.~12, parts~2--3).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.9cm,font=\small]
+  % Axis
+  \draw[->,thick] (0,0) -- (11.2,0) node[right] {Complexity regime in $k$};
+  \draw[thick] (0,0.12) -- (0,-0.12);
+  % Positions
+  \fill[blue!65!black] (1.4,0) circle (2.8pt);
+  \node[above=6pt,align=center] at (1.4,0) {$\tilde{O}(k/\eps)$\\[-1pt]\scriptsize Adaptive \cite{Bsh19}};
+
+  \fill[blue!45!black] (3.5,0) circle (2.8pt);
+  \node[below=6pt,align=center] at (3.5,0) {$\tilde{\Omega}(k^{3/2})$\\[-1pt]\scriptsize Prior NA gap \cite{CFHS26}};
+
+  \fill[red!65!black] (6.8,0) circle (3.2pt);
+  \node[above=6pt,align=center] at (6.8,0) {$\Omega(2^{k/3})$\\[-1pt]\scriptsize Swap + \cite{CLSSX18} (Thm.~\ref{thm:main})};
+
+  \fill[gray!70!black] (9.7,0) circle (2.8pt);
+  \node[below=6pt,align=center] at (9.7,0) {$O(2^k/\eps)$\\[-1pt]\scriptsize NA upper \cite{HK07,AW12}};
+
+  % Brackets
+  \draw[<->,red!65!black,thick] (1.4,1.55) -- (6.8,1.55)
+    node[midway,fill=white,inner sep=2pt] {\scriptsize Exponential gap (Cor.~\ref{cor:sep})};
+  \draw[<->,gray!60!black] (6.8,-1.95) -- (9.7,-1.95)
+    node[midway,fill=white,inner sep=2pt] {\scriptsize Constant-in-exponent gap};
+\end{tikzpicture}
+\caption{Landscape of $k$-junta query/sample complexity for $k \le n/200$ (schematic, not to scale). Theorem~\ref{thm:main} places the non-adaptive uniform-robust lower bound at $\Omega(2^{k/3})$ via the swap step on \cite{CLSSX18}; Appendix~\ref{app:alt} records arithmetic ingredients toward a weaker exponential lower bound ($2^{\lfloor k/12 \rfloor - 3} \approx 1.059^k$ at the level of the certified inequalities, $\approx 1.075^k$ heuristic scale) for $n \ge 8k^2$; that construction is not proved there.}
+\label{fig:landscape}
+\end{figure}
+
+\section{Verification Artifacts and Honest Scope}
+
+The accompanying archive includes three finite verification artifacts that check arithmetic inequalities and toy-cube identities related to the arithmetic ingredients in Appendix~\ref{app:alt} and the swap bound in Lemma~\ref{lem:swap}. They do \emph{not} formalize Yao's minimax principle, the full coupling argument, or the union bound; those reduction steps are proved by hand.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+Artifact & Result & Exact Scope and Known Limitations \\
+\midrule
+\texttt{verify\_robust\_\allowbreak junta.py} & 60/60, \texttt{PASS\_ALL} & Identical under Python \texttt{-I -B} and \texttt{-I -B -O}; \\
+\texttt{verify\_robust\_junta.c} & \texttt{bde3449029656800} & C99 (\texttt{-O2 -std=c99 -Wall -Wextra -Werror}) matches hash bit-for-bit, 0 warnings. \\
+\texttt{check\_independent\_\allowbreak robust\_junta.py} & 7/7, \texttt{ALL\_OK} & Exact small-cube hybrid TV; \texttt{C4b} confirms \\
+ & (+ \texttt{C4b} at $k=19$) & $\eta_{\mathrm{sound}} < 2^{-16}$ fails at $k=19$. \\
+\texttt{RobustJuntaLB.lean} & 16 arithmetic lemmas & Core Lean~4, no imports; not re-run here \\
+(\texttt{RobustJuntaLB.\allowbreak axioms.out}) & (pre-recorded) & (\texttt{lean} binary absent in build host). \\
+\bottomrule
+\end{tabular}
+\caption{Summary of finite verification artifacts packaged with this note.}
+\label{tab:verifiers}
+\end{table}
+
+We record four specific limitations of the release verifier \texttt{verify\_robust\_\allowbreak junta.py} and the Lean file \texttt{RobustJuntaLB.lean}:
+\begin{enumerate}
+  \item \textbf{Suite~6 oracle:} The adaptive binary-search coordinate recovery check in Suite~6 queries the coupled pure $k$-junta YES oracle $\tilde{f}$ (\texttt{h\_tilde}), \emph{not} the noisy NO function $g$.
+  \item \textbf{Negative mode~3 hash:} Running \texttt{--negative 3} fails Suite~5 (\texttt{0/10}, exit status~1, \texttt{STATUS: FAIL}), while leaving \texttt{FNV1A\_64} unchanged (\texttt{bde3449029656800}) because the loop hashes \texttt{m\_max} rather than \texttt{test\_m}. (By contrast, \texttt{--negative 1} yields \texttt{50/60} with hash \texttt{1160ed34a66b1ebe}, and \texttt{--negative 2} yields \texttt{56/60} with hash \texttt{bdc6306d13d6d51e}.)
+  \item \textbf{Suite~3 cell count and mutations:} Suite~3 tests $k = 2$ with $L = 2^k = 4$ (the full cell space), not $L = 2^{\lfloor k/2 \rfloor}$. Because the release verifier performs finite arithmetic and toy-cube checks rather than full symbolic mutation testing, three Python mutations (such as perturbing unhashed internal fields or coupling branches not asserted by the test harness) can survive it; the independent checker \texttt{check\_independent\_\allowbreak robust\_junta.py} supplements it with exact hybrid TV and hypergeometric checks.
+  \item \textbf{Lean~4 scope:} \texttt{RobustJuntaLB.lean} proves arithmetic lemmas only. Theorems \texttt{thm03}, \texttt{thm04}, and \texttt{thm05} are ground inequalities discharged by \texttt{decide} (with no axioms); \texttt{thm11} (doubling) and \texttt{thm14} (integer triangle inequality) are trivial algebraic identities. The soundness threshold $\eta_{\mathrm{sound}} < 2^{-16}$ is proved in Lean \emph{only at $k = 20$} (\texttt{thm15\_soundness\_\allowbreak threshold\_k20}, with $m_0 = 3200$ and $q \ge 256$). For \texttt{thm16\_main\_\allowbreak tv\_lower\_bound}, the proved integer-scaled TV upper bound is $< 1/4$ (for $k \ge 48$, $s, q \le 2^{\lfloor k/12 \rfloor - 3}$).
+\end{enumerate}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Closing the exponent gap:} Theorem~\ref{thm:main} establishes $\Omega(2^{k/3})$ at $\eps = 1/3$ for $k \le n/200$, while the non-adaptive upper bound is $O(2^k/\eps)$ \cite{HK07,AW12}. Determining the exact constant in the exponent, and the dependence on $\eps$ as $\eps \to 0$, for non-adaptive uniform-robust $k$-junta testing remains open.
+  \item \textbf{Regime $k$ close to $n$:} Both \cite{CLSSX18} ($k \le n/200$) and the alternative parameters in Appendix~\ref{app:alt} ($n \ge 8k^2$) require $k$ well below $n$. Extending the lower bound to larger $k/n$ is a natural next step.
+  \item \textbf{Halfspace separation:} Resolving Conjecture~1.9 (parts~2--3) of \cite{CFHS26b} would give an adaptive versus non-adaptive separation for distribution-robust halfspace testing, complementing Corollary~\ref{cor:sep}.
+\end{enumerate}
+
+\section*{Acknowledgments}
+We thank Chen, Ferreira Pinto Jr., Harms, and Servedio \cite{CFHS26,CFHS26b} for formulating Problems~1.13 and~1.17 and the distribution-robust testing framework, and Chen, Liu, Servedio, Sheng, and Xie \cite{CLSSX18} for the $\Omega(2^{k/3})$ non-adaptive $k$-junta lower bound on which our main corollary directly rests.
+
+\paragraph{Use of AI tools.} AI-assisted tools were used during drafting, editing, literature verification, and deterministic verification scripting; all mathematical claims, proofs, citations, and numerical outputs were reviewed against source artifacts, and the author takes full responsibility for the final content.
+
+\appendix
+
+\section{Arithmetic Ingredients for an Alternative Construction}\label{app:alt}
+
+For completeness, we record the arithmetic ingredients of an alternative construction for $n \ge 8k^2$ (targeting a weaker exponential lower bound than Theorem~\ref{thm:main}, around $1.075^k$ heuristically, with the finite inequalities below certified at the scale $2^{\lfloor k/12 \rfloor - 3}$ for $k \ge 48$). This appendix does not prove that the construction is far from $k$-juntas or that the two views are close; those steps are omitted, and nothing in the main text depends on this appendix.
+
+Set $m_0 = 8k^2$, let $r$ be the smallest odd integer with $r \ge k$ (so $r \in \{k, k+1\}$), and let $L = 2^{\lfloor k/2 \rfloor}$. Partition the non-junta coordinates outside a random $k$-subset $J \subset [n]$ into an active pool of size $m_0 - k$ and sample $L$ qualifying cells $Q \subset \{0,1\}^k$. On each cell $u \in Q$, pick a random $r$-subset $A_u$ and sign vector $\sigma_u \in \{0,1\}^r$, defining the NO function $g$ by flipping the random junta bit $h(u)$ whenever the Hamming weight of $x|_{A_u} \oplus \sigma_u$ exceeds $r/2$.
+
+The arithmetic lemmas verified in the independent Python checker and in \texttt{RobustJuntaLB.lean} establish:
+\begin{itemize}
+  \item \textbf{Hit probability:} $p_{\mathrm{hit}} = rk / (m_0 - k) \le 1/5$ for all $k \ge 2$ (verified in \texttt{C6\_PHIT} for $k \in [2,5000]$ and in Lean \texttt{thm07\_phit\_regime} for $k \ge 4$).
+  \item \textbf{Hypergeometric tail:} For odd $r$, $t = (r+1)/2$, and $16d \le 3M$, $\E[\binom{T}{t}] = \binom{r}{t}\binom{d}{t}/\binom{M}{t}$ and $\Prb[T \ge t] \le \frac{1}{4}(3/4)^t$ (verified exactly over 2,904 cases in \texttt{C3\_HYPERGEOM\_\allowbreak MARKOV}; falling-product monotonicity in Lean \texttt{thm01}, \texttt{thm02}, \texttt{thm10}).
+  \item \textbf{Soundness failure:} $\eta_{\mathrm{sound}}(k) \le (m_0+1)^k (4/5)^L < 2^{-16}$ fails at $k = 19$ (\texttt{C4b\_ETA\_FAILS\_\allowbreak AT\_K19}), holds exactly at $k = 20, 21$ (\texttt{C4\_SOUNDNESS\_\allowbreak ETA\_K\_GE\_20}), holds for $k \in [22, 3000]$ via the bitlength inequality $k \lceil \log_2(m_0+1) \rceil + 16 \le L/4$, and is proved in Lean at $k = 20$ (\texttt{thm15\_soundness\_\allowbreak threshold\_k20}).
+  \item \textbf{TV budget:} With $s = q = 2^{\lfloor k/12 \rfloor - 3}$, exact rational evaluation of
+  \[
+    \binom{s}{2}\!\left(2^{-k} + \frac{1}{L}\right) + \frac{qL}{2^k} + sq\!\left(\frac{1}{2}\left(\frac{3}{4}\right)^{\lceil k/2 \rceil} + 2\left(\frac{5}{6}\right)^k\right)
+  \]
+  gives worst value $\approx 0.003273 < 1/4 - 1/16$ for $k \in [48,300]$ (\texttt{C5\_TV\_BUDGET}), while Lean \texttt{thm16\_main\_\allowbreak tv\_lower\_bound} certifies the coarser integer-scaled bound $< 1/4$ for all $k \ge 48$.
+\end{itemize}
+Because these inequalities target only $\Omega(2^{\lfloor k/12 \rfloor - 3})$ rather than $\Omega(2^{k/3})$, this line is strictly superseded by Theorem~\ref{thm:main} via \cite{CLSSX18}.
+
+\begin{thebibliography}{9}
+
+\bibitem{AW12}
+N.~Alon and A.~Weinstein.
+\newblock Local correction with constant error rate.
+\newblock \emph{Algorithmica}, 72(2):466--482, 2015.
+(Cited in \cite{CLSSX18}, p.~3, for the $O(2^k)$-query self-corrector for $k$-juntas.)
+
+\bibitem{Bsh19}
+N.~H. Bshouty.
+\newblock Almost optimal distribution-free junta testing.
+\newblock In \emph{Proc.\ 34th Computational Complexity Conference (CCC)}, 2019.
+
+\bibitem{CFHS26}
+X.~Chen, W.~Ferreira Pinto Jr., N.~Harms, and R.~A. Servedio.
+\newblock Testable testing: Distribution-robust property testing.
+\newblock arXiv:2611.27033v1, 2026 (51~pp.; ITCS 2027).
+
+\bibitem{CFHS26b}
+X.~Chen, W.~Ferreira Pinto Jr., N.~Harms, and R.~A. Servedio.
+\newblock Distribution-robust halfspace testing.
+\newblock arXiv:2611.27062v1, 2026.
+
+\bibitem{CLSSX18}
+X.~Chen, Z.~Liu, R.~A. Servedio, Y.~Sheng, and J.~Xie.
+\newblock Distribution-free junta testing.
+\newblock arXiv:1802.04859, 2018 (Theorem~1.2, p.~4; Lemma~5.1, pp.~20--21).
+
+\bibitem{HK07}
+S.~Halevy and E.~Kushilevitz.
+\newblock Distribution-free property testing.
+\newblock \emph{SIAM Journal on Computing}, 37(4):1107--1138, 2007. (Cited in \cite{CLSSX18}, p.~3.)
+
+\end{thebibliography}
+
+\end{document}

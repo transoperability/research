@@ -1,0 +1,232 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{xcolor}
+
+\usepackage[margin=0.62in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Full-Suffix Jump-Peel Stopping for Top-Down Laminar Fault-Detour Water-Filling},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Exact early-stop counterexamples, per-jump active-cap hypothesis, intermediate-cap invariance proof, and 1D discrete-convex repair for strictly decreasing laminar repeat-budget caps},
+  pdfkeywords={laminar fault detours, ring water-filling, integer convex optimization, early stopping, jump peel, active-cap condition, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Full-Suffix Jump-Peel Stopping for Top-Down\\Laminar Fault-Detour Water-Filling}}
+\author{
+  Henry Chan Jung\\
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$ \href{https://www.transoperability.com/}{www.transoperability.com}}
+}
+\date{December 26, 2026}
+
+\begin{document}
+\linespread{0.96}\selectfont
+\emergencystretch=2em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25642234}{\nolinkurl{doi:10.5281/zenodo.25642234}}\end{center}
+
+
+\begin{abstract}
+Top-down single-pass ring water-filling~\cite{oq17} collapses multi-level laminar fault-detour optimization by assigning $y_0^* = \mu - W_1$ to the exterior ring and recursing inside the unique violating chain $S_1 \supset S_2 \supset \cdots \supset S_m$. Its immediate-child stopping rule halts as soon as $H_{S_{r+1}}(\tilde{h}^{(r)}) \le W_{r+1}$, which is exact whenever deeper caps coincide with $W_{r+1}$ but leaves strictly decreasing caps $W_{r+2} < W_{r+1}$ open. Here we construct an explicit minimal $L=3$ counterexample ($\mu = 8$, $n = 5$)---and a strictly slack $L=3$ witness where $H_{S_2}(\tilde{h}^{(1)}) = 6 < 7 = W_2$ while $H_{S_3}(\tilde{h}^{(1)}) = 6 > 5 = W_3$---proving that immediate-child stopping can return infeasible allocations. We then give the repair: check all suffix levels $V_r = \{k > r : H_{S_k}(\tilde{h}^{(r)}) > W_k\}$, halt if and only if $V_r = \emptyset$, and otherwise jump directly to $k^* = \min V_r$ by peeling the merged annulus $S_r \setminus S_{k^*}$ with load $B_r - W_{k^*}$. We prove that skipped intermediate caps never become binding under any jump, and that exactness holds when every jumped-to cap is active in its subproblem optimum; without that condition fixed jump-peel can be suboptimal (explicit counterexamples in Section~\ref{sec:ce}), and the load on $S_{k^*}$ must instead be chosen by one-dimensional discrete-convex minimization over $s \le W_{k^*}$. Pure-integer dual-mode verification across nine $L \in \{3,4,5\}$ instances (certified by exact laminar-tree dynamic programming on every instance and brute-force enumeration over all $495$ compositions for the minimal witness) confirms every theorem, counterexample, and repair.
+\end{abstract}
+
+\section*{At a Glance}
+\begin{itemize}
+  \item \textbf{Question.} When tightened laminar caps strictly decrease ($W_{r+2} < W_{r+1}$), can immediate-child early stopping $H_{S_{r+1}}(\tilde{h}^{(r)}) \le W_{r+1}$ return an infeasible allocation, and under what exact condition is full-suffix jump-peel optimal?
+  \item \textbf{One-sentence answer.} Yes: a slack intermediate block $S_2$ can hide a violated grandchild $S_3$ ($H_{S_2} = 6 < 7 = W_2$ yet $H_{S_3} = 6 > 5 = W_3$); full-suffix jump-peel always preserves feasibility (skipped caps never newly bind) and is exact whenever every jumped-to cap is active in its subproblem optimum, while a 1D discrete-convex $s^* \le W_{k^*}$ minimization removes the active-cap assumption.
+  \item \textbf{Exact counterexamples.} Besides the two immediate-child infeasibility witnesses, we exhibit an outer-active inner-inactive failure (cost $51$ vs.\ optimal $45$) and an outer-inactive failure (cost $28$ vs.\ optimal $25$) showing that the per-jump active-cap hypothesis is indispensable for fixed jump-peel.
+  \item \textbf{Exact scope.} All nine instances ($L \in \{3,4,5\}$) are independently certified by an exact laminar-tree integer dynamic program (plus $495$-composition brute force on the minimal witness); zero warnings, strict CLI parsing, and dual-mode reproducibility (\texttt{-B} vs.\ \texttt{-O}) hold throughout.
+\end{itemize}
+
+\section{Setup and the Immediate-Child Gap}
+
+Let $C(h) = \sum_{p \in \mathcal{P}} f_p(h_p)$ be a separable integer-convex cost with non-decreasing forward differences $\Delta_p(x) := f_p(x+1) - f_p(x)$, and let $h^{(0)}$ minimize $C(h)$ over $\sum_p h_p = \mu$. Separable convex resource allocation with nested (laminar) constraints has a classical greedy and discrete-convex foundation in Federgruen--Groenevelt~\cite{federgruen}, Murota~\cite{murota}, and Vidal--Gribel--Jaillet~\cite{vidal}. In our quadratic instances, $f_p(x) = w_p x + \tfrac{q_p}{2} x(x-1)$ matches the $\alpha_p x + \beta_p x^2$ convention of~\cite{oq14,oq15,oq16} via $\alpha_p = w_p - q_p/2$ and $\beta_p = q_p/2$ (note that $\alpha_p = w_p - 1$ can be negative when $q_p = 2$ and $w_p = 0$).
+
+For an $L$-level laminar refinement hierarchy $\Pi_1, \dots, \Pi_L$ and repeat budgets $\mathbf{R} = (R_1, \dots, R_L) \in \mathbb{Z}_{\ge 0}^L$, the blocks violating $H_S(h^{(0)}) > U_{\ell(S)} := \lfloor (\mu + R_{\ell(S)} + 1)/2 \rfloor$ form a single nested chain~\cite{oq15}
+\[
+  S_1 \supset S_2 \supset \cdots \supset S_m,
+\]
+with top-down tightened caps $W_r := \min_{s \le r} U_{\ell(S_s)}$ satisfying $W_1 \ge W_2 \ge \cdots \ge W_m \ge \lfloor(\mu+1)/2\rfloor$. We extract the chain by deduplicating identical blocks across consecutive levels and retaining the tightest cap on each distinct block (whereas~\cite{oq16} indexes one maximal violating block per level; the feasible set and optimal cost are identical, only the chain length $m$ differs when consecutive levels repeat a block).
+
+For any non-empty subset $Q \subseteq \mathcal{P}$ and budget $b \ge 0$, write $\operatorname{Greedy}(Q, b)$ for the canonical minimizer of $\sum_{p \in Q} f_p(h_p)$ subject to $\sum_{p \in Q} h_p = b$, placing hits sequentially at sites minimizing $(\Delta_p(h_p), p)$. In top-down ring water-filling~\cite{oq17}, one sets $h^{\mathrm{td}}|_{D_0} := \operatorname{Greedy}(D_0, \mu - W_1)$ on the exterior ring $D_0 = \mathcal{P} \setminus S_1$, initializes $B_1 := W_1$, and inspects the candidate $\tilde{h}^{(r)} := \operatorname{Greedy}(S_r, B_r)$.
+
+Whenever $W_k = W_{r+1}$ for all $k > r+1$ (for instance, under uniform budgets $R_1 = \cdots = R_L$), the inclusion $S_k \subset S_{r+1}$ implies
+\[
+  H_{S_k}(\tilde{h}^{(r)}) \le H_{S_{r+1}}(\tilde{h}^{(r)}) \le W_{r+1} = W_k,
+\]
+so testing the immediate child $k = r+1$ suffices. When $W_{r+2} < W_{r+1}$, however, that inequality breaks.
+
+\section{Counterexamples, Jump-Peel Exactness, and Active-Cap Repair}\label{sec:ce}
+
+\begin{theorem}[Failure of Immediate-Child Early Stopping]\label{thm:ce}
+For separable quadratic integer-convex costs $f_p(x) = w_p x + \tfrac{q_p}{2} x(x-1)$ with $q_p = 2$, there exist $L=3$ laminar instances with strictly decreasing repeat budgets where the immediate-child check $H_{S_2}(\tilde{h}^{(1)}) \le W_2$ passes while the grandchild cap $H_{S_3}(\tilde{h}^{(1)}) > W_3$ is strictly violated:
+\begin{enumerate}
+  \item \emph{Minimal witness} ({\small\texttt{ce\_l3\_minimal\_8\_5\_R420}}): $\mu = 8$, $\mathcal{P} = \{0,\dots,4\}$, $S_3 = \{0,1\} \subset S_2 = \{0,1,2\} \subset S_1 = \{0,1,2,3\}$, $\mathbf{R} = (4,2,0)$, $\mathbf{w} = (0,0,8,2,2)$. Then $h^{(0)} = (3,3,0,1,1)$ violates all three levels with $(W_1,W_2,W_3) = (6,5,4)$. After peeling $y_0^* = 2$ to site $4$, $\tilde{h}^{(1)} = \operatorname{Greedy}(S_1, 6) = (3,2,0,1,0)$ satisfies $H_{S_2}(\tilde{h}^{(1)}) = 5 \le 5 = W_2$ yet violates $H_{S_3}(\tilde{h}^{(1)}) = 5 > 4 = W_3$.
+  \item \emph{Strictly slack witness} (\texttt{ce\_l3\_slack\_10\_5\_R640}): $\mu = 10$, same chain, $\mathbf{R} = (6,4,0)$, $\mathbf{w} = (0,0,16,2,6)$. Here $h^{(0)} = (4,4,0,2,0)$ gives $(W_1,W_2,W_3) = (8,7,5)$. The candidate $\tilde{h}^{(1)} = \operatorname{Greedy}(S_1, 8) = (3,3,0,2,0)$ leaves level~2 \emph{strictly slack} ($H_{S_2}(\tilde{h}^{(1)}) = 6 < 7 = W_2$) while violating level~3 ($H_{S_3}(\tilde{h}^{(1)}) = 6 > 5 = W_3$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the minimal witness, $\Delta_p(x) = w_p + 2x$. Greedy placement of $6$ hits on $S_1 = \{0,1,2,3\}$ yields marginal sequence $0$ (site $0$), $0$ (site $1$), $2$ (site $0$), $2$ (site $1$), $2$ (site $3$), $4$ (site $0$), producing $\tilde{h}^{(1)} = (3,2,0,1,0)$. Summing over $S_2 = \{0,1,2\}$ gives $3+2+0 = 5 \le W_2 = 5$, while summing over $S_3 = \{0,1\}$ gives $3+2 = 5 > W_3 = 4$.
+
+In the strictly slack witness, greedy placement of $8$ hits on $S_1$ puts three hits each on sites $0,1$ (marginals $0,2,4$) and two hits on site $3$ (marginals $2,4$), leaving site $2$ ($w_2 = 16$) at zero: $\tilde{h}^{(1)} = (3,3,0,2,0)$. Thus $H_{S_2}(\tilde{h}^{(1)}) = 6 < 7 = W_2$ (slack by $1$) while $H_{S_3}(\tilde{h}^{(1)}) = 6 > 5 = W_3$ (violated by $1$). \qedhere
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, inner sep=6pt, minimum width=3.1cm, minimum height=1.0cm, align=center, font=\footnotesize},
+  arr/.style={-{Stealth[length=2.4mm]}, thick}
+]
+  \node[box, fill=blue!6] (s1) at (0,0) {$S_1=\{0,1,2,3\}$\\$B_1=W_1=8$};
+  \node[box, fill=green!10, draw=green!50!black] (s2) at (5.3,0) {$S_2=\{0,1,2\}$\\$H_{S_2}=6 < W_2=7$ (slack)};
+  \node[box, fill=red!10, draw=red!65!black] (s3) at (11.1,0) {$S_3=\{0,1\}$\\$H_{S_3}=6 > W_3=5$ (violated)};
+
+  \draw[arr, dashed, gray!65!black] (s1.east) -- node[above=3pt, font=\scriptsize, color=gray!35!black] {naive stops} (s2.west);
+  \draw[arr, dashed, gray!65!black] (s2.east) -- node[above=3pt, font=\scriptsize, color=gray!35!black] {missed} (s3.west);
+  \draw[arr, red!70!black, line width=1.1pt, bend right=26] (s1.south) to node[below=4pt, font=\scriptsize, color=red!60!black] {Jump-Peel $1 \to k^*=3$: peel $S_1 \setminus S_3 = \{2,3\}$ with load $8 - 5 = 3$} (s3.south);
+\end{tikzpicture}
+\caption{Mechanism of Theorem~\ref{thm:ce} and Theorem~\ref{thm:jump} on \texttt{ce\_l3\_slack\_10\_5\_R640} ($\mu = 10$, $\mathbf{R} = (6,4,0)$). Under $\tilde{h}^{(1)} = \operatorname{Greedy}(S_1, 8)$, level~2 is strictly slack ($6 < 7$), so immediate-child stopping halts prematurely and misses the level-3 violation ($6 > 5$). Full-suffix jump-peel skips $S_2$ entirely, peels load $3$ into $\{2,3\}$, and attains the exact optimum $C^* = 34$.}
+\label{fig:jump}
+\end{figure}
+
+\begin{theorem}[Full-Suffix Jump-Peel Feasibility and Conditional Exactness]\label{thm:jump}
+Given a non-empty violating chain $S_1 \supset \cdots \supset S_m$ such that every cap at which the recursion jumps is active in the corresponding subproblem optimum---$H_{S_1}(h^*) = W_1$, and for each jump $r \to k^*$, the optimum of the subproblem on $S_r$ with budget $B_r$ and caps $W_{r+1}, \dots, W_m$ satisfies $H_{S_{k^*}} = W_{k^*}$---initialize $h^{\mathrm{td}}|_{D_0} := \operatorname{Greedy}(D_0, \mu - W_1)$, $B_1 := W_1$, and $r := 1$:
+\begin{enumerate}
+  \item If $r = m$, set $h^{\mathrm{td}}|_{S_m} := \operatorname{Greedy}(S_m, B_m)$ and halt.
+  \item Otherwise compute $\tilde{h}^{(r)} := \operatorname{Greedy}(S_r, B_r)$ and the violated suffix set
+  \[
+    V_r := \{k \in \{r+1, \dots, m\} : H_{S_k}(\tilde{h}^{(r)}) > W_k\}.
+  \]
+  \item \emph{Exact early stop:} If $V_r = \emptyset$, set $h^{\mathrm{td}}|_{S_r} := \tilde{h}^{(r)}$ and halt.
+  \item \emph{Jump-peel:} Otherwise let $k^* := \min V_r$. Assign $h^{\mathrm{td}}|_{S_r \setminus S_{k^*}} := \operatorname{Greedy}(S_r \setminus S_{k^*}, B_r - W_{k^*})$, update $B_{k^*} := W_{k^*}$ and $r := k^*$, and repeat.
+\end{enumerate}
+Even without the active-cap hypothesis, skipped intermediate caps $r < j < k^*$ never become newly binding, so $h^{\mathrm{td}}$ is always feasible at every level $\ell \in \{1, \dots, L\}$. Under the per-jump active-cap hypothesis, $h^{\mathrm{td}}$ achieves the exact global minimum cost $C^*(\mathbf{R})$.
+\end{theorem}
+
+\begin{proof}
+Because every constraint $H_{S_k} \le W_k$ is a union of disjoint chain rings, we proceed by induction on the remaining depth $m - r$. When $V_r = \emptyset$, the unconstrained minimizer $\tilde{h}^{(r)}$ on $S_r$ already satisfies every remaining chain cap $\{H_{S_k} \le W_k\}_{k=r+1}^m$, so it is simultaneously optimal and feasible on $S_r$.
+
+When $V_r \neq \emptyset$, let $k^* = \min V_r$. For every intermediate index $r < j < k^*$, we have $H_{S_j}(\tilde{h}^{(r)}) \le W_j$. Enforcing $H_{S_{k^*}} \le W_{k^*}$ removes hits from $S_{k^*}$ and shifts them into $S_r \setminus S_{k^*}$; by discrete convexity of the slice value functions $\Phi(s) = \min_{H_{S_{k^*}} = s} \sum_{p \in S_{k^*}} f_p(h_p)$ and $\Psi(s) = \min_{H_{S_r \setminus S_{k^*}} = B_r - s} \sum_{p \in S_r \setminus S_{k^*}} f_p(h_p)$, the binding cap $H_{S_{k^*}}(h^*) = W_{k^*}$ decouples the annulus $S_r \setminus S_{k^*}$ (solved greedily with load $B_r - W_{k^*}$) from the subproblem on $S_{k^*}$ with budget $W_{k^*}$.
+
+For intermediate $r < j < k^*$, write $c = H_{S_{k^*}}(\tilde{h}^{(r)})$ and $b = H_{S_j \setminus S_{k^*}}(\tilde{h}^{(r)})$. The restriction of $\tilde{h}^{(r)}$ to the annulus $S_r \setminus S_{k^*}$ is a greedy prefix, and the total load placed on the annulus grows by exactly $d = c - W_{k^*}$. By greedy prefix extension, the load $b'$ finally placed in $S_j \setminus S_{k^*}$ satisfies $b' - b \le d$, and hence the final load on $S_j$ satisfies
+\[
+  H_{S_j} = W_{k^*} + b' \le W_{k^*} + b + d = c + b = H_{S_j}(\tilde{h}^{(r)}) \le W_j:
+\]
+skipped caps never become binding. Optimality of the decoupling uses the active-cap hypothesis at $k^*$; without it, setting $B_{k^*} := W_{k^*}$ is unjustified. \qedhere
+\end{proof}
+
+\begin{proposition}[Suboptimality of Fixed Jump-Peel Without Per-Jump Active Caps]\label{prop:inactive}
+The active-cap hypothesis in Theorem~\ref{thm:jump} cannot be dropped or weakened to the coarsest cap $H_{S_1}(h^*) = W_1$ alone:
+\begin{enumerate}
+  \item \emph{Outer active, inner inactive} ({\small\texttt{ce\_inactive\_inner\_9\_7\_R731}}): $\mu = 9$, $\Pi_1 = \{\{0,\dots,4\},\{5,6\}\}$, $\Pi_2 = \{\{0,\dots,3\},\{4\},\{5,6\}\}$, $\Pi_3 = \{\{0,1\},\{2,3\},\{4\},\{5,6\}\}$, $\mathbf{R} = (7,3,1)$ with caps $(W_1,W_2,W_3) = (8,6,5)$, $\mathbf{w} = (3,1,16,15,5,7,10)$, and $\mathbf{q} = (2,2,2,4,2,4,6)$ (equivalently $\boldsymbol{\alpha} = (2,0,15,13,4,5,7)$, $\boldsymbol{\beta} = (1,1,1,2,1,2,3)$). The exact optimum is $h^* = (2,3,0,0,3,1,0)$ of cost $45$, where the coarsest cap is active ($H_{S_1}(h^*) = 8 = W_1$) but the inner jump target is strictly inactive ($H_{S_2}(h^*) = 5 < 6 = W_2$). Fixed jump-peel forces $B_2 = 6$, pushing a unit into the expensive block $\{2,3\}$, and returns $(2,3,0,1,2,1,0)$ of cost $51$ ($+6$ suboptimal).
+  \item \emph{Outer cap inactive} ({\small\texttt{ce\_inactive\_outer\_4\_6\_R100}}): $\mu = 4$, $\Pi_1 = \{\{1,3,4,5\},\allowbreak\{0,2\}\}$, $\Pi_2 = \{\{1,3,4,5\},\allowbreak\{0\},\allowbreak\{2\}\}$, $\Pi_3 = \{\{0\},\allowbreak\{2\},\allowbreak\{4,5\},\allowbreak\{1,3\}\}$, $\mathbf{R} = (1,0,0)$ with caps $(3,2,2)$, $\mathbf{w} = (13,10,2,9,15,11)$, and $\mathbf{q} = (6,4,2,2,4,6)$ (equivalently $\boldsymbol{\alpha} = (10,8,1,8,13,8)$, $\boldsymbol{\beta} = (3,2,1,1,2,3)$). The exact optimum is $h^* = (0,1,2,1,0,0)$ of cost $25$ with $H_{S_1}(h^*) = 2 < 3 = W_1$, while fixed jump-peel returns $(1,0,2,1,0,0)$ of cost $28$ ($+3$ suboptimal).
+\end{enumerate}
+\end{proposition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, inner sep=6pt, minimum width=4.8cm, minimum height=1.25cm, align=center, font=\footnotesize},
+  arr/.style={-{Stealth[length=2.4mm]}, thick}
+]
+  \node[box, fill=blue!6] (root) at (0,0) {$S_1=\{0,1,2,3,4\}$\\$B_1 = W_1 = 8$ (active in $h^*$)};
+  \node[box, fill=red!10, draw=red!65!black] (fixed) at (6.6,0.95) {\textbf{Fixed jump-peel ($B_2 := W_2 = 6$)}\\$(2,3,0,\mathbf{1},\mathbf{2},1,0)$ $\cdot$ cost $\mathbf{51}$ ($+6$)};
+  \node[box, fill=green!10, draw=green!50!black] (opt) at (6.6,-0.95) {\textbf{Exact / $s^*$-selection ($s^* = 5 < 6$)}\\$(2,3,0,\mathbf{0},\mathbf{3},1,0)$ $\cdot$ cost $\mathbf{45}$ (optimal)};
+
+  \draw[arr, red!70!black] (root.east) -- (fixed.west);
+  \draw[arr, green!50!black] (root.east) -- (opt.west);
+\end{tikzpicture}
+\caption{Active-cap failure on \texttt{ce\_inactive\_inner\_9\_7\_R731} (Proposition~\ref{prop:inactive}). Even though the coarsest cap $H_{S_1}(h^*) = 8 = W_1$ is active, forcing $B_2 := W_2 = 6$ wastes cost $6$ on $\{2,3\}$ instead of placing that unit in site~$4$. Choosing $s^* = 5 \le W_2$ recovers the exact optimum.}
+\label{fig:inactive}
+\end{figure}
+
+\begin{remark}[One-dimensional discrete-convex $s^*$-selection repair]
+To drop the per-jump active-cap hypothesis entirely, replace step~4 of Theorem~\ref{thm:jump} (and the initial peel $B_1 := W_1$) by minimizing over $s \in \{0, \dots, \min(W_{k^*}, B_r)\}$:
+\begin{enumerate}
+  \item Compute $\tilde{h}^{(r)} := \operatorname{Greedy}(S_r, B_r)$ and find the first violated suffix index $k^* := \min\{k > r : H_{S_k}(\tilde{h}^{(r)}) > W_k\}$.
+  \item If no such $k^*$ exists, return $\tilde{h}^{(r)}$.
+  \item Otherwise choose
+  \[
+    s^* \in \arg\min_{0 \le s \le \min(W_{k^*}, B_r)} \Bigl(\Phi_{S_{k^*}}(s) + \Psi_{S_r \setminus S_{k^*}}(B_r - s)\Bigr),
+  \]
+  where $\Phi_{S_{k^*}}(s)$ is evaluated recursively on $S_{k^*}$ with suffix caps $W_{k^*+1}, \dots, W_m$, and $\Psi_{S_r \setminus S_{k^*}}(B_r - s)$ is computed greedily on the annulus $S_r \setminus S_{k^*}$.
+\end{enumerate}
+In our verifier, this repair selects $s^* = 5$ on \texttt{ce\_inactive\_inner\_9\_7\_R731} (recovering cost $45$) and $s^* = 2$ on \texttt{ce\_inactive\_outer\_4\_6\_R100} (recovering cost $25$), matching exact laminar-tree DP on all $9/9$ instances.
+\end{remark}
+
+\section{Exact Dual-Mode Verification (\texorpdfstring{$L \in \{3,4,5\}$}{L in \{3,4,5\}})}
+
+We verified Theorems~\ref{thm:ce} and~\ref{thm:jump}, Proposition~\ref{prop:inactive}, and the $s^*$-selection repair using the pure-integer script {\small\texttt{verify\_self\_w2\_p01\_oq18.py}} (\texttt{sys} only, zero floats, zero divisions, zero assertions, \texttt{AST\_BAD\_COUNT=0}, zero warnings under \texttt{-W error}), achieving identical output under \texttt{-B} and \texttt{-O} (\texttt{DUAL\_MODE\_DIFF=0}). Undeclared CLI arguments (e.g., \texttt{--bogus}, \texttt{--mutate 1}) are rejected with exit code $2$.
+
+Table~\ref{tab:oq18} reports all nine benchmarks: five strictly decreasing-cap immediate-child counterexamples ($L \in \{3,4,5\}$), two equal-budget regressions from~\cite{oq17}, and the two active-cap failure counterexamples from Proposition~\ref{prop:inactive}. Every instance is certified against an exact laminar-tree integer dynamic program ($C_{\mathrm{exact}}$), and the minimal witness \texttt{ce\_l3\_minimal\_8\_5\_R420} is additionally checked by exhaustive enumeration over all $\binom{8+4}{4} = 495$ compositions ($C_{\mathrm{bf}} = 16$).
+
+\begin{table}[t]
+\centering
+\caption{Exact verification of fixed Full-Suffix Jump-Peel ($C_{\mathrm{td}}$, Theorem~\ref{thm:jump}), the 1D $s^*$-selection repair ($C_{s^*}$), the bottom-up reference solver ($C_{\mathrm{bu}}$)~\cite{oq15}, and exact laminar-tree DP ($C_{\mathrm{exact}}$). Column $(M_{\mathrm{bu}}, d_{\mathrm{td}})$ lists bottom-up unit moves $M_{\mathrm{bu}}$ and top-down \emph{recursion depth} $d_{\mathrm{td}}$ (not move count); \texttt{TOTAL\_BU=27} and \texttt{TOTAL\_TD=17} are their column sums.}
+\label{tab:oq18}
+\vspace{4pt}\scriptsize
+\begin{tabular}{@{}l@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{}}
+\toprule
+Instance & $(L,m)$ & Caps $(W_r)$ & $h^{\mathrm{td}}$ & Naive viol. & $C_{\mathrm{td}}$ & $C_{s^*}=C_{\mathrm{bu}}=C_{\mathrm{exact}}$ & $(M_{\mathrm{bu}}, d_{\mathrm{td}})$ / Jump \\
+\midrule
+\texttt{ce\_l3\_minimal\_8\_5\_R420}   & $(3,3)$ & $(6,5,4)$   & $(2,2,0,2,2)$     & $1$ & $16^\dagger$ & $16^\dagger$ & $(2,2)$ / $1\!\to\!3$ \\
+\texttt{ce\_l3\_slack\_10\_5\_R640}    & $(3,3)$ & $(8,7,5)$   & $(3,2,0,3,2)$     & $1$ & $34$ & $34$ & $(4,2)$ / $1\!\to\!3$ \\
+\texttt{ce\_l4\_skip\_12\_6\_R8420}    & $(4,3)$ & $(10,7,6)$  & $(3,3,0,0,4,2)$   & $1$ & $42$ & $42$ & $(3,2)$ / $1\!\to\!3$ \\
+\texttt{ce\_l4\_gap\_14\_6\_R8640}     & $(4,3)$ & $(11,9,7)$  & $(4,3,0,0,4,3)$   & $1$ & $66$ & $66$ & $(5,2)$ / $1\!\to\!3$ \\
+\texttt{ce\_l5\_deep\_16\_7\_R108620}  & $(5,3)$ & $(13,9,8)$  & $(4,4,0,0,0,5,3)$ & $1$ & $86$ & $86$ & $(5,2)$ / $1\!\to\!3$ \\
+\texttt{reg\_l3\_bounce\_8\_5\_R000}   & $(3,1)$ & $(4)$       & $(3,1,0,3,1)$     & $0$ & $21$ & $21$ & $(1,1)$ / halt \\
+\texttt{reg\_l4\_deep\_9\_5\_R0000}    & $(4,3)$ & $(5,5,5)$   & $(2,2,1,0,4)$     & $0$ & $33$ & $33$ & $(3,1)$ / halt \\
+\texttt{ce\_inactive\_inner\_9\_7\_R731} & $(3,3)$ & $(8,6,5)$ & $(2,3,0,1,2,1,0)$ & $0$ & $\mathbf{51}$ & $\mathbf{45}$ & $(2,3)$ / $s^*\!=\!5$ \\
+\texttt{ce\_inactive\_outer\_4\_6\_R100} & $(3,2)$ & $(3,2)$   & $(1,0,2,1,0,0)$   & $0$ & $\mathbf{28}$ & $\mathbf{25}$ & $(2,2)$ / $s^*\!=\!2$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize $^\dagger$Also exhaustively verified over all $495$ integer compositions of $\mu = 8$ into $5$ parts ($C_{\mathrm{bf}} = 16$).}
+\end{table}
+
+\section{Discussion and Open Questions}
+
+The intermediate-cap tightness question left open in version~1.0.0 is now closed by the greedy-prefix proof inside Theorem~\ref{thm:jump}: skipped intermediate caps $r < j < k^*$ never become binding. Three questions remain open:
+\begin{enumerate}
+  \item \textbf{Local marginal-cost test for active caps.} Can one certify whether a jump target $k^*$ is active in its subproblem optimum purely from the crossing of the annulus and $S_{k^*}$ marginal cost schedules, without invoking $s^*$-search?
+  \item \textbf{Full exactness proof for $s^*$-selection.} Extending the recursive 1D discrete-convex $s^*$-selection rule to a complete proof covering all non-chain sibling blocks in arbitrary laminar trees.
+  \item \textbf{Non-laminar overlapping crosstalk hypergraphs.} Extending exact stopping and peeling rules beyond laminar refinement hierarchies.
+\end{enumerate}
+
+\section*{Verification Summary}
+
+Under \texttt{-W error}, both \texttt{-B} and \texttt{-O} runs of {\small\texttt{verify\_self\_w2\_p01\_oq18.py}} produce byte-identical output with zero warnings ({\small\texttt{NORM\_RC=0}}, {\small\texttt{OPT\_RC=0}}, {\small\texttt{STDERR\_BYTES=0}}, {\small\texttt{DUAL\_MODE\_DIFF=0}}, {\small\texttt{AST\_BAD\_COUNT=0}}, {\small\texttt{PASSED=9}}, {\small\texttt{FAILED=0}}, {\small\texttt{NAIVE\_CAUGHT=5}}, {\small\texttt{INACTIVE\_CAUGHT=2}}, {\small\texttt{TOTAL\_BU=27}}, {\small\texttt{TOTAL\_TD=17}}). Under \texttt{--negative}, re-enabling immediate-child stopping on the first two counterexamples and falsely asserting fixed jump-peel optimality on {\small\texttt{ce\_inactive\_inner\_9\_7\_R731}} fails all three checks ({\small\texttt{NEG\_RC=1}}, {\small\texttt{PASSED=6 FAILED=3}}). Undeclared flags (\texttt{--bogus}, \texttt{--mutate 1}) exit with code $2$.
+
+\vspace{-4pt}\begin{thebibliography}{9}\raggedright\footnotesize\setlength{\itemsep}{0.5pt}\setlength{\parskip}{0pt}
+\bibitem{federgruen} A.~Federgruen and H.~Groenevelt, \emph{The greedy procedure for resource allocation problems: Necessary and sufficient conditions for optimality}, Operations Research \textbf{34}(6), 1986, 909--918. \href{https://doi.org/10.1287/opre.34.6.909}{doi:10.1287/opre.34.6.909}
+\bibitem{murota} K.~Murota, \emph{Discrete convex analysis}, Mathematical Programming \textbf{83}(1), 1998, 313--371. \href{https://doi.org/10.1007/bf02680565}{doi:10.1007/bf02680565}
+\bibitem{vidal} T.~Vidal, D.~Gribel, and P.~Jaillet, \emph{Separable convex optimization with nested lower and upper constraints}, INFORMS Journal on Optimization \textbf{1}(1), 2019, 71--90. \href{https://doi.org/10.1287/ijoo.2018.0004}{doi:10.1287/ijoo.2018.0004}
+\bibitem{oq12} H.~C.~Jung, \emph{Simultaneous Minimum Axis and Plaquette Repeats in Weighted Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ12} (1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\bibitem{oq13} H.~C.~Jung, \emph{Simultaneous Multi-Level Minimum Repeats in Laminar Hierarchical Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ13} (1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\bibitem{oq14} H.~C.~Jung, \emph{Exact Joint Error--Fatigue--Crosstalk Pareto Frontier for Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ14} (1.0.1), B2AGI $\cdot$ TRANSOPERABILITY, 2026. \href{https://doi.org/10.5281/zenodo.25623992}{doi:10.5281/zenodo.25623992}
+\bibitem{oq15} H.~C.~Jung, \emph{Exact Multi-Level Laminar Pareto Frontier for Weighted Lockstep Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ15} (1.0.1), B2AGI $\cdot$ TRANSOPERABILITY, 2026. \href{https://doi.org/10.5281/zenodo.25624016}{doi:10.5281/zenodo.25624016}
+\bibitem{oq16} H.~C.~Jung, \emph{Direct Minimal-Transfer Routing and Bounce Elimination in Multi-Level Laminar Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ16} (1.0.1), B2AGI $\cdot$ TRANSOPERABILITY, 2026. \href{https://doi.org/10.5281/zenodo.25624317}{doi:10.5281/zenodo.25624317}
+\bibitem{oq17} H.~C.~Jung, \emph{Top-Down Single-Pass Ring Water-Filling for Multi-Level Laminar Fault Detours}, Technical Report \texttt{SELF-W2-P01-OQ17} (1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\end{thebibliography}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

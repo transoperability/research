@@ -1,0 +1,373 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Perpetual Points of Kopp's 6D Hyperchaotic System: Global Completeness for a ≥ 1/4 and Off-Axis Bifurcation Below a Threshold},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={perpetual points, 6D hyperchaotic system, hidden attractors, sum of squares, interval arithmetic, saddle-node bifurcation, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+
+\title{\textbf{Perpetual Points of Kopp's 6D Hyperchaotic System:\\
+Global Completeness for $a \ge 1/4$ and Off-Axis Bifurcation Below a Threshold}}
+
+\author{
+  Henry Chan Jung\\
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  {\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[4pt]
+  {\small December 2026 \;\textbar\; Version 1.0.0 \;\textbar\; \texttt{doi:10.5281/zenodo.25554940}}
+}
+\date{}
+
+\usepackage{adjustbox}
+\begin{document}
+\emergencystretch=3em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25554940}{\nolinkurl{doi:10.5281/zenodo.25554940}}\end{center}
+
+
+\begin{abstract}
+In a recent study of a six-dimensional autonomous hyperchaotic system with hidden attractors derived from Sprott's time-reversible flow (\texttt{arXiv:2612.10619v1}, Eq.~(4) and Section~4.3), M.~I.~Kopp identified two families of perpetual points ($J(x)F(x)=0$, $F(x)\neq 0$)---the two-dimensional invariant plane $\Pi = \{x_2 = x_5 = x_6 = 0,\; x_1 + a x_4 = 0\}$ and the on-axis pair $P_\pm = (0, \pm\sqrt{1-(1+a)/k}, 0, 0, 0, 0)$---and verified numerically over his working coupling range $a \in [1.4, 3.6]$ (main case $a=2$, $k=20$) that no further perpetual points appear. We establish the exact global picture of perpetual points across all $a > 0$, $k > 0$. First, exact algebraic elimination partitions all perpetual points into three mutually exclusive classes and reduces off-axis solutions ($x_2 \neq 0$, $x_4 \neq 0$) to a single scalar equation $R(z;a,k) = 0$ in $z = k x_3 \neq 0$, coupled to an implicit variable $v = 1/(x_4^2 - 1) \in (0, a)$. Second, we prove unconditionally that for \emph{all} $a \ge 1/4$ and \emph{all} $k > 0$, no off-axis perpetual points exist, rigorously certifying Kopp's finding across his entire parameter range via the explicit rational sum-of-squares floor $416 P_1(v, 1/4 + d) \ge 17 > 0$ (also formalized in pure-\texttt{Init} Lean~4). Third, we prove that for every $a > 0$, $k > 0$, $R(z)$ diverges to $+\infty$ as $z \to 0^\pm$ and linearly as $|z| \to \infty$ ($R(z) = \frac{2a(a+2)}{k}|z| + O(1)$), and satisfies the strict half-line asymmetry $R(-|z|) < R(+|z|)$; hence roots on each half-line always occur in pairs, the negative-$x_3$ bifurcation precedes the positive-$x_3$ bifurcation, and large-$|z|$ outer-branch roots exponentially approach $|x_4| \approx \sqrt{1+1/a}$ and $|x_1| \approx a\sqrt{1+1/a}$. Finally, pure-rational Taylor-interval Intermediate Value Theorem certificates establish that genuine six-dimensional off-axis perpetual points emerge strictly below a threshold $a_c^-(k) < 1/4$: at least $8$ distinct points at $(k,a) = (20, 1/10)$ (including an outer pair matching $\sqrt{11}$ to $8$--$11$ digits), at least $8$ at $(k,a) = (5, 1/10)$, and at least $4$ at $(k,a) = (20, 3/20)$, yielding the rigorous bracket $3/20 < a_c^-(20) < 1/4$. All claims concern perpetual points only; no new attractor is claimed.
+
+{\footnotesize \medskip
+\noindent\textbf{Keywords:} perpetual points, 6D hyperchaotic system, hidden attractors, sum of squares, interval arithmetic, saddle-node bifurcation.\par}
+\end{abstract}
+
+\section{Introduction}
+
+Perpetual points---states $x \in \R^n$ where the acceleration vanishes ($J(x)F(x) = 0$) while the velocity remains nonzero ($F(x) \neq 0$)---serve as algebraic landmarks for locating hidden attractors in equilibrium-free flows. In~\cite{Kopp2026}, M.~I.~Kopp introduced a six-dimensional autonomous hyperchaotic system obtained by smoothing and extending Sprott's time-reversible system:
+\begin{equation}\label{eq:kopp6d}
+\begin{aligned}
+\dot{x}_1 &= x_2 + x_5, \\
+\dot{x}_2 &= -x_1 - x_2 \tanh(k x_3) - a x_4, \\
+\dot{x}_3 &= x_2^2 - e^{-x_1^2} - x_6, \\
+\dot{x}_4 &= x_2, \\
+\dot{x}_5 &= -x_5 - x_1 x_2 x_4, \\
+\dot{x}_6 &= -x_6 + x_1 x_2 x_3,
+\end{aligned}
+\end{equation}
+with positive parameters $a > 0$ and $k > 0$ (Eq.~(4) of~\cite{Kopp2026}). Kopp investigates the parameter range $a \in [1.4, 3.6]$ with working baseline $a = 2$, $k = 20$. In Section~4.3 of~\cite{Kopp2026}, he analytically identifies the two-dimensional invariant plane of perpetual points
+\[
+\Pi = \{x \in \R^6 : x_2 = x_5 = x_6 = 0,\; x_1 + a x_4 = 0\}
+\]
+and the isolated on-axis pair
+\[
+P_\pm = \bigl(0,\; \pm\sqrt{1 - (1+a)/k},\; 0,\; 0,\; 0,\; 0\bigr) \qquad (k > 1 + a),
+\]
+and reports numerically that no further perpetual points appear in his working regime.
+
+Two natural questions arise: (1) Can the absence of off-axis perpetual points be proved \emph{unconditionally} across Kopp's entire parameter range (and how far down in $a$ does completeness hold)? (2) Does the system admit genuine six-dimensional off-axis perpetual points at smaller coupling $a$, outside the range studied in~\cite{Kopp2026}?
+
+This paper answers both questions completely. The key idea is that the six nonlinear equations $J(x)F(x) = 0$ collapse sequentially without approximation: the fourth and first components force $F_2 = F_5 = 0$, the fifth component factors out $x_2^2$ to lock $x_1 = -x_4/(1 - x_4^2)$, and the remaining components reduce all off-axis perpetual points to a single scalar root-finding equation $R(z; a, k) = 0$ in $z = k x_3 \neq 0$, coupled to an implicit monotone variable $v = 1/(x_4^2 - 1) \in (0, a)$. Over the entire half-plane $a \ge 1/4, k > 0$, substituting the elementary bound $e^{-v(v+1)} \le (1 + v + v^2)^{-1}$ produces a degree-$5$ polynomial $P_1(v, a)$ whose strict positivity is certified by a one-line rational sum-of-squares identity. Conversely, for $0 < a < 1/4$, the odd-in-$z$ coupling term $2 e^{-x_1^2} x_1 F_1$ breaks $z$-reflection symmetry ($R(-|z|) < R(+|z|)$) while linear growth $R(z) \sim \frac{2a(a+2)}{k}|z|$ as $|z| \to \infty$ forces roots on each half-line to appear in pairs. Using exact rational Taylor-interval arithmetic, we certify off-axis perpetual points at $(k,a) = (20, 1/10)$, $(5, 1/10)$, and $(20, 3/20)$, including an outer asymptotic branch whose coordinates exponentially hug $|x_4| = \sqrt{1+1/a}$ and $|x_1| = a\sqrt{1+1/a}$.
+
+To our knowledge, no prior proof of global perpetual-point completeness for $a \ge 1/4$ or certified small-$a$ off-axis perpetual-point bifurcation for~\eqref{eq:kopp6d} appears in the searched literature.
+
+\section{Structural Invariants and Exact Three-Class Reduction}
+
+Write $T := \tanh(k x_3)$ and $E := e^{-x_1^2} > 0$, so that $\partial_{x_3} T = k(1 - T^2) = k \operatorname{sech}^2(k x_3)$ and $\partial_{x_1} E = -2 x_1 E$.
+
+\begin{proposition}[Structural invariants]\label{prop:invariants}
+For all $a > 0$ and $k > 0$, the vector field $F$ of~\eqref{eq:kopp6d} satisfies:
+\begin{enumerate}
+  \item \emph{$S$-equivariance:} With $S = \operatorname{diag}(-1, -1, 1, -1, -1, 1)$, $F(Sx) = S F(x)$ identically, so perpetual points off $\{x_1 = x_2 = x_4 = x_5 = 0\}$ occur in $S$-symmetric pairs $\{x, Sx\}$.
+  \item \emph{Uniformly negative divergence:} $\operatorname{tr} J(x) = -2 - \tanh(k x_3) \in (-3, -1)$ for all $x \in \R^6$.
+  \item \emph{No equilibria:} $F(x) = 0$ has no solution in $\R^6$ (or even $\mathbb{C}^6$ with $e^{-x_1^2} \neq 0$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Under $S$, $x_3$ and $x_1^2$ are invariant, hence $T$ and $E$ are invariant; direct substitution gives $F_j(Sx) = -F_j(x)$ for $j \in \{1,2,4,5\}$ and $F_j(Sx) = F_j(x)$ for $j \in \{3,6\}$. The diagonal entries of $J(x)$ are $(0, -T, 0, 0, -1, -1)$, giving $\operatorname{tr} J(x) = -2 - T \in (-3, -1)$. Finally, $F_4 = 0$ forces $x_2 = 0$, whence $F_5 = -x_5 = 0$, $F_6 = -x_6 = 0$, and $F_3 = -E = 0$, impossible since $E > 0$.
+\end{proof}
+
+Direct computation of $G(x) := J(x)F(x)$ yields the six components
+\begin{equation}\label{eq:JF}
+\begin{aligned}
+G_1 &= F_2 + F_5, \\
+G_2 &= -F_1 - T F_2 - k x_2 (1 - T^2) F_3 - a F_4, \\
+G_3 &= 2 x_1 E F_1 + 2 x_2 F_2 - F_6, \\
+G_4 &= F_2, \\
+G_5 &= -x_2 x_4 F_1 - x_1 x_4 F_2 - x_1 x_2 F_4 - F_5, \\
+G_6 &= x_2 x_3 F_1 + x_1 x_3 F_2 + x_1 x_2 F_3 - F_6.
+\end{aligned}
+\end{equation}
+
+\medskip
+\noindent\emph{Decisive reduction idea:} Equations $G_4 = 0$ and $G_1 = 0$ immediately annihilate $F_2$ and $F_5$, turning $G_5 = 0$ into a linear relation between $x_1$ and $x_4$ that collapses all six coordinates to $(v, z)$.
+
+\begin{theorem}[Exact three-class algebraic reduction]\label{thm:reduction}
+Let $a > 0$ and $k > 0$. Every perpetual point $x \in \R^6$ of~\eqref{eq:kopp6d} belongs to exactly one of three mutually exclusive classes:
+\begin{enumerate}
+  \item \emph{Class~I ($x_2 = 0$):} The invariant plane $\Pi = \{x_2 = x_5 = x_6 = 0,\; x_1 + a x_4 = 0\}$, on which $F(x) = (0, 0, -e^{-x_1^2}, 0, 0, 0) \neq 0$ and trajectories escape linearly as $x_3(t) = x_3(0) - t e^{-x_1(0)^2}$.
+  \item \emph{Class~II ($x_2 \neq 0$, $x_4 = 0$):} Necessarily $x_1 = x_3 = x_5 = x_6 = 0$ and $x_2^2 = 1 - (1+a)/k$, giving the exact pair $P_\pm$ if $k > 1+a$ and no solutions if $0 < k \le 1+a$.
+  \item \emph{Class~III ($x_2 \neq 0$, $x_4 \neq 0$, off-axis):} Necessarily $|x_4| \neq 1$ and $z := k x_3 \neq 0$. Setting $u := (1 - x_4^2)^{-1} \in (-\infty, 0) \cup (1, +\infty)$, all coordinates are determined uniquely by $(u, z)$ and the sign $\sigma = \operatorname{sgn}(x_4) \in \{\pm 1\}$ via
+  \begin{equation}\label{eq:coords}
+  \begin{aligned}
+  x_1 &= -x_4 u, & x_2 &= \frac{x_4(u - a)}{\tanh z}, & x_3 &= \frac{z}{k}, \\
+  x_5 &= -x_1 x_2 x_4, & F_1 &= x_2 u, & x_6 &= x_1 x_2 x_3 - 2 E x_1 x_2 u,
+  \end{aligned}
+  \end{equation}
+  where $(u, z)$ satisfies the coupled scalar system
+  \begin{align}
+  u\Bigl(\frac{z}{\tanh z} + \cosh^2 z + 2k e^{-u(u-1)}\Bigr) + a\Bigl(\cosh^2 z - \frac{z}{\tanh z}\Bigr) &= 0, \label{eq:E1} \\
+  R(z; a, k) := F_3^{(3)}(u, z) - F_3^{(2)}(u, z) &= 0, \label{eq:E2}
+  \end{align}
+  with $F_3^{(2)}(u, z) := -(u + a)\frac{\cosh^2 z}{k}$ and $F_3^{(3)}(u, z) := x_2^2 - e^{-u(u-1)} - x_6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+From~\eqref{eq:JF}, $G_4 = 0$ gives $F_2 = 0$, and $G_1 = 0$ then gives $F_5 = 0$, i.e., $x_5 = -x_1 x_2 x_4$ and $F_1 = x_2(1 - x_1 x_4)$. Substituting $F_2 = F_5 = 0$ and $F_4 = x_2$ into $G_5 = 0$ yields
+\begin{equation}\label{eq:G5}
+-x_2^2\bigl(x_1(1 - x_4^2) + x_4\bigr) = 0.
+\end{equation}
+
+\emph{Class~I ($x_2 = 0$):} Then $x_5 = 0$, $F_1 = 0$, $F_2 = -x_1 - a x_4 = 0$, and $G_3 = -F_6 = x_6 = 0$, which defines $\Pi$. Conversely, on $\Pi$, $F = (0,0,-E,0,0,0) \neq 0$ and column~3 of $J$ vanishes identically since $x_2 = 0$, so $JF = 0$.
+
+\emph{Class~II ($x_2 \neq 0$, $x_4 = 0$):} Equation~\eqref{eq:G5} gives $x_1 = 0$, so $x_5 = 0$, $F_1 = x_2$, $F_2 = -x_2 T = 0 \implies x_3 = 0$ ($T = 0$), and $G_3 = -F_6 = x_6 = 0$. Then $F_3 = x_2^2 - 1$, and $G_2 = -x_2 - k x_2(x_2^2 - 1) - a x_2 = 0$ gives $x_2^2 = 1 - (1+a)/k$.
+
+\emph{Class~III ($x_2 \neq 0$, $x_4 \neq 0$):} Equation~\eqref{eq:G5} forbids $|x_4| = 1$ and yields $x_1 = -x_4 u$ with $u = (1 - x_4^2)^{-1}$. Thus $x_1^2 = x_4^2 u^2 = (1 - u^{-1}) u^2 = u(u-1)$, $1 - x_1 x_4 = 1 + x_4^2 u = u$, and $F_1 = x_2 u$. Now $G_2 = 0$ reads
+\[
+-x_2 u - k x_2 (1 - T^2) F_3 - a x_2 = 0 \implies F_3 = F_3^{(2)} := -(u + a)\frac{\cosh^2 z}{k}.
+\]
+From $G_3 = 0$, $F_6 = 2 E x_1 F_1 = 2 E x_1 x_2 u$, giving $x_6 = x_1 x_2 x_3 - 2 E x_1 x_2 u$. Substituting $F_2 = 0$, $F_1 = x_2 u$, and $F_6 = 2 E x_1 x_2 u$ into $G_6 = 0$ gives
+\[
+x_2 x_3 (x_2 u) + x_1 x_2 F_3 - 2 E x_1 x_2 u = 0.
+\]
+If $z = 0$, then $x_3 = 0$ and $T = 0$, so $F_2 = -x_1 - a x_4 = x_4(u - a) = 0 \implies u = a > 0$; then $F_3^{(2)} = -2a/k < 0$, whereas $G_6 = 0$ forces $F_3 = 2 E u = 2 a E > 0$, a contradiction. Hence $z \neq 0$, $T \neq 0$, and $F_2 = 0$ gives $x_2 = x_4(u - a)/T$. Canceling $x_1 x_2 = -x_4^2 u (u - a)/T \neq 0$ from $G_6 = 0$ (using $x_2/x_1 = -(u-a)/(u T)$) gives
+\[
+F_3 = -\frac{x_2 x_3 u}{x_1} + 2 E u = \frac{(u - a) z}{k T} + 2 E u.
+\]
+Equating this with $F_3^{(2)} = -(u + a)\frac{\cosh^2 z}{k}$ and multiplying by $k$ yields~\eqref{eq:E1}. Finally, consistency with the definition $F_3 = x_2^2 - E - x_6 =: F_3^{(3)}$ is precisely~\eqref{eq:E2}.
+\end{proof}
+
+\section{Unconditional Global Completeness for \texorpdfstring{$a \ge 1/4$}{a >= 1/4}}
+
+\noindent\emph{Decisive positivity idea:} Replacing the transcendental decay $e^{-v(v+1)}$ by the rational upper bound $(1 + v + v^2)^{-1}$ converts $R(z;a,k) > 0$ into a degree-$5$ polynomial inequality $P_1(v, a) > 0$ whose positivity for all $a \ge 1/4$ is witnessed by a single explicit sum of squares.
+
+\begin{lemma}[Sign localization and $v \in (0, a)$]\label{lem:vrange}
+For all $a > 0$, $k > 0$, and $z \neq 0$, equation~\eqref{eq:E1} has no solution with $u > 1$ ($|x_4| < 1$). Consequently every Class~III perpetual point satisfies $|x_4| > 1$, so $v := -u = (x_4^2 - 1)^{-1} > 0$, and moreover $0 < v < a$ and $F_3^{(2)} = (v - a)\frac{\cosh^2 z}{k} < 0$.
+\end{lemma}
+
+\begin{proof}
+For every $z \neq 0$, $\sinh(2z)/(2z) > 1$, hence
+\[
+\cosh^2 z - \frac{z}{\tanh z} = \frac{\cosh z}{\sinh z}\Bigl(\frac{\sinh(2z)}{2} - z\Bigr) > 0.
+\]
+Since $z/\tanh z > 1$ and $2k e^{-u(u-1)} > 0$, both parenthetical coefficients in~\eqref{eq:E1} are strictly positive. Thus $u > 1$ makes the left-hand side of~\eqref{eq:E1} strictly positive, impossible. Hence $u = -v < 0$, and~\eqref{eq:E1} rearranges to
+\begin{equation}\label{eq:E1v}
+(a - v)\cosh^2 z = (a + v)\frac{z}{\tanh z} + 2 k v e^{-v(v+1)}.
+\end{equation}
+Since the right-hand side is strictly positive for $v > 0$, we must have $0 < v < a$, and therefore $F_3^{(2)} = (v - a)\frac{\cosh^2 z}{k} < 0$.
+\end{proof}
+
+\begin{theorem}[Global completeness for all $a \ge 1/4$, $k > 0$]\label{thm:completeness}
+For every $a \ge 1/4$ and every $k > 0$, system~\eqref{eq:kopp6d} admits no Class~III perpetual points. Its complete perpetual-point set consists solely of the invariant plane $\Pi$ and (when $k > 1+a$) the on-axis pair $P_\pm$. In particular, Kopp's Section~4.3 numerical observation holds unconditionally across his entire parameter range $a \in [1.4, 3.6]$ (including $a = 2$, $k = 20$).
+\end{theorem}
+
+\begin{proof}
+Suppose a Class~III solution exists with $a = 1/4 + d$ ($d \ge 0$), $k > 0$, and $z \neq 0$. By Lemma~\ref{lem:vrange}, $v = -u \in (0, a)$ and $F_3^{(2)} < 0$, so it suffices to prove $F_3^{(3)} > 0$ (which forces $R(z) = F_3^{(3)} - F_3^{(2)} > 0$).
+
+Using $x_4^2 = (v+1)/v$, $x_1 = v x_4$, $x_2 = -x_4(v+a)/\tanh z$, and $F_1 = -v x_2$, we compute each term of $F_3^{(3)} = x_2^2 - E - x_1 x_2 x_3 + 2 E x_1 F_1$:
+\begin{align*}
+x_2^2 &= \frac{(v+1)(v+a)^2}{v \tanh^2 z} > \frac{(v+1)(v+a)^2}{v}, \\
+-x_1 x_2 x_3 &= \frac{(v+1)(v+a)}{k}\,\frac{z}{\tanh z} > 0, \\
+2 E x_1 F_1 &= \frac{2 E v (v+1)(v+a)}{\tanh z} \ge -\frac{2 E v (v+1)(v+a)}{|\tanh z|}.
+\end{align*}
+Writing $t := |\tanh z| \in (0, 1)$, we obtain
+\[
+F_3^{(3)} > \frac{(v+1)(v+a)^2}{v t^2} - E - \frac{2 E v(v+1)(v+a)}{t}.
+\]
+The quadratic in $s := 1/t > 1$,
+\[
+Q(s) := \frac{(v+1)(v+a)^2}{v} s^2 - 2 E v(v+1)(v+a) s - E,
+\]
+has vertex at
+\[
+s_* = \frac{E v^2}{v + a} < E v \le \frac{v}{1 + v + v^2} \le \frac{1}{3} < 1,
+\]
+where we used $e^y \ge 1 + y$ for $y = v(v+1) > 0$ (so $E \le (1 + v + v^2)^{-1}$) and the identity $1 + v + v^2 - 3v = (1 - v)^2 \ge 0$. Because $Q(s)$ has positive leading coefficient and $s_* < 1 < s$, we have $Q(s) > Q(1)$, and therefore
+\[
+F_3^{(3)} > Q(1) = \frac{(v+1)(v+a)^2}{v} - 2 E v(v+1)(v+a) - E \ge \frac{P_1(v, a)}{v(1 + v + v^2)},
+\]
+where
+\[
+P_1(v, a) := (v+1)(v+a)^2(1 + v + v^2) - 2 v^2(v+1)(v+a) - v.
+\]
+Setting $a = 1/4 + d$ and multiplying by $416$ yields the exact polynomial identity
+\begin{equation}\label{eq:sos}
+\begin{aligned}
+416 P_1(v, \tfrac{1}{4} + d)
+&= 416 v^5 + 208 v^4 + 234 v^3 + (26 v - 3)^2 + 17 \\
+&\quad + d\bigl(832 v^4 + 1040 v^3 + 1248 v^2 + 1248 v + 208\bigr) \\
+&\quad + d^2\bigl(416 v^3 + 832 v^2 + 832 v + 416\bigr).
+\end{aligned}
+\end{equation}
+Every summand on the right-hand side of~\eqref{eq:sos} is non-negative for $v \ge 0$, $d \ge 0$, so $P_1(v, 1/4 + d) \ge 17/416 > 0$. Thus $F_3^{(3)} > 0 > F_3^{(2)}$, contradicting~\eqref{eq:E2}.
+\end{proof}
+
+\begin{remark}[Hand check at the vertex $v = 3/26$, $d = 0$]\label{rem:handcheck}
+At $a = 1/4$ and $v = 3/26$, the square $(26v - 3)^2$ vanishes, and the remaining terms of~\eqref{eq:sos} give $416 P_1(3/26, 1/4) = 17 + 234(3/26)^3 + 208(3/26)^4 + 416(3/26)^5 = 17 + \frac{243}{676} + \dots > 17$. The identity~\eqref{eq:sos} and its positivity floor for all rationals $v, d \ge 0$ are also kernel-checked in pure-\texttt{Init} Lean~4 (\texttt{verification/Kopp6DPerpetualPoints.lean}).
+\end{remark}
+
+\section{Asymptotic Pairing, Half-Line Asymmetry, and Small-\texorpdfstring{$a$}{a} Bifurcation}
+
+Below $a = 1/4$, the sum-of-squares obstruction disappears; for instance, at $(v,a)=(1/20,1/10)$ one has $P_1(v,a) = -82951/3200000 < 0$. Before certifying explicit roots, we establish two universal structural properties of $R(z; a, k)$ that govern how off-axis perpetual points emerge.
+
+\begin{lemma}[Uniqueness of $v(z)$ for $a \le 1/2$]\label{lem:vunique}
+Let $0 < a \le 1/2$, $k > 0$, and $z \neq 0$. Then $H(v) := v e^{-v(v+1)}$ is strictly increasing on $[0, a]$, and equation~\eqref{eq:E1v} defines a unique smooth even function $v = v(z) \in (0, a)$.
+\end{lemma}
+
+\begin{proof}
+Differentiating gives $H'(v) = (1 - v - 2v^2) e^{-v(v+1)} = (1+v)(1-2v) e^{-v(v+1)} > 0$ on $[0, 1/2)$. Hence $g(v) := v(\cosh^2 z + z/\tanh z) + 2k H(v) - a(\cosh^2 z - z/\tanh z)$ is strictly increasing on $[0, a]$ with $g(0) = -a(\cosh^2 z - z/\tanh z) < 0$ and $g(a) = 2a(z/\tanh z) + 2k H(a) > 0$. By the Intermediate Value Theorem and Implicit Function Theorem, $v(z) \in (0, a)$ is unique, smooth, and even in $z$.
+\end{proof}
+
+\noindent\emph{Decisive pairing idea:} Eliminating $\cosh^2 z$ from $-F_3^{(2)}$ via~\eqref{eq:E1v} removes all exponential cancellation and exposes both the linear $+\infty$ growth as $|z|\to\infty$ and the exact odd-in-$z$ splitting.
+
+\begin{theorem}[Asymptotic pairing and strict half-line asymmetry]\label{thm:asymptotics}
+For all $0 < a \le 1/2$ and $k > 0$, the reduced residual $R(z; a, k) = F_3^{(3)}(-v(z), z) - F_3^{(2)}(-v(z), z)$ admits the cancellation-free form
+\begin{equation}\label{eq:Rclean}
+\begin{aligned}
+R(z; a, k)
+&= \frac{(v+1)(v+a)^2}{v \tanh^2 z} - E + \frac{(v+1)(v+a)}{k}\,\frac{z}{\tanh z} \\
+&\quad + \frac{2 E v(v+1)(v+a)}{\tanh z} + \frac{a+v}{k}\,\frac{z}{\tanh z} + 2 v E,
+\end{aligned}
+\end{equation}
+where $v = v(z) = v(|z|)$ and $E = e^{-v(v+1)}$. Consequently:
+\begin{enumerate}
+  \item \emph{Boundary divergence:} $\lim_{z \to 0^\pm} R(z; a, k) = +\infty$ and, as $|z| \to \infty$,
+  \[
+  a - v(z) = \frac{2a |z| + 2k a e^{-a(a+1)}}{\cosh^2 z}\bigl(1 + o(1)\bigr) = O\bigl(|z| e^{-2|z|}\bigr),
+  \]
+  \[
+  R(z; a, k) = \frac{2a(a+2)}{k}\,|z| + O(1) \longrightarrow +\infty.
+  \]
+  \item \emph{Mandatory root pairing:} Whenever $R(z_0; a, k) < 0$ at some $z_0 > 0$ (respectively $z_0 < 0$), $R(\,\cdot\,; a, k)$ has \emph{at least two} distinct roots on $(0, +\infty)$ (respectively $(-\infty, 0)$): one in $(0, z_0)$ and one in $(z_0, +\infty)$ (and symmetrically on $z < 0$). Each root generates an $S$-symmetric pair of off-axis perpetual points.
+  \item \emph{Strict half-line asymmetry:} For every $|z| > 0$,
+  \[
+  R(-|z|; a, k) - R(+|z|; a, k) = -\frac{4 E v(v+1)(v+a)}{\tanh|z|} < 0.
+  \]
+  Hence the negative-$x_3$ bifurcation threshold $a_c^-(k) := \sup\{a > 0 : \inf_{z < 0} R(z;a,k) < 0\}$ satisfies $a_c^+(k) \le a_c^-(k) < 1/4$.
+  \item \emph{Exponential $\sqrt{1+1/a}$ locking on outer branches:} Any root $z_*$ with large $|z_*|$ satisfies $v(z_*) = a - O(|z_*| e^{-2|z_*|})$, hence $|x_4| = \sqrt{1 + 1/v(z_*)} = \sqrt{1 + 1/a} + O(|z_*| e^{-2|z_*|})$ and $|x_1| = v(z_*)|x_4| = a\sqrt{1 + 1/a} + O(|z_*| e^{-2|z_*|})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Substituting $(a - v)\cosh^2 z = (a + v)(z/\tanh z) + 2 k v E$ from~\eqref{eq:E1v} into $-F_3^{(2)} = (a - v)\cosh^2 z / k$ immediately gives~\eqref{eq:Rclean}.
+
+For~(1), as $z \to 0^\pm$, $\cosh^2 z - z/\tanh z = \frac{2}{3} z^2 + O(z^4)$ while $2k H(v) + v(\cosh^2 z + z/\tanh z) \ge 2(1 + k e^{-a(a+1)}) v$, so $v(z) = O(z^2)$ and $\frac{(v+1)(v+a)^2}{v \tanh^2 z} \asymp z^{-4} \to +\infty$, dominating the $O(z)$ negative term $2Ev(v+1)(v+a)/\tanh z$. As $|z| \to \infty$, $\cosh^2 z \sim \frac{1}{4} e^{2|z|}$ and $z/\tanh z \sim |z|$, so~\eqref{eq:E1v} yields $v(z) \to a^-$ with the stated exponential rate. Plugging $v \to a$ into~\eqref{eq:Rclean}, the two linear-in-$|z|$ terms sum to
+\[
+\frac{(a+1)(2a) + 2a}{k}|z| = \frac{2a(a+2)}{k}|z| \to +\infty,
+\]
+while all remaining terms stay $O(1)$. Part~(2) follows immediately from continuity of $R$ on $(0, \infty)$ and $(-\infty, 0)$ together with the Intermediate Value Theorem. Part~(3) holds because $v(z)$ is even in $z$ and every term of~\eqref{eq:Rclean} is even in $z$ except $2 E v(v+1)(v+a)/\tanh z$, which is odd and positive for $z > 0$. Part~(4) follows directly from $x_4^2 = 1 + 1/v(z_*)$ and $x_1 = v(z_*) x_4$.
+\end{proof}
+
+\begin{theorem}[Pure-rational Taylor-interval IVT certification for $0 < a < 1/4$]\label{thm:ivt}
+Using exact \texttt{Fraction} Taylor-interval enclosures for $\exp$, $\cosh^2$, $\tanh$, $v(z)$, and~\eqref{eq:Rclean}, the companion verifier \texttt{verify\_\allowbreak{}kopp6d\_\allowbreak{}perpetual\_\allowbreak{}points.py} rigorously certifies the following sign changes and lower bounds on distinct off-axis Class~III perpetual points (each $z$-root yielding an $S$-symmetric pair with $|x_4| > 1$ and all six coordinates nonzero):
+\begin{enumerate}
+  \item At Kopp's baseline $k = 20$ and $a = 1/10$:
+  \[
+  R_{\mathrm{lo}}(\tfrac{3}{2}) > 0,\; R_{\mathrm{hi}}(\tfrac{5}{2}) < 0,\; R_{\mathrm{lo}}(12) > 0, \qquad
+  R_{\mathrm{lo}}(-\tfrac{3}{2}) > 0,\; R_{\mathrm{hi}}(-\tfrac{5}{2}) < 0,\; R_{\mathrm{lo}}(-16) > 0,
+  \]
+  certifying \emph{at least $4$} distinct $z$-roots (one in each of $(3/2, 5/2)$, $(5/2, 12)$, $(-5/2, -3/2)$, $(-16, -5/2)$) and hence \emph{at least $8$} distinct off-axis perpetual points. Moreover, at $z = 12$ and $z = -16$, $a - v_{\mathrm{lo}} < 10^{-7}$ and $a - v_{\mathrm{lo}} < 10^{-10}$, respectively, confirming the exponential locking onto $|x_4| \approx \sqrt{11} \approx 3.31662479$ and $|x_1| \approx \sqrt{11}/10$.
+  \item At $k = 5$ and $a = 1/10$:
+  \[
+  R_{\mathrm{lo}}(1) > 0,\; R_{\mathrm{hi}}(2) < 0,\; R_{\mathrm{lo}}(4) > 0, \qquad
+  R_{\mathrm{lo}}(-1) > 0,\; R_{\mathrm{hi}}(-2) < 0,\; R_{\mathrm{lo}}(-\tfrac{9}{2}) > 0,
+  \]
+  certifying \emph{at least $4$} distinct $z$-roots and hence \emph{at least $8$} distinct off-axis perpetual points.
+  \item At $k = 20$ and $a = 3/20$:
+  \[
+  R_{\mathrm{lo}}(-1) > 0,\; R_{\mathrm{hi}}(-\tfrac{13}{5}) < 0,\; R_{\mathrm{lo}}(-4) > 0,
+  \]
+  certifying \emph{at least $2$} distinct negative $z$-roots (at least $4$ off-axis perpetual points) and the exact bifurcation threshold bracket
+  \[
+  \frac{3}{20} < a_c^-(20) < \frac{1}{4}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Certified rational IVT brackets and high-precision reference coordinates (50-digit bisection, displayed to 6 decimals) for off-axis Class~III perpetual-point $S$-pairs. Each $z$-root generates two points $\{x, Sx\}$.}
+\label{tab:roots}
+\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$(k, a)$ & Certified $z$-bracket & $z_* = k x_3$ & $v(z_*)$ & $a - v(z_*)$ & $|x_4|$ & $|x_1|$ \\
+\midrule
+$(20, 1/10)$ & $(3/2,\; 5/2)$    & $+1.843136$ & $0.016506$ & $8.35\times 10^{-2}$ & $7.847532$ & $0.129532$ \\
+$(20, 1/10)$ & $(5/2,\; 12)$     & $+11.297649$ & $0.100000$ & $3.59\times 10^{-9}$ & $3.316625$ & $0.331662$ \\
+$(20, 1/10)$ & $(-5/2,\; -3/2)$  & $-1.836920$ & $0.016316$ & $8.37\times 10^{-2}$ & $7.892264$ & $0.128774$ \\
+$(20, 1/10)$ & $(-16,\; -5/2)$   & $-15.051620$ & $0.100000$ & $2.23\times 10^{-12}$ & $3.316625$ & $0.331662$ \\
+\midrule
+$(5, 1/10)$  & $(1,\; 2)$        & $+1.481766$ & $0.022126$ & $7.79\times 10^{-2}$ & $6.796795$ & $0.150383$ \\
+$(5, 1/10)$  & $(2,\; 4)$        & $+3.279759$ & $0.091747$ & $8.25\times 10^{-3}$ & $3.449575$ & $0.316487$ \\
+$(5, 1/10)$  & $(-2,\; -1)$      & $-1.471275$ & $0.021711$ & $7.83\times 10^{-2}$ & $6.860061$ & $0.148936$ \\
+$(5, 1/10)$  & $(-9/2,\; -2)$    & $-3.889796$ & $0.097256$ & $2.74\times 10^{-3}$ & $3.358896$ & $0.326671$ \\
+\midrule
+$(20, 3/20)$ & $(-13/5,\; -1)$   & $-2.431339$ & $0.062640$ & $8.74\times 10^{-2}$ & $4.118771$ & $0.257999$ \\
+$(20, 3/20)$ & $(-4,\; -13/5)$   & $-2.862258$ & $0.095970$ & $5.40\times 10^{-2}$ & $3.379335$ & $0.324315$ \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{remark}[Resolution of the near-$\sqrt{11}$ outer pair]
+In independent multistart numerical experiments at $(k,a) = (20, 1/10)$, two $S$-pairs appear near $|x_4| \approx 3.316625$ and $|x_1| \approx 0.331662$, closely resembling $\sqrt{11}$ and $\sqrt{11}/10$. Theorem~\ref{thm:asymptotics}(4) and Table~\ref{tab:roots} show that these are \emph{not} a separate exact closed-form family: they are the outer saddle-node roots $z_* \approx +11.298$ and $z_* \approx -15.052$ of the same Class~III curve $R(z; 1/10, 20) = 0$, where $\cosh^2(z_*)$ suppresses $a - v(z_*)$ to $3.59 \times 10^{-9}$ and $2.23 \times 10^{-12}$, respectively.
+\end{remark}
+
+\section{Verification and Reproducibility}
+
+The release package includes two independent verification artifacts:
+\begin{itemize}
+  \item \texttt{verification/verify\_\allowbreak{}kopp6d\_\allowbreak{}perpetual\_\allowbreak{}points.py}: pure-stdlib Python~3.9+ script using exact \texttt{fractions.Fraction} arithmetic only (zero \texttt{float()}, zero \texttt{assert}). Under both \texttt{python3 -I -S -B -W error} and \texttt{python3 -O -I -S -B -W error}, it exits~$0$ with empty stderr and byte-identical stdout:
+  \begin{quote}\footnotesize\ttfamily\noindent
+  KOPP6D\_\allowbreak{}VERIFIER\_\allowbreak{}PASS struct=26 sos\_\allowbreak{}grid=150\\
+  ivt\_\allowbreak{}roots=(k20\_\allowbreak{}a10:4->8pts,k5\_\allowbreak{}a10:4->8pts,k20\_\allowbreak{}a15:2->4pts)
+  \end{quote}
+  Running with \texttt{--negative} exits~$2$ and confirms that below $a = 1/4$ both the SOS floor and $R(5/2; 1/10, 20)$ become strictly negative ($P_1(1/20, 1/10) = -82951/3200000 < 0$).
+  \item \texttt{verification/Kopp6DPerpetualPoints.lean}: self-contained pure-\texttt{Init} Lean~4 file (zero external dependencies, zero \texttt{sorryAx}, zero \texttt{native\_\allowbreak{}decide}) formalizing the SOS identity~\eqref{eq:sos} and strict floor $416 P_1(v, 1/4+d) \ge 17 > 0$ for all rationals $v, d \ge 0$, vertex monotonicity $1+v+v^2 \ge 3v$, the monotonicity factorization $1 - v - 2v^2 = (1+v)(1-2v)$ on $[0, 1/2]$, and exact $S$-equivariance of~\eqref{eq:kopp6d}.
+\end{itemize}
+
+\section{Open Questions}
+
+\noindent\textbf{Settled.} Every perpetual point of~\eqref{eq:kopp6d} for $a > 0$, $k > 0$ is classified by Theorem~\ref{thm:reduction}; no off-axis perpetual points exist anywhere in $a \ge 1/4$, $k > 0$ (Theorem~\ref{thm:completeness}); and genuine six-dimensional off-axis perpetual points exist below $a_c^-(k) < 1/4$ with $3/20 < a_c^-(20) < 1/4$, occurring in mandatory half-line pairs with $R(-|z|) < R(+|z|)$ (Theorems~\ref{thm:asymptotics}--\ref{thm:ivt}).
+
+\medskip
+\noindent\textbf{Open.} (1) Exact root count: proving that $R(z; a, k)$ has at most one local minimum on each half-line $(0, \infty)$ and $(-\infty, 0)$ would upgrade the certified lower bounds (``at least $8$'' at $(20, 1/10)$ and $(5, 1/10)$; ``at least $4$'' at $(20, 3/20)$) to exact total counts. (2) Sharp bifurcation curves: determining the exact limiting threshold $\lim_{k \to \infty} a_c^-(k) \le 1/4$ and whether $a_c^+(k) < a_c^-(k)$ strictly for all $k > 0$. (3) Dynamical role: determining whether trajectories initialized at the small-$a$ off-axis perpetual points converge to hidden attractors or escape to infinity.
+
+\medskip
+\noindent\textbf{Decisive step.} Bounding $R''(z; a, k)$ (or $(R(z) \tanh^2 z)''$) on the negative sublevel set $\{R(z) \le 0\}$ via interval differentiation of~\eqref{eq:E1v}--\eqref{eq:Rclean} would establish unimodality of $R$ on each half-line and certify exact multiplicity.
+
+\medskip
+\noindent\textbf{Start here.} Run \texttt{verify\_\allowbreak{}kopp6d\_\allowbreak{}perpetual\_\allowbreak{}points.py} and test the intermediate coupling $a = 152/1000$ at $k = 20$ on $z \in (-3, -2)$ to narrow the saddle-node bracket $3/20 < a_c^-(20) < 1/4$ toward its numerical location near $a_c^-(20) \approx 0.152$.
+
+\section*{Acknowledgments}
+
+We thank M.~I.~Kopp for making~\cite{Kopp2026} publicly available under CC~BY~4.0.
+
+\section*{Use of AI tools}
+
+AI-assisted tools were used during symbolic exploration, exact rational verification script preparation, Lean~4 formalization, and manuscript drafting. All theorems, proofs, and software artifacts were checked against exact rational arithmetic and independent formal verification, and the author takes full responsibility for all claims in this paper.
+
+\begin{thebibliography}{9}
+\bibitem{Kopp2026}
+M.~I.~Kopp,
+\emph{A 6D hyperchaotic system with hidden attractors derived from Sprott's time-reversible system: dynamics, randomness and circuit implementation},
+arXiv:2612.10619v1 [nlin.CD], 7~December 2026.
+\end{thebibliography}
+
+\end{document}

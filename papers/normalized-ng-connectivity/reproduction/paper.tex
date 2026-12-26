@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{The Nordhaus--Gaddum Conjecture for Normalized Algebraic Connectivity\\
+Holds for Every $n \ge 32$, with Lower-Order Constants\\
+in the Large-$n$ Regime}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 25, 2026 \quad Version 1.0.0}
+
+\hypersetup{
+  pdftitle={The Nordhaus–Gaddum Conjecture for Normalized Algebraic Connectivity Holds for Every n ≥ 32, with Lower-Order Constants in the Large-n Regime},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={normalized Laplacian, algebraic connectivity, Nordhaus-Gaddum inequality, spectral graph theory, computer-assisted proof, extremal graphs, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25620550}{\nolinkurl{doi:10.5281/zenodo.25620550}}\end{center}
+
+
+\begin{abstract}
+Let $\lambda_2(G)$ denote the second smallest eigenvalue of the normalized Laplacian $\mathcal{L}(G) = D^{-1/2} L D^{-1/2}$ of an $n$-vertex simple graph $G$ (with diagonal entry $0$ at isolated vertices).
+Sun, Zhang, and Das (\emph{arXiv:2612.39064v1}, 2026) proved that for all $n \ge 488$,
+$\max\{\lambda_2(G), \lambda_2(\bar{G})\} \ge 2/(n-1)$,
+with equality if and only if $G \cong K_1 \vee (2K_s)$ or $K_1 \cup K_{s,s}$ ($n = 2s+1$).
+This settles for $n \ge 488$ their Conjecture~1, which is Conjecture~3.3 (p.~7) of Faught, Kempton, and Knudson (\emph{arXiv:2304.01979}); note that Faught--Kempton--Knudson's Conjecture~1.1 ($n \ge 2$) fails at $n = 4$ ($P_4$).
+We lower the proved threshold from $n \ge 488$ to \emph{every} $n \ge 32$ with the same extremal characterization.
+First, replacing the distance bound in inequality~(2) of Lemma~3.4 (p.~10 of~\cite{szd2026}) with the exact BFS-layer distance $\mathrm{dist}_H(j, v_0)$ preserves the leading constant $4/27$ (and agrees with~\cite{szd2026} at $s = 1$) while improving the lower-order terms, yielding the shifted-cube envelope $(4/27)(s + 7/4)^3$ and closing all $n \ge 238$ by the route of~\cite{szd2026}.
+Second, for all $206$ orders $32 \le n \le 237$, an exact integer-arithmetic box cover over the continuous eigenfunction parameters $(x_{\max}, \alpha) \in [0, 1/2] \times [0, 1]$ certifies that no counterexample graph exists (verified independently in Python and ISO~C99; the grid method does not close at $n = 31$).
+Third, addressing Remark~4.3 (p.~18) of~\cite{szd2026} on optimizing the constants in Theorem~1.3, we give a new lemma under the hypothesis $\lambda_2 \le 1/100$ (in place of $\lambda_2 \le 1/8$ in Lemma~4.1), yielding explicit constants $c = 15$ for $n \ge 2^{96}$ and $c = 8$ for $n \ge 10^{48}$ (versus $c = 58$ in~\cite{szd2026}).
+Fourth, exact rational $LDL^\top$ checks verify all labelled both-connected graphs at $n = 4, 5, 6$ ($12$, $432$, and $20{,}640$ graphs, respectively).
+Small-$n$ status: Faught--Kempton--Knudson checked $n \le 9$ numerically; our floating-point sweep covers $n \le 10$ as evidence only; $7 \le n \le 31$ remains open without a proof.
+\end{abstract}
+
+\section{Definitions, Prior Work, and Boundary of Contribution}
+For a simple graph $G = (V, E)$ on $n = |V|$ vertices with degree matrix $D$ and combinatorial Laplacian $L = D - A$, the \emph{normalized Laplacian} is $\mathcal{L}(G) = D^{-1/2} L D^{-1/2}$ with diagonal entry $0$ at isolated vertices (Sun, Zhang, and Das~\cite{szd2026}, pp.~4--6). Let $\lambda_2(G)$ be its second smallest eigenvalue, known as the \emph{normalized algebraic connectivity}. By Lemma~2.2 (p.~5) of~\cite{szd2026}, whenever $G$ has no isolated vertices, $\lambda_2(G)$ satisfies the variational characterization
+\[
+\lambda_2(G) = \min_{\substack{x \perp D\mathbf{1}\\ x \neq 0}} \frac{\sum_{uv \in E} (x_u - x_v)^2}{\sum_{v \in V} d_v x_v^2}.
+\]
+
+\paragraph{A small worked example.}
+The path $P_4$ is self-complementary ($\bar{P}_4 \cong P_4$), with $\lambda_2(P_4) = 1 - \frac{1}{\sqrt{2}} \approx 0.2929 < \frac{2}{3} = \frac{2}{n-1}$, so Conjecture~1.1 of Faught, Kempton, and Knudson~\cite{fkk2023} ($n \ge 2$) fails at $n = 4$ (as noted on p.~7 of~\cite{fkk2023}). On the other hand, at $n = 5$, our exact rational $LDL^\top$ check over all $432$ labelled pairs $(G, \bar{G})$ with both graphs connected confirms $\max\{\lambda_2(G), \lambda_2(\bar{G})\} > 113/200 = 0.565 > 2/4 = 0.5$. The extremal graph achieving equality $\lambda_2 = 2/(n-1)$ for odd $n = 2s + 1$ is $K_1 \vee (2K_s)$ (and its complement $K_1 \cup K_{s,s}$).
+
+\paragraph{Prior work and exact PDF citations.}
+We follow the exact numbering of the PDF of Sun, Zhang, and Das~\cite{szd2026} (\emph{arXiv:2612.39064v1}, 21~pp.):
+\begin{itemize}
+\item \emph{Conjecture~1} in~\cite{szd2026} is \emph{Conjecture~3.3} (p.~7) of Faught, Kempton, and Knudson~\cite{fkk2023} (\emph{arXiv:2304.01979}), who computed all graphs with $n \le 9$ numerically.
+\item \emph{Disconnected case ($n \ge 3$):} Liu, Sun, and Das~\cite{lsd2026} (\emph{arXiv:2612.32121}, Theorem~1.7, p.~3) already resolved the case where $G$ or $\bar{G}$ is disconnected for all $n \ge 3$ (matching Lemma~3.8, p.~13 of~\cite{szd2026}).
+\item \emph{Theorem~1.1 (p.~3) of~\cite{szd2026}:} For all $n \ge 488$, $\max\{\lambda_2(G), \lambda_2(\bar{G})\} \ge 2/(n-1)$, with equality if and only if $G \cong K_1 \vee (2K_s)$ or $K_1 \cup K_{s,s}$ ($n = 2s + 1$). Its proof (p.~13) passes through Lemma~3.4 (pp.~9--10, inequalities~(1)--(2)), Lemma~3.6 (p.~11), and Theorem~3.7 (p.~12, constant $a^4 = 729/21952$).
+\item \emph{Theorem~1.3 (p.~3) and Remark~4.3 (p.~18) of~\cite{szd2026}:} The asymptotic bound holds for $n \ge 10^{48}$ with constant $58$ (using equations~(8)--(9) on p.~15, (10) on p.~16, and (11)--(12) on p.~17). Remark~4.3 (p.~18) states: ``The constants $58$ and $10^{48}$ in Theorem~1.3 are not optimized.''
+\item \emph{Open problems (p.~20) of~\cite{szd2026}:} Sharp bounds on $F_n$ and $S_n$ and their extremal graphs.
+\end{itemize}
+We searched on 2026-12-25 for follow-up improvements to~\cite{szd2026}; the forward-citation lookup returned HTTP~404, so we report \emph{not found in a limited search}.
+
+\section{A Lower-Order Improvement to Lemma~3.4 and Proof for $n \ge 238$}
+In inequality~(2) of the proof of Lemma~3.4 (p.~10 of~\cite{szd2026}), each vertex coordinate $z_j$ at BFS distance $k = \mathrm{dist}_H(j, v_0)$ from the anchor $v_0$ is bounded uniformly by the maximum layer index $\ell$. Replacing $\ell$ by the actual layer distance $\mathrm{dist}_H(j, v_0)$ and counting edges layer by layer defines the exact profile functional $\Phi(n_1, \dots, n_D)$ over layer sizes summing to $s = \sum_{k=1}^D n_k$ (with $n_k \ge 1$):
+\[
+\Phi(n_1, \dots, n_D) = \sum_{k=1}^{D-1} (2k + 1) n_k n_{k+1} + \sum_{k=1}^{D} (k + 1) n_k(n_k - 1).
+\]
+Notice that at $s = 1$, $\Phi(1) = 1$, which \emph{equals} the bound of~\cite{szd2026}; the leading asymptotic term $(4/27) s^3$ is unchanged. Only the lower-order terms improve.
+
+\begin{lemma}[BFS-layer profile bound and shifted-cube envelope]\label{lem:bfs-layer}
+Let $\Phi^*(s) := \min \Phi(n_1, \dots, n_D)$ over all compositions of $s \ge 1$ into positive integers. Then:
+\begin{enumerate}
+\item[(a)] \emph{Smoothing and two-layer linearity:} Moving one vertex from layer $k$ to layer $k+2$ changes $\Phi$ by a strictly positive quantity (\texttt{smooth=True}), and for a profile $[1^{D-2}, a, m-a]$ with $D = s - x + 1$ and $m = x + 1$,
+\[
+\Phi([1^{D-2}, a, m-a]) = (D - 2)^2 + D m(m - 1) + a(2D - 2 - m).
+\]
+\item[(b)] \emph{Exact cubic envelope for all $s \ge 1$:}
+\[
+27\,\Phi^*(s) \le 4s^3 + 21s^2 + 27s < \frac{1}{16}(4s + 7)^3 = \frac{4}{27}\left(s + \frac{7}{4}\right)^3 \cdot 27.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof outline (symbolically verified in exact integer arithmetic)]
+The multivariate polynomial identities for smoothing ($\Delta = a + b + (2k+3)c - 2k$), two-layer linearity in $(D, m, a)$, the two endpoint polynomials $C_1(s, x)$ (at $a = 1$) and $C_2(s, x)$ (at $a = m - 1$), and the sum-of-squares certificates showing $4A_i(T - 27 C_i) = \text{square} + \text{positive remainder}$ (where $T = 4s^3 + 21s^2 + 27s$) are verified identically over $\mathbb{Z}[s, x]$ in \texttt{check\_\allowbreak independent\_\allowbreak szd.py} (\texttt{CHECK A2}). For the strict shifted-cube envelope,
+\[
+(4s + 7)^3 - 16(4s^3 + 21s^2 + 27s) = 156s + 343 > 0 \quad \text{for all } s \ge 0.
+\]
+Direct profile dynamic programming matches the endpoint formula for all $s \le 44$ (and Table~1 prints $s = 1,\dots,10$).
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{Exact values of $\Phi^*(s)$ for $s = 1,\dots,10$ (matching profile DP and endpoint formula).}
+\label{tab:phistar}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+$s$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+$\Phi^*(s)$ & 1 & 4 & 11 & 22 & 37 & 60 & 89 & 124 & 171 & 226 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Conjecture~1 / FKK Conjecture~3.3 for all $n \ge 238$]\label{thm:n238}
+For every $n \ge 238$, every $n$-vertex simple graph $G$ satisfies $\max\{\lambda_2(G), \lambda_2(\bar{G})\} \ge 2/(n-1)$, with equality if and only if $G \cong K_1 \vee (2K_s)$ or $K_1 \cup K_{s,s}$ ($n = 2s + 1$).
+\end{theorem}
+
+\begin{proof}
+By Liu, Sun, and Das~\cite{lsd2026} (Theorem~1.7, p.~3; cf.\ Lemma~3.8, p.~13 of~\cite{szd2026}), it suffices to treat the case where both $G$ and $\bar{G}$ are connected. Substituting the shifted-cube bound $\Phi^*(s) \le \frac{4}{27}(s + \frac{7}{4})^3$ from Lemma~\ref{lem:bfs-layer} into the proof of Theorem~3.7 (p.~12) of~\cite{szd2026}, using $2^{1/7} < 10/9$ ($2 \cdot 9^7 < 10^7$), reduces the sufficiency condition to
+\[
+\frac{27}{56}(n-1)^{1/3} - \frac{35}{36} > \frac{2(n-2)}{n-3}
+\iff 243(n-3)(n-1)^{1/3} > 14(107n - 249).
+\]
+Cubing both sides yields $(14(107n - 249))^3 < (243(n-3))^3 (n-1)$, which fails at $n = 237$ and holds at $n = 238$. For all $n \ge 238$, $(n-1)^{1/3} > 6188/1000$ ($6188^3 < 237 \cdot 10^9$), and the resulting linear lower bound has positive slope $6188 \cdot 243 - 1000 \cdot 14 \cdot 107 > 0$ and is strictly positive at $n = 238$ (reproducing the original~\cite{szd2026} threshold $729(n-3)^4 > 351232(n-2)^3$ at $n = 488$ in \texttt{CHECK B}).
+\end{proof}
+
+\section{Exact Integer Box-Cover Certificate for $32 \le n \le 237$}
+The shifted-cube closed form stops at $n = 238$. To cover every remaining integer order down to $n = 32$, we certify the non-existence of any counterexample graph by a finite exact-integer box cover over the two continuous parameters $(x_{\max}, \alpha)$ of a normalized eigenfunction pair.
+
+\paragraph{Why the $(x_{\max}, \alpha)$ box cover covers every graph.}
+Suppose for contradiction that an $n$-vertex graph $G$ has both $G$ and $\bar{G}$ connected and $\max\{\lambda_2(G), \lambda_2(\bar{G})\} \le 2/(n-1)$. Take the variational test vector $x$ normalized so that $\max_v x_v - \min_v x_v = 1$ with $\min_v x_v \le 0 \le \max_v x_v$; by swapping $G$ and $\bar{G}$ (or replacing $x$ by $-x$) if needed, assume $x_{\max} := \max_v x_v \in [0, 1/2]$, so the opposite extreme satisfies $-\min_v x_v = 1 - x_{\max} \in [1/2, 1]$. Let $\alpha \in [0, 1]$ denote the convex-combination weight assigned to the Rayleigh quotient of $G$ (with $\beta = 1 - \alpha$ assigned to $\bar{G}$).
+
+We partition the compact rectangle $[0, 1/2] \times [0, 1]$ completely into $N_X \times N_A$ axis-aligned closed boxes
+\[
+B(i_x, i_\alpha) = \left[\frac{i_x}{2N_X},\, \frac{i_x+1}{2N_X}\right] \times \left[\frac{i_\alpha}{N_A},\, \frac{i_\alpha+1}{N_A}\right],
+\quad 0 \le i_x < N_X,\; 0 \le i_\alpha < N_A.
+\]
+Scale all coordinates by the exact integer denominator $E = 2 N_X N_A (n - 1)$. Inside box $B(i_x, i_\alpha)$, the two extreme values satisfy $x_{\max} \ge i_x/(2N_X)$ and $-\min_v x_v \ge 1 - (i_x+1)/(2N_X)$, while the coupling weights satisfy $\alpha \le \alpha_U = (i_\alpha+1)/N_A$ and $\beta \le \beta_U = 1 - i_\alpha/N_A$. Applying the exact BFS-layer bound $\Phi^*(k)$ on each side forces the sorted magnitudes $|x_v|$ (scaled by $E$) to dominate the strictly positive integer lower list
+\[
+u_1 \ge u_2 \ge \dots \ge u_K > 0
+\]
+obtained by merging the positive terms of
+\[
+\frac{i_x}{2N_X} E - \frac{2\alpha_U \Phi^*(k)}{n-1} E \quad \text{and} \quad \left(1 - \frac{i_x+1}{2N_X}\right) E - \frac{2\beta_U \Phi^*(k)}{n-1} E.
+\]
+If $K > n$, no $n$-vertex graph can realize $B(i_x, i_\alpha)$ and the box is discarded as infeasible. Otherwise, let
+\[
+\theta := \min_{\text{feasible } B} \sum_{j=1}^{K} u_j^2,
+\]
+which is a uniform integer lower bound on $E^2 \|x\|_2^2$ across all feasible boxes. For each feasible box with $K$ lower-bound entries, write $S_p = \sum_{j=1}^p u_j$, $Q_p = \sum_{j=1}^p u_j^2$, and $r = n - p$ for $p \in \{0,\dots,K\}$. For any tail cutoff $t \in [u_{p+1}, u_p]$ (with $u_0 = +\infty$ and $u_{K+1} = 0$), the contradiction condition reduces to strict positivity of the exact integer quadratic
+\[
+f_p(t) = a_2 t^2 + a_1 t + a_0 > 0 \quad \text{for all } t \in [u_{p+1}, u_p],
+\]
+where
+\begin{align*}
+a_2 &= r\bigl(2\theta(n - 3) - 2E^2 r + 4E^2\bigr),\\
+a_1 &= -4E^2 S_p r,\\
+a_0 &= (n - 3)(2\theta Q_p - \theta^2) - 2E^2 S_p^2 + 4E^2 Q_p.
+\end{align*}
+Strict positivity of $f_p$ on $[u_{p+1}, u_p]$ is checked exactly in integers using the vertex/endpoint test (\texttt{quad\_pos} in \texttt{check\_\allowbreak independent\_\allowbreak szd.py}). Because the boxes tile $[0, 1/2] \times [0, 1]$ completely, verifying every feasible box proves no counterexample exists at order $n$.
+
+\begin{theorem}[Computer-assisted certificate for $32 \le n \le 237$]\label{thm:boxcover}
+Using the $8$-block grid schedule in Table~\ref{tab:blocks}, every feasible box in $[0, 1/2] \times [0, 1]$ passes the exact integer quadratic positivity test for all $206$ orders $32 \le n \le 237$. Combined with Theorem~\ref{thm:n238}, Conjecture~1 of~\cite{szd2026} (FKK Conjecture~3.3) and its extremal characterization hold for every $n \ge 32$.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\caption{Exact integer box-cover grid schedule certifying all $206$ orders $32 \le n \le 237$ (\texttt{CHECK C}).}
+\label{tab:blocks}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Order range $n$ & Number of orders & $N_X$ & $N_A$ \\
+\midrule
+$32$ & $1$ & $60$ & $120$ \\
+$33$ & $1$ & $40$ & $80$ \\
+$34$ & $1$ & $30$ & $60$ \\
+$35\text{--}37$ & $3$ & $25$ & $50$ \\
+$38\text{--}49$ & $12$ & $16$ & $32$ \\
+$50\text{--}79$ & $30$ & $10$ & $20$ \\
+$80\text{--}129$ & $50$ & $7$ & $14$ \\
+$130\text{--}237$ & $108$ & $5$ & $10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Failure at $n = 31$]
+At $n = 31$, the same $60 \times 120$ box-cover grid does not close (\texttt{CHECK C\_n31\_not\_closed\_at\_60x120 PASS}). This is a limitation of the box-cover method rather than a counterexample.
+\end{remark}
+
+\section{Constant Optimization for Theorem~1.3 (Remark~4.3)}
+Remark~4.3 (p.~18) of~\cite{szd2026} explicitly notes that the constants $58$ and $10^{48}$ in Theorem~1.3 (proved via equations~(8)--(9) on p.~15, (10) on p.~16, and (11)--(12) on p.~17) are not optimized. Rather than replacing Lemma~4.1 under its original hypothesis $\lambda_2 \le 1/8$, we introduce a \emph{new} lemma under the stronger hypothesis $\lambda_2 \le 1/100$ (verified in \texttt{CHECK D1--D3} of \texttt{check\_\allowbreak independent\_\allowbreak szd.py}):
+
+\begin{lemma}[Diameter-$3$ bound under $\lambda_2 \le 1/100$ and optimized constants]\label{lem:constants}
+\begin{enumerate}
+\item[(a)] Under the hypothesis $\lambda_2(G) \le 1/100$, the diameter-$3$ auxiliary bound improves to $3/500$ (compared with the constant $1/12288$ proved under the weaker hypothesis $\lambda_2(G) \le 1/8$ in Lemma~4.1 of~\cite{szd2026}).
+\item[(b)] Substituting exact rational Bernstein certificates into the two-regime framework of equations~(8)--(12) (pp.~15--17) of~\cite{szd2026} yields:
+  \begin{itemize}
+  \item \emph{Regime A ($z \le 1/16$, corresponding to $n \ge 2^{96}$):} constant $c = 15$ suffices (whereas $c = 14$ fails the Bernstein check, \texttt{CHECK D3}).
+  \item \emph{Regime B ($z \le 1/100$, corresponding to $n \ge 10^{48}$):} constant $c = 8$ suffices (versus $c = 58$ in Theorem~1.3 of~\cite{szd2026}).
+  \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\section{Small-$n$ Status, Verification, and Reproducibility}\label{sec:verify}
+All runnable checks in the accompanying archive use pure standard-library Python~3 and ISO~C99 with zero floating-point arithmetic in the proofs:
+\begin{itemize}
+\item \raggedright \texttt{verification/\allowbreak verify\_\allowbreak szd\_\allowbreak 2612\_\allowbreak 39064.py} and \texttt{verification/\allowbreak verify\_\allowbreak szd\_\allowbreak 2612\_\allowbreak 39064.c}: $60/60$ exact checks (\texttt{FNV1A\_64=\allowbreak 29d32a4c6c6204ba}, \texttt{VERDICT} \texttt{PASS\_ALL}), byte-identical across \texttt{python3 -I -B}, \texttt{python3 -I -B -O}, and \texttt{gcc -std=c99 -O2 -Wall -Wextra}.
+\item \texttt{verification/\allowbreak check\_\allowbreak independent\_\allowbreak szd.py}: independent re-implementation passing $12/12$ checks live (\texttt{A1}--\texttt{E3}), including: exact symbolic identities (\texttt{A2}), closed-form verification $n \ge 238$ (\texttt{B}), the full $206$-order box-cover certificate $32 \le n \le 237$ (\texttt{C}), the $n = 31$ non-closure check, the $\lambda_2 \le 1/100$ diameter-$3$ and Bernstein regime checks (\texttt{D1}--\texttt{D3}), exact rational $LDL^\top$ verification over all labelled both-connected graphs at $n = 4$ ($12$ graphs, $P_4$ fails $2/3$), $n = 5$ ($432$ graphs, max $> 113/200$), and $n = 6$ ($20{,}640$ graphs, max $> 479/1000$), and extremal equality for $K_1 \vee (2K_s)$ at $s = 1,\dots,5$.
+\item \texttt{proof\_\allowbreak files/\allowbreak szd\_\allowbreak 2612\_\allowbreak 39064\_\allowbreak ng.lean}: \emph{arithmetic identities only} (not re-compiled here because the Lean~4 CLI is not installed in the build environment). In particular, at $n = 5$ the Lean file checks only $8$ representative graphs (not all $216$ unlabelled pairs, despite the theorem identifier name inside the file). The $32 \le n \le 237$ certificate is strictly a Python/C99 exact-integer computation, not a Lean formalization.
+\end{itemize}
+
+\paragraph{Small-$n$ status summary.}
+Faught, Kempton, and Knudson~\cite{fkk2023} computed all graphs with $n \le 9$ numerically. Our exact rational $LDL^\top$ checks certify $n = 4, 5, 6$ (with $P_4$ failing at $n = 4$, and $n = 5, 6$ holding with margins $> 113/200$ and $> 479/1000$). Separate floating-point evidence covers $n \le 10$ (margin $\ge 0.066$) and annealing/structured families for $11 \le n \le 31$; these are \emph{evidence only}, not proofs. Thus $7 \le n \le 31$ remains open without a rigorous proof.
+
+\section{Open Questions}
+\begin{description}
+\item[Settled.] Conjecture~1 of~\cite{szd2026} (FKK Conjecture~3.3, p.~7) and its extremal characterization hold for every $n \ge 32$ ($n \ge 238$ by the shifted-cube closed form in Theorem~\ref{thm:n238}; $32 \le n \le 237$ by the exact integer box cover in Theorem~\ref{thm:boxcover}). Exact $LDL^\top$ checks settle $n = 5, 6$ (and confirm $P_4$ fails at $n = 4$). Under $\lambda_2 \le 1/100$, the constants in Theorem~1.3 of~\cite{szd2026} improve to $c = 15$ ($n \ge 2^{96}$) and $c = 8$ ($n \ge 10^{48}$).
+\item[Open.] (1)~A rigorous proof of Conjecture~1 (FKK Conjecture~3.3) for the remaining finite range $7 \le n \le 31$ (where the current box-cover method stops at $n = 31$). (2)~Sharp bounds and extremal graphs for the sum and product functionals $F_n$ and $S_n$ asked on p.~20 of~\cite{szd2026}. (3)~Further reducing the constant $c = 8$ or threshold $n \ge 10^{48}$ in Regime~B.
+\item[Decisive step.] Closing $n = 31$ (and downward toward $n = 11$) requires either a tighter coupling inequality between $\Phi^*(s)$ and the degree sum in the complement, or a three-parameter box cover that tracks the maximum degree explicitly alongside $(x_{\max}, \alpha)$.
+\item[Start here.] Re-run \texttt{verification/\allowbreak check\_\allowbreak independent\_\allowbreak szd.py} at $n = 31$ with refined grid $N_X \ge 80$ and inspect which feasible box $(i_x, i_\alpha)$ fails \texttt{quad\_pos}.
+\end{description}
+
+\section*{Acknowledgments.}
+The author thanks Shaowei Sun, Zhen Zhang, and Kinkar Chandra Das for making \emph{arXiv:2612.39064v1} publicly available with clear proofs and explicit open problems, and credits Faught, Kempton, and Knudson (\emph{arXiv:2304.01979}) and Liu, Sun, and Das (\emph{arXiv:2612.32121}) for the conjecture and the disconnected case.
+
+\section*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{szd2026}
+S.~Sun, Z.~Zhang, and K.~C.~Das.
+\newblock Nordhaus--Gaddum-type problems for the normalized algebraic connectivity: optimal bounds and extremal graphs.
+\newblock \emph{arXiv preprint arXiv:2612.39064v1}, 2026.
+
+\bibitem{fkk2023}
+J.~Faught, M.~Kempton, and A.~Knudson.
+\newblock Nordhaus--Gaddum-type bounds for the normalized algebraic connectivity.
+\newblock \emph{arXiv preprint arXiv:2304.01979}, 2023.
+
+\bibitem{lsd2026}
+Z.~Liu, S.~Sun, and K.~C.~Das.
+\newblock Nordhaus--Gaddum-type problems for the normalized algebraic connectivity of disconnected graphs.
+\newblock \emph{arXiv preprint arXiv:2612.32121}, 2026.
+\end{thebibliography}
+
+\end{document}

@@ -1,26 +1,50 @@
 # Four-bin Legendre laws with prescribed uniform moments
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-14 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.24982518](https://doi.org/10.5281/zenodo.24982518) · [Zenodo record](https://zenodo.org/records/24982518)
+[Version DOI: 10.5281/zenodo.25174309](https://doi.org/10.5281/zenodo.25174309) · [All versions: 10.5281/zenodo.24982517](https://doi.org/10.5281/zenodo.24982517) · [Zenodo record](https://zenodo.org/records/25174309) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** convex regression, moment constraints, Legendre polynomials, adaptive sampling, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In a prescribed-moment variant of the convex regression problem studied by Simchowitz, Jamieson, Suchow and Griﬀiths [6], four signed Legendre perturbations give 16 probability laws per degree, with the moments of the uniform law through order one for degree two and through order three for degree four. Legendre orthogonality cancels the moment perturbations, and a degree-two sign flip separates the two responses by h3 /30 in L1 on a bin of width h.
+How much does knowing a finite list of moments help when estimating a convex stop-loss transform from noisy queries? On four bins, signed Legendre perturbations produce sixteen laws per degree while preserving every lower moment. A sign flip of degree two on a bin of width h separates the responses by h³/30 in integrated absolute error. For an interior moment vector, an adaptive Gaussian experiment admits a minimax lower bound with exponent 2/5 at fixed noise. We also give a two-point lower bound for fixed designs. The exact rational program checks the moment identities and selected scale calculations. The statistical lower bounds are proved in the paper.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| four-bin-legendre-laws-reproduction-1.0.1.zip | 137,165 | `b2fe0c43bcee954ae4a4cf5d1cf0ab78752cdff8cc2860198c15be886e59b52c` | [Zenodo](https://zenodo.org/records/25174309/files/four-bin-legendre-laws-reproduction-1.0.1.zip?download=1) |
+| [Jung_2026_four-bin-legendre-laws.pdf](Jung_2026_four-bin-legendre-laws.pdf) | 128,558 | `f51d0578e07719ae41d76ba567dbcbf6772830d44d91d5aafedeebf0e045eaa2` | [Zenodo](https://zenodo.org/records/25174309/files/Jung_2026_four-bin-legendre-laws.pdf?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_four-bin-legendre-laws.pdf](https://zenodo.org/records/24982518/files/Jung_2026_four-bin-legendre-laws.pdf?download=1) | 117479 | `46c5aaf77583de761614d3a6d4e495d77893bbfee99744e734ef5b2a5c2a82e9` |
-| [four-bin-legendre-laws-1.0.0.zip](https://zenodo.org/records/24982518/files/four-bin-legendre-laws-1.0.0.zip?download=1) | 11707 | `e30d3257ae3ed5a1f257940d447f9dd300b7c36dd83f519930676be00637a898` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+- `verify_legendre.py` (-ISB, -ISBO): `LEGENDRE_MOMENTS_PASS exact_scales=4 moments=96 unit_moments_d2_to_20=19/19 multibin_cancellation=16/16 integral_p2=1/30`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-14 | [10.5281/zenodo.25174309](https://doi.org/10.5281/zenodo.25174309) |
+
+## Cite
+
+```bibtex
+@misc{jung24982517,
+  author = {Jung, Henry Chan},
+  title = {Four-bin Legendre laws with prescribed uniform moments},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25174309}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,0 +1,261 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Hypergraph Extensions of Node-Stable Graph Projections:\\One Adaptation, One Lower Bound, and One Counterexample}
+
+\author{
+  Henry Chan Jung\\[4pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  \small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+
+\date{December 25, 2026 \quad Version 1.0.1}
+
+\hypersetup{
+  pdftitle={Hypergraph Extensions of Node-Stable Graph Projections: One Adaptation, One Lower Bound, and One Counterexample},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={node differential privacy, hypergraph, co-degree, Lipschitz extension, node-stable projection, sunflower lower bound, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25618279}{\nolinkurl{doi:10.5281/zenodo.25618279}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25613796}{\nolinkurl{doi:10.5281/zenodo.25613796}} $\cdot$ Previous version (v1.0.0): \href{https://doi.org/10.5281/zenodo.25613797}{\nolinkurl{doi:10.5281/zenodo.25613797}}\end{center}
+
+
+\begin{abstract}
+Aden-Ali, Sealfon, Smith, Steinke, and Ullman~\cite{AASSU26} introduce node-stable graph projections for node differential privacy and note in footnote~1 (PDF p.~4, printed p.~2) that extending their results to hypergraphs is open. This short research note documents three modest extensions under an explicit hypergraph node-deletion model (deleting a vertex removes all incident hyperedges, with degree bound $D$ and pairwise co-degree bound $c$). First, on a \emph{promised public class} of linear rank-$r$ hypergraphs ($c=1$, $|e|\le r$), adapting Algorithm~1 of~\cite{AASSU26} (with fixed threshold $\tau=(D+\hat{D})/2$, Laplace-noise flag detectors with parameter $\tilde{\varepsilon}$, and a deterministic fallback) yields an $(\varepsilon,\delta)$-distributionally node-stable projection \emph{only inside the promised linear class} (unlike the unconditional graph guarantee of~\cite{AASSU26}), with sparsity at most $(r-1)\hat{D}$, almost-sure factor-$r$ edge preservation relative to any $D$-bounded subhypergraph, and slack scaling $O\bigl(\ln(rn^r/\delta)\sqrt{(r-1)\hat{D}\ln(1/\delta)}/\varepsilon\bigr)$; no $\hat{D}$-independent slack constant is proved, and a two-edge non-linear example shows linearity is needed for the single-change-per-vertex coupling. Second, on hypergraphs of maximum pairwise co-degree $c$, a $K$-petal sunflower construction implies that any $(\varepsilon,\delta)$-distributionally node-stable projection ($\varepsilon\le 1/8$, $\delta\le\varepsilon/4$) requires $8(\hat{D}-D)\ge (3K-8)c$ with $K=\lfloor 1/(2\varepsilon)\rfloor+1$, and in particular $\hat{D}-D > c/(16\varepsilon)$, reducing at $c=1$ to a star bound for graphs; asymptotic separation from graph projections requires $D\gg \lambda_n^2$ (where $\lambda_n$ is the polylogarithmic slack factor of~\cite{AASSU26}), and no matching upper bound is established for $c>1$. Third, the natural hypergraph analogue of the sorted-greedy Lipschitz extension (Algorithm~3 of~\cite{AASSU26}) is not $D$-Lipschitz for any $r\ge 3$: on an explicit linear hypertree $T_{r,D,L}$, the change upon deleting the root satisfies $\Delta = D(1+(-1)^L(r-1)^{L+1})/r$ (yielding $\Delta\in\{0,D\}$ for $r=2$). We also give an elementary two-line proof that the fractional $D$-matching LP relaxation remains $D$-Lipschitz on general hypergraphs, and we record the exact scope and limits of our computational checks.
+\end{abstract}
+
+\section{Introduction and Problem Setting}
+
+Aden-Ali, Sealfon, Smith, Steinke, and Ullman~\cite{AASSU26} (\texttt{arXiv:2611.33672v1}, 25~November 2026) develop efficient node-differentially private algorithms for graphs via \emph{node-stable graph projections} (Definitions~3.1--3.2, Algorithm~1, Lemma~3.3, Proposition~3.4, Theorem~3.5, Algorithm~2, Lemma~3.6, Proposition~3.7, and Claim~3.8) and via sorted-greedy Lipschitz extensions (Algorithm~3, Theorem~4.2, Corollary~4.3, and Claim~4.4). In footnote~1 (PDF p.~4, printed p.~2), they write verbatim:
+\begin{quote}
+\emph{``The few works that have addressed the more general hypergraph setting either obtained inefficient algorithms [FangDY22, LinderRSS25] or assumed a promised degree bound [GaneshMMWS25]. Extending our results to hypergraphs is an open problem.''}
+\end{quote}
+Because~\cite{AASSU26} does not specify a formal hypergraph model, we state our model explicitly.
+
+\begin{definition}[Hypergraph node-deletion model]
+A simple hypergraph $H=(V,E)$ has vertex set $V$ of size $n$ and hyperedges $e\subseteq V$ with $2\le |e|\le r$ (rank bound $r$). The degree $\deg_H(v)=|\{e\in E: v\in e\}|$ is the number of incident hyperedges. The pairwise co-degree of distinct vertices $u,v\in V$ is $\operatorname{codeg}_H(u,v)=|\{e\in E: \{u,v\}\subseteq e\}|$. A hypergraph is \emph{linear} if $\operatorname{codeg}_H(u,v)\le 1$ for all $u\neq v$, and \emph{$D$-bounded} if $\deg_H(v)\le D$ for all $v\in V$. Two hypergraphs $H,H'$ are \emph{node-neighboring} if $H$ is obtained from $H'$ by deleting a single vertex $v^*\in V(H')$ together with all hyperedges containing $v^*$.
+\end{definition}
+
+\paragraph{Credit to~\cite{AASSU26} and related work.}
+Our note relies directly on the definitions, sparse-vector projection template, and concurrent-composition proof pattern of~\cite{AASSU26}: Theorem~1.1 (p.~5), Theorem~1.2 (pp.~7--8), Tables~1--2 (pp.~6, 8), Definition~3.1 (p.~13), Definition~3.2 and Algorithm~1 (p.~14), Lemma~3.3 (referred to as ``Theorem~3.3'' in cross-references, pp.~14--15), Proposition~3.4 (p.~15), Theorem~3.5 (pp.~15--16), Algorithm~2 and Lemma~3.6 (p.~16), Proposition~3.7 (attributed to Henzinger--Safavi--Vadhan~\cite{HSV26}, Corollary~5.5), Claim~3.8 (p.~19), Algorithm~3, Theorem~4.2, and Corollary~4.3 (p.~22), and Claim~4.4 (p.~23).
+
+In the hypergraph and contribution-bounding literature, prior works cited by~\cite{AASSU26} include~\cite{FangDY22,LinderRSS25,GaneshMMWS25}. We also note the fractional LP relaxation for bounded-degree matching/counting (cf.~\cite{KNRS13,DFY22}); in Section~4 we include an elementary two-line proof on general hypergraphs solely for contrast with sorted greedy and do \emph{not} claim the LP Lipschitz extension as a novel contribution. Related recent work includes the N2E preprint~\cite{N2E}.
+
+\paragraph{Scope and contributions.}
+We establish three focused results for hypergraphs under the model above:
+\begin{enumerate}
+    \item \textbf{Adaptation for linear hypergraphs (Theorem~\ref{thm:linear}):} On a promised public class of linear hypergraphs of rank at most $r$, adapting Algorithm~1 of~\cite{AASSU26} gives sparsity at most $(r-1)\hat{D}$, almost-sure factor-$r$ edge preservation (weaker than the maximal-subgraph guarantee for graphs), and $\tilde{\varepsilon}$-parameterized $(\varepsilon,\delta)$-distributional node stability with slack scaling $O\bigl(\ln(rn^r/\delta)\sqrt{(r-1)\hat{D}\ln(1/\delta)}/\varepsilon\bigr)$.
+    \item \textbf{Co-degree lower bound (Theorem~\ref{thm:sunflower}):} Any $(\varepsilon,\delta)$-distributionally node-stable projection on co-degree-$c$ hypergraphs with $\varepsilon\le 1/8$ and $\delta\le\varepsilon/4$ requires $8(\hat{D}-D)\ge (3K-8)c$ with $K=\lfloor 1/(2\varepsilon)\rfloor+1$, and in particular $\hat{D}-D > c/(16\varepsilon)$.
+    \item \textbf{Counterexample for sorted greedy (Theorem~\ref{thm:hypertree}):} For every $r\ge 3$, the hypergraph version of Algorithm~3 of~\cite{AASSU26} (unit weights, lexicographic vertex-label order) fails to be $D$-Lipschitz, exhibiting exact sensitivity $\Delta = D(1+(-1)^L(r-1)^{L+1})/r$ on an explicit linear hypertree $T_{r,D,L}$ (and consequently degree-list $\ell_1$ sensitivity at least $r|\Delta|$).
+\end{enumerate}
+
+\section{Adaptation of Algorithm~1 to Linear Hypergraphs}
+
+Following Lemma~3.3 and Claim~3.8 of~\cite{AASSU26}, consider a \emph{promised public class} $\mathcal{H}_{n,r}^{\mathrm{lin}}$ of simple linear hypergraphs on $n$ vertices with maximum hyperedge size at most $r$. Because the promise restricts the input class, any downstream composition must publicly enforce membership in $\mathcal{H}_{n,r}^{\mathrm{lin}}$.
+
+Algorithm~1-H adapts Algorithm~1 of~\cite{AASSU26} directly: fix the deterministic threshold $\tau = (D+\hat{D})/2$ and detector privacy parameter $\tilde{\varepsilon}>0$. For each vertex $u\in V$, initialize a degree counter $c(u)\leftarrow 0$ and a Laplace-noise flag detector $t(u)$ (using independent $\mathrm{Lap}(1/\tilde{\varepsilon})$ noise against threshold $\tau$ in the sparse-vector mechanism of~\cite{AASSU26}). Scan all candidate vertex subsets $s\subseteq V$ of sizes $2\le |s|\le r$ in a fixed public order. If $s\in E(H)$ and no vertex $u\in s$ has raised its flag, output $s$ and issue $\mathrm{increment}(a)$ to $t(u)$ (updating $c(u)\leftarrow c(u)+1$) for every $u\in s$. If a flag triggers when the true degree exceeds $\tau$ (or if any counter reaches $\hat{D}$ before termination), fall back to returning a deterministic maximal $\hat{D}$-bounded subhypergraph of $H$. Note that scanning all candidate subsets takes time $\Theta(rn^r)$, whereas the graph algorithm of~\cite{AASSU26} runs in near-linear time; improving this via edge-list scanning with zero-increment fast-forwarding (while retaining the $rn^r$ noise union bound) is left open.
+
+\begin{theorem}[Linear hypergraph projection; adaptation of~\cite{AASSU26}, Lemma~3.3 and Claim~3.8]
+\label{thm:linear}
+Let $\mathcal{H}_{n,r}^{\mathrm{lin}}$ be the promised public class of linear hypergraphs on $n$ vertices with $2\le |e|\le r$, and let $D\ge 1$, $\varepsilon\in(0,1]$, $\delta\in(0,1)$. Consider Algorithm~1-H with fixed threshold $\tau=(D+\hat{D})/2$, detector parameter $\tilde{\varepsilon}>0$, and fallback as above:
+\begin{enumerate}
+    \item \textbf{Degree bound and sparsity.} Every output hypergraph $\tilde{H}$ satisfies $\deg_{\tilde{H}}(u)\le \hat{D}$ for all $u\in V$, and every $D$-bounded input $H\in\mathcal{H}_{n,r}^{\mathrm{lin}}$ is preserved almost surely ($\tilde{H}=H$) by the fallback. When a single vertex $v^*$ is deleted to form $H=H'_{-v^*}$, at most $\hat{D}$ hyperedges containing $v^*$ are accepted in $H'$. Because $H'$ is linear, each other vertex $u\in V\setminus\{v^*\}$ belongs to \emph{at most one} accepted hyperedge containing $v^*$, so the total number of differing incident pairs across all $u\neq v^*$ is \emph{at most} $(r-1)\hat{D}$.
+    \item \textbf{Factor-$r$ edge preservation.} Almost surely (for any output $\tilde{H}$ of Algorithm~1-H, whether via the main loop or the fallback, no omitted edge has all endpoints below degree $D$), let $S=\{u\in V:\deg_{\tilde{H}}(u)\ge D\}$ be the set of saturated vertices. Every omitted hyperedge $e\in E^*\setminus E(\tilde{H})$ contains at least one vertex in $S$. Since any $D$-bounded subhypergraph $E^*\subseteq E(H)$ satisfies $\deg_{E^*\setminus E(\tilde{H})}(u)\le D-\deg_{E^*\cap E(\tilde{H})}(u)\le \deg_{\tilde{H}}(u)-\deg_{E^*\cap E(\tilde{H})}(u)$ for all $u\in S$, and $\deg_{\tilde{H}}(u)-\deg_{E^*\cap E(\tilde{H})}(u)\ge 0$ for all $u\in V\setminus S$ (as $E^*\cap E(\tilde{H})\subseteq E(\tilde{H})$), we obtain
+    \begin{align*}
+        |E^*|
+        &= |E^*\setminus E(\tilde{H})| + |E^*\cap E(\tilde{H})| \\
+        &\le \sum_{u\in V}\!\bigl(\deg_{\tilde{H}}(u)-\deg_{E^*\cap E(\tilde{H})}(u)\bigr) + |E^*\cap E(\tilde{H})| \\
+        &= \sum_{u\in V}\deg_{\tilde{H}}(u) - \sum_{e\in E^*\cap E(\tilde{H})}(|e|-1)
+        \;\le\; \sum_{u\in V}\deg_{\tilde{H}}(u)
+        \;\le\; r\,|E(\tilde{H})|.
+    \end{align*}
+    \item \textbf{Distributional node stability.} Let $\tilde{\varepsilon}>0$ be the SVT detector parameter and $c_1'>0$ an absolute constant. If $\hat{D}-D \ge 2c_1'\ln(9rn^r/\delta)/\tilde{\varepsilon}$, then Algorithm~1-H is $(\varepsilon,\delta)$-distributionally node-stable on $\mathcal{H}_{n,r}^{\mathrm{lin}}$, where
+    \[
+        \varepsilon
+        \;=\; \tilde{\varepsilon}\sqrt{2(r-1)\hat{D}\ln(3/\delta)}
+              + (r-1)\hat{D}\,\tilde{\varepsilon}\,\frac{e^{\tilde{\varepsilon}}-1}{e^{\tilde{\varepsilon}}+1}
+    \]
+    (provided $\varepsilon\le 1$). The proof follows Lemma~3.3 and Claim~3.8 of~\cite{AASSU26}: the detector noise variables number at most $\sum_{k=2}^{r}\binom{n}{k}\le rn^r$, and by linearity each $u\neq v^*$ receives at most one differing message pair, with at most $(r-1)\hat{D}$ differing pairs in total, so Proposition~3.7 of~\cite{AASSU26} applies with sparsity $s=(r-1)\hat{D}$. Eliminating $\tilde{\varepsilon}$, the slack scales as $O\bigl(\ln(rn^r/\delta)\sqrt{(r-1)\hat{D}\ln(1/\delta)}/\varepsilon\bigr)$; we do not establish a $\hat{D}$-independent slack constant.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Weakening relative to graphs and necessity of linearity]
+For graphs ($r=2$),~\cite{AASSU26} obtains an unconditional maximal $D$-bounded subgraph guarantee (factor $2$). For hypergraphs of rank $r$, the guarantee above is only factor-$r$ edge preservation relative to any $D$-bounded subhypergraph, and holds only on the promised linear class. Linearity is essential for the one-differing-pair-per-vertex coupling: on the two-edge non-linear hypergraph $H'=(\{0,1,2,3\},\{\{0,1,2\},\{0,1,3\}\})$ with $v^*=0$ and $\tau(u)=3$, both hyperedges are accepted and share $\{0,1\}$, sending \emph{two} differing pairs to vertex $1$.
+\end{remark}
+
+\section{Sunflower Lower Bound for Co-Degree-\texorpdfstring{$c$}{c} Hypergraphs}
+
+We next lower-bound the additive slack $\hat{D}-D$ required by any $(\varepsilon,\delta)$-distributionally node-stable projection $M$ (in the sense of Definition~3.1 of~\cite{AASSU26}) defined on all finite hypergraphs (or on hypergraphs on $n$ vertices large enough to contain the sunflower $H_K$ below) with maximum pairwise co-degree at most $c$.
+
+\begin{theorem}[Co-degree lower bound via sunflowers]
+\label{thm:sunflower}
+Fix integers $r\ge 3$, $D\ge c\ge 1$, and privacy parameters $0<\varepsilon\le 1/8$ and $0<\delta\le\varepsilon/4$. Suppose $M$ is an $(\varepsilon,\delta)$-distributionally node-stable projection defined on all finite hypergraphs of rank at most $r$ and maximum pairwise co-degree at most $c$ (with $n$ sufficiently large to contain $H_K$), mapping any such hypergraph $H$ to a subhypergraph $M(H)$ of maximum degree at most $\hat{D}$ while satisfying $M(H)=H$ almost surely whenever $H$ is $D$-bounded. Setting $K = \lfloor 1/(2\varepsilon)\rfloor + 1$, we have
+\[
+    8(\hat{D}-D) \;\ge\; (3K-8)c,
+\]
+and in particular $\hat{D}-D > c/(16\varepsilon)$ (with the stronger bound $\hat{D}-D \ge 7c/8$ at $\varepsilon=1/8$).
+\end{theorem}
+
+\begin{proof}[Proof sketch (hand proof; arithmetic checked computationally)]
+Set $K = \lfloor 1/(2\varepsilon)\rfloor + 1$ and $t = K - 1$, so $t\varepsilon \le 1/2$ and hence $e^{t\varepsilon}\le 2$. Construct the $K$-petal sunflower $H_K$ as follows: designate a center vertex $u^*=0$ and $K$ petal vertices $v_1,\dots,v_K$. Attach $D-c$ background $r$-edges containing $u^*$ and disjoint fresh leaves. For each petal $i\in\{1,\dots,K\}$, attach $c$ hyperedges containing $\{u^*, v_i\}$ and disjoint fresh leaves (using $r\ge 3$ so each hyperedge has size $r$ with distinct fresh leaves).
+\begin{itemize}
+    \item \emph{Co-degree.} Every pair $\{u^*, v_i\}$ appears in $c$ hyperedges, and every other pair appears in at most $1$ hyperedge, so $\max_{u\neq v}\operatorname{codeg}_{H_K}(u,v)=c$.
+    \item \emph{Single-petal $D$-boundedness.} For each $i$, let $H_i$ be obtained by deleting the $t = K-1$ vertices $\{v_j:j\neq i\}$, leaving the $D-c$ background edges plus the $c$ edges of petal $i$. The maximum degree of $H_i$ is exactly $D$ (attained at $u^*$).
+    \item \emph{Group privacy and event counting.} For each $i\in\{1,\dots,K\}$, let $E_i$ be the event that $M(H_K)$ retains all $D-c$ background edges and all $c$ edges of petal $i$. Since $H_i$ is $D$-bounded, $\Pr[M(H_i)=H_i]=1$. Under $t$-step group privacy from $H_i$ to $H_K$, the failure parameter satisfies $\delta_t \le \delta \sum_{j=0}^{t-1} e^{j\varepsilon} \le 2t\delta$ (as $e^{j\varepsilon}\le e^{t\varepsilon}\le 2$), and since $t\varepsilon\le 1/2$ and $\delta\le\varepsilon/4$, we obtain $\delta_t \le 2t\delta \le t\varepsilon/2 \le 1/4$. Therefore, $1 \le e^{t\varepsilon}\Pr[E_i] + \delta_t \le 2\Pr[E_i] + 1/4$ for each $i$, and summing over $i=1,\dots,K$ yields
+    \[
+        K \;\le\; 2\,\mathbb{E}\!\left[\sum_{i=1}^{K}\mathbf{1}_{E_i}\right] + \frac{K}{4}.
+    \]
+    On the other hand, in any valid output of maximum degree $\hat{D}$, if $m = \sum_{i=1}^K \mathbf{1}_{E_i}$ petals survive alongside the $D-c$ background edges, then $(D-c)+mc\le \hat{D}$, i.e., $mc \le \hat{D}-D+c$. Dividing by $K$ yields
+    \[
+        1 \;\le\; \frac{2(\hat{D}-D+c)}{cK} + \frac{1}{4} \;\iff\; 8(\hat{D}-D) \;\ge\; (3K-8)c.
+    \]
+    Since $K > 1/(2\varepsilon)$, we obtain $8(\hat{D}-D) > c/(2\varepsilon)$ (and $16(\hat{D}-D) > c/\varepsilon$ for all $1/\varepsilon\in\{8,\dots,400\}$ verified exactly in rational arithmetic), giving $\hat{D}-D > c/(16\varepsilon)$. At $\varepsilon=1/8$, $K=5$, yielding $\hat{D}-D \ge 7c/8$.
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Interpretation and open gaps]
+At $c=1$, the sunflower construction reduces to a star bound for ordinary graphs ($r=2$ uses edges $\{u^*,v_i\}$ without extra leaves). We do \emph{not} have a matching upper bound for $c>1$, and a gap remains even at $c=1$. Moreover, because the graph projections of~\cite{AASSU26} incur additive slack $O(\lambda_n\sqrt{D}+\lambda_n^2)$ (where $\lambda_n = \operatorname{polylog}(n/\delta)$), any asymptotic separation between hypergraphs with $c\approx D$ and graphs requires $D \gg \lambda_n^2$.
+\end{remark}
+
+\section{Counterexample for Sorted-Greedy Hypergraph Projections}
+
+Algorithm~3 of~\cite{AASSU26} orders edges deterministically by decreasing weight (breaking ties via sorted vertex-label tuples, building on the alternating-path Lipschitz-extension idea of~\cite{DayLL16}) and greedily retains each edge whose endpoints all remain below degree cap $D$. For graphs ($r=2$), deleting a single vertex changes the greedy edge count by at most $D$~\cite{AASSU26}. The same property fails for every rank $r\ge 3$.
+
+With unit weights, Algorithm~3 of~\cite{AASSU26} processes edges in lexicographic order of their sorted vertex-label tuples (tie-breaking by labels). Label all dummy leaves first, then the root, then internal vertices level by level; every dummy edge then precedes every tree edge, and tree edges appear in increasing level order, realizing the order below.
+
+\begin{theorem}[Failure of $D$-Lipschitzness for sorted greedy when $r\ge 3$]
+\label{thm:hypertree}
+For any integers $r\ge 2$, $D\ge 1$, and $L\ge 1$, let $T_{r,D,L}$ be the linear $r$-uniform hypertree rooted at $v^*$ with levels $1,\dots,L+1$ (branching factor $D$ at $v^*$ and $1$ tree edge of size $r$ per internal node at levels $1,\dots,L$, each having $r-1$ children), augmented by $D-1$ dummy leaf $r$-edges attached to every internal vertex at levels $1,\dots,L$. Order all dummy edges before all tree edges, and tree edges by increasing level. Let $c_D(H)$ denote the number of hyperedges retained by sorted greedy with degree cap $D$, and let $\Delta = c_D(T_{r,D,L}) - c_D(T_{r,D,L}-v^*)$. Then
+\[
+    \Delta \;=\; \frac{D\bigl(1 + (-1)^L (r-1)^{L+1}\bigr)}{r}.
+\]
+In particular, for $r=2$ we have $\Delta\in\{0,D\}$ (consistent with~\cite{AASSU26}), whereas for every $r\ge 3$ and $L\ge 2$ we have $|\Delta| > D$, growing exponentially in $L$. Furthermore, because each hyperedge contributes $r$ to the sum of degrees, the $\ell_1$ difference between the resulting degree lists satisfies $\|d(T_{r,D,L})-d(T_{r,D,L}-v^*)\|_1 \ge r|\Delta|$.
+\end{theorem}
+
+\begin{proof}[Proof idea]
+All dummy edges are accepted in both $T_{r,D,L}$ and $T_{r,D,L}-v^*$, reducing every internal node's remaining capacity to $1$. At level $0$, the $D$ root edges are accepted in $T_{r,D,L}$ and absent in $T_{r,D,L}-v^*$. Because each tree edge of size $r$ saturates all $r-1$ of its child vertices simultaneously, accepting level-$j$ edges blocks all level-$(j+1)$ edges and leaves level-$(j+2)$ edges free, creating an alternating parity cascade across levels $0,\dots,L$. The signed count difference equals the alternating geometric sum $D\sum_{j=0}^{L}(-1)^j(r-1)^j = D(1+(-1)^L(r-1)^{L+1})/r$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Selected exact sensitivity values $\Delta = c_D(T_{r,D,L})-c_D(T_{r,D,L}-v^*)$ from the independent checker (\texttt{check\_independent\_hyperdp.py}, Section~A). For $r=2$, $|\Delta|\le D$; for $r\ge 3$ and $L\ge 2$, $|\Delta|>D$.}
+\label{tab:hypertree}
+\begin{tabular}{rrrrr}
+\toprule
+$r$ & $D$ & $L$ & $n$ & $\Delta$ \\
+\midrule
+2 & 1 & 4 & 6 & $1$ \\
+2 & 2 & 4 & 19 & $2$ \\
+2 & 3 & 5 & 49 & $0$ \\
+3 & 1 & 2 & 15 & $3$ \\
+3 & 1 & 3 & 31 & $-5$ \\
+3 & 1 & 4 & 63 & $11$ \\
+3 & 1 & 5 & 127 & $-21$ \\
+3 & 2 & 4 & 245 & $22$ \\
+4 & 1 & 4 & 364 & $61$ \\
+5 & 1 & 4 & 1365 & $205$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Note on the fractional LP extension.}
+In contrast to sorted greedy, consider the fractional $D$-matching linear program
+\[
+    \operatorname{LP}(H) \;=\; \max\left\{\sum_{e\in E(H)} x_e \;:\; \sum_{e\ni v} x_e \le D \;\;\forall v\in V(H),\;\; 0\le x_e\le 1 \;\;\forall e\in E(H)\right\}.
+\]
+For any node-neighboring hypergraphs $H = H'_{-v^*}$ and $H'$, extending any feasible solution of $H$ by zero gives $\operatorname{LP}(H)\le \operatorname{LP}(H')$, while restricting an optimal solution $x^*$ of $H'$ to $E(H)$ loses at most $\sum_{e\ni v^*} x^*_e \le D$; hence $0\le \operatorname{LP}(H')-\operatorname{LP}(H)\le D$ on general hypergraphs. We include this elementary bound (and primal-dual checks on $T_{r,D,L}$) solely for contrast with sorted greedy and claim no novelty for it.
+
+\section{Verification Summary and Limits}
+
+All computational files are archived alongside this note (reused unchanged from v1.0.0; see limits below):
+\begin{itemize}
+    \item \textbf{Dual-mode release verifier} (\texttt{verify\_hypergraph\_node\_dp.py} and \texttt{verify\_hypergraph\_node\_dp.c}): integer-arithmetic only, passing $60/60$ checks identically in Python~3 and C99 (\texttt{gcc -O2 -std=c99 -Wall -Wextra}) with checksum \texttt{FNV1A\_64 = 9c33d73de1b07547}. Three built-in negative modes (\texttt{--negative 1, 2, 3}) each fail their targeted suite ($50/60$, exit code~1). Note that modes~1 and~3 retain the positive checksum because \texttt{FNV1A\_64} covers the arithmetic arrays rather than per-suite pass counts.
+    \item \textbf{Independent checker} (\texttt{check\_independent\_hyperdp.py}): passes all checks (\texttt{ALL CHECKS PASS}), covering (A)~the hypertree formula for $r\in\{2,3,4,5\}$, $D\in\{1,2,3\}$, $L\in\{1,\dots,5\}$ (58 rows) plus 400 random small graphs (worst excess $0$); (B)~150 random linear hypergraphs with deterministic cutoffs (including brute-force maximum $D$-bounded subhypergraph comparison for $|E|\le 14$) and the two-edge non-linear example; (C)~6 explicit sunflowers and exact rational parameter chains for $1/\varepsilon\in\{8,\dots,400\}$; and (D)~primal-dual LP sanity certificates.
+    \item \textbf{Explicit limits.} (i)~Suites~3, 4, and~6 verify integer arithmetic identities rather than probabilistic privacy mechanisms; in particular, the v1.0.0 scripts do not verify the $\tilde{\varepsilon}$-parameterized Theorem~1 stability bound of v1.0.1. (ii)~Suite~2 uses fixed deterministic cutoffs (good-event abstraction) and compares against a greedy rather than maximum $D$-bounded subhypergraph (brute-force maximum is checked in the independent checker only for $|E|\le 14$). (iii)~SVT, concurrent composition, and group privacy are hand proofs. (iv)~The companion Lean file (\texttt{HypergraphNodeDP.lean}) encodes integer-arithmetic lemmas only (with \texttt{thm14\_lp\_lipschitz\_extension} assuming its conclusion); the Lean~4 CLI is not installed in this sandbox environment, so we cite the bundled Lean~4 output log record without claiming local re-compilation.
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{description}
+    \item[Settled.] Under our explicit node-deletion hypergraph model, (a)~sorted greedy is not $D$-Lipschitz for $r\ge 3$ on the explicit linear hypertree $T_{r,D,L}$ (with degree-list $\ell_1$ difference at least $r|\Delta|$); (b)~Algorithm~1-H adapts to the promised public class of linear rank-$r$ hypergraphs with sparsity at most $(r-1)\hat{D}$, almost-sure factor-$r$ edge preservation, and $\tilde{\varepsilon}$-parameterized $(\varepsilon,\delta)$-distributional node stability giving slack scaling $O\bigl(\ln(rn^r/\delta)\sqrt{(r-1)\hat{D}\ln(1/\delta)}/\varepsilon\bigr)$; and (c)~sunflowers force $8(\hat{D}-D)\ge (3K-8)c$ and hence $\hat{D}-D > c/(16\varepsilon)$ for co-degree-$c$ hypergraphs ($\varepsilon\le 1/8$, $\delta\le\varepsilon/4$).
+    \item[Open.] (a)~No matching upper bound is known for general co-degree-$c$ hypergraphs with $c>1$, and a gap remains even at $c=1$. (b)~It is open whether an efficient hypergraph projection achieves the maximal-subhypergraph guarantee (rather than factor-$r$ preservation) on linear hypergraphs without losing node stability, and whether the $\sqrt{\hat{D}}$ slack scaling is necessary on the linear class. (c)~It is open whether a different deterministic ordering (e.g., co-degree-weighted) avoids hypertree-type exponential cascades for $r\ge 3$.
+    \item[Decisive step.] Construct either a node-stable projection achieving $\hat{D}-D = O(c\,\operatorname{polylog}(n/\delta)/\varepsilon)$ on co-degree-$c$ hypergraphs, or a tighter lower bound incorporating $r$ and $\ln(n/\delta)$ simultaneously.
+    \item[Start here.] Begin by checking whether the randomized-threshold coupling of~\cite{AASSU26} (Claim~3.8) admits a co-degree-$c$ concurrent-composition extension via $c$-sensitivity bounding in place of the $1$-sensitivity argument of Theorem~\ref{thm:linear}.
+\end{description}
+
+\section*{Acknowledgments.}
+We acknowledge Aden-Ali, Sealfon, Smith, Steinke, and Ullman~\cite{AASSU26} for posing the hypergraph extension problem and for the node-stable projection and sorted-greedy frameworks adapted here.
+
+\section*{Use of AI tools.}
+AI tools were used to help organize proofs, draft and revise manuscript prose, and write verification scripts and LaTeX formatting. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{AASSU26}
+I.~Aden-Ali, A.~Sealfon, A.~Smith, T.~Steinke, and J.~Ullman.
+Node Differential Privacy via Node-Stable Graph Projections.
+\emph{arXiv:2611.33672v1}, 25~November 2026. (41~pp.)
+
+\bibitem{DayLL16}
+W.-Y.~Day, N.~Li, and M.~Lyu.
+Publishing Graph Degree Distribution with Node Differential Privacy.
+In \emph{Proceedings of ACM SIGMOD}, 2016.
+
+\bibitem{DFY22}
+W.~Dong, J.~Fang, and K.~Yi.
+R2T: Instance-Optimal Truncation for Differentially Private Query Evaluation with Foreign Keys.
+In \emph{Proceedings of ACM SIGMOD}, 2022.
+
+\bibitem{FangDY22}
+J.~Fang, W.~Dong, and K.~Yi.
+Shifted Inverse: A General Mechanism for Monotonic Functions under User Differential Privacy.
+In \emph{Proceedings of ACM CCS}, 2022.
+
+\bibitem{GaneshMMWS25}
+A.~Ganesh, R.~McKenna, H.~B.~McMahan, A.~Smith, and F.~Wu.
+It's My Data Too: Private ML for Datasets with Multi-User Training Examples.
+In \emph{Proceedings of ICML}, PMLR 267:18189--18205, 2025.
+(\url{https://proceedings.mlr.press/v267/ganesh25a.html}; \texttt{arXiv:2503.03622}.)
+
+\bibitem{HSV26}
+M.~Henzinger, A.~Safavi, and S.~Vadhan.
+(Cited as [HSV26], Corollary~5.5, via Proposition~3.7 of~\cite{AASSU26}.)
+
+\bibitem{KNRS13}
+S.~P.~Kasiviswanathan, K.~Nissim, S.~Raskhodnikova, and A.~Smith.
+Analyzing Graphs with Node Differential Privacy.
+In \emph{Proceedings of TCC}, 2013.
+
+\bibitem{LinderRSS25}
+E.~Linder, S.~Raskhodnikova, A.~Smith, and T.~Steinke.
+Privately Evaluating Untrusted Black-Box Functions.
+In \emph{Proceedings of ACM STOC}, 2025, pp.~2350--2361.
+(\texttt{arXiv:2503.19268}; \url{https://arxiv.org/abs/2503.19268}.)
+
+\bibitem{N2E}
+\emph{N2E: A General Framework to Reduce Node-Differential Privacy to Edge-Differential Privacy for Graph Analytics}.
+\texttt{arXiv:2511.20125}, 2025.
+
+\end{thebibliography}
+
+\end{document}

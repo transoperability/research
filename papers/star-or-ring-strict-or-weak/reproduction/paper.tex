@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Henry Chan Jung},pdftitle={Star or ring, strict or weak: how one defector spreads under majority rules},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{Star or ring, strict or weak: how one defector spreads under majority rules}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 26, 2026 \quad Version 1.0.3}
+
+\hypersetup{pdfkeywords={majority contagion, dynamic monopoly, strict majority, weak majority, trees, regular graphs, public-goods game, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25643072}{\nolinkurl{doi:10.5281/zenodo.25643072}}\end{center}
+
+\begin{center}\small Concept DOI (all versions): \href{https://doi.org/10.5281/zenodo.25526355}{\nolinkurl{doi:10.5281/zenodo.25526355}} \quad Previous version (v1.0.2): \href{https://doi.org/10.5281/zenodo.25629368}{\nolinkurl{doi:10.5281/zenodo.25629368}}\end{center}
+
+
+\begin{abstract}
+When does a single initially active vertex (a defector) convert a finite simple graph under synchronous, monotone majority contagion? We give complete characterizations for all finite trees and all finite $d$-regular graphs under both strict ($2|N(v)\cap S_t| > d(v)$) and weak ($2|N(v)\cap S_t| \ge d(v)$ with $d(v)>0$) majority rules. On any tree $T$ with single seed $v_0$, strict majority halts in at most one step at $S^* = \{v_0\} \cup \{u \in N(v_0) : d(u)=1\}$ (for $n \ge 3$; the same formula holds verbatim for $n \le 2$), so for $n \ge 3$ full takeover occurs if and only if $T \cong K_{1,n-1}$ and $v_0$ is the hub; a leaf seed with $n \ge 4$ never spreads. Under weak majority on any tree $T$, the fixed point $S^*$ is the connected component of $v_0$ after deleting all vertices of degree at least $3$ other than $v_0$, so full takeover occurs if and only if $T$ is a path or a spider graph seeded at its center. For trivial degrees, $d = 0$ never spreads and $d = 1$ (a matching) spreads exactly to the seed's matched pair under both rules. On every $d$-regular graph with $d \ge 2$ under strict majority, and every $d$-regular graph with $d \ge 3$ under weak majority, a single seed never spreads ($|S^*|=1, t=0$). On the connected $2$-regular cycle $C_n$ ($n \ge 3$) under weak majority, a single seed converts all $n$ vertices in $\lfloor n/2 \rfloor$ steps. We also record the exact integer dilemma window $1 < r < N$ (containing $N-2$ integers) for the linear public-goods game alongside the pairwise graph-cooperation threshold $b/c > k$ of Ohtsuki et al.\ (2006) for death--birth updating under weak selection and large population size (whereas imitation updating yields $b/c > k+2$ and birth--death updating never favours cooperation). The finite claims of Theorems~\ref{thm:trees} and~\ref{thm:regular} and Proposition~\ref{prop:pgg} are checked on representative finite cases by a standard-library Python script covering $n=3\text{--}40$ for stars and cycles, all $1{,}440$ labeled trees on $n=3\text{--}6$ vertices, five $d$-regular graphs with $d \ge 3$, and $N \in \{3,4,5,8,10,20,50\}$ for the public-goods game; the $Q_3$, triangular-prism, and $Q_4$ counts of Section~7 (along with $n \le 2$ trees and the $K_{1,3}$ two-leaf example) are verified by exact enumeration in the same script.
+\end{abstract}
+
+\section{Introduction}
+Threshold contagion models ask when a small initial perturbation flips an entire network. Granovetter~\cite{granovetter1978} introduced binary threshold aggregation to explain how collective outcomes depend sharply on the interaction of individual thresholds rather than on mean tendencies alone. Morris~\cite{morris2000} formalized local-interaction contagion in coordination games and characterized when a finite seed set can infect an infinite network via a $q$-cohesive set obstruction. Watts~\cite{watts2002} studied global cascades triggered by single-node perturbations on random graphs with heterogeneous degrees and thresholds, showing how vulnerable clusters govern whether a small seed propagates. From the combinatorial side, Peleg~\cite{peleg1998,peleg2002} developed the theory of local majority voting and dynamic monopolies (seed sets whose closure under majority updates equals the whole graph), Berger~\cite{berger1999} showed the existence of dynamic monopolies of constant size, and Balogh, Bollob\'as, and Morris~\cite{bbm2007} analyzed majority bootstrap percolation (the weak majority rule) on the hypercube. In evolutionary game theory, Ohtsuki, Hauert, Lieberman, and Nowak~\cite{ohtsuki2006} showed that under death--birth updating, weak selection, and large population size, cooperation is favoured when $b/c > k$, where $k$ is the average number of neighbours (imitation updating gives $b/c > k+2$, and birth--death updating never favours cooperation).
+
+A common contrast in threshold models is between a star and a ring, or between strict and weak tie-breaking: a single defector seeded at the hub of a star captures the entire graph in one step under strict majority, whereas the same seed fails on a leaf of a star ($n \ge 4$) and, under strict majority, on a ring. Yet star and ring examples alone are narrow. The natural unifying question is: \emph{for which finite trees and $d$-regular graphs can a single seed spread globally under strict or weak synchronous majority, and what is the exact fixed point and halting time when it does not?}
+
+We answer this question completely for finite trees (Theorem~\ref{thm:trees}) and finite $d$-regular graphs (Theorem~\ref{thm:regular}; the remaining cases are trivial: $d = 0$ never spreads, and $d = 1$ spreads exactly to the seed's matched pair under both rules). In dynamic-monopoly language the strict and weak rules are the threshold assignments $\lfloor d(v)/2 \rfloor + 1$ and $\lceil d(v)/2 \rceil$ (the latter with the convention that an isolated vertex, $d(v) = 0$, is never activated); the contribution here is the exact single-seed boundary case, not a new threshold phenomenon. For the smallest trees ($n \le 2$), $P_1$ halts at $t=0$ with $|S^*|=1$ and $P_2$ converts both vertices in $t=1$ step under both rules; for a disconnected $2$-regular graph (a disjoint union of cycles) under weak majority, the cascade proceeds strictly within the seed's connected component $C_m$ and converts those $m$ vertices in $\lfloor m/2 \rfloor$ steps. We also place the elementary public-goods dilemma window $1 < r < N$ (Proposition~\ref{prop:pgg}) alongside the graph-cooperation rule of Ohtsuki et al.~\cite{ohtsuki2006}. We did not find this exact single-seed tree-and-regular characterization stated in one place in the threshold papers cited above~\cite{granovetter1978,morris2000,watts2002,peleg1998,peleg2002}, which focus on minimum dynamic monopolies, infinite networks, or random-graph percolation. Every proof below is self-contained and elementary.
+
+\section{Model and Convergence}
+Let $G=(V,E)$ be a finite simple undirected graph on $n = |V|$ vertices, with neighborhood $N(v)$ and degree $d(v) = |N(v)|$. Starting from a seed set $S_0 \subseteq V$, synchronous monotone majority contagion defines $S_{t+1} = S_t \cup A_t$ for $t \ge 0$, where under \emph{strict majority}
+\[
+A_t^{\mathrm{s}} = \{\, v \in V \setminus S_t : 2|N(v) \cap S_t| > d(v) \,\},
+\]
+and under \emph{weak majority}
+\[
+A_t^{\mathrm{w}} = \{\, v \in V \setminus S_t : 2|N(v) \cap S_t| \ge d(v) \text{ and } d(v) > 0 \,\}.
+\]
+Because the update rule is irreversible ($S_t \subseteq S_{t+1}$), $S_{t+1} = S_t$ implies $S_{t+k} = S_t$ for all $k \ge 0$. Let $T^*$ be the smallest integer $t \ge 0$ such that $S_{t+1} = S_t$, and let $S^* = S_{T^*}$ denote the fixed point.
+
+\begin{proposition}[Monotonicity and halting bound]\label{prop:conv}
+For every finite simple graph $G$, seed $S_0 \subseteq V$, and either strict or weak majority rule, the sequence $(S_t)$ reaches its fixed point $S^*$ in at most $n - |S_0|$ steps.
+\end{proposition}
+\begin{proof}
+For each $0 \le t < T^*$, we have $S_t \subsetneq S_{t+1} \subseteq V$, so $|S_{t+1}| \ge |S_t| + 1$. Inducting yields $|S_{T^*}| \ge |S_0| + T^*$. Since $|S_{T^*}| \le n$, it follows that $T^* \le n - |S_0|$.
+\end{proof}
+
+Note that an isolated vertex ($d(v)=0$) has no neighbors and is explicitly excluded from $A_t^{\mathrm{w}}$; otherwise $0 \ge 0$ would activate it without contact.
+
+\section{Single-Seed Cascades on General Trees}
+On a tree, absence of cycles means a single active wave reaches each unvisited vertex from a unique parent neighbor first. That single structural fact collapses both strict and weak majority dynamics.
+
+\begin{theorem}[Single-seed majority cascades on trees]\label{thm:trees}
+Let $T=(V,E)$ be a finite tree with $n \ge 3$ vertices and let $S_0 = \{v_0\}$.
+\begin{enumerate}
+\item \emph{Strict majority.} The process halts in $T^* \le 1$ step at
+\[
+S^* = \{v_0\} \cup \{\, u \in N(v_0) : d(u) = 1 \,\}.
+\]
+Consequently, $S^* = V$ if and only if $T \cong K_{1,n-1}$ (a star) and $v_0$ is the hub (in which case $T^* = 1$). If $v_0$ is a leaf of a tree with $n \ge 4$, then $S^* = \{v_0\}$ and $T^* = 0$.
+\item \emph{Weak majority.} Let $H$ be the induced subgraph of $T$ on $\{v_0\} \cup \{u \in V \setminus \{v_0\} : d(u) \le 2\}$. Then $S^*$ is the vertex set of the connected component of $v_0$ in $H$, and for every $u \in S^*$, the exact activation step of $u$ is $\operatorname{dist}_T(v_0, u)$. Consequently, $S^* = V$ if and only if every vertex $u \ne v_0$ satisfies $d(u) \le 2$---that is, $T$ is either a path $P_n$ (with any seed) or a spider graph (one vertex of degree $\ge 3$ with paths attached) seeded at its unique vertex of degree $\ge 3$. The halting time is $T^* = \max_{u \in S^*} \operatorname{dist}_T(v_0, u)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Root $T$ at $v_0$, and for each $u \ne v_0$ let $p(u)$ be the unique parent of $u$ on the path from $v_0$ to $u$, and $\operatorname{dist}_T(v_0,u)$ its depth.
+
+\emph{Part (1).} At $t=0$, a vertex $u \in N(v_0)$ satisfies $2|N(u)\cap S_0| = 2 > d(u)$ if and only if $d(u) = 1$. Every vertex at depth $\ge 2$ has $0$ neighbors in $S_0$. Thus $S_1 = \{v_0\} \cup \{u \in N(v_0) : d(u) = 1\}$. Because every vertex in $S_1 \setminus \{v_0\}$ is a leaf whose sole neighbor is $v_0 \in S_1$, no vertex in $V \setminus S_1$ has any neighbor in $S_1 \setminus \{v_0\}$. Hence $|N(w) \cap S_1| = |N(w) \cap S_0|$ for all $w \in V \setminus S_1$, so $A_1^{\mathrm{s}} = \emptyset$ and $S^* = S_1$ with $T^* \le 1$.
+
+Now $S^* = V$ holds iff every $u \in V \setminus \{v_0\}$ is a leaf adjacent to $v_0$, which characterizes $T \cong K_{1,n-1}$ with hub $v_0$. If $n \ge 4$ and $v_0$ is a leaf, then its unique neighbor $u$ cannot also be a leaf (otherwise $\{v_0, u\}$ would form a connected component of size $2$, contradicting connectivity of $T$ for $n \ge 4$), so $d(u) \ge 2$ and $S^* = \{v_0\}$ with $T^* = 0$.
+
+\emph{Part (2).} Let $C$ be the vertex set of the connected component of $v_0$ in $H$. First we show by induction on $t \ge 0$ that $S_t = \{u \in C : \operatorname{dist}_T(v_0, u) \le t\}$. For $t = 0$, $S_0 = \{v_0\}$. Assume the equality holds for $t$, and consider any $w \in V \setminus S_t$.
+\begin{itemize}
+\item If $w \in C$ and $\operatorname{dist}_T(v_0, w) = t+1$, then its parent $p(w)$ lies in $C$ at depth $t$ (since the unique path from $v_0$ to $w$ lies in $H$), so $p(w) \in S_t$. Moreover, $w \ne v_0$ and $w \in H$, so $1 \le d(w) \le 2$. Hence $2|N(w)\cap S_t| \ge 2 \ge d(w)$, so $w \in A_t^{\mathrm{w}}$.
+\item If $w \notin S_t$ and $w$ is not a child of any vertex in $S_t$ with $d(w) \le 2$, there are two subcases. If $w$ has no neighbor in $S_t$, then $|N(w)\cap S_t| = 0 < d(w)/2$, so $w \notin A_t^{\mathrm{w}}$. Otherwise, $w$ is adjacent to some vertex $v \in S_t$. Because $T$ is a tree and $S_t$ is connected (a rooted subtree of $T$), $w$ has \emph{at most one} neighbor in $S_t$, namely its parent $p(w) = v$. Since $w$ is adjacent to $v \in S_t \subseteq C$, we have $d(w) \ge 1$ and $\operatorname{dist}_T(v_0, w) = \operatorname{dist}_T(v_0, v) + 1 \le t+1$. Depths $\le t$ are excluded because $w \notin S_t$ (if $w \in C$ it would already lie in $S_t$, while if $w \notin C$ then the unique $v_0$--$w$ path cannot remain in $H$ and $v \in C$ forces the obstruction to occur at $w$ itself); at depth $t+1$, failing to lie in $C$ means $w \notin H$, so $d(w) \ge 3$. Therefore $2|N(w)\cap S_t| = 2 < 3 \le d(w)$, and $w \notin A_t^{\mathrm{w}}$.
+\end{itemize}
+Thus $S_{t+1} = \{u \in C : \operatorname{dist}_T(v_0, u) \le t+1\}$, completing the induction. Since $C$ is finite, the process stops precisely when $t = \max_{u \in C} \operatorname{dist}_T(v_0, u)$, giving $S^* = C$. Finally, $C = V$ iff $H = T$, i.e., every $u \ne v_0$ has $d(u) \le 2$. If $d(v_0) \le 2$ as well, $T$ is a path $P_n$; if $d(v_0) \ge 3$, deleting $v_0$ leaves $d(v_0)$ disjoint paths, so $T$ is a spider graph centered at $v_0$.
+\end{proof}
+
+As a worked example, consider the spider graph $S(2,3,4)$ on $n=10$ vertices (a center of degree $3$ with three legs of lengths $2,3,4$). Under weak majority, seeding the center activates all $10$ vertices in $T^* = 4$ steps, whereas seeding the vertex adjacent to the center on the leg of length $2$ activates only that vertex and its leaf neighbor ($|S^*|=2, T^*=1$) because the center has degree $3$. Under strict majority, seeding the center activates no neighbors ($|S^*|=1, T^*=0$).
+
+\section{Degree Obstruction and \texorpdfstring{$d$}{d}-Regular Graphs}
+On graphs with higher minimum degree, a single seed cannot even start a cascade.
+
+\begin{theorem}[Single-seed cascades on $d$-regular graphs]\label{thm:regular}
+Let $G=(V,E)$ be a finite simple graph and $S_0 = \{v_0\}$.
+\begin{enumerate}
+\item Under strict majority, $S^* = \{v_0\}$ ($T^* = 0$) if and only if every neighbor of $v_0$ has degree at least $2$. In particular, on every $d$-regular graph with $d \ge 2$ (including every cycle $C_n$ with $n \ge 3$), a single seed never spreads.
+\item Under weak majority, $S^* = \{v_0\}$ ($T^* = 0$) if and only if every neighbor of $v_0$ has degree at least $3$. In particular, on every $d$-regular graph with $d \ge 3$, a single seed never spreads.
+\item On the connected $2$-regular cycle $C_n$ ($n \ge 3$) under weak majority, a single seed $S_0 = \{0\}$ activates $S_t = \{(-t)\bmod n, \dots, t\bmod n\}$ for every $0 \le t \le \lfloor n/2 \rfloor$, converting all $n$ vertices in exactly $T^* = \lfloor n/2 \rfloor$ steps.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (1), $A_0^{\mathrm{s}} = \emptyset$ iff no $u \in N(v_0)$ satisfies $2 \cdot 1 > d(u)$, i.e., iff $d(u) \ge 2$ for all $u \in N(v_0)$. For (2), $A_0^{\mathrm{w}} = \emptyset$ iff no $u \in N(v_0)$ satisfies $2 \cdot 1 \ge d(u)$ (since $d(u) \ge 1$), i.e., iff $d(u) \ge 3$ for all $u \in N(v_0)$. Regularity immediately yields both corollaries.
+
+For (3), label the vertices of $C_n$ by $\mathbb{Z}/n\mathbb{Z}$ with $N(i) = \{i-1, i+1\}$. Every vertex has degree $2$, so under weak majority an inactive vertex activates iff at least one neighbor is active. We proceed by induction on $t$. At $t=0$, $S_0 = \{0\}$. Assume $S_t = \{-t, \dots, t\} \pmod n$ for some $0 \le t < \lfloor n/2 \rfloor$. Then $|S_t| = 2t + 1 < n$, and the inactive vertices adjacent to $S_t$ are precisely $-(t+1)\bmod n$ and $(t+1)\bmod n$ (which coincide when $n$ is even and $t = n/2 - 1$, or are distinct otherwise). Thus $S_{t+1} = \{-(t+1), \dots, t+1\} \pmod n$. At $t = \lfloor n/2 \rfloor$, we have $2t + 1 \ge n$, so every vertex of $C_n$ lies in $S_t$, while at $t = \lfloor n/2 \rfloor - 1$ we have $2t + 1 \le n - 1 < n$, so $S_t \subsetneq V$. Hence $S^* = V$ and $T^* = \lfloor n/2 \rfloor$.
+\end{proof}
+
+Notice why $C_n$ behaves differently from a star under weak majority: on $C_n$, every vertex has degree $2$, so the single-neighbor threshold is met at every step and the frontier marches around both sides in $\lfloor n/2 \rfloor$ steps. On a star $K_{1,n-1}$ with $n \ge 4$, the hub has degree $n - 1 \ge 3$, so even weak majority stops a leaf seed at $t=0$.
+
+\section{Public-Goods Dilemma Window and Graph-Cooperation Threshold}
+Majority cascades describe the deterministic spread of a discrete choice (such as defection). We also record the elementary payoff condition for when cooperation and defection form a standard linear public-goods social dilemma~\cite{ledyard1995}, alongside the pairwise graph rule of Ohtsuki et al.~\cite{ohtsuki2006}.
+
+\begin{proposition}[Linear public-goods dilemma window]\label{prop:pgg}
+In a symmetric $N$-player linear public-goods game ($N \ge 3$) with contribution cost $c > 0$ and multiplication factor $r > 0$, each player's payoff is $\pi_i = (r c / N)\sum_{j=1}^N x_j - c x_i$ for $x_i \in \{0,1\}$. Defection ($x_i=0$) strictly dominates cooperation ($x_i=1$) while mutual cooperation strictly Pareto-dominates mutual defection if and only if $1 < r < N$. This open interval contains exactly $N - 2$ integers, namely $r \in \{2, 3, \dots, N-1\}$.
+\end{proposition}
+\begin{proof}
+Increasing $x_i$ from $0$ to $1$ changes $\pi_i$ by $(r/N - 1)c$, which is strictly negative iff $r/N < 1 \iff r < N$. Under mutual cooperation ($x_j=1$ for all $j$), every player earns $(r-1)c$; under mutual defection ($x_j=0$ for all $j$), every player earns $0$. Thus $(r-1)c > 0 \iff r > 1$. The integers strictly between $1$ and $N$ are $2, \dots, N-1$, of which there are $(N-1) - 2 + 1 = N - 2$.
+\end{proof}
+
+Note that Proposition~\ref{prop:pgg} concerns a well-mixed $N$-player game, whereas Ohtsuki et al.~\cite{ohtsuki2006} analyze a pairwise donation game ($b > c > 0$) on $k$-regular graphs under death--birth updating, weak selection, and large population size, obtaining the condition $b/c > k$ as a pair-approximation rule that fits the graphs they analyzed well (imitation updating yields $b/c > k+2$, and birth--death updating never favours cooperation). They represent distinct models: the former bounds the public-goods multiplier $r$, while the latter bounds the benefit-to-cost ratio relative to node degree $k$.
+
+\section{Exact Verification and Summary Table}
+The standard-library script \texttt{verify\_majority\_cascades.py} runs under \texttt{python3 -I} (and produces byte-identical output under \texttt{python3 -I -O}) with no external dependencies, no file writes, and no dynamic code execution. Table~\ref{tab:summary} collects representative computed cases alongside the proved general formulas.
+
+\begin{table}[ht]
+\centering
+\caption{Single-seed majority cascade outcomes and halting times ($n=8$ unless noted) and linear public-goods integer counts.}
+\label{tab:summary}
+\small\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllrl@{}}
+\toprule
+Graph / Game & Seed & Rule & Final $|S^*|$ & Steps $T^*$ & General theorem \\
+\midrule
+Star $K_{1,7}$ & hub $\{0\}$ & strict & $8/8$ & $1$ & Thm.~\ref{thm:trees}(1): $(n,1)$ \\
+Star $K_{1,7}$ & leaf $\{1\}$ & strict & $1/8$ & $0$ & Thm.~\ref{thm:trees}(1): $(1,0)$, $n \ge 4$ \\
+Star $K_{1,7}$ & leaf $\{1\}$ & weak & $1/8$ & $0$ & Thm.~\ref{thm:trees}(2): $(1,0)$, $n \ge 4$ \\
+Cycle $C_8$ & $\{0\}$ & strict & $1/8$ & $0$ & Thm.~\ref{thm:regular}(1): $(1,0)$, $d \ge 2$ \\
+Cycle $C_8$ & $\{0\}$ & weak & $8/8$ & $4$ & Thm.~\ref{thm:regular}(3): $(n,\lfloor n/2\rfloor)$ \\
+Spider $S(2,3,4)$ ($n=10$) & center $\{0\}$ & weak & $10/10$ & $4$ & Thm.~\ref{thm:trees}(2): $(n,\max \ell_i)$ \\
+Spider $S(2,3,4)$ ($n=10$) & leg $\{1\}$ & weak & $2/10$ & $1$ & Thm.~\ref{thm:trees}(2): comp.\ in $H$ \\
+$K_4, K_5$ ($d=3,4$), $C_8(1,2)$ ($d=4$), $C_{10}(1,2)$ ($d=4$), $C_{12}(1,2,3)$ ($d=6$) & $\{0\}$ & strict/weak & $1$ (each) & $0$ & Thm.~\ref{thm:regular}(1)--(2): $d \ge 3$ \\
+PGG ($N=4,10,50$) & --- & $1<r<N$ & --- & --- & Prop.~\ref{prop:pgg}: $N-2$ integers \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Specifically, the verifier checks: (i) stars and cycles for $n = 3, \dots, 40$ under strict and weak majority (both hub and leaf seeds on stars); (ii) all $1{,}440$ labeled trees on $n = 3, 4, 5, 6$ vertices ($3^1+4^2+5^3+6^4=1{,}440$) against both parts of Theorem~\ref{thm:trees}; (iii) paths for $n \in \{3,5,8,12\}$ and the spider $S(2,3,4)$; (iv) five $d$-regular graphs with $d \ge 3$; (v) the exact integer count $N-2$ for $N \in \{3,4,5,8,10,20,50\}$; and (vi) small trees ($n=1,2$), the triangular prism (6/15 pairs), $Q_3$ (0/28 pairs, 32/56 triples), $Q_4$ (0/120 pairs, 144/560 triples), and the $K_{1,3}$ two-leaf weak-majority example. A negative-control flag \texttt{-{}-negative-check} alters the expected outcome for a leaf seed on $K_{1,7}$ to $(8,1)$ and exits with nonzero status as required.
+
+\section{Scope and Open Question}
+All graph results above concern \emph{deterministic, synchronous, single-seed} monotone majority updates on finite simple graphs, with uniform tie-breaking (strict or weak). They do not cover asynchronous updates, weighted edges, random seeds, or evolutionary payoff-based updating (such as Ohtsuki et al.~\cite{ohtsuki2006}).
+
+\begin{enumerate}
+\item \textbf{Settled:} For every finite simple tree (explicitly including the trivial cases $n \le 2$) and every finite simple $d$-regular graph (including trivial $d = 0, 1$ and componentwise $2$-regular weak cascades), we establish the exact fixed point $S^*$ and halting time $T^*$ of a single seed under both strict and weak synchronous majority contagion (Theorems~\ref{thm:trees} and~\ref{thm:regular}), and the exact integer count $N-2$ of linear public-goods multipliers in $1<r<N$ (Proposition~\ref{prop:pgg}).
+\item \textbf{Open:} For a finite simple $d$-regular graph ($d \ge 3$) under weak majority, what is the exact minimum size of a seed set (dynamic monopoly) required to convert the entire graph within a prescribed step bound $T \ge 1$ for general $d$ and $T$?
+\item \textbf{Decisive step:} On trees, the absence of cycles ensures every newly reached vertex has at most one active neighbor first, so the dynamics reduces to a degree filter. On $d$-regular graphs with $d \ge 3$, two or more active neighbors can cooperate to flip a vertex via a cycle, so single-seed arguments halt at $t=0$ and a packing or isoperimetric argument (extending Peleg~\cite{peleg1998,peleg2002}) is needed to match lower and upper bounds.
+\item \textbf{Start here:} The smallest non-trivial $d$-regular case beyond $d=2$ is $3$-regular (cubic) graphs on $n=6,8,10$ vertices with seed size $|S_0|=2$. One can reuse \texttt{run\_cascade} in \texttt{verify\_majority\_cascades.py} directly with \texttt{make\_circulant(n, ...)} or any adjacency list; the single-seed obstruction in Theorem~\ref{thm:regular} breaks immediately once $|S_0| \ge 2$, yet the minimum weak dynamic monopoly size already depends on graph structure among $3$-regular graphs: on the triangular prism ($n=6$, triangles $(0,1,2)$ and $(3,4,5)$ with matching $(0,3),(1,4),(2,5)$), two non-adjacent seeds such as $\{0,4\}$ convert all $6$ vertices in $2$ steps (6 of 15 pairs succeed), whereas on the $3$-cube $Q_3$ ($n=8$) no $2$-seed pair succeeds (0 of 28) and the minimum weak dynamic monopoly has size $3$ (32 of 56 triples succeed, e.g., $\{0,1,6\}$ in $3$ steps), and on the $4$-cube $Q_4$ ($n=16$) the minimum weak dynamic monopoly also has size $3$ (0 of 120 pairs, 144 of 560 triples, e.g., $\{0,3,12\}$ in $4$ steps). On trees, two seeds already break single-seed component unions: on $K_{1,3}$, seeding two leaves triggers full takeover under weak majority in $2$ steps via the degree-$3$ hub.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{granovetter1978}
+M.~Granovetter,
+Threshold models of collective behavior,
+\emph{American Journal of Sociology} \textbf{83}(6) (1978), 1420--1443.
+\url{https://doi.org/10.1086/226707}
+
+\bibitem{morris2000}
+S.~Morris,
+Contagion,
+\emph{The Review of Economic Studies} \textbf{67}(1) (2000), 57--78.
+\url{https://doi.org/10.1111/1467-937X.00121}
+
+\bibitem{watts2002}
+D.~J.~Watts,
+A simple model of global cascades on random networks,
+\emph{Proceedings of the National Academy of Sciences} \textbf{99}(9) (2002), 5766--5771.
+\url{https://doi.org/10.1073/pnas.082090499}
+
+\bibitem{peleg1998}
+D.~Peleg,
+Size bounds for dynamic monopolies,
+\emph{Discrete Applied Mathematics} \textbf{86} (1998), 263--273.
+
+\bibitem{peleg2002}
+D.~Peleg,
+Local majorities, coalitions and monopolies in graphs: a review,
+\emph{Theoretical Computer Science} \textbf{282}(2) (2002), 231--257.
+\url{https://doi.org/10.1016/S0304-3975(01)00055-X}
+
+\bibitem{ohtsuki2006}
+H.~Ohtsuki, C.~Hauert, E.~Lieberman, and M.~A.~Nowak,
+A simple rule for the evolution of cooperation on graphs and social networks,
+\emph{Nature} \textbf{441}(7092) (2006), 502--505.
+\url{https://doi.org/10.1038/nature04605}
+
+\bibitem{ledyard1995}
+J.~O.~Ledyard,
+Public goods: a survey of experimental research,
+in J.~H.~Kagel and A.~E.~Roth (eds.), \emph{The Handbook of Experimental Economics},
+Princeton University Press, 1995, pp.~111--194.
+\url{https://doi.org/10.1515/9780691213255-004}
+
+\bibitem{berger1999}
+E.~Berger,
+Dynamic monopolies of constant size,
+arXiv:math/9911125 (1999).
+
+\bibitem{bbm2007}
+J.~Balogh, B.~Bollob\'as, and R.~Morris,
+Majority bootstrap percolation on the hypercube,
+arXiv:math/0702373 (2007).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,621 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.05cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Walks between complementary fair bisections of two-coloured necklaces},
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Walks between complementary fair bisections\\ of two-coloured necklaces}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 2026 (Version 1.0.1)}
+
+\hypersetup{pdfkeywords={necklace splitting, fair division, EF1, flip graph, discrete parity, quadratic lower bound, Burnside lemma, two-coloured necklaces, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25607359}{\nolinkurl{doi:10.5281/zenodo.25607359}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25581668}{\nolinkurl{doi:10.5281/zenodo.25581668}} $\cdot$ Previous version (1.0.0): \href{https://doi.org/10.5281/zenodo.25581669}{\nolinkurl{doi:10.5281/zenodo.25581669}}\end{center}
+
+
+\begin{abstract}
+Alon, Grabarz, Grytczuk, and Wi\k{e}c\l{}awska (\href{https://arxiv.org/abs/2612.09956}{arXiv:2612.09956v1}) studied fair and envy-free-up-to-one-good (EF1) bisections of $k$-coloured necklaces with valued beads. They proved that every such necklace admits a fair EF1 bisection with at most $k+1$ cuts using the Hobby--Rice theorem (Theorem~2.1), showed that any walk in the $(k+1)$-cut flip graph $G_{k+1}(N)$ from a fair bisection to its complement yields an EF1 bisection for every valuation (Proposition~4.12), and conjectured that such a walk always exists (Conjecture~4.13).
+
+We give an elementary, self-contained proof of Conjecture~4.13 for all two-coloured necklaces ($k=2$, arbitrary even colour multiplicities $2a+2b=2m$). A prior public record claiming a proof for all $k$ was posted by the trureturing project on 8 December 2026 (51 supporting audits pending at the time of writing), and prior internal records (Zenodo~\href{https://doi.org/10.5281/zenodo.25547557}{25547557}, \href{https://doi.org/10.5281/zenodo.25577844}{25577844}) also claimed general proofs; the contribution here is the discrete $k=2$ construction, its $O(m^2)$ algorithm, and the quadratic lower bound below. Our proof avoids fixed-point theorems: it embeds the $3$-cut bisections into the triangulated square $[0,m]^2$, extracts boundary-to-boundary bichromatic dual chords, contracts contiguous zero-runs into super-vertices carrying the complement involution $\sigma$, and shows in all three boundary parity cases that the odd-degree set $X$ satisfies $|X|\equiv 2\pmod 4$, forcing a self-dual connected component of length $O(m^2)$ computable in deterministic $O(m^2)$ time. We note that the idea of finding a self-symmetric component on an antipodally identified one-dimensional complex mirrors the continuous rounding discussion in Section~6.4 of Alon et al.; our contribution is the elementary discrete construction, complete parity proof, and polynomial algorithm for $k=2$.
+
+We further show that the shortest antipodal walk in $G_3(N)$ can be genuinely quadratic: for every $m\ge 46$, we construct an explicit balanced necklace $N_m$ of length $2m$ whose every antipodal walk has length at least $24K^2+52K+35+(2K+2)p$ for even $m=24K+22+p$ and at least $24K^2+60K+37+(2K+3)(p-1)$ for odd $m=24K+22+p$ ($0\le p\le 23$). Both lower bounds exceed $m^2/24$; together with the universal upper bound $m^2-m+1$, this gives worst-case shortest-walk order $L_2(m)=\Theta(m^2)$. Exhaustive breadth-first search confirms equality with the true shortest-walk distance for all $46\le m\le 93$ ($48$ graphs, $65{,}752$ vertices, gap $0/48$). We also supply the Burnside derivation of the canonical $D_2$-orbit census for $m=4,5,6,7$ ($39,135,543,2079$ orbits, agreeing with Table~3 of Alon et al.; worst-case walk lengths $4,6,8,12$, unaffected by monochromatic necklaces). All algorithmic checks are verified by independent exact-integer Python and ISO~C99 programs.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} necklace splitting, fair division, EF1, flip graph, discrete parity, quadratic lower bound.\par}
+
+\section{Introduction}
+
+In the classical necklace-splitting theorem of Alon~\cite{Alon1987}, a $k$-coloured necklace in which each colour occurs an even number of times can be cut at most $k$ times and partitioned into two collections containing equally many beads of each colour. When beads also carry non-negative valuations, Alon, Grabarz, Grytczuk, and Wi\k{e}c\l{}awska~\cite{Alon2026} consider fair bisections that are additionally envy-free up to one good (EF1). Using the Hobby--Rice theorem, they prove in Theorem~2.1 that at most $k+1$ cuts always suffice for every valuation.
+
+Seeking a valuation-independent, Hobby--Rice-free proof (and efficient algorithms, cf.\ Remark~2.7 and Section~6.5 of~\cite{Alon2026}), they introduce the $r$-cut flip graph $G_r(N)$ on fair bisections of $N$. Although monotone flipping sequences can require strictly more than $k+1$ cuts (Proposition~4.9, witnessed by $N_0 = a^6 b^2 a^2$), they show in Proposition~4.12 that the existence of \emph{any} walk in $G_{k+1}(N)$ from a fair bisection $(A,B)$ to its complement $(B,A)$ guarantees an EF1 fair $(k+1)$-cut bisection for every valuation. This motivates Conjecture~4.13 of~\cite{Alon2026}, which they checked computationally on $400$ random necklaces with $k\le 3$ and $n\le 12$: for every $k$-coloured necklace $N$ with even colour multiplicities, $G_{k+1}(N)$ contains a walk from some fair bisection to its complement.
+
+In Section~6.4 of~\cite{Alon2026}, the authors discuss a continuous antipodal-symmetric one-dimensional set of fair cuts rounded to discrete beads, noting that a self-symmetric component connects a splitting to its complement. We credit that conceptual insight directly and do not claim the self-symmetric component idea as new. What we supply for $k=2$ is:
+\begin{enumerate}
+  \item a completely elementary, Hobby--Rice-free, constructive proof of Conjecture~4.13 for every two-coloured necklace $N$ of length $2m$ with arbitrary even multiplicities $2a+2b=2m$, via a triangulated square $[0,m]^2$, explicit sign-pattern parity, and a deterministic $O(m^2)$-time algorithm (Section~\ref{sec:k2proof}); we note the prior public trureturing record (8~December~2026) and prior internal records (25547557, 25577844) claiming proofs for all $k$, and do not claim priority over the general conjecture;
+  \item an explicit infinite family $N_m$ ($m\ge 46$) proving that the worst-case shortest antipodal walk length satisfies $L_2(m) = \Theta(m^2)$, with a hand-proved lower bound exceeding $m^2/24$ for all $m\ge 46$ (of the same order as the universal upper bound $m^2-m+1$), and exact BFS verification of equality on $46\le m\le 93$ (Section~\ref{sec:lowerbound});
+  \item a Burnside derivation of the canonical $D_2$-orbit census for $m=4,5,6,7$ (agreeing with Table~3 of~\cite{Alon2026}) and exact-integer verification across both parts of the paper (Sections~\ref{sec:lowerbound} and~\ref{sec:verify}).
+\end{enumerate}
+
+\section{Definitions and Reference Census}\label{sec:defs}
+
+Following Alon et al.~\cite{Alon2026} (PDF numbering), let $N = x_0 x_1 \cdots x_{n-1}$ be a $k$-coloured necklace of length $n = 2m$ in which every colour appears an even number of times. Throughout this paper, $k=2$ with colour alphabet $\{0,1\}$ (or equivalently $\{a,b\}$), having $2a$ beads of colour $0$ and $2b$ beads of colour $1$, where $a+b=m$.
+
+\begin{definition}[Fair bisection, cuts, flip, walk, and $G_r(N)$]
+A \emph{fair bisection} of $N$ is a partition $(A,B)$ of $\{0,1,\dots,2m-1\}$ such that each colour occurs equally often in $A$ and in $B$ (hence $|A|=|B|=m$). Viewing $N$ linearly as a word $x_0\cdots x_{2m-1}$, the \emph{number of cuts} of $(A,B)$ is the number of indices $i\in\{0,\dots,2m-2\}$ with membership in $A$ changing between $i$ and $i+1$. A \emph{flip} between two fair bisections $(A,B)$ and $(A',B')$ replaces one bead $i\in A$ by one bead $j\in B$ of the \emph{same colour}, so $|A\triangle A'|=2$ and $x_i = x_j$. For $r\ge 1$, the \emph{flip graph} $G_r(N)$ has as vertices all fair bisections of $N$ with at most $r$ cuts, and an edge between $(A,B)$ and $(A',B')$ whenever they differ by a single flip. A \emph{walk} in $G_r(N)$ is a finite sequence of vertices $v_0,v_1,\dots,v_\ell$ in $G_r(N)$ such that each consecutive pair $\{v_t,v_{t+1}\}$ is an edge of $G_r(N)$. We say that $(A,B)$ and $(B,A)$ are \emph{complementary} (or \emph{antipodal}) fair bisections, and define
+\[
+  L_2(N) := \min_{\substack{(A,B)\in V(G_3(N))\\ \operatorname{dist}_{G_3(N)}((A,B),(B,A))<\infty}} \operatorname{dist}_{G_3(N)}\bigl((A,B),(B,A)\bigr),
+  \qquad
+  L_2(m) := \max_{|N|=2m} L_2(N).
+\]
+\end{definition}
+
+When $N$ is viewed as a linear necklace, a fair bisection $(A,B)$ with at most $3$ cuts has at most $4$ alternating contiguous intervals. For the witness $N_0 = a^6 b^2 a^2$ ($m=5$, Proposition~4.9 of~\cite{Alon2026}), monotone flipping sequences require $4$ cuts, while $G_3(N_0)$ still admits a non-monotone antipodal walk of length $6$ (and our grid algorithm produces a valid walk of length $7$, verified in Section~\ref{sec:verify}). As a reference point for small $k=2$ necklaces, Table~3 of~\cite{Alon2026} lists the orbit counts $39, 135, 543, 2079$ for $n=8,10,12,14$; in Section~\ref{sec:census} we supply the explicit Burnside derivation resolving the even-$m$ colour-swap stratum and verify the exact worst-case walk lengths $L_2(m)$.
+
+\section{Constructive Proof of Conjecture~4.13 for \texorpdfstring{$k=2$}{k=2}}\label{sec:k2proof}
+
+Let $N = x_0 x_1 \cdots x_{2m-1} \in \{0,1\}^{2m}$ have $2a$ zeros and $2b$ ones ($a+b=m$, $m\ge 1$).
+
+\subsection{The triangulated square grid of 3-cut bisections}
+
+For every integer lattice point $(u,w) \in \{0,1,\dots,m\}^2$, define the subset
+\[
+  A(u,w) := [0,u) \cup [u+w,\, m+w) \subseteq \{0,1,\dots,2m-1\},
+\]
+where $[r,s) = \{i\in\mathbb{Z} : r\le i < s\}$ (empty if $r=s$), and define the integer colour-excess function
+\[
+  f(u,w) := \bigl|\{i \in A(u,w) : x_i = 0\}\bigr| - a \in \mathbb{Z}.
+\]
+
+\begin{lemma}[Grid cardinality, cuts, and boundaries]\label{lem:grid}
+For all $(u,w) \in \{0,\dots,m\}^2$:
+\begin{enumerate}
+  \item $0 \le u \le u+w \le m+w \le 2m$, so $[0,u)$ and $[u+w,m+w)$ are disjoint, $|A(u,w)|=m$, and the bisection $(A(u,w), \overline{A(u,w)})$ has at most $3$ cuts. Moreover, it is fair if and only if $f(u,w)=0$.
+  \item On the bottom edge ($w=0$) and right edge ($u=m$), $A(u,0) = A(m,w) = [0,m)$ identically, so $f(u,0) = f(m,w) = s_0 := f(0,0)$.
+  \item On the left edge ($u=0$) and top edge ($w=m$), $A(0,u) = [u,m+u)$ and $A(u,m) = [0,u)\cup[u+m,2m) = \overline{A(0,u)}$ pointwise on $\{0,\dots,2m-1\}$. Consequently, $f(u,m) = -f(0,u)$ for every $u\in\{0,\dots,m\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Disjointness follows from $u \le u+w$, and containment in $\{0,\dots,2m-1\}$ follows from $m+w\le 2m$. The cardinality is $u + (m+w-(u+w)) = m$. The membership pattern on $[0,2m)$ is at most $A\mid B\mid A\mid B$ (starting with $A$ on $[0,u)$), giving at most $3$ cuts. Since $|A(u,w)|=m$ and there are $2a$ zeros and $2b$ ones in total, $A(u,w)$ contains $a$ zeros iff it contains $b$ ones iff $f(u,w)=0$.
+
+(2) Substituting $w=0$ gives $[0,u)\cup[u,m) = [0,m)$; substituting $u=m$ gives $[0,m)\cup[m+w,m+w) = [0,m)$.
+
+(3) For any $i\in\{0,\dots,2m-1\}$, $i\in[u,m+u)$ iff $i\notin[0,u)\cup[u+m,2m)$, so $A(u,m)=\overline{A(0,u)}$. Since the total number of zeros is $2a$, the count of zeros in $\overline{A(0,u)}$ is $2a - (a+f(0,u)) = a - f(0,u)$, hence $f(u,m) = -f(0,u)$.
+\end{proof}
+
+Subdivide each unit square $[u,u+1]\times[w,w+1]$ ($0\le u,w < m$) along its \emph{anti-diagonal} $\{(u,w+1),(u+1,w)\}$ into two triangles:
+\[
+  T_-(u,w) = \{(u,w),(u+1,w),(u,w+1)\}, \qquad
+  T_+(u,w) = \{(u+1,w+1),(u+1,w),(u,w+1)\}.
+\]
+
+\begin{lemma}[1-swap property on triangle edges]\label{lem:oneswap}
+Across every edge $\{p,q\}$ of the triangulated square $[0,m]^2$, the sets $A(p)$ and $A(q)$ differ by removing at most one bead and adding at most one bead. Hence:
+\begin{enumerate}
+  \item $|f(p) - f(q)| \le 1$;
+  \item if $f(p)=f(q)=0$, then either $A(p)=A(q)$ or $\{A(p),A(q)\}$ is an edge of $G_3(N)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+There are three edge types:
+\begin{itemize}
+  \item \emph{Vertical} $(u,w)\to(u,w+1)$: $[0,u)$ is unchanged and $[u+w,m+w)$ shifts to $[u+w+1,m+w+1)$, so bead $u+w$ is removed and bead $m+w$ is added.
+  \item \emph{Horizontal} $(u,w)\to(u+1,w)$: bead $u$ is added to $[0,u)$ and bead $u+w$ is removed from $[u+w,m+w)$.
+  \item \emph{Anti-diagonal} $(u,w+1)\to(u+1,w)$: $[0,u)\cup[u+w+1,m+w+1)$ becomes $[0,u+1)\cup[u+w+1,m+w)$, so bead $u$ is added and bead $m+w$ is removed.
+\end{itemize}
+(When the removed and added indices coincide, $A(p)=A(q)$.) Removing one bead and adding one bead changes the count of zeros in $A$ by $\mathbf{1}[x_{\mathrm{in}}=0] - \mathbf{1}[x_{\mathrm{out}}=0] \in \{-1,0,1\}$, giving (1). When $f(p)=f(q)=0$, this difference is $0$, so either $A(p)=A(q)$ or $x_{\mathrm{in}}=x_{\mathrm{out}}$ (same colour), yielding a single flip in $G_3(N)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92, >=Stealth]
+  % Grid 4x4 schematic
+  \def\M{4}
+  \draw[step=1, gray!45, thin] (0,0) grid (\M,\M);
+  % Anti-diagonals
+  \foreach \u in {0,1,2,3} {
+    \foreach \w in {0,1,2,3} {
+      \draw[gray!45, thin] (\u,\w+1) -- (\u+1,\w);
+    }
+  }
+  % Bottom & Right constant boundary
+  \draw[line width=2.2pt, blue!70!black] (0,0) -- (\M,0) -- (\M,\M);
+  \node[below, blue!70!black, font=\small] at (2,-0.46) {Bottom ($w=0$): $A(u,0)=[0,m)$, $f\equiv s_0$};
+  \node[rotate=90, below, blue!70!black] at (\M+0.22,2) {Right ($u=m$): $f\equiv s_0$};
+
+  % Left and Top antipodal boundaries
+  \draw[line width=2.2pt, red!70!black] (0,0) -- (0,\M);
+  \draw[line width=2.2pt, teal!70!black] (0,\M) -- (\M,\M);
+  \node[rotate=90, above, red!70!black] at (-0.22,2) {Left ($u=0$): $f(0,w)$};
+  \node[above, teal!70!black, font=\small] at (2,\M+0.46) {Top ($w=m$): $f(u,m)=-f(0,u)$};
+
+  % Schematic bichromatic dual chord
+  \draw[very thick, dashed, orange!85!black, ->]
+    (0,1.5) .. controls (0.8,1.5) and (1.1,2.2) .. (1.5,2.5)
+            .. controls (1.9,2.8) and (2.2,3.4) .. (2.5,\M);
+  \fill[orange!85!black] (0,1.5) circle (2.2pt);
+  \fill[orange!85!black] (2.5,\M) circle (2.2pt);
+  \node[orange!70!black, fill=white, inner sep=1pt, font=\footnotesize] at (1.55,2.05) {dual chord};
+
+  % Corner labels
+  \fill (0,0) circle (2.3pt) node[below left, font=\footnotesize] {$(0,0)$};
+  \fill (\M,0) circle (2.3pt) node[below right, font=\footnotesize] {$(m,0)$};
+  \fill (\M,\M) circle (2.3pt) node[above right=1pt, font=\footnotesize] {$(m,m)$};
+  \fill (0,\M) circle (2.3pt) node[above left, font=\footnotesize] {$(0,m)$};
+
+  % Antipodal identification legend on right
+  \node[anchor=west, align=left, font=\small] at (\M+1.45,2.25) {
+    \textbf{Boundary map $\sigma$:}\\[3pt]
+    $A(u,m) = \overline{A(0,u)}$\\
+    $f(u,m) = -f(0,u)$\\[6pt]
+    \textbf{Triangle edge labels:}\\
+    {\color{orange!85!black}bichromatic}: $(f(p){>}0)\neq(f(q){>}0)$\\
+    $\implies$ non-positive end has $f=0$.\\[4pt]
+    Every triangle has $0$ or $2$\\
+    bichromatic edges.
+  };
+\end{tikzpicture}
+\caption{The triangulated square grid $[0,m]^2$ of $3$-cut bisections $A(u,w)=[0,u)\cup[u+w,m+w)$ (shown schematically for $m=4$). Bottom and right boundaries are constant ($f\equiv s_0$), while the left and top boundaries are pointwise complementary ($f(u,m)=-f(0,u)$). A dashed orange curve illustrates a dual chord joining two boundary bichromatic edges.}
+\label{fig:square}
+\end{figure}
+
+\subsection{Bichromatic edges and dual chords}
+
+Call a triangle edge $\{p,q\}$ \emph{bichromatic} if $(f(p)>0) \neq (f(q)>0)$, i.e., one endpoint has strictly positive $f$ and the other has $f\le 0$.
+
+\begin{lemma}[Bichromatic endpoints and triangle parity]\label{lem:tri}
+\leavevmode
+\begin{enumerate}
+  \item Every bichromatic edge $\{p,q\}$ has a unique non-positive endpoint, and that endpoint satisfies $f=0$.
+  \item Every triangle $\{p,q,r\}$ in $[0,m]^2$ contains either $0$ or $2$ bichromatic edges. Moreover, when it contains $2$ bichromatic edges, the two $0$-endpoints are either the same vertex or adjacent along an edge of the triangle (hence equal or flip-adjacent in $G_3(N)$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Without loss of generality let $f(p) > 0$ and $f(q) \le 0$. Thus $f(p) \ge 1$. By Lemma~\ref{lem:oneswap}(1), $f(p) - f(q) \le 1$, so $f(q) \ge f(p) - 1 \ge 0$. Combined with $f(q)\le 0$, this forces $f(q)=0$.
+
+(2) Label each vertex of $\{p,q,r\}$ with $+$ if $f>0$ and $-$ if $f\le 0$. By symmetry, there are four sign patterns for the triple:
+\begin{itemize}
+  \item \emph{Pattern $(+,+,+)$}: all three pairs agree, so $0$ bichromatic edges.
+  \item \emph{Pattern $(-,-,-)$}: all three pairs agree, so $0$ bichromatic edges.
+  \item \emph{Pattern $(+,+,-)$}: letting $r$ be the $-$ vertex, $\{p,r\}$ and $\{q,r\}$ are bichromatic while $\{p,q\}$ is not ($2$ bichromatic edges). By (1), $f(r)=0$, and both bichromatic edges share the same $0$-endpoint $r$.
+  \item \emph{Pattern $(+,-,-)$}: letting $p$ be the $+$ vertex, $\{p,q\}$ and $\{p,r\}$ are bichromatic while $\{q,r\}$ is not ($2$ bichromatic edges). By (1), $f(q)=f(r)=0$, and $\{q,r\}$ is a triangle edge, so by Lemma~\ref{lem:oneswap}(2), $A(q)$ and $A(r)$ are either equal or adjacent in $G_3(N)$. \qedhere
+\end{itemize}
+\end{proof}
+
+Define the \emph{dual graph} $\mathcal{D}$ whose vertices are the bichromatic edges of $[0,m]^2$ and whose edges join two bichromatic edges belonging to the same triangle. By Lemma~\ref{lem:tri}(2), every triangle contains $0$ or $2$ bichromatic edges. Each interior bichromatic edge belongs to exactly $2$ triangles, so it has degree $2$ in $\mathcal{D}$. Each boundary bichromatic edge belongs to exactly $1$ triangle, so it has degree $1$ in $\mathcal{D}$. On the bottom and right boundaries, $f\equiv s_0$ is constant (Lemma~\ref{lem:grid}(2)), so there are \emph{zero} bichromatic edges on Bottom $\cup$ Right. Thus $\mathcal{D}$ decomposes into disjoint cycles and a perfect matching of the boundary bichromatic edges on $L\cup T$ (left $\cup$ top).
+
+\subsection{Boundary super-vertices and the three parity cases}
+
+If $f(0,w)=0$ for all $w\in\{0,\dots,m\}$ (Case~0), then by Lemma~\ref{lem:oneswap}(2) the sequence
+\[
+  A(0,0),\, A(0,1),\, \dots,\, A(0,m) = \overline{A(0,0)}
+\]
+(after deleting any consecutive duplicates where $A(0,w)=A(0,w+1)$) is a walk of length at most $m$ in $G_2(N)\subseteq G_3(N)$ from $[0,m)$ to $[m,2m)$, immediately proving Conjecture~4.13 for $k=2$.
+
+Assume henceforth that $f(0,\cdot)$ is not identically zero on $\{0,\dots,m\}$ (Case~1). Partition the zero vertices $\{w : f(0,w)=0\}$ on the left boundary $L$ into maximal contiguous runs $R_1, R_2, \dots, R_r$. Since consecutive vertices along a run share a vertical edge on $L$, all bisections in a run lie in a single connected component of $G_3(N)$. Contract each run $R$ on $L$ to a super-vertex $[R]_L$, and its complementary run $\overline{R}$ on $T$ (where $f(u,m)=-f(0,u)=0$) to $[\overline{R}]_T$. When $s_0 = f(0,0) = 0$, the constant zero boundary Bottom $\cup$ Right represents the single bisection $[0,m)$, which merges the first run $R_{\mathrm{first}}$ on $L$ (containing $(0,0)$) with the last run $\overline{R_{\mathrm{last}}}$ on $T$ (containing $(m,m)$) into one super-vertex $B_0$ representing $[0,m)$, and symmetrically merges $R_{\mathrm{last}}$ on $L$ (containing $(0,m)$) with $\overline{R_{\mathrm{first}}}$ on $T$ (containing $(0,m)$) into $\overline{B_0}$ representing $[m,2m)$.
+
+This gives a finite set $U$ of super-vertices equipped with a fixed-point-free complement involution $\sigma : U\to U$. (It is fixed-point-free because every $A(0,w)$ either contains or excludes index $0$ differently from its complement, and for $s_0=0$ we have $B_0 = [0,m) \neq [m,2m) = \overline{B_0}$.) Each boundary-to-boundary dual chord of $\mathcal{D}$ connects two boundary bichromatic edges whose $0$-endpoints lie in super-vertices of $U$; these chords define a multigraph $M$ on $U$. Let $X \subseteq U$ be the set of super-vertices of \emph{odd degree} in $M$.
+
+For any interior zero-run $R$ on $L$, denote the signs of $f(0,\cdot)$ immediately before and after $R$ by $s_-, s_+ \in \{+,-\}$:
+\begin{itemize}
+  \item If $R$ is a \emph{bounce} ($s_- = s_+ = +$): both ends of $R$ border bichromatic edges on $L$, so $\deg_M([R]_L)=2$ (even), while on $T$ both ends of $\overline{R}$ border negative values, so $\deg_M([\overline{R}]_T)=0$ (even).
+  \item If $R$ is a \emph{bounce} ($s_- = s_+ = -$): symmetrically $\deg_M([R]_L)=0$ (even) and $\deg_M([\overline{R}]_T)=2$ (even).
+  \item If $R$ is a \emph{true sign crossing} ($s_- = -s_+$): exactly one end of $R$ borders a $+$ value on $L$, and the opposite end of $\overline{R}$ borders a $+$ value on $T$. Hence $\deg_M([R]_L)=1$ and $\deg_M([\overline{R}]_T)=1$ (both odd).
+\end{itemize}
+Thus an interior pair $\{[R]_L, [\overline{R}]_T\}$ contributes $2$ vertices to $X$ if $R$ is a true sign crossing, and $0$ vertices to $X$ if $R$ is a bounce. We now check the three boundary cases individually.
+
+\begin{lemma}[Boundary Case 1: $s_0 = f(0,0) \neq 0$]\label{lem:bc1}
+If $s_0 \neq 0$, then $X$ is $\sigma$-invariant and $|X| \equiv 2 \pmod 4$.
+\end{lemma}
+
+\begin{proof}
+Since $f(0,0) = s_0 \neq 0$ and $f(0,m) = -f(0,0) = -s_0$, neither $(0,0)$ nor $(0,m)$ is a zero of $f$. Every super-vertex in $U$ is therefore an interior run $[R]_L$ or its complement $[\overline{R}]_T$. The sign sequence of $f(0,\cdot)$ begins at $s_0$ and ends at $-s_0$, changing sign across each true sign crossing and preserving sign across each bounce. Hence the number of true sign crossings on $L$ is odd, say $2q+1$ ($q\ge 0$). Each true sign crossing places both $[R]_L$ and $[\overline{R}]_T$ into $X$, so $X$ is $\sigma$-invariant and $|X| = 2(2q+1) = 4q+2 \equiv 2\pmod 4$.
+\end{proof}
+
+\begin{lemma}[Boundary Case 2: $s_0 = 0$ and $s_1 = s_{\mathrm{last}}$]\label{lem:bc2}
+Suppose $s_0 = 0$, and let $s_1, s_{\mathrm{last}} \in \{+,-\}$ be the first and last non-zero signs of $f(0,\cdot)$ on $L$. If $s_1 = s_{\mathrm{last}}$, then $X$ is $\sigma$-invariant and $|X| \equiv 2 \pmod 4$.
+\end{lemma}
+
+\begin{proof}
+The super-vertex $B_0$ merges $R_{\mathrm{first}}$ on $L$ (whose inner neighbour has sign $s_1$) with $\overline{R_{\mathrm{last}}}$ on $T$ (whose inner neighbour on $T$ has sign $-s_{\mathrm{last}} = -s_1$). Because $s_1$ and $-s_1$ have opposite signs, exactly one of the two boundary edges incident to $B_0$ is bichromatic, giving $\deg_M(B_0)=1$ (odd). Symmetrically, $\overline{B_0}$ borders $-s_1$ on $L$ and $s_1$ on $T$, giving $\deg_M(\overline{B_0})=1$ (odd). Thus both $B_0$ and $\overline{B_0}$ lie in $X$. Between $s_1$ and $s_{\mathrm{last}}=s_1$, the sign sequence starts and ends with the same sign, so the number of interior true sign crossings on $L$ is even, say $2q$ ($q\ge 0$). Together with $\{B_0,\overline{B_0}\}$, $X$ is $\sigma$-invariant and $|X| = 2(1+2q) = 4q+2 \equiv 2\pmod 4$.
+\end{proof}
+
+\begin{lemma}[Boundary Case 3: $s_0 = 0$ and $s_1 = -s_{\mathrm{last}}$]\label{lem:bc3}
+Suppose $s_0 = 0$, and let $s_1, s_{\mathrm{last}} \in \{+,-\}$ be the first and last non-zero signs of $f(0,\cdot)$ on $L$. If $s_1 = -s_{\mathrm{last}}$, then $X$ is $\sigma$-invariant and $|X| \equiv 2 \pmod 4$.
+\end{lemma}
+
+\begin{proof}
+Here $B_0$ borders $s_1$ on $L$ and $-s_{\mathrm{last}} = s_1$ on $T$ (same sign), so $\deg_M(B_0) \in \{0,2\}$ (even). Symmetrically, $\overline{B_0}$ borders $-s_1$ on $L$ and $s_{\mathrm{last}} = -s_1$ on $T$, so $\deg_M(\overline{B_0}) \in \{0,2\}$ (even). Hence $B_0, \overline{B_0} \notin X$. Between $s_1$ and $s_{\mathrm{last}}=-s_1$, the sign sequence starts and ends with opposite signs, so the number of interior true sign crossings on $L$ is odd, say $2q+1$ ($q\ge 0$). Therefore $X$ is $\sigma$-invariant and $|X| = 2(2q+1) = 4q+2 \equiv 2\pmod 4$.
+\end{proof}
+
+\begin{lemma}[Complement-involution parity]\label{lem:parity}
+Let $M$ be a finite multigraph on a set $U$ with a fixed-point-free involution $\sigma:U\to U$, let $H := M \cup \sigma(M)$, and let $X\subseteq U$ be the set of odd-degree vertices of $M$. If $X$ is $\sigma$-invariant and $|X| \equiv 2\pmod 4$, then $H$ contains a connected component $C$ with $\sigma(C) = C$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that no connected component of $H$ is $\sigma$-invariant. Since $\sigma$ is a graph automorphism of $H$ of order $2$, the connected components of $H$ partition into disjoint unordered pairs $\{C_1,\sigma(C_1)\}, \dots, \{C_s,\sigma(C_s)\}$. For each $i$, every edge of $M$ is also an edge of $H$, so no edge of $M$ leaves $C_i$. By the handshaking lemma applied to the induced sub-multigraph $M|_{C_i}$, the number of odd-degree vertices of $M$ in $C_i$, namely $|X\cap C_i|$, is even: write $|X\cap C_i| = 2k_i$ with $k_i\in\mathbb{Z}_{\ge 0}$. Since $X$ is $\sigma$-invariant and $\sigma$ maps $C_i$ bijectively onto $\sigma(C_i)$, we have $|X\cap \sigma(C_i)| = |X\cap C_i| = 2k_i$. Summing over all pairs gives
+\[
+  |X| = \sum_{i=1}^{s} \bigl(|X\cap C_i| + |X\cap \sigma(C_i)|\bigr) = \sum_{i=1}^{s} 4k_i \equiv 0 \pmod 4,
+\]
+contradicting $|X|\equiv 2\pmod 4$.
+\end{proof}
+
+\begin{theorem}[Conjecture~4.13 holds for $k=2$]\label{thm:main}
+For every two-coloured necklace $N$ of length $2m$ with $2a$ beads of colour $0$ and $2b$ beads of colour $1$ ($a+b=m$), the flip graph $G_3(N)$ contains a walk from a fair bisection $(A,B)$ to its complement $(B,A)$. Such a walk has length $O(m^2)$ and can be constructed in deterministic $O(m^2)$ time.
+\end{theorem}
+
+\begin{proof}
+In Case~0, the sliding walk $A(0,0)\to\cdots\to A(0,m)$ has length $m$ and stays in $G_2(N)\subseteq G_3(N)$. In Case~1, Lemmas~\ref{lem:bc1}--\ref{lem:bc3} show that $X$ is $\sigma$-invariant and $|X|\equiv 2\pmod 4$. By Lemma~\ref{lem:parity}, $H = M\cup\sigma(M)$ has a connected component $C$ with $\sigma(C)=C$. Pick any super-vertex $v\in C$ and a simple path from $v$ to $\sigma(v)$ in $C$. Each edge of $M$ expands to a dual chord in $\mathcal{D}$ (which by Lemmas~\ref{lem:oneswap} and~\ref{lem:tri} yields a valid walk in $G_3(N)$), each edge of $\sigma(M)$ expands to the pointwise complement of a dual chord (also a valid walk in $G_3(N)$ since complementation preserves cuts and flips), and transitions within a super-vertex run along $L$ or $T$ (valid flips by Lemma~\ref{lem:oneswap}). Because the triangulated square has $2m^2$ triangles and each triangle is visited at most once across all dual chords, the total walk length and construction time are both $O(m^2)$.
+\end{proof}
+
+\begin{corollary}[Hobby--Rice-free EF1 bisection for $k=2$]\label{cor:ef1}
+Combining Theorem~\ref{thm:main} with Proposition~4.12 of~\cite{Alon2026} yields an elementary, Hobby--Rice-free proof of the EF1 part of Theorem~2.1 for $k=2$ and a deterministic $O(m^2)$ algorithm finding a fair EF1 $3$-cut bisection for any valuation. Once the universal walk of length $O(m^2)$ is constructed, binary search finds a sign change using $O(\log m)$ sign evaluations of $v(A)-v(B)$ along the walk (oracle evaluations of the full bisection value difference, rather than individual bead-value queries), addressing Remark~2.7 and Section~6.5 of~\cite{Alon2026} for fixed $k=2$.
+\end{corollary}
+
+\section{The Walks Can Be Long: Exact \texorpdfstring{$\Theta(m^2)$}{Theta(m\texttwosuperior)} Order}\label{sec:lowerbound}
+
+Theorem~\ref{thm:main} guarantees an antipodal walk in $G_3(N)$ of length $O(m^2)$. A natural question is whether the shortest antipodal walk in $G_3(N)$ is always linear, or whether some two-coloured necklaces force quadratic length. We show that the worst-case shortest antipodal walk length satisfies $L_2(m) = \Theta(m^2)$.
+
+\subsection{The explicit necklace family \texorpdfstring{$N_m$ ($m\ge 46$)}{Nm (m >= 46)}}
+
+For every integer $m \ge 46$, write
+\[
+  K := \left\lfloor \frac{m-22}{24} \right\rfloor \ge 1,
+  \qquad p := m - 22 - 24K \in \{0,1,\dots,23\},
+  \qquad \varepsilon := p \bmod 2 \in \{0,1\}.
+\]
+Set $L := 16K + 12 + p - \varepsilon$ (always even), so that $m = L + 8K + 10 + \varepsilon$, and let $W := (ab)^{L/2}$. Define the balanced two-coloured necklace of length $2m$ by
+\begin{equation}\label{eq:Nm}
+  N_m := W\, a^7\, (b^4 a^4)^K\, b^{3+\varepsilon} \;\Big|\; W\, b^4\, (ab)^{4K+3}\, b^\varepsilon.
+\end{equation}
+Checking length and balance: the first half has length $L+7+8K+3+\varepsilon=m$ with $L/2+4K+3+\varepsilon$ beads of colour $b$, and the second half has length $L+4+8K+6+\varepsilon=m$ with $L/2+4K+7+\varepsilon$ beads of colour $b$. Thus $N_m$ contains $L+8K+10+2\varepsilon = m+\varepsilon$ beads of colour $b$ and $m-\varepsilon$ beads of colour $a$; since $m\equiv\varepsilon\pmod 2$, both colour multiplicities are even, and a fair bisection contains $(m+\varepsilon)/2$ beads of colour $b$.
+
+Define the signed discrepancy $D(x) := 2\#_b[0,x) - x$ for $x\in\{0,\dots,2m\}$ (where $\#_b[0,x)$ counts $b$'s in positions $0,\dots,x-1$), and set $E(v) := D(m+v) - \varepsilon$. For any $3$-cut fair bisection containing bead $0$ (Sheet~$1$), write $A = [0,u)\cup[u+v, m+v)$ with $1\le u\le m-1$ and $1\le v\le m$ (the same parametrization as Section~\ref{sec:k2proof} with $v=w$). Since $D(u)+D(m+v)-D(u+v) = 2\bigl(\#_b(A) - m/2\bigr)$ and fairness requires $\#_b(A) = (m+\varepsilon)/2$, the fairness equation becomes
+\begin{equation}\label{eq:fair}
+  D(u) + E(v) = D(u+v).
+\end{equation}
+Write $s := u+v$. The three structural lemmas below establish the coordinate Lipschitz property, the unique portal between Sheet~$1$ and Sheet~$0$, and the exact zigzag lower bound.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92, >=Stealth]
+  % Bar representing N_46 (m=46, n=92, L=28, K=1, p=0, eps=0)
+  % Total length 92 scaled by 0.145 -> width 13.34 cm
+  \def\sc{0.145}
+  \def\h{0.72}
+  % Blocks of first half [0,46): W=28, a^7=7, b^4a^4=8, b^3=3
+  \draw[fill=blue!12, draw=blue!60!black] (0,0) rectangle ({28*\sc},\h) node[midway, font=\footnotesize] {$W=(ab)^{14}$};
+  \draw[fill=red!18, draw=red!60!black] ({28*\sc},0) rectangle ({35*\sc},\h) node[midway, font=\scriptsize] {$a^7$};
+  \draw[fill=orange!20, draw=orange!70!black] ({35*\sc},0) rectangle ({43*\sc},\h) node[midway, font=\scriptsize] {$b^4a^4$};
+  \draw[fill=teal!20, draw=teal!70!black] ({43*\sc},0) rectangle ({46*\sc},\h) node[midway, font=\tiny] {$b^3$};
+
+  % Blocks of second half [46,92): W=28, b^4=4, (ab)^7=14
+  \draw[fill=blue!12, draw=blue!60!black] ({46*\sc},0) rectangle ({74*\sc},\h) node[midway, font=\footnotesize] {$W=(ab)^{14}$};
+  \draw[fill=teal!28, draw=teal!70!black] ({74*\sc},0) rectangle ({78*\sc},\h) node[midway, font=\scriptsize] {$b^4$};
+  \draw[fill=gray!18, draw=gray!60!black] ({78*\sc},0) rectangle ({92*\sc},\h) node[midway, font=\footnotesize] {$(ab)^7$};
+
+  % Halfway divider m=46 (M1 slice!)
+  \draw[very thick, dashed, red!75!black] ({46*\sc},-0.55) -- ({46*\sc},\h+0.68);
+  \node[above, red!75!black, font=\footnotesize\bfseries] at ({46*\sc},\h+0.68) {$M_1:\ s=m=46$};
+
+  % M2 slice at m+L-1 = 73
+  \draw[very thick, dashed, purple!80!black] ({73*\sc},-0.55) -- ({73*\sc},\h+0.68);
+  \node[above, purple!80!black, font=\footnotesize\bfseries] at ({73*\sc},\h+0.68) {$M_2:\ s=m+L-1=73$};
+
+  % Unique 2-cut split t* = L+2 = 30
+  \draw[thick, dotted, blue!75!black] ({30*\sc},-0.05) -- ({30*\sc},\h+0.34);
+  \node[above, blue!75!black, font=\scriptsize] at ({30*\sc},\h+0.32) {$t^*=30$};
+
+  % Position ticks
+  \node[below, font=\scriptsize] at (0,-0.08) {$0$};
+  \node[below, font=\scriptsize] at ({28*\sc},-0.08) {$28$};
+  \node[below, font=\scriptsize] at ({46*\sc},-0.62) {$46$};
+  \node[below, font=\scriptsize] at ({73*\sc},-0.62) {$73$};
+  \node[below, font=\scriptsize] at ({78*\sc},-0.08) {$78$};
+  \node[below, font=\scriptsize] at ({92*\sc},-0.08) {$92$};
+
+  % Bracket showing sawtooth region
+  \draw[decorate, decoration={brace, amplitude=3.5pt, mirror}] ({35*\sc},-0.12) -- ({43*\sc},-0.12)
+    node[midway, below=4pt, font=\scriptsize] {comb ($K{=}1$)};
+\end{tikzpicture}
+\caption{The necklace $N_{46}$ ($K=1$, $p=0$, $\varepsilon=0$, $L=28$, length $2m=92$). The dotted vertical line marks the unique $2$-cut portal $t^*=L+2=30$; the two dashed lines mark the exit-barrier slices $M_1$ ($s=m=46$) and $M_2$ ($s=m+L-1=73$) that close the $4$-step gap in the right-hand tail.}
+\label{fig:Nm}
+\end{figure}
+
+From the block structure of~\eqref{eq:Nm}, the discrepancy profile satisfies:
+\begin{itemize}
+  \item For $x\in[0,L]$: $D(x)\in\{-1,0\}$ ($0$ if $x$ even, $-1$ if $x$ odd).
+  \item For $x\in[L,L+4]$ ($a^4$): $D(x) = -(x-L)$ drops linearly from $0$ to $-4$.
+  \item On the sawtooth $[L+4,m]$ ($a^3(b^4a^4)^K b^{3+\varepsilon}$): $D$ alternates between valleys $D(L+7+8j)=-7$ ($0\le j\le K$) and peaks $D(L+3+8j)=-3$ ($1\le j\le K$), reaching $D(m) = -4+\varepsilon$.
+  \item For $v\in[0,L]$: $E(v)\in\{-5,-4\}$ ($-4$ if $v$ even, $-5$ if $v$ odd).
+  \item For $v\in[L,L+4]$ ($b^4$): $E(L+j) = -4+j$ ($0\le j\le 4$) rises linearly from $-4$ to $0$.
+  \item For $v\in[L+4,m]$: $E(v)\in\{-1,0,\varepsilon\}$, so $E(v)\ge -1$.
+\end{itemize}
+Notice also that $D(x)\in[-7,-3]$ on the entire sawtooth $x\in[L+4,m]$, $N_m[0]=a$, $N_m[2m-1]=b$, $N_m[L+2]=a$, and $N_m[m+L+1]=b$.
+
+\begin{lemma}[Empty boundaries and coordinate Lipschitz]\label{lem:lipschitz}
+For every $m\ge 46$:
+\begin{enumerate}
+  \item No $1$-cut bisection of $N_m$ is fair, and $A := (t^*,m)_{\text{Sheet }1} = [0,t^*)\cup[m+t^*,2m)$ with $t^* := L+2$ is the unique $2$-cut fair bisection containing bead~$0$.
+  \item No fair vertex of Sheet~$1$ lies on $v=1$ or $u=m-1$.
+  \item Along every edge of $G_3(N_m)$ with both endpoints in Sheet~$1$, the coordinates satisfy $|\Delta u|\le 1$, $|\Delta v|\le 1$, and $|\Delta s|\le 1$ (where $s=u+v$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The unique $1$-cut bisection containing $0$ is $[0,m)$, which has $D(m)=-4+\varepsilon \neq \varepsilon$ and is therefore unfair. A $2$-cut bisection containing $0$ has the form $[0,t)\cup[m+t,2m)$ ($v=m$, $1\le t\le m-1$), and~\eqref{eq:fair} reduces to $D(t)=E(t)$. Checking the three ranges: on $[1,L]$, $D(t)\in\{-1,0\}$ while $E(t)\in\{-5,-4\}$; on $[L+1,L+3]$ ($t=L+j$), $D(L+j)=-j$ and $E(L+j)=-4+j$, giving the unique solution $j=2$ ($t^*=L+2$); at $t=L+4$, $D=-4\neq 0=E$; and on $[L+5,m-1]$, $D(t)\le -3$ while $E(t)\ge -1$.
+
+(2) At $v=1$ and any $u\in\{1,\dots,m-1\}$, since $|D(u)-D(u+1)|=1$ and $E(1)=-5$,
+\[
+  D(u) + E(1) - D(u+1) \;\le\; 1 - 5 \;=\; -4 \;<\; 0.
+\]
+At $u=m-1$ and any $v\in\{1,\dots,m\}$, since $D(m-1)=-5+\varepsilon$ and $E(v)-D(m-1+v) = D(m+v)-D(m-1+v)-\varepsilon \le 1-\varepsilon$,
+\[
+  D(m-1) + E(v) - D(m-1+v) \;\le\; (-5+\varepsilon) + (1-\varepsilon) \;=\; -4 \;<\; 0.
+\]
+Hence neither $v=1$ nor $u=m-1$ contains a fair vertex.
+
+(3) Consider a flip $\{X,X'\}$ inside Sheet~$1$, removing bead $i\in X\setminus\{0\}$ and adding bead $j\in\overline{X}$. If $X$ has $3$ cuts ($1\le u\le m-2$, $2\le v\le m-1$), its four alternating blocks $[0,u)$, $[u,s)$, $[s,m+v)$, $[m+v,2m)$ have lengths $u\ge 1$, $v\ge 2$, $m-u\ge 2$, and $m-v\ge 1$ by~(2). Removing an interior bead of a block of $X$ creates $2$ new cuts (total $5$); adding $j$ can cancel $2$ cuts only by filling a length-$1$ block of $\overline{X}$, which does not exist since $v\ge 2$ and adding $2m-1$ (when $v=m-1$) removes only $1$ cut at the right boundary. Thus $i\in\{u-1,s,m+v-1\}$. Symmetrically, adding $j$ strictly inside a block of $\overline{X}$ creates $2$ new cuts, which could only be cancelled by removing a length-$1$ block of $X$; since $m-u\ge 2$ and removing $0$ is forbidden on Sheet~$1$, this is impossible. Thus $j\in\{u,s-1,m+v\}$. Of the nine pairs $(i,j)$, the three adjacent pairs $(u-1,u)$, $(s,s-1)$, $(m+v-1,m+v)$ create $5$ cuts and are invalid. The remaining six yield
+\[
+  (\Delta u,\Delta v,\Delta s) \;\in\; \{(-1,0,-1),\,(-1,1,0),\,(1,0,1),\,(0,1,1),\,(1,-1,0),\,(0,-1,-1)\},
+\]
+all satisfying $|\Delta u|,|\Delta v|,|\Delta s|\le 1$. (If $v=m-1$ and $j=2m-1=m+v$, the resulting $X'$ has $v'=m$ and hence $X'=A$ by~(1), still giving $\Delta v=+1$ and $|\Delta u|,|\Delta s|\le 1$.) Finally, if $X=A=(t^*,m)$, then $X$ has $2$ cuts and $X'$ has at most $3$ cuts, so removing $i\notin\{2m-1\}$ adds $2$ cuts (requiring $j$ to cancel at least $1$, impossible since $m-1\ge 2$ and $0\in X'$); hence $i=2m-1$ and $j\in\{t^*,m+t^*-1\}$, yielding $(\Delta u,\Delta v,\Delta s)\in\{(1,-1,0),(0,-1,-1)\}$.
+\end{proof}
+
+\begin{lemma}[Portal reduction]\label{lem:portal}
+For every $m\ge 46$, the graph $G_3(N_m)$ has exactly two edges joining Sheet~$1$ to its complement Sheet~$0$:
+\[
+  e_1 := \bigl\{(1,t^*),\, B\bigr\} \qquad\text{and}\qquad e_2 := \bigl\{A,\, \overline{(1,t^*)}\bigr\},
+\]
+where $A=(t^*,m)_{\text{Sheet }1}$, $B=\overline{A}=(t^*,m)_{\text{Sheet }0}$, and $(1,t^*) = \{0\}\cup[t^*+1,m+t^*)$. Consequently, every antipodal walk in $G_3(N_m)$ has length at least $1 + \operatorname{dist}_{\text{Sheet }1}\bigl((1,t^*),A\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Let $\{X,Y\}$ be a cross-sheet edge with $X\in\text{Sheet }1$ and $Y\in\text{Sheet }0$. Then $Y$ is obtained from $X$ by removing $i=0$ and adding a bead $j\in\overline{X}$ of the same colour $x_j=x_0=a$.
+\begin{itemize}
+  \item If $X$ has $3$ cuts ($1\le u\le m-2$, $2\le v\le m-1$): if $u\ge 2$, removing $0$ creates a cut at $0$ (total $4$). To return to at most $3$ cuts, $j$ must remove a cut; since the interior gap $[u,s)$ has length $v\ge 2$ (Lemma~\ref{lem:lipschitz}(2)), the only option is $j=2m-1$ (when $v=m-1$). However, $x_{2m-1}=b\neq a=x_0$, so this flip is illegal. Therefore $u=1$, and~\eqref{eq:fair} becomes $E(v)=D(1+v)+1$ (since $D(1)=-1$). For $v\in[2,L-1]$, $E(v)\le -4 < 0 \le D(1+v)+1$; for $v\in[L+4,m-1]$, $E(v)\ge -1 > -2 \ge D(1+v)+1$; and for $v=L+j$ ($0\le j\le 3$), $-4+j=-j$ gives the unique solution $j=2$, i.e., $X=(1,t^*)$. Removing $0$ leaves $2$ cuts, and adding $j=t^*=L+2$ (which has colour $x_{L+2}=a=x_0$) yields $Y=[t^*,m+t^*)=B$. This is the unique edge $e_1$. (Adding $j=m+t^*-1=m+L+1$ is illegal since $x_{m+L+1}=b\neq a$, and any other $j$ yields $4$ cuts.)
+  \item If $X=A=(t^*,m)$ ($2$ cuts): removing $0$ creates $1$ cut (total $3$), so $j\in\overline{A}=[t^*,m+t^*)$ cannot add a cut and must be an endpoint $j\in\{t^*,m+t^*-1\}$. Since $x_{m+L+1}=b\neq a$, only $j=t^*$ is legal, giving $Y=[1,t^*+1)\cup[m+t^*,2m)=\overline{(1,t^*)}$. This is the unique edge $e_2$, the complement of $e_1$.
+\end{itemize}
+In the quotient graph $Q = G_3(N_m)/\text{complementation}$, the pair $\{e_1,e_2\}$ projects to a single edge $e^* = \{(1,t^*),A\}$; deleting $e^*$ disconnects the double cover $G_3(N_m)$ into Sheet~$1$ and Sheet~$0$. Any antipodal walk in $G_3(N_m)$ must change sheet parity an odd number of times and hence contains a first crossing $e_1$ or $e_2$ followed (or preceded) by a walk inside one sheet connecting the two endpoints of $e^*$. By complementation symmetry, its length is at least $1+\operatorname{dist}_{\text{Sheet }1}((1,t^*),A)$.
+\end{proof}
+
+\subsection{The zigzag bound and two exit-barrier slice lemmas}
+
+Consider any shortest walk in $G_3(N_m)$ crossing $e_1$ at step $t=1$ (so $x_0=B$ and $x_1=(1,t^*)$ has $(u,v,s)=(1,L+2,L+3)$) and staying inside Sheet~$1$ until reaching $x_{t_A}=A=(t^*,m)$ (where $s(t_A)=m+L+2$).
+
+\begin{lemma}[Zigzag lower bound]\label{lem:zigzag}
+Along any such walk from $B$ to $A$, define the sequential first-hitting times $t_{T_0} := \min\{t\ge 1 : s(t)=L+7\}$ and, for $j=1,\dots,K$,
+\[
+  t_{P_j} := \min\{t>t_{T_{j-1}} : s(t)=L+3+8j\}, \qquad
+  t_{T_j} := \min\{t>t_{P_j} : s(t)=L+7+8j\}.
+\]
+These times are well-defined with $1 < t_{T_0} < t_{P_1} < t_{T_1} < \dots < t_{T_K} < t_A$, and satisfy
+\begin{equation}\label{eq:zigzag}
+  t_{T_K} \;\ge\; (2K+1)L - 8K^2 - 4K + 2,
+  \qquad v(t_{T_K}) \le 8K+5,
+  \qquad s(t_{T_K}) = m - 3 - \varepsilon.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $s(1)=L+3$, $s(t_A)=m+L+2 > L+7+8K = m-3-\varepsilon$, and $|\Delta s|\le 1$ on every Sheet-$1$ edge (Lemma~\ref{lem:lipschitz}(3)), the discrete intermediate value theorem guarantees that all hitting times exist in the stated strict order.
+\begin{itemize}
+  \item On each valley diagonal $T_j$ ($s=L+7+8j$, $0\le j\le K$), we have $D(s)=-7$. Since $E(v)\ge -5$ everywhere, \eqref{eq:fair} forces $D(u)=-7-E(v)\le -2$. Because $D(x)\ge -1$ for all $x\le L+1$, this gives $u\ge L+2$, and hence $v=s-u \le 8j+5$.
+  \item On each peak diagonal $P_j$ ($s=L+3+8j$, $1\le j\le K$), we have $D(s)=-3$. Since $D(u)\le 0$ everywhere, \eqref{eq:fair} forces $E(v)=-3-D(u)\ge -3$. Because $E(v)\le -4$ for all $v\le L$, this gives $v\ge L+1$, and hence $u=s-v \le 8j+2$.
+\end{itemize}
+Using $|\Delta u|\le 1$ and $|\Delta v|\le 1$ on every Sheet-$1$ edge:
+\begin{align*}
+  t_{T_0} - 1 &\;\ge\; u(t_{T_0}) - u(1) \;\ge\; (L+2)-1 \;=\; L+1 \quad\implies\quad t_{T_0} \ge L+2,\\
+  t_{P_j} - t_{T_{j-1}} &\;\ge\; v(t_{P_j}) - v(t_{T_{j-1}}) \;\ge\; (L+1)-(8j-3) \;=\; L-8j+4,\\
+  t_{T_j} - t_{P_j} &\;\ge\; u(t_{T_j}) - u(t_{P_j}) \;\ge\; (L+2)-(8j+2) \;=\; L-8j.
+\end{align*}
+Summing over $j=1,\dots,K$ yields
+\[
+  t_{T_K} \;\ge\; (L+2) + \sum_{j=1}^{K}(2L-16j+4) \;=\; L+2 + K(2L+4) - 8K(K+1) \;=\; (2K+1)L - 8K^2 - 4K + 2.
+\]
+Setting $j=K$ in the valley bound gives $v(t_{T_K})\le 8K+5$ and $s(t_{T_K})=L+7+8K=m-3-\varepsilon$.
+\end{proof}
+We now force the exact remaining distance $t_A - t_{T_K}$ by inserting two intermediate $s$-slices between $s(t_{T_K}) = m-3-\varepsilon$ and $s(A) = m+L+2$:
+\[
+  M_1 : s = u+v = m, \qquad\qquad M_2 : s = u+v = m+L-1.
+\]
+
+\begin{lemma}[Slice $M_1$: $s = m$]\label{lem:M1}
+At any fair Sheet-$1$ vertex $(u,v)$ with $u+v=m$:
+\begin{itemize}
+  \item If $\varepsilon=0$ (even $m\ge 46$), then $u\le L$ and $v\ge 8K+10$.
+  \item If $\varepsilon=1$ (odd $m\ge 47$), then $v\ge L+1$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+At $s=m$, we have $D(m)=-4+\varepsilon$, so~\eqref{eq:fair} reads $D(u)+E(v)=-4+\varepsilon$.
+\begin{itemize}
+  \item \emph{Case $\varepsilon=0$:} Suppose for contradiction that $u\ge L+1$. Then $D(u)\le -1$, and $v = m-u \le m-L-1 = 8K+9 < L$ (since $L\ge 16K+12 > 8K+9$), which implies $E(v)\le -4$. Therefore $D(u)+E(v) \le -5 < -4$, impossible. Hence $u\le L$ and $v = m-u \ge m-L = 8K+10$.
+  \item \emph{Case $\varepsilon=1$:} Since $D(u)\le 0$ for all $u\in[0,m]$, we obtain $E(v) = -3 - D(u) \ge -3$. Because $E(v)\le -4$ for every $v\le L$, this forces $v\ge L+1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Slice $M_2$: $s = m+L-1$]\label{lem:M2}
+At any fair Sheet-$1$ vertex $(u,v)$ with $u+v=m+L-1$:
+\begin{itemize}
+  \item If $\varepsilon=0$ (even $m\ge 46$), then $u\ge L+4$ and $v\le m-5$.
+  \item If $\varepsilon=1$ (odd $m\ge 47$), then $u\ge L+3$ and $v\le m-4$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Since $L-1$ is odd, $D(m+L-1) = -5+\varepsilon$, so~\eqref{eq:fair} reads $D(u)+E(v)=-5+\varepsilon$. Because $u\le m-1$, we have $v = m+L-1-u \ge L$.
+
+First exclude $v\in\{L, L+1, L+2, L+3\}$. Writing $v = L+j$ with $j\in\{0,1,2,3\}$, we have $u = m-1-j$ and $E(L+j) = -4+j$:
+\begin{itemize}
+  \item For $\varepsilon=0$: $(D(m-1), D(m-2), D(m-3), D(m-4)) = (-5,-6,-7,-6)$, so $D(u)+E(v) \in \{-9,-9,-9,-7\}$, never $-5$.
+  \item For $\varepsilon=1$: $(D(m-1), D(m-2), D(m-3), D(m-4)) = (-4,-5,-6,-7)$, so $D(u)+E(v) = -8$ identically, never $-4$.
+\end{itemize}
+Thus $v\ge L+4$, where $E(v)\ge -1$. Consequently, $D(u) = (-5+\varepsilon)-E(v) \le -4+\varepsilon$:
+\begin{itemize}
+  \item For $\varepsilon=0$: $D(u)\le -4$ forces $u\ge L+4$, hence $v = m+L-1-u \le m-5$.
+  \item For $\varepsilon=1$: $D(u)\le -3$ forces $u\ge L+3$, hence $v = m+L-1-u \le m-4$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[All-lengths lower bound for $m\ge 46$ and $\Theta(m^2)$ order]\label{thm:lb}
+For every integer $m\ge 46$, write $m=24K+22+p$ with $K\ge 1$ and $0\le p\le 23$. Every walk in $G_3(N_m)$ from a fair bisection to its complement has length at least:
+\begin{align}
+  L_2(N_m) &\;\ge\; 24K^2 + 52K + 35 + (2K+2)p && \text{for even } m \ge 46, \label{eq:lb_even}\\
+  L_2(N_m) &\;\ge\; 24K^2 + 60K + 37 + (2K+3)(p-1) && \text{for odd } m \ge 47. \label{eq:lb_odd}
+\end{align}
+In both cases, $L_2(N_m) \ge m^2/24$. Combined with the universal upper bound $L_2(N) \le m^2 - m + 1$, this yields $L_2(m) = \Theta(m^2)$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:portal}, every antipodal walk has length at least $1+\operatorname{dist}_{\text{Sheet }1}((1,t^*),A)$. Because $s$ changes by at most $1$ per step (Lemma~\ref{lem:lipschitz}(3)) and $m-3-\varepsilon < m < m+L-1 < m+L+2 = s(A)$, define $t_{M_1} := \min\{t > t_{T_K} : s(t)=m\}$ and $t_{M_2} := \min\{t > t_{M_1} : s(t)=m+L-1\}$. By $|\Delta v|\le 1$ and $|\Delta s|\le 1$ together with Lemma~\ref{lem:zigzag} and Lemmas~\ref{lem:M1}--\ref{lem:M2}:
+\begin{itemize}
+  \item \emph{Even $m\ge 46$ ($\varepsilon=0$):}
+  \[
+    t_A - t_{T_K} \;\ge\; \underbrace{(8K+10)-(8K+5)}_{\Delta v \ge 5}
+      + \underbrace{(m+L-1)-m}_{\Delta s = L-1}
+      + \underbrace{m-(m-5)}_{\Delta v \ge 5} \;=\; L+9.
+  \]
+  Adding~\eqref{eq:zigzag} and substituting $L = 16K+12+p$ gives
+  \[
+    t_A \;\ge\; (2K+2)L - 8K^2 - 4K + 11 \;=\; 24K^2 + 52K + 35 + (2K+2)p.
+  \]
+  \item \emph{Odd $m\ge 47$ ($\varepsilon=1$):}
+  \[
+    t_A - t_{T_K} \;\ge\; \underbrace{(L+1)-(8K+5)}_{\Delta v \ge L-8K-4}
+      + \underbrace{(m+L-1)-m}_{\Delta s = L-1}
+      + \underbrace{m-(m-4)}_{\Delta v \ge 4} \;=\; 2L-8K-1.
+  \]
+  Adding~\eqref{eq:zigzag} and substituting $L = 16K+11+p$ gives
+  \[
+    t_A \;\ge\; (2K+3)L - 8K^2 - 12K + 1 \;=\; 24K^2 + 60K + 37 + (2K+3)(p-1).
+  \]
+\end{itemize}
+To compare with $m^2/24$, note that $m^2 = (24K+22+p)^2 = 576K^2 + 1056K + 484 + 48Kp + 44p + p^2$, while $24(24K^2+52K+35+(2K+2)p) = 576K^2 + 1248K + 840 + 48Kp + 48p > m^2$ for all $K\ge 1$ and $0\le p\le 23$ (since $p^2 \le 529 < 192K + 356 + 4p$). The odd bound is strictly larger than the even bound for all $K\ge 1$ and $p\ge 1$.
+
+For the universal upper bound $L_2(N)\le m^2-m+1$: along any shortest antipodal walk $x_0,\dots,x_d=\overline{x_0}$, no proper pair $(i,j)\neq(0,d)$ can satisfy $x_i=\overline{x_j}$ (else $x_i,\dots,x_j$ would be a shorter antipodal walk). Thus $x_0,\dots,x_{d-1}$ represent pairwise distinct antipodal pairs. Every antipodal pair has a unique representative on Sheet~$1$, which is either an interior $3$-cut vertex $(u,v)\in\{1,\dots,m-1\}^2$ (at most $(m-1)^2$), a $2$-cut vertex $(t,m)$ with $t\in\{1,\dots,m-1\}$ (at most $m-1$), or $[0,m)$ (at most $1$). Hence $d \le (m-1)^2+(m-1)+1 = m^2-m+1$.
+\end{proof}
+
+\begin{remark}[Scope of exactness]\label{rem:exact}
+Theorem~\ref{thm:lb} proves the lower bounds~\eqref{eq:lb_even}--\eqref{eq:lb_odd} for \emph{all} $m\ge 46$. By exhaustive breadth-first search over all $48$ graphs $G_3(N_m)$ with $46\le m\le 93$ ($65{,}752$ vertices total), equality holds for $46\le m\le 93$ by exhaustive search (gap $= 0/48$). We do not claim equality for all $m\ge 46$. Table~\ref{tab:sample_Nm} shows representative lengths where the two-slice argument closes the gap against the earlier un-sliced tail bound.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $K$ & $|V(G_3(N_m))|$ & Exact BFS $L_2(N_m)$ & Baseline LB & Closed gap \\
+\midrule
+46 & 1 & 550 & 111 & 107 & 4 \\
+47 & 1 & 490 & 121 & 108 & 13 \\
+48 & 1 & 622 & 119 & 115 & 4 \\
+69 & 1 & 1{,}150 & 231 & 196 & 35 \\
+70 & 2 & 1{,}332 & 235 & 231 & 4 \\
+71 & 2 & 1{,}120 & 253 & 232 & 21 \\
+92 & 2 & 2{,}894 & 367 & 363 & 4 \\
+93 & 2 & 2{,}044 & 407 & 364 & 43 \\
+\bottomrule
+\end{tabular}
+\caption{Sample exact BFS shortest antipodal walk lengths in $G_3(N_m)$ compared with the pre-slice baseline lower bound. Across all $48$ lengths $46\le m\le 93$ ($65{,}752$ vertices), the bounds~\eqref{eq:lb_even}--\eqref{eq:lb_odd} match the exact BFS distance with gap $0/48$.}
+\label{tab:sample_Nm}
+\end{table}
+
+\subsection{Burnside derivation of the canonical \texorpdfstring{$D_2$}{D2}-orbit census (\texorpdfstring{$m=4,5,6,7$}{m=4,5,6,7})}\label{sec:census}
+
+Let $D_2 = \{\mathrm{id}, r, c, rc\}$ be the $4$-element symmetry group generated by word reversal $r$ and colour swap $c$ ($a\leftrightarrow b$). Counting non-monochromatic two-coloured necklaces of length $2m$ in which both colours occur an even (positive) number of times modulo $D_2$ gives the Burnside identity
+\begin{equation}\label{eq:burnside}
+  4 \cdot \bigl|\mathrm{orbits}(m)\bigr|
+  \;=\; \bigl(2^{2m-1} - 2\bigr) + \bigl(2^m - 2\bigr) + \mathbf{1}_{m\text{ even}}\, 2^m.
+\end{equation}
+The four fixed-point counts are obtained as follows: (i) for $\mathrm{id}$, half of all $2^{2m}$ binary words have even $\#_b$, and removing the two monochromatic words $a^{2m}, b^{2m}$ leaves $2^{2m-1}-2$; (ii) a reversal-invariant word $w=u\,u^R$ is determined by its first half $u\in\{0,1\}^m$ and automatically has even $\#_b=2\#_b(u)$, giving $2^m-2$ after excluding monochromatic words; (iii) colour swap $c$ fixes no binary word ($0$ fixed points); and (iv) a word fixed by $rc$ satisfies $w=u\,\overline{u}^R$, so $\#_b(w)=m$, which is even if and only if $m$ is even, contributing $\mathbf{1}_{m\text{ even}}\,2^m$.
+
+Evaluating~\eqref{eq:burnside} yields $39, 135, 543, 2079$ for $m=4,5,6,7$, agreeing with Table~3 of~\cite{Alon2026} (Table~\ref{tab:census}). For completeness, the two monochromatic necklaces $a^{2m}$ and $b^{2m}$ are not included in~\eqref{eq:burnside}; each has exact shortest antipodal walk length $L_2 = m$ (by sliding $[0,m)$ one bead per step to $[m,2m)$), which does not exceed the non-monochromatic maxima $4,6,8,12$, so $L_2(m)$ is unchanged.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$m$ & $n=2m$ & Canonical $D_2$ orbits & Worst-case $L_2(m)$ \\
+\midrule
+4 & 8 & 39 & 4 \\
+5 & 10 & 135 & 6 \\
+6 & 12 & 543 & 8 \\
+7 & 14 & 2{,}079 & 12 \\
+\bottomrule
+\end{tabular}
+\caption{Canonical $D_2$-orbit counts from~\eqref{eq:burnside} (both colours used with even multiplicities, modulo reversal and colour swap; agreeing with Table~3 of~\cite{Alon2026}) and worst-case shortest antipodal walk lengths $L_2(m)$ in $G_3(N)$ (unchanged upon including monochromatic necklaces, which have $L_2=m$).}
+\label{tab:census}
+\end{table}
+
+\section{Computational and Formal Verification}\label{sec:verify}
+
+The accompanying archive bundles four standalone exact-integer verifiers (standard library only, no floating-point arithmetic) and two pure-\texttt{Init} Lean~4 source files:
+\begin{itemize}
+  \item \texttt{code/verify\_k2\_flip\_walk.py} (Python~3, \texttt{-I -B} and \texttt{-I -B -O} identical, \texttt{AST\_EXACT = 0/0/0/0/0/0}, \texttt{--negative} exits \texttt{1}): constructs and validates explicit walks in $G_3(N)$ and $|X|\equiv 2\pmod 4$ parity across all $2{,}718$ non-monochromatic two-coloured necklaces with $n\in\{4,6,8,10,12\}$ (the $10$ monochromatic necklaces are covered directly by Case~0 with walk length $m$), Alon et al.'s $N_0=a^6b^2a^2$ (walk length $7$, $|X|=2$), and $200$ deterministic longer necklaces up to $n=60$ (maximum constructed walk length $133$).
+  \item \texttt{code/verify\_k2\_flip\_walk.c} (ISO~C99, \texttt{-O3 -Wall -Wextra -Werror -pedantic} and \texttt{-O1 -g} \texttt{-fsanitize=undefined} identical, \texttt{--negative} exits \texttt{1}): independently validates all $2{,}718$ exhaustive necklaces ($n\le 12$), $N_0$ (walk length $7$), and $120$ longer necklaces up to $n=40$.
+  \item \texttt{code/verify\_k2\_lower\_bound.py} and \texttt{code/verify\_k2\_lower\_bound.c}: independently run full-graph BFS on all $48$ necklaces $N_m$ for $46\le m\le 93$ ($65{,}752$ vertices, \texttt{gap=0/48}), confirm the Burnside orbit counts $39,135,543,2079$ and maxima $L_2(m)=4,6,8,12$ for $m=4\dots 7$, and pass all $4/4$ negative controls (\texttt{--negative} exits \texttt{1}).
+  \item \texttt{lean/K2FlipWalk.lean} and \texttt{lean/K2QuadraticLowerBound.lean}: pure-\texttt{Init} Lean~4 formalizations (no Mathlib, no \texttt{sorry}) of the square-grid lemmas, triangle parity, boundary cases, and two-slice lower-bound inequalities. Note: the \texttt{lean} compiler binary is not installed in the local build environment used to assemble this release, so Lean checking is bundled as source pending external replay rather than claimed as locally replayed.
+\end{itemize}
+
+\section{Open Questions}\label{sec:open}
+
+\begin{itemize}
+  \item \textbf{Settled for $k=2$.} Conjecture~4.13 of~\cite{Alon2026} holds for all two-coloured necklaces ($k=2$) with an elementary constructive $O(m^2)$-step algorithm and Hobby--Rice-free EF1 corollary (Theorem~\ref{thm:main}, Corollary~\ref{cor:ef1}); see the abstract and introduction for prior public and internal records claiming proofs for all $k$. For $k=2$, the worst-case shortest antipodal walk length satisfies $L_2(m)=\Theta(m^2)$, with lower bounds~\eqref{eq:lb_even}--\eqref{eq:lb_odd} proved for all $m\ge 46$ and matched by BFS on $46\le m\le 93$ (Theorem~\ref{thm:lb}, Remark~\ref{rem:exact}).
+  \item \textbf{Open.} (1) Does Conjecture~4.13 hold for $k=3$ (and all $k\ge 3$)---in particular, does a triangulated cube $[0,m]^3$ (or $(k+1)$-dimensional cut complex) carry an analogous parity invariant? (2) Question~4.11 of~\cite{Alon2026} asks both whether monotone flipping sequences require at most $k+2$ cuts (a public refutation record exists in the trureturing repository) and whether there is an absolute constant $C$ such that at most $k+C$ cuts always suffice; the latter constant-cut bound remains open. (3) What is the computational complexity of finding an EF1 fair $(k+1)$-cut bisection for $k=3$ (Section~6.5 of~\cite{Alon2026})? (4) What is the sharp leading constant $c^* := \lim_{m\to\infty} L_2(m)/m^2 \in [1/24, 1]$?
+  \item \textbf{Decisive step.} For $k=3$, formulate a simplicial sign-labeling (Sperner/Tucker type) for the two scalar excess functions $(f_1,f_2)$ on the boundary of the $4$-cut bisection complex whose codimension-$2$ zero-level curves admit a $\mathbb{Z}/2$-equivariant pairing under complementation. For $c^*$, determine whether nested or smaller-amplitude combs tighten the lower-bound constant above $1/24$.
+  \item \textbf{Start here.} Test the $k=3$ sign-labeling parity directly on the $4$-cut bisection complex of the small balanced $3$-colour necklaces of length $n=6,8,10$ before scaling to general $m$.
+\end{itemize}
+
+\section*{Acknowledgments}
+This work was carried out within the independent research programme B2AGI $\cdot$ TRANSOPERABILITY. All errors and omissions are the sole responsibility of the author.
+
+\section*{Use of AI tools}
+AI tools were used to assist with literature search, symbolic and numerical verification scripts, and editing of prose and LaTeX; all proofs, claims, and figures were reviewed by the author.
+
+\begin{thebibliography}{9}
+
+\bibitem{Alon1987}
+N.~Alon, \emph{Splitting necklaces}, Advances in Mathematics \textbf{63} (1987), no.~3, 247--253.
+\href{https://doi.org/10.1016/0001-8708(87)90055-7}{doi:10.1016/0001-8708(87)90055-7}.
+
+\bibitem{Alon2026}
+N.~Alon, Z.~Grabarz, J.~Grytczuk, and M.~Wi\k{e}c\l{}awska, \emph{Fair splitting of necklaces with valued beads}, preprint (December 2026),
+\href{https://arxiv.org/abs/2612.09956}{arXiv:2612.09956v1}.
+
+\end{thebibliography}
+
+\end{document}

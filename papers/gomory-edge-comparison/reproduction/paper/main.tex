@@ -1,0 +1,357 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{A strict polynomial comparison for Gomory corner polyhedron edge counts}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \href{https://www.transoperability.com/}{https://www.transoperability.com/} $\cdot$ \href{https://www.transoperability.org/}{https://www.transoperability.org/}}}
+\date{Version 1.0.4, 15 December 2026 (first published 3 December 2026)}
+\hypersetup{
+  pdfauthor={Henry Chan Jung},
+  pdftitle={A strict polynomial comparison for Gomory corner polyhedron edge counts},
+  pdfkeywords={Gomory corner polyhedra, edge bounds, dyadic boxes, finite differences, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25234152}{\nolinkurl{doi:10.5281/zenodo.25234152}}\end{center}
+
+
+
+\begin{abstract}
+Chirkov, Veselov, Gribanov, Malyshev and Zolotykh count the bounded edges of a Gomory corner polyhedron whose endpoint sums lie in one dyadic box \cite[Lemma~3]{chirkov}. For their per-box estimate we prove the strict polynomial comparison
+\[
+  2^{2n-1}(L+1)^n+2n\,2^nL(L+2)^{n-1}+nL^n+4^nL^2
+  <2\cdot6^nL^n
+\]
+for every integer dimension \(n\ge2\) and integer scale \(L\ge2\). The proof bounds three summands together by half the benchmark and places the remaining summand strictly below the other half. The Lean~4 kernel checks this integer comparison, two finite-difference inequalities and the coordinate arithmetic of dyadic reflection. Chirkov et al.'s Theorem~2 gives the edge bound \(2n\cdot6^n(1+\log_2(2\delta))^{2n-3}\) for lattice determinant \(\delta\ge2\). Separately from the historical Lean~4 checks, we derive the exact leading logarithmic coefficient of the four-contribution bound \(F(n,L)\) for all \(n\ge3\), refine it to \(F_{\mathrm{new}}(n,L)<F(n,L)\) by eliminating double-counting between mutually exclusive box regimes (removing \(n^2\) from the leading coefficient for \(n\ge3\)), and prove via projective compactification that in dimension \(3\) the total number of one-dimensional faces is at most \(3V\le 3L^2\). We ask whether a bound of the form \(p(n)\,c^n(1+\log_2\delta)^{2n-3}\), with \(c<4\) and \(p\) a polynomial, can hold for all \(n\ge2\) and \(\delta\ge2\), and whether for fixed \(n\ge4\) the exponent \(2n-3\) can be lowered as \(\delta\to\infty\).
+\end{abstract}
+
+\noindent\textbf{Keywords:} Gomory corner polyhedra; edge bounds; dyadic boxes; finite differences; B2AGI; Transoperability; Theory of Transoperability; ToT.
+
+\section{Endpoint sums in the bound of Chirkov et al.}
+
+A Gomory corner polyhedron is the integer hull of one coset of a lattice inside the nonnegative orthant. Such polyhedra arise whenever one takes the integer hull of a simplicial cone, so bounds on their faces feed bounds on integer hulls in general \cite[Section~1.1]{chirkov}. Their vertices are well understood: a midpoint argument gives a bound polynomial in \(\log\delta\) for fixed dimension \(n\), where \(\delta\) is the lattice determinant. For edges, the known estimate counted pairs of vertices, and improving it was a long-standing open question in polyhedral combinatorics and integer programming \cite[Section~1]{chirkov}. Chirkov, Veselov, Gribanov, Malyshev and Zolotykh \cite[Theorem~2]{chirkov} answered it: an \(n\)-dimensional Gomory corner polyhedron with lattice determinant \(\delta\ge2\) has at most \(2n\cdot6^n\bigl(1+\log_2(2\delta)\bigr)^{2n-3}\) edges.
+Counting pairs of vertices gives logarithmic exponent \(2n-2\). Their proof lowers it to \(2n-3\) by grouping bounded edges according to the boxes containing their endpoint sums. Theorem~2 is stated for the one-dimensional faces, the final sum in its proof counts bounded edges, and Proposition~1 treats extreme rays separately.
+
+At \(L=1+\log_2\delta\), Lemma~3 of \cite{chirkov} gives the per-box bound \(2\cdot6^nL^{n-2}\), and the factor \(6^n\) in Theorem~2 comes from this estimate. The question here is how much of that per-box budget the configurations inside one box actually use. We split the count in one box into four binomial contributions and prove that, after clearing the denominator \(L^2\), their sum stays strictly below the benchmark \(2\cdot6^nL^n\) for every dimension \(n\ge2\) and every integer scale \(L\ge2\) (Theorem~\ref{thm:comparison}). Three of the four summands together use at most half of the benchmark, and the fourth stays strictly below the other half; at \(n=L=2\) that last comparison is \(128\) against \(144\). The abstract of Chirkov et al.\ \cite{chirkov} gives the \(6^n\) bound for the polyhedron, with no separate expression for the four contributions to the count in one box.
+
+Section~2 records the reflection inside a dyadic box, Section~3 proves two finite-difference inequalities, Section~4 proves the comparison, and Section~5 writes out the four contributions with exact evaluations, derives the exact leading logarithmic coefficient of \(F(n,L)\) (Proposition~\ref{prop:leading}), and establishes the exclusive-regime refinement \(F_{\mathrm{new}}(n,L)\) (Theorem~\ref{thm:exclusive}). The Lean~4 kernel checks the integer comparison of Theorem~\ref{thm:comparison}, the finite-difference inequalities and the reflection arithmetic. Appendix~\ref{app:geometry} describes how the four contributions enter a full edge count and proves the projective infinity-facet bound \(E\le 3V\le 3L^2\) in dimension \(3\) (Theorem~\ref{thm:projective}); these geometric arguments are separate from the Lean~4 checks. Section~6 states the questions it suggests about the factor \(6^n\) and the exponent \(2n-3\). The kernel declarations and the exact evaluations are recorded in Appendix~\ref{app:verification}.
+
+Following \cite{chirkov}, take a full-rank sublattice \(\Lambda\subseteq\mathbb Z^n\) of index \(\delta\) and a vector \(b\in\mathbb Z^n\setminus\Lambda\). The Gomory corner polyhedron is the convex hull of
+\[
+  G=(b+\Lambda)\cap\mathbb Z_{\ge0}^{\,n}.
+\]
+A point of \(G\) is midpoint-irreducible relative to \(G\) (that is, it is the midpoint of no two distinct points of \(G\)). Chirkov et al.\ state, as Theorem~1, that at most \((1+\log_2 a)^{n-1}\) such points lie in \(G\cap[0,a]^n\) for \(a\ge1\), attribute it to Shevchenko's 1981 work and cite his monograph \cite{shevchenko}. In that printed form the bound fails at \(a=1\). Take \(n=2\), \(\Lambda=\{(x,y)\in\mathbb Z^2: x+y\text{ even}\}\) and \(b=(1,0)\). Then \(G\cap[0,1]^2=\{(1,0),(0,1)\}\). Two points of \(G\) with midpoint \((1,0)\) both have second coordinate \(0\) and odd first coordinates summing to \(2\), so they coincide; the same holds for \((0,1)\). Both points are midpoint-irreducible relative to \(G\), while the printed bound is \(1\). We use \((1+\lfloor\log_2(a+1)\rfloor)^{n-1}\) instead. Group the points by the dyadic indices \(\lfloor\log_2(x_i+1)\rfloor\) of their first \(n-1\) coordinates. Within a group, two distinct points give a reflection of the one with the smaller last coordinate through the other, as in Theorem~\ref{thm:dyadic}, so each group holds at most one midpoint-irreducible point. Since vertex coordinates are at most \(\delta-1\) (Appendix~\ref{app:geometry} gives the reason), taking \(a=\delta-1\) gives the vertex bound \((1+\lfloor\log_2\delta\rfloor)^{n-1}\) used below, which agrees with Chirkov et al.'s Corollary~1.
+
+Shevchenko's argument can be seen in the box \([3,6]^2\). Reflecting \((4,6)\) through \((3,5)\) gives \((2,4)\), whose coordinates are nonnegative. If the original pair lies in \(G\), the reflected point lies in \(G\), and \((3,5)\) is the midpoint of two distinct points of \(G\).
+
+\section{Reflection within a dyadic box}
+
+For a nonnegative integer \(s\), the dyadic interval of index \(s\) is \([2^s-1,2^{s+1}-2]\). For an \(n\)-tuple \(\mathbf{s}=(s_1,\ldots,s_n)\) of nonnegative integers, let \(B(\mathbf{s})\) consist of the integer points in the product of the corresponding intervals. Each upper endpoint is twice the lower endpoint. Thus reflecting one coordinate value through another in the same interval leaves a nonnegative coordinate. At index \(0\), the interval consists of \(0\).
+
+\begin{theorem}\label{thm:dyadic}
+For nonnegative integers \(s,p,q\) with \(2^s-1\le p\) and
+\(q\le2^{s+1}-2\), we have \(q\le2p\). For all integers \(p,q\), we have
+\((2p-q)+q=2p\).
+\end{theorem}
+
+\begin{proof}
+Since \(2^s\ge1\) and \(2^{s+1}=2\cdot2^s\), the upper bound on \(q\) equals \(2(2^s-1)\), which is at most \(2p\). Cancellation in \(\mathbb Z\) gives the identity.
+\end{proof}
+
+For distinct \(p,q\in G\cap B(\mathbf{s})\), the reflection \(2p-q\) lies in \(b+\Lambda\). The coordinate inequality places it in \(\mathbb Z_{\ge0}^{\,n}\), and the identity makes \(p\) the midpoint of the distinct points \(q\) and \(2p-q\) of \(G\). This is Shevchenko's uniqueness argument for midpoint-irreducible points in one box. The Lean~4 kernel checks the two arithmetic statements of Theorem~\ref{thm:dyadic} in \nolinkurl{GomoryCornerEdges4N.lean}.
+
+\section{Finite differences with steps one and two}
+
+In Chirkov et al.'s count \cite[Lemma~4]{chirkov}, two index tuples in \(\{0,\ldots,m\}^n\), for a nonnegative integer cutoff \(m\), belong to the same class if they differ by a common integer shift. Subtracting the minimum coordinate gives a unique representative with a zero coordinate, so there are \((m+1)^n-m^n\) classes. The unit difference bounds this count, and the step-two difference controls a quotient in the binomial expression. Both inductions bound the added terms by the power at the larger endpoint. At \(n=1\), the two differences equal \(1\) and \(2\).
+
+\begin{theorem}\label{thm:differences}
+For nonnegative integers \(L\) and integers \(n\ge1\),
+\begin{align*}
+  (L+1)^n &\le L^n+n(L+1)^{n-1},\\
+  (L+2)^n &\le L^n+2n(L+2)^{n-1}.
+\end{align*}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For the unit difference, expand the next power as \(L\) times the previous power plus one copy of that power. Apply the induction hypothesis to the product with \(L\), then bound the factor \(L\) in the error term by \(L+1\). For the step-two difference the expansion adds twice the previous power, and the error term is bounded using \(L+2\). At the next exponent the respective coefficients are \(n+1\) and \(2(n+1)\).
+\end{proof}
+
+The Lean~4 kernel checks both inductions in \nolinkurl{GomoryCornerEdges4N.lean}.
+
+\section{Strict comparison with the Lemma 3 benchmark}
+
+For integer \(n\ge2\) and real \(L\ge2\), define
+\begin{align*}
+ U^*_{\mathrm{cleared}}(n,L)
+  ={}&2^{2n-1}(L+1)^n+2n\,2^nL(L+2)^{n-1}\\
+     &+nL^n+4^nL^2.
+\end{align*}
+Multiplying the bound of Chirkov et al.\ \cite[Lemma~3]{chirkov} by \(L^2\) gives the benchmark \(2\cdot6^nL^n\). The term containing \((L+2)^{n-1}\) is strictly below half the benchmark, and the other three together are at most half. At \(n=L=2\), the first of these estimates compares \(128\) with \(144\), even though \(L+2=2L\).
+
+\begin{theorem}\label{thm:comparison}
+For every pair of integers \(n,L\ge2\),
+\[
+  U^*_{\mathrm{cleared}}(n,L)<2\cdot6^nL^n.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Raising \(4(L+1)\le6L\) to the \(n\)th power bounds twice the term containing \((L+1)^n\) by \(6^nL^n\). For the term containing \((L+2)^{n-1}\), the inequality \(L+2\le2L\) gives the upper bound \(n4^nL^n\). When \(n\ge3\), the inductive inequality \(n2^n<3^n\) puts this strictly below \(6^nL^n\). When \(n=2\), the term is \(16L^2+32L\le32L^2<36L^2\). Finally, \(L^2\le L^n\) and \(2n+2\cdot4^n\le6^n\) bound twice the sum of the last two terms by \(6^nL^n\). Adding the estimates gives the strict comparison.
+\end{proof}
+
+The Lean~4 kernel checks Theorem~\ref{thm:comparison} over the natural numbers as \nolinkurl{u_star_strictly_beats_chirkov_universal} in \nolinkurl{GomoryCornerEdges4N.lean}.
+
+\section{The four binomial contributions}
+
+For integer \(n\ge2\) and real \(L\ge2\), define
+\begin{align*}
+ E_{\mathrm{bin}}(n,L)
+   ={}&\frac{2^{2n-1}}{L^2}
+        \bigl((L+1)^n-2(1+L/2)^n+1\bigr)\\
+     &+\frac{2^{2n}}{L}
+        \bigl((1+L/2)^n-1-(L/2)^n\bigr)\\
+     &+nL^{n-2}+2^{n-1}(2^n-1).
+\end{align*}
+The first numerator has zero constant and linear coefficients. The second has zero constant and highest-degree coefficients. The respective quotients, including their prefactors, have the binomial expansions
+\begin{gather*}
+ A(n,L)=\sum_{k=2}^{n}\binom nk\,2^{2n-k-1}(2^k-2)L^{k-2},\\
+ B(n,L)=\sum_{j=1}^{n-1}\binom nj\,2^{2n-j}L^{j-1}.
+\end{gather*}
+Writing \(C(n)=2^{n-1}(2^n-1)\) and \(H(n,L)=nL^{n-2}\), we have \(E_{\mathrm{bin}}(n,L)=A(n,L)+B(n,L)+C(n)+H(n,L)\). Appendix~\ref{app:geometry} describes the proposed use of these contributions for bounded edges with endpoint sums in one box.
+
+\begin{example}\label{ex:table}
+The program \nolinkurl{verify_gomory_edges_4n.py} checks the entries below in exact rational arithmetic. The columns evaluate
+\begin{align*}
+ F(n,L)&=\bigl((L+1)^n-L^n\bigr)E_{\mathrm{bin}}(n,L)
+          +(L+1)^{n-1},\\
+ T(n,L)&=2n\cdot6^n(L+1)^{2n-3}.
+\end{align*}
+At \(L=1+\log_2\delta\), \(T(n,L)\) is the bound in Chirkov et al.'s Theorem~2.
+\[
+\begin{array}{rr|r|r}
+ n & L & F(n,L) & T(n,L)\\
+ \hline
+ 2 & 2 & 143 & 432\\
+ 2 & 4 & 257 & 720\\
+ 3 & 2 & 6{,}127 & 34{,}992\\
+ 3 & 4 & 28{,}817 & 162{,}000\\
+ 5 & 2 & 8{,}215{,}577 & 170{,}061{,}120
+\end{array}
+\]
+\end{example}
+
+\begin{proposition}\label{prop:leading}
+For every integer \(n\ge3\), \(F(n,L)\) is a polynomial in \(L\) of degree \(2n-3\) with exact leading coefficient
+\[
+  [L^{2n-3}]F(n,L)=\frac{n}{2}\,4^n+n(2n-1)2^n+n^2,
+\]
+whereas at \(n=2\) one has \(F(2,L)=57L+29\). Moreover, for every \(n\ge3\), the ratio of leading coefficients satisfies
+\[
+  \frac{[L^{2n-3}]F(n,L)}{[L^{2n-3}]T(n,L)}
+  =\frac{1}{4}\left(\frac{2}{3}\right)^n+\frac{2n-1}{2\cdot 3^n}+\frac{n}{2\cdot 6^n}
+  <\frac{1}{2}\left(\frac{2}{3}\right)^{n-1},
+\]
+while at \(n=2\) the ratio is \(57/144=19/48\).
+\end{proposition}
+
+\begin{proof}
+For \(n\ge3\), the constant term \(2^{n-1}(2^n-1)\) of \(E_{\mathrm{bin}}(n,L)\) has degree \(0<n-2\), so the coefficient of \(L^{n-2}\) in \(E_{\mathrm{bin}}(n,L)\) comes from \(k=n\) in \(A(n,L)\), \(j=n-1\) in \(B(n,L)\), and \(nL^{n-2}\):
+\[
+  2^{n-1}(2^n-2)+n\,2^{n+1}+n=\frac{1}{2}4^n+(2n-1)2^n+n.
+\]
+Multiplying by \((L+1)^n-L^n=nL^{n-1}+O(L^{n-2})\) and noting that \(\deg\bigl((L+1)^{n-1}\bigr)=n-1<2n-3\) for \(n\ge3\) gives \([L^{2n-3}]F(n,L)\). Dividing by \([L^{2n-3}]T(n,L)=2n\cdot 6^n\) yields the exact ratio. Since \(\frac{1}{2}(2/3)^{n-1}=\frac{3}{4}(2/3)^n\), the difference from the upper bound is
+\[
+  \left(\frac{2}{3}\right)^n\left(\frac{1}{2}-\frac{2n-1}{2\cdot 2^n}-\frac{n}{2\cdot 4^n}\right).
+\]
+At \(n=3\) the bracket equals \(\frac{1}{2}-\frac{5}{16}-\frac{3}{128}=\frac{21}{128}>0\), and both subtracted terms decrease strictly for \(n\ge3\), so the strict inequality holds for all \(n\ge3\). At \(n=2\), \(E_{\mathrm{bin}}(2,L)=28\) gives \(F(2,L)=(2L+1)\cdot 28+(L+1)=57L+29\).
+\end{proof}
+
+Separate from the historical Lean~4 checks of Theorem~\ref{thm:comparison}, the next theorem eliminates double-counting between two mutually exclusive box regimes in Appendix~\ref{app:geometry}.
+
+\begin{theorem}[Exclusive case elimination]\label{thm:exclusive}
+Put \(D(n,L)=(L+1)^n-L^n\) and define
+\[
+  F_{\mathrm{new}}(n,L)=D(n,L)\bigl(A(n,L)+B(n,L)+C(n)\bigr)+H(n,L).
+\]
+Under the geometric hypotheses of Appendix~\ref{app:geometry} (for \(n\ge2\), \(\delta\ge2\), and \(L=1+\log_2\delta\)), every occupied endpoint-sum box \(t\) has at most \(\max\bigl(A(n,L)+B(n,L)+C(n),\,H(n,L)\bigr)=A(n,L)+B(n,L)+C(n)\) bounded edges, and therefore
+\[
+  |E(\operatorname{conv}G)|\le F_{\mathrm{new}}(n,L)<F(n,L)<T(n,L).
+\]
+For \(n\ge3\), \([L^{2n-3}]F_{\mathrm{new}}(n,L)=n\,2^{2n-1}+n(2n-1)2^n=[L^{2n-3}]F(n,L)-n^2\), while at \(n=2\) one has \(F_{\mathrm{new}}(2,L)=52L+28\).
+\end{theorem}
+
+\begin{proof}
+Suppose an occupied endpoint-sum box \(t\) contains an edge with a full low set (\(I_p=\{1,\ldots,n\}\)). Then the endpoint \(p\) has \((t_p)_i<t_i\) in every coordinate \(i\). By Corollary~2 of \cite{chirkov}, \(p\) is common to every edge in the box \(t\), so every edge in \(t\) belongs to the full-low case, which Appendix~\ref{app:geometry} bounds in total by \(H(n,L)=nL^{n-2}\). Otherwise no edge in \(t\) has a full low set, so the remaining three configurations give at most \(A(n,L)+B(n,L)+C(n)\) edges. Hence \(|E(t)|\le \max(A+B+C, H)\). Since the \(j=n-1\) summand of \(B(n,L)\) is \(n\,2^{n+1}L^{n-2}\ge nL^{n-2}=H(n,L)\), the maximum equals \(A(n,L)+B(n,L)+C(n)\). Combining the at most \(D(n,L)\) occupied boxes with the at most \(H(n,L)\le(L+1)^{n-1}\) extreme rays yields \(|E(\operatorname{conv}G)|\le F_{\mathrm{new}}(n,L)\). Subtracting \(D(n,L)H(n,L)+\bigl((L+1)^{n-1}-H(n,L)\bigr)>0\) gives \(F_{\mathrm{new}}(n,L)<F(n,L)\). For \(n\ge3\), \(H(n,L)\) contributes only to degree \(n-2<2n-3\), removing \(n^2\) from Proposition~\ref{prop:leading}; at \(n=2\), \(A+B+C=26\) and \(H=2\) give \(F_{\mathrm{new}}(2,L)=26(2L+1)+2=52L+28\).
+\end{proof}
+
+\section{The dimensional factor and logarithmic exponent}
+
+The leading coefficient of \(F(n,L)\) (Proposition~\ref{prop:leading}) and its exclusive-regime refinement \(F_{\mathrm{new}}(n,L)\) (Theorem~\ref{thm:exclusive}) share the exponential base \(4^n\) and suggest two questions. First, is there a constant \(c<4\) and a polynomial \(p\) such that every integer hull in the setting of Chirkov et al.\ has at most \(p(n)\,c^n(1+\log_2\delta)^{2n-3}\) edges, for all \(n\ge2\) and \(\delta\ge2\)? Second, for fixed \(n\ge4\), can the exponent \(2n-3\) be replaced by a smaller one as \(\delta\to\infty\)? The polynomial comparisons in this paper give only upper bounds, and we did not check the full texts of later work for either question, so we do not claim that they are open. B\'ar\'any, Howe and Lov\'asz \cite{barany} study growth from the lower-bound side through constructions with many vertices of integer hulls.
+
+\paragraph{Acknowledgements.}
+We thank A.~Yu. Chirkov, S.~I. Veselov, D.~V. Gribanov, D.~S. Malyshev and N.~Yu. Zolotykh for the edge bound of their Theorem~2 and the endpoint-sum box argument behind it, for the per-box estimate of Lemma~3 against which Theorem~\ref{thm:comparison} is measured, and for Equation~(2), Corollary~2 and Lemma~4, on which the count in Appendix~\ref{app:geometry} rests.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{chirkov}
+A.~Yu. Chirkov, S.~I. Veselov, D.~V. Gribanov, D.~S. Malyshev and N.~Yu. Zolotykh.
+\newblock An upper bound on the number of edges of a Gomory corner polyhedron.
+\newblock \href{https://arxiv.org/abs/2611.16839v1}{arXiv:2611.16839v1}, 2026.
+
+\bibitem{shevchenko}
+V.~N. Shevchenko.
+\newblock \emph{Qualitative Topics in Integer Linear Programming}.
+\newblock American Mathematical Society, 1996.
+\newblock \href{https://doi.org/10.1090/mmono/156}{doi:10.1090/mmono/156}.
+
+\bibitem{barany}
+I.~B\'ar\'any, R.~Howe and L.~Lov\'asz.
+\newblock On integer points in polyhedra: a lower bound.
+\newblock \emph{Combinatorica} \textbf{12}(2) (1992), 135--142.
+\newblock \href{https://doi.org/10.1007/BF01204716}{doi:10.1007/BF01204716}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Kernel declarations for the arithmetic}
+
+Lean~4.35.0 checked the \texttt{Init}-only module \nolinkurl{GomoryCornerEdges4N.lean}. The declarations below belong to the namespace \nolinkurl{GomoryCornerEdges4N}.
+
+\begin{itemize}
+\item Theorem~\ref{thm:dyadic} uses \nolinkurl{dyadic_box_2p_ge_q} over the natural numbers and \nolinkurl{midpoint_reducible_identity} over the integers.
+\item Theorem~\ref{thm:differences} uses \nolinkurl{equiv_class_bound_universal} and \nolinkurl{step2_diff_universal} over the natural numbers.
+\item Theorem~\ref{thm:comparison} uses \nolinkurl{u_star_strictly_beats_chirkov_universal} over the natural numbers.
+\end{itemize}
+
+Each declaration used only \nolinkurl{propext} and \nolinkurl{Quot.sound} as axioms. The application of Theorem~\ref{thm:dyadic} to a lattice coset is a hand argument. In this v1.0.4 revision, \nolinkurl{GomoryCornerEdges4N.lean} is preserved byte-for-byte from v1.0.2 and was replayed with Lean~4.35.0 for this release. Proposition~\ref{prop:leading}, Theorem~\ref{thm:exclusive}, and Theorem~\ref{thm:projective} are analytic results verified in Python exact rational arithmetic, separate from the Lean~4 declarations above.
+
+\subsection{Rational comparisons and congruence instances}
+
+The program \nolinkurl{verify_gomory_edges_4n.py} uses pure integers and exact rationals (zero floating-point operations and zero division operators in source). It compared the quotient and binomial-sum evaluations of \(E_{\mathrm{bin}}\) for \(2\le n\le15\) and \(L\in\{2,3,4,7,16,100\}\). In the rational comparisons it used
+\begin{align*}
+ U^*(n,L)
+   ={}&\frac{2^{2n-1}(L+1)^n}{L^2}
+      +\frac{2n\,2^n(L+2)^{n-1}}{L}\\
+     &+nL^{n-2}+2^{n-1}(2^n-1).
+\end{align*}
+The constant \(2^{n-1}(2^n-1)\) is smaller than \(4^n\), so \(L^2U^*(n,L)\le U^*_{\mathrm{cleared}}(n,L)\). For \(2\le n\le20\) and \(L\in\{2,3,4,8,16,100,10{,}000\}\), the program checked
+\[
+ E_{\mathrm{bin}}(n,L)\le U^*(n,L)<2\cdot6^nL^{n-2}
+ \qquad\text{and}\qquad F(n,L)<T(n,L).
+\]
+It recomputed both columns of all \(15\) rows in \nolinkurl{gomory_edge_witnesses.json}, including the five printed in Example~\ref{ex:table}. For \(L=10^6\) and \(n\in\{5,10,15,20\}\), it checked \(F(n,L)/T(n,L)<\tfrac12(2/3)^{n-1}\). For Proposition~\ref{prop:leading}, it verified the exact leading coefficient \([L^{2n-3}]F(n,L)\) and strict ratio bound across \(3\le n\le 20\), the \(n=2\) identity \(F(2,L)=57L+29\), and the \((2n-3)\)-th finite difference of \(F(n,L)\) at \(n\in\{3,4,5\}\). For Theorem~\ref{thm:exclusive}, it verified \(A+B+C\ge H\) and \(F_{\mathrm{new}}(n,L)<F(n,L)<T(n,L)\) across \(2\le n\le 20\), \(L\in\{2,3,4,8,16,100\}\), \(F_{\mathrm{new}}(2,L)=52L+28\), and the \((2n-3)\)-th finite difference of \(F_{\mathrm{new}}(n,L)\) at \(n\in\{3,4,5\}\). For Theorem~\ref{thm:projective}, it verified \(1{,}000\) deterministic exact rational barycentric compactification identities for \(f(x)=x/(1+\sum x_i)\) in \(\mathbb R^3\) and \(E\le V+1\le L+1\) across all \(10{,}550\) two-dimensional instances. It also computed \(\lfloor 1000\,U^*(10,100)/(2\cdot 6^{10}\cdot 100^8)\rfloor=4\) parts per thousand.
+
+In dimension two the program constructed the bounded edge chains of \(10{,}550\) congruence hulls. It used \(x_1+cx_2\equiv r\pmod\delta\) for \(\delta\in\{2,\ldots,24,32,37,64\}\) and \(1\le c,r<\delta\). It checked that the vertices occupied distinct boxes, that the endpoint indices satisfied Equation~(2) of \cite{chirkov} in each coordinate whose sum index was at least \(2\), and that no two distinct occupied boxes belonged to the same class under the common shifts of Lemma~4. It checked the bound on the two extreme rays, treated in Proposition~1 of \cite{chirkov}, and compared the number of bounded edges plus two with \(F(2,L)\) and \(V+1\le L+1\) at \(L=1+\lceil\log_2\delta\rceil\).
+
+In dimension three the program used \(x_1+ax_2+bx_3\equiv r\pmod\delta\) with the five tuples \((\delta,a,b,r)\)
+\[
+ (7,2,3,1),\quad (13,3,5,4),\quad (19,4,7,11),\quad
+ (29,5,11,17),\quad (31,7,13,5).
+\]
+The points that passed its coordinatewise-minimality and midpoint tests occupied distinct boxes and numbered at most \((1+\lceil\log_2\delta\rceil)^2\) in each case. Four boundary checks exercised the excluded scale \(L=1\), a same-box coordinate reflection, a reflection with a negative coordinate across boxes, and the comparison with the Lemma~3 benchmark at \(n=10,\ L=4\).
+
+\subsection{Computations without an independent check}\label{app:geometry}
+
+Let \(E(\operatorname{conv}G)\) be the set of one-dimensional faces, including extreme rays. For \(n\ge2\), \(\delta\ge2\) and \(L=1+\log_2\delta\), the proposed estimates are
+\[
+  |E(\operatorname{conv}G)|\le F_{\mathrm{new}}(n,L)<F(n,L)<T(n,L).
+\]
+The argument counts four configurations of endpoint indices inside one box, removes double-counting across exclusive regimes (Theorem~\ref{thm:exclusive}), counts occupied boxes by common-shift classes and uses coordinate projections to count the rays. A separate comparison of the resulting expressions uses real \(L\).
+
+\begin{proof}[Proof sketch]
+Write \(e_i\) for the \(i\)th coordinate unit vector. Since \(\mathbb Z^n/\Lambda\) has order \(\delta\), we have \(\delta e_i\in\Lambda\). A vertex \(v\) with \(v_i\ge\delta\) would be the midpoint of the distinct points \(v-\delta e_i\) and \(v+\delta e_i\) of \(G\). Thus vertex coordinates are at most \(\delta-1\). A nonnegative integer \(x\) has dyadic index \(\lfloor\log_2(x+1)\rfloor\). Endpoint indices are therefore at most \(\lfloor\log_2\delta\rfloor\), and endpoint-sum indices are at most \(m=\lfloor\log_2(2\delta-1)\rfloor\).
+
+Fix the index tuple \(t=(t_1,\ldots,t_n)\) of an endpoint-sum box. For an endpoint \(p\), write \(t_p\) for its box-index tuple and put \(I_p=\{i:(t_p)_i\le t_i-2\}\). Define \(I_q\) in the same way for the other endpoint \(q\). Equation~(2) of \cite{chirkov} gives \(I_p\cap I_q=\varnothing\). Since each endpoint coordinate is at most the corresponding sum coordinate, the index of \(p\) outside \(I_p\) is \(t_i-1\) or \(t_i\), subject to the nonnegative index cutoff.
+
+For a fixed \(I_p\) of size \(k\ge1\), fix the boxes outside \(I_p\) and in all but one coordinate of \(I_p\). If two distinct candidate endpoints satisfy these choices, reflect the point with the smaller free coordinate through the point with the larger free coordinate, using either as the center in case of equality. The reflection is nonnegative in the free coordinate and, by Theorem~\ref{thm:dyadic}, in the fixed coordinates. The reflected point belongs to the same coset, contradicting midpoint-irreducibility of the center. Each choice leaves at most one endpoint. The fixed low indices have at most \(1+\lfloor\log_2\delta\rfloor\le L\) choices apiece, giving at most \(2^{n-k}L^{k-1}\) endpoints. When \(I_p\) is empty, Shevchenko's uniqueness argument gives at most one endpoint in each of at most \(2^n\) complete boxes.
+
+When both low sets are nonempty and their union has size \(k\), there are \(\binom nk(2^k-2)\) ordered choices of the sets. The product of the endpoint bounds is \(2^{2n-k}L^{k-2}\). Each edge occurs in both orders, so division by two gives \(A(n,L)\). When exactly one low set is nonempty and has size \(j<n\), the nonempty set specifies the order of the endpoints. Multiplying the endpoint bounds and summing over the \(\binom nj\) choices gives \(B(n,L)\). When both sets are empty, there are at most \(\binom{2^n}{2}=2^{n-1}(2^n-1)=C(n)\) unordered pairs of distinct endpoints.
+
+When a low set is full, its endpoint has every index strictly below the corresponding index of \(t\). Corollary~2 of \cite{chirkov} makes it common to every edge in the box. If the other endpoint also has all indices strictly below the indices of \(t\), the same corollary makes the edge unique. Otherwise, the other endpoint has some index \(i\) equal to \(t_i\). Fix that coordinate box and the boxes in \(n-2\) of the remaining coordinates. Reflection leaves at most one endpoint for each choice. Summing over the \(n\) choices of \(i\) gives the \(H(n,L)=nL^{n-2}\) term from Lemma~3, which also covers the single-edge case. By Theorem~\ref{thm:exclusive}, this full-low regime cannot coexist with the other three in the same box.
+
+The common-shift classes on \(\{0,\ldots,m\}^n\) have \((m+1)^n-m^n\) representatives. Distinct tuples in a class are strictly ordered in every coordinate, so Lemma~4 of \cite{chirkov} allows at most one occupied box in each class. Since \(m\le L\), the binomial expansion of the unit difference bounds the number of classes by \((L+1)^n-L^n\).
+
+The recession cone of \(\operatorname{conv}G\) is the nonnegative orthant. Positive shifts by \(\delta e_i\) preserve \(G\), and containment in the orthant excludes negative recession coordinates. Thus each extreme ray is parallel to some \(e_i\). A functional exposing such a ray has zero \(i\)th coefficient. On dropping coordinate \(i\), its minimizing face becomes a singleton, an exposed vertex of the projection. The entire fiber over that vertex is the minimizing face of the original functional, so each projected vertex accounts for at most one ray in direction \(e_i\).
+
+Coordinate projection sends \(G\) onto the nonnegative integer points of the projected coset. Adding a multiple of \(\delta e_i\) makes a representative nonnegative in the omitted coordinate. Projection commutes with the convex hull, and the projected lattice has index at most \(\delta\) because its quotient is an image of \(\mathbb Z^n/\Lambda\). For a nontrivial projected coset, Corollary~1 of \cite{chirkov} in dimension \(n-1\) gives at most \(L^{n-2}\) vertices. A trivial projected coset gives the orthant with one vertex, also within this bound. Summing over the directions gives at most \(nL^{n-2}\) rays. The terms \(L^{n-1}\) and \((n-1)L^{n-2}\) in the expansion of \((L+1)^{n-1}\) give \(nL^{n-2}\le(L+1)^{n-1}\).
+
+For the comparison at real scales, put \(Q=U^*_{\mathrm{cleared}}(n,L)/L^2\) and \(D=(L+1)^n-L^n\). The binomial sums have positive coefficients and degree at most \(n-2\), so \(E_{\mathrm{bin}}(n,L)/L^{n-2}\) is nonincreasing for \(L\ge2\). Factoring the step-two difference gives
+\[
+ (L+2)^n-L^n\le2n(L+2)^{n-1}.
+\]
+Dropping \(-2(1+L/2)^n+1\) in the quotient with denominator \(L^2\) gives the term of \(U^*\) with that denominator. The other quotient equals \(2^n((L+2)^n-L^n)/L-4^n/L\), so the step-two inequality bounds it by the term of \(U^*\) containing \((L+2)^{n-1}\). Thus \(E_{\mathrm{bin}}\le U^*\). The constant in \(Q\) exceeds \(2^{n-1}(2^n-1)\) by at least one, giving \(E_{\mathrm{bin}}+1\le Q\). Factoring the unit difference gives
+\[
+ (L+1)^{n-1}\le D\le n(L+1)^{n-1}.
+\]
+The estimates in the proof sketch of Theorem~\ref{thm:comparison} apply to real \(L\ge2\), so \(Q<2\cdot6^nL^{n-2}\). The bounds on \(D\) and \(L^{n-2}\le(L+1)^{n-2}\) give \(F_{\mathrm{new}}<F\le DQ<T\).
+\end{proof}
+
+In dimensions \(2\) and \(3\), projective compactification gives a tighter bound on the total number \(E\) of one-dimensional faces (including extreme rays) without truncation.
+
+\begin{theorem}[Projective infinity facet]\label{thm:projective}
+Let \(P=\operatorname{conv}(G)\subseteq\mathbb R_+^3\) be full-dimensional with recession cone \(\mathbb R_+^3\), \(V\) finite vertices, and \(E\) one-dimensional faces (including extreme rays). Then \(E\le 3V\le 3L^2\) for \(L=1+\log_2\delta\) (replacing the earlier \(12L^2-6\) truncation bound). In dimension \(2\), the same compactification gives \(E\le V+1\le L+1\).
+\end{theorem}
+
+\begin{proof}
+In dimension \(3\), write \(P=\operatorname{conv}(v_1,\ldots,v_V)+\mathbb R_+^3\). Define \(f:\mathbb R_+^3\to\mathbb R_+^3\) by \(f(x)=x/(1+\sum_{i=1}^3 x_i)\) and set \(Q=\operatorname{conv}\bigl(f(v_1),\ldots,f(v_V),e_1,e_2,e_3\bigr)\). If \(x=\sum_{j=1}^V \lambda_j v_j+r\) with \(\lambda_j\ge 0\), \(\sum_j\lambda_j=1\), \(r\ge 0\), and \(D=1+\sum_{i=1}^3 x_i\), then
+\[
+  f(x)=\sum_{j=1}^V\frac{\lambda_j\bigl(1+\sum_{i=1}^3(v_j)_i\bigr)}{D}\,f(v_j)+\sum_{i=1}^3\frac{r_i}{D}\,e_i,
+\]
+whose coefficients are nonnegative and sum to \(1\). Conversely, any convex combination in \(Q\) with positive total weight on the finite images \(f(v_j)\) lies in \(f(P)\) via \(f^{-1}(y)=y/(1-\sum_{i=1}^3 y_i)\). Thus \(Q\) is the closure of \(f(P)\), preserving full dimension, and its infinity facet \(\sum_{i=1}^3 y_i=1\) is the triangle spanned by \(e_1,e_2,e_3\).
+
+Any supporting inequality \(a\cdot x\ge b\) of \(P\) (with \(a\ge 0\) since \(\mathbb R_+^3\) is the recession cone) transforms to \((a+b\,\mathbf{1})\cdot y\ge b\), which remains valid on \(e_1,e_2,e_3\). An exposed bounded edge of \(P\) maps to a segment between finite images, and an exposed ray \(v+\mathbb R_+e_i\) maps to the edge \([f(v),e_i]\) (equality holds at \(e_i\) only in direction \(e_i\); any additional zero component would make the original face at least two-dimensional). Distinct one-dimensional faces of \(P\) map to distinct edges of \(Q\), none lying entirely in the infinity facet. Since \(Q\) is a full-dimensional bounded \(3\)-polytope with at most \(V+3\) vertices and its infinity triangle contributes \(3\) additional edges, Euler's planar graph bound yields
+\[
+  E+3\le 3(V+3)-6=3V+3,
+\]
+so \(E\le 3V\). Applying Corollary~1 of \cite{chirkov} (or our corrected dyadic vertex bound) gives \(V\le L^2\) and \(E\le 3L^2\). The coefficient \(3\) cannot be reduced for all such \(P\) and \(V\): the Gomory coset with \(x_1\) odd and \(x_2,x_3\) unconstrained (\(\delta=2\)) has \(V=1\) and \(E=3\). In dimension \(2\), compactifying onto the infinity segment \([e_1,e_2]\) gives a polygon with at most \(V+2\) vertices and \(1\) infinity edge, so \(E+1\le V+2\), i.e., \(E\le V+1\le L+1\). The planar Euler inequality does not extend to \(n\ge 4\).
+\end{proof}
+
+The general per-box count, the combination of the geometric estimates, the comparison at real scales and the projective face correspondence lack an independent Lean check. The kernel comparison covers integer scales, and the rational and congruence tests cover the finite sets specified above.
+
+\subsection{Sources for the edge count and the reflection argument}
+
+On 3 December 2026 the abstract of Chirkov et al.\ \cite{chirkov} was consulted for the logarithmic exponent and dimensional factor. The cited geometric inputs are Equation~(2), Corollary~2, Lemmas~3 and~4, and Proposition~1 of that preprint. Full-text coverage for the literature search remains unchecked, as does the question of whether Shevchenko's monograph \cite{shevchenko} presents the same coordinate reflection and midpoint identity. Priority for the projective compactification construction itself is standard geometry and is not claimed here.
+
+\subsection{Replaying the kernel and rational checks}
+
+To replay the comparison, extract the single ZIP archive attached to the version of this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.25234152}{\nolinkurl{doi:10.5281/zenodo.25234152}}; baseline v1.0.2 \href{https://doi.org/10.5281/zenodo.24981850}{\nolinkurl{doi:10.5281/zenodo.24981850}}) that carries this manuscript; the version DOI is shown on that record. Use the \nolinkurl{SHA256SUMS} manifest to check the SHA-256 digests of the Lean module, the Python checker, the witness table and the accompanying files.
+
+\begin{flushleft}
+\small
+\nolinkurl{verification/GomoryCornerEdges4N.lean}\\
+\nolinkurl{verification/lean_scope.md}\\
+\nolinkurl{verification/verify_gomory_edges_4n.py}\\
+\nolinkurl{witnesses/gomory_edge_witnesses.json}\\
+\nolinkurl{verification/REPLAY_LOG_20261203.txt}\\
+\nolinkurl{inputs/SOURCES.md}\\
+\nolinkurl{inputs/DISCOVERY_v2.md}\\
+\nolinkurl{inputs/GIANTS_v2.md}\\
+\nolinkurl{raw/REPORT_v2.md}
+\end{flushleft}
+
+Run these commands from the extracted ZIP.
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+"$HOME/.elan/bin/elan" run leanprover/lean4:v4.35.0 \
+  lean -DwarningAsError=true \
+  verification/GomoryCornerEdges4N.lean
+python3 -I -B -O verification/verify_gomory_edges_4n.py
+\end{verbatim}
+The checksum command prints \texttt{OK} for each manifest entry. Lean prints five axiom lists, each with \nolinkurl{propext} and \nolinkurl{Quot.sound}. The Python line begins with \nolinkurl{VERIFIED_GOMORY_4N} and includes \nolinkurl{checks=11}, \nolinkurl{fails=0}, \nolinkurl{instances2d=10550}, \nolinkurl{positive3d=5}, \nolinkurl{boundary_checks=4} and \nolinkurl{ratio_n10_L100=4permille}.
+
+\end{document}

@@ -1,0 +1,253 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Concentrating relay groups improves availability under uniformly fixed faults},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Concentrating relay groups improves availability under uniformly fixed faults}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 24, 2026\\[2pt]
+\small Version 1.1.4}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25605030}{\nolinkurl{doi:10.5281/zenodo.25605030}}\end{center}
+
+
+
+
+\begin{abstract}
+Three unavailable relays placed uniformly among six hit all three blocks with probability $8/20$ for sizes $(2,2,2)$ and $4/20$ for sizes $(1,1,4)$. We prove that moving one relay from a smaller block of size $a \ge 2$ to a block at least as large weakly reduces this all-block failure probability. With $M$ relays and $c$ disjoint blocks, the reduction is strict exactly for fault counts $c$ through $M-a+1$, and a generating-polynomial identity yields the same optimal block sizes for every fault count, including under common lower and upper bounds. In this revision (Section~4), we extend the static fixed-count comparison to the entire failure history without repair under a uniformly random failure order. For two disjoint blocks of sizes $2 \le a \le b$, an explicit involution coupling moves one relay from the shorter to the longer block so that the number of surviving blocks is never lower at any prefix time. Under this coupling, a strict improvement occurs at some time with probability $(b-a+1)(a+b)/[ab(b+1)]$ ($5/12$ for $a=2,b=3$); across all weakly improving couplings of the two-block problem, the minimum strict-improvement probability equals the total variation distance between the two laws of the first same-block failure run ($3/10$ for $a=2,b=3$). Finally, under every weakly improving coupling of the two-block problem, the expected duration of the unit survival gain is $(a+b+1)\bigl[\frac{1}{a(a+1)}-\frac{1}{(b+1)(b+2)}\bigr]$ ($7/10$ for $a=2,b=3$), scaling by $(M+1)/(a+b+1)$ when the remaining $M-a-b$ relays are uniformly interleaved.
+\end{abstract}
+
+\section{Introduction and Model Distinction}
+With a fixed budget of relays, making all paths equally short might seem a natural way to protect availability. This intuition is reversed in a model where the number of unavailable relays is fixed and their locations are uniform. ITU-T Recommendation F.751.28~\cite{itut_f75128} provides a context for studying message dissemination reliability. We introduce the fault model below explicitly.
+
+Let $M \ge 1$ be the total number of relays, and let $B_1,\dots,B_c$ be pairwise disjoint nonempty subsets (path blocks) of sizes $r_1,\dots,r_c \ge 1$ with used total $S = \sum_{i=1}^c r_i \le M$, leaving $M-S$ unused relays. Endpoints are assumed functioning. Suppose exactly $f \in \{0,\dots,M\}$ relays are unavailable, with the $f$-element fault subset $F \subseteq \{1,\dots,M\}$ chosen uniformly among all $\binom{M}{f}$ subsets. All $c$ paths fail simultaneously if and only if $F \cap B_i \neq \emptyset$ for every $i = 1,\dots,c$.
+
+\begin{example}[Balanced $(2,2,2)$ versus Concentrated $(1,1,4)$]
+Let $M=S=6$, $c=3$, and $f=3$ (so $\binom{6}{3}=20$ equiprobable fault sets).
+\begin{itemize}
+\item For balanced block sizes $(2,2,2)$, hitting every block requires choosing one relay from each of the three size-$2$ blocks, giving $2^3=8$ all-path failure sets (failure probability $8/20=40\%$, availability $12/20=60\%$).
+\item For concentrated block sizes $(1,1,4)$, hitting every block requires choosing both relays in the two size-$1$ blocks and one relay from the size-$4$ block, giving $1 \cdot 1 \cdot 4 = 4$ all-path failure sets (failure probability $4/20=20\%$, availability $16/20=80\%$).
+\end{itemize}
+At $f=6$, both layouts necessarily fail on the unique $6$-subset ($1/1$ tie). Neither figure represents an empirical network measurement.
+\end{example}
+
+\begin{remark}[Closest Earlier Work]
+In classical reliability theory, Barlow and Proschan~\cite{barlow1975} develop structural comparisons for coherent systems with independent components. El-Neweihi, Proschan, and Sethuraman~\cite{elneweihi1986} use majorization and Schur-convexity (systematically developed by Marshall, Olkin, and Arnold~\cite{marshall2011}) to optimize component allocations in parallel--series and series--parallel systems under independent component states. Stochastic ordering and coupling methods are treated in Shaked and Shanthikumar~\cite{shaked2007}. With a fixed total number of unavailable relays (or a uniform failure permutation without repair), block failure events are negatively dependent rather than independent; here we compare failure-set counts at each size $f$ separately (Sections~2--3) and construct an explicit pathwise coupling across the full failure sequence (Section~4).
+\end{remark}
+
+\section{Exact Generating Function and Unit-Transfer Theorem}
+By direct subset counting over the $M-S$ unused relays and the $c$ disjoint blocks, the number $N_f(r_1,\dots,r_c;M)$ of $f$-element fault sets intersecting every block is the coefficient of $x^f$ in
+\begin{equation}\label{eq:gf}
+P(x; r_1,\dots,r_c) = (1+x)^{M-S}\prod_{i=1}^{c}\bigl((1+x)^{r_i}-1\bigr).
+\end{equation}
+The exact all-path failure probability is $N_f(r_1,\dots,r_c;M)/\binom{M}{f}$, and the exact availability is $1 - N_f(r_1,\dots,r_c;M)/\binom{M}{f}$.
+
+\begin{theorem}[Exact Unit Transfer and Strict Degree Range]\label{thm:transfer}
+Let $c \ge 2$ and $r_1,\dots,r_c \ge 1$ with $\sum_{i=1}^c r_i = S \le M$. Suppose two blocks satisfy $2 \le a = r_i \le r_j = b$, and form $r' = (r'_1,\dots,r'_c)$ by replacing $(a,b)$ with $(a-1,b+1)$ while leaving all other block sizes and $S$ unchanged. Put $Y = 1+x$. Then the difference is
+\begin{equation}\label{eq:diff}
+P(x;r) - P(x;r') = x\bigl(Y^b - Y^{a-1}\bigr)(1+x)^{M-S}\prod_{m \notin \{i,j\}}\bigl((1+x)^{r_m}-1\bigr).
+\end{equation}
+Consequently, for every fault count $f \in \{0,\dots,M\}$, the following hold:
+\begin{enumerate}
+\item $N_f(r;M) \ge N_f(r';M)$ (weak improvement for all $f$);
+\item $N_f(r;M) > N_f(r';M)$ strictly if and only if $c \le f \le M - a + 1$, and $N_f(r;M) = N_f(r';M)$ for all $f < c$ and all $f > M - a + 1$.
+\end{enumerate}
+Moreover, if the fault count $F$ is random with an arbitrary distribution on $\{0,\dots,M\}$ and conditional placement given $F=f$ is uniform, then $\mathbb{E}[N_F(r;M)/\binom{M}{F}] \ge \mathbb{E}[N_F(r';M)/\binom{M}{F}]$.
+\end{theorem}
+
+\begin{proof}
+Expanding the two-block product in~\eqref{eq:gf} with $Y=1+x$ gives
+\[
+(Y^a-1)(Y^b-1) - (Y^{a-1}-1)(Y^{b+1}-1) = (Y^{b+1}-Y^b)-(Y^a-Y^{a-1}) = x(Y^b-Y^{a-1}),
+\]
+which yields~\eqref{eq:diff}. Expanding $Y^b - Y^{a-1} = \sum_{k=0}^b \binom{b}{k} x^k - \sum_{k=0}^{a-1}\binom{a-1}{k}x^k$, the constant term cancels and $\binom{b}{k} > \binom{a-1}{k}$ for every $1 \le k \le b$ (with $\binom{a-1}{k}=0$ for $k > a-1$). Multiplying by $x$ gives consecutive strictly positive coefficients precisely on degrees $[2, b+1]$. Each remaining factor $(1+x)^{r_m}-1$ has consecutive strictly positive support $[1,r_m]$, and $(1+x)^{M-S}$ has support $[0, M-S]$. Because the product of polynomials with nonnegative coefficients and consecutive positive supports $[u_1,v_1]$ and $[u_2,v_2]$ has consecutive positive support $[u_1+u_2, v_1+v_2]$, the cofactor has support $[c-2, (M-S)+(S-a-b)] = [c-2, M-a-b]$. Multiplying by $x(Y^b-Y^{a-1})$ gives consecutive strictly positive support $[c, M-a+1]$ and zero outside. The random-$F$ inequality follows by linearity of expectation.
+\end{proof}
+
+\section{Extremal Layouts under Admissible Bounds}
+\begin{proposition}[Majorization Extrema under Admissible Limits]\label{prop:extrema}
+Fix $M \ge S \ge c \ge 1$ and common integer bounds $1 \le L \le r_i \le U$ with $cL \le S \le cU$. Over all feasible block-size tuples $(r_1,\dots,r_c) \in [L,U]^c$ summing to $S$:
+\begin{enumerate}
+\item Repeatedly applying unit transfers $(a,b) \mapsto (a-1,b+1)$ terminates at the concentrated layout, which allocates $L$ to each of the $c$ slots, fills $q = \lfloor (S-cL)/(U-L)\rfloor$ slots (when $U > L$) to $U$, places the remainder $(S-cL) - q(U-L)$ in at most one intermediate slot, and leaves the rest at $L$. This layout minimizes $N_f(r;M)$ simultaneously for every $f \in \{0,\dots,M\}$.
+\item Reversing unit transfers terminates at the balanced layout, in which all $r_i$ equal $\lfloor S/c \rfloor$ or $\lceil S/c \rceil$ (automatically within $[L,U]$). This layout maximizes $N_f(r;M)$ simultaneously for every $f \in \{0,\dots,M\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If two entries differ by at least two, moving a unit from the larger to the smaller stays within $[L,U]$ and strictly decreases $\sum_i r_i^2$; on termination, all entries differ by at most one. Moving a unit from the smaller to the larger of two entries strictly inside $[L,U]$ strictly increases $\sum_i r_i^2$; on termination, at most one entry lies strictly inside $(L,U)$, uniquely determining the concentrated vector up to permutation. Theorem~\ref{thm:transfer} gives simultaneous comparison at every $f$ along both sequences.
+\end{proof}
+
+\section{Whole Failure History and Coupling Analysis}
+Sections~2--3 compare layouts at a fixed fault count $f$. We now consider the entire failure history without repair: all $M$ relays fail sequentially in a uniformly random permutation $\pi$ of the relay set. Consider two disjoint blocks of sizes $a$ and $b$ with $2 \le a \le b$, leaving all other blocks and unused relays unchanged. Write the old blocks as $A \cup \{v\}$ and $C \cup D$, where $|A|=|C|=a-1$, $|D|=b-a+1$, and $v$ is a single relay. After transferring $v$ from the shorter block to the longer block, the new blocks are $A$ and $C \cup D \cup \{v\}$ (sizes $a-1$ and $b+1$). A block \emph{survives} at prefix time $t$ if none of its relays is among the first $t$ failures (equivalently, the block is not yet hit, matching the all-path failure condition $F \cap B_i \neq \emptyset$ of Section~1); the surviving block count is the number of blocks not yet hit.
+
+\begin{theorem}[Involution Coupling for the Whole Failure History]\label{thm:coupling}
+Fix a bijection $\phi\colon A \to C$. Given a uniformly random failure permutation $\pi$ of all $M$ relays, define a transformed permutation $\pi'$ as follows:
+\begin{itemize}
+\item if $v$ fails before every relay in $D$ (i.e., $\mathrm{pos}_\pi(v) < \min_{d \in D}\mathrm{pos}_\pi(d)$), let $\pi'$ swap the positions of $x$ and $\phi(x)$ for every $x \in A$, leaving all other relays (including $v$, $D$, and all relays outside the two blocks) fixed;
+\item otherwise, set $\pi' = \pi$.
+\end{itemize}
+Then $\pi \mapsto \pi'$ is an involution, so $\pi'$ is also uniformly distributed. Moreover, at every prefix time $t \in \{0,\dots,M\}$, the number of surviving blocks in the new layout under $\pi'$ is at least the number of surviving blocks in the old layout under $\pi$, and hence the indicator that at least one block survives is also weakly increased at every time $t$.
+\end{theorem}
+
+\begin{proof}
+Because $\pi'$ never changes the positions of $v$ or any relay in $D$, the condition $\mathrm{pos}_{\pi'}(v) < \min_{d \in D}\mathrm{pos}_{\pi'}(d)$ holds if and only if it holds for $\pi$. Applying the map twice therefore swaps $A$ and $C$ twice (or leaves $\pi$ fixed twice), so $\pi \mapsto \pi'$ is an involution and hence a bijection preserving the uniform measure.
+
+Since all relays outside the two blocks occupy identical positions in $\pi$ and $\pi'$, it suffices to compare the surviving count among the two blocks at every prefix time $t \in \{0,\dots,M\}$. Under $\pi'$, the swapped positions of $A$ and $C$ mean that the new blocks $B_1' = A$ (size $a-1$) and $B_2' = C \cup D \cup \{v\}$ (size $b+1$) fail at the exact times that $C$ and $A \cup D \cup \{v\}$ fail under $\pi$ in the swap branch, and at the exact times that $A$ and $C \cup D \cup \{v\}$ fail under $\pi$ in the non-swap branch.
+
+\emph{Swap branch} ($\mathrm{pos}_\pi(v) < \min D$). For every $t < \mathrm{pos}_\pi(v)$, both $v$ and all relays in $D$ are still alive in $\pi$. Hence the surviving count among the two blocks is
+\[
+\mathbf{1}\{\text{$A$ alive}\} + \mathbf{1}\{\text{$C,D$ alive}\}
+= \mathbf{1}\{\text{$A$ alive}\} + \mathbf{1}\{\text{$C$ alive}\}
+= \mathbf{1}\{\text{$C$ alive}\} + \mathbf{1}\{\text{$A,D$ alive}\},
+\]
+so old and new surviving counts are identical. For every $t \ge \mathrm{pos}_\pi(v)$, relay $v$ has failed, leaving old count $\mathbf{1}\{\text{$C,D$ alive}\} \le \mathbf{1}\{\text{$C$ alive}\} = \text{new count}$, with strict inequality precisely when all relays in $C$ survive past $t$ while at least one relay in $D$ fails at or before $t$.
+
+\emph{Non-swap branch} ($\min D < \mathrm{pos}_\pi(v)$). Here $\pi' = \pi$. For $t < \mathrm{pos}_\pi(v)$, the two layouts agree identically: if $t < \min D$, then $D$ and $v$ are both alive; if $\min D \le t < \mathrm{pos}_\pi(v)$, then the second block is dead in both layouts, leaving $\mathbf{1}\{\text{$A$ alive}\}$. For $t \ge \mathrm{pos}_\pi(v)$, both $v$ and at least one relay in $D$ have failed, leaving old count $0 \le \mathbf{1}\{\text{$A$ alive}\} = \text{new count}$, with strict inequality precisely when all relays in $A$ survive past $t$. Thus the surviving block count is weakly increased at every prefix time $t$.
+\end{proof}
+
+\begin{proposition}[Strict-Improvement Frequency Under the Involution Coupling]\label{prop:freq}
+Under the involution coupling of Theorem~\ref{thm:coupling}, the probability that the number of surviving blocks is strictly larger at some prefix time $t \in \{0,\dots,M\}$ is
+\begin{equation}\label{eq:coup_freq}
+p_{\mathrm{inv}}(a,b) = \frac{(b-a+1)(a+b)}{ab(b+1)}.
+\end{equation}
+This quantity is a property of the specific involution coupling; it is neither the minimum possible frequency across all improving couplings nor an observed network frequency.
+\end{proposition}
+
+\begin{proof}
+Because the surviving count only increases if a strict inequality occurs at some $t \ge \mathrm{pos}_\pi(v)$, the two mutually exclusive strict-improvement events are:
+\begin{enumerate}
+\item In the swap branch ($\mathrm{pos}_\pi(v) < \min D$), $v$ fails first among $C \cup D \cup \{v\}$, followed by some relay of $D$ before all relays of $C$. By symmetry of the $b+1$ relays in $C \cup D \cup \{v\}$, the probability that $v$ is first is $\frac{1}{b+1}$, and conditioned on that, the probability that the first failure among $C \cup D$ lies in $D$ is $\frac{|D|}{|C|+|D|} = \frac{b-a+1}{b}$. This gives $\frac{b-a+1}{b(b+1)}$.
+\item In the non-swap branch ($\min D < \mathrm{pos}_\pi(v)$), the earliest failure among $A \cup D \cup \{v\}$ lies in $D$ and $v$ fails before all relays of $A$. Since $\min D < v < \min A$ is the event ``$v < \min A$'' minus ``$v < \min(A \cup D)$'', its probability is $\frac{1}{a} - \frac{1}{b+1}$ (using $|A \cup \{v\}|=a$ and $|A \cup D \cup \{v\}|=b+1$).
+\end{enumerate}
+Summing both probabilities yields
+\[
+\frac{b-a+1}{b(b+1)} + \frac{1}{a} - \frac{1}{b+1}
+= \frac{a(b-a+1) + b(b+1) - ab}{ab(b+1)}
+= \frac{(b-a+1)(a+b)}{ab(b+1)}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Minimum Strict-Improvement Frequency for the Two-Block Problem]\label{thm:tv}
+Consider only the failure sequence of the two blocks, with $N=a+b$ relays. Write $X_i$ for the block containing the $i$th failed relay, and let $J=\min\{i\ge2:X_i\ne X_1\}$. Define $T=J-1$, the length of the initial run of failures in the same block. Then
+\[
+\mathbb{P}_{a,b}(T \ge j) = \frac{\binom{a}{j}+\binom{b}{j}}{\binom{a+b}{j}} \qquad (1\le j\le N).
+\]
+Let $P$ be the probability mass function of $T$ for $(a,b)$ and $Q$ be that for $(a-1,b+1)$. Across all couplings of the two-block failure orders that weakly improve the surviving block count at every time $t$, the minimum probability of a strict improvement at some time is the total variation distance
+\begin{equation}\label{eq:tv}
+\mathrm{TV}(P,Q) = \frac{1}{2}\sum_{j=1}^{a+b-1} |P(j)-Q(j)|.
+\end{equation}
+No optimality claim is made when other blocks beyond the two transferred blocks may also be re-coupled.
+\end{theorem}
+
+\begin{proof}
+Because one block survives until the first failure in the second block, the two-block surviving count drops from $2$ to $1$ at $t=1$, and from $1$ to $0$ precisely at time $T+1$. Hence trajectory dominance $\text{new}(t) \ge \text{old}(t)$ for all $t$ is equivalent in the two-block problem to $T_{\mathrm{new}} \ge T_{\mathrm{old}}$ pointwise, and strict improvement at some time is equivalent to $T_{\mathrm{new}} > T_{\mathrm{old}}$. For any coupling of $(T_{\mathrm{old}}, T_{\mathrm{new}})$ with marginals $P$ and $Q$, the probability of a tie satisfies $\mathbb{P}(T_{\mathrm{old}} = T_{\mathrm{new}}) \le \sum_j \min\{P(j), Q(j)\} = 1 - \mathrm{TV}(P,Q)$, so $\mathbb{P}(T_{\mathrm{new}} > T_{\mathrm{old}}) \ge \mathrm{TV}(P,Q)$.
+
+Conversely, Theorem~\ref{thm:coupling} shows that $Q$ stochastically dominates $P$ ($Q$ has weakly larger upper tails than $P$). Removing the common mass $\min\{P(j), Q(j)\}$ from each point $j$ and placing it on the diagonal $(j,j)$ preserves the tail dominance between the residual distributions $P - \min(P,Q)$ and $Q - \min(P,Q)$. Coupling those residual masses by quantile/order transport yields $T_{\mathrm{new}} > T_{\mathrm{old}}$ on the entire residual mass (since the residual supports are disjoint and every quantile moves strictly upward), achieving $\mathbb{P}(T_{\mathrm{new}} > T_{\mathrm{old}}) = \mathrm{TV}(P,Q)$. Restoring each permutation conditionally uniformly given its value of $T$ preserves both uniform marginals.
+\end{proof}
+
+\begin{proposition}[Expected Duration of the Survival Gain]\label{prop:duration}
+Under every weakly improving coupling of the two-block problem ($2 \le a \le b$), the expected number of prefix steps during which the new layout has strictly more surviving blocks than the old layout is
+\begin{equation}\label{eq:duration}
+\mathbb{E}[T_{\mathrm{new}} - T_{\mathrm{old}}] = (a+b+1)\left[\frac{1}{a(a+1)} - \frac{1}{(b+1)(b+2)}\right].
+\end{equation}
+When all $M$ relays are ordered uniformly (interleaving the remaining $M-a-b$ relays identically in both layouts), the expected duration of this unit gain in surviving block count is
+\begin{equation}\label{eq:durationM}
+(M+1)\left[\frac{1}{a(a+1)} - \frac{1}{(b+1)(b+2)}\right].
+\end{equation}
+This duration measures the unit gain in the total number of surviving blocks, \emph{not} the duration of ``at least one block survives'' in the full network.
+\end{proposition}
+
+\begin{proof}
+In a uniformly random binary sequence of $a$ zeros and $b$ ones, the expected number of zeros before the first one is $a/(b+1)$ (by exchangeability of the $a$ zeros among the $b+1$ gaps defined by the $b$ ones), and symmetrically the expected number of ones before the first zero is $b/(a+1)$. Exactly one of these two counts is zero and their sum is $T$, so $\mathbb{E}_{a,b}[T] = \frac{a}{b+1} + \frac{b}{a+1}$. Subtracting $\mathbb{E}_{a,b}[T]$ from $\mathbb{E}_{a-1,b+1}[T]$ gives
+\[
+\left(\frac{a-1}{b+2} - \frac{a}{b+1}\right) + \left(\frac{b+1}{a} - \frac{b}{a+1}\right)
+= -\frac{a+b+1}{(b+1)(b+2)} + \frac{a+b+1}{a(a+1)},
+\]
+establishing~\eqref{eq:duration}. Interleaving $M-a-b$ other relays uniformly gives each gap between consecutive two-block failures an expected length of $(M+1)/(a+b+1)$ steps (again by exchangeability), multiplying the expected duration by $(M+1)/(a+b+1)$ to yield~\eqref{eq:durationM}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Selected two-block coupling values ($2 \le a \le b$).}
+\label{tab:coupling}
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+$(a,b)$ & $(a-1,b+1)$ & $p_{\mathrm{inv}}(a,b)$ & $\mathrm{TV}(P,Q)$ & $\mathbb{E}[T_{\mathrm{new}}-T_{\mathrm{old}}]$ \\
+\midrule
+$(2,2)$ & $(1,3)$ & $1/3$ & $1/4$ & $5/12$ \\
+$(2,3)$ & $(1,4)$ & $5/12$ & $3/10$ & $7/10$ \\
+$(2,4)$ & $(1,5)$ & $9/20$ & $3/10$ & $14/15$ \\
+$(3,3)$ & $(2,4)$ & $1/6$ & $1/10$ & $7/30$ \\
+$(3,4)$ & $(2,5)$ & $7/30$ & $1/7$ & $2/5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scope, Reproduction, and Version History}
+{\sloppy
+\paragraph{Scope.}
+All results assume disjoint blocks, functioning endpoints, no repair, and uniform fault placement (fixed fault count in Sections~2--3; uniform failure order in Section~4). Applications with shared relays, heterogeneous failure probabilities, correlated failures, or repair require separate modeling. The expected duration in Proposition~\ref{prop:duration} tracks the unit gain in surviving block count between the two modified blocks, not the network-wide ``at least one block survives'' indicator when other blocks are present.
+
+\paragraph{Reproduction.}
+After verifying \texttt{sha256sum -c SHA256SUMS} from the unpacked archive root, run the three pure standard-library verifiers in both normal and optimized modes (\texttt{-I -B} and \texttt{-I -O}):
+\begin{itemize}
+\item \texttt{verification/verify\_relay\_blocks.py} confirms Example~1.1 and Theorem~\ref{thm:transfer} over $72$ finite layouts, $35$ transfers, and $124$ strict coefficient checks; Theorem~\ref{thm:coupling} and Proposition~\ref{prop:freq} exhaustively over $132{,}624$ permutations ($2 \le a \le b$, $a+b \le 8$) and by exact integer DP over $56$ pairs ($2 \le a \le 8$, $a \le b \le 12$); Theorem~\ref{thm:tv} and quantile residual transport over $90$ pairs ($4 \le a+b \le 21$, $2 \le a \le \lfloor (a+b)/2\rfloor$); and Proposition~\ref{prop:duration} over $49$ pairs ($122{,}116$ binary orders), ending in \texttt{RELAY\_BLOCKS\_PASS}.
+\item \texttt{verification/verify\_run\_length.py} independently verifies the exact run-length law $T = J - 1$ over $90$ pairs, the $(2,3)$ distribution $(6,3,1)$, $\mathrm{TV}(P,Q)=3/10$, and expected duration $7/10$, ending in \texttt{RUN\_LENGTH\_PASS}.
+\item \texttt{verification/verify\_table1\_tv.py} verifies all five rows of Table~\ref{tab:coupling} using exact rational arithmetic and confirms $p_{\mathrm{inv}}(a,b) > \mathrm{TV}(P,Q)$ in every row, ending in \texttt{TABLE1\_TV\_EXACT\_PASS rows=5/5}.
+\end{itemize}
+Dual-mode execution (\texttt{-I -B} vs.\ \texttt{-I -O}) produces byte-identical output for all three scripts. Passing \texttt{--negative-check} exits with code~$1$ (testing false equalities or $J=T$); passing an unrecognized flag exits with code~$2$.
+
+\paragraph{Version History.}
+Concept DOI (all versions): \href{https://doi.org/10.5281/zenodo.25072817}{\nolinkurl{doi:10.5281/zenodo.25072817}}.
+Version~1.0.0 (\href{https://doi.org/10.5281/zenodo.25072818}{\nolinkurl{doi:10.5281/zenodo.25072818}}) established the static generating-function identity, Theorem~\ref{thm:transfer}, and Proposition~\ref{prop:extrema}.
+Version~1.1.0 retained those results unchanged and added Section~4 (involution coupling, strict-improvement frequency, total variation minimum, and expected duration of the survival gain), Table~\ref{tab:coupling}, expanded references, and \texttt{verification/verify\_relay\_blocks.py}.
+Version~1.1.1 (\href{https://doi.org/10.5281/zenodo.25547996}{\nolinkurl{doi:10.5281/zenodo.25547996}}) distinguished the initial run length $T$ from the first different-block failure index $J=T+1$ and added \texttt{verification/verify\_run\_length.py}.
+Version~1.1.2 (\href{https://doi.org/10.5281/zenodo.25554713}{\nolinkurl{doi:10.5281/zenodo.25554713}}) corrected Table~\ref{tab:coupling} $\mathrm{TV}(P,Q)$ entries at $(2,2)$ ($1/3 \to 1/4$) and $(3,4)$ ($2/15 \to 1/7$) and added \texttt{verification/verify\_table1\_tv.py}.
+Version~1.1.3 (\href{https://doi.org/10.5281/zenodo.25561585}{\nolinkurl{doi:10.5281/zenodo.25561585}}) added \texttt{--negative-check} handling (exit code~$1$) to \texttt{verify\_table1\_tv.py} and aligned version metadata.
+Version~1.1.4 (this revision) explicitly defines ``surviving block'' in Section~4, updates the Reproduction and Version History text to cover all three verifiers and Versions~1.1.2--1.1.3, removes an erroneous DOI from the Barlow--Proschan~(1975) reference, computes the negative-check comparison dynamically in \texttt{verify\_table1\_tv.py}, enforces exit code~$2$ for unknown CLI flags in all three verifiers, deduplicates \texttt{README.md}, and lists the concept DOI in \texttt{CITATION.cff}.
+
+}
+
+\section{Open Questions}
+\begin{enumerate}
+\item \textbf{Settled.} For disjoint blocks under uniform fixed faults, unit transfers $(a,b)\mapsto(a-1,b+1)$ ($2\le a\le b$) weakly reduce all-block failure for every $f$ and strictly reduce it iff $c \le f \le M-a+1$. Under a uniform failure order without repair, the involution coupling of Theorem~\ref{thm:coupling} dominates at every prefix time with strict-improvement frequency $(b-a+1)(a+b)/[ab(b+1)]$, while the two-block minimum is $\mathrm{TV}(P,Q)$ ($3/10$ vs.\ $5/12$ at $a=2,b=3$), and every weakly improving two-block coupling has expected unit-gain duration $(a+b+1)[\frac{1}{a(a+1)}-\frac{1}{(b+1)(b+2)}]$.
+\item \textbf{Open.} What is the minimum strict-improvement probability over all trajectory-dominating couplings when $c \ge 3$ blocks exist and relays outside the two modified blocks may also be re-coupled?
+\item \textbf{Decisive step.} Characterize the joint distribution of the first-failure times of all $c$ blocks and determine whether the marginal order transport on the two modified blocks can be strictly beaten by correlating their failures with the remaining $c-2$ blocks.
+\item \textbf{Start here.} Analyze $c=3$ with sizes $(2,3,1) \to (1,4,1)$ ($M=6$) as a linear program over the $6! \times 6!$ doubly stochastic coupling matrices preserving trajectory dominance.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{itut_f75128}
+International Telecommunication Union, \emph{Framework for fast message delivery for distributed ledger technology (DLT)-based services}, ITU-T Recommendation F.751.28, December 2025. \url{https://www.itu.int/rec/T-REC-F.751.28-202512-I/en}
+
+\bibitem{elneweihi1986}
+E.~El-Neweihi, F.~Proschan, and J.~Sethuraman, Optimal allocation of components in parallel--series and series--parallel systems, \emph{J. Appl. Probab.} \textbf{23}(3) (1986), 770--777. \href{https://doi.org/10.2307/3214014}{doi:10.2307/3214014}
+
+\bibitem{barlow1975}
+R.~E. Barlow and F.~Proschan, \emph{Statistical Theory of Reliability and Life Testing: Probability Models}, Holt, Rinehart and Winston, New York, 1975.
+
+\bibitem{marshall2011}
+A.~W. Marshall, I.~Olkin, and B.~C. Arnold, \emph{Inequalities: Theory of Majorization and Its Applications}, 2nd ed., Springer, New York, 2011. \href{https://doi.org/10.1007/978-0-387-68276-1}{doi:10.1007/978-0-387-68276-1}
+
+\bibitem{shaked2007}
+M.~Shaked and J.~G. Shanthikumar, \emph{Stochastic Orders}, Springer, New York, 2007. \href{https://doi.org/10.1007/978-0-387-34675-5}{doi:10.1007/978-0-387-34675-5}
+\end{thebibliography}
+
+\end{document}

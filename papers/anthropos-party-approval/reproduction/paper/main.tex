@@ -1,0 +1,518 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hyphens]{url}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\.\do-}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Seat quotas and manipulation in Chamberlin--Courant approval voting}
+\author{Henry Chan Jung\\[2pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  {\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{\small December 2026 $|$ Version 1.0.5 $|$ Concept DOI: \href{https://doi.org/10.5281/zenodo.24749612}{\nolinkurl{doi:10.5281/zenodo.24749612}}\\[2pt]
+  Previous version (v1.0.4): \href{https://doi.org/10.5281/zenodo.25548192}{\nolinkurl{doi:10.5281/zenodo.25548192}}}
+\hypersetup{
+  colorlinks=true,
+  linkcolor={blue!55!black},
+  citecolor={blue!55!black},
+  urlcolor={blue!55!black},
+  pdftitle={Seat quotas and manipulation in Chamberlin–Courant approval voting},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={party-approval elections, proportional representation, strategyproofness, Chamberlin--Courant approval voting, justified representation, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25616790}{\nolinkurl{doi:10.5281/zenodo.25616790}}\end{center}
+
+
+
+\begin{abstract}
+For the party-approval problem posed by Delemazure, Demeulemeester, Eberl, Israel and Lederer \cite[Section~5]{ddeil}, quota-constrained Chamberlin--Courant approval voting with a fixed committee order prevents an unrepresented voter from gaining representation when the original winner stays feasible (Case~1), when a singleton report is for a party on the voter's own ballot (Case~2a), or when a singleton report for a previously unapproved party raises its quota from zero to one (Case~2b). A rise from one to two (Case~2c) permits manipulation under specified tie-breakers with three seats, four parties and \(18\) or \(24\) voters. We isolate a simple sufficient condition for Case~1 protection---backward feasibility for gaining committees---and test how far it extends across general representation axioms. For weak representation (WR) and justified representation (JR), constrained Chamberlin--Courant approval voting satisfies strategyproofness for unrepresented voters (SP-UV) unconditionally for all election sizes and every fixed committee order: WR never enters Case~2c, and every unconstrained coverage maximizer already satisfies JR. By contrast, for proportional justified representation (PJR) and extended justified representation (EJR) in the party-approval adaptation of Section~2, SP-UV fails in both Case~1 and Case~2: on a six-voter election where WPR keeps the original winner feasible and blocks manipulation, PJR and EJR both lose feasibility of the incumbent and allow manipulation; on a nine-voter election, both PJR and EJR keep the incumbent feasible yet fail backward feasibility, allowing a strict coverage-score manipulation (\(9>8\)) independent of tie-breaking after the deviation. Independent Python verifiers check all committees, exhaustive small domains, counterexamples for six further rules, and a \(3{,}060\)-profile four-voter table; Lean~4 proofs from the baseline release check the fixed-order score argument, integer contradiction, and finite score bounds. Compatibility of WPR with SP-UV for arbitrary election sizes remains open.
+\end{abstract}
+
+\noindent{\footnotesize\textbf{Keywords:} party-approval elections, proportional representation, strategyproofness, Chamberlin--Courant approval voting, justified representation.}
+
+\section{Coverage voting and the compatibility question}
+
+In a party-approval election each voter approves one or more parties, and the \(k\) seats of a committee are shared among the parties, several seats to one party if need be. Th\'eo Delemazure, Tom Demeulemeester, Manuel Eberl, Jonas Israel and Patrick Lederer encoded strategyproofness and proportionality for such rules in propositional logic and let a SAT solver show that, for suitable numbers of seats, parties and voters, no anonymous rule satisfies both, even with weak forms of proportionality \cite{ddeil}. They then found a way around this impossibility. If only voters with no approved party on the committee are forbidden to gain by misreporting, Chamberlin--Courant approval voting, which seats parties so as to represent as many voters as possible, meets this weaker requirement together with weak representation; by their Theorem~3 it is the only Thiele rule that does so for all election sizes. In their concluding Section~5 they leave open whether weak proportional representation, which gives each party at least its proportional share of the voters who approve it alone, is compatible with the weaker requirement \cite[Section~5]{ddeil}.
+
+The impossibility results are precise. Their Theorem~1 rules out full strategyproofness with weak representation for anonymous rules when there are at least three seats, more parties than seats and the voter count is divisible by twice the number of seats. Their Theorem~2 rules out full strategyproofness with weak proportional representation for anonymous rules when there are at least three seats, at least four parties and the same divisibility condition. Proposition~1 gives the weak representation impossibility for anonymous rules with three seats, four parties and six voters. Theorem~4 shows that every sequential Thiele rule and every divisor method based on majoritarian portioning fails strategyproofness for unrepresented voters, with approval voting excepted in both families \cite{ddeil}.
+
+This paper imposes seat quotas and general representation constraints on Chamberlin--Courant approval voting. Under weak proportional representation (WPR), an unrepresented voter still cannot gain while the original winner stays feasible (Case~1), when a singleton report names a party on the voter's own ballot (Case~2a), or when such a report raises a new party's quota from zero to one (Case~2b); a rise from one to two (Case~2c) permits manipulation under specified tie-breakers, already with three seats, four parties and \(18\) voters. Since the rule maximizes the number of voters with a seat for an approved party, imposing seat quotas preserves the score comparison whenever the original winner remains eligible and no previously infeasible gaining committee becomes newly eligible. If a party gains its initial quota seat through a report by a voter who previously disapproved it, a count of the voters displaced by that seat prevents manipulation. A second quota seat can change the outcome: in the \(18\)-voter example in Section~\ref{sec:two-quota}, a voter who approves only \(a\) reports approval of \(y\), forcing two seats for \(y\) and disqualifying the original winner, whereas reporting \(z_1\) leaves the original winner feasible and yields no gain.
+
+We further test how this feasibility-preservation mechanism behaves under general representation axioms (Section~\ref{sec:general-rep}). Weak representation (WR) and justified representation (JR) both inherit unconditional strategyproofness for unrepresented voters: WR quotas never exceed one, and every unconstrained coverage maximizer automatically satisfies JR. Moving to multi-seat cohesive-group axioms---proportional justified representation (PJR) and extended justified representation (EJR) in the party-approval adaptation of Section~2---breaks the protection in both regimes. A six-voter election separates WPR (original winner stays feasible, manipulation blocked) from PJR and EJR (a non-singleton cohesive group disqualifies the original winner, manipulation succeeds). A nine-voter election shows that PJR and EJR fail even when the original winner remains feasible (Case~1): leaving a two-seat cohesive group unlocks a previously infeasible committee that strictly increases coverage from \(8\) to \(9\).
+
+The feasible-winner proof extends the score comparison in the proof of Theorem~3 of Delemazure et al.\ to selection under quotas and general feasibility correspondences. We find neither the two quota-rise profiles, nor the PJR/EJR Case~1 and Case~2 boundary examples, nor the four-voter rule table in the full text of \cite{ddeil}. The table gives a separate construction of compatibility on a domain where their Remark~3 already supplies a rule that meets the four axioms, as shown in Section~\ref{sec:four}. Their Remark~5 gives a satisfiable encoding for a different restriction on manipulation \cite{ddeil}.
+
+Chandak, Goel and Peters identify party-approval apportionment with sequential decisions in which the alternatives and the approvals stay the same in every round. They apply the impossibility for full strategyproofness to that setting. Their abstract and the discussion titled ``Strategic Issues'' in the extended version contain neither of the sequential Phragm\'en and Method of Equal Shares deviations in Section~\ref{sec:alternatives} \cite{cgp}. Section~2 fixes the definitions. Sections~3--5 prove the three protective cases, Section~\ref{sec:two-quota} gives the Case~2c manipulation profiles, Section~\ref{sec:general-rep} establishes the general representation boundary across WR, JR, PJR and EJR, Sections~\ref{sec:twoseat}--\ref{sec:alternatives} give the two-seat and alternative-rule counterexamples, Section~\ref{sec:four} gives the four-voter rule table and Section~\ref{sec:open} states what remains open. Appendix~\ref{sec:record} gives the verification details.
+
+\section{Committees, quotas, representation and deviations}
+
+Following \cite[Section~2]{ddeil}, let \(P\) be a set of \(m\geq 1\) parties and \(N=\{1,\ldots,n\}\) the set of \(n\geq 1\) voters. An approval profile \(A=(A_i)_{i\in N}\) lists the nonempty approval ballots \(A_i\subseteq P\). For a given \(k\geq 1\), a committee \(W\) assigns a nonnegative integer number \(W(x)\) of seats to each party \(x\), with \(\sum_{x\in P}W(x)=k\). Write \(\mathcal{C}_k(P)\) for the set of all \(k\)-seat committees. For \(X\subseteq P\), write \(W(X)=\sum_{x\in X}W(x)\). The multiset \([a,a,b]\) gives two seats to \(a\) and one to \(b\). A resolute rule selects one committee per profile. An anonymous rule gives the same committee after any permutation of the voters.
+
+Write \(c_x(A)\) for the number of ballots equal to \(\{x\}\). Weak representation (WR), Definition~1 of \cite{ddeil}, requires \(W(x)\geq 1\) for every party \(x\) with \(c_x(A)\geq n/k\). Weak proportional representation (WPR), their Definition~2, requires \(W(x)\geq\operatorname{req}_x(A)\) for every \(x\), where
+\[
+  \operatorname{req}_x(A)=\left\lfloor\frac{k c_x(A)}{n}\right\rfloor .
+\]
+Write \(\operatorname{WR}(A,k)\) and \(\operatorname{WPR}(A,k)\) for the sets of \(k\)-seat committees satisfying WR and WPR, respectively.
+
+General representation axioms strengthen singleton quotas to cohesive groups of voters who share at least one approved party; JR and EJR were introduced for approval-based committee voting by Aziz et al.~\cite{abcefw2017} and PJR by S\'anchez-Fern\'andez et al.~\cite{selfbs2017}, and Delemazure et al.~\cite[Section~2.1]{ddeil} mention both without writing down multi-seat versions. Here we use the party-approval adaptation in which a single common approved party can justify several seats (differing from the standard approval-based committee definition, which requires at least \(\ell\) commonly approved candidates): for an integer \(1\leq \ell\leq k\), a nonempty group \(V\subseteq N\) is \(\ell\)-cohesive at \(A\) if \(|V|\geq \ell n/k\) and \(\bigcap_{j\in V}A_j\neq\emptyset\). A committee \(W\in\mathcal{C}_k(P)\) satisfies:
+\begin{itemize}
+  \item \emph{Justified representation (JR)} if every \(1\)-cohesive group \(V\) satisfies \(W\bigl(\bigcup_{j\in V}A_j\bigr)\geq 1\);
+  \item \emph{Proportional justified representation (PJR)} if for each \(1\leq\ell\leq k\) and every \(\ell\)-cohesive group \(V\), \(W\bigl(\bigcup_{j\in V}A_j\bigr)\geq \ell\);
+  \item \emph{Extended justified representation (EJR)} if for every \(1\leq\ell\leq k\), every \(\ell\)-cohesive group \(V\) contains at least one voter \(j\in V\) with \(W(A_j)\geq \ell\).
+\end{itemize}
+Write \(\mathcal{F}_{\mathrm{JR}}(A,k)\), \(\mathcal{F}_{\mathrm{PJR}}(A,k)\), and \(\mathcal{F}_{\mathrm{EJR}}(A,k)\) for the corresponding feasible sets; clearly \(\mathcal{F}_{\mathrm{EJR}}(A,k)\subseteq\mathcal{F}_{\mathrm{PJR}}(A,k)\subseteq\mathcal{F}_{\mathrm{JR}}(A,k)\subseteq\operatorname{WR}(A,k)\) and \(\mathcal{F}_{\mathrm{PJR}}(A,k)\subseteq\operatorname{WPR}(A,k)\).
+
+A committee represents a ballot if it seats at least one party on it. Let \(A'\) be obtained from \(A\) by replacing voter \(i\)'s ballot \(A_i\) with \(A'_i\). Write \(W^*\) and \(W'\) for the committees selected at \(A\) and \(A'\), respectively. Strategyproofness for unrepresented voters (SP-UV), Definition~4 of \cite{ddeil}, requires \(W'(A_i)=0\) whenever \(W^*(A_i)=0\). Full strategyproofness, their Definition~3, requires \(W'(A_i)\leq W^*(A_i)\) for every substitution.
+
+The Chamberlin--Courant approval voting (CCAV) score counts represented voters \cite[Section~2.3]{ddeil}:
+\[
+  s_{\mathrm{CC}}(W,A)=\bigl|\{i\in N:W(A_i)>0\}\bigr|.
+\]
+For any nonempty feasibility correspondence \(\mathcal{F}(A)\subseteq\mathcal{C}_k(P)\), \(\mathcal{F}\)-CCAV maximizes \(s_{\mathrm{CC}}(W,A)\) over \(\mathcal{F}(A)\), resolving ties by a fixed strict total order on \(\mathcal{C}_k(P)\). We write WPR-CCAV, WR-CCAV, JR-CCAV, PJR-CCAV, and EJR-CCAV for the corresponding instances.
+
+Party \(x\) Pareto dominates party \(y\) at a profile when the approvers of \(y\) form a proper subset of the approvers of \(x\). Pareto optimality precludes seats for dominated parties \cite[Section~2]{ddeil}. The hard Pareto version of WPR-CCAV imposes this condition on the set of eligible committees.
+
+Consider a deviation by an unrepresented voter under a feasibility correspondence \(\mathcal{F}\). In Case~1 the original winner \(W^*\) remains feasible at \(A'\) (\(W^*\in\mathcal{F}(A')\)); in Case~2 it loses feasibility (\(W^*\notin\mathcal{F}(A')\)). Under WPR, Case~2 occurs only when the new ballot is a singleton \(\{y\}\) and the quota of \(y\) increases. Writing \(\ell=\operatorname{req}_y(A')\), Case~2a has \(y\in A_i\), while for \(y\notin A_i\) the deviation falls in Case~2b when \(\ell=1\) and in Case~2c when \(\ell\geq 2\).
+
+\section{Coverage when the original winner stays feasible}
+
+An unrepresented voter cannot lower a positive WPR quota, so the deviating winner is always WPR-eligible at the original profile. Replacing the ballot weakly increases the original winner's score, while it weakly decreases the score of any committee that represented the original ballot. We first state this argument in its natural abstract generality for any feasibility correspondence \(\mathcal{F}\), isolating a sufficient condition for Case~1 protection.
+
+\begin{proposition}\label{prop:abstract-case1}
+Let \(\mathcal{F}\) be any nonempty feasibility correspondence on \(\mathcal{C}_k(P)\), and let \(\mathcal{F}\)-CCAV use a fixed strict total order on \(\mathcal{C}_k(P)\). Suppose voter \(i\) is unrepresented by \(W^*\) at \(A\) (\(W^*(A_i)=0\)) and deviates to \(A'_i\), yielding profile \(A'\) and winner \(W'\). If
+\begin{enumerate}
+  \item \emph{(Forward feasibility of the incumbent, Case~1)} \(W^*\in\mathcal{F}(A')\), and
+  \item \emph{(Backward feasibility for gaining committees, BFG)} whenever \(W'\in\mathcal{F}(A')\) satisfies \(W'(A_i)>0\), we also have \(W'\in\mathcal{F}(A)\),
+\end{enumerate}
+then \(W'(A_i)=0\).
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that \(W'(A_i)>0\). By BFG, \(W'\in\mathcal{F}(A)\); by Case~1, \(W^*\in\mathcal{F}(A')\). Replacing \(A_i\) with \(A'_i\) weakly decreases the coverage score of \(W'\) (since voter \(i\) was covered by \(W'\) at \(A\)) and weakly increases the coverage score of \(W^*\) (since voter \(i\) was uncovered by \(W^*\) at \(A\)), as in the proof of Theorem~3 of \cite{ddeil}. Optimality over \(\mathcal{F}(A)\) and \(\mathcal{F}(A')\) therefore gives
+\[
+\begin{aligned}
+  s_{\mathrm{CC}}(W',A')
+    &\leq s_{\mathrm{CC}}(W',A)
+     \leq s_{\mathrm{CC}}(W^*,A)\\
+    &\leq s_{\mathrm{CC}}(W^*,A')
+     \leq s_{\mathrm{CC}}(W',A').
+\end{aligned}
+\]
+All four scores are equal. If \(W'\neq W^*\), the fixed strict total order must place \(W^*\) above \(W'\) at \(A\) and \(W'\) above \(W^*\) at \(A'\), impossible. If \(W'=W^*\), then \(W'(A_i)=W^*(A_i)=0\), contradicting \(W'(A_i)>0\).
+\end{proof}
+
+\begin{theorem}\label{thm:feasible}
+For every \(k,m,n\geq 1\) and every fixed strict total order on committees, WPR-CCAV prevents an unrepresented voter from gaining representation in Case~1.
+\end{theorem}
+
+\begin{proof}
+A WPR quota can decrease only if the original ballot \(A_i\) is a singleton \(\{x\}\). Because \(W^*(A_i)=0\), we have \(W^*(x)=0\), so \(\operatorname{req}_x(A)=0\) already. Hence no quota decreases from \(A\) to \(A'\), giving \(\operatorname{WPR}(A',k)\subseteq\operatorname{WPR}(A,k)\). In particular, BFG holds unconditionally, and Proposition~\ref{prop:abstract-case1} applies.
+\end{proof}
+
+In the baseline release the Lean~4 kernel checked the ballot-replacement inequalities and the fixed-order comparison in the declarations listed in Appendix~\ref{sec:record} (preserved unchanged here). The feasibility argument is the opening paragraph of the proof of Theorem~\ref{thm:feasible}. As Proposition~\ref{prop:abstract-case1} makes explicit, Case~1 protection can fail for stronger constraints only when BFG fails---that is, when an unrepresented voter's deviation makes a previously infeasible gaining committee newly feasible. Sections~\ref{sec:general-rep} and~\ref{sec:twoseat} exhibit explicit Case~1 manipulations arising precisely from BFG failure under PJR, EJR, and hard Pareto filtering.
+
+\section{The voter count for a quota rise from zero to one}
+
+With two seats and four voters, a second singleton ballot for a party raises its quota from zero to one. If that increase disqualifies the original winner, transferring any seat held above quota to the newly required party restores feasibility. A successful deviation would require every such transfer to lose at least as many voters as the transfer gains from the new singleton group.
+
+\begin{theorem}\label{thm:one}
+For every \(k,m,n\geq 1\) and every fixed strict total order on committees, WPR-CCAV prevents an unrepresented voter from gaining representation in Case~2b. The new ballot is \(A'_i=\{y\}\), with \(y\notin A_i\), \(\operatorname{req}_y(A)=0\) and \(\operatorname{req}_y(A')=1\).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Theorem~\ref{thm:feasible} covers the case in which \(W^*\) stays feasible. Otherwise \(W^*(y)=0\). Suppose the deviation succeeds. As in Theorem~\ref{thm:feasible}, no quota decreases and \(W'\) is feasible at \(A\). It represents voter \(i\) at \(A\) by hypothesis and at \(A'\) because it seats \(y\). Optimality at \(A\) gives
+\[
+  s_{\mathrm{CC}}(W',A')=s_{\mathrm{CC}}(W',A)
+  \leq s_{\mathrm{CC}}(W^*,A).
+\]
+
+Write \(c_y=c_y(A)\), let \(r\) be the sum of the original quotas, and let \(f=k-r\) be the number of seats held above quota in \(W^*\). Feasibility at \(A'\) gives \(r+1\leq k\), so \(f\geq 1\). Transferring any of the \(f\) seats to \(y\) yields a feasible committee at \(A'\). Relative to \(W^*\) at \(A\), the transfer at \(A'\) gains at least \(c_y+1\) voters, namely the original singleton voters for \(y\) and voter \(i\). By optimality at \(A'\) and the displayed inequality, the transfer must lose at least \(c_y+1\) voters. The new quota implies \(k(c_y+1)\geq n\).
+
+For each seat held above quota, consider the voters represented by \(W^*\) at \(A\) who would lose representation if that seat alone were removed. The addition of a seat for \(y\) can only reduce the loss, so each removal set contains at least \(c_y+1\) voters. The sets are disjoint because a voter in one of them was represented by that seat alone. Let \(U\) be the sum of their sizes, and let \(C\) count the singleton voters for parties with positive original quotas. The voters counted in \(C\) retain a quota seat under each removal. The original singleton voters for \(y\) and voter \(i\) are unrepresented at \(A\), so \(C+c_y+U\leq n-1\). The original quotas give \(kC\geq nr\), and the removal counts give \(kU\geq nf\). Therefore
+\[
+  kn\geq k(C+c_y+1+U)\geq nr+n+nf=nk+n,
+\]
+a contradiction.
+\end{proof}
+
+In the baseline release the Lean~4 kernel checked the integer contradiction from the count bounds (preserved unchanged here). The proof sketch derives those bounds from the election.
+
+\section{Reports for a party on the voter's original ballot}\label{sec:case2a}
+
+If the report \(\{y\}\) is for a party on the original ballot and the quota of \(y\) increases, every feasible committee after the report represents that voter at both profiles. We show that the original winner cannot have left the voter unrepresented.
+
+\begin{theorem}\label{thm:case2a}
+For every \(k,m,n\geq 1\) and every fixed strict total order on committees, WPR-CCAV prevents an unrepresented voter from gaining representation in Case~2a. The new ballot is \(A'_i=\{y\}\), with \(y\in A_i\), and the quota of \(y\) is positive at \(A'\).
+\end{theorem}
+
+\begin{proof}
+Suppose \(W^*\) leaves voter \(i\) unrepresented and loses feasibility at \(A'\). Because \(y\in A_i\), \(W^*(y)=0\) and the original quota of \(y\) is zero. The original ballot was not a singleton: if it were, it would already be \(\{y\}\), and no quota would change. Only the count and quota of \(y\) can increase. Every committee feasible at \(A'\), including \(W'\), is feasible at \(A\) and represents voter \(i\) at both profiles. Hence \(s_{\mathrm{CC}}(W',A')=s_{\mathrm{CC}}(W',A)\leq s_{\mathrm{CC}}(W^*,A)\).
+
+If \(k\leq n\), the quota rises from zero to one. The seat-transfer proof of Theorem~\ref{thm:one} uses only this rise, the displayed score comparison and the fact that \(W^*\) represents neither voter \(i\) nor the original singleton voters for \(y\). These conditions hold here, so its counting contradiction also rules out this case.
+
+Now suppose \(k>n\). No original ballot was the singleton \(\{y\}\), since one such ballot would give \(y\) a positive original quota. Set \(\ell=\lfloor k/n\rfloor\). Let \(C\) be the number of original singleton voters, and let \(r\) be the sum of their parties' original quotas. Each of those voters is covered by the \(r\) quota seats, which we reserve. We have \(r\leq kC/n\) and \(n-C\geq1\). For each non-singleton voter represented by \(W^*\), reserve one additional seat if the quota seats do not already represent that voter. This reserves at most \(n-C-1\) extra seats, because voter \(i\) is unrepresented. The number of unreserved seats is therefore at least
+\[
+  k-r-(n-C-1)\ \geq\ 1+(k/n-1)(n-C)\ \geq\ k/n\ \geq\ \ell.
+\]
+Transfer \(\ell\) unreserved seats to \(y\). The new committee meets the quota of \(y\), retains all original quotas and covers every originally represented voter. It also represents voter \(i\) at \(A'\), contradicting the score bound for \(W'\).
+\end{proof}
+
+The proof covers all positive new quotas of \(y\) and uses only score optimality in Case~2a. The fixed order is used in the Case~1 argument.
+
+\section{Manipulation when a party requires two seats}\label{sec:two-quota}
+
+A quota of two in a three-seat election can disqualify a winner that seats three distinct parties. In each column of Table~\ref{tab:three-seats}, the sole voter with ballot \(\{a\}\) reports \(\{y\}\), raising \(y\)'s quota from one to two (Case~2c). In the \(18\)-voter profile, using the remaining seat for \(a\) covers both groups that approve \(a\) together with another party. By contrast, if the same voter in the \(18\)-voter profile reports \(\{z_1\}\) instead of \(\{y\}\), all quotas remain unchanged (\(y\) keeps quota \(1\) and all other parties keep quota \(0\)), so the original winner \([y,z_1,z_2]\) stays feasible (Case~1) and wins again with score \(18\), leaving \(\{a\}\) unrepresented as required by Theorem~\ref{thm:feasible}. A rise from zero quota to any \(\ell\geq 1\) admits no manipulation: \(\ell=1\) is ruled out by Theorem~\ref{thm:one}, while \(\ell=\lfloor k(c_y(A)+1)/n\rfloor\geq 2\) with \(\operatorname{req}_y(A)=0\) forces \(k>n\) and \(c_y(A)=0\) (hence \(\ell=\lfloor k/n\rfloor\)) and precludes voter~\(i\) from holding a singleton ballot at~\(A\) (since \(k>n\) gives every singleton ballot a positive quota), so the \(k>n\) seat-reservation count in Theorem~\ref{thm:case2a} transfers \(\ell\) unreserved seats to~\(y\) without losing any originally represented voter, contradicting optimality of~\(W'\). A Case~2c manipulation therefore requires \(\operatorname{req}_y(A)\geq 1\).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Ballot at \(A\) & \(18\) voters & \(24\) voters \\
+\midrule
+\(\{y\}\)      & 11 & 15 \\
+\(\{z_1\}\)    & 1  & 2  \\
+\(\{z_1,a\}\)  & 2  & 2  \\
+\(\{z_2\}\)    & 1  & 2  \\
+\(\{z_2,a\}\)  & 2  & 2  \\
+\(\{a\}\)      & 1  & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Ballot multiplicities before the report \(\{a\}\to\{y\}\).}
+\label{tab:three-seats}
+\end{table}
+
+Party-lexicographic tie-breaking prefers the lexicographically greater seat vector in the specified party order. Approval-sum tie-breaking compares committees of equal coverage by summing the approval count of each seated party once per seat it holds, using the counts at the current profile. The higher sum takes precedence. The specified party order resolves any remaining ties.
+
+\begin{theorem}\label{thm:counter}
+The profiles in Table~\ref{tab:three-seats} give Case~2c violations of SP-UV for WPR-CCAV with three seats and four parties.
+\begin{enumerate}
+  \item With \(18\) voters and party order \(z_1\succ z_2\succ a\succ y\), party-lexicographic tie-breaking leaves \(a\) unseated at \(A\). At \(A'\), the unique coverage maximizer seats \(a\) and scores \(16\). Every other feasible committee scores at most \(15\).
+  \item With \(24\) voters and party order \(a\succ z_1\succ z_2\succ y\), both party-lexicographic and approval-sum tie-breaking give \(a\) zero seats at \(A\) and one at \(A'\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+With \(18\) voters, every feasible committee at \(A\) seats \(y\). Any committee with at most one distinct party besides \(y\) covers at most \(16\) voters. The three remaining committees \([y,z_1,z_2]\), \([y,z_1,a]\) and \([y,z_2,a]\) each cover \(17\). Their vectors in the stated party order are \((1,1,0,1)\), \((1,0,1,1)\) and \((0,1,1,1)\), so \([y,z_1,z_2]\) wins. At \(A'\), the committee \([y,y,a]\) covers the \(12\) singleton voters for \(y\) and the four voters with ballots \(\{z_1,a\}\) or \(\{z_2,a\}\). Giving the remaining seat to \(z_1\) or \(z_2\) covers \(15\), and giving it to \(y\) covers \(12\). The winner at \(A'\) is therefore \([y,y,a]\) under any tie-breaker there.
+
+With \(24\) voters, \([y,z_1,z_2]\) uniquely maximizes coverage at \(A\), with score \(23\) and runner-up score \(22\). At \(A'\), giving the remaining seat to \(a\), \(z_1\) or \(z_2\) gives coverage \(20\) and approval sum \(36\) in each case. The only other feasible committee is \([y,y,y]\), with coverage \(16\) and approval sum \(48\). Coverage takes precedence, so the stated party order selects \([y,y,a]\) under both tie-breakers.
+\end{proof}
+
+In the baseline release the Lean~4 kernel checked the coverage bounds and the optimal coverage and approval-sum pair at \(24\) voters (preserved unchanged here). The Python verifier enumerates feasible committees and checks the selections under the stated tie-breakers.
+
+\section{Extension to general representation axioms}\label{sec:general-rep}
+
+Does the feasibility-preservation boundary of Sections~3--6 extend from singleton quotas (WPR) to general representation axioms? The answer splits cleanly between single-seat axioms (WR and JR), where SP-UV holds unconditionally for all election sizes, and multi-seat cohesive-group axioms (PJR and EJR in the party-approval adaptation of Section~2), where SP-UV fails in both Case~1 and Case~2.
+
+\begin{proposition}\label{prop:wr-jr}
+For every \(k,m,n\geq 1\) and every fixed strict total order on \(\mathcal{C}_k(P)\):
+\begin{enumerate}
+  \item WR-CCAV satisfies WR and SP-UV.
+  \item Every unconstrained CCAV maximizer automatically satisfies JR; consequently, JR-CCAV coincides with unconstrained CCAV and satisfies JR and SP-UV.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), WR assigns quota \(1\) to party \(x\) when \(c_x(A)\geq n/k\) and \(0\) otherwise. As in Theorem~\ref{thm:feasible}, an unrepresented voter's deviation cannot lower a positive WR quota, so \(\operatorname{WR}(A',k)\subseteq\operatorname{WR}(A,k)\) and BFG holds. If \(W^*\in\operatorname{WR}(A',k)\), Proposition~\ref{prop:abstract-case1} prevents gain. Otherwise \(A'_i=\{y\}\) raises \(y\)'s WR quota from \(0\) to \(1\); a WR quota never exceeds \(1\), so Case~2c cannot occur. Because each of the \(r\) parties with original WR quota \(1\) has \(k c_x(A)\geq n\) and the new party \(y\) satisfies \(k(c_y+1)\geq n\), summing over those \(r\) parties and \(y\) gives \(kn\geq k(C+c_y+1)\geq (r+1)n\), so \(r+1\leq k\) and \(f=k-r\geq 1\); the exact seat-transfer counting contradiction of Theorem~\ref{thm:one} therefore holds for all \(k,n\geq 1\) (whether \(y\in A_i\) or \(y\notin A_i\)), ruling out any gain.
+
+For~(2), let \(W^*\in\mathcal{C}_k(P)\) maximize \(s_{\mathrm{CC}}(\cdot,A)\) over all \(k\)-seat committees. Suppose JR failed for \(W^*\): some \(1\)-cohesive group \(V\subseteq N\) with \(|V|\geq n/k\) and a common party \(x\in\bigcap_{j\in V}A_j\) would be wholly unrepresented by \(W^*\), so \(s_{\mathrm{CC}}(W^*,A)\leq n-|V|\). Indexing the \(k\) seats of \(W^*\) with multiplicity, let \(u_s\) be the number of voters represented solely by seat \(s\) (if a party holds two or more seats, each of its seats has \(u_s=0\)). These \(k\) sets of uniquely represented voters are pairwise disjoint subsets of the represented electorate, so \(\sum_{s=1}^k u_s\leq s_{\mathrm{CC}}(W^*,A)\leq n-|V|\). Hence some seat \(s\) satisfies
+\[
+  u_s \leq \frac{n-|V|}{k} \leq \frac{n-n/k}{k} = \frac{k-1}{k^2}\,n < \frac{n}{k} \leq |V|.
+\]
+Replacing seat \(s\) with one seat for \(x\) loses \(u_s\) voters and gains at least \(|V|>u_s\) voters, strictly increasing \(s_{\mathrm{CC}}\), a contradiction. Thus every unconstrained coverage maximizer belongs to \(\mathcal{F}_{\mathrm{JR}}(A,k)\), so JR-CCAV selects the same committee as unconstrained CCAV. Unconstrained CCAV with a fixed committee order satisfies BFG and Case~1 trivially (since \(\mathcal{F}=\mathcal{C}_k(P)\)), so Proposition~\ref{prop:abstract-case1} (or \cite[Theorem~3]{ddeil}) gives SP-UV.
+\end{proof}
+
+Independently of the coincidence with unconstrained CCAV, JR itself satisfies BFG directly: for any \(1\)-cohesive group \(V\) at \(A\), if \(i\notin V\) then \(V\) remains \(1\)-cohesive at \(A'\) with the same ballot union, while if \(i\in V\) then \(W'(A_i)>0\) immediately gives \(W'(\bigcup_{j\in V}A_j)\geq 1\). Unlike unconstrained CCAV, however, Case~2 (\(W^*\notin\mathcal{F}_{\mathrm{JR}}(A',k)\)) is not vacuous for JR: with \(k=2\), parties \(a,b,c,d\), profile \(A=(\{a\},\{b\},\{c\},\{d\})\) and tie-breaking \(a\succ b\succ c\succ d\), the incumbent \(W^*=[a,b]\) loses JR feasibility when voter \(\{d\}\) reports \(\{c\}\) (since the two \(\{c\}\) voters form a \(1\)-cohesive group with \(2\geq 4/2\)), yet JR-CCAV coincides with unconstrained CCAV and selects \(W'=[a,c]\), still leaving \(\{d\}\) unrepresented. For PJR and EJR, this direct argument breaks down as soon as \(\ell\geq 2\) because \(W'(A_i)=1\) no longer suffices to satisfy a two-seat cohesive-group requirement on \(V\ni i\). Both Case~1 and Case~2 manipulations then occur.
+
+\begin{proposition}\label{prop:pjr-ejr}
+With party-lexicographic tie-breaking, PJR-CCAV and EJR-CCAV both violate SP-UV in Case~2 and in Case~1:
+\begin{enumerate}
+  \item \emph{(Six-voter Case~1 vs.\ Case~2 separation)} Let \(k=3\), \(m=4\), \(n=6\), party order \(a\succ b\succ c\succ d\), and
+  \[
+    A = \bigl(\{a\},\{b\},\{c\},\{d\},\{d\},\{c,d\}\bigr),
+  \]
+  where the \(\{c\}\) voter deviates to \(\{d\}\). Under WPR-CCAV, the original winner \(W^*=[a,b,d]\) remains feasible at \(A'\) (Case~1) and wins again with score \(6\), blocking manipulation. Under both PJR-CCAV and EJR-CCAV, \(W^*=[a,b,d]\) (score \(5\)) loses feasibility at \(A'\) (Case~2) and \(W'=[a,c,d]\) (score \(5\)) wins, giving \(\{c\}\) representation.
+  \item \emph{(Nine-voter Case~1 failure via breakdown of BFG)} Let \(k=3\), \(m=5\), \(n=9\), party order \(b_1\succ b_2\succ c\succ d\succ a\), and
+  \[
+    \begin{aligned}
+      A = \bigl(&\{a,b_1,b_2\},\,\{a,b_1\},\,\{a,b_1\},\,\{a,b_2\},\,\{a,b_2\},\\
+                &\{a\},\,\{b_1,d\},\,\{b_2,d\},\,\{c\}\bigr),
+    \end{aligned}
+  \]
+  where the sole \(\{a\}\) voter deviates to \(\{d\}\). Under both PJR-CCAV and EJR-CCAV, the original winner \(W^*=[b_1,b_2,c]\) (score \(8\), leaving \(\{a\}\) unrepresented) remains feasible at \(A'\) (Case~1, still scoring \(8\)), yet \(W'=[a,c,d]\) (infeasible at \(A\)) becomes feasible at \(A'\) and is the unique coverage maximizer with score \(9>8\), giving \(\{a\}\) representation under any tie-breaker at \(A'\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), at \(A\) every party has at most three approvers (\(3<4=2\cdot 6/3\)), so only \(\ell=1\) cohesive groups exist; \(W^*=[a,b,d]\) satisfies both EJR and WPR, covers \(5\) voters (maximally, since three seats cannot cover four disjoint singletons), and wins lexicographically while leaving \(\{c\}\) unrepresented. At \(A'\), \(c_d(A')=3\) gives WPR quota \(\lfloor 3\cdot 3/6\rfloor=1\), so \(W^*=[a,b,d]\in\operatorname{WPR}(A',3)\) (Case~1) and covers all \(6\) voters, winning under WPR-CCAV. Under PJR and EJR, however, the four voters \((\{d\},\{d\},\{d\},\{c,d\})\) form a \(2\)-cohesive group for \(d\) with ballot union \(\{c,d\}\), forcing \(W(\{c,d\})\geq 2\) and disqualifying \(W^*\). Among the feasible committees at \(A'\) (which include \([a,c,d]\), where voter \(\{c,d\}\) receives two seats, satisfying EJR), maximum coverage is \(5\), and \([a,c,d]\) wins lexicographically under \(a\succ b\succ c\succ d\).
+
+For~(2), at \(A\) the first six voters all approve \(a\) and form a \(2\)-cohesive group \(V\) (\(6=2\cdot 9/3\)) with ballot union \(\{a,b_1,b_2\}\). Hence PJR (and EJR) at \(A\) require \(W(\{a,b_1,b_2\})\geq 2\), which rules out \([a,c,d]\) (giving only one seat to \(\{a,b_1,b_2\}\)). Any committee with \(W(\{a,b_1,b_2\})\geq 2\) allocates at most one seat to \(\{c,d\}\): if \(c\) gets zero seats then \(\{c\}\) is uncovered; if \(c\) gets one seat and \(d\) gets zero, then two seats in \(\{a,b_1,b_2\}\) cannot cover all three pairwise disjoint ballots \(\{a\}\), \(\{b_1,d\}\), \(\{b_2,d\}\) on \(\{a,b_1,b_2\}\). Thus every PJR- or EJR-feasible committee at \(A\) covers at most \(8\) voters. The committee \(W^*=[b_1,b_2,c]\) covers \(8\) voters (missing only \(\{a\}\)) and satisfies EJR at \(A\) because voter \(\{a,b_1,b_2\}\in V\) receives two seats; it is the lexicographically greatest maximizer under \(b_1\succ b_2\succ c\succ d\succ a\). At \(A'\), only five voters approve \(a\) (\(5<6\)), and no party has six approvers, so no \(2\)-cohesive group exists. Hence both \(W^*=[b_1,b_2,c]\) (Case~1, score \(8\)) and \(W'=[a,c,d]\) (score \(9\), covering all nine voters) satisfy EJR and PJR at \(A'\). Because \([a,c,d]\) is the unique full-coverage committee at \(A'\), it wins under any tie-breaker there and represents \(\{a\}\).
+\end{proof}
+
+Notice that in Proposition~\ref{prop:pjr-ejr}(2), leaving three voters outside the \(2\)-cohesive group \(V\) at \(k=3\) requires \(n-\lceil 2n/3\rceil\geq 3\), i.e.\ \(n\geq 9\). Table~\ref{tab:rep-hierarchy} summarizes the resulting boundary across unconstrained CCAV and the constrained CCAV families considered in this paper.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l c >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.1cm} l@{}}
+\toprule
+Constraint \(\mathcal{F}\) & BFG & Case~1 (\(W^*\in\mathcal{F}(A')\)) & Case~2 (\(W^*\notin\mathcal{F}(A')\)) & SP-UV \\
+\midrule
+Unconstrained & Yes & Protected (all \(k,m,n\)) & Vacuous & Holds \\
+JR & Yes & Protected (all \(k,m,n\)) & Can occur; protected (JR-CCAV\(=\)CCAV) & Holds (Prop.~\ref{prop:wr-jr}) \\
+WR & Yes & Protected (all \(k,m,n\)) & \(\ell=1\) only; protected & Holds (Prop.~\ref{prop:wr-jr}) \\
+WPR & Yes & Protected (Thm.~\ref{thm:feasible}) & \(\ell=1\) ok; fails \(\ell=2\) & Fails (Thm.~\ref{thm:counter}) \\
+PJR / EJR & No & Fails (\(n=9\), \(9>8\)) & Fails (\(n=6\), cohesive) & Fails (Prop.~\ref{prop:pjr-ejr}) \\
+Hard Pareto+WPR & No & Fails (\(n=4\), Prop.~\ref{prop:two}) & Fails (Thm.~\ref{thm:counter} profiles have no dominated party) & Fails (Prop.~\ref{prop:two}) \\
+\bottomrule
+\end{tabular}
+\caption{Feasibility-preservation and SP-UV boundary across unconstrained and constrained CCAV families (PJR and EJR use the party-approval adaptation of Section~2).}
+\label{tab:rep-hierarchy}
+\end{table}
+
+\section{Two-seat failures with approval sums and Pareto filtering}\label{sec:twoseat}
+
+An approval-sum tie-breaker can change its ranking when a ballot changes. A hard Pareto filter can change committee eligibility, breaking BFG even while the original winner remains feasible (Case~1). Both effects occur with two seats and zero quotas. In the four-voter profile below, the change from \(\{b,d\}\) to \(\{b\}\) removes the dominance of \(d\) over \(b\) while keeping \([a,c]\) Pareto-feasible, giving the deviating voter representation.
+
+\begin{proposition}\label{prop:two}
+With two seats, four parties and party order \(a\succ b\succ c\succ d\), the seven-voter profile below gives an SP-UV violation for unconstrained CCAV with approval-sum tie-breaking. The four-voter profile gives an SP-UV violation for WPR-CCAV with a hard Pareto filter and party-lexicographic tie-breaking.
+\end{proposition}
+
+\begin{proof}
+With seven voters, take
+\[
+  A=(\{c,d\},\{b,d\},\{a,c\},\{d\},\{a,b\},\{a,c\},\{b\}).
+\]
+The last voter reports \(\{b,c\}\). All quotas are zero at both profiles. At \(A\), the coverage maximizers \([a,d]\) and \([b,c]\) each have coverage \(6\) and approval sum \(6\). The seat for \(a\) makes \([a,d]\) lexicographically greater. At \(A'\), the coverage maximizers \([a,d]\), \([b,c]\) and \([c,d]\) each cover \(6\) voters. Their respective approval sums are \(6\), \(7\) and \(7\). The seat for \(b\) breaks the remaining tie in favor of \([b,c]\), which represents the original ballot.
+
+With four voters, take \(A=(\{a\},\{c\},\{a,d\},\{b,d\})\), and let the last voter report \(\{b\}\). The filter excludes \(b\) at \(A\) because \(d\) dominates it, and excludes \(d\) at \(A'\) because \(a\) dominates it. Coverage and the party order select \([a,c]\) before the change and \([a,b]\) afterward, each covering three voters at its own profile. Note that \([a,c]\) stays feasible at \(A'\) (Case~1), while \([a,b]\) was infeasible at \(A\) (BFG fails). The seat for \(b\) gives the last voter representation.
+\end{proof}
+
+The Python verifier checks both elections by comparing the eligible committees and their scores. In the baseline release the Lean~4 declarations in Appendix~\ref{sec:record} checked the seven-voter score and tie comparisons and the four-voter eligibility, coverage and representation facts (preserved unchanged here).
+
+\section{Counterexamples for load, budget and quota-repair rules}
+\label{sec:alternatives}
+
+Use party indices starting at zero. For each party \(x\), let \(S_x\) denote its set of approvers. Sequential Phragm\'en starts each voter at zero load. With current voter loads \(l_j\), the level \(L_x\) for the next seat of a party with approvers solves
+\[
+  \sum_{j\in S_x}\max\{0,L_x-l_j\}=1.
+\]
+Parties without approvers are ineligible. The rule awards a seat to the party with the smallest level, using the lowest index in a tie. It raises the load of each of that party's approvers below the new level to that level.
+
+Minimax Phragm\'en distributes one unit of load per seat among the approvers of its party and minimizes the maximum voter load. For a fixed committee and a candidate maximum load \(L\), take a network with source-to-party capacities \(W(x)\), infinite party-to-approver capacities and voter-to-sink capacities \(L\). The required flow has value \(k\). If \(X\) is a subset of seated parties on the source side of a finite cut, all their approvers must also be on that side. The smallest cut with that seated party set has capacity \(k-W(X)+L|\bigcup_{x\in X}S_x|\). The max-flow min-cut theorem gives the least feasible \(L\) as the maximum of \(W(X)/|\bigcup_{x\in X}S_x|\) over nonempty subsets \(X\) of seated parties. The rule excludes committees that seat a party without approvers and chooses the lexicographically greatest seat vector in increasing party index among minimizers.
+
+In the Method of Equal Shares (MES) version used here, each voter starts with budget \(k/n\), a seat costs one unit and a party can receive multiple seats. With remaining budgets \(b_j\), party \(x\) can afford a seat if \(\sum_{j\in S_x} b_j\geq 1\). Its payment cap is the least \(c\geq 0\) with \(\sum_{j\in S_x}\min\{c,b_j\}\geq 1\). The affordable party with the smallest cap takes the seat, with ties going to the lowest index. Each of its approvers pays the lesser of the cap and their remaining budget. When no party can afford a seat, each completion seat goes to the party with the greatest total remaining budget among its approvers, then the largest approval count, then the lowest index. The selected party's approvers exhaust their budgets.
+
+Repaired-CCAV starts with the lexicographically greatest coverage maximizer. Repaired-MinSupp-CCAV starts with a coverage maximizer that seats the fewest distinct parties, applying the same lexicographic order to remaining ties. Both fill deficits in increasing party index by transferring seats from parties above quota. They favor donors with at least two seats and then the highest party index. Req-then-SeqCCAV assigns the quota seats and awards each remaining seat to the party that newly represents the most voters, favoring the lowest index in a tie.
+
+A ballot mask is the sum of \(2^j\) over its approved party indices \(j\). Committee vectors list seats in increasing party index. In the four-voter minimax profile, the voter with mask \(12\) approves parties \(2\) and \(3\), both initially unseated. Adding party \(1\) gives parties \(1\) and \(2\) overlapping support, so sharing the two seats between them lowers the maximum load below what either can achieve with both seats.
+
+\begin{proposition}\label{prop:alternatives}
+Under the stated conventions, the substitutions in Table~\ref{tab:masks} give SP-UV violations for sequential Phragm\'en, minimax Phragm\'en, MES with budget-based completion, Repaired-CCAV, Repaired-MinSupp-CCAV and Req-then-SeqCCAV. The six-voter minimax profile gives a WPR violation. The profiles are checked by \nolinkurl{witnesses/verify_party_approval.py} using integer and exact rational arithmetic.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rule & Ballot masks at \(A\) & Substitution \\
+\midrule
+Sequential Phragm\'en & \((31,18,15,20,13,16,10)\) & \(16\to25\) \\
+Minimax Phragm\'en & \((4,2,12,1)\) & \(12\to14\) \\
+Minimax Phragm\'en & \((8,2,2,4,1,8)\) & \\
+MES with completion & \((6,1,10,9,10,9)\) & \(6\to1\) \\
+Repaired-CCAV & \((2,2,2,4,2,12)\) & \(12\to4\) \\
+Repaired-MinSupp-CCAV & \((1,1,1,1,1,1,10,4,4)\) & \(4\to8\) \\
+Req-then-SeqCCAV & \((9,2,10,4,14,1,9)\) & \(2\to1\) \\
+\bottomrule
+\end{tabular}
+\caption{Ballot masks for the load, budget and quota-repair examples. The Repaired-MinSupp-CCAV substitution replaces one copy of mask \(4\). The six-voter minimax row concerns a quota at \(A\).}
+\label{tab:masks}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Rule & \((k,m,n)\) & \(W^*\) & \(W'\) \\
+\midrule
+Sequential Phragm\'en & \((2,5,7)\) & \((0,1,1,0,0)\) & \((0,0,0,1,1)\) \\
+Minimax Phragm\'en & \((2,4,4)\) & \((1,1,0,0)\) & \((0,1,1,0)\) \\
+Minimax Phragm\'en & \((3,4,6)\) & \((1,2,0,0)\) & \\
+MES with completion & \((3,4,6)\) & \((1,0,0,2)\) & \((2,1,0,0)\) \\
+Repaired-CCAV & \((3,4,6)\) & \((1,2,0,0)\) & \((0,2,1,0)\) \\
+Repaired-MinSupp-CCAV & \((3,4,9)\) & \((2,1,0,0)\) & \((2,0,1,0)\) \\
+Req-then-SeqCCAV & \((2,4,7)\) & \((1,0,0,1)\) & \((1,1,0,0)\) \\
+\bottomrule
+\end{tabular}
+\caption{Selected seat vectors for the profiles in Table~\ref{tab:masks}.}
+\label{tab:outcomes}
+\end{table}
+
+\begin{proof}
+We derive the seat vectors in Table~\ref{tab:outcomes} from the load and payment comparisons, then from the coverage and quota comparisons. Each substitution gives zero seats to the original ballot at \(A\) and at least one at \(A'\).
+
+For sequential Phragm\'en, the support counts at \(A\) are \((3,4,4,4,4)\), so party \(1\) takes the opening seat at level \(1/4\). The substitution gives party \(3\) five approvers and leaves each other party with four, so party \(3\) opens at level \(1/5\) at \(A'\). At \(A\), parties \(2\) and \(4\) have the minimum second-seat level \(3/8\), and party \(2\) wins by index. At \(A'\), party \(4\) has the unique minimum \(7/20\).
+
+In the four-voter minimax example, only party \(2\) has two approvers at \(A\). Giving it both seats requires maximum load \(1\), and giving any seat to another party requires load at least \(1\). The committee seating parties \(0\) and \(1\) attains \(1\) and wins lexicographically. At \(A'\), parties \(1\) and \(2\) each have two approvers, with three voters in their union. Splitting the seats between them gives maximum load \(2/3\). Repeating either party or seating a party with a single approver requires load at least \(1\).
+
+In the six-voter minimax example, the approver sets are disjoint and have sizes \(1,2,1,2\) in party order. A load below \(1\) permits at most one seat each for parties \(1\) and \(3\) and zero for the others. At load \(1\), the lexicographically greatest feasible vector is \((1,2,0,0)\). The two singleton ballots with mask \(8\) require one seat for party \(3\).
+
+For MES with completion, party \(3\) starts at cap \(1/4\) at \(A\), against \(1/3\) for parties \(0\) and \(1\). Its four approvers each retain \(1/4\) after paying for the opening seat, so its second-seat cap is again \(1/4\), while parties \(0\) and \(1\) each need \(1/2\). After party \(3\) takes the second seat, only the voters with masks \(6\) and \(1\) retain budgets, of \(1/2\) each. No party can afford a seat. Parties \(0\), \(1\) and \(2\) tie on remaining support budget. Parties \(0\) and \(1\) have three approvals each to party \(2\)'s one, and party \(0\) takes the completion seat by index. At \(A'\), parties \(0\) and \(3\) tie at cap \(1/4\) in the opening two rounds, and party \(0\) wins both. Only the two voters with mask \(10\) then retain budgets, of \(1/2\) each. Parties \(1\) and \(3\) tie at cap \(1/2\), and party \(1\) takes the third seat, representing the original ballot with mask \(6\).
+
+For Repaired-CCAV, seating parties \(1\) and \(2\) gives full coverage at both profiles. The lexicographically greatest full-coverage vector is \((1,1,1,0)\) in each. At \(A\), party \(1\) has quota two and takes a seat from party \(2\), the highest-index eligible donor. At \(A'\), party \(2\) has quota one and keeps its seat. Party \(0\) supplies the additional seat for party \(1\).
+
+For Repaired-MinSupp-CCAV, full coverage at \(A\) requires parties \(0\) and \(2\) and one of parties \(1\) and \(3\), giving \((1,1,1,0)\) by the lexicographic order. At \(A'\), full coverage requires parties \(0,2,3\), giving \((1,0,1,1)\). Party \(0\) has quota two at both profiles and takes its additional seat from the highest-index eligible donor, party \(2\) at \(A\) and party \(3\) at \(A'\).
+
+For Req-then-SeqCCAV, all quotas are zero. The opening seat goes to party \(3\) on counts \((3,3,2,4)\) at \(A\) and to party \(0\) on counts \((4,2,2,4)\) at \(A'\), where index breaks the tie. With one seat remaining, parties \(0,1,2\) can each newly cover one voter before the deviation, while parties \(1,2,3\) can each newly cover two afterward. The index order gives the remaining seat to party \(0\) at \(A\) and party \(1\) at \(A'\).
+\end{proof}
+
+\section{A rule table for every four-voter profile}\label{sec:four}
+
+Delemazure et al.\ describe WPR as a weakening of PJR \cite[Section~2.1]{ddeil}. For four voters and two seats, the PJR threshold group sizes are two and four. Four copies of \(\{a\}\), for example, require both seats to go to \(a\).
+
+The rule of Delemazure et al.\ for two seats satisfies anonymity, WPR and full strategyproofness \cite[Remark~3]{ddeil}. Fix a strict party order and retain the highest-ranked party from each class of parties with identical approvers. If the maximum approval count is half the electorate and at least two surviving parties attain it, seat the two highest-ranked among them. Otherwise give both seats to the highest-ranked surviving approval winner. Each selected party has maximum approval count and is therefore Pareto undominated.
+
+On the four-voter domain, a pair of voters with a common approved party ensures that the maximum approval count is at least two. If the maximum exceeds two, every approval winner belongs to the pair's ballot union. If the maximum equals two, any approval winner outside the union has precisely the other two voters as approvers. At most one such party survives the removal of identical approver sets. A winner in the pair's union survives because the retained representative of its class has the same approvers. The rule therefore gives the union at least one seat. If all four voters share an approved party, both seats go to a unanimously approved party.
+
+The explicit table below gives a separate construction on this domain. It is indexed by ballot multisets, so replacing one ballot leads to another entry of the same table.
+
+\begin{proposition}\label{prop:table}
+With two seats, four parties and four voters, the explicit table in \nolinkurl{witnesses/pjr_witness_2_4_4.json.gz} defines a resolute anonymous rule satisfying WPR, PJR, Pareto optimality and SP-UV on all \(3{,}060\) anonymous profiles. The table is checked by \nolinkurl{witnesses/verify_party_approval.py}.
+\end{proposition}
+
+\begin{proof}
+There are \(15\) nonempty ballots and \(\binom{18}{4}=3{,}060\) multisets of four ballots. Each multiset has one committee index, which gives resoluteness and anonymity. The format check in Appendix~\ref{sec:record} validates the index range and the encoding of each committee as four nonnegative integer seat counts summing to two.
+
+The verifier traverses the multisets in lexicographic order of their sorted ballot masks and checks WPR and Pareto optimality at each entry. For PJR it enumerates the groups of threshold size for each possible common approved party. Any larger group with that common party contains a group of threshold size, whose ballot union is contained in the larger group's union.
+
+For SP-UV the verifier replaces one copy of each distinct unrepresented ballot by every alternative nonempty ballot. It looks up the resulting committee and checks that it gives zero seats to the parties on the original ballot. Anonymity makes the choice among voters with identical ballots immaterial. Replacing a ballot by itself leaves the outcome unchanged.
+\end{proof}
+
+\section{Compatibility beyond the four-voter table}\label{sec:open}
+
+The coverage comparison applies whenever the original winner stays eligible and backward feasibility for gaining committees holds. Under WPR, backward feasibility always holds, and the counting argument also covers a quota rise from zero to one because a single seat transfer restores feasibility. Consequently, WR-CCAV and JR-CCAV both satisfy SP-UV unconditionally for all election sizes, whereas WPR-CCAV fails at a two-seat quota rise (Case~2c), and PJR-CCAV and EJR-CCAV fail in both Case~1 (breakdown of backward feasibility) and Case~2 (disqualification by a multi-seat cohesive group).
+
+The four-voter table gives simultaneous PJR, Pareto optimality, WPR and SP-UV. With three seats, four parties and six voters, the corresponding task is to exhibit a table that passes the same checks. Whether a resolute anonymous rule can satisfy WPR and SP-UV for arbitrary election sizes remains open.
+
+\section*{Acknowledgements}
+
+We thank Th\'eo Delemazure, Tom Demeulemeester, Manuel Eberl, Jonas Israel and Patrick Lederer for the question in Section~5 of \cite{ddeil} on weak proportional representation and strategyproofness for unrepresented voters, for Definitions~1--4, whose axioms this paper uses unchanged, and for the score comparison in the proof of their Theorem~3, which Section~3 extends to selection under quotas and general feasibility correspondences. We thank Nikhil Chandak, Shashwat Goel and Dominik Peters for the discussion of strategic issues in sequential decisions against which Section~\ref{sec:alternatives} is compared.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\paragraph{Changes from Version 1.0.4.} Following post-release review of \href{https://doi.org/10.5281/zenodo.25548192}{\nolinkurl{doi:10.5281/zenodo.25548192}}, Section~2 now credits Aziz et al.~\cite{abcefw2017} for JR and EJR and S\'anchez-Fern\'andez et al.~\cite{selfbs2017} for PJR and states explicitly that the paper uses the party-approval adaptation of PJR and EJR (reflected in the abstract, Sections~1 and~\ref{sec:general-rep}, Table~\ref{tab:rep-hierarchy}, and the bibliography). Section~\ref{sec:two-quota} replaces the brief parenthetical for a quota rise from \(0\) to \(\ell\geq 2\) with the explicit \(k>n\) reservation argument via Theorem~\ref{thm:case2a}, and Proposition~\ref{prop:wr-jr}(1) makes the \(f\geq 1\) seat-count step explicit. References to the preserved baseline Lean~4 checks use past tense throughout, and the manifest filename and replay commands are aligned across \nolinkurl{README.md} and Appendix~\ref{sec:record}. Both Python verifiers, the Lean~4 files, and the four-voter witness table are preserved byte-identically from Version~1.0.4.
+
+\begin{thebibliography}{9}
+
+\bibitem{ddeil}
+Th\'eo Delemazure, Tom Demeulemeester, Manuel Eberl, Jonas Israel and Patrick Lederer.
+Strategyproofness and Proportionality in Party-Approval Multiwinner Elections.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 37(5), 5591--5599, 2023.
+\href{https://doi.org/10.1609/aaai.v37i5.25694}{doi:10.1609/aaai.v37i5.25694}.
+\href{https://arxiv.org/abs/2211.13567}{arXiv:2211.13567}.
+
+\bibitem{cgp}
+Nikhil Chandak, Shashwat Goel and Dominik Peters.
+Proportional Aggregation of Preferences for Sequential Decision Making.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 38(9), 9573--9581, 2024.
+\href{https://doi.org/10.1609/aaai.v38i9.28813}{doi:10.1609/aaai.v38i9.28813}.
+Extended version, \href{https://arxiv.org/abs/2306.14858v2}{arXiv:2306.14858v2}.
+
+\bibitem{abcefw2017}
+Haris Aziz, Markus Brill, Vincent Conitzer, Edith Elkind, Rupert Freeman and Toby Walsh.
+Justified representation in approval-based committee voting.
+\emph{Social Choice and Welfare}, 48(2), 461--485, 2017.
+\href{https://doi.org/10.1007/s00355-016-1019-3}{doi:10.1007/s00355-016-1019-3}.
+\href{https://arxiv.org/abs/1407.8269}{arXiv:1407.8269}.
+
+\bibitem{selfbs2017}
+Luis S\'anchez-Fern\'andez, Edith Elkind, Martin Lackner, Norberto Fern\'andez, Jes\'us A. Fisteus, Pablo Basanta Val and Piotr Skowron.
+Proportional justified representation.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 31(1), 670--676, 2017.
+\href{https://doi.org/10.1609/aaai.v31i1.10611}{doi:10.1609/aaai.v31i1.10611}.
+\href{https://arxiv.org/abs/1611.09928}{arXiv:1611.09928}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:record}
+
+\paragraph{Coverage comparison and integer contradiction.}
+In \nolinkurl{verification/PartyApprovalWPR.lean} (checked in the baseline v1.0.0/v1.0.1 release; preserved unchanged here), the Lean~4 kernel checked the ballot-replacement inequalities in \nolinkurl{sCC_replace_uncov} and \nolinkurl{sCC_replace_cov}. The declarations \nolinkurl{wpr_ccav_case1_universal} and \nolinkurl{wpr_ccav_case1_concrete} checked the abstract score comparison and its instantiation for the coverage score. The hand proof of Theorem~\ref{thm:feasible} establishes eligibility of the deviating winner at the original profile. The declaration \nolinkurl{case2b_pigeonhole_impossible} checked the integer contradiction in Theorem~\ref{thm:one} conditional on the count bounds. The proof sketch supplies those bounds, including the disjointness of the removal sets.
+
+\paragraph{Finite committee comparisons.}
+The declarations \nolinkurl{wpr_ccav_refutation_3_4_18_A} and \nolinkurl{wpr_ccav_refutation_3_4_18_Ap} checked attainment of the original coverage maximum and strict separation after the deviation at \(18\) voters. The declarations \nolinkurl{wpr_ccav_refutation_3_4_24_A} and \nolinkurl{wpr_ccav_refutation_3_4_24_Ap} checked uniqueness of the original maximizer and optimality of the coverage and approval-sum pair after the deviation at \(24\) voters. Python enumeration checked the selections at both profiles under the tie-breakers in Theorem~\ref{thm:counter}.
+
+The declaration \nolinkurl{pure_ccav_appsum_refutation_2_4_7} checked the coverage, approval-sum and final lexicographic comparisons over the feasible committees. The declaration \nolinkurl{hard_pareto_wpr_ccav_refutation_2_4_4} checked the stated Pareto eligibility, coverage and representation facts. Python enumeration checked the winning committees in both two-seat examples, evaluated the load, budget and quota-repair examples, and replayed the full four-voter rule table. The load and budget calculations used the standard library's \texttt{Fraction} type.
+
+\paragraph{General representation boundary verifier.}
+To independently verify the Case~1 vs.\ Case~2 separation and Proposition~\ref{prop:pjr-ejr} (together with exhaustive small-domain checks of Proposition~\ref{prop:wr-jr}), run from the archive root directory:
+{\footnotesize
+\begin{verbatim}
+python3 -I -S -B -W error witnesses/verify_general_rep_boundaries.py
+python3 -O -I -S -B -W error witnesses/verify_general_rep_boundaries.py
+python3 -I -S -B -W error witnesses/verify_general_rep_boundaries.py --negative
+\end{verbatim}
+}
+This standard-library exact-integer script contains no floating-point operations, no \verb|assert| statements, no true division, and no dynamic evaluation (enforced by a built-in AST self-audit), and produces identical output in both modes. It confirms:
+\begin{itemize}
+  \item the six-voter separation (WPR keeps \([a,b,d]\) feasible and blocks gain with score \(6\); PJR and EJR drop \([a,b,d]\) and select \([a,c,d]\));
+  \item the nine-voter Case~1 BFG-failure witness for both PJR-CCAV and EJR-CCAV (\([b_1,b_2,c]\) stays feasible with score \(8\) while \([a,c,d]\) becomes uniquely optimal with score \(9>8\));
+  \item the \(18\)-voter WPR split (\(\{a\}\to\{z_1\}\) stays in Case~1 with score \(18\), while \(\{a\}\to\{y\}\) enters Case~2c and selects \([y,y,a]\));
+  \item exhaustive WR-CCAV and JR-CCAV (coinciding with unconstrained CCAV) checks on all \(3{,}984\) anonymous profiles across \((2,4,4)\) (\(3{,}060\) profiles) and \((3,3,6)\) (\(924\) profiles);
+  \item the four-voter JR Case~2 non-vacuity witness (\([a,b]\notin\mathcal{F}_{\mathrm{JR}}(A',2)\) under \(\{d\}\to\{c\}\), with JR-CCAV\(=\)CCAV selecting \([a,c]\)), Pareto non-dominance of the Theorem~\ref{thm:counter} profiles, and a \texttt{--negative} self-test exiting with code~2.
+\end{itemize}
+
+\paragraph{Archive and replay.}
+\begin{sloppypar}
+The release archive contains the Lean sources \nolinkurl{verification/PartyApprovalWPR.lean} and \nolinkurl{verification/PartyApprovalCase2a.lean}, their declaration maps \nolinkurl{verification/mapping.md} and \nolinkurl{verification/mapping_case2a.md}, the rule table \nolinkurl{witnesses/pjr_witness_2_4_4.json.gz}, the baseline Python verifier \nolinkurl{witnesses/verify_party_approval.py}, and the general representation boundary verifier \nolinkurl{witnesses/verify_general_rep_boundaries.py}. The Lean sources use only the \texttt{Init} library and were not re-executed in the Python-only revision build (their v1.0.0/v1.0.3 checksums are preserved unchanged).
+\par\end{sloppypar}
+
+For Theorem~\ref{thm:case2a}, in the baseline release Lean~4 checked that the new quota is at most one for \(k\leq n\), the counting contradiction for one quota seat, the integer seat budget for \(k\geq n\), and the comparison when a feasible transfer gives a strict improvement (preserved unchanged here). The paper derives the hypotheses of these checks from the election, including feasibility and preservation of representation.
+
+From the extracted archive, verify checksums and run both Python verifiers:
+{\footnotesize
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+python3 -I -S -B -W error witnesses/verify_general_rep_boundaries.py
+python3 -O -I -S -B -W error witnesses/verify_general_rep_boundaries.py
+python3 -I -S -B -W error witnesses/verify_general_rep_boundaries.py --negative
+python3 -I -S -B -W error witnesses/verify_party_approval.py
+python3 -O -I -S -B -W error witnesses/verify_party_approval.py
+\end{verbatim}
+}
+Where Lean~4 is installed, the preserved Lean certificates can also be replayed with:
+{\small
+\begin{verbatim}
+lean -DwarningAsError=true verification/PartyApprovalWPR.lean
+lean -DwarningAsError=true verification/PartyApprovalCase2a.lean
+\end{verbatim}
+}
+
+The baseline Python~3 verifier raises \texttt{RuntimeError} through explicit conditionals, which remain active under \texttt{-O}. On success it prints a single confirmation line reporting \(30{,}300\) exhaustive WPR-CCAV profiles across \((2,4,4)\), \((2,4,5)\), \((3,3,6)\), \((3,4,4)\) and \((3,4,5)\), \(8\) refutations, \(3{,}060\) four-voter table profiles, and \(2/2\) built-in negative control checks (it ignores command-line arguments).
+
+\subsection*{Computations without an independent check}
+
+\begin{itemize}
+  \item Case~2a is proved in Theorem~\ref{thm:case2a} by the seat-transfer count; the Python enumeration for the default party order is confined to the five parameter triples listed above, so it does not test that proof.
+  \item A computation at \((3,4,12)\) concerns a WPR-CCAV violation under arbitrary fixed tie-breaking. It requires explicit profiles and a specification of whether the profiles can depend on the order. Z3 returned unsatisfiable in a separate search for WPR-CCAV violations with three seats, four parties and \(n\leq 10\). Checking that bounded assertion requires the search encoding and a checked unsatisfiability derivation. Theorem~\ref{thm:counter} uses the explicit \(18\)- and \(24\)-voter profiles, whose score bounds were checked by Lean and whose selections were checked by Python.
+  \item Kissat returned satisfiable for a full PJR encoding at \((3,4,6)\) with \(38{,}760\) anonymous profiles, and for a restricted anonymous-rule search at \((2,5,7)\) with \(49{,}785\) profiles and a clause count given as \(33.5\) million. The full anonymous domain at \((2,5,7)\) has \(\binom{37}{7}=10{,}295{,}472\) multisets of seven ballots from \(31\) nonempty ballot types. The smaller search requires specification of its subset and counting convention. Both satisfiability outputs require the assignments and checks of the rules they encode. Proposition~\ref{prop:table} rests on the explicit four-voter table and its Python replay.
+  \item A cardinality-constraint SAT search on changes to WPR-CCAV on subdomains at \((3,4,18)\) and \((3,4,24)\) gave counts of \(14\) among \(23{,}595\) deviations and \(8\) among \(7{,}546\), respectively. Checking these figures requires the subdomain memberships, the convention for counting deviations, the predicate used to count a change and the resulting rule tables with their deviation checks. An optimality claim would also require an optimality check.
+\end{itemize}
+
+\paragraph{Literature scope.}
+The comparison for the December 2026 manuscript covered the full text of Delemazure et al., including Definitions~1--4, Theorems~1--4, Remarks~3 and~5 and Section~5 \cite{ddeil}. For Chandak, Goel and Peters the comparison covered the abstract and ``Strategic Issues'' in the extended version \cite{cgp}. Priority beyond these sources and the remaining sections of the extended version were outside the comparison.
+
+\end{document}

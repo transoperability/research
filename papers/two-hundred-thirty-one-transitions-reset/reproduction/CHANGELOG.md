@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.2 (post-release review of 1.0.0)
+
+- **Scope narrowing (`main.tex` Abstract, Section 1, Table 1, Figure 1, Open Questions):** Narrowed "exact jump transition pairs" and "active nonpositive window" wording to probe-point certification (232 recorded plateaus and 231 transition pairs certified at outer brackets, three interior probe points, and sampled next-gap clearance). Explicitly defined `Reset Widths 34 and 35` as recorded bracket-span lengths and clarified `"plateau"` as an interval between consecutive listed transition orders without exhaustive maximality certification.
+- **Definitions and prior-series citation (`main.tex` Section 1, References):** Explicitly defined `g_c(a)` and `f_{d,c}(a)` prior to equation (1). Cited the preceding interval record (221 transitions, Concept DOI `10.5281/zenodo.25520237`, v1.0.3 `10.5281/zenodo.25606614`, series concept DOI `10.5281/zenodo.24763403`). Connected both existing textbook references to their actual roles in Sections 1 and 3.
+- **Verifier CLI, negative control, and Check 4/5 upgrades (`verify_h170.py`):** Added strict `sys.argv` validation (unknown args print usage and exit 2), `--checks-345` for fast structural replay, and `--negative` (shifting the `o = 231` reset endpoint `12356 -> 12357`, detected with `sign=1`, exit 1). Upgraded Check 4 to reconstruct all 44 macro-block lengths directly from `D = 25` boundaries and verify uniqueness of trough `14@230`. Added caption statistics (`singleton=1@184`, `top_whiplash=+28@185`, `trough210=4`, `trough225=13`) to Check 5. `alt_diff_sign` and `TRANSITIONS` remain unchanged from v1.0.0.
+- **Metadata hygiene (`main.tex`, `CITATION.cff`, `README.md`):** Fixed `pdfkeywords` (`order 5500 -> order 5504`, removed affiliation tokens), added `\usepackage{lmodern}`, updated `CITATION.cff` to `version: "1.0.2"` and `license: "CC-BY-4.0"` with `doi: "10.5281/zenodo.25647530"` and no `date-released`, and documented exact executed verification scope in Section 3 and `README.md`.
+
+## 1.0.1 (post-release review of 1.0.0)
+
+- **Table 1 column header and caption (`main.tex`):** Changed the last column header from `\Delta L_{\mathrm{res}} / milestone` to `L_{\mathrm{res}}(o)-L_{\mathrm{res}}(o-1) / milestone` (equivalently `\Delta L_{\mathrm{res}}(o-1)`, matching the `D_{o-1}` column) so that the header accurately describes the backward differences printed in rows `o = 222..231`.
+- **Front-matter and metadata alignment:** Added both website URLs on Page 1, explicitly labeled Concept DOI (`10.5281/zenodo.25536678`) and Previous version (v1.0.0: `10.5281/zenodo.25536679`), updated `CITATION.cff`, and added `CHANGELOG.md`.

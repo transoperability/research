@@ -1,0 +1,336 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.0cm,top=1.9cm,bottom=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Large-Step Proximal Gradient and Middle-Regime Gradient Descent Rates under the Polyak–Lojasiewicz Inequality},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Polyak-Lojasiewicz inequality, proximal gradient descent, gradient descent, worst-case convergence rate, weak convexity, dual cocoercivity, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\title{\vspace{-1.0cm}\textbf{Large-Step Proximal Gradient and Middle-Regime Gradient Descent Rates under the Polyak--\L{}ojasiewicz Inequality}}
+\author{%
+  Henry Chan Jung\\[2pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  \small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+\date{\small December 24, 2026 $\cdot$ Version 1.0.1}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25608742}{\nolinkurl{doi:10.5281/zenodo.25608742}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25573157}{\nolinkurl{doi:10.5281/zenodo.25573157}} $\cdot$ Prior version (v1.0.0): \href{https://doi.org/10.5281/zenodo.25573158}{\nolinkurl{doi:10.5281/zenodo.25573158}}\end{center}
+
+\vspace{-0.45cm}
+
+\begin{abstract}
+We study one-step objective-gap contraction factors for proximal gradient descent (PGD) and gradient descent (GD) under the Polyak--\L{}ojasiewicz (P\L{}) inequality in the large-step regimes left open by Cortild and Ketels (arXiv:2612.26582v1, Section~5). Our unconditionally proved results are threefold: (1) for smooth GD ($h = 0$) in the middle regime $\gamma L \in (1, 2 - \mu/L)$, the exact one-dimensional worst-case contraction factor is $\max\{(1-\gamma\mu)^2, (\gamma L - 1)^2\}$, answering the one-dimensional case of Cortild and Ketels's first open question; (2) for composite $F = f + h$ with $L$-smooth, $m$-weakly convex $f$ ($0 \le m \le L$) and convex closed proper $h$, we prove a sharp two-sided interpolation inequality (dual cocoercivity) with simultaneous equality on both quadratic endpoints $\frac{L}{2}\norm{x}^2$ and $-\frac{m}{2}\norm{x}^2$; and (3) for a candidate middle-regime GD refinement function $H(u)$ in general $L$, we prove strict concavity on $(0, 2L]$ and derive its exact closed-form constrained maximum over $u \in [2\mu, 2L]$ together with its exact boundary improvement over Cortild and Ketels's Theorem~3.1 at $u = 2\mu$. In addition, we propose and analyze a closed-form two-regime \emph{candidate} PGD bound for $s = \gamma L \in [1, 2)$, governed by the switching equation $qs^2 + 2(1-q)s - 3 = 0$ ($q = m/L$, $s_{\mathrm{crit}}(q) \in [3/2, \sqrt{3}]$). We prove its algebraic properties---exact switching equivalence, $C^0$ boundary continuity, recovery of Cortild and Ketels's $\gamma L = 1$ factor, negative right derivative at $s = 1^+$, and exact agreement with Kong, Jiang, and He (arXiv:2411.11628v2) in Regime~2 at the endpoints $m \in \{0, L\}$---and verify strict dominance across an exact rational grid ($441/450$ points at $m = 0$ with $9$ ties at $s = 3/2$, and $657/657$ points at $m = L$). Because the auxiliary proximal model loses convexity when $\gamma L > 1$, the analytic upper-bound inequality deriving $F_1/F_0 \le R_{\mathrm{our}}$ in Regimes~1 and~2 (and the general-$d$ validity of $F_1/F_0 \le H(u)$) remain \emph{unproved} in this version and are explicitly stated as open conjectures rather than theorems. Accompanying Lean~4 files formalize 12 integer-algebra identities with zero \texttt{sorry}, but \texttt{thm04} and \texttt{thm05} assume the core inequalities (\texttt{hI1}, \texttt{hI3}) as hypotheses, and the \texttt{lean} compiler was not installed in the packaging environment.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} Polyak--\L{}ojasiewicz inequality, proximal gradient descent, gradient descent, worst-case convergence rate, weak convexity, dual cocoercivity.\par}
+
+\section{Introduction and Prior-Art Boundary}
+
+Consider minimizing a composite objective $F(x) = f(x) + h(x)$ on $\R^d$, where $f : \R^d \to \R$ is $L$-smooth and $m$-weakly convex ($0 \le m \le L$, meaning $f + \frac{m}{2}\norm{\cdot}^2$ is convex and $f - \frac{L}{2}\norm{\cdot}^2$ is concave), $h : \R^d \to (-\infty, +\infty]$ is proper, closed, and convex, and $F$ attains its minimum $F_\star$ while satisfying the subgradient Polyak--\L{}ojasiewicz (P\L{}) inequality
+\begin{equation}\label{eq:pl}
+\frac{1}{2}\,\mathrm{dist}(0, \partial F(x))^2 \ge \mu\,(F(x) - F_\star)
+\qquad \text{for all } x \in \R^d,
+\end{equation}
+with $0 < \mu < L$. Note that Cortild and Ketels~\cite{CK2026} treat the broader curvature range $m \in [-L, L]$ (where $m < 0$ corresponds to $(-m)$-strong convexity, with tightness requiring $m \ge -\mu$); we restrict to the non-strongly-convex weakly convex regime $0 \le m \le L$ because the dual-cocoercivity switching analysis targets large-step overshoot beyond $\gamma L = 1$ without strong convexity of $f$. The proximal gradient iteration is $x_1 = \operatorname{prox}_{\gamma h}(x_0 - \gamma \nabla f(x_0))$, which reduces to gradient descent $x_1 = x_0 - \gamma \nabla f(x_0)$ when $h \equiv 0$.
+
+\medskip
+\noindent\textbf{Motivating numerical point (smallest case).}
+Normalize $L = 1$ and take convex smooth $f$ ($m = 0$), P\L{} constant $\mu = 1/2$, and step size $s = \gamma L = 7/5 \in (1, 3/2)$. Cortild and Ketels~\cite{CK2026} establish the exact contraction factor at $s = 1$:
+\[
+A(1)^2 = \left(\frac{1 + m/L}{1 + m/L + \mu/L}\right)^2 = \frac{4}{9} \approx 0.4444.
+\]
+The first-regime formula of Kong, Jiang, and He~\cite{KJH2025} (Theorem~3, $s \le 3/2$) gives $1/(1 + 2s\mu) = 5/12 \approx 0.4167$, while the Garrigos et al.\ bound recorded in~\cite{KJH2025} (eq.~(11)) gives $1/(1 + s\mu(2-s)) = 50/71 \approx 0.7042$. Our candidate Regime~1 expression below evaluates to the exact fraction
+\[
+R_{\mathrm{our}}(7/5, 0, 1/2) = \frac{88}{221} \approx 0.3982,
+\]
+which is $4.43\%$ smaller than Kong, Jiang, and He's Theorem~3 value $5/12$ and $10.41\%$ smaller than the $s = 1$ rate $4/9$.
+
+\medskip
+\noindent\textbf{Relationship to prior work.}
+Three recent papers anchor this study:
+\begin{itemize}
+\item \textbf{Cortild and Ketels~\cite{CK2026}} (arXiv:2612.26582v1, December~2026) prove that for smooth GD ($h=0$), the exact one-step contraction factor equals $\max\{1-\gamma\mu, \gamma L-1\}^2$ for $\gamma L \in (0, 1] \cup [2-\mu/L, 2)$ (Theorem~3.1, p.~4), using a two-point P\L{} characterization (Lemma~2.1, p.~3). In the middle regime $\gamma L \in (1, 2-\mu/L)$, they give the upper bound $1 - \gamma\mu(3 - \gamma L - \mu/L)$ and remark in \textbf{Remark~3.3} (p.~5) that $(1-\gamma L)^2$ remains exact on a small sub-interval below $2 - \mu/L$. For PGD with $m$-weakly convex $f$ ($m \in [-L, L]$, tight for $m \ge -\mu$), they prove the exact factor $\left(\frac{1+\gamma m}{1+\gamma(m+\mu)}\right)^2$ for $\gamma L \le 1$ (Theorem~4.1, p.~6). Section~5 (p.~7) leaves open tight rates for GD on $\gamma L \in (1, 2-\mu/L)$ and for PGD on $\gamma L > 1$.
+\item \textbf{Kong, Jiang, and He~\cite{KJH2025}} (arXiv:2411.11628v2, \emph{Optim.\ Lett.}\ 20(3)) analyze composite PGD under P\L{} via performance estimation. For $L$-smooth weakly convex $f$ ($m = L$, Theorem~1, p.~6), they obtain $(s+1)^2/((s+1)^2 + \gamma\mu(2+s))$ for $s \le \sqrt{3}$ and $(s-1)^2/((s-1)^2 + \gamma\mu(2-s))$ for $s \ge \sqrt{3}$. For convex $L$-smooth $f$ ($m = 0$, Theorem~3, p.~8), they obtain $1/(1+2\gamma\mu)$ for $s \le 3/2$ and $(s-1)^2/((s-1)^2 + \gamma\mu(2-s))$ for $s > 3/2$. Their eq.~(11) (p.~9) records the Garrigos et al.\ rate $1/(1 + \gamma\mu(2-s))$.
+\item \textbf{Hong and Ling~\cite{HL2026}} (arXiv:2611.06713v1, November~2026) solve a multi-step SDP relaxation for constant-step GD under P\L{}, identifying threshold $\sqrt{3}/L$. Their Proposition~3.3 uses the same $\sqrt{f(x) - f_\star}$ integration argument for $t \le 1/L$ that we extend across the zero-crossing branch in our one-dimensional Theorem~\ref{thm:gd-1d}.
+\end{itemize}
+
+\noindent\textbf{Status of claims (proved vs.\ conjectured).}
+To separate proved theorems cleanly from open analytic steps:
+\begin{enumerate}
+\item \emph{Proved unconditionally:} Proposition~\ref{prop:dual-coco} (dual cocoercivity with simultaneous endpoint tightness), Proposition~\ref{prop:env-alg} (exact algebraic integrating-factor identity), Theorem~\ref{thm:gd-1d} (exact 1D GD contraction rate on $(0, 2/L)$), Proposition~\ref{prop:gd-mid-opt} (strict concavity, closed-form constrained maximum over $[2\mu, 2L]$, and exact $u = 2\mu$ improvement of $H(u)$), and Corollary~\ref{cor:deriv} (switching equivalence, $C^0$ continuity, CK $s=1$ recovery, and strictly negative right derivative of the candidate formula $R_{\mathrm{our}}$ at $s = 1^+$).
+\item \emph{Attributed to~\cite{KJH2025}:} The Regime~2 expression $(s-1)^2/((s-1)^2 + \gamma\mu(2-s))$ and its endpoint split points $s = 3/2$ ($m=0$) and $s = \sqrt{3}$ ($m=L$).
+\item \emph{Conjectured / unproved in this version:} The worst-case validity $F_1/F_0 \le R_{\mathrm{our}}(s, q, \tilde{\mu})$ for all composite instances at $\gamma L \in (1, 2)$ (Conjecture~\ref{conj:pgd-large}), and the general-$d$ validity $F_1/F_0 \le H(u)$ in the GD middle regime (Remark~\ref{rem:gd-mid-scope}). Both are supported by exact rational grid and simulation checks, but lack unconditional proofs in dimension $d \ge 2$ where the proximal model $R_x$ ceases to be convex for $\gamma L > 1$.
+\end{enumerate}
+
+\section{Dual Cocoercivity and Algebraic Envelope Identity}
+
+Throughout this section we keep $L > 0$, $0 \le m \le L$, $0 < \mu < L$, and step size $\gamma > 0$ with $s = \gamma L \in [1, 2)$ and $\alpha = 1/s = 1/(\gamma L) \in (1/2, 1]$. Set $a = \alpha L = 1/\gamma \in (L/2, L]$, $D = m + 2a - L > 0$, and $C = (L - a)(a + m) \ge 0$. For PGD, let $g_0 = \nabla f(x_0)$, $g_1 = \nabla f(x_1)$, $h_1 \in \partial h(x_1)$ satisfy $x_1 = x_0 - \gamma(g_0 + h_1)$, and write $d = x_1 - x_0 = -\gamma(g_0 + h_1)$, $v_1 = g_1 + h_1 \in \partial F(x_1)$, $F_0 = F(x_0) - F_\star$, and $F_1 = F(x_1) - F_\star$. Define the linearized composite objective minimum
+\[
+\Phi(x_0) := \min_{z \in \R^d} \left\{ f(x_0) + \ip{g_0}{z - x_0} + \frac{1}{2\gamma}\norm{z - x_0}^2 + h(z) \right\},
+\]
+which is attained uniquely at $z = x_1$ and satisfies $R_{x_0}(z) := f(x_0) - f(z) + \ip{g_0}{z - x_0} + \frac{1}{2\gamma}\norm{z - x_0}^2$. When $\gamma L \le 1$, $R_{x_0}$ is convex in $z$; when $\gamma L > 1$, $R_{x_0}$ is \emph{non-convex} because $a = 1/\gamma < L$, which is precisely why Cortild and Ketels's envelope argument~\cite[Section~4]{CK2026} does not directly extend to $\gamma L > 1$.
+
+\begin{proposition}[Dual cocoercivity for $L$-smooth, $m$-weakly convex $f$]\label{prop:dual-coco}
+Let $f : \R^d \to \R$ be $L$-smooth and $m$-weakly convex ($0 \le m \le L$). For any $x, y \in \R^d$, with $g_x = \nabla f(x)$ and $g_y = \nabla f(y)$,
+\begin{equation}\label{eq:dc-exact}
+f(x) - f(y) - \ip{g_y}{x-y}
+\ge
+\frac{1}{2(L+m)}\norm{g_x - g_y + m(x-y)}^2 - \frac{m}{2}\norm{x-y}^2.
+\end{equation}
+Equality holds simultaneously on both quadratic endpoints $f(x) = \frac{L}{2}\norm{x}^2$ and $f(x) = -\frac{m}{2}\norm{x}^2$.
+\end{proposition}
+
+\begin{proof}
+Because $f$ is $m$-weakly convex and $L$-smooth, $\tilde{f}(x) = f(x) + \frac{m}{2}\norm{x}^2$ is convex and $(L+m)$-smooth with gradient $\nabla \tilde{f}(x) = g_x + mx$. Classical cocoercivity of $\tilde{f}$ gives
+\[
+\tilde{f}(x) - \tilde{f}(y) - \ip{\nabla \tilde{f}(y)}{x - y} \ge \frac{1}{2(L+m)}\norm{\nabla \tilde{f}(x) - \nabla \tilde{f}(y)}^2.
+\]
+Subtracting $\frac{m}{2}\norm{x-y}^2$ from both sides yields~\eqref{eq:dc-exact}. For $f(x) = \frac{L}{2}\norm{x}^2$, $\tilde{f}(x) = \frac{L+m}{2}\norm{x}^2$, so cocoercivity holds with equality. For $f(x) = -\frac{m}{2}\norm{x}^2$, $\tilde{f} \equiv 0$, so both sides vanish identically.
+\end{proof}
+
+To keep the exact algebraic identity distinct from the open analytic bound, we state the integrating-factor identity as Proposition~\ref{prop:env-alg}.
+
+\begin{proposition}[Algebraic integrating-factor identity]\label{prop:env-alg}
+Normalize $L = 1$ and let $q = m/L \in [0, 1]$, $\tilde{\mu} = \mu/L \in (0, 1)$, $s = \gamma L \in [1, 2)$, and $\alpha = 1/s \in (1/2, 1]$. Set $D = q + 2\alpha - 1 > 0$, $C = (1-\alpha)(\alpha+q) \ge 0$, and $A(s, q, \tilde{\mu}) = \frac{1 + sq}{1 + s(q + \tilde{\mu})}$. Then the two weights $(\alpha D - C,\, C)$ satisfy
+\begin{equation}\label{eq:env-ratio}
+(\alpha D - C) + C = \alpha D,
+\qquad
+s^2(\alpha D - C) = -\bigl(q s^2 + 2(1 - q)s - 3\bigr).
+\end{equation}
+Consequently, $\alpha D \ge C$ holds if and only if $s \le s_{\mathrm{crit}}(q)$, where $s_{\mathrm{crit}}(q) \in [3/2, \sqrt{3}]$ is the unique positive root of $qs^2 + 2(1-q)s - 3 = 0$, with $s_{\mathrm{crit}}(0) = 3/2$ and $s_{\mathrm{crit}}(1) = \sqrt{3}$. Moreover, at $s = s_{\mathrm{crit}}(q)$ (where $\alpha D = C$), the two expressions
+\[
+R_1(s, q, \tilde{\mu}) := \frac{(\alpha D - C)\,A(s, q, \tilde{\mu}) + C}{\alpha(D + \tilde{\mu})},
+\qquad
+R_2(s, q, \tilde{\mu}) := \frac{(s - 1)^2}{(s - 1)^2 + s\tilde{\mu}(2 - s)}
+\]
+coincide identically and equal $D / (D + \tilde{\mu})$.
+\end{proposition}
+
+\begin{proof}
+Direct expansion gives
+\[
+s^2(\alpha D - C) = s^2\Bigl(\frac{q + 2/s - 1}{s} - \Bigl(1 - \frac{1}{s}\Bigr)\Bigl(\frac{1}{s} + q\Bigr)\Bigr) = -\bigl(qs^2 + 2(1-q)s - 3\bigr).
+\]
+For $q = 0$, $2s - 3 = 0 \implies s_{\mathrm{crit}}(0) = 3/2$. For $q > 0$, the quadratic $p_q(s) = qs^2 + 2(1-q)s - 3$ satisfies $p_q(3/2) = -\frac{3}{4}q < 0$ and $p_q(\sqrt{3}) = 2(1-q)\sqrt{3} - 3(1-q) = (2\sqrt{3}-3)(1-q) \ge 0$ (with equality only at $q=1$), and is strictly increasing for $s > 0$, so its unique positive root lies in $[3/2, \sqrt{3}]$. At $p_q(s) = 0$, we have $\alpha D = C$, so $R_1 = C/(\alpha(D+\tilde{\mu})) = D/(D+\tilde{\mu})$. Substituting $D = q + 2/s - 1$ and using $qs^2 = 3 - 2(1-q)s$ gives $C = (s-1)(1+qs)/s^2$, and cross-multiplying verifies $R_2 = D/(D+\tilde{\mu})$. In Lean~4, \texttt{thm01\_envelope\_ode\_integrating\_factor} verifies the underlying integer identity over $\mathbb{Z}$.
+\end{proof}
+
+\section{Candidate Two-Regime Large-Step PGD Bound (\texorpdfstring{$\gamma L \in [1, 2)$}{gamma L in [1,2)})}
+
+Combining Proposition~\ref{prop:dual-coco} with the subgradient P\L{} inequality~\eqref{eq:pl} motivates a closed-form candidate rate across $s = \gamma L \in [1, 2)$. Normalizing by $F_0 = F(x_0) - F_\star$, we state this explicitly as a conjecture rather than a proved theorem because the analytic closure for $\gamma L > 1$ remains open.
+
+\begin{conjecture}[Candidate two-regime large-step PGD bound]\label{conj:pgd-large}
+Normalize $L = 1$ ($q = m/L \in [0, 1]$, $\tilde{\mu} = \mu/L \in (0, 1)$, $s = \gamma L \in [1, 2)$, $\alpha = 1/s$), with $D$, $C$, $A$, and $s_{\mathrm{crit}}(q)$ as in Proposition~\ref{prop:env-alg}. For every $L$-smooth, $m$-weakly convex $f$, proper closed convex $h$, and $\mu$-P\L{} composite $F = f + h$, one step of PGD satisfies $F_1 / F_0 \le R_{\mathrm{our}}(s, q, \tilde{\mu})$, where:
+\begin{enumerate}
+\item \textbf{Regime 1 ($1 \le s \le s_{\mathrm{crit}}(q)$, i.e.\ $\alpha D \ge C$):}
+\begin{equation}\label{eq:reg1}
+R_{\mathrm{our}}(s, q, \tilde{\mu}) = \frac{(\alpha D - C)\,A(s, q, \tilde{\mu}) + C}{\alpha(D + \tilde{\mu})}.
+\end{equation}
+\item \textbf{Regime 2 ($s_{\mathrm{crit}}(q) < s < 2$, i.e.\ $\alpha D < C$):}
+\begin{equation}\label{eq:reg2}
+R_{\mathrm{our}}(s, q, \tilde{\mu}) = \frac{(s - 1)^2}{(s - 1)^2 + s\tilde{\mu}(2 - s)}.
+\end{equation}
+\end{enumerate}
+At $q \in \{0, 1\}$, Regime~2 reproduces the established rate and split points of Kong, Jiang, and He~\cite[Theorem~3 ($q=0, s > 3/2$) and Theorem~1 ($q=1, s \ge \sqrt{3}$)]{KJH2025}.
+\end{conjecture}
+
+\begin{remark}[Structure of the attempted proof and exact open gap]
+The algebraic reduction of the two-regime formula proceeds by writing the dual-cocoercivity constraint at $y = x_1$ in terms of $v_1 = g_1 + h_1 \in \partial F(x_1)$ and the displacement $d = x_1 - x_0$:
+\begin{itemize}
+\item In \textbf{Regime~1 ($\alpha D \ge C$)}, the candidate bound combines the normalized decrease relation with the non-negative weights $(\alpha D - C,\, C)$ acting on $(A,\, 1)$, dividing by $\alpha(D + \tilde{\mu})$. Closing $F_1/F_0 \le R_1$ rigorously requires establishing that the linearized model gap $\Phi(x_0) - F_\star$ and the true gap $F_1$ satisfy the weighted inequality $\alpha(D+\tilde{\mu}) F_1 \le (\alpha D - C) A F_0 + C F_0$. Because $R_{x_0}(z)$ is non-convex for $\gamma L > 1$, this inequality (formalized only as an assumed hypothesis \texttt{hI1} in \texttt{PlRatesPgdGd.lean}, \texttt{thm04}) is \emph{not} proved here for general $F = f + h$.
+\item In \textbf{Regime~2 ($\alpha D < C$)}, the weight $\alpha D - C$ turns negative, so one instead compares $\norm{v_1}$ with $(L - \alpha L)\norm{d}$ using smoothness along the step $d$, attempting to eliminate the $A$ term and recover~\eqref{eq:reg2}. For $m \in (0, L)$ on $s_{\mathrm{crit}}(q) < s < \sqrt{3}$, the corresponding bound (assumed as \texttt{hI3} in \texttt{thm05}) is likewise \emph{not} closed unconditionally here.
+\end{itemize}
+At the endpoint $s = 1$ ($\alpha = 1$), $C = 0$ and $D = 1 + q$, so $R_{\mathrm{our}}(1, q, \tilde{\mu}) = A(1, q, \tilde{\mu})^2 = \bigl(\frac{1+q}{1+q+\tilde{\mu}}\bigr)^2$, recovering~\cite[Theorem~4.1]{CK2026}.
+\end{remark}
+
+\begin{corollary}[Properties of the candidate formula at $\gamma L = 1^+$]\label{cor:deriv}
+The candidate Regime~1 formula~\eqref{eq:reg1} is $C^0$-continuous across $s = s_{\mathrm{crit}}(q)$, equals Cortild and Ketels's Theorem~4.1 factor at $s = 1$, and has strictly negative right derivative at $s = 1^+$:
+\[
+\left.\frac{\partial R_{\mathrm{our}}(s, q, \tilde{\mu})}{\partial s}\right|_{s = 1^+}
+= \frac{\tilde{\mu}(1 + q)(\tilde{\mu} - (2 - q))}{(1 + q + \tilde{\mu})^3} < 0
+\qquad \text{for all } 0 \le q \le 1,\; 0 < \tilde{\mu} < 1.
+\]
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Exact rational comparison at four benchmark points ($L = 1$). Kong values are the true bounds from~\cite[Theorem~3 ($m=0$) and Theorem~1 ($m=L$)]{KJH2025}; Garrigos values are~\cite[eq.~(11)]{KJH2025}, $1/(1 + s\mu(2-s))$. No Kong bound applies to the intermediate class $m = 1/2$.}
+\label{tab:benchmarks}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$(m,\mu,s)$ & Regime & $R_{\mathrm{our}}$ (conj.) & CK~\cite{CK2026} ($s{=}1$) & Kong~\cite{KJH2025} (true) & Gain & Garrigos~\cite[eq.~(11)]{KJH2025} \\
+\midrule
+$(0,\, 1/2,\, 7/5)$   & Reg.\ 1  & $88/221$ ($0.3982$)  & $4/9$ ($0.4444$)   & $5/12$ ($0.4167$)    & $4.43\%$       & $50/71$ ($0.7042$) \\
+$(0,\, 1/4,\, 3/2)$   & Boundary & $4/7$ ($0.5714$)     & $16/25$ ($0.6400$) & $4/7$ ($0.5714$)     & $0.00\%$ (tie) & $16/19$ ($0.8421$) \\
+$(0,\, 1/2,\, 8/5)$   & Reg.\ 2  & $9/17$ ($0.5294$)    & $4/9$ ($0.4444$)   & $9/17$ ($0.5294$)    & $0.00\%$ (tie) & $25/33$ ($0.7576$) \\
+$(1/2,\, 1/2,\, 6/5)$ & Reg.\ 1  & $152/275$ ($0.5527$) & $9/16$ ($0.5625$)  & --- (no Kong bound, $m{=}1/2$) & --- & $25/37$ ($0.6757$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip
+\noindent\textbf{Exact rational grid comparison with Kong, Jiang, and He~\cite{KJH2025}.}
+We fix one explicit rational grid ($L = 1$, $\mu \in \{0.1, 0.2, \dots, 0.9\}$, step $0.01$ in $s$) in both this text and \texttt{verification/\allowbreak check\_\allowbreak independent\_\allowbreak pl\_\allowbreak rates.py} (Check~2b):
+\begin{itemize}
+\item For $m = 0$ and $s \in \{1.01, 1.02, \dots, 1.50\}$ ($9 \times 50 = 450$ points), $R_{\mathrm{our}}$ is strictly below Kong, Jiang, and He's Theorem~3 at $\mathbf{441/450}$ points, with exact equality at the $9$ boundary points on $s = 1.50$ (maximum relative reduction $22.34\%$).
+\item For $m = 1$ and $s \in \{1.01, 1.02, \dots, 1.73\}$ ($9 \times 73 = 657$ points, noting $1.73^2 = 2.9929 < 3$), $R_{\mathrm{our}}$ is strictly below Kong, Jiang, and He's Theorem~1 at all $\mathbf{657/657}$ points. (Stopping at $s = 1.72$, as in v1.0.0, yields $648/648$.)
+\end{itemize}
+On the coarser step-$0.07$ grid used for algebraic sanity checks ($s \in \{1.01, 1.08, \dots, 1.99\}$), the same endpoints give $63/72$ ($9$ ties) at $m = 0$ and $99/99$ at $m = 1$. In addition, all tested quadratic composite proximal steps (Check~7) satisfy $F_1/F_0 \le R_{\mathrm{our}}$.
+
+\section{Gradient Descent in the Middle Regime (\texorpdfstring{$\gamma L \in (1, 2 - \mu/L)$}{gamma L in (1, 2-mu/L)})}
+
+We now consider smooth gradient descent ($h \equiv 0$, $x_1 = x_0 - \gamma g_0$) under the P\L{} inequality $\norm{g_0}^2 \ge 2\mu F_0$ and $L$-smoothness $\norm{g_0}^2 \le 2L F_0$.
+
+\begin{theorem}[One-dimensional exact rate for GD]\label{thm:gd-1d}
+Let $f : \R \to \R$ be $L$-smooth and satisfy the $\mu$-P\L{} inequality ($0 < \mu < L$). Then for every step size $\gamma \in (0, 2/L)$ and every $x_0 \in \R$,
+\begin{equation}\label{eq:gd-1d}
+f(x_1) - f_\star \le \max\!\left\{(1 - \gamma\mu)^2,\, (\gamma L - 1)^2\right\} (f(x_0) - f_\star).
+\end{equation}
+This bound is exact (attained by $f(x) = \frac{\mu}{2}x^2$ and $f(x) = \frac{L}{2}x^2$) across the entire interval $\gamma \in (0, 2/L)$.
+\end{theorem}
+
+\begin{proof}
+Let $g_0 = f'(x_0)$. If $g_0 = 0$, then by~\eqref{eq:pl} we have $f(x_0) = f_\star$ and $x_1 = x_0$, so~\eqref{eq:gd-1d} holds trivially. Otherwise, replacing $f(x)$ by $f(-x)$ if necessary (which preserves $L$-smoothness, the $\mu$-P\L{} constant, and the GD step), we may assume without loss of generality that $g_0 > 0$, so $x_1 = x_0 - \gamma g_0 < x_0$. For $\gamma L \le 1$ or $\gamma L \ge 2 - \mu/L$, the bound holds in all dimensions by~\cite[Theorem~3.1]{CK2026}. Assume $\gamma L \in (1, 2 - \mu/L)$ and split according to whether $f'$ vanishes in $[x_1, x_0)$:
+\begin{itemize}
+\item \emph{No sign change ($f'(x) > 0$ on $(x_1, x_0]$).} Then $f(x) > f_\star$ on $(x_1, x_0]$; if $f(x_1) = f_\star$ the bound is trivial. Otherwise $\phi(x) = \sqrt{f(x) - f_\star}$ is differentiable on $[x_1, x_0]$ and satisfies
+\[
+\phi'(x) = \frac{f'(x)}{2\sqrt{f(x) - f_\star}} \ge \sqrt{\frac{\mu}{2}}
+\]
+by~\eqref{eq:pl} (extending the $\sqrt{f - f_\star}$ integration argument of Hong and Ling~\cite[Proposition~3.3]{HL2026}). Integrating over $[x_1, x_0]$ of length $x_0 - x_1 = \gamma g_0$ and using $g_0 \ge \sqrt{2\mu(f(x_0)-f_\star)}$ gives
+\[
+\sqrt{f(x_0)-f_\star} - \sqrt{f(x_1)-f_\star} \ge \sqrt{\frac{\mu}{2}}\,\gamma g_0 \ge \gamma\mu\sqrt{f(x_0)-f_\star},
+\]
+so $0 \le \sqrt{f(x_1)-f_\star} \le (1-\gamma\mu)\sqrt{f(x_0)-f_\star}$ (in particular $\gamma\mu \le 1$ in this branch). Squaring gives $f(x_1) - f_\star \le (1-\gamma\mu)^2(f(x_0)-f_\star)$.
+\item \emph{Zero crossing.} Let $x_\star \in [x_1, x_0)$ be the largest point with $f'(x_\star) = 0$; by~\eqref{eq:pl}, $f(x_\star) = f_\star$. Set $d_1 = x_0 - x_\star > 0$ and $d_2 = x_\star - x_1 \ge 0$, so $d_1 + d_2 = \gamma g_0$. By $L$-smoothness, $g_0 = |f'(x_0) - f'(x_\star)| \le L d_1$, hence $d_1 \ge g_0/L$ and $0 \le d_2 = \gamma g_0 - d_1 \le (\gamma - 1/L) g_0$. Applying $L$-smoothness around $x_\star$ and $g_0^2 \le 2L(f(x_0) - f_\star)$ yields
+\[
+f(x_1) - f_\star \le \frac{L}{2} d_2^2 \le \frac{L}{2}\Bigl(\gamma - \frac{1}{L}\Bigr)^2 g_0^2 \le (\gamma L - 1)^2 (f(x_0) - f_\star).
+\]
+\end{itemize}
+Combining both branches proves~\eqref{eq:gd-1d} for all $\gamma \in (0, 2/L)$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:gd-1d} answers the \emph{one-dimensional case} of Cortild and Ketels's first open question~\cite[Section~5]{CK2026}. In the independent exact-rational simulation (\texttt{check\_\allowbreak independent\_\allowbreak pl\_\allowbreak rates.py}, Check~5a), $132{,}660$ GD steps on $120$ random non-convex 1D piecewise-quadratic P\L{} functions never exceeded~\eqref{eq:gd-1d} (maximum ratio-to-bound $1.0000$).
+\end{remark}
+
+For general dimension $d \ge 2$ and $\gamma L \in (1, 2 - \mu/L)$, define the gradient-to-gap ratio $u = \norm{g_0}^2 / F_0 \in [2\mu, 2L]$ and the candidate refinement function
+\begin{equation}\label{eq:gd-mid}
+H(u) := (1 - \gamma\mu) - \frac{\gamma u}{2}\left(2 - \frac{\mu}{L} - \gamma L\right) - \frac{(\gamma L - 1)\mu^2 (2L - u)^2}{16 L^3 u}.
+\end{equation}
+We state as a proposition only what is rigorously proved for general $L > 0$: the strict concavity, exact constrained maximization over $u \in [2\mu, 2L]$, and exact improvement over Cortild and Ketels's Theorem~3.1 bound at $u = 2\mu$.
+
+\begin{proposition}[Strict concavity and maximization of $H(u)$]\label{prop:gd-mid-opt}
+Let $L > 0$, $0 < \mu < L$, and $\gamma L \in (1, 2 - \mu/L)$. Then:
+\begin{enumerate}
+\item $H(u)$ in~\eqref{eq:gd-mid} is strictly concave on $(0, 2L]$ with
+\[
+H''(u) = -\frac{(\gamma L - 1)\mu^2}{2 L u^3} < 0.
+\]
+\item Its unique global maximizer on $(0, \infty)$ is
+\[
+u^\star = \frac{2L}{\sqrt{1 + \dfrac{8\gamma L^2(2 - \mu/L - \gamma L)}{(\gamma L - 1)\mu^2}}} \in (0, 2L),
+\]
+so its exact maximum over the feasible interval $u \in [2\mu, 2L]$ is attained at $u_{\mathrm{eff}} = \max\{2\mu,\, u^\star\}$.
+\item At the P\L{} boundary $u = 2\mu$, the improvement over Cortild and Ketels's Theorem~3.1 bound $\mathrm{CK} = 1 - \gamma\mu(3 - \gamma L - \mu/L)$ is identically
+\[
+\mathrm{CK} - H(2\mu) = \frac{(\gamma L - 1)\mu(L - \mu)^2}{8 L^3} > 0.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Expanding $(2L - u)^2/u = 4L^2/u - 4L + u$ in~\eqref{eq:gd-mid} gives
+\[
+H(u) = (1 - \gamma\mu) + \frac{(\gamma L - 1)\mu^2}{4 L^2} - \left(\frac{\gamma}{2}\Bigl(2 - \frac{\mu}{L} - \gamma L\Bigr) + \frac{(\gamma L - 1)\mu^2}{16 L^3}\right) u - \frac{(\gamma L - 1)\mu^2}{4 L u}.
+\]
+Differentiating twice yields
+\[
+H'(u) = -\frac{\gamma}{2}\Bigl(2 - \frac{\mu}{L} - \gamma L\Bigr) - \frac{(\gamma L - 1)\mu^2}{16 L^3}\left(1 - \frac{4L^2}{u^2}\right),
+\qquad
+H''(u) = -\frac{(\gamma L - 1)\mu^2}{2 L u^3} < 0
+\]
+since $\gamma L > 1$ and $\mu, L, u > 0$. Setting $H'(u^\star) = 0$ gives
+\[
+\frac{4L^2}{(u^\star)^2} - 1 = \frac{8\gamma L^3(2 - \mu/L - \gamma L)}{(\gamma L - 1)\mu^2} > 0,
+\]
+yielding the stated unique maximizer $u^\star \in (0, 2L)$ (and note that the expression simplifies under $s = \gamma L$, $\tilde{\mu} = \mu/L$, $\tilde{u} = u/L$ to $\tilde{u}^\star = 2/\sqrt{1 + 8s(2-\tilde{\mu}-s)/((s-1)\tilde{\mu}^2)}$). Because $H$ is strictly concave, its maximum on $[2\mu, 2L]$ is achieved at $u_{\mathrm{eff}} = \max\{2\mu, u^\star\}$. Finally, substituting $u = 2\mu$ into~\eqref{eq:gd-mid} gives
+\[
+H(2\mu) = (1 - \gamma\mu) - \gamma\mu\Bigl(2 - \frac{\mu}{L} - \gamma L\Bigr) - \frac{(\gamma L - 1)\mu^2(2L - 2\mu)^2}{32 L^3 \mu}
+= \mathrm{CK} - \frac{(\gamma L - 1)\mu(L - \mu)^2}{8 L^3}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Scope of $F_1/F_0 \le H(u)$ in dimension $d \ge 2$]\label{rem:gd-mid-scope}
+While Proposition~\ref{prop:gd-mid-opt} rigorously closes the optimization of $H(u)$ over $u \in [2\mu, 2L]$ (and Check~6a verifies $\max_u H(u) < \mathrm{CK}$ across all tested middle-regime points), deriving the subtracted term $-\frac{(\gamma L - 1)\mu^2(2L - u)^2}{16 L^3 u}$ directly from Cortild and Ketels's Lemma~2.1 and Theorem~3.1 for arbitrary dimension $d \ge 2$ is \emph{not} proved in this version. In particular, Cortild and Ketels's \textbf{Remark~3.3}~\cite{CK2026} notes that $(1 - \gamma L)^2$ remains exact on a small interval below $2 - \mu/L$, which is distinct from~\eqref{eq:gd-mid}.
+\end{remark}
+
+\section{Exact Verification and Formalization Scope}\label{sec:verification}
+
+\begin{itemize}
+\item \texttt{verification/verify\_pl\_rates\_pgd\_gd.py} (Python stdlib only, zero floats) and its ISO~C99 mirror \texttt{verification/verify\_pl\_rates\_pgd\_gd.c} (compiled with {\footnotesize\texttt{gcc -std=c99 -O2 -Wall -Wextra -Werror -pedantic}}). Dual-mode execution (\texttt{python3 -I -S -B -W error} and \texttt{-O -W error}) exits with code~$0$, identical stdout (\texttt{DIFF=0}), matching the C99 binary (\texttt{C\_DIFF=0}) with {\footnotesize\texttt{TOTAL\_FNV1A\_64=}\allowbreak\texttt{19420a5fb03b0f43}} and \texttt{STATUS=PASS\_ALL}.
+\item \texttt{verification/check\_independent\_pl\_rates.py} (exact \texttt{fractions.Fraction} only) passes \texttt{14/14} checks, including the unified step-$0.01$ grid ($441/450$ at $m=0$, $657/657$ at $m=1$), dual-number right-derivative check, $18{,}856$ random $C^{1,1}$ dual-cocoercivity instances, $132{,}660$ 1D GD steps on $120$ non-convex P\L{} functions, and all four negative-control mutations (\texttt{--mutate 1..4}, each exiting with code~$1$).
+\item \texttt{proof\_files/PlRatesPgdGd.lean} contains 12 Lean~4 theorems (\texttt{thm01}--\texttt{thm12}) with zero \texttt{sorry}. \emph{Scope disclosure:} all 12 formalize integer identities over stated algebraic hypotheses; \texttt{thm04} and \texttt{thm05} assume the core inequalities \texttt{hI1} and \texttt{hI3} as hypotheses. Analytic envelope integration and interpolation constructions are \emph{not} formalized in Lean, and the \texttt{lean} compiler binary was not installed in the packaging environment, so Lean was not re-compiled in this build.
+\end{itemize}
+
+\section*{Open Questions}
+\begin{itemize}
+\item \textbf{Settled.} Dual cocoercivity with simultaneous quadratic endpoint tightness (Proposition~\ref{prop:dual-coco}), algebraic integrating-factor and switching identities (Proposition~\ref{prop:env-alg}), negative right derivative of $R_{\mathrm{our}}$ at $s = 1^+$ (Corollary~\ref{cor:deriv}), exact 1D GD rate on $(0, 2/L)$ (Theorem~\ref{thm:gd-1d}), and exact maximization of $H(u)$ over $[2\mu, 2L]$ (Proposition~\ref{prop:gd-mid-opt}).
+\item \textbf{Open.} (1) Proving or disproving Conjecture~\ref{conj:pgd-large} ($F_1/F_0 \le R_{\mathrm{our}}$) for $\gamma L \in (1, 2)$ where $R_{x_0}$ is non-convex; (2) proving or disproving $F_1/F_0 \le H(u)$ (Remark~\ref{rem:gd-mid-scope}) in dimension $d \ge 2$; (3) determining whether $\max\{(1-\gamma\mu)^2, (\gamma L-1)^2\}$ extends from $d = 1$ to all $d \ge 2$ on $\gamma L \in (1, 2-\mu/L)$.
+\item \textbf{Decisive step.} Evaluate the composite tight example of~\cite{CK2026} ($f(x) = -\frac{m}{2}x^2$, $h(x) = \frac{\mu+m}{2}x^2$) and solve a Kong-style PEP/SDP relaxation for $\gamma L \in (1, s_{\mathrm{crit}}(q))$: if the SDP value exceeds $R_{\mathrm{our}}$, Conjecture~\ref{conj:pgd-large} is refuted; otherwise its dual multipliers supply the missing non-convex certificate.
+\item \textbf{Start here.} Run \texttt{python3 -I -S -B -W error} \texttt{verification/\allowbreak check\_\allowbreak independent\_\allowbreak pl\_\allowbreak rates.py} and \texttt{verify\_\allowbreak pl\_\allowbreak rates\_\allowbreak pgd\_\allowbreak gd.py} to reproduce all exact rational benchmarks and grid counts before constructing the PEP/SDP dual.
+\end{itemize}
+
+\section*{Acknowledgments.}
+The author thanks the authors of~\cite{CK2026,KJH2025,HL2026} for open preprints and clear problem statements that motivated this work.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature, and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{CK2026}
+D.~Cortild and L.~Ketels,
+\emph{Exact Worst-Case Rates for (Proximal) Gradient Descent under a Polyak--\L{}ojasiewicz Inequality},
+arXiv:2612.26582v1 [math.OC], December 16, 2026.
+\url{https://arxiv.org/abs/2612.26582}
+
+\bibitem{KJH2025}
+Q.~Kong, R.~Jiang, and Y.~He,
+\emph{Linear Convergence of the Proximal Gradient Method for Composite Optimization Under the Polyak--\L{}ojasiewicz Inequality and Its Variant},
+arXiv:2411.11628v2 [math.OC], June 30, 2025 (published in \emph{Optim.\ Lett.}\ 20(3)).
+\url{https://arxiv.org/abs/2411.11628}
+
+\bibitem{HL2026}
+W.~Hong and S.~Ling,
+\emph{Multi-Step Performance Estimation for Gradient Descent under the Polyak \L{}ojasiewicz Condition},
+arXiv:2611.06713v1 [math.OC], November 4, 2026.
+\url{https://arxiv.org/abs/2611.06713}
+\end{thebibliography}
+
+\end{document}

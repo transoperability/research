@@ -1,0 +1,348 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\title{Conflict covers and leave-one-out masking in cognate alignments}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.2, 13 December 2026}
+\hypersetup{pdftitle={Conflict covers and leave-one-out masking in cognate alignments},pdfkeywords={sound correspondences, cognate alignments, leave-one-out validation, conflict covers, vertex cover, NP-completeness, mixed-integer linear programming, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25245760}{\nolinkurl{doi:10.5281/zenodo.25245760}}\end{center}
+
+\begin{center}\small Zenodo record and replay archive (v1.0.1 baseline): \href{https://doi.org/10.5281/zenodo.24976388}{\nolinkurl{doi:10.5281/zenodo.24976388}}\\
+Project homepages: \href{https://www.transoperability.com/}{\nolinkurl{https://www.transoperability.com/}} $\cdot$ \href{https://www.transoperability.org/}{\nolinkurl{https://www.transoperability.org/}}\end{center}
+
+\begin{abstract}
+Blum and List identify co-occurring irregular words as a limitation of leave-one-out detection in cognate alignments \cite[\S\,5]{blumlist}. For a fixed correspondence pattern, some single-word deletion restores compatibility at a site exactly when at most one doculect conflicts with the pattern. A disagreement survives until its doculect is masked, so restoring an alignment with fixed patterns requires deleting the union of the conflicts with the selected patterns. By contrast, when each site supplies a separate list of just two candidate patterns, deciding whether a deletion set of size at most \(k\) restores compatibility is \(\mathrm{NP}\)-complete by reduction from Vertex Cover: doculects represent vertices, sites represent edges, and each edge's two candidates conflict with its endpoints, so admissible deletions coincide with vertex covers. This complexity bound applies strictly to the abstract per-site candidate-list model and is not extrapolated to corpus-derived candidate sets or actual pretraining procedures. The Lean~4 kernel checks the sitewise and simultaneous compatibility equivalences, the singleton restoration and obstruction implications, and the deletion assertions for a symmetric column with two disjoint minimum pairs; the \(\mathrm{NP}\)-completeness reduction is proved in the text. Blum and List's 200-concept simulation replaces one word per target \cite[\S\,3.3.1 and Table~2]{blumlist}. In our ten-doculect adaptation, leave-one-out and joint deletion each recover \(40/40\) single replacements. Joint deletion recovers \(40/40\) pairs perturbed at shared sites and \(31/40\) pairs perturbed at disjoint sites. Leave-one-out gives no score gain for the shared-site pairs and identifies one member of each disjoint-site pair. The simulation script checks these summaries against the archived witness. Joint deletion with clique-based imputation on empirical wordlists remains open.
+\end{abstract}
+
+\noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, sound correspondences, cognate alignments, leave-one-out validation, conflict covers, vertex cover, NP-completeness, mixed-integer linear programming.
+
+\section{Introduction}
+
+Historical linguists compare languages through regular sound correspondences. Osthoff and Brugmann set out the regularity of sound change on which this rests \cite[preface to vol.~1]{osthoffbrugmann}: words inherited from a common ancestor should line up sound by sound, in patterns that recur across the vocabulary. List's CoPaR method infers such patterns automatically. Given aligned cognate sets, whose columns hold one entry for each language variety, or doculect, it groups compatible columns into cliques and reads a correspondence pattern from each \cite[\S\,3]{list}. His masking example shows how withholding observed entries can make columns compatible \cite[\S\,5.4]{list}. Blum and List turned the recurrence of these patterns into a measure of regularity and a test for words that do not fit \cite[\S\S\,3.2--3.3]{blumlist}. The test masks one word of a cognate set at a time and asks whether the recurrence score of the set rises. They also report that irregularity is more common than the Neogrammarian model would lead one to expect \cite{blumlist}.
+
+Their 200-concept simulation substitutes one word per target and varies the background phone replacement rate from \(5\%\) to \(50\%\); Table~2 illustrates a ten-doculect alignment with regular sound mergers \cite[\S\,3.3.1 and Table~2]{blumlist}. At \(10\%\) replacement, identification accuracy is approximately \(90\%\). Near \(40\%\) replacement, mean accuracy falls below \(10\%\) \cite[\S\,4.1]{blumlist}. For injected replacements in subsamples of 20 LexiBank v2.1 CogCore wordlists, they give an aggregate accuracy of \(85\%\). Their results summary gives a range of \(52\%\) to \(99\%\) across datasets, and the discussion gives \(53\%\) for the lowest named dataset. Section~4.2 gives mean accuracies of \(87.8\%\) and \(79\%\) for five and ten doculects, respectively. The conclusion gives \(87.5\%\) for five doculects \cite[Table~1 and \S\S\,4.2 and 5]{blumlist}.
+
+Their discussion names the case the test does not handle: several irregular forms in one cognate set \cite[\S\,5]{blumlist}. One column of three doculects shows why. Let \(a\) and \(b\) be distinct sounds. The column \((a,a,b)\) agrees with the pattern \((a,a,a)\) once its last entry is masked. The column \((a,b,b)\) does not: each single deletion leaves one \(b\) against an \(a\), so no single mask raises the score, although masking both \(b\)'s restores agreement. Two irregular words can hide each other from a one-at-a-time test.
+
+This paper makes that observation exact and tests a joint repair. At one site and for one fixed pattern, some single deletion restores compatibility exactly when at most one doculect conflicts with the pattern (Theorem~\ref{thm:site}). A deleted word is masked at every site at once, so the smallest deletion that restores a whole alignment is the union of its conflicts with the chosen patterns (Theorem~\ref{thm:all}), and a small integer program can search the choices. When each site offers two candidate patterns rather than one fixed pattern, minimizing the deletion set becomes \(\mathrm{NP}\)-complete even in the abstract per-site candidate-list model (Theorem~\ref{thm:np-complete}). In a ten-doculect adaptation of Blum and List's simulation, this joint deletion recovers \(40/40\) pairs of irregular words placed at the same sites, where leave-one-out gains nothing, and \(31/40\) pairs placed at disjoint sites. We did not find, in the scoring, simulation and limitations passages of Blum and List's arXiv v1, a criterion covering all patterns in a fixed dictionary or a comparison of pair recovery \cite[\S\S\,3.2--3.3.1, Table~2 and \S\,5]{blumlist}. Sections~\ref{sec:compat} and~\ref{sec:shared} give the criterion, the shared deletion set and the two-candidate complexity reduction, Section~\ref{sec:sim} the simulation, Section~\ref{sec:sweep} the effect of background substitutions, and Section~\ref{sec:partial} the step to partial patterns and real wordlists that remains open. Appendix~\ref{sec:verification} gives the Lean declarations and the replay.
+
+\section{Compatibility after masking a word}\label{sec:compat}
+
+A cognate set groups forms of common historical origin. An alignment arranges their segments in columns called sites \cite[\S\S\,2 and 3.2]{blumlist}. Let \(N\geq 1\) be the number of doculects and let \(L=\{0,\ldots,N-1\}\) index them. At site \(s\), the observation in doculect \(\ell\in L\) is \(o_s(\ell)\). A correspondence pattern \(P\) specifies an entry \(P(\ell)\) for each doculect. Entries are present symbols or missing values. Masked entries and unavailable reflexes are missing. A recorded alignment gap can be represented by a present symbol that agrees with another gap and conflicts with a sound. The simulated alignments are gapless.
+
+A site is compatible with a fixed pattern if their entries agree wherever both are present. This permits empty overlap. List's comparison of columns during clique inference requires a shared nongap sound \cite[\S\,3]{list}. Define the conflict set by
+\[
+ E(s,P)=\{\ell\in L\mid o_s(\ell)\text{ and }P(\ell)
+                     \text{ are both present and unequal}\}.
+\]
+Deleting \(D\subseteq L\) makes the observed entries of its doculects missing at every site. Single-word leave-one-out (LOO) tests the deletions \(\{w\}\) for \(w\in L\). The dictionary of candidate patterns stays fixed during deletion.
+
+A deletion restores compatibility precisely when it removes every visible disagreement. Comparing the one-entry column \((b)\) with \((a)\), masking the sole entry suffices. Comparing \((b,b)\) with \((a,a)\), either singleton deletion leaves a conflict.
+
+\begin{theorem}[The conflict-cover criterion]\label{thm:site}
+Deleting \(D\) makes site \(s\) compatible with \(P\) if and only if \(E(s,P)\subseteq D\). In particular, deleting \(w\) succeeds exactly when \(E(s,P)\subseteq\{w\}\), and some singleton succeeds exactly when \(\lvert E(s,P)\rvert\leq 1\). A specified pair restores compatibility if it contains every conflict. If there are exactly two conflicts, their pair is the unique smallest restoring deletion set.
+
+Every singleton deletion leaves \(s\) incompatible with every pattern in the dictionary if and only if each pattern has at least two conflicts at \(s\). The conflicting doculects may differ between patterns.
+\end{theorem}
+
+\begin{proof}
+Suppose the masked site is compatible with \(P\). A conflict outside \(D\) would leave two present, unequal entries, so every conflict lies in \(D\). Conversely, suppose \(E(s,P)\subseteq D\). At any doculect where both entries remain present, the doculect lies outside \(D\), hence outside \(E(s,P)\). The entries therefore agree.
+
+For \(D=\{w\}\), the inclusion requires every conflict to occur at \(w\). When there are no conflicts, any singleton works because \(L\) is nonempty. When there is one conflict, its doculect gives the required singleton. Two distinct conflicts cannot fit in a singleton. The same inclusion gives the pair assertion. With exactly two conflicts, every restoring set contains both, and deleting just those two suffices. Applying the singleton criterion to each pattern gives the dictionary assertion.
+\end{proof}
+
+\section{Shared deletions and competing patterns}\label{sec:shared}
+
+Deleting a word masks its entries across the alignment, so the same deletion set must cover the disagreements at every site. For two sites with columns \((b,a)\) and \((a,b)\) and target pattern \((a,a)\) at both, deleting doculect \(0\) restores the former site and leaves a disagreement in doculect \(1\) at the latter. Deleting \(\{0,1\}\) restores both.
+
+\begin{theorem}[Simultaneous restoration]\label{thm:all}
+Let \(M\geq 1\) be the number of sites and fix a pattern \(P_s\) at each site \(s\in\{0,\ldots,M-1\}\). Deleting \(D\) makes all sites compatible with their selected patterns if and only if
+\[
+ \bigcup_{s=0}^{M-1} E(s,P_s)\subseteq D.
+\]
+The union is the unique smallest restoring set for those choices. If each site has a finite nonempty list of candidates, a minimum-cardinality restoration is obtained by choosing one pattern per site to minimize the size of the union.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:site}, simultaneous compatibility is equivalent to \(E(s,P_s)\subseteq D\) at every site. These inclusions are equivalent to containment of the union in \(D\). The union satisfies each inclusion and lies in every restoring set for that pattern assignment. Minimizing its size over the candidate assignments gives the minimum deletion size.
+\end{proof}
+
+For a fixed pattern assignment, this is a hitting-set problem with a singleton requirement \(\{\ell\}\) for each conflicting doculect \(\ell\). Different patterns can impose the same requirements. For the column \((1,1)\), both \((1,2)\) and \((1,3)\) have conflict set \(\{1\}\). Different requirements can also give distinct minimum deletion sets.
+
+\begin{example}[Two disjoint minimum pairs]\label{ex:tie}
+For the column \((1,1,2,2)\), take the dictionary consisting of \((1,1,1,1)\) and \((2,2,2,2)\). Their conflict sets are \(\{2,3\}\) and \(\{0,1\}\), respectively. Every singleton leaves a conflict with each pattern. Each pair restores its corresponding pattern, so both attain the minimum deletion size of two. With equal pattern counts, the two restorations also tie by recurrence.
+\end{example}
+
+The Lean~4 kernel checks, in \nolinkurl{CoPaRLooMasking.lean}, the sitewise and simultaneous compatibility equivalences, restoration by a singleton that contains the only conflict, the obstruction to every singleton when two distinct doculects conflict with a pattern or with every pattern of a dictionary, restoration by a specified pair that contains every conflict, and the deletion assertions for Example~\ref{ex:tie}. The existential singleton equivalence, the converse dictionary obstruction, the unique minimum pair and the recurrence tie rest on the written proofs. Appendix~\ref{sec:compatibility-check} names the declarations and gives their scope.
+
+\subsection{Complexity with two candidates per site}\label{sec:complexity}
+
+When each site \(s\) has a single fixed pattern \(P_s\), Theorem~\ref{thm:all} computes the unique minimum restoring set \(\bigcup_{s=0}^{M-1} E(s,P_s)\) in \(O(MN)\) time. Allowing just two candidate patterns per site already makes the decision problem \(\mathrm{NP}\)-complete in the abstract model where each site is given its own candidate list.
+
+\begin{theorem}[\(\mathrm{NP}\)-completeness for two candidates per site]\label{thm:np-complete}
+Consider the abstract per-site candidate-list decision problem: given a finite nonempty doculect set \(L\) (\(\lvert L\rvert=N\geq 1\)), a finite nonempty site set \(S=\{0,\ldots,M-1\}\) (\(M\geq 1\)), observations \((o_s(\ell))_{s\in S,\ell\in L}\), a finite nonempty candidate list \(\mathcal C_s\) of patterns at each site \(s\in S\) with \(\lvert\mathcal C_s\rvert\leq 2\), and an integer budget \(k\geq 0\), decide whether there exist a deletion set \(D\subseteq L\) with \(\lvert D\rvert\leq k\) and a selection \((P_s\in\mathcal C_s)_{s\in S}\) such that deleting \(D\) makes every site \(s\) compatible with \(P_s\). This decision problem is \(\mathrm{NP}\)-complete, even when \(\lvert\mathcal C_s\rvert=2\) at every site and all entries are present symbols in \(\{1,2\}\).
+\end{theorem}
+
+\begin{proof}
+We first verify membership in \(\mathrm{NP}\). Given a certificate \((D,(P_s)_{s\in S})\) with \(D\subseteq L\) and \(P_s\in\mathcal C_s\) for each \(s\in S\), a verifier checks in polynomial time that \(\lvert D\rvert\leq k\), that \(P_s\in\mathcal C_s\) for every \(s\in S\), and that for every \(s\in S\) and every \(\ell\in L\setminus D\), \(o_s(\ell)\) and \(P_s(\ell)\) are not both present and unequal (equivalently, \(E(s,P_s)\subseteq D\)). This takes \(O(MN + N\sum_{s\in S}\lvert\mathcal C_s\rvert)\) operations, which is polynomial in the input size.
+
+For \(\mathrm{NP}\)-hardness, we give a polynomial-time many-one reduction from Vertex Cover on finite simple undirected graphs \(G=(V,E)\) with budget \(k\geq 0\).
+If \(E=\emptyset\), \(G\) has a vertex cover \(D=\emptyset\) of size \(0\leq k\); we map \((G,k)\) to \(N=\max(1,\lvert V\rvert)\), \(M=1\), \(o_0(\ell)=1\) for all \(\ell\in L\), and \(\mathcal C_0=\{P_0,P'_0\}\) with \(P_0(\ell)=P'_0(\ell)=1\) (or, if strictly distinct patterns are desired, \(P_0\) all-\(1\) and \(P'_0\) all-\(1\) except \(P'_0(0)=2\)), for which \(D=\emptyset\) restores compatibility with \(P_0\) and satisfies \(\lvert D\rvert=0\leq k\).
+
+Now assume \(E\neq\emptyset\), so \(N=\lvert V\rvert\geq 2\) and \(M=\lvert E\rvert\geq 1\). Set the doculect set to \(L=V\) and the site set to \(S=E\), with one site \(s_e\) per edge \(e=\{u,v\}\in E\). At each site \(s_e\), define the observed column to be all \(1\)s:
+\[
+ o_{s_e}(w)=1 \qquad\text{for all }w\in V.
+\]
+Define the two candidate patterns \(\mathcal C_{s_e}=\{P_{e,u},P_{e,v}\}\) at site \(s_e\) by changing only \(u\) to \(2\) and only \(v\) to \(2\), respectively:
+\[
+ P_{e,u}(w)=\begin{cases}2,& w=u,\\ 1,& w\in V\setminus\{u\},\end{cases}
+ \qquad
+ P_{e,v}(w)=\begin{cases}2,& w=v,\\ 1,& w\in V\setminus\{v\}.\end{cases}
+\]
+Since \(G\) is simple, \(u\neq v\), so \(P_{e,u}\neq P_{e,v}\) and \(\lvert\mathcal C_{s_e}\rvert=2\). Keep the same budget \(k\). The constructed instance has \(O(\lvert V\rvert\lvert E\rvert)\) entries and is built in polynomial time.
+
+Because every entry of \(o_{s_e}\), \(P_{e,u}\) and \(P_{e,v}\) is present, the conflict sets at site \(s_e\) are
+\[
+ E(s_e,P_{e,u})=\{u\}, \qquad E(s_e,P_{e,v})=\{v\}.
+\]
+We verify both directions of the equivalence between vertex covers of \(G\) and restoring deletion sets:
+\begin{itemize}
+\item Suppose \(D\subseteq V\) is a vertex cover of \(G\) with \(\lvert D\rvert\leq k\). For each edge \(e=\{u,v\}\in E\), we have \(D\cap\{u,v\}\neq\emptyset\). Choose \(P_{s_e}=P_{e,u}\) if \(u\in D\), and otherwise choose \(P_{s_e}=P_{e,v}\) (in which case \(v\in D\)). Then \(E(s_e,P_{s_e})\subseteq D\) for every \(e\in E\), so \(\bigcup_{e\in E}E(s_e,P_{s_e})\subseteq D\). By Theorem~\ref{thm:all}, deleting \(D\) makes every site \(s_e\) compatible with \(P_{s_e}\). (In particular, if \(\lvert V\rvert=2\) and \(D=V\), masking \(D\) leaves empty overlap at \(s_e\), which is compatible under the empty-overlap convention of Section~\ref{sec:compat}.)
+\item Conversely, suppose \(D\subseteq V\) with \(\lvert D\rvert\leq k\) and a selection \((P_{s_e}\in\{P_{e,u},P_{e,v}\})_{e\in E}\) make every site \(s_e\) compatible with \(P_{s_e}\) after deleting \(D\). By Theorem~\ref{thm:all}, \(\bigcup_{e\in E}E(s_e,P_{s_e})\subseteq D\). For each \(e=\{u,v\}\in E\), \(E(s_e,P_{s_e})\) equals either \(\{u\}\) or \(\{v\}\), so \(u\in D\) or \(v\in D\). Thus \(D\) intersects every edge of \(G\) and is a vertex cover of size at most \(k\).
+\end{itemize}
+Because the admissible deletion sets \(D\subseteq V\) are identical to the vertex covers of \(G\), the minimum restoring deletion size equals the vertex cover number of \(G\). Thus the decision problem is \(\mathrm{NP}\)-complete.
+\end{proof}
+
+\begin{remark}[Scope of the complexity bound and candidate-generation constraints]
+Theorem~\ref{thm:np-complete} is strictly confined to the abstract model in which each site \(s\) is supplied with an independent candidate list \(\mathcal C_s\). In the corpus-based MILP of Section~\ref{sec:sim}, candidates \(\mathcal P_s\) are instead generated endogenously from complete columns that recur at least twice in the same alignment and have at most two conflicts with \(s\). Realizing \(P_{e,u}\) as a recurrent column of the same alignment would introduce additional sites equal to \(P_{e,u}\) itself, changing the instance structure. Accordingly, Theorem~\ref{thm:np-complete} does not establish \(\mathrm{NP}\)-hardness for endogenously generated corpus dictionaries, nor should it be extrapolated to actual linguistic pretraining or CoPaR clique-inference procedures.
+\end{remark}
+
+\section{Recovery of injected words in simulated wordlists}\label{sec:sim}
+
+We adapt Blum and List's 200-concept simulation \cite[\S\,3.3.1 and Table~2]{blumlist}. Each proto-form has four positions in consonant--vowel--consonant--vowel order. The generator draws each position independently and uniformly from the appropriate inventory of ten consonants or four vowels. Each daughter doculect starts with the identity map and receives zero, one or two merger operations with equal probabilities. An operation selects the vowel class with probability \(0.4\) and the consonant class with probability \(0.6\), then draws an ordered pair of distinct symbols uniformly from the selected inventory. Each proto-segment currently mapped to the output of the former symbol is remapped to the output of the latter. The operations compose in draw order. Applying the resulting maps gives the aligned daughter forms.
+
+The ten-doculect baseline uses three copies of one generated corpus, with no background substitutions. The copies share 40 target concepts drawn uniformly without replacement. In each condition the doculects to perturb are drawn separately and uniformly, with distinct doculects in each pair. In the single-word condition, all four entries of one word change. For a shared-site pair, all four entries of both words change. For a disjoint-site pair, the former doculect in the ordered draw changes at sites \(0,1\) and the latter at sites \(2,3\). Each substitution draws uniformly from the original consonant or vowel inventory for its site, excluding the entry currently present.
+
+The dictionary counts complete columns of the perturbed corpus, including target columns, and retains those counts during deletion. For a deletion set \(D\), let \(r_s(D)\) be the largest count of a complete column compatible with site \(s\) after masking, with a floor of one. We use the geometric-mean form of Blum and List's recurrence score \cite[\S\,3.2]{blumlist},
+\[
+ R(D)=\left(\prod_{s=0}^3 r_s(D)\right)^{1/4}.
+\]
+The simulation computes the exponential of the mean log count. In every experiment, a singleton deletion counts as a score gain when its computed score exceeds the unmasked score of the same target by strictly more than \(10^{-9}\). In the single-word and disjoint-site conditions, LOO returns the singleton with the greatest computed score if that singleton is a score gain, and returns the empty set otherwise. Equal computed scores favor the largest doculect index. In the shared-site condition and in the sweep, a target counts toward the LOO gain numerator when at least one singleton deletion is a score gain.
+
+The subset procedure encodes Theorem~\ref{thm:all} as a mixed-integer linear program. Let \(\mathcal P_s\) be the retained patterns at site \(s\). A retained pattern occurs at least twice and has at most two conflicts with that site. Among patterns with the same conflict set, the procedure keeps one with greatest count. Let \(x_\ell\in\{0,1\}\) indicate whether doculect \(\ell\) is deleted and \(y_{s,P}\in\{0,1\}\) indicate whether site \(s\) selects \(P\in\mathcal P_s\). The constraints are
+\begin{align*}
+ \sum_{P\in\mathcal P_s}y_{s,P}&=1
+   &&\text{for each }s,\\
+ \sum_{\ell\in E(s,P)}x_\ell&\geq \lvert E(s,P)\rvert\,y_{s,P}
+   &&\text{for each }s\text{ and }P\in\mathcal P_s.
+\end{align*}
+A selected pattern forces every doculect in its conflict set into the shared deletion set. The two-conflict cutoff applies to each candidate pattern. The union across sites can contain more than two doculects.
+
+Writing \(r(P)\) for the corpus count of \(P\), the objective to minimize is
+\[
+ 1{,}000\sum_{\ell\in L}x_\ell
+ -\sum_{s=0}^{3}\sum_{P\in\mathcal P_s}y_{s,P}\log r(P).
+\]
+Each corpus has 800 columns, so the recurrence term varies by at most \(4\log(800)<1{,}000\). At an exact minimum, the number of deletions is therefore minimal and the geometric mean of the selected pattern counts is maximal among solutions of that size. Recovery is measured by equality of the returned and injected doculect sets. Appendix~\ref{sec:solver} gives the solver return rules and the scope of the recurrence comparisons.
+
+\begin{example}[Single replacements and two kinds of pair]\label{ex:benchmark}
+Table~\ref{tab:baseline} gives the ten-doculect baseline. Both methods recover \(40/40\) single replacements (\(100\%\)). For shared-site pairs, LOO gives a score gain in \(0/40\) trials (\(0.0\%\)), and the subset program returns the injected pair in \(40/40\) trials (\(100.0\%\)). In each of those trials, the returned pair is the only two-doculect deletion set whose computed score differs from the returned score by strictly less than \(10^{-9}\) under the full dictionary; the enumeration includes the returned pair and scores every pair by the same routine (Appendix~\ref{sec:solver}).
+
+For disjoint-site pairs, the best singleton gives a score gain and belongs to the injected pair in \(40/40\) trials. The subset program returns the injected pair in \(31/40\) trials (\(77.5\%\)), leaving \(9/40\) misses. The LOO exact-pair count is \(0/40\) (\(0.0\%\)) in each pair condition because a LOO return contains at most one doculect. The SciPy and HiGHS simulation \nolinkurl{verify_lingua_copar_v2.py} checks these aggregate outcomes against \nolinkurl{lingua_copar_witnesses.json}.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ten-doculect baseline with 40 targets per condition. Exact recovery requires equality of the returned and injected doculect sets.}
+\label{tab:baseline}
+\begin{tabular}{@{}lll@{}}
+\hline
+Perturbation & LOO outcome & Subset exact recovery\\
+\hline
+One word & \(40/40\) exact & \(40/40\)\\
+Two words at shared sites & \(0/40\) score gains & \(40/40\)\\
+Two words at disjoint sites & \(40/40\) single-member hits & \(31/40\)\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Complete-column recurrence under background substitutions}\label{sec:sweep}
+
+The sweep uses 5, 10 and 15 doculects and nominal background substitution probabilities of \(0\%\), \(10\%\) and \(20\%\) per segment. At each doculect count, the three conditions start with copies of a common generated corpus. At positive noise the generator visits segments in concept, doculect and site order. It makes a Bernoulli draw for each segment at the prescribed probability and, on success, draws uniformly from the original inventory for the site, excluding the entry currently present. At zero noise it skips the background draws. Each condition draws 25 target concepts uniformly without replacement and applies the shared-site pair perturbation.
+
+Mean recurrence is taken over the \(700=4(200-25)\) sites outside the targeted sets, which can receive background substitutions. Each complete column's recurrence is its count among all 800 columns of the final perturbed corpus. The count of distinct columns also uses all 800. The aggregate witness comparison covers all nine conditions in Table~\ref{tab:sweep}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Recurrence and pair recovery under background substitutions. The mean uses sites outside the 25 target sets. The last two columns count targets for which at least one singleton deletion raises the computed score by strictly more than \(10^{-9}\) above the unmasked score, and targets with an exact subset return, respectively.}
+\label{tab:sweep}
+\begin{tabular}{@{}crrrrr@{}}
+\hline
+ & Background & Mean & Distinct & LOO & Pairs\\
+Doculects & noise & recurrence & columns & gains & recovered\\
+\hline
+\(5\)  & \(0\%\)  & \(62.337\) & \(113\) & \(1/25\)  & \(25/25\)\\
+\(5\)  & \(10\%\) & \(22.73\)  & \(310\) & \(24/25\) & \(13/25\)\\
+\(5\)  & \(20\%\) & \(7.701\)  & \(457\) & \(23/25\) & \(3/25\)\\
+\(10\) & \(0\%\)  & \(62.343\) & \(111\) & \(0/25\)  & \(25/25\)\\
+\(10\) & \(10\%\) & \(9.25\)   & \(486\) & \(11/25\) & \(3/25\)\\
+\(10\) & \(20\%\) & \(1.936\)  & \(699\) & \(2/25\)  & \(0/25\)\\
+\(15\) & \(0\%\)  & \(61.846\) & \(112\) & \(0/25\)  & \(25/25\)\\
+\(15\) & \(10\%\) & \(3.771\)  & \(630\) & \(1/25\)  & \(0/25\)\\
+\(15\) & \(20\%\) & \(1.127\)  & \(776\) & \(1/25\)  & \(0/25\)\\
+\hline
+\end{tabular}
+\end{table}
+
+With zero background substitutions, the subset program recovers \(25/25\) pairs at each doculect count. At \(10\%\) nominal noise, mean recurrence falls from \(22.73\) to \(9.25\) to \(3.771\) as the doculect count rises from 5 to 10 to 15. The last mean rounds to \(3.77\) at two decimal places. Exact pair recovery falls from \(52\%\) to \(12\%\) to \(0\%\).
+
+If each entry of an \(N\)-doculect column is independently substituted with probability \(p\), then the probability that all entries retain their original segments is \((1-p)^N\). Substitutions can also make originally distinct columns coincide. The five- and fifteen-doculect means come from separately generated corpora. On a geometric scale their ratio gives a decline factor of \(\sqrt{22.73/3.771}\approx 2.46\) per five doculects and an effective per-doculect contamination parameter
+\[
+ p_{\mathrm{eff}}=1-\left(\frac{3.771}{22.73}\right)^{1/(15-5)}.
+\]
+The endpoint estimate is approximately \(0.165\), or \(0.1644\) using the displayed means to four decimal places. It summarizes the endpoint decline on a per-doculect scale. Constant retention between the endpoints would give a ten-doculect mean of \(\sqrt{22.73\cdot3.771}\approx 9.2582\). The measured mean is \(9.25\).
+
+\section{Joint deletion with partial correspondence patterns}\label{sec:partial}
+
+In the sweep, increasing background substitutions lowers mean complete-column recurrence and increases the number of distinct columns at every doculect count. When a column occurs only once, the recurrence cutoff excludes it. The conflict cutoff can then leave a site with no admissible pattern. List's clique method infers patterns from compatible columns that can supply complementary entries \cite[\S\,3]{list}. Once those patterns are specified, the conflict-cover criterion applies wherever their entries and the observed entries are both present. Incorporating clique-based imputation into the subset objective and evaluating pair recovery on the 20 LexiBank v2.1 CogCore wordlists, covering 576 languages, remain open \cite[\S\,3.1 and Table~1]{blumlist}.
+
+\paragraph*{Acknowledgements.}
+We thank Frederic Blum and Johann-Mattis List for the leave-one-out test and the 200-concept simulation protocol that Section~\ref{sec:sim} adapts, and for naming, in their discussion of limitations, the case of several irregular forms in one cognate set that this paper takes up. We thank Johann-Mattis List also for the CoPaR method, whose clique inference supplies the correspondence patterns that the recurrence score counts.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run baseline computations, search the literature, draft the complexity reduction in Section~\ref{sec:complexity}, and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{blumlist}
+F.~Blum and J.-M.~List.
+\newblock Using correspondence patterns to identify irregular words in cognate sets through leave-one-out validation.
+\newblock \href{https://arxiv.org/abs/2602.02221v1}{arXiv:2602.02221v1}, 2026.
+Proceedings version in the \emph{6th International Workshop on Computational Approaches to Language Change}, pp.~75--86, 2026.
+\href{https://doi.org/10.18653/v1/2026.lchange-1.6}{\nolinkurl{10.18653/v1/2026.lchange-1.6}}.
+
+\bibitem{list}
+J.-M.~List.
+\newblock Automatic inference of sound correspondence patterns across multiple languages.
+\newblock \emph{Computational Linguistics}, 45(1), 137--161, 2019.
+\href{https://doi.org/10.1162/coli_a_00344}{\nolinkurl{10.1162/coli_a_00344}}.
+
+\bibitem{osthoffbrugmann}
+H.~Osthoff and K.~Brugmann.
+\newblock \emph{Morphologische Untersuchungen auf dem Gebiete der indogermanischen Sprachen}, vol.~1.
+\newblock 1878, preface.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\subsection{Archived sources and digests}
+
+The public v1.0.1 archive contains the Lean source \nolinkurl{CoPaRLooMasking.lean}, the axiom output \nolinkurl{lean_axioms.log}, the declaration map \nolinkurl{mapping_lingua_copar.md}, and the proof texts \nolinkurl{lingua_copar_proof.md} and \nolinkurl{lingua_copar_proof_v2.md}. It also contains \nolinkurl{verify_lingua_copar_v1.py}, \nolinkurl{verify_lingua_copar_v2.py}, \nolinkurl{lingua_copar_witnesses.json} and \nolinkurl{2602.02221v1.txt}. These files ship in the archive accompanying the v1.0.1 record, under the subdirectories \nolinkurl{verification/}, \nolinkurl{certificates/}, \nolinkurl{witnesses/} and \nolinkurl{inputs/}, and their SHA-256 digests are listed in \nolinkurl{SHA256SUMS}.
+
+\subsection{Compatibility declarations}\label{sec:compatibility-check}
+
+The Lean~4.35.0 kernel checked eight declarations in \nolinkurl{CoPaRLooMasking.lean} using \texttt{Init}. The axiom output in \nolinkurl{lean_axioms.log} gives \texttt{[propext, Quot.sound]} for each declaration. The formalization uses natural numbers for present symbols, \texttt{none} for missing entries and a Boolean function on doculects for the mask. The predicate \texttt{conflict} requires two unequal present entries. The predicate \texttt{siteCompatible} requires equality wherever both entries are present, and \texttt{maskObs} makes the selected observations missing.
+
+\begin{itemize}
+\item \nolinkurl{mask_compat_iff_cover} checks the sitewise equivalence. The declarations \nolinkurl{loo_succeeds_if_at_most_one_conflict} and \nolinkurl{loo_fails_on_two_conflicts} check the specified singleton restoration and the obstruction to every singleton when two distinct doculects conflict with a pattern.
+\item \nolinkurl{dict_loo_completely_blind} checks the obstruction for a dictionary indexed by natural numbers, under the hypothesis that each pattern has two distinct conflicting doculects. The declaration \nolinkurl{pair_drop_restores_two_conflicts} checks restoration when every conflict is contained in a specified pair.
+\item \nolinkurl{multi_site_hitting_set_iff} checks that simultaneous compatibility with a specified pattern at each site is equivalent to deleting each conflicting doculect at each site.
+\item \nolinkurl{symObs_loo_blind} checks that each singleton deletion of \((1,1,2,2)\) leaves a conflict with both constant patterns. The declaration \nolinkurl{symObs_two_disjoint_2covers} checks compatibility with the all-\(1\) pattern after deleting \(\{2,3\}\) and with the all-\(2\) pattern after deleting \(\{0,1\}\).
+\end{itemize}
+
+The proofs in the text derive the existential singleton equivalence for nonempty \(L\), the converse dictionary obstruction, the minimum set for exactly two conflicts, the union formula and minimization over candidate lists. Equal recurrence in Example~\ref{ex:tie} requires equal pattern counts. Theorem~\ref{thm:np-complete} in Section~\ref{sec:complexity} is proved by hand in the text and is not formalized in \nolinkurl{CoPaRLooMasking.lean}. Pattern inference, recurrence scores and solver behavior also lie outside these compatibility declarations.
+
+In the unpacked directory containing \nolinkurl{SHA256SUMS}, run the following with Lean~4.35.0.
+\begin{verbatim}
+lean verification/CoPaRLooMasking.lean
+\end{verbatim}
+The expected exit status is zero. The eight \texttt{\#print axioms} directives print the dependencies given above. The following commands also print the declaration types.
+\begin{verbatim}
+replay_dir=$(mktemp -d)
+awk '/^#print axioms / {print "#check " $3} {print}' \
+    verification/CoPaRLooMasking.lean > "$replay_dir/Replay.lean"
+lean "$replay_dir/Replay.lean"
+\end{verbatim}
+
+\subsection{Replay of the simulated wordlists}
+
+The simulation initialized one NumPy random stream with \nolinkurl{default_rng(20261127)}. It ran the ten-doculect baseline in single-word, shared-site and disjoint-site order, reusing the base corpus and target indices. It then swept 5, 10 and 15 doculects, in that order, running the \(0\%\), \(10\%\) and \(20\%\) conditions in order at each count. Each count had its own base corpus, and each noise condition drew its own target indices. The script used \nolinkurl{scipy.optimize.milp} with HiGHS and supplied default solver settings and no explicit time limit. The Python, NumPy, SciPy and HiGHS versions and the hardware class of the recorded run were not logged, so they are not stated here. Installed dependency versions can affect random draws or solver returns; a replay under other versions may therefore fail the equality check even though the archived files pass the checksum test.
+
+In the same unpacked directory, run the following chain. Each step runs only if the previous one succeeds, so the witness check starts only after every checksum matches. The file tests ensure that the script takes the branch that reads the supplied JSON and compares it with the regenerated summary.
+\begin{verbatim}
+sha256sum -c SHA256SUMS &&
+test -f witnesses/lingua_copar_witnesses.json &&
+test ! -e verification/lingua_copar_witnesses.json &&
+python -I verification/verify_lingua_copar_v2.py
+\end{verbatim}
+The script compared the decoded JSON and the regenerated object by Python equality. It also asserted selected baseline rates and sweep means. The expected output is one line, wrapped here for display.
+\begin{verbatim}
+ALL_VERIFIED k1_loo=1.0 k2same_loo_gain=0.0 k2same_milp=1.0
+k2disj_milp=0.775 N5_vs_N15_rec=62.337_vs_61.846
+\end{verbatim}
+The printed recurrence comparison uses the zero-noise endpoints. Equality of the full objects covers all nine sweep conditions, including the \(10\%\) means.
+
+\subsection{Witness fields for Tables \ref{tab:baseline} and \ref{tab:sweep}}
+
+The baseline keys \nolinkurl{k1_calibration_N10}, \nolinkurl{k2_same_site_N10} and \nolinkurl{k2_disjoint_site_N10} each give \nolinkurl{n_targets} as 40. The single-word row uses \nolinkurl{loo_acc} and \nolinkurl{milp_exact_acc}. Both pair rows use \nolinkurl{milp_exact_pair_rate} for exact subset recovery and store a structural zero in \nolinkurl{loo_exact_pair_rate}. The shared-site row gives \nolinkurl{loo_any_gain_rate} as \(0.0\) and \nolinkurl{milp_tie_ambiguity_count} as \(0\). The disjoint-site row gives \nolinkurl{loo_single_hit_in_pair} as \(1.0\). Its numerator counts targets for which the best singleton both exceeded the unmasked score by the stated margin and belonged to the injected pair.
+
+The sweep key \nolinkurl{language_noise_sweep} identifies rows by \nolinkurl{n_langs} and \nolinkurl{bg_noise}. The fields \nolinkurl{mean_site_recurrence} and \nolinkurl{unique_patterns} give the next two columns directly. Multiplying \nolinkurl{loo_any_gain_rate} and \nolinkurl{milp_exact_pair_rate} by 25 gives the last two numerators.
+
+\subsection{Solver returns and recurrence ties}\label{sec:solver}
+
+The program bounded every variable between zero and one and supplied integrality code one. If any site had an empty retained candidate list, the routine returned the empty deletion set, a tie count of zero and the unmasked score without calling the solver. The same return followed a false solver \nolinkurl{success} flag. Both returns counted as misses because the injected sets were nonempty. On success, each deletion variable above \(0.5\) added its doculect to the returned set.
+
+The witness contains aggregate outcomes. Per-target injected and returned sets, solver statuses, fallback reasons, and retained candidate conflicts and counts are not included. The comparison supplies no separate optimality certificate. It leaves the frequencies of empty candidate lists and other fallback returns undetermined by condition.
+
+For scale, a relative solver gap of \(10^{-4}\) at an objective near \(2{,}000\) would permit a difference near \(0.2\), while increasing a selected count from 20 to 21 changes the objective by \(\log(21/20)\approx 0.049\). An exact check of the secondary objective would require comparing feasible solutions of minimum cardinality. One way to do so is to enumerate deletion sets in increasing cardinality and compare the integer products of the greatest compatible retained counts at each site.
+
+For successful returns of size at most two, the tie diagnostic enumerated all deletion sets of the returned size, including the returned set itself, and counted those whose computed scores differed from the returned score by strictly less than \(10^{-9}\). The returned set and every enumerated set were scored by the same routine \(R(D)\), with the full dictionary and a floor of one, so the returned set always contributes one to its own tie count and some compared sets could fail the retained-candidate constraints. For a successful return larger than two, the program assigned a tie count of one without enumeration. A target increments the aggregate ambiguity count exactly when its tie count exceeds one. The shared-site ambiguity count of zero therefore means that every shared-site target has tie count one: the set of two-doculect deletion sets within \(10^{-9}\) of the returned score consists of the returned pair alone. Together with exact pair recovery on all 40 targets, this gives a unique pair in each of those full-dictionary comparisons. Equal-objective solutions and solver gaps for the retained-pattern program lie outside this diagnostic.
+
+\subsection{Scope of the numerical checks}
+
+The only Lean source in the archive is \nolinkurl{CoPaRLooMasking.lean}, which concerns compatibility after masking and contains no numerical data. No Lean check of the simulation summaries, of the rounded table entries or of a deletion-set enumerator ships with this record, and none of the numerical statements in this paper rests on one. The simulated outcomes in Tables~\ref{tab:baseline} and~\ref{tab:sweep} rest on the Python witness comparison above, and the tie statements rest on the Python enumeration described in Appendix~\ref{sec:solver}.
+
+The arithmetic on the displayed sweep means can be checked by hand. For the displayed decimals, \(9.25^2=85.5625\) and \(22.73\cdot3.771=85.71483\), so the measured ten-doculect mean differs from the constant-retention midpoint. Corpus generation, the causes of individual disjoint-site misses and the predictive fit of a decay model lie outside every check reported here.
+
+\subsection{Computations without an independent check}
+
+An accidental merger coincidence could explain a disjoint-site miss if a changed entry matched a different recurrent column and a singleton deletion then admitted a retained pattern at every site. Attributing all nine misses to these coincidences requires target-level traces of the injected and returned sets, the retained candidates and their counts, and the merger and substitution data. The aggregate witness leaves the number of singleton returns among the nine misses undetermined. Testing whether the endpoint rescaling predicts recurrence would require additional generated corpora.
+
+\subsection{Recorded expectations and outcomes}
+
+The expectations below come from the author's dated private record, which carries the timestamp \nolinkurl{2026-11-27T17:52:00+09:00} and the SHA-256 digest
+\begin{center}
+\small
+\nolinkurl{41614712f865f5aae5eb71895b4735986dc7e51c4688a494c4762b8c65afc07b}.
+\end{center}
+The digest applies to the original text of that record. No independent timestamp of the digest exists, so the timing of the record relative to the outcomes is unverified. The comparisons below are author-reported and are not offered as tests of advance predictions.
+
+\begin{itemize}
+\item The conflict-cover equivalence, singleton obstruction, simultaneous restoration and symmetric tie were expected to admit proofs using Lean's \texttt{Init}. The eight compatibility declarations passed the kernel check. They establish the compatibility of the two restoring pairs in Example~\ref{ex:tie} and the obstruction to singleton restoration; the recurrence tie is a written consequence of equal pattern counts and was not kernel-checked.
+\item LOO was expected to recover at least \(90\%\) of single replacements in the ten-doculect calibration. Both methods recovered \(40/40\).
+\item For shared-site pairs, at most \(10\%\) of trials were expected to give a LOO score gain, and at least \(80\%\) were expected to give exact subset recovery. There were \(0/40\) gains and \(40/40\) exact subset returns. For disjoint sites, the \(31/40\) exact returns (\(77.5\%\)) fall below the threshold specified for shared sites.
+\item The expectation of lower mean recurrence at fifteen doculects than at five held at each tested noise level. The expected advantage for subset recovery under noise left the metric and the required range of conditions unspecified. In the six positive-noise conditions, the subset program returned \(19/150\) exact pairs, all in three conditions. LOO raised the score in \(62/150\) trials and can return at most one doculect. A requirement of positive pair recovery in every noisy condition would fail.
+\end{itemize}
+
+\subsection{Source coverage for the deletion and pair results}
+
+The comparison used Blum and List's arXiv v1 text on scoring and replacement in \S\S\,3.2--3.3.1, the example alignment in Table~2 and the masking observation in \S\,5. It used List's abstract for the compatibility-clique construction \cite{blumlist,list}. The references identify List's masking example and the proceedings version of Blum and List. Coverage of List's full article for a deletion-cover argument and of the full proceedings version for a matching pair benchmark remains unchecked. The comparison leaves priority for the deletion criterion and the pair-recovery values undetermined.
+
+\end{document}

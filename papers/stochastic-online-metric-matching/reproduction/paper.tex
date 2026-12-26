@@ -1,0 +1,183 @@
+\documentclass[9pt,a4paper]{extarticle}
+\usepackage[a4paper,left=13mm,right=13mm,top=11mm,bottom=12mm]{geometry}
+\linespread{0.94}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor}
+\usepackage[hidelinks,
+  pdftitle={Tighter Constants for Stochastic Online Metric Matching: Tree Metrics, Balanced Two-Point Lower Bound, and Refined Harmonic Summation},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={online metric matching, stochastic algorithms, tree metrics, competitive ratio, harmonic summation, binomial identities, random walk, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{4A5568}
+
+\newtheoremstyle{compact}{4pt}{3pt}{\itshape}{}{\bfseries}{.}{0.4em}{}
+\theoremstyle{compact}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheoremstyle{compactrmk}{4pt}{3pt}{\normalfont}{}{\itshape}{.}{0.4em}{}
+\theoremstyle{compactrmk}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{plain}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{7pt plus 1.5pt minus 1pt}{3pt plus 1pt}{\normalfont\normalsize\bfseries\color{accent}}}
+\makeatother
+
+\begin{document}
+\small
+
+\begin{center}
+{\Large\bfseries\color{accent} Tighter Constants for Stochastic Online Metric Matching:\\[1pt]
+Tree Metrics, Balanced Two-Point Lower Bound, and Refined Harmonic Summation}\\[4pt]
+{\normalsize Henry Chan Jung}\\[1pt]
+{\footnotesize B2AGI $\cdot$ TRANSOPERABILITY}\\[1pt]
+{\footnotesize \href{https://www.transoperability.com/}{https://www.transoperability.com/}}\\[1pt]
+{\footnotesize ORCID \href{https://orcid.org/0009-0007-6512-3326}{https://orcid.org/0009-0007-6512-3326}}\\[1pt]
+{\footnotesize\color{muted} Version 1.0.0 $\cdot$ December 24, 2026}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25614914}{\nolinkurl{doi:10.5281/zenodo.25614914}}\end{center}
+
+
+\vspace{2pt}
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\footnotesize
+\textbf{Abstract.} We study constants in the stochastic online metric matching framework of Bansal, Gollapudi, Jabbarzade, Panigrahi, Purohit, and Roghani (\href{https://arxiv.org/abs/2612.12210}{arXiv:2612.12210v1}, 2026), where $n$ servers are fixed and $n$ requests arrive i.i.d.\ from a known distribution $\mu$. First, on general metrics in the unchanged model, a refined harmonic summation of Corollary~11 and Lemma~12 of \cite{Bansal2026} gives $T_n \le (93/20)\,a_n = 4.65\,a_n$ (improving $5$), reducing the competitive ratios to $10.3$ (Soar, from $11$), $21.6$ (Fair-Bias, from $23$), and $42.2$ (Empirical-Fair-Bias, from $45$). Second, those two inequalities alone cannot yield a constant below approximately $4.56204$ (rational bracket $4.549 < \int_0^\infty E(x)\,dx < 4.575$); this is a limitation of the summation step rather than a lower bound for Soar or the problem. Third, on tree metrics (including lines, stars, and uniform metrics, but not all $\ell_1$-embeddable metrics, as shown by the $4$-cycle), the expected minimum matching cost decomposes additively over edges and satisfies $a_{k+1}/a_k \ge (2k+1)/(2k)$ with equality at $p_e = 1/2$, giving $T_n < 2\,a_n$ and hence a competitive ratio of at most $5$ for Soar under arbitrary known $\mu$. Fourth, on the balanced two-point metric ($n = 2m$ servers split equally, $p = 1/2$), the Soar-to-OPT ratio tends to $1 + \pi/2 \approx 2.57080$, so Soar cannot beat $1 + \pi/2$ on trees. Finally, we note the factor-of-$2$-free single-sided bound $(H_k - H_j + 1)\,c_j \le a_k$. Exact rational Python and C verifiers ($60/60$, byte-identical), an independent exact checker ($22/22$, $7/7$ mutations rejected), and a pure-\texttt{Init} Lean~4 file covering binomial identities, the closed-form $T_n < 2b_n$ bound, and assumed-inequality ratio arithmetic accompany this note.
+}}
+\vspace{3pt}
+
+\section{Introduction and Prior Context}
+
+Consider stochastic online metric matching on a finite metric space $(M, d)$ with $n$ fixed servers and $n$ online requests drawn independently from a known distribution $\mu$. A concrete smallest example illustrates the quantities of interest: on a two-point metric at distance $1$ with $n = 2$ balanced servers ($s_0 = s_1 = 1$) and uniform requests ($p = 1/2$), the expected offline optimum is $\mathrm{OPT} = \mathbb{E}|\mathrm{Bin}(2, 1/2) - 1| = 1/2$, whereas the sample-based policy $\mathrm{Soar}$ incurs expected cost $3/4$, giving a competitive ratio of $3/2$.
+
+Bansal, Gollapudi, Jabbarzade, Panigrahi, Purohit, and Roghani~\cite{Bansal2026} (arXiv:2612.12210v1, December 7, 2026, 15 pp.; PDF page numbers coincide with printed page numbers) introduced $\mathrm{Soar}$ and proved that for arbitrary metrics, fixed servers, and known i.i.d.\ $\mu$, $\mathrm{Soar} \le 11\,\mathrm{OPT}$ (Theorem~1, p.~2), via the i.i.d.-server cost reduction (Lemma~2, p.~2) and the telescoping sum $T_n := \sum_{j=1}^n a_j/j$ where $a_k$ is the expected minimum-cost matching between two i.i.d.\ samples of size $k$ from $\mu$. Their Lemma~6 and Lemma~7 (p.~5) show that any bound $T_n \le c\,a_n$ implies a competitive ratio of $2c + 1$ for $\mathrm{Soar}$. Combining Corollary~11 (p.~9, monotonicity $a_j \le a_k$ for $j \le k$) and Lemma~12 (p.~9, the growth bound $(H_k - H_j + 1)\,a_j \le 2\,a_k$), they proved $T_n \le 5\,a_n$ (Lemma~13, p.~10), yielding $11$ for $\mathrm{Soar}$, $23$ for Fair-Bias (Theorem~3, p.~2), and $45$ for Empirical-Fair-Bias (Theorem~4, p.~2). They also proved that no online algorithm achieves competitive ratio better than $e/2 - O(1/n)$ (Theorem~5, pp.~3 and~15; Lemmas~14--15, pp.~14--15).
+
+In Section~4 (p.~11) of~\cite{Bansal2026}, the authors ask: \emph{``it is natural to ask for the best achievable constant bound.''} In the same section they note that they already \emph{``found tighter constants''} with AI help and omitted them because the arguments were much more complicated; no numerical values are given. Our note records concrete, self-contained improvements on general metrics and tree metrics, together with a lower bound for $\mathrm{Soar}$ on two points and a limit on what Corollary~11 and Lemma~12 alone can prove.
+
+For tree metrics, the edge-decomposition approach goes back to Gupta, Guruganesh, Peng, and Wajc~\cite{GGPW2019} (\S4, Theorem~4.6, giving competitive ratio $4$ on trees for uniform requests, which also implies $9$ for Fair-Bias and $17$ for Empirical-Fair-Bias) and Saberi, Yang, and Yu~\cite{SYY2024} (Appendix~C, Theorem~9 in v1, showing $\mathrm{Soar}$ is $O(1)$-competitive on trees by the same edge decomposition; note that v2 and v3 of arXiv:2407.14785 carry a different title and authors Yang--Yu). Parallel work on stochastic/online metric matching includes Fan and Kang~\cite{FK2026}, Fakcharoenphol, Manurangsi, and Vajanopath~\cite{FMV2026}, and Harada~\cite{Harada2026} (competitive ratio $6\rho + 1$).
+
+\section{Tree Metrics: Stepwise Growth and \texorpdfstring{$\mathrm{Soar} \le 5\,\mathrm{OPT}$}{Soar <= 5 OPT}}
+
+Let $a_k^{(2)}(p) := \mathbb{E}|\mathrm{Bin}(k, p) - \mathrm{Bin}'(k, p)|$ denote the expected minimum-cost matching between two independent $k$-samples on a unit two-point metric with parameter $p \in [0, 1]$, and let $u_k(p) := \mathbb{P}(\mathrm{Bin}(k, p) = \mathrm{Bin}'(k, p))$.
+
+\begin{theorem}[Tree Metrics]\label{thm:tree}
+Let $(M, d)$ be a finite tree metric (which includes lines, stars, and uniform metrics), and let $\mu$ be any probability distribution on $M$. For each edge $e$ of length $\ell_e$, let $p_e$ be the $\mu$-mass of one component obtained by deleting $e$. Then for every $k \ge 1$,
+\begin{equation}\label{eq:edge-decomp}
+a_k = \sum_{e} \ell_e\, a_k^{(2)}(p_e).
+\end{equation}
+Furthermore, for every $p \in (0,1)$ and every $k \ge 1$,
+\begin{equation}\label{eq:step-growth}
+\frac{a_{k+1}^{(2)}(p)}{a_k^{(2)}(p)} \ge \frac{2k + 1}{2k},
+\end{equation}
+with equality at $p = 1/2$. Consequently, on every finite tree metric and for every known $\mu$, we have $a_{k+1}/a_k \ge (2k+1)/(2k)$, $T_n = \sum_{j=1}^n a_j/j < 2\,a_n$ for all $n \ge 1$, and $\mathrm{Soar}$ has competitive ratio at most $5$ ($\mathrm{Soar} \le 5\,\mathrm{OPT}$).
+\end{theorem}
+
+\begin{proof}[Proof outline (hand proof; binomial identities checked in Lean~4)]
+For a tree metric, the minimum-cost matching between any two multisets $X, Y$ of size $k$ equals $\sum_e \ell_e\, | |X \cap C_e| - |Y \cap C_e| |$ where $C_e$ is one side of edge $e$. Taking expectation over independent i.i.d.\ samples $X, Y \sim \mu^k$ gives~\eqref{eq:edge-decomp}.
+
+For a single edge with parameter $p$, write $\beta := 4p(1-p) \in [0, 1]$ and $c_m := \binom{2m}{m}/4^m$. Conditioning on the $(k+1)$-st pair of draws yields the random-walk step identity
+\[
+a_{k+1}^{(2)}(p) - a_k^{(2)}(p) = 2p(1-p)\,u_k(p), \qquad a_k^{(2)}(p) = 2p(1-p)\sum_{r=0}^{k-1} u_r(p).
+\]
+Hence $2k\,a_{k+1}^{(2)}(p) \ge (2k+1)\,a_k^{(2)}(p)$ is equivalent to $2k\,u_k(p) - \sum_{r=0}^{k-1} u_r(p) \ge 0$. Expanding $u_r(p) = \sum_{m=0}^r \binom{r}{m}(1-\beta)^{r-m}\beta^m c_m$ in the Bernstein basis of degree $k$ produces the exact polynomial identity
+\[
+2k\,u_k(p) - \sum_{r=0}^{k-1} u_r(p) = \sum_{s=0}^{k-1} \binom{k}{s+1} c_s (1-\beta)^{k-s}\beta^s \ge 0,
+\]
+whose integer coefficient identity is proved for all $k \ge 0$ and $s \le k$ in \texttt{metric\_matching.lean} (\texttt{thm06\_bernstein\_positivity\_universal}). Equality holds when $\beta = 1$, i.e., $p = 1/2$.
+
+Finally, let $b_j := a_j^{(2)}(1/2) = j\binom{2j}{j}/4^j$. From~\eqref{eq:step-growth}, backward induction gives $a_j/a_n \le b_j/b_n$ for all $1 \le j \le n$, so
+\[
+\frac{T_n}{a_n} = \sum_{j=1}^n \frac{a_j}{j\,a_n} \le \frac{1}{b_n}\sum_{j=1}^n \frac{b_j}{j} = \frac{(2n+1)\binom{2n}{n} - 4^n}{n\binom{2n}{n}} = 2 - \frac{4^n - \binom{2n}{n}}{n\binom{2n}{n}} < 2.
+\]
+(This closed-form inequality is proved for all $n \ge 1$ in \texttt{thm09\_exact\_soar\_iid\_lt\_2\_universal}.) Applying Lemma~7 (p.~5) of~\cite{Bansal2026} gives competitive ratio at most $2 \cdot 2 + 1 = 5$ for $\mathrm{Soar}$ on tree metrics under arbitrary known $\mu$.
+\end{proof}
+
+\begin{remark}[Scope: tree metrics vs.\ $\ell_1$-embeddable metrics]
+Theorem~\ref{thm:tree} holds for tree metrics and does \emph{not} extend verbatim to all $\ell_1$-embeddable metrics. On the $4$-cycle $C_4$ with shortest-path distances, the multisets $X = \{0, 2\}$ and $Y = \{1, 3\}$ have minimum matching cost $2$, while both cut differences $| |X \cap C| - |Y \cap C| |$ are $0$. For the uniform distribution $\mu = (1/4,1/4,1/4,1/4)$ on $C_4$, exact enumeration gives $a_2 = 25/16$, whereas the two-cut formula yields $2\,a_2^{(2)}(1/2) = 3/2$. Whether $T_n < 2\,a_n$ holds for general $\ell_1$-embeddable metrics remains open. Note also that we make no Fair-Bias or Empirical-Fair-Bias tree claim beyond the known uniform-request bound $4$ (and hence $9$ and $17$) of~\cite{GGPW2019}.
+\end{remark}
+
+\section{Balanced Two-Point Metric: Lower Bound for Soar}
+
+On a unit two-point metric with $n = 2m$ balanced servers ($s_0 = s_1 = m$) and $p = 1/2$, the offline optimum is $\mathrm{OPT}(m) = m\binom{2m}{m}/4^m$. In step $j$ (counted backwards from $n$ down to $1$), the remaining servers follow a hypergeometric distribution and the $j$ draws follow $\mathrm{Bin}(j, 1/2)$, so the expected step cost is $b_j^{\mathrm{fix}}/j$ where
+\[
+b_j^{\mathrm{fix}} = \sum_{r=\max(0, j-m)}^{\min(j,m)} \frac{\binom{m}{r}\binom{m}{j-r}}{\binom{2m}{j}} \sum_{s=0}^{j} \frac{\binom{j}{s}}{2^j}\,|r - s|.
+\]
+
+\begin{theorem}[Balanced Two-Point Soar Limit]\label{thm:twopt}
+On the unit two-point metric with $n = 2m$ balanced servers and $p = 1/2$, the competitive ratio $R_m := \mathrm{Soar}(m)/\mathrm{OPT}(m)$ satisfies $R_1 = 3/2$, $R_2 = 61/36$, $R_3 = 271/150$, increases strictly for $m \le 12$ (checked exactly), and satisfies
+\begin{equation}\label{eq:soar-pi}
+\lim_{m \to \infty} R_m = 1 + \frac{\pi}{2} \approx 2.57080.
+\end{equation}
+In particular, $\mathrm{Soar}$ cannot achieve a competitive ratio below $1 + \pi/2$ on tree metrics.
+\end{theorem}
+
+The limit~\eqref{eq:soar-pi} follows from the Gaussian scaling limit of the hypergeometric--binomial difference as $m \to \infty$ (with variance scaling as $m t(1-t) + m t = m t(2-t)$ for $t = j/(2m) \in (0,1)$, yielding $\int_0^1 \sqrt{(2-t)/t}\,dt = \pi/2$ plus the leading $1$ from matching the residual discrepancy). For all $m \le 10$ and $p = c/12$, the independent checker confirms $R \le 5$, and for even $n$ the ratio never exceeds the balanced case.
+
+\section{General Metrics: \texorpdfstring{$T_n \le (93/20)\,a_n$}{T\_n <= (93/20) a\_n} and Summation Limit}
+
+\begin{theorem}[General Metrics and Summation Limit]\label{thm:gen}
+In the general-metric model of~\cite{Bansal2026} (arbitrary finite metric, fixed servers, known i.i.d.\ $\mu$):
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item[\textup{(a)}] \textbf{Refined harmonic summation.} Combining Corollary~11 (p.~9) and Lemma~12 (p.~9) of~\cite{Bansal2026} yields $T_n \le (93/20)\,a_n = 4.65\,a_n$ for all $n \ge 1$. By Lemma~7 (p.~5) and Theorems~1, 3, and~4 (p.~2) of~\cite{Bansal2026}, this gives competitive ratios at most $10.3$ for $\mathrm{Soar}$, $21.6$ for Fair-Bias, and $42.2$ for Empirical-Fair-Bias.
+  \item[\textup{(b)}] \textbf{Limit of the two inequalities alone.} Define the pointwise-extremal equal-step envelope $E(x) := \inf_{m \ge 1} \bigl(2/(1 + x/m)\bigr)^m$. The sequence $A_j := E(H_n - H_j)$ satisfies both Corollary~11 and Lemma~12 (checked for $n = 45$), and $\int_0^\infty E(x)\,dx \approx 4.56204$ (with rational enclosure $4.549 < \int_0^\infty E(x)\,dx < 4.575$). Thus Corollary~11 and Lemma~12 alone cannot yield a constant below roughly $4.56204$; this is a limit of the summation inequalities, not a lower bound for $\mathrm{Soar}$ or the problem.
+\end{enumerate}
+\end{theorem}
+
+The hand proof of~(a) proceeds by induction on $n$ with target $C = 93/20$:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Case 1 ($n \le 58$):} Using $a_j \le a_n$, $T_n \le H_n\,a_n \le H_{58}\,a_n < (93/20)\,a_n$.
+  \item \emph{Cases 2a--2b ($59 \le n \le 110$ and intermediate range):} Splitting at $q = 15$ and bounding the remaining harmonic sums via $2/(1 + x)$ and a single transition step closes both endpoints strictly below $93/20$ (using the rigorous rational upper bound $\ln(21/10) < 0.742$, refined from the earlier truncated Taylor term).
+  \item \emph{Case 3 (large $n$, thresholds $r \ge 2600$, $s \ge 350$, $q \ge 47$):} Applying the induction hypothesis to the tail and the two-step bound to the middle blocks gives $T_n/a_n \le \tfrac{C}{5} + 1 + 2\ln 3 + \tfrac{1}{351} + \ln\tfrac{5}{3} + \ln\tfrac{3}{3-e} + \tfrac{1}{48(3-e)} < 3.72 = \tfrac{4}{5}C$, closing the induction (arithmetic check in \texttt{thm13\_theorem3b\_case3\_closure}).
+\end{itemize}
+
+\begin{remark}[Single-sided growth bound]
+Using the Beta / layer-cake factorial identity $\binom{k}{m} m (m-1)!(k-m)! = k!$ (\texttt{thm15\_beta\_layercake\_identity}), the factor-of-$2$-free single-sided inequality $(H_k - H_j + 1)\,c_j \le a_k$, where $c_j$ is the expected cost to match $j$ i.i.d.\ requests to the deterministic expectation $j\mu$. This is verified exactly on the two-point metric ($p = 1/2, 1/3$), $C_4$, and $K_{2,3}$.
+\end{remark}
+
+\section{Summary Table, Verification Scope, and Open Questions}
+
+\begin{table}[h!]\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Algorithm / Quantity & \cite{Bansal2026} (general) & This note (general) & This note (trees, any known $\mu$) \\
+\midrule
+i.i.d.\ servers ($T_n/a_n$) & $5$ & $4.65 = 93/20$ & $< 2$ \\
+$\mathrm{Soar}$ competitive ratio & $11$ & $10.3$ & $\le 5$ (lower bound $1 + \pi/2 \approx 2.5708$) \\
+Fair-Bias competitive ratio & $23$ & $21.6$ & (uniform prior: $9$ via~\cite{GGPW2019}) \\
+Empirical-Fair-Bias ratio & $45$ & $42.2$ & (uniform prior: $17$ via~\cite{GGPW2019}) \\
+\bottomrule
+\end{tabular}
+\caption{\footnotesize Comparison of competitive-ratio constants. General-metric lower bound for any online algorithm is $e/2 - O(1/n)$~\cite{Bansal2026}.}
+\end{table}
+
+\textbf{Verification and formalization scope.}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Release verifiers} (\texttt{verify\_metric\_matching.py} and \texttt{verify\_metric\_matching.c}): $60/60$ \texttt{PASS\_ALL}, \texttt{FNV1A\_64=5904822ca9bb6656} (byte-identical across Python~3 \texttt{-I -B}, Python~3 \texttt{-O -I -B}, and compiled C; \texttt{--negative 1/2/3} each exit with code~$1$). Suite~6 checks small non-tree metrics ($K_{2,3}$, $C_5$, $K_{3,3}$; note $C_5$ is $\ell_1$-embeddable). Test~4.9 checks both left and right endpoints of Cases~2a and~2b using a rigorous 4-term plus geometric-tail upper bound for $\ln(21/10) \approx 0.741937 < 0.742$.
+  \item \emph{Independent checker} (\texttt{check\_independent\_metric.py}): $22/22$ \texttt{ALL CHECKS PASS}, all $7$ mutations (\texttt{--mutate 1..7}) rejected with exit code~$1$. No script imports \texttt{os}.
+  \item \emph{Lean~4 file} (\texttt{metric\_matching.lean}, pure \texttt{Init}): covers the binomial identities (\texttt{thm01}--\texttt{thm08}, \texttt{thm15}), the closed-form $T_n < 2b_n$ bound (\texttt{thm09}), the 2-step AM--GM inequality (\texttt{thm12}), and competitive-ratio arithmetic from assumed inequalities (\texttt{thm10\_tree\_competitive\_\allowbreak reductions}, \texttt{thm13}). Theorems \texttt{thm11}, \texttt{thm14}, and \texttt{thm16} compare typed-in numbers. The edge decomposition, random-walk step, $\pi/2$ limit, $93/20$ induction, and envelope integral are hand proofs. No Lean~4 compiler was available in the packaging environment, so re-compilation of the renamed theorem remains pending in a Lean~4 environment.
+\end{itemize}
+
+\textbf{Open questions.}
+(1)~Does $T_n < 2\,a_n$ (or $\mathrm{Soar} \le 5\,\mathrm{OPT}$) hold for general $\ell_1$-embeddable metrics, despite the failure of the edge formula on $C_4$?
+(2)~On general metrics, can additional structural inequalities beyond Corollary~11 and Lemma~12 push $T_n/a_n$ below the two-inequality summation limit $4.56204$?
+(3)~On trees, what is the exact gap between the two-point $\mathrm{Soar}$ lower bound $1 + \pi/2 \approx 2.5708$ and the upper bound $5$?
+
+\textbf{Acknowledgments.} The author thanks the authors of~\cite{Bansal2026,GGPW2019,SYY2024,FK2026,FMV2026,Harada2026} for making their preprints and results publicly available.
+
+\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{Bansal2026} N.~Bansal, S.~Gollapudi, M.~Jabbarzade, D.~Panigrahi, M.~Purohit, and M.~Roghani, \emph{A Constant-Competitive Algorithm for Stochastic Online Metric Matching}, \href{https://arxiv.org/abs/2612.12210}{arXiv:2612.12210v1}, December 7, 2026.
+\bibitem{GGPW2019} A.~Gupta, G.~Guruganesh, B.~Peng, and D.~Wajc, \emph{Stochastic Online Metric Matching}, \href{https://arxiv.org/abs/1904.09284}{arXiv:1904.09284}, 2019 (\S4, Theorem~4.6).
+\bibitem{SYY2024} A.~Saberi, M.~Yang, and Y.~Yu, \emph{Online Metric Matching with Stochastic Requests} (v1; v2--v3 under revised title, Yang--Yu), \href{https://arxiv.org/abs/2407.14785}{arXiv:2407.14785v1}, 2024 (Appendix~C, Theorem~9).
+\bibitem{FK2026} Y.~Fan and C.~Kang, \emph{Parallel work on stochastic online metric matching}, \href{https://arxiv.org/abs/2611.40856}{arXiv:2611.40856}, 2026.
+\bibitem{FMV2026} J.~Fakcharoenphol, P.~Manurangsi, and S.~Vajanopath, \emph{Parallel work on stochastic online metric matching}, \href{https://arxiv.org/abs/2611.39159}{arXiv:2611.39159}, 2026.
+\bibitem{Harada2026} T.~Harada, \emph{Online metric matching ($6\rho+1$ bound)}, \href{https://arxiv.org/abs/2611.04275}{arXiv:2611.04275}, 2026.
+\end{thebibliography}
+
+\end{document}

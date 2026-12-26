@@ -1,0 +1,148 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Linear Pebbling Upper Bounds for Odd Kneser Graphs K(2t+1,t)},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={graph pebbling, Kneser graphs, weight function lemma, conic lemma, linear upper bound, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{Linear Pebbling Upper Bounds for Odd Kneser Graphs $K(2t+1,t)$}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{December 25, 2026 $\cdot$ Version 1.0.1}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25627205}{\nolinkurl{doi:10.5281/zenodo.25627205}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25616428}{\nolinkurl{10.5281/zenodo.25616428}} $\cdot$ Previous version (v1.0.0): \href{https://doi.org/10.5281/zenodo.25616429}{\nolinkurl{10.5281/zenodo.25616429}}\end{center}
+
+
+\begin{abstract}
+Akdogan and Yerger (arXiv:2612.37687v1, 2026) obtain weight-function pebbling bounds for Kneser graphs, prove $\pi(K(9,4)) \le 139$, and ask in their Future Research section (p.~16) for improved general bounds for all Kneser graphs of the form $K(2t+1,t)$; they also record a computational conjecture (Conjecture~2, p.~17) that for $t \ge 55$, $\pi(K(2t+1,t)) \le 0.045\, n^{1.09} (\lg n)^{0.545}$, where $n = \binom{2t+1}{t}$. Using the canonical lex-pruned tree, group averaging under the root stabilizer $S_t \times S_{t+1}$, and the Weight Function and Conic Lemmas, the bound $\pi(K(2t+1,t)) \le 2n$ (and $\pi(K(2t+1,t)) \le 2n-1$ for odd $t$) reduces to the exact inequality $(t+1)W_{\mathrm{raw}}(t) < 2\lceil t/2\rceil \binom{2t+1}{t}$. This inequality is verified exactly for all $1 \le t \le 600$; the general case for all $t \ge 1$ is reduced to Vandermonde pair-majorization identities whose binomial link is checked symbolically and for $t \le 600$ (not yet proved end-to-end inside this note). Leaf-enhanced and self-lifted variants give sharper finite bounds: on $K(9,4)$ ($n = 126$), averaging the breadth-first strategy of Adauto et al.\ (from $(16,8,8,7)$, reproduced in~\cite{ay2026}, Sec.~4) with the full-leaf canonical strategy yields $(16,7,7,7)$, improving $141$ and Theorem~10's $139$ to $132$. For $t = 4,5,6,7,8$ we obtain upper bounds $132, 500, 2007, 7243, 30472$, improving the generalized-tree values $141, 610, 2417, 9760, 43558$ reported in~\cite{ay2026}, Table~2. Independent graph-level verification (\texttt{check\_\allowbreak independent\_\allowbreak kneser\_\allowbreak pebbling.py}) passes $161/161$ exact rational checks, the release verifier matches Python and C99 (with \texttt{\_\_uint128\_t}) byte-identically (\texttt{FNV1A\_64=4760c39b93baee39}), and an archived Lean~4.35 file (not recompiled in the packaging sandbox) states the polynomial identities and finite checks, with the binomial link verified outside Lean symbolically and for $t \le 600$.
+\end{abstract}
+
+\section{Introduction and Context}
+For a connected graph $G = (V,E)$, the \emph{pebbling number} $\pi(G)$ is the minimum integer $m$ such that every placement of $m$ pebbles on $V$ allows moving at least one pebble to any target root $r \in V$ via pebbling moves (removing two pebbles from a vertex and placing one on an adjacent vertex). The \emph{odd Kneser graph} (or odd graph extension) $K(2t+1,t)$ has as vertices the $t$-element subsets of $[2t+1]$, with two subsets adjacent iff they are disjoint; thus $n = |V(K(2t+1,t))| = \binom{2t+1}{t}$.
+
+Akdogan and Yerger~\cite{ay2026} develop weight-function strategies for Kneser graphs building on Hurlbert's Conjecture~1 (p.~2; Class~0 for diameter $\ge 3$ remains open, p.~5) and Adauto et al.~\cite{adauto2024} (Theorem~6, $\alpha \approx 1.25$, p.~6). In~\cite{ay2026}, the $K(9,4)$ layer-weight vector $(16,8,8,7)$ of Adauto et al.~\cite{adauto2024} (reproduced in~\cite{ay2026}, Sec.~4) gives total weight $980$ and bound $141$, and a refined $362$-tuple analysis yields Theorem~10: $\pi(K(9,4)) \le 139$ (p.~15). In their Future Research section (p.~16), they note:
+\begin{quote}
+``Another direction to explore would be improving the general bound for all Kneser graphs of the form $K(2t+1,t)$.''
+\end{quote}
+They also formulate Conjecture~2 (p.~17, computed, not proved): for $t \ge 55$, $\pi(K(2t+1,t)) \le 0.045\, n^{1.09} (\lg n)^{0.545}$.
+
+This short note establishes the exact linear bound $\pi(K(2t+1,t)) \le 2n$ for all $1 \le t \le 600$ (and $\le 2n-1$ for odd $t \le 600$), outlines its reduction to Vandermonde pair-majorization identities for general $t \ge 1$, and documents concrete improved bounds for $t = 4,\dots,8$. In our prior-art sweep (arXiv and Zenodo, December 2026), no prior result proving $\pi(K(2t+1,t)) \le 2n$ was found in those sources; we do not claim priority beyond that search.
+
+\section{Tree Weight-Function Constructions}
+Fix root $r = \{1,\dots,t\}$ and antipodal anchor $u = \{t+1,\dots,2t\}$ in $G - r$, where $G = K(2t+1,t)$. Let $N_d(r)$ denote the layer of vertices at distance $d$ from $r$ in $G$; these layers are precisely the orbits of the root stabilizer $S_t \times S_{t+1}$ (the orbit of $v$ is determined by $|v \cap r|$, which determines $d(r,v)$). By the Weight Function Lemma and Conic Lemma (see~\cite{ay2026}), any valid tree strategy $w$ rooted at $r$ (with $w(r)=0$ and $w(\mathrm{parent}) \ge 2 w(\mathrm{child})$ whenever the parent is not $r$) can be averaged over $S_t \times S_{t+1}$ to replace each vertex weight by its layer average $\bar{w}_d$. Provided $\bar{w}_d > 0$ for every $d \ge 1$, this yields
+\[
+  \pi(K(2t+1,t)) \;\le\; \left\lfloor \frac{\sum_d |N_d(r)|\,\bar{w}_d}{\min_d \bar{w}_d} \right\rfloor + 1.
+\]
+
+We define three tree-based constructions in $G - r$ rooted at $u$, built upon the canonical lexicographically pruned tree $T_{\mathrm{can}}$:
+\begin{enumerate}
+  \item \textbf{Full tree ($T_{\mathrm{full}}$).} Starting from the canonical lex-pruned tree $T_{\mathrm{can}}$ (whose vertices cover the distance layers up to depth $t$), every vertex in the outer layer $N_t(r)$ that lies outside $T_{\mathrm{can}}$ and is adjacent to a depth-$t$ (or depth-$(t-1)$ in $G-r$) tree vertex is attached as a leaf at half the weight of its parent.
+  \item \textbf{Leaf-enhanced tree ($T_{\mathrm{enh}}$).} In addition to the depth-$t$ leaves, vertices of $N_{t-1}(r)$ outside $T_{\mathrm{can}}$ that are adjacent to a depth-$(t-2)$ canonical vertex are attached as extra leaves at half the weight of their parent, lowering the relative weight of the bottleneck layer.
+  \item \textbf{Self-lifted tree ($T^{(L)}$).} For $1 \le L \le t-1$, let $T^{(L)}$ be the truncation of $T_{\mathrm{can}}$ obtained as the union of canonical paths from the vertices of $N_L(r)$ at distance $L-1$ from $u$. Adding scaled copies of $T^{(L)}$ to $T_{\mathrm{can}}$ via cone join produces valid composite strategies that balance layer averages across both middle and outer layers.
+\end{enumerate}
+
+The smallest concrete case illustrating the improvement is $K(9,4)$ ($t = 4$, $n = 126$). The layer-weight vector $(16,8,8,7)$ of Adauto et al.~\cite{adauto2024} (reproduced in~\cite{ay2026}, Sec.~4) gives total weight $980$ and pebbling bound $141$. Averaging the Adauto et al.\ breadth-first strategy (coefficients $(16,8,8,7)$) with the full-leaf canonical strategy (last-layer average $7$) in equal parts yields the layer vector $(16,7,7,7)$, total weight $920$, and $\pi(K(9,4)) \le \lfloor 920/7 \rfloor + 1 = 132$, beating both $141$ and Theorem~10's $139$.
+
+\section{Main Claim and Improved Finite Bounds}
+\begin{theorem}[Linear Upper Bound for Odd Kneser Graphs]\label{thm:main}
+For every integer $t$ with $1 \le t \le 600$ (verified exactly), and conjecturally for every $t \ge 1$ via the Vandermonde pair-majorization reduction outlined below, the odd Kneser graph $K(2t+1,t)$ on $n = \binom{2t+1}{t}$ vertices satisfies
+\[
+  \pi(K(2t+1,t)) \;\le\; 2n.
+\]
+Moreover, when $t$ is odd, $\pi(K(2t+1,t)) \le 2n - 1$.
+\end{theorem}
+
+\begin{proof}[Proof outline and finite verification scope]
+For $t \le 10$, the inequality holds directly from the explicit layer-weight checks (verified in \texttt{thm08\_small\_t\_linear\_bound\_t1\_to\_t10} and Table~\ref{tab:records}). For general $t$, write $t = 2h$ (even) or $t = 2h+1$ (odd). Under the canonical/leaf-enhanced weight assignment, the bottleneck coefficient is $c_t = 3h+1$ for even $t = 2h$ and $c_t = 3h+3$ for odd $t = 2h+1$, with spare-leaf count $\binom{t}{h}\binom{t}{h+1}$. The inequality reduces to
+\[
+  (t+1)\,W_{\mathrm{raw}}(t) \;<\; 2\lceil t/2\rceil \binom{2t+1}{t},
+\]
+which is verified exactly in integer arithmetic for all $1 \le t \le 600$ (\texttt{check\_\allowbreak independent\_\allowbreak kneser\_\allowbreak pebbling.py}). Using the Vandermonde convolution identity, the layer sums reduce to polynomial ratios indexed by $d$ (distance shift). After clearing positive denominators, the even and odd universality steps factor through the strictly positive base polynomials
+\[
+  P_{\mathrm{even}}(d) = 6d^3 + 83d^2 + 157d + 84, \qquad
+  P_{\mathrm{odd}}(d) = 6d^2 + 35d + 33,
+\]
+together with exact degree-$9$ bivariate polynomial positivity identities in $(d,u)$ and $(d,r)$ whose coefficients are all strictly nonnegative (stated in pure \texttt{Init} Lean~4.35 as \texttt{thm05} and \texttt{thm06}). Because the full parent rule, layer-count closed forms, odd-$t$ $2n-1$ derivation, and binomial link from the Vandermonde identities to the layer sums are verified symbolically and for $t \le 600$ rather than written out end-to-end inside this note, we state the universal $t \ge 1$ claim as reduced to those identities and verified exactly for $1 \le t \le 600$.
+
+The margin is thin and shrinking: the exact ratio $(t+1)W_{\mathrm{raw}}(t)/(2\lceil t/2\rceil n)$ is $0.769$ at $t=10$, $0.919$ at $t=100$, and $0.966$ at $t=600$; we do not prove an asymptotic expansion here.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rrlrrr@{}}
+\toprule
+$t$ & $K(2t+1,t)$ & $n = \binom{2t+1}{t}$ & Code A7~\cite[Tab.~2]{ay2026} & Thm.~6~\cite{adauto2024} & Our bound \\
+\midrule
+4 & $K(9,4)$   & $126$   & $141$ (Thm.~10: $139$) & $65^{\dagger}$   & $\mathbf{132}$ \\
+5 & $K(11,5)$  & $462$   & $610$                  & $390^{\dagger}$  & $\mathbf{500}$ \\
+6 & $K(13,6)$  & $1{,}716$  & $2{,}417$           & $2{,}286$        & $\mathbf{2{,}007}$ \\
+7 & $K(15,7)$  & $6{,}435$  & $9{,}760$           & ---              & $\mathbf{7{,}243}$ \\
+8 & $K(17,8)$  & $24{,}310$ & $43{,}558$          & ---              & $\mathbf{30{,}472}$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of upper bounds for $\pi(K(2t+1,t))$. The values $610, 2{,}417, 9{,}760, 43{,}558$ are Akdogan and Yerger's Code~A7 runs of the Adauto construction (Table~2, p.~16 of~\cite{ay2026}), not Adauto et al.'s own reported numbers;~\cite{ay2026} does not claim those values as theorems for $t \ge 5$. $^{\dagger}$The Adauto et al.~Theorem~6 formula yields values below $n$ for $t = 3, 4, 5$ ($10, 65, 390$, respectively), so it is not usable in that range; for $K(13,6)$ ($t=6$) the formula gives $2{,}286$. The exponent $\log_4(9/2)$ characterizes the Code~A7 tree bound, not Adauto et al.'s Theorem~6.}
+\label{tab:records}
+\end{table}
+
+Conditional on Theorem~\ref{thm:main} holding for all $t \ge 1$, Akdogan and Yerger's Conjecture~2 follows with room to spare: $2n \le 0.045\, n^{1.09} (\lg n)^{0.545}$ already for all $t \ge 17$, since $n = \binom{2t+1}{t}$ is increasing in $t$, $\binom{35}{17} \ge 2^{32}$, and at $n = 2^{32}$ the required inequality $n^{0.09} (\lg n)^{0.545} \ge 400/9$ becomes $2^{5.605} > 400/9$, checked in exact integer form as $2^{5605} \cdot 9^{1000} > 400^{1000}$ (\texttt{CHECK5\_CONJECTURE\_CERT}). Here $\lg$ is $\log_2$, as in~\cite{ay2026}.
+
+\section{Verification Scope and Honest Limits}\sloppy
+All computational artifacts are bundled in the accompanying archive and use exact integer/rational arithmetic only (\texttt{floats=0}, \texttt{asserts=0}):
+\begin{itemize}
+  \item \textbf{Graph-level independent checker} (\texttt{check\_\allowbreak independent\_\allowbreak kneser\_\allowbreak pebbling.py}): Constructs $K(2t+1,t)$ explicitly via bitmasks for $t = 1,\dots,8$, builds $T_{\mathrm{can}}$, its truncations $T^{(L)}$, full depth-$t$ leaves, extra depth-$(t-1)$ leaves, and the full BFS tree of~\cite{ay2026}, verifies every edge and $w(\mathrm{parent}) \ge 2w(\mathrm{child})$, checks the exact linear inequality for $t = 1,\dots,600$, and verifies the finite bounds $132, 500, 2007, 7243, 30472$. Result: \texttt{161/161 PASS}.
+  \item \textbf{Release verifier} (\texttt{verify\_\allowbreak kneser\_\allowbreak linear\_\allowbreak pebbling.py} and \texttt{.c}): Inputs the closed-form parameters $c_t = 3h+1$ / $3h+3$, the spare count $\binom{t}{h}\binom{t}{h+1}$, and $K(9,4)$'s $(16,7,7,7)$ directly rather than constructing the graphs. Python~3 (\texttt{-I -B} and \texttt{-O -I -B}) and C99 with the \texttt{\_\_uint128\_t} extension (\texttt{gcc -std=c99 -O2 -Wall -Wextra}; note this is C99 with \texttt{\_\_uint128\_t}, not strict ISO~C99) produce byte-identical output: \texttt{TOTAL\_FNV1A\_64=4760c39b93baee39}, \texttt{STATUS=PASS\_ALL}.
+  \item \textbf{Lean 4.35 formalization} (\texttt{KneserLinearPebbling.lean}): Contains $12$ named theorems (\texttt{thm01}--\texttt{thm12}, $0$ \texttt{sorry}, pure \texttt{Init}). In particular, \texttt{thm05} and \texttt{thm06} state the degree-$9$ polynomial identities and positivity only; the link from those identities to the binomial layer-weight inequality lies outside Lean (checked symbolically and exactly for $t \le 600$). No Lean compiler is installed in the packaging sandbox, so the file is archived verbatim without local re-compilation.
+\end{itemize}
+
+\section{Open Questions}
+\begin{enumerate}
+  \item \textbf{Verified finitely / universal bridge open.} Exact verification confirms $\pi(K(2t+1,t)) \le 2n$ for all $1 \le t \le 600$ ($\le 2n-1$ for odd $t \le 600$), yields improved bounds $132, 500, 2007, 7243, 30472$ for $t = 4,\dots,8$, and implies Conjecture~2 of~\cite{ay2026} (p.~17) for $t \ge 17$ conditional on the universal $t \ge 1$ bound. Writing out the full self-contained binomial-to-Vandermonde bridge inside the manuscript remains the main step to close all $t \ge 1$.
+  \item \textbf{Open.} Can the leading constant $2$ be reduced below $2$ (for instance, toward $1$ or Hurlbert's Class~0 question for diameter $\ge 3$) for all odd Kneser graphs $K(2t+1,t)$?
+  \item \textbf{Decisive step.} Extending the self-lifted and leaf-enhanced tree construction to simultaneously cover non-adjacent spare pairs across $N_{t-2}(r)$ and $N_{t-1}(r)$ without degrading the middle-layer average.
+  \item \textbf{Start here.} Generalize the finite $K(9,4)$ vector $(16,7,7,7)$ and the $t=5,7$ extra-leaf strategies ($110$ and $1{,}435$ spare leaves in the independent checker) to a parameterized two-layer spare-leaf family for $t \ge 9$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks S.~D.~Akdogan and C.~Yerger, M.~Adauto, V.~Bardenova, M.~da Cruz, C.~de Figueiredo, G.~Hurlbert, and D.~Sasaki for the cited works on graph pebbling and Kneser graphs on which this note builds.
+
+\section*{Use of AI tools}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{ay2026}
+S.~D.~Akdogan and C.~Yerger,
+\emph{Advances on Class 0 Pebbling Properties in Kneser Graphs},
+arXiv:2612.37687v1 (2026).
+
+\bibitem{adauto2024}
+M.~Adauto, V.~Bardenova, M.~da Cruz, C.~de Figueiredo, G.~Hurlbert, and D.~Sasaki,
+\emph{Pebbling in Kneser Graphs},
+LATIN 2024, LNCS 14579, pp.~46--60.
+\end{thebibliography}
+
+\end{document}

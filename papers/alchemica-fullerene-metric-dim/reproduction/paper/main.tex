@@ -1,0 +1,1011 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newcommand{\CayS}{\operatorname{CayS}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{The smallest \((3,6)\)-fullerene of metric dimension greater than \(3\)}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.4, 24 December 2026}
+\hypersetup{pdftitle={The smallest ((3,6))-fullerene of metric dimension greater than (3)},pdfkeywords={metric dimension, resolving sets, fullerene graphs, Cayley sum graphs, equidistant bisector, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25602277}{\nolinkurl{doi:10.5281/zenodo.25602277}}\end{center}
+
+\begin{abstract}
+Akhter and Farooq's conjecture that every \((3,6)\)- and
+\((4,6)\)-fullerene has metric dimension \(3\)
+\cite[\S4, p.~102]{AF} fails for a \(3\)-connected
+\((3,6)\)-fullerene on \(40\) vertices, which has metric dimension
+\(4\). Four vertices distinguish all vertices by their distances,
+and every triple gives equal distance vectors for some pair.
+The Lean~4 kernel checked the shortest-path distances and both
+dimension bounds for this graph. A breadth-first census through
+order \(100\) places the minimum order of a \((3,6)\)
+counterexample at \(40\) and finds \(16\) counterexamples
+among the \(108\) graphs of that class. The conjecture also fails
+for square faces: a \((4,6)\)-fullerene on \(20\) vertices has
+metric dimension \(4\). Akhter and Farooq established dimension \(3\)
+for four \((3,6)\)-fullerene families and three \((4,6)\)-fullerene
+families. The \((4,6)\) class is not classified here. An independent \(26\)-pair equidistant-bisector
+certificate also covers all \(9{,}880\) vertex triples of the
+order-\(40\) graph without enumerating them individually.
+\end{abstract}
+
+{\footnotesize \medskip\noindent\textbf{Keywords:} metric dimension, resolving sets, fullerene graphs, Cayley sum graphs, equidistant bisector, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}
+
+Choose a few vertices of a graph as landmarks and give every vertex
+the list of its distances to them. When no two vertices receive the
+same list, the landmarks locate every vertex. The least number of
+landmarks that does this is the metric dimension of the graph.
+A \((3,6)\)-fullerene is a \(3\)-connected cubic plane graph whose
+faces are triangles and hexagons; in a \((4,6)\)-fullerene squares
+take the place of the triangles \cite[\S1]{AF}. Akhter and Farooq
+found three landmarks that locate every vertex in each graph of four
+infinite families of \((3,6)\)-fullerenes and three families of
+\((4,6)\)-fullerenes, and showed that two never suffice there
+\cite[Theorems~2.1--2.4 and 3.1--3.3]{AF}. In their closing section
+they conjectured that every \((3,6)\)- and \((4,6)\)-fullerene has
+metric dimension \(3\) \cite[\S4, p.~102]{AF}.
+
+Each of their families grows with one parameter, and the class
+contains graphs outside all of them. Testing the conjecture beyond
+the families needs a list of the whole class. Two works supply it for
+the triangular-face case. DeVos, Goddyn, Mohar and \v{S}\'amal showed
+that every \((3,6)\)-fullerene is a Cayley sum graph on a finite
+abelian group \cite[Theorem~4.2]{DGMS}, and used this to prove Fowler's conjecture that the
+eigenvalues other than \(3,-1,-1,-1\) come in pairs \(\pm\lambda\)
+\cite[Theorems~1.1 and 3.1]{DGMS}. Green, Sreelesh and Arora described each graph of the
+class by a signature of three integers and counted the class order
+by order \cite[\S2 and Table~3]{GSA}.
+
+Three landmarks do not always suffice. The \((3,6)\)-fullerene on
+\(40\) vertices with signature \((1,4,0)\), which has four triangles
+and \(18\) hexagons, has metric dimension \(4\)
+(Theorem~\ref{thm:forty}): for every choice of three vertices, two
+other vertices have the same distances to them. Among the \(108\)
+graphs of the class through order \(100\), none smaller is a
+counterexample and \(16\) need at least four landmarks, two of
+them as many as seven. The conjecture fails for \((4,6)\)-fullerenes as well: the
+\((4,6)\)-fullerene on \(20\) vertices listed in
+Section~\ref{sec:scope46} has metric dimension \(4\).
+The three benchmark graphs (cube, hexagonal prism, truncated
+octahedron) have dimension \(3\).
+Section~\ref{sec:defs} gives the definitions and the earlier results,
+Section~\ref{sec:quotient} builds the order-\(40\) graph,
+Section~\ref{sec:forty} proves Theorem~\ref{thm:forty},
+Sections~\ref{sec:census} and~\ref{sec:optima-main} report the census
+and the exact optima. The Lean checks and the replay commands are in
+Appendix~\ref{sec:record}.
+
+\section{Definitions and earlier results}\label{sec:defs}
+
+In Akhter and Farooq's convention a \((k,6)\)-fullerene is a
+\(3\)-connected cubic plane graph whose face lengths belong to
+\(\{k,6\}\) \cite[\S1]{AF}. For a connected graph \(G\), let \(V(G)\) denote
+its vertex set and let \(d(u,v)\) be the shortest-path distance
+between vertices \(u\) and \(v\). A set \(R\subseteq V(G)\)
+resolves \(G\) if, for every pair of distinct vertices \(u,v\),
+some \(w\in R\) satisfies \(d(w,u)\ne d(w,v)\). The metric
+dimension \(\dim(G)\) is the least size of a resolving set
+\cite[\S1]{AF}. In the tetrahedron, the two vertices outside
+any chosen pair both have distance vector \((1,1)\) to that pair.
+Any three vertices resolve the tetrahedron.
+
+Akhter and Farooq give metric dimension \(3\) for the families
+\(F_1[n],\ldots,F_4[n]\) in the \((3,6)\) class and
+\(G_1[n],G_2[n],G_3[n]\) in the \((4,6)\) class
+\cite[Theorems~2.1--2.4 and 3.1--3.3]{AF}. The orders printed at
+the start of their Section~2 for the four families with parameter
+\(n\) are \(8n+4\), \(12n+4\), \(16n-32\) and \(24n\),
+respectively.
+
+DeVos, Goddyn, Mohar and \v{S}\'amal give a Cayley sum
+representation of the triangular-face class and show that the
+adjacency spectrum pairs under sign reversal after removing
+\(3,-1,-1,-1\) \cite[Theorems~1.1 and 3.1]{DGMS}.
+Green, Sreelesh and Arora enumerate the same class, including the
+\(2\)-connected godseyes, in Table~3 of their arXiv version~3
+\cite{GSA}. The construction below reproduces their per-order
+counts. We found neither the dimension \(4\) of the order-\(40\)
+graph nor the resolving-triple classification through order \(100\)
+in the full texts of Akhter and Farooq's metric-dimension paper,
+DeVos, Goddyn, Mohar and \v{S}\'amal's Cayley sum paper, and Green,
+Sreelesh and Arora's enumeration paper \cite{AF,DGMS,GSA}.
+Appendix~\ref{sec:record} gives the scope of the checks and of the
+source reading.
+
+\section{The hexagonal cover and its Cayley sum graph}
+\label{sec:quotient}
+
+Write \(G(s,b,f)\) for the graph with signature \((s,b,f)\) in
+the hexagonal cover of Green, Sreelesh and Arora \cite[\S2]{GSA}.
+Here \(s\) counts hexagons between successive half-turn centres
+in a spine column, \(b\) counts columns between successive
+spine columns, and \(f\) records the shift between the special
+hexagons in successive spine columns. The parameters are integers
+with \(s,b\geq0\) and \(0\leq f\leq s\). The order is
+\(4(s+1)(b+1)\) \cite[\S2, equation~(2)]{GSA}.
+
+Use the north and northeast unit directions \(e_1=(1,0)\) and
+\(e_2=(0,1)\) on the triangular lattice dual to the hexagonal
+tiling. Put a half-turn centre at the origin. The lattice of
+centres has basis \((s+1,0),(f,b+1)\). The half-turn about a
+centre \(t\) sends \(x\) to \(2t-x\), so the product of two
+half-turns translates by twice the difference of their centres.
+The period lattice \(L\) has basis
+\((2(s+1),0),(2f,2(b+1))\).
+
+Let \(T\) be the elementary dual triangle with vertices \(0,e_1,e_2\).
+Label triangles of its orientation \(x+T\) by \(x\), and triangles
+of the opposite orientation \(-y-T\) by \(y\). The half-turn about
+the origin identifies \(y+T\) with \(-y-T\). Across a side of \(T\)
+with endpoints \(a_1,a_2\), the neighbouring triangle is
+\(a_1+a_2-T\), since the half-turn about the midpoint of the side
+exchanges the two triangles. Across the corresponding side of
+\(x+T\) the neighbour therefore has label \(-x-a_1-a_2\).
+The quotient has adjacency given by the three sums
+\[
+ S=\{-e_1,-e_2,-e_1-e_2\}\pmod L.
+\]
+For an additive abelian group \(\Gamma\) and a subset \(S\) of
+\(\Gamma\), let \(\CayS(\Gamma,S)\) be the graph in which distinct
+\(x,y\in\Gamma\) are adjacent if \(x+y\in S\). The quotient
+\(\CayS(\Z^2/L,S)\) is the construction of DeVos, Goddyn, Mohar
+and \v{S}\'amal \cite[Construction~4.1 and Theorem~4.2]{DGMS}.
+Their Smith reduction gives the cyclic factors used in the
+census \cite[Lemma~5.1]{DGMS}.
+
+Write \(\Z_m=\Z/m\Z\). At signature \((1,4,0)\), the two period
+vectors are \((4,0)\) and \((0,10)\), giving
+\begin{equation}\label{eq:model}
+ G(1,4,0)\cong
+ \CayS\bigl(\Z_4\times\Z_{10},\{(3,0),(0,9),(3,9)\}\bigr).
+\end{equation}
+We label \((a,c)\) by \(10a+c\), using least nonnegative residues.
+
+\section{Four vertices are necessary at order 40}\label{sec:forty}
+
+The order-\(40\) example shows that three distance coordinates
+can fail even when the graph remains connected after deleting any
+two vertices. We test a four-set against all vertex pairs and
+exhibit a collision for each triple. For instance, vertices \(3\)
+and \(33\) have the same distances to \(0,1,2\), and vertex \(25\)
+distinguishes them.
+\[
+\begin{array}{c|rrrr}
+ & \multicolumn{4}{c}{\text{Selected vertex}}\\
+\text{Vertex} &0&1&2&25\\ \hline
+3  &6&4&2&4\\
+33 &6&4&2&3
+\end{array}
+\]
+
+\begin{theorem}\label{thm:forty}
+The graph \(G(1,4,0)\) is a \(3\)-connected \((3,6)\)-fullerene
+of order \(40\) and metric dimension \(4\).
+\end{theorem}
+
+\begin{proof}
+The sum rule in \eqref{eq:model} gives cubic adjacency and \(60\)
+edges. After each of the \(40+\binom{40}{2}=820\) deletions of
+one or two vertices, breadth-first search reaches every surviving
+vertex. This establishes \(3\)-connectivity.
+
+The face list in Appendix~\ref{sec:faces} consists of four
+triangles and \(18\) hexagons. The face checker verifies that the
+cycles are simple and every edge belongs to two of them. At each
+vertex, a corner of a face joins two distinct incident edges.
+Every incident edge occurs in two corners, so the link of the
+vertex is a cycle on three incident edges. Attaching a disc along
+each listed cycle gives a connected closed surface of Euler
+characteristic \(40-60+22=2\), hence a sphere.
+
+The Lean~4 kernel checked the shortest-path distances in the
+adjacency model \eqref{eq:model}, the resolving set
+\(\{0,1,2,25\}\), and a collision for each of the
+\(\binom{40}{3}=9{,}880\) triples of distinct vertices.
+Every resolving set of size at most three extends to a resolving
+triple. The metric dimension is therefore \(4\).
+Appendix~\ref{sec:kernel} gives the declarations and their scope.
+\end{proof}
+
+For any pair of distinct vertices \(u,v\in V(G)\), define the
+\emph{equidistant bisector}
+\[
+ E(u,v) := \{w\in V(G) : d(w,u) = d(w,v)\}.
+\]
+If three distinct vertices \(w_1,w_2,w_3\) all lie in \(E(u,v)\),
+then \(d(w_i,u)=d(w_i,v)\) for \(i=1,2,3\), so \(\{w_1,w_2,w_3\}\)
+fails to distinguish \(u\) and \(v\). Consequently, every
+\(3\)-element subset of \(E(u,v)\) is excluded as a resolving triple.
+
+\begin{proposition}[26-pair equidistant-bisector cover]\label{prop:bisector26}
+In \(G(1,4,0)\), the \(26\) vertex pairs \((u_k,v_k)\) listed in
+Table~\ref{tab:bisector26} (Appendix~\ref{sec:bisector26}) have
+equidistant bisectors \(E(u_k,v_k)\) whose \(3\)-element subsets
+cover all \(\binom{40}{3}=9{,}880\) vertex triples:
+\[
+ \bigcup_{k=1}^{26} \binom{E(u_k,v_k)}{3} = \binom{V(G(1,4,0))}{3}.
+\]
+In particular, the first pair \((0,10)\) has \(|E(0,10)|=28\) and
+alone covers \(\binom{28}{3}=3{,}276\) triples, while the remaining
+\(25\) pairs cover the rest.
+\end{proposition}
+
+\begin{proof}
+The pure-Python breadth-first verifier
+\nolinkurl{verify_equidistant_cover_v40.py} reconstructs the sum rule
+\eqref{eq:model}, computes all-pairs shortest-path distances, forms
+each bisector \(E(u_k,v_k)\), and accumulates its \(3\)-element
+subsets. The exact incremental triple counts match
+Table~\ref{tab:bisector26} and reach \(9{,}880\) after the \(26\)th
+pair (and \(9{,}872\) after the first \(25\) pairs).
+\end{proof}
+
+\noindent\textbf{Scope and minimality.}
+Proposition~\ref{prop:bisector26} provides a compressed
+\(26\)-pair certificate that is independent of the exhaustive
+Lean~4 kernel proof in \nolinkurl{Fullerene40_kernel_v2.lean}
+(which checks each of the \(9{,}880\) triples individually with a
+single collision pair). Whether \(26\) is the minimum number of
+pairs whose equidistant bisectors cover all vertex triples of
+\(G(1,4,0)\) is not verified here.
+
+\noindent\textbf{Replay:}
+\nolinkurl{python3 -I -B verification/verify_equidistant_cover_v40.py}.
+
+\section{Resolving triples through order 100}\label{sec:census}
+
+A godseye is a cubic plane graph of vertex connectivity \(2\)
+with face lengths in \(\{3,6\}\). Green, Sreelesh and Arora include
+these graphs in their enumeration \cite[\S1 and Table~3 of arXiv
+version~3]{GSA}. The row for vertex connectivity \(3\) in
+Table~\ref{tab:census} gives the class in Akhter and Farooq's
+conjecture.
+
+The census rests on the hexagonal-cover description of
+\cite[\S2, equations~(1)--(8)]{GSA}, in which each graph of the
+class is \(G(s,b,f)\) for a signature with \(s,b\geq0\),
+\(0\leq f\leq s\) and order \(4(s+1)(b+1)\). For each order
+\(V\) divisible by \(4\) from \(4\) through \(100\), the scan
+visited every ordered factorization \(V/4=(s+1)(b+1)\) and every
+shift \(0\leq f\leq s\), so the order formula gives all
+candidate signatures. We grouped them by
+changes of spine direction \cite[\S2, equations~(3)--(8)]{GSA},
+constructed the quotient for the lexicographically least signature
+of each oriented class, and identified isomorphic graphs at the
+same order. Two distinct mirror orientations contribute two
+oriented classes and one abstract graph isomorphism class. The
+per-order counts agree with Green, Sreelesh and Arora's Table~3
+in arXiv version~3 and sum to \(184\) oriented classes and \(132\)
+graph isomorphism classes.
+
+We computed the shortest-path distances by breadth-first search.
+A vertex covers an unordered pair if its distances to the two
+vertices differ. A set resolves the graph exactly when the union
+of the pairs covered by its vertices contains every pair.
+The finite search excludes resolving pairs in all \(132\)
+representatives and finds resolving triples in \(93\) of them.
+Appendix~\ref{sec:censuscheck} describes how the checker exhausts
+the two budgets.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Vertex connectivity & \(\dim\leq2\) & \(\dim=3\) & \(\dim\geq4\) & Total\\
+\hline
+\(2\) & \(0\) & \(1\) & \(23\) & \(24\)\\
+\(3\) & \(0\) & \(92\) & \(16\) & \(108\)\\
+Total & \(0\) & \(93\) & \(39\) & \(132\)\\
+\hline
+\end{tabular}
+\caption{Metric dimension by vertex connectivity through order \(100\).}
+\label{tab:census}
+\end{table}
+
+The \(2\)-connected graph of dimension \(3\) has order \(8\).
+There is one godseye without a resolving triple at each order
+\(12,16,\ldots,100\). Among \(3\)-connected graphs the
+counterexamples occur at the following orders.
+\[
+\begin{array}{c|rrrrrrrrr}
+\text{Order} &40&48&56&64&72&80&84&88&96\\ \hline
+\text{Count} &1&2&1&2&1&2&2&1&4
+\end{array}
+\]
+Every \(3\)-connected representative of smaller order than \(40\)
+has a resolving triple. At order \(40\), \(G(1,4,0)\) is the
+sole \(3\)-connected representative with no resolving triple.
+
+\begin{example}[Two numberings of the order-\(40\) graph]
+\label{ex:numberings}
+The census uses \(\Z_2\times\Z_{20}\) for the graph in
+\eqref{eq:model}. The change of coordinates is
+\[
+ \phi(a,c)=\bigl((a+c)\bmod 2,\ (5a+4c)\bmod 20\bigr).
+\]
+For an element in the kernel, reduction of the second coordinate
+modulo \(4\) and \(5\) gives \(a=0\bmod4\) and \(c=0\bmod5\).
+The parity condition gives \(c=0\bmod2\), so the kernel is
+trivial. Both groups have order \(40\). The map sends
+\((3,0),(0,9),(3,9)\) to \((1,15),(1,16),(0,11)\),
+respectively, and preserves the sum rule in both directions.
+
+In census labels \(20a'+c'\), where \((a',c')=\phi(a,c)\), the
+breadth-first checker verifies the resolving set
+\(\{5,10,33,34\}\). Its preimage in labels \(10a+c\) is
+\(\{12,15,20,21\}\). The set \(\{0,1,2,25\}\) from
+Theorem~\ref{thm:forty} maps to \(\{0,8,24,30\}\).
+\end{example}
+
+\begin{example}[The order-\(12\) godseye]\label{ex:godseye}
+The graph \(G(0,2,0)\) uses \(\Z_2\times\Z_6\) and sum set
+\(\{(1,0),(0,5),(1,5)\}\). In labels \(6a+c\), the breadth-first
+checker verifies the resolving set \(\{0,3,7,8\}\). The
+triple exclusion in the census gives dimension \(4\).
+\end{example}
+
+\section{Solver optima for the 39 graphs without resolving triples}\label{sec:optima-main}
+
+For a census graph \(G\) with \(\dim(G)\geq4\), let
+\(x_w\in\{0,1\}\) indicate whether \(w\in V(G)\) is selected.
+For every unordered pair of distinct vertices \(u,v\) impose
+\begin{equation}\label{eq:constraints}
+ \sum_{\substack{w\in V(G)\\d(w,u)\ne d(w,v)}} x_w\geq 1 .
+\end{equation}
+Feasible assignments select precisely the resolving sets, so
+minimizing \(\sum_{w\in V(G)}x_w\) gives the metric dimension.
+For the pair \(3,33\) in the order-\(40\) example, the constraint
+has coefficient zero at \(0,1,2\) and coefficient one at \(25\).
+
+\begin{proposition}[Computational]\label{prop:optima}
+OR-Tools CP-SAT reports optimality on all \(39\) census instances
+of dimension at least \(4\). The log \nolinkurl{fullerene_cpsat.log}
+is in the archive. For the \(16\) graphs of vertex connectivity
+\(3\), optima \(4,5,6,7\) occur \(8,2,4,2\) times, respectively.
+Both optima of \(7\) occur at order \(96\), at signatures
+\((1,11,0)\) and \((1,11,1)\). For the \(23\) godseyes
+\(G(0,b,0)\) with \(2\leq b\leq24\), the solver reports optimum
+\(b+2\), ranging from \(4\) through \(26\).
+\end{proposition}
+
+The explicit resolving sets attain the solver objectives.
+Appendix~\ref{sec:optima} lists the sets, their coordinates and
+the replay command.
+
+\section{Three square-face examples}
+
+\begin{example}\label{ex:benches}
+The cube, hexagonal prism and truncated octahedron have orders
+\(8,12,24\), respectively. The breadth-first search excludes
+resolving pairs in each graph and verifies a resolving triple.
+In the numberings in Appendix~\ref{sec:censuscheck}, the triple
+is \(\{0,1,2\}\) for the cube and \(\{0,1,3\}\) for each of the
+other two graphs. Each graph has metric dimension \(3\).
+\end{example}
+
+\section{Scope for square-face fullerenes}\label{sec:scope46}
+
+The signature equations used for the census describe the
+triangular-face class. The three square-face examples give
+individual tests of Akhter and Farooq's conjecture in the
+square-face class. The square-face class also contains
+counterexamples. The \((4,6)\)-fullerene on \(20\) vertices
+\(0,\dots,19\) with faces consisting of six squares
+\((0,3,2,1)\), \((0,3,4,5)\), \((0,1,6,5)\), \((13,14,18,17)\), \((14,15,19,18)\), \((16,19,18,17)\)
+and six hexagons
+\((1,2,9,8,7,6)\), \((2,3,4,11,10,9)\), \((4,5,6,7,12,11)\), \((7,8,15,14,13,12)\), \((8,9,10,16,19,15)\), \((10,11,12,13,17,16)\)
+is cubic, \(3\)-connected, and has \(30\) edges with every
+edge on exactly two faces (\(V-E+F=20-30+12=2\)). It has metric
+dimension \(4\): none of the \(\binom{20}{2}=190\) pairs or
+\(\binom{20}{3}=1{,}140\) triples resolves it, and
+\(\{1,2,8,12\}\) resolves it. This manuscript does not determine
+the smallest order of a \((4,6)\) counterexample or whether
+metric dimension is bounded in the class. The graph and its
+standalone checker are shipped in the archive
+(Appendix~\ref{sec:record}).
+
+\paragraph{Acknowledgements.}
+We thank Shehnaz Akhter and Rashid Farooq for the seven fullerene
+families of metric dimension \(3\) and for the conjecture that this
+paper tests on the triangular-face class. We thank Matt DeVos, Luis
+Goddyn, Bojan Mohar and Robert \v{S}\'amal for the Cayley sum model,
+which writes the order-\(40\) graph as a rule on
+\(\Z_4\times\Z_{10}\). We thank Linda Green, Yadunand Sreelesh and
+Saanvi Arora for the signature equations that the census runs
+through and for the per-order counts in their Table~3, against which
+the census was checked order by order.
+
+\paragraph{Use of AI tools.}
+AI tools were used to assist with drafting text, organizing the \(26\)-pair equidistant-bisector verification script, and preparing the revised layout. Mathematical claims, source attributions, and the pure-Python verification outputs were checked against the repository files.
+
+
+\paragraph{Changes from Version 1.0.3.}
+Following post-release review, the Abstract, Introduction, and
+Section~\ref{sec:scope46} were corrected to state that Akhter and
+Farooq's conjecture also fails in the \((4,6)\) class (explicit
+order-\(20\) counterexample of metric dimension \(4\) added to
+Section~\ref{sec:scope46} and the archive with its standalone
+checker \nolinkurl{verify_v20_46_fullerene.py}). The order-\(40\)
+face checker \nolinkurl{verify_v40_planar_faces.py} was updated
+to use explicit runtime checks instead of \texttt{assert}
+statements so that it stays active under \texttt{python3 -O}.
+All \((3,6)\) results (Theorem~1, Propositions~2 and~3,
+Tables~1 and~2, and the Lean~4 kernel proof) are unchanged.
+
+\begin{thebibliography}{9}
+
+\bibitem{AF}
+S.~Akhter and R.~Farooq,
+Metric dimension of fullerene graphs.
+\emph{Electronic Journal of Graph Theory and Applications}
+\textbf{7} (2019), no.~1, 91--103.
+\href{https://doi.org/10.5614/ejgta.2019.7.1.7}
+{\nolinkurl{10.5614/ejgta.2019.7.1.7}}.
+
+\bibitem{DGMS}
+M.~DeVos, L.~Goddyn, B.~Mohar and R.~\v{S}\'amal,
+Cayley sum graphs and eigenvalues of \((3,6)\)-fullerenes.
+\emph{Journal of Combinatorial Theory, Series B}
+\textbf{99} (2009), no.~2, 358--369.
+\href{https://doi.org/10.1016/j.jctb.2008.08.005}
+{\nolinkurl{10.1016/j.jctb.2008.08.005}}.
+\href{https://arxiv.org/abs/0712.1631v2}{arXiv:0712.1631v2}.
+
+\bibitem{GSA}
+L.~Green, Y.~Sreelesh and S.~Arora,
+Enumeration formulas for \((3,6)\)-fullerenes.
+\emph{Ars Combinatoria} \textbf{167} (2026), 3--27.
+\href{https://doi.org/10.61091/ars167-01}
+{\nolinkurl{10.61091/ars167-01}}.
+\href{https://arxiv.org/abs/2501.09170v3}{arXiv:2501.09170v3}.
+
+\bibitem{DS}
+A.~R.~Ashrafi, F.~Koorepazan-Moftakhar and M.~V.~Diudea,
+Distance under symmetry: \((3,6)\)-fullerenes.
+In \emph{Distance, Symmetry, and Topology in Carbon Nanomaterials},
+Springer, 2016, 51--60.
+\href{https://doi.org/10.1007/978-3-319-31584-3_4}
+{\nolinkurl{10.1007/978-3-319-31584-3_4}}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:record}
+
+\subsection{Archive files and replay}
+
+The files below ship in the archive accompanying this record,
+and the archive's \nolinkurl{SHA256SUMS} gives their SHA-256
+values. Run \verb|sha256sum -c SHA256SUMS| from the
+directory containing the manifest.
+
+\begin{quote}
+\small
+\nolinkurl{fullerene_metric_dim_proof.md}\\
+\nolinkurl{fullerene_metric_dim_proof_v2.md}\\
+\nolinkurl{fullerene_metric_dim_proof_v3.md}\\
+\nolinkurl{fullerene_cpsat.log}\\
+\nolinkurl{Fullerene40_kernel_v2.lean}\\
+\nolinkurl{mapping_fullerene40_kernel.md}\\
+\nolinkurl{verify_fullerene_metric_dim_v3.py}\\
+\nolinkurl{verify_v40_planar_faces.py}\\
+\nolinkurl{verify_equidistant_cover_v40.py}\\
+\nolinkurl{verify_v20_46_fullerene.py}\\
+\nolinkurl{fullerene_witnesses.json}\\
+\nolinkurl{v40_spherical_faces.json}\\
+\nolinkurl{v20_46_spherical_faces.json}
+\end{quote}
+
+Preserve the archive layout. From the archive root, run
+\begin{verbatim}
+python3 -I -B verification/verify_fullerene_metric_dim_v3.py
+python3 -I -B verification/verify_v40_planar_faces.py
+python3 -I -B verification/verify_equidistant_cover_v40.py
+python3 -I -B verification/verify_v20_46_fullerene.py
+\end{verbatim}
+Both face checkers use explicit runtime checks rather than
+\texttt{assert} statements and therefore remain active under
+\texttt{python3 -I -B -O}.
+The shipped checker \nolinkurl{verify_fullerene_metric_dim_v3.py}
+uses only the Python standard library. It reconstructs the
+\(16\) three-connected counterexamples and checks their resolving
+sets, excludes all resolving triples at order~\(40\) and on
+\(G(0,2,0)\) (order~\(12\); the field name \texttt{conn2\_v16}
+below is historical), checks the resolving sets of \(G(0,b,0)\)
+for \(2\leq b\leq 24\), and checks the distance counts of
+Appendix~A.7. Its success line is:
+\begin{verbatim}
+FULLERENE_CERT_PASS conn3_16=16 v40_exact_dim=4
+conn2_v16_exact_dim=4 ob0_b2_24=23 neg_controls=2
+\end{verbatim}
+The census through order~\(100\) and the CP-SAT optimization
+were run with a separate program (NetworkX~3.7, NumPy~2.5.4,
+OR-Tools) that is not part of the archive.
+The face checker uses only the Python standard library. Its
+success line contains \verb|faces=4+18 euler=2| and
+\verb|deleted_checks=820 triples=9880|. The checker reconstructed
+\eqref{eq:model}, verified face incidences, tested connectivity
+after deletions, and checked the two dimension bounds by
+breadth-first search.
+
+\subsection{The order-40 adjacency and distance model}
+\label{sec:kernel}
+
+The kernel run used Lean~4.35.0 and \nolinkurl{Init}. From the
+directory containing the source, run
+\begin{verbatim}
+lean Fullerene40_kernel_v2.lean
+\end{verbatim}
+The expected result is a successful exit. The declarations below
+used only \texttt{propext}. The run used neither
+\texttt{native\_decide} nor \texttt{sorryAx}.
+
+The list \texttt{adj} at index \(u\) gives the neighbour labels
+of \(u\), and \texttt{dist} at indices \(u,v\) gives the tabulated
+distance between \(u\) and \(v\). The correspondence in
+\nolinkurl{mapping_fullerene40_kernel.md} uses
+\[
+ u\longmapsto(\lfloor u/10\rfloor,u\bmod10),
+ \qquad 0\leq u<40.
+\]
+The resulting adjacency rule is \eqref{eq:model}. The kernel
+checked the following statements in
+\nolinkurl{Fullerene40_kernel_v2.lean}.
+
+\begin{description}
+\item[\nolinkurl{cubic_symmetric}]
+Adjacency is symmetric and each vertex has three neighbours.
+\item[\nolinkurl{dist_table_is_graph_distance}]
+The distance entries are the graph distances for the adjacency
+list.
+\item[\nolinkurl{witness_resolves}]
+The four vertices \(0,1,2,25\) distinguish every pair.
+\item[\nolinkurl{all_triples_covered}]
+Every increasing triple of labels from \(0\) through \(39\) occurs
+in the certificate.
+\item[\nolinkurl{no_three_resolve}]
+For each covered triple the supplied pair \(u<v\) has equal
+distances to all three selected vertices.
+\end{description}
+
+The distance check used edge inequalities and a predecessor
+condition. Each row had value zero at its source and differed
+by at most one across an edge. Summing along any path bounds
+the row entry above by shortest-path distance. The predecessor
+condition at each other vertex gives a path of the tabulated
+length. The kernel statements concern the hard-coded list
+\texttt{adj}. The identification of \texttt{adj} with the sum rule
+\eqref{eq:model} is not a kernel statement; it rests on the
+correspondence in \nolinkurl{mapping_fullerene40_kernel.md} and
+on the Python face checker, which reconstructs
+\eqref{eq:model}. In the certificate each covered triple carries
+one pair \(u<v\) of labels in \(\{0,\dots,39\}\). The face and
+deletion checks for Theorem~\ref{thm:forty} use the separate
+Python replay above.
+Example~\ref{ex:numberings} gives the correspondence with the
+census numbering.
+
+\subsection{Spherical face cycles at order 40}\label{sec:faces}
+
+The cycles use labels \(10a+c\) from \eqref{eq:model}. Each
+listed cycle includes the edge back to its starting vertex.
+{\small
+\begin{verbatim}
+Triangles
+(0,9,30)    (4,5,35)    (10,20,29)    (15,24,25)
+
+Hexagons
+(0,9,31,8,1,39)       (0,30,19,20,10,39)
+(1,8,32,7,2,38)       (1,38,11,29,10,39)
+(2,7,33,6,3,37)       (2,37,12,28,11,38)
+(3,6,34,5,4,36)       (3,36,13,27,12,37)
+(4,35,14,26,13,36)    (5,34,15,25,14,35)
+(6,33,16,24,15,34)    (7,32,17,23,16,33)
+(8,31,18,22,17,32)    (9,30,19,21,18,31)
+(11,28,21,19,20,29)   (12,27,22,18,21,28)
+(13,26,23,17,22,27)   (14,25,24,16,23,26)
+\end{verbatim}
+}
+
+\subsection{Census coverage and finite search}\label{sec:censuscheck}
+
+The census checker generated the signature classes using
+the changes of spine direction in \cite[\S2]{GSA}. For
+example, at order \(8\) the sole oriented class consists of
+\((0,1,0),(1,0,0),(1,0,1)\). In the cyclic-factor coordinates,
+let \(m,n\) be the Smith diagonal entries and let \(U\) be the
+product of the row operations in the Smith reduction. A lattice
+point \(y\) has coordinates \(Uy\) reduced modulo \((m,n)\).
+The label of \((a,c)\) is \(na+c\). At signature \((1,1,0)\),
+for instance, the sum set is \(\{(3,0),(0,3),(3,3)\}\) on
+\(\Z_4\times\Z_4\) and \(\{0,1,2\}\) resolves the graph.
+
+The checker used multisets of sorted distance rows to screen
+candidate isomorphisms, then required equal sorted rows at
+matched vertices in the exact isomorphism test. It compared
+the two resulting per-order counts to Table~3 of \cite{GSA}.
+It tested biconnectivity and \(3\)-edge connectivity, using
+equality of vertex and edge connectivity for connected cubic
+graphs. For the spectral check, it omitted eigenvalues of
+absolute value at most \(10^{-6}\), rounded the others to six
+decimal places, removed \(3,-1,-1,-1\), and compared the sorted
+positive eigenvalues to the sorted absolute values of the
+remaining negative eigenvalues with tolerance \(10^{-5}\).
+This was a numerical check of the pairing in \cite[Theorem~1.1]{DGMS}.
+
+For the bounded search, the checker grouped pairs with identical
+sets of covering vertices. With uncovered pairs and a positive
+selection budget, it chose an uncovered pair with a smallest
+covering set and branched over the vertices that cover it.
+Every resolving extension must use one of those vertices. The
+search returns a resolving set when all pairs are covered and
+fails when the budget runs out with a pair still uncovered.
+It searched with budgets two and three and checked that each
+returned triple gave a distinct vector at every vertex. The
+result supplies the triple exclusions used in
+Section~\ref{sec:census} without using solver optimality.
+
+For Example~\ref{ex:benches}, the cube and prism used the labels
+of \nolinkurl{networkx.cubical_graph()} and
+\nolinkurl{networkx.circular_ladder_graph(6)}. The truncated
+octahedron used zero-based lexicographic indices of permutations
+of \(0,1,2,3\), with edges given by swaps of consecutive positions.
+The checker computed breadth-first distances and exhausted the
+budget of two selections in each graph. The three resolving
+triples are in \nolinkurl{fullerene_witnesses.json}.
+
+\subsection{Solver objectives and explicit resolving sets}
+\label{sec:optima}
+
+The solver used one Boolean variable for each vertex and one
+disjunction for each pair, as in \eqref{eq:constraints}.
+The rows give the signature, the moduli \(m,n\), the three sums,
+the resolving set in labels \(na+c\), and the solver objective.
+The breadth-first checker verified the displayed sets.
+{\footnotesize
+\begin{verbatim}
+(1,4,0)   2,20   (1,15)(1,16)(0,11)   5,10,33,34            4
+(1,5,0)   4,12   (3,0)(0,11)(3,11)    6,12,26,27            4
+(1,5,1)   2,24   (1,18)(0,1)(1,19)    18,26,28,30           4
+(1,6,0)   2,28   (1,21)(1,22)(0,15)   14,21,31,32           4
+(1,7,0)   4,16   (3,0)(0,15)(3,15)    24,33,36,37,47        5
+(1,7,1)   2,32   (1,24)(0,1)(1,25)    35,39,40,44,48        5
+(1,8,0)   2,36   (1,27)(1,28)(0,19)   9,18,42,49,52,53     6
+(1,9,0)   4,20   (3,0)(0,19)(3,19)    20,30,42,43,46,47    6
+(1,9,1)   2,40   (1,30)(0,1)(1,31)    40,70,73,74,76,77    6
+(2,6,0)   2,42   (1,35)(1,36)(0,29)   11,17,21,51           4
+(2,6,1)   2,42   (1,35)(0,1)(1,36)    7,10,14,17            4
+(1,10,0)  2,44   (1,33)(1,34)(0,23)   22,44,51,52,84,85    6
+(2,7,0)   2,48   (1,40)(1,39)(0,31)   3,16,21,24            4
+(2,7,2)   2,48   (1,40)(0,47)(1,39)   3,8,11,16             4
+(1,11,0)  4,24   (3,0)(0,23)(3,23)    12,49,52,53,56,57,71  7
+(1,11,1)  2,48   (1,36)(0,1)(1,37)    24,36,51,52,55,56,59  7
+\end{verbatim}
+}
+For the other \(23\) instances the signatures are \((0,b,0)\),
+\(2\leq b\leq24\), with \(m=2\), \(n=2(b+1)\) and sum set
+\(\{(1,0),(0,n-1),(1,n-1)\}\). The checked resolving sets
+consist of \(0,b+1\) and \(n+j\) for \(1\leq j\leq b\).
+Their cardinality is \(b+2\).
+
+The optimization was run with OR-Tools CP-SAT with default
+parameters, requiring status \nolinkurl{OPTIMAL} on each
+instance; that program is not part of the archive. From the
+archive root, with the archive layout preserved and assertions
+enabled, the archived command
+\begin{verbatim}
+python3 -I -B verification/verify_fullerene_metric_dim_v3.py
+\end{verbatim}
+checks the resolving sets of the \(16\) three-connected graphs
+and of \(G(0,b,0)\), \(2\leq b\leq 24\). The aggregate log is
+\nolinkurl{fullerene_cpsat.log}.
+The solver lower bounds in Proposition~\ref{prop:optima} rely
+on the optimization run. Separate infeasibility certificates
+for those optimization instances are outside the archive.
+
+\subsection{Auxiliary Lean checks on finite models}
+\label{sec:otherlean}
+
+The two auxiliary sources have basename
+\nolinkurl{Proof_partial.lean} and are outside the archive listed
+above. With the corresponding source, the replay command for
+either is \verb|lean Proof_partial.lean|, with a successful exit
+expected.
+
+For the infinite-family examples, the declarations
+\nolinkurl{C1.godseye_b2}, \nolinkurl{C1.godseye_b3},
+\nolinkurl{C1.strict_b5}, \nolinkurl{C1.strict_b11} and
+\nolinkurl{C1.strict_b15} established that Boolean certificate
+tests passed for \(G(0,b,0)\) at \(b=2,3\) and for \(G(1,b,0)\)
+at \(b=5,11,15\). Each declaration used only \texttt{propext}.
+The scope is the finite Boolean evaluations. The graph-theoretic
+soundness of the checkers, the fullerene classification and
+the statements over all admissible parameters lie outside
+these declarations.
+
+The auxiliary census source checked fixed-lattice tallies
+underlying the totals \(184\) and \(132\), all \(17\) supplied
+resolving-set upper bounds, and certificates for vertex
+connectivity \(3\), face incidences and dimension \(4\) at order
+\(40\) in the two numberings. With \(q=b+1\), it checked vertex
+connectivity \(2\) and dimension \(q+1\) for the godseye models
+of \(G(0,q-1,0)\) for \(2\leq q\leq25\). It also checked
+dimension \(3\) on the three finite models in
+Example~\ref{ex:benches}. Census exhaustiveness, the \(0,93,39\)
+split and its connectivity breakdown, the minimum counterexample
+order and the spectral comparison lie outside these declarations.
+
+The axiom list for \nolinkurl{C2.table3_orbits} was
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The declarations below used only \texttt{propext}.
+\begin{quote}
+\small
+\nolinkurl{C2.supplied_upper_0_2},
+\nolinkurl{C2.supplied_upper_3_5},
+\nolinkurl{C2.supplied_upper_6_8},
+\nolinkurl{C2.supplied_upper_9_11},
+\nolinkurl{C2.supplied_upper_12_14},
+\nolinkurl{C2.supplied_upper_15_16},
+\nolinkurl{C2.v40_numberings_agree},
+\nolinkurl{C2.v40_face_incidence},
+\nolinkurl{C2.truncated_octahedron_exact_metric_dimension}.
+\end{quote}
+The following declarations had empty axiom lists.
+\begin{quote}
+\small
+\nolinkurl{C2.supplied_coverage},
+\nolinkurl{C2.v40_rows_00_09},
+\nolinkurl{C2.v40_rows_10_19},
+\nolinkurl{C2.v40_rows_20_29},
+\nolinkurl{C2.v40_rows_30_39},
+\nolinkurl{C2.v40_upper_bound},
+\nolinkurl{C2.v40_case_coverage},
+\nolinkurl{C2.v40_no_triple_at_0},
+\nolinkurl{C2.v40_no_triple_at_1},
+\nolinkurl{C2.v40_no_triple_at_8},
+\nolinkurl{C2.v40_no_triple_at_9},
+\nolinkurl{C2.v40_no_triple_at_10},
+\nolinkurl{C2.v40_no_triple_at_11},
+\nolinkurl{C2.v40_no_triple_at_12},
+\nolinkurl{C2.v40_no_triple_at_19},
+\nolinkurl{C2.v40_vertex_connectivity},
+\nolinkurl{C2.godseye_parameter_coverage},
+\nolinkurl{C2.godseye_q02_05},
+\nolinkurl{C2.godseye_q06_09},
+\nolinkurl{C2.godseye_q10_13},
+\nolinkurl{C2.godseye_q14_17},
+\nolinkurl{C2.godseye_q18_21},
+\nolinkurl{C2.godseye_q22_25},
+\nolinkurl{C2.cube_exact_metric_dimension},
+\nolinkurl{C2.prism_exact_metric_dimension}.
+\end{quote}
+
+\subsection{Computations without an independent check}
+
+The two proposed infinite-family statements have finite checks at
+the parameters below. An independent check of the arguments over
+their full parameter ranges is missing. The proof sketches are
+from \nolinkurl{fullerene_metric_dim_proof_v3.md}.
+
+Both arguments use the sum graph on
+\(\Z_m\times\Z_{2(b+1)}\) with sum set
+\(\{(-1,0),(0,-1),(-1,-1)\}\), given by the diagonal period
+matrix in Section~\ref{sec:quotient}. Order the second coordinates
+as
+\[
+ 0,-1,1,-2,2,\ldots,-b,b,b+1
+\]
+and assign positions \(p=0,\ldots,2b+1\). Relabel \((a,c)\)
+at position \(p\) by \(a\bmod m\) for even \(p\) and
+\(-1-a\bmod m\) for odd \(p\). A step to the right from an
+even position preserves the label or decreases it by one.
+A step to the right from an odd position preserves it.
+Leftward steps reverse these rules. Each end position has
+an internal matching pairing \(a\) with \(-1-a\) in the
+original coordinates. A monotone path crossing \(r\)
+boundaries with two choices changes the label by a sum of
+\(r\) terms, each zero or a unit increment of fixed sign.
+Consequently such paths reach \(\min(m,r+1)\) labels at the
+minimum distance between the positions.
+
+\paragraph{A dimension formula for godseyes.}
+For \(m=2\) and each integer \(b\geq2\), the proposed formula
+for the \(2\)-connected graph \(G(0,b,0)\) of order \(V=4(b+1)\)
+is
+\[
+ \dim\bigl(G(0,b,0)\bigr)=b+2=V/4+1 .
+\]
+At \(b=2\) the construction gives the four-set in
+Example~\ref{ex:godseye}.
+
+\begin{proof}[Proof sketch]
+The two vertices at each end have identical closed
+neighbourhoods, so a resolving set meets both end pairs.
+For \(1\leq j\leq b\), interchange the two vertices at each
+of the positions for \(j\) and \(-j\). This preserves the
+matching between those positions and the complete bipartite
+edges across the other boundaries of the two positions.
+The automorphism fixes every vertex outside the quartet.
+A resolving set therefore meets each of the \(b\) disjoint
+quartets as well as the two end pairs.
+
+For the upper bound use
+\[
+ \{(0,0),(0,b+1)\}\cup\{(1,j):1\leq j\leq b\}.
+\]
+The step from \((0,0)\) to position \(1\) reaches either
+label, so both vertices at any positive position \(p\)
+are at distance \(p\) from \((0,0)\). At distance \(1\),
+the vertices \((1,0),(0,-1),(1,-1)\) have distances
+\(2,1,3\), respectively, to \((1,1)\). The vertex
+\((0,-1)\) is adjacent to \((1,1)\) and is a common
+neighbour of the nonadjacent vertices \((1,0)\) and
+\((1,1)\). The vertices \((1,-1)\) and \((1,1)\) are
+nonadjacent and have disjoint neighbourhoods for
+\(b\geq2\). A path through \((1,0)\) and \((0,-1)\)
+has length \(3\). At the position for second coordinate
+\(j\) or \(b+1\) the chosen vertex there distinguishes
+the two vertices. At the position for second coordinate
+\(-j\), the chosen vertex \((1,j)\) is adjacent to
+\((0,-j)\) and has distance at least two from \((1,-j)\).
+\end{proof}
+
+The breadth-first checker verified these resolving sets for
+\(2\leq b\leq24\). Appendix~\ref{sec:otherlean} describes the
+finite kernel checks.
+
+\paragraph{A lower bound along a \(3\)-connected family.}
+For \(m=4\) and odd \(b\geq5\), the proposed bound for the
+\(3\)-connected \((3,6)\)-fullerene \(G(1,b,0)\) of order
+\(8(b+1)\) is
+\[
+ \dim\bigl(G(1,b,0)\bigr)\geq 2\left\lfloor\frac b5\right\rfloor .
+\]
+The proposed bound grows linearly with the order. At \(b=5\)
+the argument uses one window centred at position \(6\) in the
+order-\(48\) graph.
+
+\begin{proof}[Proof sketch]
+For \(0\leq i\leq b\), positions \(2i,2i+1\) form an
+\(8\)-cycle before including the end matching edges.
+Four-edge matchings join consecutive cycles. Deletions in
+distinct cycles leave each cycle connected and preserve
+edges across every matching. When both deletions lie in one
+interior cycle, each survivor has an edge to an intact
+neighbouring cycle. At most four edges of the affected
+cycle are removed, so an intact edge joins the two intact
+chains through that cycle. At an end cycle the surviving
+inner vertices retain their edges to the next cycle. An
+outer vertex that loses both inner neighbours retains its
+end matching partner, which has a different pair of inner
+neighbours and retains at least one.
+
+For \(3\leq j\leq b-2\), put \(p=2j\) and take the window
+of positions \(p-5,\ldots,p+4\). The monotone paths from
+\(p\) to either boundary position \(p-6\) or \(p+5\) cross
+three boundaries with two choices. Every vertex at \(p\)
+reaches every vertex at the left boundary in distance \(6\)
+and every vertex at the right boundary in distance \(5\).
+Every path from outside the window to \(p\) meets a boundary
+position. Minimizing the length through the boundary vertices
+gives the same distance from each outside vertex to all four
+vertices at \(p\).
+
+From a position in the window other than \(p,p-1\), a
+monotone path to \(p\) crosses a boundary with two choices
+and reaches at least two central labels at the minimum
+distance between positions. From \(p\), a two-step return
+across the right boundary reaches the labels one above and
+one below the starting label. They both have distance two.
+From \(p-1\), the direct step to \(p\) preserves the label,
+and the same return reaches both neighbouring labels in
+three steps. The direct step is rigid, and the parity of
+position changes excludes a two-step walk from \(p-1\) to
+\(p\). The end matchings are too far away to change either
+of these short distances. Thus a single vertex in the
+window gives equal distances to some pair of central
+vertices. A resolving set must contain at least two
+vertices of each window. The indices \(j=3,8,13,\ldots\)
+through \(b-2\) give \(\lfloor b/5\rfloor\) disjoint windows.
+\end{proof}
+
+For \(b=5,7,9,11,13,15\) and \(3\leq j\leq b-2\), the
+breadth-first checker counted distinct distances from each
+vertex to the four vertices at position \(2j\). Each count
+was at most three, and each vertex outside the window gave
+count one. Appendix~\ref{sec:otherlean} describes the scope
+of the Boolean tests at \(b=5,11,15\).
+
+\subsection{Predictions for the census and benchmarks}
+
+The author's dated private prediction record is dated
+27 November 2026 at 15:38 Korea Standard Time; that it preceded
+the computation is the author's account and is not independently
+timestamped. The record is not part of the archive. Its SHA-256
+digest is
+\begin{quote}
+\footnotesize
+\nolinkurl{f290c3b0a58a243e0fe0ab74a8e7c38bd}%
+\allowbreak
+\nolinkurl{cff9be01726d2b58569e1df3990076c}
+\end{quote}
+The predicted totals of \(184\) oriented classes and \(132\)
+graph isomorphism classes agreed with Table~3 of \cite{GSA}.
+The predicted spectral pairing passed the numerical test.
+The prediction that no census graph would admit a resolving
+pair held. The prediction that all \(132\) would have dimension
+\(3\) failed. The dimension was at least \(4\) in \(16\) of the
+\(108\) graphs of vertex connectivity \(3\) and \(23\) of the
+\(24\) graphs of vertex connectivity \(2\). The predicted
+dimension \(3\) held for the cube, the hexagonal prism and the
+truncated octahedron.
+
+\subsection{Sources on metric dimension, signatures and spectra}
+
+The full texts read in November 2026 were Akhter and Farooq's
+metric-dimension paper \cite{AF}, DeVos, Goddyn, Mohar and
+\v{S}\'amal's Cayley sum paper \cite{DGMS}, and Green, Sreelesh
+and Arora's enumeration paper \cite{GSA}. They give the
+conjecture and its special cases, the quotient and spectral
+pairing, and the signature counts, respectively. The proposed
+godseye formula and the proposed lower bound for odd \(b\) are
+absent from these three texts. The full-text reading leaves
+out the chapter \emph{Distance Under Symmetry}
+\cite{DS} and the remaining works citing Akhter and Farooq.
+Coverage of papers outside that citation set is also incomplete.
+The source reading establishes no global priority for the
+order-\(40\) counterexample or the proposed infinite-family
+statements.
+
+
+\subsection{The 26-pair equidistant-bisector cover at order 40}
+\label{sec:bisector26}
+
+Table~\ref{tab:bisector26} lists the \(26\) vertex pairs \((u_k,v_k)\)
+in labels \(10a+c\) of \eqref{eq:model}, together with the number of
+newly covered \(3\)-element subsets of \(V(G(1,4,0))\) contributed by
+\(\binom{E(u_k,v_k)}{3}\) at each step. Their union equals all
+\(9{,}880\) triples.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrr@{\hspace{2.2em}}rrrr@{}}
+\hline
+\(k\) & \(u_k\) & \(v_k\) & New triples & \(k\) & \(u_k\) & \(v_k\) & New triples\\
+\hline
+1  & 0  & 10 & 3276 & 14 & 25 & 35 & 48 \\
+2  & 5  & 15 & 2716 & 15 & 3  & 13 & 24 \\
+3  & 0  & 30 & 1296 & 16 & 3  & 33 & 24 \\
+4  & 5  & 35 & 972  & 17 & 7  & 17 & 24 \\
+5  & 10 & 20 & 396  & 18 & 13 & 23 & 24 \\
+6  & 15 & 25 & 312  & 19 & 1  & 11 & 8  \\
+7  & 2  & 12 & 136  & 20 & 1  & 31 & 8  \\
+8  & 8  & 18 & 136  & 21 & 4  & 14 & 8  \\
+9  & 2  & 32 & 108  & 22 & 4  & 34 & 8  \\
+10 & 12 & 22 & 108  & 23 & 6  & 16 & 8  \\
+11 & 20 & 30 & 80   & 24 & 9  & 19 & 8  \\
+12 & 2  & 22 & 68   & 25 & 11 & 21 & 8  \\
+13 & 8  & 28 & 68   & 26 & 14 & 24 & 8  \\
+\hline
+\end{tabular}
+\caption{Ordered \(26\)-pair equidistant-bisector cover of all \(\binom{40}{3}=9{,}880\) vertex triples of \(G(1,4,0)\). Minimality of \(26\) pairs is not verified here.}
+\label{tab:bisector26}
+\end{table}
+
+\end{document}

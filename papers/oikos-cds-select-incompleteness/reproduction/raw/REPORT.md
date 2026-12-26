@@ -1,0 +1,24 @@
+# Unconditional Incompleteness of Greedy Clip-Set Selection (`Select`) and Structural Obstructions at CDS Inverter Stalls
+
+## 1. Resolution of Čertík's Appendix L.1 Open Question
+In `arXiv:2611.00855v1` (`Appendix L.1`, `Prop. L.4`), Čertík introduces the greedy LP heuristic `Select` to locate a feasible clip set `C in F = {C subset Sat : LP(C) != empty}` at an exact inverter stall `(P, A = I + N, a_tilde, E)`: starting from `C = empty`, `Select` minimizes `sum_{i not in C} xi_i` subject to `r in P`, `r_C = 1 - E`, `(Ar)_i <= a_tilde_i + E`, `(Ar)_i >= a_tilde_i - E - xi_i` (`i not in C`), and updates `C <- C union {i in Sat \ C : xi_i > 0}` at the returned optimum. Čertík left open whether `Select` is complete (`Appendix L.1`, `§13 item 4`).
+
+**Theorem 1 (Unconditional Disproof of `Select` Completeness).**
+At the following exact stall with three unsettled banks, the only feasible clip set excludes a bank that every optimum forces the greedy rule to clip. The other two inputs below give additional checked traces.
+- **`CEx-3bank-E1/10` (`E = 1/10`, matching Čertík's `Prop L.5`):**
+  `N = [[0, 2/5, 12/5], [4/5, 0, 11/10], [1/2, 14/5, 0]]`, `e_ext = [0, 0, 0]`, writer `s` (`e_s = 2 L_s^max + 1`), sink `z` (`e_z = 1`).
+  1. `BOX(1/10)` reaches `P = [19/50, 9/10] x [29/100, 9/10] x [43/100, 9/10]` in Round 1 and stalls identically in Round 2.
+  2. `F = {{2}}`: `r* = (19/50, 253/500, 9/10) in LP({2})` is a valid `(I)-1/10` selector, whereas all other 7 subsets of `{0, 1, 2}` are infeasible (excluded over the reals by exact rational Farkas multipliers, with the corresponding scaled integer inequalities checked in Lean 4 by `cex_e10_farkas_all_other_subsets`).
+  3. At `Select(empty)`, the unique optimal value `81/26000` is attained at `(19/50, 323/416, 4347/5200)` with `xi = (81/26000, 0, 0)`. By the explicit dual multiplier vector `(158, 52, 49)` on `(Ar_1 <= a_1 + E, -Ar_0 - xi_0 <= -(a_0 - E), -Ar_2 - xi_2 <= -(a_2 - E))`, we obtain `52 xi_0 + 49 xi_2 >= 81/500` universally, proving `sum xi >= 81/26000` AND whenever `xi_0 = 0`, `sum xi >= 81/24500 > 81/26000` (strict dual gap `243/1274000`). Hence **every** optimal LP solution has `xi_0 > 0`, forcing `Select` into `C_1 = {0} not in F`, so it cannot reach the unique feasible clip set. The checked trace then visits `C_2 = {0, 2}`, where Phase 1 fails.
+- **`CEx-3bank-E3/25` (`E = 3/25 = 0.12`):**
+  `N = [[0, 4/5, 33/20], [4/5, 0, 21/20], [11/10, 39/20, 0]]`: `P = [207/500, 22/25] x [171/500, 22/25] x [243/500, 22/25]`, `F = {{2}}`, `Select(empty)` has `opt = 20887/460000` vs `opt(xi_0 = 0) = 2377/40500` (strict gap `494993/37260000 > 0`), forcing bank 0 for every initial optimum. The checked trace fails at `C = {0, 2}`.
+- **`CEx-4bank-E1/10` (`4` banks, `E = 1/10`):**
+  `N = [[0, 1/2, 3/5, 11/5], [7/10, 0, 13/10, 19/10], [7/5, 3/2, 0, 7/10], [7/10, 4/5, 4/5, 0]]`: `F = {{0, 1}}` ONLY (`15/16` subsets Farkas-disproved), and the checked exact-simplex trace starts with `V = {1, 2}` (`opt = 53/150`), advancing to `{0, 1, 2}` and failing Phase 1.
+
+## 2. Structural Diagnosis: Dual-Sensitivity Illusion & Non-Union Closure Inside `(\alpha, 3 - 2\sqrt{2})`
+- **Why `Select` Fails:** Minimizing `sum_{i not in C} xi_i` optimizes linear residual relaxation at `r_i < 1 - E`, which favours banks `i` with weak outgoing feedback (`(1 + N)_{k,i}` small) even when forcing `r_i = 1 - E` violates upper walls `(Ar)_j <= a_tilde_j + E` at other banks.
+- **Non-Union Closure Inside the Writer-Solvent Window:** Extending Čertík's `Prop L.5` (non-intersection closure at `E = 1/10`), we prove that on Čertík's own `Prop L.7` (`E = 17/100 in (alpha, 3 - 2 sqrt(2))`), `F = {{2}, {0, 2}, {1, 2}}`: `{0, 2}, {1, 2} in F` (witness `(83/100, 68/125, 83/100) in LP({0, 2})`), whereas `{0, 1, 2} not in F`. This is a failure of union closure. The intersection witness comes from the separate Proposition L.5 network.
+
+## 3. Exact Repair (`SelectBranch`) & Window Probe
+Replacing irreversible commit `C <- C union V` with zero-slack binary branching `SelectBranch(C_in, C_out)` (forcing `r_i = 1 - E` on `C_in` and hard zero slack `xi_i = 0` on `C_out`) gives a child compatible with any fixed feasible clip set. The Lean 4 theorem `select_branch_invariant` establishes this Boolean membership implication. Completeness of the implementation would also require justifying its relaxation, pruning and termination. In pure-`Fraction` verification, `SelectBranch` solves all 5 networks (`Prop L.5`, `Prop L.7`, and all three counterexamples) in `2–6` LP nodes.
+Meanwhile, targeted `3–4` bank sweeps at `E = 4/25, 17/100` inside `(\alpha, 3 - 2\sqrt{2})` found `Select` succeeding on all sampled stalls (`C4 OPEN`: determining whether `Select` fails for any larger `|U| >= 4` stall inside `(\alpha, 3 - 2\sqrt{2})` and the general polynomial-time solvability of Question 10.8 / Table 1 windows).

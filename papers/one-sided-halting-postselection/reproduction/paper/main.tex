@@ -1,0 +1,437 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\usepackage{url}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Signed cancellation in one-sided halting-postselection samples}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.6 $\cdot$ 24 December 2026}
+\hypersetup{pdftitle={Signed cancellation in one-sided halting-postselection samples},pdfauthor={Henry Chan Jung},pdfkeywords={Halting postselection, sampled oracles, computability, signed cancellation, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25602577}{\nolinkurl{doi:10.5281/zenodo.25602577}}\end{center}
+
+\begin{center}\small Previous version: \href{https://doi.org/10.5281/zenodo.25552011}{\nolinkurl{doi:10.5281/zenodo.25552011}} (v1.0.5)\\\url{https://www.transoperability.com/}\end{center}
+
+\begin{abstract}
+For the sampled halting-postselection oracles posed by Farhat and Didehvar in Section~6.1, a block rule for replies with two possible biases, one of them zero, gives the alternating signed sum \((-1)^c/2^{c+3}\) after \(c\) positions of positive bias and uses total initial weight below \(5/8\). A randomized sign flip cancels the signed weight that advances past a positive bias without counting a detection, and a rescaling recovers Farhat and Didehvar's alternating weights. The Lean~4 kernel checks the finite algebra, and exact rational propagation checks the output difference on eleven finite supports. Three other rational examples exhibit separated conditional biases at parameters where Farhat and Didehvar's Theorem~4.7 gives a zero-query bound for a single machine. Their Section~6 classifies stacks of every depth with deterministic membership replies. This paper does not settle the depth-two classification for sampled replies under strict majority.
+Replacing the growing block length $T_i=i+10$ by a constant block length $T$ yields convergent initial weights $\sum_{j=0}^{\infty}w_j=\frac{1}{8}+\frac{3}{8(1-4\delta)}$ if and only if $\delta=(1-a)^T<1/4$, with total weight $\le 1$ iff $\delta\le 1/7$ (satisfied for all $a\in(1/2,1)$ at $T=3$) and $<5/8$ iff $\delta<1/16$ (satisfied for all $a\in(1/2,1)$ at $T=4$), whereas shorter lengths fail already at $a=51/100$.
+\end{abstract}
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, halting postselection, sampled oracles, computability, signed cancellation.\par}
+
+\section{Introduction}
+
+A probabilistic machine may halt on some runs and run forever on others. Postselection on halting looks only at the runs that halt and takes as the answer the output that is more likely among them. As Farhat and Didehvar recount, Aaronson, Bavarian, Cubitt, Grewal, Gueltrini, O'Donnell and Raat met this model in their study of computation with closed timelike curves: when the correct answer must be more than twice as likely as the wrong one, such machines decide exactly the sets that a finite list of halting questions, fixed in advance, can decide; they asked what a bare majority decides \cite{farhat-didehvar,aaronson-et-al}. Farhat and Didehvar answered that question. Under a strict majority the class is \(\Delta^0_2\): the halting questions may now be asked one at a time, each answer shaping the next (their Theorem~3.2). When the machine also halts with probability at least \(\rho\) and gives the correct answer with conditional probability at least \(1/2+\eta\), their Theorem~4.7 gives the exact number of halting questions: the largest \(n\) with \(\rho R^n\leq1\), where \(R\) is the odds ratio \((1/2+\eta)/(1/2-\eta)\). Their equations~(2) and~(4) use alternating weights whose signed sum changes sign with the parity of a count \cite{farhat-didehvar}.
+
+Their Section~6 stacks such machines, each calling the one below it. When a call returns the lower machine's majority bit, a stack of depth \(k\) decides \(\Delta^0_{k+1}\). In Section~6.1 they ask what a stack decides when each call returns instead a fresh sample of the lower machine's output, conditioned on halting \cite{farhat-didehvar}. The caller then sees evidence, not answers. Lower biases \(1\) and \(4/5\) both give majority bit \(1\), yet a block of \(r\) ones occurs with certainty at bias \(1\) and with probability \((4/5)^r\) at bias \(4/5\), so a run of ones never proves bias \(1\). The simplest case keeps one certain signal: when the lower bias is either \(0\) or some \(a\in(1/2,1)\), a single reply of \(1\) proves bias \(a\), while a block of zeros can occur at either bias.
+
+For this one-sided case we give a block rule that rebuilds Farhat and Didehvar's alternating weights from samples. After a block that contains a \(1\), a randomized sign flip makes the weight that moves on without recording a detection cancel exactly. After \(c\) positions of positive bias the signed sum is \((-1)^c/2^{c+3}\), and the initial weights total less than \(5/8\) (Theorem~\ref{thm:cancel}); Theorem~\ref{thm:const-block} determines the exact threshold for replacing \(T_i=i+10\) by a constant block length \(T\), showing that \(T=3\) keeps the initial weight sum below \(1\) and \(T=4\) keeps it below \(5/8\) for all \(a\in(1/2,1)\), while shorter lengths fail at \(a=51/100\) (Example~\ref{ex:const-fail}). Exact rational propagation confirms the output difference on eleven finite supports (Table~\ref{tab:streams}). Section~\ref{sec:threshold} gives three rational examples, at parameters where Theorem~4.7 allows zero queries for a single machine, in which the upper machine's conditional bias still separates the two lower biases. Section~\ref{sec:perturb} bounds how far a simulation may move the halting and correct-output masses, and Section~\ref{sec:open} states the depth-two question under strict majority, which this paper leaves open. The Lean~4 checks, the proof sketches for the unbounded protocol and the replay commands are in Appendix~\ref{sec:record}.
+
+\section{Conditional replies and majority bits}
+
+In Farhat and Didehvar's Definition~3.1, \(p_b^M(x)\) is the probability that machine \(M\) halts on input \(x\) with output \(b\in\{0,1\}\) \cite{farhat-didehvar}. Put \(P_{\mathrm{halt}}^M(x)=p_0^M(x)+p_1^M(x)\). When \(P_{\mathrm{halt}}^M(x)>0\), a call returns \(1\) with conditional probability
+\[
+q_M(x)=\frac{p_1^M(x)}{P_{\mathrm{halt}}^M(x)}.
+\]
+In the one-sided case studied here, the two biases are \(0\) and a rational \(a\in(1/2,1)\). The signed block rule cancels the net weight of advancing without a detection at bias \(a\).
+
+We use the guarantees of Farhat and Didehvar's Definitions~4.1--4.2 \cite{farhat-didehvar}. Condition \((H_0)\) requires positive halting probability on every input. For rational \(0<\rho<1\), condition \((H_\rho)\) requires halting probability at least \(\rho\), and \((H_1)\) requires halting with probability one. Condition \((C_0)\) requires a strict conditional majority for the correct bit. For rational \(0<\eta<1/2\), condition \((C_\eta)\) requires conditional probability at least \(1/2+\eta\) for that bit.
+
+In a stack \(M_1,\ldots,M_k\) of depth \(k\geq1\), machine \(M_j\) calls \(M_{j-1}\) for \(2\leq j\leq k\). Write \(\mathbf{0}^{(j)}\) for the \(j\)-th Turing jump of the empty set, with \(\mathbf{0}^{(0)}=\varnothing\), \(\mathbf{0}'=\mathbf{0}^{(1)}\), and \(\mathbf{0}''=\mathbf{0}^{(2)}\). The class \(\Delta^0_{j+1}\) consists of the sets computable in \(\mathbf{0}^{(j)}\). For oracles \(E\) and \(F\), write \(\mathrm{tt}^{E}(F)\) for the sets decided by a total \(E\)-computable procedure that produces a finite list of queries to \(F\) and a Boolean table before receiving the replies from \(F\). Write \(\mathrm{tt}^{E}_n(F)\) when the list length is at most \(n\), and omit \(E\) when the procedure uses no auxiliary oracle. Let \(\mathsf{HALT}\) be the ordinary halting set.
+
+Farhat and Didehvar's Theorem~3.2 gives the single-machine class \(\Delta^0_2\) under \((H_0,C_0)\) and under \((H_\rho,C_0)\) for every rational \(0<\rho<1\). Their Section~6 gives \(\Delta^0_{k+1}\) at depth \(k\) when each machine has positive halting probability and decides by strict majority, and calls return deterministic membership bits. Their Proposition~4.9 gives \(\mathrm{tt}(\mathsf{HALT})\) under \((H_0,C_\eta)\), and Theorem~4.7 gives the bounded-query classification with a positive halting floor \cite{farhat-didehvar}. Their discussion relates the fixed conditional margin to the fixed odds ratio in Proposition~9.2 of Aaronson et al.\ \cite{farhat-didehvar,aaronson-et-al}.
+
+The alternating sum below is a rescaling of Farhat and Didehvar's equations~(2) and~(4), and the zero-query calculation specializes their Theorem~4.7. The portions of Sections~1, 3, 4, and~6 examined in their version~2 contain neither the block rule for realizing the signed weights with one-sided samples nor the three explicit pairs of conditional bias bounds at zero query count \cite{farhat-didehvar}. Appendix~\ref{sec:record} records the scope of the source reading and the checks.
+
+\section{Signed block weights at zero and positive bias}
+\label{sec:weights}
+
+Let \(z=(z_r)_{r\geq1}\) be a bit stream with finite support \(\{r\geq1:z_r=1\}\). At position \(r\), a fresh reply has bias \(az_r\). The signed weight in a state is the probability mass with positive sign minus the probability mass with negative sign.
+
+When seeking detection \(i\geq1\), take a block of \(T_i=i+10\) replies at the current position and set
+\[
+\delta_i=(1-a)^{T_i},
+\qquad
+\lambda_i=\frac{\delta_i}{1-\delta_i}.
+\]
+Since \(0<\delta_i<1/2\), the sign-flip probability \(\lambda_i\) lies in \((0,1)\). At bias \(q\in\{0,a\}\), the probability of an all-zero block is \(u_i(q)=(1-q)^{T_i}\). Every block advances the position. An all-zero block preserves the sign and count. A block containing a \(1\) flips the sign and leaves the count unchanged with probability \(\lambda_i\). With probability \(1-\lambda_i\) it preserves the sign and records a detection. Per unit of incoming signed weight, the weights for advancing without and with a detection are, respectively,
+\[
+D_i(q)=u_i(q)-(1-u_i(q))\lambda_i,
+\qquad
+B_i(q)=(1-u_i(q))(1-\lambda_i).
+\]
+Define the products \(W_j\) and initial weights \(w_j\) by
+\[
+\begin{aligned}
+W_0&=1, & W_j&=\prod_{i=1}^{j}(1-2\delta_i) && (j\geq1),\\
+w_0&=\frac18, & w_j&=\frac{3}{2^{j+3}W_j} && (j\geq1).
+\end{aligned}
+\]
+
+The alternating sum encodes parity in its sign. At zero bias the signed weight passes through unchanged. At bias \(a\) the two ways of advancing without a detection cancel, and division by \(W_j\) compensates for the weight lost along \(j\) detections. Empty support gives the sum \(1/8\). A single positive-bias position adds \(-3/16\), leaving \(-1/16\) regardless of its position.
+
+\begin{theorem}[Cancellation and alternating weights]
+\label{thm:cancel}
+For every \(i\geq1\),
+\[
+D_i(0)=1,\qquad B_i(0)=0,\qquad
+D_i(a)=0,\qquad B_i(a)=1-2\delta_i.
+\]
+For every integer \(c\geq0\),
+\[
+\sum_{j=0}^{c}(-1)^j w_jW_j=\frac{(-1)^c}{2^{c+3}},
+\qquad
+\sum_{j=0}^{\infty}w_j<\frac58.
+\]
+\end{theorem}
+
+\begin{proof}
+At \(q=0\), \(u_i(q)=1\). At \(q=a\), \(u_i(q)=\delta_i\) and \((1-\delta_i)\lambda_i=\delta_i\). Substituting these values gives the four transition identities.
+
+The effective weights \(w_jW_j\) are half the weights of Farhat and Didehvar's equation~(2) \cite{farhat-didehvar}. The partial sum at \(j=0\) is \(1/8\). At each \(j\geq1\), adding \((-1)^j3/2^{j+3}\) takes the partial sum from \((-1)^{j-1}/2^{j+2}\) to \((-1)^j/2^{j+3}\).
+
+Since \(a>1/2\), \(2\delta_i\leq2^{-i-9}\) and \(\sum_{i\geq1}2\delta_i\leq1/512\). For \(0\leq x_i\leq1\), the finite product inequality
+\[
+\prod_{i=1}^{j}(1-x_i)\geq 1-\sum_{i=1}^{j}x_i
+\]
+with \(x_i=2\delta_i\) gives \(W_j\geq511/512\). Consequently
+\[
+\sum_{j=0}^{\infty}w_j
+\leq\frac18+\frac{512}{511}\sum_{j=1}^{\infty}\frac{3}{2^{j+3}}
+=\frac18+\frac{512}{511}\frac38<\frac58.
+\]
+\end{proof}
+
+\begin{theorem}[Constant-length block rule and exact weight thresholds]
+\label{thm:const-block}
+Fix a rational bias \(a\in(1/2,1)\) and a constant block length \(T\ge 1\) in Section~\ref{sec:weights}, so \(\delta=(1-a)^T\in(0,2^{-T})\), \(\lambda=\delta/(1-\delta)\), and \(W_j=(1-2\delta)^j\) for all \(j\ge 0\). Then:
+\begin{enumerate}
+\item[(a)] Every finite-support transition and alternating-sum identity of Theorem~\ref{thm:cancel} holds identically: \(D(0)=1\), \(B(0)=0\), \(D(a)=0\), \(B(a)=1-2\delta\), and \(\sum_{j=0}^{c}(-1)^j w_j W_j=(-1)^c/2^{c+3}\) for every integer \(c\ge 0\).
+\item[(b)] The positive series \(\sum_{j=0}^{\infty} w_j = \frac{1}{8}+\sum_{j=1}^{\infty}\frac{3}{8}\bigl(2(1-2\delta)\bigr)^{-j}\) converges if and only if \(\delta<1/4\), in which case
+\[
+\sum_{j=0}^{\infty}w_j=\frac{1}{8}+\frac{3}{8(1-4\delta)}.
+\]
+Consequently, within \(\delta\in(0,1/4)\), \(\sum_{j=0}^{\infty}w_j\le 1\) holds if and only if \(\delta\le 1/7\), and \(\sum_{j=0}^{\infty}w_j<5/8\) holds if and only if \(\delta<1/16\).
+\item[(c)] For every \(a\in(1/2,1)\), \(T=3\) gives \(\delta<1/8<1/7\) and \(\sum_{j=0}^{\infty}w_j<7/8<1\), while \(T=4\) gives \(\delta<1/16\) and \(\sum_{j=0}^{\infty}w_j<5/8\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows by replacing \(\delta_i\) with \(\delta\) in the proof of Theorem~\ref{thm:cancel}; since \(0<\delta<1/2\), we have \(W_j=(1-2\delta)^j>0\) and \(w_j>0\) for all \(j\ge 0\), and no infinite-support hypothesis on the bit stream is used. For~(b), the geometric ratio \(r=1/(2(1-2\delta))\) satisfies \(0<r<1\) iff \(1-2\delta>1/2\), i.e., \(\delta<1/4\); for \(\delta\in[1/4,1/2)\) we have \(r\ge 1\), so the terms do not tend to \(0\) and the series diverges. When \(\delta<1/4\),
+\[
+\sum_{j=0}^{\infty}w_j=\frac{1}{8}+\frac{3}{8}\frac{r}{1-r}=\frac{1}{8}+\frac{3}{8(2(1-2\delta)-1)}=\frac{1}{8}+\frac{3}{8(1-4\delta)}.
+\]
+Solving \(\frac{1}{8}+\frac{3}{8(1-4\delta)}\le 1\) gives \(1-4\delta\ge 3/7\), or \(\delta\le 1/7\); solving \(\frac{1}{8}+\frac{3}{8(1-4\delta)}<5/8\) gives \(1-4\delta>3/4\), or \(\delta<1/16\). For~(c), \(a>1/2\) implies \(0<1-a<1/2\), so \(\delta=(1-a)^3<1/8<1/7\) at \(T=3\) and \(\delta=(1-a)^4<1/16\) at \(T=4\).
+\end{proof}
+
+\begin{example}[Shorter constant lengths fail at \(a=51/100\)]
+\label{ex:const-fail}
+At \(a=51/100\), \(1-a=49/100\). For \(T=1\), \(\delta=49/100>1/4\), so \(\sum_{j=0}^{\infty}w_j\) diverges. For \(T=2\), \(\delta=(49/100)^2=2401/10000\in(1/7,1/4)\), giving \(\sum_{j=0}^{\infty}w_j=\frac{2533}{264}>1\). For \(T=3\), \(\delta=(49/100)^3=117649/1000000\in(1/16,1/7)\), giving \(\sum_{j=0}^{\infty}w_j=\frac{294117}{352936}\in(\tfrac{5}{8},1)\). Thus \(T=3\) is the least constant block length in this weight family that keeps \(\sum_{j=0}^{\infty}w_j\le 1\) uniformly over \(a\in(1/2,1)\), and \(T=4\) is the least constant length that keeps \(\sum_{j=0}^{\infty}w_j<5/8\) uniformly over \(a\in(1/2,1)\). This characterizes convergence of the initial weight series in the signed block rule; it does not claim optimality across arbitrary algorithms or settle the computability-model realizability of depth-two sampled stacks.
+\end{example}
+
+\begin{example}[Eleven finite supports]
+\label{ex:streams}
+At \(a=3/4\), the block seeking detection \(1\) has length \(11\). At a positive-bias position the all-zero probability is \(1/4{,}194{,}304\) and the signed detection weight is \(2{,}097{,}151/2{,}097{,}152\).
+
+In the finite calculation, branch \(j\) starts with positive weight \(w_j\) and stops at detection \(j\), with branch \(0\) stopping immediately. The terminal rule multiplies the sign by \((-1)^{j+1}\), then outputs \(1\) for positive sign and \(0\) for negative sign. The Python verifier propagated the signed weights on the eleven supports in Table~\ref{tab:streams}. For each listed support of size \(c\), the unconditional output mass for \(1\) minus that for \(0\) was \((-1)^{c+1}/2^{c+3}\), which is positive exactly when \(c\) is odd. In particular, the two supports \(\{1,3\}\) and \(\{2,7\}\) both give \(-1/32\).
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}clr@{}}
+\hline
+\(c\) & Support & Output difference\\
+\hline
+\(0\) & \(\varnothing\) & \(-1/8\)\\
+\(1\) & \(\{1\}\), \(\{4\}\) & \(1/16\)\\
+\(2\) & \(\{1,3\}\), \(\{2,7\}\) & \(-1/32\)\\
+\(3\) & \(\{1,2,5\}\) & \(1/64\)\\
+\(4\) & \(\{1,3,6,9\}\) & \(-1/128\)\\
+\(5\) & \(\{2,4,5,8,12\}\) & \(1/256\)\\
+\(6\) & \(\{1,2,3,4,5,6\}\) & \(-1/512\)\\
+\(7\) & \(\{1,3,4,7,8,10,11\}\) & \(1/1{,}024\)\\
+\(8\) & \(\{1,2,4,6,8,9,11,13\}\) & \(-1/2{,}048\)\\
+\hline
+\end{tabular}
+\caption{Exact output differences with bias \(3/4\) on the listed support and zero elsewhere.}
+\label{tab:streams}
+\end{table}
+
+\section{Separated biases at zero query count}
+\label{sec:threshold}
+
+Put \(A=1/2+\eta\) and \(R=A/(1-A)\). Farhat and Didehvar's Theorem~4.7 identifies the single-machine class under \((H_\rho,C_\eta)\) with \(\mathrm{tt}_{n(\rho,\eta)}(\mathsf{HALT})\), where
+\[
+n(\rho,\eta)=\max\{j\in\mathbb{Z}_{\geq0}:\rho R^j\leq1\}.
+\]
+When \(\rho R>1\), the query count is zero and the class consists of the computable sets \cite{farhat-didehvar}.
+
+For the family below, the halting floor equals the conditional correctness threshold and the odds ratio is \(m-1\). One query would require \((m-1)^2\leq m\). At \(m=5\) the floor is \(4/5\), the correctness margin is \(3/10\), and the threshold product is \(16/5\).
+
+\begin{theorem}[Zero query count for reciprocal slack]
+\label{thm:zero}
+For every integer \(m\geq5\), set \(\varepsilon=1/m\), \(\rho=1-\varepsilon\), and \(\eta=1/2-\varepsilon\). Then \(n(\rho,\eta)=0\).
+\end{theorem}
+
+\begin{proof}
+Here \(A=1-\varepsilon\) and \(R=m-1\). Since
+\[
+(m-1)^2-m=m(m-3)+1>0,
+\]
+we have \(\rho R=(m-1)^2/m>1\). The exponent \(0\) satisfies Farhat and Didehvar's threshold because \(\rho<1\), and \(R>1\) excludes every positive exponent.
+\end{proof}
+
+\begin{example}[Three separated pairs of conditional bounds]
+\label{ex:bias}
+Use the parameters of Theorem~\ref{thm:zero} with \((m,\ell)=(5,39),(8,68),(10,88)\), where \(\ell\) is a block length. A lower source outputs \(1\) immediately with probability \(1-\varepsilon\) and uses the remaining mass either to diverge or to output \(0\). Its conditional bias is \(1\) in the divergence case and \(1-\varepsilon\) in the output-\(0\) case. An upper machine outputs \(1\) immediately with probability \(1-\varepsilon\). On its remaining branch it takes \(\ell\) fresh replies, outputs \(0\) if all replies are ones, and diverges otherwise. Its output-\(0\) mass is \(\varepsilon\) at lower bias \(1\) and \(\varepsilon(1-\varepsilon)^\ell\) at lower bias \(1-\varepsilon\). The unconditional output-\(1\) mass \(1-\varepsilon\) gives both machines the required halting floor and the conditional correctness guarantee for the constant bit \(1\).
+
+Put
+\[
+s=\sum_{r=\ell}^{\infty}(1-\varepsilon)^r
+  =\frac{(1-\varepsilon)^\ell}{\varepsilon}.
+\]
+The upper machine's output-\(0\) mass is exactly \(\varepsilon(1-\varepsilon)^\ell=\varepsilon^2 s\) at lower bias \(1-\varepsilon\) and at least \(\varepsilon(1-s)\) at lower bias \(1\). The resulting lower and upper bounds on the respective upper-machine biases are
+\[
+B_+=\frac{1-\varepsilon}{1-\varepsilon+\varepsilon^2 s},
+\qquad
+B_-=\frac{1-\varepsilon}{1-\varepsilon+\varepsilon(1-s)}.
+\]
+For each row the Python verifier checked \(s\leq1/1{,}000\), \(B_-\geq A\), and \(B_+-B_->\varepsilon(1-\varepsilon)/2\) by exact rational arithmetic.
+\[
+\begin{array}{crccc}
+\hline
+m & \ell & \rho & \eta & \varepsilon(1-\varepsilon)/2\\
+\hline
+5  & 39 & 4/5  & 3/10 & 2/25\\
+8  & 68 & 7/8  & 3/8  & 7/128\\
+10 & 88 & 9/10 & 2/5  & 9/200\\
+\hline
+\end{array}
+\]
+\end{example}
+
+\section{Perturbing the halting and correct-output masses}
+\label{sec:perturb}
+
+A simulation can change both the halting probability and the mass assigned to the correct output. Stronger starting guarantees leave room for both changes. For example, at floor \(1/3\) and correctness margin \(1/6\), Farhat and Didehvar's threshold has \(n=1\) and slack \(1-\rho R=1/3\). A perturbation can lower the halting mass and raise the conditional denominator relative to the numerator, so the two mass changes enter the correctness inequality with different coefficients.
+
+\begin{theorem}[Perturbation margins]
+\label{thm:perturb}
+Let \(P,p\) be the halting and correct-output masses, and let \(P',p'\) be their perturbed values. Suppose \(\rho_*>\rho\), \(\eta_*>\eta\), \(P\geq\rho_*\), and \(p\geq(1/2+\eta_*)P\). If \(\lvert P'-P\rvert\leq\epsilon\) and \(\lvert p'-p\rvert\leq\epsilon\), then
+\[
+P'\geq P-\epsilon,\qquad
+p'-AP'\geq(\eta_*-\eta)P-(1+A)\epsilon.
+\]
+In particular, \(P'\geq\rho\) and \(p'\geq AP'\) whenever
+\[
+0\leq\epsilon<
+\min\left\{\rho_*-\rho,\,
+           \frac{(\eta_*-\eta)\rho_*}{1+A}\right\}.
+\]
+\end{theorem}
+
+\begin{proof}
+The halting-mass estimate gives \(P-\epsilon\leq P'\leq P+\epsilon\). Combining the upper estimate with \(p'\geq p-\epsilon\) gives
+\[
+p'-AP'\geq p-AP-(1+A)\epsilon
+          \geq(\eta_*-\eta)P-(1+A)\epsilon.
+\]
+Using \(P\geq\rho_*\) in the lower estimates for \(P'\) and \(p'-AP'\) gives the two guarantees.
+\end{proof}
+
+\begin{example}[Positive slack for one, two, and three queries]
+\label{ex:slack}
+At \(\eta=1/6\) the odds ratio is \(R=2\). The Python verifier computed the query count and threshold slack for each row.
+\[
+\begin{array}{ccc}
+\hline
+\rho & n(\rho,\eta) & 1-\rho R^{n(\rho,\eta)}\\
+\hline
+1/3  & 1 & 1/3\\
+1/5  & 2 & 1/5\\
+1/10 & 3 & 1/5\\
+\hline
+\end{array}
+\]
+\end{example}
+
+\section{Adaptive decreases and the fixed-floor endpoint}
+\label{sec:open}
+
+At depth two, with \((H_0)\) at both levels and \((C_0)\) at the top, this paper does not settle the classification. The sketches of Appendix~\ref{sec:record} place the class below \(\Delta^0_3\) and give \(\bigcup_{n}\mathrm{tt}^{\mathbf{0}'}_n(\mathbf{0}'')\) inside it; whether all of \(\mathrm{tt}^{\mathbf{0}'}(\mathbf{0}'')\) is realized is open. A concrete case is the parity of the number of strict decreases in a sequence of lower-machine biases \(1\geq V_0\geq V_1\geq\cdots\geq0\), where each query can depend on the replies so far. Suppose only finitely many decreases occur. The question is whether a sampled machine satisfying \((H_0,C_0)\) can recover their parity when the decrease indices \(\{i\geq1:V_{i-1}>V_i\}\) have no uniform computably enumerable description. We state this question informally. A precise version must fix the input family, say how the query labels determine the bias sequence and what access the enumerator has, and assign one target bit to each input, for instance by a promise that the decrease parity is the same on every run. The one-sided block rule uses a reply of \(1\) as evidence of positive bias. At two distinct interior biases either reply can occur.
+
+A second endpoint concerns depth \(k\geq2\) with a rational halting floor below one and a rational correctness margin in \((0,1/2)\) at every inner level. For fixed top parameters \((\rho,\eta)\), put \(n=n(\rho,\eta)\) and \(E=\mathbf{0}^{(k-1)}\). Realization of every set in \(\mathrm{tt}^{E}_n(\mathbf{0}^{(k)})\) at \(\rho R^n=1\) remains open. At equality, increasing the floor and margin puts the strengthened parameters outside the \(n\)-query range, so the perturbation argument has no strengthened starting guarantees from that threshold.
+
+\paragraph{Acknowledgements.}
+We thank Saman Farhat and Farzad Didehvar for the strict-majority classification in their Theorem~3.2, for the exact query threshold of Theorem~4.7 that Section~\ref{sec:threshold} specializes, for the alternating weights of their equations~(2) and~(4) that the block rule rebuilds from samples, and for the sampled-oracle question of their Section~6.1, which this paper takes up. We thank Scott Aaronson, Mohammad Bavarian, Toby Cubitt, Sabee Grewal, Giulio Gueltrini, Ryan O'Donnell and Marien Raat for the fixed-odds classification and the bare-majority question that Farhat and Didehvar answered.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{farhat-didehvar}
+S.~Farhat and F.~Didehvar.
+\newblock What Can Postselection on Halting Decide?
+\newblock \href{https://arxiv.org/abs/2611.20517v2}{arXiv:2611.20517v2}, 2026.
+
+\bibitem{aaronson-et-al}
+S.~Aaronson, M.~Bavarian, T.~Cubitt, S.~Grewal, G.~Gueltrini,
+R.~O'Donnell, and M.~Raat.
+\newblock Computability Theory of Closed Timelike Curves.
+\newblock \href{https://arxiv.org/abs/1609.05507v2}{arXiv:1609.05507v2} (corrected version), 2024.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{sec:record}
+
+\subsection{Kernel checks for the finite algebra}
+
+The Lean~4 kernel checked the cleared-denominator transition identities, the alternating partial-sum induction and finite weight estimates used in Theorem~\ref{thm:cancel}, the inequality \(m<(m-1)^2\) used in Theorem~\ref{thm:zero}, and the algebraic perturbation margins in Theorem~\ref{thm:perturb}. The source \nolinkurl{PostselectionNesting.lean} used Lean~4.35.0 with only \nolinkurl{Init}. Its checked declarations had zero dependencies on \nolinkurl{sorryAx}. The source gives the declaration names and types, and \nolinkurl{mapping_math_postselection.md} identifies their roles in the arguments. The uniform finite estimates give the infinite weight bound by the summation in Theorem~\ref{thm:cancel}; in particular, \nolinkurl{budget_strictly_lt_one} checks the scaled finite sum under the factor \(4\) (\(w_k\le 4/2^{k+3}\), i.e., \(W_k\ge 3/4\)), while the bound \(W_k\ge 511/512\) itself is established in the paper proof. Turing-machine semantics and stack classifications lie outside the kernel check.
+
+From the directory containing \nolinkurl{SHA256SUMS}, the following command compiles the source and prints \nolinkurl{LEAN_OK} on success.
+\begin{verbatim}
+lean proof_files/PostselectionNesting.lean && echo LEAN_OK
+\end{verbatim}
+The Lean command \nolinkurl{#print axioms} displays the dependencies of the declaration it names.
+
+An auxiliary Lean development in namespace \nolinkurl{C3} checked signed Bernoulli propagation with \(T_i=i+10\), including the output differences and parity on the eleven supports in Table~\ref{tab:streams}. It also checked the finite inequalities at \(m=5,8,10\) and positive slack for the tuples with query counts \(1,2,3\). Its scope was the listed instances. The oracle semantics, infinite horizons, and extensions to arbitrary inputs and parameters require separate arguments. This auxiliary Lean source is outside the public archive. Its source is not part of this record, so these checks are author-reported; the rational replay below is the publicly checkable numerical evidence for the same instances. Its axiom queries were
+\begin{verbatim}
+#print axioms C3.propagation_verified
+#print axioms C3.cancellation_verified
+#print axioms C3.side_channel_verified
+#print axioms C3.strict_slack_verified
+\end{verbatim}
+The first declaration depended on \nolinkurl{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}. The other three dependency lists were empty.
+
+\subsection{Rational witness replay}
+
+The following six files ship in the archive accompanying this record, and its \nolinkurl{SHA256SUMS} gives their SHA-256 values. In the unpacked directory containing that manifest, \verb|sha256sum -c SHA256SUMS| verifies the digests.
+
+\begin{itemize}
+\item \nolinkurl{proof_files/PostselectionNesting.lean}
+\item \nolinkurl{proof_files/mapping_math_postselection.md}
+\item \nolinkurl{proof_files/postselection_nesting_proof.md}
+\item \nolinkurl{verification/verify_postselection_v1.py}
+\item \nolinkurl{verification/verify_constant_block_v1.py}
+\item \nolinkurl{witnesses/postselection_witnesses.json}
+\end{itemize}
+
+The verifier used Python~3 and \nolinkurl{fractions.Fraction}. For \(1\leq i\leq8\) it checked the transitions at biases \(0\) and \(3/4\), including \(0<\lambda_i<1\) and \(B_i(3/4)>999{,}999/1{,}000{,}000\). It checked \(\sum_{j=0}^8 w_j<5/8\). For each support it propagated signed weight by detection count through two positions beyond the final nonzero position, or through three positions for empty support. Each branch starts with signed weight \(1\) in the propagation, so its initial weight enters once, at the end. For each target count from \(1\) through \(8\), it accumulated signed weight at the stopping state and multiplied it by \(w_j(-1)^{j+1}\), where \(j\) is the target count. It added these contributions to \(-w_0\) and compared the resulting output difference and sign with the values prescribed by the support size.
+
+For the three rows in Example~\ref{ex:bias}, a floating-point logarithm selected a candidate block length. Rational comparisons determined whether to increase it and established the geometric tail bound at the final length. The verifier recomputed the zero query counts, the bias bounds and their gaps, and the counts and slack values in Example~\ref{ex:slack}. The public materials give no Python patch version or hardware specification.
+
+From the directory containing \nolinkurl{SHA256SUMS}, run
+\begin{verbatim}
+test -f witnesses/postselection_witnesses.json &&
+python3 -I -B verification/verify_postselection_v1.py &&
+python3 -I -B verification/verify_constant_block_v1.py &&
+echo EXACT_WITNESS_MATCH
+\end{verbatim}
+The expected output is
+{\scriptsize
+\begin{verbatim}
+VERIFIED_OK parity_cases=11 sec4_cases=3 slack_cases=3
+CONSTANT_BLOCK_T3_T4_VERIFIED: biases=8 supports=11
+COUNTEREXAMPLE_A51_100: T1_diverge(d=49/100) T2_sum=2533/264>1 T3_sum=294117/352936>5/8
+AST_AUDIT: PASS floats=0 asserts=0 divs=0 eval_exec=0
+EXACT_WITNESS_MATCH
+\end{verbatim}
+}
+The file test requires the archived witness input to be present. The verifier compares the complete parsed JSON object with its recomputation and raises an assertion if they differ.
+
+\subsection{Computations without an independent check}
+
+The arguments in \nolinkurl{postselection_nesting_proof.md} require a check of the sampled-machine semantics. For arbitrary finite support, the outstanding check is the connection between the signed algebra and the halting and output masses of the unbounded protocol. For the stack upper bound, it is the passage from finite adaptive transcripts to uniform computation of conditional biases in the jumps. For the classifications with halting slack, it concerns the uniform jump encodings, the relativized reductions, and preservation of the top guarantees. The floor-one argument requires distribution-preserving inlining of the lower substack. The finite identities and explicit instances in the preceding sections supply the checked algebra for these arguments.
+
+\paragraph{Parity on arbitrary finite support.}
+
+\begin{proof}[Proof sketch]
+Draw \(j\geq0\) with probability \(2^{-j-1}\), retain the branch with probability \(2^{j+1}w_j\), and diverge if it is discarded. At \(j=0\) the retention probability is \(1/4\), and at \(j\geq1\) it is \(3/(4W_j)\leq384/511<1\). Fair-bit rejection samples the rational coins. The retained branch has mass \(w_j\), and the retained branch \(0\) outputs \(0\) immediately.
+
+For \(j\geq1\), start with positive sign, apply the rule of Section~\ref{sec:weights}, and stop at detection \(j\). Multiply the sign by \((-1)^{j+1}\) on stopping and output \(1\) for positive sign or \(0\) for negative sign. Paths that never reach their target diverge.
+
+After \(h<j\) positive-bias positions, the only possibly nonzero active signed mass is \(w_jW_h\) at count \(h\). Zero-bias positions preserve it. At the next positive-bias position the continuation at count \(h\) has signed mass zero, and the flow to count \(h+1\) is multiplied by \(1-2\delta_{h+1}\). A state with zero net signed mass contributes zero net signed flow. At the \(j\)-th positive-bias position, \(w_jW_j\) stops and later stopping flow contributes zero net mass. Each detection consumes a positive-bias position, so a branch with target greater than the support size \(c\) cannot reach its target.
+
+Writing \(p_b\) for the unconditional mass of output \(b\), the terminal signs give
+\[
+p_1-p_0=-\sum_{j=0}^{c}(-1)^j w_jW_j
+       =\frac{(-1)^{c+1}}{2^{c+3}}.
+\]
+Branch \(0\) supplies positive halting probability. The sign gives parity with the sign of Farhat and Didehvar's equation~(4) for initial guess zero and half its magnitude \cite{farhat-didehvar}.
+\end{proof}
+
+\paragraph{The transcript upper bound under strict majority.}
+The argument gives the upper bound \(\Delta^0_{k+1}\) when every level satisfies \((H_0)\) and the top satisfies \((C_0)\).
+
+\begin{proof}[Proof sketch]
+A finite halting transcript at level \(j\) records internal coin outcomes and oracle replies through halting. They determine the queries and the factors in the product for its probability. At level \(1\) the products are computable. At level \(j>1\) they are computable in \(\mathbf{0}^{(j-1)}\) if the preceding biases are uniformly computable in that oracle.
+
+Halting transcripts for a given output are disjoint. Summing lower approximations to their probabilities gives increasing rational approximations to that output mass in \(\mathbf{0}^{(j-1)}\). Its jump \(\mathbf{0}^{(j)}\) computes the mass by deciding whether an approximation ever exceeds a given rational. The sum of the two masses is positive by \((H_0)\), so the same jump computes the conditional bias. At the top, \((C_0)\) makes the output masses unequal, and sufficiently accurate approximations in \(\mathbf{0}^{(k)}\) decide their order.
+\end{proof}
+
+\paragraph{Jump encodings at inner floors below one.}
+The proposed encoding at level \(j\) separates two bias ranges by membership in \(\mathbf{0}^{(j)}\) using an encoding of \(\mathbf{0}^{(j-1)}\) at the preceding level. With these encodings through level \(k-1\), the argument below places the top class under \((H_0,C_{\eta_k})\) inside \(\mathrm{tt}^{\mathbf{0}^{(k-1)}}(\mathbf{0}^{(k)})\); equality is not claimed, and for \(k\geq2\) the class may be smaller. Under \((H_{\rho_k},C_{\eta_k})\) with \(\rho_k R^{n(\rho_k,\eta_k)}<1\), the proposed class is \(\mathrm{tt}^{\mathbf{0}^{(k-1)}}_{n(\rho_k,\eta_k)}(\mathbf{0}^{(k)})\), where \(R\) uses the top margin \(\eta_k\).
+
+\begin{proof}[Proof sketch]
+At level \(j\), choose rational \(b_j<1\) above both \(\rho_j\) and \(1/2+\eta_j\). Output \(1\) immediately with probability \(b_j\). On the remaining branch, output \(0\) if a simulation of the halting test relative to \(\mathbf{0}^{(j-1)}\) stops. At level \(1\) use the ordinary halting test.
+
+At higher levels, decode the preceding bias ranges with fresh replies. For rational \(0<s<1/2\), take enough replies on call \(i\geq1\) to keep its conditional error probability, given the history and correct replies so far, at most \(s2^{-i}\). Summing over the earliest error bounds the probability of any error by \(s\). The simulation on the remaining branch stops with probability at least \(1-s\) on positive instances and at most \(s\) on negative instances. The conditional bias is therefore at most
+\[
+\frac{b_j}{b_j+(1-b_j)(1-s)}
+\]
+on positive instances and at least
+\[
+\frac{b_j}{b_j+(1-b_j)s}
+\]
+on negative instances. The gap is positive and independent of the input. The unconditional mass \(b_j\) of output \(1\) supplies both guarantees for the constant majority bit \(1\), including for \(n(\rho_j,\eta_j)=0\).
+
+At the top, the transcript argument computes the biases in \(E=\mathbf{0}^{(k-1)}\). An \(E\)-oracle machine samples a reply by comparing a uniform binary real with successively refined bounds on the bias. The comparison terminates with probability one. Relativizing the single-machine classifications of Farhat and Didehvar to \(E\) would give the two query upper bounds \cite[Theorem~4.7, Proposition~4.9, and Section~6]{farhat-didehvar}. We assume this relativization and do not write out how \(E\) prepares the query list and Boolean table, or how the converse builds the ideal \(E\)-oracle machine.
+
+For the reverse inclusion with a fixed positive floor, write \(\rho=\rho_k\), \(\eta=\eta_k\), and \(n=n(\rho,\eta)\). Strict slack allows rational \(\rho_*>\rho\) and \(\eta_*>\eta\) with
+\[
+R_*=\frac{1+2\eta_*}{1-2\eta_*},
+\qquad
+\rho_*R_*^n<1.
+\]
+The strengthened parameters admit exactly \(n\) queries since \(\rho_*R_*^{n+1}\geq\rho R^{n+1}>1\). The relativized theorem gives an ideal machine with deterministic access to \(E\). Decode \(E\) at the top from the last inner encoder, with conditional error at most \(\epsilon 2^{-i}\) on call \(i\). Couple the ideal and sampled computations through their common random bits up to the earliest erroneous reply. The probability of any error is at most \(\epsilon\), so each of the halting and correct-output masses changes by at most \(\epsilon\). Theorem~\ref{thm:perturb} preserves the top guarantees for sufficiently small \(\epsilon\).
+\end{proof}
+
+For the reverse inclusion under \((H_0,C_{\eta_k})\), a simulation must preserve a fixed conditional margin as the ideal halting mass approaches zero across inputs. An absolute perturbation estimate leaves that step unresolved.
+
+\paragraph{Inlining lower machines that halt with probability one.}
+Farhat and Didehvar's Proposition~4.3 gives computable output probabilities for a standalone \((H_1)\) machine \cite{farhat-didehvar}. The inlining argument applies to a pair with an \((H_1)\) lower machine and to a deeper stack with \((H_1)\) throughout the substack below the top. Uniform computability of the biases supplied to the top also suffices. A machine that immediately returns a sample from its predecessor can halt with probability one and inherit the predecessor's bias.
+
+\begin{proof}[Proof sketch]
+A fresh run of the bottom \((H_1)\) machine has its conditional reply distribution because it halts with probability one. Replace every call at the next level by such a run. If that level also halts with probability one, a fresh run of its inlined implementation supplies a conditional reply to the next level. Repeating this step through the substack below the top gives a single machine. When the biases at the top interface are uniformly computable, the binary-real comparison supplies the replies directly.
+\end{proof}
+
+\subsection{Recorded predictions and sources read}
+
+The author's dated private prediction record gives 27 November 2026 at 20:47:54 (UTC+09:00) as its commitment time; we do not claim a prospective test. The commitment file's SHA-256 digest is
+\begin{center}
+\small
+\nolinkurl{ff7312602a857785bb391b6e715ac782f00a22fad8d770daba1ee2459a6712c9}.
+\end{center}
+The commitment file and independent timestamp evidence are outside the public archive.
+
+\begin{enumerate}
+\item The predicted \(\Delta^0_{k+1}\) upper bound agrees with the conclusion of the transcript sketch. The computation did not check the transcript semantics.
+\item The predicted bias separation at zero query count holds in all three rational examples. The jump encoding and floor-one collapse agree with the corresponding sketches within their stated hypotheses.
+\item The predicted exact cancellation and parity sign agree with the checked algebra and all eleven finite supports. The arbitrary-support extension is given as a sketch, and the adaptive decrease question remains open.
+\item The main Lean development had no dependency on \nolinkurl{sorryAx}, and exact rational replay matched the eleven supports and six parameter cases.
+\end{enumerate}
+
+On 27 November 2026 the relevant full text of Farhat and Didehvar's version~2 was read in Sections~1, 3, 4, and~6. These portions included Definition~3.1, Theorem~3.2, Definitions~4.1--4.2, Proposition~4.3, Theorem~4.7, Proposition~4.9, and the sampled-oracle question in Section~6.1 \cite{farhat-didehvar}. The account of Aaronson et al., including Propositions~9.1--9.2 and Section~5.3, relied on Farhat and Didehvar's discussion \cite{farhat-didehvar,aaronson-et-al}. Direct comparison with the full text of Aaronson et al.\ and priority beyond the examined portions of Farhat and Didehvar remain unchecked.
+
+\end{document}

@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\geometry{margin=19mm}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Attached-Vertex Vetoes, Core-Degree Bottlenecks, and Exact ILP Optimality in Multi-Bridge Coalition Games},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={hedonic games, average equal treatment, strict core, multi-bridge stabilization, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Attached-Vertex Vetoes, Core-Degree Bottlenecks, and Exact ILP Optimality in Multi-Bridge Coalition Games}}
+
+\author{
+  \textbf{Henry Chan Jung}\\
+  \small B2AGI $\cdot$ TRANSOPERABILITY, Seoul, South Korea\\
+  \small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  \small Concept DOI: \href{https://doi.org/10.5281/zenodo.24763403}{10.5281/zenodo.24763403} $\cdot$ Prior: \href{https://doi.org/10.5281/zenodo.24984697}{10.5281/zenodo.24984697} v1.0.2\\
+  \small Version: 1.0.1
+}
+
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25498864}{\nolinkurl{doi:10.5281/zenodo.25498864}}\end{center}
+
+\begin{abstract}
+\noindent\textbf{Answer.} For any $d$-regular module $M$ of size $t$ in an $N$-vertex average-degree-equalized coalition game ($V = C \sqcup M$), attached-vertex vetoes can \emph{never} lower the minimum stabilizing bridge count $k_{\min}^{\mathrm{multi}}(M,C)$ below the unattached-vertex integer linear programming optimum $k_{\mathrm{ILP}}(M,N) := \min\{\sum_{u \in M} b(u) : B^{\mathrm{nbr}}(y) \ge b^*(N,t,d)$ for all $y \notin \mathrm{supp}(b)\}$. Every unattached vertex $y \notin \mathrm{supp}(b)$ has zero external core degree sum, so $k_{\min}^{\mathrm{multi}}(M,C) \ge k_{\mathrm{ILP}}(M,N)$ holds universally for every core $C$. Conversely, on sparse cores, attached vertices can fail to veto peeling and force $k_{\min}^{\mathrm{multi}}(M,C) > k_{\mathrm{ILP}}(M,N)$ (e.g.\ $k_{\min}^{\mathrm{multi}}(K_{2,2,2}, P_7) = 4 > 3 = k_{\mathrm{ILP}}$), whereas cores with sufficiently large vertex degrees ($K_{1,6}$ or $K_7$) veto all attached vertices and achieve exact equality $k_{\min}^{\mathrm{multi}}(M,C) = k_{\mathrm{ILP}}(M,N) = 3$.
+\textbf{Method.} We derive a unified payoff-gap identity valid for both attached and unattached vertices of $M$ and pair it with exhaustive ILP and core-wiring enumeration.
+\textbf{Verification.} Exact rational verification in Python (\texttt{fractions.Fraction}, zero floating-point arithmetic, zero division operators) confirms $36$ identity checks, $248$ exhaustive ILP and core-wiring checks on $K_{2,2,2}$ ($N=13$), $17$ module-degree checks on $P_{19}+C_6$, $P_{19}+K_{3,3}$, and $K_{1,18}+K_{3,3}$ ($N=25$), and $2$ negative controls with zero dual-mode (\texttt{-I -B} vs.\ \texttt{-I -B -O}) discrepancy.
+
+{\footnotesize \smallskip
+\noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, average equal treatment, strict core, multi-bridge stabilization.\par}
+\end{abstract}
+
+\section{Introduction and the Page-1 Distinction}
+Consider two $13$-vertex networks formed by joining a $7$-vertex core $C$ to the $4$-regular octahedron module $M = K_{2,2,2}$ ($t=6, d=4, b^*(13,6,4)=3$) using the \emph{exact same} integer-linear-programming (ILP) optimal bridge vector $b(7)=2, b(8)=1$ ($k_{\mathrm{ILP}} = 3$) on an antipodal pair $\{7,8\}$. In the first network, $C = P_7$ with bridges $\{(0,7),(1,7),(2,8)\}$: all four unattached vertices $\{9,10,11,12\}$ are strictly vetoed ($\Delta u_y = -7/5 < 0$), yet the attached vertices $7$ and $8$ strictly gain by peeling ($\Delta u_7 = +9 > 0, \Delta u_8 = +7 > 0$)---and in fact \emph{no} wiring of $(2,1)$ into $P_7$ vetoes vertex $7$. In the second network, $C = K_{1,6}$ with bridges $\{(0,7),(1,7),(0,8)\}$ incident to the star center $0$: all six vertices of $K_{2,2,2}$ are strictly vetoed ($\Delta u_7 = -1, \Delta u_8 = -14/3, \Delta u_{9..12} = -7/5$), achieving full-module stabilization at $k = k_{\mathrm{ILP}} = 3$.
+
+Previous work (Concept DOI \href{https://doi.org/10.5281/zenodo.24763403}{10.5281/zenodo.24763403}) left open whether attached-vertex vetoes can lower $k_{\min}^{\mathrm{multi}}(M,C)$ below $k_{\mathrm{ILP}}(M,N)$ when core degrees are large. Here we resolve that open question in both directions.
+
+\section{Unified Payoff-Gap Identity and Universal ILP Lower Bound}
+For a vertex $x \in M$ with $b(x) := b^{\mathrm{ext}}(x) = |N_C(x)| \ge 0$, let $B^{\mathrm{nbr}}(x) := \sum_{v \in N_M(x)} b(v)$ and define the core-neighbor degree sum
+\[
+  D_C^{\mathrm{ext}}(x) := \sum_{c \in N_C(x)} d_V(c) = \sum_{c \in N_C(x)} \bigl(d_C(c) + b_C(c)\bigr),
+\]
+where $b_C(c) = |N_M(c)|$ is the number of bridges incident to $c \in C$.
+
+\begin{theorem}[Unified Payoff Gap and Universal ILP Lower Bound]\label{thm:unified}
+Let $M$ be a $d$-regular module on $t$ vertices in $V = C \sqcup M$ ($|V|=N$). For every vertex $x \in M$ (whether $b(x)=0$ or $b(x) \ge 1$),
+\begin{equation}\label{eq:unified}
+  u_x(M) - u_x(V) \;=\; (N - t) + \frac{N+1}{d + b(x) + 1}\Bigl[(d - 1)\,b(x) - B^{\mathrm{nbr}}(x) - D_C^{\mathrm{ext}}(x)\Bigr].
+\end{equation}
+Consequently:
+\begin{enumerate}
+  \item A vertex $x \in M$ vetoes single-vertex peeling ($u_x(M) \le u_x(V)$) if and only if
+  \begin{equation}\label{eq:veto}
+    D_C^{\mathrm{ext}}(x) + B^{\mathrm{nbr}}(x) \;\ge\; (d - 1)\,b(x) + \frac{(d + b(x) + 1)(N - t)}{N + 1}.
+  \end{equation}
+  \item For every unattached vertex $y \notin \mathrm{supp}(b)$, $b(y) = D_C^{\mathrm{ext}}(y) = 0$, so~\eqref{eq:veto} reduces to $B^{\mathrm{nbr}}(y) \ge b^*(N,t,d) := \lceil (d+1)(N-t)/(N+1)\rceil$ independently of $C$. Hence every full-module stabilizing bridge assignment is ILP-feasible, and
+  \[
+    k_{\min}^{\mathrm{multi}}(M, C) \;\ge\; k_{\mathrm{ILP}}(M, N)
+  \]
+  holds universally for every core $C$. Attached-vertex vetoes never lower $k_{\min}^{\mathrm{multi}}$ below $k_{\mathrm{ILP}}(M,N)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $M$ is $d$-regular, $\sum_{v \in N_M(x)} d_M(v) = d^2$ and $u_x(M) = \frac{(N+1)(d^2-1)}{d+1} + (N-t) = (N+1)(d-1) + (N-t)$. In $V$, $d_V(x) = d + b(x)$ and $\sum_{j \in N_V(x)} d_V(j) = d^2 + B^{\mathrm{nbr}}(x) + D_C^{\mathrm{ext}}(x)$, so
+\[
+  u_x(M) - u_x(V) = (N-t) + \frac{N+1}{d+b(x)+1}\Bigl[(d-1)\bigl(d+b(x)+1\bigr) - \bigl(d^2 + B^{\mathrm{nbr}}(x) + D_C^{\mathrm{ext}}(x) - 1\bigr)\Bigr],
+\]
+which simplifies algebraically to~\eqref{eq:unified}. Rearranging $u_x(M) - u_x(V) \le 0$ gives~\eqref{eq:veto}. Because every unattached $y \notin \mathrm{supp}(b)$ must satisfy~\eqref{eq:veto} with $b(y)=D_C^{\mathrm{ext}}(y)=0$, any full-module stabilizing $b$ is feasible for the unattached-vertex ILP, proving $k_{\min}^{\mathrm{multi}}(M,C) \ge k_{\mathrm{ILP}}(M,N)$.
+\end{proof}
+
+\section{Sparse-Core Bottlenecks vs.\ High-Degree ILP Achievement}
+\begin{theorem}[Core-Degree Gap and Exact ILP Equality]\label{thm:coregap}
+Let $M$ be $d$-regular of size $t$ in $V = C \sqcup M$.
+\begin{enumerate}
+  \item \textbf{Sparse-core bottleneck:} If $\Delta(C) \le \Delta_C$, then any attached vertex $u \in \mathrm{supp}(b)$ with $b(u)=b \ge 1$ and total bridges $k$ satisfies $D_C^{\mathrm{ext}}(u) \le \Delta_C b + k$ and $B^{\mathrm{nbr}}(u) \le k - b$. Thus vetoing $u$ requires
+  \[
+    2k \;\ge\; (d - \Delta_C)\,b + \left\lceil\frac{(d + b + 1)(N - t)}{N + 1}\right\rceil,
+  \]
+  and when $B^{\mathrm{nbr}}(u)=0$ it requires $k \ge (d - 1 - \Delta_C)b + \lceil (d+b+1)(N-t)/(N+1)\rceil$.
+  On $P_7 + K_{2,2,2}$ ($N=13, t=6, d=4, \Delta_C=2, b^*=3$), $k_{\mathrm{ILP}} = 3$ is uniquely achieved by antipodal weights $(2,1)$, yet every wiring into $P_7$ leaves $\Delta u_7 \ge +5 > 0$; full stabilization is achieved at $k_{\min}^{\mathrm{multi}}(K_{2,2,2}, P_7) = 4 > 3$ via $\{(1,7),(1,8),(1,9),(1,10)\}$ ($\Delta u \le -21/5 < 0$).
+  \item \textbf{High-degree ILP achievement:} Whenever an ILP-optimal vector $b$ can be wired to core vertices satisfying~\eqref{eq:veto} for all $u \in \mathrm{supp}(b)$, full-module stabilization holds at $k_{\min}^{\mathrm{multi}}(M,C) = k_{\mathrm{ILP}}(M,N)$. On $K_{1,6} + K_{2,2,2}$ and $K_7 + K_{2,2,2}$, wiring $(2,1)$ as $\{(0,7),(1,7),(0,8)\}$ vetoes all $6$ vertices ($\Delta u_7 = -1$, $\Delta u_8 = -14/3$ on $K_{1,6}$), giving $k_{\min}^{\mathrm{multi}} = k_{\mathrm{ILP}} = 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each of the $b$ core neighbors $c \in N_C(u)$ has $d_C(c) \le \Delta_C$, and $\sum_{c \in N_C(u)} b_C(c) \le k$, so $D_C^{\mathrm{ext}}(u) \le \Delta_C b + k$; adding $B^{\mathrm{nbr}}(u) \le k - b$ and substituting into~\eqref{eq:veto} yields the two lower bounds. For $P_7 + K_{2,2,2}$, exhaustive search over $b \in \{0..3\}^6$ shows $k_{\mathrm{ILP}}=3$ requires an antipodal $(2,1)$ pair, where $B^{\mathrm{nbr}}(7)=0$ and the $b=2$ bound gives $k \ge (4-1-2)\cdot 2 + \lceil 7\cdot 7/14\rceil = 6 > 3$, forcing $u_7$ to peel under every $P_7$ wiring. Wiring $\{(1,7),(1,8),(1,9),(1,10)\}$ into $P_7$ yields $\Delta u \le -21/5 < 0$ for all $6$ vertices, while $\{(0,7),(1,7),(0,8)\}$ into $K_{1,6}$ or $K_7$ satisfies~\eqref{eq:veto} at $k=3$.
+\end{proof}
+
+\begin{theorem}[Module-Degree Transition at $N=25$]\label{thm:n25}
+On $P_{19} + C_6$ ($d=2, b^*=3$), a dominating-set rescue $D=\{19,22\}$, $b(19)=b(22)=3$ of size $k=6$ (not claimed minimal) vetoes all $6$ vertices ($\Delta u_{19}=-8/3, \Delta u_{22}=-7, \Delta u_{20,21,23,24}=-7$). On $P_{19} + K_{3,3}$ ($d=3, b^*=3$), the same $b$ vetoes all $4$ unattached vertices ($\Delta u_y = -1/2$) but leaves attached vertex $19$ unvetoed ($\Delta u_{19} = +3/7 > 0$); replacing $P_{19}$ by $K_{1,18}$ with $\{(0,19),(1,19),(2,19),(0,22),(3,22),(4,22)\}$ vetoes all $6$ vertices at $k=6$.
+\end{theorem}
+
+\begin{remark}[Exact $N=25$ minima vs.\ the displayed $k=6$ allocation]\label{rem:n25-min}
+Exhaustive search over non-negative integer bridge vectors gives $k_{\mathrm{ILP}}(C_6, 25) = 5$ and $k_{\mathrm{ILP}}(K_{3,3}, 25) = 3$. On $P_{19}+C_6$, the $5$-bridge allocation $b(20)=1, b(22)=b(24)=2$ wired via $\{(0,20),(0,22),(1,22),(0,24),(1,24)\}$ yields exact payoff gaps $\Delta u_{19}=\Delta u_{21}=-7$, $\Delta u_{20}=-1/2$, $\Delta u_{22}=\Delta u_{24}=-61/5$, and $\Delta u_{23}=-47/3$ (all $<0$), so $k_{\min}^{\mathrm{multi}}(C_6, P_{19}) = k_{\mathrm{ILP}}(C_6, 25) = 5$. On $K_{1,18}+K_{3,3}$, the $3$-bridge allocation $b(22)=b(23)=b(24)=1$ wired via $\{(0,22),(0,23),(0,24)\}$ yields $\Delta u_{19}=\Delta u_{20}=\Delta u_{21}=-1/2$ and $\Delta u_{22}=\Delta u_{23}=\Delta u_{24}=-399/5$ (all $<0$), so $k_{\min}^{\mathrm{multi}}(K_{3,3}, K_{1,18}) = k_{\mathrm{ILP}}(K_{3,3}, 25) = 3$. For $P_{19}+K_{3,3}$, the exact value of $k_{\min}^{\mathrm{multi}}(K_{3,3}, P_{19})$ is not determined here (only that the fixed $D=\{19,22\}$ wiring at $k=6$ leaves $\Delta u_{19}=+3/7>0$).
+\end{remark}
+
+\paragraph{Worked Hand Calculation ($P_{19}+K_{3,3}$, $N=25, t=6, d=3$, $u=19$).}
+With $b(19)=b(22)=3$ wired to $\{0,1,2\}$ and $\{3,4,5\}$ on $P_{19}$, vertex $19$ is adjacent to $22$ in $K_{3,3}$, so $B^{\mathrm{nbr}}(19) = 3$, while $D_C^{\mathrm{ext}}(19) = d_V(0)+d_V(1)+d_V(2) = 2+3+3 = 8$. Substituting into~\eqref{eq:unified} gives
+\[
+  u_{19}(M) - u_{19}(V) = 19 + \frac{26}{3 + 3 + 1}\bigl[(3-1)\cdot 3 - 3 - 8\bigr] = 19 - \frac{130}{7} = +\frac{3}{7} > 0,
+\]
+confirming why the $(d-1)b(u)$ penalty flips $u=19$ from vetoed ($d=2, -8/3$) to peeling ($d=3, +3/7$).
+
+\section{Verification Summary and Open Question}
+Table~\ref{tab:h47} summarizes the exact rational verification across $N=13$ and $N=25$, separating the exact ILP optimum $k_{\mathrm{ILP}}$ from the bridge count $k$ of the displayed allocation.
+
+\begin{table}[ht]
+\centering
+\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Network} & \textbf{$(N, t, d)$} & \textbf{$k_{\mathrm{ILP}}$} & \textbf{Disp.\ $k$} & \textbf{Attached $\Delta u_u$ (disp.)} & \textbf{Unatt.\ $\Delta u_y$} & \textbf{Exact $k_{\min}^{\mathrm{multi}}$} \\
+\midrule
+$P_7 + K_{2,2,2}$ & $(13, 6, 4)$ & $3$ & $3$ & $+9$ ($u=7$), $+7$ ($u=8$) & $-7/5$ & $4 > k_{\mathrm{ILP}}$ \\
+$K_{1,6} + K_{2,2,2}$ & $(13, 6, 4)$ & $3$ & $3$ & $-1$ ($u=7$), $-14/3$ ($u=8$) & $-7/5$ & $3 = k_{\mathrm{ILP}}$ \\
+$P_{19} + C_6$ & $(25, 6, 2)$ & $5$ & $6$ & $-8/3$ ($u=19$), $-7$ ($u=22$) & $-7$ & $5$ \\
+$P_{19} + K_{3,3}$ & $(25, 6, 3)$ & $3$ & $6$ & $+3/7$ ($u=19$), $-23/7$ ($u=22$) & $-1/2$ & not determined \\
+$K_{1,18} + K_{3,3}$ & $(25, 6, 3)$ & $3$ & $6$ & $< 0$ (both) & $-1/2$ & $3$ \\
+\bottomrule
+\end{tabular}
+\caption{Attached-vertex vs.\ unattached-vertex payoff gaps at $N=13$ and $N=25$. For $N=25$, the displayed allocation is the dominating-set rescue $D=\{19,22\}$, $b(19)=b(22)=3$ ($k=6$); exact $k_{\mathrm{ILP}}$ and $k_{\min}^{\mathrm{multi}}$ witnesses are given in Remark~\ref{rem:n25-min}.}\label{tab:h47}
+\end{table}
+
+\paragraph{Input to Change and Open Question.}
+Theorem~\ref{thm:coregap} shows that $k_{\min}^{\mathrm{multi}}(M, C) \ge k_{\mathrm{ILP}}(M, N)$ always holds and can be strict when $\Delta(C)$ is small. \emph{Open Question:} For a fixed $d$-regular module $M$ and order $N$, what is the exact minimum core maximum degree $\Delta^*(M, N)$ such that every connected core $C$ with $\Delta(C) \ge \Delta^*(M, N)$ admits a wiring achieving $k_{\min}^{\mathrm{multi}}(M, C) = k_{\mathrm{ILP}}(M, N)$?
+
+\paragraph{Acknowledgments.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

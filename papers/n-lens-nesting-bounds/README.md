@@ -1,0 +1,50 @@
+# Nesting bounds and exact tree counts for general N-point-mass gravitational lens critical curves
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-21 · Preprint · 3 pages
+
+[Version DOI: 10.5281/zenodo.25290366](https://doi.org/10.5281/zenodo.25290366) · [All versions: 10.5281/zenodo.25290365](https://doi.org/10.5281/zenodo.25290365) · [Zenodo record](https://zenodo.org/records/25290366)
+
+**Keywords:** gravitational microlensing, N-point-mass lenses, critical curves, nesting trees, B2AGI, Transoperability, Theory of Transoperability, ToT, \\ gravitational microlensing, \(N\)-point-mass lenses
+
+## Abstract
+
+In the triple-lens critical-curve analysis of, the argument principle and maximum-modulus bounds for N = 3 point masses restrict each bounded positive loop to at most one enclosed pole, forbid two disjoint bounded positive loops from both enclosing poles, and yield 24 non-isomorphic admissible signed nesting trees. Switching from N = 3 to an arbitrary number N ≥ 2 of point masses with N double poles and 2N − 2 finite shear zeros, how do the pole capacity, disjoint pole-enclosing loop count, alternating nesting depth, and total admissible tree count scale with N? proves that every bounded positive loop encloses at most N − 2 poles; any k pairwise-disjoint bounded positive loops enclosing P₁, …, P_(k) ≥ 1 poles satisfy 2∑_i=1^k P_i+k≤ 2N-2, giving k ≤ ⌊(2N − 2)/3⌋; and any alternating chain of bounded positive loops has depth at most N − 1 (or N − 2 when the innermost loop encloses a pole). constructs explicit extremal tree families showing that every bound is sharp for all N ≥ 2, and proves by exact pure-integer enumeration that the number of non-isomorphic admissible signed nesting trees for N = 1, 2, 3, 4, 5 is 1, 6, 24, 100, 425.
+
+## Files of this version
+
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_n-lens-nesting-bounds.pdf](Jung_2026_n-lens-nesting-bounds.pdf) | 86,936 | `4c4bdea2e0c9a9a4e86db1870e1886206540c9130044ac4eb0185c5fbe307170` | [Zenodo](https://zenodo.org/records/25290366/files/Jung_2026_n-lens-nesting-bounds.pdf?download=1) |
+| n-lens-nesting-bounds-reproduction-1.0.0.zip | 92,484 | `a9adf1c02d7653a3f40e2de61e641d08f4cf609ddc623b96daeb285d242feca6` | [Zenodo](https://zenodo.org/records/25290366/files/n-lens-nesting-bounds-reproduction-1.0.0.zip?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+
+## Machine check before release
+
+- `verify_release.py` (-ISB, -ISBO): `RELEASE_REPLAY_PASS census=5 bounds=15 pos_ctrl=3 neg_ctrl=3`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-21 | [10.5281/zenodo.25290366](https://doi.org/10.5281/zenodo.25290366) |
+
+## Cite
+
+```bibtex
+@misc{jung25290365,
+  author = {Jung, Henry Chan},
+  title = {Nesting bounds and exact tree counts for general N-point-mass gravitational lens critical curves},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25290366}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

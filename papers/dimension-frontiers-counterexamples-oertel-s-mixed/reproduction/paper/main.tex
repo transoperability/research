@@ -1,0 +1,474 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{\textbf{Dimension Frontiers for Counterexamples to Oertel's\\
+Mixed-Integer Centerpoint Conjecture}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\[2pt]
+\small \url{https://www.transoperability.com/}\\[2pt]
+\small ORCID 0009-0007-6512-3326}
+\date{December 25, 2026 \quad Version 1.0.4}
+
+\hypersetup{
+  hidelinks,
+  pdftitle={Dimension Frontiers for Counterexamples to Oertel's Mixed-Integer Centerpoint Conjecture},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={mixed-integer centerpoint, Oertel conjecture, skewed-cut simplex, convex body, dimension frontier, exact rational verification, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25617210}{\nolinkurl{doi:10.5281/zenodo.25617210}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25578004}{\nolinkurl{doi:10.5281/zenodo.25578004}} \quad Previous version (v1.0.1): \href{https://doi.org/10.5281/zenodo.25578005}{\nolinkurl{doi:10.5281/zenodo.25578005}}\end{center}
+
+\begin{abstract}
+Oertel conjectured that every convex body $C \subset \R^n \times \R^d$ of positive mixed-integer volume contains a point $p \in S := C \cap (\Z^n \times \R^d)$ whose every closed halfspace captures at least $2^{-n}\Gamma_d$ of $\mu(S)$, where $\Gamma_d = (d/(d+1))^d$. Cheng and Kerger recently disproved this conjecture (\texttt{arXiv:2612.36253v1}), exhibiting a counterexample at $(n,d)=(13,5)$, counterexamples for all $n \ge 13$ and $d \ge 5$, a repository counterexample at $(12,5)$, and refutations of the weaker bound $2^{-n}/e$ for $n \ge 13$ and $d \ge 10^6$. Building directly on their skewed-cut simplex-fibre construction, we establish a general convex-body realization lemma for weighted linear maps $\tau_w$ and obtain four exact results. First, by introducing a weighted linear map $\tau_w$ on $\{0,1\}^{12}$ with weights $w=(2,1^9)$ and pairing it with seven exact rational certificate rows at $n=12$ (plus an eighth tail row at $n=13$) verified via convexity in $1/d$, we extend the $n=12$ counterexample to every $d \ge 6$. Second, we construct an explicit rational polytope counterexample at $(n,d)=(16,4)$ (hence for all $n \ge 16$ at $d=4$) using skew $\lambda=3/2$, scaling $13:7:1$, and $m=1770$ tail fibres. Third, we prove an exact complete-square algebraic barrier showing that the two-inequality certificate (positive surplus and halfspace cut) for the balanced three-skewed-cut simplex-fibre construction cannot hold for any $d \le 3$ and any real skew $\lambda > 0$ (by symmetry $x_2 \leftrightarrow x_3$ we may assume $a \ge b$, so the anchor fraction is $u = a/(3(2a+b))$); whether some member of the family is nevertheless a counterexample by a sharper depth estimate, and whether Oertel's conjecture itself holds for $d \le 3$, remain open. Fourth, we obtain low-$n$ refutations of the asymptotic bound $\F(S) \ge 2^{-n}/e$ for $(12,d)$ with all $d \ge 107{,}127$ and for $(13,d)$ with all $d \ge 99{,}060$ (thresholds of our sufficient condition). Every finite arithmetic check is verified by byte-identical pure-integer Python and ISO C99 programs (\texttt{TOTAL\_FNV1A\_64 = 1e77374980bd1c79}) and an independent exact polygon-clipping checker.
+\end{abstract}
+
+\section{Introduction and Exact Scope}
+
+Let $C \subset \R^n \times \R^d$ be a convex body of positive mixed-integer volume $\mu(S) > 0$, where $S := C \cap (\Z^n \times \R^d)$ and $\mu$ is the product of counting measure on $\Z^n$ and $d$-dimensional Lebesgue measure on $\R^d$. The \emph{mixed-integer centerpoint fraction} of $S$ is
+\[
+\F(S) = \sup_{p \in S} \; \inf_{H \ni p} \frac{\mu(S \cap H)}{\mu(S)},
+\]
+where the infimum ranges over all closed halfspaces $H \subset \R^{n+d}$ containing $p$. Oertel~\cite[Conjecture~4.1.20, p.~74]{Oertel2014} conjectured that
+\begin{equation}\label{eq:oertel}
+\F(S) \ge 2^{-n}\Gamma_d, \qquad \Gamma_d := \left(\frac{d}{d+1}\right)^d,
+\end{equation}
+for all $n, d \ge 1$. Because $\Gamma_d$ decreases strictly to $1/e$ as $d \to \infty$, \eqref{eq:oertel} implies the weaker uniform bound $\F(S) \ge 2^{-n}/e$.
+
+In December 2026, Cheng and Kerger~\cite{ChengKerger2026} disproved both bounds by a three-skewed-cut simplex-fibre construction (their Lemma~5, formulated for $n=13$, $m=330$, $\lambda=2$). Specifically, Theorem~1 of~\cite{ChengKerger2026} gives a counterexample at $(n,d)=(13,5)$, Theorem~2 gives counterexamples for all $n \ge 13$ and $d \ge 5$, their accompanying repository~\cite{CKRepo} gives a counterexample at $(12,5)$, and they refute the asymptotic $2^{-n}/e$ bound for $n \ge 13$ and $d \ge 10^6$.
+
+\begin{remark}[Exact covered region]\label{rem:region}
+We state precisely which pairs $(n,d)$ are settled as counterexamples to \eqref{eq:oertel} by the proofs in this paper together with~\cite{ChengKerger2026,CKRepo}, without claiming pairs outside that union:
+\begin{itemize}
+\item At $d = 4$: every $n \ge 16$ (Theorem~\ref{thm:d4}, proved here via $(16,4)$ and dummy-coordinate lifting).
+\item For all $n \ge 12$ and $d \ge 5$: dummy-coordinate lifting ($\F(S_{n+1}) \le \F(S_n)/2$, proved in Theorem~\ref{thm:d4}) combines the $(12,5)$ counterexample~\cite{CKRepo} with Theorem~\ref{thm:n12} ($n = 12$, every $d \ge 6$) to refute \eqref{eq:oertel} for every $n \ge 12$ and every $d \ge 5$.
+\item At $n = 13$: Theorem~2 of~\cite{ChengKerger2026} already covers every $d \ge 5$. The tail row $(n=13, d \ge 296)$ in Table~\ref{tab:rows} is therefore redundant as a sharp frontier and is retained strictly to prove the sub-$10^5$ refutation of $2^{-n}/e$ at $d \ge 99{,}060$ in Theorem~\ref{thm:1e}.
+\item Remaining open pairs for \eqref{eq:oertel}: $d \le 3$, $d = 4$ with $n \le 15$, $d = 5$ with $n \le 11$, and $d \ge 6$ with $n \le 11$. In particular, we do \emph{not} claim $(n \ge 12, d \ge 4)$ uniformly.
+\end{itemize}
+\end{remark}
+
+\section{Skewed-Cut Simplex Geometry, Weighted \texorpdfstring{$\tau_w$}{tau\_w}, and Convex-Body Realization}
+
+Let $B = \operatorname{conv}(0, e_1, \dots, e_d) \subset \R^d$ be the standard unit $d$-simplex, which we view as a pyramid over the $2$-simplex face $\Delta_2 = \{(x_1, x_2, x_3) \in \R_{\ge 0}^3 : x_1 + x_2 + x_3 = 1\}$ (with apexes $0$ and $e_4, \dots, e_d$). For any linear cut depending only on $(x_1, x_2, x_3)$, the normalized $d$-dimensional volume of the sub-cone over a polygonal region $R \subset \Delta_2$ equals $\mathrm{Area}(R)/\mathrm{Area}(\Delta_2)$, independent of $d \ge 2$. In the three-skewed-cut construction of~\cite{ChengKerger2026}, we fix real parameters $a, b > 0$ defining the skew ratio $\lambda = a/b > 0$, and define on $(x_1, x_2, x_3)$:
+\begin{equation}\label{eq:cuts}
+g_1(x) = (a+b)x_1 - a x_2 - b x_3,\quad
+g_2(x) = (a+b)x_2 - a x_3 - b x_1,\quad
+g_3(x) = (a+b)x_3 - a x_1 - b x_2.
+\end{equation}
+Notice that $g_1(x) + g_2(x) + g_3(x) = 0$ identically, and all three vanish simultaneously on the $(d-2)$-dimensional subspace $\{x_1 = x_2 = x_3\}$.
+
+\begin{lemma}[Exact skewed-cut area fractions]\label{lem:fractions}
+Let $a, b > 0$ and define $g_1, g_2, g_3$ on $\Delta_2$ by \eqref{eq:cuts}. Let
+\[
+P_0 = \{x \in \Delta_2 : g_1(x) \ge 0\},\quad
+T_0 = \{x \in \Delta_2 : g_2(x) \le 0,\; g_3(x) \le 0\},\quad
+U_0 = \{x \in T_0 : x_3 \ge x_2\}.
+\]
+Their normalized area fractions $p = \mathrm{Area}(P_0)/\mathrm{Area}(\Delta_2)$, $t = \mathrm{Area}(T_0)/\mathrm{Area}(\Delta_2)$, and $u = \mathrm{Area}(U_0)/\mathrm{Area}(\Delta_2)$ are given exactly by
+\begin{equation}\label{eq:put}
+p = \frac{(a+b)^2}{(2a+b)(a+2b)},\qquad
+u = \frac{a}{3(2a+b)},\qquad
+t = \frac{a}{3(2a+b)} + \frac{b}{3(a+2b)},
+\end{equation}
+and satisfy the exact balance identity
+\begin{equation}\label{eq:balance}
+3p - 1 = 1 - 3t.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We work in barycentric coordinates $(x_1, x_2, x_3)$ on $\Delta_2$, where the area of a triangle with vertices $v^{(1)}, v^{(2)}, v^{(3)} \in \Delta_2$ divided by $\mathrm{Area}(\Delta_2)$ is $|\det(v^{(1)}, v^{(2)}, v^{(3)})|$.
+
+First, $P_0 = \{g_1 \ge 0\}$ is a triangle containing the vertex $v^{(1)} = (1,0,0)$. Its boundary line $g_1 = 0$ intersects $x_3 = 0$ at $q_{12} = \bigl(\frac{a}{2a+b}, \frac{a+b}{2a+b}, 0\bigr)$ and intersects $x_2 = 0$ at $q_{13} = \bigl(\frac{b}{a+2b}, 0, \frac{a+b}{a+2b}\bigr)$. Hence
+\[
+p = \det\begin{pmatrix}
+1 & \frac{a}{2a+b} & \frac{b}{a+2b}\\
+0 & \frac{a+b}{2a+b} & 0\\
+0 & 0 & \frac{a+b}{a+2b}
+\end{pmatrix}
+= \frac{(a+b)^2}{(2a+b)(a+2b)}.
+\]
+
+Second, the three lines $g_1 = 0$, $g_2 = 0$, $g_3 = 0$ concur at the barycenter $c_0 = (\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$. The region $T_0 = \{g_2 \le 0, g_3 \le 0\}$ is the union of $\mathrm{conv}(v^{(1)}, c_0, r_3)$ and $\mathrm{conv}(v^{(1)}, c_0, r_2)$, where $r_2 = \bigl(\frac{a+b}{a+2b}, \frac{b}{a+2b}, 0\bigr)$ lies on $g_2 = 0 \cap \{x_3 = 0\}$ and $r_3 = \bigl(\frac{a+b}{2a+b}, 0, \frac{a}{2a+b}\bigr)$ lies on $g_3 = 0 \cap \{x_2 = 0\}$. Because $x_3 \ge x_2$ on the first triangle and $x_2 \ge x_3$ on the second, $U_0 = \mathrm{conv}(v^{(1)}, c_0, r_3)$ has normalized area
+\[
+u = \left|\det\begin{pmatrix}
+1 & 1/3 & \frac{a+b}{2a+b}\\
+0 & 1/3 & 0\\
+0 & 1/3 & \frac{a}{2a+b}
+\end{pmatrix}\right|
+= \frac{1}{3} \cdot \frac{a}{2a+b} = \frac{a}{3(2a+b)}.
+\]
+By exchanging $a \leftrightarrow b$ and $x_2 \leftrightarrow x_3$, the complementary triangle $\mathrm{conv}(v^{(1)}, c_0, r_2)$ has normalized area $\frac{b}{3(a+2b)}$, so $t = \frac{a}{3(2a+b)} + \frac{b}{3(a+2b)}$.
+
+Finally, over the common denominator $(2a+b)(a+2b) = 2a^2 + 5ab + 2b^2$:
+\[
+3p - 1 = \frac{3(a+b)^2 - (2a^2+5ab+2b^2)}{(2a+b)(a+2b)} = \frac{a^2 + ab + b^2}{(2a+b)(a+2b)} = 1 - \frac{a(a+2b)+b(2a+b)}{(2a+b)(a+2b)} = 1 - 3t. \qedhere
+\]
+\end{proof}
+
+At skew $\lambda = 3/2$ ($a = 3, b = 2$), the common denominator is $3 \cdot 8 \cdot 7 = 168$, yielding exact integer numerators for the unit simplex $B = \operatorname{conv}(0, e_1, \dots, e_d)$ and its sub-cones $U_j$ (corresponding to $U_0$ rotated to coordinate $j$) and $T_j$ (corresponding to $T_0$ rotated to coordinate $j$):
+\begin{equation}\label{eq:lambda32}
+p = \frac{75}{168},\qquad t = \frac{37}{168},\qquad u = \frac{21}{168},
+\end{equation}
+so in units of $168$: $|B|=168$, $|U_j|=21$, $|T_j|=37$, and $|B \cap \{g_j \ge 0\}|=75$, with balance check $3\cdot 75 - 168 = 57 = 168 - 3\cdot 37$. (For comparison, $\lambda = 2$ used in~\cite{ChengKerger2026} gives denominator $60$ with numerators $27, 13, 8$.)
+
+We now extend the linear integer-projection map of~\cite[Lemma~5]{ChengKerger2026} to weighted coordinates.
+
+\begin{lemma}[Weighted $\tau_w$ partition and fibre counts]\label{lem:tauw}
+For $n \ge 3$, let $s = n-2$, fix positive integer weights $w = (w_1, \dots, w_s) \in \Z_{>0}^s$ and a positive integer threshold $c$. Define the linear map $\tau_w : \Z^n \to \Z^3$ on $y = (y_1, \dots, y_s, a_1, a_2) \in \Z^n$ by
+\[
+S(y) = \sum_{i=1}^{s} w_i y_i,\qquad
+\tau_w(y) = \bigl(S(y) - c(a_1+a_2),\; S(y) - c(a_1+a_2) + a_1,\; S(y) - c(a_1+a_2) + a_2\bigr).
+\]
+Suppose that every nonzero binary vector $y \in \{0,1\}^n \setminus \{0\}$ satisfies:
+\begin{enumerate}
+\item $\tau_w(y) \ne (0,0,0)$, and
+\item all three entries of $\tau_w(y)$ share a weak sign ($\tau_w(y) \in \Z_{\ge 0}^3$ or $\tau_w(y) \in \Z_{\le 0}^3$).
+\end{enumerate}
+Then choosing $z = y$ when $\tau_w(y) \in \Z_{\ge 0}^3$ and $z = -y$ when $\tau_w(y) \in \Z_{\le 0}^3$ selects a set $Z_+ \subset \{0,1\}^n \cup \{0,-1\}^n$ of $2^n - 1$ nonzero integer points with $\tau_w(z) \in \Z_{\ge 0}^3 \setminus \{0\}$ for all $z \in Z_+$. The three pairwise disjoint unit-vector classes
+\[
+G_1(w,c) = \{y \in \{0,1\}^n : \tau_w(y) = -e_1\},\qquad
+G_j(w,c) = \{y \in \{0,1\}^n : \tau_w(y) = +e_j\} \quad (j \in \{2,3\}),
+\]
+where $e_1, e_2, e_3$ are the standard basis vectors of $\Z^3$, satisfy $|G_1| = |G_2| = |G_3| = m$ in the following three cases (exhaustively verified over all $2^n - 1$ nonzero binary vectors):
+\begin{center}
+\begin{tabular}{@{}clccc@{}}
+\toprule
+$n$ & Weights $w = (w_1,\dots,w_{n-2})$ & Threshold $c$ & Nonzero vectors & Group size $m$ \\
+\midrule
+$12$ & $(2, 1, 1, 1, 1, 1, 1, 1, 1, 1)$ & $4$ & $4{,}095$ & $162$ \\
+$13$ & $(1^{11})$ & $4$ & $8{,}191$ & $330$ \\
+$16$ & $(1^{14})$ & $5$ & $65{,}535$ & $2{,}002$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+Linearity of $\tau_w$ is immediate. For any $y \in \{0,1\}^n$, $\tau_w(y) = -e_1$ holds if and only if $S(y) = 2c - 1$ and $a_1 = a_2 = 1$; $\tau_w(y) = +e_2$ holds if and only if $S(y) = c$ and $(a_1, a_2) = (1,0)$; and $\tau_w(y) = +e_3$ holds if and only if $S(y) = c$ and $(a_1, a_2) = (0,1)$. Notice that no vector in $\{0,1\}^n$ hits $+e_1$, $-e_2$, or $-e_3$.
+
+For the two uniform cases $w = (1^s)$, we have $|G_2| = |G_3| = \binom{s}{c}$ and $|G_1| = \binom{s}{2c-1}$; for $(s,c) = (11,4)$, $\binom{11}{4} = \binom{11}{7} = 330$; for $(s,c) = (14,5)$, $\binom{14}{5} = \binom{14}{9} = 2{,}002$. For the weighted case $n = 12, w = (2, 1^9), c = 4$:
+\begin{itemize}
+\item $G_1$ ($S(y) = 7, a_1 = a_2 = 1$): splitting on $y_1 \in \{0,1\}$ gives $\binom{9}{7} + \binom{9}{5} = 36 + 126 = 162$.
+\item $G_2$ ($S(y) = 4, a_1 = 1, a_2 = 0$) and $G_3$ ($S(y) = 4, a_1 = 0, a_2 = 1$): splitting on $y_1 \in \{0,1\}$ gives $\binom{9}{4} + \binom{9}{2} = 126 + 36 = 162$.
+\end{itemize}
+Both the Python and ISO C99 verifiers exhaustively check all $4{,}095 + 8{,}191 + 65{,}535 = 77{,}821$ nonzero binary vectors across all three rows for nonvanishing, weak sign consistency, and exact group counts.
+\end{proof}
+
+\begin{lemma}[Convex-body realization of the weighted skewed-cut construction]\label{lem:convexbody}
+Assume $d \ge 3$. Let $\tau_w : \Z^n \to \Z^3$ satisfy Lemma~\ref{lem:tauw} with equal group sizes $|G_1| = |G_2| = |G_3| = m$, fix skew $\lambda = 3/2$ (units $168$: $|B|=168$, $|U_j|=21$, $|T_j|=37$, $|B \cap \{g_j \ge 0\}|=75$), and define $T_j = \{x \in B : g_i(x) \le 0 \text{ for all } i \ne j\}$ and $U_j = \{x \in T_j : x_{j+1} \le x_{j+2}\}$ (indices mod~$3$, where each $U_j$ is a $d$-simplex inside $B$ with $g_j(x) \le 0$ on $T_i$ for $i \ne j$), choose any subset $G'_j \subseteq G_j$ of size $m' \le m$ for each $j \in \{1,2,3\}$, and fix real scales $\alpha, \beta, b > 0$ with $\alpha > b > \beta$ and $\alpha + \beta = 2b$. Place the following continuous fibres in $\Z^n \times \R^d$:
+\begin{itemize}
+\item at the origin $0 \in \Z^n$, the scaled simplex $b B$;
+\item at each $z \in Z_+$, pick one index $j(z) \in \{1,2,3\}$ with $\tau_{j(z)}(z) > 0$ and place the anchor fibre $\alpha U_{j(z)}$;
+\item for each $j \in \{1,2,3\}$ and $y \in G'_j$, place the tail fibre $\beta T_j$ at $z = y$ if $j = 1$ (so $\tau_w(z) = -e_1$) and at $z = -y$ if $j \in \{2,3\}$ (so $\tau_w(z) = -e_j$).
+\end{itemize}
+Let $C \subset \R^n \times \R^d$ be the convex hull of these fibres, and put $S := C \cap (\Z^n \times \R^d)$. Define $A = 21\alpha^d$, $P = 75 b^d$, and $L = 37 m' \beta^d$. Then:
+\begin{enumerate}
+\item \emph{No fibre enlargement:} No integer slice of $C$ exceeds its placed fibre volume; in particular, the total mixed-integer volume is $\mu(S) = (2^n - 1)A + 168 b^d + 3L = 2^n A + (168 b^d + 3L - A)$.
+\item \emph{Depth upper bound:} For $K > 5\alpha$, the closed halfspace $H_j = \{(z,x) \in \R^n \times \R^d : g_j(x) \ge K \tau_j(z)\}$ contains every tail fibre $\beta T_j$ completely, misses every anchor fibre $\alpha U_\ell$ ($\ell \in \{1,2,3\}$), and cuts the origin fibre $bB$ at mass $P = 75 b^d$. Consequently,
+\[
+\F(S) \le \frac{\max(\Gamma_d A,\; P + L)}{\mu(S)}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We extend the vertex-tilting and cube-separation arguments of~\cite[Lemmas~3 and~4]{ChengKerger2026}.
+\begin{enumerate}
+\item By the definition of $Z_+$, every nonzero base point in $C \cap (\Z^n \times \R^d)$ lies in $\{0,1\}^n \cup \{0,-1\}^n$ and is distinct from every other placed point except antipodal pairs $(z,-z)$ with $z \in Z_+$. Because $\tau_w$ is linear and every anchor point has $\tau_w(z) \in \Z_{\ge 0}^3 \setminus \{0\}$, the linear inequality
+\[
+\sum_{i=1}^d x_i \le b + (\alpha - b)\sum_{j=1}^3 \tau_j(z)
+\]
+holds on every placed fibre (at the origin $\sum x_i \le b$; on each anchor $\sum x_i \le \alpha$ while $\sum \tau_j(z) \ge 1$; on each tail $\sum x_i \le \beta < b$ while $\sum \tau_j(z) = -1$). Moreover, since $\alpha + \beta = 2b$, the midpoint of any anchor point and its antipodal tail point lies on the boundary of $bB$ with $\sum x_i = b$, so no convex combination of non-zero fibres enlarges the origin slice beyond $bB$, and for any nonzero integer base point $z \in \Z^n$ with some coordinate equal to $\pm 1$, every placed fibre contributing positive weight to a convex combination projecting to $z$ must share that coordinate (since all placed base points lie in $[-1,1]^n$); hence all such base points lie in the same unit cube $\{0,1\}^n$ or $\{0,-1\}^n$, whose integer points are vertices and must therefore equal $z$ itself, preventing any fibre enlargement at nonzero slices (the argument of~\cite[Lemma~4]{ChengKerger2026}). Hence $\mu(S) = (2^n - 1)A + 168 b^d + 3L = 2^n A + (168 b^d + 3L - A)$.
+\item On any anchor fibre $\alpha U_\ell$ at $z \in Z_+$, we have $x \in [0,\alpha]^d$ with $\sum x_i \le \alpha$, so at $\lambda = 3/2$ ($a=3, b=2$), $g_j(x) = 5x_j - 3x_{j+1} - 2x_{j+2} \le 5\alpha$. When $\tau_j(z) \ge 1$, for $K > 5\alpha$ we have $g_j(x) \le 5\alpha < K \le K\tau_j(z)$, so $H_j$ misses every anchor fibre with $\tau_j(z) > 0$. On the origin ($z=0$), $H_j$ reduces to $\{g_j(x) \ge 0\}$, capturing mass $75 b^d = P$. On a tail fibre $\beta T_j$ (where $\tau_w(z) = -e_j$), we have $\tau_j(z) = -1$ and $g_j(x) \ge -3\beta > -5\alpha > -K = K\tau_j(z)$, so $H_j$ contains $\beta T_j$ completely, contributing mass $L = 37 m' \beta^d$. On any anchor fibre with $\tau_j(z) = 0$ and on any tail fibre $\beta T_\ell$ with $\ell \ne j$, the definition of $T_\ell$ gives $g_j(x) \le 0 = K\tau_j(z)$ (strictly negative on the interior of the fibre), so $H_j$ contributes zero additional positive-volume mass from those fibres. For any candidate point $p$ in the origin fibre $bB$, choose $j \in \{1,2,3\}$ with $g_j(p) \ge 0$ (which exists since $g_1 + g_2 + g_3 = 0$); then $(0,p) \in H_j$, so its depth is at most $P + L$. Any candidate point in a tail fibre $\beta T_j$ already lies in $H_j$, so its depth is also at most $P + L$. Finally, for any candidate point $(z,p)$ in an anchor fibre $\alpha U_\ell$ (mass $A$), since $U_\ell$ is a $d$-simplex (for $d \ge 3$), its barycentric coordinates sum to $1$, so some vertex lies on the side of a closed halfspace through $p$ in $\R^d$ capturing at most $\Gamma_d A$ of the mass of $\alpha U_\ell$; because $z$ is a vertex of the projection of $C$ onto $\R^n$, tilting that halfspace by a sufficiently large multiple of a separating linear functional in $z$ (as in~\cite[Lemma~3]{ChengKerger2026}) strictly misses all other fibres while keeping $(z,p)$ on the boundary, bounding the depth by $\Gamma_d A$. Therefore $\F(S) \le \max(\Gamma_d A, P + L)/\mu(S)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{The \texorpdfstring{$d \le 3$}{d <= 3} Algebraic Barrier for Three-Skewed-Cut Constructions}
+
+Before constructing low-dimension counterexamples, we prove that the two-inequality certificate (positive surplus and halfspace cut) for the balanced three-skewed-cut simplex-fibre construction (equal group size $m'$, equal anchor/tail scales $\alpha, \beta$, and origin midpoint scale $b = (\alpha + \beta)/2$) cannot hold for any $d \le 3$, regardless of the skew parameter $\lambda > 0$.
+
+\begin{theorem}[Complete-square barrier for $d \le 3$]\label{thm:nogo}
+For every real skew parameter $\lambda = a/b > 0$, the exact area fractions $p, u$ of Lemma~\ref{lem:fractions} satisfy
+\begin{equation}\label{eq:barrier}
+\left(\frac{3p-1}{u}\right)^2 \ge \frac{27}{4}, \qquad\text{equivalently}\qquad \frac{3p-1}{u} \ge \frac{3\sqrt{3}}{2}.
+\end{equation}
+Consequently, the two-inequality certificate (positive surplus and halfspace cut) for the balanced three-skewed-cut simplex-fibre construction (with arbitrary $\lambda > 0$) cannot hold in dimensions $d \in \{1, 2, 3\}$.
+\end{theorem}
+
+\begin{proof}
+By the coordinate symmetry $x_2 \leftrightarrow x_3$ (equivalently $\lambda \leftrightarrow 1/\lambda$), we may assume without loss of generality that $a \ge b > 0$, so the larger anchor corner fraction is $u = \frac{a}{3(2a+b)}$. Substituting \eqref{eq:put} and $3p-1 = \frac{a^2+ab+b^2}{(2a+b)(a+2b)}$ gives
+\[
+\frac{3p-1}{u} = \frac{a^2+ab+b^2}{(2a+b)(a+2b)} \cdot \frac{3(2a+b)}{a} = \frac{3(a^2+ab+b^2)}{a(a+2b)}.
+\]
+Subtracting $\frac{27}{4}$ from the square yields the exact algebraic complete-square identity
+\begin{align*}
+4(a^2+ab+b^2)^2 - 3\bigl(a(a+2b)\bigr)^2
+&= (4a^4 + 8a^3b + 12a^2b^2 + 8ab^3 + 4b^4) - (3a^4 + 12a^3b + 12a^2b^2) \\
+&= a^4 - 4a^3b + 8ab^3 + 4b^4 \\
+&= (a^2 - 2ab - 2b^2)^2 \ge 0.
+\end{align*}
+Dividing by $4a^2(a+2b)^2 > 0$ and multiplying by $9$ gives $\bigl((3p-1)/u\bigr)^2 \ge 27/4$, with equality at $\lambda^* = 1 + \sqrt{3} \approx 2.73205$.
+
+Now consider any balanced three-skewed-cut distribution with anchor mass $A = u \cdot r_a^d$, origin mass $B = r_b^d$, and tail mass $L = m' t \cdot r_c^d$, where the midpoint condition imposes $r_a + r_c = 2r_b$ (so $r_a < 2r_b$). For a strict counterexample to $\Gamma_d$, the distribution must satisfy simultaneously:
+\begin{enumerate}
+\item \emph{Positive surplus}: $B + 3L > A$, i.e.\ $3L > A - B$;
+\item \emph{Halfspace cut bound}: $pB + L < \Gamma_d A$.
+\end{enumerate}
+Eliminating $L$ between these two inequalities gives $A - B < 3(\Gamma_d A - pB)$, which rearranges to
+\[
+(3p - 1)B < (3\Gamma_d - 1)A \implies \frac{3p-1}{u} < (3\Gamma_d - 1)\left(\frac{r_a}{r_b}\right)^d < 2^d(3\Gamma_d - 1).
+\]
+Squaring both sides yields the necessary condition $\bigl(2^d(3\Gamma_d - 1)\bigr)^2 > \bigl((3p-1)/u\bigr)^2 \ge 27/4 = 6.75$. Evaluating the left-hand side exactly:
+\begin{itemize}
+\item For $d = 2$: $\Gamma_2 = 4/9$, so $2^2(3\Gamma_2 - 1) = 4/3$ and $(4/3)^2 = 16/9 \approx 1.778 < 27/4$.
+\item For $d = 3$: $\Gamma_3 = 27/64$, so $2^3(3\Gamma_3 - 1) = 17/8$ and $(17/8)^2 = 289/64 = 4.515625 < 27/4$.
+\item For $d = 4$: $\Gamma_4 = 256/625$, so $2^4(3\Gamma_4 - 1) = 2288/625$ and $(2288/625)^2 = 5{,}234{,}944/390{,}625 \approx 13.401 > 27/4$.
+\end{itemize}
+(For $d = 1$, $2(3\Gamma_1 - 1) = 1$ and $1^2 < 27/4$.) Thus the two-inequality certificate cannot hold for $d \le 3$ in this family, while $d = 4$ is the first admissible dimension (whether some member of the family could still refute $\Gamma_d$ for $d \le 3$ via a sharper depth estimate remains open).
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:nogo} rules out the \emph{two-inequality certificate} for the balanced three-skewed-cut simplex-fibre construction of Lemma~\ref{lem:convexbody} for $d \le 3$. It does \emph{not} prove Oertel's conjecture for $d \le 3$, which remains open (see~\cite{BasuOertel2017,ChengBasu2026} for related low-dimensional results).
+\end{remark}
+
+\section{An Explicit \texorpdfstring{$d = 4$}{d = 4} Counterexample at \texorpdfstring{$n = 16$}{n = 16} (and All \texorpdfstring{$n \ge 16$}{n >= 16})}
+
+Guided by Theorem~\ref{thm:nogo}, we construct an explicit rational polytope counterexample in dimension $d = 4$ using skew $\lambda = 3/2$ ($a = 3, b = 2$). No $d = 4$ counterexample appears in the literature we searched; Cheng and Kerger~\cite{ChengKerger2026} stop at $d \ge 5$.
+
+\begin{theorem}[Counterexample at $(n,d) = (16,4)$ and all $n \ge 16$]\label{thm:d4}
+For every integer $n \ge 16$, there exists a convex body $C \subset \R^n \times \R^4$ with $S = C \cap (\Z^n \times \R^4)$ satisfying
+\[
+\F(S) < 2^{-n}\Gamma_4 = 2^{-n}\left(\frac{4}{5}\right)^4 = \frac{256}{625}\,2^{-n}.
+\]
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:convexbody} at $n = 16$, $d = 4$ using the uniform binary map $\tau_w$ of Lemma~\ref{lem:tauw} with $w = (1^{14})$, $c = 5$, and group size $|G_1| = |G_2| = |G_3| = \binom{14}{5} = 2{,}002$. Choose a subset of $m' = 1{,}770 \le 2{,}002$ fibres in each group, skew $\lambda = 3/2$ giving units $(168, 75, 37, 21)$ by \eqref{eq:lambda32}, and simplex side scales
+\[
+\alpha = 13,\qquad b = 7,\qquad \beta = 1.
+\]
+Observe $\alpha > b > \beta$ and $\alpha + \beta = 14 = 2b$. The four exact integer mass components are:
+\begin{align*}
+A_4 &= 21 \cdot 13^4 = 21 \cdot 28{,}561 = 599{,}781,\\
+B_4 &= 168 \cdot 7^4 = 168 \cdot 2{,}401 = 403{,}368,\\
+P_4 &= 75 \cdot 7^4 = 75 \cdot 2{,}401 = 180{,}075,\\
+L_4 &= 1{,}770 \cdot 37 \cdot 1^4 = 65{,}490.
+\end{align*}
+We verify the two defining inequalities of Lemma~\ref{lem:convexbody} by exact integer arithmetic:
+\begin{enumerate}
+\item \emph{Positive surplus}:
+\[
+B_4 + 3L_4 - A_4 = 403{,}368 + 3(65{,}490) - 599{,}781 = 599{,}838 - 599{,}781 = +57 > 0,
+\]
+so $\mu(S_{16}) = 2^{16} A_4 + 57 > 2^{16} A_4$.
+\item \emph{Strict halfspace cut inequality}: Here $P_4 + L_4 = 180{,}075 + 65{,}490 = 245{,}565$. Comparing cross-multiplied against $\Gamma_4 = 256/625$:
+\[
+625 \cdot (P_4 + L_4) = 625 \cdot 245{,}565 = 153{,}478{,}125 < 153{,}543{,}936 = 256 \cdot 599{,}781 = 256 \cdot A_4,
+\]
+a strict integer margin of $65{,}811$. By Lemma~\ref{lem:convexbody}(2), $\F(S_{16}) \le \Gamma_4 A_4 / \mu(S_{16}) < 2^{-16}\Gamma_4$.
+\end{enumerate}
+
+Finally, applying the dummy-coordinate lifting lemma below (Lemma~\ref{lem:lifting}) inductively starting from $C_{16}$ yields $\F(S_n) \le 2^{-(n-16)}\F(S_{16}) < 2^{-n}\Gamma_4$ for every $n \ge 16$.
+\end{proof}
+
+\begin{lemma}[Dummy-coordinate lifting]\label{lem:lifting}
+For any integers $n, d \ge 1$ and any compact convex body $C_n \subset \R^n \times \R^d$ with $S_n = C_n \cap (\Z^n \times \R^d)$ and $\mu(S_n) > 0$, set $C_{n+1} = C_n \times [0,1] \subset \R^{n+1} \times \R^d$ and $S_{n+1} = C_{n+1} \cap (\Z^{n+1} \times \R^d)$. Then $\F(S_{n+1}) \le \frac{1}{2}\F(S_n)$.
+\end{lemma}
+
+\begin{proof}
+We have $S_{n+1} = (S_n \times \{0\}) \cup (S_n \times \{1\})$ with $\mu(S_{n+1}) = 2\mu(S_n)$. Fix any candidate point $x = (x', x_{n+1}) \in S_{n+1}$ and any $\varepsilon > 0$. By definition of $\F(S_n)$, there exists a closed halfspace $H' = \{y' \in \R^{n+d} : h'(y') \ge 0\}$ containing $x'$ such that $\mu(S_n \cap H')/\mu(S_n) \le \F(S_n) + \varepsilon$. Since $C_n$ is compact, choose $M > \max_{y' \in S_n} |h'(y')|$. If $x_{n+1} = 0$, set $H = \{(y', y_{n+1}) : h'(y') - M y_{n+1} \ge 0\}$; if $x_{n+1} = 1$, set $H = \{(y', y_{n+1}) : h'(y') + M(y_{n+1} - 1) \ge 0\}$. In either case $H$ is a closed halfspace containing $x$, misses the opposite layer completely, and coincides with $H'$ on the active layer, so $\mu(S_{n+1} \cap H)/\mu(S_{n+1}) = \frac{1}{2}\mu(S_n \cap H')/\mu(S_n) \le \frac{1}{2}(\F(S_n) + \varepsilon)$. Letting $\varepsilon \to 0^+$ and taking the supremum over $x \in S_{n+1}$ gives $\F(S_{n+1}) \le \frac{1}{2}\F(S_n)$.
+\end{proof}
+
+\section{Extending \texorpdfstring{$n = 12$}{n = 12} to All \texorpdfstring{$d \ge 6$}{d >= 6} via Convexity in \texorpdfstring{$1/d$}{1/d}}
+
+We now apply Lemma~\ref{lem:convexbody} with the weighted map $\tau_w$ of Lemma~\ref{lem:tauw} at $n = 12$ ($w = (2,1^9)$, $c = 4$, $m = 162$) and skew $\lambda = 3/2$ ($168, 75, 37, 21$). The maximum tail multiplier is $MT = m \cdot 37 = 162 \cdot 37 = 5{,}994$ (and $MT = 330 \cdot 37 = 12{,}210$ for $n = 13$).
+
+\begin{lemma}[Convexity certificate in $s = 1/d$, following~{\cite[Lemma~5]{ChengKerger2026}}]\label{lem:convexity}
+Fix positive rationals $A, L > 0$, positive integer $MT = 37m$, and integers $1 \le d_0 \le d_1$ satisfying $A > 21$ and $L < MT$. Suppose there exists a rational $r \in (1, 2)$ such that
+\begin{equation}\label{eq:rowcond}
+168 + 3L - A > 0,\qquad A < 21 r^{d_0},\qquad L < MT (2-r)^{d_0},
+\end{equation}
+and either
+\begin{equation}\label{eq:cutcond}
+75 + L \le \Gamma_{d_1} A \quad\text{(finite interval $d_0 \le d \le d_1$)}
+\qquad\text{or}\qquad
+193(75 + L) < 71 A \quad\text{(tail $d \ge d_0$)}.
+\end{equation}
+Suppose in addition that $d_0 \ge 3$ and that $\tau_w : \Z^n \to \Z^3$ satisfies Lemma~\ref{lem:tauw} with equal group size $m = MT/37$. Then Lemma~\ref{lem:convexbody} with $m' = m$ yields a convex-body counterexample to \eqref{eq:oertel} at $(n, d)$ for every integer $d \in [d_0, d_1]$ (respectively, every integer $d \ge d_0$).
+\end{lemma}
+
+\begin{proof}
+Set $\alpha_0 = A/21 > 1$ and $\beta_0 = L/MT \in (0,1)$, and define $f(s) = \alpha_0^s + \beta_0^s$ on $\R$. Since $f''(s) = \alpha_0^s(\ln \alpha_0)^2 + \beta_0^s(\ln \beta_0)^2 \ge 0$, $f$ is convex on $\R$ with $f(0) = 2$. From \eqref{eq:rowcond} at $d_0$, $\alpha_0^{1/d_0} < r$ and $\beta_0^{1/d_0} < 2 - r$, hence $f(1/d_0) < 2$. For any integer $d \ge d_0$, let $\theta = d_0/d \in (0,1]$ so that $1/d = (1-\theta)\cdot 0 + \theta\cdot (1/d_0)$. Convexity yields
+\[
+f(1/d) \le (1-\theta) f(0) + \theta f(1/d_0) < 2(1-\theta) + 2\theta = 2.
+\]
+Setting $x_0 = \alpha_0^{1/d} > 1$ and $x_1 = 2 - \beta_0^{1/d} > 1$, the inequality $f(1/d) < 2$ means $1 < x_0 < x_1 < 2$. Define the continuous, strictly decreasing function
+\[
+h(x) = 75 + MT(2-x)^d - 21\Gamma_d x^d \qquad (x \in [x_0, x_1]).
+\]
+
+For the cut condition, $\Gamma_d = (d/(d+1))^d$ is strictly decreasing in $d$: by the AM--GM inequality applied to $d$ copies of $1 + 1/d$ and one copy of $1$,
+\[
+\left(1 + \frac{1}{d}\right)^d \cdot 1 < \left(\frac{d(1 + 1/d) + 1}{d+1}\right)^{d+1} = \left(1 + \frac{1}{d+1}\right)^{d+1},
+\]
+so taking reciprocals gives $\Gamma_d > \Gamma_{d+1}$ and $\lim_{d\to\infty}\Gamma_d = 1/e$. Thus $\Gamma_d \ge \Gamma_{d_1}$ for $d \in [d_0, d_1]$ and $\Gamma_d > 1/e > 71/193$ for all $d \ge 1$ (see Lemma~\ref{lem:ebound} below). Combining with \eqref{eq:cutcond} yields $75 + L \le \Gamma_d A$ for every $d$ in the stated interval. At $x_1 = 2 - \beta_0^{1/d} > x_0$, we have $MT(2-x_1)^d = L$ and $21 x_1^d > 21 x_0^d = A$, so $h(x_1) = 75 + L - 21\Gamma_d x_1^d < 75 + L - \Gamma_d A \le 0$. We choose $\alpha \in [x_0, x_1)$, $b = 1$, and $\beta = 2 - \alpha$ (which automatically satisfy $\alpha > 1 > \beta$ and $\alpha + \beta = 2$) in two cases:
+\begin{itemize}
+\item If $h(x_0) < 0$, take $\alpha = x_0$ and $\beta = 2 - x_0$. Then $A_{\mathrm{sc}} = 21 \alpha^d = A$, $L_{\mathrm{sc}} = MT(2-x_0)^d > L$, the surplus satisfies $168 + 3L_{\mathrm{sc}} - A_{\mathrm{sc}} > 168 + 3L - A > 0$, and the cut inequality holds strictly as $75 + L_{\mathrm{sc}} - \Gamma_d A_{\mathrm{sc}} = h(x_0) < 0$.
+\item If $h(x_0) \ge 0$, continuity and strict monotonicity of $h$ give a unique root $x^* \in [x_0, x_1)$ with $h(x^*) = 0$. Let $A^* = 21(x^*)^d \ge A$ and $L^* = MT(2-x^*)^d = \Gamma_d A^* - 75$. From \eqref{eq:rowcond} and $75 + L \le \Gamma_d A$, we have $A - 168 < 3L \le 3(\Gamma_d A - 75)$, i.e.\ $(3\Gamma_d - 1)A - 57 > 0$. Since $\Gamma_d > 1/e > 1/3$ implies $3\Gamma_d - 1 > 0$, it follows that
+\[
+168 + 3L^* - A^* = 168 + 3(\Gamma_d A^* - 75) - A^* = (3\Gamma_d - 1)A^* - 57 \ge (3\Gamma_d - 1)A - 57 > 0.
+\]
+Taking $\alpha = x^*$ and $\beta = 2 - x^*$ already yields a strict counterexample because total mass is $\mu(S) = 2^n A^* + (168 + 3L^* - A^*) > 2^n A^*$, so $\F(S) \le \max(\Gamma_d A^*, 75 + L^*)/\mu(S) = \Gamma_d A^*/\mu(S) < 2^{-n}\Gamma_d$.
+\end{itemize}
+In both cases, Lemma~\ref{lem:convexbody} produces a convex-body counterexample for every $d$ in the stated interval.
+\end{proof}
+
+\begin{theorem}[Counterexamples at $n = 12$ for all $d \ge 6$]\label{thm:n12}
+For every integer $d \ge 6$, there exists a convex body $C \subset \R^{12} \times \R^d$ with $S = C \cap (\Z^{12} \times \R^d)$ satisfying $\F(S) < 2^{-12}\Gamma_d$. Moreover, at $n = 13$, the same construction covers every $d \ge 296$ with $(A, L) = (919, 263)$ (redundant as a sharp frontier since~\cite{ChengKerger2026} covers all $n \ge 13, d \ge 5$, but used in Theorem~\ref{thm:1e}).
+\end{theorem}
+
+\begin{proof}
+Table~\ref{tab:rows} lists seven rational certificate rows for $n = 12$ ($MT = 5{,}994$) whose intervals $[6,6], [7,7], [8,9], [10,15], [16,35], [36,239], [240,\infty)$ partition all integers $d \ge 6$, together with the eighth tail row for $n = 13$ ($MT = 12{,}210$, $d \ge 296$). All eight rows satisfy $A > 21$ and $L < MT$. Every inequality in \eqref{eq:rowcond} and \eqref{eq:cutcond} is verified in exact integer arithmetic (cross-multiplying all denominators) by both the Python and ISO C99 verifiers and independently checked by \texttt{check\_geometry\_independent.py}. Applying Lemma~\ref{lem:convexity} to each row completes the proof.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Exact rational certificate rows covering $n = 12$ for all $d \ge 6$ ($MT = 5{,}994$) and the $n = 13$ tail $d \ge 296$ ($MT = 12{,}210$). All surpluses $168 + 3L - A$ are strictly positive.}\label{tab:rows}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $d_0$ & $d_1$ & $A$ & $L$ & Surplus & Scale $r$ \\
+\midrule
+$12$ & $6$ & $6$ & $301$ & $887/20$ & $1/20$ & $389{,}641/250{,}000$ \\
+$12$ & $7$ & $7$ & $326$ & $53$ & $1$ & $37/25$ \\
+$12$ & $8$ & $9$ & $359$ & $64$ & $1$ & $143/100$ \\
+$12$ & $10$ & $15$ & $416$ & $83$ & $1$ & $337/250$ \\
+$12$ & $16$ & $35$ & $488$ & $107$ & $1$ & $61/50$ \\
+$12$ & $36$ & $239$ & $548$ & $127$ & $1$ & $11/10$ \\
+$12$ & $240$ & $\infty$ & $680$ & $175$ & $13$ & $5{,}073/5{,}000$ \\
+\midrule
+$13$ & $296$ & $\infty$ & $919$ & $263$ & $38$ & $20{,}257/20{,}000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Low-Dimension Refutations of the Asymptotic \texorpdfstring{$2^{-n}/e$}{2\^-n/e} Bound}
+
+Cheng and Kerger~\cite{ChengKerger2026} refute the weaker asymptotic bound $\F(S) \ge 2^{-n}/e$ for $n \ge 13$ and $d \ge 10^6$ (from the sufficient inequality $2^{13} \cdot 215 < 2d - 1$). Here we show that the tail rows of Table~\ref{tab:rows} already refute $2^{-n}/e$ at $n = 12$ and $n = 13$ for much smaller $d$ --- crossing below $10^5$ at $n = 13$.
+
+\begin{lemma}[Elementary rational bounds on $e$ and $e\Gamma_d$, cf.~{\cite[Theorem~2]{ChengKerger2026}}]\label{lem:ebound}
+We have $e < \frac{193}{71}$, and for every integer $d \ge 1$,
+\begin{equation}\label{eq:egamma}
+e\Gamma_d - 1 < \frac{1}{2d - 1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For the first claim, bounding the Taylor tail $\sum_{k=9}^\infty \frac{1}{k!} < \frac{1}{9!}\sum_{j=0}^\infty \frac{1}{9^j} = \frac{1}{8\cdot 8!}$ over the common denominator $D = 8 \cdot 8! = 322{,}560$ gives
+\[
+e < \sum_{k=0}^8 \frac{1}{k!} + \frac{1}{8\cdot 8!} = \frac{876{,}809}{322{,}560} < \frac{193}{71},
+\]
+since $876{,}809 \cdot 71 = 62{,}253{,}439 < 62{,}254{,}080 = 193 \cdot 322{,}560$.
+
+For \eqref{eq:egamma}, note that for every $x > 0$ the function $h(x) = \ln(1+x) - \frac{2x}{2+x}$ satisfies $h(0)=0$ and $h'(x) = \frac{x^2}{(1+x)(2+x)^2} > 0$, so $\ln(1+x) > \frac{2x}{2+x}$. Setting $x = 1/d$ gives
+\[
+\ln(e\Gamma_d) = 1 - d\ln\!\left(1 + \frac{1}{d}\right) < 1 - \frac{2d}{2d+1} = \frac{1}{2d+1}.
+\]
+Because $e^u = \sum_{j=0}^\infty \frac{u^j}{j!} < \sum_{j=0}^\infty u^j = \frac{1}{1-u} = 1 + \frac{u}{1-u}$ for every $u \in (0,1)$, applying this with $u = \frac{1}{2d+1}$ yields
+\[
+e\Gamma_d - 1 < \frac{1/(2d+1)}{1 - 1/(2d+1)} = \frac{1}{2d} < \frac{1}{2d-1}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Low-$n$ refutations of $2^{-n}/e$]\label{thm:1e}
+There exist convex-body counterexamples $C \subset \R^n \times \R^d$ ($S = C \cap (\Z^n \times \R^d)$) satisfying $\F(S) < 2^{-n}/e$ for:
+\begin{enumerate}
+\item $n = 12$ and every $d \ge 107{,}127$;
+\item $n = 13$ and every $d \ge 99{,}060$.
+\end{enumerate}
+Here $107{,}127$ and $99{,}060$ are the least integers satisfying the sufficient condition below, not necessarily the sharp thresholds of the counterexample itself.
+\end{theorem}
+
+\begin{proof}
+For a tail row $(A, L)$ with surplus $s = 168 + 3L - A > 0$, Lemma~\ref{lem:convexbody}(2) gives
+\[
+\F(S) \le \frac{\Gamma_d A}{2^n A + s},
+\]
+which is strictly less than $2^{-n}/e$ whenever $e\Gamma_d - 1 < \frac{s}{2^n A}$. By Lemma~\ref{lem:ebound}, $e\Gamma_d - 1 < \frac{1}{2d-1}$, so the sufficient integer condition is $2^n A < s(2d - 1)$:
+\begin{itemize}
+\item For $n = 12$ ($A = 680, s = 13$): $2^{12}\cdot 680 = 2{,}785{,}280 < 2{,}785{,}289 = 13 \cdot (2\cdot 107{,}127 - 1)$, whereas $13 \cdot (2\cdot 107{,}126 - 1) = 2{,}785{,}263 \le 2{,}785{,}280$. Thus $d_0 = 107{,}127$ is the least integer satisfying this sufficient bound.
+\item For $n = 13$ ($A = 919, s = 38$): $2^{13}\cdot 919 = 7{,}528{,}448 < 7{,}528{,}522 = 38 \cdot (2\cdot 99{,}060 - 1)$, whereas $38 \cdot (2\cdot 99{,}059 - 1) = 7{,}528{,}446 \le 7{,}528{,}448$. Thus $d_0 = 99{,}060 < 100{,}000$ is the least integer satisfying this sufficient bound.
+\end{itemize}
+Both tail rows already satisfy the scale condition for all $d \ge 240$ ($n=12$) and $d \ge 296$ ($n=13$) by Table~\ref{tab:rows}, completing the proof.
+\end{proof}
+
+\section{Exact Verification and Scope}
+
+All arithmetic certificates in this paper are independently verified by three scripts bundled with the release archive:
+\begin{itemize}
+\item \allowbreak\texttt{scripts/verify\_oertel\_sharp\_dimensions.py}: pure-integer Python 3 verifier (zero floating-point operations, zero division operators, dual-mode \texttt{-I -B} and \texttt{-I -B -O} byte-identical stdout).
+\item \allowbreak\texttt{scripts/verify\_oertel\_sharp\_dimensions\_c99.c}: standalone integer-only ISO C99 verifier producing byte-identical stdout to the Python verifier (\texttt{TOTAL\_FNV1A\_64} = \texttt{1e77374980bd1c79}, \texttt{STATUS = PASS\_ALL}).
+\item \texttt{scripts/check\_geometry\_independent.py}: independent rational polygon-clipping check confirming \eqref{eq:put} for all integer $a, b \in \{1,\dots,24\}$, the minimum $(3p-1)/u$ over a $39 \times 39$ grid, the $(16,4)$ witness, the weighted count $162$, and all eight certificate rows (including strict tail cut $193(75+L) < 71A$), exiting nonzero if any check fails.
+\end{itemize}
+All three built-in negative controls exit with nonzero status (code $1$): claiming $d=3$ beats the barrier at $\lambda=3$ (\texttt{--negative 1}), corrupting $w_1 = 2$ to $1$ while demanding $m = 162$ (\texttt{--negative 2}), and testing $d = 107{,}126$ one step below the $n=12$ threshold (\texttt{--negative 3}).
+
+An accompanying Lean~4.35.0 source file (\texttt{lean/oertel\_sharp\_dimensions\_proof.lean}) encodes the \emph{pure arithmetic identities} (the complete-square identity, the $(16,4)$ mass/cut checks, the eight row inequalities, and the $193/71$ Taylor bound). It does \emph{not} formalize the convex-hull geometry of Section~2 or the calculus steps of Lemmas~\ref{lem:convexity}--\ref{lem:ebound}, and Lean is not installed in the present build environment, so it was not re-compiled during this run.
+
+\section{Open Questions}
+
+\begin{itemize}
+\item \textbf{Settled.} The $n = 12$ counterexample to $\F(S) \ge 2^{-n}\Gamma_d$ extends to every $d \ge 6$ (Theorem~\ref{thm:n12}); the $d = 4$ counterexample holds for every $n \ge 16$ (Theorem~\ref{thm:d4}); the two-inequality certificate for the balanced three-skewed-cut simplex-fibre construction cannot hold for $d \le 3$ (Theorem~\ref{thm:nogo}); and the asymptotic bound $2^{-n}/e$ fails for $(12, d \ge 107{,}127)$ and $(13, d \ge 99{,}060)$ (Theorem~\ref{thm:1e}).
+\item \textbf{Open.} First, the central question posed by Cheng and Kerger~\cite[p.~3]{ChengKerger2026} remains open: \emph{does there exist an absolute constant $c > 0$ such that $\F(S) \ge c \cdot 2^{-n}$ for all $n, d \ge 1$?} Second, Oertel's conjecture \eqref{eq:oertel} itself remains open for $d \le 3$, $d = 4$ with $n \le 15$, $d = 5$ with $n \le 11$, and $d \ge 6$ with $n \le 11$.
+\item \textbf{Decisive step.} Closing the $d = 4$ gap for $n \in \{12,13,14,15\}$ requires either optimizing over weighted maps $\tau_w$ with larger group-size multipliers $m$ near the barrier optimum $\lambda^* = 1 + \sqrt{3}$ or moving beyond three symmetric skewed cuts to a four-cut or asymmetric fibre polytope. Resolving $d \le 3$, $n \le 11$ ($d \ge 5$), and the absolute-constant question $c > 0$ will likely require genuinely new geometry beyond simplex fibres.
+\item \textbf{Start here.} Run \texttt{python3 -I -B scripts/verify\_oertel\_sharp\_dimensions.py} to reproduce all 77{,}821 exhaustive binary checks and eight row certificates, then generalize the weight search in Lemma~\ref{lem:tauw} to $n = 12, 13, 14, 15$ with small integer weights $w_i \in \{1,2,3\}$ to test whether $d = 4$ becomes feasible below $n = 16$, or $d = 5$ below $n = 12$.
+\end{itemize}
+
+\section*{Acknowledgments}
+We build directly on the seminal thesis of Timm Oertel~\cite{Oertel2014}, the convex-body framework of Basu and Oertel~\cite{BasuOertel2017}, and the breakthrough counterexample construction of Hongyu Cheng and Phillip Kerger~\cite{ChengKerger2026,CKRepo}.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Oertel2014}
+T.~Oertel, \emph{Integer Convex Minimization in Low Dimensions}, Doctoral Thesis, Diss.\ ETH Z\"urich Nr.~22288, 2014. Conjecture~4.1.20 (p.~74). \url{https://www.research-collection.ethz.ch/bitstreams/d67090df-a558-4497-8655-23797bc9f4cf/download}.
+
+\bibitem{ChengKerger2026}
+H.~Cheng and P.~Kerger, \emph{A counterexample to Oertel's conjecture on mixed-integer centerpoints}, \texttt{arXiv:2612.36253v1}, December 2026. \url{https://arxiv.org/html/2612.36253v1}.
+
+\bibitem{CKRepo}
+H.~Cheng and P.~Kerger, \emph{weak-oertel-conjecture} (companion verification repository), GitHub, 2026. \url{https://github.com/Hongyu-Cheng/weak-oertel-conjecture}. (Reports the $(12,5)$ counterexample cited in Remark~\ref{rem:region}.)
+
+\bibitem{BasuOertel2017}
+A.~Basu and T.~Oertel, \emph{Centerpoints: a link between optimization and convex geometry}, SIAM J.\ Optim.\ 27(2) (2017), 866--889.
+
+\bibitem{ChengBasu2026}
+H.~Cheng and A.~Basu, \emph{A centerpoint theorem for three planar convex bodies}, \texttt{arXiv:2609.32953}, 2026.
+\end{thebibliography}
+
+\end{document}

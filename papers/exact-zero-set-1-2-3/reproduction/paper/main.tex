@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{The Exact Zero-Set $\{1,2,3,4,5,7\}$ for Non-Periodic Axis Balancing of Three-Plaquette Lockstep Fault Detours}
+\author{Henry Chan Jung\\[2pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.0, 19 December 2026}
+
+\hypersetup{
+  pdftitle={The Exact Zero-Set {1,2,3,4,5,7} for Non-Periodic Axis Balancing of Three-Plaquette Lockstep Fault Detours},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Non-Periodic Axis Balancing of Three-Plaquette Lockstep Fault Detours},
+  pdfkeywords={quantum routing, fault-tolerant swap network, k-dimensional grid, plaquette alternation, non-periodic scheduling, crosstalk mitigation, dynamic programming, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25405208}{\nolinkurl{doi:10.5281/zenodo.25405208}}\end{center}
+
+
+\begin{abstract}
+\noindent\textbf{Question.} During the final lockstep stage ($a = k$) of a center-rooted $k$-dimensional power-of-two grid, suppose a failed edge has $P(v) = 3$ valid partner plaquettes spanning $A = 2$ partner axes (two plaquettes on axis $b_0$, one on axis $b_1$). Can non-periodic switching eliminate all consecutive same-axis repeats without sacrificing the exact minimax bridge-edge load $2\lceil \mu_k / 3 \rceil$ and optimal penalty $(\Delta D, \Delta G) = (3\mu_k, 4\mu_k)$?
+
+\noindent\textbf{One-sentence answer.} Yes if and only if $\mu_k \in \{1, 2, 3, 4, 5, 7\}$---so every worst-case power-of-two grid multiplicity up to $n_k = 32$ ($\mu_{\max} = 7$) admits a zero-repeat minimax schedule, while the exact global minimum same-axis repeat count for all $\mu_k \ge 1$ is $\max(0, q - 1)$ for $\mu_k \in \{3q, 3q+2\}$ and $\max(0, q - 2)$ for $\mu_k = 3q + 1$.
+
+\noindent\textbf{Why it is beautiful.} Dropping periodicity breaks the wrap-around barrier identified in \texttt{SELF-W2-P01-OQ8} and rescues $\mu_k = 4$ and $\mu_k = 7$, creating a striking non-monotone threshold where $\mu_k = 6$ forces one unavoidable same-axis repeat yet $\mu_k = 7$ is the unique isolated largest zero.
+
+\noindent\textbf{Exact scope.} All results hold unconditionally for any $(P(v), A) = (3, 2)$ lockstep Stage-$k$ detour with multiplicity $\mu_k \ge 1$, verified by exact dynamic programming for $1 \le \mu_k \le 15$ and explicit full-grid simulation on $G_{4\times 2\times 4}$.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} quantum routing, fault-tolerant swap network, $k$-dimensional grid, plaquette alternation, non-periodic scheduling, crosstalk mitigation, dynamic programming, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}\label{sec:intro}
+
+In \texttt{SELF-W2-P01-OQ8}~\cite{OQ8}, we proved that during the final lockstep stage ($a = k$) of a center-rooted $k$-dimensional power-of-two grid $G_{n_1 \times \dots \times n_k}$ ($n_j = 2^{d_j}$, $d_j \ge 1$, $k \ge 2$), all $P(v) = \sum_{b=1}^{k-1} c(v_b, n_b)$ valid partner plaquettes around a single failed edge $e^* = \{A, B\} = \{v, v + e_k\}$ are strictly pairwise edge-disjoint. Round-robin alternation over $r \in \{1, \dots, P(v)\}$ plaquettes preserves the optimal penalty $(\Delta D, \Delta G) = (3\mu_k, 4\mu_k)$ from~\cite{OQ7}, achieves exact minimax bridge-edge load $\ell_{\mathrm{bridge}}^{\max} = 2\lceil \mu_k / r \rceil$, and eliminates consecutive same-plaquette repeats for every $r \ge 2$.
+
+However, at the asymmetric configuration $(P(v), A) = (3, 2)$---which arises whenever one partner axis $b_0$ is interior ($n_{b_0} \ge 4$, $0 < v_{b_0} < n_{b_0}-1$, contributing two plaquettes $p_0, p_2$) and a second partner axis $b_1$ is on a boundary or has $n_{b_1} = 2$ (contributing a single plaquette $p_1$)---a \emph{periodic} interleaved cycle $(p_0, p_1, p_2, p_0, p_1, p_2, \dots)$ suffers a wrap-around same-axis repeat every $3$ hits ($\lfloor (\mu_k - 1)/3 \rfloor$ repeats in total).
+
+Here we resolve Open Question~3 of~\cite{OQ8} completely: we allow \emph{arbitrary non-periodic} schedules $\mathcal{S} = (s_0, \dots, s_{\mu_k - 1}) \in \{0, 1, 2\}^{\mu_k}$ subject to the minimax cap $h_j \le \lceil \mu_k / 3 \rceil$ on each plaquette $j \in \{0, 1, 2\}$ and no consecutive same-plaquette repeats ($s_t \ne s_{t-1}$).
+
+\section{Main Theorem}\label{sec:theorem}
+
+Let $\mathcal{F}(\mu_k)$ be the set of all sequences $\mathcal{S} = (s_0, \dots, s_{\mu_k - 1}) \in \{0, 1, 2\}^{\mu_k}$ with
+\[
+  s_t \ne s_{t-1} \quad (1 \le t < \mu_k)
+  \qquad\text{and}\qquad
+  h_j(\mathcal{S}) = |\{t : s_t = j\}| \;\le\; \left\lceil \frac{\mu_k}{3} \right\rceil \quad (j \in \{0, 1, 2\}).
+\]
+Here plaquettes $0$ and $2$ lie on axis $b_0$ (say $(b_0, -1)$ and $(b_0, +1)$), and plaquette $1$ lies on axis $b_1$. Define the consecutive same-axis repeat count
+\[
+  R_{\mathrm{axis}}(\mathcal{S}) = \bigl|\bigl\{1 \le t < \mu_k : \mathrm{axis}(s_t) = \mathrm{axis}(s_{t-1})\bigr\}\bigr|,
+  \qquad
+  R_{\mathrm{axis}}^{\min}(\mu_k) = \min_{\mathcal{S} \in \mathcal{F}(\mu_k)} R_{\mathrm{axis}}(\mathcal{S}).
+\]
+
+\begin{theorem}[Exact Minimum Same-Axis Repeats for $(P, A) = (3, 2)$]\label{thm:exact-3-2}
+For every integer $\mu_k \ge 1$, write $\mu_k = 3q + \rho$ with $q \ge 0$ and $\rho \in \{0, 1, 2\}$. Then the global minimum number of consecutive same-axis repeats over all minimax-load, no-plaquette-repeat schedules $\mathcal{S} \in \mathcal{F}(\mu_k)$ is
+\begin{equation}\label{eq:exact-rmin}
+  R_{\mathrm{axis}}^{\min}(\mu_k) \;=\; \begin{cases}
+    \max(0,\; q - 1) & \text{if } \rho = 0,\\
+    \max(0,\; q - 2) & \text{if } \rho = 1,\\
+    \max(0,\; q - 1) & \text{if } \rho = 2.
+  \end{cases}
+\end{equation}
+In particular, $R_{\mathrm{axis}}^{\min}(\mu_k) = 0$ if and only if
+\[
+  \mu_k \;\in\; \{1, 2, 3, 4, 5, 7\},
+\]
+so $\mu_k = 7$ is the unique isolated largest zero (whereas $\mu_k = 6$ forces $R_{\mathrm{axis}}^{\min}(6) = 1$).
+\end{theorem}
+
+\begin{proof}
+For any sequence $\mathcal{S}$ with total axis counts $H_0 = h_0 + h_2$ (on $b_0$) and $H_1 = h_1$ (on $b_1$), note that the $H_1$ occurrences of plaquette~$1$ partition the remaining $H_0$ occurrences of axis~$b_0$ into at most $H_1 + 1$ maximal contiguous blocks of axis~$b_0$. If $H_0 > H_1 + 1$, at least $H_0 - (H_1 + 1) = H_0 - H_1 - 1$ adjacent pairs must lie inside the same block of axis~$b_0$, so
+\begin{equation}\label{eq:lb}
+  R_{\mathrm{axis}}(\mathcal{S}) \;\ge\; \max(0,\; H_0 - H_1 - 1).
+\end{equation}
+Because $H_0 = \mu_k - h_1$, we have $H_0 - H_1 - 1 = \mu_k - 2h_1 - 1$, which is minimized by choosing $h_1$ as large as allowed by the minimax cap $\lceil \mu_k / 3 \rceil$:
+\begin{itemize}
+  \item $\rho = 0$ ($\mu_k = 3q$): cap is $q$, so $h_1 \le q$ gives $H_0 - H_1 - 1 \ge 3q - 2q - 1 = q - 1$.
+  \item $\rho = 1$ ($\mu_k = 3q+1$): cap is $q+1$, so $h_1 \le q+1$ gives $H_0 - H_1 - 1 \ge (3q+1) - 2(q+1) - 1 = q - 2$.
+  \item $\rho = 2$ ($\mu_k = 3q+2$): cap is $q+1$, so $h_1 \le q+1$ gives $H_0 - H_1 - 1 \ge (3q+2) - 2(q+1) - 1 = q - 1$.
+\end{itemize}
+This establishes the lower bound~\eqref{eq:exact-rmin}.
+
+For achievability, set $h_1 = \lceil \mu_k / 3 \rceil$ and split the remaining $H_0 = \mu_k - h_1$ hits between plaquettes $0$ and $2$ as evenly as possible so that $|h_0 - h_2| \le 1$ (clearly both are at most $\lceil \mu_k / 3 \rceil$). Place the $h_1$ copies of plaquette~$1$ as separators creating $h_1 + 1$ slots, and fill the $H_0$ copies of $\{0, 2\}$ into these slots while alternating strictly between $0$ and $2$:
+\begin{itemize}
+  \item Whenever $H_0 \le h_1 + 1$ (which holds precisely when $\mu_k \in \{1, 2, 3, 4, 5, 7\}$), each slot receives at most one element of $\{0, 2\}$, so no two consecutive hits share either a plaquette or an axis, achieving $R_{\mathrm{axis}} = 0$.
+  \item Whenever $H_0 > h_1 + 1$, place one element of $\{0, 2\}$ in each of the first $h_1$ slots, and place the remaining $H_0 - h_1$ elements as a strictly alternating word $(0, 2, 0, 2, \dots)$ in the final slot. Every transition inside the final slot alternates between plaquettes $0$ and $2$ (hence zero same-plaquette repeats) and contributes exactly $H_0 - h_1 - 1$ same-axis repeats, matching~\eqref{eq:lb} with equality.
+\end{itemize}
+Checking $q - 1 \le 0$ for $\rho \in \{0, 2\}$ gives $\mu_k \in \{1, 2, 3, 5\}$, and checking $q - 2 \le 0$ for $\rho = 1$ gives $\mu_k \in \{1, 4, 7\}$. The union is exactly $\{1, 2, 3, 4, 5, 7\}$.
+\end{proof}
+
+\begin{corollary}[Power-of-Two Grid Consequence]\label{cor:pow2}
+At any Stage-$k$ failed edge with $(P(v), A) = (3, 2)$ and worst-case multiplicity $\mu_{\max}(n_k) = 2d_k - 3$ ($n_k = 2^{d_k}$, $d_k \ge 2$):
+\begin{itemize}
+  \item For every $n_k \in \{4, 8, 16, 32\}$ ($\mu_{\max} \in \{1, 3, 5, 7\}$), non-periodic scheduling achieves $R_{\mathrm{axis}} = 0$, zero same-plaquette repeats, minimax bridge-edge load $2\lceil \mu_{\max}/3 \rceil$, and optimal penalty $(3\mu_{\max}, 4\mu_{\max})$.
+  \item The smallest power-of-two dimension forcing a same-axis repeat at $(P(v), A) = (3, 2)$ is $n_k = 64$ ($d_k = 6$, $\mu_{\max} = 9$), where $R_{\mathrm{axis}}^{\min}(9) = 2$.
+\end{itemize}
+\end{corollary}
+
+\section{Exact Dynamic Programming and Grid Verification}\label{sec:verify}
+
+Table~\ref{tab:dp} compares the global minimum $R_{\mathrm{axis}}^{\min}(\mu_k)$ computed by exact dynamic programming over states $(h_0, h_1, h_2, s_{\mathrm{last}})$ in \texttt{verification/verify\_self\_w2\_p01\_oq9.py} (\texttt{sys} only; zero floats, zero divisions, zero \texttt{assert} statements) against the closed-form formula~\eqref{eq:exact-rmin} and the periodic baseline $\lfloor (\mu_k - 1)/3 \rfloor$ from~\cite{OQ8}.
+
+\begin{table}[h]
+\centering
+\caption{Exact comparison for $(P(v), A) = (3, 2)$ across $1 \le \mu_k \le 15$: periodic baseline~\cite{OQ8} vs.\ global non-periodic minimum $R_{\mathrm{axis}}^{\min}(\mu_k)$ (Theorem~\ref{thm:exact-3-2}).}
+\label{tab:dp}
+\begin{tabular}{@{}cccccp{5.2cm}@{}}
+\toprule
+$\mu_k$ & $\lceil \mu_k/3 \rceil$ & $\ell_{\mathrm{bridge}}^{\max}$ & Periodic~\cite{OQ8} & $R_{\mathrm{axis}}^{\min}$ & Explicit witness (if $R_{\mathrm{axis}}^{\min}=0$) \\
+\midrule
+$1$  & $1$ & $2$  & $0$ & $\mathbf{0}$ & $(0)$ \\
+$2$  & $1$ & $2$  & $0$ & $\mathbf{0}$ & $(0, 1)$ \\
+$3$  & $1$ & $2$  & $0$ & $\mathbf{0}$ & $(0, 1, 2)$ \\
+$4$  & $2$ & $4$  & $1$ & $\mathbf{0}$ & $(0, 1, 2, 1)$ \\
+$5$  & $2$ & $4$  & $1$ & $\mathbf{0}$ & $(0, 1, 2, 1, 0)$ \\
+$6$  & $2$ & $4$  & $1$ & $1$          & --- (forced: $H_0 - H_1 - 1 = 1$) \\
+$7$  & $3$ & $6$  & $2$ & $\mathbf{0}$ & $(0, 1, 2, 1, 0, 1, 2)$ \\
+$8$  & $3$ & $6$  & $2$ & $1$          & --- \\
+$9$  & $3$ & $6$  & $2$ & $2$          & --- ($n_k=64$ worst case) \\
+$10$ & $4$ & $8$  & $3$ & $1$          & --- \\
+$11$ & $4$ & $8$  & $3$ & $2$          & --- \\
+$12$ & $4$ & $8$  & $3$ & $3$          & --- \\
+$13$ & $5$ & $10$ & $4$ & $2$          & --- \\
+$14$ & $5$ & $10$ & $4$ & $3$          & --- \\
+$15$ & $5$ & $10$ & $4$ & $4$          & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Independent replay summary.} Running \texttt{verification/verify\_self\_w2\_p01\_oq9.py} under standard (\texttt{-B}) and optimized (\texttt{-O}) Python yields identical output (\texttt{NORM\_RC=0}, \texttt{OPT\_RC=0}, \texttt{DUAL\_MODE\_DIFF=0}) with \texttt{PASSED=24 FAILED=0 ZERO\_SET=(1, 2, 3, 4, 5, 7)}. In addition to matching exact DP against~\eqref{eq:exact-rmin} for all $1 \le \mu_k \le 15$, the script explicitly simulates full $32$-vertex grid permutations on $G_{4 \times 2 \times 4}$ at $v = (1, 0, 0)$ (where $\mathcal{P}(v) = \{(0,-1),(1,+1),(0,+1)\}$) for all six zero-repeat witnesses and the forced-repeat witnesses at $\mu_k \in \{6, 9\}$, confirming exact penalty $(3\mu_k, 4\mu_k)$ and exact edge loads. An intentional negative-control run (\texttt{--negative}) exits with \texttt{RC=1} (\texttt{PASSED=22 FAILED=2}).
+
+\section*{Acknowledgments and Disclosures}
+
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{OQ7} H.~C.~Jung, \emph{Ancilla-Free Single-Edge Fault Detours in $k$-Dimensional Grids: Idle-Axis Immunity, Lockstep Optimality, and Descending-Axis Design}, \texttt{SELF-W2-P01-OQ7} (Version 1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\bibitem{OQ8} H.~C.~Jung, \emph{Zero-Overhead Plaquette Alternation for Lockstep Fault Detours in $k$-Dimensional Grids: Minimax Fatigue and Axis-Crosstalk Parity}, \texttt{SELF-W2-P01-OQ8} (Version 1.0.0), B2AGI $\cdot$ TRANSOPERABILITY, 2026.
+\end{thebibliography}
+
+\end{document}

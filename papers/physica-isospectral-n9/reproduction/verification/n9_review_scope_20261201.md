@@ -1,0 +1,7 @@
+# Nine-vertex scattering comparison
+
+The fixed input is the archived decimal-mask export. Edge bit positions enumerate pairs `(u, v)` for `0 <= u < v < 9` in lexicographic order. The replay validates mask range, connectivity, uniqueness, graph isomorphism, and the historical rounded counts. The 59 degree-two-free groups count only groups in which every graph avoids degree two.
+
+The exact comparison uses nine evaluations of the degree-nine monic normalized-adjacency characteristic polynomial. It computes each evaluation by fraction-free integer elimination applied to `xT-A`, then divides by the degree product. Together with the edge count, these values determine the scattering polynomial by [Konno and Sato, Theorem 4.1](https://arxiv.org/abs/1103.0079). There are 316 distinct keys in the archived sample, with class sizes distributed as 305, 10 and 1 for sizes two, three and four.
+
+The optional notebook argument reads the checked `ninevertices` cell of [Pistol's LargeGraphs.nb at commit 9593d34](https://github.com/meapistol/Spectra-of-graphs/blob/9593d34843790d64fa5f4603592cbb81496ca162/LargeGraphs.nb). The SHA-256 digest is `1b250da5e49353068cd65b1876d332256113970ab5a6a3f0b32eaa11391f1061`. The decoder checks sparse adjacency data against the drawing's edge list and matches the graphs up to relabelling within each exact class. It finds 644 matches, with zero missing or extra graphs. The [arXiv v17 Table 1](https://arxiv.org/html/2104.12885v17#S5) prints 304 pairs. The full population of connected nine-vertex graphs is outside this replay.

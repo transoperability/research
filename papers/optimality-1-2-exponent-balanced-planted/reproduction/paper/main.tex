@@ -1,0 +1,268 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Fnorm}{\mathrm{F}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\Otil}{\widetilde{O}}
+\newcommand{\Omegatil}{\widetilde{\Omega}}
+
+\title{\textbf{Optimality of the $\theta + 1/2$ Exponent for Balanced\\Planted-Null Rank-One Quadratic Reductions}}
+\author{Henry Chan Jung\\
+B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+ORCID \texttt{0009-0007-6512-3326}}
+\date{December 24, 2026 \quad Version 1.0.1}
+
+\hypersetup{pdftitle={Optimality of the θ + 1/2 Exponent for Balanced Planted-Null Rank-One Quadratic Reductions},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25609967}{\nolinkurl{doi:10.5281/zenodo.25609967}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25596744}{\nolinkurl{doi:10.5281/zenodo.25596744}} $\cdot$ Previous version (v1.0.0): \href{https://doi.org/10.5281/zenodo.25596745}{\nolinkurl{doi:10.5281/zenodo.25596745}}\end{center}
+
+
+\begin{abstract}
+Assos, Brahmbhatt, and Hazan (\texttt{arXiv:2610.20416v1}, 2026) ask how to close the gap between their computational lower bound and the $\Otil(kd)$ polynomial-time upper bound for tracking a small set of $m$ experts ($k$ switches) in $d$-dimensional online convex optimization (OCO). This note does not close that gap; instead, we prove that for the regime $\theta = \log_d k > 1/2$, the exponent $\theta + 1/2$ (i.e., regret $\Otil(k\sqrt{d})$ up to $\operatorname{polylog}(d)$ and $d^{o(1)}$ factors) is optimal within their own family of balanced planted-null rank-one quadratic reductions. Starting from a deterministic completion-of-the-square bound in terms of two block statistics---diagonal self-energy $D_{\max}$ and positive off-diagonal correlation $C_{\max}^+$---we show that for any $\kappa$-balanced block design with known common reference Gram matrix $H \succ 0$, fixed blocks, block-aligned comparators, $K = \operatorname{poly}(d)$, and i.i.d.\ Rademacher null labels $Y_t \in \{\pm 1\}$, any advantage $\Delta$ with $\Delta\big/\bigl(\kappa(md + k\sqrt{d\ln(K/\delta)} + (m+k)\ln(K/\delta))\bigr) \to \infty$ enables an explicit polynomial-time quadratic threshold test distinguishing the planted distribution from the null (when $K, T = \operatorname{poly}(d)$ and $H, c_1, c_2, \delta$ are given), where $k$ bounds the number of active blocks $k_{\mathrm{act}}$. Both the 4-hypergraph-planted-clique scaling (Lemma~5.4) and the general $r$-HPC scaling (Lemma~A.1, in the regime $p > s$) of Assos--Brahmbhatt--Hazan lie strictly below $\theta + 1/2$ for $\beta < 1/2$ and approach it as $\beta \to 1/2^-$, establishing optimality of $\theta + 1/2$ within this reduction family up to $o(1)$ in the exponent. Exact rational checkers verify the matrix-level deterministic bounds and null moments; the Lean~4 file covers scalar identities only.
+\end{abstract}
+
+\section{Introduction and Context}
+
+In \emph{Tracking a Small Set of Experts in Online Convex Optimization}~\cite{ABH2026} (printed page equals PDF page throughout), Assos, Brahmbhatt, and Hazan study online learning with $d$-dimensional convex losses when the comparator switches at most $k$ times among a hidden set of $m$ experts. Table~1 (p.~2) contrasts the information-theoretic lower bound $\Omegatil(d+k)$ (from their reference~[2], not their Theorem~4.1), an inefficient $\Otil(md+k)$ algorithm (\S1.2, p.~3), an adaptive-regret subroutine based on Follow-the-Leading-History (Theorem~4.1, p.~6), and an efficient $\Otil(dk)$ algorithm (Theorem~4.4, p.~7). Figure~1 (p.~3) highlights a computational--statistical separation in the regime $k = d^\theta$ with $\theta > 1/2$.
+
+Their computational lower bound (Conjecture~5.1 and Theorems~5.2--5.3, p.~8) reduces from Hypergraph Planted Clique (HPC) using a block-structured stream of rank-one quadratic losses
+\[
+f_t(x) = \tfrac{1}{8}\bigl(\langle a_t, x\rangle - Y_t\bigr)^2, \qquad Y_t \in \{\pm 1\}.
+\]
+In the Section~5 construction (pp.~8--9), blocks are indexed by $(i,j) \in V_1 \times V_2$, giving $K = \Theta(N^2)$ fixed blocks, each consisting of $d \cdot |V_4|$ rounds with coordinate features $a_t = e_\ell$ ($\ell \in \{1,\dots,d\}$), so every block has Gram matrix $H_b = |V_4|\cdot I_d$. A planted instance activates $\Theta(q^2)$ blocks with $O(q^2)$ switches; Lemma~5.4 (p.~10) establishes an advantage $\Delta \ge c\,q^7/N^2$ (using Lemmas~5.5--5.6, pp.~10--11). Appendix~A.4 and Lemma~A.1 (pp.~20--21) generalize this to $r$-HPC with $h = \lceil s/2\rceil + 1$, $d = q^{2s}$, and $k = q^p$. Section~6 (p.~11) states verbatim:
+\begin{quote}
+``An immediate question is to determine the optimal polynomial-time regret by closing the gap between our computational lower bound and the $\Otil(kd)$ upper bound.''
+\end{quote}
+
+Assos, Brahmbhatt, and Hazan do not analyze the limitations of their own reduction template. Here we show that the $\theta + 1/2$ barrier is inherent to \emph{balanced planted-null rank-one quadratic reductions} under a standard quadratic-test / low-degree distinguishability lens~\cite{RV2013,Hopkins2018,KWB2019}: we claim only the application of Hanson--Wright concentration and quadratic testing to this reduction family, not a universal barrier for all reductions or all hardness assumptions.
+
+\paragraph{A small worked example.}
+To see why the diagonal term scales as $d$ while the cross-block term scales as $\sqrt{d}$, consider $r = 2$, $d = M = 4$, and $k = 3$ active blocks with coordinate design $H_b = M I_d$ (so $H = M I_d$, $c_1 = c_2 = 1$; $M$ rounds per coordinate $\ell \in \{1,\dots,4\}$). Fix any sign vector $s \in \{\pm 1\}^4$ and place $(M+r)/2 = 3$ labels equal to $s_\ell$ and $1$ label equal to $-s_\ell$ on coordinate $\ell$ of every active block. Then each block gradient vector $g_b$ has entries $g_{b,\ell} = r s_\ell = 2 s_\ell$, so the whitened vector $Z_b = H^{-1/2} g_b$ satisfies $\|Z_b\|_2^2 = d = 4$ and $\langle Z_b, Z_{b'}\rangle = d = 4$ for distinct active blocks. Choosing the unit comparator $u = s/r$ yields an exact total advantage of
+\[
+8\Delta = \sum_{b=1}^k \sum_{\ell=1}^d \bigl(M - \sum_{t} (u_\ell - y_{b,\ell,t})^2\bigr) = \|Z_1\|_2^2 + (k-1)\langle Z_1, Z_2\rangle = k d = 12,
+\]
+attaining our deterministic upper bound with ratio~$1$ (Section~\ref{sec:det}).
+
+\section{Deterministic Two-Statistic Bound}\label{sec:det}
+
+Partition the time horizon $\{1,\dots,T\}$ into $K$ fixed blocks $B_1,\dots,B_K$, and define for each block $b \in \{1,\dots,K\}$ the Gram matrix and label-weighted sum
+\[
+H_b := \sum_{t \in B_b} a_t a_t^\top \succeq 0, \qquad g_b := \sum_{t \in B_b} Y_t a_t \in \R^d.
+\]
+We say the block design is \emph{$\kappa$-balanced} ($\kappa = c_2/c_1 \ge 1$) with respect to a known common positive definite reference matrix $H \succ 0$ if
+\[
+c_1 H \preceq H_b \preceq c_2 H \qquad \text{for all } b \in \{1,\dots,K\},
+\]
+with $c_1 > 0$. Define the whitened block vectors $Z_b := H^{-1/2} g_b$ and the two block statistics
+\[
+D_{\max} := \max_{1 \le b \le K} \|Z_b\|_2^2 = \max_{1 \le b \le K} g_b^\top H^{-1} g_b, \qquad
+C_{\max}^+ := \max\Bigl(0,\; \max_{b \ne b'} \langle Z_b, Z_{b'}\rangle\Bigr).
+\]
+A \emph{block-aligned comparator} assigns each block $b$ to a class $a(b) \in \{0,1,\dots,m-1\}$ (where class $0$ plays $x_t = 0$, the null benchmark, and each nonzero class $j \in \{1,\dots,m-1\}$ plays a constant vector $u_j \in \R^d$ on the subset $A_j := \{b : a(b) = j\}$). Let $r := |\{j \ge 1 : A_j \ne \emptyset\}|$ be the number of active nonzero classes and $k_{\mathrm{act}} := \sum_{j=1}^{m-1} |A_j|$ be the number of active blocks. The advantage of this comparator over the null strategy $x_t \equiv 0$ is
+\[
+\Delta(u_1,\dots,u_{m-1}) := \sum_{j=1}^{m-1} \sum_{b \in A_j} \sum_{t \in B_b} \Bigl(\tfrac{1}{8} Y_t^2 - \tfrac{1}{8}(\langle a_t, u_j\rangle - Y_t)^2\Bigr).
+\]
+
+\begin{theorem}[Deterministic two-statistic bound]\label{thm:det}
+Assume a $\kappa$-balanced fixed-block design with $c_1 H \preceq H_b$ for all $b \in \{1,\dots,K\}$. For \emph{any} labels $Y_t \in \R$ and \emph{any} block-aligned comparator with $r$ active nonzero classes and $k_{\mathrm{act}}$ active blocks,
+\begin{equation}\label{eq:det}
+8\Delta \;\le\; \frac{r}{c_1}\,D_{\max} \;+\; \frac{k_{\mathrm{act}} - r}{c_1}\,C_{\max}^+.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expanding the square on each active class $A_j$ ($j \ge 1$) gives
+\[
+8\sum_{b \in A_j}\sum_{t \in B_b} \bigl(\tfrac{1}{8}Y_t^2 - \tfrac{1}{8}(\langle a_t, u_j\rangle - Y_t)^2\bigr)
+= 2 u_j^\top g_{A_j} - u_j^\top H_{A_j} u_j,
+\]
+where $H_{A_j} := \sum_{b \in A_j} H_b$ and $g_{A_j} := \sum_{b \in A_j} g_b$. Completing the square over all $u_j \in \R^d$ (hence in particular over any unit-ball comparator $\|u_j\|_2 \le 1$) yields
+\[
+2 u_j^\top g_{A_j} - u_j^\top H_{A_j} u_j \le g_{A_j}^\top H_{A_j}^{-1} g_{A_j}.
+\]
+Because $H_b \succeq c_1 H$ for every $b$, we have $H_{A_j} \succeq |A_j| c_1 H$, hence $H_{A_j}^{-1} \preceq (|A_j| c_1)^{-1} H^{-1}$. Therefore,
+\[
+g_{A_j}^\top H_{A_j}^{-1} g_{A_j}
+\le \frac{1}{|A_j| c_1} \Bigl\|\sum_{b \in A_j} Z_b\Bigr\|_2^2
+= \frac{1}{|A_j| c_1} \Biggl(\sum_{b \in A_j} \|Z_b\|_2^2 + \sum_{\substack{b, b' \in A_j \\ b \ne b'}} \langle Z_b, Z_{b'}\rangle\Biggr).
+\]
+Bounding each of the $|A_j|$ diagonal terms by $D_{\max}$ and each of the $|A_j|(|A_j|-1)$ off-diagonal terms by $C_{\max}^+$ gives
+\[
+g_{A_j}^\top H_{A_j}^{-1} g_{A_j}
+\le \frac{|A_j| D_{\max} + |A_j|(|A_j|-1) C_{\max}^+}{|A_j| c_1}
+= \frac{D_{\max} + (|A_j|-1) C_{\max}^+}{c_1}.
+\]
+Summing over the $r$ nonempty active classes $A_j$ and using $\sum_j (|A_j|-1) = k_{\mathrm{act}} - r$ yields~\eqref{eq:det}.
+\end{proof}
+
+\begin{corollary}[Multi-block interval statistics]\label{cor:interval}
+Suppose $H_b = H$ for all $b$ ($c_1 = 1$), and consider any block-aligned comparator taking values in $\{0,1,\dots,m-1\}$ with at most $k$ switches across the sequence $B_1,\dots,B_K$. Group consecutive blocks assigned to the same nonzero class into maximal intervals $I_1,\dots,I_s$ (so $s \le k+1$). Define the interval statistics
+\[
+D_{\mathrm{int}} := \max_I \frac{1}{|I|}\Bigl\|\sum_{b \in I} Z_b\Bigr\|_2^2, \qquad
+C_{\mathrm{int}}^+ := \max\Bigl(0,\; \max_{I \cap J = \emptyset} \frac{\langle \sum_{b \in I} Z_b,\, \sum_{b \in J} Z_b\rangle}{\sqrt{|I|\,|J|}}\Bigr).
+\]
+Then $8\Delta \le (m-1)\,D_{\mathrm{int}} + (k+1)\,C_{\mathrm{int}}^+$.
+\end{corollary}
+
+\begin{proof}
+For each nonzero class $j$ with maximal intervals $\calI_j$, apply completion of the square to $W_I := \sum_{b \in I} Z_b$ and note that $|A_j| = \sum_{I \in \calI_j} |I|$. For the off-diagonal sum, Cauchy--Schwarz gives $\sum_{I \ne J} \sqrt{|I|\,|J|} \le \bigl(\sum_I \sqrt{|I|}\bigr)^2 \le |\calI_j|\sum_I |I| = |\calI_j|\,|A_j|$, so
+\[
+\frac{1}{|A_j|}\Bigl\|\sum_{I \in \calI_j} W_I\Bigr\|_2^2
+\le \frac{1}{|A_j|}\sum_{I \in \calI_j} |I|\,D_{\mathrm{int}} + \frac{1}{|A_j|}\sum_{\substack{I, J \in \calI_j \\ I \ne J}} \sqrt{|I|\,|J|}\,C_{\mathrm{int}}^+
+\le D_{\mathrm{int}} + |\calI_j|\,C_{\mathrm{int}}^+.
+\] Summing over at most $m-1$ nonzero classes and using $\sum_j |\calI_j| = s \le k+1$ gives the corollary.
+\end{proof}
+
+\begin{example}[Tightness via coherent labels]\label{ex:witness}
+For any integer $r \ge 2$, set $d = M = r^2$ and take $k$ active blocks with coordinate design $H_b = M I_d$ (so $H = M I_d$, $c_1 = c_2 = 1$). Fix any sign vector $s \in \{\pm 1\}^d$. On every active block and every coordinate $\ell \in \{1,\dots,d\}$, assign $(M+r)/2$ labels equal to $s_\ell$ and $(M-r)/2$ labels equal to $-s_\ell$. (Note that this example takes $M = d$, whereas Assos--Brahmbhatt--Hazan take $|V_4| = \Theta(N)$ rounds per coordinate.) Then each block has $g_{b,\ell} = r s_\ell$, so $\|Z_b\|_2^2 = M^{-1} d r^2 = d$ and $\langle Z_b, Z_{b'}\rangle = d$. With the unit-norm comparator $u = s/r$,
+\[
+8\Delta = \sum_{b=1}^k \sum_{\ell=1}^d \bigl(2 u_\ell g_{b,\ell} - M u_\ell^2\bigr) = k d = D_{\max} + (k-1) C_{\max}^+,
+\]
+matching Theorem~\ref{thm:det} with ratio~$1$.
+\end{example}
+
+\begin{remark}[Mean identity for independent biased labels]\label{rem:indep}
+For the block Gram matrix $P = A A^\top / n$ ($n = |B_b|$, $A$ the $n \times d$ feature matrix) and independent labels $Y_t \in \{\pm 1\}$ with means $\mu_t = \E[Y_t]$, expanding $Z = A^\top Y / \sqrt{n}$ yields the exact identity
+\[
+\E\bigl[\|Z\|_2^2\bigr] = \Tr(P) + \mu^\top P \mu - \sum_{t=1}^n P_{tt}\,\mu_t^2.
+\]
+This is a pure first-moment identity (it does not by itself bound $\max_b \|Z_b\|_2^2$); we include it because it separates the null variance $\Tr(P)$ from the signal energy $\mu^\top P\mu$ minus the diagonal self-correction.
+\end{remark}
+
+\section{Null Concentration and the Quadratic Threshold Test}\label{sec:null}
+
+We now specialize to a planted-null distinguishing problem under explicit assumptions.
+
+\begin{theorem}[Quadratic threshold test under the null]\label{thm:null}
+Suppose a family of instances satisfies:
+\begin{enumerate}
+\item fixed blocks $B_1,\dots,B_K$ with $K = \operatorname{poly}(d)$, and a known common reference matrix $H \succ 0$ such that $c_1 H \preceq H_b \preceq c_2 H$ for all $b$ (with $\kappa = c_2/c_1$);
+\item block-aligned comparators with at most $m-1$ active nonzero classes and $k_{\mathrm{act}} \le k$ active blocks;
+\item under the null hypothesis $\mathcal{H}_0$, the labels $Y_t \in \{\pm 1\}$ are i.i.d.\ Rademacher random variables given the feature vectors $\{a_t\}$.
+\end{enumerate}
+Let $P_b := H^{-1/2} A_b^\top$ (so $Z_b = P_b Y_{B_b}$ and $P_b P_b^\top = H^{-1/2} H_b H^{-1/2} \preceq c_2 I_d$). Then there exist universal constants $C_1, C_2 > 0$ (from the Hanson--Wright inequality~\cite{RV2013}) such that under $\mathcal{H}_0$, for any failure probability $\delta \in (0,1)$, with probability at least $1 - \delta$,
+\begin{equation}\label{eq:null_tail}
+D_{\max} \le c_2\bigl(d + C_1\sqrt{d\ln(2K/\delta)} + C_1\ln(2K/\delta)\bigr), \qquad
+C_{\max}^+ \le c_2\bigl(C_2\sqrt{d\ln(2K^2/\delta)} + C_2\ln(2K^2/\delta)\bigr).
+\end{equation}
+Consequently, writing $\tau_D$ and $\tau_C$ for the two right-hand sides of~\eqref{eq:null_tail}, the polynomial-time statistic
+\[
+T(Y) := \ind\bigl\{D_{\max} > \tau_D \;\text{ or }\; C_{\max}^+ > \tau_C\bigr\}
+\]
+runs in time polynomial in $d$, $K$, and the input length $T = \sum_b |B_b|$ (including $O(d^3)$ to compute $H^{-1/2}$; in particular polynomial in $d$ when $K, T = \operatorname{poly}(d)$), given $H$, $c_1$, $c_2$, and $\delta$; it accepts $\mathcal{H}_1$ deterministically on every planted instance satisfying
+\[
+8\Delta > \frac{m-1}{c_1}\,\tau_D + \frac{k}{c_1}\,\tau_C = O\!\left(\kappa\bigl(md + k\sqrt{d\ln(K/\delta)} + (m+k)\ln(K/\delta)\bigr)\right),
+\]
+and falsely rejects $\mathcal{H}_0$ with probability at most $\delta$.
+\end{theorem}
+
+\begin{proof}
+Under $\mathcal{H}_0$, each $Z_b = P_b Y_{B_b}$ is a linear image of independent Rademacher variables with $Q_b := P_b^\top P_b \succeq 0$. Its nonzero eigenvalues match those of $P_b P_b^\top = H^{-1/2} H_b H^{-1/2} \preceq c_2 I_d$. Thus
+\[
+\E\bigl[\|Z_b\|_2^2\bigr] = \Tr(Q_b) = \Tr(P_b P_b^\top) \le c_2 d, \qquad
+\|Q_b\|_{\Fnorm}^2 = \Tr\bigl((P_b P_b^\top)^2\bigr) \le c_2^2 d, \qquad
+\|Q_b\|_{\mathrm{op}} \le c_2.
+\]
+By the Hanson--Wright inequality~\cite{RV2013}, there exists a universal constant $c_{\mathrm{HW}} > 0$ such that for all $t \ge 0$,
+\[
+\Pr\bigl[\|Z_b\|_2^2 - \E[\|Z_b\|_2^2] > t\bigr]
+\le \exp\!\left(-c_{\mathrm{HW}}\min\!\left(\frac{t^2}{\|Q_b\|_{\Fnorm}^2},\,\frac{t}{\|Q_b\|_{\mathrm{op}}}\right)\right)
+\le \exp\!\left(-c_{\mathrm{HW}}\min\!\left(\frac{t^2}{c_2^2 d},\,\frac{t}{c_2}\right)\right).
+\]
+Setting $C_1 := \max(c_{\mathrm{HW}}^{-1/2}, c_{\mathrm{HW}}^{-1})$ and taking a union bound over $b = 1,\dots,K$ with $\delta/2$ yields the first bound in~\eqref{eq:null_tail}.
+
+For any distinct blocks $b \ne b'$, the vectors $Y_{B_b}$ and $Y_{B_{b'}}$ are independent Rademacher vectors, so $\langle Z_b, Z_{b'}\rangle = Y_{B_b}^\top (P_b^\top P_{b'}) Y_{B_{b'}}$ is a decoupled bilinear form with zero mean. Applying Hanson--Wright~\cite{RV2013} (absorbing the leading factor~$2$ and the Rademacher $\psi_2$-norm constant into $C_1, C_2$) to the symmetric block matrix $\frac{1}{2}\bigl(\begin{smallmatrix} 0 & B \\ B^\top & 0\end{smallmatrix}\bigr)$ (which has Frobenius norm squared $\|B\|_{\Fnorm}^2/2$ and operator norm $\|B\|_{\mathrm{op}}/2$) where $B := P_b^\top P_{b'}$ satisfies
+\[
+\|B\|_{\Fnorm}^2 = \Tr\bigl((P_b P_b^\top)(P_{b'} P_{b'}^\top)\bigr) \le c_2^2 d, \qquad
+\|B\|_{\mathrm{op}} \le \|P_b\|_{\mathrm{op}}\|P_{b'}\|_{\mathrm{op}} \le c_2.
+\]
+Taking a union bound over all $K(K-1)$ ordered pairs $(b,b')$ with $\delta/2$ yields the second bound in~\eqref{eq:null_tail} for a universal constant $C_2 > 0$.
+
+Finally, if a planted instance achieves $8\Delta > ((m-1)\tau_D + k\tau_C)/c_1$, then Theorem~\ref{thm:det} (with $r \le m-1$ and $k_{\mathrm{act}} \le k$) forces either $D_{\max} > \tau_D$ or $C_{\max}^+ > \tau_C$, so $T(Y) = 1$ deterministically on that event.
+\end{proof}
+
+\begin{corollary}[Optimality of the $\theta + 1/2$ exponent]\label{cor:opt}
+In the setting of Theorem~\ref{thm:null} with $\kappa = O(1)$, $m = O(1)$ (so the number of active classes satisfies $r \le m - 1 = O(1)$; in~\cite{ABH2026}, $m = 2$), $K, T = \operatorname{poly}(d)$, active-block bound $k_{\mathrm{act}} \le k = d^\theta$ ($\theta > 1/2$), and fixed $\delta \in (0,1)$, no reduction whose planted instances satisfy $\Delta\big/\bigl(md + k\sqrt{d\ln(K/\delta)} + (m+k)\ln(K/\delta)\bigr) \to \infty$ with high probability can remain indistinguishable from $\mathcal{H}_0$ against the polynomial-time test $T(Y)$. In particular, if the underlying problem is hard against polynomial-time distinguishers (e.g., Conjecture~5.1 of~\cite{ABH2026}), then the achievable advantage exponent is at most $\theta + 1/2$ up to $\operatorname{polylog}(d)$ and $d^{o(1)}$ factors.
+\end{corollary}
+
+\paragraph{Connection to Conjecture~5.1 and Lemmas~5.4 / A.1 of~\cite{ABH2026}.}
+Under HPC with ambient vertex count $N = q^{1/\beta}$ ($\beta < 1/2$):
+\begin{itemize}
+\item \textbf{Lemma~5.4 (4-HPC, p.~10):} Conjecture~5.1 implies no polynomial-time algorithm distinguishes the planted instance from the null with constant advantage. By Lemma~5.4, the planted instance achieves $\Delta \ge c\,q^7/N^2 = c\,q^{7-2/\beta}$ with high probability, while $d = k = q^2$ ($\theta = 1$). The Theorem~\ref{thm:null} threshold exponent in $q$ is $\max(2, 3) = 3$. Since $7 - 2/\beta < 3$ for every $\beta < 1/2$ and approaches $3$ as $\beta \to 1/2^-$, the reduction stays strictly below our threshold and meets it in the limit $\beta \to 1/2$.
+\item \textbf{Lemma~A.1 (general $r$-HPC, pp.~20--21):} With $d = q^{2s}$, $k = q^p$, and $h = \lceil s/2\rceil + 1$, the planted advantage scales as $q^{p+3s+2h-(s+h)/\beta}$, whereas the threshold exponent is $\max(2s, p+s)$. For $\beta < 1/2$ (with~\cite{ABH2026} requiring $\beta \in (1/3, 1/2)$ and $\beta > (s+h)/(p+3s+2h)$), we have $p + 3s + 2h - (s+h)/\beta < p + s \le \max(2s, p+s)$. In the regime $\theta = p/(2s) > 1/2$ (i.e.\ $p > s$) the threshold exponent is $p+s$, and the planted exponent approaches it as $\beta \to 1/2^-$; for $p \le s$ the $md$ term dominates and the construction stays strictly below the threshold. Together with the barrier above, this shows the exponent $\theta + 1/2$ is optimal within this reduction family up to $o(1)$ in the exponent: the construction of~\cite{ABH2026} approaches it and no balanced planted-null rank-one quadratic reduction can exceed it.
+\end{itemize}
+For $0 < \theta < 1/2$, $k\sqrt{d} < d$, so the information-theoretic term $md$ dominates $k\sqrt{d}$.
+
+\section{Computational Verification and Scope}\label{sec:verif}
+
+Table~\ref{tab:verif} summarizes the exact scope of each artifact in the companion reproduction package. We do not cite hash digests of pass bits as mathematical evidence.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Artifact & What is checked / proved & Scope limitations \\
+\midrule
+\texttt{check\_independent\_tracking\_barrier.py} & 19/19 exact \texttt{Fraction} checks (non-scalar & Finite seeds and dimensions; \\
+& $2{\times}2$, $3{\times}3$ Hessians, exhaustive comparators, & 5 mutations rejected (exit~1). \\
+& witness $r=2,3,4$, null moments, scaling) & \\
+\texttt{verify\_tracking\_oco\_bound.py} / \texttt{.c} & 60/60 scalar/rational checks (Python/C99) & Scalar/diagonal checks only. \\
+\texttt{HazanTrackingOcoReductionBarrier.lean} & Scalar arithmetic identities (Pure \texttt{Init}) & No matrices, probability, or \\
+& (Lean~4 CLI not installed in this environment) & Hanson--Wright; \texttt{thm15}--\texttt{thm16} are \\
+& & $\beta \to 1/2$ limits only. \\
+Theorem~\ref{thm:null} (Hanson--Wright test) & Hand proof in Section~\ref{sec:null} & Analytic; not formalized. \\
+\bottomrule
+\end{tabular}
+\caption{Exact verification scope. The $(3,3,2)$ parameter tuple breaks the formula $h = \lceil s/2\rceil + 1$ in Lemma~A.1 checks and is recorded as a boundary note in the independent verification suite.}
+\label{tab:verif}
+\end{table}
+
+\section*{Open questions}
+
+\begin{itemize}
+\item \textbf{Settled.} For $\theta = \log_d k > 1/2$, the exponent $\theta + 1/2$ is optimal up to $\operatorname{polylog}(d)$ and $d^{o(1)}$ factors for any $\kappa = O(1)$-balanced planted-null rank-one quadratic reduction with known $H$, fixed blocks, block-aligned comparators ($k_{\mathrm{act}} \le k$), $K, T = \operatorname{poly}(d)$, and i.i.d.\ Rademacher null labels (Theorem~\ref{thm:null}, Corollary~\ref{cor:opt}).
+\item \textbf{Open.} Closing the computational gap between $\Omegatil(k\sqrt{d})$ and the polynomial-time upper bound $\Otil(kd)$~\cite[p.~11]{ABH2026} remains open. In particular, it is open whether non-quadratic losses, adaptive (input-dependent) blocks, non-zero-mean or correlated null labels, or non-Rademacher reductions can push the lower bound exponent strictly above $\theta + 1/2$.
+\item \textbf{Decisive step.} Either design a polynomial-time tracking OCO algorithm achieving $\Otil(k\sqrt{d})$ regret, or construct a hardness reduction violating at least one hypothesis of Theorem~\ref{thm:null} (such as higher-degree losses or unaligned adaptive blocks) that defeats all polynomial-time low-degree tests.
+\item \textbf{Start here.} Relax the fixed-block hypothesis in Theorem~\ref{thm:null} to allow a small number of data-dependent change points, and test whether the $(m-1)D_{\max} + k C_{\max}^+$ decomposition persists when $B_b$ depends on previous labels $Y_t$.
+\end{itemize}
+
+\section*{Acknowledgments.}
+The author thanks Angelos Assos, Anand Brahmbhatt, and Elad Hazan for their clear formulation of the tracking-OCO computational lower-bound problem and open question in~\cite{ABH2026}.
+
+\section*{Use of AI tools.}
+AI tools were used to assist with literature cross-checking, mathematical editing, LaTeX typesetting, and writing/verifying the companion exact-arithmetic scripts.
+
+\begin{thebibliography}{9}
+\bibitem{ABH2026} A.~Assos, A.~Brahmbhatt, and E.~Hazan. Tracking a Small Set of Experts in Online Convex Optimization. \emph{arXiv:2610.20416v1}, Oct.\ 14, 2026 (25~pp.).
+\bibitem{RV2013} M.~Rudelson and R.~Vershynin. Hanson--Wright inequality and sub-Gaussian concentration. \emph{Electron.\ Commun.\ Probab.}\ 18(82):1--9, 2013.
+\bibitem{Hopkins2018} S.~B.~Hopkins. Statistical inference and the sum of squares method. PhD thesis, Cornell University, 2018.
+\bibitem{KWB2019} D.~Kunisky, A.~S.~Wein, and A.~S.~Bandeira. Notes on computational hardness of hypothesis testing: predictions using the low-degree likelihood ratio. In \emph{Mathematical Analysis, its Applications and Computation}, pp.~1--50, Springer, 2022 (\emph{arXiv:1907.11636}).
+\end{thebibliography}
+
+\end{document}

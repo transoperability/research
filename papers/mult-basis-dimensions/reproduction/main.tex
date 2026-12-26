@@ -1,0 +1,523 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,
+  pdfauthor={Henry Chan Jung},
+  pdftitle={Dimensions of the varieties of algebras with a multiplicative or quasi-multiplicative basis},
+  pdfkeywords={multiplicative basis, quasi-multiplicative basis, varieties of algebras, degenerations, Zariski closure, Lie algebras, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Der}{\operatorname{Der}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Mvar}{\mathcal{M}}
+\newcommand{\Qvar}{\mathcal{Q}}
+\newcommand{\Lsp}{\mathcal{L}}
+
+\title{\textbf{Dimensions of the varieties of algebras with a\\ multiplicative or quasi-multiplicative basis}}
+\author{%
+  Henry Chan Jung\\[2pt]
+  \normalsize B2AGI $\cdot$ TRANSOPERABILITY\\
+  \normalsize \href{https://www.transoperability.com}{www.transoperability.com}\\
+  \normalsize \href{https://orcid.org/0009-0007-6512-3326}{ORCID 0009-0007-6512-3326}
+}
+\date{December 26, 2026 \quad$\cdot$\quad Version 1.0.1}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25641231}{\nolinkurl{doi:10.5281/zenodo.25641231}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25637223}{10.5281/zenodo.25637223} \quad$\cdot$\quad Previous version (1.0.0): \href{https://doi.org/10.5281/zenodo.25637224}{10.5281/zenodo.25637224}\end{center}
+
+
+\begin{abstract}
+We determine the exact dimensions of the Zariski closures of the varieties of $n$-dimensional complex algebras admitting a multiplicative basis in all three standard classes---general, commutative, and anticommutative---giving an independent proof of Conjecture~3 of Kaygorodov, Khudoyberdiyev, and Yusupov~\cite{KKY26} for every~$n$ (first proved in~\cite{MBMath1}, 24~December~2026): $\dim \overline{\Mvar}_n = 2n^2 - n$ and $\dim \overline{\Mvar}_n^{\mathrm{com}} = (3n^2 - n)/2$ for all $n \ge 2$, and $\dim \overline{\Mvar}_n^{\mathrm{anti}} = 3n(n-1)/2$ for all $n \ge 3$, and none of the three sets is closed.
+The proof combines the known upper bounds (Proposition~37 of~\cite{KKY26}) with the cyclic multiplication type $k(i,j)=i+j\bmod n$ and elementary exact witnesses: the group algebra $\C[\Z/n]$ for the general and commutative cases, and $\lambda_{ij}=j-i$ for the anticommutative case.
+We also determine the exact dimension of the quasi-multiplicative locus $\overline{\Qvar}_n$ in all three classes: $(n-1)^3 + 5(n-1)$ (general, $n \ge 2$), $(n-1)(n^2-n+8)/2$ (commutative, $n \ge 2$), and $(n-1)(n^2-3n+8)/2$ (anticommutative, $n \ge 4$).
+In addition, we exhibit a single algebra $A_n^\varepsilon$ with a multiplicative basis that degenerates to $L_n^\varepsilon$ for every $n \ge 3$ ($\varepsilon \in \{-1, +1\}$), extending the disproof of Conjecture~9 of~\cite{KKY26} (first established for anticommutative algebras and closures by P.~Bijwe on 24~December~2026~\cite{Bijwe9}) to single-orbit degenerations for $n \ge 4$ and to commutative algebras, and we show that no Lie algebra other than $L_n$ itself degenerates to $L_n$.
+For completeness we include a self-contained proof that $L_n^\varepsilon$ has no quasi-multiplicative basis for $n \ge 3$; the anticommutative case $\varepsilon = -1$ and the resulting formula $N_q(n) = n+1$ are due to P.~Bijwe (24~December~2026~\cite{Bijwe2}).
+Accompanying verification scripts check exact ranks modulo $2^{31}-1$ and symbolic degenerations, and a Lean~4 file formalises the linear systems over the integers: over the integers, the linear systems have only the zero solution for all $n$ and all shifts, plus dimension identities; closures, degenerations, and Theorems~B to~E are not formalised.
+\end{abstract}
+
+\section{Introduction and attribution}
+
+Let $A$ be an $n$-dimensional algebra over $\C$ with an arbitrary bilinear product (neither associativity, commutativity, nor the Jacobi identity is assumed in general).
+In~\cite{KKY26} (arXiv:2612.38449v1, submitted 23~December~2026; throughout we use the numbering of the PDF), Kaygorodov, Khudoyberdiyev, and Yusupov study algebras admitting a multiplicative or quasi-multiplicative basis and formulate a series of open questions.
+
+\begin{definition}[{\cite{KKY26}, Definition~1 and text before Proposition~10}]
+A basis $\{e_1,\dots,e_n\}$ of $A$ is \emph{multiplicative} (MB) if for every pair $(i,j)$ there exist $k(i,j) \in \{1,\dots,n\}$ and $\lambda_{ij} \in \C$ (zero allowed) such that $e_i e_j = \lambda_{ij} e_{k(i,j)}$.
+A \emph{quasi-multiplicative basis} (QMB) of $A$ is a vector-space decomposition $A = V \oplus W$ with $W \neq 0$ and a basis $\{e_i\}$ of $W$ such that:
+\begin{enumerate}
+  \item each product $e_i e_j$ lies in some $\C e_k$ or in $V$;
+  \item for each $i$, there exist $j, j'$ such that $e_i V \subseteq \C e_j$ and $V e_i \subseteq \C e_{j'}$;
+  \item $VV \subseteq \C e_k$ for some $k$, or $VV \subseteq V$.
+\end{enumerate}
+\end{definition}
+
+Denote by $\Mvar_n$, $\Mvar_n^{\mathrm{com}}$, and $\Mvar_n^{\mathrm{anti}}$ the sets of structure constants (in $\C^{n^3}$ and its commutative and anticommutative subspaces) of $n$-dimensional algebras admitting a multiplicative basis, and by $\Qvar_n$, $\Qvar_n^{\mathrm{com}}$, and $\Qvar_n^{\mathrm{anti}}$ the corresponding sets for quasi-multiplicative bases.
+Bars denote Zariski closures.
+
+\paragraph{Attribution of prior results.}
+To keep priority strictly clear:
+\begin{itemize}
+  \item In~\cite{KKY26}, Proposition~37 establishes the upper bounds $2n^2 - n$, $(3n^2 - n)/2$, and $3n(n-1)/2$ on $\dim \overline{\Mvar}_n$, $\dim \overline{\Mvar}_n^{\mathrm{com}}$, and $\dim \overline{\Mvar}_n^{\mathrm{anti}}$, respectively, and proves the exact dimensions for $n=2$ and $n=3$.
+  The cyclic multiplication type $k(i,j) = i + j \bmod n$ and the differential rank method are also introduced in~\cite{KKY26} (p.~31), where they are applied in exact arithmetic for $n=3$.
+  What Theorem~A adds is a uniform proof valid for every~$n$.
+  \item On 24~December~2026---prior to this work---\href{https://github.com/khudoyberdiyevabror/MBMath/issues/1}{\texttt{MBMath} Issue~\#1}~\cite{MBMath1} published the first complete proof of Conjecture~3 of~\cite{KKY26} for every~$n$ in all three classes (using the witnesses $e_i^2 = e_i$ in the general and commutative cases and $[e_0, e_j] = j e_j$ in the anticommutative case), together with non-closedness.
+  Our Theorem~A provides an independent proof via the cyclic multiplication type and the elementary witnesses $\lambda_{ij} = 1$ and $\lambda_{ij} = j - i$.
+  \item On 24~December~2026---prior to this work---Pranav Bijwe published two results addressing open questions of~\cite{KKY26}:
+  \begin{itemize}
+    \item \href{https://github.com/pranavbijwe/kaygorodov-conj2-nq-part1-proof}{\texttt{github.com/pranavbijwe/kaygorodov-conj2-nq-part1-proof}}~\cite{Bijwe2}, showing that the Lie algebra $L_n$ defined below admits no QMB for $n \ge 3$ and hence that $N_q(n) = n + 1$;
+    \item \href{https://github.com/pranavbijwe/kaygorodov-conj9-degeneration-disproof}{\texttt{github.com/pranavbijwe/kaygorodov-conj9-degeneration-disproof}}~\cite{Bijwe9}, showing that Conjecture~9 of~\cite{KKY26} is false in both readings (via a single-orbit example for $n=3$, and for every $n \ge 3$ a one-parameter family of Lie algebras with an MB degenerating to $L_n$).
+  \end{itemize}
+  Thus $N_q(n) = n + 1$ and the anticommutative and closure disproofs of Conjecture~9 are Bijwe's.
+  Our Theorem~C includes a self-contained proof for both signs $\varepsilon = \pm 1$ for completeness, with the case $\varepsilon = -1$ and its $N_q(n)$ corollary credited directly to~\cite{Bijwe2,Bijwe9}.
+\end{itemize}
+
+\paragraph{Summary of new results.}
+First, we give an independent proof of Conjecture~3 of~\cite{KKY26} (p.~30) for every $n$ in all three classes (Theorem~\ref{thm:A}; first proved in~\cite{MBMath1}, 24~December~2026).
+Second, we determine the exact dimension of the quasi-multiplicative locus $\overline{\Qvar}_n$ in all three classes (Theorem~\ref{thm:D}).
+Third, for every $n \ge 3$ and $\varepsilon \in \{-1, +1\}$, we exhibit a single algebra $A_n^\varepsilon$ with an MB that degenerates to $L_n^\varepsilon$ (Theorem~\ref{thm:B}), which is new for single orbits in dimension $n \ge 4$ and in the commutative case ($\varepsilon = +1$).
+Fourth, we show that no Lie algebra other than $L_n$ itself degenerates to $L_n$ (Proposition~\ref{prop:E}), explaining why Bijwe's Lie algebras $B_n(t)$ must vary with~$t$.
+
+\section{Dimensions of the multiplicative-basis closures (Conjecture~3)}
+
+\begin{theorem}[Theorem~A: independent proof of Conjecture~3 of~\cite{KKY26}; first proved in~\cite{MBMath1}]\label{thm:A}
+For every $n \ge 2$,
+\[
+  \dim \overline{\Mvar}_n = 2n^2 - n
+  \qquad\text{and}\qquad
+  \dim \overline{\Mvar}_n^{\mathrm{com}} = \frac{3n^2 - n}{2}.
+\]
+For every $n \ge 3$,
+\[
+  \dim \overline{\Mvar}_n^{\mathrm{anti}} = \frac{3n(n-1)}{2}.
+\]
+None of the three sets is Zariski closed in its respective range ($n \ge 2$, $n \ge 2$, $n \ge 3$).
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.}
+This is Proposition~37 of~\cite{KKY26}.
+There are finitely many multiplication types $k \colon \{1,\dots,n\}^2 \to \{1,\dots,n\}$.
+For a fixed type $k$, let $T_k(\lambda)$ be the structure-constant tensor with $e_i e_j = \lambda_{ij} e_{k(i,j)}$, and consider the action map $\Phi_k(g, \lambda) = g \cdot T_k(\lambda)$ on $\GL_n(\C) \times \Lambda$, where $\Lambda$ is the linear space of admissible tuples $\lambda$ (all $\lambda_{ij}$ in the general case; symmetric $\lambda_{ij} = \lambda_{ji}$ in the commutative case; skew-symmetric $\lambda_{ij} = -\lambda_{ji}$ with $\lambda_{ii} = 0$ in the anticommutative case).
+In the commutative and anticommutative cases one may restrict to symmetric types $k$, because $k(i,j)$ is arbitrary whenever $\lambda_{ij} = 0$.
+For every invertible diagonal matrix $d$, the map $\Phi_k$ is constant on $\{(g d^{-1}, d \cdot \lambda)\}$, and this torus action is free on the $\GL_n(\C)$ factor.
+Every fibre therefore has dimension at least $n$ at every point (including points with some $\lambda_{ij} = 0$), so
+\[
+  \dim \overline{\im \Phi_k} \le n^2 + \dim \Lambda - n,
+\]
+which evaluates to $2n^2 - n$, $(3n^2 - n)/2$, and $3n(n-1)/2$ in the three cases.
+
+\medskip
+\noindent\emph{Lower bound.}
+In characteristic~$0$, the dimension of $\overline{\im \Phi_k}$ equals the generic rank of the differential $d\Phi_k$, and is therefore at least $\rank d\Phi_k$ at any single point.
+Using the cyclic type of~\cite{KKY26} (p.~31), index the basis by $\Z/n$, set $k(i,j) = i + j$ in $\Z/n$, and evaluate $d\Phi_k$ at $g = I_n$.
+Writing an infinitesimal change of basis as $X = (X_{ab})$ with $X e_b = \sum_a X_{ab} e_a$, a pair $(X, \lambda')$ lies in $\ker d\Phi_k$ if and only if, for all $i, j, t \in \Z/n$,
+\begin{equation}\label{eq:kernel}
+  X_{t, i+j}\lambda_{ij} - X_{t-j, i}\lambda_{t-j, j} - X_{t-i, j}\lambda_{i, t-i} + \delta_{t, i+j}\lambda'_{ij} = 0.
+\end{equation}
+For each non-zero shift $d \in (\Z/n) \setminus \{0\}$, setting $t = i + j + d$ eliminates $\lambda'_{ij}$.
+Putting $y_u = X_{u+d, u}$, equation~\eqref{eq:kernel} becomes the homogeneous linear system
+\begin{equation}\label{eq:shift}
+  \tag{$*_d$}
+  \lambda_{i+d, j}\, y_i + \lambda_{i, j+d}\, y_j = \lambda_{ij}\, y_{i+j}
+  \qquad (i, j \in \Z/n).
+\end{equation}
+Suppose that for a given witness $\lambda \in \Lambda$ and every $d \neq 0$, the system~\eqref{eq:shift} admits only the zero solution $y = 0$.
+Then $X$ must be diagonal, say $X = \operatorname{diag}(x_0,\dots,x_{n-1})$.
+The remaining equations ($t = i + j$) uniquely determine $\lambda'_{ij} = (x_i + x_j - x_{i+j})\lambda_{ij}$, which automatically lies in $\Lambda$.
+Hence $\dim \ker d\Phi_k = n$, and $\rank d\Phi_k = n^2 + \dim \Lambda - n$, matching the upper bound.
+
+\emph{General and commutative cases ($n \ge 2$).}
+Take $\lambda_{ij} = 1$ for all $i, j$, i.e.\ the group algebra $\C[\Z/n]$.
+This tuple is symmetric, so it belongs to $\Lambda$ in both the general and commutative cases.
+Then~\eqref{eq:shift} reads $y_i + y_j = y_{i+j}$ for all $i, j \in \Z/n$, so $y \colon \Z/n \to \C$ is a homomorphism of additive groups.
+Since $\C$ is torsion-free, $n y_i = y_{ni} = y_0 = 0$, hence $y = 0$.
+
+\emph{Anticommutative case ($n \ge 3$).}
+Represent elements of $\Z/n$ by $\{0, 1, \dots, n-1\}$ and define $\lambda_{ij} = j - i$ (as an integer, not reduced modulo~$n$).
+Clearly $\lambda_{ij} = -\lambda_{ji}$ and $\lambda_{ii} = 0$, so $\lambda \in \Lambda$.
+Fix a shift $d \in \{1, \dots, n-1\}$ and write $a = d$, $b = n - d$, so $a, b \ge 1$ and $a + b = n$.
+In~\eqref{eq:shift}, setting $j = 0$ gives
+\[
+  \lambda_{i+d, 0}\, y_i + \lambda_{i, d}\, y_0 = \lambda_{i, 0}\, y_i
+  \quad\Longleftrightarrow\quad
+  \bigl((i+d \bmod n) - i\bigr) y_i = (d - i) y_0.
+\]
+Splitting according to whether $i + d$ wraps around $n$:
+\[
+  a\, y_i = (a - i) y_0 \quad (0 \le i < b),
+  \qquad
+  b\, y_i = (i - a) y_0 \quad (b \le i \le n-1).
+\]
+Now evaluate~\eqref{eq:shift} at $(i, j) = (1, n-1)$, where $i + j \equiv 0 \pmod n$, $\lambda_{1, n-1} = n - 2$, and $y_0$ appears on the right:
+\begin{itemize}
+  \item If $b \ge 2$: then $1 < b$ and $n - 1 \ge b$, so $a y_1 = (a - 1) y_0$ and $b y_{n-1} = (b - 1) y_0$.
+  Also $1 + d \equiv a + 1$ (since $a + 1 = n - b + 1 \le n - 1$) and $n - 1 + d \equiv a - 1$ (since $a - 1 \ge 0$), giving $\lambda_{1+d, n-1} = (n - 1) - (a + 1) = b - 2$ and $\lambda_{1, n-1+d} = (a - 1) - 1 = a - 2$.
+  Multiplying~\eqref{eq:shift} at $(1, n-1)$ by $ab$ yields
+  \[
+    \bigl[b(b - 2)(a - 1) + a(a - 2)(b - 1) - ab(n - 2)\bigr] y_0 = 0.
+  \]
+  Substituting $a + b = n$ simplifies the bracket identically to
+  \begin{align*}
+    ab(a + b - 4) - b(b - 2) - a(a - 2) - ab(a + b - 2)
+    &= -2ab - (a^2 + b^2) + 2(a + b) \\
+    &= -(a + b)^2 + 2(a + b) = -n(n - 2).
+  \end{align*}
+  \item If $b = 1$: then $a = n - 1$, $y_{n-1} = 0$, and $y_1 = (2 - n) y_0$ (since $1 + d = n \equiv 0$).
+  Moreover $\lambda_{1+d, n-1} = \lambda_{0, n-1} = n - 1$ and $\lambda_{1, n-1} = n - 2$.
+  Equation~\eqref{eq:shift} at $(1, n-1)$ reads
+  \[
+    \bigl[(n - 1)(2 - n) - (n - 2)\bigr] y_0 = -n(n - 2)\, y_0 = 0.
+  \]
+\end{itemize}
+Since $n \ge 3$, we have $-n(n - 2) \neq 0$, so $y_0 = 0$.
+Because $a, b \ge 1$, it follows immediately that $y_i = 0$ for all $i \in \Z/n$.
+
+\medskip
+\noindent\emph{Not closed.}
+A limit in the Euclidean topology belongs to the Zariski closure.
+\begin{itemize}
+  \item \emph{General ($n \ge 2$).} By Proposition~16(A) of~\cite{KKY26}, $C(1,0) \to A_1(1)$; add $n - 2$ zero summands to both algebras.
+  The left-hand side admits an MB.
+  On the right-hand side, for $x = s e_1 + t e_2 + (\text{rest})$ with $s \neq 0$, the left multiplication operator $L_x$ has a Jordan block of size~$2$ with eigenvalue $s$, so Corollary~44 of~\cite{KKY26} excludes an MB.
+  \item \emph{Commutative ($n = 2$).} $C(1/2, 0) \to A_1(1/2)$, both commutative; $A_1(1/2)$ has no MB by Corollary~15 of~\cite{KKY26}.
+  (Here Corollary~44 does not suffice because $L_x$ has distinct eigenvalues $s$ and $s/2$.)
+  For $n \ge 3$, non-closedness follows from Theorem~\ref{thm:B} and Theorem~\ref{thm:C} below.
+  \item \emph{Anticommutative ($n \ge 3$).} This follows from Theorem~\ref{thm:B} and Theorem~\ref{thm:C} below (and also from Bijwe's family in~\cite{Bijwe9}). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+For every $n \ge 2$, $2n^2 - n < n^3$.
+In the anticommutative space of dimension $n^2(n-1)/2$, the codimension of $\overline{\Mvar}_n^{\mathrm{anti}}$ is $n(n-1)(n-3)/2$, which vanishes for $n = 3$: a generic $3$-dimensional anticommutative algebra admits a multiplicative basis.
+\end{remark}
+
+\section{Single-orbit degenerations to \texorpdfstring{$L_n^\varepsilon$}{Ln}}
+
+For $n \ge 3$ and $\varepsilon \in \{-1, +1\}$, define two $n$-dimensional algebras:
+\begin{itemize}
+  \item $A_n^\varepsilon$ has basis $e_0, \dots, e_{n-1}$ and non-zero products
+  \[
+    e_0 e_k = e_k, \quad e_k e_0 = \varepsilon e_k \;\;(1 \le k \le n-1),
+    \qquad
+    e_1 e_k = e_{k-1}, \quad e_k e_1 = \varepsilon e_{k-1} \;\;(2 \le k \le n-1),
+  \]
+  together with $e_0 e_0 = -2 e_1$ when $\varepsilon = +1$.
+  This basis is multiplicative.
+  Note that $A_n^+$ is commutative and $A_n^-$ is anticommutative.
+  \item $L_n^\varepsilon$ has basis $H, X_1, \dots, X_{n-1}$ and non-zero products
+  \[
+    H X_1 = X_1, \qquad H X_k = X_k + X_{k-1} \;\;(2 \le k \le n-1), \qquad X_k H = \varepsilon H X_k.
+  \]
+  The anticommutative algebra $L_n = L_n^-$ is a Lie algebra; $L_3$ is Example~13 of~\cite{KKY26}.
+\end{itemize}
+
+\begin{theorem}[Theorem~B]\label{thm:B}
+For every $n \ge 3$ and $\varepsilon \in \{-1, +1\}$, $A_n^\varepsilon \to L_n^\varepsilon$ is a degeneration of a single algebra with a multiplicative basis.
+For $\varepsilon = -1$, $A_n^-$ is not a Lie algebra.
+\end{theorem}
+
+\begin{proof}
+In $A_n^\varepsilon$, for $t \in \C \setminus \{0\}$, change basis to $H = e_0 + e_1$ and $X_k = t e_k$ ($1 \le k \le n-1$).
+Then:
+\begin{itemize}
+  \item $H^2 = e_0^2 + (1 + \varepsilon) e_0 e_1 + e_1^2 = 0$ (for $\varepsilon = -1$ each term is zero; for $\varepsilon = +1$ we get $-2 e_1 + 2 e_1 + 0 = 0$);
+  \item $H X_1 = t(e_0 e_1 + e_1^2) = t e_1 = X_1$, and for $k \ge 2$, $H X_k = t(e_0 e_k + e_1 e_k) = t(e_k + e_{k-1}) = X_k + X_{k-1}$;
+  \item $X_k H = \varepsilon H X_k$;
+  \item $X_1 X_k = t^2 e_1 e_k = t X_{k-1}$ for $k \ge 2$, $X_k X_1 = \varepsilon t X_{k-1}$, and all other products $X_i X_j$ vanish.
+\end{itemize}
+There are no poles at $t = 0$, and setting $t = 0$ yields $L_n^\varepsilon$.
+For $\varepsilon = -1$, the Jacobi sum of $(e_0, e_1, e_2)$ in $A_n^-$ is
+\[
+  (e_0 e_1) e_2 + (e_1 e_2) e_0 + (e_2 e_0) e_1
+  = e_1 e_2 + e_1 e_0 + (-e_2) e_1
+  = e_1 - e_1 + e_1 = e_1 \neq 0,
+\]
+so $A_n^-$ is not a Lie algebra.
+\end{proof}
+
+\begin{theorem}[Theorem~C; the case $\varepsilon = -1$ is due to P.~Bijwe~\cite{Bijwe2}]\label{thm:C}
+For every $n \ge 3$ and $\varepsilon \in \{-1, +1\}$, the algebra $L_n^\varepsilon$ admits no quasi-multiplicative basis.
+\end{theorem}
+
+\begin{proof}
+Set $U = \langle X_1, \dots, X_{n-1} \rangle$ and $D = L_H|_U$, a single Jordan block of size $n - 1 \ge 2$ with eigenvalue~$1$.
+For $x = \mu H + u$ and $y = \nu H + w$ ($u, w \in U$), we have $xy = D(\mu w + \varepsilon \nu u)$, and $U^2 = 0$.
+The $D$-invariant subspaces of $U$ are precisely $\langle X_1, \dots, X_i \rangle$ ($0 \le i \le n-1$), so every non-zero $D$-invariant subspace contains $X_1$.
+
+\emph{(a) No MB.}
+In any basis of $L_n^\varepsilon$, some basis vector $x = \mu H + u$ has $\mu \neq 0$.
+Then $L_x|_U = \mu D$ is a Jordan block of size $n - 1 \ge 2$ with non-zero eigenvalue $\mu$, contradicting Proposition~43(B) of~\cite{KKY26}.
+
+\emph{(b) $\dim V \le 1$ is impossible.}
+Suppose $L_n^\varepsilon = V \oplus W$ is a QMB with basis $\{e_i\}$ of $W$.
+If $V = 0$, $\{e_i\}$ is an MB.
+If $V = \C v$, conditions~(1)--(3) imply that $\{v, e_1, \dots, e_{n-1}\}$ is an MB.
+Both contradict~(a).
+
+\emph{(c) $V \subseteq U$ is impossible.}
+If $V \subseteq U$, then $W \not\subseteq U$, so some basis vector $e_a = \mu H + u$ of $W$ has $\mu \neq 0$.
+Then $L_{e_a}|_V = \mu D|_V$ is injective with image contained in a single line $\C e_j$ by condition~(2), so $\dim V \le 1$, contradicting~(b).
+
+\emph{(d) $V \not\subseteq U$ is impossible.}
+Choose and scale $v = H + u_0 \in V$ with $u_0 \in U$.
+For any $\mu H + w \in L_n^\varepsilon$, we have $v(\mu H + w) = D(w + \varepsilon \mu u_0)$, so $\ker L_v = \C(H - \varepsilon u_0)$.
+
+\emph{Case 1: $L_v$ is injective on $W$.}
+(This always holds when $\varepsilon = -1$, since then $\ker L_v = \C v \subseteq V$.)
+For each basis vector $e_i$ of $W$, $v e_i$ is non-zero and lies in both $U$ and some line $\C e_j$ by condition~(2).
+Since $L_v$ is injective on $W$, the vectors $v e_i$ are linearly independent; in particular they lie on pairwise distinct lines $\C e_j$ (one for each basis vector $e_j$ of $W$ by counting $\dim W$), and since each $v e_i \in U$, every $e_j$ lies in $U$ and hence $W \subseteq U$.
+On $W$, the operator $L_v = D|_W$ is invertible and sends each basis vector to a non-zero scalar multiple of a distinct basis vector (a monomial matrix); its minimal polynomial divides a product of factors $\lambda^k - c$ with $c \neq 0$, which have distinct roots in $\C$, so $D|_W$ is diagonalisable.
+Since $D$ is unipotent, $D|_W = \operatorname{id}_W$, so $W = \C X_1$ (as $\ker(D - I) = \C X_1$).
+Now $V \cap U$ is a complement of $\C X_1$ in $U$, of dimension $n - 2 \ge 1$, and $D(V \cap U) = v(V \cap U) \subseteq VV$.
+By condition~(3), either $VV \subseteq \C X_1$ or $VV \subseteq V$:
+if $VV \subseteq \C X_1$, then $V \cap U \subseteq D^{-1}(\C X_1) = \C X_1$, impossible;
+if $VV \subseteq V$, then $D(V \cap U) \subseteq V \cap U$, so $V \cap U$ is a non-zero $D$-invariant subspace of $U$ and must contain $X_1$, contradicting $(V \cap U) \cap W = 0$.
+
+\emph{Case 2: $L_v$ is not injective on $W$.}
+Then $\varepsilon = +1$ and $H - u_0 \in W$.
+Some basis vector $e_a = \mu H + u'$ of $W$ has $\mu \neq 0$, and by condition~(2), $e_a(V \cap U) = \mu D(V \cap U)$ lies in a single line $\C e_j$.
+Since $D$ is injective, $\dim(V \cap U) \le 1$, so $\dim V \le 2$.
+By~(b), $\dim V = 2$ and $V \cap U = \C z$ with $0 \neq D z \in \C e_j$.
+Because $v z = D z \in W \setminus \{0\}$ lies in $VV$, condition~(3) forces $VV \subseteq \C e_k = \C D z$.
+Now $v^2 = 2 D u_0 \in \C D z$; by injectivity of $D$, $u_0 \in \C z \subseteq V$.
+Hence $H = v - u_0 \in V$, and therefore $H - u_0 \in V \cap W = 0$, a contradiction.
+\end{proof}
+
+Recall that $N_q(n)$ denotes the minimal dimension of a complex algebra admitting a QMB into which every $n$-dimensional complex algebra embeds.
+
+\begin{corollary}
+\begin{enumerate}
+  \item Conjecture~9 of~\cite{KKY26} fails in every dimension $n \ge 3$, both in the single-algebra reading and in the closure reading, and already among commutative and among anticommutative algebras.
+  For anticommutative algebras and closures this is due to P.~Bijwe (24~December~2026~\cite{Bijwe9}); the single-orbit degeneration for $n \ge 4$ (Theorem~\ref{thm:B}) and the commutative case ($\varepsilon = +1$) are new here.
+  \item (\textbf{P.~Bijwe}, 24~December~2026~\cite{Bijwe2}.) $N_q(n) = n + 1$ for every $n \ge 3$: Proposition~34(A) of~\cite{KKY26} gives $N_q(n) \le n + 1$, and $L_n$ cannot be embedded into an algebra of dimension $\le n$ with a QMB (in fact, Theorem~\ref{thm:C} shows $L_n$ itself has no QMB).
+  \item The sets $\Qvar_n$, $\Qvar_n^{\mathrm{com}}$, and $\Qvar_n^{\mathrm{anti}}$ are not Zariski closed for any $n \ge 3$.
+\end{enumerate}
+\end{corollary}
+
+\section{Exact dimension of the quasi-multiplicative locus}
+
+\begin{theorem}[Theorem~D]\label{thm:D}
+The Zariski closures of the loci of algebras with a quasi-multiplicative basis have exact dimensions:
+\begin{align*}
+  \dim \overline{\Qvar}_n &= (n - 1)^3 + 5(n - 1) && (n \ge 2),\\
+  \dim \overline{\Qvar}_n^{\mathrm{com}} &= \frac{(n - 1)^2 n}{2} + 4(n - 1) = \frac{(n - 1)(n^2 - n + 8)}{2} && (n \ge 2),\\
+  \dim \overline{\Qvar}_n^{\mathrm{anti}} &= \frac{(n - 1)^2(n - 2)}{2} + 3(n - 1) = \frac{(n - 1)(n^2 - 3n + 8)}{2} && (n \ge 4).
+\end{align*}
+In particular, a generic algebra ($n \ge 2$), a generic commutative algebra ($n \ge 2$), and a generic anticommutative algebra ($n \ge 4$) admit no quasi-multiplicative basis.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.}
+Fix $m = \dim W \ge 1$, $r = n - m$, and one of the finitely many choices of target indices in conditions~(1)--(3).
+If $r = 0$ (i.e.\ $V = 0$), the algebra has an MB and Theorem~\ref{thm:A} applies.
+Assume $r \ge 1$.
+The choice of subspace $V$ of dimension $r$ and $m$ lines $\C e_i$ in $A$ (spanning a complement $W$ of $V$) depends on
+\[
+  r(n - r) + m(n - 1) = rm + m(n - 1) = n^2 - r^2 - m
+\]
+parameters.
+For a fixed pair $(V, \{\C e_i\})$, the structure constants obeying conditions~(1)--(3) form a linear subspace:
+\begin{itemize}
+  \item $VV$ has at most $r^3$, $r^2(r+1)/2$, or $r^2(r-1)/2$ parameters in the general, commutative, and anticommutative cases, respectively (the alternative $VV \subseteq \C e_k$ gives at most $r^2$, $r(r+1)/2$, or $r(r-1)/2$, never larger);
+  \item the products $e_i V$ and $V e_i$ contribute at most $2mr$, $mr$, or $mr$ parameters;
+  \item the products $e_i e_j$ lie in some $\C e_k$ or in $V$ by condition~(1), contributing at most $r$ parameters each for $m^2$, $m(m+1)/2$, or $m(m-1)/2$ pairs (the alternative $\C e_k$ gives $1 \le r$).
+\end{itemize}
+Let $F(m)$ denote the sum of these parameter counts.
+With $r = n - m$, direct algebraic expansion gives:
+\begin{align*}
+  \text{general:}\qquad F(1) - F(m) &= (m - 1)\bigl[m^2 + 2mr + 3r^2 - 3m - 8r + 6\bigr] \\
+  &= (m - 1)\bigl[(n^2 - 3n + 4) + (2r - 1)(r - 2)\bigr],\\
+  \text{commutative:}\qquad F(1) - F(m) &= \tfrac{1}{2}(m - 1)\bigl[m^2 + 2mr + 3r^2 - 3m - 9r + 8\bigr] \\
+  &= \tfrac{1}{2}(m - 1)\bigl[(n^2 - 3n + 4) + 2(r - 1)(r - 2)\bigr],\\
+  \text{anticommutative:}\qquad F(1) - F(m) &= \tfrac{1}{2}(m - 1)\bigl[m^2 + 2mr + 3r^2 - 5m - 11r + 8\bigr] \\
+  &= \tfrac{1}{2}(m - 1)\bigl[(n - 4)(n - 1) + 2(r - 1)(r - 2)\bigr].
+\end{align*}
+Every difference is non-negative in the stated range ($m \ge 2$, $r \ge 1$): since $n^2 - 3n + 4 > 0$ for all $n$ and $(2r - 1)(r - 2) \ge -1$ for all integers $r \ge 1$, the general bracket is at least $n^2 - 3n + 3 > 0$; since $(r - 1)(r - 2) \ge 0$ for all integers $r \ge 1$, the commutative bracket is strictly positive; and for $n \ge 4$ we have $(n - 4)(n - 1) \ge 0$ so the anticommutative bracket is non-negative (vanishing at $n = 4$, where $F(1) = F(2) = F(3) = 18$).
+Comparing $F(1)$ with the MB dimension from Theorem~\ref{thm:A} yields
+\begin{align*}
+  \text{general:}\qquad F(1) - (2n^2 - n) &= (n - 2)(n^2 - 3n + 3) \ge 0 \quad (n \ge 2),\\
+  \text{commutative:}\qquad F(1) - \tfrac{3n^2 - n}{2} &= \tfrac{1}{2}(n - 2)(n^2 - 3n + 4) \ge 0 \quad (n \ge 2),\\
+  \text{anticommutative:}\qquad F(1) - \tfrac{3n(n-1)}{2} &= \tfrac{1}{2}(n - 1)(n - 2)(n - 4) \ge 0 \quad (n \ge 4).
+\end{align*}
+In all three cases, $F(1)$ equals the dimension stated in the theorem.
+
+\medskip
+\noindent\emph{Lower bound.}
+Take $m = 1$, $W = \C e$, and fix a decomposition $A = V \oplus \C e$ ($\dim V = r = n - 1$).
+Let $\Lsp$ be the linear space of all admissible products on $A$ satisfying $VV \subseteq V$, $eV \subseteq \C e$, $Ve \subseteq \C e$, and $ee \in V$ (with $ee = 0$ in the anticommutative case); this is admissible by condition~(1).
+Consider the action map $\Psi \colon \GL_n(\C) \times \Lsp \to \mathrm{Alg}_n$, $\Psi(g, \mu) = g \cdot \mu$.
+Evaluate $d\Psi$ at $g = I_n$ and a point $\mu \in \Lsp$ with $ee = 0$, $eV = Ve = 0$, and a product $B$ on $V$.
+Write $X \in \mathfrak{gl}(A)$ with block components $\alpha \colon V \to \C e$ (the $W$-component of $X|_V$) and $b \in V$ (the $V$-component of $X(e)$).
+The components of $X \cdot \mu$ outside $\Lsp$ are:
+\begin{itemize}
+  \item $\alpha(B(u, v)) \in \C e$ from the $W$-component of $VV$;
+  \item $-B(b, v) \in V$ from the $V$-component of $eV$;
+  \item $-B(v, b) \in V$ from the $V$-component of $Ve$;
+  \item $0$ from the $W$-component of $ee$ (the $V$-component lies in $\Lsp$).
+\end{itemize}
+If $B(V, V)$ spans $V$ and no non-zero $b \in V$ satisfies $B(b, V) = B(V, b) = 0$, then $X \cdot \mu \in \Lsp$ forces $\alpha = 0$ and $b = 0$.
+The kernel of $d\Psi$ at $(I_n, \mu)$ therefore has dimension exactly $r^2 + 1$ (the stabilizer of the flag/decomposition $V \oplus \C e$, namely $\mathfrak{gl}(V) \oplus \mathfrak{gl}(\C e)$).
+Hence
+\[
+  \rank d\Psi = n^2 + \dim \Lsp - (r^2 + 1) = F(1).
+\]
+Explicit witnesses $B$ on $V = \langle v_0, \dots, v_{r-1} \rangle$:
+\begin{itemize}
+  \item \emph{general and commutative ($r = n - 1 \ge 1$):} $v_i v_i = v_i$ and $v_i v_j = 0$ for $i \neq j$;
+  \item \emph{anticommutative ($r = n - 1 \ge 3$):} $v_i v_{i+1} = -v_{i+1} v_i = v_{i+2}$ (indices modulo $r$), all other products zero.
+\end{itemize}
+In each case $B(V, V) = V$ and the annihilator of $B$ is trivial, completing the proof.
+\end{proof}
+
+\begin{remark}
+For $n = 3$ in the anticommutative case, the stratum $m = 1$ has dimension $8$, strictly smaller than $\dim \overline{\Mvar}_3^{\mathrm{anti}} = 9$.
+For $n = 4$ anticommutative, both $\dim \overline{\Mvar}_4^{\mathrm{anti}}$ and $\dim \overline{\Qvar}_4^{\mathrm{anti}}$ equal~$18$.
+\end{remark}
+
+\section{\texorpdfstring{$L_n$}{Ln} among Lie algebras}
+
+\begin{proposition}[Proposition~E]\label{prop:E}
+If $\mathfrak{g}$ is a complex Lie algebra of dimension $n \ge 3$ and $\mathfrak{g} \to L_n$, then $\mathfrak{g} \cong L_n$.
+\end{proposition}
+
+In particular, a single algebra with an MB that degenerates to $L_n$ cannot be a Lie algebra; the Lie algebras $B_n(t)$ in Bijwe's family~\cite{Bijwe9} necessarily vary with~$t$.
+
+\begin{proof}
+In a degeneration $\mathfrak{g} \to L_n$, the dimension of the derived algebra cannot increase in the limit, and the characteristic polynomial of $\ad x$ converges (up to scaling of $x$).
+For $L_n$, we have $\dim[L_n, L_n] = n - 1$; for $x = \mu H + u$ with $\mu \neq 0$, $\ad x$ has eigenvalues $0$ (multiplicity~$1$) and $\mu$ (multiplicity $n - 1$), and $\tr \ad x = (n - 1)\mu \neq 0$.
+Therefore $\dim[\mathfrak{g}, \mathfrak{g}] \ge n - 1$.
+The case $[\mathfrak{g}, \mathfrak{g}] = \mathfrak{g}$ is excluded because then $\tr \ad = 0$ identically; hence $\dim \mathfrak{g}/[\mathfrak{g}, \mathfrak{g}] = 1$.
+
+If $\mathfrak{g}$ were not solvable, let $\mathfrak{r} = \rad \mathfrak{g}$ and consider the $\ad$-invariant flag $0 \subseteq [\mathfrak{g}, \mathfrak{r}] \subseteq \mathfrak{r} \subseteq \mathfrak{g}$.
+By Levi decomposition, $\mathfrak{g}/[\mathfrak{g}, \mathfrak{g}] \cong \mathfrak{r}/[\mathfrak{g}, \mathfrak{r}]$, so $\ad x$ acts as $0$ on the $1$-dimensional quotient $\mathfrak{r}/[\mathfrak{g}, \mathfrak{r}]$; meanwhile, on the non-zero semisimple quotient $\mathfrak{g}/\mathfrak{r}$, a generic $\ad x$ has eigenvalue~$0$ (on a Cartan subalgebra).
+Thus $0$ would have multiplicity at least~$2$ for every generic $x \in \mathfrak{g}$ and hence also in the limit $L_n$, a contradiction.
+Thus $\mathfrak{g}$ is solvable.
+
+By Lie's theorem, there is a single linear functional $\theta_{\mathfrak{g}}$ vanishing on $[\mathfrak{g}, \mathfrak{g}]$ such that the eigenvalues of $\ad x$ are $c_i \theta_{\mathfrak{g}}(x)$ for constants $c_1, \dots, c_n \in \C$, with one constant (corresponding to $\mathfrak{g}/[\mathfrak{g}, \mathfrak{g}]$) equal to~$0$.
+Along a sequence $\mu_k$ in the orbit of $\mathfrak{g}$ converging to $L_n$, fix $x$ with $\theta_{L_n}(x) = 1$; then the characteristic polynomial of $\ad_{\mu_k} x$ converges to $\lambda(\lambda - 1)^{n-1}$.
+Since the eigenvalues of $\ad_{\mu_k} x$ are $c_i \theta_{\mathfrak{g}}(y_k)$ for corresponding elements $y_k \in \mathfrak{g}$, the non-zero ratios $c_i : c_j$ persist in the limit, so the $n - 1$ non-zero constants must be equal; rescaling $\theta_{\mathfrak{g}}$ makes them all equal to~$1$.
+Pick $x \in \mathfrak{g}$ with $\theta_{\mathfrak{g}}(x) = 1$, and put $N = [\mathfrak{g}, \mathfrak{g}]$.
+Then $\ad x$ has the single eigenvalue~$1$ on $N$, so $[N, N]$ lies in the generalised eigenspace for eigenvalue~$2$, which is $0$.
+Hence $N$ is abelian, and $\mathfrak{g} = \C x \ltimes_A N$ where $A = \ad x|_N$ is unipotent (every eigenvalue equals~$1$).
+For any derivation $D$ of $\mathfrak{g}$, writing $D(x) = \alpha x + b$ with $b \in N$ and $\varphi = D|_N$, the derivation rule gives $\varphi A - A \varphi = \alpha A$; taking traces yields $\alpha(n - 1) = \alpha \tr A = 0$, so $\alpha = 0$.
+Thus $D$ is determined by $b \in N$ (dimension $n - 1$) and an endomorphism $\varphi$ of $N$ commuting with $A$, so
+\[
+  \dim \Der \mathfrak{g} = (n - 1) + \dim Z_{\mathfrak{gl}(N)}(A).
+\]
+Among unipotent operators $A$ on an $(n-1)$-dimensional space, the centralizer dimension is minimised at a single Jordan block, where $\dim Z_{\mathfrak{gl}(N)}(A) = n - 1$.
+Thus $\dim \Der \mathfrak{g} \ge 2(n - 1) = \dim \Der L_n$.
+Since a proper degeneration strictly increases $\dim \Der$, we conclude $\mathfrak{g} \cong L_n$.
+\end{proof}
+
+\section{Computational checks and formalisation}
+
+The accompanying reproduction package contains two independent verification programs and a Lean~4 formalisation:
+\begin{itemize}
+  \item \texttt{independent\_check.py} (standard library Python) computes exact ranks modulo $2^{31} - 1$ (which give lower bounds over $\Q$, matching the proved upper bounds) for Theorem~\ref{thm:A} and Theorem~\ref{thm:D} for $n \le 7$; checks random points for all multiplication types up to relabelling for $n = 2$ and $n = 3$; verifies the degenerations of Theorem~\ref{thm:B} as polynomial identities in~$t$ for $3 \le n \le 10$; and performs exhaustive searches over $\F_3$ and $\F_5$ for a QMB of $L_3^\pm$, and over $\F_5$ for a QMB with $\dim V \ge 2$ of $L_4^\pm$.
+  These finite-field searches are controls, not proofs over $\C$.
+The script includes $1$ built-in negative control ($\lambda = 0$ has rank~$n^2$), rejects unexpected command-line arguments with exit status~$2$, and exits with status~$1$ if claimed dimension formulas are mutated.
+  \item \texttt{verify\_mb.py} and \texttt{verify\_mb.c} form a second, cross-language pair producing byte-identical stdout (\texttt{stream\_hash=970f6611d004b5a5}) covering differential ranks, degenerations ($3 \le n \le 8$), and powers of a Jordan block.
+  \item \texttt{MultBasis.lean} (Lean~4.35.0, no Mathlib, no \texttt{sorry}): Over the integers, the linear systems have only the zero solution for all $n$ and all shifts, plus dimension identities; closures, degenerations, and Theorems~B to~E are not formalised.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Verified dimensions of $\overline{\Mvar}_n$ (Theorem~\ref{thm:A}) and $\overline{\Qvar}_n$ (Theorem~\ref{thm:D}). All ranks were confirmed modulo $2^{31}-1$ by \texttt{independent\_check.py}.}
+\label{tab:dims}
+\vspace{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $\dim\overline{\Mvar}_n$ & $\dim\overline{\Mvar}_n^{\mathrm{com}}$ & $\dim\overline{\Mvar}_n^{\mathrm{anti}}$ & $\dim\overline{\Qvar}_n$ & $\dim\overline{\Qvar}_n^{\mathrm{com}}$ & $\dim\overline{\Qvar}_n^{\mathrm{anti}}$ \\
+\midrule
+2 &  6 &  5 & -- &   6 &   5 & -- \\
+3 & 15 & 12 &  9 &  18 &  14 &  8 \\
+4 & 28 & 22 & 18 &  42 &  30 & 18 \\
+5 & 45 & 35 & 30 &  84 &  56 & 36 \\
+6 & 66 & 51 & 45 & 150 &  95 & 65 \\
+7 & 91 & 70 & 63 & 246 & 150 & 108 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:dims} summarises the exact verified dimensions for $2 \le n \le 7$.
+For small dimensions, exhaustive enumeration up to relabelling yields: for $n = 2$, $10$ general types ($9$ of full rank~$6$) and $4$ commutative types ($3$ of full rank~$5$); for $n = 3$, $3330$ general types ($3308$ of full rank~$15$), $129$ commutative types ($118$ of full rank~$12$), and $15$ anticommutative types ($2$ of full rank~$9$).
+
+\section{Open questions}
+
+\paragraph{What is settled.}
+Conjecture~3 of~\cite{KKY26} has an independent proof here for every~$n$ in all three classes (Theorem~\ref{thm:A}; first proved in~\cite{MBMath1}, 24~December~2026), and the exact dimension of the quasi-multiplicative locus is determined in all three classes (Theorem~\ref{thm:D}).
+
+\paragraph{Remaining open questions.}
+\begin{enumerate}
+  \item For $n = 2$, how many irreducible components of dimension~$6$ does $\overline{\Mvar}_2$ have?
+  The number lies between~$1$ and~$9$ (since $9$ of the $10$ multiplication types up to relabelling have full rank~$6$).
+  \item Can a single Lie algebra with a multiplicative basis degenerate to a Lie algebra without a quasi-multiplicative basis?
+  By Proposition~\ref{prop:E}, it can never degenerate to $L_n$; $n = 4$ is the first dimension to decide.
+  \item For $n = 3$ in the general class, what is the dimension of the set of algebras in $\overline{\Mvar}_3$ (which has dimension~$15$) without a quasi-multiplicative basis?
+  It lies between~$8$ and~$14$ (the lower bound~$8$ rests on Bijwe's written proof~\cite{Bijwe2} for $L_3$; in the anticommutative space of dimension~$9$, the corresponding dimension is at most~$9$).
+\end{enumerate}
+
+\paragraph{Decisive next step.}
+For Question~1, decide by elimination in a $2 \times 2$ change-of-basis matrix whether a generic algebra of one full-rank type also admits a basis of another.
+The natural starting pair is the group type $k(i,j) = i + j \bmod 2$ versus the type with $e_1 e_1, e_2 e_2 \in \C e_1$, $e_1 e_2 \in \C e_2$, and $e_2 e_1 \in \C e_1$.
+
+\bigskip
+\noindent\textbf{Acknowledgments.}
+We acknowledge I.~Kaygorodov, A.~Khudoyberdiyev, and R.~Yusupov for formulating the conjectures and introducing the cyclic multiplication type and rank method in~\cite{KKY26}, the authors of \texttt{MBMath} Issue~\#1 for publishing the first proof of Conjecture~3 on 24~December~2026~\cite{MBMath1}, and P.~Bijwe for publishing the first proofs of $N_q(n) = n + 1$ and the disproof of Conjecture~9 on 24~December~2026~\cite{Bijwe2,Bijwe9}.
+
+\medskip
+\noindent Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{KKY26}
+I.~Kaygorodov, A.~Khudoyberdiyev, and R.~Yusupov,
+\emph{Algebras with a multiplicative basis: 2-dimensional algebras, embeddings, and open questions},
+\href{https://arxiv.org/abs/2612.38449}{arXiv:2612.38449v1} [math.RA], submitted 23~December~2026.
+
+\bibitem{MBMath1}
+\emph{MBMath Issue~\#1: Proof of Conjecture~3 of Kaygorodov--Khudoyberdiyev--Yusupov},
+GitHub issue, published 24~December~2026,
+\url{https://github.com/khudoyberdiyevabror/MBMath/issues/1}.
+
+\bibitem{Bijwe2}
+P.~Bijwe,
+\emph{Proof of $N_q(n) = n + 1$ (Part~1 of Conjecture~2 of Kaygorodov--Khudoyberdiyev--Yusupov)},
+published 24~December~2026,
+\url{https://github.com/pranavbijwe/kaygorodov-conj2-nq-part1-proof}.
+
+\bibitem{Bijwe9}
+P.~Bijwe,
+\emph{Disproof of Conjecture~9 of Kaygorodov--Khudoyberdiyev--Yusupov},
+published 24~December~2026,
+\url{https://github.com/pranavbijwe/kaygorodov-conj9-degeneration-disproof}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,26 +1,50 @@
-# Subalgebra zeta functions and automorphism orders
+# Subalgebra zeta functions and automorphism orders of split almost abelian Lie algebras Research note
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-26 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24942173](https://doi.org/10.5281/zenodo.24942173) · [Zenodo record](https://zenodo.org/records/24942173)
+[Version DOI: 10.5281/zenodo.25639887](https://doi.org/10.5281/zenodo.25639887) · [All versions: 10.5281/zenodo.24942172](https://doi.org/10.5281/zenodo.24942172) · [Zenodo record](https://zenodo.org/records/25639887) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** finite fields, Lie algebras, subalgebra zeta functions, automorphism groups, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For Seungjai Lee’s question in Section 5.2 of [1], the subalgebra zeta function of an almost abelian Lie algebra over Fq with split invertible action determines the multiset of eigenvalue multiplicities in arbitrary dimension. Equal multisets give identical subalgebras and ideals in common coordinates over every finite extension.
+For Seungjai Lee’s question in Section 5.2 of, the subalgebra zeta function of an almost abelian Lie algebra over 𝔽_(q) with split invertible action determines the multiset of eigenvalue multiplicities in arbitrary dimension. Equal multisets give identical subalgebras and ideals in common coordinates over every finite extension. If every nonzero scalar occurs with the same multiplicity, q − 1 is the sole multiplier-subgroup order. Otherwise the automorphism orders are a common factor times the positive divisors of gcd (q − 1, c₁, c₂, …), where c_(j) counts the eigenvalues of multiplicity j. Base-q digits recover the multiset, and consecutive blocks in a cyclic quotient realize the subgroup orders. Finite computations checked bracket closure and scalar stabilizers in prime-field examples and tested digit recovery in an auxiliary base. Lee’s isospectral pair L₂³(𝔽_(p)), L₁⁴(𝔽_(p)) has automorphism orders in the ratio 1: 2 for every prime p ≥ 5. Lee’s dimension-three counts already distinguish scalar actions from actions with two distinct eigenvalues. Which structural invariants the two zeta functions determine for arbitrary solvable Lie algebras remains open.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_subalgebra-zeta-automorphism-orders.pdf](Jung_2026_subalgebra-zeta-automorphism-orders.pdf) | 83,274 | `c410830ead0744ceeeb6676ea0c48cf4f2d64e8d6f07c7227c4d908bfd3efc65` | [Zenodo](https://zenodo.org/records/25639887/files/Jung_2026_subalgebra-zeta-automorphism-orders.pdf?download=1) |
+| subalgebra-zeta-automorphism-orders-reproduction-1.0.1.zip | 89,243 | `fee732d70a2bcf1658342fbe9939b4498751345d0ad888eda3aea8db0e11dfb1` | [Zenodo](https://zenodo.org/records/25639887/files/subalgebra-zeta-automorphism-orders-reproduction-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_subalgebra-zeta-automorphism-orders.pdf](https://zenodo.org/records/24942173/files/Jung_2026_subalgebra-zeta-automorphism-orders.pdf?download=1) | 82716 | `bd405af26c3cd35db43155809db905259400b7d470d045979396c137900c9561` |
-| [subalgebra-zeta-automorphism-orders-1.0.0.zip](https://zenodo.org/records/24942173/files/subalgebra-zeta-automorphism-orders-1.0.0.zip?download=1) | 8801 | `a45e199ac488fa6fe90de3f5a1a80110ab050b894904ae1b27e29bbac14b2382` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+- `verify.py` (-ISB, -ISBO): `LEE_LIE_REPLAY_PASS subspaces=12760 stabilizers=3897 decoded=342 aut_F5=800,400 aut_F13_factors=1,2,3,6 distinct_checks=`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-26 | [10.5281/zenodo.25639887](https://doi.org/10.5281/zenodo.25639887) |
+
+## Cite
+
+```bibtex
+@misc{jung24942172,
+  author = {Jung, Henry Chan},
+  title = {Subalgebra zeta functions and automorphism orders of split almost abelian Lie algebras Research note},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25639887}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

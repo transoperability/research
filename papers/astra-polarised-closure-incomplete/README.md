@@ -1,27 +1,52 @@
 # Polarised closure ranks on four baseline graphs and at two Gaussian ring models
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.4 · 2026-12-25 · Preprint · 14 pages
 
-[Version DOI: 10.5281/zenodo.24705125](https://doi.org/10.5281/zenodo.24705125) · [Zenodo record](https://zenodo.org/records/24705125)
+[Version DOI: 10.5281/zenodo.25622687](https://doi.org/10.5281/zenodo.25622687) · [All versions: 10.5281/zenodo.24705124](https://doi.org/10.5281/zenodo.24705124) · [Zenodo record](https://zenodo.org/records/25622687) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** polarimetric interferometry, closure invariants, baseline graphs, Gaussian rings, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the polarised Gaussian ring used by Kumar, Nityananda and Samuel in their study of source inference from closures [1, Sections 4(b) and 5], the six-parameter closure Jacobian on a specified six-antenna, twelve-baseline example motivated by theirs, with our own antenna positions, sampling and position-angle law, has numerical rank 4 at uniform electric-vector position angle and 6 at unit azimuthal twist. On the same twelve baselines, unrestricted, aligned-diagonal and unpolarised visibility assignments give numerical ranks 49, 26, 13 along their respective slices.
+For the polarised Gaussian ring used by Kumar, Nityananda and Samuel in their study of source inference from closures, the closure Jacobian with respect to (R, σ, A₁, ϕ₁, m₀, k_(χ)) (total flux, centre and position-angle offset held fixed) on a specified six-antenna, twelve-baseline example motivated by theirs, with our own antenna positions, sampling and position-angle law, has numerical rank 4 at uniform electric-vector position angle and 6 at unit azimuthal twist. On the same twelve baselines, unrestricted, aligned-diagonal and unpolarised visibility assignments give numerical ranks 49, 26, 13 along their respective slices. The calculation uses normalised Gram products of matrices accumulated along rooted walks. The archive program checks the numerical ranks by centred differences and a relative singular-value cutoff. Exact rational calculations give gain-action cokernel dimensions 49, 26, 18, 4 at four assignments, recovering the six-antenna count and the corresponding bipartite counts of Kumar, Nityananda and Samuel. This paper does not derive a joint closure likelihood and does not carry out the comparison of fundamental and non-fundamental cycle bases.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_astra-polarised-closure-incomplete.pdf](Jung_2026_astra-polarised-closure-incomplete.pdf) | 159,396 | `13fb56b4f929bac992ea5e4bd8bd6e4cdba622d01ccc8b1defeb8f67a482fffc` | [Zenodo](https://zenodo.org/records/25622687/files/Jung_2026_astra-polarised-closure-incomplete.pdf?download=1) |
+| astra-polarised-closure-incomplete-reproduction-1.0.4.zip | 187,786 | `23be6f5c3493c68f9ffd9f8605df7079f699b8607fc014d6c49b2cd233ab70dc` | [Zenodo](https://zenodo.org/records/25622687/files/astra-polarised-closure-incomplete-reproduction-1.0.4.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_astra-polarised-closure-incomplete.pdf](https://zenodo.org/records/24705125/files/Jung_2026_astra-polarised-closure-incomplete.pdf?download=1) | 133458 | `7eab0e5237e27b930e0acd8cad9183181e3b886c9acae03887c6e14060f354f1` |
-| [astra-polarised-closure-incomplete-1.0.0.zip](https://zenodo.org/records/24705125/files/astra-polarised-closure-incomplete-1.0.0.zip?download=1) | 153095 | `ad5273b7dbe91f5a4288ce583eb8120203b1e3fbc8cace9bf0053429205523af` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #Astrophysics
+- `verify_astra_closure_v1.py` (-IB, -IBO): `ASTRA_POLARISED_CLOSURE_PASS gauge_n6e12=49 k33=26 c4=4 slices=49/26/13 ring_unif=4/6 ring_twist=6/6 trees=384 best_kapp`
+- `verify_astra_closure_v2.py` (-IB, -IBO): `ASTRA_POLARISED_CLOSURE_V2_PASS c3_split=(22/2,22/2) ring_abs_err=3.58e-15 parity_err=1.12e-15 unif_null=2.62e-11 min_sv`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.4 | 2026-12-25 | [10.5281/zenodo.25622687](https://doi.org/10.5281/zenodo.25622687) |
+| 1.0.3 | 2026-12-23 | [10.5281/zenodo.25534866](https://doi.org/10.5281/zenodo.25534866) |
+
+## Cite
+
+```bibtex
+@misc{jung24705124,
+  author = {Jung, Henry Chan},
+  title = {Polarised closure ranks on four baseline graphs and at two Gaussian ring models},
+  year = {2026},
+  version = {1.0.4},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25622687}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

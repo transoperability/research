@@ -1,0 +1,253 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\hypersetup{
+  pdftitle={A Cut-Adaptive Tradeoff Point for Fault-Tolerant Connectivity Sketches Short Research Note on Khanna, Putterman, and Sudan (arXiv:2611.06626v1)},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={fault-tolerant connectivity, linear graph sketches, cut-adaptive subsampling, edge deletions, deterministic connectivity oracles, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{A Cut-Adaptive Tradeoff Point for\\Fault-Tolerant Connectivity Sketches}\\[0.35em]
+\large Short Research Note on Khanna, Putterman, and Sudan (arXiv:2611.06626v1)}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{December 25, 2026 \quad (Version 1.0.1)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25618960}{\nolinkurl{doi:10.5281/zenodo.25618960}}\end{center}
+
+\begin{center}\small Preprint (version DOI pending assignment) $\cdot$ Concept DOI: \href{https://doi.org/10.5281/zenodo.25614883}{\nolinkurl{10.5281/zenodo.25614883}} $\cdot$ Prior v1.0.0: \href{https://doi.org/10.5281/zenodo.25614884}{\nolinkurl{10.5281/zenodo.25614884}}\end{center}
+
+
+\begin{abstract}
+Khanna, Konrad, and Putterman~\cite{KKP26} obtained $\tilde{O}(n\sqrt{f})$-bit deterministic fault-tolerant distance oracles (hence connectivity sketches) under up to $f$ edge deletions. Khanna, Putterman, and Sudan (\emph{Deterministic Connectivity Sketches Under Edge Deletions}, arXiv:2611.06626v1, November 4, 2026) broke the $n^2$ barrier for unrestricted deletions with $\tilde{O}(n^{7/4})$ bits and asked (Section~1.5, item~6) whether $\tilde{O}(nf^{1/2-\Omega(1)})$ bits suffice for all $f$; Parter and Tzalik (arXiv:2611.06857, same date) already answer that question affirmatively with $\tilde{O}(\min\{f^{2/5}, n^{3/4}\}\cdot n)$ bits for all $f$. Here we record a tradeoff point obtained by replacing the global additive error $4\sqrt{nm}$ in the mask-family subsampling lemma (Lemma~4.3 of~\cite{KPS26}) with the cut-adaptive bound $8\sqrt{n\,\delta_G(S)}$ (in the same $\times 2$ normalization) inside the same recursive scheme with the $f$-cut invariant and threshold $k = 16\sqrt{nf} + 64n$. Using the linear one-sided sketch of Lemma~4.2 of~\cite{KPS26}, this yields a deterministic $f$-fault-tolerant connectivity sketch of size $\tilde{O}(n^{5/4}f^{1/4} + n^{3/2})$ bits (with encoder knowing $f$ and unrestricted preprocessing/decoding time). For $f = n^\phi$, the exponent $\max\{3/2, 5/4+\phi/4\}$ is strictly smaller than the Parter--Tzalik exponent $\min\{1+2\phi/5, 7/4\}$ precisely for $5/3 < \phi < 2$, attaining its largest exponent gain of $1/32$ at $\phi = 15/8$ ($55/32$ versus $56/32$). We also note two non-improvements that we deliberately exclude as main theorems: a streaming stored-state bound whose current naive decoder uses $\Theta(n^2)$ working memory (contrast Claims~C.1--C.2 of~\cite{KPS26}, which exhibit an $O(n\log n)$-bit decoder for their streaming sketch), and the classical Thorup--Zwick bound relative to Section~1.5, item~7. Machine-checked scripts verify arithmetic, constants, the $f$-cut algebraic step, and small-graph invariants only; the probabilistic mask-family lemma and induction are hand proofs.
+\end{abstract}
+
+\section{Context, Prior Art, and Question}
+
+Let $G = (V, E)$ be an undirected simple graph on $n = |V|$ vertices and $m = |E|$ edges. An \emph{$f$-fault-tolerant connectivity sketch} maps $G$ to a short bitstring from which, given any subset $F \subseteq E$ of at most $f$ deleted edges, one can decide connected components of $G - F$ without accessing $G$ again.
+
+In \emph{Deterministic Connectivity Sketches Under Edge Deletions} (arXiv:2611.06626v1, November 4, 2026), Khanna, Putterman, and Sudan~\cite{KPS26} establish the following baseline results:
+\begin{itemize}
+  \item Theorem~1.1: $\tilde{O}(n^{7/4})$-bit deterministic one-way connectivity messages, with an $\tilde{\Omega}(n^{3/2})$ lower bound; Corollary~1.3: an $\tilde{O}(n^{7/4})$-bit oracle for unrestricted deletions; Corollary~1.4: an $\tilde{\Omega}(nf^{1/4})$ lower bound for $f$-fault oracles; Theorem~1.5 (restated as Theorem~5.2): dynamic streaming in $\tilde{O}(n^{15/8+3\varepsilon/8})$ bits at update multiplicity $n^{\varepsilon}$.
+  \item Theorem~4.1 and Lemma~4.2: a linear one-sided sketch of size $\tilde{O}(n\sqrt{k})$ bits with the gap property that if two graphs share the sketch and a cut is empty in $G \setminus H$, it is empty or of size $> k$ in $H \setminus G$ (and symmetrically), together with the mask-family subsampling Lemma~4.3 and the proof of Theorem~4.1.
+  \item Claims~C.1 and C.2: the stored information of Theorem~5.2 reports connected components using $O(n \log n)$ additional working bits, so that streaming bound stands including decoding.
+\end{itemize}
+
+In Section~1.5 of~\cite{KPS26}, Khanna, Putterman, and Sudan pose two open questions (numbered items~6 and~7):
+\begin{quote}
+\textbf{Section~1.5, item~6.} ``Can this be generalized to all values of $f$? I.e., can $f$-fault tolerant connectivity oracles be constructed in just $\tilde{O}(nf^{1/2-\Omega(1)})$ bits of space?''
+\end{quote}
+\begin{quote}
+\textbf{Section~1.5, item~7.} ``\ldots in $\tilde{O}(n\sqrt{f})$ bits of space, one can actually report distances (up to a factor of $\mathrm{polylog}(n)$)\ldots When $f = n^2$, this does not outperform $n^2$ bits of space. Is $\Theta(n^2)$ optimal for this task?''
+\end{quote}
+
+Two closely related works set the comparison baseline (not Corollary~1.3 alone):
+\begin{enumerate}
+  \item \textbf{KKP26}~\cite{KKP26} achieves $\tilde{O}(n\sqrt{f})$ bits with $\mathrm{polylog}(n)$ distance stretch (exponent $1 + \phi/2$ for $f = n^\phi$).
+  \item \textbf{Parter and Tzalik}~\cite{PT26} (arXiv:2611.06857, same submission date as~\cite{KPS26}), Theorem~1.1, achieve $\tilde{O}(\min\{f^{2/5}, n^{3/4}\}\cdot n)$ bits for all $f$ (exponent $\min\{1 + 2\phi/5, 7/4\}$). Thus Parter and Tzalik already answer Section~1.5, item~6 affirmatively.
+\end{enumerate}
+
+\paragraph{Smallest motivating calculation.}
+Consider $f = n^{15/8}$. Here KKP26 requires exponent $1 + 15/16 = 31/16$, and Parter--Tzalik requires $\min\{1 + 3/4, 7/4\} = 7/4 = 56/32$. Evaluating our exponent $\max\{3/2,\, 5/4 + \phi/4\}$ at $\phi = 15/8$ gives $5/4 + 15/32 = 55/32$, saving $1/32$ in the exponent. At $f = n^{5/3}$, our exponent $5/4 + 5/12 = 5/3$ meets Parter--Tzalik's $1 + 2/3 = 5/3$; for $\phi \le 5/3$ (including all $f \le n$), Parter--Tzalik dominates.
+
+\paragraph{Boundary of attribution.}
+We do \emph{not} resolve Section~1.5, item~6 (already answered in the affirmative by~\cite{PT26}), do \emph{not} claim any improvement for $\phi \le 5/3$, and do \emph{not} break $\tilde{O}(n\sqrt{f})$ for all $f = \omega(n)$ (beating $n\sqrt{f}$ with our bound requires $f = n^{1+\Omega(1)}$). Cut-dependent additive error is classical~\cite{BST19}; what is new here, to the best of our knowledge within the sources checked, is only the tradeoff point obtained by feeding it into the $f$-cut invariant of the KPS recursion. We do not claim priority for the subsampling estimate itself.
+
+\section{Cut-Adaptive Subsampling Lemma and Main Bound}
+
+For any subgraph $G$ on vertex set $V$ and any cut $S \subseteq V$, let $\delta_G(S)$ denote the number of edges of $G$ crossing $(S, V \setminus S)$.
+
+\begin{lemma}[Cut-adaptive mask family]\label{lem:cut-subsample}
+Let $F$ be a fixed parent graph on $n \ge 1$ vertices with $m = |E(F)| \ge 25$ edges. There exists a fixed family $\mathcal{M}$ of $m+1$ masks $M \subseteq F$, each with $|M| \le 2m/3$, such that for every subgraph $G \subseteq F$ some $M \in \mathcal{M}$ satisfies, for every cut $S \subseteq V$,
+\begin{equation}\label{eq:cut-adaptive}
+\left|\,\delta_G(S) - 2\,\delta_{G \cap M}(S)\,\right| \le 8\sqrt{n\,\delta_G(S)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+This is the same Newman derandomization as in Lemma~4.3 of~\cite{KPS26}. Choose a mask $M \subseteq F$ by including each edge of $F$ independently with probability $1/2$. For $m \ge 25$, Hoeffding's inequality gives
+\[
+\Pr\bigl[\,|M| > 2m/3\,\bigr] = \Pr\bigl[\,|M| - m/2 > m/6\,\bigr] \le \exp\!\left(-\frac{2(m/6)^2}{m}\right) = e^{-m/18} < \frac{1}{4},
+\]
+so $\Pr[|M| \le 2m/3] \ge 3/4$. For any fixed subgraph $G \subseteq F$ and any fixed cut $S \subseteq V$, $\delta_{G \cap M}(S)$ is a sum of $d = \delta_G(S)$ independent $\mathrm{Bernoulli}(1/2)$ random variables with expectation $d/2$. If $d = 0$,~\eqref{eq:cut-adaptive} holds deterministically. For $d \ge 1$, Hoeffding's inequality gives
+\[
+\Pr\bigl[\,|\delta_G(S) - 2\,\delta_{G \cap M}(S)| > 8\sqrt{nd}\,\bigr]
+= \Pr\bigl[\,|\delta_{G \cap M}(S) - d/2| > 4\sqrt{nd}\,\bigr]
+\le 2\exp\!\left(-\frac{2(4\sqrt{nd})^2}{d}\right)
+= 2e^{-32n}.
+\]
+Because $d$ cancels identically inside the exponent, a union bound over all $2^n$ cuts $S \subseteq V$ yields failure probability at most $2^{n+1}e^{-32n} < 1/4$ for all $n \ge 1$. Conditioning on the event $|M| \le 2m/3$ (which has probability at least $3/4$), a random mask fails~\eqref{eq:cut-adaptive} for a fixed $G$ with probability at most $\frac{4}{3} \cdot 2^{n+1}e^{-32n} < 1/2$ for all $n \ge 1$.
+
+Now draw $m+1$ masks $M_1, \dots, M_{m+1}$ independently from this conditioned distribution. Every mask satisfies $|M_i| \le 2m/3$ deterministically. For any fixed $G \subseteq F$, the probability that no $M_i$ satisfies~\eqref{eq:cut-adaptive} is strictly less than $2^{-(m+1)}$. By a union bound over all $2^m$ subgraphs $G \subseteq F$, the total failure probability is strictly less than $2^m \cdot 2^{-(m+1)} = 1/2 < 1$. Therefore the desired family $\mathcal{M}$ exists. (Graphs with $m < 25$ are handled directly by the recursion base case below.)
+\end{proof}
+
+In the normalization of Lemma~4.3 of~\cite{KPS26}, $|\delta_G(S) - 2\delta_{G \cap M}(S)| \le 4\sqrt{nm}$ with $m$ the parent size,~\eqref{eq:cut-adaptive} replaces the parent size by $4\,\delta_G(S)$: the error now scales with the cut itself, at no extra cost in the union bound because $d = \delta_G(S)$ cancels inside Hoeffding's exponent. The mask is communicated by its index in $\mathcal{M}$, costing $\lceil \log_2(m+1) \rceil = O(\log n)$ bits. Cut-dependent additive error per se is classical in additive sparsification~\cite{BST19}; the point here is its use inside the $f$-fault recursion.
+
+\begin{lemma}[Square completion]\label{lem:sq}
+If $b - 8r\sqrt{b} \le a + 8r\sqrt{a}$ with $a, b \ge 0$ and $r = \sqrt{n}$, then $\sqrt{b} \le \sqrt{a} + 8r$ and consequently
+\[
+b - a \le 16\sqrt{na} + 64n.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $x = \sqrt{a} \ge 0$ and $y = \sqrt{b} \ge 0$. The hypothesis reads $y^2 - 8ry \le x^2 + 8rx$. Completing the square on both sides gives $(y - 4r)^2 \le (x + 4r)^2$. Since $x + 4r \ge 0$, we obtain $y - 4r \le x + 4r$, i.e.\ $y \le x + 8r$. Squaring both sides yields $b = y^2 \le (x + 8r)^2 = a + 16r\sqrt{a} + 64r^2 = a + 16\sqrt{na} + 64n$.
+\end{proof}
+
+\begin{theorem}[Cut-adaptive fault-tolerant connectivity tradeoff]\label{thm:main}
+For every $n \ge 2$ and $1 \le f \le \binom{n}{2}$, using the linear one-sided sketch of Lemma~4.2 of~\cite{KPS26}, there exists a deterministic $f$-fault-tolerant connectivity sketch of size
+\[
+\tilde{O}\!\left(n^{5/4} f^{1/4} + n^{3/2}\right) \text{ bits,}
+\]
+where the encoder knows $f$ and preprocessing and decoding time are unrestricted. The exponent $\max\{3/2,\, 5/4 + \phi/4\}$ for $f = n^\phi$ is strictly smaller than the Parter--Tzalik exponent $\min\{1 + 2\phi/5,\, 7/4\}$~\cite{PT26} precisely for $5/3 < \phi < 2$, with largest exponent gain $1/32$ at $\phi = 15/8$ ($55/32$ versus $56/32$); near the endpoints the gain is below the polylogarithmic factors hidden by $\tilde{O}$. Against the $\tilde{\Omega}(nf^{1/4})$ lower bound~\cite{KPS26,PT26} a factor of $n^{1/4}$ remains.
+\end{theorem}
+
+\begin{proof}
+We run the recursive scheme of Theorem~4.1 of~\cite{KPS26} with Lemma~4.3 replaced by Lemma~\ref{lem:cut-subsample} and with the linear one-sided sketch of Lemma~4.2 of~\cite{KPS26} instantiated at the $f$-dependent threshold
+\[
+k = 16\sqrt{nf} + 64n
+\]
+at every level. The recursion starts at parent graph $F_0 = K_n$ and stops when the current parent graph $F$ has at most $\max\{25,\, \lceil n\sqrt{k} \rceil\}$ edges, which are then stored explicitly (in $O(n\sqrt{k}\log n)$ bits). At each non-terminal level with parent $F$ of size $m = |E(F)|$, the encoder picks a mask $M \in \mathcal{M}(F)$ satisfying~\eqref{eq:cut-adaptive} for $G$, writes down:
+\begin{enumerate}
+  \item the $O(\log n)$-bit index of $M$ in the fixed family $\mathcal{M}(F)$,
+  \item the $\tilde{O}(n\sqrt{k})$-bit one-sided sketch of Lemma~4.2~\cite{KPS26} for $G$ at threshold $k$, and
+  \item recursively, the sketch of $G' = G \cap M$ with respect to parent graph $M$.
+\end{enumerate}
+Because $|M| \le 2m/3$ at every recursive step, there are $O(\log n)$ levels. Each level costs $\tilde{O}(n\sqrt{k}) + O(\log n)$ bits, and the base case costs $\tilde{O}(n\sqrt{k})$ bits, for a total sketch size of
+\[
+\tilde{O}(n\sqrt{k}) = \tilde{O}\!\left(n\sqrt{16\sqrt{nf} + 64n}\right) = \tilde{O}\!\left(n^{5/4} f^{1/4} + n^{3/2}\right) \text{ bits.}
+\]
+The encoder knows $f$; preprocessing (finding the mask index and constructing the sketches) and decoding (reconstructing a compatible graph $H$) are unrestricted in time, as in Theorem~4.1 of~\cite{KPS26}.
+
+\medskip
+\noindent\textbf{Correctness via the $f$-cut invariant.}
+We prove that if two subgraphs $G, H \subseteq F$ receive the same sketch, then for every cut $S \subseteq V$ satisfying $\delta_{G \setminus H}(S) = 0$ and $\delta_G(S) \le f$ we have $\delta_{H \setminus G}(S) = 0$, and symmetrically with $G$ and $H$ swapped. This invariant suffices for $f$-fault-tolerant connectivity: if a fault query $Q \subseteq G \cap H$ with $|Q| \le f$ disconnects $G - Q$ across a cut $S$, then $\delta_G(S) \subseteq Q$, so $\delta_G(S) \le f$ and $\delta_{G \setminus H}(S) = 0$; the invariant then forces $\delta_{H \setminus G}(S) = 0$, meaning every edge of $H$ crossing $S$ also lies in $G$ and hence in $Q$, so $H - Q$ is disconnected across $S$ as well. By symmetry, $G - Q$ and $H - Q$ have the exact same connected components.
+
+We induct on the parent graph $F$. In the base case, the edges of $G$ are stored explicitly, so $G = H$ and the invariant is trivial. For the inductive step, $G$ and $H$ share the same mask index, hence the same mask $M \in \mathcal{M}(F)$, and the subgraphs $G' = G \cap M$ and $H' = H \cap M$ receive the same recursive sketch with parent $M$. Given any cut $S \subseteq V$ with $\delta_{G \setminus H}(S) = 0$ and $\delta_G(S) \le f$, we have $\delta_{G' \setminus H'}(S) = 0$ and $\delta_{G'}(S) \le \delta_G(S) \le f$. By the induction hypothesis on $M$, $\delta_{H' \setminus G'}(S) = 0$. Together with $\delta_{G' \setminus H'}(S) = 0$, this gives $\delta_{G'}(S) = \delta_{H'}(S) =: c$.
+
+Set $a = \delta_G(S)$ and $b = \delta_H(S)$. Since $M$ satisfies~\eqref{eq:cut-adaptive} for both $G$ and $H$, we have
+\[
+|a - 2c| \le 8\sqrt{na} \qquad\text{and}\qquad |b - 2c| \le 8\sqrt{nb},
+\]
+and therefore $b - 8\sqrt{nb} \le 2c \le a + 8\sqrt{na}$. By Lemma~\ref{lem:sq} and the assumption $a \le f$,
+\[
+b - a \le 16\sqrt{na} + 64n \le 16\sqrt{nf} + 64n = k.
+\]
+Since $\delta_{G \setminus H}(S) = 0$, we have $\delta_{H \setminus G}(S) = b - a \le k$. However, $G$ and $H$ share the linear one-sided sketch of Lemma~4.2 of~\cite{KPS26} at threshold $k$. By its gap property, $\delta_{G \setminus H}(S) = 0$ implies that $\delta_{H \setminus G}(S)$ is either $0$ or strictly greater than $k$. Since $b - a \le k$, we conclude $\delta_{H \setminus G}(S) = 0$. The symmetric direction follows identically, closing the induction.
+
+\medskip
+\noindent\textbf{Exponent comparison.}
+Write $f = n^\phi$ with $\phi \in [0, 2]$. Our exponent is $E_{\mathrm{ours}}(\phi) = \max\{3/2,\, 5/4 + \phi/4\}$, while Parter--Tzalik~\cite{PT26} achieves $E_{\mathrm{PT}}(\phi) = \min\{1 + 2\phi/5,\, 7/4\}$.
+\begin{itemize}
+  \item For $\phi \le 5/3$: on $\phi \in [0, 5/4]$, $1 + 2\phi/5 \le 3/2 \le E_{\mathrm{ours}}(\phi)$; on $\phi \in [5/4, 5/3]$, $1 + 2\phi/5 \le 5/4 + \phi/4$ since $3\phi/20 \le 1/4 \iff \phi \le 5/3$.
+  \item For $5/3 < \phi \le 15/8$: $E_{\mathrm{PT}}(\phi) = 1 + 2\phi/5$ and $E_{\mathrm{ours}}(\phi) = 5/4 + \phi/4$, so $E_{\mathrm{PT}} - E_{\mathrm{ours}} = 3\phi/20 - 1/4 > 0$, increasing linearly to $1/32$ at $\phi = 15/8$.
+  \item For $15/8 \le \phi < 2$: $E_{\mathrm{PT}}(\phi) = 7/4$ and $E_{\mathrm{ours}}(\phi) = 5/4 + \phi/4$, so $E_{\mathrm{PT}} - E_{\mathrm{ours}} = (2 - \phi)/4 > 0$, decreasing linearly from $1/32$ to $0$ at $\phi = 2$.
+\end{itemize}
+Hence $E_{\mathrm{ours}}(\phi) < E_{\mathrm{PT}}(\phi)$ if and only if $5/3 < \phi < 2$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig_frontier.pdf}
+  \caption{Axes show space exponent $\log_n(\mathrm{bits})$ versus fault exponent $\phi = \log_n f$, comparing KKP26~\cite{KKP26} ($1+\phi/2$), Parter--Tzalik~\cite{PT26} ($\min\{1+2\phi/5, 7/4\}$), and Theorem~\ref{thm:main} ($\max\{3/2, 5/4+\phi/4\}$). The right panel zooms into the exact improvement window $5/3 < \phi < 2$, with exponent gain peaking at $1/32$ at $\phi = 15/8$.}
+  \label{fig:frontier}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of deterministic $f$-fault-tolerant connectivity sketch bounds (ignoring $\mathrm{polylog}(n)$ factors).}
+\label{tab:comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source & Space bound (bits) & Exponent $\log_n(\text{bits})$ & Best regime \\
+\midrule
+KKP26~\cite{KKP26} & $\tilde{O}(n\sqrt{f})$ & $1 + \phi/2$ & Distance reporting (polylog stretch) \\
+Parter--Tzalik Thm~1.1~\cite{PT26} & $\tilde{O}(\min\{f^{2/5}, n^{3/4}\}\cdot n)$ & $\min\{1+2\phi/5,\, 7/4\}$ & $f \le n^{5/3}$ \\
+Theorem~\ref{thm:main} (this note) & $\tilde{O}(n^{5/4}f^{1/4} + n^{3/2})$ & $\max\{3/2,\, 5/4+\phi/4\}$ & $n^{5/3} < f < n^2$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Scope Remarks on Excluded Results}
+
+\begin{remark}[Dynamic streaming stored-state bound held pending a decoder]
+Combining Lemma~\ref{lem:cut-subsample} with binary merge-and-reduce balances the slot size at $r = n T^{2/5}$ where $T = n^{2+\varepsilon}$ is the total number of updates at multiplicity $n^{\varepsilon}$ (space exponent $9/5 + 2\varepsilon/5$, compared with Theorem~5.2 of~\cite{KPS26}, whose exponent is $15/8 + 3\varepsilon/8$). However, the only decoder we currently have searches over candidate graphs $H \subseteq K_n$ and uses $\Theta(n^2)$ working memory, which would erase the gain; this is a property of that decoder, not a lower bound (compare Claims~C.1--C.2 of~\cite{KPS26}, where a small-space decoder is exhibited for their streaming sketch). We therefore \emph{do not} state a dynamic streaming theorem in this note.
+\end{remark}
+
+\begin{remark}[Distance reporting and Section~1.5, item~7]
+Section~1.5, item~7 of~\cite{KPS26} asks whether $\Theta(n^2)$ bits is optimal for reporting distances up to a factor of $\mathrm{polylog}(n)$ under $f = n^2$ edge deletions. Without deletions, Thorup--Zwick oracles~\cite{TZ05} already achieve stretch $2k-1$ in $O(kn^{1+1/k})$ space, hence polylogarithmic stretch in $\tilde{O}(n)$ space; the difficulty in Section~1.5, item~7 is entirely the $f = n^2$ deletions. We therefore do not state any distance-barrier theorem here.
+\end{remark}
+
+\section{Verification and Formalization Scope}
+
+All machine checks bundled with this note verify \emph{arithmetic, constants, the algebraic $f$-cut step, and finite-graph invariants only}; the probabilistic mask-family lemma (Lemma~\ref{lem:cut-subsample}) and the full induction in Theorem~\ref{thm:main} are hand proofs.
+\begin{itemize}
+  \item \textbf{Dual-mode verifier} (\path{verification/verify_kps_connectivity.py} and ISO C99 \path{verify_kps_connectivity.c}): 60/60 exact checks passing identically in Python \texttt{-I -B}, Python \texttt{-I -B -O}, and compiled C99 (\texttt{-O3 -Wall -Wextra -Werror}). Of these, Suites~1--2 concern this note's arithmetic; Suites~3--6 check arithmetic for the excluded streaming and distance claims of Section~3 and are not evidence for Theorem~\ref{thm:main}. Negative controls (\texttt{--negative 1/2/3}) each fail exactly one check (59/60, exit~1). Exact output: \begin{center}\small\texttt{CHECKS\_PASSED=60/60 \quad FNV1A\_64=6d6200678b1278e5 \quad STATUS=PASS\_ALL}\end{center}
+  \item \textbf{Independent exact checker} (\path{verification/check_independent_kps.py}): 17/17 checks passing identically in \texttt{-I -B} and \texttt{-I -B -O} (\texttt{RESULT PASS 0 failed}), updated for the $\times 2$ normalization of this revision: $1{,}330{,}572$ admissible square-completion triples (A1), tightness of the additive $64n$ term with $63n$ failing on $11{,}778$ cases (A2), $36{,}658$ extremal $f$-cut step triples satisfying $b - a \le 16\sqrt{nf} + 64n$ (B1), the mask-size tail threshold $m = 25$ (B2), Hoeffding/union-bound/graph-count constants for $e^{-32n}$ (C1--C4), exhaustive $f$-cut invariant verification on $n=4$ ($f \le 6$, $4{,}343$ instances) and $n=5$ ($f \le 3$, $823{,}222$ instances; D1--D2), the exact exponent frontier comparison against Parter--Tzalik (E1--E4), and the excluded stored-state streaming arithmetic at $T = n^{2+\varepsilon}$ (F1--F3).
+  \item \textbf{Lean~4 file} (\path{lean/KpsConnectivity.lean}): covers 15 integer/natural-number arithmetic identities only (unchanged from v1.0.0; the tautological streaming-balance lemma \texttt{thm09} was already removed in v1.0.0). The \texttt{lean} compiler is not installed in the present build environment, so Lean~4 replay was not re-executed here.
+\end{itemize}
+
+\section{Open Questions}
+\begin{enumerate}
+  \item Can the cut-adaptive recursion of Theorem~\ref{thm:main} be combined with a small-space decoder for Lemma~4.2 of~\cite{KPS26} (with $O(n\log n)$ auxiliary working space, as in Claim~C.2 of~\cite{KPS26}) to turn the $r = nT^{2/5}$ stored-state bound into a genuine dynamic streaming algorithm?
+  \item In the threshold $k = 16\sqrt{nf} + 64n$ of Theorem~\ref{thm:main}, can lowering the $64n$ term reduce the $n^{3/2}$ floor, or does the unrestricted $\tilde{\Omega}(n^{3/2})$ lower bound force that floor regime by regime in $f$?
+  \item Can the mask family of Lemma~\ref{lem:cut-subsample} be replaced by an explicit family (short identifier plus polynomial-time search, as in~\cite{PT26}) to obtain polynomial-time encoding with $n^{o(1)}$ loss under cut-adaptive error?
+  \item How much of the $n^{1/4}$ gap to the $\tilde{\Omega}(nf^{1/4})$ lower bound is a limitation of this method versus the problem itself---for example, at $\phi = 15/8$, can the gap between the lower-bound exponent $47/32$ and our upper-bound exponent $55/32$ be narrowed?
+  \item For Section~1.5, item~7 of~\cite{KPS26}, what is the exact space complexity of reporting distances up to $\mathrm{polylog}(n)$ stretch under $f = n^2$ edge deletions?
+\end{enumerate}
+
+\section*{Acknowledgments}
+We thank Sanjeev Khanna, Aaron Putterman, and Madhu Sudan for making \emph{Deterministic Connectivity Sketches Under Edge Deletions} (arXiv:2611.06626v1) publicly available, and Merav Parter and Elad Tzalik for arXiv:2611.06857.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{KPS26}
+S.~Khanna, A.~Putterman, and M.~Sudan,
+\emph{Deterministic Connectivity Sketches Under Edge Deletions},
+arXiv:2611.06626v1 (November 4, 2026), 105 PDF pages.
+
+\bibitem{PT26}
+M.~Parter and E.~Tzalik,
+\emph{Deterministic Fault-Tolerant Connectivity Oracles with Subquadratic Space},
+arXiv:2611.06857 (November 4, 2026).
+
+\bibitem{KKP26}
+S.~Khanna, C.~Konrad, and A.~Putterman,
+\emph{Fault-Tolerant Distance Oracles Below the $n \cdot f$ Barrier},
+SODA 2027, as cited in~\cite{KPS26} and~\cite{PT26}.
+
+\bibitem{BST19}
+N.~Bansal, O.~Svensson, and L.~Trevisan,
+\emph{New Notions and Constructions of Sparsification for Graphs and Hypergraphs},
+FOCS 2019, arXiv:1905.01495.
+
+\bibitem{TZ05}
+M.~Thorup and U.~Zwick,
+\emph{Approximate Distance Oracles},
+J.~ACM 52(1):1--24 (2005).
+\end{thebibliography}
+
+\end{document}

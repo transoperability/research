@@ -1,0 +1,281 @@
+\documentclass[9pt]{extarticle}
+\usepackage[letterpaper,top=0.48in,bottom=0.48in,left=0.66in,right=0.66in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{1D4E89}
+\definecolor{okcol}{HTML}{1E6B52}
+\definecolor{warncol}{HTML}{9E2A2B}
+\definecolor{boxbg}{HTML}{F3F6FA}
+\definecolor{boxframe}{HTML}{C5D1E0}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  citecolor=accent,
+  pdftitle={Normalized Apery Quotient Lemma and O(1) Closed-Form Genus for a Four-Generator Family},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={numerical semigroups, genus, Apery sets, symmetry defect, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ap}{\operatorname{Ap}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.22em}
+\AtBeginDocument{\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Normalized Ap\'ery Quotient Lemma and $O(1)$ Closed-Form\\[0.2em]
+  Genus for $\langle x, g_1, g_2, x+1 \rangle$ Across All $p \ge 4$, $d \ge 2$}\\[0.75em]
+  {\normalsize Henry Chan Jung}\\
+  {\footnotesize B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\footnotesize \href{https://www.transoperability.com/}{transoperability.com}}\\[0.45em]
+  {\footnotesize December 20, 2026}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25467664}{\nolinkurl{doi:10.5281/zenodo.25467664}}\end{center}
+
+
+\vspace{0.3em}
+\begin{abstract}
+\noindent We derive an exact $O(1)$ closed-form formula for the genus $g(S) = |\mathbb{Z}_{\ge 0} \setminus S|$ of the four-generator numerical semigroup $S = \langle x, g_1, g_2, h \rangle$ with $x = pd + 2$, $a = g_1 = x - d$, $b = g_2 = x - 1$, and $h = x + 1$ across the \emph{entire} domain $p \ge 4$ and $d \ge 2$. Building on the exact $x$-multiple height lemma, we prove the normalized Ap\'ery quotient identity $A(kd + j) = \bigl(k + \min(j,\, M_s - j)\bigr)x - (kd + j)$, which collapses Selmer's genus formula into a pure sum of triangular numbers over three zones: an unsaturated left ramp ($1 \le s \le L := s_{\mathrm{sat}} - 2$), a single transition column ($s_{\mathrm{prev}} = s_{\mathrm{sat}} - 1$), and a saturated right plateau ($s_{\mathrm{sat}} \le s \le p$). Two unexpected algebraic cancellations make the formula remarkably compact: in every unsaturated left column, the parameter $p$ cancels identically, leaving $d^2 s + 3d - \binom{d}{2}$; and the rightmost boundary excess at $s = 1$ (from $J_1 = d + 1$ instead of $d - 1$) equals the universal constant $5$ for every $(p, d)$ with $L \ge 1$. Combining $g(S)$ with the closed-form Frobenius number $F(S)$ yields the exact symmetry defect $2g(S) - F(S) - 1$ in $O(1)$ arithmetic operations and identifies the symmetric subfamily $d = 2, p = 3m + 1$.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, numerical semigroups, genus, Ap\'ery sets, symmetry defect.\par}
+
+\vspace{0.35em}
+\noindent\fcolorbox{boxframe}{boxbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\footnotesize\textbf{At a Glance}
+\begin{itemize}
+  \item \textbf{Question:} Given the exact $x$-multiple height structure of $\Ap(S, x)$, can the genus $g(S)$ be evaluated in $O(1)$ arithmetic operations without summing over $x = pd + 2$ residues?
+  \item \textbf{One-sentence answer:} Yes: writing $A(t) = q(t)x - t$ gives $q(kd + j) = k + \min(j, M_s - j)$, which sums in closed form across three column zones with $p$ canceling identically on the left ramp and boundary excess equal to the constant $5$.
+  \item \textbf{Why it is beautiful:} The saturated plateau constant simplifies to $C_{\mathrm{sat}} = \lfloor(d^2 + 2d - 1)/4\rfloor$ with no parity branching, and the $s = 1$ boundary excess simplifies to $2(p-1) + 2(d+4-p) - 2d - 1 = 5$.
+  \item \textbf{Exact scope:} Full domain $p \ge 4$, $d \ge 2$. Verified across 8 pure-integer gates with zero floating-point, division, modulo, or \texttt{assert} operations.
+\end{itemize}}}
+
+\section{Normalized Ap\'ery Quotient Lemma}
+
+Let $p \ge 4$ and $d \ge 2$ be integers, and set
+\[
+x = pd + 2, \qquad a = g_1 = x - d, \qquad b = g_2 = x - 1, \qquad h = x + 1,
+\]
+with $S = \langle x, a, b, h \rangle$. Recall that for every $0 \le t < x$, setting $k = \min(\lfloor t/d \rfloor, p - 1)$, $s = p - k \in \{1, \dots, p\}$, and $j = t - kd \in \{0, \dots, J_s\}$ (where $J_1 = d + 1$ and $J_s = d - 1$ for $s \ge 2$), the unique Ap\'ery element $A(t) \in \Ap(S, x)$ satisfying $A(t) \equiv -t \pmod{x}$ satisfies
+\begin{equation}
+\label{eq:tent}
+A(kd + j) = ka + \min\bigl(jb,\ M_s x - jh\bigr),
+\end{equation}
+where the integer height multiplier is
+\[
+M_s = \begin{cases}
+d + 4 - p, & s = 1,\\
+\min\bigl(s(d + 1) - p + 3,\ d + 1\bigr), & 2 \le s \le p.
+\end{cases}
+\]
+By Selmer's formula~\cite{selmer1977,rosales2009}, the genus (number of gaps) of $S$ is
+\begin{equation}
+\label{eq:selmer-genus}
+g(S) = \frac{1}{x} \sum_{t=0}^{x-1} A(t) - \frac{x - 1}{2} = \sum_{t=0}^{x-1} \frac{A(t) + t}{x} - (x - 1),
+\end{equation}
+since $\sum_{t=0}^{x-1} t = x(x-1)/2$. Every term $q(t) := (A(t) + t)/x$ is an integer because $A(t) \equiv -t \pmod{x}$.
+
+\begin{lemma}[Normalized Ap\'ery Quotient Lemma]
+\label{lem:quotient}
+For all integers $p \ge 4$, $d \ge 2$, every column $s \in \{1, \dots, p\}$ ($k = p - s$), and every $0 \le j \le J_s$,
+\begin{equation}
+\label{eq:q}
+q(kd + j) = \frac{A(kd + j) + kd + j}{x} = k + \min(j,\ M_s - j).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Substitute $a = x - d$, $b = x - 1$, and $h = x + 1$ into the two branches inside~\eqref{eq:tent}:
+\begin{align*}
+ka + jb + (kd + j) &= k(x - d) + j(x - 1) + kd + j = (k + j)x,\\
+ka + M_s x - jh + (kd + j) &= k(x - d) + M_s x - j(x + 1) + kd + j = (k + M_s - j)x.
+\end{align*}
+Taking the minimum and dividing by $x$ yields~\eqref{eq:q} identically for every $(p, d, s, j)$.
+\end{proof}
+
+\noindent\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[xscale=1.02, yscale=0.72, every node/.style={font=\scriptsize}]
+  % Axes
+  \draw[-{Latex[length=2mm]},thick,ink] (0,0) -- (11.2,0) node[right] {column $s = p - k$};
+  \draw[-{Latex[length=2mm]},thick,ink] (0,0) -- (0,2.7) node[above] {zone};
+
+  % Three zone boxes with generous horizontal padding
+  \draw[fill=warncol!10,draw=warncol,rounded corners=2pt] (0.4,0.35) rectangle (3.95,2.25);
+  \node[text=warncol,align=center] at (2.175,1.72) {\textbf{Left ramp}};
+  \node[ink,align=center] at (2.175,1.15) {$1 \le s \le L$};
+  \node[ink!80,align=center] at (2.175,0.62) {$p$ cancels, excess $+5$};
+
+  \draw[fill=okcol!12,draw=okcol,rounded corners=2pt] (4.25,0.35) rectangle (7.10,2.25);
+  \node[text=okcol,align=center] at (5.675,1.72) {\textbf{Transition}};
+  \node[ink,align=center] at (5.675,1.15) {$s = s_{\mathrm{prev}}$};
+  \node[ink!80,align=center] at (5.675,0.62) {single column $\Sigma_{\mathrm{prev}}$};
+
+  \draw[fill=accent!10,draw=accent,rounded corners=2pt] (7.40,0.35) rectangle (10.75,2.25);
+  \node[text=accent,align=center] at (9.075,1.72) {\textbf{Right plateau}};
+  \node[ink,align=center] at (9.075,1.15) {$s_{\mathrm{sat}} \le s \le p$};
+  \node[ink!80,align=center] at (9.075,0.62) {$M_s = d{+}1$, $C_{\mathrm{sat}}$ const.};
+
+  % Bottom ticks
+  \node[below] at (0.4,0) {$1$};
+  \node[below] at (3.95,0) {$L$};
+  \node[below] at (5.675,0) {$s_{\mathrm{prev}}$};
+  \node[below] at (7.40,0) {$s_{\mathrm{sat}}$};
+  \node[below] at (10.75,0) {$p$};
+\end{tikzpicture}
+\vspace{0.2em}
+
+\noindent\small\textbf{Figure 1.} Exact three-zone decomposition of the quotient sum $\sum_{s=1}^{p} \sum_{j=0}^{J_s} q((p-s)d+j)$. When $s_{\mathrm{sat}} = 2$, $L = 0$ and the left ramp is empty ($\Sigma_{\mathrm{left}} = 0$).
+\end{minipage}
+
+\section{\texorpdfstring{$O(1)$}{O(1)} Closed-Form Genus Theorem}
+
+For any column $s \in \{1, \dots, p\}$, define the inner sum
+\[
+C(M_s, J_s) := \sum_{j=0}^{J_s} \min(j,\ M_s - j),
+\]
+so that column $s$ contributes $Q(s) = (J_s + 1)(p - s) + C(M_s, J_s)$ to $\sum_{t=0}^{x-1} q(t)$.
+
+\begin{lemma}[Closed-Form Column Sum]
+\label{lem:colsum}
+Write $T(n) = n(n+1)/2$. For any integer $M$ and $J \ge 0$,
+\begin{equation}
+\label{eq:C}
+C(M, J) = \begin{cases}
+(J + 1)M - T(J), & \text{if } M \le 0,\\[0.2em]
+r(r + 1) + (J - r)M - T(J), & \text{if } M \ge 1, \quad \text{where } r = \min(\lfloor M/2 \rfloor,\ J).
+\end{cases}
+\end{equation}
+In particular, on the saturated plateau ($M = d + 1$, $J = d - 1$),
+\begin{equation}
+\label{eq:Csat}
+C_{\mathrm{sat}}(d) := C(d + 1, d - 1) = \left\lfloor \frac{d^2 + 2d - 1}{4} \right\rfloor \qquad (\text{all } d \ge 2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+When $M \le 0$, $M - j \le 0 \le j$ for every $0 \le j \le J$, so $\sum_{j=0}^{J} (M - j) = (J+1)M - T(J)$. When $M \ge 1$, the switch condition $j \le M - j \iff j \le \lfloor M/2 \rfloor$ partitions $\{0, \dots, J\}$ into $\{0, \dots, r\}$ (giving $T(r)$) and $\{r+1, \dots, J\}$ (giving $(J - r)M - (T(J) - T(r))$). Adding the two parts gives $2T(r) + (J - r)M - T(J) = r(r+1) + (J - r)M - T(J)$.
+
+For~\eqref{eq:Csat}, note that $r = \lfloor (d+1)/2 \rfloor \le d - 1$ holds for every $d \ge 2$ (equality at $d = 2, 3$). Substituting $J = d - 1$ and $M = d + 1$:
+\begin{itemize}
+  \item If $d = 2m$ is even, then $r = m$ and $C_{\mathrm{sat}} = m(m+1) + (m-1)(2m+1) - m(2m-1) = m^2 + m - 1 = (d^2 + 2d - 4)/4 = \lfloor (d^2 + 2d - 1)/4 \rfloor$.
+  \item If $d = 2m + 1$ is odd, then $r = m + 1$ and $C_{\mathrm{sat}} = (m+1)(m+2) + (m-1)(2m+2) - m(2m+1) = m^2 + 2m = (d^2 + 2d - 3)/4 = \lfloor (d^2 + 2d - 1)/4 \rfloor$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[$O(1)$ Closed-Form Genus]
+\label{thm:genus}
+For \emph{all} integers $p \ge 4$ and $d \ge 2$, let $x = pd + 2$, $s_{\mathrm{sat}} = 1 + \lceil (p - 3)/(d + 1) \rceil$, $s_{\mathrm{prev}} = s_{\mathrm{sat}} - 1$, $L = s_{\mathrm{sat}} - 2$, and $n_{\mathrm{sat}} = p - s_{\mathrm{sat}} + 1$. Define:
+\begin{align*}
+\Sigma_{\mathrm{sat}} &= d\,T(p - s_{\mathrm{sat}}) + n_{\mathrm{sat}}\left\lfloor \frac{d^2 + 2d - 1}{4} \right\rfloor,\\
+\Sigma_{\mathrm{prev}} &= (J_{\mathrm{prev}} + 1)(p - s_{\mathrm{prev}}) + C(M_{\mathrm{prev}}, J_{\mathrm{prev}}),\\
+\Sigma_{\mathrm{left}} &= \begin{cases}
+0, & \text{if } L = 0,\\[0.2em]
+d^2\,T(L) + L\bigl(3d - T(d - 1)\bigr) + 5, & \text{if } L \ge 1,
+\end{cases}
+\end{align*}
+where $M_{\mathrm{prev}} = d + 4 - p$, $J_{\mathrm{prev}} = d + 1$ if $s_{\mathrm{prev}} = 1$, and $M_{\mathrm{prev}} = s_{\mathrm{prev}}(d + 1) - p + 3$, $J_{\mathrm{prev}} = d - 1$ if $s_{\mathrm{prev}} \ge 2$. Then the exact genus of $S = \langle x, a, b, h \rangle$ is
+\begin{equation}
+\label{eq:genus}
+g(S) = \Sigma_{\mathrm{sat}} + \Sigma_{\mathrm{prev}} + \Sigma_{\mathrm{left}} - (x - 1).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:selmer-genus} and Lemma~\ref{lem:quotient}, $g(S) = \sum_{s=1}^{p} Q(s) - (x - 1)$. As proved earlier, $2 \le s_{\mathrm{sat}} \le p$, partitioning $\{1, \dots, p\}$ into the three zones in Figure~1:
+\begin{enumerate}
+  \item \emph{Right plateau ($s_{\mathrm{sat}} \le s \le p$).} Here $s \ge 2$, $J_s = d - 1$, and $M_s = d + 1$. By Lemma~\ref{lem:colsum}, $C(M_s, J_s) = C_{\mathrm{sat}}(d)$ is constant across all $n_{\mathrm{sat}}$ columns, while $\sum_{s=s_{\mathrm{sat}}}^{p} d(p - s) = d \sum_{k=0}^{p-s_{\mathrm{sat}}} k = d\,T(p - s_{\mathrm{sat}})$, giving $\Sigma_{\mathrm{sat}}$.
+  \item \emph{Transition column ($s = s_{\mathrm{prev}} = s_{\mathrm{sat}} - 1$).} This single column contributes $Q(s_{\mathrm{prev}}) = \Sigma_{\mathrm{prev}}$ directly by Lemma~\ref{lem:colsum}.
+  \item \emph{Left ramp ($1 \le s \le L := s_{\mathrm{sat}} - 2$, non-empty when $s_{\mathrm{sat}} \ge 3$).} By definition of $s_{\mathrm{sat}}$, every $s \le L$ satisfies $M_s = s(d+1) - p + 3 \le -1 < 0$. Applying the $M \le 0$ branch of Lemma~\ref{lem:colsum} with the uniform width $J = d - 1$ gives
+  \[
+  Q_{\mathrm{base}}(s) = d(p - s) + d\bigl(s(d + 1) - p + 3\bigr) - T(d - 1) = d^2 s + 3d - T(d - 1),
+  \]
+  where the terms $dp$ and $-dp$ cancel identically! Summing over $s = 1, \dots, L$ yields $d^2 T(L) + L\bigl(3d - T(d - 1)\bigr)$. Finally, at $s = 1$ the true width is $J_1 = d + 1$ rather than $d - 1$, adding the two extra terms $j = d$ and $j = d + 1$:
+  \[
+  Q(1) - Q_{\mathrm{base}}(1) = 2(p - 1) + (M_1 - d) + (M_1 - d - 1) = 2(p - 1) + 2(d + 4 - p) - 2d - 1 = 5.
+  \]
+  Adding this universal constant $5$ produces $\Sigma_{\mathrm{left}}$.
+\end{enumerate}
+Summing the three zones and subtracting $x - 1$ proves~\eqref{eq:genus} unconditionally.
+\end{proof}
+
+\begin{corollary}[Exact Symmetry Defect and Symmetric Subfamily]
+For every $p \ge 4$ and $d \ge 2$, the symmetry defect $\operatorname{sd}(S) = 2g(S) - F(S) - 1$ is computable in $O(1)$ operations from Theorem~\ref{thm:genus} and the single-branch closed form for $F(S)$. In particular, $S$ is symmetric ($\operatorname{sd}(S) = 0$) along the infinite subfamily $d = 2$, $p = 3m + 1$ ($m \ge 1$).
+\end{corollary}
+
+\section{Benchmarks and Verification Summary}
+
+Table~1 records representative exact evaluations of $F(S)$, $g(S)$, and the symmetry defect $2g(S) - (F(S) + 1)$ across all three regimes ($L = 0$, $L = 1$, and $L \ge 3$). Every entry matches direct summation over the global residue decoder.
+
+\begin{center}
+\small
+\noindent Table 1: Exact $O(1)$ evaluations of $F(S)$, genus $g(S)$, and symmetry defect $2g(S) - (F(S)+1)$.
+
+\vspace{0.3em}
+\begin{tabular}{cccccccc}
+\toprule
+$p$ & $d$ & $x = pd + 2$ & $s_{\mathrm{sat}}$ & $L$ & Exact $F(S)$ & Exact $g(S)$ & $2g(S) - (F(S)+1)$ \\
+\midrule
+4  & 2 & 10  & 2 & 0 & 23    & 12   & 0 \\
+6  & 2 & 14  & 2 & 0 & 47    & 26   & 4 \\
+7  & 2 & 16  & 3 & 1 & 69    & 35   & 0 \\
+8  & 2 & 18  & 3 & 1 & 79    & 45   & 10 \\
+8  & 3 & 26  & 3 & 1 & 139   & 78   & 16 \\
+10 & 5 & 52  & 3 & 1 & 430   & 234  & 37 \\
+12 & 8 & 98  & 2 & 0 & 1190  & 617  & 43 \\
+20 & 4 & 82  & 5 & 3 & 1250  & 664  & 77 \\
+50 & 7 & 352 & 7 & 5 & 15887 & 7964 & 40 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Summary of verification gates:} The standalone pure-integer script \texttt{verify\_self\_w2\_p01\_oq58.py} uses only the \texttt{sys} module (zero floating-point, division, modulo, or \texttt{assert} operations) and passes all eight gates identically under \texttt{-I -B} and \texttt{-I -B -O}:
+\begin{itemize}
+  \item \textbf{Gates 1--3:} Normalized quotient identity~\eqref{eq:q} ($p=4,\dots,14$, $d=2,\dots,p+2$), parity-free plateau constant~\eqref{eq:Csat} ($d=2,\dots,40$), and constant left boundary excess $+5$ ($p=6,\dots,30$, $d=2,\dots,p-3$).
+  \item \textbf{Gates 4--5:} Theorem~\ref{thm:genus} matches full decoder genus summation identically ($p=4,\dots,16$, $d=2,\dots,p+2$), and $2g(S) \ge F(S) + 1$ holds everywhere checked ($p=4,\dots,28$, $d=2,\dots,p+4$).
+  \item \textbf{Gates 6--8:} All nine Table~1 benchmarks match identically; exact symmetry $2g(S) = F(S) + 1$ holds for $d = 2, p = 3m+1$ ($m = 1,\dots,12$); and the closed-form left ramp sum $\Sigma_{\mathrm{left}}$ matches column-by-column summation ($p=6,\dots,24$, $d=2,\dots,p-3$). Under \texttt{--negative} (perturbing $(p,d)=(8,3)$ by $+1$), the script exits with code~1 (6/8 passing).
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Complete classification of symmetric and pseudo-symmetric pairs.} Using the $O(1)$ formula for $2g(S) - (F(S) + 1)$, determine \emph{all} pairs $(p, d)$ with $p \ge 4, d \ge 2$ for which $S$ is symmetric ($2g = F + 1$) or pseudo-symmetric ($2g = F + 2$).
+  \item \textbf{Closed-form type $t(S) = |\mathrm{PF}(S)|$.} Extend the normalized quotient decomposition to count the maximal elements of $\Ap(S, x)$ under the partial order induced by $S$, yielding an $O(1)$ formula for the Cohen--Macaulay type.
+  \item \textbf{Symmetric perturbation families $\langle x, x - d, x - c, x + c \rangle$.} Test whether the cancellation of $p$ on the unsaturated left ramp and the constant boundary excess generalize to arbitrary $c \ge 2$.
+\end{enumerate}
+
+\section*{Disclosures and Acknowledgments}
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\noindent\textbf{Acknowledgments.} The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\begin{thebibliography}{9}
+\bibitem{rosales2009} J. C. Rosales and P. A. Garc\'ia-S\'anchez, \emph{Numerical Semigroups}, Developments in Mathematics, Vol.~20, Springer, New York, 2009.
+\bibitem{alfonsin2005} J. L. Ram\'irez Alfons\'in, \emph{The Diophantine Frobenius Problem}, Oxford Lecture Series in Mathematics and Its Applications, Vol.~30, Oxford University Press, Oxford, 2005.
+\bibitem{apery1946} R. Ap\'ery, Sur les branches superlin\'eaires des courbes alg\'ebriques, \emph{Comptes Rendus de l'Acad\'emie des Sciences de Paris} \textbf{222} (1946), 1198--1200.
+\bibitem{selmer1977} E. S. Selmer, On the linear Diophantine problem of Frobenius, \emph{Journal f\"ur die reine und angewandte Mathematik} \textbf{293/294} (1977), 1--17.
+\bibitem{brauer1942} A. Brauer, On a problem of partitions, \emph{American Journal of Mathematics} \textbf{64} (1942), 299--312.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=1.5em
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Closed-Form Operating-Window Optima for Compensated LGADs under Exponential Removal}}
+
+\author{
+Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+
+\date{\small Version 1.0.2, December 25, 2026}
+
+\hypersetup{
+  pdftitle={Closed-Form Operating-Window Optima for Compensated LGADs under Exponential Removal},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={compensated LGAD, acceptor removal, donor removal, operating window, radiation hardness, silicon detectors, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25627246}{\nolinkurl{doi:10.5281/zenodo.25627246}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25615066}{\nolinkurl{doi:10.5281/zenodo.25615066}} $\cdot$ Previous version (1.0.0): \href{https://doi.org/10.5281/zenodo.25615067}{\nolinkurl{doi:10.5281/zenodo.25615067}}\end{center}
+
+\begin{abstract}
+We analyze the analytical dose-optimization problem for compensated low-gain avalanche detectors (LGADs) within the Section~3 uniform exponential removal model of Galletto et al.\ (\textit{JINST} 21, 2026, C08012; \texttt{arXiv:2612.36960v1}), building on the compensated design of Sola et al.\ (\textit{NIM A} 1040, 2022, 167232) and measured donor-to-acceptor removal ratios $k = c_D / c_A \approx 2$ (Fondacci et al., \texttt{arXiv:2505.05632}). Whereas Galletto et al.\ normalize $N_{\mathrm{eff}}(0) = 1$ in their Eq.~(3.1) and describe a three-stage operating strategy qualitatively, we formalize an explicit normalized operating-window assumption in which the peak effective doping is capped at $N_{\mathrm{pk}} = 1$ and the useful window spans $[r, 1]$ with initial value $N(1) = r \in (0, 1)$ (in survival variable $u = e^{-c_A \Phi}$). For every $k > 1$, a one-line monotonicity argument shows that the maximum end-of-life fluence is achieved uniquely when the peak cap $N_{\mathrm{pk}} = 1$ is saturated, reducing all $(k, r)$ curves to the universal normalized profile $f_k(w) = (k w - w^k)/(k - 1)$. For $k = 2$, we obtain an exact closed-form optimum in terms of $\sigma = \sqrt{1 - r}$: $A^* = 2(1+\sigma)$, $D^* = (1+\sigma)^2$, $t^* = 1/(1+\sigma)$, and $u_{\mathrm{end}}^* = (1-\sigma)/(1+\sigma)$, satisfying the Vieta compression law $u_{\mathrm{end}}^* D^* = r$. At $r = 3/4$, this recovers the curve $A^* = 3$, $D^* = 9/4$ already drawn in Figure~1 of Galletto et al.\ and yields a model fluence gain $\Phi^*/\Phi_{\mathrm{std}} = \ln 3 / \ln(4/3) \approx 3.82$ relative to a standard LGAD with the same $c_A$ (for comparison, the 2D TCAD study in Table~1 of Galletto et al.\ reports $1.64\times$ for $k=2$ and $2.57\times$ for $k=1.25$ against a carbonated standard LGAD). We also record exact rational brackets for $k \in \{5/4, 3/2, 3\}$, the doping-ceiling gap $u_{\mathrm{end}}^* - r/A^*$, and Scenario~1 ($k < 1$) type-inversion witnesses. All model results are separated from the 2D TCAD simulations of Section~4 of Galletto et al.\ and are independently checked by exact rational Python scripts and cleared-denominator Lean~4 integer identities.
+\end{abstract}
+
+\section{Introduction and Model Scope}
+\label{sec:intro}
+
+Compensated low-gain avalanche detectors (LGADs) engineer a radiation-tolerant gain layer by combining p-type acceptors (initial active concentration $N_A(0)$, removal constant $c_A$) with n-type donors (initial active concentration $N_D(0)$, removal constant $c_D$). The compensated design and its three qualitative removal regimes ($c_A \approx c_D$, $c_A > c_D$, $c_A < c_D$) were introduced by Sola et al.~\cite{Sola2022} (Section~2, pp.~4--5, using the exponential removal law of their Eq.~(1), p.~2). Subsequent experimental and TCAD studies---including Fondacci et al.~\cite{Fondacci2024,Fondacci2025}, Morozzi et al.~\cite{Morozzi2024}, Ferrero et al.~\cite{Ferrero2025}, and Sola et al.~\cite{Sola2024}---established empirical parameter values, notably the estimate $k = c_D / c_A \approx 2$ in~\cite{Fondacci2025} (from C--V and van der Pauw test-structure analysis) (cited as ref.~[12], p.~9 of~\cite{Galletto2026}), without deriving closed-form optimal initial doses.
+
+Recently, Galletto et al.~\cite{Galletto2026} (\texttt{arXiv:2612.36960v1}, \textit{JINST} 21, 2026, C08012) analyzed how to operate a compensated LGAD under a uniform exponential removal model (Section~3; page numbers below refer to the arXiv version). Their abstract states that the optimal initial concentrations are computed from the assumed deactivation rates; Section~3 itself gives the model, the four scenarios, and the operating strategy, without a closed-form optimum for a peak-normalized window:
+\begin{align}
+  N_{\mathrm{eff}}(0) &= N_A(0) - N_D(0) = 1, \label{eq:gal-31}\\
+  c_D &= k\,c_A, \label{eq:gal-32}\\
+  N_{\mathrm{eff}}(\Phi) &= N_A(0) e^{-c_A \Phi} - \bigl(N_A(0) - 1\bigr) e^{-k c_A \Phi}. \label{eq:gal-33}
+\end{align}
+Here Eq.~\eqref{eq:gal-31} is their Eq.~(3.1) (p.~3), Eq.~\eqref{eq:gal-32} is their Eq.~(3.2) (p.~3), and Eq.~\eqref{eq:gal-33} is their Eq.~(3.3) (p.~4). Separate from this analytical model, Galletto et al.\ present a 2D TCAD study in Section~4 (pp.~6--7), where doping profiles are scaled with their Eq.~(2.1) using the Torino $c_A$ parameterization of their Eq.~(2.3) (p.~3); Silvaco was used for process simulation only. Their Table~1 (p.~7) reports TCAD fluence gains of $1.64\times$ (for $k = 2$) and $2.57\times$ (for $k = 1.25$ with carbon) relative to a carbonated standard LGAD.
+
+\paragraph{Explicit window assumption.}
+On p.~5 of~\cite{Galletto2026}, the authors outline a three-stage operating strategy (pre-irradiation near the single-event burnout limit, moderate fluence, heavy fluence) and note on p.~6 that this approach ``allows the calculation of the initial doses \ldots\ that maximize the radiation tolerance,'' without giving a closed form. To make this optimization precise within the Section~3 model~\eqref{eq:gal-33}, we adopt the following \emph{modeling assumption} inferred from the p.~5 bullets and Figure~2(b) (pp.~5--6):
+\begin{quote}
+Let $u := e^{-c_A \Phi} \in (0, 1]$ denote the acceptor survival factor. Rather than setting $N_{\mathrm{eff}}(0) = 1$ as in~\eqref{eq:gal-31}, we normalize the \emph{peak} effective doping along the irradiation trajectory to $N_{\mathrm{pk}} = 1$, and require the active gain-layer doping $N(u) = A u - D u^k$ to stay inside the operating window $[r, 1]$ for a fixed floor $r \in (0, 1)$, starting at $N(1) = A - D = r$ and ending at the smaller root $u_{\mathrm{end}} \in (0, 1)$ where $N(u_{\mathrm{end}}) = r$.
+\end{quote}
+All fluence gains derived below are \emph{toy-model ratios} relative to a standard LGAD ($D = 0$, $N_{\mathrm{std}}(u) = u$) with the same $c_A$ running from $1$ down to $r$. They are not predictions of full 2D TCAD or device lifetimes; we display them alongside the TCAD values of Table~1 of~\cite{Galletto2026} throughout.
+
+\section{Universal Optimality and Normalized Profile}
+\label{sec:universal}
+
+Let $k > 1$, $r \in (0, 1)$, and consider admissible dose pairs $(A, D)$ satisfying $A > D > 0$, $N(1) = A - D = r$, and $\max_{u \in (0, 1]} N(u) \le 1$, where $N(u) = A u - D u^k$. The four scenarios on p.~4 of~\cite{Galletto2026} are separated in this normalization by whether $N'(1) = A - k D < 0$ (i.e., $k > A/D$, Scenario~4, in which $N(u)$ rises to an interior peak $t^* \in (0, 1)$ before falling).
+
+\begin{theorem}[Optimality and universal normalized curve for $k > 1$]
+\label{thm:opt}
+Fix $k > 1$ and $r \in (0, 1)$. For any admissible pair $(A, D)$ with $D = A - r$ and $N_{\mathrm{pk}} := \max_{u \in (0, 1]} N(u) \le 1$, let $u_{\mathrm{end}}(A) \in (0, 1)$ be the unique smaller root of $N(u) = r$ (or $u_{\mathrm{end}}(A) = 1$ if $N'(1) \ge 0$). Then:
+\begin{enumerate}
+\item[(a)] \emph{Monotonicity in $A$.} For every fixed $u \in (0, 1)$,
+\begin{equation}
+\label{eq:mono}
+N(u) - r \;=\; A(u - u^k) - r(1 - u^k)
+\end{equation}
+is strictly increasing in $A$ because $u - u^k > 0$. Consequently, $u_{\mathrm{end}}(A)$ is strictly decreasing in $A$, and the end-of-life fluence $\Phi_{\mathrm{end}} = -c_A^{-1} \ln u_{\mathrm{end}}(A)$ is uniquely maximized when $A$ reaches the upper boundary where the peak cap $N_{\mathrm{pk}} = 1$ is saturated.
+\item[(b)] \emph{Universal profile.} At the interior peak $t^* \in (0, 1)$ satisfying $N'(t^*) = 0$ and $N(t^*) = 1$, we have
+\begin{equation}
+\label{eq:AD-tstar}
+A^* \;=\; \frac{k}{(k - 1) t^*}, \qquad D^* \;=\; \frac{1}{(k - 1)(t^*)^k},
+\end{equation}
+and in the rescaled variable $w := u / t^*$ the trajectory collapses to the universal normalized curve
+\begin{equation}
+\label{eq:fk}
+f_k(w) \;:=\; \frac{N(u)}{N(t^*)} \;=\; \frac{k w - w^k}{k - 1},
+\end{equation}
+which achieves its unique maximum $f_k(1) = 1$. Since $N(1) = r$, the right endpoint is $w_R = 1/t^* > 1$ with $f_k(w_R) = r$; since $f_k$ increases strictly from $f_k(0) = 0$ to $f_k(1) = 1$ on $[0, 1]$, there is a unique $w_L \in (0, 1)$ with $f_k(w_L) = r$, and $u_{\mathrm{end}}^* = w_L / w_R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), substituting $D = A - r$ into $N(u) - r = A u - D u^k - r$ yields~\eqref{eq:mono}. Since $k > 1$ and $u \in (0, 1)$, we have $u > u^k$, so $\partial_A [N(u) - r] = u - u^k > 0$. Since $N(u)$ is strictly concave on $(0, 1)$ ($N''(u) = -k(k-1)D u^{k-2} < 0$), increasing $A$ strictly raises $N(u)$ at every interior point and strictly pushes the smaller crossing $u_{\mathrm{end}}(A)$ toward $0$. The saturating pair exists and is unique: on $w > 1$ the profile $f_k$ of~\eqref{eq:fk} decreases strictly from $f_k(1) = 1$ to $-\infty$, so there is a unique $w_R > 1$ with $f_k(w_R) = r$, and $t^* = 1/w_R$ together with~\eqref{eq:AD-tstar} defines a pair $(A^*, D^*)$ with $N(1) = r$ and $N(t^*) = 1$. No admissible pair has $A > A^*$: by~\eqref{eq:mono} applied to both pairs, $N_A(t^*) - 1 = (A - A^*)(t^* - (t^*)^k) > 0$ would violate the cap. Hence $A^*$ is the largest admissible acceptor dose, $u_{\mathrm{end}}$ is minimized uniquely there, and the peak cap is saturated.
+
+For (b), $N'(t^*) = A - k D (t^*)^{k-1} = 0$ gives $A = k D (t^*)^{k-1}$. Substituting into $N(t^*) = A t^* - D (t^*)^k = (k-1) D (t^*)^k = 1$ yields~\eqref{eq:AD-tstar}. Dividing $N(t^* w) = A t^* w - D (t^*)^k w^k$ by $1$ yields~\eqref{eq:fk}. Its derivative $f_k'(w) = k(1 - w^{k-1})/(k-1)$ vanishes uniquely at $w = 1$ with $f_k'(w) > 0$ for $w < 1$ and $f_k'(w) < 0$ for $w > 1$, so $f_k(1) = 1$ is the unique global maximum.
+\end{proof}
+
+Note that in the original normalization~\eqref{eq:gal-31} of~\cite{Galletto2026}, Scenario~4 ($k > A/D = A/(A-1)$) holds identically when $A > k/(k-1)$. For $k = 2$ and $k = 3$, the peak identities take the factored polynomial forms $1 - f_2(w) = (w - 1)^2$ and $2(1 - f_3(w)) = (w - 1)^2(w + 2) \ge 0$ for $w \ge 0$ (verified algebraically in \texttt{CompensatedLGADWindow.lean}, \texttt{thm2a}).
+
+\section{Exact Closed Form for \texorpdfstring{$k = 2$}{k = 2} and Figure~1 of Galletto et al.}
+\label{sec:k2}
+
+\begin{theorem}[Closed-form optimum for $k = 2$]
+\label{thm:k2}
+For $k = 2$ and any operating-window floor $r \in (0, 1)$, let $\sigma := \sqrt{1 - r} \in (0, 1)$. Under the peak-normalized window $[r, 1]$, the unique optimal dose pair and trajectory parameters are
+\begin{equation}
+\label{eq:k2-opt}
+t^* = \frac{1}{1 + \sigma}, \qquad
+A^* = 2(1 + \sigma), \qquad
+D^* = (1 + \sigma)^2, \qquad
+u_{\mathrm{end}}^* = \frac{1 - \sigma}{1 + \sigma}.
+\end{equation}
+They satisfy:
+\begin{enumerate}
+\item[(i)] \emph{Vieta compression law:} $u_{\mathrm{end}}^* D^* = r$, so relative to a standard LGAD ($u_{\mathrm{std}} = r$), the survival factor is compressed by $u_{\mathrm{end}}^* / u_{\mathrm{std}} = 1 / D^*$.
+\item[(ii)] \emph{Doping-ceiling gap:} Any finite acceptor cap $A \le A_{\max}$ forces $u_{\mathrm{end}} > r / A_{\max}$ (since $r = N(u_{\mathrm{end}}) = A u_{\mathrm{end}} - D u_{\mathrm{end}}^2 < A u_{\mathrm{end}} \le A_{\max} u_{\mathrm{end}}$ when the smaller root exists, and $u_{\mathrm{end}} = 1 > r/A_{\max}$ otherwise); at the optimum $A^*$, the exact gap is
+\begin{equation}
+\label{eq:gap}
+u_{\mathrm{end}}^* - \frac{r}{A^*} \;=\; \frac{(1 - \sigma)^2}{2(1 + \sigma)} \;>\; 0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $k = 2$, $f_2(w) = 2w - w^2 = 1 - (w - 1)^2 = r$ gives $(w - 1)^2 = 1 - r = \sigma^2$, hence $w_R = 1 + \sigma$ and $w_L = 1 - \sigma$. Substituting $t^* = 1 / w_R = 1/(1 + \sigma)$ into~\eqref{eq:AD-tstar} gives $A^* = 2(1+\sigma)$ and $D^* = (1+\sigma)^2$, and $u_{\mathrm{end}}^* = w_L / w_R = (1-\sigma)/(1+\sigma)$. Since $N(u) - r = -D^* u^2 + A^* u - r = 0$ is a quadratic with roots $u_1 = 1$ and $u_2 = u_{\mathrm{end}}^*$, Vieta's product formula gives $u_{\mathrm{end}}^* = r / D^*$. Finally,
+\[
+u_{\mathrm{end}}^* - \frac{r}{A^*} = \frac{1 - \sigma}{1 + \sigma} - \frac{1 - \sigma^2}{2(1 + \sigma)} = \frac{2(1-\sigma) - (1-\sigma)(1+\sigma)}{2(1+\sigma)} = \frac{(1-\sigma)^2}{2(1+\sigma)}.
+\]
+Clearing denominators over arbitrary rational $\sigma = s/d$ gives the exact integer identities verified in \texttt{CompensatedLGADWindow.lean} (\texttt{thm1}).
+\end{proof}
+
+\paragraph{Connection to Figure~1 and Table~1 of Galletto et al.}
+Setting $r = 3/4$ gives $\sigma = 1/2$, whence~\eqref{eq:k2-opt} evaluates to
+\[
+A^* = 3, \qquad D^* = \frac{9}{4}, \qquad t^* = \frac{2}{3}, \qquad u_{\mathrm{end}}^* = \frac{1}{3}, \qquad \frac{u_{\mathrm{end}}^*}{u_{\mathrm{std}}} = \frac{4}{9}, \qquad u_{\mathrm{end}}^* - \frac{r}{A^*} = \frac{1}{12}.
+\]
+Importantly, the second $k = 2$ curve already drawn in Figure~1 (p.~4) of Galletto et al.~\cite{Galletto2026} (with $N_A(0) = 3$ and $N_D(0) = N_A(0) - 0.75 = 2.25$) is \emph{precisely} this $r = 3/4$ optimum; Theorem~\ref{thm:k2} generalizes that plotted curve to all $r \in (0, 1)$. Figure~\ref{fig:lgad}(a) plots the optimal trajectories at $r = 3/4$ for $k \in \{5/4, 3/2, 2, 3\}$ alongside the standard LGAD line.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_lgad_window.pdf}
+\caption{\textbf{Peak-normalized operating-window optima under the Section~3 exponential removal model.} \textbf{(a)} Optimal effective-doping trajectories $N(u) = A^* u - D^* u^k$ for the operating window $[r, 1]$ with $r = 3/4$ across $k \in \{5/4, 3/2, 2, 3\}$, compared against a standard LGAD ($N_{\mathrm{std}}(u) = u$, $u_{\mathrm{std}} = 3/4$). The $k = 2$ curve ($A^* = 3, D^* = 9/4$) coincides with the second $k = 2$ curve in Figure~1 (p.~4) of Galletto et al.~\cite{Galletto2026}. \textbf{(b)} Toy-model fluence gain $\Phi^* / \Phi_{\mathrm{std}} = \ln(u_{\mathrm{end}}^*) / \ln r$ against a standard LGAD with the same $c_A$ as a function of the window floor $r$. These ratios are model values and should be contrasted with the 2D TCAD gains in Table~1 of~\cite{Galletto2026} ($1.64\times$ for $k = 2$ and $2.57\times$ for $k = 1.25$ vs.\ a carbonated standard LGAD).}
+\label{fig:lgad}
+\end{figure}
+
+Within this toy model (against a standard LGAD with the same $c_A$), the fluence amplification ratio is $\Phi^*/\Phi_{\mathrm{std}} = \ln(u_{\mathrm{end}}^*)/\ln r$. Table~\ref{tab:ratios} places these model ratios side-by-side with the 2D TCAD results of Table~1 (p.~7) of~\cite{Galletto2026}. Note also that Figure~2(b) of~\cite{Galletto2026} describes holding the total field constant up to $4 \times 10^{15}\,\mathrm{n_{eq}/cm^2}$ at $c_A = 2 \times 10^{-16}\,\mathrm{cm^2}$ and $k = 2$. If that fluence is read, purely illustratively, as the end of an optimal peak-normalized $k = 2$ window, then $u_{\mathrm{end}} = e^{-0.8} \approx 0.4493$ gives $\sigma = (1 - u_{\mathrm{end}})/(1 + u_{\mathrm{end}})$ and a window floor $r = 1 - \sigma^2 \approx 0.8556$, rather than $r = 3/4$; the field-constant condition of~\cite{Galletto2026} is not itself the window-end condition $N(u_{\mathrm{end}}) = r$.
+
+\begin{table}[t]
+\centering
+\caption{Model fluence amplification ratios $\Phi^*/\Phi_{\mathrm{std}}$ (Section~3 exponential removal model, same $c_A$) contrasted against the 2D TCAD ratios reported in Table~1 (p.~7) of Galletto et al.~\cite{Galletto2026} (vs.\ carbonated standard LGAD).}
+\label{tab:ratios}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{lccc>{\raggedright\arraybackslash}X}
+\toprule
+Case & $k$ & Window floor $r$ & $u_{\mathrm{end}}^*$ & Fluence ratio (basis) \\
+\midrule
+Fig.~1 curve ($\sigma = 1/2$) & $2$ & $3/4$ & $1/3$ & $3.8188 \in (381/100, 382/100)$ (model, same $c_A$) \\
+Narrow window ($\sigma = 1/4$) & $2$ & $15/16$ & $3/5$ & $7.9151 \in (791/100, 792/100)$ (model, same $c_A$) \\
+Narrow window ($\sigma = 1/5$) & $2$ & $24/25$ & $2/3$ & $9.9325 \in (993/100, 994/100)$ (model, same $c_A$) \\
+Table~1 TCAD~\cite{Galletto2026} & $2$ & --- & --- & $1.64\times$ (TCAD, vs.\ carbonated standard) \\
+Table~1 TCAD~\cite{Galletto2026} & $1.25$ & --- & --- & $2.57\times$ (TCAD, vs.\ carbonated standard) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{General \texorpdfstring{$k$}{k} Ordering, Rational Witnesses, and Scenario~1}
+\label{sec:generalk}
+
+For $k \neq 2$, the equation $f_k(w) = r$ does not simplify to a quadratic, but exact rational polynomial bounds certify both $u_{\mathrm{end}}^*$ and $A^*$ at $r = 3/4$ (Table~\ref{tab:generalk}). In particular, lowering $k$ from $2$ toward $1$ sharply extends the optimal window at the cost of much higher required initial doping $A^*$, obeying the strict ordering
+\[
+u_{\mathrm{end}}^*(5/4) < u_{\mathrm{end}}^*(3/2) < u_{\mathrm{end}}^*(2) = \frac{1}{3} < u_{\mathrm{end}}^*(3) < \frac{3}{4}.
+\]
+At $r = 3/4$, the model fluence ratio of $k = 5/4$ over $k = 2$ is $\ln(0.25164)/\ln(1/3) \approx 1.2559 > 5/4$.
+
+\begin{table}[t]
+\centering
+\caption{Optimal window parameters at $r = 3/4$ across $k \in \{5/4, 3/2, 2, 3\}$ under the Section~3 exponential removal model (same $c_A$). Brackets for $k = 5/4$, $3/2$, and $3$ are verified by cleared-denominator integer inequalities in \texttt{CompensatedLGADWindow.lean} (\texttt{thm4}).}
+\label{tab:generalk}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+$k$ & $u_{\mathrm{end}}^*$ & $A^*$ & $D^*$ & Model gain $\ln(u_{\mathrm{end}}^*)/\ln(3/4)$ \\
+\midrule
+$5/4$ & $0.25164 \in (0.250, 0.253)$ & $8.3955 \in (8.38, 8.42)$ & $7.6455$ & $4.7962$ \\
+$3/2$ & $0.28312 \in (0.282, 0.284)$ & $4.8086 \in (4.80, 4.82)$ & $4.0586$ & $4.3864$ \\
+$2$   & $1/3 \approx 0.33333$ & $3$ & $9/4 = 2.25$ & $3.8188$ \\
+$3$   & $0.40298 \in (0.402, 0.404)$ & $2.0766 \in (2.076, 2.078)$ & $1.3266$ & $3.1593$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exact $k = 5/4$ rational witness.}
+Setting $x = w^{1/4}$ in~\eqref{eq:fk} for $k = 5/4$ gives $f_{5/4}(w) = 5w - 4w^{5/4} = x^4(5 - 4x)$. Evaluating at $x = 4/5$ (i.e., $w_L = (4/5)^4 = 256/625$) produces the exact rational window floor
+\[
+r \;=\; f_{5/4}\!\left(\frac{256}{625}\right) \;=\; \frac{256}{625} \cdot \frac{9}{5} \;=\; \frac{2304}{3125} \;=\; 0.73728,
+\]
+where the corresponding right root is $w_R \approx 1.69729$ ($t^* = 1/w_R \approx 0.58917$) and the optimal exit factor satisfies $u_{\mathrm{end}}^* = w_L t^* \approx 0.24133 < 242/1000$ (checked in Gate~\texttt{G11} of \texttt{compensated\_lgad\_window\_checks.py} and \texttt{C05} of \texttt{compensated\_lgad\_window\_replay.py}).
+
+\paragraph{Scenario~1 ($k < 1$) type-inversion witnesses.}
+When $k < 1$ (donors deactivate more slowly than acceptors), $N(u) = A u - D u^k$ crosses zero at the unique type-inversion point $u_{\mathrm{inv}} = (D / A)^{1/(1-k)}$, and for $k = 1/2$ with $x = u^{1/2}$ and $A - D = r$, the deficit below a standard LGAD starting from the same initial value $r$ (trajectory $r u = r x^2$, not the $N_{\mathrm{std}}(u) = u$ baseline of Section~\ref{sec:intro}) satisfies the exact identity $r x^2 - (A x^2 - D x) = D x (1 - x) \ge 0$ (verified in \texttt{CompensatedLGADWindow.lean}, \texttt{thm2b}). Concrete rational witnesses are:
+\begin{itemize}
+\item $A = 3$, $D = 2$, $k = 1/2$: $u_{\mathrm{inv}} = (2/3)^2 = 4/9$;
+\item $A = 27/8$, $D = 1$, $k = 2/3$: $u_{\mathrm{inv}} = (8/27)^3 = 512/19683$;
+\item $A = 3$, $D = 2$, $k = 8/9$: $u_{\mathrm{inv}} = (2/3)^9 = 512/19683$ (whereas with $A = 3, D = 2, k = 2/3$, the zero lies at $(2/3)^3 = 8/27$).
+\end{itemize}
+
+\section{Verification Scope and Artifacts}
+\label{sec:verify}
+
+Every algebraic identity and rational bracket in this paper is accompanied by machine-checkable files in the companion archive:
+\begin{itemize}
+\item \texttt{compensated\_lgad\_window\_checks.py} (16/16 gates PASS, exact \texttt{fractions.Fraction} arithmetic, dual-mode \texttt{-I -S -B -W error} and \texttt{-O -W error} byte-identical stdout, \texttt{--negative} and \texttt{--mutate 1..4} exit code~1).
+\item \texttt{compensated\_lgad\_window\_replay.py} (8/8 checks \texttt{ALL\_PASS}, canonical digest\\{\footnotesize\texttt{de36ece0b0d4810283d449d504891bac8d3b847bfc6b874bf33d8ea29a14c1d5}}\\ dual-mode byte-identical stdout, \texttt{--negative} and \texttt{--mutate 1..4} exit code~1).
+\item \texttt{check\_independent\_compensated\_\allowbreak lgad\_window.py} (independent exact checker, \texttt{ALL PASS}, confirming the peak-cap optimum on a $2000$-point grid for $k \in \{5/4, 3/2, 2, 3\}$, the $u_{\mathrm{end}}$ brackets, and all Scenario~1 zero identities including both $(A=27/8, D=1, k=2/3)$ and $(A=3, D=2, k=8/9)$).
+\item \texttt{CompensatedLGADWindow.lean} (Lean~4 core, no Mathlib, no \texttt{sorry}, no \texttt{native\_decide}; check with \texttt{lean CompensatedLGADWindow.lean}, whose trailing \texttt{\#print axioms} lines report the axiom use of each theorem). \emph{Scope:} all five Lean theorems (\texttt{thm1}, \texttt{thm2a}, \texttt{thm2b}, \texttt{thm3}, \texttt{thm4}) formalize \emph{cleared-denominator integer identities and power comparisons only}; they do not formalize the analytic optimality argument of Theorem~\ref{thm:opt} or real-valued root existence/brackets. Theorems~\texttt{thm3} and \texttt{thm4} are axiom-free (\texttt{decide}); \texttt{thm1}, \texttt{thm2a}, and \texttt{thm2b} use \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} via \texttt{grind}.
+\end{itemize}
+
+\section{Open Questions}
+\label{sec:open}
+
+\begin{itemize}
+\item \textbf{Settled.} Within the Section~3 uniform exponential removal model~\eqref{eq:gal-33} under the explicit peak-normalized window $[r, 1]$, Theorem~\ref{thm:opt} establishes that maximum fluence occurs at $N_{\mathrm{pk}} = 1$ for every $k > 1$, Theorem~\ref{thm:k2} gives the exact closed-form optimum for $k = 2$ (generalizing Figure~1 of~\cite{Galletto2026}), and cleared-denominator integer checks certify the rational brackets for $k \in \{5/4, 3/2, 3\}$ and Scenario~1 witnesses.
+\item \textbf{Open.} (1) Incorporating concentration-dependent donor deactivation rates $c_D(N_D)$ and their interplay with acceptor removal, carbon, and oxygen (the outlook requested on p.~8 of~\cite{Galletto2026}) into an analytic optimization; (2) deriving a closed-form mapping between the uniform-layer window ratio $r$ and the full 2D TCAD breakdown/gain-voltage ratios of Table~1 of~\cite{Galletto2026} (e.g., explaining why the $k = 2$ model ratio $3.82\times$ at $r = 3/4$ reduces to $1.64\times$ against a carbonated standard in TCAD); and (3) formalizing the analytic concavity/optimality proof of Theorem~\ref{thm:opt} and real-valued root brackets in a Lean~4 real-analysis library.
+\item \textbf{Decisive step.} Replace the constant $k$ in~\eqref{eq:gal-32} with an empirically fitted concentration-dependent law $c_D(N_D)$ from dedicated donor-deactivation measurements across $10^{16}$--$10^{17}\,\mathrm{cm^{-3}}$~\cite{Sola2022,Fondacci2025}, and test whether the peak-saturation property of Theorem~\ref{thm:opt}(a) persists.
+\item \textbf{Start here.} Compare the optimal initial doping $(A^*, D^*)$ at $r = 3/4$ and $r \approx 0.856$ (matching the $4 \times 10^{15}\,\mathrm{n_{eq}/cm^2}$ mark in Figure~2(b) of~\cite{Galletto2026}) against the exact rational checks in \texttt{check\_independent\_compensated\_\allowbreak lgad\_window.py}.
+\end{itemize}
+
+\section*{Acknowledgments}
+The author thanks the authors of the classical and recent LGAD studies cited below, on whose published models and measurements this analysis builds.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Galletto2026}
+S.~Galletto, N.~Cartiglia, A.~R.~Altamura, et al., \emph{How to operate a compensated LGAD}, JINST \textbf{21} (2026) C08012, \texttt{arXiv:2612.36960v1}.
+
+\bibitem{Sola2022}
+V.~Sola et al., \emph{A compensated design of the LGAD gain layer}, Nucl.\ Instrum.\ Meth.\ A \textbf{1040} (2022) 167232, \texttt{arXiv:2209.00494}.
+
+\bibitem{Fondacci2024}
+A.~Fondacci, T.~Croci, D.~Passeri, A.~Morozzi, R.~S.~White, F.~Siviero, L.~Menzio, L.~Lanteri, M.~Ferrero, R.~Arcidiacono, N.~Cartiglia, M.~Boscardin, M.~Centis~Vignali, G.~Paternoster, V.~Sola, and F.~Moscatelli, \emph{TCAD investigation of Compensated LGAD Sensors for extreme fluence}, Nucl.\ Instrum.\ Meth.\ A \textbf{1068} (2024) 169811, \texttt{doi:10.1016/j.nima.2024.169811}.
+
+\bibitem{Fondacci2025}
+A.~Fondacci et al., \emph{Compensated LGAD optimisation through van der Pauw test structures}, Nucl.\ Instrum.\ Meth.\ A \textbf{1080} (2025) 170800, \texttt{arXiv:2505.05632}.
+
+\bibitem{Morozzi2024}
+A.~Morozzi, A.~Fondacci, T.~Croci, R.~Arcidiacono, M.~Boscardin, N.~Cartiglia, M.~Centis~Vignali, M.~Ferrero, L.~Lanteri, L.~Menzio, G.~Paternoster, F.~Siviero, R.~S.~White, F.~Moscatelli, D.~Passeri, and V.~Sola, \emph{Thin silicon sensors for extreme fluences: A doping compensation strategy}, Nucl.\ Instrum.\ Meth.\ A \textbf{1069} (2024) 169904, \texttt{doi:10.1016/j.nima.2024.169904}.
+
+\bibitem{Ferrero2025}
+M.~Ferrero, V.~Sola, G.~Paternoster, A.~Morozzi, A.~R.~Altamura, R.~Arcidiacono, G.~Borghi, M.~Boscardin, N.~Cartiglia, M.~Centis~Vignali, M.~Costa, T.~Croci, M.~Durando, A.~Fondacci, L.~Lanteri, L.~Menzio, F.~Moscatelli, D.~Passeri, N.~Pastrone, F.~Siviero, and R.~S.~White, \emph{Compensated LGAD --- an innovative design of thin silicon sensors for very high fluences}, JINST \textbf{20} (2025) C07023, \texttt{doi:10.1088/1748-0221/20/07/c07023}.
+
+\bibitem{Sola2024}
+V.~Sola, G.~Paternoster, A.~Morozzi, R.~Arcidiacono, M.~Barozzi, G.~Borghi, M.~Boscardin, N.~Cartiglia, M.~Centis~Vignali, M.~Costa, T.~Croci, M.~Ferrero, A.~Fondacci, F.~Ficorella, S.~Giordanengo, O.~Hammad~Ali, M.~Hanna, L.~Lanteri, L.~Menzio, F.~Moscatelli, D.~Passeri, N.~Pastrone, F.~Siviero, and R.~S.~White, \emph{The first batch of compensated LGAD sensors}, Nucl.\ Instrum.\ Meth.\ A \textbf{1064} (2024) 169453, \texttt{doi:10.1016/j.nima.2024.169453}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,53 @@
+# Finite-Buffer Overprovisioning in Strategic Queuing with No-Regret Learners: Buffer-Invariant Multi-Queue Bounds and Exact Stationary Single-Queue Scaling
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-25 · Preprint · 7 pages
+
+[Version DOI: 10.5281/zenodo.25617475](https://doi.org/10.5281/zenodo.25617475) · [All versions: 10.5281/zenodo.25617474](https://doi.org/10.5281/zenodo.25617474) · [Zenodo record](https://zenodo.org/records/25617475)
+
+**Keywords:** strategic queuing, finite buffer, no-regret learning, overprovisioning, birth-death chain, Lyapunov drift, B2AGI, Transoperability, Theory of Transoperability, ToT
+
+## Abstract
+
+Foster and Tardos (arXiv:2610.19179v1, Section 6) and Abel et al. (arXiv:2502.08898v2, Section 6) ask how the overprovisioning factor required for stability in strategic queuing with no-regret learners scales when each server has a finite buffer of capacity K ∈ ℤ_(≥ 1). Using K for buffer capacity to avoid collision with the minimum busy-step count B of Foster and Tardos (p. 12), we establish three rigorous results and record exact boundaries. First, for multiple queues under high-probability no-regret learning and Foster–Tardos’s Section 2.3 acceptance rule, the stability upper bound ∑_(i)λ_(i) < (1 − λ_(max))∑_(j)μ_(j) (factor 1/(1 − λ_(max))) persists for every K ≥ 1 by extending their Lyapunov–Pemantle–Rosenthal framework with a single definition of F_(j) as pre-acceptance full steps (Q_(j)(t) = K) and carryover mK. Second, a fixed-epoch rotating-subset schedule of instance-tailored length E = ⌈8K/(η(1 − μ))⌉ shows that large finite buffers do not eliminate worst-case multi-queue overprovisioning: counting a queue’s own-server epochs (+μ/m) and requiring μ/m + K/E < η (hence m sufficiently large), the factor approaches 1/(1 − λ_(max)) under arbitrary tie-breaking and stays at least (2 − λ_(max))/(2(1 − λ_(max))) under uniform random tie-breaking, independent of K. Third, for a single saturated queue running a stationary no-regret policy over servers of capacity K, each server forms a reversible birth–death chain yielding the exact many-server threshold 1 + x + … + x^(K) = 1/(1 − λ), which recovers 1/(1 − λ) at K = 1, gives α_2^stat(1/2)=√(5)-1≈ 1.236068, and satisfies 1 + (1 − λ)λ^(K) < α_(K)^(stat)(λ) ≤ 1 + 2(1 − λ)λ^(K) whenever both 4(K + 1)(1 − λ)λ^(K) ≤ 1 and λ^(K + 1) < 1/2. For K ≥ 2, the general (possibly non-stationary) single-queue overprovisioning factor remains open between α_(K)^(stat)(λ) and 1/(1 − λ).
+
+## Files of this version
+
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| finite-buffer-overprovisioning-reproduction-1.0.0.zip | 145,604 | `015b7394f6ce1f279dca7b64eaa881a4fb4c561f0d6ea2bdb244ce3c7c66351e` | [Zenodo](https://zenodo.org/records/25617475/files/finite-buffer-overprovisioning-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_finite-buffer-overprovisioning.pdf](Jung_2026_finite-buffer-overprovisioning.pdf) | 114,193 | `2a5de5f3846fc7fdbcb82ebd1c2e7f5da37b5f1a79242bad9460e9c5a64497ce` | [Zenodo](https://zenodo.org/records/25617475/files/Jung_2026_finite-buffer-overprovisioning.pdf?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `main.tex`, `src`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+
+## Machine check before release
+
+- `tardos_2610_19179_finite_buffer_proof.lean`: `'TardosFiniteBuffer2610.thm12_concrete_witnesses_golden_ratio_and_multi_queue' does not depend on any axioms`
+- `verify_tardos_2610_19179_finite_buffer.c` (-O0, -O3): `PASS TARDOS_2610_19179_FINITE_BUFFER MARKOV=80 SANDWICH=25 SEP=16 MULTI=18 BERN=81 TOTAL=220 FNV1A_64=14c8178d91ce82b7`
+- `check_independent_finite_buffer.py` (-ISB, -ISBO): `PASS check_independent_finite_buffer CHECKS=1054`
+- `verify_tardos_2610_19179_finite_buffer.py` (-ISB, -ISBO): `PASS TARDOS_2610_19179_FINITE_BUFFER MARKOV=80 SANDWICH=25 SEP=16 MULTI=18 BERN=81 TOTAL=220 FNV1A_64=14c8178d91ce82b7`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-25 | [10.5281/zenodo.25617475](https://doi.org/10.5281/zenodo.25617475) |
+
+## Cite
+
+```bibtex
+@misc{jung25617474,
+  author = {Jung, Henry Chan},
+  title = {Finite-Buffer Overprovisioning in Strategic Queuing with No-Regret Learners: Buffer-Invariant Multi-Queue Bounds and Exact Stationary Single-Queue Scaling},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25617475}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

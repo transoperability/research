@@ -1,0 +1,10 @@
+# HHW attribution and evidence status
+
+
+- **Hu, Hwang and Wang (1981), pp. 81–87.** Compared with the original article in the SIAM volume scan. Section 4, p. 86 poses the (nle3d) conjecture in (M(n,d)) order. Theorem 5 proves a strict improvement beyond that boundary. [Publisher record](https://doi.org/10.1137/0602011) · [SIAM volume scan](https://www.electronicsandbooks.com/edt/manual/Magazine/S/SIAM%20Journal%20on%20Matrix%20Analysis%20and%20Applications%20%28SIMAX%29/V02.pdf)
+- **Leu (2008), pp. 561–571.** Compared with publication text. Lemmas 2.7 and 2.8 concern one known positive pool; Lemma 2.4 and Proposition 3.8 give the same upper bound at n = 3d + 2. Theorem 3.4 transfers to the next defective count in the main proof. Proposition 3.3 is used directly in the supplementary 24-item first-test argument. The concrete family covers and finite certificates are stated separately in the paper. [Cambridge full text](https://doi.org/10.1017/S1446181108000175)
+- **Fischer, Klasner and Wegener (1999), Discrete Appl. Math. 91, pp. 83–92.** Full text read (ScienceDirect open archive, 25 Nov; also read 16 Nov). Theorem 3 (p. 88): cut-off point exactly 1/3 for tests of size at most two; Theorem 2 (p. 87); Table 1 lists small n only. No exact value M(7,21) or M(8,24).
+- **Juan (1999/2000), NCTU dissertation 「群試問題」.** Full text not public. Abstract read in full (archived repository snapshot of 25 Apr 2025): the classical M[d,n] appears only as the background definition; Chapters 2–4 treat graph, hypergraph and consecutive-positive sample spaces, with exact values for d = 1, 2, 3 in the consecutive-positive model. Our cases are not in its scope.
+- **Du and Hwang, 2nd ed. (World Scientific, 1999).** Individual testing, §3.5 pp. 57–60: Theorem 3.5.1 (p. 57) M(d,n) < n−1 for n > 3d; Theorem 3.5.3 (p. 59) M(d,n) = n−1 for n ≤ ⌊21d/8⌋. The only tables there (3.1, 3.2) compare procedures; there is no table of exact values. The 336-page book was not read in full.
+
+The manuscript gives no claim of first publication for either finite equality. Remaining limits of the comparison: Juan's full text (not public) and the full Du–Hwang book.

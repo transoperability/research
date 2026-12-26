@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{lmodern}
+\usepackage{microtype}
+\geometry{margin=0.8in}
+\usepackage{graphicx}
+
+\hypersetup{
+  pdftitle={Exact Distance-Filter Pruning and Gated Adaptive Probe Selection: Rational Certificates, Hardware-Cost Crossover Envelopes, and Negative Results},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={exact range search, metric pruning, triangle inequality, rational arithmetic certification, oracle-assisted cost ratio, k-d tree, VP-tree, negative results, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Exact Distance-Filter Pruning and Gated Adaptive Probe Selection:\\
+Rational Certificates, Hardware-Cost Crossover Envelopes, and Negative Results}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 2026 $\cdot$ Version 1.0.1}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25628348}{\nolinkurl{doi:10.5281/zenodo.25628348}}\end{center}
+
+\begin{center}\small Prior version (v1.0.0): \href{https://doi.org/10.5281/zenodo.25615205}{\nolinkurl{doi:10.5281/zenodo.25615205}} $\cdot$ Concept DOI: \href{https://doi.org/10.5281/zenodo.25615204}{\nolinkurl{doi:10.5281/zenodo.25615204}}\end{center}
+
+\begin{abstract}
+Exact range-search and distance-filter kernels underpin spatial indexing, robotics localization, and metric database retrieval, yet headline pruning gains often conflate distinct cost metrics or omit strong classical baselines. This paper certifies an exact rational benchmark suite comparing a single-pivot $\ell_1$ triangle-inequality filter (v5.3) and an oracle-assisted gated probe model ($\rho_{\mathrm{gate}} = 1/250$, $K = 4$) against exact enumeration (EE), flattened $k$-d trees, and flattened vantage-point (VP) trees, using seven self-contained standard-library Python verifiers executed under strict isolated-mode exact rational arithmetic. Three positive results are proved on the evaluated workloads and given integer inputs: (i) the classical single-pivot triangle-inequality filter in $\ell_1^4$ (anchor $a=(0,0,0,0)$) eliminates $3794$ of $8192$ candidate pairs (exact ratio $1897/4096 = 46.3134765625\%$) with zero false eliminations and zero mask mismatches at radius $t = 24$, and zero pruned pairs at the $\ell_1$ diameter saturation bound $R = 160$; (ii) within the fixed candidate family $\{\mathrm{EE}, 1\text{-anchor}, 2\text{-anchor}, 4\text{-anchor}\}$, an oracle-assisted cost model---which charges a probe cost of $4$ EE-equivalents, amortized at rate $\rho$, and then assumes the oracle mode is known---has maximum cost ratio $210085/208292 \approx 1.0086$ over the $16$ evaluated (workload, regime) cells, versus $36573875/28431017 \approx 1.2864$ for static enumeration on the same cells; this finite-cell maximum is not a competitive ratio in the sense of \cite{borodin1998}, and no probe procedure that identifies the oracle mode is specified or evaluated; and (iii) exact hardware-cost crossover, cache/branch penalty, symmetric penalty-surface, build/query amortization, and modelled cost-ratio envelopes separate regimes where multi-anchor distance-filter units outperform flattened trees from regimes where trees dominate under assumed coefficient triples. Two negative observations from the sealed benchmark harness are recorded: (a) on a general-purpose CPU (\texttt{-O2}) the anchor pipeline did not outperform flattened $k$-d/VP-trees, and (b) at $R = 160$ a triangle-inequality fast-accept was observed to favour the flattened trees. The timing tables behind both observations are not part of this archive, so they are reported as unarchived observations rather than certified rejections; the archived evidence is the counter table (Table~\ref{tab:baselines}) and the exact envelopes derived from it. Throughout, the v5.2 operation-count figure ($\sim 6\times$) and the v5.3 pair-pruning ratio ($1897/4096$) are treated as distinct, non-combinable measures.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} exact range search; metric pruning; triangle inequality; rational arithmetic certification; oracle-assisted cost ratio; $k$-d tree; VP-tree; negative results.\par}
+
+\section{Introduction}
+Exact $\varepsilon$-range search returns all database points $x \in \mathcal{D}$ within metric distance $R$ of a query $q \in \mathcal{Q}$ without false negatives or false positives. Classical spatial and metric data structures---notably $k$-d trees \cite{bentley1975}, vantage-point (VP) trees \cite{yianilos1993}, and triangle-inequality pruning filters \cite{chavez2001,hjaltason2003}---dramatically reduce distance evaluations when intrinsic dimension and query radius are favourable. Recent accelerator-oriented designs also explore flat, branch-light anchor filters suitable for dedicated data-processing units (DPUs), where exact distance evaluations can be decoupled from irregular tree traversal.
+
+Evaluating such filter designs rigorously requires three disciplines that are frequently breached in systems preprints. First, \emph{metric separation}: an operation-count speedup measured on a prior kernel version (here v5.2, $\sim 6\times$) measures a different quantity from the exact pair-pruning ratio of the v5.3 single-pivot triangle-inequality filter ($1897/4096$), and the two must never be multiplied or combined into a composite claim. Second, \emph{strong classical baselines and negative observations}: any hardware-inspired filter must be compared against flattened, cache-conscious $k$-d and VP-trees using deterministic operation counters, and unarchived negative observations (such as general-purpose CPU performance or tail-defence behaviour at saturation radius) must be retained explicitly with their evidentiary scope clearly stated. Third, \emph{exact rational verification}: every crossover ratio, oracle-assisted finite-cell cost ratio, and pruning count reported here is reproduced directly by stdlib-only Python scripts using \texttt{fractions.Fraction} and integer arithmetic, executed under \texttt{python3 -I} with no floating-point rounding.
+
+\subsection{Scope and Contributions}
+This work certifies the exact deterministic properties of the distance-filter suite across five canonical workloads (\texttt{nominal\_R24\_baseline}, \texttt{adversarial\_constant\_shell\_skew\_R10}, \texttt{large\_N4096\_Q64\_R24}, \texttt{unseen\_mod101\_N1024\_Q32\_R30}, and \texttt{zero\_prune\_R160\_worst\_case}) and four horizon regimes in the gated-probe verifier (\texttt{dynamic\_slam\_1q} with $\rho = 1$, \texttt{sliding\_window\_10q} with $\rho = 1/10$, \texttt{semi\_static\_500q} with $\rho = 1/500$, and \texttt{static\_map\_2000q} with $\rho = 1/2000$):
+\begin{enumerate}
+  \item \textbf{Exact v5.3 single-pivot pruning:} Verified zero-error elimination of $3794/8192 = 1897/4096$ candidate pairs ($46.3134765625\%$) at $t = 24$ using the classical single-pivot triangle-inequality filter in $\ell_1^4$ (anchor $a = (0,0,0,0)$), and saturation sanity-check behaviour ($0$ pruned pairs, $0$ mismatches) at the $\ell_1$ diameter bound $R = 160$.
+  \item \textbf{Oracle-assisted finite-cell cost ratio:} Exact rational certification of the oracle-assisted gated cost model ($\rho_{\mathrm{gate}} = 1/250$, $K = 4$) strictly inside the fixed candidate family $\{\mathrm{EE}, \text{1a}, \text{2a}, \text{4a}\}$, achieving a maximum finite-cell cost ratio of $210085/208292 \approx 1.0086$ over the $16$ evaluated (workload, regime) cells (not a general competitive ratio in the sense of \cite{borodin1998}).
+  \item \textbf{Exact hardware, penalty, amortization, and modelled cost-ratio envelopes:} Closed-form rational crossover thresholds comparing DPU multi-anchor filters against flattened $k$-d and VP-trees across distance-to-traversal cost ratio $r$, cache/branch penalty $p$, symmetric penalty surfaces, horizon length $H$, and dimensionless modelled cost ratio $\eta_E$ under explicitly stated coefficient triples.
+  \item \textbf{Two unarchived negative observations:} Explicit documentation of two negative observations from the sealed benchmark harness---general-purpose CPU (\texttt{-O2}) behaviour and $R = 160$ triangle-inequality fast-accept behaviour---clearly marked as unarchived observations because the underlying timing tables are not included in this archive.
+\end{enumerate}
+
+\section{Background and Related Work}
+Classical axis-aligned partitioning via $k$-d trees \cite{bentley1975} minimizes memory overhead when flattened into contiguous arrays, eliminating pointer chasing. Metric-space VP-trees \cite{yianilos1993} generalize partitioning to arbitrary distances via radial ball boundaries, leveraging the triangle inequality $|d(q, p) - d(p, x)| \le d(q, x) \le d(q, p) + d(p, x)$ for both elimination and inclusion (fast-accept) tests \cite{chavez2001,hjaltason2003}. Online selection between static indexing schemes and adaptive probing across changing query horizons is classically analysed via competitive analysis \cite{sleator1985,borodin1998}, where a worst-case competitive ratio bounds multiplicative cost over \emph{all} request sequences relative to an offline oracle. By contrast, the gated probe model audited in Section~\ref{sec:gated} evaluates a finite $4 \times 4$ grid of (workload, regime) cells assuming oracle mode selection after paying a fixed probe overhead; it does not prove a worst-case bound over arbitrary sequences.
+
+All counter baselines referenced in this paper originate from a sealed C99 benchmark harness (source digest \texttt{SHA-256: 3721f71ca477b943625d904d80cd0bdda742d3c0e32f868d3f45ac21eaca2114}) that is not part of this archive; the counters $(\text{visited}, \text{ops}, \text{max\_stack}, \text{fb})$ are therefore taken as given integer inputs, and this paper certifies the exact arithmetic derived from them, not the counters themselves. The gated-selector verifier additionally uses integer nanosecond medians from the same harness for the anchor family only.
+
+\section{Non-Mixing Principle and Deterministic Baselines}
+\begin{remark}[Strict non-mixing of v5.2 and v5.3 metrics]
+The earlier v5.2 benchmark reported an approximate $\sim 6\times$ reduction in a specific operation-count metric. The v5.3 verifier (historically named \texttt{verify\_fusion\_v53\_halfspace\_guard.py}) reports an exact pair-pruning ratio of $1897/4096$ ($46.3134765625\%$) over $8192$ query--candidate pairs. These quantities measure different units on different stages of the pipeline and are strictly non-combinable: no multiplicative or additive composite speedup is claimed anywhere in this paper.
+\end{remark}
+
+Table~\ref{tab:baselines} reproduces the deterministic counter baselines $(\text{visited}, \text{ops}, \text{max\_stack}, \text{fb})$ used as exact integer inputs to the crossover and penalty verifiers.
+
+\begin{table}[htbp]
+\centering
+\caption{Deterministic counter baselines $(\text{visited}, \text{ops}, \text{max\_stack}, \text{fb})$ taken as given integer inputs from the sealed C99 benchmark (harness not archived).}
+\label{tab:baselines}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccccc@{}}
+\toprule
+Workload & EE & \texttt{flat\_kd} & \texttt{flat\_vp} & \texttt{dpu\_2a} & \texttt{dpu\_4a} \\
+\midrule
+\texttt{large\_N4096\_Q64\_R24} & $(262144,262144,0,0)$ & $(47144,21402,10,0)$ & $(83951,25862,10,0)$ & $(77936,117929,0,0)$ & $(17457,78497,0,0)$ \\
+\texttt{nominal\_R24\_baseline} & $(8192,8192,0,0)$ & $(3624,1474,6,0)$ & $(4359,1230,6,0)$ & $(2818,4064,0,0)$ & $(609,2451,0,0)$ \\
+\texttt{zero\_prune\_R160\_worst\_case} & $(8192,8192,0,0)$ & $(0,32,1,0)$ & $(102,102,4,0)$ & $(8192,8192,0,32)$ & $(8192,8192,0,32)$ \\
+\texttt{adversarial\_shell\_skew\_R10} & $(8192,8192,0,0)$ & $(1808,914,6,0)$ & $(2816,876,5,0)$ & $(2119,2119,0,0)$ & $(825,1607,0,0)$ \\
+\texttt{unseen\_mod101\_N1024\_Q32\_R30} & $(32768,32768,0,0)$ & $(240,600,6,0)$ & $(1302,948,6,0)$ & $(3990,8185,0,0)$ & $(181,4293,0,0)$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Exact Rational Certification Results}
+Every result below is verified deterministically by its corresponding stdlib-only Python script using \texttt{python3 -I} (and confirmed byte-identical under \texttt{python3 -I -O}). The scope of the negative-control modes is detailed in Section~\ref{sec:repro}.
+
+\subsection{Single-Pivot Triangle-Inequality Pruning (v5.3)}
+\textbf{Verifier:} \texttt{verify\_fusion\_v53\_halfspace\_guard.py} (\texttt{SCRIPT\_SHA256: 5c8ee836c524...}, \texttt{OUTPUT\_SHA256: 15195b549980...}). The script filename retains the historical label ``halfspace\_guard''; the implemented predicate is the classical single-pivot triangle-inequality filter defined below.
+
+\begin{theorem}[Exact v5.3 pruning certificate]
+The v5.3 filter is the classical single-pivot triangle-inequality filter with anchor $a=(0,0,0,0)$ in $\ell_1^4$: a pair $(q,x)$ is eliminated when $|d(q,a)-d(a,x)|>t$. On the deterministic grid of $|\mathcal{Q}| = 32$ queries and $|\mathcal{D}| = 256$ candidates with coordinates in $\{0,\dots,40\}$ generated by the congruences in the verifier ($8192$ total pairs) at radius threshold $t = 24$, it eliminates exactly $3794$ pairs and evaluates $4398$ pairs, giving an exact pruning ratio of
+\[
+\frac{3794}{8192} = \frac{1897}{4096} = 46.3134765625\%,
+\]
+with $189$ true matches recovered, \texttt{mask\_mismatches} $= 0$, and \texttt{false\_eliminations} $= 0$. At $R = 160$, which equals the $\ell_1$ diameter bound $4\cdot 40$ of the coordinate box, every pair is a true match and the guard prunes $0$ pairs with $0$ mismatches; this boundary check is a saturation sanity check, not a pruning result.
+\end{theorem}
+
+\subsection{Oracle-Assisted Gated Probe Cost Model (\texorpdfstring{$\rho_{\mathrm{gate}} = 1/250$, $K = 4$}{rho\_gate = 1/250, K = 4})}
+\label{sec:gated}
+\textbf{Verifier:} \texttt{verify\_gated\_adaptive\_probe\_k4.py} (\texttt{SCRIPT\_SHA256: cc50a5134ebd...}, \texttt{OUTPUT\_SHA256: 82bf4a2160bc...}).
+
+\begin{theorem}[Finite-cell cost ratios under the oracle-assisted model]
+Inside the fixed candidate family $\{\mathrm{EE}, \mathrm{STATIC\_1a}, \mathrm{STATIC\_2a}, \mathrm{STATIC\_4a}\}$---and explicitly \emph{excluding} classical tree structures---consider the oracle-assisted cost model that charges a probe cost $p_{\mathrm{probe}} = 4 \cdot q_{\mathrm{EE}}$ amortized at rate $\rho \in \{1, 1/10, 1/500, 1/2000\}$ when $\rho \le \rho_{\mathrm{gate}} = 1/250$ and then assumes the oracle mode cost $c_{\mathrm{oracle}}$ is achieved directly: $c_{\mathrm{adapt}} = \rho\, p_{\mathrm{probe}} + c_{\mathrm{oracle}}$. Over the $16$ evaluated (workload, regime) cells (four workloads $\times$ four regimes: \texttt{dynamic\_slam\_1q}, \texttt{sliding\_window\_10q}, \texttt{semi\_static\_500q}, \texttt{static\_map\_2000q}), this model yields the exact maximum finite-cell cost ratios listed in Table~\ref{tab:cr}. This finite-cell maximum is not a competitive ratio in the sense of \cite{borodin1998}, and no probe procedure that identifies the oracle mode is specified or evaluated.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact finite-cell maximum cost ratios (oracle-assisted model) over the $16$ evaluated (workload, regime) cells inside the fixed candidate family $\{\mathrm{EE}, \text{1a}, \text{2a}, \text{4a}\}$.}
+\label{tab:cr}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcl@{}}
+\toprule
+Strategy & Exact Max Finite-Cell Ratio (Approx.) & Worst Evaluated Cell \\
+\midrule
+\texttt{GATED\_ADAPTIVE\_K4} & $210085/208292$ ($\approx 1.0086$) & \texttt{adversarial\_constant\_shell\_skew\_R10@semi\_static\_500q} \\
+\texttt{STATIC\_EE} & $36573875/28431017$ ($\approx 1.2864$) & \texttt{large\_N4096\_Q64\_R24@static\_map\_2000q} \\
+\texttt{STATIC\_1a} & $12165821/292591$ ($\approx 41.58$) & \texttt{large\_N4096\_Q64\_R24@dynamic\_slam\_1q} \\
+\texttt{STATIC\_2a} & $27506337/292591$ ($\approx 94.01$) & \texttt{large\_N4096\_Q64\_R24@dynamic\_slam\_1q} \\
+\texttt{STATIC\_4a} & $55653993/292591$ ($\approx 190.21$) & \texttt{large\_N4096\_Q64\_R24@dynamic\_slam\_1q} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The exact static horizon break-even floors (\texttt{k\_max\_floor}) confirm that longer static horizons tolerate larger probe costs before falling back: for \texttt{static\_map\_2000q}, the floors are $375$ (\texttt{nominal}), $279$ (\texttt{skew}), $445$ (\texttt{large\_N4096}), and $0$ (\texttt{R160}); for \texttt{semi\_static\_500q}, the floors are $21$ (\texttt{nominal}), $35$ (\texttt{skew}), $16$ (\texttt{large\_N4096}), and $0$ (\texttt{R160}). For \texttt{dynamic\_slam\_1q} and \texttt{sliding\_window\_10q}, all four workloads return \texttt{k\_max\_floor} $= 0$ (\texttt{EE\_GATED}).
+
+\subsection{Hardware-Cost Crossover Envelopes}
+\textbf{Verifier:} \texttt{verify\_hw\_cost\_crossover\_kdvp.py} (\texttt{OUTPUT\_SHA256: 2a18989e8478...}).
+
+Modelling total query cost as $C = r \cdot \text{visited} + \text{ops}$ where $r \ge 0$ is the relative cost of a full distance evaluation versus a scalar filter/traversal operation, exact crossover ratios $r^*$ between \texttt{dpu\_4a} and the flattened trees are reported in Table~\ref{tab:hwcross}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact hardware-cost crossover ratios $r^*$ (\texttt{dpu\_4a} vs flattened trees) and dominance status.}
+\label{tab:hwcross}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcc@{}}
+\toprule
+Workload & $r^*$ vs \texttt{flat\_kd} & $r^*$ vs \texttt{flat\_vp} \\
+\midrule
+\texttt{nominal\_R24\_baseline} & $977/3015$ ($\approx 0.324$) & $407/1250$ ($\approx 0.326$) \\
+\texttt{adversarial\_shell\_skew\_R10} & $693/983$ ($\approx 0.705$) & $731/1991$ ($\approx 0.367$) \\
+\texttt{large\_N4096\_Q64\_R24} & $57095/29687$ ($\approx 1.923$) & $52635/66494$ ($\approx 0.792$) \\
+\texttt{unseen\_mod101\_N1024\_Q32\_R30} & $3693/59$ ($\approx 62.59$) & $3345/1121$ ($\approx 2.984$) \\
+\texttt{zero\_prune\_R160\_worst\_case} & \texttt{STRICTLY\_DOMINATED} & \texttt{STRICTLY\_DOMINATED} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Since \texttt{dpu\_4a} has fewer visited pairs but more scalar ops than the trees on every non-degenerate workload, it wins exactly when $r > r^*$; on \texttt{large\_N4096}, \texttt{flat\_kd} wins at $r = 1$, while \texttt{dpu\_4a} wins at $r = 2$ and $r = 10$. On \texttt{unseen\_mod101}, \texttt{flat\_kd} wins at $r = 1$ and $r = 10$, while \texttt{dpu\_4a} wins only at $r = 100$. On the 3D Pareto frontier $(\text{visited}, \text{ops}, \text{max\_stack})$, \texttt{large\_N4096} reduces to $\{\texttt{flat\_kd}, \texttt{dpu\_4a}\}$ and \texttt{R160} reduces to $\{\mathrm{EE}, \texttt{flat\_kd}, \texttt{dpu\_2a}, \texttt{dpu\_4a}\}$. The \texttt{R160} Pareto set retains EE and the anchor filters only through the \texttt{max\_stack} coordinate ($0$ versus $1$ for \texttt{flat\_kd}); on $(\text{visited}, \text{ops})$ alone \texttt{flat\_kd} dominates them.
+
+\subsection{Cache/Branch Penalty Audit and Symmetric Penalty Surface}
+\textbf{Verifiers:} \texttt{verify\_cache\_branch\_penalty\_audit.py} (\texttt{OUTPUT\_SHA256: f202b87cffb1...}) and \texttt{verify\_symmetric\_penalty\_surface.py} (\texttt{OUTPUT\_SHA256: b96c7b5c387f...}).
+
+Under an asymmetric cache/branch penalty $p$ applied to irregular tree traversal (so tree cost is modelled as $r\cdot\mathrm{visited} + (1+p)\cdot\mathrm{ops}$), Table~\ref{tab:penalty} summarizes the exact break-even penalties $p^*(r=1)$ and shifted crossovers $r^*(p=2)$, alongside symmetric penalty ($p = 2$) crossovers and branchless necessity caps $p_{\mathrm{dpu}}/p_{\mathrm{tree}}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact cache/branch penalty thresholds and branchless necessity caps. Here $p^* = 0$ indicates \texttt{ALREADY\_BEATS\_AT\_P0}; $0$ (always) indicates \texttt{ALWAYS\_BEATS} (\texttt{dpu\_4a} wins for all $r \ge 0$); \texttt{DOM} denotes \texttt{STRICTLY\_DOMINATED}; and the cap column gives $\mathrm{ops}_{\mathrm{kd}}/\mathrm{ops}_{\mathrm{dpu}}$.}
+\label{tab:penalty}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccc@{}}
+\toprule
+Workload & $p^*(r{=}1)$ vs \texttt{kd}/\texttt{vp} & $r^*(p{=}2)$ vs \texttt{kd}/\texttt{vp} & Sym.\ $p{=}2$ $r^*$ vs \texttt{kd}/\texttt{vp} & Cap $p_{\mathrm{dpu}}/p_{\mathrm{tree}} <$ \\
+\midrule
+\texttt{nominal} & $0 / 0$ & $0$ (always) / $0$ (always) & $0$ (always) / $0$ (always) & $1474/2451$ \\
+\texttt{skew} & $0 / 0$ & $0$ (always) / $0$ (always) & $0$ (always) / $0$ (always) & $914/1607$ \\
+\texttt{large\_N4096} & $4568/3567$ / $0$ & $14291/29687$ / $911/66494$ & $171285/29687$ / $157905/66494$ & $21402/78497$ ($\approx 27.26\%$) \\
+\texttt{unseen\_mod101} & $1817/300$ / $556/237$ & $2493/59$ / $1449/1121$ & $11079/59$ / $10035/1121$ & $200/1431$ ($\approx 13.98\%$) \\
+\texttt{R160} & $511$ / $8090/51$ & \texttt{DOM} / \texttt{DOM} & \texttt{DOM} / \texttt{DOM} & $1/256$ ($\approx 0.39\%$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+At $r = 1$ and $p_{\mathrm{dpu}} = 1/4$, the minimum tree penalty $p_{\mathrm{tree}}^*$ needed for \texttt{dpu\_4a} to match \texttt{flat\_kd} is $188129/85608 \approx 2.198$ on \texttt{large\_N4096} and $18829/2400 \approx 7.845$ on \texttt{unseen\_mod101}.
+
+\subsection{Build/Query Amortization and Modelled Cost-Ratio Envelopes}
+\textbf{Verifiers:} \texttt{verify\_build\_query\_amortization.py} (\texttt{OUTPUT\_SHA256: 07478c7544aa...}) and \texttt{verify\_energy\_thermal\_ratio\_envelope.py} (\texttt{OUTPUT\_SHA256: 49fe8527a564...}).
+
+The three profiles are assumed coefficient triples $(r,p_{\mathrm{tree}},p_{\mathrm{dpu}})$: \texttt{CPU\_SYMMETRIC} $=(1,2,2)$, \texttt{BRANCHLESS\_HW\_R1} $=(1,3,1/4)$, and \texttt{HIGH\_DIST\_HW\_R4} $=(4,2,1/4)$. Build costs are modelled as $b_{\mathrm{tree}}=p_{\mathrm{tree}} N\log_2 N$ and $b_{\mathrm{dpu}}=4rN$; per-query costs are $(r\cdot\mathrm{visited}+p\cdot\mathrm{ops})/Q$ (note: $p$ multiplies $\mathrm{ops}$ directly here, whereas in the cache/branch section the tree cost is $r\cdot\mathrm{visited}+(1+p)\cdot\mathrm{ops}$). Table~\ref{tab:amort} summarizes the resulting amortization regime and break-even horizon $H^*$ under these assumed coefficients. Table~\ref{tab:energy} reports $\eta_E$, the ratio of the same modelled costs at horizon $H = 2000$; $\eta_E$ is a dimensionless cost ratio under assumed coefficients, not a measured energy or thermal quantity, and $\alpha_{\max}=1/\eta_E$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact build/query amortization verdicts and break-even horizons $H^*$ under the assumed coefficient triples.}
+\label{tab:amort}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccc@{}}
+\toprule
+Profile $(r, p_{\mathrm{tree}}, p_{\mathrm{dpu}})$ & \texttt{large\_N4096} & \texttt{unseen\_mod101} & \texttt{R160} \\
+\midrule
+\texttt{CPU\_SYMMETRIC} $(1,2,2)$ & \texttt{DPU\_BELOW\_H\_STAR} ($5242880/84503 \approx 62.04$) & \texttt{DPU\_BELOW\_H\_STAR} ($524288/7327 \approx 71.56$) & \texttt{DPU\_BELOW\_H\_STAR} ($1536/383 \approx 4.01$) \\
+\texttt{BRANCHLESS\_HW\_R1} $(1,3,1/4)$ & \texttt{ALWAYS\_DPU} & \texttt{ALWAYS\_DPU} & \texttt{DPU\_BELOW\_H\_STAR} ($5120/317$) \\
+\texttt{HIGH\_DIST\_HW\_R4} $(4,2,1/4)$ & \texttt{ALWAYS\_DPU} & \texttt{ALWAYS\_DPU} & \texttt{ALWAYS\_TREE} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact dimensionless modelled cost ratio $\eta_E$ at horizon $H = 2000$ ($\alpha_{\max} = 1/\eta_E$, verdict). Not a measured energy or thermal quantity.}
+\label{tab:energy}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccc@{}}
+\toprule
+Profile $(r, p_{\mathrm{tree}}, p_{\mathrm{dpu}})$ & \texttt{large\_N4096} & \texttt{unseen\_mod101} & \texttt{R160} \\
+\midrule
+\texttt{BRANCHLESS\_HW\_R1} $(1,3,1/4)$ & $18802769/58034296$ ($\approx 32.40\%$) & $659893/1265760$ ($\approx 52.13\%$) & $40064/759$ (\texttt{NO\_GAIN}) \\
+\texttt{HIGH\_DIST\_HW\_R4} $(4,2,1/4)$ & $45774701/117262864$ ($\approx 39.04\%$) & $1029697/1243840$ ($\approx 82.78\%$) & $68128/253$ (\texttt{NO\_GAIN}) \\
+\texttt{CPU\_SYMMETRIC} $(1,2,2)$ & $21871911/11636716$ (\texttt{NO\_GAIN}) & $1104067/220960$ (\texttt{NO\_GAIN}) & $48032/253$ (\texttt{NO\_GAIN}) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+For both \texttt{BRANCHLESS\_HW\_R1} and \texttt{HIGH\_DIST\_HW\_R4}, \texttt{large\_N4096} and \texttt{unseen\_mod101} exhibit \texttt{HEADROOM\_POSITIVE} (with $\alpha_{\max} = 58034296/18802769$ on \texttt{large\_N4096} under \texttt{BRANCHLESS\_HW\_R1}), whereas \texttt{R160} and all three \texttt{CPU\_SYMMETRIC} entries return \texttt{NO\_GAIN\_FALLBACK\_REQUIRED}.
+
+\section{Unarchived Negative Observations}
+Two negative observations from the sealed benchmark harness are recorded without dilution:
+\begin{enumerate}
+  \item \textbf{General-purpose CPU (\texttt{-O2}) behaviour:} On a general-purpose CPU compiled with \texttt{-O2}, the anchor pipeline was not observed to outperform flattened $k$-d or VP-tree baselines. This directionally matches the modelled \texttt{CPU\_SYMMETRIC} ratio envelope in Table~\ref{tab:energy}, where every workload returns \texttt{NO\_GAIN\_FALLBACK\_REQUIRED}.
+  \item \textbf{$R = 160$ triangle-inequality fast-accept behaviour:} At the $\ell_1$ diameter saturation boundary $R = 160$, multi-anchor filtering triggers $32$ full fallbacks ($8192$ visited pairs), and adding a triangle-inequality fast-accept check was observed to favour the flattened trees.
+\end{enumerate}
+The timing tables behind both observations are not part of this archive, so they are reported strictly as unarchived observations rather than certified rejections; the archived evidence consists of the counter table (Table~\ref{tab:baselines}) and the exact rational envelopes derived from it.
+
+\section{Open Questions and Outlook (Hypotheses Only)}
+\textbf{Open question (probe procedure design).} Closing the gap between the oracle-assisted finite-cell cost model in Section~\ref{sec:gated} and a true online competitive guarantee requires specifying a concrete probe procedure---including the runtime statistic used to estimate the oracle mode without oracle knowledge---and proving a cost bound over arbitrary request sequences.
+
+The following application tracks and economic models are strictly \emph{unverified hypotheses} for future empirical evaluation. No figures, throughput numbers, or cost savings from these tracks are claimed as measured in this paper:
+\begin{itemize}
+  \item \textbf{Eight prospective industry tracks:} autonomous robotics/SLAM loop closure, LiDAR/3D point-cloud deduplication, genomic $k$-mer / sequence proximity filtering, chemoinformatics molecular fingerprint screening, edge IoT anomaly clustering, high-frequency geospatial geofencing, exact duplicate/near-duplicate media indexing, and real-time collision pre-filtering in physics engines.
+  \item \textbf{Unit-economics and TCO model:} translating exact operation-count and modelled $\eta_E$ headroom envelopes into cloud or silicon total cost of ownership (TCO) requires independent wafer-area, DRAM-bandwidth, and wall-clock power measurements on physical hardware beyond the deterministic model certified here.
+\end{itemize}
+
+\section{Reproducibility and Verification Protocol}
+\label{sec:repro}
+All seven Python verifiers use only the Python standard library (\texttt{fractions}, \texttt{hashlib}, \texttt{sys}, etc.), make zero filesystem writes, read zero environment variables, and contain zero \texttt{eval}/\texttt{exec} calls. Each passes static AST inspection (\texttt{ast\_violations=0}) and runs under \texttt{python3 -I} and \texttt{python3 -I -O} with byte-identical stdout. The fusion and gated verifiers reject genuine invariant mutations under \texttt{--negative} and \texttt{--mutate-gate6}; in the remaining five verifiers \texttt{--mutate-gate6} currently only checks the flag itself and is not a mutation control. Full file digests are recorded in \texttt{SHA256SUMS}.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{Use of AI Tools}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{bentley1975}
+J.~L. Bentley, ``Multidimensional binary search trees used for associative searching,'' \emph{Communications of the ACM}, vol.~18, no.~9, pp.~509--517, 1975.
+
+\bibitem{yianilos1993}
+P.~N. Yianilos, ``Data structures and algorithms for nearest neighbor search in general metric spaces,'' in \emph{Proceedings of the Fourth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pp.~311--321, 1993.
+
+\bibitem{chavez2001}
+E.~Ch\'avez, G.~Navarro, R.~Baeza-Yates, and J.~L. Marroqu\'in, ``Searching in metric spaces,'' \emph{ACM Computing Surveys}, vol.~33, no.~3, pp.~273--321, 2001.
+
+\bibitem{hjaltason2003}
+G.~R. Hjaltason and H.~Samet, ``Index-driven similarity search in metric spaces,'' \emph{ACM Transactions on Database Systems}, vol.~28, no.~4, pp.~517--580, 2003.
+
+\bibitem{sleator1985}
+D.~D. Sleator and R.~E. Tarjan, ``Amortized efficiency of list update and paging rules,'' \emph{Communications of the ACM}, vol.~28, no.~2, pp.~202--208, 1985.
+
+\bibitem{borodin1998}
+A.~Borodin and R.~El-Yaniv, \emph{Online Computation and Competitive Analysis}. Cambridge University Press, 1998.
+\end{thebibliography}
+
+\end{document}

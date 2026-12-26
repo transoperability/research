@@ -1,0 +1,53 @@
+# The One-Dimensional List-Estimation Constant: Unique Optimal Quantizers, Certified Values, and the Limit 9/4
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-25 · Preprint · 11 pages
+
+[Version DOI: 10.5281/zenodo.25626430](https://doi.org/10.5281/zenodo.25626430) · [All versions: 10.5281/zenodo.25626429](https://doi.org/10.5281/zenodo.25626429) · [Zenodo record](https://zenodo.org/records/25626430)
+
+**Keywords:** list estimation, Van Trees inequality, Fisher information, optimal quantization, Schrodinger operator, log-concave density, interval arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
+
+## Abstract
+
+Let D_(k)(g) = min_(c ∈ ℝ^(k))∫_(ℝ)min_(1 ≤ i ≤ k)(x − c_(i))²g(x) dx be the k-point mean-square quantization error of a probability density g on ℝ, let J(g) = 4 _R ((√(g))')^2 dx be its Fisher information, and let C_(k) = inf {D_(k)(g)J(g): J(g) < ∞}. Merhav (Lower Bounds for List Estimation, arXiv:2612.38721v1, Open Problem 2) asks whether C_(k) > 1/k² for k ≥ 2 and asks for its value. We answer the first question of Open Problem 2 in Merhav’s paper for every k ≥ 2, with the best uniform constant, and determine C_(k) as the square of the unique root of an explicit one-variable equation, with certified values for k ≤ 12 and k²C_(k) → 9/4. Specifically: (i) λ_k = √(C_k) = min_c ∈ R^k λ_1(-d^2/dx^2 + min_i (x - c_i)^2) is attained at k distinct centres, unique up to translation and symmetric, with a unique (up to affine maps) strictly log-concave extremal density; (ii) k^2 C_k > 180 - 80√(5) ≈ 1.11456 for every k ≥ 2 by hand, and k²C_(k) ≥ 4C₂ = 1.392900954815125… for every k ≥ 2 with equality only at k = 2; (iii) C_(k) < 9/(4k²) for every k ≥ 1 and k²C_(k) → 9/4 at rate O(ln k/k); and (iv) λ_(k) is enclosed to within 10⁻³⁰ by integer interval arithmetic for 2 ≤ k ≤ 12. No closed form for C_(k) is claimed.
+
+## Files of this version
+
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| list-estimation-constant-reproduction-1.0.0.zip | 201,303 | `0d2259b992df5ad8fb5889faacd6a457d57109bf243b36d5a8372ea77906b8d8` | [Zenodo](https://zenodo.org/records/25626430/files/list-estimation-constant-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_list-estimation-constant.pdf](Jung_2026_list-estimation-constant.pdf) | 152,190 | `7ebd4a76e92b7ef6390f4cb518333caed322e6dab5f8731fca4e73c30e54a93b` | [Zenodo](https://zenodo.org/records/25626430/files/Jung_2026_list-estimation-constant.pdf?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `check_independent_listest2.out`, `check_independent_listest2.py`, `list_estimation_constants.lean`, `paper`, `verify_list_estimation_constants.c`, `verify_list_estimation_constants.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+
+## Machine check before release
+
+- `list_estimation_constants.lean`: `'ListEstimationConstants.T16_certified_K0_and_clog_rationals' does not depend on any axioms`
+- `verify_list_estimation_constants.c` (-O0, -O3): `SUMMARY|PASS_ALL|60/60|FNV1A_64=0873d46bc50e3055|MUT=NONE`
+- `check_independent_listest2.py` (-ISB, -ISBO): `SUMMARY pass=24 total=24`
+- `verify_list_estimation_constants.py` (-ISB, -ISBO): `SUMMARY|PASS_ALL|60/60|FNV1A_64=0873d46bc50e3055|MUT=NONE`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-25 | [10.5281/zenodo.25626430](https://doi.org/10.5281/zenodo.25626430) |
+
+## Cite
+
+```bibtex
+@misc{jung25626429,
+  author = {Jung, Henry Chan},
+  title = {The One-Dimensional List-Estimation Constant: Unique Optimal Quantizers, Certified Values, and the Limit 9/4},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25626430}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

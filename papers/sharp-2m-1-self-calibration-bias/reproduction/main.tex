@@ -1,0 +1,277 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{pdftitle={vspace-1.0cmSharp 2m+1 Self-Calibration, Bias-Free Mode Counting, and Common-Offset Blackout Separation for Rational Stieltjes Responses},
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!50!black,
+  citecolor=blue!50!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{softbg}{HTML}{F4F7FA}
+
+\title{\vspace{-1.0cm}\textbf{Sharp $2m+1$ Self-Calibration, Bias-Free Mode Counting, and Common-Offset Blackout Separation for Rational Stieltjes Responses}}
+
+\author{
+  \textbf{Henry Chan Jung}\\
+  B2AGI $\cdot$ TRANSOPERABILITY\\
+  ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+}
+
+\date{Version 1.0.0 $\cdot$ 17 December 2026}
+
+\hypersetup{pdfkeywords={Stieltjes transform, atomic measure recovery, self-calibration, Hankel moment matrices, common offset bias, exact rational certificates, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25332258}{\nolinkurl{doi:10.5281/zenodo.25332258}}\end{center}
+
+\vspace{-0.4cm}
+
+\begin{abstract}
+We consider recovering a positive atomic measure $\mu = \sum_{i=1}^r w_i \delta_{r_i}$ supported on $[L,U]$ with $r \le m$ distinct atoms and total mass $\sum_i w_i \le C < H$, together with an unknown common additive command bias $b^*$, from rational Stieltjes responses $W_\mu(z_j+b^*) = (H - (z_j+b^*) S_\mu(z_j+b^*))/(A+z_j+b^*)$ where $S_\mu(x) = \sum_i w_i/(x+r_i)$ and $0 < A < L < U$. First, we prove that \emph{any} $2m+1$ distinct admissible commands globally identify $(b^*,\mu)$ for every $m \ge 0$, closing the gap to the $2m$ lower bound under interior assumptions via alternating pole residues and a squared rational test with a global supporting line. Second, we turn this uniqueness theorem into a direct exact algorithm requiring no prior knowledge of the true mode count $r$: the rank of a transformed signed Hankel matrix yields $r = \operatorname{rank} H_m(T(-y)) - 1$ before calibration, and a single nonzero polynomial $D(b)$ of exact degree $2r+1$ isolates all candidate biases. Third, under mixed measurement noise $(a,\rho)$ on the standard benchmark ($A=3,H=30,C=20,L=5,U=10,\rho=1/100,a=2633/178920$), we certify strictly distinct global blackout ceilings for independent command shifts ($d_1 \in (78.60412354253484,\, 78.60412354253485]$) versus a shared additive bias ($d_2 \in (14463181/125000,\, 115705449/1000000] = (115.705448,\, 115.705449]$), a $+47.2\%$ higher ceiling ($d_2 - d_1 > 37.1$). All discrete and rational certificates are independently checked by a pure standard-library Python exact-arithmetic verifier.
+\end{abstract}
+\noindent{\footnotesize\textbf{Keywords:} Stieltjes transform; atomic measure recovery; self-calibration; Hankel moment matrices; common offset bias; exact rational certificates; B2AGI; Transoperability; Theory of Transoperability; ToT.}\par
+
+
+\vspace{0.2cm}
+\noindent\fcolorbox{accent}{softbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{One-sentence result.} Any $2m+1$ distinct admissible commands globally identify both an unknown common additive bias $b^*$ and an $\le m$-atom positive Stieltjes measure $\mu$ via bias-free Hankel rank counting and one degree-$(2r+1)$ polynomial, while under mixed noise a shared additive bias delays global blackout from $d_1 \approx 78.604$ to $d_2 \approx 115.705$ ($+47.2\%$).\\[0.25em]
+\textbf{Whose question this answers.} This resolves how many distinct control commands are necessary and sufficient to self-calibrate a hidden multi-exponential relaxation spectrum with an unknown additive command offset, how to decode $(b^*,\mu)$ algebraically without guessing the true mode count $r$, and how much operational headroom is gained when shifts are shared rather than independent.\\[0.25em]
+\textbf{Worked example (exact decoder, $m=r=1$).} Let $A=3$, $H=30$, $C=20$, $[L,U]=[5,10]$, commands $z=(1,2,4)$, hidden atom $r_1=7$, $w_1=10$, and true bias $b^*=0$. The observed responses are $y=(115/16,\, 50/9,\, 290/77)$. Forming the transformed moment Hankel matrix $H_1(T(-y))$ yields $\operatorname{rank}=2$, immediately certifying $r=1$ before any bias search. The single monic calibration polynomial is
+\[
+D_{\mathrm{monic}}(b) = \frac{b\,(7b^2+636b+512)}{7} = b^3 + \frac{636}{7}b^2 + \frac{512}{7}b.
+\]
+Its two nonzero roots lie in $(-100,-1)$ (failing command admissibility $z_1+b>0$) and $(-1,-4/5)$ (passing $z_1+b>0$ and $s_0>0$, yet producing a strictly negative recovered rate $s_1/s_0 - b < 0$). Only $b=0$ passes all physical checks, recovering $r_1=7$ and $w_1=10$.
+\end{minipage}%
+}
+
+\section{Introduction and Problem Statement}
+
+In physical relaxation spectroscopy and optical-trap colored-noise modeling, an observer queries a linear system at distinct nominal command points $z_1,\dots,z_N$ and records the rational Stieltjes response
+\begin{equation}\label{eq:model}
+W_\mu(x) = \frac{H - x\, S_\mu(x)}{A + x}, \qquad S_\mu(x) = \sum_{i=1}^{r} \frac{w_i}{x + r_i},
+\end{equation}
+where $0 < A < L < U$ and $0 < C < H$ are known physical bounds, and $\mu = \sum_{i=1}^r w_i \delta_{r_i}$ is an unknown positive atomic measure supported on $[L,U]$ with $r \le m$ distinct atoms and total mass $M = \sum_{i=1}^r w_i \le C$ (possibly $r=0$, the zero measure). Each nominal command experiences an unknown common additive bias $b^*$ such that actual commands satisfy $z_j + b^* > 0$.
+
+Three questions arise directly from this model:
+\begin{enumerate}
+  \item \emph{Sharp sample complexity (exact population data):} What is the minimum number $N$ of distinct admissible commands required to identify $(b^*,\mu)$ uniquely across all admissible pairs?
+  \item \emph{Constructive exact decoding:} Given $2m+1$ exact observations with unknown true mode count $r \le m$, can we determine $r$ and isolate $b^*$ directly without enumerating model orders or solving a multivariate nonlinear system?
+  \item \emph{Noisy blackout threshold separation:} Under bounded mixed measurement noise $|\hat y_j - W_\mu(z_j+b^*)| \le a + \rho W_\mu(z_j+b^*)$ with $b \in [-d_b, d_b]$, how does the global blackout threshold $d_2$ for a \emph{common} additive bias compare with the threshold $d_1$ for \emph{independent} per-command shifts?
+\end{enumerate}
+
+This paper treats the exact population contract (Sections~\ref{sec:sharp}--\ref{sec:decoder}) and the noisy blackout separation contract (Section~\ref{sec:blackout}) separately; no noisy rank stability is claimed for Theorem~\ref{thm:rank}.
+
+\section{Prior Work and Exact Scope}
+
+Classical moment and rational interpolation machinery underpins our algebraic tools, though none of the cited references states the common-bias self-calibration theorems below:
+\begin{itemize}
+  \item \textbf{Curto and Fialkow (1991)}~\cite{curto1991} develop the positivity, flat-extension, and recursiveness theory of truncated moment problems via Hankel matrices and annihilating polynomials. We rely on the elementary Vandermonde/Hankel structure for finite atomic measures rather than re-deriving general moment theory.
+  \item \textbf{Gonchar and L\'opez Lagomasino (1978)}~\cite{gonchar1978} establish Markov-type convergence theory for multipoint Pad\'e approximants of Stieltjes functions under known poles and unshifted evaluation points. Our setting differs by coupling a known visible pole $-A$ with an unknown additive shift $b^*$.
+  \item \textbf{Goerlich et al. (2026)}~\cite{goerlich2026} motivate the rational Stieltjes response form in optical-trap colored-noise inference (\texttt{arXiv:2601.05198}, submitted 8 January 2026), without establishing the sharp $2m+1$ common-bias identifiability count or the degree-$(2r+1)$ polynomial decoder proved here.
+\end{itemize}
+
+\section{Sharp $2m+1$ Global Joint Self-Calibration}\label{sec:sharp}
+
+\begin{theorem}[Sharp $2m+1$ uniqueness]\label{thm:sharp}
+Under model~\eqref{eq:model} with known $0<A<L<U$ and $0<C<H$, any $N = 2m+1$ distinct admissible commands $z_1,\dots,z_{2m+1}$ globally identify $(b^*,\mu)$ among all admissible pairs with at most $m$ atoms ($m \ge 0$). Moreover, whenever the allowed bias interval has interior and admits an interior $m$-atom model with $m$ distinct rates in $(L,U)$, $2m$ commands do not suffice uniformly for joint recovery.
+\end{theorem}
+
+\begin{proof}
+For $m=0$, $W_0(z+b) = H/(A+z+b)$ is strictly monotone in $b$, so a single exact observation determines $b^*$. Assume $m \ge 1$ and suppose two admissible worlds $(b_1,\mu)$ and $(b_2,\nu)$ agree at $2m+1$ distinct nominal commands.
+
+\emph{Case 1: Equal biases ($b_1 = b_2$).} The difference $W_\mu(x) - W_\nu(x)$ is strictly proper with at most $2m$ distinct simple poles (all hidden rates), so its numerator has degree $\le 2m-1$. Vanishing at $2m+1$ distinct points forces $W_\mu \equiv W_\nu$, and pole/residue uniqueness gives $\mu = \nu$.
+
+\emph{Case 2: Distinct biases ($b_1 < b_2$).} Shift coordinates to $x_j = z_j + b_1 > 0$ and set $d = b_2 - b_1 > 0$, $a = A + d$. Consider
+\[
+F(x) = W_\mu(x) - W_\nu(x+d).
+\]
+Decomposing into partial fractions gives:
+\begin{itemize}
+  \item Earlier world poles: visible pole $-A$ with strictly positive residue $H + \sum_i A w_i/(r_i - A) > 0$, and earlier hidden poles $-r_i$ with strictly negative residues $-r_i w_i/(r_i - A) < 0$.
+  \item Later world poles: visible pole $-a = -(A+d)$ with strictly negative residue, and later hidden poles $-(s_k+d)$ with strictly positive residues.
+\end{itemize}
+All poles lie strictly on $(-\infty, -A]$, and the rightmost pole $-A$ cannot cancel. If either world has fewer than $m$ atoms or any poles collide, then $F$ has at most $2m+1$ poles and numerator degree $\le 2m$, contradicting $2m+1$ distinct zeros. Hence a collision requires exactly $2m+2$ distinct simple poles, $m$ atoms per world, and numerator proportional to $\prod_{j=1}^{2m+1}(x-x_j)$. Because every $x_j > 0$ while every pole is negative, the numerator maintains one strict sign across all poles, while the derivative of the monic denominator alternates in sign at consecutive poles. Thus the residues must strictly alternate starting positive at $-A$. For $m \ge 1$, the second-rightmost pole cannot be an earlier hidden pole (negative residue), so it must be the later visible pole $-a$. Therefore $a < \min_i r_i$, establishing a strict protected interval $[0,a] \subset [0, r_{\min})$.
+
+Define the squared rational test function
+\begin{equation}\label{eq:gtest}
+g(t) = \frac{\prod_{i=1}^m (r_i - t)^2}{\prod_{j=1}^{2m+1} (x_j + t)} = \sum_{j=1}^{2m+1} \frac{\lambda_j}{x_j + t}, \qquad \lambda_j = \frac{\prod_{i=1}^m (r_i + x_j)^2}{\prod_{k \neq j} (x_k - x_j)}.
+\end{equation}
+Since $g(r_i) = 0$ for every atom of $\mu$, the linear functional satisfies
+\[
+\sum_{j=1}^{2m+1} \lambda_j S_\mu(x_j) = \int g(t)\,d\mu(t) = 0.
+\]
+On the other hand, interpreting the later world's responses under the earlier bias defines $S^*(x) = [H - (A+x)W_\nu(x+d)]/x$, which matches $S_\mu$ at every $x_j$. Exact partial fractions yield
+\begin{equation}\label{eq:sstar}
+S^*(x) = \frac{dH}{a}\!\left(\frac{1}{x} - \frac{1}{x+a}\right) + \sum_{(s,w)\in\nu} \left(\frac{c_0}{x} - \frac{c_a}{x+a} + \frac{c_y}{x+s+d}\right),
+\end{equation}
+where $c_0 = \frac{dAw}{a(s+d)}$, $c_a = \frac{dAw}{a(s-A)}$, and $c_y = \frac{ws(s+d-A)}{(s-A)(s+d)}$ are all strictly positive, satisfying $c_0 + (c_a - c_0) = c_a$, $(c_a - c_0)(s+d) = c_a a$, and $c_y = c_a - c_0 + w$.
+
+On $[0, r_{\min})$, every factor $(r_i - t)^2$ and $(x_j + t)^{-1}$ is nonnegative, strictly decreasing, and strictly convex; by the product rule, $g' < 0$ and $g'' > 0$ on $(0, r_{\min})$. Since $g(r_{\min})=0$ and $g'(a)<0$, the tangent line $T(t) = g(a) + g'(a)(t-a)$ satisfies $T(t) \le g(t)$ for all $t \ge 0$ (by convexity on $[0, r_{\min}]$, and because $T(t) \le T(r_{\min}) \le 0 \le g(t)$ for $t \ge r_{\min}$). Evaluating the $\lambda$-functional on~\eqref{eq:sstar} gives
+\[
+c_0 g(0) + (c_a - c_0) g(s+d) \ge c_a g(a)
+\]
+for every atom of $\nu$, plus the nonnegative residual $w\,g(s+d) \ge 0$. Since $g(0) > g(a)$, the leading term $\frac{dH}{a}(g(0)-g(a))$ is strictly positive, so $\sum_{j=1}^{2m+1} \lambda_j S^*(x_j) > 0$, contradicting $\sum_{j=1}^{2m+1} \lambda_j S_\mu(x_j) = 0$.
+
+The $2m$ lower bound under interior assumptions follows from the invertible confluent Cauchy Jacobian and implicit function theorem construction (giving a local common-bias fibre at $2m$ commands).
+\end{proof}
+
+\section{Bias-Free Mode Counting and One-Polynomial Decoder}\label{sec:decoder}
+
+For $N=2m+1$ distinct nominal commands $z_1,\dots,z_N$, define $P(t) = \prod_{j=1}^N (t+z_j)$, $P_j(-z_j) = \prod_{\ell \neq j}(z_\ell - z_j)$, and the linear moment transform
+\begin{equation}\label{eq:Tmap}
+T(h)_\ell = \sum_{j=1}^N \frac{(-z_j)^\ell\, h_j}{P_j(-z_j)}, \qquad \ell = 0,\dots,N-1.
+\end{equation}
+By partial fractions on $t^\ell/P(t)$, any sum $h_j = \sum_i c_i/(z_j + t_i)$ maps to $T(h)_\ell = \sum_i c_i t_i^\ell / P(t_i)$, including signed residues. Denote the $(k+1)\times(k+1)$ Hankel matrix by $H_k(s) = [s_{i+j}]_{0 \le i,j \le k}$.
+
+\begin{theorem}[Bias-free exact mode count]\label{thm:rank}
+Under exact data $y_j = W_\mu(z_j+b^*)$ at $N = 2m+1$ distinct admissible commands with true hidden mode count $r \le m$,
+\[
+r = \operatorname{rank} H_m(T(-y)) - 1.
+\]
+\end{theorem}
+
+\begin{proof}
+Expanding $-W_\mu(z+b^*) = -B/(z+a) + \sum_{i=1}^r D_i/(z+t_i)$ with $a=A+b^*$, $t_i=r_i+b^*$, $B = H + \sum_i Aw_i/(r_i-A) > 0$, and $D_i = r_i w_i/(r_i-A) > 0$ yields $r+1$ distinct positive poles. Therefore
+\[
+H_m(T(-y)) = V\,\operatorname{diag}\!\left(-\frac{B}{P(a)},\, \frac{D_1}{P(t_1)},\,\dots,\,\frac{D_r}{P(t_r)}\right) V^\top,
+\]
+where $V$ is the $(m+1)\times(r+1)$ Vandermonde matrix on $\{a,t_1,\dots,t_r\}$. Since $V$ has full column rank $r+1$ and every diagonal entry is strictly nonzero, $\operatorname{rank} H_m(T(-y)) = r+1$ (with inertia $(r,1,m-r)$).
+\end{proof}
+
+\begin{theorem}[Single degree-$(2r+1)$ calibration polynomial]\label{thm:poly}
+After identifying $r$ via Theorem~\ref{thm:rank}, restrict to any $2r+1$ distinct observations (redefining $P$ and $T$ on this subset). For trial bias $b$ with $z_j+b>0$, set $h_j(b) = (H-(A+z_j+b)y_j)/(z_j+b)$ and $K(b) = H_r(T(h(b)))$. Then
+\[
+D(b) = \prod_{j=1}^{2r+1}(z_j+b)\,\det K(b)
+\]
+is a nonzero polynomial of exact degree $2r+1$, with leading coefficient $\det H_r(T(-y)) \neq 0$, satisfying $D(b^*) = 0$.
+\end{theorem}
+
+\begin{proof}
+Writing $h_j(b) = -y_j + (H-Ay_j)/(z_j+b)$ decomposes $K(b) = K_\infty + \sum_j \frac{H-Ay_j}{(z_j+b)P_j(-z_j)} v_j v_j^\top$ where $v_j = (1,-z_j,\dots,(-z_j)^r)^\top$. In the multilinear expansion of $\det K(b)$, choosing the same rank-one update in two columns yields proportional columns and contributes zero. Hence each pole factor $(z_j+b)$ appears at most once in the denominator, so multiplication by $\prod_j(z_j+b)$ produces a polynomial whose degree-$2r+1$ coefficient is $\det K_\infty = \det H_r(T(-y)) \neq 0$ (by Theorem~\ref{thm:rank} applied to the $2r+1$ subset). At the true bias $b^*$, $h_j(b^*) = S_\mu(z_j+b^*)$ has rank $r$, so $\det K(b^*) = 0$.
+\end{proof}
+
+\paragraph{Physical certificate and mass shortcut.}
+Interpolating $D(b)$ at $2r+2$ pole-free trial points recovers its exact coefficients. Each real admissible root $b$ is filtered by requiring $H_{r-1}(s)$ positive definite (for $r>0$, where $s = T(h(b))$), solving $H_{r-1}(s)c = -(s_r,\dots,s_{2r-1})^\top$ for the monic annihilator $q(t) = t^r + \sum_{i=0}^{r-1} c_i t^i$, verifying $r$ distinct real roots $t_i \in [L+b, U+b]$, positive Vandermonde weights $\gamma_i > 0$, total mass $\sum_i \gamma_i P(t_i) \le C$, and consistency across all original $2m+1$ observations. Once physicality holds, extending $s_{2r+1} = -\sum_{i=0}^{r-1} c_i s_{r+1+i}$ gives total mass directly as $M = \sum_{\ell=0}^{2r+1} P_\ell s_\ell$, where $P_\ell$ are the coefficients of $P(t)$. By Theorem~\ref{thm:sharp}, at most one candidate passes for exact admissible data.
+
+\section{Noisy Blackout Threshold Separation: $d_1$ vs.\ $d_2$}\label{sec:blackout}
+
+Under bounded mixed noise $|\hat y_j - W_\mu(z_j+b_j)| \le a + \rho W_\mu(z_j+b_j)$ with $b_j \in [-d_b, d_b]$, global blackout occurs when the minimax mass estimation radius reaches $C/2$ over all finite command designs. On the canonical benchmark ($A=3$, $H=30$, $C=20$, $L=5$, $U=10$, $\rho=1/100$, $a=2633/178920$), we distinguish two strictly different thresholds:
+\begin{itemize}
+  \item \textbf{Independent per-command shifts ($d_1$):} Each command $z_j$ may suffer an independent bias $b_j \in [-d_b, d_b]$. Global blackout occurs at
+  \[
+  d_1 = d_{\mathrm{black,indep}} \in \left(78.60412354253484,\; 78.60412354253485\right].
+  \]
+  \item \textbf{Shared common additive bias ($d_2$):} All commands share one unknown $b \in [-d_b, d_b]$. Global blackout occurs at
+  \[
+  d_2 = d_{\mathrm{black,common}} \in \left(\frac{14463181}{125000},\; \frac{115705449}{1000000}\right] = (115.705448,\; 115.705449].
+  \]
+\end{itemize}
+Setting $b_1 = +d_b$ ($D_1 = 2d_b$) and $D_2 = d_b + b_2$, the upper overlap between $(0,b_1)$ and $(C\delta_U, b_2)$ reduces to the independent-shift cubic at $\Delta/2 = (D_1 - D_2)/2 \ge d_1$, while lower overlap is pinned at $\ell = 0$ by $(1-\rho)W_C(D_2) - (1+\rho)W_0(2d_b) = 2a$. Thus $d_2$ satisfies $2d_2 - D_2^*(2d_2) = 2d_1$, strictly exceeding $d_1$ by $d_2 - d_1 > 37.1$ ($+47.2\%$ operational ceiling).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig_blackout_comparison.pdf}
+  \caption{Two-command minimax mass gap ($C=20$) comparing independent shifts ($M_{\mathrm{indep}}$) and a shared additive bias ($M_{\mathrm{common,grid}}$) across bias bounds $d_b \in [0.5, 100]$. Vertical dashed lines mark the strictly distinct global blackout ceilings $d_1 \approx 78.604$ and $d_2 \approx 115.705$.}
+  \label{fig:blackout}
+\end{figure}
+
+Table~\ref{tab:gap} lists the exact rational two-command minimax mass gaps from the benchmark comparison; Figure~\ref{fig:blackout} displays the separation visually.
+
+\begin{table}[h]
+  \centering
+  \caption{Exact two-command minimax mass gap comparison ($C=20$, $A=3$, $H=30$, $[L,U]=[5,10]$, $\rho=1/100$, $a=2633/178920$). Values are rounded decimals beside their exact rational origins.}
+  \label{tab:gap}
+  \small
+  \begin{tabular}{@{}rlll@{}}
+    \toprule
+    $d_b$ & Commands $(x_1, x_2)$ & $M_{\mathrm{indep}}$ & $M_{\mathrm{common,grid}}$ \\
+    \midrule
+    $1/2$ & $(3/5,\, 21/2)$ & $2776880/451773 \approx 6.15$ & $164868595/65356494 \approx 2.52$ \\
+    $1$ & $(11/10,\, 11)$ & $4421666/451773 \approx 9.79$ & $555396554/208869717 \approx 2.66$ \\
+    $5$ & $(51/10,\, 55)$ & $1229930/150591 \approx 8.17$ & $29796040/8884869 \approx 3.35$ \\
+    $10$ & $(101/10,\, 60)$ & $134489330/10993143 \approx 12.23$ & $1393912520/315660249 \approx 4.42$ \\
+    $20$ & $(201/10,\, 120)$ & $152735605/11746098 \approx 13.00$ & $76656650/10907091 \approx 7.03$ \\
+    $50$ & $(501/10,\, 150)$ & $521157725/26202834 \approx 19.89$ & $1688581400/135381309 \approx 12.47$ \\
+    $78$ & $(781/10,\, 278)$ & $20$ (Blackout) & $1180292306840/73037990319 \approx 16.16$ \\
+    $100$ & $(1001/10,\, 300)$ & $20$ (Blackout) & $336777700/18006381 \approx 18.70$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Exact Verification and Reproducibility}\label{sec:verify}
+
+The script \texttt{verify\_flag05\_vita.py} uses pure Python stdlib (\texttt{fractions}, \texttt{itertools}, \texttt{random}, \texttt{sys}) with exact rational arithmetic and zero \texttt{os}, \texttt{numpy}, \texttt{scipy}, or \texttt{subprocess} imports. Static AST inspection reports \texttt{div=0}, \texttt{assert=0}, and \texttt{float=0}. Dual-mode execution (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}) both exit with code~0 and identical output (\texttt{DIFF=0}); the intentional negative control (\texttt{--negative}, injecting $d_1 = d_2$) exits with code~1.
+
+\begin{table}[h!]
+  \centering
+  \caption{Summary of exact rational checks executed by \texttt{verify\_flag05\_vita.py}.}
+  \small
+  \begin{tabular}{@{}lp{7.4cm}r@{}}
+    \toprule
+    Suite & Exact property checked & Count / Status \\
+    \midrule
+    Theorem~\ref{thm:sharp} pole merges & $m=1\dots 6$; alternating patterns force later visible second & $2{,}352$ merges, $6$ alt. \\
+    Theorem~\ref{thm:sharp} separation & Signed-transform certificates and supporting-line evaluations & $180$ certs, $1{,}710$ evals \\
+    Theorems~\ref{thm:rank}--\ref{thm:poly} decoder & $r=0\dots 4$, $b\in\{-1/4,0,2/3\}$, spacings $1,2,3$ & $45$ models, $180$ evals \\
+    Mode-count rank \& mass & Rank tests ($m=r,r+1,r+2$) and mass shortcut ($r>0$) & $135$ ranks, $36$ masses \\
+    Worked example & $z=(1,2,4)$, monic poly $(0,512/7,636/7,1)$, negative-rate reject & Exact PASS \\
+    Blackout $d_1$ vs.\ $d_2$ & Strict gap $d_2-d_1>37$; upper witness at $d_2^{\mathrm{hi}}, b_2$ & $8$ pts PASS \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}
+  \item \textbf{Noisy Hankel rank stability and conditioning.} Theorem~\ref{thm:rank} requires exact population data. When observations carry mixed noise $(a,\rho)$, how does the smallest singular value of $H_m(T(-\hat y))$ scale with the minimum pole separation and mode weights, and what certified threshold separates true modes from noise?
+  \item \textbf{Target-only and adaptive sample complexity.} Theorem~\ref{thm:sharp} establishes sharp $2m+1$ joint recovery of $(b^*,\mu)$ on a fixed non-adaptive design. Can fewer than $2m+1$ commands suffice uniformly to identify the scalar total mass $M$ alone across all $m \ge 2$, or when commands are chosen adaptively?
+  \item \textbf{Exact algebraic root isolation.} Extending \texttt{verify\_flag05\_vita.py} with a self-contained Sturm and interval-arithmetic root isolator for $D(b)$ with algebraic inputs would close the gap between exact polynomial construction and end-to-end certified root filtering.
+\end{enumerate}
+
+\section*{Use of AI Tools}
+AI-assisted drafting and symbolic/verification tooling supported the preparation of this manuscript, literature cross-checking, LaTeX typesetting, and pure-stdlib exact rational verification script generation. All mathematical claims, proofs, rational inequalities, and checksums were checked against executed exact-arithmetic outputs.
+
+\section*{Acknowledgements}
+Prepared within the B2AGI joint research workspace as a synthesis of exact population self-calibration and noisy blackout threshold separation analyses.
+
+\begin{thebibliography}{9}
+
+\bibitem{curto1991}
+R.~E.~Curto and L.~A.~Fialkow,
+\emph{Recursiveness, positivity, and truncated moment problems},
+Houston Journal of Mathematics \textbf{17} (1991), no.~4, 603--635.
+\url{https://hjm.math.uzh.ch/v017n4/0603CURTO.pdf}
+
+\bibitem{gonchar1978}
+A.~A.~Gonchar and G.~L\'opez Lagomasino,
+\emph{On Markov's theorem for multipoint Pad\'e approximants},
+Matematicheskii Sbornik \textbf{105(147)} (1978), no.~4, 512--524.
+
+\bibitem{goerlich2026}
+R.~Goerlich et al.,
+\emph{Optical-trap colored-noise inference} (background motivation, submitted 8 January 2026),
+arXiv:2601.05198.
+\url{https://arxiv.org/abs/2601.05198}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,53 @@
+# Jitter-Aware Hyperbolic Bounds, Water-Filling Per-Vector Thresholds, and the Single-Jitter Phase Transition under Rate-Monotonic Scheduling
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-25 · Preprint · 6 pages
+
+[Version DOI: 10.5281/zenodo.25615817](https://doi.org/10.5281/zenodo.25615817) · [All versions: 10.5281/zenodo.25615816](https://doi.org/10.5281/zenodo.25615816) · [Zenodo record](https://zenodo.org/records/25615817)
+
+**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, jitter-aware hyperbolic bounds, water-filling per-vector thresholds, single-jitter phase transition under rate-monotonic scheduling
+
+## Abstract
+
+Deppert, Jansen, Loose, Pirotton, and Schiller (arXiv:2612.35888v1, 2026) extended the classical Liu–Layland utilization bound to implicit-deadline sporadic tasks with release jitter J_(k) satisfying the natural constraint 0 ≤ J_(k) ≤ T_(k) − C_(k), proving that total utilization U ≤ (1 − s)n(2^(1/n) − 1) (where s = max_(k)J_(k)/T_(k) < 1) guarantees Rate-Monotonic (RM) schedulability and is tight for equal rational jitter ratios. Addressing three of the analytical open questions in their Section 5, we prove four results within the same single-processor implicit-deadline model. First, we establish a jitter-aware hyperbolic schedulability test whose global form _k=1^n (1 + U_k/(1-s)) ≤ 2 recovers Bini–Buttazzo–Buttazzo (2003) at s = 0 and strictly dominates (1 − s)n(2^(1/n) − 1) for every n ≥ 2 and s ∈ [0, 1). Second, we derive an explicit water-filling per-vector utilization bound U_(WF)(σ) that guarantees RM schedulability for every jitter-ratio vector σ ∈ [0, 1)^(n) and is best possible over all task sets with natural jitter constraint whenever σ₁ ≥ … ≥ σ_(n) is rational and 1 − σ₂ ≤ 2(1 − σ₁). Third, when at most one task has nonzero jitter (σ = se_(r)), we prove a complete dichotomy: U_(1 − jit)(n, s) = n(2(1 − s))^(1/n) − (n − s) for s ≤ 1/2 and 1 − s for s ≥ 1/2 is universally sufficient for all positions r, strictly exceeds (1 − s)n(2^(1/n) − 1) for all s ∈ (0, 1) (by +44.3% asymptotically at s = 1/2), and is tight for all r on rational s ∈ [0, 1/2] and for all r ≥ 2 on rational s ∈ [1/2, 1). Fourth, for n = 2 with jitter on the higher-priority task (σ = (s, 0)), we prove the exact tight bound U^(*)((s, 0)) = min (s, (2s² − 4s + 3)/(3 − 2s)) on [1/2, 1), exposing a sharp priority-order phase transition at s = 1/2 where U^(*)((0, s)) = 1 − s → 0 while U^(*)((s, 0)) → 1 as s → 1. The complexity question in the intermediate range (1 − s)ln 2 < c ≤ ln 2 remains open.
+
+## Files of this version
+
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| jitter-aware-hyperbolic-bounds-water-filling-reproduction-1.0.0.zip | 187,043 | `c89ce8102401ce23d2420cb0edcbc7451ee5d0ff42bf7a68b4ff5f22e629a596` | [Zenodo](https://zenodo.org/records/25615817/files/jitter-aware-hyperbolic-bounds-water-filling-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_jitter-aware-hyperbolic-bounds-water-filling.pdf](Jung_2026_jitter-aware-hyperbolic-bounds-water-filling.pdf) | 145,335 | `ac73de0a03268e5665abbebfaadf36a6ff8388cc3b91c9b956ce8cc2dae2b49c` | [Zenodo](https://zenodo.org/records/25615817/files/Jung_2026_jitter-aware-hyperbolic-bounds-water-filling.pdf?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DeppertJansenLoosePirottonSchiller261235888JitterHyperbolic.lean`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `main.tex`, `rta.py`, `verify_c99.out`, `verify_deppert_jansen_loose_pirotton_schiller_2612_35888_jitter_hyperbolic.c`, `verify_deppert_jansen_loose_pirotton_schiller_2612_35888_jitter_hyperbolic.py`, `verify_python.out`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+
+## Machine check before release
+
+- `DeppertJansenLoosePirottonSchiller261235888JitterHyperbolic.lean`: ` Quot.sound]`
+- `verify_deppert_jansen_loose_pirotton_schiller_2612_35888_jitter_hyperbolic.c` (-O0, -O3): `TOTAL_FNV1A_64=c4c1c6a2d82ea3e8`
+- `rta.py` (-ISB, -ISBO): `task sets passing the corollary: 29413 (with product > 1.9: 4415 ) failing exact RTA: 0 []`
+- `verify_deppert_jansen_loose_pirotton_schiller_2612_35888_jitter_hyperbolic.py` (-ISB, -ISBO): `TOTAL_FNV1A_64=c4c1c6a2d82ea3e8`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-25 | [10.5281/zenodo.25615817](https://doi.org/10.5281/zenodo.25615817) |
+
+## Cite
+
+```bibtex
+@misc{jung25615816,
+  author = {Jung, Henry Chan},
+  title = {Jitter-Aware Hyperbolic Bounds, Water-Filling Per-Vector Thresholds, and the Single-Jitter Phase Transition under Rate-Monotonic Scheduling},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25615817}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

@@ -1,0 +1,182 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Tree fan-out and check spacing for reliable multicast under independent and common-shock losses},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Tree fan-out and check spacing for reliable multicast under independent and common-shock losses}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 23, 2026\\[2pt]
+\small Version 1.0.3 $\cdot$ Previous version: doi:10.5281/zenodo.25551952 (prior v1.0.1: doi:10.5281/zenodo.25544949; concept: doi:10.5281/zenodo.25523843)}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25612976}{\nolinkurl{doi:10.5281/zenodo.25612976}}\end{center}
+
+
+\begin{abstract}
+We determine exact optimal pairs of tree fan-out $k \in \{2,\dots,N\}$ and integer check spacing $D \ge 0$ ($D=0$ uncoded) in a synchronous reliable multicast cost model with $N = 1024$ receivers, fan-out overhead factor $1 + k/20$, per-child round loss probability $q(D) = \bigl(1 + 9(7/9)^D\bigr)/100$, and linear slot cost $s \ge 0$. In each round, a share $\rho \in [0,1]$ of the loss probability occurs as a common shock affecting all pending children simultaneously, while remaining losses are independent across children. Using exact rational arithmetic over all surviving candidate lines after exact pruning ($84$ lines covering $D \le 20$ and minimal fan-outs per tree depth), we prove that under independent losses ($\rho = 0$), $(D,k) = (3,6)$ is the unique global optimum precisely for $L < s < U$ with $L \in (0.045711516979, 0.045711516980)$ and $U \in (0.053872513343, 0.053872513344)$, achieving cost $7.731944932878\dots$ at $s = 0.05$. Introducing common shocks shifts both the optimal pair at $s = 0.05$ and its exact interval: $(2,6)$ at $\rho = 1/4$, $(3,11)$ at $\rho = 1/2$, and $(2,11)$ at $\rho = 3/4$. Under fully common shocks ($\rho = 1$), we prove analytically that $(0,11)$ (cost $31/6$) is the unique global optimum for all $s > 1/45$, tying only with $(1,11)$ at $s = 1/45$. Among the five tested shares, $(3,6)$ is optimal for some $s\ge0$ only at $\rho = 0$. No claim is made for a continuous range of $\rho$.
+\end{abstract}
+
+\section{Introduction and Prior Work}
+Local-parent recovery organizes multicast receivers into a control tree so that each parent retransmits lost packets to its children. ITU-T Recommendation X.606 (10/2001, \S 8.4)~\cite{itut_x606} specifies local-parent, ACK-based retransmission in simplex multicast transport; it does not state the cost model analyzed here or recommend any parameter values below. Classical analyses of reliable multicast recovery include the sender- versus receiver-initiated comparison of Towsley, Kurose, and Pingali~\cite{towsley1997}, local-recovery comparisons by Kasera, Kurose, and Towsley~\cite{kasera1998}, and parity-based hybrid loss recovery by Nonnenmacher, Biersack, and Towsley~\cite{nonnenmacher1998}. The branching factor itself has been optimized before in throughput and bandwidth models (Maihofer and Rothermel~\cite{maihofer2001}), and spatial loss correlation in multicast was measured by Yajnik, Kurose, and Towsley~\cite{yajnik1996}; neither treats the joint exact optimum over fan-out and check spacing in the common-shock cost model below. The expectation of the maximum of independent geometric random variables is likewise classical (via inclusion--exclusion or recursion on remaining pending children).
+
+Our contribution is an exact rational certification of the joint optimum over \emph{all} integer fan-outs $k \in \{2,\dots,1024\}$ and \emph{all} integer check spacings $D \ge 0$ in a stylized, explicitly stated synchronous round model, contrasting independent losses ($\rho=0$) with common-shock mixtures ($\rho \in \{1/4, 1/2, 3/4, 1\}$). All model assumptions and parameter values are ours and do not represent empirical network measurements or standards requirements.
+
+\section{Model and Exact Cost Representation}
+Fix $N = 1024$ receivers, fan-out $k \in \{2,\dots,N\}$, and integer redundancy parameter $D \ge 0$ (number of check/parity slots added per packet, incurring linear slot cost $sD$, with $D=0$ denoting no coding). Receivers occupy the leaves of a depth-$d(k)$ control tree ($k^{d(k)} \ge 1024$), and common shocks occur independently across parents. Let
+\[
+d(k) = \lceil \log_k N \rceil = \min\{j \in \mathbb{Z}_{\ge 1} : k^j \ge 1024\}
+\]
+be the tree depth, and define the marginal per-child round loss probability
+\begin{equation}\label{eq:q}
+q(D) = \frac{1 + 9(7/9)^D}{100}.
+\end{equation}
+Fix a common-shock share $\rho \in [0,1]$, and put
+\[
+c = \rho\, q(D), \qquad r = \frac{q(D) - c}{1 - c}.
+\]
+In each synchronous round independently, with probability $c$ a common shock causes all pending children of a parent to lose the transmission; otherwise (with probability $1-c$), each pending child independently loses the transmission with probability $r$. Thus each child's marginal loss probability per round is $c + (1-c)r = q(D)$. Note that $\rho$ is a share of the marginal loss probability, \emph{not} a Pearson correlation coefficient between child loss indicators.
+
+For a parent with $k$ children, let $T_k(r)$ denote the number of non-shock rounds required until all $k$ children receive the packet under independent loss rate $r$, and let $R(k,r) = \mathbb{E}[T_k(r)]$. The total expected round cost (normalized per packet) with fan-out overhead $1 + k/20$ and per-slot cost $s \ge 0$ is
+\begin{equation}\label{eq:cost}
+C(D,k;\rho,s) = d(k)\left(1 + \frac{k}{20}\right)(1 + sD)\,\frac{R(k,r)}{1 - c}.
+\end{equation}
+Here $1/(1-c)$ is the expected geometric waiting time per non-shock round, independent of the individual loss outcomes in non-shock rounds.
+
+\begin{lemma}[Exact Expected Completion Time]\label{lem:R}
+For every integer $k \ge 1$ and $r \in [0,1)$,
+\begin{equation}\label{eq:R_ie}
+R(k,r) = \sum_{j=1}^{k} (-1)^{j-1} \binom{k}{j} \frac{1}{1 - r^j},
+\end{equation}
+and equivalently $R(k,r) = R_k$ satisfies the conditional recursion $R_0 = 0$ and
+\begin{equation}\label{eq:R_dp}
+R_j = \frac{1 + \sum_{i=1}^{j-1} \binom{j}{i} r^i (1-r)^{j-i} R_i}{1 - r^j} \qquad (1 \le j \le k).
+\end{equation}
+When $\rho = 1$ (so $r = 0$), $R(k,0) = 1$ for all $k \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Under independent non-shock losses, $\mathbb{P}(T_k(r) \ge m) = 1 - (1 - r^{m-1})^k = \sum_{j=1}^k (-1)^{j-1}\binom{k}{j} r^{j(m-1)}$ for $m \ge 1$. Summing the geometric series over $m \ge 1$ yields~\eqref{eq:R_ie}. Conditioning on the number $i$ of children that fail in the first non-shock round yields $R_j = 1 + \sum_{i=0}^j \binom{j}{i} r^i(1-r)^{j-i} R_i$; moving the $i=j$ term $r^j R_j$ to the left-hand side and noting $R_0=0$ gives~\eqref{eq:R_dp}. For $r=0$, every child succeeds in the first non-shock round, so $R(k,0)=1$.
+\end{proof}
+
+\section{Exact Pruning and Optimal Cost Intervals}
+Write $B(k) = d(k)(1 + k/20)$ for the base factor independent of $D$ and $\rho$. For any fixed depth $d$, increasing $k$ cannot decrease $R(k,r)$ (it is the expectation of a maximum over more children) and strictly increases $1+k/20$. Therefore, at each achievable depth, only the smallest $k$ can be optimal. For $N = 1024$, the minimal fan-out set is
+\[
+\mathcal{K} = \{2, 3, 4, 6, 11, 32, 1024\},
+\]
+with depths $10, 7, 5, 4, 3, 2, 1$ and minimum base factor $B(11) = 3(1 + 11/20) = 93/20 = 4.65$.
+
+For any fixed $\rho$ and target slot-cost window $s \in [0.04, 0.06]$, any candidate with $C(D,k;\rho,s) \ge 8$ is eliminated whenever some incumbent achieves cost strictly below $8$ across the relevant endpoint(s). In particular:
+\begin{itemize}
+\item Since $R(k,r)/(1-c) \ge 1$, any $k \in \mathcal{K}$ with $B(k) \ge 8$ is discarded. Evaluating $B(k)$ across $\mathcal{K}$ gives $B(2) = 11$, $B(3) = 8.05$, $B(4) = 6$, $B(6) = 5.2$, $B(11) = 4.65$, $B(32) = 5.2$, and $B(1024) = 52.2$, leaving exactly the four fan-outs $k \in \{4, 6, 11, 32\}$.
+\item For $D \ge 21$ and $s \ge 1/25 = 0.04$, $C(D,k;\rho,s) \ge B(11)(1 + 21/25) = (93/20)(46/25) = 4278/500 = 8.556 > 8$.
+\end{itemize}
+Hence exactly $21 \times 4 = 84$ candidate lines $(D,k) \in \{0,\dots,20\} \times \{4,6,11,32\}$ survive.
+
+Write each candidate cost line in $s$ as $C(D,k;\rho,s) = z + ts$, where $z = B(k)R(k,r)/(1-c)$ and $t = Dz$. For any candidate $(a,b)$ that uniquely minimizes cost at $s = 0.05$, the exact lower and upper endpoints of its global optimality interval are
+\begin{equation}\label{eq:endpoints}
+L = \max_{t > b} \frac{a - z}{t - b}, \qquad U = \min_{t < b} \frac{z - a}{b - t},
+\end{equation}
+with $U = +\infty$ when no competitor has strictly smaller slope $t < b$. For $\rho \in \{0, 1/4, 1/2, 3/4\}$, where $L, U \in [0.04, 0.06]$, every discarded line exceeds $8$ on $[0.04, 0.06]$ while the winning line stays strictly below $8$ at both certified endpoints, so the open interval $(L, U)$ is the exact unique optimality interval over \emph{all} $s \ge 0$, all $D \ge 0$, and all $k \in \{2,\dots,1024\}$ (the case $\rho = 1$ is handled analytically by Proposition~\ref{prop:rho1}).
+
+\begin{theorem}[Exact Optimal Pairs and Intervals]\label{thm:main}
+For $N = 1024$, $k \in \{2,\dots,1024\}$, integer $D \ge 0$, $q(D) = (1 + 9(7/9)^D)/100$, and linear slot cost $s \ge 0$, Table~\ref{tab:opt} reports the unique global optimal pair $(D^*, k^*)$ at $s = 0.05$, its exact $10^{-12}$-width cost bracket at $s = 0.05$, and its exact unique optimality interval $L < s < U$ for each of the five tested values $\rho \in \{0, 1/4, 1/2, 3/4, 1\}$. At each finite endpoint $L$ and $U$ for $\rho \in \{0, 1/4, 1/2, 3/4\}$, the tie set over all $84$ surviving lines consists of precisely two pairs: $(D^*,k^*)$ and the competitor listed in Table~\ref{tab:opt}. In particular, among the five tested values of $\rho$, the pair $(3,6)$ is optimal for some $s \ge 0$ only at $\rho = 0$.
+\end{theorem}
+
+\paragraph{The five-share exclusion.}
+To justify the final assertion of Theorem~\ref{thm:main} for \emph{all} slot costs $s\ge0$, not merely $s=0.05$, set $z_{D,k}=C(D,k;\rho,0)$. Then $C(D,k;\rho,s)=z_{D,k}(1+Ds)$. At $\rho=0$ the first row of Table~\ref{tab:opt} supplies $s=1/20$ as a witness. At $\rho=1/4$ write $a=z_{3,6}$, $b=z_{4,11}$, $c_2=z_{2,6}$. Exact substitution in~\eqref{eq:cost}--\eqref{eq:R_ie} gives $4b>3a>2c_2$ and
+\[
+\frac{a-b}{4b-3a}>\frac{49}{1000}>\frac{c_2-a}{3a-2c_2}.
+\]
+Optimality of $(3,6)$ against $(4,11)$ would require $s$ at least the left-hand fraction; optimality against $(2,6)$ would require $s$ at most the right-hand fraction. These conditions are incompatible. For $\rho=1/2,3/4,1$, the respective strict lower bounds on $z_{3,6}-z_{3,11}$ are $118/1000$, $318/1000$, and $580/1000$. The equal positive multiplier $1+3s$ preserves these strict inequalities for every $s\ge0$. Thus $(3,6)$ is excluded at each of the four positive tested shares, with no inference about other shares. The supplementary verifier checks these inequalities using exact rational arithmetic. At the unlisted share $\rho=1/10$, it also verifies that $(3,6)$ uniquely minimizes the global cost at $s=1/20$.
+
+\begin{table}[t]
+\centering
+\caption{Exact optimal $(D^*, k^*)$ pairs, cost brackets at $s=0.05$, and unique global optimality intervals $L < s < U$ over all $D \ge 0$ and $k \in \{2,\dots,1024\}$. Each bracket $[x, x+10^{-12}]$ encloses the exact rational value.}
+\label{tab:opt}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\rho$ & $(D^*, k^*)$ & Cost at $s=0.05$ & Lower bound $L$ (tie) & Upper bound $U$ (tie) \\
+\midrule
+$0$ & $(3,6)$ & $7.731944932878\text{--}879$ & $0.045711516979\text{--}980$ $(4,6)$ & $0.053872513343\text{--}344$ $(2,6)$ \\
+$1/4$ & $(2,6)$ & $7.418094385305\text{--}306$ & $0.049014720122\text{--}123$ $(4,11)$ & $0.056809039753\text{--}754$ $(1,6)$ \\
+$1/2$ & $(3,11)$ & $6.957840411356\text{--}357$ & $0.048015169741\text{--}742$ $(4,11)$ & $0.056369494300\text{--}301$ $(1,6)$ \\
+$3/4$ & $(2,11)$ & $6.312338205761\text{--}762$ & $0.041262143071\text{--}072$ $(3,11)$ & $0.050443060955\text{--}956$ $(1,11)$ \\
+$1$ & $(0,11)$ & $31/6 \approx 5.166666666667$ & $1/45 \approx 0.022222222222$ $(1,11)$ & $+\infty$ (none) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{proposition}[Analytic Global Threshold for Fully Common Shocks]\label{prop:rho1}
+When $\rho = 1$ (fully common shocks, so $r = 0$ and $R(k,0) = 1$), $(D,k) = (0,11)$ with cost $31/6$ is the unique global optimum over all $D \ge 0$ and $k \in \{2,\dots,1024\}$ for every $s > 1/45$. At $s = 1/45$, it ties solely with $(1,11)$. For every $0 \le s < 1/45$, $(1,11)$ strictly improves on $(0,11)$.
+\end{proposition}
+
+\begin{proof}
+At $\rho = 1$, $c = q(D)$, $r = 0$, and $R(k,0) = 1$, so the cost separates as
+\[
+C(D,k;1,s) = B(k)\,\frac{1 + sD}{1 - q(D)}.
+\]
+Since $B(k)$ attains its unique minimum over $\mathcal{K}$ at $k = 11$ ($B(11) = 93/20$), every optimal pair must have $k = 11$. Comparing $D \ge 1$ against $D = 0$ (where $q(0) = 1/10$ and $1 - q(0) = 9/10$, giving $B(11)/(9/10) = 31/6$), we have
+\[
+\frac{1 + sD}{1 - q(D)} \ge \frac{1}{1 - q(0)}
+\iff s \ge \frac{q(0) - q(D)}{D(1 - q(0))} = \frac{1 - (7/9)^D}{10D}.
+\]
+Note that $\frac{1 - (7/9)^D}{10D} = \frac{1 - 7/9}{10} \cdot \frac{1}{D}\sum_{j=0}^{D-1} (7/9)^j = \frac{1}{45} \cdot \frac{1}{D}\sum_{j=0}^{D-1} (7/9)^j$. Because $(7/9)^j$ is strictly decreasing in $j$, this average equals $1$ at $D = 1$ and is strictly less than $1$ for every $D \ge 2$. Therefore the threshold equals $1/45$ at $D = 1$ and is strictly smaller than $1/45$ for all $D \ge 2$, proving all three claims.
+\end{proof}
+
+\section{Scope and Reproduction}
+\paragraph{Scope.}
+All findings apply strictly to the stated synchronous model ($N = 1024$, $1 + k/20$, $q(D) = (1 + 9(7/9)^D)/100$, i.i.d.\ rounds with common-shock share $\rho$). No claim is made for a continuous phase diagram in $\rho$, temporally correlated losses, asynchronous protocols, or empirical network performance. The independent optimum $(3,6)$ must not be carried over to common-shock regimes without recomputation: at $s = 0.05$ it is still optimal at $\rho = 1/10$ but not at $\rho = 1/4$.
+
+\paragraph{Reproduction.}
+Run \texttt{python3 -I verification/verify\_multicast\_tree.py} from the unpacked archive root after verifying \texttt{SHA256SUMS}. The read-only standard-library verifier constructs all $84$ surviving exact rational cost lines for each $\rho \in \{0, 1/4, 1/2, 3/4, 1\}$, checks endpoint tie sets and pruning bounds, independently cross-checks all $168$ lines at $\rho \in \{0, 1/2\}$ against the conditional recursion~\eqref{eq:R_dp}, and verifies Proposition~\ref{prop:rho1} over $D = 1,\dots,100$. Dual-mode execution (\texttt{-I} vs.\ \texttt{-I -O}) produces byte-identical output ending in \texttt{MULTICAST\_TREE\_PASS}. The supplementary read-only verifier \texttt{verification/verify\_five\_share\_exclusion.py} checks the five-share exclusion and the positive-share witness using exact rational comparisons. Passing \texttt{-{}-negative-check} asserts that $(3,6)$ remains optimal at $\rho = 1/2$ and exits with code~$1$.
+
+\section{Open Questions}
+\begin{enumerate}
+\item \textbf{Settled.} For $N = 1024$ in our stated synchronous model, exact rational certification determines the unique optimal $(D^*,k^*)$ and global interval $L < s < U$ for $\rho \in \{0, 1/4, 1/2, 3/4, 1\}$ (Table~\ref{tab:opt}), with an analytic proof that $(0,11)$ uniquely wins for $s > 1/45$ at $\rho = 1$ (Proposition~\ref{prop:rho1}).
+\item \textbf{Open.} What is the exact global phase diagram of optimal $(D^*, k^*)$ across the continuous rectangle $(\rho, s) \in [0,1] \times [0, \infty)$?
+\item \textbf{Decisive step.} Express the exact indifference curves $C(D_1,k_1;\rho,s) = C(D_2,k_2;\rho,s)$ as rational functions of $\rho$ via~\eqref{eq:R_ie}, isolate all switching points where the active candidate set changes, and certify the lower envelope on each cell.
+\item \textbf{Start here.} Compute the exact transition value $\rho^* \in (0, 1/4)$ at $s = 0.05$ where $(3,6)$ loses optimality to $(2,6)$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{itut_x606}
+International Telecommunication Union, \emph{Information technology -- Enhanced Communications Transport Protocol: Specification of simplex multicast transport}, ITU-T Recommendation X.606 (10/2001), \S 8.4, pp.~13--14. \url{https://www.itu.int/rec/T-REC-X.606}
+
+\bibitem{towsley1997}
+D.~Towsley, J.~Kurose, and S.~Pingali, A comparison of sender-initiated and receiver-initiated reliable multicast protocols, \emph{IEEE J. Sel. Areas Commun.} \textbf{15}(3) (1997), 398--406. \href{https://doi.org/10.1109/49.564137}{doi:10.1109/49.564137}
+
+\bibitem{kasera1998}
+S.~K. Kasera, J.~Kurose, and D.~Towsley, A comparison of server-based and receiver-based local recovery approaches for scalable reliable multicast, in \emph{Proc. IEEE INFOCOM}, 1998, pp.~988--995.
+
+\bibitem{nonnenmacher1998}
+J.~Nonnenmacher, E.~W. Biersack, and D.~Towsley, Parity-based loss recovery for reliable multicast transmission, \emph{IEEE/ACM Trans. Netw.} \textbf{6}(4) (1998), 349--361.
+
+\bibitem{maihofer2001}
+C.~Maihofer and K.~Rothermel, Optimal branching factor for tree-based reliable multicast protocols, Technical Report, University of Stuttgart, 2001.
+
+\bibitem{yajnik1996}
+M.~Yajnik, J.~Kurose, and D.~Towsley, Packet loss correlation in the MBone multicast network, in \emph{Proc. IEEE Global Internet Workshop}, 1996.
+\end{thebibliography}
+
+\end{document}

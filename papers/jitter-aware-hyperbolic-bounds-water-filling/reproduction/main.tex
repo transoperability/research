@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1.95cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Jitter-Aware Hyperbolic Bounds, Water-Filling Per-Vector Thresholds, and the Single-Jitter Phase Transition under Rate-Monotonic Scheduling}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY \quad $\cdot$ \quad \href{https://www.transoperability.com}{www.transoperability.com}\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 2026 $\cdot$ Version 1.0.0}
+
+\hypersetup{pdftitle={Jitter-Aware Hyperbolic Bounds, Water-Filling Per-Vector Thresholds, and the Single-Jitter Phase Transition under Rate-Monotonic Scheduling},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25615817}{\nolinkurl{doi:10.5281/zenodo.25615817}}\end{center}
+
+
+\begin{abstract}
+Deppert, Jansen, Loose, Pirotton, and Schiller (\texttt{arXiv:2612.35888v1}, 2026) extended the classical Liu--Layland utilization bound to implicit-deadline sporadic tasks with release jitter $J_k$ satisfying the natural constraint $0 \le J_k \le T_k - C_k$, proving that total utilization $U \le (1-s)n(2^{1/n}-1)$ (where $s = \max_k J_k/T_k < 1$) guarantees Rate-Monotonic (RM) schedulability and is tight for equal rational jitter ratios. Addressing three of the analytical open questions in their Section~5, we prove four results within the same single-processor implicit-deadline model. First, we establish a jitter-aware hyperbolic schedulability test whose global form $\prod_{k=1}^n (1 + U_k/(1-s)) \le 2$ recovers Bini--Buttazzo--Buttazzo (2003) at $s = 0$ and strictly dominates $(1-s)n(2^{1/n}-1)$ for every $n \ge 2$ and $s \in [0, 1)$. Second, we derive an explicit water-filling per-vector utilization bound $U_{\mathrm{WF}}(\sigma)$ that guarantees RM schedulability for every jitter-ratio vector $\sigma \in [0, 1)^n$ and is best possible over all task sets with natural jitter constraint whenever $\sigma_1 \ge \dots \ge \sigma_n$ is rational and $1 - \sigma_2 \le 2(1 - \sigma_1)$. Third, when at most one task has nonzero jitter ($\sigma = s e_r$), we prove a complete dichotomy: $U_{\mathrm{1-jit}}(n, s) = n(2(1-s))^{1/n} - (n - s)$ for $s \le 1/2$ and $1 - s$ for $s \ge 1/2$ is universally sufficient for all positions $r$, strictly exceeds $(1-s)n(2^{1/n}-1)$ for all $s \in (0, 1)$ (by $+44.3\%$ asymptotically at $s = 1/2$), and is tight for all $r$ on rational $s \in [0, 1/2]$ and for all $r \ge 2$ on rational $s \in [1/2, 1)$. Fourth, for $n = 2$ with jitter on the higher-priority task ($\sigma = (s, 0)$), we prove the exact tight bound $U^*((s, 0)) = \min\bigl(s, (2s^2-4s+3)/(3-2s)\bigr)$ on $[1/2, 1)$, exposing a sharp priority-order phase transition at $s = 1/2$ where $U^*((0, s)) = 1 - s \to 0$ while $U^*((s, 0)) \to 1$ as $s \to 1$. The complexity question in the intermediate range $(1-s)\ln 2 < c \le \ln 2$ remains open.
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+
+Consider $n \ge 2$ independent implicit-deadline sporadic tasks $\tau = \{(C_k, T_k, J_k)\}_{k=1}^n$ scheduled preemptively on a single processor under Rate-Monotonic Scheduling (RMS), ordered by non-decreasing periods $T_1 \le T_2 \le \dots \le T_n$, with utilizations $U_k := C_k / T_k > 0$, total utilization $U := \sum_{k=1}^n U_k$, and release-jitter ratios $\sigma_k := J_k / T_k \in [0, 1)$. Following Liu and Layland~\cite{LiuLayland1973}, Audsley et al.~\cite{Audsley1993}, and Deppert, Jansen, Loose, Pirotton, and Schiller~\cite{Deppert2026}, each task satisfies the natural jitter constraint $0 \le J_k \le T_k - C_k$ (equivalently $U_k \le 1 - \sigma_k$), and has effective deadline $L_k := T_k - J_k = (1 - \sigma_k) T_k \ge C_k > 0$. By exact response-time analysis~\cite{Audsley1993} (Lemma~14 of~\cite{Deppert2026}), task $\tau_i$ is RM-schedulable if and only if there exists $t \in (0, L_i]$ such that
+\begin{equation}\label{eq:rta}
+  g_i(t) := C_i + \sum_{j < i} \left\lceil \frac{t + J_j}{T_j} \right\rceil C_j \le t.
+\end{equation}
+
+In \texttt{arXiv:2612.35888v1}, Deppert et al.~\cite{Deppert2026} proved that deciding RM schedulability is weakly NP-complete even when at most one task has release jitter, established a per-task linear sufficient test (Theorem~3), proved that $U \le (1-s)n(2^{1/n}-1)$ guarantees RM schedulability for $s := \max_k \sigma_k < 1$ (Theorem~4), and showed that this bound is tight for every $n \ge 2$ and every rational $s \in [0, 1)$ when all tasks share jitter ratio $s$ (Theorem~5). In Section~5 (\emph{Open Questions}), they posed four questions:
+\begin{enumerate}
+  \item[(Q1)] The complexity of deciding RM schedulability in the range $(1-s)\ln 2 < c \le \ln 2$;
+  \item[(Q2)] Whether at most one jittered task allows a utilization bound strictly above $(1-s)\ln 2$;
+  \item[(Q3)] Which utilization bound is best possible for a given jitter-ratio vector $\sigma$ in priority order;
+  \item[(Q4)] How the hyperbolic bound of Bini, Buttazzo, and Buttazzo~\cite{Bini2003} extends to release jitter.
+\end{enumerate}
+
+\paragraph{Contributions and scope.}
+Within the exact single-processor implicit-deadline model of~\cite{Deppert2026} (without arbitrary deadlines, blocking, or multiprocessors), we resolve~(Q4) in Theorem~\ref{thm:hyp}, resolve~(Q2) in Theorems~\ref{thm:single}--\ref{thm:phase}, and settle~(Q3) on the natural-constraint non-increasing regime $1 - \sigma_2 \le 2(1 - \sigma_1)$ in Theorem~\ref{thm:wf}:
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:hyp} (Jitter-aware hyperbolic test):} Gives an exact per-task hyperbolic test whose global corollary $\prod_{k=1}^n (1 + U_k/(1-s)) \le 2$ generalizes~\cite{Bini2003} ($s = 0$) and strictly dominates Theorem~4 of~\cite{Deppert2026}.
+  \item \textbf{Theorem~\ref{thm:wf} (Water-filling per-vector bound):} Proves sufficiency of an explicit water-filling threshold $U_{\mathrm{WF}}(\sigma)$ for all $\sigma \in [0, 1)^n$ and proves that $U_{\mathrm{WF}}(\sigma)$ is \emph{best possible} (over all implicit-deadline sporadic task sets satisfying $0 \le J_k \le T_k - C_k$ and priority-ordered jitter vector $\sigma$) whenever $\sigma_1 \ge \dots \ge \sigma_n$ is rational and $1 - \sigma_2 \le 2(1 - \sigma_1)$.
+  \item \textbf{Theorem~\ref{thm:single} (Single-jitter dichotomy):} Proves that $U_{\mathrm{1-jit}}(n, s)$ is universally sufficient for all positions $r \in \{1, \dots, n\}$, strictly beats $(1-s)n(2^{1/n}-1)$ for every $s \in (0, 1)$, and is tight for all $r$ on rational $s \in [0, 1/2]$ and all $r \ge 2$ on rational $s \in [1/2, 1)$.
+  \item \textbf{Theorem~\ref{thm:phase} ($n = 2$ priority-order phase transition):} Establishes the exact necessary-and-sufficient bound for $\sigma = (s, 0)$, showing that the natural jitter constraint $U_1 \le 1 - s$ creates a sharp split at $s = 1/2$ where $U^*((s, 0)) \to 1$ while $U^*((0, s)) \to 0$ as $s \to 1$.
+\end{itemize}
+Question~(Q1) on the complexity in the intermediate range $(1-s)\ln 2 < c \le \ln 2$ is \emph{not} addressed here; Theorem~\ref{thm:single} narrows the open single-jitter window without proving NP-hardness above it.
+
+\section{Jitter-Aware Hyperbolic Bound}
+
+Fix $i \in \{1, \dots, n\}$ and partition the higher-priority tasks $\{1, \dots, i-1\} = H_i^{\le} \sqcup H_i^{>}$, where
+\[
+  H_i^{\le} := \{j < i : L_j \le L_i\}, \qquad H_i^{>} := \{j < i : L_j > L_i\}.
+\]
+
+\begin{theorem}[Jitter-aware hyperbolic test]\label{thm:hyp}
+Task $\tau_i$ is RM-schedulable whenever
+\begin{equation}\label{eq:hyp_exact}
+  \left(1 + \frac{U_i}{1 - \sigma_i} + \sum_{j \in H_i^{>}} \frac{C_j}{(1 - \sigma_i) T_i}\right)
+  \prod_{j \in H_i^{\le}} \left(1 + \frac{U_j}{1 - \sigma_j}\right) \le 2.
+\end{equation}
+Consequently, $\tau_i$ is RM-schedulable under the period-blind per-vector test
+\begin{equation}\label{eq:hyp_vec}
+  \left(1 + \frac{U_i}{1 - \sigma_i}\right) \prod_{j < i} \left(1 + \frac{U_j}{1 - \max(\sigma_i, \sigma_j)}\right) \le 2,
+\end{equation}
+and the entire task set $\tau$ is RM-schedulable under the global hyperbolic test
+\begin{equation}\label{eq:hyp_glob}
+  \prod_{k=1}^{n} \left(1 + \frac{U_k}{1 - s}\right) \le 2, \qquad s = \max_{1 \le k \le n} \sigma_k < 1,
+\end{equation}
+which recovers the Bini--Buttazzo--Buttazzo bound~\cite{Bini2003} at $s = 0$ and strictly dominates $U \le (1-s)n(2^{1/n}-1)$ for every $n \ge 2$ and $s \in [0, 1)$.
+\end{theorem}
+
+\begin{proof}
+By jitter elimination (Lemma~21 of~\cite{Deppert2026}), $\lceil (t + J_j)/T_j \rceil \le \lceil t / L_j \rceil$ for all $t > 0$, so $g_i(t) \le C_i + \sum_{j < i} \lceil t / L_j \rceil C_j$. For every $j \in H_i^{>}$ and $t \in (0, L_i]$, $0 < t < L_j$ gives $\lceil t / L_j \rceil = 1$; set $C_{\mathrm{base}} := C_i + \sum_{j \in H_i^{>}} C_j > 0$. For every $j \in H_i^{\le}$, let $m_j := \lfloor L_i / L_j \rfloor \ge 1$, $\widehat{L}_j := m_j L_j \in (L_i/2, L_i]$, and $\widehat{C}_j := m_j C_j$. Because $\lceil t / L_j \rceil \le m_j \lceil t / (m_j L_j) \rceil$ for all $t > 0$, we obtain
+\[
+  g_i(t) \le C_{\mathrm{base}} + \sum_{j \in H_i^{\le}} \left\lceil \frac{t}{\widehat{L}_j} \right\rceil \widehat{C}_j \qquad \forall t \in (0, L_i].
+\]
+Order $H_i^{\le} = \{j_1, \dots, j_r\}$ so that $L_i/2 < \widehat{L}_{j_1} \le \dots \le \widehat{L}_{j_r} \le L_i$, and set $t_q := \widehat{L}_{j_q}$ ($1 \le q \le r$) and $t_{r+1} := L_i$. For each $q \in \{1, \dots, r+1\}$, $\lceil t_q / \widehat{L}_{j_p} \rceil = 1$ for $p \ge q$ and $\le 2$ for $p < q$, so $g_i(t_q) \le y_q := C_{\mathrm{base}} + \sum_{p=1}^r \widehat{C}_{j_p} + \sum_{p=1}^{q-1} \widehat{C}_{j_p}$.
+
+Suppose for contradiction that $\tau_i$ misses its deadline. Then $y_q \ge g_i(t_q) > t_q$ for all $1 \le q \le r+1$. Writing $S_H := \sum_{p=1}^r \widehat{C}_{j_p}$, we have $y_1 = C_{\mathrm{base}} + S_H$ and $y_{r+1} = C_{\mathrm{base}} + 2 S_H$, hence $2 y_1 = y_{r+1} + C_{\mathrm{base}}$ and
+\[
+  (L_i + C_{\mathrm{base}}) y_{r+1} - 2 L_i y_1 = C_{\mathrm{base}}(y_{r+1} - L_i) > 0
+  \;\implies\; \left(1 + \frac{C_{\mathrm{base}}}{L_i}\right) \frac{y_{r+1}}{y_1} > 2.
+\]
+Moreover, for each $1 \le q \le r$, $y_{q+1} = y_q + \widehat{C}_{j_q}$ and $y_q > \widehat{L}_{j_q}$ imply
+\[
+  \frac{y_{q+1}}{y_q} = 1 + \frac{\widehat{C}_{j_q}}{y_q} < 1 + \frac{\widehat{C}_{j_q}}{\widehat{L}_{j_q}} = 1 + \frac{C_{j_q}}{L_{j_q}} = 1 + \frac{U_{j_q}}{1 - \sigma_{j_q}}.
+\]
+Telescoping $y_{r+1}/y_1 = \prod_{q=1}^r (y_{q+1}/y_q)$ gives $\bigl(1 + C_{\mathrm{base}}/L_i\bigr)\prod_{j \in H_i^{\le}} (1 + U_j/(1-\sigma_j)) > 2$, proving~\eqref{eq:hyp_exact} by contraposition.
+
+For~\eqref{eq:hyp_vec}, if $j \in H_i^{>}$ then $T_j \le T_i$ and $L_j > L_i$ force $\sigma_i > \sigma_j$, hence $C_j/((1-\sigma_i)T_i) \le U_j/(1 - \max(\sigma_i, \sigma_j))$; if $j \in H_i^{\le}$ then $U_j/(1-\sigma_j) \le U_j/(1 - \max(\sigma_i, \sigma_j))$. Applying $1 + a + b \le (1+a)(1+b)$ yields~\eqref{eq:hyp_vec}, and bounding $\max(\sigma_i, \sigma_j) \le s$ yields~\eqref{eq:hyp_glob}. Finally, by AM--GM, $\prod_{k=1}^n (1 + U_k/(1-s)) \le (1 + U/((1-s)n))^n \le 2$ whenever $U \le (1-s)n(2^{1/n}-1)$, with strict inequality whenever the $U_k$ are not all equal.
+\end{proof}
+
+\section{Water-Filling Per-Vector Bound and Heterogeneous Tightness}
+
+For sorted positive weights $0 < a_1 \le \dots \le a_m$, define the active prefix index $p^* := \max\{p \in \{1, \dots, m\} : a_p^{p-1} \le 2 \prod_{k=1}^{p-1} a_k\}$ (with empty product $1$, so $p^* \ge 1$) and the water-filling functional
+\begin{equation}\label{eq:wf}
+  \Phi(a_1, \dots, a_m) := p^* \left(2 \prod_{k=1}^{p^*} a_k\right)^{1/p^*} - \sum_{k=1}^{p^*} a_k.
+\end{equation}
+For any jitter-ratio vector $\sigma = (\sigma_1, \dots, \sigma_n) \in [0, 1)^n$, set
+\begin{equation}\label{eq:Uwf}
+  U_{\mathrm{WF}}(\sigma) := \min_{1 \le i \le n} \Phi\bigl(\mathrm{sort}\{1 - \max(\sigma_i, \sigma_k) : 1 \le k \le i\}\bigr).
+\end{equation}
+
+\begin{theorem}[Water-filling sufficiency and heterogeneous tightness]\label{thm:wf}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Universal sufficiency.} For every $\sigma \in [0, 1)^n$, every task set with jitter vector $\sigma$ and $U \le U_{\mathrm{WF}}(\sigma)$ is RM-schedulable.
+  \item \emph{Heterogeneous tightness.} If $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_n$ is rational and satisfies $1 - \sigma_2 \le 2(1 - \sigma_1)$, then $U_{\mathrm{WF}}(\sigma) = \Phi(1-\sigma_1, \dots, 1-\sigma_n)$ is best possible over all implicit-deadline sporadic task sets with natural jitter constraint $0 \le J_k \le T_k - C_k$ and priority-ordered jitter vector $\sigma$: for every $\delta > 0$, there exists an unschedulable integer task set with jitter vector $\sigma$ and $U < U_{\mathrm{WF}}(\sigma) + \delta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} Let $\lambda_p := (2\prod_{k=1}^p a_k)^{1/p}$ and $\lambda^* := \lambda_{p^*}$. Since $a_p \le \lambda_p \iff a_p^{p-1} \le 2\prod_{k=1}^{p-1} a_k$, the maximality of $p^*$ gives $a_1 \le \dots \le a_{p^*} \le \lambda^* < a_{p^*+1}$ (setting $a_{m+1} = +\infty$). For any $u_1, \dots, u_m \ge 0$, put $x_k := a_k + u_k \ge a_k$. Using $\ln z \le z - 1$:
+for $k \le p^*$, $\ln(x_k / \lambda^*) \le (x_k - \lambda^*)/\lambda^*$; for $k > p^*$, $a_k > \lambda^*$ gives $\ln(x_k / a_k) \le (x_k - a_k)/a_k \le (x_k - a_k)/\lambda^*$. Summing over $k = 1, \dots, m$ and using $(\lambda^*)^{p^*} = 2\prod_{k=1}^{p^*} a_k$ yields
+\[
+  \ln\!\left(\frac{\prod_{k=1}^m x_k}{2\prod_{k=1}^m a_k}\right)
+  \le \frac{1}{\lambda^*}\left(\sum_{k=1}^m u_k - \Phi(a_1, \dots, a_m)\right).
+\]
+Thus $\sum_{k=1}^m u_k \le \Phi(a_1, \dots, a_m)$ implies $\prod_{k=1}^m (1 + u_k/a_k) \le 2$. Applying this to~\eqref{eq:hyp_vec} for every $i \in \{1, \dots, n\}$ proves part~1.
+
+\emph{Part~2.} Put $a_k := 1 - \sigma_k$, so $0 < a_1 \le \dots \le a_n \le 1$ and $U_{\mathrm{WF}}(\sigma) = \Phi(a_1, \dots, a_n)$. Let $p := \max\{j \in \{1, \dots, n\} : a_j < \lambda^*\}$.
+If $a_2 < 2 a_1$, then $p \ge 2$ and $(\lambda^*)^p = 2 a_1 \prod_{k=2}^p a_k < 2 a_1 (\lambda^*)^{p-1}$, so $\lambda^* < 2 a_1$. Define $L_1 := 1$, $L_{k+1} := (\lambda^*/a_k)L_k$ ($1 \le k < p$), $T_k := L_k / a_k$, $C_k := L_{k+1} - L_k$ ($k < p$), and $C_p := 2 L_1 - L_p$. Then $L_1 < \dots < L_p = 2 a_p / \lambda^* < 2 L_1$, $T_{k+1}/T_k = \lambda^*/a_{k+1} > 1$ (strict RM order), $0 < C_k/L_k = \lambda^*/a_k - 1 < 2 a_1/a_k - 1 \le 1$ ($k < p$) and $0 < C_p/L_p = 2 L_1/L_p - 1 < 1$ (strict natural jitter constraint), and $\sum_{k=1}^p C_k/T_k = p\lambda^* - \sum_{k=1}^p a_k = U_{\mathrm{WF}}(\sigma)$. Writing $a_k = r_k/q_k$ and $D := \operatorname{lcm}(r_1, \dots, r_p)$, set $L_k' := D\lfloor N L_k / D \rfloor$, $T_k' := L_k'/a_k \in \mathbb{Z}_{\ge 1}$, $J_k' := \sigma_k T_k' \in \mathbb{Z}_{\ge 0}$, $C_k' := \lceil N C_k \rceil$ ($k < p$), $C_p' := \lceil N C_p \rceil + 1$, and append inactive tasks $k > p$ with $C_k' = 1$ at huge periods $T_k' = q_k M$. By Lemma~23 of~\cite{Deppert2026}, $g_p'(t) \ge t + 1 > t$ on $(0, L_p']$, so task $\tau_p$ misses its deadline while $U \to U_{\mathrm{WF}}(\sigma)$ as $N, M \to \infty$.
+At the boundary $a_2 = 2 a_1$, $U_{\mathrm{WF}}(\sigma) = a_1$; setting $T_1 = T_2 = q_1 N$, $J_1 = \sigma_1 T_1$, $C_1 = a_1 T_1$, $J_2 = \sigma_2 T_2$, $C_2 = 1$ (with tiny tasks $k > 2$ at huge periods) gives $L_2 = 2 a_1 T_1$ and $g_2(t) = 1 + \lceil (t + J_1)/T_1 \rceil a_1 T_1 > t$ on $(0, 2 a_1 T_1]$ with $U \to a_1$.
+\end{proof}
+
+\section{Single-Jitter Dichotomy and the \texorpdfstring{$n = 2$}{n = 2} Phase Transition}
+
+Now suppose at most one task has nonzero jitter: $\sigma = s e_r$ ($r \in \{1, \dots, n\}$, $s \in [0, 1)$). Define
+\begin{equation}\label{eq:U1jit}
+  U_{\mathrm{1-jit}}(n, s) := \begin{cases}
+    n\bigl(2(1-s)\bigr)^{1/n} - (n - s), & 0 \le s \le 1/2,\\
+    1 - s, & 1/2 \le s < 1.
+  \end{cases}
+\end{equation}
+
+\begin{theorem}[Complete single-jitter dichotomy]\label{thm:single}
+For every $n \ge 2$, every position $r \in \{1, \dots, n\}$, and every $s \in [0, 1)$:
+\begin{enumerate}
+  \item Every task set with $\sigma = s e_r$ and $U \le U_{\mathrm{1-jit}}(n, s)$ is RM-schedulable, and $U_{\mathrm{1-jit}}(n, s) > (1-s)n(2^{1/n}-1)$ for every $s \in (0, 1)$ (asymptotically $\ln 2 + s + \ln(1-s)$ for $s \le 1/2$ and $1 - s$ for $s \ge 1/2$, $+44.3\%$ above $(1-s)\ln 2$ at $s = 1/2$; Figure~\ref{fig:jitter}a).
+  \item $U_{\mathrm{1-jit}}(n, s)$ is tight for all $r \in \{1, \dots, n\}$ on rational $s \in [0, 1/2]$ (position-invariant) and for all $r \in \{2, \dots, n\}$ on rational $s \in [1/2, 1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} Apply~\eqref{eq:hyp_exact} at each task $i$. For $i < r$, no task in $\{1, \dots, i\}$ has jitter, so $U \le U_{\mathrm{1-jit}}(n, s) \le i(2^{1/i}-1)$ guarantees schedulability. For $i = r$, every $j < r$ has $\sigma_j = 0$, while $W := U_r + \sum_{j \in H_r^{>}} U_j$ satisfies $U_r/(1-s) + \sum_{j \in H_r^{>}} C_j/((1-s)T_r) \le W/(1-s)$, so~\eqref{eq:hyp_exact} holds whenever $(1 + W/(1-s))\prod_{j \in H_r^{\le}}(1 + U_j) \le 2$. By Theorem~\ref{thm:wf}(1) applied to $(1-s, 1, \dots, 1)$ of length $|H_r^{\le}| + 1 \le n$, this holds whenever $U \le \Phi(1-s, 1, \dots, 1) = U_{\mathrm{1-jit}}(n, s)$ (switching from $p^* = n$ to $p^* = 1$ at $2(1-s) = 1 \iff s = 1/2$). For $i > r$, $L_j \le T_j \le T_i = L_i$ gives $H_i^{>} = \emptyset$, and~\eqref{eq:hyp_exact} again reduces to $(1 + U_r/(1-s))\prod_{k \le i, k \ne r}(1 + U_k) \le 2$, implied by $U \le U_{\mathrm{1-jit}}(n, s)$.
+
+\emph{Part~2.} For rational $s = p/q \in [0, 1/2)$ and any $r \in \{1, \dots, n\}$, set $\lambda := (2(1-s))^{1/n} > 1$, $x_k := \lambda$ ($k \ne r$), $x_r := \lambda/(1-s)$, $L_1 := 1$, $L_{k+1} := x_k L_k$ ($k < n$), $T_r := L_r/(1-s)$, $T_k := L_k$ ($k \ne r$), $C_k := L_{k+1} - L_k$ ($k < n$), and $C_n := 2 L_1 - L_n$. Then $T_r/T_{r-1} = \lambda/(1-s) > 1$ and $T_{r+1}/T_r = \lambda > 1$ give strict RM order, $x_r < 2 \iff s < 1/2$ ensures $C_k < L_k$, and $\sum_{k=1}^n U_k = n\lambda - (n-s) = U_{\mathrm{1-jit}}(n, s)$; integer rounding with multiple $D = q - p$ produces unschedulable integer task sets approaching $U_{\mathrm{1-jit}}(n, s)$. For rational $s = p/q \in [1/2, 1)$ and $r \ge 2$, taking $T_{r-1} = T_r = qN$, $J_{r-1} = 0$, $C_{r-1} = (q-p)N$, $J_r = pN$, $C_r = 1$ (with tiny tasks $C_k = 1$ at $T_k = qN - (r-1-k)$ for $k < r-1$ and $T_k = qN^2$ for $k > r$) gives $g_r(t) \ge 1 + (q-p)N = L_r + 1 > t$ on $(0, L_r]$ with $U = (1-s) + O(1/N)$. (At $r = 1, s = 1/2$, tightness follows from Theorem~\ref{thm:phase} below.)
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_jitter_bounds.pdf}
+  \caption{(a)~Asymptotic single-jitter bound $U_{\mathrm{1-jit}}(\infty, s)$ versus the uniform bound $(1-s)\ln 2$ of~\cite{Deppert2026}, peaking at $+44.3\%$ ($0.500$ vs.\ $0.3466$) at $s = 1/2$. (b)~Exact $n = 2$ tight bounds from Theorems~\ref{thm:single} and~\ref{thm:phase}, showing the priority-order phase transition at $s = 1/2$ where $U^*((s, 0)) \to 1$ while $U^*((0, s)) = 1 - s \to 0$ as $s \to 1$.}
+  \label{fig:jitter}
+\end{figure}
+
+The lone remaining single-jitter regime is $r = 1$, $s \in (1/2, 1)$, where the natural jitter constraint enforces $U_1 \le 1 - s$. For $n = 2$, this constraint causes an abrupt phase transition at $s = 1/2$ (Figure~\ref{fig:jitter}b).
+
+\begin{theorem}[Sharp $n = 2$ priority-order phase transition]\label{thm:phase}
+For $n = 2$ and $\sigma = (s, 0)$ with $s \in [0, 1)$, the exact necessary-and-sufficient RM utilization bound over implicit-deadline task sets with $0 \le J_1 \le T_1 - C_1$ is
+\begin{equation}\label{eq:n2_phase}
+  U^*\bigl((s, 0)\bigr) = \begin{cases}
+    2\sqrt{2(1-s)} - (2 - s), & 0 \le s \le 1/2,\\
+    s, & 1/2 \le s \le 3/4,\\
+    \dfrac{2s^2 - 4s + 3}{3 - 2s}, & 3/4 \le s < 1.
+  \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $s \in [0, 1/2]$, this is Theorem~\ref{thm:single}. Fix $s \in [1/2, 1)$ and write $T_2 = (k + r)T_1$ with $k \in \mathbb{Z}_{\ge 1}$, $r \in [0, 1)$, and $U_1 \le 1 - s$. Task $\tau_1$ is always schedulable.
+
+\emph{Case~1 ($0 \le r \le 1 - s$).} At $t = T_2$, $\lceil (T_2 + sT_1)/T_1 \rceil \le k + 1$, so $g_2(T_2)/T_2 \le U_2 + \frac{k+1}{k+r} U_1 \le U_2 + 2 U_1 = (U_1 + U_2) + U_1 \le s + (1 - s) = 1$ whenever $U_1 + U_2 \le s$.
+
+\emph{Case~2 ($1 - s < r < 1$).} Put $x := k + r \in (k + 1 - s, k + 1)$. If $\tau_2$ misses its deadline, both $t_A = (k+1-s)T_1$ and $t_B = T_2$ fail~\eqref{eq:rta}, forcing
+\[
+  U_2 > \max\!\left(\frac{k + 1 - s - (k + 1)U_1}{x},\; 1 - \frac{(k + 2)U_1}{x}\right).
+\]
+Because $k + 1 - s - (k+1)U_1 \ge ks > 0$, the first argument decreases and the second increases in $x$, meeting at $x^* = k + 1 - s + U_1 \in (k+1-s, k+1]$. Hence $U_1 + U_2 > h_k(U_1) := U_1 + 1 - \frac{(k+2)U_1}{k+1-s+U_1}$. For every $u \in [0, 1 - s]$,
+\[
+  h_k(u) - h_k(1 - s)
+  = (1 - s - u)\cdot \frac{(k+2)(k+1-s) - (k+2-2s)(k+1-s+u)}{(k+2-2s)(k+1-s+u)} \ge 0,
+\]
+since at $u = 1 - s$ the numerator equals $k(3s-1) + 2(2s-1)(1-s) > 0$. Moreover, $h_k(1-s) = 1 - \frac{2s(1-s)}{k+2-2s}$ is increasing in $k \ge 1$, attaining its minimum at $k = 1$: $h_1(1-s) = \frac{2s^2 - 4s + 3}{3 - 2s}$. Since $h_1(1-s) - s = \frac{(1-s)(3-4s)}{3-2s}$, $U_1 + U_2 \le \min(s, h_1(1-s))$ guarantees schedulability, matching~\eqref{eq:n2_phase}.
+
+\emph{Tightness.} For rational $s = p/q \in [1/2, 3/4]$, set $T_1 = T_2 = qN$, $J_1 = pN$, $C_1 = (q-p)N$, and $C_2 = (2p-q)N + 1$: then $U = s + 1/(qN)$ and $g_2(t) > t$ on $(0, (q-p)N]$ and $((q-p)N, qN]$. For rational $s = p/q \in [3/4, 1)$, set $T_1 = qN$, $J_1 = pN$, $C_1 = (q-p)N$, $T_2 = (3q-2p)N$, and $C_2 = pN + 1$: then $U = h_1(1-s) + 1/((3q-2p)N)$ and $g_2(t) > t$ on all three subintervals $(0, (q-p)N]$, $((q-p)N, (2q-p)N]$, and $((2q-p)N, (3q-2p)N]$.
+\end{proof}
+
+\section{Verification, Reproducibility, and Open Questions}
+
+Four verification artifacts accompany this paper:
+\begin{itemize}
+  \item \emph{Python and ISO~C99 verification suites} :\newline {\footnotesize\texttt{verify\_deppert\_jansen\_loose\_pirotton\_schiller\_2612\_35888\_jitter\_hyperbolic.py}} (and \texttt{.c})\newline exact integer and rational checks covering Theorems~\ref{thm:hyp}--\ref{thm:phase} (Suites~A--D: \texttt{A=6}, \texttt{A\_DOM=6}, \texttt{B=2}, \texttt{C=7}, \texttt{D=6}). Both were executed locally---Python in \texttt{python3 -I -B} and \texttt{-O}, and C compiled with \texttt{gcc -O2 -Wall -Wextra}---producing bit-identical digest \texttt{c4c1c6a2d82ea3e8} (\texttt{TOTAL\_FNV1A\_64}), empty stderr, exit~$0$, and \texttt{-{}-negative} control exit~$1$.
+  \item \texttt{rta.py}: an independent exact response-time checker~\cite{Audsley1993} testing~\eqref{eq:hyp_glob} on $29{,}413$ random integer task sets ($n = 2,\dots,5$, including $4{,}415$ with hyperbolic product $> 1.9$); $0$ fail the exact RTA test.
+  \item {\small\nolinkurl{DeppertJansenLoosePirottonSchiller261235888JitterHyperbolic.lean}}: archival Lean~4.35.0 core certificate (12 theorems, zero imports, no \texttt{sorry}, no \texttt{native\_decide}) formalizing the algebraic steps of Theorems~\ref{thm:hyp}--\ref{thm:phase}. Because \texttt{lean} is not installed locally, this file is included unmodified without local re-compilation.
+\end{itemize}
+
+\paragraph{Open questions.}
+Three questions remain open beyond the results above: (i)~the computational complexity of RM schedulability in the intermediate band $(1-s)\ln 2 < c \le \ln 2$ (and in the narrowed single-jitter band $U_{\mathrm{1-jit}}(\infty, s) < c \le \ln 2$), which is not resolved here; (ii)~the exact $n \ge 3$ tight utilization threshold for high-priority jitter $\sigma = (s, 0, \dots, 0)$ at $s > 1/2$ (and more generally whenever $1 - \sigma_2 > 2(1 - \sigma_1)$ or $\sigma$ is non-monotone), in particular whether $\lim_{s \to 1^-} U^*((s, 0, \dots, 0))$ equals $(n-1)(2^{1/(n-1)}-1)$; and (iii)~a systematic empirical acceptance-ratio comparison between~\eqref{eq:hyp_exact}--\eqref{eq:hyp_glob}, Theorem~\ref{thm:wf}, and the linear tests of~\cite{Deppert2026}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\paragraph{Acknowledgements.}
+We thank Max~A.~Deppert, Klaus~Jansen, Yan~Loose, Lis~Pirotton, and Nils~Schiller for formulating the release-jitter utilization-bound open questions in~\cite{Deppert2026}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Deppert2026}
+M.~A.~Deppert, K.~Jansen, Y.~Loose, L.~Pirotton, and N.~Schiller,
+\emph{Extending the Liu--Layland Bound to Release Jitter},
+\texttt{arXiv:2612.35888v1} [cs.CC], December 2026.
+
+\bibitem{Bini2003}
+E.~Bini, G.~C.~Buttazzo, and G.~M.~Buttazzo,
+\emph{Rate Monotonic Analysis: The Hyperbolic Bound},
+IEEE Transactions on Computers \textbf{52}(7), 933--942 (2003),
+\href{https://doi.org/10.1109/TC.2003.1214341}{doi:10.1109/TC.2003.1214341}.
+
+\bibitem{Audsley1993}
+N.~Audsley, A.~Burns, M.~Richardson, K.~Tindell, and A.~J.~Wellings,
+\emph{Applying new scheduling theory to static priority pre-emptive scheduling},
+Software Engineering Journal \textbf{8}(5), 284--292 (1993),
+\href{https://doi.org/10.1049/sej.1993.0034}{doi:10.1049/sej.1993.0034}.
+
+\bibitem{LiuLayland1973}
+C.~L.~Liu and J.~W.~Layland,
+\emph{Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment},
+Journal of the ACM \textbf{20}(1), 46--61 (1973),
+\href{https://doi.org/10.1145/321738.321743}{doi:10.1145/321738.321743}.
+
+\end{thebibliography}
+
+\end{document}

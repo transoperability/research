@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[
+  pdftitle={Conjecture 6.2 of Huh–Michalek–Wang–Xiao Holds for All Matroids of Rank at Most Three},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={matroids, negative correlation, volume polynomials, basis generating polynomial, rank three, exact integer verification, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Bcal}{\mathcal{B}}
+\newcommand{\si}{\operatorname{si}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\title{\textbf{Conjecture 6.2 of Huh--Micha\l{}ek--Wang--Xiao Holds for All Matroids of Rank at Most Three}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI \textperiodcentered{} TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 25, 2026 \quad Version 1.0.2}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25617198}{\nolinkurl{doi:10.5281/zenodo.25617198}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25550407}{\nolinkurl{doi:10.5281/zenodo.25550407}} \quad$\cdot$\quad Previous version (1.0.0): \href{https://doi.org/10.5281/zenodo.25550408}{\nolinkurl{doi:10.5281/zenodo.25550408}}\end{center}
+
+
+\begin{abstract}
+Huh, Micha\l{}ek, Wang, and Xiao (\href{https://arxiv.org/abs/2610.34562}{arXiv:2610.34562v1}, Theorem~6.1) proved that for every linearly realizable matroid $M$ on a finite set $E$, every basis $B$ of $M$, and every $r$-cover $I=(I_1,\dots,I_m)$ of $B$, the basis-membership probabilities satisfy $\Pr(B)^r \le \prod_{j=1}^m \Pr(I_j)$, and conjectured (Conjecture~6.2) that the same inequality holds for arbitrary matroids. The numerical inequality for $d \le 3$ follows from Wagner's theorem that every matroid of rank at most three is basis-Rayleigh~\cite{wagner2004} together with the classical bipartition, dual-cover, and $r = m - 1$ cases. We prove the strictly stronger coefficient-wise form, unconditionally for \emph{every} matroid of rank $1 \le d \le 3$ on any finite ground set, realizable or not:
+\[\prod_{j=1}^m \partial^{I_j} f_M(x) - f_M(x)^{m-r} \in \mathbb{Z}_{\ge 0}[x],\]
+where $f_M(x) = \sum_{B' \in \Bcal(M)} \prod_{e \in B'} x_e$ is the basis generating polynomial. For the nontrivial $3$-partition $I=(\{e_1\},\{e_2\},\{e_3\})$ of a rank-$3$ basis, we also characterize equality: for any $x \in \mathbb{R}_{>0}^E$, equality holds if and only if the simplification $\si(M)$ is isomorphic to $U_{3,3}$. The proof combines three symbolic steps (reduction to the $3$-partition using the classical exchange theorems of Brylawski--Greene--Woodall, Brualdi, and Greene--Magnanti; an exact simplification reduction to support size $K \le 9$; and an explicit $4$-point surplus argument for equality) with a \emph{computer-assisted} exhaustive verification of all $490$ isomorphism classes of simple rank-$3$ matroids on $K \in \{3,\dots,9\}$ elements ($1+2+4+9+23+68+383=490$, matching the Mayhew--Royle census), checking all $32{,}840$ bases and every degree-$6$ monomial coefficient with nonzero right-hand side ($41{,}649{,}801$ coefficient checks summed over bases) in float-free ISO~C99 with zero violations. On the non-realizable rank-$4$ V\'amos matroid $V_8$, the Python verifier checks one basis $(0,1,2,4)$ against the $5$ nonclassical indecomposable cover types ($18{,}080$ monomial checks, zero violations), and the ISO~C99 verifier checks all $65$ bases at $x=\mathbf{1}$ for $r=1,m=4$ and one $2{+}1{+}1$ partition per basis; the general rank-$d \ge 4$ conjecture remains open.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} matroids, negative correlation, volume polynomials, basis generating polynomial, rank three, exact integer verification.\par}
+
+\section{Introduction and First Example}
+Let $M$ be a matroid of rank $d$ on a finite ground set $E$, with basis set $\Bcal(M)$ and basis generating polynomial
+\[f_M(x) = \sum_{B' \in \Bcal(M)} x^{B'}, \qquad x^{B'} := \prod_{e \in B'} x_e.\]
+For any subset $S \subseteq E$, write $\partial^S := \prod_{e \in S} \frac{\partial}{\partial x_e}$ and let $\Pr_x(S) = x^S (\partial^S f_M)(x) / f_M(x)$ denote the probability that a random basis drawn proportionally to $x^{B'}$ contains $S$ (at $x = \mathbf{1}$ this is the uniform basis probability $\Pr(S)$). A tuple $I = (I_1, \dots, I_m)$ of subsets of a basis $B \in \Bcal(M)$ is an \emph{$r$-cover} of $B$ if every element of $B$ lies in exactly $r$ of the sets $I_j$.
+
+In~\cite{hmwx2026}, Huh, Micha\l{}ek, Wang, and Xiao proved (Theorem~1.1 and Theorem~6.1) that for every linearly realizable matroid $M$, every basis $B$, and every $r$-cover $I = (I_1, \dots, I_m)$ of $B$,
+\begin{equation}\label{eq:conj62}
+\Pr(B)^r \le \prod_{j=1}^m \Pr(I_j).
+\end{equation}
+As noted in~\cite[pp.~31--32]{hmwx2026}, three special cases hold for arbitrary (possibly non-realizable) matroids by classical basis-exchange theorems: the bipartition case ($m = 2$) follows from the symmetric basis-exchange property of Brylawski, Greene, and Woodall~\cite{brylawski1973,greene1973,woodall1974}; the $(d-1)$-cover case follows from Brualdi's bijective basis-exchange theorem~\cite{brualdi1969}; and the case $r = m - 1$ follows from Greene--Magnanti~\cite{greene1975}. They posed \textbf{Conjecture~6.2}~\cite[p.~32]{hmwx2026}: \emph{the inequality~\eqref{eq:conj62} holds for any matroid.}
+
+\paragraph{The smallest revealing examples.}
+Before setting up the general proof, consider the $3$-partition $I = (\{a\},\{b\},\{c\})$ of a rank-$3$ basis $B = \{a,b,c\}$. In polynomial form, \eqref{eq:conj62} follows from the positivity of the surplus polynomial
+\[\Delta_{M,B}(x) := (\partial_a f_M(x))(\partial_b f_M(x))(\partial_c f_M(x)) - f_M(x)^2.\]
+For the free matroid $U_{3,3}$ on $\{a,b,c\}$, we have $f = abc$ and $\Delta = (bc)(ac)(ab) - (abc)^2 = 0$ identically. Adding a single fourth point $d$ produces exactly two simple rank-$3$ matroids:
+\begin{itemize}
+  \item For $U_{2,3} \oplus U_{1,1}$ (where $\{a,b,d\}$ is a $3$-point line and $c$ is a coloop), $f = c(ab+ad+bd)$ and
+  \[\Delta = c^2 d^2 (ab + ad + bd) > 0 \qquad (x \in \mathbb{R}_{>0}^4).\]
+  \item For the uniform matroid $U_{3,4}$, $f = abc+abd+acd+bcd$ and
+  \[\Delta = d^2 abc(a+b+c) + d^3(a+b)(a+c)(b+c) > 0 \qquad (x \in \mathbb{R}_{>0}^4).\]
+\end{itemize}
+In both cases every coefficient of $\Delta$ is nonnegative, and $\Delta$ is strictly positive on $\mathbb{R}_{>0}^4$. This exact behavior persists across all matroids of rank at most $3$.
+
+\paragraph{Related work.}
+Wagner~\cite{wagner2004} proved that every matroid of rank at most $3$ is basis-Rayleigh, i.e., $\Pr_x(e)\Pr_x(f) \ge \Pr_x(e,f)$ for all positive weights $x \in \mathbb{R}_{>0}^E$ and distinct elements $e,f$. Applying this both to $M$ and to the rank-$2$ contraction $M/a$ yields $\Pr_x(a,b,c)\Pr_x(a) \le \Pr_x(a,b)\Pr_x(a,c) \le \Pr_x(a)^2\Pr_x(b)\Pr_x(c)$, which together with the classical cases above already implies the numerical inequality~\eqref{eq:conj62} for all $d \le 3$. More recently, Zhao and Zhou~\cite{zz2026} studied $\mathbb{Z}$-Rayleigh properties for matroids of rank or corank at most $3$. For a homogeneous polynomial $\Delta(x)$, pointwise nonnegativity $\Delta(x) \ge 0$ for all $x \in \mathbb{R}_{>0}^n$ does not imply that every coefficient of $\Delta$ is nonnegative; thus neither the coefficient-wise positivity $\Delta_{M,B}(x) \in \mathbb{Z}_{\ge 0}[x]$ nor the equality characterization $\si(M) \cong U_{3,3}$ follows from pointwise Rayleigh inequalities alone. This paper also investigates a different question from our earlier work on Conjecture~1.6 of Huh's \emph{Volume polynomials} lecture notes (\href{https://arxiv.org/abs/2601.13249}{arXiv:2601.13249v4}), which treats projection-volume realizability bounds (\href{https://doi.org/10.5281/zenodo.25329121}{doi:10.5281/zenodo.25329121}).
+
+\paragraph{Main result and scope.}
+Notice that $x^B = \prod_{j=1}^m x^{I_j} / (x^B)^{r-1}$ because $I$ is an $r$-cover of $B$. Clearing denominators in $\Pr_x(B)^r \le \prod_{j=1}^m \Pr_x(I_j)$ therefore yields the equivalent polynomial inequality $\prod_{j=1}^m \partial^{I_j} f_M(x) - f_M(x)^{m-r} \ge 0$ for $x \in \mathbb{R}_{>0}^E$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $M$ be any matroid of rank $1 \le d \le 3$ on any finite ground set $E$, let $B \in \Bcal(M)$ be any basis, and let $I = (I_1, \dots, I_m)$ be any $r$-cover of $B$ ($1 \le r \le m$). Then
+\[\prod_{j=1}^m \partial^{I_j} f_M(x) - f_M(x)^{m-r} \in \mathbb{Z}_{\ge 0}[x].\]
+In particular, $\Pr_x(B)^r \le \prod_{j=1}^m \Pr_x(I_j)$ for every $x \in \mathbb{R}_{>0}^E$, recovering the numerical rank-$d \le 3$ case of Conjecture~6.2 of~\cite{hmwx2026} (which also follows from Wagner~\cite{wagner2004}) in a strictly stronger coefficient-wise form.
+\end{theorem}
+
+\begin{theorem}[Equality for the $3$-Partition]\label{thm:eq}
+Let $M$ be a rank-$3$ matroid on a finite set $E$, let $B = \{e_1,e_2,e_3\} \in \Bcal(M)$, and let $x \in \mathbb{R}_{>0}^E$. Then
+\[f_M(x)^2 = (\partial_{e_1} f_M(x))(\partial_{e_2} f_M(x))(\partial_{e_3} f_M(x))\]
+if and only if the simplification $\si(M)$ is isomorphic to $U_{3,3}$ (equivalently, $M$ consists of three nonempty parallel classes forming a basis, together with arbitrarily many loops).
+\end{theorem}
+
+We emphasize the exact scope: Theorem~\ref{thm:main} covers \emph{all} ranks $d \le 3$ (not arbitrary rank $d \ge 4$), and its proof relies on a \emph{computer-assisted} exhaustive check of the $490$ simple rank-$3$ matroids on $K \in \{3,\dots,9\}$ elements (Step~3 below). Steps~1, 2, and~4 are purely symbolic.
+
+\section{Symbolic Reductions (Steps 1 and 2)}
+
+\subsection{Step 1: Reduction to the \texorpdfstring{$3$}{3}-Partition}
+An $r$-cover $I$ of a finite set $B$ is \emph{indecomposable} if no proper nonempty subcollection of $I$ forms a $q$-cover of $B$ for any $0 \le q < r$. If $I = I' \sqcup I''$ splits into an $r'$-cover and an $r''$-cover with $r = r' + r''$, then
+\[\prod_{I_j \in I} \partial^{I_j} f_M - f_M^{|I|-r} = \Bigl(\prod_{I_j \in I'} \partial^{I_j} f_M\Bigr)\Bigl(\prod_{I_j \in I''} \partial^{I_j} f_M\Bigr) - f_M^{|I'|-r'} f_M^{|I''|-r''}.\]
+Since polynomials in $\mathbb{Z}_{\ge 0}[x]$ are closed under addition and multiplication, if $A' - C' \in \mathbb{Z}_{\ge 0}[x]$ and $A'' - C'' \in \mathbb{Z}_{\ge 0}[x]$ with $C', C'' \in \mathbb{Z}_{\ge 0}[x]$, then $A' A'' - C' C'' = (A'-C')A'' + C'(A''-C'') \in \mathbb{Z}_{\ge 0}[x]$. Thus it suffices to prove Theorem~\ref{thm:main} for each indecomposable $r$-cover of a basis $B$ of size $d \le 3$.
+
+Up to relabeling $B$ and dropping empty sets (note that adding an empty set multiplies the difference by $f_M$, so nonnegativity for the reduced cover implies nonnegativity for the original), there are exactly four indecomposable types for $1 \le d \le 3$. Indeed, an indecomposable cover with $m > 1$ has no empty member (a $0$-cover) and no member equal to $B$ (a $1$-cover). For $d = 3$, write $a_i$ for the number of singleton members $\{e_i\}$ and $b_i$ for the number of members $B \setminus \{e_i\}$. If every $a_i \ge 1$, one singleton of each kind is a $1$-cover subcollection, so indecomposability forces the $3$-partition. If every $b_i \ge 1$, the three pairs form a $2$-cover subcollection, forcing the dual $2$-cover. Otherwise some $a_i = 0$ and some $b_j = 0$. The count equations give $a_i - b_i = r - (b_1+b_2+b_3)$ for every $i$; since some $a_i$ and some $b_j$ vanish, this common value is $0$, so $a_i = b_i$ for all $i$. If two of the $a_i$ are positive, say $a_1, a_2 > 0$, then $\{\{e_1\}, B \setminus \{e_1\}\}$ is a $1$-cover proper subcollection (the whole cover has $2(a_1+a_2+a_3) \ge 4$ members), contradicting indecomposability. Hence exactly one $a_i$ is positive, the members are $r$ copies of a bipartition $\{I_1, I_2\}$, and indecomposability forces $r = 1$. For $d = 2$ the members are singletons $\{e_1\}, \{e_2\}$ in equal numbers, and indecomposability forces the bipartition; for $d = 1$ only the trivial cover remains. Explicitly, the four types are:
+\begin{enumerate}
+  \item \textbf{Trivial cover} ($r = m = 1$, $I = (B)$): $\partial^B f_M - f_M^0 = 1 - 1 = 0 \in \mathbb{Z}_{\ge 0}[x]$.
+  \item \textbf{Bipartition} ($r = 1, m = 2$, $B = I_1 \sqcup I_2$): Here $m - r = 1$, so every monomial $x^{B'}$ in $f_M$ has coefficient $1$. By the Brylawski--Greene--Woodall symmetric basis-exchange property~\cite{brylawski1973,greene1973,woodall1974} (valid for every matroid), for each $B' \in \Bcal(M)$ there exists $S \subseteq B'$ such that $I_1 \cup (B' \setminus S) \in \Bcal(M)$ and $I_2 \cup S \in \Bcal(M)$. Hence $[x^{B'}](\partial^{I_1} f_M)(\partial^{I_2} f_M) \ge 1 = [x^{B'}] f_M$.
+  \item \textbf{Dual $2$-cover} ($d = 3, r = 2, m = 3$, $I = (\{e_1,e_2\},\{e_1,e_3\},\{e_2,e_3\})$): Again $m - r = 1$. By Brualdi's bijective basis-exchange theorem~\cite{brualdi1969}, for each $B' \in \Bcal(M)$ there is a bijection $\sigma \colon B \to B'$ such that $(B \setminus \{e_i\}) \cup \{\sigma(e_i)\} \in \Bcal(M)$ for $i = 1,2,3$. Hence $[x^{B'}] \prod_{i=1}^3 \partial^{B \setminus \{e_i\}} f_M \ge 1 = [x^{B'}] f_M$.
+  \item \textbf{$3$-partition} ($d = 3, r = 1, m = 3$, $I = (\{e_1\},\{e_2\},\{e_3\})$): we must show
+  \begin{equation}\label{eq:3part}
+  \Delta_{M,B}(x) = (\partial_{e_1} f_M(x))(\partial_{e_2} f_M(x))(\partial_{e_3} f_M(x)) - f_M(x)^2 \in \mathbb{Z}_{\ge 0}[x].
+  \end{equation}
+\end{enumerate}
+
+The first three cases hold for all matroids without computation; note also that for $d \le 2$ only types~1 and~2 occur, so Theorem~\ref{thm:main} is completely proved for $d \le 2$.
+
+\subsection{Step 2: Exact Finite Reduction to \texorpdfstring{$K \le 9$}{K <= 9} Simple Points}
+\begin{lemma}[Exact Support and Simplification Reduction]\label{lem:red9}
+To prove~\eqref{eq:3part} for every rank-$3$ matroid $M$ on any finite ground set $E$ and every basis $B = \{e_1,e_2,e_3\} \in \Bcal(M)$, it suffices to prove~\eqref{eq:3part} for every simple rank-$3$ matroid $N$ on $K \in \{3,\dots,9\}$ elements and every basis of $N$.
+\end{lemma}
+
+\begin{proof}
+Fix a rank-$3$ matroid $M$ on $E$, a basis $B = \{e_1,e_2,e_3\}$, and a degree-$6$ monomial $x^\alpha$ with $\sum_{e \in E} \alpha_e = 6$. Set $S := B \cup \supp(\alpha)$. Since $|B| = 3$ and $|\supp(\alpha)| \le 6$, we have $|S| \le 9$. Every term contributing to $[x^\alpha]\Delta_{M,B}(x)$ uses only variables in $S$, and a basis of $M$ contained in $S$ is precisely a basis of the restriction $M|_S$. Thus
+\[[x^\alpha]\Delta_{M,B}(x) = [x^\alpha]\Delta_{M|_S, B}(x).\]
+Now let $N := \si(M|_S)$ be the simplification of $M|_S$, obtained by deleting all loops and identifying each parallel class $c \in \{1,\dots,K\}$ to a single point. Because $M|_S$ has rank $3$ and $|S| \le 9$, the matroid $N$ is a simple rank-$3$ matroid on $K \in \{3,\dots,9\}$ elements, and the three elements of $B$ belong to distinct parallel classes $b_0, b_1, b_2$ forming a basis of $N$. Define the positive linear substitution $y_c := \sum_{e \in c} x_e$ for each class $c$. No basis contains a loop or two parallel elements, so
+\[f_{M|_S}(x) = f_N(y) \qquad\text{and}\qquad \partial_{e_i} f_{M|_S}(x) = (\partial_{b_i} f_N)(y) \quad (i = 1,2,3).\]
+Consequently, $\Delta_{M|_S, B}(x) = \Delta_{N, \{b_0,b_1,b_2\}}(y)$. If $\Delta_{N, \{b_0,b_1,b_2\}}(y) \in \mathbb{Z}_{\ge 0}[y]$, expanding $y_c = \sum_{e \in c} x_e$ introduces only nonnegative integer coefficients, so $\Delta_{M|_S, B}(x) \in \mathbb{Z}_{\ge 0}[x]$ and in particular $[x^\alpha]\Delta_{M,B}(x) \ge 0$.
+\end{proof}
+
+Notice also that when $K = 9$, any degree-$6$ monomial $y^\alpha$ with $|B \cup \supp(\alpha)| \le 8$ already reduces via Lemma~\ref{lem:red9} to a matroid on at most $8$ elements; the sole remaining monomial on $K = 9$ is the square-free complementary monomial $\alpha = \{0,\dots,8\} \setminus B$.
+
+\section{Computer-Assisted Exhaustive Verification (Step 3)}
+Every simple rank-$3$ matroid $M'$ on $K+1$ points is obtained by deleting point $K$ to form either $U_{2,K}$ (if $\operatorname{rk}(M' \setminus \{K\}) = 2$, so that $M' \cong U_{2,K} \oplus U_{1,1}$), or a simple rank-$3$ matroid $M$ on $K$ points (if $\operatorname{rk}(M' \setminus \{K\}) = 3$). In the latter case, the traces on $M$ of the lines of $M'$ through $K$ form a pairwise-disjoint collection of rank-$2$ flats (lines of size at least $2$) of $M$, and conversely every such collection yields a unique simple rank-$3$ extension of $M$ (a modular cut of rank-$2$ flats; see~\cite{mayhew2008}). Both programs deduplicate isomorphism classes using a color-refinement canonical form, which is invariant under ground-set relabeling by construction; agreement with the published Mayhew--Royle census serves as an external oracle check on completeness (not a formal proof of the enumeration itself).
+
+Starting from $U_{3,3}$ ($K = 3$) and incrementally generating all isomorphism classes up to $K = 9$ in two independent implementations of the same generation scheme reproduces the exact Mayhew--Royle census~\cite{mayhew2008}:
+\[1 + 2 + 4 + 9 + 23 + 68 + 383 = 490 \text{ simple rank-$3$ matroids on } K = 3,\dots,9.\]
+Table~\ref{tab:census} summarizes the exhaustive checks performed by these two implementations.
+
+\begin{table}[htbp]
+\centering
+\caption{Simple rank-$3$ matroid census and exact coefficient-wise verification results.}
+\label{tab:census}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$K$ & Isomorphism classes & Bases checked & Violations \\
+\midrule
+$3$ & $1$ & $1$ & $0$ \\
+$4$ & $2$ & $7$ & $0$ \\
+$5$ & $4$ & $33$ & $0$ \\
+$6$ & $9$ & $146$ & $0$ \\
+$7$ & $23$ & $668$ & $0$ \\
+$8$ & $68$ & $3{,}323$ & $0$ \\
+$9$ & $383$ & $28{,}662$ & $0$ \\
+\midrule
+Total & $490$ & $32{,}840$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Specifically:
+\begin{itemize}
+  \item \textbf{Float-free ISO~C99 verifier} (\allowbreak\texttt{verify\_huh\_2610\_\allowbreak rank3\_\allowbreak correlation.c}): checks \emph{all} $490/490$ matroids and all $32{,}840/32{,}840$ bases directly (without using the $K=9$ square-free shortcut), comparing every degree-$6$ monomial coefficient with nonzero right-hand side: $41{,}649{,}801$ coefficient checks summed over bases, $0$ violations (monomials outside $\supp f_M^2$ satisfy the inequality trivially because left-hand coefficients are nonnegative). It also confirms strict positivity at $x = \mathbf{1}$ for all bases with $K \ge 4$.
+  \item \textbf{Pure Python standard-library verifier} (\allowbreak\texttt{verify\_huh\_2610\_\allowbreak rank3\_\allowbreak correlation\_\allowbreak 6zero.py}): uses zero floating-point operations, zero division, and zero \texttt{assert} statements; checks all $107$ matroids for $K \le 8$ on every degree-$6$ monomial with nonzero right-hand side and all $383$ matroids at $K = 9$ on the unique complementary square-free monomial ($2{,}442{,}368$ total coefficient checks, $0$ violations; combined with the $K \le 8$ checks and Lemma~\ref{lem:red9}, this covers all degree-$6$ monomials). Dual-mode execution (\texttt{-I -B} vs.\ \texttt{-I -B -O}) produces byte-identical output, and both verifiers' \texttt{--negative} flags catch $4/4$ planted faults (exit code $1$).
+\end{itemize}
+Combining Lemma~\ref{lem:red9} with this exhaustive finite verification completes Step~3 and proves Theorem~\ref{thm:main}.
+
+\section{Equality Characterization (Step 4)}
+\begin{proof}[Proof of Theorem~\ref{thm:eq}]
+Write $N = \si(M)$ and let $\{b_0,b_1,b_2\}$ be the basis of $N$ corresponding to $B = \{e_1,e_2,e_3\}$. Under the positive linear substitution $y_c = \sum_{e \in c} x_e > 0$ (as in Lemma~\ref{lem:red9}), we have $\Delta_{M,B}(x) = \Delta_{N,\{b_0,b_1,b_2\}}(y)$.
+
+If $N \cong U_{3,3}$, then $f_N(y) = y_{b_0} y_{b_1} y_{b_2}$ and $\Delta_{N,\{b_0,b_1,b_2\}}(y) = 0$ identically, so equality holds for every $x \in \mathbb{R}_{>0}^E$.
+
+Conversely, suppose $|N| \ge 4$, and pick any fourth element $d \in E(N) \setminus \{b_0,b_1,b_2\}$. By Theorem~\ref{thm:main}, every monomial in $\Delta_{N,\{b_0,b_1,b_2\}}(y)$ has a nonnegative integer coefficient, and since $y > 0$, dropping all monomials involving variables outside $\{b_0,b_1,b_2,d\}$ cannot increase the value; by the support argument in the proof of Lemma~\ref{lem:red9}, the remaining monomials coincide identically with those of the restriction:
+\[\Delta_{N,\{b_0,b_1,b_2\}}(y) \ge \Delta_{N|_{\{b_0,b_1,b_2,d\}}, \{b_0,b_1,b_2\}}(y).\]
+Because $N$ is simple of rank $3$, the restriction $N|_{\{b_0,b_1,b_2,d\}}$ is a simple rank-$3$ matroid on $4$ points, hence isomorphic to either $U_{2,3} \oplus U_{1,1}$ or $U_{3,4}$. In the first case, the coloop must belong to $\{b_0,b_1,b_2\}$ (if $d$ were the coloop, $\{b_0,b_1,b_2\}$ would have rank $2$); assuming without loss of generality that the coloop is $c = b_2$ and the $3$-point line is $\{a,b,d\}$, the surplus is $y_c^2 y_d^2(y_a y_b + y_a y_d + y_b y_d) > 0$; in the second case, the surplus is $y_d^2 y_a y_b y_c(y_a+y_b+y_c) + y_d^3(y_a+y_b)(y_a+y_c)(y_b+y_c) > 0$. Both inequalities are strict for all $y \in \mathbb{R}_{>0}^4$, so equality cannot hold.
+\end{proof}
+
+\section{Evidence Beyond Rank Three and Reproducibility}
+To test whether coefficient-wise positivity persists beyond rank $3$, both verifiers also check the non-realizable rank-$4$ V\'amos matroid $V_8$ ($65$ bases). Define the \emph{nonclassical indecomposable cover types} on a rank-$4$ basis to be the indecomposable covers that are neither bipartitions nor satisfy $r = m - 1$; there are $5$ such types ($r=1,m=3$; $r=1,m=4$; $r=2,m=4$; $r=2,m=5$; $r=3,m=5$). The Python verifier checks one basis $b_0 = (0,1,2,4)$ against these $5$ types ($18{,}080$ monomial coefficient checks, $0$ violations); the ISO~C99 verifier checks all $65$ bases at $x=\mathbf{1}$ for $r=1,m=4$ and for one $2{+}1{+}1$ partition per basis ($r=1,m=3$), with $0$ violations. This is finite evidence only and does not prove Conjecture~6.2 for rank $d \ge 4$.
+
+\paragraph{Reproducibility.}
+The reproduction archive ships \texttt{verify\_huh\_2610\_\allowbreak rank3\_\allowbreak correlation\_\allowbreak 6zero.py}, \texttt{verify\_huh\_2610\_\allowbreak rank3\_\allowbreak correlation.c}, the captured outputs \texttt{py\_out.txt} and \texttt{c\_out.txt}, and the Lean~4 source \texttt{Huh2610Rank3\allowbreak MatroidCorrelation.lean}, which formalizes only the arithmetic fragments (cover-union closure for natural numbers, the support bound, $K=9$ square-free uniqueness, and both $K=4$ surplus identities); it does not formalize matroids or the enumeration. Lean~4 was not installed in the final packaging environment, so the file is shipped unmodified and was not recompiled for this release. Checksums are recorded in \texttt{SHA256SUMS}.
+
+\section*{Open Questions}
+\begin{enumerate}
+  \item \textbf{Settled.} Conjecture~6.2 of Huh--Micha\l{}ek--Wang--Xiao~\cite{hmwx2026} holds in the strictly stronger coefficient-wise form for all matroids of rank $1 \le d \le 3$ (Theorem~\ref{thm:main}; the numerical inequality itself follows from Wagner~\cite{wagner2004}), with exact equality for the $3$-partition characterized by $\si(M) \cong U_{3,3}$ (Theorem~\ref{thm:eq}).
+  \item \textbf{Open.} (a) Is there a case-free, purely combinatorial proof of the $9$-point rank-$3$ inequality $\Delta_{N,B} \in \mathbb{Z}_{\ge 0}[y]$? (b) Does coefficient-wise positivity $\prod_{j=1}^m \partial^{I_j} f_M - f_M^{m-r} \in \mathbb{Z}_{\ge 0}[x]$ hold for every matroid of rank $d \ge 4$ and every $r$-cover, or does it fail at some rank $d \ge 4$ while the numeric inequality~\eqref{eq:conj62} still holds?
+  \item \textbf{Decisive step.} For rank $3$, test whether the bipartite graph relating basis pairs $(B_1,B_2)$ covering $\alpha$ to triples of pairs extending $B_i$ admits a Hall matching. For rank $d \ge 4$, test coefficient-wise positivity on non-realizable rank-$4$ matroids beyond $V_8$ (and investigate whether Theorem~1.2 of~\cite{hmwx2026} extends to all Lorentzian polynomials).
+  \item \textbf{Start here.} Run \texttt{python3 -I -B verify\_huh\_2610\_rank3\_\allowbreak correlation\_6zero.py} (and \texttt{--negative}) to reproduce the $490$-matroid census, the $2{,}442{,}368$ monomial checks, and the V\'amos $V_8$ test.
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks June Huh, Mateusz Micha\l{}ek, Botong Wang, and Jian Xiao for formulating Conjecture~6.2 and clearly documenting the classical exchange results, and Dillon Mayhew and Gordon Royle for their foundational census of small matroids.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{hmwx2026}
+J.~Huh, M.~Micha\l{}ek, B.~Wang, and J.~Xiao,
+\emph{Correlation inequalities for volume polynomials},
+arXiv:2610.34562v1 (October 25, 2026).
+\url{https://arxiv.org/abs/2610.34562}
+
+\bibitem{wagner2004}
+D.~G.~Wagner,
+\emph{Rank three matroids are Rayleigh},
+Electron. J. Combin. \textbf{12} (2005), \#N8 (arXiv:math/0403216).
+\url{https://arxiv.org/abs/math/0403216}
+
+\bibitem{zz2026}
+Q.~Zhao and X.~Zhou,
+\emph{Every rank-three matroid is $\mathbb{Z}$-Rayleigh},
+arXiv:2611.15512 (2026).
+\url{https://arxiv.org/abs/2611.15512}
+
+\bibitem{mayhew2008}
+D.~Mayhew and G.~F.~Royle,
+\emph{Matroids with nine elements},
+J. Combin. Theory Ser. B \textbf{98} (2008), 415--431 (arXiv:math/0702316).
+\url{https://arxiv.org/pdf/math/0702316}
+
+\bibitem{brylawski1973}
+T.~H.~Brylawski,
+\emph{Some properties of basic families of subsets},
+Discrete Math. \textbf{6} (1973), 333--341.
+
+\bibitem{greene1973}
+C.~Greene,
+\emph{A multiple exchange property for bases},
+Proc. Amer. Math. Soc. \textbf{39} (1973), 45--50.
+
+\bibitem{woodall1974}
+D.~R.~Woodall,
+\emph{An exchange theorem for bases of matroids},
+J. Combin. Theory Ser. B \textbf{16} (1974), 227--228.
+
+\bibitem{brualdi1969}
+R.~A.~Brualdi,
+\emph{Comments on bases in dependence structures},
+Bull. Austral. Math. Soc. \textbf{1} (1969), 161--167.
+
+\bibitem{greene1975}
+C.~Greene and T.~L.~Magnanti,
+\emph{Some abstract pivot algorithms},
+SIAM J. Appl. Math. \textbf{29} (1975), 530--539.
+\end{thebibliography}
+
+\end{document}

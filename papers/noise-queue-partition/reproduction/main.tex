@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\SSE}{\mathrm{SSE}}
+\newcommand{\Ropt}{R_{\mathrm{opt}}}
+\newcommand{\Rtail}{R_{\mathrm{tail}}}
+\newcommand{\Rinf}{R_{\infty}}
+
+\title{\textbf{Splitting a noise queue when the block count\\does not divide the length}}
+\author{
+  Henry Chan Jung\\[2pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+  \small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+\date{\small Version 1.0.1 $\cdot$ 22 December 2026\\[2pt]
+\small Previous version: \href{https://doi.org/10.5281/zenodo.25523928}{\texttt{doi:10.5281/zenodo.25523928}}}
+
+\hypersetup{pdftitle={Splitting a noise queue when the block count does not divide the length},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25547181}{\nolinkurl{doi:10.5281/zenodo.25547181}}\end{center}
+
+
+\begin{abstract}
+Latent partitioning in FIFO-Diffusion (Kim, Kang, Choi, and Han, NeurIPS~2024; arXiv:\allowbreak 2405.11473v4) divides an extended queue of $n \cdot f$ frames with monotonically increasing noise levels into $n$ blocks of equal size $f$ to narrow the within-block noise gap $|\sigma_{\tau_{(k+1)f}}-\sigma_{\tau_{kf+1}}|$ appearing in their Theorem~3.3. We study the integer problem of splitting a queue of length $f$ into $n$ contiguous blocks when $n$ need not divide $f$. (This case does not occur in the experiments of Kim et al.: their queue has length $n \cdot f$, so for the Open-Sora Plan row of Table~4, with block size $17$ and $n = 4$, it is $68$ frames in four blocks of $17$. In this note $f$ denotes the total length being split.) Using a within-block sum of squared deviations ($\SSE$) surrogate objective on an equally spaced linear schedule $\sigma_k = c k$ (explicitly our own metric, not the $\ell_\infty$ span in Kim et al.), we prove three exact results. First, balanced partitions (block sizes differing by at most $1$) uniquely minimize $\SSE$ up to block ordering; moving one unit from a block of size $b_i \geq b_j + 2$ to $b_j$ lowers $12\,\SSE$ by exactly $3(b_i - b_j - 1)(b_i + b_j)$. Second, with $f = qn + r$ ($q \geq 1$, $0 \leq r < n$), the optimal normalized ratio satisfies $\Ropt(f,n) < 1/n^2$ for every $n \geq 3$ and every $f \geq n$, while for $n = 2$ and every odd $f = 2q + 1 \geq 3$ the exact equality $\Ropt(2q+1,2) = 1/4$ holds. Third, dumping the remainder into the final block breaks the $1/n^2$ threshold: at $f = 18, n = 4$ the balanced split $(5,5,4,4)$ gives $20/323 < 1/16$, whereas the tail split $(4,4,4,6)$ gives $65/969 > 1/16$. We also determine the exact boundary for the linear-schedule $\ell_\infty$ max-gap ratio $\Rinf(f,n) = (\lceil f/n\rceil - 1)/(f-1)$, which equals $1/n$ if and only if $r = 1$, and give an explicit counterexample on $\sigma_k = k^2$ ($f = 8, n = 2$) showing that both measures strictly prefer the skewed split $(5,3)$ over the even split $(4,4)$.
+\end{abstract}
+
+\section{Introduction and attribution}
+Kim, Kang, Choi, and Han~\cite{kim2024fifo} introduced FIFO-Diffusion, a training-free inference algorithm that generates long videos from short-clip pretrained text-to-video diffusion models by maintaining a queue of consecutive frames at monotonically increasing noise levels. To mitigate the training--inference gap induced by diagonal denoising, Section~3.2 of~\cite{kim2024fifo} extends the queue length from $f$ to $nf$ and partitions it into $n$ blocks of equal size $f$. Their theoretical justification rests on Theorem~3.3 (under Definition~3.1's linear schedule $\sigma_t = ct$, bounded score $\bm{\epsilon}$, and $K$-Lipschitz denoiser $\bm{\epsilon}_\theta$), which states:
+\begin{equation}
+\begin{aligned}
+\bigl\|\bm{\epsilon}_{\theta}(\mathbf{z}^{\mathrm{diag}}, \bm{\tau}^{\mathrm{diag}})^{i} - \bm{\epsilon}(\mathbf{z}^{\mathrm{vdm}}_{\tau_i}, \tau_i\cdot\mathbf{1})^{i}\bigr\|
+&= \bigl\|\bm{\epsilon}_{\theta}(\mathbf{z}^{\mathrm{vdm}}_{\tau_i}, \tau_i\cdot\mathbf{1})^{i} - \bm{\epsilon}(\mathbf{z}^{\mathrm{vdm}}_{\tau_i}, \tau_i\cdot\mathbf{1})^{i}\bigr\| \\
+&\quad + O\bigl(|\sigma_{\tau_f} - \sigma_{\tau_1}|\bigr).
+\end{aligned}
+\label{eq:kim_thm33}
+\end{equation}
+Thus the error bound in~\cite{kim2024fifo} is governed by an $\ell_\infty$ quantity: the maximum within-block noise-level span $\max_k |\sigma_{\tau_{(k+1)f}}-\sigma_{\tau_{kf+1}}|$.
+
+\medskip
+\noindent\textbf{Explicit scope and attribution.}
+The within-block \emph{squared-deviation} ($\SSE$) objective analyzed in this note is \emph{our} discrete surrogate metric, \emph{not} the objective stated or used by Kim, Kang, Choi, and Han~\cite{kim2024fifo}. Furthermore, all closed-form optimality results in Sections~\ref{sec:robin}--\ref{sec:linf} assume an \emph{equally spaced} (linear) noise schedule $\sigma_k = c k$ ($k = 0,\dots,f-1$). As shown in Section~\ref{sec:convex}, balanced partitions need not be optimal on strictly convex schedules. This paper studies only FIFO-Diffusion queue partitioning (\href{https://arxiv.org/abs/2405.11473}{arXiv:2405.11473v4}); it is completely independent of our separate note on D2PO (\href{https://doi.org/10.5281/zenodo.25079341}{doi:10.5281/zenodo.25079341}). In our searches of~\cite{kim2024fifo} and related NeurIPS/arXiv literature on diagonal denoising and balanced partitioning, we did not find a closed-form remainder-case characterization of the $1/n^2$ $\SSE$ threshold or an explicit witness for the failure of tail-dumping splits.
+
+Here $f$ denotes the total length to be split, not the block size of~\cite{kim2024fifo}; in~\cite{kim2024fifo} the queue has length $n$ times the model length and divides evenly. When $f = qn$ is divisible, the even split gives normalized $\SSE$ ratio
+\begin{equation}
+R_{\mathrm{eq}}(qn, n) = \frac{q^2 - 1}{f^2 - 1} = \frac{f^2 - n^2}{n^2(f^2 - 1)} < \frac{1}{n^2}
+\qquad (n \geq 2,\; q \geq 1).
+\end{equation}
+This note resolves what happens for arbitrary integers $f = qn + r$ with $0 \leq r < n$, both for the $\SSE$ surrogate and for the linear-schedule $\ell_\infty$ gap ratio.
+
+\section{Setup and notation}
+Let $f \geq n \geq 2$ be integers and write $f = qn + r$ with $q = \lfloor f/n \rfloor \geq 1$ and $0 \leq r < n$. A contiguous partition of the unit-spaced index queue $\{0,1,\dots,f-1\}$ into $n$ nonempty blocks is determined by its block-size composition $\mathbf{b} = (b_1,\dots,b_n) \in \mathbb{Z}_{\geq 1}^n$ with $\sum_{i=1}^n b_i = f$. Note that scaling the grid by any constant $c > 0$ multiplies $\SSE$ by $c^2$ and leaves all normalized ratios unchanged.
+
+For a single contiguous block of $b$ consecutive integers, the mean is $(b-1)/2$ and the within-block sum of squared deviations is
+\begin{equation}
+\SSE(b) = \sum_{j=0}^{b-1}\Bigl(j - \frac{b-1}{2}\Bigr)^2 = \frac{b(b^2 - 1)}{12}.
+\end{equation}
+To work strictly in exact integers, define
+\begin{equation}
+S_{12}(b) := 12\,\SSE(b) = b(b^2 - 1), \qquad
+S_{12}(\mathbf{b}) := \sum_{i=1}^n S_{12}(b_i).
+\end{equation}
+The normalized $\SSE$ ratio and the linear-schedule $\ell_\infty$ max-gap ratio are
+\begin{equation}
+R(\mathbf{b}) := \frac{S_{12}(\mathbf{b})}{S_{12}(f)} = \frac{\sum_{i=1}^n b_i(b_i^2 - 1)}{f(f^2 - 1)}, \qquad
+\Rinf(\mathbf{b}) := \frac{\max_{1 \leq i \leq n} (b_i - 1)}{f - 1}.
+\end{equation}
+We call a composition \emph{balanced} if its multiset of sizes consists of $r$ copies of $q+1$ and $n-r$ copies of $q$, and we call $(q,\dots,q,q+r)$ the \emph{tail-dumping} partition.
+
+\section{Robin-Hood optimality of balanced partitions}\label{sec:robin}
+The first forward difference of $S_{12}(b)$ is
+\begin{equation}
+\Delta S_{12}(b) = S_{12}(b+1) - S_{12}(b) = 3b(b+1),
+\end{equation}
+and the second forward difference is $\Delta^2 S_{12}(b) = 6(b+1) > 0$ for all integers $b \geq 0$. Hence $S_{12}$ is strictly convex on $\mathbb{Z}_{\geq 1}$, so $S_{12}(\mathbf{b})$ is strictly Schur-convex in the classical majorization framework~\cite{marshall2011inequalities}. The exact transfer identity below makes the drop quantitative.
+
+\begin{theorem}[Robin-Hood transfer and unique balanced optimality]\label{thm:robin}
+For any integers $b_i, b_j \geq 1$ with $b_i \geq b_j + 2$, transferring one element from block $i$ to block $j$ reduces $S_{12}$ by exactly
+\begin{equation}
+\bigl(S_{12}(b_i) + S_{12}(b_j)\bigr) - \bigl(S_{12}(b_i - 1) + S_{12}(b_j + 1)\bigr)
+= 3(b_i - b_j - 1)(b_i + b_j) > 0.
+\label{eq:robin}
+\end{equation}
+Consequently, for every $f = qn + r$ ($q \geq 1$, $0 \leq r < n$), the balanced partitions ($r$ blocks of size $q+1$ and $n-r$ blocks of size $q$) are the unique global minimizers of $\SSE(\mathbf{b})$ over all $n$-block compositions of $f$.
+\end{theorem}
+
+\begin{proof}
+Expanding $S_{12}(b_i) - S_{12}(b_i - 1) = 3b_i(b_i - 1)$ and $S_{12}(b_j + 1) - S_{12}(b_j) = 3b_j(b_j + 1)$, their difference is
+\begin{align*}
+3\bigl(b_i^2 - b_i - b_j^2 - b_j\bigr)
+&= 3\bigl((b_i - b_j)(b_i + b_j) - (b_i + b_j)\bigr) \\
+&= 3(b_i - b_j - 1)(b_i + b_j).
+\end{align*}
+Since $b_i - b_j \geq 2$ and $b_i + b_j \geq 4$, this reduction is strictly positive. Any unbalanced composition contains a pair with $b_i - b_j \geq 2$, so a single transfer strictly lowers $S_{12}$; therefore no unbalanced composition can be optimal. All balanced compositions have identical multiset of block sizes and thus identical $S_{12}$, completing the proof.
+\end{proof}
+
+\section{Closed-form optimal SSE and the sharp \texorpdfstring{$1/n^2$}{1/n2} boundary}\label{sec:boundary}
+
+\begin{theorem}[Closed-form optimal $\SSE$ and $1/n^2$ dichotomy]\label{thm:boundary}
+Write $f = qn + r$ with $q \geq 1$ and $0 \leq r < n$. The minimum value of $S_{12}$ over $n$-block compositions is
+\begin{equation}
+S_{12,\mathrm{opt}}(f, n) = nq(q^2 - 1) + 3rq(q + 1).
+\label{eq:s12opt}
+\end{equation}
+Relative to the continuous even-split value $f^3/n^2 - f$, the exact discrete excess is
+\begin{equation}
+n^2 S_{12,\mathrm{opt}}(f, n) - (f^3 - n^2 f) = r(n - r)(3f + n - 2r) \geq 0,
+\label{eq:excess}
+\end{equation}
+which is strictly positive if and only if $0 < r < n$. Define the $1/n^2$ discriminant
+\begin{equation}
+D(f, n) := n^2 S_{12,\mathrm{opt}}(f, n) - f(f^2 - 1).
+\end{equation}
+Then
+\begin{equation}
+D(qn + r, n) = qn\bigl(3r(n - r) - (n^2 - 1)\bigr) - r(r^2 - 1).
+\label{eq:disc}
+\end{equation}
+In particular, $\Ropt(f,n) = S_{12,\mathrm{opt}}(f,n)/(f(f^2-1))$ satisfies the following sharp dichotomy:
+\begin{enumerate}
+\item For $n = 2$ and every odd $f = 2q + 1 \geq 3$ ($r = 1$), $D(2q+1,2) = 0$ and therefore $\Ropt(2q+1, 2) = 1/4 = 1/n^2$ exactly.
+\item For $n = 2$ and every even $f = 2q \geq 2$ ($r = 0$), $D(2q,2) = -6q < 0$ and $\Ropt(2q,2) < 1/4$.
+\item For every $n \geq 3$ and every $f \geq n$, $D(f,n) < 0$ and therefore $\Ropt(f,n) < 1/n^2$ strictly.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:robin}, the optimal composition has $n - r$ blocks of size $q$ and $r$ blocks of size $q+1$. Since $S_{12}(q+1) = S_{12}(q) + 3q(q+1)$, summing yields~\eqref{eq:s12opt}. For~\eqref{eq:disc}, substitute $f = qn + r$ and $nS_{12,\mathrm{opt}} = n^2 q^3 - n^2 q + 3nrq^2 + 3nrq$:
+\begin{align*}
+n^2 S_{12,\mathrm{opt}}(f,n) - f^3 + f
+&= \bigl(n^3 q^3 + 3n^2 r q^2 + 3n^2 r q - n^3 q\bigr) \\
+&\quad - \bigl(n^3 q^3 + 3n^2 r q^2 + 3nr^2 q + r^3\bigr) + (nq + r) \\
+&= qn\bigl(3nr - 3r^2 - n^2 + 1\bigr) - r(r^2 - 1) \\
+&= qn\bigl(3r(n - r) - (n^2 - 1)\bigr) - r(r^2 - 1).
+\end{align*}
+Adding $(n^2 - 1)f = (n^2 - 1)(qn + r)$ to~\eqref{eq:disc} gives
+\[
+n^2 S_{12,\mathrm{opt}}(f,n) - (f^3 - n^2 f)
+= 3qnr(n - r) + r(n^2 - r^2)
+= r(n - r)(3qn + n + r)
+= r(n - r)(3f + n - 2r),
+\]
+establishing~\eqref{eq:excess}. Finally, check the sign of~\eqref{eq:disc}:
+\begin{itemize}
+\item When $n = 2$ and $r = 1$, $3r(n-r) - (n^2-1) = 3 - 3 = 0$ and $r(r^2 - 1) = 0$, so $D(2q+1,2) = 0$.
+\item When $n = 2$ and $r = 0$, $D(2q,2) = 2q(-3) = -6q < 0$.
+\item When $n \geq 3$, the quadratic $r(n-r)$ is maximized at $r = n/2$ with value $n^2/4$. Thus
+\[
+3r(n - r) - (n^2 - 1) \leq \frac{3n^2}{4} - n^2 + 1 = 1 - \frac{n^2}{4} \leq -\frac{5}{4} < 0.
+\]
+Since $qn \geq n > 0$ and $-r(r^2 - 1) \leq 0$ for every integer $r \geq 0$, we obtain $D(f,n) < 0$ unconditionally. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Failure of tail-dumping splits and the \texorpdfstring{$\ell_\infty$}{l-inf} gap ratio}\label{sec:linf}
+A tempting heuristic when $r = f \bmod n \geq 2$ is to keep $n-1$ blocks of size $q$ and place the entire remainder in the last block, producing $(q,\dots,q,q+r)$. At $r = 1$ (for example, $f = 17, n = 4$), tail-dumping coincides with the balanced partition $(5,4,4,4)$, giving $\Ropt(17,4) = 25/408 < 1/16$ (since $16 \cdot 25 = 400 < 408$). For general $f = qn + r$, the tail-dumping discriminant is
+\[
+D_{\mathrm{tail}}(qn + r, n) := n^2 S_{12}(\mathrm{tail}) - f(f^2 - 1) = (n - 1)\bigl[nq(3r^2 - n - 1) + (n + 1)r(r^2 - 1)\bigr].
+\]
+For $n = 4$ and $r \in \{2, 3\}$, both bracketed terms are strictly positive for every $q \geq 1$ (while $r \in \{0, 1\}$ coincides with the balanced case, where $D < 0$). Thus at $n = 4$, tail-dumping exceeds $1/16$ exactly when $f \bmod 4 \in \{2, 3\}$---starting at $f = 6$, and more broadly for every $r \geq 2$ whenever $n \leq 11$:
+\begin{itemize}
+\item $f = 6, n = 4$: tail $(1,1,1,3)$ gives $S_{12} = 24$, $f(f^2-1) = 210$, and $\Rtail = 4/35 > 1/16$ ($64 > 35$).
+\item $f = 14, n = 4$: tail $(3,3,3,5)$ gives $S_{12} = 192$, $f(f^2-1) = 2730$, and $\Rtail = 32/455 > 1/16$.
+\item $f = 18, n = 4$: balanced $(5,5,4,4)$ gives $\Ropt = 20/323 < 1/16$, whereas tail $(4,4,4,6)$ gives $\Rtail = 65/969 > 1/16$ ($16 \cdot 65 = 1040 > 969$).
+\item $f = 19, n = 4$: balanced $(5,5,5,4)$ gives $\Ropt = 7/114 < 1/16$, whereas tail $(4,4,4,7)$ gives $\Rtail = 43/570 > 1/16$ ($16 \cdot 43 = 688 > 570$).
+\end{itemize}
+Figure~\ref{fig:queue} plots $n^2 R(f,n)$ for both schemes at $n = 4$ alongside the sharp $n = 2$ versus $n \geq 3$ boundary.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_queue_partition.pdf}
+\caption{(a) Normalized $\SSE$ ratio $n^2 R(f,n)$ at $n = 4$ for the unique balanced optimum (blue circles) versus tail-dumping $(q,q,q,q+r)$ (red squares); the dashed line marks $1/n^2 = 1/16$. (b) Sharp boundary of $n^2 \Ropt(f,n)$ for balanced partitions: $n = 2$ attains exact equality $1$ at every odd $f$, whereas $n = 3$ and $n = 4$ remain strictly below $1$ for all $f \geq n$.}
+\label{fig:queue}
+\end{figure}
+
+For the linear-schedule $\ell_\infty$ maximum-gap ratio matching the span in~\eqref{eq:kim_thm33}, the threshold behaves differently.
+
+\begin{proposition}[Optimal linear-schedule $\ell_\infty$ max-gap ratio]\label{prop:linf}
+For any $f = qn + r$ ($q \geq 1$, $0 \leq r < n$), the minimum possible $\Rinf(\mathbf{b})$ is attained by the balanced partition and equals
+\begin{equation}
+\Rinf^{\mathrm{opt}}(f, n) = \frac{\lceil f/n \rceil - 1}{f - 1}.
+\end{equation}
+Moreover, $\Rinf^{\mathrm{opt}}(f,n) = 1/n$ if and only if $r = 1$; for $r = 0$ and every $r \geq 2$, the strict inequality $\Rinf^{\mathrm{opt}}(f,n) < 1/n$ holds.
+\end{proposition}
+
+\begin{proof}
+By the pigeonhole principle, $\max_i b_i \geq \lceil f/n \rceil$, with equality for the balanced partition. If $r = 0$, $\Rinf^{\mathrm{opt}} = (q-1)/(qn-1) < 1/n$ since $n(q-1) = nq - n < nq - 1$. If $r = 1$, $\lceil f/n \rceil = q + 1$ and $f - 1 = qn$, giving $q/(qn) = 1/n$. If $r \geq 2$, $\Rinf^{\mathrm{opt}} = q/(qn + r - 1) < q/(qn) = 1/n$.
+\end{proof}
+
+Notably, at $f = 17, n = 4$ ($r = 1$), the $\SSE$ ratio is strictly below $1/n^2$ ($25/408 < 1/16$), whereas the $\ell_\infty$ max-gap ratio hits exact equality $\Rinf^{\mathrm{opt}}(17,4) = 4/16 = 1/4 = 1/n$.
+
+\section{A counterexample under a convex noise schedule}\label{sec:convex}
+Both Theorem~\ref{thm:robin} and Proposition~\ref{prop:linf} depend on the equal-spacing (linear-schedule) assumption. On a strictly convex schedule such as $\sigma_k = k^2$ ($k = 0,\dots,7$, giving values $0,1,4,9,16,25,36,49$) with $f = 8$ and $n = 2$:
+\begin{itemize}
+\item The even split $(4,4)$ gives $\SSE = 658$ and max-gap $49 - 16 = 33$.
+\item The skewed split $(5,3)$ gives $\SSE = 1388/3 \approx 462.67$ and max-gap $49 - 25 = 24$.
+\end{itemize}
+Both criteria strictly prefer the unbalanced partition $(5,3)$ over the even partition $(4,4)$, demonstrating that balanced optimality does not carry over automatically to curved variance-preserving noise schedules (cf.~the noise-schedule discussion in~\cite{karras2022edm}).
+
+\section{Exact computational verification}
+Every formula, boundary case, and counterexample in this paper is checked by the accompanying pure-standard-library Python script \texttt{verify\_queue\_partition.py} using only exact integers and \texttt{fractions.Fraction} (no floating-point arithmetic, no assertions, no file writes). Running \texttt{python3 -I -B verify\_queue\_partition.py} and \texttt{python3 -I -B -O verify\_queue\_partition.py} produces byte-identical output (\texttt{SUMMARY PASSED=23 FAILED=0 MUTATE=0}), summarized in Table~\ref{tab:checks}. The script verifies finite parameter ranges and specific witnesses; the general statements for all $f \geq n \geq 2$ rest on the analytic proofs in Sections~\ref{sec:robin}--\ref{sec:linf}. Three built-in mutation modes (\texttt{--mutate 1|2|3}) verify negative-control sensitivity by perturbing the Robin-Hood identity, the $f=18$ tail witness, and the convex-schedule gap; all three exit with status~1.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llp{5.8cm}}
+\toprule
+Check group & Count / value & Exact statement verified \\
+\midrule
+Even baseline & $8/8$ & $R_{\mathrm{eq}} = (q^2-1)/(f^2-1) < 1/n^2$ for $f\in\{8,12,16,24\}, n\in\{2,4\}$ \\
+Robin-Hood transfer & $561/561$ & Eq.~\eqref{eq:robin} exact for $1 \leq b_j \leq b_i - 2 \leq 33$ \\
+Closed-form & $814/814$ & Eqs.~\eqref{eq:s12opt}--\eqref{eq:disc} over $n\in[2,12], f\in[n,80]$ \\
+$1/n^2$ boundary & $39 / 40 / 735$ & $n=2$ odd ($=$), $n=2$ even ($<$), $n\geq 3$ ($<$) \\
+Point sum \& diffs & $40/40$ & $\SSE(b)=b(b^2-1)/12$, $\Delta S_{12}$, $\Delta^2 S_{12}$ for $1 \leq b \leq 40$ \\
+Tail discriminant & $814/814$ & $D_{\mathrm{tail}}$ identity; $n=4$ witnesses $f=6$ ($4/35$), $14$ ($32/455$), $18$ ($65/969$), $19$ ($43/570$) \\
+$\ell_\infty$ boundary & $160 / 654$ & $r=1$ equals $1/n$; $r\neq 1$ strictly $<1/n$ \\
+Exhaustive DP & $86 / 55{,}430$ & Unique balanced global min over all compositions ($n\in[2,5], f\in[n,24]$) \\
+Convex $\sigma_k = k^2$ & $658 \text{ vs.\ } 1388/3$ & $(5,3)$ beats $(4,4)$ on both $\SSE$ and max-gap ($24 < 33$) \\
+Perturbation & $+24$ & $f=17,n=4$: $(5,4,4,4)\to(5,5,4,3)$ raises $S_{12}$ from $300$ to $324$ \\
+\bottomrule
+\end{tabular}
+\caption{Summary of exact rational checks performed by \texttt{verify\_queue\_partition.py}.}
+\label{tab:checks}
+\end{table}
+
+\section*{Open Questions}
+\textbf{Settled.} For equally spaced linear noise schedules $\sigma_k = ck$, balanced partitions uniquely minimize within-block $\SSE$ (Theorem~\ref{thm:robin}); the exact closed form gives $\Ropt(f,n) < 1/n^2$ for all $n \geq 3$ and exact equality $1/4$ for $n = 2$ with odd $f$ (Theorem~\ref{thm:boundary}); at $n = 4$, tail-dumping exceeds $1/n^2$ exactly when $f \bmod 4 \in \{2, 3\}$ (first at $f = 6$, split $(1,1,1,3)$, ratio $4/35$); $f = 18$ is one witness; and the linear-schedule $\ell_\infty$ ratio equals $1/n$ iff $r = 1$ (Proposition~\ref{prop:linf}).
+
+\textbf{Open.} For realistic variance-preserving (VP) or EDM noise schedules $\{\sigma_t\}_{t=0}^T$ used in deployed video diffusion models (such as VideoCrafter2 and Open-Sora Plan), how large is the suboptimality gap of balanced partitioning relative to the globally optimal non-uniform contiguous partition for both $\SSE$ and $\ell_\infty$ max-gap?
+
+\textbf{Decisive step.} Formulate the optimal contiguous partition of a discrete rationalized VP schedule $\sigma_t$ ($T = 1000$, total lengths $64, 66, 68$, $n = 4$) as an exact dynamic program over block endpoints, minimizing either $\max_k (\sigma_{\mathrm{end}} - \sigma_{\mathrm{start}})$ or within-block $\SSE$, and compare its exact objective ratio against the equal/balanced partition.
+
+\textbf{Start here.} Implement a 1D contiguous-partition DP over rational approximations of the VideoCrafter2 VP schedule ($\beta_t$ linear in $[0.00085, 0.012]$ over $T = 1000$ steps) with exact \texttt{Fraction} arithmetic (or integer-scaled squared differences), comparing the resulting optimal block boundaries against the equal splits $(16,16,16,16)$ at length $64$ and $(17,17,17,17)$ at length $68$, and against balanced splits at a non-divisible length such as $66$.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{kim2024fifo}
+Jihwan Kim, Junoh Kang, Jinyoung Choi, and Bohyung Han.
+FIFO-Diffusion: Generating infinite videos from text without training.
+In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+\href{https://arxiv.org/abs/2405.11473}{arXiv:2405.11473v4}.
+
+\bibitem{marshall2011inequalities}
+Albert~W. Marshall, Ingram Olkin, and Barry~C. Arnold.
+\emph{Inequalities: Theory of Majorization and Its Applications}, 2nd ed.
+Springer, 2011.
+
+\bibitem{karras2022edm}
+Tero Karras, Miika Aittala, Timo Aila, and Samuli Laine.
+Elucidating the design space of diffusion-based generative models.
+In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+\href{https://arxiv.org/abs/2206.00364}{arXiv:2206.00364}.
+\end{thebibliography}
+
+\end{document}

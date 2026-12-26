@@ -1,0 +1,415 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Component-root bounds and negation collisions in scope grammars}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\hypersetup{pdftitle={Component-root bounds and negation collisions in scope grammars}, pdfauthor={Henry Chan Jung}, pdfkeywords={scope grammar, read-once Boolean functions, operator words, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\date{Version 1.0.4, 17 December 2026 (first published 2 December 2026)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25395543}{\nolinkurl{doi:10.5281/zenodo.25395543}}\\\url{https://www.transoperability.com/}\end{center}
+
+\begin{abstract}
+For the positive scope grammar of Turaev and John, the maximality problem reduces to bounds on the two normal-form root counts at shorter lengths. A convolution identity for the alternating counts holds in every degree. The Lean~4 kernel checks the component-product identity, the conditional inequality, and a Boolean equality for a three-atom example with two negations. The positive root, total, and increment bounds are verified through 23 atoms. For exactly one prefix negation, the monotonicity signature of essential variables separates distinct scopes and normal forms, so a product of positive reading counts gives the number of Boolean classes for each scope in \(O(n^4)\) arithmetic operations. By contrast, when two prefix negations interact, double-negation polarity cancellation merges distinct scopes into one Boolean function, already on three atoms. For any skeleton with two prefix negations, the monotonicity signature isolates all scope collisions inside the co-terminating nested family, and a canonical minimal-endpoint characterization removes all double-negation associative overcounts on that family, yielding an exact all-order \(O(n^5)\) counting formula for two prefix negations. The positive root bound at arbitrary length and exact counting for three or more negations remain open.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} scope grammar, read-once Boolean functions, operator words, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Alternating words and reading classes}
+
+A rule written for people, such as a clinical eligibility criterion or an authorization policy, fixes its conditions and connectives but leaves their bracketing open. Before a machine can reason with the rule, each bracketing has to be read as a logical formula. Sherzod Turaev and Mary Josy John study this step through the scope grammar, whose derivation trees over a fixed sequence of atoms and connectives are the candidate readings \cite[\S1]{TJ}. Their example \(a\wedge b\vee c\wedge d\) has five bracketings and four Boolean functions \cite[Figure~1]{TJ}. The readings \(a\wedge((b\vee c)\wedge d)\) and \((a\wedge(b\vee c))\wedge d\) agree by associativity of conjunction. In general a skeleton with \(k\) binary connectives has \(C_k\) bracketings, the \(k\)th Catalan number, and far fewer logically distinct readings. For conjunction and disjunction without repeated atoms, Turaev and John count the distinct readings exactly through the read-once normal form. Their Theorem~7.2 counts positive readings by the root labels of their normal forms. The alternating word, which switches connective at every step, gives the \(3\)-Schr\"oder numbers, growing with base \(\varphi^{5/2}\approx3.330\) instead of the Catalan base \(4\) \cite[Theorem~7.8]{TJ}.
+
+Two questions remain in their concluding section: whether the alternating word always has the most readings, and how to count readings when a prefix negation can take different scopes \cite[\S9, problems~(1) and (2)]{TJ}. Their Proposition~7.7 verifies alternating maximality through 15 atoms. Proposition~7.11 gives the recurrence for the increase when a connective is appended, and their bound in Conjecture~7.12 was verified through 16 atoms. The difficulty is that the count is not monotone: splitting one run can lower it. Their example in \cite[\S7]{TJ} has 70 classes for run lengths \((4,4)\) and 20 for \((3,1,4)\).
+
+We combine the root sums into one component product per connective position. This gives a termwise criterion for alternating maximality: bounds on the two root counts at shorter lengths imply maximality at the next length (Theorem~\ref{thm:reduction}), and exhaustive enumeration confirms the positive root, total and increment bounds through 23 atoms. With exactly one prefix negation, the variable signs identify the scope, and the positive counts combine by multiplication separately for each possible endpoint, so the number of distinct readings is an explicit sum computable with \(O(n^4)\) arithmetic operations (Theorem~\ref{thm:one}). With two negations, different scopes can instead produce one Boolean function, already for three atoms; nevertheless, the monotonicity signature still separates all disjoint and strictly nested scopes at every length, isolating every possible collision inside the co-terminating nested family (Theorem~\ref{thm:two-regimes}), and a canonical minimal-endpoint characterization counts the co-terminating nested classes exactly, giving an \(O(n^5)\) all-order formula for two prefix negations (Theorem~\ref{thm:coterm-exact}). The two versions of the scope-grammar preprint give the underlying positive recurrence and signed-normal-form criterion \cite{TJ,T2}. Sections~2--4 treat the positive grammar, Section~5 the single negation and its scope-separation mechanism, Section~6 the two-negation collision example, and Section~7 the exact boundary between all-order theorems, finite checks, and open problems. Appendix~\ref{app:verification} lists the Lean declarations and the enumeration programs.
+
+\section{The leftmost component of a positive reading}
+
+We use the skeletons of \cite[Definitions~4.1--4.3]{TJ} restricted to distinct atoms, binary conjunction and disjunction, and prefix negation. A reading is a parse of the given token sequence under
+\[
+ E\to E\wedge E\mid E\vee E\mid\neg E\mid a,
+\]
+where \(a\) ranges over the atoms. Two readings belong to the same class if their Boolean functions agree on every assignment. Write \(R(w)\) for the set of reading classes of a skeleton \(w\). A positive skeleton has no negation. Its atoms occur in a fixed order, so we identify it with its connective word \(w=o_0\cdots o_{m-1}\) on \(n=m+1\) atoms.
+
+The ordered normal form of a positive reading class has the atoms as its leaves in order. Every internal gate has at least two children, and adjacent internal gates have different labels \cite[Proposition~3.1 and Lemma~7.1]{TJ}. Consequently, for any nonempty positive word \(w\), the two root-label families (\(\wedge\)-rooted vs.\ \(\vee\)-rooted normal forms) are disjoint and partition \(R(w)\). For \(\ell\in\{\wedge,\vee\}\), let \(T_\ell(v)\) count the normal forms of a positive word \(v\) whose root is labelled \(\ell\). The empty word \(\epsilon\) represents a single atom, so \(T_\ell(\epsilon)=0\) and \(|R(\epsilon)|=1\). Write \(\bar\ell\) for the other connective and define
+\[
+ p_\ell(v)=
+ \begin{cases}
+  1,&v=\epsilon,\\
+  T_\ell(v),&v\ne\epsilon.
+ \end{cases}
+\]
+In the tiling count \(M_\ell(v)\) of \cite[Theorem~7.2]{TJ}, each tile is a consecutive block of atoms occupied by a singleton or by a normal form with root label \(\bar\ell\). Each connective between tiles is \(\ell\). Write \(w_{<k}\) and \(w_{>k}\) for the connective words strictly before and after position \(k\).
+
+The count can be grouped by the boundary after the leftmost child of the root. The connective at that boundary gives the root label, and the remaining children tile the suffix. For two atoms there is one split, and each factor counts a singleton.
+
+\begin{theorem}\label{thm:product}
+For every nonempty positive word \(w=o_0\cdots o_{m-1}\),
+\[
+ |R(w)|=\sum_{k=0}^{m-1} p_{\bar o_k}(w_{<k})\,|R(w_{>k})|.
+\]
+\end{theorem}
+
+\begin{proof}
+A one-tile tiling contributes \(p_{\bar\ell}(v)\). A tiling with two or more tiles is the list of children of a normal form with root label \(\ell\), and each such form gives one tiling. Thus
+\[
+ M_\ell(v)=p_{\bar\ell}(v)+T_\ell(v)=|R(v)|,
+\]
+including \(v=\epsilon\). Substitution in the root recurrence of \cite[Theorem~7.2]{TJ} gives
+\begin{equation}\label{eq:root}
+ T_\ell(w)=
+ \sum_{\substack{0\le k<m\\o_k=\ell}}
+ p_{\bar\ell}(w_{<k})\,|R(w_{>k})|.
+\end{equation}
+For a nonempty word the two root labels partition the classes. Adding the two sums includes each position once.
+\end{proof}
+
+\section{Shorter words and the alternating convolution}
+
+Let \(w_n^{\mathrm{alt}}\) be the alternating word on \(n\) atoms, starting with \(\wedge\) when \(n\ge2\). Write \(a(n)=|R(w_n^{\mathrm{alt}})|\), as in \cite[Table~1 and Theorem~7.8]{TJ}. Set \(U(1)=1\), and for \(n\ge2\) put
+\[
+ U(n)=\max\{T_\wedge(w_n^{\mathrm{alt}}),T_\vee(w_n^{\mathrm{alt}})\}.
+\]
+Write \(A(x)=\sum_{n\ge1}a(n)x^n\), and let \(B(x)\) be its odd part. Turaev and John's Theorem~7.8 gives
+\[
+ B=x+xB^2+B^3,\qquad A=B+B^2.
+\]
+The coefficient computation uses the parity expressions
+\[
+ U(2j)=\frac{a(2j)+a(2j-1)}2,\qquad
+ U(2j+1)=\frac{a(2j+1)}2
+ \qquad (j\ge1).
+\]
+The parity expressions follow from the series system used in \cite[Theorem~7.8]{TJ}. Let \(L_e,L_o\) count roots equal to the leading connective, and \(D_e,D_o\) count roots of the other label, with subscripts for parity of the atom count. The system gives \(D_e=L_e B^2\), \(D_o=L_eB\), and \(L_o=(x+D_o)B^2=L_eB=D_o\), since \(L_e=(x+D_o)B\). As \(L_e+D_e=B^2\), we have
+\[
+ L_e-D_e=\frac{B^2(1-B^2)}{1+B^2}=xB.
+\]
+The series \(xB\) has nonnegative coefficients, so the leading label attains the maximum in even degrees, while the two labels tie in odd degrees greater than one. This proves the displayed parity expressions. Set \(U(x)=\sum_{n\ge1}U(n)x^n\). They give \(U(x)=(A+x+xB)/2\). Substituting \(A=B+B^2\) and \(x=B(1-B^2)/(1+B^2)\) gives
+\[
+ U(x)A(x)=\frac{(B+B^2)^2}{1+B^2}=A(x)-x.
+\]
+The coefficient of \(x^n\) is the alternating convolution in \eqref{eq:convolution}.
+
+The initial alternating counts from Table~1 of \cite{TJ} are
+\[
+ \begin{array}{c|rrrrrrrr}
+ n&1&2&3&4&5&6&7&8\\ \hline
+ a(n)&1&1&2&4&10&24&66&172 .
+ \end{array}
+\]
+
+A common bound for the two root labels lets us bound each prefix independently of its separating connective. The suffix uses the shorter-word total, so the sum gives the desired bound whenever the alternating convolution holds. For two atoms the single benchmark product is \(U(1)a(1)=1=a(2)\). For three atoms the two products are \(U(1)a(2)=1\) and \(U(2)a(1)=1\), which sum to \(a(3)=2\).
+
+\begin{theorem}\label{thm:reduction}
+Fix \(n\ge2\). Suppose that every positive word \(v\) on \(r<n\) atoms satisfies
+\[
+ \max\{T_\wedge(v),T_\vee(v)\}\le U(r),
+ \qquad |R(v)|\le a(r),
+\]
+and that
+\begin{equation}\label{eq:convolution}
+ \sum_{k=0}^{n-2} U(k+1)a(n-1-k)=a(n).
+\end{equation}
+Then every positive word \(w\) on \(n\) atoms satisfies \(|R(w)|\le a(n)\).
+\end{theorem}
+
+\begin{proof}
+In Theorem~\ref{thm:product}, the prefix at split \(k\) has \(k+1\) atoms and the suffix has \(n-1-k\) atoms. If the prefix word is nonempty, its root bound gives \(p_{\bar o_k}(w_{<k})\le U(k+1)\). If the suffix word is nonempty, its total bound gives \(|R(w_{>k})|\le a(n-1-k)\). An empty word contributes \(1\) in either factor, and \(U(1)=a(1)=1\). Multiplying the bounds and summing gives the left side of \eqref{eq:convolution}, which equals \(a(n)\) by hypothesis.
+\end{proof}
+
+The Lean~4 kernel checks Theorems~\ref{thm:product} and~\ref{thm:reduction} for the recursively defined counts and evaluates \eqref{eq:convolution} on alternating words for \(2\le n\le8\). Coefficient computation from the generating functions verifies the numerical identity through degree 200. Appendix~\ref{app:verification} specifies the two computations.
+
+\section{Appending a connective and splitting a run}
+
+For a connective \(y\), define \(\operatorname{Inc}(w,y)=|R(wy)|-|R(w)|\), where \(wy\) appends \(y\) and adds one atom. Turaev and John's Proposition~7.11 gives
+\[
+ \operatorname{Inc}(w,y)=
+ \sum_{\substack{0\le k<m\\o_k\ne y}}
+ |R(w_{<k}o_k)|\,|R(w_{>k})|.
+\]
+Their Conjecture~7.12 bounds the larger of the two increments by \(a(n+1)-a(n)\), where \(n\) is the number of atoms before the append.
+
+A run is a maximal block of identical connectives. At a position \(p\) with \(1\le p<m\) and \(o_{p-1}=o_p\), suffix complementation exchanges the two labels from position \(p\) to the end. This splits one run and preserves equality or inequality at every other boundary. Up to exchanging all the labels, each split of one run is realized this way. Turaev and John's run-refinement computation through 15 atoms found a nondecreasing split for each nonalternating word \cite[\S7]{TJ}. For example, \((\wedge,\wedge)\) has one class, and complementing its final connective gives \((\wedge,\vee)\), which has two. Weak increase includes ties. The five-atom word \((\wedge,\wedge,\vee,\vee)\) and its suffix complement \((\wedge,\vee,\wedge,\wedge)\) both have six classes.
+
+Exchanging all connective labels takes each Boolean function to its dual, obtained by complementing all inputs and then the output. This preserves the number of classes, swaps the two root counts and increment counts, and preserves the change in count under a suffix move. Hence the \(2^{n-2}\) words beginning with \(\wedge\) represent all cases on \(n\ge2\) atoms.
+
+\begin{proposition}\label{prop:enumeration}
+The distributed Python program enumerates the words up to duality and checks the following finite statements.
+\begin{enumerate}
+\item For \(2\le n\le11\), every positive word \(w\) on \(n\) atoms satisfies
+\[
+ \begin{gathered}
+ |R(w)|\le a(n),\qquad
+ \max\{T_\wedge(w),T_\vee(w)\}\le U(n),\\
+ \max_{y\in\{\wedge,\vee\}}\operatorname{Inc}(w,y)
+ \le a(n+1)-a(n).
+ \end{gathered}
+\]
+\item For \(3\le n\le11\), every nonalternating word admits an equal-boundary suffix complementation that preserves or increases the count. For \(6\le n\le11\), every such word admits a strictly increasing move.
+\end{enumerate}
+\end{proposition}
+
+For each representative, the program computes the root and total counts using the recurrences of \cite[Theorem~7.2 and Proposition~7.11]{TJ}, evaluates both increments, and compares the original count with the largest count among its eligible suffix moves. The direct truth-table comparison and the checks on the archived aggregate computations are given in Appendix~\ref{app:verification}.
+
+\section{Counting with one prefix negation}
+
+In a repetition-free skeleton with one negation token immediately before atom \(i\), its scope ends after some atom \(j\ge i\). Let \(w[i,j]\) be the positive connective word inside this interval. Let \(w/(i,j)\) be the positive word obtained by contracting those consecutive atoms to a single placeholder, retaining the connectives outside the interval.
+
+\begin{theorem}\label{thm:one}
+The number of distinct Boolean functions of such a skeleton is
+\[
+ \sum_{j=i}^{n}\lvert R(w[i,j])\rvert\,\lvert R(w/(i,j))\rvert .
+\]
+A one-atom word has count one. This gives an exact algorithm taking \(O(n^4)\) arithmetic operations using the cubic positive recurrence at each endpoint.
+\end{theorem}
+
+\begin{proof}
+For a fixed scope, every bracketing is obtained by choosing a bracketing of the scope and one of the contracted outside word. Conversely, splicing those two bracketings at the placeholder is admissible. Each pair gives a function \(G(H(x),z)\), where \(H\) is the negation of the chosen positive inside function on variables \(x\), and \(G\) is a positive read-once function of its placeholder and the outside variables \(z\).
+
+Every atom of a read-once conjunction/disjunction formula is essential. Assign inputs in sibling subtrees to the neutral values of their parent gates along the path from the atom to the root. This makes the root equal to the atom. Under the unique negation token, each scoped variable is then essential and decreasing, and each other variable is essential and increasing. Thus the full function determines its scope interval by the set of decreasing variables.
+
+Fix the interval and suppose \(G(H(x),z)=G'(H'(x),z)\). There is a value \(z_0\) making \(G(y,z_0)=y\) by the same neutral assignments. Both \(H\) and \(H'\) are nonconstant. Hence \(G'(y,z_0)\) must be nonconstant and increasing in \(y\), so it also equals \(y\). Evaluating at \(z_0\) gives \(H=H'\). For each Boolean \(y\) choose an \(x\) with \(H(x)=y\). The equality then gives \(G(y,z)=G'(y,z)\) for every \(z\). The pair of functions is therefore unique for the fixed interval. Summing over the disjoint scope intervals proves the formula.
+\end{proof}
+
+\begin{example}[Scope separation on a three-atom skeleton]\label{ex:one-sep}
+Consider the single-negation skeleton \(\neg a\wedge b\vee c\) (\(n=3\), \(i=1\)). Its three possible scope endpoints \(j\in\{1,2,3\}\) are separated by the monotonicity signature of the essential variables:
+\begin{itemize}
+\item \(j=1\) (\(w[1,1]=\epsilon\), \(w/(1,1)=\wedge\vee\)): readings \((\neg a)\wedge(b\vee c)\) and \(((\neg a)\wedge b)\vee c\) have decreasing variable \(\{a\}\) and increasing variables \(\{b,c\}\); here \(|R(\epsilon)||R(\wedge\vee)|=1\cdot 2=2\).
+\item \(j=2\) (\(w[1,2]=\wedge\), \(w/(1,2)=\vee\)): \(\neg(a\wedge b)\vee c\) has decreasing variables \(\{a,b\}\) and increasing variable \(\{c\}\); here \(|R(\wedge)||R(\vee)|=1\cdot 1=1\).
+\item \(j=3\) (\(w[1,3]=\wedge\vee\), \(w/(1,3)=\epsilon\)): \(\neg((a\wedge b)\vee c)\) and \(\neg(a\wedge(b\vee c))\) have decreasing variables \(\{a,b,c\}\) and no increasing variables; here \(|R(\wedge\vee)||R(\epsilon)|=2\cdot 1=2\).
+\end{itemize}
+Because the three sets of decreasing variables are strictly nested and distinct, no reading from one scope can equal a reading from another, and within each scope the two positive normal forms (\(\wedge\)-rooted vs.\ \(\vee\)-rooted) remain separated by \(H\) and \(G\), giving \(2+1+2=5\) Boolean classes.
+\end{example}
+
+\begin{example}\label{ex:one}
+Direct truth-table enumeration agrees with the scope formula on all 382 skeletons with \(2\le n\le6\) and at most one prefix negation. The same computation also agrees with a separate cubic interval recurrence on those skeletons.
+\end{example}
+
+
+Let \(c_i\) count the negation tokens immediately before atom \(i\), for \(1\le i\le n\). For \(\sum_{i=1}^n c_i\le1\), the interval recurrence uses states for the atom interval, a pending negation at its left endpoint, the inherited polarity, and the root label. The polarity records whether De Morgan's laws exchange the connective labels in the interval. For example, the negation in \(\neg a\wedge b\) can end at \(a\) or at \(b\), yielding \((\neg a)\wedge b\) and \(\neg(a\wedge b)\), respectively.
+
+A separate cubic recurrence used for comparison has the following states. For \(1\le i\le j\le n\), let \(S_\ell(i,j;r,q)\) be its root entry for label \(\ell\), with \(r\in\{0,1\}\) pending negations at \(i\) and polarity \(q\in\{0,1\}\). Use \(q=0\) for unchanged labels and \(q=1\) for exchanged labels. Let \(P_\ell\) be the entry equal to \(1\) on a singleton and to \(S_\ell\) otherwise. Let \(H\) equal \(1\) on a singleton and \(S_\wedge+S_\vee\) otherwise, at the same interval, pending negation, and polarity. For a split after atom \(k\), with \(i\le k<j\), write \(e_k(q)\) for the connective between atoms \(k\) and \(k+1\) after applying polarity \(q\). For \(i<j\),
+\[
+ S_\ell(i,j;0,q)=
+ \sum_{\substack{i\le k<j\\ e_k(q)=\ell}}
+ P_{\bar\ell}(i,k;0,q)\,H(k+1,j;c_{k+1},q).
+\]
+When \(c_i=1\), the entry with a pending negation is
+\[
+\begin{split}
+ S_\ell(i,j;1,q)={}&S_\ell(i,j;0,1-q)\\
+ &+\sum_{\substack{i\le k<j\\ e_k(q)=\ell}}
+ P_{\bar\ell}(i,k;1,q)\,H(k+1,j;c_{k+1},q)\\
+ &+\sum_{\substack{i<k<j\\ e_k(q)=\ell}}
+ S_\ell(i,k;0,1-q)\,H(k+1,j;c_{k+1},q).
+\end{split}
+\]
+The three terms apply the negation to the whole interval, keep it in the left component, or merge a negated left component with its parent when their labels agree after the polarity change. The output is \(H(1,n;c_1,0)\). The recurrence uses \(O(n^2)\) intervals, a bounded number of entries per interval, and \(O(n)\) splits per entry, so it takes \(O(n^3)\) arithmetic operations.
+
+
+\section{Two scopes with the same Boolean function}
+
+Two prefix negations can give the same Boolean function with different scope endpoints, breaking the scope-separation mechanism of Example~\ref{ex:one-sep}. In the three-atom skeleton \(\neg a\wedge\neg b\vee c\), the outer negation in one reading ends at \(b\), and in the other it ends at \(c\). In both cases De Morgan's laws cancel the inner negation on \(b\) (and on \(c\) when \(c\) lies inside both scopes), yielding a disjunction with just \(a\) negated. Consequently, both readings share the exact same monotonicity signature (\(a\) decreasing; \(b,c\) increasing). This is an instance of the signed-normal-form criterion of \cite[\S8]{TJ}.
+
+\begin{theorem}\label{thm:collision}
+For all Boolean inputs \(a,b,c\), the readings
+\[
+ \neg(a\wedge\neg b)\vee c
+ \qquad\text{and}\qquad
+ \neg(a\wedge\neg(b\vee c))
+\]
+have the common value \(\neg a\vee b\vee c\).
+\end{theorem}
+
+\begin{proof}
+De Morgan's laws give \(\neg a\vee b\) for \(\neg(a\wedge\neg b)\) and \(\neg a\vee(b\vee c)\) for \(\neg(a\wedge\neg(b\vee c))\). Associativity of disjunction gives the equality.
+\end{proof}
+
+The Lean~4 kernel checks the Boolean equalities. The table gives the seven parses, with assignments to \((a,b,c)\) ordered from \(000\) to \(111\) and \(0\) denoting false. The two readings in Theorem~\ref{thm:collision} form the only class of size two. Truth-table enumeration gives six classes, and the interval recurrence, evaluated with \(c_1=c_2=1\) and \(c_3=0\), gives seven because it tracks syntactic parse-polarity states without quotienting out double-negation associative merges across nested scopes.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Reading & Truth table\\
+\hline
+\((\neg a\wedge\neg b)\vee c\) & \texttt{11010101}\\
+\(\neg(a\wedge\neg b)\vee c\) & \texttt{11110111}\\
+\(\neg a\wedge(\neg b\vee c)\) & \texttt{11010000}\\
+\(\neg a\wedge\neg(b\vee c)\) & \texttt{10000000}\\
+\(\neg((a\wedge\neg b)\vee c)\) & \texttt{10100010}\\
+\(\neg(a\wedge(\neg b\vee c))\) & \texttt{11110010}\\
+\(\neg(a\wedge\neg(b\vee c))\) & \texttt{11110111}\\
+\hline
+\end{tabular}
+\end{center}
+
+Although two negations break complete scope separation, the monotonicity signature still partitions every two-negation skeleton into three non-overlapping regimes and isolates all collisions in one diagonal family.
+
+\begin{theorem}[Two-negation regime decomposition and collision isolation]\label{thm:two-regimes}
+Let \(w\) be a repetition-free positive skeleton on \(n\ge2\) atoms with two prefix negations immediately before atoms \(1\le i_1<i_2\le n\). Every bracketing has well-nested scope intervals \([i_1,j_1]\) and \([i_2,j_2]\) in one of three regimes:
+\begin{enumerate}
+\item \textbf{Disjoint:} \(i_1\le j_1<i_2\le j_2\le n\);
+\item \textbf{Strictly nested:} \(i_1<i_2\le j_2<j_1\le n\);
+\item \textbf{Co-terminating nested:} \(i_1<i_2\le j_2=j_1\le n\).
+\end{enumerate}
+The Boolean function sets of these three regimes are pairwise disjoint, and the total reading count decomposes at every length \(n\) as
+\[
+ |R(w;i_1,i_2)|
+ = D_{\mathrm{disj}}(w;i_1,i_2)
+ + D_{\mathrm{strict}}(w;i_1,i_2)
+ + |R_{\mathrm{coterm}}(w;i_1,i_2)|,
+\]
+where
+\begin{align*}
+ D_{\mathrm{disj}}(w;i_1,i_2)
+ &=\sum_{j_1=i_1}^{i_2-1}\sum_{j_2=i_2}^{n}
+   |R(w[i_1,j_1])|\,|R(w[i_2,j_2])|\\[-2pt]
+ &\qquad\qquad\times |R(w/(i_1,j_1;\,i_2,j_2))|,\\
+ D_{\mathrm{strict}}(w;i_1,i_2)
+ &=\sum_{j_1=i_2+1}^{n}\sum_{j_2=i_2}^{j_1-1}
+   |R(w[i_2,j_2])|\,|R(w[i_1,j_1]/(i_2,j_2))|\\[-2pt]
+ &\qquad\qquad\times |R(w/(i_1,j_1))|,
+\end{align*}
+and \(w/(i_1,j_1;\,i_2,j_2)\) denotes the positive word obtained by contracting both disjoint intervals to placeholders. Here \(D_{\mathrm{disj}}+D_{\mathrm{strict}}\) is computable in \(O(n^5)\) arithmetic operations, and every scope collision occurs within the co-terminating nested family, whose count satisfies
+\begin{multline*}
+ |R_{\mathrm{coterm}}(w;i_1,i_2)|
+ \le D_{\mathrm{coterm}}(w;i_1,i_2)\\
+ :=\sum_{j=i_2}^{n}|R(w[i_2,j])|\,|R(w[i_1,i_2])|\,|R(w/(i_1,j))|.
+\end{multline*}
+\end{theorem}
+
+\begin{proof}
+Because every atom in a read-once conjunction/disjunction/negation formula is essential and its sign is determined by the parity of its enclosing negations, the set of decreasing variables for a parse with scopes \([i_1,j_1]\) and \([i_2,j_2]\) is:
+\begin{itemize}
+\item \([i_1,j_1]\cup[i_2,j_2]\) in the disjoint regime (so atom \(i_2\) is decreasing);
+\item \([i_1,i_2-1]\cup[j_2+1,j_1]\) in the strictly nested regime (so atom \(i_2\) is increasing while \(j_1>j_2\ge i_2\) is decreasing);
+\item \([i_1,i_2-1]\) in the co-terminating nested regime (so no atom \(\ge i_2\) is decreasing).
+\end{itemize}
+These three families of decreasing-variable sets are pairwise disjoint, and in the first two regimes the decreasing set uniquely determines \((j_1,j_2)\).
+
+For any fixed \((j_1,j_2)\) in the disjoint regime, neutral-value assignments to the variables outside \([i_1,j_1]\) and \([i_2,j_2]\) isolate the two inner functions and then the outer contracted function, just as in Theorem~\ref{thm:one}; thus each pair \((j_1,j_2)\) contributes \(|R(w[i_1,j_1])|\,|R(w[i_2,j_2])|\,|R(w/(i_1,j_1;\,i_2,j_2))|\) distinct Boolean functions. Similarly, for fixed \((j_1,j_2)\) in the strictly nested regime, neutral-value assignments outside \([i_1,j_1]\) recover the negated middle function on \([i_1,j_1]\) and the outer function \(w/(i_1,j_1)\); since \(i_1<i_2\), the interval \([i_1,i_2-1]\) is nonempty, so neutral-value assignments inside \([i_1,j_1]\) outside \([i_2,j_2]\) recover the inner function on \([i_2,j_2]\) and the middle contracted function on \(w[i_1,j_1]/(i_2,j_2)\). Summing over the \(O(n^2)\) pairs \((j_1,j_2)\) and evaluating each positive count via the \(O(n^3)\) recurrence gives \(O(n^5)\) arithmetic operations. Finally, any co-terminating parse at endpoint \(j\ge i_2\) is determined by a positive choice on \(w[i_2,j]\), a positive choice on \(w[i_1,i_2]\) (with a placeholder at \(i_2\)), and a positive choice on \(w/(i_1,j)\), giving the upper bound \(D_{\mathrm{coterm}}\).
+\end{proof}
+
+On the three-atom collision skeleton \(\neg a\wedge\neg b\vee c\) (\(i_1=1\), \(i_2=2\)), Theorem~\ref{thm:two-regimes} gives \(D_{\mathrm{disj}}=3\) (parses \(1,3,4\) in the table), \(D_{\mathrm{strict}}=2\) (parses \(5,6\)), and \(D_{\mathrm{coterm}}=2\) (parses \(2,7\)) collapsing to \(|R_{\mathrm{coterm}}|=1\) via Theorem~\ref{thm:collision}, for \(3+2+1=6\) classes in total. Exhaustive enumeration over all \(702\) two-negation skeletons for \(2\le n\le 6\) confirms zero cross-regime collisions, exact agreement on \(D_{\mathrm{disj}}\) and \(D_{\mathrm{strict}}\) in all \(702\) cases, and confirms that every collision in all \(300\) colliding skeletons is confined to the co-terminating nested regime.
+
+In fact, every collision inside the co-terminating nested regime arises from a single De~Morgan associative transfer across the right boundary of \([i_2,j]\), which yields an exact all-order formula for \(|R_{\mathrm{coterm}}(w;i_1,i_2)|\) and thus settles exact counting for two prefix negations at arbitrary length.
+
+\begin{theorem}[Exact co-terminating nested count and two-negation formula]\label{thm:coterm-exact}
+Under the hypotheses of Theorem~\ref{thm:two-regimes}, let \(o_{i_2-1}\in\{\wedge,\vee\}\) be the connective immediately preceding atom \(i_2\), and write \(\bar{o}_{i_2-1}\) for the opposite connective. Then
+\begin{multline*}
+ |R_{\mathrm{coterm}}(w;i_1,i_2)|
+ =|R(w/(i_1,i_2))|\,|R(w[i_1,i_2])|\\
+ +\sum_{j=i_2+1}^{n}|R(w/(i_1,j))|
+  \Bigl(|R(w[i_2,j])|\,|R(w[i_1,i_2])|\\[-2pt]
+  {}-T_{\bar{o}_{i_2-1}}(w[i_2,j])\,|R(w[i_1,i_2-1])|\Bigr).
+\end{multline*}
+Together with Theorem~\ref{thm:two-regimes}, this gives the exact Boolean class count \(|R(w;i_1,i_2)|\) for every repetition-free skeleton with two prefix negations in \(O(n^5)\) arithmetic operations.
+\end{theorem}
+
+\begin{proof}
+Fix \(j\in[i_2,n]\). Each co-terminating parse at endpoint \(j\) is determined by a triple \((H_{\mathrm{out}},H_{\mathrm{mid}},H_{\mathrm{in}})\in R(w/(i_1,j))\times R(w[i_1,i_2])\times R(w[i_2,j])\), producing the Boolean function
+\[
+ F(j;H_{\mathrm{out}},H_{\mathrm{mid}},H_{\mathrm{in}})
+ =H_{\mathrm{out}}\bigl(x_{\mathrm{out}},\,\neg H_{\mathrm{mid}}(x_{\mathrm{mid}},\neg H_{\mathrm{in}}(x_{\mathrm{in}}))\bigr).
+\]
+By De~Morgan's laws, \(\neg H_{\mathrm{mid}}(x_{\mathrm{mid}},\neg u)=\widetilde{H}_{\mathrm{mid}}(\neg x_{\mathrm{mid}},u)\), where \(\widetilde{H}_{\mathrm{mid}}\) is the dual positive read-once function on \(\overline{w[i_1,i_2]}\) obtained by exchanging \(\wedge\leftrightarrow\vee\) in \(H_{\mathrm{mid}}\). Substituting \(x_r\mapsto\neg x_r\) for \(r\in[i_1,i_2-1]\) is a bijection on Boolean functions, so \(F\) corresponds bijectively to the positive read-once function
+\[
+ \Phi(j;H_{\mathrm{out}},H_{\mathrm{mid}},H_{\mathrm{in}})
+ =H_{\mathrm{out}}\bigl(x_{\mathrm{out}},\,\widetilde{H}_{\mathrm{mid}}(x_{\mathrm{mid}},H_{\mathrm{in}}(x_{\mathrm{in}}))\bigr)
+\]
+on the flipped positive skeleton \(w^{\mathrm{flip}}(i_1,i_2)\) whose connectives are \(\bar{o}_r\) for \(i_1\le r<i_2\) and \(o_r\) otherwise.
+
+First, for each fixed \(j\in[i_2,n]\), the map sending \((H_{\mathrm{out}},H_{\mathrm{mid}},H_{\mathrm{in}})\) to \(F(j;H_{\mathrm{out}},H_{\mathrm{mid}},H_{\mathrm{in}})\) is injective: neutral-value assignments to \(x_{\mathrm{out}}\) isolate \(H_{\mathrm{out}}\) and \(\widetilde{H}_{\mathrm{mid}}(\neg x_{\mathrm{mid}},H_{\mathrm{in}}(x_{\mathrm{in}}))\), and since \(i_1<i_2\), neutral-value assignments to the nonempty block \(x_{\mathrm{mid}}=[i_1,i_2-1]\) then isolate \(H_{\mathrm{in}}\) and \(\widetilde{H}_{\mathrm{mid}}\) (hence \(H_{\mathrm{mid}}\)).
+
+Second, each \(F\in R_{\mathrm{coterm}}(w;i_1,i_2)\) has a unique minimal endpoint \(j\in[i_2,n]\) realizing it. We claim that a triple \((H_{\mathrm{out}},H_{\mathrm{mid}},H_{\mathrm{in}})\) at endpoint \(j\) is also realized at some strictly smaller endpoint \(j'<j\) if and only if:
+(a)~\(j>i_2\), (b)~\(H_{\mathrm{in}}\) has root label \(\ell:=\bar{o}_{i_2-1}\), and (c)~\(H_{\mathrm{mid}}\) has root label \(o_{i_2-1}=\bar{\ell}\) with rightmost child equal to the singleton atom \(i_2\) (equivalently, \(\widetilde{H}_{\mathrm{mid}}\) has root label \(\ell\) with rightmost child equal to the singleton placeholder \(u\)).
+
+For sufficiency, if (a)--(c) hold, let \(A_r\) on \([j'+1,j]\) (\(i_2\le j'<j\)) be the rightmost child of the root \(\ell\) of \(H_{\mathrm{in}}\), so \(H_{\mathrm{in}}=H'_{\mathrm{in}}\,\ell\,A_r\) with \(o_{j'}=\ell\). Because \(\widetilde{H}_{\mathrm{mid}}(x_{\mathrm{mid}},u)=M_0(x_{\mathrm{mid}})\,\ell\,u\), associativity of \(\ell\) gives
+\[
+ \widetilde{H}_{\mathrm{mid}}(x_{\mathrm{mid}},H_{\mathrm{in}})
+ =\widetilde{H}_{\mathrm{mid}}(x_{\mathrm{mid}},H'_{\mathrm{in}})\,\ell\,A_r,
+\]
+and splicing \(z'\,\ell\,A_r\) into \(H_{\mathrm{out}}\) at placeholder \(z\) (using \(o_{j'}=\ell\)) yields a valid \(H'_{\mathrm{out}}\in R(w/(i_1,j'))\) realizing the same Boolean function at \(j'<j\).
+
+For necessity, suppose \((j,H_{\mathrm{out}},H_{\mathrm{mid}},H_{\mathrm{in}})\) and \((j',H'_{\mathrm{out}},H'_{\mathrm{mid}},H'_{\mathrm{in}})\) with \(i_2\le j'<j\le n\) yield the same positive normal form tree \(T\) on \(w^{\mathrm{flip}}(i_1,i_2)\). Clearly \(j>i_2\). Consider \(h=\mathrm{LCA}_T(i_2,j'+1)\). In the \(j'\)-parse, \(j'+1\notin[i_1,j']\), so every gate strictly below the outer boundary of \([i_1,j']\) has all its leaves inside \([i_1,j']\) and cannot contain \(j'+1\); hence \(h\) contains \([i_1,j']\), and in particular contains \(i_1\). In the \(j\)-parse, \(i_1\) is the leftmost leaf of \(\widetilde{H}_{\mathrm{mid}}\) and \(u=[i_2,j]\) is its rightmost leaf, so the only gate of \(\widetilde{H}_{\mathrm{mid}}\) containing both \(i_1\) and \(j'+1\in[i_2,j]\) is the root of \(\widetilde{H}_{\mathrm{mid}}\) (possibly merged with \(H_{\mathrm{out}}\)). Moreover, because \(i_2,j'+1\in[i_2,j]\) are separated at \(h\), \(H_{\mathrm{in}}\) must have root label \(\ell:=\mathrm{label}(h)\) merging into \(h\), and \(u\) must be a direct child of the root of \(\widetilde{H}_{\mathrm{mid}}\) (otherwise \(u\)'s parent in \(\widetilde{H}_{\mathrm{mid}}\) would have label \(\bar{\ell}\) and block \(H_{\mathrm{in}}\) from merging into \(h\)). Since \(u\) is the rightmost child of \(\widetilde{H}_{\mathrm{mid}}\)'s root \(\ell\), the connective preceding \(i_2\) in \(w^{\mathrm{flip}}(i_1,i_2)\) must be \(\ell\), so \(\ell=\bar{o}_{i_2-1}\), establishing (b) and (c).
+
+Finally, for fixed \(j>i_2\), there are \(|R(w/(i_1,j))|\) choices for \(H_{\mathrm{out}}\), \(T_{\bar{o}_{i_2-1}}(w[i_2,j])\) choices for \(H_{\mathrm{in}}\) satisfying (b), and \(|R(w[i_1,i_2-1])|\) choices for \(H_{\mathrm{mid}}\) satisfying (c) (removing the rightmost singleton child \(i_2\) and connective \(o_{i_2-1}\) bijects such normal forms onto \(R(w[i_1,i_2-1])\)). Subtracting these non-minimal triples from \(|R(w/(i_1,j))|\,|R(w[i_2,j])|\,|R(w[i_1,i_2])|\) for each \(j>i_2\) and summing over \(j\in[i_2,n]\) proves the formula. Precomputing positive root counts on all intervals takes \(O(n^3)\) operations, so evaluating the \(n-i_2+1\) terms takes \(O(n^4)\) operations (and \(O(n^5)\) together with \(D_{\mathrm{disj}}+D_{\mathrm{strict}}\)).
+\end{proof}
+
+On \(\neg a\wedge\neg b\vee c\) (\(i_1=1\), \(i_2=2\)), we have \(o_1=\wedge\) and \(\bar{o}_1=\vee\): the \(j=2\) term gives \(1\cdot 1\cdot 1=1\), while the \(j=3\) term gives \(1\cdot(1\cdot 1 - T_\vee(\vee)\cdot 1)=1\cdot(1-1)=0\), matching \(|R_{\mathrm{coterm}}|=1\) and \(|R|=3+2+1=6\). Exhaustive truth-table verification confirms exact agreement with Theorem~\ref{thm:coterm-exact} on all \(702\) two-negation skeletons for \(2\le n\le 6\) (alongside \(1{,}538/1{,}538\) fixed-\(j\) injectivity checks) and all \(672\) duality-representative skeletons at \(n=7\) (covering all \(1{,}344\) skeletons at \(n=7\)).
+
+\section{Root bounds and scope counts at arbitrary length}
+
+\begin{remark}[Boundary between proved all-order theorems, finite checks, and open problems]
+\label{rem:open-boundary}
+To separate general results from finite-range verification:
+\begin{enumerate}
+\item \textbf{Proved for all lengths \(n\):} The positive component-product identity (Theorem~\ref{thm:product}), the alternating convolution identity \eqref{eq:convolution}, the conditional reduction from shorter-length root bounds to maximality (Theorem~\ref{thm:reduction}), the exact \(O(n^4)\) single-negation counting formula (Theorem~\ref{thm:one}), the two-negation regime decomposition and collision isolation (Theorem~\ref{thm:two-regimes}), and the exact \(O(n^5)\) co-terminating nested and total two-negation counting formula (Theorem~\ref{thm:coterm-exact}) hold for every \(n\).
+\item \textbf{Verified only on finite ranges:} The positive root, total, and increment bounds hold through \(n=23\); nondecreasing and strictly increasing run splits hold through \(n=17\); the cubic interval recurrence agrees with Theorem~\ref{thm:one} and truth tables on all 382 skeletons with \(2\le n\le6\) and at most one negation; Theorem~\ref{thm:two-regimes} is verified against truth tables on all 702 two-negation skeletons for \(2\le n\le6\); and Theorem~\ref{thm:coterm-exact} is verified against truth tables on all 702 skeletons for \(2\le n\le6\) (including \(1{,}538/1{,}538\) fixed-\(j\) slices) and all 672 duality-representative skeletons at \(n=7\) (covering all \(1{,}344\) skeletons at \(n=7\)).
+\item \textbf{Open at arbitrary length:} Proving the positive component-root bound \(\max\{T_\wedge(w),T_\vee(w)\}\le U(n)\) (or a nondecreasing single run split) for all \(n\) would settle positive maximality via Theorem~\ref{thm:reduction}. Independently, exact counting for three or more prefix negations remains open.
+\end{enumerate}
+\end{remark}
+
+\paragraph{Acknowledgements.}
+We thank Sherzod Turaev and Mary Josy John for the two-label root recurrence of their Theorem~7.2, on which the component product of Theorem~\ref{thm:product} is built, for the alternating counts and growth base of their Theorem~7.8, and for stating maximality and counting under negation as problems~(1) and~(2) of their concluding section.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content. In Version~1.0.2, AI-assisted editing added the three-atom single-negation scope-separation example (Example~\ref{ex:one-sep}) and the explicit all-order versus finite-check boundary (Remark~\ref{rem:open-boundary}). In Version~1.0.3, AI-assisted work added the all-order two-negation regime decomposition and collision-isolation theorem (Theorem~\ref{thm:two-regimes}) and its exhaustive verification script. In Version~1.0.4, AI-assisted work added the exact all-order co-terminating nested and total two-negation counting theorem (Theorem~\ref{thm:coterm-exact}) and its exhaustive verification script.
+
+\begin{thebibliography}{2}
+\bibitem{TJ}
+Sherzod Turaev and Mary Josy John.
+\newblock The Scope Grammar of Natural-Language Rules: Counting and Enumerating Readings modulo Logical Equivalence.
+\newblock \href{https://arxiv.org/abs/2611.01825v1}{arXiv:2611.01825v1}, November 2026.
+\bibitem{T2}
+Sherzod Turaev.
+\newblock The Scope Grammar of Natural-Language Rules: Counting and Enumerating Readings modulo Logical Equivalence.
+\newblock \href{https://arxiv.org/abs/2611.01825v2}{arXiv:2611.01825v2}, revised 4 November 2026.
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\paragraph{Lean declarations.}
+The Lean~4.35.0 kernel with \texttt{Init} checked the following declarations in \verb|ScopeGrammarBounds.lean|, in the namespace \texttt{ScopeGrammar}.
+
+\begin{itemize}
+\item \verb|evalT_unfold| and \verb|countR_eq_sum_comp_prod| establish \eqref{eq:root} and Theorem~\ref{thm:product} for the recursively defined counts.
+\item \verb|component_bound_implies_maximality| establishes Theorem~\ref{thm:reduction} for numerical benchmarks satisfying the one-atom bounds, both shorter-word bounds, and the convolution at the target length.
+\item \verb|u_conv_a_verified_to_8| evaluates \eqref{eq:convolution} for \(2\le n\le8\), using the root counts of alternating words. The declarations \verb|alt_small_values| and \verb|section7_nonmono_witness| evaluate the alternating counts through six atoms and the counts for the two run compositions from \cite[\S7]{TJ}.
+\item \verb|demorgan_scope_collision| checks the equalities in Theorem~\ref{thm:collision} over all eight assignments.
+\end{itemize}
+
+The file encodes conjunction as \texttt{false} and disjunction as \texttt{true}. The correspondence between the recursively defined counts and Boolean reading classes uses \cite[Lemma~7.1 and Theorem~7.2]{TJ} outside the formalisation.
+
+\paragraph{Direct and exhaustive replays.}
+Python compared the two positive recurrences with direct truth tables through seven atoms, and enumerated all positive words up to duality through eleven atoms. The generating-function convolution was evaluated through \(n=200\). On the one-negation tests it compares the scope factorization, the separate cubic recurrence, and direct truth-table counts. The two-negation test checks six distinct functions against seven grammatical parses.
+
+The three C programs use exact 64-bit unsigned counts. They enumerate all words up to duality for the positive total, increment and root-count bounds through 23 atoms, and for the suffix splits through 17 atoms. The replay compiles those programs and compares all their rows to the archived tallies. There are \(2^{21}=2{,}097{,}152\) words at 23 atoms. The maximum total, component-root count, and increment at that length are \(2{,}471{,}150{,}402\), \(1{,}235{,}575{,}201\), and \(5{,}003{,}410{,}762\), respectively. Every nonalternating word through 17 atoms admits a nondecreasing split, and for six to 17 atoms a strictly increasing one. At five atoms, one tie is the change from \((\wedge,\wedge,\vee,\vee)\) to \((\wedge,\vee,\wedge,\wedge)\), each with six classes.
+
+\paragraph{Supplementary files.}
+The supplementary ZIP contains the sources, witnesses and \texttt{SHA256SUMS}. To replay, use Lean~4.35.0, Python~3.9.6 and a C11 compiler, with these commands from the supplement root:
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean -DwarningAsError=true \
+  verification/ScopeGrammarBounds.lean
+python3 -I -B verification/verify_scope_grammar.py
+python3 -I -B verification/verify_two_neg_regimes.py
+python3 -I -B verification/verify_two_neg_exact_104rc1.py
+python3 -I -B raw/build_scope_certs.py
+\end{verbatim}
+\begin{sloppypar}The Python replays confirm \texttt{factorization=382/382} and \texttt{two\_neg\_col=6/7}, as well as \texttt{disj\_exact=702/702}, \texttt{strict\_exact=702/702}, \texttt{coterm\_collisions=300/300}, \texttt{skeletons\_n2\_6=702/702}, \texttt{fixed\_j\_slices=1538/1538}, and \texttt{skeletons\_n7\_rep=672/672}. The C replay reports \texttt{C REPLAY PASS}.\end{sloppypar}
+
+\paragraph{Sources.}
+Version~1 of the scope-grammar preprint is by Turaev and John \cite{TJ}. Version~2 is by Turaev \cite{T2}. Both give the positive recurrence and the signed-normal-form test. The single-negation theorem uses the positive recurrence on the inside and contracted outside words, with the scope recovered from the signs of the essential variables. Version~2, Section~8 leaves general negation counting open.
+
+\end{document}

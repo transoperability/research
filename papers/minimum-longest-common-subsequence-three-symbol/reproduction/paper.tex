@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{pdftitle={Minimum Longest Common Subsequence of Three-Symbol Permutation Blocks: Explicit Upper Witnesses, Two-Step Induction, and Finite Base Audits},
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Minimum Longest Common Subsequence of Three-Symbol Permutation Blocks:\\
+Explicit Upper Witnesses, Two-Step Induction, and Finite Base Audits}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI \textperiodcentered{} TRANSOPERABILITY\\
+\small \url{https://www.transoperability.com/} \textperiodcentered{}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 22, 2026 \quad|\quad Version 1.0.2 \quad|\quad doi:10.5281/zenodo.25504233}
+
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25504233}{\nolinkurl{doi:10.5281/zenodo.25504233}}\end{center}
+
+
+\begin{abstract}
+Let $L(a,b)$ denote the minimum length of a longest common subsequence (LCS) between a concatenation of $a$ permutations of $\{0,1,2\}$ and a concatenation of $b$ permutations of $\{0,1,2\}$, with $1 \le a \le b$. We assemble a self-contained conditional determination of $L(a,b)$ across all positive integer pairs $(a,b)$. (i) We construct explicit word pairs attaining the closed-form upper bound $G(a,b)$---defined as $\min(3a,b)$ when $b \ge 3(a-1)$, and as $a + \lfloor 2b/3 \rfloor$ otherwise except at the four points $(3,3),(4,6),(5,6),(6,6)$ where $G$ equals $4,7,8,9$---and prove the validity of the cyclic boundary-saturation construction by induction. (ii) We prove two complementary unbounded lower-bound inductions: a two-step induction starting from the $120$-point grid $1 \le a \le b \le 15$ that uses only the increments $(1,3)$ and $(9,9)$, and an alternative uniform residue-class strong induction on $a+b$. (iii) We report an exact, independent bit-parallel LCS state-enumeration replay confirming the three non-elementary base bounds $L(4,5) \ge 7$, $L(5,9) \ge 11$, and $L(6,9) \ge 12$ ($9{,}288$ normalized first strings and $15{,}474{,}900$ block transitions with zero counterexamples), alongside direct dynamic-programming verification of all $465$ upper witnesses for $1 \le a \le b \le 30$ and all $17$ single-seed deletions in the $120$-point closure. Ten of the thirteen non-elementary input lower bounds remain conditional inputs awaiting separate independent verification; we explicitly delineate which statements are proved here, which are exhaustively replayed, and which remain conditional.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} longest common subsequence, permutation blocks, ternary alphabet, superadditivity, extremal combinatorics, exact verification.\par}
+
+\section{Introduction and Problem Scope}
+
+A \emph{ternary permutation block} is a word of length $3$ containing each symbol of $\Sigma = \{0,1,2\}$ exactly once. For integers $a,b \ge 1$, let $\mathcal{B}_a \subset \Sigma^{3a}$ be the set of all concatenations of $a$ ternary permutation blocks. We study the deterministic minimax quantity
+\[
+L(a,b) := \min_{U \in \mathcal{B}_a,\; V \in \mathcal{B}_b} \operatorname{LCS}(U,V),
+\]
+where $\operatorname{LCS}(U,V)$ is the length of a longest common subsequence of $U$ and $V$. By reversing roles of $U$ and $V$ we have $L(a,b)=L(b,a)$, so we assume $1 \le a \le b$ throughout. We adopt the convention $L(a,0)=L(0,b)=0$.
+
+Define the target closed-form function $G(a,b)$ for $1 \le a \le b$ by
+\begin{equation}\label{eq:target}
+G(a,b) := \begin{cases}
+\min(3a,b), & \text{if } b \ge 3(a-1),\\[4pt]
+a + \lfloor 2b/3 \rfloor - 1, & \text{if } (a,b) \in E,\\[4pt]
+\min\bigl(3a,\, a + \lfloor 2b/3 \rfloor\bigr), & \text{otherwise},
+\end{cases}
+\end{equation}
+where the exceptional set is $E := \{(3,3), (4,6), (5,6), (6,6)\}$. At the four exceptional points, $a + \lfloor 2b/3 \rfloor$ equals $5,8,9,10$, so $G$ takes the values $G(3,3)=4$, $G(4,6)=7$, $G(5,6)=8$, and $G(6,6)=9$.
+
+\paragraph{Relation to prior literature.}
+This deterministic block-LCS minimax problem is distinct from the deletion-ball intersection problem $N_q(n,d,t)$ studied by Wang, Li, and Fu~\cite{wang2026deletion}, which maximizes the size of the intersection of two radius-$t$ deletion balls for $q$-ary sequence reconstruction rather than minimizing the LCS across all concatenations of complete permutation blocks. It is also distinct from asymptotic and probabilistic comparisons between periodic and random words~\cite{lueker2009,bukh2021}, which govern average-case or long-word constants rather than exact finite-block minima with isolated exceptions. We make no claim regarding the open problems posed in those works.
+
+\paragraph{Summary of contributions and epistemic status.}
+Every claim in this paper is strictly classified as (A) \emph{proved in this manuscript}, (B) \emph{exhaustively replayed by direct computation in this bundle}, or (C) \emph{conditional input awaiting independent verification}:
+\begin{enumerate}
+  \item \textbf{Unconditional upper bounds (A+B):} Explicit witnesses $(U,V) \in \mathcal{B}_a \times \mathcal{B}_b$ satisfy $\operatorname{LCS}(U,V) \le G(a,b)$ for all $1 \le a \le b$ (Theorem~\ref{thm:upper}), and every witness for $1 \le a \le b \le 30$ ($465$ pairs) is checked exactly by dynamic programming in \texttt{verify\_ternary\_lcs.py}.
+  \item \textbf{Unconditional reduction theorems (A):} Given the $17$ finite lower-bound seeds in Table~\ref{tab:seeds}, superadditivity and coordinatewise monotonicity close the $120$-point grid $1 \le a \le b \le 15$ to $G(a,b)$ with every single seed strictly necessary ($17/17$ single-seed deletions lower the closure at the deleted coordinate), and two elementary transition rules extend the lower bound to all $b \ge 16$ (Theorem~\ref{thm:twostep}). We also record an alternative residue-class strong induction (Theorem~\ref{thm:residue}) that eliminates numerical cutoffs beyond the finite base set.
+  \item \textbf{Elementary and replayed finite bases (A+B):} The four small seeds $(1,1)\ge 1$, $(1,2)\ge 2$, $(1,3)\ge 3$, $(2,2)\ge 3$ are elementary or trivially exhaustive. The three non-elementary base bounds $(4,5)\ge 7$, $(5,9)\ge 11$, and $(6,9)\ge 12$ are independently replayed via exact normalized-$U$ bit-parallel LCS state enumeration ($9{,}288$ normalized strings, $15{,}474{,}900$ block transitions, zero counterexamples; Table~\ref{tab:replay}).
+  \item \textbf{Conditional inputs (C):} Ten of the thirteen non-elementary input bounds---the five diagonal bounds $(5,5)\ge 8$, $(8,8)\ge 13$, $(9,9)\ge 15$, $(12,12)\ge 20$, $(15,15)\ge 25$, and the five off-diagonal bounds $(7,8)\ge 12$, $(7,9)\ge 13$, $(8,9)\ge 14$, $(11,12)\ge 19$, $(14,15)\ge 24$---are taken as stated conditional inputs pending independent verification. No claim is made that these ten lower bounds are proved inside the present bundle.
+\end{enumerate}
+
+\section{Elementary Structural Properties}
+
+\begin{lemma}[Symmetry, Monotonicity, and Superadditivity]\label{lem:basic}
+For all integers $a,b \ge 1$:
+\begin{enumerate}
+  \item \emph{Symmetry:} $L(a,b) = L(b,a)$.
+  \item \emph{Monotonicity:} $L(a,b) \ge L(a-1,b)$ and $L(a,b) \ge L(a,b-1)$.
+  \item \emph{Superadditivity:} For every $1 \le i < a$ and $1 \le j < b$,
+  \[
+  L(a,b) \ge L(i,j) + L(a-i,b-j).
+  \]
+  \item \emph{One-block saturation:} $L(1,1) = 1$, $L(1,2) = 2$, and $L(1,b) = 3$ for all $b \ge 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Symmetry follows from $\operatorname{LCS}(U,V)=\operatorname{LCS}(V,U)$. Monotonicity holds because deleting the last block from $U$ or $V$ cannot increase the LCS. For superadditivity, split $U = U_1 U_2$ after $i$ blocks and $V = V_1 V_2$ after $j$ blocks. Concatenating a common subsequence of $(U_1,V_1)$ of length at least $L(i,j)$ with one of $(U_2,V_2)$ of length at least $L(a-i,b-j)$ yields a common subsequence of $(U,V)$. For one-block saturation, let $U = c_0 c_1 c_2$; each block of $V$ contains every symbol of $\Sigma$, so we can greedily match $c_0$ in block $1$, $c_1$ in block $2$, and $c_2$ in block $3$, giving $L(1,b) \ge \min(3,b)$. Conversely, $U = 012$ and $V = (210)^b$ admit at most one match per block of $V$ (since $210$ is strictly decreasing while $012$ is strictly increasing), giving $\operatorname{LCS}(U,V) \le \min(3,b)$.
+\end{proof}
+
+\section{Explicit Upper-Bound Witnesses}
+
+\begin{theorem}[Unconditional Upper Bound]\label{thm:upper}
+For all integers $1 \le a \le b$, we have $L(a,b) \le G(a,b)$.
+\end{theorem}
+
+\begin{proof}
+We consider three disjoint regimes matching~\eqref{eq:target}.
+
+\medskip
+\noindent\textbf{Case 1: Strict interior, $b < 3(a-1)$ and $(a,b) \notin E$.}
+Take $U = (012)^a$ and let $V$ be the first $b$ blocks of the period-$3$ block sequence $(210 \mid 021 \mid 102)^\infty$. Consider any common subsequence $W$ of $U$ and $V$ of length $h$. Since $W$ is partitioned into at most $a$ strictly increasing segments (one per block $012$ of $U$), at least $h - a$ consecutive pairs $(W_t, W_{t+1})$ must be strict ascents ($W_t < W_{t+1}$). Each strict ascent of $W$ embedded in $V$ must span at least one adjacent ascent ($V_k < V_{k+1}$) of $V$, and distinct pairs $(W_t, W_{t+1})$ span disjoint intervals of indices in $V$. Thus $h - a$ is at most the number of adjacent ascents in $V$.
+
+We count adjacent ascents in $V$ across block indices. Within each block: $210$ has $0$ ascents, $021$ has $1$ ascent ($0<2$), and $102$ has $1$ ascent ($0<2$). Across block boundaries: $210 \mid 021$ has $0$ ($0 \not< 0$), $021 \mid 102$ has $0$ ($1 \not< 1$), and $102 \mid 210$ has $0$ ($2 \not< 2$). Every block contributes at most $1$ ascent, and in each complete triple $(210, 021, 102)$ there are exactly $2$ ascents. Checking the three residues modulo $3$ gives exactly $\lfloor 2b/3 \rfloor$ adjacent ascents in $V$ (since the remainder blocks $210$ and $210,021$ contribute $0 = \lfloor 2/3\rfloor$ and $1 = \lfloor 4/3\rfloor$ ascents, respectively). Hence $h \le a + \lfloor 2b/3 \rfloor$. Combined with the trivial bound $h \le |U| = 3a$, this yields $L(a,b) \le \min(3a, a+\lfloor 2b/3 \rfloor)$.
+
+\medskip
+\noindent\textbf{Case 2: Exceptional set $E = \{(3,3), (4,6), (5,6), (6,6)\}$.}
+For $(3,3)$, take $U = 012\,012\,201$ and $V = 210\,021\,102$; exact dynamic programming gives $\operatorname{LCS}(U,V) = 4 = G(3,3)$. For $(a,6)$ with $a \in \{4,5,6\}$, take
+\[
+U_a = 012\,(201)^{a-2}\,120, \qquad V = 210\,021\,102\,102\,210\,021.
+\]
+Direct dynamic programming yields $\operatorname{LCS}(U_4,V) = 7$, $\operatorname{LCS}(U_5,V) = 8$, and $\operatorname{LCS}(U_6,V) = 9$, matching $G(a,6) = a+3$. (All four values are independently verified in \texttt{verify\_ternary\_lcs.py}.)
+
+\medskip
+\noindent\textbf{Case 3: Boundary and saturation region, $b \ge 3(a-1)$.}
+For $k = 0, 1, \dots, a-1$, define the $k$-th block of $U$ by the cyclic shift
+\[
+U^{(k)} := \bigl((0-k)\bmod 3,\; (1-k)\bmod 3,\; (2-k)\bmod 3\bigr).
+\]
+Construct $V$ as follows: first concatenate $a-1$ macro-blocks $M^{(0)}, \dots, M^{(a-2)}$ of length $9$ (i.e., $3$ permutation blocks each), where
+\[
+M^{(k)} := \bigl((2+t-k-j)\bmod 3\bigr)_{t=0,1,2;\; j=0,1,2}.
+\]
+Note that for $k=0$, $M^{(0)} = 210\,021\,102$, and $M^{(k)}$ is obtained from $M^{(0)}$ by shifting all symbols by $-k \pmod 3$. Finally, let $d := b - 3(a-1) \ge 0$, and append $d$ copies of the reverse of the last block $U^{(a-1)}$ to complete $V \in \mathcal{B}_b$.
+
+We prove by induction on $s \in \{0, 1, \dots, a-1\}$ that for every prefix length $u \in \{0, 1, \dots, 3a\}$, the prefix $V_{1..9s} = M^{(0)}\cdots M^{(s-1)}$ and the prefix $U_{1..u}$ satisfy
+\begin{equation}\label{eq:boundary-ind}
+\operatorname{LCS}(U_{1..u},\, V_{1..9s}) \le 3s + \max\bigl(0,\, u - 3(s+1)\bigr).
+\end{equation}
+For $s=0$, the left-hand side is $0$ and the right-hand side is $\max(0, u-3) \ge 0$. Now assume~\eqref{eq:boundary-ind} holds for $s$, and consider $s+1 \le a-1$. In any optimal alignment of $U_{1..u}$ with $V_{1..9s} M^{(s)}$, let $v \in \{0,\dots,u\}$ be the length of the prefix of $U$ matched against $V_{1..9s}$, so the suffix $U_{v+1..u}$ is matched against $M^{(s)}$.
+\begin{itemize}
+  \item If $v \ge 3(s+1)$, then by the induction hypothesis $\operatorname{LCS}(U_{1..v}, V_{1..9s}) \le 3s + (v - 3(s+1)) = v - 3$, while $\operatorname{LCS}(U_{v+1..u}, M^{(s)}) \le u - v$. Their sum is at most $u - 3$. Since $u - 3 \le 3(s+1)$ when $u \le 3(s+2)$ and $u - 3 = 3(s+1) + (u - 3(s+2))$ when $u > 3(s+2)$, we obtain $u - 3 \le 3(s+1) + \max(0, u - 3(s+2))$.
+  \item If $v < 3(s+1)$, then by the induction hypothesis $\operatorname{LCS}(U_{1..v}, V_{1..9s}) \le 3s$. Split the remaining segment $U_{v+1..u}$ into up to three parts: the symbols before block $U^{(s)}$ (at most $\max(0, 3s - v)$ symbols, note this is only positive if $v < 3s$, in which case $\operatorname{LCS}(U_{1..v}, V_{1..9s}) \le v$ as well, so the sum of the first part and the prefix match is at most $\min(v,3s) + \max(0, 3s-v) = 3s$); the two blocks $U^{(s)} U^{(s+1)}$; and the symbols after block $U^{(s+1)}$ (at most $\max(0, u - 3(s+2))$ symbols). Shifting symbols by $+s \pmod 3$, we have
+  \[
+  \operatorname{LCS}(U^{(s)} U^{(s+1)},\, M^{(s)}) = \operatorname{LCS}(012\,201,\, 210\,021\,102) = 3,
+  \]
+  which is verified directly (and checked in \texttt{verify\_ternary\_lcs.py}). Summing all parts yields at most $3s + 3 + \max(0, u - 3(s+2)) = 3(s+1) + \max(0, u - 3(s+2))$.
+\end{itemize}
+This completes the induction for~\eqref{eq:boundary-ind}.
+
+At $s = a-1$, split any optimal common subsequence $W$ of $U$ and $V$ into the characters matched in the prefix $U_{1..3(a-1)}$ (at most $3(a-1)$ characters trivially) and the characters matched in the final block $U^{(a-1)}$ (at most $3$ characters). Let $v$ be the split point in $U$ between $V_{1..9(a-1)}$ and the $d$ trailing copies of $(U^{(a-1)})^{\mathrm{rev}}$.
+\begin{itemize}
+  \item If $V_{1..9(a-1)}$ matches any character of $U^{(a-1)}$, then $v \ge 3(a-1)$, so by~\eqref{eq:boundary-ind} with $s=a-1$, the prefix $V_{1..9(a-1)}$ matches at most $3(a-1) + \max(0, v - 3a) = 3(a-1)$ characters in total. Meanwhile, the trailing $d$ reverse copies of $U^{(a-1)}$ can match at most $1$ character per copy inside $U^{(a-1)}$ (since a block and its reversal share LCS~$1$ after cyclic relabeling), contributing at most $d$ additional characters. Hence $\operatorname{LCS}(U,V) \le 3(a-1) + d = b$.
+  \item If $V_{1..9(a-1)}$ matches no character of $U^{(a-1)}$, then all matched characters in $U^{(a-1)}$ are aligned with the trailing $d$ reverse copies of $U^{(a-1)}$, contributing at most $d$ characters, while the prefix $U_{1..3(a-1)}$ contributes at most its length $3(a-1)$. Hence again $\operatorname{LCS}(U,V) \le 3(a-1) + d = b$.
+\end{itemize}
+Together with the trivial bound $\operatorname{LCS}(U,V) \le |U| = 3a$, we conclude $\operatorname{LCS}(U,V) \le \min(3a, b)$.
+\end{proof}
+
+\section{Finite Base Seeds, Replay Scope, and Unbounded Induction}
+
+Table~\ref{tab:seeds} lists all $17$ finite lower-bound seeds used to close the $120$-point grid $1 \le a \le b \le 15$ via dynamic-programming superadditivity and monotonicity, explicitly distinguishing their verification status.
+
+\begin{table}[htbp]
+\centering
+\caption{The $17$ finite lower-bound seeds and their verification status in this bundle.}\label{tab:seeds}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Category & Seed bounds $(a,b) \ge L$ & Status in this bundle \\
+\midrule
+One-block saturation & $(1,1)\ge 1,\; (1,2)\ge 2,\; (1,3)\ge 3$ & Proved (Lemma~\ref{lem:basic}) \\
+Small exhaustive & $(2,2)\ge 3$ & Elementary / prior check \\
+Replayed non-elementary (3) & $(4,5)\ge 7,\; (5,9)\ge 11,\; (6,9)\ge 12$ & Exhaustively replayed (Table~\ref{tab:replay}) \\
+Diagonal conditional (5) & $(5,5)\ge 8,\; (8,8)\ge 13,\; (9,9)\ge 15,$ & Conditional input \\
+ & $(12,12)\ge 20,\; (15,15)\ge 25$ & (independent check pending) \\
+Off-diagonal conditional (5) & $(7,8)\ge 12,\; (7,9)\ge 13,\; (8,9)\ge 14,$ & Conditional input \\
+ & $(11,12)\ge 19,\; (14,15)\ge 24$ & (independent check pending) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Exhaustive Replay of Three Non-Elementary Bases}
+
+For $(a,b) \in \{(4,5),(5,9),(6,9)\}$ with target thresholds $t = G(a,b)-1 \in \{6,10,11\}$, an independent bit-parallel LCS state enumeration was executed (recorded in \texttt{raw/base.log} and \texttt{raw/base\_replay.py}). By simultaneous alphabet relabeling, the first block of $U$ is fixed to $012$, leaving $6^{a-1}$ normalized strings $U \in \mathcal{B}_a$. For each normalized $U$, the exact LCS row-difference bitmask $s$ (with update $x = s \mid \text{mask}[c]$, $s' = x \mathbin{\&} \sim(x - ((s \ll 1)\mid 1))$, starting at $s=0$) is propagated across all $6$ permutations for each of the $b$ blocks of $V$. Only identical bitmasks are merged, and only states with popcount exceeding $t$ are pruned (valid by monotonicity of LCS). No structural prefix filter and no reflection reduction are used.
+
+\begin{table}[htbp]
+\centering
+\caption{Exhaustive bit-parallel replay results confirming three base lower bounds.}\label{tab:replay}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$(a,b)$ & Target $t$ & Normalized $U$ & Max states & Block transitions & Counterexamples \\
+\midrule
+$(4,5)$ & $6$ & $216$ & $26$ & $39{,}870$ & $0$ \\
+$(5,9)$ & $10$ & $1{,}296$ & $148$ & $1{,}676{,}400$ & $0$ \\
+$(6,9)$ & $11$ & $7{,}776$ & $238$ & $13{,}758{,}630$ & $0$ \\
+\midrule
+Total & --- & $9{,}288$ & --- & $15{,}474{,}900$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Together with Theorem~\ref{thm:upper}, this establishes unconditionally that $L(4,5)=7$, $L(5,9)=11$, and $L(6,9)=12$.
+
+\subsection{Two-Step Unbounded Induction from $b \le 15$}
+
+\begin{theorem}[Conditional Two-Step Closure]\label{thm:twostep}
+Assume the $17$ lower-bound seeds of Table~\ref{tab:seeds}. Then $L(a,b) = G(a,b)$ for all integers $1 \le a \le b$.
+\end{theorem}
+
+\begin{proof}
+The upper bound $L(a,b) \le G(a,b)$ is Theorem~\ref{thm:upper}. For the lower bound $L(a,b) \ge G(a,b)$, compute the closure $g(a,b)$ for $1 \le a \le b \le 15$ by setting
+\[
+g(a,b) := \max\Bigl\{s(a,b),\; g(a-1,b),\; g(a,b-1),\; \max_{\substack{1 \le i < a\\ 1 \le j < b}}\bigl(g(i,j)+g(a-i,b-j)\bigr)\Bigr\},
+\]
+where $s(a,b)$ is the seed value in Table~\ref{tab:seeds} (or $0$ if absent). By Lemma~\ref{lem:basic}, $L(a,b) \ge g(a,b)$. Exact verification in \texttt{verify\_ternary\_lcs.py} confirms that $g(a,b) = G(a,b)$ for all $120$ pairs with $1 \le a \le b \le 15$, and moreover that deleting any single one of the $17$ seeds strictly reduces $g$ at that seed coordinate.
+
+Now proceed by strong induction on $b \ge 16$, assuming $L(p,q) \ge G(p,q)$ for all $1 \le p \le q < b$. If $a=1$, then $L(1,b)=3=G(1,b)$ by Lemma~\ref{lem:basic}. Assume $a \ge 2$. Since $b \ge 16$, we have $b \ge 16 > 6$, so $(a,b) \notin E$. There are two exhaustive cases:
+
+\medskip
+\noindent\textbf{Step 1: $b - a \ge 2$.}
+Consider the predecessor $(p,q) := (a-1, b-3)$. Then $1 \le p$ (as $a \ge 2$), $q - p = b - a - 2 \ge 0$ (so $p \le q$), and $13 \le q = b-3 < b$. By superadditivity (Lemma~\ref{lem:basic}) and $L(1,3)=3$,
+\[
+L(a,b) \ge L(a-1, b-3) + L(1,3) \ge G(a-1, b-3) + 3.
+\]
+Observe that $q - 3(p-1) = (b-3) - 3(a-2) = b - 3(a-1)$, so $(p,q)$ and $(a,b)$ lie on the exact same side of the boundary $b = 3(a-1)$. Furthermore, since $q \ge 13 > 6$, we have $(p,q) \notin E$.
+\begin{itemize}
+  \item If $b \ge 3(a-1)$, then $G(p,q) + 3 = \min(3a-3, b-3) + 3 = \min(3a, b) = G(a,b)$.
+  \item If $b < 3(a-1)$, then $G(p,q) + 3 = \min\bigl(3(a-1),\, (a-1) + \lfloor 2(b-3)/3\rfloor\bigr) + 3 = \min\bigl(3a,\, a + \lfloor 2b/3\rfloor\bigr) = G(a,b)$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Step 2: $b - a \in \{0, 1\}$.}
+Consider the predecessor $(p,q) := (a-9, b-9)$. Since $b \ge 16$ and $a \ge b-1 \ge 15$, we have $p \ge 6$, $q \ge 7$, and $q - p = b - a \in \{0,1\}$. In particular $q \ge 7 > 6$, so $(p,q) \notin E$. Moreover, $3(p-1) - q = 3a - b - 21 = 2a - (b-a) - 21 \ge 2a - 22 > 0$ for all $a \ge 15$ (here $b-a \le 1$), so $(p,q)$ lies strictly in the interior region, as does $(a,b)$. Since $a + \lfloor 2b/3 \rfloor < 3a$ for all $b \le a+1$ and $a \ge 6$ (indeed $\lfloor 2b/3 \rfloor \le \lfloor (2a+2)/3 \rfloor < 2a$), we have
+\[
+G(p,q) + L(9,9) \ge \bigl((a-9) + \lfloor (2b-18)/3 \rfloor\bigr) + 15 = a + \lfloor 2b/3 \rfloor - 9 - 6 + 15 = G(a,b).
+\]
+By strong induction, $L(a,b) \ge G(a,b)$ for all $1 \le a \le b$.
+\end{proof}
+
+\subsection{Alternative Uniform Residue-Class Induction}
+
+As an independent check of the symbolic transition logic, we record the residue-class strong induction on $a+b$ in the strict interior $a < b < 3(a-1)$ ($a \ge 3$, $b \le 3a-4$), excluding $(4,6),(5,6)$ and diagonal exceptions $(3,3),(6,6)$. Starting from the eight non-diagonal bases
+\[
+B = \{(4,5),(5,9),(6,9),(7,8),(7,9),(8,9),(11,12),(14,15)\},
+\]
+the seven points $(3,4)=(2,2)+(1,2)$, $(3,5)=(2,2)+(1,3)$, $(4,7)=(3,4)+(1,3)$, $(5,7)=(4,4)+(1,3)$, $(5,8)=(4,5)+(1,3)$, $(6,7)=(5,5)+(1,2)$, and $(6,8)=(5,5)+(1,3)$ follow immediately. For every other strict-interior pair $(a,b)$:
+\begin{theorem}[Residue-Class Induction]\label{thm:residue}
+Assume diagonal values on $a=b$ (with $(3,3)=4,(6,6)=9$), saturation $L(1,2)=2$, $L(1,3)=3$, and the eight non-diagonal bases $B$. Then every strict-interior pair $(a,b) \notin \{(4,6),(5,6)\}$ satisfies $L(a,b) \ge G(a,b)$ via one of five predecessors with strictly smaller sum $a+b$:
+\begin{enumerate}
+  \item $b \equiv 1 \pmod 3$: predecessor $(a,b-1)$ by monotonicity ($G$ unchanged).
+  \item $b \equiv 2 \pmod 3$, $b < 3a-4$: predecessor $(a-1,b-2)$ plus $L(1,2)=2$.
+  \item $b \equiv 2 \pmod 3$, $b = 3a-4$: predecessor $(a-1,b-3)$ plus $L(1,3)=3$ ($a=3$ is derived $(3,5)$; for $a\ge 4$ non-exceptional).
+  \item $b \equiv 0 \pmod 3$, $b \ge a+2$: predecessor $(a-1,b-3)$ plus $L(1,3)=3$.
+  \item $b \equiv 0 \pmod 3$, $b = a+1$: $b=6$ is exceptional; $b=9,12,15$ are in $B$; for $b \ge 18$, predecessor $(a-9,b-9)$ plus $L(9,9)=15$.
+\end{enumerate}
+\end{theorem}
+\noindent This argument requires no numerical grid cutoff beyond $B$ and yields the exact same conditional closure as Theorem~\ref{thm:twostep}.
+
+\section{Reproducibility and Verification}
+
+The companion verification package ships with a read-and-print Python~3 standard-library script \texttt{verify\_ternary\_lcs.py} executable via \texttt{python3 -I verify\_ternary\_lcs.py}. It performs no filesystem writes and verifies:
+\begin{itemize}
+  \item the $120$-point ($b \le 15$) and $465$-point ($b \le 30$) conditional closure tables against $G(a,b)$;
+  \item explicit upper-bound witnesses $(U,V) \in \mathcal{B}_a \times \mathcal{B}_b$ for all $465$ pairs ($1 \le a \le b \le 30$) via exact LCS dynamic programming;
+  \item strict necessity of all $17$ finite seeds ($17/17$ single-seed deletions detected);
+  \item the base shift identity $\operatorname{LCS}(012\,201, 210\,021\,102) = 3$ and the four exceptional witness values $L(3,3)\le 4$, $L(4,6)\le 7$, $L(5,6)\le 8$, $L(6,6)\le 9$;
+  \item regression of the two transition steps of Theorem~\ref{thm:twostep} through $b = 400$;
+  \item the canonical table SHA-256 digest (ordered by $b$ then $a$, LF line endings):
+  \[
+  \texttt{13dc3c2014c75887a5f7af692447baf93207ed47680fc6c3293169735ac639aa}.
+  \]
+\end{itemize}
+The exhaustive bit-parallel replay script and output log for Table~\ref{tab:replay} are preserved unmodified in \texttt{raw/base\_replay.py} and \texttt{raw/base.log}.
+
+\section{Open Work}
+
+The remaining prerequisite for converting Theorem~\ref{thm:twostep} from a conditional theorem into an unconditional theorem is an independent, self-contained verification (or shorter analytic proof) of the ten conditional input bounds listed in Table~\ref{tab:seeds}: the five diagonal bounds $(5,5),(8,8),(9,9),(12,12),(15,15)$ and the five off-diagonal bounds $(7,8),(7,9),(8,9),(11,12),(14,15)$. In addition, generalizing the cyclic boundary-saturation construction and the two-step induction to larger alphabets ($q \ge 4$) remains a separate problem.
+
+\section*{Use of AI Tools}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\begin{thebibliography}{9}
+\bibitem{wang2026deletion}
+X.~Wang, H.~Li, and F.-W.~Fu,
+\emph{On Sequence Reconstruction Problem for $q$-ary Deletion Channels},
+arXiv:2609.16837v1 (September 15, 2026),
+\url{https://arxiv.org/abs/2609.16837}.
+
+\bibitem{bukh2021}
+B.~Bukh and R.~Zhou,
+\emph{Longest common subsequences in sets of words},
+arXiv:1912.03510v3 (June 4, 2021),
+\url{https://arxiv.org/abs/1912.03510}.
+
+\bibitem{lueker2009}
+G.~S.~Lueker,
+\emph{Improved bounds on the average length of longest common subsequences},
+J.~ACM \textbf{56} (2009), no.~3, Article~17, \href{https://doi.org/10.1145/1516512.1516519}{doi:10.1145/1516512.1516519}.
+\end{thebibliography}
+
+\end{document}

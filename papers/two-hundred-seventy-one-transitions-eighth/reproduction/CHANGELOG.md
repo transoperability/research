@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.0.1 (post-release review)
+- **Definitions (Section 1 & verifier docstring):** Added explicit closed-form definitions of `g_c(a)`, `f_{b,c}(a)`, forward difference `Delta`, jump orders `m_o`, durations `D_o`, plateau count (`272` including the starting plateau at `m = 6`), macro-block partition (cut immediately before each `D_o = 25`), and cumulative tail slope `slope_tail(o)` for `9 <= o <= 270`.
+- **Probe certification scope:** Narrowed Abstract, Theorem 1, Table 1 caption, and Settled statements to probe certification (5 points per window in Check 1, 3 next-gap probes in Check 2, exhaustive start boundary `(6,2)` on `c in [8,16]` plus outer neighbours). Window interiors beyond probes and intermediate non-jump orders are explicitly marked uncertified (Conjecture 4, series numbering).
+- **Record scoping:** Qualified whiplash tie, reset width records, and pre-jump peak as over `1 <= o <= 271` (`2 <= o <= 271` for differences); removed "all-time" phrasing.
+- **Verifier hardening (`verify_h174.py`):** Added `--negative` control (mutating `TRANSITIONS[267]`, `o=268`, exiting 1) and `--checks-345` standalone mode; tightened drop check to exact `-1` step (`lpre[i] - lpre[i-1] == -1`); widened whiplash check to `range(1, len(TRANSITIONS))`; verified all 18 period-5 exact tail zeros `o = 183, 188, ..., 268`.
+- **Metadata & bibliography:** Added `doi:10.5281/zenodo.25546431` and `doi:10.5281/zenodo.25544420` to References; distinguished Concept DOI `10.5281/zenodo.25547288` from Version 1.0.0 DOI `10.5281/zenodo.25547289` in `main.tex`, `README.md`, and `CITATION.cff`; replaced `pdfkeywords` with mathematical keywords; narrowed Acknowledgments; added expected output tokens per `--part` in `README.md`.
+- **Page 1 author block:** Added `https://www.transoperability.org/` alongside `https://www.transoperability.com/` and set clean `Version 1.0.1`.

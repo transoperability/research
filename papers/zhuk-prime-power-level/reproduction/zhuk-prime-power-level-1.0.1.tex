@@ -1,0 +1,298 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\kpp}{k_{\mathrm{pp}}}
+\newcommand{\Mlt}{\operatorname{Mlt}}
+\newcommand{\Singl}{\operatorname{Singl}}
+\newcommand{\AC}{\mathrm{AC}}
+\newcommand{\AIP}{\mathrm{AIP}}
+\newcommand{\BLP}{\mathrm{BLP}}
+\newcommand{\CSP}{\mathrm{CSP}}
+\newcommand{\WNU}{\mathrm{WNU}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{A Prime-Power Level for Zhuk's Universal CSP Algorithms}}
+\author{
+  Henry Chan Jung\\[4pt]
+  \small B2AGI $\cdot$ TRANSOPERABILITY\\
+  \small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}
+}
+\date{December 25, 2026\\[4pt]\small Status: Preprint (Version 1.0.1)}
+
+\hypersetup{pdftitle={A Prime-Power Level for Zhuk's Universal CSP Algorithms},pdfauthor={Henry Chan Jung},pdfkeywords={constraint satisfaction problem, universal algorithm, weak near-unanimity polymorphism, supernilpotent loop, prime-power level, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25627965}{\nolinkurl{doi:10.5281/zenodo.25627965}}\end{center}
+
+\begin{center}\small
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25617168}{\nolinkurl{doi:10.5281/zenodo.25617168}} $\cdot$ Previous version (v1.0.0): \href{https://doi.org/10.5281/zenodo.25617169}{\nolinkurl{doi:10.5281/zenodo.25617169}}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+\end{center}
+
+
+\begin{abstract}
+In his paper on universal algorithms for the finite-domain Constraint Satisfaction Problem (CSP), Zhuk (arXiv:2612.39321v1) proved that for a finite relational structure $\mathbb{A}$ admitting a weak near-unanimity (WNU) polymorphism, the singleton algorithms $\Singl(\AC+\AIP^k)$ and $\Singl(\AC+\bigwedge\Z_p^k)$ solve $\CSP(\mathbb{A})$ at level $k = \lfloor |\mathbb{A}|/2 \rfloor$, and the cohomological algorithm solves $\CSP(\mathbb{A})$ at level $\lfloor |\mathbb{A}|/2 \rfloor + 1$. Define the prime-power level $\kpp(n) = \max\{p^{a-1} : p\text{ prime},\, a \ge 1,\, p^a \le n\}$. The same bound $D = \max_p p^{a_p - 1} = \kpp(n)$, in heterogeneous form $\Singl(\AC + \bigwedge_p \Z_p^{d_p})$ (hence $\Singl(\AC + \AIP^D)$), was recorded publicly on December~24, 2026~\cite{issue283}; priority for the bound rests with that record. This note gives the uniform-level formulation (restating the replacement of $\lfloor n/2 \rfloor$ by $\kpp(n)$ in Zhuk's Theorems~1.1, 1.4, and 2.12(1,2), and $\lfloor n/2 \rfloor + 1$ by $\kpp(n)+1$ in Corollary~1.3, without re-proving the full heterogeneous propagation machinery inside this note) together with self-contained proofs of the arithmetic of $\kpp(n)$ and an explicit family of $2$-nilpotent loops. We characterize equality ($\kpp(n) = \lfloor n/2 \rfloor$ if and only if $n \le 3$, $n = 2^a$, or $n = 2^a + 1$), prove $n/4 < \kpp(n) \le \lfloor n/2 \rfloor$ and $\liminf_{n\to\infty}\kpp(n)/\lfloor n/2\rfloor = 1/2$, and leave Zhuk's Open Question~1 open. We also record an arithmetic divisibility obstruction for naive binomial-sum $(\Z_N, k)$-symmetric terms on $(\Z_{p^a}, x-y+z)$ at specific block arities $b$ for squarefree $N$ divisible by $p$ and $k < p^{a-1}$. Finally, we describe an elementary family of $2$-nilpotent loops $\mathcal{L}_{p^a}$ on $\Z_{p^{a-1}} \times \Z_p$ whose multiplication group is the wreath product $\Z_p \wr \Z_{p^{a-1}}$ of nilpotency class $p^{a-1}$, properly distinguishing this from the order-$8$ loop of Semani\v{s}inov\'a--Stanovsk\'y ($\operatorname{cl}_{\mathrm{cn}}=2$, $\operatorname{cl}_m=3$, $\operatorname{cl}_{\mathrm{sn}}\ge 4$) and crediting Liebeck and Kaloujnine. Accompanying Python, C99, and Lean~4 artifacts check finite arithmetic identities and stand-in models.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\mathbb{A}$ be a finite relational structure on domain $A$ of size $n = |A|$. Following the numbering of the 54-page PDF of Zhuk~\cite{zhuk2026} (arXiv:2612.39321v1), Theorem~1.1 states that if $\mathbb{A}$ has a weak near-unanimity (WNU) polymorphism, then for $k = \lfloor |A|/2 \rfloor$ both $\Singl(\AC+\AIP^k)$ and $\Singl(\AC+\bigwedge\Z_p^k)$ solve $\CSP(\mathbb{A})$, and Corollary~1.3 states that the cohomological algorithm at level $\lfloor |A|/2 \rfloor + 1$ solves $\CSP(\mathbb{A})$. On page~3, Zhuk asks:
+\begin{quote}
+\emph{Open Question~1.} What is the minimal $k$ such that $\Singl(\AC+\AIP^k)$ solves $\CSP(\mathbb{A})$ for every finite structure $\mathbb{A}$ of size at most $n$ having a WNU polymorphism?
+\end{quote}
+(We also note that Corollary~5.34 of~\cite{zhuk2026} concerns $\Singl(\BLP+\AIP)$, rather than the bounded-level $\Singl(\AC+\AIP^k)$ algorithms.)
+
+The purpose of this short note is to sharpen the upper bound on $k$ obtainable directly from Zhuk's nilpotent-loop and Sylow-orbit machinery, and to clarify two complementary observations about the method's scope. Define, for every integer $n \ge 2$, the \emph{prime-power level}
+\begin{equation}\label{eq:kpp}
+  \kpp(n) \;=\; \max\{\, p^{a-1} : p \text{ prime},\; a \ge 1,\; p^a \le n \,\}.
+\end{equation}
+Our main statement (Theorem~\ref{thm:main}) gives the uniform-level form of the heterogeneous prime-level bound recorded in~\cite{issue283}, replacing $\lfloor n/2 \rfloor$ by $\kpp(n)$ in Theorems~1.1, 1.4, and 2.12(1,2) of~\cite{zhuk2026}, and $\lfloor n/2 \rfloor + 1$ by $\kpp(n)+1$ in Corollary~1.3. For the smallest non-trivial case where the two bounds differ, take $n = 6$ or $n = 7$: the prime powers at most $7$ are $2, 3, 4, 5, 7$, giving $\kpp(6) = \kpp(7) = 2^{2-1} = 2$ in place of $\lfloor 6/2 \rfloor = \lfloor 7/2 \rfloor = 3$. More generally, at $n = 15, 31, 63, 127, 255$ the bound drops from $7, 15, 31, 63, 127$ to $4, 9, 16, 32, 81$. Because $n/4 < \kpp(n) \le \lfloor n/2 \rfloor$ for all $n \ge 2$, this refinement is strictly an upper-bound improvement: the level remains linear in $n$, and Open Question~1 remains open.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:arith} establishes the elementary arithmetic properties of $\kpp(n)$, including the equality criterion and asymptotic ratio. Section~\ref{sec:upper} proves the Sylow-orbit threshold bound (Lemma~\ref{lem:sylow-orbit}) and states the uniform-level restatement of the heterogeneous bound from~\cite{issue283}, clearly delineating the propagation steps not re-proved here. Section~\ref{sec:limit} defines $(\Z_N, k)$-symmetry explicitly and records an arithmetic divisibility obstruction on naive binomial-sum symmetric terms using Lucas's theorem and the Chinese Remainder Theorem (CRT), explaining why a naive squarefree choice of arity fails at $n=8$. Section~\ref{sec:loops} describes an elementary family of $2$-nilpotent loops whose multiplication groups are wreath products $\Z_p \wr \Z_{p^{a-1}}$ of nilpotency class $p^{a-1}$, properly crediting prior literature and clarifying that it yields no new instance of Theorem~A.13 of~\cite{zhuk2026}. Section~\ref{sec:verif} summarizes the scope and limitations of the accompanying verification scripts and Lean~4 file.
+
+The same bound $D = \max_p p^{a_p - 1} = \kpp(n)$, in heterogeneous form $\Singl(\AC + \bigwedge_p \Z_p^{d_p})$, was recorded publicly on December~24, 2026~\cite{issue283}. This note gives the uniform-level formulation and the arithmetic of $\kpp(n)$; priority for the bound rests with that record.
+
+\section{Arithmetic Properties of \texorpdfstring{$\kpp(n)$}{k\_pp(n)}}\label{sec:arith}
+
+By definition~\eqref{eq:kpp}, $\kpp(n)$ is a non-decreasing function of $n \ge 2$ with $\kpp(2) = \kpp(3) = 1$.
+
+\begin{proposition}[Bounds, equality, and liminf]\label{prop:kpp-arith}
+For every integer $n \ge 2$:
+\begin{enumerate}
+  \item $n/4 < \kpp(n) \le \lfloor n/2 \rfloor$.
+  \item $\kpp(n) = \lfloor n/2 \rfloor$ if and only if $n \le 3$, or $n = 2^a$, or $n = 2^a + 1$ for some integer $a \ge 2$.
+  \item $\liminf_{n\to\infty} \kpp(n)/\lfloor n/2 \rfloor = 1/2$, while $\limsup_{n\to\infty} \kpp(n)/\lfloor n/2 \rfloor = 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), if $p^a \le n$ with $p \ge 2$ prime and $a \ge 1$, then $p^{a-1} = p^a/p \le n/p \le n/2$, and since $p^{a-1}$ is an integer, $p^{a-1} \le \lfloor n/2 \rfloor$. For the lower bound, let $a \ge 1$ be the unique integer with $2^a \le n < 2^{a+1}$. Then $\kpp(n) \ge 2^{a-1} = 2^{a+1}/4 > n/4$.
+
+For (2), direct evaluation gives $\kpp(2) = 1 = \lfloor 2/2 \rfloor$ and $\kpp(3) = 1 = \lfloor 3/2 \rfloor$. Now assume $n \ge 4$. If $p \ge 3$ is an odd prime and $p^a \le n$, then
+\[
+  p^{a-1} \;\le\; \frac{n}{3} \;<\; \frac{n-1}{2} \;\le\; \lfloor n/2 \rfloor,
+\]
+where the strict inequality $n/3 < (n-1)/2$ is equivalent to $n > 3$. Hence equality $\kpp(n) = \lfloor n/2 \rfloor$ can occur for $n \ge 4$ only when the maximum in~\eqref{eq:kpp} is attained at $p = 2$, meaning there exists $a \ge 2$ such that $2^{a-1} = \lfloor n/2 \rfloor$ (with $2^a \le n$). Since $\lfloor n/2 \rfloor = 2^{a-1}$ holds if and only if $n \in \{2^a, 2^a + 1\}$, the equivalence follows.
+
+For (3), part~(1) gives $\kpp(n)/\lfloor n/2 \rfloor > (n/4)/(n/2) = 1/2$ for every $n \ge 2$, whence $\liminf_{n\to\infty} \kpp(n)/\lfloor n/2 \rfloor \ge 1/2$. For the matching upper bound on the $\liminf$, consider the sequence $n_m = 2^m - 1$ for $m \ge 3$. No power of $2$ exceeds $2^{m-1}$ below $n_m$, so the $p=2$ contribution to~\eqref{eq:kpp} is $2^{m-2}$. For any prime $p \ge 5$, if $a = 1$ then $p^{a-1} = 1 < 2^{m-2}$ (as $m \ge 3$), while if $a \ge 2$ then $p^a \le 2^m - 1$ gives $p^{a-1} < 2^m/5 < 2^{m-2}$. Thus at $n = 2^m - 1$, only $p = 2$ ($2^{m-2}$) and $p = 3$ ($3^{a-1} \le (2^m-1)/3$) can reach $2^{m-2}$. In particular, whenever the interval $(3 \cdot 2^{m-2}, 2^m)$ contains no power of $3$, we have $\kpp(2^m - 1) = 2^{m-2}$. Letting $b = \lfloor m \log_3 2 \rfloor$ (so $3^b \le 2^m < 3^{b+1}$), there is no power of $3$ in $(3 \cdot 2^{m-2}, 2^m)$ if and only if $3^b \le 3 \cdot 2^{m-2}$, i.e., $b - 1 \le (m - 2)\log_3 2$, which simplifies to
+\[\{m \log_3 2\} \;\ge\; 2\log_3 2 - 1 \;\approx\; 0.2619.\]
+ Since $\log_3 2$ is irrational, the fractional parts $\{m \log_3 2\}$ are dense in $[0,1)$, so this holds for infinitely many $m$. For every such $m$,
+\[
+  \frac{\kpp(2^m - 1)}{\lfloor (2^m - 1)/2 \rfloor} \;=\; \frac{2^{m-2}}{2^{m-1} - 1} \;\longrightarrow\; \frac{1}{2}.
+\]
+Finally, along $n = 2^m$, part~(2) gives $\kpp(2^m)/\lfloor 2^m/2 \rfloor = 1$, so the $\limsup$ is $1$.
+\end{proof}
+
+Notice that the proof of $\liminf_{n\to\infty} \kpp(n)/\lfloor n/2 \rfloor = 1/2$ is completely elementary and self-contained: at $n = 2^m - 1$, every prime $p \ge 5$ satisfies $p^{a-1} \le n/p < 2^m/5 < 2^{m-2}$, so only $p = 2$ and $p = 3$ compete. Table~\ref{tab:values} lists representative values illustrating both strict reductions and equality cases.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of Zhuk's level $\lfloor n/2 \rfloor$ and the prime-power level $\kpp(n)$ on selected domain sizes $n$.}
+\label{tab:values}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$n$ & $\lfloor n/2 \rfloor$ & $\kpp(n)$ & $\kpp(n)/\lfloor n/2 \rfloor$ & Maximizing $p^a \le n$ \\
+\midrule
+6 & 3 & 2 & 0.6667 & $2^2 = 4$ \\
+7 & 3 & 2 & 0.6667 & $2^2 = 4$ \\
+8 & 4 & 4 & 1.0000 & $2^3 = 8$ (equality) \\
+9 & 4 & 4 & 1.0000 & $2^3 = 8$ (equality) \\
+15 & 7 & 4 & 0.5714 & $2^3 = 8$ \\
+16 & 8 & 8 & 1.0000 & $2^4 = 16$ (equality) \\
+27 & 13 & 9 & 0.6923 & $3^3 = 27$ \\
+31 & 15 & 9 & 0.6000 & $3^3 = 27$ \\
+63 & 31 & 16 & 0.5161 & $2^5 = 32$ \\
+127 & 63 & 32 & 0.5079 & $2^6 = 64$ \\
+255 & 127 & 81 & 0.6378 & $3^5 = 243$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Over $8 \le n \le 20000$, numerical evaluation confirms that the minimum observed ratio $\kpp(n)/\lfloor n/2 \rfloor$ occurs at $n = 16382 = 2^{14} - 2$, where $\kpp(16382) = 4096$ and $4096 / 8191 \approx 0.5001$.
+
+\section{Replacing \texorpdfstring{$\lfloor n/2 \rfloor$}{floor(n/2)} by \texorpdfstring{$\kpp(n)$}{k\_pp(n)}}\label{sec:upper}
+
+We follow the numbering of the 54-page PDF of Zhuk~\cite{zhuk2026} (arXiv:2612.39321v1). In particular, the appendix results are numbered A.10--A.17 (with Appendix~A.2 corresponding to the background material on loops and Corollary~A.14 replacing earlier draft numbering 6.14).
+
+The key tool in~\cite{zhuk2026} is:
+\begin{itemize}
+  \item \emph{Lemma~4.4}: For a $p$-group $G$ of permutations acting on a finite set $X$, the group product yields a $(\Z_p, \lfloor |X|/p \rfloor)$-symmetric operation on $X$, proved orbit by orbit.
+  \item \emph{Lemma~4.5}: If $L$ is a finite supernilpotent loop, then its multiplication group $\Mlt(L)$ is nilpotent (and clearly transitive on $L$).
+\end{itemize}
+
+\begin{lemma}[Prime-power orbit bound]\label{lem:sylow-orbit}
+Let $L$ be a finite supernilpotent loop of order $|L| \le n$, and let $p$ be a prime. Let $P$ be the Sylow $p$-subgroup of $\Mlt(L)$. Then every orbit of $P$ on $L$ has size $p^t$ for some integer $t \ge 0$ with $p^t \mid |L|$, and the contribution of each orbit to the symmetric-term level in the proof of Zhuk's Lemma~4.4 is at most $p^{t-1} \le \kpp(n)$ (with $t = 0$ contributing $0$).
+\end{lemma}
+
+\begin{proof}
+By Lemma~4.5 of~\cite{zhuk2026}, $\Mlt(L)$ is a finite nilpotent group, so its unique Sylow $p$-subgroup $P$ is normal in $\Mlt(L)$. Since $\Mlt(L)$ acts transitively on $L$, the orbits of any normal subgroup $P \trianglelefteq \Mlt(L)$ form a system of blocks of equal size. Because $P$ is a $p$-group, the size of each orbit is a power of $p$, say $p^t$ ($t \ge 0$). Since the orbits partition $L$ into blocks of equal size, $p^t$ divides $|L|$; in particular, $p^t \le |L| \le n$.
+
+In the orbit-by-orbit proof of Lemma~4.4 of~\cite{zhuk2026}, a $p$-group acting on an orbit $O$ of size $|O|$ contributes $\lfloor |O|/p \rfloor$ to the symmetry threshold (the maximum number of elements in $O$ that can fail to be stabilized or fixed by the relevant cyclic shift/product condition along $O$). For $|O| = p^t$:
+\begin{itemize}
+  \item If $t = 0$, $|O| = 1$ is a fixed point, contributing $\lfloor 1/p \rfloor = 0 \le \kpp(n)$.
+  \item If $t \ge 1$, then $\lfloor p^t / p \rfloor = p^{t-1}$. Since $p^t \le n$, definition~\eqref{eq:kpp} gives $p^{t-1} \le \kpp(n)$.
+\end{itemize}
+Notice that even when $|L|$ has non-trivial prime divisors other than $p$, the orbit size $p^t$ is bounded by $n$ and is a pure prime power, so $\lfloor |O|/p \rfloor = p^{t-1} \le \kpp(n)$ holds for every orbit of $P$ and every prime $p$.
+\end{proof}
+
+\begin{theorem}[Uniform-level restatement of the heterogeneous bound~\cite{issue283}]\label{thm:main}
+Let $n \ge 2$ be an integer, and for each prime $p \le n$ let $a_p = \lfloor \log_p n \rfloor$ and $d_p = p^{a_p - 1}$, so that $D = \max_{p \le n} d_p = \kpp(n)$. Under the heterogeneous prime-level bound $\Singl(\AC + \bigwedge_{p \le n} \Z_p^{d_p})$ recorded in~\cite{issue283} (building on Zhuk~\cite{zhuk2026}), one may replace $\lfloor n/2 \rfloor$ by $\kpp(n)$ in Theorems~1.1, 1.4, and 2.12(1,2), and $\lfloor n/2 \rfloor + 1$ by $\kpp(n) + 1$ in Corollary~1.3. That is, if $\mathbb{A}$ is a finite structure with $|A| \le n$ admitting a WNU polymorphism, then:
+\begin{enumerate}
+  \item $\Singl(\AC + \AIP^{\kpp(n)})$ and $\Singl(\AC + \bigwedge \Z_p^{\kpp(n)})$ solve $\CSP(\mathbb{A})$.
+  \item The cohomological algorithm at level $\kpp(n) + 1$ solves $\CSP(\mathbb{A})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope of self-contained proofs in this note]
+We do \emph{not} re-prove the full propagation through Zhuk's~\cite{zhuk2026} proof architecture (Lemmas~4.4--4.7, Theorem~5.31, the core reduction, and Theorems~1.1, 1.4, 2.12, and Corollary~1.3) inside this note. In the public record~\cite{issue283}, the bound is obtained in heterogeneous form with prime-specific depths $d_p = p^{a_p - 1}$ via scattered-subword symmetry, palette terms, CRT rounding, and label-cover rounding; the uniform level $\kpp(n) = \max_{p \le n} d_p$ follows because $d_p \le D$ for every prime $p \le n$ (monotonicity of $\kpp$ handles subalgebras, quotients, and cores of size at most $n$). The self-contained proofs provided in this note are: (i) the arithmetic of $\kpp(n)$ (Proposition~\ref{prop:kpp-arith}), (ii) the Sylow-orbit threshold bound (Lemma~\ref{lem:sylow-orbit}), (iii) the binomial divisibility obstruction in Section~\ref{sec:limit}, and (iv) the explicit $2$-nilpotent loop family $\mathcal{L}_{p^a}$ in Section~\ref{sec:loops}.
+\end{remark}
+
+\begin{remark}
+Theorem~\ref{thm:main} is strictly an upper bound. Because $\kpp(n) > n/4$ for all $n \ge 2$ (Proposition~\ref{prop:kpp-arith}(1)), the level remains linear in $n$, and Open Question~1 of~\cite{zhuk2026} remains open. In particular, we do not claim that $\kpp(n)$ is optimal for $\Singl(\AC+\AIP^k)$ on domains of size at most $n$.
+\end{remark}
+
+\section{A Limitation of the Symmetric-Term Method}\label{sec:limit}
+
+Why can the symmetric-term argument of Lemma~4.4--4.7 not be pushed below $\kpp(n)$ on cyclic groups of prime-power order? We record the following obstruction. Crucially, this is a limitation on the \emph{existence of $(\Z_N, k)$-symmetric terms}, not a lower bound on the power of Zhuk's algorithms: it does not show that $\Singl(\AC+\AIP^k)$ fails for $k < \kpp(n)$.
+
+For the purposes of this section, we say a $b$-ary idempotent operation $t(x_1, \dots, x_b)$ on a finite set $A$ is \emph{$(\Z_N, k)$-weight-symmetric} if for every pair of elements $u, v \in A$ and every integer $j$ with $1 \le j \le k$, the value $t(x_1, \dots, x_b)$ on tuples $(x_1, \dots, x_b) \in \{u, v\}^b$ having exactly $j$ coordinates equal to $v$ and $b - j$ equal to $u$ depends only on $j$ (and in particular, all weight-$1$ tuples yield a common value $t(u, \dots, v, \dots, u) = t(v, u, \dots, u)$). This captures the strong weight-$1$ symmetry requirement directly; we separate the arithmetic binomial-divisibility observation below from the contradiction at weight~$1$.
+
+\begin{proposition}[Weight-$1$ obstruction and block-arity divisibility on $\Z_{p^a}$]\label{prop:sym-obstruction}
+Let $p$ be a prime, $a \ge 2$, and $n \ge p^a$. Let $N = N_n = \prod_{q \le n,\, q\text{ prime}} q$ be a squarefree integer divisible by $p$ (or more generally, any squarefree $N$ divisible by $p$ with prime factors $q$). Fix any $k$ with $1 \le k < p^{a-1}$ and any block arity of the form
+\begin{equation}\label{eq:block-arity}
+  b \;=\; p^{a-1} \prod_{\substack{q \mid N \\ q \neq p}} q^{e_q}
+\end{equation}
+with $q^{e_q} > k$ for each prime $q \mid N$, $q \neq p$. Then:
+\begin{enumerate}
+  \item $p^a \nmid b$ and $N \mid \binom{b}{j}$ for all integers $1 \le j \le k < p^{a-1}$.
+  \item The idempotent affine algebra $(\Z_{p^a}, x - y + z)$ has no $(\Z_N, k)$-weight-symmetric term of arity $b$ (in fact, of any arity $b$ divisible by $p$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), we have $v_p(b) = a - 1 < a$, so $p^a \nmid b$. For every prime $q \mid N$ with $q \neq p$ and every integer $j$ with $1 \le j \le k < q^{e_q}$, the base-$q$ expansion of $b$ has zeros in its lowest $e_q$ digits (since $q^{e_q} \mid b$), whereas $j$ has at least one nonzero digit among its lowest $e_q$ digits (since $1 \le j < q^{e_q}$). By Lucas's theorem, $\binom{b}{j} \equiv 0 \pmod{q}$. Similarly, for $q = p$ and every $1 \le j < p^{a-1}$, the base-$p$ expansion of $b$ has zeros in its lowest $a - 1$ digits (since $p^{a-1} \mid b$), while $j$ has at least one nonzero digit below position $a - 1$, so $\binom{b}{j} \equiv 0 \pmod{p}$. Combining all prime divisors of the squarefree integer $N$ via the Chinese Remainder Theorem yields $N \mid \binom{b}{j}$ for all $1 \le j \le k < p^{a-1}$.
+
+For (2), every $b$-ary term operation of $(\Z_{p^a}, x - y + z)$ is idempotent and affine, so it takes the form
+\[
+  t(x_1, \dots, x_b) \;\equiv\; \sum_{i=1}^b c_i x_i \pmod{p^a}, \qquad \sum_{i=1}^b c_i \;\equiv\; 1 \pmod{p^a}.
+\]
+Evaluating $t$ on the $b$ weight-$1$ tuples $(0, \dots, 1, \dots, 0)$ yields the coefficients $c_1, \dots, c_b \pmod{p^a}$. Under $(\Z_N, k)$-weight-symmetry (with $k \ge 1$), all weight-$1$ tuples evaluate to the same residue $\lambda \pmod{p^a}$, so $c_i \equiv \lambda \pmod{p^a}$ for every $i$. Summing over $i = 1, \dots, b$ gives $b\lambda \equiv \sum_{i=1}^b c_i \equiv 1 \pmod{p^a}$, which contradicts $p \mid b$ (since $a \ge 2$ implies $p \mid p^{a-1} \mid b$). Part~(1) is strictly an arithmetic divisibility property showing why naive binomial-sum witnesses vanish modulo $N$ while $p^a \nmid b$; it is not needed for the weight-$1$ contradiction in part~(2).
+\end{proof}
+
+\begin{remark}[Why the squarefree choice of $b$ fails at $n = 8$]
+It is tempting to try choosing $b$ with only $q^1$ instead of $q^{e_q}$ for $q \neq p$. That fails already at $n = 8$ ($p = 2, a = 3, k = 3$): for $b = 420 = 2^2 \cdot 3 \cdot 5 \cdot 7$ (where the factor $3$ appears only to the first power, with $3^1 \le k = 3$), one computes
+\[
+  \binom{420}{3} \;=\; \frac{420 \cdot 419 \cdot 418}{6} \;=\; 12{,}260{,}940 \;\equiv\; 2 \pmod{3},
+\]
+so $N_8 = 2 \cdot 3 \cdot 5 \cdot 7 = 210$ does \emph{not} divide $\binom{420}{3}$. Requiring $q^{e_q} > k$ in~\eqref{eq:block-arity} fixes this completely; our script verifies $N_n \mid \binom{b}{j}$ for all $1 \le j < p^{a-1}$ and $p^a \nmid b$ across all $2 \le n \le 200$ (197 non-trivial values of $n$ with $\kpp(n) > 1$).
+\end{remark}
+
+\section{An Elementary Family of \texorpdfstring{$2$}{2}-Nilpotent Loops}\label{sec:loops}
+
+To illustrate that the nilpotency class of $\Mlt(L)$ for a $2$-nilpotent loop of prime-power order $p^a$ can grow as large as $p^{a-1}$---unlike the case of order $4$, where all $4$ loops (up to normalization) are abelian groups---we record the following elementary construction.
+
+\begin{definition}[The loop $\mathcal{L}_{p^a}$]\label{def:Lpa}
+Let $p$ be a prime and $a \ge 2$ an integer with $(p,a) \neq (2,2)$. Set $q = p^{a-1} \ge 3$. On the underlying set $\Z_q \times \Z_p$, define a binary operation $\ast$ by
+\begin{equation}\label{eq:Lpa}
+  (x, b) \ast (y, c) \;=\; \bigl(x + y \bmod q,\; b + c + [x = 1 \wedge y = 1] \bmod p\bigr),
+\end{equation}
+where $[x = 1 \wedge y = 1]$ equals $1$ if $x = y = 1$ and $0$ otherwise.
+\end{definition}
+
+\begin{proposition}[Structure and multiplication group of $\mathcal{L}_{p^a}$]\label{prop:Lpa}
+For every prime $p$ and $a \ge 2$ with $(p,a) \neq (2,2)$, setting $q = p^{a-1}$:
+\begin{enumerate}
+  \item $\mathcal{L}_{p^a}$ is a non-associative loop of order $p^a$ with identity $(0,0)$.
+  \item The fibre $Z = \{0\} \times \Z_p$ is contained in the center $Z(\mathcal{L}_{p^a})$, and $\mathcal{L}_{p^a}/Z \cong \Z_q$ is abelian; hence $\mathcal{L}_{p^a}$ is $2$-nilpotent.
+  \item The multiplication group $\Mlt(\mathcal{L}_{p^a})$ is isomorphic to the regular wreath product $\Z_p \wr \Z_q = (\Z_p)^q \rtimes \Z_q$, of order $p^q \cdot q$ and nilpotency class $q = p^{a-1}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), left multiplication $L_{(x,b)}(y,c) = (x+y, b+c+[x=y=1])$ is a bijection on $\Z_q \times \Z_p$: given $(u,v)$, $y \equiv u - x \pmod q$ is uniquely determined, and then $c \equiv v - b - [x=y=1] \pmod p$ is uniquely determined. Right multiplication $R_{(y,c)}$ is bijective by symmetry (the operation is commutative). Since $[0 = y = 1] = [x = 0 = 1] = 0$, $(0,0)$ is a two-sided identity. Non-associativity holds because $q \ge 3$ implies $2 \not\equiv 1 \pmod q$ and $-1 \equiv q-1 \not\equiv 1 \pmod q$, whence
+\[
+  ((1,0) \ast (1,0)) \ast (-1,0) = (2,1) \ast (-1,0) = (1,1)
+  \;\neq\; (1,0) = (1,0) \ast (0,0) = (1,0) \ast ((1,0) \ast (-1,0)).
+\]
+Thus $\mathcal{L}_{p^a}$ is not associative.
+
+For (2), for any $(0,z) \in Z$ and any $(x,b),(y,c) \in \mathcal{L}_{p^a}$, the indicator $[x=y=1]$ depends only on the $\Z_q$-coordinates, which are unchanged by multiplying by $(0,z)$. Hence $(0,z)$ commutes and associates with all elements of $\mathcal{L}_{p^a}$, so $Z \subseteq Z(\mathcal{L}_{p^a})$. The projection $(x,b) \mapsto x$ is a loop homomorphism onto $\Z_q$ with kernel $Z$, so $\mathcal{L}_{p^a}/Z \cong \Z_q$ is abelian. Therefore $\mathcal{L}_{p^a}$ is $2$-nilpotent.
+
+For (3), let $S$ be the base group of all fibre translations $\tau_f(x,b) = (x, b + f(x))$ for $f : \Z_q \to \Z_p$, so $S \cong (\Z_p)^q$, and let $\sigma(x,b) = (x+1, b)$ be the shift on the first coordinate. Every generator $L_{(x,b)} = R_{(x,b)}$ acts as a shift by $x$ on $\Z_q$ composed with a fibre translation; in particular, $\Mlt(\mathcal{L}_{p^a}) \le S \rtimes \langle \sigma \rangle \cong \Z_p \wr \Z_q$. Conversely, $L_{(1,0)}(x,b) = (x+1, b + [x=1])$ and $L_{(-1,0)}(x,b) = (x-1, b)$ (since $q \ge 3$ implies $-1 \not\equiv 1 \pmod q$). Hence the composite
+\[
+  \tau_{\delta_1} \;=\; L_{(-1,0)} \circ L_{(1,0)}
+\]
+maps $(x,b) \mapsto (x+1, b+[x=1]) \mapsto (x, b+[x=1])$, which is the single-point impulse translation $\tau_{\delta_1}$ supported at $x = 1$. Conjugating $\tau_{\delta_1}$ by powers of $L_{(-1,0)}$ (which shifts the base coordinate cyclically) yields all basis elements $\tau_{\delta_i}$ ($i \in \Z_q$) of $S \cong (\Z_p)^q$. Moreover, $L_{(-1,0)} = \sigma^{-1}$ lies in $\Mlt(\mathcal{L}_{p^a})$, so $\sigma \in \Mlt(\mathcal{L}_{p^a})$ as well. Hence $\Mlt(\mathcal{L}_{p^a}) = S \rtimes \langle \sigma \rangle \cong \Z_p \wr \Z_q$ of order $p^q \cdot q$.
+
+To compute its nilpotency class, identify $S$ with the group ring $\mathbb{F}_p[\Z_q] \cong \mathbb{F}_p[T]/(T^q - 1)$, where $\sigma$ acts as multiplication by $T$. Because $q = p^{a-1}$ is a power of $p$, in characteristic $p$ we have
+\[
+  T^q - 1 \;=\; (T - 1)^q.
+\]
+The commutator $[s, \sigma]$ corresponds to $(T - 1)s$ in $\mathbb{F}_p[T]/(T - 1)^q$. By induction, the lower central series of $\Z_p \wr \Z_q$ satisfies
+\[
+  \gamma_1 = S \rtimes \langle \sigma \rangle, \qquad \gamma_{i+1} = (T - 1)^i \mathbb{F}_p[T]/(T - 1)^q \quad (1 \le i \le q).
+\]
+Since $(T - 1)^{q-1} \neq 0$ and $(T - 1)^q = 0$ in $\mathbb{F}_p[T]/(T - 1)^q$, we have $\gamma_q \neq \{1\}$ and $\gamma_{q+1} = \{1\}$. Therefore $\Mlt(\mathcal{L}_{p^a})$ has nilpotency class $q = p^{a-1}$.
+\end{proof}
+
+\begin{remark}[Prior literature and relation to Zhuk's Theorem~A.13]
+Semani\v{s}inov\'a--Stanovsk\'y~\cite{ss2022} (arXiv:2207.13490, Example~3.5) give an order-$8$ loop with $\operatorname{cl}_{\mathrm{cn}} = 2$, $\operatorname{cl}_m = 3$, and $\operatorname{cl}_{\mathrm{sn}} \ge 4$. The loop $\mathcal{L}_8$ above separately has multiplication-group nilpotency class $4$. The nilpotency class of finite wreath products $\Z_p \wr \Z_{p^k}$ is a classical theorem of Liebeck~\cite{liebeck1962} and, in the Sylow $p$-subgroup setting, Kaloujnine~\cite{kaloujnine1948}. The loop family $\mathcal{L}_{p^a}$ above is included solely as an elementary explicit illustration; it provides \emph{no new instance} of Theorem~A.13 of~\cite{zhuk2026}.
+\end{remark}
+
+\section{Computational and Formal Verification}\label{sec:verif}
+
+The accompanying reproducibility package contains the following verification artifacts:
+\begin{itemize}
+  \item \nolinkurl{verify_zhuk_2612_39321.py} and \nolinkurl{verify_zhuk_2612_39321_c99.c}:\\ integer Python (\texttt{-I -B}, \texttt{-O}) and C99 verifiers running $60$ arithmetic and finite-model checks, with strict CLI validation (rejecting unknown arguments with exit status~$2$ and supporting \texttt{--negative} \texttt{\{1|2|3\}}). Both produce identical output (60/60 passed, 0 failed, \texttt{FNV1A\_64 = 8f45c7be59c2cfd3}, status \texttt{PASS\_ALL}); the C99 source compiles cleanly under \texttt{-std=c99} \texttt{-O2} \texttt{-Wall} \texttt{-Wextra} \texttt{-Werror}.
+  \item \texttt{check\_independent\_zhuk\_level.py}: an independent Python checker testing (A) $\kpp(n)$ versus $\lfloor n/2 \rfloor$ and the equality criterion for $n < 3000$; (B) $\min_{8 \le n \le 20000} \kpp(n)/\lfloor n/2 \rfloor > 1/2$ (attained at $n = 16382$); (C) the Lucas/CRT block divisibility $N_n \mid \binom{b}{j}$ for $1 \le j < p^{a-1}$ and $p^a \nmid b$ for $2 \le n \le 200$ ($197$ cases); (D) exhaustive check that all $4$ normalized loops of order $4$ are abelian groups; (E) direct $\Mlt$ and lower-central-series verification of $\mathcal{L}_{p^a}$ for $p^a \in \{8, 9, 16, 25, 27\}$; and (F) exhaustive central-extension search for orders $8$ ($\Z_4, V_4$ by $\Z_2$) and $9$ ($\Z_3$ by $\Z_3$), confirming max nilpotency classes $4$ and $3$. Its reference runtime is approximately $160$ seconds (see \texttt{README.md}).
+  \item \texttt{zhuk\_2612\_39321\_csp\_level\_lean4.lean}: a Lean~4.35.0 file containing $16$ theorems (\texttt{thm01}--\texttt{thm16}) with no \texttt{sorryAx}. \emph{Important scope note:} this Lean file verifies only arithmetic identities and a stand-in finite model, and $13$ of its $16$ theorems (\texttt{thm01}--\texttt{thm06}, \texttt{thm08}--\texttt{thm11}, \texttt{thm14}--\texttt{thm16}) depend on \texttt{Classical.choice} (only \texttt{thm07} is axiom-free, and \texttt{thm12}, \texttt{thm13} use \texttt{propext} only). All self-contained proofs in Sections~\ref{sec:arith}, \ref{sec:limit}, \ref{sec:loops}, and Lemma~\ref{lem:sylow-orbit} are proved by hand in this paper (Theorem~\ref{thm:main} is a uniform-level restatement of~\cite{issue283}).
+\end{itemize}
+
+\section*{Changes from Version~1.0.0}
+Version~1.0.1 cites the prior December~24, 2026 public record~\cite{issue283} and assigns priority for the prime-power level bound to it; scopes Theorem~\ref{thm:main} honestly as a uniform-level restatement without claiming a self-contained propagation proof inside this note; defines $(\Z_N, k)$-weight-symmetry explicitly and separates the weight-$1$ contradiction from the block-arity binomial divisibility in Proposition~\ref{prop:sym-obstruction}; corrects the Semani\v{s}inov\'a--Stanovsk\'y Example~3.5 attribution ($\operatorname{cl}_{\mathrm{cn}}=2$, $\operatorname{cl}_m=3$, $\operatorname{cl}_{\mathrm{sn}}\ge 4$, distinct from $\operatorname{cl}(\Mlt(\mathcal{L}_8))=4$); adds $n=255 \mapsto 81$ to Table~\ref{tab:values} and the $a=1$ line in the $\liminf$ proof; fixes a minor formatting typo in the non-associativity display of Proposition~\ref{prop:Lpa}; initializes local arrays in the C99 verifier for warning-free \texttt{-Wall -Wextra -Werror} compilation and adds strict CLI validation (exit~$2$) to both verifiers; and updates page-1 links and topical PDF metadata.
+
+\section*{Acknowledgments}
+We thank the authors of the cited works, especially D.~Zhuk (arXiv:2612.39321v1), GitHub issue~283~\cite{issue283} (December~24, 2026), K.~Semani\v{s}inov\'a and D.~Stanovsk\'y (arXiv:2207.13490), H.~Liebeck (1962), and L.~Kaloujnine (1948)---for the results on which this note builds.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{zhuk2026}
+D.~Zhuk, \emph{Universal algorithms for the Constraint Satisfaction Problem}, arXiv:2612.39321v1 (2026), 54~pp.
+
+\bibitem{issue283}
+\emph{Heterogeneous prime-level upper bound for Zhuk universal CSP term criteria}, GitHub issue~283, \url{https://github.com/the-omega-institute/trureturing-research/issues/283} (recorded December~24, 2026, 10:11:45~UTC).
+
+\bibitem{ss2022}
+K.~Semani\v{s}inov\'a and D.~Stanovsk\'y, \emph{Three concepts of nilpotence in loops} (Example~3.5, order~$8$: $\operatorname{cl}_{\mathrm{cn}}=2$, $\operatorname{cl}_m=3$, $\operatorname{cl}_{\mathrm{sn}}\ge 4$), arXiv:2207.13490 (2022).
+
+\bibitem{liebeck1962}
+H.~Liebeck, \emph{Concerning nilpotent wreath products}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{58} (1962), 443--451, doi:\href{https://doi.org/10.1017/s0305004100036719}{10.1017/s0305004100036719}.
+
+\bibitem{kaloujnine1948}
+L.~Kaloujnine, \emph{La structure des $p$-groupes de Sylow des groupes sym\'etriques finis}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (3) \textbf{65} (1948), 239--276.
+
+\end{thebibliography}
+
+\end{document}

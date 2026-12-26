@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{A Cubic Counterexample to Symmetric Optimality in Modular Counting\\at $\mathrm{MOD}_7$ and Matching Power-of-Two Limits}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 25, 2026 \quad Version 1.0.2}
+
+\hypersetup{pdftitle={A Cubic Counterexample to Symmetric Optimality in Modular Counting at MOD7 and Matching Power-of-Two Limits},pdfauthor={Henry Chan Jung},pdfkeywords={Boolean polynomials, modular counting, symmetric optimality, DFT-4, MOD7, cubic counterexample, power-of-two moduli, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25635077}{\nolinkurl{doi:10.5281/zenodo.25635077}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25579258}{\nolinkurl{doi:10.5281/zenodo.25579258}} \quad (previous v1.0.1: \href{https://doi.org/10.5281/zenodo.25622467}{\nolinkurl{10.5281/zenodo.25622467}})\end{center}
+
+
+\begin{abstract}
+The cubic polynomial $P_3(y,t) = S_2(t) + S_2(y_1,y_2,y_3)\,S_1(t)$ over $\mathbb{F}_2$ beats all $16$ symmetric polynomials of degree at most $3$ in correlation with $\mathrm{MOD}_7$ for every $n \ge 13$ (and also wins at $n = 9$ and $n = 11$, while losing at $n = 6, 7, 8, 10, 12$). This provides an explicit counterexample to the cubic symmetric-optimality conjecture in Section~1.4.1 of Ivanov, Pavlovic, and Viola (\texttt{arXiv:\allowbreak 2311.09370v1}), complementing the fixed-angle cubic counterexample posted on 2026-12-15 (\texttt{aiXiv:\allowbreak 2612.06095}) by giving the explicit $\mathrm{MOD}_7$ asymptotic ratio $1.09355584636\dots$ (reaching $1.0935558509$ at $n = 19$), the threshold $n = 13$ from which every larger $n$ wins, and the win/loss pattern for $6 \le n \le 12$ (the value $1.0935558509$ at $n=19$ sits slightly above the limit due to denominator oscillation). Because Ivanov--Pavlovic--Viola Theorem~5 settles $d \le 2$ for $\phi \in [0,\pi/2]$ and large $n$, $d = 3$ is the lowest degree at which a separation can hold for all large $n$. There is no conflict with Section~8 of Ivanov--Pavlovic--Viola, which shows that a symmetric cubic part is worse than the optimal quadratic by a constant factor. We also record explicit higher-degree families with asymptotic separation ratios (floating-point dominant-mode evaluations) at actual moduli ($\mathrm{MOD}_{13,14,15,31}$), prove the upper bound $2/(r\sin(\pi/r))$ over all Boolean functions for power-of-two moduli $r = 2^k \ge 4$ together with a self-contained matching symmetric lower bound for $d \ge r/2$, and prove the exact $r=4$ identity $M_d(n,\pi/2) = 1/\sqrt{2}$ for every $n \ge 1$. All finite cyclotomic checks, coefficient-pattern bounds, and rational brackets are verified by byte-identical pure-integer Python~3 and ISO~C99 programs (\texttt{TOTAL\_\allowbreak FNV1A\_\allowbreak 64=\allowbreak 1e593653917ff772}), with an independent 60-digit script (including a negative control) and a companion Lean~4 file.
+\end{abstract}
+
+\section{Introduction}
+
+For a Boolean polynomial $p : \{0,1\}^n \to \mathbb{F}_2$ and an angle $\phi \in (0, \pi]$, the correlation of $(-1)^p$ with the character $e^{i\phi|x|}$ (where $|x| = \sum_{j=1}^n x_j$) is
+\[
+C_\phi(p) = \frac{1}{2^n} \left| \sum_{x \in \{0,1\}^n} (-1)^{p(x)} e^{i\phi|x|} \right|.
+\]
+Define $M_d(n, \phi) = \max_{\deg(p) \le d} C_\phi(p)$ over all degree-$\le d$ polynomials $p : \{0,1\}^n \to \mathbb{F}_2$, and $M_d^{\mathrm{sym}}(n, \phi) = \max_{\deg(s) \le d,\; s\text{ sym.}} C_\phi(s)$. For a modulus $m \ge 2$, taking $\phi = 2\pi/m$ measures correlation with $\mathrm{MOD}_m$. Denote by $S_k$ the $k$-th elementary symmetric polynomial over $\mathbb{F}_2$, whose value on Hamming weight $w$ is $\binom{w}{k} \bmod 2$ (determined by the binary digits of $w$ via Lucas's theorem; see Fine~\cite{Fin47}).
+
+Two recent papers frame this question. First, Ivanov, Pavlovic, and Viola~\cite{IPV23} proved in Theorem~5 that for $d \le 2$, $\phi \in [0,\pi/2]$, and large $n$, symmetric polynomials achieve optimal correlation (in particular obtaining $1/\sqrt{2}$ at $\phi = \pi/2$ for quadratics). In Section~1.4.1 (arXiv v1 numbering) they conjectured that for any cubic polynomial $p$ and any $\phi$,
+\[
+C_\phi(p) \le \max_{s \in \{0, e_1, e_2, e_2 + e_1\}} C_\phi(s),
+\]
+i.e., the correlation over all cubic polynomials is maximized by a quadratic symmetric polynomial. In Section~8 they showed that adding a symmetric cubic part performs worse than the optimal quadratic by a constant factor. Second, Hosseini and Viola~\cite{HV26} showed that symmetric polynomials are optimal up to a constant factor for modular counting, with a power-of-two reduction.
+
+\paragraph{Main result.}
+Our main theorem gives an explicit counterexample to the cubic conjecture of~\cite[Section~1.4.1]{IPV23}: the cubic polynomial
+\[
+P_3(y_1, y_2, y_3, t_1,\dots,t_{n-3}) = S_2(t) + S_2(y_1,y_2,y_3)\,S_1(t)
+\]
+strictly beats all $16$ symmetric polynomials of degree at most $3$ at $\mathrm{MOD}_7$ for every $n \ge 13$ (winning as well at $n = 9$ and $n = 11$, and losing at $n = 6, 7, 8, 10, 12$). Because~\cite[Theorem~5]{IPV23} settles $d \le 2$ for $\phi \in [0,\pi/2]$ and large $n$, $d = 3$ is the lowest degree at which a separation can hold for all large $n$. Because $S_2(y)S_1(t)$ is not symmetric in all $n$ variables, there is no conflict with~\cite[Section~8]{IPV23}. (Because the exact verbatim statement of Conjecture~2 of~\cite{HV26} is not quoted here, we refrain from claiming a formal refutation of that conjecture in the present version.)
+
+\paragraph{Prior art.}
+A cubic counterexample to Conjecture~2 of~\cite{IPV23} at a fixed angle was posted on 2026-12-15 (\texttt{aiXiv:\allowbreak 2612.06095})~\cite{aiX26}. The present paper gives the explicit $\mathrm{MOD}_7$ separation with asymptotic ratio $1.09355584636\dots$, exact threshold $n = 13$, and the win/loss pattern for $6 \le n \le 12$.
+
+\paragraph{Verification scope.}
+Pure-integer Python~3 and ISO~C99 verifiers produce byte-identical output ending in \texttt{TOTAL\_\allowbreak FNV1A\_\allowbreak 64=\allowbreak 1e593653917ff772} and \texttt{STATUS=\allowbreak PASS\_\allowbreak ALL}, with negative controls exiting with code~$1$. An independent exact $\mathbb{Z}[\zeta_7]$ script (\texttt{check\_\allowbreak independent\_\allowbreak modular\_\allowbreak correlation.py}) confirms the brute-force formula for $n = 4,\dots,12$, the exact $\mathrm{MOD}_7$ ratios for $n = 6,\dots,30$, the $\mathrm{MOD}_4$ identity for $n = 1,\dots,40$, and the higher-degree asymptotic evaluations, enforces exit status~$1$ on check failure or \texttt{--negative}, and rejects unknown CLI flags with exit status~$2$ (likewise for the Python and C99 verifiers). Package-internal checks not used for the claims of this paper (e.g., extra $\mathrm{MOD}_3$ diagnostic lines in the independent script and \texttt{thm12\_\allowbreak decoupled\_\allowbreak prefix\_\allowbreak no\_\allowbreak go\_\allowbreak and\_\allowbreak excess} in \texttt{ModularCorrelation.lean}, which encodes a trivial monotonicity fact rather than a no-go theorem) are retained only for archive continuity. The companion Lean~4 file records 12 arithmetic/combinatorial theorems and was not re-compiled locally (no Lean~4 CLI in the build environment).
+
+\section{Exact Classification of Degree-\texorpdfstring{$\le 3$}{<=3} Symmetric Polynomials}
+
+By Lucas's theorem (Fine~\cite{Fin47}), for any Hamming weight $w \ge 0$, the values $S_0(w), S_1(w), S_2(w), S_3(w) \in \mathbb{F}_2$ depend only on $w \bmod 4$: specifically $S_0 = 1$, $S_1(w) = w_0$, $S_2(w) = w_1$, $S_3(w) = w_0 w_1$ (writing $w = w_0 + 2w_1 + 4q$). Consequently there are exactly $2^4 = 16$ symmetric polynomials of degree at most $3$ over $\mathbb{F}_2$, indexed by $(a_0, a_1, a_2, a_3) \in \mathbb{F}_2^4$:
+\[
+s(x) = a_0 + a_1 S_1(x) + a_2 S_2(x) + a_3 S_3(x).
+\]
+Because the global sign $(-1)^{a_0}$ does not change $|C_\phi(s)|$, we may assume $a_0 = 0$ and partition all $16$ polynomials by their DFT-4 coefficient pattern $(a_1, a_2, a_3) \in \mathbb{F}_2^3$:
+\begin{itemize}
+\item \textbf{Zero pattern} ($(0,0,0)$ and complement; $2$ polynomials): $s \in \{0, 1\}$.
+\item \textbf{$S_1$ pattern} ($(1,0,0)$ and complement; $2$ polynomials): $s \in \{S_1, 1 + S_1\}$.
+\item \textbf{$S_2$-type patterns} ($(0,1,0), (1,1,0)$ and complements; $4$ polynomials): $s = S_2 + a_1 S_1 + a_0$.
+\item \textbf{$a_3 = 1$ patterns} ($(0,0,1), (1,0,1), (0,1,1), (1,1,1)$ and complements; $8$ polynomials): $s = S_3 + a_2 S_2 + a_1 S_1 + a_0$.
+\end{itemize}
+
+For any polynomial $s$ that depends only on $w \bmod 4$, its character sum against $\zeta = e^{i\phi}$ splits by residue class mod~$4$:
+\[
+\frac{1}{2^n}\sum_{x \in \{0,1\}^n} (-1)^{s(|x|)} \zeta^{|x|} = \frac{1}{2^n} \sum_{j=0}^{3} (-1)^{s(j)} \sum_{w \equiv j \pmod 4} \binom{n}{w} \zeta^w.
+\]
+Applying the discrete Fourier transform over $\mathbb{Z}/4\mathbb{Z}$ expresses each residue sum in terms of the four modes $\alpha_k = (1 + i^k \zeta)/2$ for $k \in \{0, 1, 2, 3\}$:
+\begin{equation}\label{eq:dft4}
+\frac{1}{2^n} \sum_{w \equiv j \pmod 4} \binom{n}{w} \zeta^w = \frac{1}{4} \sum_{k=0}^{3} i^{-kj} \alpha_k^n, \qquad
+\frac{1}{2^n}\sum_{x} (-1)^{s(|x|)} \zeta^{|x|} = \sum_{k=0}^{3} c_k(s)\,\alpha_k^n,
+\end{equation}
+where $c_k(s) = \frac{1}{4}\sum_{j=0}^{3} (-1)^{s(j)} i^{-kj}$. Define the four moduli $\rho_k(\phi) = |\alpha_k|$. At $\mathrm{MOD}_7$ ($\phi = 2\pi/7$), these satisfy
+\begin{align*}
+\rho_0 &= \cos(\pi/7) \approx 0.9009688679, &
+\rho_1 &= \sqrt{\frac{1 - \sin(2\pi/7)}{2}} \approx 0.3302790620, \\
+\rho_2 &= \sin(\pi/7) \approx 0.4338837391, &
+\rho_3 &= \sqrt{\frac{1 + \sin(2\pi/7)}{2}} \approx 0.9438833303.
+\end{align*}
+The subdominant-to-dominant ratios are therefore bounded above by
+\begin{equation}\label{eq:rho-ratios}
+\frac{\rho_0}{\rho_3} \approx 0.9545341452 < 0.95454, \qquad
+\frac{\rho_1}{\rho_3} \approx 0.3499151339 < 0.35, \qquad
+\frac{\rho_2}{\rho_3} \approx 0.4596794171 < 0.4597.
+\end{equation}
+In particular, $\rho_1$ is strictly the smallest of the four moduli, and for every $n \ge 13$,
+\begin{equation}\label{eq:r1-bound}
+\rho_1^{13} < \left(\frac{35}{100}\right)^{13} = \frac{35^{13}}{100^{13}} \approx 1.1827 \times 10^{-6} < 2 \times 10^{-6}.
+\end{equation}
+(The actual numerical value is $\rho_1^{13} \approx 5.565 \times 10^{-7}$; this bound is recorded as an auxiliary sanity bound on the smallest mode.) Note that the same DFT-4 coefficient-pattern table transfers directly to other angles $\phi$ (for example, yielding ratios $< 1$ for $P_3$ at $\mathrm{MOD}_3$ and $\mathrm{MOD}_5$; see Open Questions).
+
+\section{The Cubic Counterexample \texorpdfstring{$P_3$}{P3} at \texorpdfstring{$\mathrm{MOD}_7$}{MOD 7}}
+
+\begin{theorem}[Cubic Separation at $\mathrm{MOD}_7$]\label{thm:mod7}
+For $n \ge 6$, let $P_3(y_1, y_2, y_3, t) = S_2(t) + S_2(y_1, y_2, y_3)\,S_1(t)$, where $t = (t_1,\dots,t_{n-3})$. Let $M_3^{\mathrm{sym}}(n) = M_3^{\mathrm{sym}}(n, 2\pi/7)$. Then:
+\begin{enumerate}
+\item $C_{2\pi/7}(P_3) > M_3^{\mathrm{sym}}(n)$ for every $n \ge 13$.
+\item For $6 \le n \le 12$, $P_3$ wins at $n = 9$ and $n = 11$, and loses at $n = 6, 7, 8, 10, 12$ (in particular, $P_3$ loses at $n = 12$).
+\item As $n \to \infty$, the ratio $C_{2\pi/7}(P_3) / M_3^{\mathrm{sym}}(n)$ converges to $1.09355584636\dots$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Two-mode identity for $P_3$.}
+Split the input $x = (y, t)$ into the prefix $y \in \{0,1\}^3$ and suffix $t \in \{0,1\}^{n-3}$. The polynomial $S_2(y)$ equals $1$ when $|y| \in \{2, 3\}$ (weight $\binom{3}{2} + \binom{3}{3} = 4$) and $0$ when $|y| \in \{0, 1\}$ (weight $\binom{3}{0} + \binom{3}{1} = 4$). Conditioning on $S_2(y)$ yields the exact factorization
+\begin{equation}\label{eq:p3-factor}
+\frac{1}{2^n} \sum_{x \in \{0,1\}^n} (-1)^{P_3(x)} \zeta^{|x|}
+= \frac{1}{8}\Bigl[(1 + 3\zeta)\,G_0(n-3) + (3\zeta^2 + \zeta^3)\,G_1(n-3)\Bigr],
+\end{equation}
+where
+\[
+G_0(m) = \frac{1}{2^m}\sum_{t \in \{0,1\}^m} (-1)^{S_2(t)} \zeta^{|t|}, \qquad
+G_1(m) = \frac{1}{2^m}\sum_{t \in \{0,1\}^m} (-1)^{S_2(t) + S_1(t)} \zeta^{|t|}.
+\]
+Evaluating the DFT-4 coefficients in~\eqref{eq:dft4} on $j \in \{0,1,2,3\}$ gives $c_0 = c_2 = 0$ for both $S_2$ and $S_2 + S_1$, with
+\begin{equation}\label{eq:g0-g1}
+G_0(m) = \frac{1+i}{2}\alpha_3^m + \frac{1-i}{2}\alpha_1^m, \qquad
+G_1(m) = \frac{1-i}{2}\alpha_3^m + \frac{1+i}{2}\alpha_1^m, \qquad
+\alpha_k = \frac{1+i^k\zeta}{2}.
+\end{equation}
+(As a numerical check at $m = 5$ and $\zeta = e^{2\pi i/7}$, both~\eqref{eq:g0-g1} and the direct binomial sum give $G_0(5) = 0.3320306798 - 0.4163533034\,i$.) Substituting~\eqref{eq:g0-g1} into~\eqref{eq:p3-factor} yields the closed two-mode formula
+\[
+\frac{1}{2^n}\sum_{x \in \{0,1\}^n} (-1)^{P_3(x)}\zeta^{|x|} = A_3\,\alpha_3^{\,n-3} + A_1\,\alpha_1^{\,n-3},
+\]
+where
+\[
+A_3 = \frac{1}{8}\!\left[(1+3\zeta)\frac{1+i}{2} + (3\zeta^2+\zeta^3)\frac{1-i}{2}\right], \qquad
+A_1 = \frac{1}{8}\!\left[(1+3\zeta)\frac{1-i}{2} + (3\zeta^2+\zeta^3)\frac{1+i}{2}\right].
+\]
+At $\zeta = e^{2\pi i/7}$, $|A_3| = 0.6502508334\dots$ and $|A_1| = 0.0811060510\dots$. Normalizing by the dominant symmetric term $\rho_3^n/\sqrt{2}$ and applying the reverse triangle inequality gives
+\[
+\frac{C_{2\pi/7}(P_3)}{\rho_3^n / \sqrt{2}}
+\ge \frac{\sqrt{2}\,|A_3|}{\rho_3^3} - \frac{\sqrt{2}\,|A_1|\,\rho_1^{\,n-3}}{\rho_3^n}
+= 1.09355584636\dots - O\!\left((\rho_1/\rho_3)^n\right).
+\]
+At $n = 13$ the subdominant error term is $\sqrt{2}\,|A_1|\rho_1^{10}/\rho_3^{13} = 0.0000037535\dots$, so the normalized lower bound is $\ge 1.0935520928$ at $n = 13$ and strictly increasing for all $n \ge 13$ (in particular exceeding the verifier's conservative integer floor $\mathrm{lb}_{P_3} = 1.093496137$).
+
+\emph{Four DFT-4 coefficient-pattern upper bounds for all $n \ge 13$.}
+Applying the triangle inequality to~\eqref{eq:dft4} and normalizing by $\rho_3^n/\sqrt{2}$ gives, for each polynomial $s$ depending only on $w \bmod 4$, the upper bound
+\[
+\frac{C_{2\pi/7}(s)}{\rho_3^n / \sqrt{2}}
+\le \sqrt{2}\left(|c_3(s)| + \sum_{k=0}^{2} |c_k(s)|\left(\frac{\rho_k}{\rho_3}\right)^n\right),
+\]
+which is strictly decreasing in $n$ because $\rho_k < \rho_3$ for $k \in \{0,1,2\}$. Grouping the $16$ symmetric polynomials of degree $\le 3$ by their DFT-4 coefficient pattern $(a_1, a_2, a_3)$ yields, at $n = 13$:
+\begin{itemize}
+\item \textbf{Zero pattern} ($(0,0,0)$ and complement): $|c| = (1, 0, 0, 0)$, giving normalized bound $0.772332103$ (verifier ceiling $\mathrm{ub}_B = 0.772393935$).
+\item \textbf{$S_1$ pattern} ($(1,0,0)$ and complement): $|c| = (0, 0, 1, 0)$, giving normalized bound $0.000057867$ (verifier ceiling $\mathrm{ub}_C = 0.000057903$).
+\item \textbf{$S_2$-type patterns} ($(a_1,a_2,a_3) \in \{(0,1,0),(1,1,0)\}$ and complements): $|c| = (0, 1/\sqrt{2}, 0, 1/\sqrt{2})$, giving normalized bound $1.000001179$ (verifier ceiling $\mathrm{ub}_A = 1.000001183$).
+\item \textbf{$a_3 = 1$ patterns} ($(a_1,a_2,a_3) \in \{(0,0,1),(1,0,1),(0,1,1),(1,1,1)\}$ and complements): $|c| = (1/2, 1/2, 1/2, 1/2)$, giving normalized bound $1.093302600$ at $n = 13$, strictly decreasing in $n$ (verifier ceiling $\mathrm{ub}_D = 1.093333755$).
+\end{itemize}
+Since the maximum over all four coefficient patterns is
+\[
+1.093302600 < 1.093496137 < 1.0935520928 \le \frac{C_{2\pi/7}(P_3)}{\rho_3^n / \sqrt{2}}
+\]
+for every $n \ge 13$ (where the verifier's $\mathrm{ub}_D = 1.093333755$ is a safe integer ceiling of the $a_3 = 1$ bound using~\eqref{eq:rho-ratios}), $P_3$ strictly beats all $16$ symmetric degree-$\le 3$ polynomials for every $n \ge 13$.
+
+\emph{Finite range $6 \le n \le 30$.}
+Direct exact computation in $\mathbb{Z}[\zeta_7]$ (evaluated to 60 decimal digits in \texttt{check\_\allowbreak independent\_\allowbreak modular\_\allowbreak correlation.py}) gives Table~\ref{tab:mod7-finite}. The asymptotic ratio limit follows immediately from $\lim_{n\to\infty} M_3^{\mathrm{sym}}(n)/(\rho_3^n/\sqrt{2}) = 1$ (asymptotically attained by the $S_2$-type patterns, whose $|c_3| = 1/\sqrt{2}$ strictly exceeds $1/2$ and $0$) together with $\lim_{n\to\infty} C_{2\pi/7}(P_3)/(\rho_3^n/\sqrt{2}) = \sqrt{2}\,|A_3|/\rho_3^3 = 1.09355584636\dots$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $\mathrm{MOD}_7$ correlation ratio $C_{2\pi/7}(P_3) / M_3^{\mathrm{sym}}(n)$ for $n = 6,\dots,21$ (independent exact $\mathbb{Z}[\zeta_7]$ evaluation).}
+\label{tab:mod7-finite}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rcc|rcc|rcc@{}}
+\toprule
+$n$ & Win? & Ratio & $n$ & Win? & Ratio & $n$ & Win? & Ratio \\
+\midrule
+6 & No & 0.8843475632 & 12 & No & 0.9837621602 & 18 & Yes & 1.0794013937 \\
+7 & No & 0.9727809941 & 13 & Yes & 1.0747671472 & 19 & Yes & 1.0935558509 \\
+8 & No & 0.9165064395 & 14 & Yes & 1.0165969609 & 20 & Yes & 1.0935558464 \\
+9 & Yes & 1.0060707624 & 15 & Yes & 1.0935561481 & 21 & Yes & 1.0935558452 \\
+10 & No & 0.9502195504 & 16 & Yes & 1.0485153611 & $\vdots$ & Yes & $\vdots$ \\
+11 & Yes & 1.0411200436 & 17 & Yes & 1.0935557708 & $\infty$ & Yes & 1.0935558464 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Higher-Degree Families at Actual Moduli}
+
+We also record the asymptotic dominant-mode ratios $C_{2\pi/m}(F)/M_d^{\mathrm{sym}}(n,2\pi/m)$ as $n\to\infty$ for three explicit higher-degree families evaluated in \texttt{check\_\allowbreak independent\_\allowbreak modular\_\allowbreak correlation.py} (here $x = (y, t)$ with $y \in \{0,1\}^B$ and $t \in \{0,1\}^{n-B}$):
+\begin{itemize}
+\item \textbf{Family C} ($d = 5$, $B = 3$): $F_C(y, t) = S_4(t) + S_2(y)\,S_3(t)$.
+\item \textbf{Family B} ($d = 6$, $B = 23$): $F_B(y, t) = S_4(t) + S_4(y)\,S_2(t)$.
+\item \textbf{Family A} ($L = 16$, $r = 3$, $d = 15$, $B = 47$): defining $\delta_{L,r}(w) = \bigl(\lfloor (w+r)/(L/2)\rfloor \bmod 2\bigr) \oplus \bigl(\lfloor w/(L/2)\rfloor \bmod 2\bigr)$,
+\[
+F_A(y, t) = S_8(t) + S_8(y)\,\delta_{16,3}(|t|) \pmod 2.
+\]
+\end{itemize}
+Here $\delta_{16,3}(w) = 1 \iff w \bmod 8 \in \{5,6,7\}$, which equals $S_4S_1 + S_4S_2 + S_4S_1S_2$ (degree~$7$), and $\lfloor w/8\rfloor \bmod 2 = S_8(w)$ (degree~$8$), so $F_A$ has degree $8 + 7 = 15$. Table~\ref{tab:families} lists the resulting asymptotic ratios (floating-point dominant-mode evaluations, distinct from the exact finite-$n$ $\mathbb{Z}[\zeta_7]$ values in Table~\ref{tab:mod7-finite}) at real moduli. For Family~A at $\mathrm{MOD}_{31}$, the dominant-mode modulus gap is very small ($0.995490$ versus $0.994869$), so finite-$n$ separation sets in only at much larger~$n$.
+
+\begin{table}[htbp]
+\centering
+\caption{Asymptotic dominant-mode ratios ($n \to \infty$) at actual moduli reproduced by \texttt{check\_\allowbreak independent\_\allowbreak modular\_\allowbreak correlation.py}.}
+\label{tab:families}
+\small
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Family & Degree $d$ & Modulus / Prefix $B$ & Asymptotic Ratio \\
+\midrule
+Theorem~\ref{thm:mod7} ($P_3$) & $3$ & $\mathrm{MOD}_7$, $B = 3$ & $1.0935558464$ \\
+Family C & $5$ & $\mathrm{MOD}_{13}$, $B = 3$ & $1.011957$ \\
+Family C & $5$ & $\mathrm{MOD}_{14}$, $B = 3$ & $1.022358$ \\
+Family C & $5$ & $\mathrm{MOD}_{15}$, $B = 3$ & $1.031488$ \\
+Family B & $6$ & $\mathrm{MOD}_{15}$, $B = 23$ & $1.081262$ \\
+Family A ($L=16, r=3$) & $15$ & $\mathrm{MOD}_{31}$, $B = 47$ & $1.1107148$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Power-of-Two Moduli}
+
+For power-of-two moduli $r = 2^k \ge 4$, define $c(r) = \frac{2}{r \sin(\pi/r)}$ (for example, $c(4) = 1/\sqrt{2} \approx 0.707107$ and $c(8) \approx 0.653281$). Our contribution below is the elementary upper bound over \emph{all} Boolean functions, together with the matching symmetric lower bound: for $d \ge r/2$ the polynomial $S_{r/2}$ satisfies $\lim_{n\to\infty} C_{2\pi/r}(S_{r/2}) = c(r)$, since in its DFT-$r$ expansion the mode $k = r - 1$ has $\alpha_{r-1} = (1 + e^{i(2\pi(r-1)/r + 2\pi/r)})/2 = 1$, every other mode satisfies $|\alpha_k| = |\cos(\pi(k+1)/r)| < 1$, and its coefficient has modulus $\frac{2}{r}\bigl|\sum_{j<r/2} \omega^j\bigr| = \frac{2}{r\sin(\pi/r)}$ for $\omega = e^{2\pi i/r}$ (matching $c(r)$ at $r = 4, 8, 16, 32$). Hence $\lim_{n\to\infty} M_d(n, 2\pi/r) = c(r)$ for $d \ge r/2$. We also give an exact DFT proof of the $r = 4$ identity for every $n \ge 1$.
+
+\begin{proposition}[Power-of-Two Limit and $r = 4$ Identity]\label{prop:pow2}
+Let $r = 2^k \ge 4$ be a power of two.
+\begin{enumerate}
+\item Over all Boolean functions $f : \{0,1\}^n \to \mathbb{F}_2$ (with no degree restriction),
+\[
+\limsup_{n\to\infty} \max_{f : \{0,1\}^n \to \mathbb{F}_2} C_{2\pi/r}(f) \le \frac{2}{r \sin(\pi/r)}.
+\]
+Moreover, when $d \ge r/2$, the symmetric polynomial $S_{r/2}$ attains $\lim_{n\to\infty} C_{2\pi/r}(S_{r/2}) = c(r)$, so $\lim_{n\to\infty} M_d(n, 2\pi/r) = \lim_{n\to\infty} M_d^{\mathrm{sym}}(n, 2\pi/r) = c(r)$.
+\item At $r = 4$ ($\phi = \pi/2$), $S_2$ attains $C_{\pi/2}(S_2) = 1/\sqrt{2}$ identically for \emph{every} $n \ge 1$, and moreover $M_d(n, \pi/2) = 1/\sqrt{2}$ for all $d \ge 2$ and all $n \ge 1$ (matching the quadratic optimality in~\cite[Theorem~5]{IPV23}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any Boolean function $f : \{0,1\}^n \to \mathbb{F}_2$ and any phase $\psi \in [0, 2\pi)$, letting $p_j = 2^{-n} |\{x \in \{0,1\}^n : |x| \equiv j \pmod r\}|$,
+\[
+C_{2\pi/r}(f) \le \max_{\psi} \sum_{j=0}^{r-1} p_j \left|\cos\!\left(\frac{2\pi j}{r} - \psi\right)\right|.
+\]
+As $n \to \infty$, $p_j \to 1/r$ for every $j \in \{0,\dots,r-1\}$ because $r$ is fixed. Let
+\[
+g(\psi) = \sum_{j=0}^{r-1} \left|\cos\!\left(\frac{2\pi j}{r} - \psi\right)\right|.
+\]
+Then $g$ has period $2\pi/r$ and satisfies $g(-\psi) = g(\psi)$, so it suffices to maximize $g$ on $[0, \pi/r]$. On the open interval $(0, \pi/r)$, no term changes sign because the zeros of $\cos(2\pi j/r - \psi)$ occur only at odd multiples of $\pi/2$, which (since $4 \mid r$) are even multiples of $\pi/r$. In fact, for $\psi \in (0, \pi/r)$ the terms with $\cos(2\pi j/r - \psi) > 0$ are exactly $j \in \{-r/4 + 1, \dots, r/4\} \pmod r$, and the remaining $r/2$ terms negate them in antipodal pairs. By the standard geometric cosine sum centered at $\pi/r$,
+\[
+g(\psi) = 2\sum_{j=-r/4+1}^{r/4} \cos\!\left(\frac{2\pi j}{r} - \psi\right)
+= 2\cos\!\left(\psi - \frac{\pi}{r}\right)\frac{\sin\bigl(\frac{r}{2}\cdot\frac{\pi}{r}\bigr)}{\sin(\pi/r)}
+= \frac{2\cos(\psi - \pi/r)}{\sin(\pi/r)}
+\]
+for all $\psi \in [0, \pi/r]$ (matching the endpoint values $g(0) = 2\cot(\pi/r) < 2\csc(\pi/r) = g(\pi/r)$). Therefore $\frac{1}{r}g(\psi) \le \frac{2}{r\sin(\pi/r)}$ for all $\psi \in \mathbb{R}$, with equality at $\psi = \pi/r$.
+
+For $r = 4$ ($\zeta = i$), the modes in~\eqref{eq:g0-g1} simplify to $\alpha_3 = (1 - i\cdot i)/2 = 1$ and $\alpha_1 = (1 + i\cdot i)/2 = 0$. Therefore, for \emph{every} $n \ge 1$,
+\[
+G_0(n) = \frac{1}{2^n}\sum_{t \in \{0,1\}^n} (-1)^{S_2(t)} i^{|t|} = \frac{1+i}{2},
+\]
+so $C_{\pi/2}(S_2) = |G_0(n)| = 1/\sqrt{2}$ identically for all $n \ge 1$. For the upper bound at $r = 4$ over all Boolean functions $f$, note that $p_0 + p_2 = \frac{1}{2}$ and $p_1 + p_3 = \frac{1}{2}$ for every $n \ge 1$ (since $\sum_j (-1)^j p_j = (1-1)^n/2^n = 0$), so
+\[
+\max_{\psi}\sum_{j=0}^{3} p_j \left|\cos\!\left(\frac{\pi j}{2} - \psi\right)\right|
+= \max_{\psi}\left(\frac{|\cos\psi| + |\sin\psi|}{2}\right)
+= \frac{1}{\sqrt{2}}.
+\]
+Hence $M_d(n, \pi/2) = 1/\sqrt{2}$ for every $d \ge 2$ and every $n \ge 1$ (also checked directly in Gaussian integers for $n = 1,\dots,40$ in \texttt{check\_\allowbreak independent\_\allowbreak modular\_\allowbreak correlation.py}).
+\end{proof}
+
+\section{Open Questions}
+
+\begin{itemize}
+\item \textbf{Settled.} The cubic polynomial $P_3 = S_2(t) + S_2(y_1,y_2,y_3)S_1(t)$ beats all $16$ symmetric polynomials of degree at most $3$ at $\mathrm{MOD}_7$ for every $n \ge 13$ (also winning at $n = 9, 11$ and losing at $n = 6, 7, 8, 10, 12$), refuting the cubic conjecture in~\cite[Section~1.4.1]{IPV23} with asymptotic ratio $1.09355584636\dots$. For power-of-two moduli $r$ with $d \ge r/2$, the upper bound is $2/(r\sin(\pi/r))$, with $M_d(n,\pi/2) = 1/\sqrt{2}$ identically for every $n \ge 1$ at $r = 4$.
+\item \textbf{Open.} First, the exact optimal correlation ratio for non-power-of-two moduli (such as $\mathrm{MOD}_3$, $\mathrm{MOD}_5$, and $\mathrm{MOD}_7$) over all degree-$d$ polynomials remains open. Second, for cubic polynomials at $\mathrm{MOD}_3$ and $\mathrm{MOD}_5$, it remains open whether any non-symmetric cubic polynomial beats all symmetric degree-$\le 3$ polynomials for large $n$; notably, the \emph{same} polynomial $P_3$ fails in both cases, since mode $k = 3$ remains uniquely dominant ($\rho_3 \approx 0.965926$ at $\mathrm{MOD}_3$ and $0.987688$ at $\mathrm{MOD}_5$) and the two-mode ratio $\sqrt{2}|A_3|/\rho_3^3$ evaluates to $0.6076951546$ ($\mathrm{MOD}_3$) and $0.8866092600$ ($\mathrm{MOD}_5$), so a new construction is required. Third, the relation between the fixed-angle cubic counterexample~\cite{aiX26} and the $\mathrm{MOD}_7$ ratio $1.09355584636\dots$ remains to be compared directly. Fourth, the Lean~4 file currently checks the arithmetic and base-case inequalities rather than the full complex-analytic limit proof of Theorem~\ref{thm:mod7}.
+\item \textbf{Decisive step.} Extend the DFT-4 factorization of~\eqref{eq:p3-factor} to general prefix sizes $B \ge 4$ at $\mathrm{MOD}_3$ and $\mathrm{MOD}_5$ (or prove a structural upper bound matching symmetric polynomials when $d = 3$ and $m = 3$).
+\item \textbf{Start here.} Run \texttt{code/verify\_\allowbreak modular\_\allowbreak correlation.py} (confirming \texttt{TOTAL\_\allowbreak FNV1A\_\allowbreak 64=\allowbreak 1e593653917ff772}) and \texttt{code/check\_\allowbreak independent\_\allowbreak modular\_\allowbreak correlation.py} to inspect the exact $\mathbb{Z}[\zeta_7]$ norm gaps for $n = 6,\dots,30$ and the asymptotic dominant-mode ratios in Table~\ref{tab:families}.
+\end{itemize}
+
+\section*{Acknowledgments}
+The author thanks the authors of~\cite{HV26},~\cite{IPV23}, and~\cite{aiX26} for making their results publicly available.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{aiX26}
+Symmetry breaking in complex mod correlations: Fixed-angle cubic counterexamples and a power-of-two dichotomy.
+\newblock \texttt{aiXiv:\allowbreak 2612.06095}, December 16, 2026 (posted on Zenodo December 15, 2026).
+
+\bibitem{Fin47}
+N.~J.~Fine.
+\newblock Binomial coefficients modulo a prime.
+\newblock \emph{American Mathematical Monthly}, 54(10):589--592, 1947.
+
+\bibitem{HV26}
+K.~Hosseini and E.~Viola.
+\newblock Symmetric polynomials are nearly optimal for modular counting.
+\newblock \texttt{arXiv:\allowbreak 2612.35411v1}, 2026.
+
+\bibitem{IPV23}
+S.~Ivanov, M.~Pavlovic, and E.~Viola.
+\newblock On correlation bounds against polynomials.
+\newblock In \emph{38th Computational Complexity Conference (CCC 2023)}, LIPIcs 264, 3:1--3:35. \texttt{arXiv:\allowbreak 2311.09370v1}.
+\end{thebibliography}
+
+\end{document}

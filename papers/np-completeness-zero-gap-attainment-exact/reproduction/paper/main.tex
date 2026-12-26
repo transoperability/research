@@ -1,0 +1,211 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.58in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={NP-Completeness of Zero-Gap Attainment and the Exact Unit-Healing Law in Multi-Slot Full-Suffix Jump-Peel},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Combinatorial Optimization, Laminar Water-Filling, Complexity Boundary, Multi-Slot Quantization},
+  pdfkeywords={Full-Suffix Jump-Peel, Subset-Sum, NP-Completeness, Block Quantization, Unit Healing, Dynamic Programming, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newcommand{\F}{\mathcal{F}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\title{\vspace{-1.2em}\textbf{NP-Completeness of Zero-Gap Attainment and the Exact\\Unit-Healing Law in Multi-Slot Full-Suffix Jump-Peel}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID: \texttt{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small Version 1.0.0 $\cdot$ December 19, 2026}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25407681}{\nolinkurl{doi:10.5281/zenodo.25407681}}\end{center}
+
+\vspace{-1.6em}
+
+\noindent\fbox{\parbox{0.975\textwidth}{\small
+\textbf{At a Glance.}
+\textbf{Question:} Under heterogeneous multi-slot block sizes $c_p \ge 1$ in Full-Suffix Jump-Peel, does the deepest skipped-level optimum $a_{k-1}^{*,\F(k)}$ admit an $O(L)$-time closed-form formula avoiding subset-sum enumeration (Open Question~1 of~\cite{oq27})?
+\textbf{One-sentence answer:} \emph{No} in general: deciding zero-gap attainment $\mathrm{gap}(k-1) = 0$ is \textbf{NP-complete} even at $L = 3, k = 2$ via a three-line reduction from \textsc{Subset-Sum}; however, when suffix blocks are uniform of size $c \ge 2$ and the outer ring holds $u$ unit sites, the exact gap obeys the $O(1)$ law $\mathrm{gap}(k-1) = 0$ if $\delta \le u$ and $c - \delta$ if $\delta > u$, where $\delta = (m_r - A) \bmod c$.
+\textbf{Why it is beautiful:} The single-pivot constraint of~\cite{oq27} turns one oversized block $D_1 = [T+2]$ into a parity-like lock that forces the entire \textsc{Subset-Sum} instance into the outer ring $D_0$, while adding $u$ unit sites unlocks the modulus ring-by-ring in constant time.
+\textbf{Exact scope:} Theorem~1 holds for all \textsc{Subset-Sum} instances $(w_1,\dots,w_n; T)$ at $L=3, k=2$; Theorem~2 holds for uniform suffix blocks $c \ge 2$ with $c \mid m_r$ and $D_0 = [c]^b \sqcup [1]^u$ ($bc \ge m_r$); Theorem~3 holds for all finite heterogeneous laminar hierarchies.
+}}
+
+\vspace{0.55em}
+
+\begin{abstract}
+We resolve Open Question~1 of~\cite{oq27}, which asked whether the exact multi-slot optimum $a_{k-1}^{*,\F(k)}$ in Full-Suffix Jump-Peel admits an $O(L)$-time closed-form formula under arbitrary heterogeneous site multiplicities $c_p \ge 1$. First, we prove that deciding whether $a_{k-1}^{*,\F(k)} = a_{k-1}^{\max,\F(k)}$ (zero gap) is \textbf{NP-complete} already for $L = 3$ rings and $k = 2$, by a direct reduction from \textsc{Subset-Sum} that places a sentinel block $T+1$ in $D_0$ and a single locking block $T+2$ in $D_1$; thus no polynomial-time closed-form formula exists unless $\mathrm{P} = \mathrm{NP}$. Second, we identify the exact positive boundary: when every suffix block has uniform size $c \ge 2$ with $c \mid m_r$ and the outer ring $D_0$ carries $b$ blocks of size $c$ ($bc \ge m_r$) plus $u$ unit sites, the gap obeys the exact $O(1)$ formula $\mathrm{gap}(k-1) = 0$ if $\delta \le u$ and $c - \delta$ if $\delta > u$, where $\delta = (m_r - a_{k-1}^{\max,\F(k)}) \bmod c$. This strictly generalizes the $u = 0$ quantization law of~\cite{oq27}. Third, because the problem is weakly NP-complete, we give an exact backward pseudo-polynomial dynamic program that computes $a_{k-1}^{*,\F(k)}$ without permutation enumeration. A pure-integer dual-mode verifier (\texttt{AST\_BAD\_COUNT=0}, \texttt{DUAL\_MODE\_DIFF=0}, \texttt{NEG\_RC=1}) confirms all 14 curated instances across reductions, unit healing, and mixed hierarchies.
+\end{abstract}
+
+\section{Setup and the Two Indistinguishable Regimes}
+
+In multi-slot Full-Suffix Jump-Peel~\cite{oq26,oq27}, a laminar hierarchy of $L$ disjoint rings $D_0, D_1, \dots, D_{L-1}$ carries positive integer site multiplicities $c_p \ge 1$. A pre-peel tie-breaking permutation consumes full blocks $c_p$ up to a unique pivot site $p^*$ (taking $1 \le r^* \le c_{p^*}$) so that the ring hit vector $d = (d_0, \dots, d_{L-1})$ sums to the total jump load $m_r = \sum_{i=0}^{L-1} d_i$. For each ring $D_i$, write $\mathcal{S}_i$ for all subset sums of its block sizes and $\mathcal{P}_i$ for all strict partial sums $s + r^*$ ($1 \le r^* < c_p$, with $s$ a subset sum of the remaining blocks in $D_i$). By Theorem~2 of~\cite{oq27}, $d$ is realizable if and only if either $d_i \in \mathcal{S}_i$ for all $i$, or there is a unique pivot ring $i^*$ with $d_{i^*} \in \mathcal{P}_{i^*}$ and $d_i \in \mathcal{S}_i$ for all $i \ne i^*$.
+
+Given suffix sums $a_j = \sum_{i=j}^{L-1} d_i$, suffix caps $U = (U_0, \dots, U_{L-1})$, and jump target $k$, the fiber $\F_r(k)$ consists of all realizable $d$ satisfying $a_j \le U_j$ for all $j < k$ and $a_k > U_k$. Write $A := a_{k-1}^{\max,\F(k)}$ for the upper bound from~\cite{oq26}, $a_{k-1}^{*,\F(k)} := \max_{d \in \F_r(k)} a_{k-1}(d)$, and $\mathrm{gap}(k-1) := A - a_{k-1}^{*,\F(k)}$.
+
+Without looking inside the block multiset of $D_0$, two instances with identical ring count $L = 3$, identical total load $m_r = T+2$, identical suffix block $D_1 = [T+2]$, $D_2 = [1]$, and identical caps $U = (W + 2T + 4, 2, 0)$ look completely indistinguishable at the level of aggregate capacities, yet one achieves $\mathrm{gap}(1) = 0$ while the other is stuck at $\mathrm{gap}(1) = 1$. The theorem below explains why no $O(L)$ closed form can separate them.
+
+\section{Main Results}
+
+\begin{theorem}[NP-Completeness of Zero-Gap Attainment]\label{thm:npc}
+Deciding whether a multi-slot Full-Suffix Jump-Peel instance satisfies $a_{k-1}^{*,\F(k)} = a_{k-1}^{\max,\F(k)}$ (equivalently $\mathrm{gap}(k-1) = 0$) is \textbf{NP-complete}, even when restricted to $L = 3$ rings and $k = 2$.
+\end{theorem}
+
+\begin{proof}
+Membership in \textbf{NP} is immediate: a certificate is a pre-peel ring vector $d = (d_0,\dots,d_{L-1})$ together with the subset indicators for each ring and (if present) the single pivot site $p^*$ and partial draw $r^*$, which are verifiable in linear time via Theorem~2 of~\cite{oq27}.
+
+For hardness, reduce from \textsc{Subset-Sum}: given positive integers $w_1, \dots, w_n$ and target $T \ge 1$ with $W = \sum_{i=1}^n w_i \ge T$, construct the $L = 3, k = 2$ instance
+\[
+  D_0 = [w_1, \dots, w_n, T+1], \qquad D_1 = [T+2], \qquad D_2 = [1],
+\]
+with total load $m_r = T+2$ and suffix caps $U = (W + 2T + 4,\; 2,\; 0)$.
+\begin{enumerate}
+  \item \emph{Unconditional nonemptiness.} Taking the full sentinel block $d_0 = T+1 \in \mathcal{S}_0$, $d_1 = 0 \in \mathcal{S}_1$, and $d_2 = 1 \in \mathcal{S}_2$ yields $a = (T+2, 1, 1)$, which satisfies $a_0 \le U_0$, $a_1 = 1 \le U_1 = 2$, and $a_2 = 1 > U_2 = 0$. Hence $\F_r(2) \neq \emptyset$ and $a_1^{*,\F(2)} \ge 1$.
+  \item \emph{Equivalence at $a_1 = 2$.} Every $d \in \F_r(2)$ has $a_2 = d_2 > U_2 = 0$, and since $D_2 = [1]$, this forces $d_2 = 1$. Therefore $a_1 = 2$ holds if and only if $d_1 = 1$ and $d_0 = m_r - a_1 = T$. Because $D_1 = [T+2]$ has size $T+2 \ge 3$, the value $d_1 = 1$ is strictly partial ($d_1 \in \mathcal{P}_1$). By Theorem~2 of~\cite{oq27}, at most one ring may contain a pivot, so $d_0 = T$ must lie in $\mathcal{S}_0$. Finally, the sentinel block $T+1$ strictly exceeds $T$ and cannot participate in any subset sum equal to $T$. Thus $a_1 = 2$ is realizable in $\F_r(2)$ if and only if some subset of $\{w_1,\dots,w_n\}$ sums to $T$.
+\end{enumerate}
+When the \textsc{Subset-Sum} instance is \textsc{NO}, the unconditional witness gives $a_1^{*,\F(2)} = 1$ and $\mathrm{gap}(1) = 1$. Since the construction is polynomial in the input size, deciding $\mathrm{gap}(k-1) = 0$ is NP-complete.
+\end{proof}
+
+\noindent\textbf{Worked example.} Take $w = [3,5,7]$ and $T = 8$ (\texttt{ss\_yes\_1}): $D_0 = [3,5,7,9]$, $D_1 = [10]$, $D_2 = [1]$, $m_r = 10$, $U = (35,2,0)$. Using $3+5=8$ in $D_0$ yields $d = (8,1,1)$ and $a = (10,2,1)$ ($\mathrm{gap} = 0$). Changing only $T$ to $6$ (\texttt{ss\_no\_1}) gives no subset summing to $6$, locking $a_1^{*,\F(2)} = 1$ ($\mathrm{gap} = 1$).
+
+\begin{theorem}[Exact $O(1)$ Unit-Healing Gap Law]\label{thm:heal}
+Suppose every block in the suffix union $S_1 = \bigcup_{i=1}^{L-1} D_i$ has uniform size $c \ge 2$ with $c \mid m_r$, and the outer ring $D_0$ consists of $b$ blocks of size $c$ ($bc \ge m_r$) together with $u \ge 0$ unit sites of size $1$. Let $A = a_{k-1}^{\max,\F(k)} \le m_r$ (assuming $a_k > U_k$ admits a full-block suffix realization) and set $\delta := (m_r - A) \bmod c \in \{0, 1, \dots, c-1\}$. Then:
+\[
+  \mathrm{gap}(k-1) = \begin{cases}
+    0 & \text{if } \delta \le u,\\
+    c - \delta & \text{if } \delta > u.
+  \end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+Since every block in $S_1$ has size $c$, any $a_{k-1} \in [0, A]$ with $c \mid a_{k-1}$ is realizable with zero pivot (all blocks full, since $c \mid m_r$ implies $c \mid m_r - a_{k-1} \le bc$). Conversely, if $c \nmid a_{k-1}$, then $S_1$ contains a partial block, so Theorem~2 of~\cite{oq27} forbids any pivot in $D_0$ and forces $d_0 = m_r - a_{k-1} \in \mathcal{S}_0$. Because $D_0 = [c]^b \sqcup [1]^u$ with $bc \ge m_r$, an integer $d_0 \in [0, m_r]$ belongs to $\mathcal{S}_0$ if and only if $(d_0 \bmod c) \le u$.
+
+At $a_{k-1} = A$, we have $d_0 = m_r - A$, so $d_0 \bmod c = \delta$. If $\delta \le u$, then $A$ itself is realizable and $\mathrm{gap}(k-1) = 0$. If $\delta > u$, then reducing $a_{k-1}$ by $t \in \{1, \dots, c - \delta - 1\}$ increases $d_0 \bmod c$ to $\delta + t \in \{\delta + 1, \dots, c-1\}$, all of which remain strictly larger than $u$ and hence unreachable. At $t = c - \delta$, $d_0$ becomes a multiple of $c$ ($d_0 \bmod c = 0 \le u$), so $a_{k-1} = A - (c - \delta)$ is realizable with zero pivot, proving $\mathrm{gap}(k-1) = c - \delta$.
+\end{proof}
+
+\begin{corollary}[Recovery of OQ27 Uniform-$c$ Quantization]
+Setting $u = 0$ in Theorem~\ref{thm:heal} gives $\mathrm{gap}(k-1) = 0$ when $\delta = 0$ (i.e., $c \mid A$) and $\mathrm{gap}(k-1) = c - ((m_r - A) \bmod c) = A \bmod c$ when $\delta > 0$, recovering Corollary~1 of~\cite{oq27} identically.
+\end{corollary}
+
+\begin{theorem}[Exact Pseudo-Polynomial Dynamic Program]\label{thm:dp}
+For any heterogeneous multi-slot hierarchy $(D_0,\dots,D_{L-1})$, total load $m_r$, suffix caps $U$, and jump target $k$, the backward dynamic program over states $(a_i, p) \in \{0,\dots,m_r\} \times \{0,1\}$ (tracking the suffix load $a_i$ and whether the single pivot has been consumed, storing the maximum reachable $a_{k-1}$) finds $a_{k-1}^{*,\F(k)}$ exactly in time $O(m_r \sum_i |\mathcal{S}_i \cup \mathcal{P}_i|)$, without permutation enumeration.
+\end{theorem}
+
+\begin{proof}
+Transitions from ring $i$ to ring $i-1$ add $d_i \in \mathcal{S}_i$ (preserving $p$) or $d_i \in \mathcal{P}_i$ (flipping $p$ from $0$ to $1$, allowed only when $p = 0$), enforce $a_k > U_k$ at $i = k$ and $a_j \le U_j$ at all $j < k$, and record $a_{k-1}$ when $i = k-1$. Optimal substructure holds because the feasibility of the remaining prefix depends on the suffix solely through $(a_i, p)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=0.50cm,>=latex,font=\scriptsize]
+  \draw[->] (0,0) -- (6.7,0);
+  \draw[->] (0,0) -- (0,5.8);
+  \foreach \y in {1,2,3,4,5} {
+    \draw[gray!22] (0,\y) -- (6.6,\y);
+    \node[left,gray!70!black] at (0,\y) {\y};
+  }
+  \node[left,gray!70!black] at (0,0) {0};
+  \node[rotate=90,font=\scriptsize] at (-0.55,2.7) {Suffix hits $a_{k-1}$};
+
+  % Legend well above all bar labels
+  \fill[blue!28!white,draw=blue!65!black] (-0.35,6.45) rectangle (0.00,6.85);
+  \node[right] at (0.08,6.65) {$A = a_{k-1}^{\max,\F(k)}$ (OQ26 upper bound)};
+  \fill[teal!70!black,draw=teal!90!black] (4.35,6.45) rectangle (4.70,6.85);
+  \node[right] at (4.78,6.65) {$a_{k-1}^{*,\F(k)}$ (exact optimum)};
+
+  \foreach \x/\A/\as/\lbl in {
+    0.65/5/3/{\texttt{c3,u0,A5}},
+    1.70/5/5/{\texttt{c3,u1,A5}},
+    2.75/4/3/{\texttt{c3,u0,A4}},
+    3.80/4/3/{\texttt{c3,u1,A4}},
+    4.85/4/4/{\texttt{c3,u2,A4}},
+    5.90/5/4/{\texttt{c4,u1,A5}}
+  } {
+    \fill[blue!28!white,draw=blue!65!black] (\x-0.30,0) rectangle (\x+0.30,\A);
+    \fill[teal!70!black,draw=teal!90!black] (\x-0.30,0) rectangle (\x+0.30,\as);
+    \node[below] at (\x,-0.10) {\lbl};
+  }
+  \node[above,red!70!black,font=\tiny\bfseries] at (0.65,5.05) {$\Delta=2$};
+  \node[above,teal!60!black,font=\tiny\bfseries] at (1.70,5.05) {healed};
+  \node[above,red!70!black,font=\tiny\bfseries] at (2.75,4.05) {$\Delta=1$};
+  \node[above,red!70!black,font=\tiny\bfseries] at (3.80,4.05) {$\Delta=1$};
+  \node[above,teal!60!black,font=\tiny\bfseries] at (4.85,4.05) {healed};
+  \node[above,red!70!black,font=\tiny\bfseries] at (5.90,5.05) {$\Delta=1$};
+\end{tikzpicture}
+\caption{Exact $O(1)$ Unit-Healing Gap Law (Theorem~\ref{thm:heal}) across all 6 uniform-$c$ + $u$-unit-site benchmarks. Adding $u \ge \delta = (m_r - A) \bmod c$ unit sites in $D_0$ closes the quantization gap completely; when $u < \delta$, the gap stays exactly $c - \delta$.}
+\label{fig:heal}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+Case & Theorem & Parameters & $A$ & $a_{k-1}^*$ & Gap (Pred.) & Status \\
+\midrule
+\texttt{ss\_yes\_1} & Thm.~1 & $w=[3,5,7],\,T=8$ & 2 & 2 & 0 (YES) & PASS \\
+\texttt{ss\_yes\_2} & Thm.~1 & $w=[2,4,9],\,T=11$ & 2 & 2 & 0 (YES) & PASS \\
+\texttt{ss\_yes\_3} & Thm.~1 & $w=[3,4,6,8],\,T=13$ & 2 & 2 & 0 (YES) & PASS \\
+\texttt{ss\_no\_1} & Thm.~1 & $w=[3,5,7],\,T=6$ & 2 & 1 & 1 (NO) & PASS \\
+\texttt{ss\_no\_2} & Thm.~1 & $w=[4,6,10],\,T=7$ & 2 & 1 & 1 (NO) & PASS \\
+\texttt{ss\_no\_3} & Thm.~1 & $w=[3,3,7,11],\,T=5$ & 2 & 1 & 1 (NO) & PASS \\
+\midrule
+\texttt{heal\_c3\_u0\_A5} & Thm.~2 & $c=3,u=0,m_r=9,\delta=1$ & 5 & 3 & 2 (2) & PASS \\
+\texttt{heal\_c3\_u1\_A5} & Thm.~2 & $c=3,u=1,m_r=9,\delta=1$ & 5 & 5 & 0 (0) & PASS \\
+\texttt{heal\_c3\_u0\_A4} & Thm.~2 & $c=3,u=0,m_r=9,\delta=2$ & 4 & 3 & 1 (1) & PASS \\
+\texttt{heal\_c3\_u1\_A4} & Thm.~2 & $c=3,u=1,m_r=9,\delta=2$ & 4 & 3 & 1 (1) & PASS \\
+\texttt{heal\_c3\_u2\_A4} & Thm.~2 & $c=3,u=2,m_r=9,\delta=2$ & 4 & 4 & 0 (0) & PASS \\
+\texttt{heal\_c4\_u1\_A5} & Thm.~2 & $c=4,u=1,m_r=12,\delta=3$ & 5 & 4 & 1 (1) & PASS \\
+\midrule
+\texttt{het\_l3\_mixed} & Thm.~3 & $[[2,3],[2,2],[2]],\,m_r=6$ & 5 & 4 & 1 (DP=4) & PASS \\
+\texttt{het\_l4\_mixed} & Thm.~3 & $[[3,2],[2],[3],[1]],\,m_r=7$ & 6 & 4 & 2 (DP=4) & PASS \\
+\bottomrule
+\end{tabular}
+\caption{Exact pure-integer verification across all 14 curated instances: 6 \textsc{Subset-Sum} reductions (3 YES, 3 NO), 6 unit-healing cases (6/6 exact match with Theorem~\ref{thm:heal}), and 2 general heterogeneous DP checks (Theorem~\ref{thm:dp}).}
+\label{tab:verify}
+\end{table}
+
+\section{Open Questions and Verification Summary}
+
+The combination of Theorems~\ref{thm:npc}--\ref{thm:dp} pins down the exact complexity frontier of multi-slot Full-Suffix Jump-Peel. Two natural directions remain open:
+\begin{enumerate}
+  \item \textbf{Fixed-parameter tractability in $c_{\max}$.} When block sizes are heterogeneous but bounded by a small constant $c_{\max} = \max_p c_p$, can the pseudo-polynomial DP of Theorem~\ref{thm:dp} be replaced by a polynomial-time algorithm parameterized solely by $c_{\max}$ (e.g., via Frobenius coin thresholds)?
+  \item \textbf{Non-laminar crosstalk hypergraphs.} Extending NP-completeness, unit-healing thresholds, and single-pivot reachability beyond laminar ring hierarchies to overlapping crosstalk hypergraphs.
+\end{enumerate}
+
+\noindent\textbf{Verification Summary.} In both \texttt{-B} and \texttt{-O}, \texttt{verify\_self\_w2\_p01\_oq28.py} produces identical output: \texttt{RC\_B=0}, \texttt{RC\_O=0}, \texttt{DUAL\_MODE\_DIFF=0}, \texttt{AST\_BAD\_COUNT=0}, \texttt{PASSED=14 FAILED=0}, \texttt{SS\_YES=3}, \texttt{SS\_NO=3}, \texttt{HEAL\_MATCH=6}, \texttt{THM3\_CASES=2}. Under \texttt{--negative}, falsely asserting attainment on \texttt{ss\_no\_1} and false healing on \texttt{heal\_c3\_u1\_A4} fails both checks (\texttt{NEG\_RC=1}, \texttt{PASSED=12 FAILED=2}).
+
+\begin{thebibliography}{99}
+\scriptsize\setlength{\itemsep}{0.5pt}\setlength{\parskip}{0pt}
+\bibitem{oq12} H.~C.~Jung, \emph{Simultaneous Minimum Axis and Plaquette Repeats in Weighted Lockstep Fault Detours}, \texttt{SELF-W2-P01-OQ12} (1.0.0), 2026.
+\bibitem{oq13} H.~C.~Jung, \emph{Simultaneous Multi-Level Minimum Repeats in Laminar Hierarchical Lockstep Fault Detours}, \texttt{SELF-W2-P01-OQ13} (1.0.0), 2026.
+\bibitem{oq14} H.~C.~Jung, \emph{Exact Joint Error--Fatigue--Crosstalk Pareto Frontier for Lockstep Fault Detours}, \texttt{SELF-W2-P01-OQ14} (1.0.0), 2026.
+\bibitem{oq15} H.~C.~Jung, \emph{Exact Multi-Level Laminar Pareto Frontier for Weighted Lockstep Fault Detours}, \texttt{SELF-W2-P01-OQ15} (1.0.0), 2026.
+\bibitem{oq16} H.~C.~Jung, \emph{Direct Minimal-Transfer Routing and Bounce Elimination in Multi-Level Laminar Fault Detours}, \texttt{SELF-W2-P01-OQ16} (1.0.0), 2026.
+\bibitem{oq17} H.~C.~Jung, \emph{Top-Down Single-Pass Ring Water-Filling for Multi-Level Laminar Fault Detours}, \texttt{SELF-W2-P01-OQ17} (1.0.0), 2026.
+\bibitem{oq18} H.~C.~Jung, \emph{Full-Suffix Jump-Peel Stopping for Top-Down Laminar Fault-Detour Water-Filling}, \texttt{SELF-W2-P01-OQ18} (1.0.0), 2026.
+\bibitem{oq19} H.~C.~Jung, \emph{Unconditional Intermediate-Cap Invariance in Full-Suffix Jump-Peel Laminar Water-Filling}, \texttt{SELF-W2-P01-OQ19} (1.0.0), 2026.
+\bibitem{oq20} H.~C.~Jung, \emph{Sharpness of the Freed-Load Partition in Full-Suffix Jump-Peel Laminar Water-Filling}, \texttt{SELF-W2-P01-OQ20} (1.0.0), 2026.
+\bibitem{oq21} H.~C.~Jung, \emph{Exact Marginal-Threshold Criterion and Single-Level Collapse for Simultaneous Zero-Drop Tightness}, \texttt{SELF-W2-P01-OQ21} (1.0.0), 2026.
+\bibitem{oq22} H.~C.~Jung, \emph{Tie-Break-Invariant Zero-Drop Tightness and Universal Collapse in Full-Suffix Jump-Peel}, \texttt{SELF-W2-P01-OQ22} (1.0.0), 2026.
+\bibitem{oq23} H.~C.~Jung, \emph{Joint Pre-Peel and Post-Peel Tie-Break Invariance in Full-Suffix Jump-Peel}, \texttt{SELF-W2-P01-OQ23} (1.0.0), 2026.
+\bibitem{oq24} H.~C.~Jung, \emph{Jump-Target-Shifting Regimes and Exact Reachability in Full-Suffix Jump-Peel}, \texttt{SELF-W2-P01-OQ24} (1.0.0), 2026.
+\bibitem{oq25} H.~C.~Jung, \emph{Fiber-Wise Zero-Drop Coupling in Full-Suffix Jump-Peel}, \texttt{SELF-W2-P01-OQ25} (1.0.0), 2026.
+\bibitem{oq26} H.~C.~Jung, \emph{Exact Attainment and Optimal Fiber-Tight Outer Spill in Full-Suffix Jump-Peel}, \texttt{SELF-W2-P01-OQ26} (1.0.0), 2026.
+\bibitem{oq27} H.~C.~Jung, \emph{Single-Pivot Block Quantization and Multi-Slot Attainment in Full-Suffix Jump-Peel}, \texttt{SELF-W2-P01-OQ27} (1.0.0), 2026.
+\end{thebibliography}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\end{document}

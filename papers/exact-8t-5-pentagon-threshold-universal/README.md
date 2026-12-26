@@ -1,0 +1,50 @@
+# The Exact 8t/5 Pentagon Threshold and Universal Odd-Cycle Hierarchy for Crossing Cuts Under Tree Packing
+
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.0 · 2026-12-26 · Preprint · 4 pages
+
+[Version DOI: 10.5281/zenodo.25642218](https://doi.org/10.5281/zenodo.25642218) · [All versions: 10.5281/zenodo.25642217](https://doi.org/10.5281/zenodo.25642217) · [Zenodo record](https://zenodo.org/records/25642218)
+
+**Keywords:** graph theory, tree packing, crossing cuts, odd girth, Walecki construction, B2AGI, Transoperability, Theory of Transoperability, ToT
+
+## Abstract
+
+In a multigraph G = (V, E) with t ≥ 1 edge-disjoint spanning trees and a fixed root r₀ ∈ V, cuts S ⊂ V {r₀} of size at most 3t/2 form a bipartite crossing graph 𝒳(G), forbidding all odd cycles. Above 3t/2, a direct tree-packing bound forces max_(i)|δ_(G)(S_(i))| ≥ ⌈(2k − 1)t/k⌉ on any clique K_(k) (k ≥ 2), giving ⌈5t/3⌉ for triangles (K₃). Shifting from cliques to odd cycles C_(2r + 1) (r ≥ 1), we prove that any 2r + 1 shores forming a C_(2r + 1) in 𝒳(G) satisfy ∑_i=1^2r+1 |δ_G(S_i)| ≥ (3r+2)t and max_(i)|δ_(G)(S_(i))| ≥ ⌈(3r + 2)t/(2r + 1)⌉. For pentagons (r = 2, C₅), we prove that ⌈8t/5⌉ is exact for every t ≥ 1 by lifting a six-vertex five-cycle template along t edge-disjoint Hamiltonian paths of K_(2t + 1) (Walecki) to a simple graph on 6(2t + 1) vertices. Because ⌈8t/5⌉ < ⌈5t/3⌉ for t ∈ {5, 8, 10, 11} and all t ≥ 13, these constructions exhibit triangle-free, non-bipartite crossing graphs containing an induced C₅.
+
+## Files of this version
+
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| exact-8t-5-pentagon-threshold-universal-reproduction-1.0.0.zip | 95,820 | `d8bd1a1a00dcb4fd715696cfa694067433619cb097a9b2c55a60d461b67ddc08` | [Zenodo](https://zenodo.org/records/25642218/files/exact-8t-5-pentagon-threshold-universal-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_exact-8t-5-pentagon-threshold-universal.pdf](Jung_2026_exact-8t-5-pentagon-threshold-universal.pdf) | 90,095 | `16f7c765d27862fa8333b0247b01cbfdb76d5badc6002baf1654e8b2d3c842b2` | [Zenodo](https://zenodo.org/records/25642218/files/Jung_2026_exact-8t-5-pentagon-threshold-universal.pdf?download=1) |
+
+## Reproduction
+
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+
+## Machine check before release
+
+- `verify.py` (-ISB, -ISBO): `PENTAGON_THRESHOLD_PASS checks=297 fails=0 lifted_t_max=15 sep_cases=7 neg_ctrl=2`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.0 | 2026-12-26 | [10.5281/zenodo.25642218](https://doi.org/10.5281/zenodo.25642218) |
+
+## Cite
+
+```bibtex
+@misc{jung25642217,
+  author = {Jung, Henry Chan},
+  title = {The Exact 8t/5 Pentagon Threshold and Universal Odd-Cycle Hierarchy for Crossing Cuts Under Tree Packing},
+  year = {2026},
+  version = {1.0.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25642218}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

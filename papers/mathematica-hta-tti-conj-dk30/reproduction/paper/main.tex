@@ -1,0 +1,123 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Centroid branch majorization and the thirty-term transmission gap in trees},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={tree transmissions, hitting time asymmetry, centroid branches, weak majorization, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Centroid branch majorization and the thirty-term transmission gap in trees}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID 0009-0007-6512-3326}
+\date{Version 1.0.2, December 23, 2026\\[4pt]
+\small Project pages: \url{https://www.transoperability.com/}\\
+\small Concept DOI: \texttt{doi:10.5281/zenodo.25412531} $\cdot$ Prior $k=3$ baseline: \texttt{doi:10.5281/zenodo.24985234}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25552835}{\nolinkurl{doi:10.5281/zenodo.25552835}}\end{center}
+
+\begin{center}\small Previous published version (1.0.1): \href{https://doi.org/10.5281/zenodo.25515157}{\nolinkurl{doi:10.5281/zenodo.25515157}}\end{center}
+
+
+\begin{abstract}
+The partial-sum conjecture of Tamura, Palacios, and Petojevi\'c~\cite[Conjecture 7.2]{tpp2026} holds at $k=30$ for every tree order $60 \le n \le 175$: the path $P_n$ maximizes the sum of the thirty largest vertex transmissions minus the sum of the thirty smallest, $D_{30}(T) \le D_{30}(P_n)$. (The extension of Case~2 to $n \ge 176$ remains open pending an analytic large-$n$ bound.) Extending the centroid branch majorization framework from $k=3$~\cite{jung2026k3}, we establish the parity-split thirty-vertex path lower bounds $L(P_{2m}) = 2240$ and $L(P_{2m+1}) = 2255$ ($D_{30}(P_{2m}) = 30m^2 - 450m$ and $D_{30}(P_{2m+1}) = 30m^2 - 420m - 225$), and resolve the small-order decoupling breakdown across $60 \le n \le 121$ via a disjointness-coupled $(d, c_1)$ branching-depth upper and lower bound with exact knapsack upper-envelope handling for $r_2 > c_1$ and multi-level $c_1$-child refinement over $r_2 \in \{1, 2, 3, 4, 5\}$ up to fourth-level $(d_4, c_{1,4})$ splitting (worst margin $-1$). Using the discrete concavity of $F_k(s)$ together with a prefix-pruned partition search ($900{,}063$ internal prunings, $20{,}320$ leaves) over $60 \le n \le 175$, we find $8{,}645$ tight off-path configurations (last tight order $n = 167$, none for $168 \le n \le 175$): decoupled subtree DP resolves $4{,}798$, disjoint branch DP resolves $1{,}029$, and the coupled $(d, c_1)$ bound with exact knapsack handling and envelope-filtered multi-level refinement up to fourth-level $(d_4, c_{1,4})$ splitting resolves all $2{,}818$ remaining cases (worst margin $-1$). We also prove complete path uniqueness within $60 \le n \le 175$: $D_{30}(T) = D_{30}(P_n)$ if and only if $T \cong P_n$, attained uniquely at the balanced allocation $(15,15)$ in both parities. A pure-integer Python script checks all identities, coupled bounds, $1{,}842$ rooted trees of size $11$ at $n = 60$, the pruned partition search, $1{,}762$ tight three-branch configurations, and strictness controls ($4{,}388{,}520$ checks, $0$ failures).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} tree transmissions, hitting time asymmetry, centroid branches, weak majorization, B2AGI, Transoperability, Theory of Transoperability.\par}
+
+\section{Introduction}
+
+For a tree $T$ of order $n$, the transmission $t(v)$ of a vertex $v$ is the sum of its graph distances to all vertices of $T$. Tamura, Palacios, and Petojevi\'c~\cite{tpp2026} showed that the hitting time asymmetry index $\mathcal{A}(T)$ equals the total transmission irregularity $TTI(T)$, and conjectured that $\mathcal{A}(T) \le \mathcal{A}(P_n)$ for all trees of order $n$~\cite[Conjecture 7.1]{tpp2026}. Writing sorted transmissions as $t_{(1)} \le \cdots \le t_{(n)}$, they further conjectured~\cite[Conjecture 7.2]{tpp2026} that for every $1 \le k \le \lfloor n/2 \rfloor$,
+\[
+D_k(T) := \sum_{j=0}^{k-1} \bigl(t_{(n-j)} - t_{(1+j)}\bigr) \le D_k(P_n).
+\]
+This note proves Theorem~\ref{thm:main}, resolving $k=30$ for all $60 \le n \le 175$ together with complete path uniqueness in that range, by combining centroid branch majorization~\cite{jung2026k3} with a disjointness-coupled multi-level $(d, c_1)$ branching-depth bound, exact unbounded-knapsack upper bounds when $r_2 > c_1$, and prefix-pruned discrete-concavity scanning. (The off-path Case~2 extension to $n \ge 176$ remains open.)
+
+\section{Centroid branch bounds and path benchmark}
+
+Fix a centroid $c$ of $T$, so every component (branch) $B_1, \dots, B_r$ of $T - c$ has size $s_i := |V(B_i)| \le m := \lfloor n/2 \rfloor$ with $\sum_{i=1}^r s_i = n - 1$, ordered $s_1 \ge s_2 \ge \cdots \ge s_r \ge 1$. Denote the root of $B_i$ (adjacent to $c$) by $r_i$, and set $\widetilde{t}(v) := t(v) - t(c) \ge 0$. By~\cite{jung2026k3}, any $k$ vertices in $B_i$ have weight sum bounded above by
+\begin{equation}\label{eq:Fk}
+F_k(s) := \sum_{j=0}^{k-1} (s - j)(n - s - j - 1) \qquad (1 \le k \le s \le m),
+\end{equation}
+with equality if and only if $B_i$ is a path rooted at $r_i$ and the $k$ vertices are its $k$ farthest vertices from $c$. Since the marginal increments $\Delta_j F(s) = (s - j)(n - s - j - 1)$ decrease strictly in $j$, the maximum $\max_{\lambda \vdash 30,\, \lambda_i \le s_i} \sum_{i=1}^r F_{\lambda_i}(s_i)$ equals the sum of the thirty largest values in $\bigcup_{i=1}^r \{\Delta_j F(s_i) : 0 \le j < \min(30, s_i)\}$. Writing $L(T) := \sum_{j=1}^{30} \widetilde{t}_{(j)}(T)$ and $U(T) := \sum_{j=0}^{29} \widetilde{t}_{(n-j)}(T)$, we have $D_{30}(T) = U(T) - L(T)$. Moreover, because $n \ge 60$, the $30$ largest-weight vertices and the $29$ smallest-weight non-centroid vertices are disjoint subsets of $V(T) \setminus \{c\}$, so every branch $B_i$ satisfies $a_i + q_i \le s_i$.
+
+\begin{lemma}[Path benchmark for $k=30$]\label{lem:path}
+For all $m \ge 30$, $L(P_{2m}) = 2240$, $L(P_{2m+1}) = 2255$, and
+\[
+D_{30}(P_{2m}) = 30m^2 - 450m, \qquad D_{30}(P_{2m+1}) = 30m^2 - 420m - 225.
+\]
+\end{lemma}
+\begin{proof}
+Along $P_{2m}$, the centroid has $\widetilde{t}(c) = 0$ and the two branches of sizes $m$ and $m-1$ carry weights $\{d(d-1) : 1 \le d \le m\}$ and $\{d(d+1) : 1 \le d \le m-1\}$. The thirty smallest weights are $0$ plus $\sum_{d=1}^{15} d(d-1) = 1120$ in $B_1$ and $\sum_{d=1}^{14} d(d+1) = 1120$ in $B_2$, giving $L(P_{2m}) = 2240$. The thirty largest are $15$ farthest in $B_1$ and $15$ farthest in $B_2$, giving $U(P_{2m}) = F_{15}(m) + F_{15}(m-1) = 30m^2 - 450m + 2240$. Along $P_{2m+1}$, both branches have size $m$ and weights $\{d^2 : 1 \le d \le m\}$; the thirty smallest weights are $0$ plus $\sum_{d=1}^{15} d^2 + \sum_{d=1}^{14} d^2 = 1240 + 1015 = 2255$, and $U(P_{2m+1}) = 2F_{15}(m) = 30m^2 - 420m + 2030$. Subtracting $L(P_n)$ yields the stated formulas.
+\end{proof}
+
+\begin{lemma}[Exact subtree DP and disjointness-coupled $(d, c_1)$ bounds]\label{lem:lower}
+Let $T$ be a tree of order $n \ge 60$ with centroid $c$ and branch sizes $\mathbf{s} = (s_1, \dots, s_r)$ ($s_1 \ge \cdots \ge s_r \ge 1$). For any rooted branch $B$ of size $s \le m$, $S_q^*(s; n) := \min_{|B|=s} S_q(B)$ satisfies $S_0^*(s; n) = 0$ and, for $1 \le q \le s$,
+\begin{equation}\label{eq:dp}
+S_q^*(s; n) = q(n - 2s) + \min_{\substack{a_1+\cdots+a_c = s-1\\ q_1+\cdots+q_c = q-1,\, 0 \le q_i \le a_i}} \sum_{i=1}^c S_{q_i}^*(a_i; n).
+\end{equation}
+Define $L_{\mathrm{lb}}(\mathbf{s})$ as the sum of the $29$ smallest of the per-branch lower weights across $B_1, \dots, B_r$. Consequently:
+\begin{enumerate}
+\item[(a)] On path branch sizes $(m, n-1-m)$, if $n \ge 122$ then $L(T) \ge L(P_n)$; consequently $D_{30}(T) < D_{30}(P_n)$ whenever $B_1$ or $B_2$ is not a path rooted at its root. For $60 \le n \le 121$, where $\min_q (S_q^*(m; n) + S_{29-q}^*(n-1-m; n)) < L(P_n)$, any non-path realization of $B_1$ or $B_2$ satisfies $U(T) - L(T) < D_{30}(P_n)$ strictly via the disjointness-coupled $(d, c_1)$ branching-depth bound with exact knapsack upper bounds for $r_2 > c_1$ and multi-level refinement over $r_2 \in \{1, 2, 3, 4, 5\}$ up to fourth-level $(d_4, c_{1,4})$ splitting (worst margin $-1$).
+\item[(b)] On off-path branch sizes ($r \ge 3$ or $s_1 \le m - 1$), $L(T) \ge L_{\mathrm{lb}}(\mathbf{s})$ closes all configurations for $168 \le n \le 175$ and all but $8{,}645$ boundary configurations for $60 \le n \le 167$. Of those $8{,}645$, $4{,}798$ close under decoupled DP, $1{,}029$ close under disjoint branch DP, and the remaining $2{,}818$ close strictly under the disjointness-coupled $(d, c_1)$ bound with exact knapsack upper bounds for $r_2 > c_1$ and envelope-filtered multi-level refinement over $r_2 \in \{1, 2, 3, 4, 5\}$ up to fourth-level $(d_4, c_{1,4})$ splitting (worst margin $-1$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Because $\widetilde{t}(v) - \widetilde{t}(u) = n - 2|T_v| \ge 0$ along every edge directed away from $c$ (with equality possible when $n$ is even and $|T_v| = n/2$), minimizing $q$-subsets are upward-closed, giving~\eqref{eq:dp}.
+
+For~(a), direct evaluation of~\eqref{eq:dp} across $122 \le n \le 125$ gives $\min_q (S_q^* + S_{29-q}^*) \ge L(P_n)$. In recursion~\eqref{eq:dp}, each edge contributes a nonnegative coefficient $q_i \ge 0$ multiplying $n - 2a_i$, so fixing branch-size deficits relative to $m$ makes $S_q^*$ non-decreasing in $n$; thus $L(T) \ge L(P_n)$ extends to all $n \ge 122$ (checked explicitly at $n = 122\text{--}125$). For strictness when $n \ge 122$ and $B_1$ or $B_2$ is not a path rooted at its root, let $a$ be the number of the $30$ largest-weight vertices lying in $B_1$. If $a \ne 15$, then $F_a(m) + F_{30-a}(n-1-m) - (D_{30}(P_n) + L(P_n)) = -(n-30)(a-15)^2 < 0$, so $D_{30}(T) < D_{30}(P_n)$. If $a = 15$, both branches contribute $15$ vertices, and equality in~\eqref{eq:Fk} fails for the non-path branch by the equality case of~\cite{jung2026k3}, again yielding $D_{30}(T) < D_{30}(P_n)$. For $60 \le n \le 121$, suppose a branch $B$ of size $s$ is not a path rooted at $r$, and let $u \in B$ be its shallowest branching vertex at depth $d$ ($1 \le d \le s - 2$) with largest child size $c_1 \ge 1$ and remaining children of total size $r_2 := s - d - c_1 \ge 1$. If $r_2 \le c_1$, because $F_{k_2+k_3}(c_2+c_3) \ge F_{k_2}(c_2) + F_{k_3}(c_3)$ for $c_2+c_3 \le m-2$, merge the other children into one path of size $r_2$ and bound the largest $a$ weights in $B$ above by the two-child path spectrum of sizes $(c_1, r_2)$ below $u$. If $r_2 > c_1$, bound the largest weights below $u$ by the maximum, over all ways of writing the other children as paths of sizes $p_i \le c_1$ with $\sum p_i = r_2$ (together with one path of size $c_1$), of the corresponding top sums, computed exactly by an unbounded knapsack recursion combined via $(\max, +)$-convolution with the path chain above $u$ and the size-$c_1$ path child. In both regimes, the smallest $q$ weights are bounded below by taking $\min(q, d)$ chain vertices and $q - d$ vertices from $S_{q_1}^*(c_1; n) + S^{\mathrm{forest}}_{q-d-q_1}(r_2; n)$ shifted by $\widetilde{t}(u)$. Enforcing $a_1 + q_1 \le m$ and $a_2 + q_2 \le n - 1 - m$, refining subcases with nonnegative coarse bound by enumerating all rooted forest realizations of size $r_2 \in \{1, 2, 3, 4, 5\}$ and splitting on whether the size-$c_1$ child is a path or non-path (with second-level $(d_2, c_{1,2})$, third-level $(d_3, c_{1,3})$, and fourth-level $(d_4, c_{1,4})$ splitting whenever $r_2, r_{2,2}, r_{2,3} \le 5$ leaves a nonnegative bound, applying the same exact knapsack upper bound whenever $r_{2,j} > c_{1,j}$ and using exact envelope pre-filtering in the two-branch non-path loop) closes every non-path case strictly with worst margin $-1$.
+
+For~(b), a prefix-pruned partition search over $60 \le n \le 175$ (pruning $900{,}063$ internal nodes and checking $20{,}320$ leaves) leaves $8{,}645$ tight configurations with last tight order $n = 167$ (and $0$ for $168 \le n \le 175$). Decoupled DP~\eqref{eq:dp} closes $4{,}798$ of them, disjoint branch DP closes $1{,}029$, and the coupled $(d, c_1)$ bound with exact knapsack upper bounds for $r_2 > c_1$ and envelope-filtered multi-level $c_1$-child refinement ($r_2 \in \{1, 2, 3, 4, 5\}$) up to fourth-level $(d_4, c_{1,4})$ splitting on $(s_1, s_2)$ (with precomputed disjointness-coupled tail table on $(s_3, \dots, s_r)$) closes the remaining $2{,}818$ strictly with worst margin $-1$.
+\end{proof}
+
+\section{Main theorem and path uniqueness}
+
+\begin{theorem}[Tamura--Palacios--Petojevi\'c Conjecture 7.2 for $k=30$, $60 \le n \le 175$]\label{thm:main}
+For every tree $T$ of order $60 \le n \le 175$,
+\[
+D_{30}(T) \le D_{30}(P_n),
+\]
+with equality if and only if $T \cong P_n$. The case $n \ge 176$ follows once Lemma~\ref{lem:lower}(b) is extended analytically beyond the scanned range (see Remark~4).
+\end{theorem}
+
+\begin{proof}
+In Case~1 (path branch sizes $(m, n-1-m)$ with allocation $(a, 30-a)$), algebraic expansion from~\eqref{eq:Fk} and Lemma~\ref{lem:path} gives
+\[
+F_a(m) + F_{30-a}(n - 1 - m) - \bigl(D_{30}(P_n) + L(P_n)\bigr) = -(n - 30)(a - 15)^2 \le 0.
+\]
+If $B_1, B_2$ are both paths rooted at $r_1, r_2$, then $T \cong P_n$ and equality holds if and only if $a = 15$ (the unique balanced allocation $(15,15)$ in both parities). If at least one branch is not a path, Lemma~\ref{lem:lower}(a) gives $D_{30}(T) < D_{30}(P_n)$ strictly. In Case~2 (off-path branch sizes), Lemma~\ref{lem:lower}(b) gives $D_{30}(T) < D_{30}(P_n)$ strictly across all partitions for $60 \le n \le 175$. The range $n \ge 176$ for Case~2 remains open pending an analytic large-$n$ extension of Lemma~\ref{lem:lower}(b).
+\end{proof}
+
+\begin{remark}[Verification and scope]
+A fast pure-integer certificate and boundary script (\texttt{verify\_\allowbreak hta\_\allowbreak dk30.py}, $< 1$ s) verifies Lemma~\ref{lem:path}, the two-branch identity for $60 \le n \le 175$, boundary spider strictness controls (including $(30,28,1)$ and $(20,20,19)$ at $n=60$, $(43,41,1)$ at $n=86$, and $(83,82,1)$ at $n=167$), negative controls, and the parsed certificate (\texttt{expected.txt}); the full exhaustive script (\texttt{exhaustive\_\allowbreak search\_\allowbreak dk30.py}, multi-minute runtime on a single CPU core) additionally cross-checks~\eqref{eq:dp} against all $1{,}842$ rooted trees of size $11$ at $n=60$, checks $122 \le n \le 125$ directly, checks all disjointness-coupled $(d, c_1)$ bounds with exact knapsack handling for $r_2 > c_1$ and multi-level refinements for $60 \le n \le 121$ and the $2{,}818$ coupled off-path configurations, and runs the pruned partition scan for $60 \le n \le 175$ ($4{,}388{,}520$ checks, $0$ failures). Extending Case~2 to $n \ge 176$, as well as $31 \le k \le \lfloor n/2 \rfloor$ for $n \ge 62$ and~\cite[Conjecture 7.1]{tpp2026}, remain open.
+\end{remark}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{Use of AI Tools}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{2}
+\bibitem{jung2026k3}
+H.~C. Jung, \emph{Centroid branch majorization and the three-term transmission gap in trees}, Zenodo (2026), \texttt{doi:10.5281/zenodo.24985234}.
+
+\bibitem{tpp2026}
+Y.~Tamura, J.~L. Palacios, and A.~Petojevi\'c, \emph{Hitting time asymmetry and total transmission irregularity in trees} (2026), Conjectures 7.1 and 7.2.
+\end{thebibliography}
+
+\end{document}

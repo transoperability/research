@@ -1,0 +1,282 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Open Question}
+
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Fixmax}{\operatorname{Fix}_{\max}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{\textbf{Error-Correcting Fixed-Point Codes, the Fano-Simplex Threshold,\\
+and Exponential Fixed-Point Bounds for Asymmetric-Kernel Non-Contingency}}
+
+\author{
+  \textbf{Henry Chan Jung}\\
+  \small B2AGI $\cdot$ TRANSOPERABILITY \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+  {\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+}
+
+\date{December 26, 2026 \quad (Version 1.0.0)}
+
+\hypersetup{pdftitle={Error-Correcting Fixed-Point Codes, the Fano-Simplex Threshold, and Exponential Fixed-Point Bounds for Asymmetric-Kernel Non-Contingency},pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25641093}{\nolinkurl{doi:10.5281/zenodo.25641093}}\end{center}
+
+
+\begin{abstract}
+Let $(W, A)$ be a finite oriented graph---an irreflexive, asymmetric directed graph on $n = |W|$ vertices---and let $\cD_A \colon 2^W \to 2^W$ be the non-contingency operator $\cD_A(S) = \{w \in W : A(w) \subseteq S \text{ or } A(w) \subseteq W \setminus S\}$. We investigate the exact combinatorial and algebraic structure of the fixed-point family $\Fix(A) = \{S \subseteq W : \cD_A(S) = S\}$ and its extremal size $\Fixmax(n) = \max_{|W|=n} |\Fix(A)|$. First, we prove a universal error-correcting code theorem: for \emph{every} oriented graph $A$ on $n \ge 1$ vertices, regardless of out-degrees or non-linearity, $\Fix(A) \subseteq \{0,1\}^n$ is a binary single-error-correcting code with minimum Hamming distance $d_{\min}(\Fix(A)) \ge 3$, containing $\mathbf{1} = W$ and excluding $\mathbf{0} = \emptyset$. Consequently, $|\Fix(A)| \le A(n,3) \le \lfloor 2^n / (n+1) \rfloor$. For out-degree-$\le 2$ (linear) oriented graphs at every perfect Hamming length $n = 2^r - 1$ ($r \ge 2$), the exclusion of $\emptyset$ forbids the unique $[2^r-1, 2^r-1-r, 3]$ Hamming code, sharpening the linear ceiling to $|\Fix(A)| \le 2^{n-r-1}$. Second, we characterize proper fixed points via monochromatic and bichromatic vertex partitions and exhaustively certify all $59{,}809$ labeled oriented graphs on $1 \le n \le 5$, establishing $\Fixmax(1) = \Fixmax(2) = \Fixmax(3) = 1$ and $\Fixmax(4)=\Fixmax(5)=2$ (strictly below $A(5,3)=4$). Third, we prove that the Fano-Simplex circulant $F_7$ on $\Z_7$ with $A(i)=\{i+1,i+3\}$ realizes the exact $[7,3,4]$ binary Simplex code ($|\Fix(F_7)|=8$), sharply matching the linear Hamming-forbidden ceiling at $n=7$, and yields the universal exponential lower bound $\Fixmax(n) \ge 2^{3\lfloor n/7\rfloor + \delta(n \bmod 7)} = \Omega(2^{3n/7})$. Finally, we generalize $F_7$ to an infinite projective circulant family $F_{2^r-1}$ ($r \ge 3$) whose complemented fixed-point spaces contain the $[2^r-1, r, 2^{r-1}]$ binary Simplex code, and verify all finite claims with a zero-float exact-integer Python verifier.
+\end{abstract}
+
+{\footnotesize \medskip
+\noindent\textbf{Keywords:} B2AGI, Transoperability, Theory of Transoperability, ToT, non-contingency logic, oriented graphs, error-correcting codes, Simplex codes, fixed-point capacity.\par}
+
+\section{Introduction}
+\label{sec:intro}
+
+In modal logic of non-contingency (or ``knowing whether''), the operator $\Delta \varphi \equiv \Box \varphi \lor \Box \neg \varphi$ holds at a world $w$ of a Kripke frame $(W, A)$ if and only if $\varphi$ has constant truth value across the accessible neighborhood $A(w) = \{u \in W : (w, u) \in A\}$~\cite{montgomery1966,humberstone1995,fan2015}. On a finite frame $(W, A)$ with $n = |W|$, the semantic action of $\Delta$ is the Boolean set operator $\cD_A \colon 2^W \to 2^W$ defined by
+\begin{equation}
+\label{eq:def-D}
+\cD_A(S) = \{w \in W : A(w) \subseteq S \text{ or } A(w) \subseteq W \setminus S\}.
+\end{equation}
+Within the Theory of Transoperability (ToT) program, asymmetric kernels---finite \emph{oriented graphs} $(W, A)$, where $A$ is irreflexive ($w \notin A(w)$) and asymmetric ($u \in A(w) \implies w \notin A(u)$)---serve as the canonical minimal relation class avoiding both self-loops and bidirectional consensus ties. While recent work has analyzed the transient dynamics and termination depths of iterated $\cD_A$, a fundamental static question remains open:
+
+\begin{quote}
+\emph{What is the exact combinatorial and algebraic structure of the fixed-point family $\Fix(A) = \{S \subseteq W : \cD_A(S) = S\}$ of an oriented graph $(W, A)$, and how large can $|\Fix(A)|$ be as a function of $n = |W|$?}
+\end{quote}
+
+Because $\cD_A(S)$ is neither monotone nor additive on $2^W$ when vertices have out-degree $\ge 3$, classical Tarski-type fixed-point lattice theorems do not apply. Indeed, $\cD_A(\emptyset) = W$ and $\cD_A(W) = W$, so $\emptyset \notin \Fix(A)$ and $W \in \Fix(A)$ for every $n \ge 1$. On the other hand, we show here that irreflexivity and asymmetry alone impose a rigid coding-theoretic geometry on $\Fix(A)$: every fixed-point family of an oriented graph is automatically a binary single-error-correcting code of minimum Hamming distance at least $3$.
+
+\paragraph{Contributions.}
+We establish four main results, all backed by a self-audited exact-integer verification script:
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\arabic{enumi})}
+\item \textbf{Universal Error-Correcting Code Bound (Theorem~\ref{thm:ecc}).} For every oriented graph $(W, A)$ on $n \ge 1$ vertices (linear or non-linear, arbitrary out-degrees), $\Fix(A) \subseteq \{0,1\}^n$ has minimum Hamming distance $d_{\min}(\Fix(A)) \ge 3$, yielding $|\Fix(A)| \le A(n,3) \le \lfloor 2^n / (n+1) \rfloor$. For out-degree-$\le 2$ (linear) oriented graphs, $\overline{\Fix}(A) = \{W \setminus S : S \in \Fix(A)\}$ is a linear binary code over $\F_2$ excluding $\mathbf{1}$; at every perfect Hamming length $n = 2^r - 1$ ($r \ge 2$), this forces $|\Fix(A)| \le 2^{n-r-1}$.
+\item \textbf{Structural Characterization and Small-$n$ Certification (Theorem~\ref{thm:smalln}).} Proper fixed points are characterized by monochromatic and bichromatic vertex partitions requiring $|W \setminus S| \ge 3$ and a directed cycle in $A[W \setminus S]$. Exhaustive enumeration over all $59{,}809$ labeled oriented graphs on $1 \le n \le 5$ certifies $\Fixmax(1) = \Fixmax(2) = \Fixmax(3) = 1$, $\Fixmax(4) = 2$ (uniquely the $8$ labeled copies of $\widehat{C}_3$), and $\Fixmax(5) = 2$ ($5{,}670$ maximizers, strictly below $A(5,3)=4$).
+\item \textbf{The Fano-Simplex Threshold and Exponential Lower Bound (Theorem~\ref{thm:fano}).} At $n=6$, the circulant $F_6$ on $\Z_6$ with $A(i)=\{i+1,i+2\}$ achieves $|\Fix(F_6)| = 4$. At $n=7$, the Fano-Simplex circulant $F_7$ on $\Z_7$ with $A(i)=\{i+1,i+3\}$ realizes the exact $[7,3,4]$ binary Simplex code ($|\Fix(F_7)| = 8$), sharply attaining the linear Hamming-forbidden ceiling $2^{7-3-1}=8$. Taking disjoint unions of $F_7$ with remainder gadgets yields $\Fixmax(n) \ge 2^{3\lfloor n/7\rfloor + \delta(n \bmod 7)} = \Omega(2^{3n/7})$ for all $n \ge 1$.
+\item \textbf{Projective Circulant Simplex Family (Theorem~\ref{thm:projective}).} For every $r \ge 3$ and primitive $\alpha \in \F_{2^r}^\times$ with $1 + \alpha + \alpha^k = 0$, the $2$-regular circulant $F_{2^r-1}$ on $\Z_{2^r-1}$ with $A(i)=\{i+1,i+k\}$ is automatically irreflexive and asymmetric, and its complemented fixed-point code contains the $[2^r-1, r, 2^{r-1}]$ binary Simplex code (with exact nullity $r$ verified over $\F_2$ for $r \in \{3,4,5,6\}$).
+\end{enumerate}
+
+\section{Universal Error-Correcting Code Structure}
+\label{sec:ecc}
+
+We identify each subset $S \subseteq W$ with its indicator vector $x^S \in \{0,1\}^W$ ($x^S_w = 1 \iff w \in S$), and write $d_H(S, T) = |S \triangle T|$ for the Hamming distance between $S$ and $T$. Recall that $A(n, d)$ denotes the maximum cardinality of a binary code of length $n$ and minimum Hamming distance at least $d$~\cite{macwilliams1977}.
+
+\begin{theorem}[Universal Error-Correcting Code Theorem]
+\label{thm:ecc}
+Let $(W, A)$ be any finite oriented graph on $n \ge 1$ vertices.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item $W \in \Fix(A)$, $\emptyset \notin \Fix(A)$, and for every distinct $S, T \in \Fix(A)$,
+\[
+d_H(S, T) = |S \triangle T| \ge 3.
+\]
+Consequently, $|\Fix(A)| \le A(n, 3) \le \lfloor 2^n / (n+1) \rfloor$.
+\item Suppose $\max_{w \in W} |A(w)| \le 2$. Then the complemented fixed-point family
+\[
+\overline{\Fix}(A) = \{\mathbf{1} + x^S \in \F_2^W : S \in \Fix(A)\}
+\]
+is a linear subspace of $\F_2^W$ of minimum weight at least $3$ not containing $\mathbf{1}$. In particular, $|\Fix(A)| = 2^k$ for some integer $k \ge 0$, and whenever $n = 2^r - 1$ with $r \ge 2$,
+\[
+|\Fix(A)| \le 2^{n - r - 1}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), observe from~\eqref{eq:def-D} that $A(w) \subseteq W$ and $A(w) \subseteq W \setminus \emptyset$ for all $w \in W$, whence $\cD_A(W) = W$ and $\cD_A(\emptyset) = W \neq \emptyset$. Now let $S, T \in \Fix(A)$ be distinct.
+\begin{itemize}
+\item \emph{Exclusion of $d_H(S, T) = 1$.} Suppose $S \triangle T = \{v\}$. Then $S$ and $T$ agree on $W \setminus \{v\}$. By irreflexivity, $v \notin A(v)$, so $A(v) \subseteq W \setminus \{v\}$. Hence $A(v) \subseteq S \iff A(v) \subseteq T$ and $A(v) \subseteq W \setminus S \iff A(v) \subseteq W \setminus T$, giving $v \in \cD_A(S) \iff v \in \cD_A(T)$. Since $S, T \in \Fix(A)$, this implies $v \in S \iff v \in T$, contradicting $v \in S \triangle T$.
+\item \emph{Exclusion of $d_H(S, T) = 2$.} Suppose $S \triangle T = \{u, v\}$ with $u \neq v$. By asymmetry of $A$, at least one of the arcs $(u, v)$ or $(v, u)$ is absent; without loss of generality, $v \notin A(u)$. By irreflexivity, $u \notin A(u)$ as well. Thus $A(u) \subseteq W \setminus \{u, v\}$, on which $S$ and $T$ agree. As above, $u \in \cD_A(S) \iff u \in \cD_A(T)$, hence $u \in S \iff u \in T$, contradicting $u \in S \triangle T$.
+\end{itemize}
+Therefore $d_{\min}(\Fix(A)) \ge 3$, so $|\Fix(A)| \le A(n, 3)$. The sphere-packing bound $A(n,3) \le \lfloor 2^n / (n+1) \rfloor$ follows because Hamming balls of radius $1$ around codewords are pairwise disjoint and each has size $n + 1$.
+
+For (b), write $y = \mathbf{1} + x^S \in \F_2^W$ for the indicator of $W \setminus S$. If $|A(w)| \le 1$, then $A(w) \subseteq S$ or $A(w) \subseteq W \setminus S$ holds unconditionally, so $w \in \cD_A(S)$ always; thus $S \in \Fix(A)$ requires $x^S_w = 1$, i.e., $y_w = 0$. If $A(w) = \{u, v\}$ with $u \neq v$, then $w \in \cD_A(S) \iff x^S_u = x^S_v \iff y_u = y_v$; thus $x^S_w = 1 + y_w$ equals $1 + y_u + y_v$ in $\F_2$ if and only if
+\begin{equation}
+\label{eq:parity-check}
+y_w + y_u + y_v = 0 \pmod{2}.
+\end{equation}
+Hence $\overline{\Fix}(A) = \ker(H_A)$ is the kernel over $\F_2$ of the $n \times n$ parity-check matrix $H_A$ whose $w$-th row has support $\{w\}$ when $|A(w)| \le 1$ and $\{w, u, v\}$ when $A(w) = \{u, v\}$. Thus $\overline{\Fix}(A)$ is a linear subspace of $\F_2^n$ of dimension $k = \dim_{\F_2} \ker(H_A)$, and by (a) its minimum distance (equivalently, minimum nonzero weight) is at least $3$, with $\mathbf{1} \notin \overline{\Fix}(A)$ (indeed, every row of $H_A$ has odd weight $1$ or $3$, so $H_A \mathbf{1} = \mathbf{1} \neq \mathbf{0}$).
+
+Finally, let $n = 2^r - 1$ with $r \ge 2$. By sphere-packing, $k \le n - r$. Suppose for contradiction that $k = n - r$. Then $\overline{\Fix}(A)$ is a binary $[2^r-1, 2^r-1-r, 3]$ linear code, so any $r \times (2^r-1)$ parity-check matrix $P$ for it must have $2^r - 1$ pairwise distinct nonzero columns in $\F_2^r$, i.e., all nonzero vectors of $\F_2^r$ in some order. Because $r \ge 2$, each coordinate of $\F_2^r$ equals $1$ in exactly $2^{r-1}$ (an even number) of nonzero vectors, so the sum of all columns of $P$ is $\mathbf{0}$, meaning $P \mathbf{1} = \mathbf{0}$ and $\mathbf{1} \in \overline{\Fix}(A)$---a contradiction. Thus $k \le n - r - 1$ and $|\Fix(A)| = 2^k \le 2^{n-r-1}$.
+\end{proof}
+
+\begin{remark}
+Part (a) of Theorem~\ref{thm:ecc} uses \emph{only} irreflexivity and asymmetry, making no assumption on out-degree or linearity. Part (b) shows that the classical Hamming-code ceiling is strictly unattainable by any out-degree-$\le 2$ oriented graph whenever $n = 2^r - 1$ ($r \ge 2$). In particular, at $n = 3$ ($r=2$) any linear oriented graph has $|\Fix(A)| \le 1$, and at $n = 7$ ($r=3$) any linear oriented graph has $|\Fix(A)| \le 2^{7-3-1} = 8$.
+\end{remark}
+
+\section{Structural Characterization and Exhaustive Small-\texorpdfstring{$n$}{n} Certification}
+\label{sec:smalln}
+
+To analyze small graphs without restricting out-degrees, we characterize proper fixed points directly in graph-theoretic terms.
+
+\begin{theorem}[Proper Fixed-Point Characterization and Small-$n$ Exact Values]
+\label{thm:smalln}
+Let $(W, A)$ be a finite oriented graph on $n \ge 1$ vertices.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item A proper subset $S \subsetneq W$ belongs to $\Fix(A)$ if and only if $S \neq \emptyset$, every $s \in S$ is \emph{monochromatic} ($A(s) \subseteq S$ or $A(s) \subseteq W \setminus S$), and every $u \in W \setminus S$ is \emph{bichromatic} ($A(u) \cap S \neq \emptyset$ and $A(u) \cap (W \setminus S) \neq \emptyset$).
+\item Every proper fixed point $S \in \Fix(A) \setminus \{W\}$ satisfies $|W \setminus S| \ge 3$ and the induced subdigraph $A[W \setminus S]$ contains a directed cycle of length at least $3$. In particular, any oriented graph with $|\Fix(A)| \ge 2$ must have $n \ge 4$.
+\item Across all $59{,}809$ labeled oriented graphs on $1 \le n \le 5$ vertices,
+\[
+\Fixmax(1) = \Fixmax(2) = \Fixmax(3) = 1, \qquad \Fixmax(4) = \Fixmax(5) = 2.
+\]
+At $n = 4$, exactly $8$ of the $729$ labeled oriented graphs attain $|\Fix(A)| = 2$, namely the $8$ labeled copies of $\widehat{C}_3$ (a directed $3$-cycle on $W \setminus \{s\}$ with each cycle vertex sending an additional arc to the sink $s$). At $n = 5$, $5{,}670$ of the $59{,}049$ labeled oriented graphs attain $|\Fix(A)| = 2$ and none attains $|\Fix(A)| \ge 3$, strictly below $A(5, 3) = 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part (a) is immediate from~\eqref{eq:def-D} and the fact that $\emptyset \notin \Fix(A)$. For (b), let $S \subsetneq W$ be a proper fixed point and set $U = W \setminus S$. By (a), every $u \in U$ has at least one out-neighbor in $U$, so the induced oriented graph $A[U]$ has minimum out-degree at least $1$. Following out-arcs inside the finite set $U$ must revisit a vertex, yielding a directed cycle in $A[U]$. Since $A$ is irreflexive and asymmetric, every directed cycle has length at least $3$, so $|U| \ge 3$. Since $S \neq \emptyset$, $n = |S| + |U| \ge 4$.
+
+For (c), $n \le 3$ follows immediately from (b). At $n = 4$, a proper fixed point $S$ must have $|S| = 1$ (say $S = \{s\}$) and $|U| = 3$, with $A[U]$ a directed $3$-cycle ($2$ possible orientations on $3$ vertices), every $u \in U$ having an arc to $s$ (for bichromaticity), and $s$ having no out-arcs into $U$ (by asymmetry, since every $u \in U$ already has an arc to $s$). Choosing $s \in W$ in $4$ ways and orienting the $3$-cycle on $W \setminus \{s\}$ in $2$ ways gives exactly $4 \times 2 = 8$ labeled graphs, each with a unique proper fixed point $\{s\}$, hence $|\Fix(\widehat{C}_3)| = 2$. At $n = 5$, suppose for contradiction that $S_1, S_2 \in \Fix(A) \setminus \{W\}$ are distinct proper fixed points. By (b), $|S_1|, |S_2| \in \{1, 2\}$. If $|S_1| = |S_2| = 1$, then $d_H(S_1, S_2) = 2$, contradicting Theorem~\ref{thm:ecc}(a). If $|S_1| = 1$ and $|S_2| = 2$, then $d_H(S_1, S_2) \ge 3$ forces $S_1 \cap S_2 = \emptyset$; writing $W = \{a\} \sqcup \{b, c\} \sqcup \{d, e\}$ with $S_1 = \{a\}$ and $S_2 = \{b, c\}$, the $3$-cycle in $A[W \setminus S_2] = A[\{a, d, e\}]$ gives $a$ an out-neighbor in $\{d, e\}$, while $S_1 = \{a\}$ forces $A(a) \subseteq W \setminus S_1$; simultaneously every vertex of $\{b, c, d, e\}$ sends an arc to $a$ to be bichromatic for $S_1$, contradicting asymmetry on the arc leaving $a$ in the $3$-cycle $A[\{a, d, e\}]$. If $|S_1| = |S_2| = 2$, then $d_H(S_1, S_2) \ge 3$ again forces $S_1 \cap S_2 = \emptyset$, leaving a single vertex $z \in W \setminus (S_1 \cup S_2)$. Both $A[W \setminus S_1] = A[S_2 \cup \{z\}]$ and $A[W \setminus S_2] = A[S_1 \cup \{z\}]$ must be directed $3$-cycles. Writing the $3$-cycle on $S_2 \cup \{z\}$ as $z \to u_2 \to v_2 \to z$ with $S_2 = \{u_2, v_2\}$, we observe that $u_2 \in S_2$ sends an arc to $v_2 \in S_2$. By monochromaticity of $u_2 \in S_2$ with respect to $S_2$, we must have $A(u_2) \subseteq S_2$. On the other hand, since $u_2 \in W \setminus S_1$ must be bichromatic with respect to $S_1$, $u_2$ must send at least one arc into $S_1 \subseteq W \setminus S_2$, contradicting $A(u_2) \subseteq S_2$. Thus $\Fixmax(5) = 2$, and the exact count of $5{,}670$ maximizers is certified by exhaustive enumeration in Section~\ref{sec:verif}.
+\end{proof}
+
+\section{The Fano-Simplex Threshold and Exponential Lower Bound}
+\label{sec:fano}
+
+While $n \le 5$ admits at most $2$ fixed points, a sharp structural transition occurs at $n = 6$ and $n = 7$ via $2$-regular circulant oriented graphs.
+
+\begin{theorem}[Fano-Simplex Threshold and Exponential Lower Bound]
+\label{thm:fano}
+\leavevmode
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item Let $F_6$ be the $2$-regular circulant oriented graph on $\Z_6$ with $A(i) = \{i+1, i+2\} \pmod{6}$. Then $|\Fix(F_6)| = 4$ and $d_{\min}(\Fix(F_6)) = 4$.
+\item Let $F_7$ be the $2$-regular circulant oriented graph on $\Z_7$ with $A(i) = \{i+1, i+3\} \pmod{7}$. Then $\overline{\Fix}(F_7)$ is the exact $[7, 3, 4]$ binary Simplex code (the dual of the $[7, 4, 3]$ Hamming code), giving $|\Fix(F_7)| = 8$ and $d_{\min}(\Fix(F_7)) = 4$. In particular, $F_7$ sharply attains the linear Hamming-forbidden ceiling $2^{7-3-1} = 8$ of Theorem~\ref{thm:ecc}(b).
+\item For disjoint unions of oriented graphs, $\Fix(A_1 \sqcup A_2) = \{S_1 \sqcup S_2 : S_1 \in \Fix(A_1),\, S_2 \in \Fix(A_2)\}$, so $|\Fix(A_1 \sqcup A_2)| = |\Fix(A_1)| \cdot |\Fix(A_2)|$. Consequently, for every $n \ge 1$,
+\[
+\Fixmax(n) \ge 2^{3\lfloor n/7 \rfloor + \delta(n \bmod 7)} = \Omega\!\left(2^{3n/7}\right),
+\]
+where $\delta(r) = 0$ for $r \in \{0,1,2,3\}$, $\delta(r) = 1$ for $r \in \{4,5\}$, and $\delta(6) = 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), the shift set $\{1, 2\} \subseteq \Z_6$ satisfies $\{1, 2\} \cap \{0, -1, -2\} = \{1, 2\} \cap \{0, 5, 4\} = \emptyset$, so $F_6$ is irreflexive and asymmetric. By~\eqref{eq:parity-check}, $y \in \overline{\Fix}(F_6)$ iff $y_i + y_{i+1} + y_{i+2} = 0$ for all $i \in \Z_6$. In $\F_2[x]/(x^6 - 1)$, this is the cyclic code with parity-check polynomial $1 + x + x^2$, which divides $x^6 - 1 = (1 + x)^2 (1 + x + x^2)^2$ with degree $2$. Thus $\dim_{\F_2} \overline{\Fix}(F_6) = 2$, yielding $|\Fix(F_6)| = 4$ (explicitly $\{001001, 010010, 100100, 111111\}$ in bitstring notation, all at pairwise Hamming distance $4$).
+
+For (b), the shift set $\{1, 3\} \subseteq \Z_7$ satisfies $\{1, 3\} \cap \{0, 6, 4\} = \emptyset$, so $F_7$ is oriented. Its parity-check relation $y_i + y_{i+1} + y_{i+3} = 0 \pmod{2}$ corresponds to the primitive irreducible polynomial $h(x) = 1 + x + x^3 \in \F_2[x]$, which divides $x^7 - 1 = (1+x)(1+x+x^3)(1+x^2+x^3)$. Hence $\overline{\Fix}(F_7)$ is the cyclic code of length $7$ with check polynomial $h(x)$ (equivalently generator polynomial $(x^7 - 1)/h(x)$ of degree $4$), which is precisely the $[7, 3, 4]$ binary Simplex code (every nonzero codeword has Hamming weight $4$, and $|\Fix(F_7)| = 2^3 = 8$). By Theorem~\ref{thm:ecc}(b), no out-degree-$\le 2$ oriented graph on $7$ vertices can exceed $8$ fixed points, so $F_7$ is sharply optimal in the linear class.
+
+For (c), because $A_1$ and $A_2$ have no arcs between their vertex sets $W_1$ and $W_2$, the condition~\eqref{eq:def-D} evaluates independently on $W_1$ and $W_2$, giving $\cD_{A_1 \sqcup A_2}(S_1 \sqcup S_2) = \cD_{A_1}(S_1) \sqcup \cD_{A_2}(S_2)$ and multiplicativity of $|\Fix(\cdot)|$. Writing $n = 7q + r$ with $0 \le r \le 6$, taking $q$ disjoint copies of $F_7$ together with an edgeless remainder on $r \le 3$ vertices ($1$ fixed point), $\widehat{C}_3$ plus $r-4$ isolated vertices for $r \in \{4, 5\}$ ($2$ fixed points), or $F_6$ for $r = 6$ ($4$ fixed points) produces an oriented graph on $n$ vertices with $2^{3q + \delta(r)}$ fixed points.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_fixed_point_codes.pdf}
+\caption{\textbf{(a)} Growth of $\log_2 |\Fix(A)|$ versus vertex count $n$: the universal sphere-packing ceiling $\log_2 \lfloor 2^n / (n+1) \rfloor$ (dashed blue), exhaustive small-$n$ maxima for $1 \le n \le 5$ (blue circles), the circulants $F_6$ and $F_7$ (red diamonds), and the constructive lower bound $3\lfloor n/7 \rfloor + \delta(n \bmod 7)$ (solid red step curve) with asymptotic slope $3/7$. \textbf{(b)} The Fano-Simplex circulant $F_7$ on $\Z_7$ with $A(i)=\{i+1,i+3\}$, illustrating the proper fixed point $S = \{0,1,3\}$ (solid blue vertices, monochromatic) and its weight-$4$ complement $W \setminus S = \{2,4,5,6\}$ (outlined red vertices, bichromatic).}
+\label{fig:bounds}
+\end{figure}
+
+\section{Infinite Projective Circulant Simplex Family}
+\label{sec:projective}
+
+The Fano-Simplex graph $F_7$ is the $r = 3$ member of an infinite family of $2$-regular oriented circulants indexed by finite fields $\F_{2^r}$.
+
+\begin{theorem}[Projective Circulant Simplex Family]
+\label{thm:projective}
+Let $r \ge 3$, set $n = 2^r - 1$, and let $\alpha \in \F_{2^r}^\times$ be any primitive element. Let $k \in \{1, \dots, n-1\}$ be the unique integer such that $1 + \alpha + \alpha^k = 0$ in $\F_{2^r}$ (the Zech logarithm of $1$). Define the circulant digraph $F_{2^r - 1}$ on $\Z_n$ by $A(i) = \{i + 1, i + k\} \pmod{n}$. Then:
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item $F_{2^r - 1}$ is a $2$-regular oriented graph (irreflexive and asymmetric).
+\item The complemented fixed-point space $\overline{\Fix}(F_{2^r - 1})$ contains the $[2^r - 1, r, 2^{r-1}]$ binary Simplex code; in particular, $|\Fix(F_{2^r - 1})| \ge 2^r$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), since $\alpha \notin \{0, 1\}$, we have $\alpha^k = 1 + \alpha \notin \{0, 1, \alpha\}$, so $k \not\equiv 0 \pmod{n}$ and $k \not\equiv 1 \pmod{n}$; thus $A(i)$ has two distinct elements different from $i$ (irreflexivity and $2$-regularity). For asymmetry, we must verify $\{1, k\} \cap \{-1, -k\} = \emptyset \pmod{n}$. Because $n = 2^r - 1$ is odd and $k \not\equiv 0$, we have $1 \not\equiv -1$ and $k \not\equiv -k \pmod{n}$. Finally, if $k \equiv -1 \pmod{n}$, then $\alpha^k = \alpha^{-1}$, whence $1 + \alpha + \alpha^{-1} = 0$, i.e., $\alpha^2 + \alpha + 1 = 0$. This implies $\alpha^3 = 1$, contradicting that $\alpha$ has multiplicative order $2^r - 1 \ge 7$. Hence $F_{2^r - 1}$ is oriented.
+
+For (b), by~\eqref{eq:parity-check}, a vector $y = (y_0, \dots, y_{n-1}) \in \F_2^n$ lies in $\overline{\Fix}(F_{2^r - 1})$ iff $y_i + y_{i+1} + y_{i+k} = 0$ for all $i \in \Z_n$. For any $\beta \in \F_{2^r}$, define $y^{(\beta)}_i = \operatorname{Tr}_{\F_{2^r}/\F_2}(\beta \alpha^i)$, where $\operatorname{Tr}(z) = \sum_{j=0}^{r-1} z^{2^j}$ is the $\F_2$-linear trace map. By $\F_2$-linearity of $\operatorname{Tr}$ and $1 + \alpha + \alpha^k = 0$,
+\[
+y^{(\beta)}_i + y^{(\beta)}_{i+1} + y^{(\beta)}_{i+k}
+= \operatorname{Tr}\!\left(\beta \alpha^i (1 + \alpha + \alpha^k)\right)
+= \operatorname{Tr}(0) = 0
+\]
+for every $i \in \Z_n$. As $\beta$ ranges over $\F_{2^r}$, the map $\beta \mapsto y^{(\beta)}$ is an injective $\F_2$-linear embedding of $\F_{2^r}$ into $\overline{\Fix}(F_{2^r - 1})$ whose image is precisely the trace representation of the $[2^r - 1, r, 2^{r-1}]$ binary Simplex code~\cite{macwilliams1977}. Hence $|\Fix(F_{2^r - 1})| \ge 2^r$.
+\end{proof}
+
+\section{Exact-Integer Verification and Open Gap}
+\label{sec:verif}
+
+All finite claims in Theorems~\ref{thm:ecc}--\ref{thm:projective} were independently certified by the standalone exact-integer script \texttt{verification/verify\_fixed\_point\_codes.py}, which uses only pure-integer arithmetic (zero floating-point literals, zero division or modulo operators, zero OS/file-I/O imports, and zero \texttt{assert} statements), produces byte-identical output with empty stderr under both \texttt{python3 -I -S -B -W error} and \texttt{python3 -I -S -B -W error -O}, and exits with nonzero status~2 on \texttt{-{}-negative} or unknown command-line flags. Table~\ref{tab:cert} summarizes the certified values.
+
+\begin{table}[t]
+\centering
+\caption{Exact-integer certification summary from \texttt{verify\_fixed\_point\_codes.py}.}
+\label{tab:cert}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Family / Regime & Parameters & $n$ & $|\Fix(A)|$ & $d_{\min}$ & Scope / Note \\
+\midrule
+Exhaustive $n=1,2,3$ & $1 + 3 + 27 = 31$ graphs & $1$--$3$ & $\le 1$ & --- & Exact $\Fixmax(n)=1$ \\
+Exhaustive $n=4$ & $729$ graphs ($8$ max.) & $4$ & $\le 2$ & $3$ & Unique max.\ $\widehat{C}_3$ \\
+Exhaustive $n=5$ & $59{,}049$ graphs ($5{,}670$ max.) & $5$ & $\le 2$ & $3$ & Strict gap to $A(5,3)=4$ \\
+Circulant $F_6$ & $\Z_6$, shifts $\{1,2\}$ & $6$ & $4$ & $4$ & Exact cyclic code \\
+Fano-Simplex $F_7$ & $\Z_7$, shifts $\{1,3\}$ & $7$ & $8$ & $4$ & Linear sharp ($2^{7-3-1}=8$) \\
+Disjoint $F_7 \sqcup F_7$ & $\Z_7 \sqcup \Z_7$, exhaustive & $14$ & $64$ & $4$ & $2^6$ fixed points \\
+Projective $F_{15}$ & $\Z_{15}$, shifts $\{1,4\}$ & $15$ & $16$ & $8$ & $\F_2$ rank $11$, nullity $4$ \\
+Projective $F_{31}$ & $\Z_{31}$, shifts $\{1,18\}$ & $31$ & $32$ & $16$ & $\F_2$ rank $26$, nullity $5$ \\
+Projective $F_{63}$ & $\Z_{63}$, shifts $\{1,6\}$ & $63$ & $64$ & $32$ & $\F_2$ rank $57$, nullity $6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{question}[Asymptotic Fixed-Point Capacity Rate]
+Define the asymptotic fixed-point capacity rate of oriented graphs by
+\[
+R_{\Fix} = \limsup_{n \to \infty} \frac{\log_2 \Fixmax(n)}{n}.
+\]
+Theorems~\ref{thm:ecc} and~\ref{thm:fano} prove that $\frac{3}{7} \le R_{\Fix} \le 1$. Does $R_{\Fix}$ strictly exceed $3/7$ (either via higher-rate linear oriented graphs with non-circulant parity-check matrices of weight $3$, or via non-linear oriented graphs with out-degrees $\ge 3$), or is $R_{\Fix}$ strictly bounded away from $1$ by the asymmetry constraint on parity-check neighborhoods?
+\end{question}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have established a direct bridge between non-contingency semantics on oriented graphs and binary error-correcting coding theory. Irreflexivity and asymmetry alone force every fixed-point family $\Fix(A)$ to be a single-error-correcting code ($d_{\min} \ge 3$) avoiding $\emptyset$, sharpening the linear ceiling at Hamming lengths $n = 2^r - 1$ to $2^{n-r-1}$. While small graphs ($n \le 5$) remain trapped at $|\Fix(A)| \le 2$, the Fano-Simplex circulant $F_7$ sharply attains the linear ceiling $8$ at $n = 7$, drives an $\Omega(2^{3n/7})$ exponential lower bound via disjoint unions, and embeds naturally into an infinite projective family $F_{2^r - 1}$ realizing the binary Simplex codes. Determining the exact asymptotic capacity rate $R_{\Fix} \in [3/7, 1]$---and whether non-linear out-degree-$\ge 3$ kernels can beat the linear rate---offers a concrete, self-contained open problem at the intersection of modal logic, digraph theory, and coding theory.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{montgomery1966}
+H.~Montgomery and R.~Routley,
+\newblock Contingency and non-contingency bases for normal modal logics,
+\newblock \emph{Logique et Analyse}, 9(35--36):318--328, 1966.
+
+\bibitem{humberstone1995}
+I.~L.~Humberstone,
+\newblock The logic of non-contingency,
+\newblock \emph{Notre Dame Journal of Formal Logic}, 36(2):214--229, 1995.
+
+\bibitem{fan2015}
+J.~Fan, Y.~Wang, and H.~van Ditmarsch,
+\newblock Contingency and knowing whether,
+\newblock \emph{The Review of Symbolic Logic}, 8(1):75--107, 2015.
+
+\bibitem{macwilliams1977}
+F.~J.~MacWilliams and N.~J.~A.~Sloane,
+\newblock \emph{The Theory of Error-Correcting Codes},
+\newblock North-Holland, Amsterdam, 1977.
+\end{thebibliography}
+
+\end{document}

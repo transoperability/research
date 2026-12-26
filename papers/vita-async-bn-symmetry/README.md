@@ -1,27 +1,55 @@
-# State-space symmetries of two- and three-node Boolean networks
+# State-space symmetries and signed-coordinate orbit counts of Boolean networks
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-16 · Preprint · 26 pages
 
-[Version DOI: 10.5281/zenodo.24705177](https://doi.org/10.5281/zenodo.24705177) · [Zenodo record](https://zenodo.org/records/24705177)
+[Version DOI: 10.5281/zenodo.25243600](https://doi.org/10.5281/zenodo.25243600) · [All versions: 10.5281/zenodo.24705176](https://doi.org/10.5281/zenodo.24705176) · [Zenodo record](https://zenodo.org/records/25243600) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Boolean networks, asynchronous updating, hypercube automorphisms, product Bernoulli laws, prime valuation, Burnside orbit counting, terminal strongly connected components, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Mo and Bassler’s state-space symmetry problem for Boolean network families [1, § V] has the following finite census. All 16 labeled two-node wirings have only signed coordinate symmetries under single-node and general asynchronous updating, while 10 admit other symmetries under synchronous updating.
+Addressing Mo and Bassler’s state-space symmetry problem for Boolean network families [1, § V], we combine a finite two- and three- node census with all-dimension structural theorems and exact signed- coordinate orbit counts. At N = 2, 10 of the 16 labeled wirings admit synchronous symmetries outside the hyperoctahedral group B2, whereas none does under single-node or general asynchronous updating; at N = 3 with common input, the synchronous and single-node groups have orders 1,152 and 16. On eight states, a self-contained prime-valuation proof shows that the single product Bernoulli law µp at p = (0.11, 0.23, 0.41) selects B3 at tolerance 10−11 in both exact rational and IEEE-754 bi- nary64 arithmetic without enumeration. In arbitrary dimension N ≥2, coordinatewise OR-recovery gives BN-equivariant bijections across all three update rules, proves that every fixed wiring S has asynchronous stabilizers Aasync1(S) = Agen async(S) = (Z2)N ⋊Aut(S), and yields BN for permutation-closed
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_vita-async-bn-symmetry.pdf](Jung_2026_vita-async-bn-symmetry.pdf) | 230,214 | `306254fb6705dcc0c2784ca3357bd98f40f63065a124b9b79495f46e48ef4728` | [Zenodo](https://zenodo.org/records/25243600/files/Jung_2026_vita-async-bn-symmetry.pdf?download=1) |
+| vita-async-bn-symmetry-reproduction-1.0.2.zip | 291,994 | `aa9e90d0e099c883a8afa1c53ecf4113d20a04920ffbaf2b179ba83b3137be28` | [Zenodo](https://zenodo.org/records/25243600/files/vita-async-bn-symmetry-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_vita-async-bn-symmetry.pdf](https://zenodo.org/records/24705177/files/Jung_2026_vita-async-bn-symmetry.pdf?download=1) | 137796 | `74a769348a0600d3b56ece898db5ee252424e4254efa28e70318535618ccbb3a` |
-| [vita-async-bn-symmetry-1.0.0.zip](https://zenodo.org/records/24705177/files/vita-async-bn-symmetry-1.0.0.zip?download=1) | 176808 | `53d668b912a1749c665dc8fd867661ee3deda6f0e2a37ee22ea728b681479caf` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-## Tags
+## Machine check before release
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SystemsBiology #BooleanNetworks
+- `AsyncBNSymmetryCensus.lean`: `'C2.repeatedInputSingleAsynchronous' does not depend on any axioms`
+- `replay_signed_census_20261201.py` (-ISB, -ISBO): `VITA_SIGNED_CENSUS_PASS: CPython 3.12.13`
+- `verify_all_n_and_k1.py` (-ISB, -ISBO): `k1_bfs_n1_n4: maps=10552 orbits=3,11,35,112_ok`
+- `verify_async_bn_sym.py` (-ISB, -ISBO): `VITA_ASYNC_BN_SYMMETRY_PASS n2_all16=ok n3_rep=1152->16 n3_segre=48`
+- `verify_burnside_and_tscc.py` (-ISB, -ISBO): `witness_[3,0,0,0]: sync={0,3} async1={0,1,2} gen={0,1,2,3}`
+- `verify_single_law_proof.py` (-ISB, -ISBO): `survivors: exact_p=48 flt64_p=48 exact_p2=48 flt64_p2=48 joint=48`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25243600](https://doi.org/10.5281/zenodo.25243600) |
+
+## Cite
+
+```bibtex
+@misc{jung24705176,
+  author = {Jung, Henry Chan},
+  title = {State-space symmetries and signed-coordinate orbit counts of Boolean networks},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25243600}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

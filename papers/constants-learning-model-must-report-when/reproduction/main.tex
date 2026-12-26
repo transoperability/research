@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{linkblue}{HTML}{1B4F72}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={Constants a Learning Model Must Report: When They Can and Cannot Be Recovered from Behaviour},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Structural Identifiability; Reinforcement Learning; Attention Control; Prospect Theory},
+  pdfkeywords={structural identifiability, reinforcement learning, power-law forgetting, selective attention gate, loss aversion, behavioral separation, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Nset}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{\textbf{Constants a Learning Model Must Report:\\
+When They Can and Cannot Be Recovered from Behaviour}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 2026}
+
+\begin{document}
+
+\noindent{\small\color{black!65} December 2026 \;\textbar\; Version 1.0.0 \;\textbar\; \href{https://doi.org/10.5281/zenodo.25524433}{doi:10.5281/zenodo.25524433}}
+\vspace{-1.2em}
+{\let\newpage\relax\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25524433}{\nolinkurl{doi:10.5281/zenodo.25524433}}\end{center}
+}
+
+\begin{abstract}
+When a computational model of reinforcement learning or risky choice is fitted to behavioral data, not all constants play the same structural role: some are absorbed by rescaling other parameters, whereas others alter trajectories, stability, or model discrimination and must therefore be reported to make the published fit reproducible. Motivated by the multi-attribute attention-control reinforcement learning model of Jung, Jeong, and Kralik (2019), whose published parameter table reports the four fitted parameters $(\alpha_c, \mu, \beta, \gamma)$ while leaving the reward normalizing constant $N$, the initial action values $Q_{k,i}(0)$, and the angular attention threshold $\Theta_{\mathrm{threshold}}$ numerically unspecified in the text, we prove four general exact results. First, in dimensionless coordinates $q = Q/N$, the unchosen update carries the effective coefficient $\kappa = \alpha_c N^{\mu - 1}$: when $\mu = 1$, $N$ is structurally non-identifiable from choice probabilities (absorbed into $\beta N$), whereas whenever $\mu \neq 1$---including all three empirical conditions ($\mu \in \{2.82, 2.05, 2.51\}$)---$N$ strictly alters single-step dynamics and is uniquely recoverable from the trajectory (Theorem~\ref{thm:identifiability}). Second, starting from normalized value $q_0 = 1$, unchosen values remain nonnegative on the first step and $[0,1]$ is forward-invariant if and only if $\alpha_c N^{\mu - 1} \le 1$, while order preservation on $[0,1]$ requires the stricter bound $\alpha_c \mu N^{\mu - 1} \le 1$ (Theorem~\ref{thm:stability}); for the published Condition~2 fit ($\alpha_c = 0.90, \mu = 2.05$), this leaves a margin of only $10.6\%$ above $N = 1$. Third, for every attribute dimension $K \ge 2$, the winner-take-all selective-attention gate $\theta_k < \Theta_{\mathrm{threshold}}$ is single-valued on $\R_{\ge 0}^K \setminus \{0\}$ if and only if $\Theta_{\mathrm{threshold}} \le \pi/4$, because the two-axis bisector $e_1 + e_2$ yields $\cos^2\theta_1 = \cos^2\theta_2 = 1/2$ (Theorem~\ref{thm:angle}). Fourth, for binary mixed-gamble discrimination between expected-value and loss-averse choice models at integer loss $L$, the exact number of separating integer gains is $\max(0, \lceil \lambda L \rceil - L - 1)$, yielding $124$ gains at $L = 100, \lambda = 9/4$ and $0$ at $\lambda = 1$ (Theorem~\ref{thm:separation}). All finite witnesses, empirical brackets, and $1{,}200$ grid checks are certified by a standalone exact rational verifier.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Reproducing a computational behavioral model from a published article requires knowing which constants are free gauge choices and which constants materially enter the observable predictions. In dynamical systems theory, this distinction is formalized by \emph{structural identifiability}~\cite{BellmanAstrom1970} and in cognitive modeling by parameter-recovery analysis of likelihood-based fits~\cite{Daw2011}. In linear reinforcement learning models, a multiplicative reward scale $N$ can ordinarily be absorbed into the softmax inverse temperature $\beta$, so omitting $N$ from a parameter table does not affect choice likelihoods. Once an update rule becomes nonlinear in the action value, however, scale invariance breaks, and an unreported normalizing constant simultaneously alters both the fitted dynamics and the domain of numerical stability.
+
+Our motivating example is the multi-attribute, context-dependent reinforcement learning model of Jung, Jeong, and Kralik~\cite{JungJeongKralik2019}. In that model, chosen options are updated with a constant learning rate $\alpha_c$ toward a power-law subjective reward $r_{k,i} = N x_{k,i}^\gamma$, while unchosen options decay with a value-dependent learning rate $\alpha_u = \alpha_c Q_{k,u}^{\mu - 1}$, and multi-attribute weights are gated by an angular threshold $\Theta_{\mathrm{threshold}}$ comparing the choice-set preference vector against each attribute axis. Table~1 of~\cite{JungJeongKralik2019} reports the four fitted parameters $(\alpha_c, \mu, \beta, \gamma)$ across three experimental conditions in rhesus macaques:
+\begin{align*}
+  \text{Condition 1:} &\quad \alpha_c = 0.79 \pm 0.11,\; \mu = 2.82 \pm 0.14,\; \beta = 20.50 \pm 1.49,\; \gamma = 0.09 \pm 0.02,\\
+  \text{Condition 2:} &\quad \alpha_c = 0.90 \pm 0.04,\; \mu = 2.05 \pm 0.14,\; \beta = 12.37 \pm 0.67,\; \gamma = 0.21 \pm 0.08,\\
+  \text{Condition 3:} &\quad \alpha_c = 0.60 \pm 0.16,\; \mu = 2.51 \pm 0.19,\; \beta = 20.87 \pm 1.41,\; \gamma = 0.94 \pm 0.17.
+\end{align*}
+The published text defines the constants $N$ and $\Theta_{\mathrm{threshold}}$ and the initial values $Q_{k,i}(0)$ symbolically, without listing numerical values for them in the methods or tables. Because we have not inspected the original simulation code of~\cite{JungJeongKralik2019}, we make no claim that any error occurred in that implementation; our question is strictly mathematical and constructive: \emph{which constants must be reported alongside $(\alpha_c, \mu, \beta, \gamma)$ so that an independent reader can uniquely reproduce the model's trajectories, preserve well-posedness, and separate competing behavioral theories?}
+
+A parallel question arises in static risky choice, where Kahneman and Tversky~\cite{KahnemanTversky1979} and Tversky and Kahneman~\cite{TverskyKahneman1992} parameterized loss aversion by $\lambda \ge 1$ (with median empirical estimate $\lambda = 2.25 = 9/4$ in~\cite{TverskyKahneman1992}). Here, behavioral identifiability against a loss-neutral expected-value benchmark reduces to counting the discrete stimulus window of integer gains $G$ that induce opposite choices at a fixed loss $L$.
+
+\paragraph{Summary of contributions.}
+We establish four exact theorems that answer these questions in full generality:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item \textbf{Identifiability dichotomy for $N$ (Section~\ref{sec:identifiability}, Theorem~\ref{thm:identifiability}):} Passing to dimensionless action values $q = Q/N$ concentrates $N$ into the single effective unchosen decay coefficient $\kappa = \alpha_c N^{\mu - 1}$ and effective inverse temperature $\tilde{\beta} = \beta N$. At $\mu = 1$, $N$ is structurally unidentifiable from choice sequences; for every $\mu \neq 1$, $N$ alters the first unchosen step and is uniquely recoverable from the trajectory.
+  \item \textbf{Nonnegativity, invariance, and power-law forgetting (Section~\ref{sec:stability}, Theorems~\ref{thm:stability}--\ref{thm:forgetting}):} From $q_0 = 1$, first-step nonnegativity and forward invariance of $[0,1]$ hold if and only if $\alpha_c N^{\mu - 1} \le 1$, whereas monotonicity (order preservation) on $[0,1]$ requires $\alpha_c \mu N^{\mu - 1} \le 1$. Exact integer-power brackets certify that the published Condition~2 fit ($\alpha_c = 0.90, \mu = 2.05$) tolerates $N$ up to $N_{\max} \in (1.105, 1.106)$ before sign reversal on $q_0 = 1$. Inside the invariant region, unchosen orbits decay strictly monotonically at the algebraic rate $q_t \sim ((\mu - 1)\kappa t)^{-1/(\mu - 1)}$.
+  \item \textbf{Angular gate uniqueness (Section~\ref{sec:angle}, Theorem~\ref{thm:angle} and Corollary~\ref{cor:multi}):} In any attribute dimension $K \ge 2$, the selective-attention gate $\theta_k < \Theta_{\mathrm{threshold}}$ is single-valued on $\R_{\ge 0}^K \setminus \{0\}$ if and only if $\Theta_{\mathrm{threshold}} \le \pi/4$. For $\Theta_{\mathrm{threshold}} > \pi/4$, the two-axis bisector $e_1 + e_2$ triggers simultaneous selection ($\cos^2\theta_1 = \cos^2\theta_2 = 1/2$), and more generally up to $\min(K, \lceil 1/\cos^2\Theta_{\mathrm{threshold}} \rceil - 1)$ axes can conflict simultaneously.
+  \item \textbf{Integer behavioral separation window (Section~\ref{sec:separation}, Theorem~\ref{thm:separation}):} For binary $50$--$50$ gambles $(+G, -L)$ with integer loss $L \ge 1$ and effective loss aversion $\lambda \ge 1$, the exact number of integer gains separating expected-value and prospect-theory choices is $\max(0, \lceil \lambda L \rceil - L - 1)$, giving $124$ separating gains at $L = 100, \lambda = 9/4$ and $0$ at $\lambda = 1$.
+\end{enumerate}
+
+\paragraph{Prior-work boundary.}
+Structural identifiability of parametric dynamical models originates with Bellman and {\AA}str{\"o}m~\cite{BellmanAstrom1970} and is standard in reinforcement learning model fitting~\cite{Daw2011}. The update equations and attention gate analyzed here are taken verbatim from Jung, Jeong, and Kralik~\cite{JungJeongKralik2019}, and the loss-aversion parameter $\lambda = 9/4$ from Tversky and Kahneman~\cite{TverskyKahneman1992}. A literature search conducted on 22 December 2026 across Frontiers, arXiv, and Google Search (MathSciNet and Google Scholar were not directly searchable) did not find a prior analysis proving the $\mu = 1$ vs.\ $\mu \neq 1$ identifiability dichotomy, the $\alpha_c N^{\mu - 1} \le 1$ and $\alpha_c \mu N^{\mu - 1} \le 1$ stability boundaries, or the exact $\Theta_{\mathrm{threshold}} \le \pi/4$ well-posedness characterization for the model of~\cite{JungJeongKralik2019}.
+
+\section{Structural Identifiability Dichotomy for Power-Law Decay}\label{sec:identifiability}
+
+We begin by recording the reinforcement learning dynamics of~\cite{JungJeongKralik2019}. On each trial $t \ge 0$, an agent chooses among $n$ options characterized by normalized attribute values $x_{k,i} \in [0, 1]$ on attributes $k \in \{1, \dots, K\}$. For the chosen option $c$ and each unchosen option $u \neq c$, action values update on each attribute $k$ by
+\begin{align}
+  Q_{k,c}(t+1) &= Q_{k,c}(t) + \alpha_c \bigl(r_{k,c} - Q_{k,c}(t)\bigr), & r_{k,c} &= N x_{k,c}^\gamma, \label{eq:chosen}\\
+  Q_{k,u}(t+1) &= Q_{k,u}(t) + \alpha_u \bigl(0 - Q_{k,u}(t)\bigr), & \alpha_u &= \alpha_c Q_{k,u}(t)^{\mu - 1}, \label{eq:unchosen}
+\end{align}
+where $\alpha_c \in (0, 1]$, $\mu > 0$, $\gamma > 0$, and $N > 0$ is the reward normalizing constant. Overall action values $Q_i(t) = \sum_{k=1}^K w_k Q_{k,i}(t)$ enter a softmax choice rule with inverse temperature $\beta > 0$:
+\begin{equation}\label{eq:softmax}
+  P_i(t) = \frac{\exp\bigl(\beta Q_i(t)\bigr)}{\sum_{j=1}^n \exp\bigl(\beta Q_j(t)\bigr)}.
+\end{equation}
+
+The key reduction is to factor out the reward scale $N$ from every action value.
+
+\begin{lemma}[Dimensionless Reduction]\label{lem:dimless}
+For any $N > 0$, define dimensionless action values $q_{k,i}(t) := Q_{k,i}(t) / N$, effective unchosen decay coefficient $\kappa := \alpha_c N^{\mu - 1}$, and effective inverse temperature $\tilde{\beta} := \beta N$. Then~\eqref{eq:chosen}--\eqref{eq:softmax} are algebraically equivalent to
+\begin{align}
+  q_{k,c}(t+1) &= (1 - \alpha_c) q_{k,c}(t) + \alpha_c x_{k,c}^\gamma, \label{eq:dimless-c}\\
+  q_{k,u}(t+1) &= q_{k,u}(t) - \kappa\, q_{k,u}(t)^\mu, \label{eq:dimless-u}\\
+  P_i(t) &= \frac{\exp\bigl(\tilde{\beta} \sum_{k=1}^K w_k q_{k,i}(t)\bigr)}{\sum_{j=1}^n \exp\bigl(\tilde{\beta} \sum_{k=1}^K w_k q_{k,j}(t)\bigr)}. \label{eq:dimless-p}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Dividing~\eqref{eq:chosen} by $N$ gives~\eqref{eq:dimless-c} directly. Substituting $Q_{k,u}(t) = N q_{k,u}(t)$ into~\eqref{eq:unchosen} gives
+\[
+  N q_{k,u}(t+1) = N q_{k,u}(t) - \alpha_c \bigl(N q_{k,u}(t)\bigr)^\mu = N\Bigl(q_{k,u}(t) - \alpha_c N^{\mu - 1} q_{k,u}(t)^\mu\Bigr),
+\]
+and dividing by $N > 0$ yields~\eqref{eq:dimless-u}. Finally, $\beta Q_i(t) = (\beta N) \sum_k w_k q_{k,i}(t) = \tilde{\beta} \sum_k w_k q_{k,i}(t)$, giving~\eqref{eq:dimless-p}.
+\end{proof}
+
+Lemma~\ref{lem:dimless} immediately explains when $N$ is a redundant gauge constant and when it is an observable dynamical parameter.
+
+\begin{theorem}[Structural Identifiability Dichotomy for $N$]\label{thm:identifiability}
+Consider the choice model~\eqref{eq:chosen}--\eqref{eq:softmax} with parameters $\theta = (\alpha_c, \mu, \beta, \gamma, N, Q(0))$ where $\alpha_c \in (0,1]$, $\beta > 0$, $N > 0$, and $Q(0) \ge 0$.
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item \emph{(Linear-decay non-identifiability at $\mu = 1$.)} When $\mu = 1$, $\kappa = \alpha_c$ is independent of $N$. For every $\lambda > 0$, the rescaled parameter tuple
+  \[
+    \theta_\lambda := \bigl(\alpha_c,\; 1,\; \beta/\lambda,\; \gamma,\; \lambda N,\; \lambda Q(0)\bigr)
+  \]
+  generates the exact same sequence of choice probabilities $P_i(t)$ as $\theta$ for all $t \ge 0$ and every choice-and-stimulus history. Hence $N$ cannot be recovered from behavioral data when $\mu = 1$; only $\tilde{\beta} = \beta N$ and $q(0) = Q(0)/N$ are structurally identifiable.
+  \item \emph{(Nonlinear-decay identifiability for $\mu \neq 1$.)} When $\mu \neq 1$, the map $N \mapsto \kappa(N) = \alpha_c N^{\mu - 1}$ is strictly monotone on $(0, \infty)$. Starting from any $q_{k,u}(0) = q_0 > 0$, a single unchosen update produces
+  \[
+    q_{k,u}(1) = q_0 - \alpha_c N^{\mu - 1} q_0^\mu,
+  \]
+  which takes distinct values for distinct $N > 0$. In particular, whenever $\alpha_c$ is identified from chosen updates and $(\kappa, \mu)$ with $\mu \neq 1$ are identified from unchosen updates, the reward normalizing constant is uniquely recovered by
+  \begin{equation}\label{eq:N-recovery}
+    N = \left(\frac{\kappa}{\alpha_c}\right)^{\!1/(\mu - 1)}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), setting $\mu = 1$ in Lemma~\ref{lem:dimless} yields $\kappa = \alpha_c N^0 = \alpha_c$. Under $\theta \mapsto \theta_\lambda$, the dimensionless initial state $q(0) = (\lambda Q(0))/(\lambda N) = Q(0)/N$ and effective inverse temperature $\tilde{\beta} = (\beta/\lambda)(\lambda N) = \beta N$ are both invariant. Because~\eqref{eq:dimless-c}--\eqref{eq:dimless-p} depend only on $(\alpha_c, \gamma, \kappa, \tilde{\beta}, q(0))$, the entire distribution of choice sequences is identical for all $\lambda > 0$.
+
+For~(2), if $\mu \neq 1$ and $N_1 \neq N_2$ are positive, then $N_1^{\mu - 1} \neq N_2^{\mu - 1}$ by strict monotonicity of $N \mapsto N^{\mu - 1}$ on $(0, \infty)$. Since $\alpha_c > 0$ and $q_0 > 0$, we have $\alpha_c N_1^{\mu - 1} q_0^\mu \neq \alpha_c N_2^{\mu - 1} q_0^\mu$, so $q_{k,u}(1)$ strictly separates $N_1$ and $N_2$. Solving $\kappa = \alpha_c N^{\mu - 1}$ for $N > 0$ yields~\eqref{eq:N-recovery} uniquely.
+\end{proof}
+
+\paragraph{Worked exact witness.}
+Set $\alpha_c = 1/4$ and $q_0 = 1$. At $\mu = 1$, $q_1(N) = 1 - \frac{1}{4} = \frac{3}{4}$ identically for $N = 1, 2, 3, 5, 10$. At $\mu = 2$, $q_1(N) = 1 - \frac{N}{4}$, which separates $N = 1$ ($q_1 = 3/4$), $N = 2$ ($q_1 = 1/2$), $N = 4$ ($q_1 = 0$), and $N = 5$ ($q_1 = -1/4$). Reversely, given $q_0 = 1$, $\alpha_c = 1/4$, $\mu = 2$, and $q_1 = 1/2$, formula~\eqref{eq:N-recovery} recovers $N = (q_0 - q_1)/(\alpha_c q_0^2) = (1/2)/(1/4) = 2$ uniquely.
+
+\begin{remark}[Reporting implication for published fits]\label{rem:reporting-N}
+In~\cite{JungJeongKralik2019}, all three experimental conditions have estimated $\mu > 2$ (specifically $\mu = 2.82, 2.05, 2.51$). By Theorem~\ref{thm:identifiability}(2), every empirical fit lies strictly in the scale-breaking regime $\mu \neq 1$: changing $N$ changes both the forgetting dynamics through $\kappa = \alpha_c N^{\mu - 1}$ and the choice sharpness through $\tilde{\beta} = \beta N$. Reproducing the reported $(\alpha_c, \mu, \beta, \gamma)$ from the equations therefore requires reporting $N$ and $Q(0)$ explicitly.
+\end{remark}
+
+\section{Nonnegativity, Invariant Interval, and Power-Law Forgetting}\label{sec:stability}
+
+When $\mu > 1$ is non-integer---as in all three fitted values $\mu \in \{2.82, 2.05, 2.51\}$ of~\cite{JungJeongKralik2019}---the real power $q^\mu$ in~\eqref{eq:dimless-u} is undefined for $q < 0$. Even for integer $\mu \ge 2$, a sign reversal produces negative action values from nonnegative rewards. Determining the exact domain of forward invariance of $[0, 1]$ therefore constrains the admissible values of $N$.
+
+\begin{theorem}[Nonnegativity, Positive Invariance, and Order Preservation]\label{thm:stability}
+Let $\alpha_c \in (0, 1]$, $\mu > 1$, $N > 0$, and $\kappa := \alpha_c N^{\mu - 1}$. Define the unchosen update map $f_\kappa(q) := q - \kappa q^\mu$ for $q \ge 0$.
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item \emph{(One-step nonnegativity and $[0, 1]$-invariance.)} Starting from $q_0 = 1$, $f_\kappa(1) \ge 0$ holds if and only if
+  \begin{equation}\label{eq:stab-bound}
+    \alpha_c N^{\mu - 1} \le 1, \qquad\text{equivalently}\qquad N \le N_{\max}(\alpha_c, \mu) := \alpha_c^{-1/(\mu - 1)}.
+  \end{equation}
+  Whenever~\eqref{eq:stab-bound} holds and all normalized attribute values satisfy $x_{k,i} \in [0, 1]$, the interval $[0, 1]$ is forward-invariant under both chosen updates~\eqref{eq:dimless-c} and unchosen updates~\eqref{eq:dimless-u}. Whenever $\alpha_c N^{\mu - 1} > 1$, $f_\kappa(1) < 0$ exhibits immediate sign reversal.
+  \item \emph{(Order preservation on $[0, 1]$.)} The unchosen map $f_\kappa$ is nondecreasing on $[0, 1]$ if and only if
+  \begin{equation}\label{eq:mono-bound}
+    \alpha_c \mu N^{\mu - 1} \le 1, \qquad\text{equivalently}\qquad N \le N_{\mathrm{mono}}(\alpha_c, \mu) := (\alpha_c \mu)^{-1/(\mu - 1)}.
+  \end{equation}
+  When $1/\mu < \kappa \le 1$, $f_\kappa$ preserves $[0, 1]$ but attains a unique interior maximum at $q_* = (\kappa \mu)^{-1/(\mu - 1)} \in (0, 1)$ and reverses the ranking of unchosen options on $[q_*, 1]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), $f_\kappa(1) = 1 - \kappa \ge 0$ is equivalent to $\kappa = \alpha_c N^{\mu - 1} \le 1$, which rearranges to $N \le \alpha_c^{-1/(\mu - 1)}$ since $\mu - 1 > 0$. If $\kappa \le 1$ and $q \in [0, 1]$, then $q^{\mu - 1} \le 1$, so
+\[
+  0 \le q(1 - \kappa) \le q(1 - \kappa q^{\mu - 1}) = f_\kappa(q) \le q \le 1.
+\]
+For chosen updates, $q_{k,c}(t+1) = (1 - \alpha_c) q_{k,c}(t) + \alpha_c x_{k,c}^\gamma$ is a convex combination of $q_{k,c}(t) \in [0, 1]$ and $x_{k,c}^\gamma \in [0, 1]$, so it also lies in $[0, 1]$.
+
+For~(2), differentiating $f_\kappa$ on $(0, 1]$ gives $f_\kappa'(q) = 1 - \kappa \mu q^{\mu - 1}$, which is strictly decreasing in $q$ because $\mu > 1$. Hence $\min_{q \in [0, 1]} f_\kappa'(q) = f_\kappa'(1) = 1 - \kappa \mu$, which is nonnegative if and only if $\kappa \mu \le 1$. If $1/\mu < \kappa \le 1$, then $f_\kappa'(q) > 0$ on $(0, q_*)$ and $f_\kappa'(q) < 0$ on $(q_*, 1]$, so any $q_* \le q_a < q_b \le 1$ satisfies $f_\kappa(q_b) < f_\kappa(q_a)$.
+\end{proof}
+
+\paragraph{Worked exact witnesses and empirical stability margins.}
+At $\alpha_c = 1/4$ and $q_0 = 1$:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item For $\mu = 2$: $N_{\max} = 4$ gives $q_1(4) = 0$, while $N = 5$ gives $q_1(5) = -1/4 < 0$. Moreover, $N_{\mathrm{mono}} = 2$: at $N = 3$ ($\kappa = 3/4 \in (1/2, 1]$), $q_* = 2/3$ gives $f_{3/4}(2/3) = 1/3 > 1/4 = f_{3/4}(1)$, an explicit rank reversal of unchosen options.
+  \item For $\mu = 3$: $N_{\max} = 2$ gives $q_1(2) = 0$, while $N = 3$ gives $q_1(3) = -5/4 < 0$.
+\end{itemize}
+Applying~\eqref{eq:stab-bound} to the three mean parameter estimates in Table~1 of~\cite{JungJeongKralik2019} yields exact rational brackets for $N_{\max}(\alpha_c, \mu)$ certified purely by integer exponentiation (Table~\ref{tab:emp-margins}). In Condition~2 ($\alpha_c = 9/10$, $\mu = 205/100$), $N_{\max} \in (1.105, 1.106)$ leaves a margin of only $10.6\%$ above $N = 1$, and all three conditions already exceed $N_{\mathrm{mono}}$ at $N = 1$ because $\alpha_c \mu > 1$ in every condition.
+
+\begin{table}[t]
+\centering
+\caption{Exact nonnegativity ceiling $N_{\max} = \alpha_c^{-1/(\mu - 1)}$ (Theorem~\ref{thm:stability}) for the mean parameter fits in Table~1 of Jung, Jeong, and Kralik~\cite{JungJeongKralik2019}, certified by exact integer-power inequalities in \texttt{verify\_model\_constants.py}.}
+\label{tab:emp-margins}
+{\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Condition & $\alpha_c$ & $\mu$ & Exact power identity & Certified $N_{\max}$ bracket & $\alpha_c \mu$ at $N=1$ \\
+\midrule
+Condition 1 & $79/100$ & $282/100$ & $N_{\max}^{91} = (100/79)^{50}$ & $(1.130,\; 1.140)$ & $2.2278 > 1$ \\
+Condition 2 & $90/100$ & $205/100$ & $N_{\max}^{21} = (10/9)^{20}$ & $(1.105,\; 1.106)$ & $1.8450 > 1$ \\
+Condition 3 & $60/100$ & $251/100$ & $N_{\max}^{151} = (5/3)^{100}$ & $(1.402,\; 1.403)$ & $1.5060 > 1$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Inside the forward-invariant regime $\kappa \le 1$, repeated unchosen updates replace exponential forgetting with algebraic power-law forgetting.
+
+\begin{theorem}[Monotone Power-Law Forgetting]\label{thm:forgetting}
+Suppose $\mu > 1$, $0 < \kappa < 1$, and $q_0 \in (0, 1]$. Then the unchosen orbit $q_{t+1} = q_t - \kappa q_t^\mu$ ($t \ge 0$) satisfies:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item $0 < q_{t+1} < q_t$ for all $t \ge 0$, and $\lim_{t \to \infty} q_t = 0$;
+  \item $q_t > (1 - \kappa)^t q_0$ for every $t \ge 2$ whenever $q_0 \le 1$ (strictly slower decay than linear forgetting at rate $\kappa$);
+  \item as $t \to \infty$,
+  \begin{equation}\label{eq:power-tail}
+    \lim_{t \to \infty} t^{1/(\mu - 1)} q_t = \bigl((\mu - 1)\kappa\bigr)^{-1/(\mu - 1)}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $0 < \kappa < 1$ and $q_0 \in (0, 1]$, induction gives $0 < q_t(1 - \kappa) \le q_{t+1} = q_t(1 - \kappa q_t^{\mu - 1}) < q_t \le 1$. Thus $(q_t)$ is strictly decreasing and bounded below by $0$, so it converges to a limit $q_\infty \in [0, 1)$ satisfying $q_\infty = q_\infty - \kappa q_\infty^\mu$, forcing $q_\infty = 0$. For~(2), $q_1 \ge (1 - \kappa) q_0$ with equality if $q_0 = 1$, and for $t \ge 1$ we have $q_t < 1$, so $1 - \kappa q_t^{\mu - 1} > 1 - \kappa$, giving $q_t > (1 - \kappa)^t q_0$ for all $t \ge 2$.
+
+For~(3), set $u_t := q_t^{-(\mu - 1)} \to \infty$. Then
+\[
+  u_{t+1} - u_t = q_t^{-(\mu - 1)}\Bigl((1 - \kappa q_t^{\mu - 1})^{-(\mu - 1)} - 1\Bigr) = (\mu - 1)\kappa + O\bigl(q_t^{\mu - 1}\bigr) \longrightarrow (\mu - 1)\kappa.
+\]
+By the Stolz--Ces\`aro theorem, $u_t / t \to (\mu - 1)\kappa$, and raising both sides to $-1/(\mu - 1)$ yields~\eqref{eq:power-tail}.
+\end{proof}
+
+At $\alpha_c = 1/4$, $\mu = 2$, $N = 1$, and $q_0 = 1$, the first four exact rational iterates are
+\[
+  q_0 = 1 = \frac{64}{64} \;>\; q_1 = \frac{3}{4} = \frac{48}{64} \;>\; q_2 = \frac{39}{64} \;>\; q_3 = \frac{8463}{16384} \;>\; 0,
+\]
+already strictly exceeding the exponential benchmark $(3/4)^2 = 36/64$ at $t = 2$ and $(3/4)^3 = 6912/16384$ at $t = 3$.
+
+\section{Angular Well-Posedness of the Selective-Attention Gate}\label{sec:angle}
+
+In~\cite{JungJeongKralik2019}, multi-attribute weights $w_k = a_k$ are computed from the nonnegative preference vector $v \in \R_{\ge 0}^K \setminus \{0\}$ whose $k$-th coordinate is the attribute range $\max_{i \in S} x_{k,i} - \min_{i \in S} x_{k,i} \ge 0$. Writing $u := v / \|v\|_2$ for the unit preference vector, the angle between $v$ and coordinate axis $e_k$ is $\theta_k := \arccos(u_k) \in [0, \pi/2]$, so $\sum_{k=1}^K \cos^2\theta_k = \|u\|_2^2 = 1$. The threshold gate is specified as
+\begin{equation}\label{eq:gate}
+  \begin{cases}
+    a_k = 1 \text{ and } a_j = 0 \text{ for } j \neq k, & \text{if } \theta_k < \Theta_{\mathrm{threshold}},\\
+    a_k = u_k, & \text{if } \theta_j \ge \Theta_{\mathrm{threshold}} \text{ for all } j.
+  \end{cases}
+\end{equation}
+Without an external tie-breaking rule,~\eqref{eq:gate} is logically consistent on all of $\R_{\ge 0}^K \setminus \{0\}$ only if no preference vector can satisfy $\theta_j < \Theta_{\mathrm{threshold}}$ and $\theta_k < \Theta_{\mathrm{threshold}}$ simultaneously for two distinct axes $j \neq k$.
+
+\begin{theorem}[Exact Uniqueness Threshold $\Theta_{\mathrm{threshold}} \le \pi/4$]\label{thm:angle}
+For every integer attribute dimension $K \ge 2$, the selective-attention gate~\eqref{eq:gate} is single-valued on $\R_{\ge 0}^K \setminus \{0\}$ if and only if
+\begin{equation}\label{eq:theta-bound}
+  \Theta_{\mathrm{threshold}} \le \frac{\pi}{4} \qquad\text{(equivalently, } \cos^2\Theta_{\mathrm{threshold}} \ge \frac{1}{2}\text{)}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) Suppose $\Theta_{\mathrm{threshold}} \le \pi/4$, and assume for contradiction that some $v \in \R_{\ge 0}^K \setminus \{0\}$ satisfies $\theta_j < \Theta_{\mathrm{threshold}}$ and $\theta_k < \Theta_{\mathrm{threshold}}$ for distinct indices $j \neq k$. Since $\cos^2$ is strictly decreasing on $[0, \pi/2]$, we have $\cos^2\theta_j > \cos^2(\pi/4) = 1/2$ and $\cos^2\theta_k > 1/2$. Therefore
+\[
+  1 = \sum_{i=1}^K \cos^2\theta_i \ge \cos^2\theta_j + \cos^2\theta_k > \frac{1}{2} + \frac{1}{2} = 1,
+\]
+a contradiction.
+
+($\Rightarrow$) Suppose $\Theta_{\mathrm{threshold}} > \pi/4$. Consider the two-axis bisector $v := e_1 + e_2 \in \R_{\ge 0}^K \setminus \{0\}$, which has $\|v\|_2^2 = 2$ and hence
+\[
+  \cos^2\theta_1 = \cos^2\theta_2 = \frac{1}{2}, \qquad \theta_1 = \theta_2 = \frac{\pi}{4} < \Theta_{\mathrm{threshold}}.
+\]
+Thus both $k = 1$ and $k = 2$ satisfy the selective-attention condition in~\eqref{eq:gate}, demanding both $(a_1, a_2) = (1, 0)$ and $(a_1, a_2) = (0, 1)$.
+\end{proof}
+
+\begin{corollary}[Multi-Axis Conflict Multiplicity]\label{cor:multi}
+For any $K \ge 2$ and any threshold $\Theta \in (0, \pi/2)$, the maximum number of distinct attributes that can simultaneously satisfy $\theta_k < \Theta$ for some $v \in \R_{\ge 0}^K \setminus \{0\}$ is
+\[
+  M(K, \Theta) = \min\Bigl(K,\; \bigl\lceil 1 / \cos^2\Theta \bigr\rceil - 1\Bigr),
+\]
+attained by the $m$-axis diagonal $v^{(m)} = e_1 + \dots + e_m$ with $m = M(K, \Theta)$, for which $\cos^2\theta_1 = \dots = \cos^2\theta_m = 1/m > \cos^2\Theta$.
+\end{corollary}
+
+\begin{proof}
+If $m$ distinct axes satisfy $\theta_i < \Theta$, then $1 \ge \sum_{i=1}^m \cos^2\theta_i > m \cos^2\Theta$, so $m < 1/\cos^2\Theta$, i.e.\ $m \le \lceil 1/\cos^2\Theta \rceil - 1$, and trivially $m \le K$. Conversely, setting $m = M(K, \Theta)$ gives $1/m > \cos^2\Theta$, so $v^{(m)} = e_1 + \dots + e_m$ has $\cos^2\theta_i = 1/m > \cos^2\Theta$ and hence $\theta_i < \Theta$ for all $1 \le i \le m$.
+\end{proof}
+
+Thus, even though $\Theta_{\mathrm{threshold}}$ is not reported numerically in~\cite{JungJeongKralik2019}, Theorem~\ref{thm:angle} constrains any tie-break-free implementation to $\Theta_{\mathrm{threshold}} \in (0, \pi/4]$. Within $(0, \pi/4]$, the exact value of $\Theta_{\mathrm{threshold}}$ still governs which choice contexts trigger selective versus divided attention and therefore must be reported alongside $(\alpha_c, \mu, \beta, \gamma, N, Q(0))$. Figure~\ref{fig:constants} illustrates both the scale-invariance breaking of Theorems~\ref{thm:identifiability}--\ref{thm:stability} and the exact $\pi/4$ geometric boundary of Theorem~\ref{thm:angle}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_model_constants.pdf}
+\caption{\textbf{(a)} One-step dimensionless unchosen action value $q_1(N) = 1 - \alpha_c N^{\mu - 1}$ at $\alpha_c = 1/4, q_0 = 1$: at $\mu = 1$ the curve is flat ($N$ unidentifiable), whereas for $\mu \in \{2, 3\}$ distinct $N$ are strictly separated and cross into sign reversal above $N_{\max} = \alpha_c^{-1/(\mu - 1)}$ (Theorems~\ref{thm:identifiability} and~\ref{thm:stability}). \textbf{(b)} Angular selective-attention gate in $\R_{\ge 0}^2$ (Theorem~\ref{thm:angle}): well-posed disjoint selective cones for $\Theta_{\mathrm{threshold}} < \pi/4$ versus the double-selection conflict wedge around the bisector $e_1 + e_2$ ($\cos^2\theta_1 = \cos^2\theta_2 = 1/2$) when $\Theta_{\mathrm{threshold}} > \pi/4$.}
+\label{fig:constants}
+\end{figure}
+
+\section{Exact Behavioral Separation Window for Loss-Aversion Models}\label{sec:separation}
+
+We turn from dynamic reinforcement learning constants to the canonical static choice parameter: the loss-aversion coefficient $\lambda \ge 1$ of prospect theory~\cite{KahnemanTversky1979,TverskyKahneman1992}. Consider a binary choice between the status quo ($0$) and an equal-odds $50$--$50$ mixed gamble $(+G, -L)$ offering an integer gain $G \in \Z_{>0}$ or an integer loss $L \in \Z_{>0}$. A loss-neutral expected-value (EV) agent accepts the gamble strictly when $G - L > 0$ (i.e.\ $G > L$). Under prospect theory (PT) with symmetric value curvature $v(x) = x^\alpha$ ($x \ge 0$) and $v(x) = -\lambda(-x)^\alpha$ ($x < 0$) and equal decision weights on $50$--$50$ outcomes, the PT agent rejects the gamble strictly when $G^\alpha < \lambda L^\alpha$, i.e.\ $G < \lambda_{\mathrm{eff}} L$ where $\lambda_{\mathrm{eff}} := \lambda^{1/\alpha}$ (for piecewise linear value $\alpha = 1$, $\lambda_{\mathrm{eff}} = \lambda$).
+
+\begin{theorem}[Exact Integer Separation Window]\label{thm:separation}
+Fix an integer loss $L \in \Z_{>0}$ and an effective loss-aversion ratio $\lambda \ge 1$. The set of integer gains $G \in \Z_{>0}$ on which the EV model strictly accepts ($G > L$) while the PT model strictly rejects ($G < \lambda L$) is the open integer interval
+\[
+  \mathcal{S}(L, \lambda) := \{G \in \Z : L < G < \lambda L\},
+\]
+whose exact cardinality is
+\begin{equation}\label{eq:sep-count}
+  |\mathcal{S}(L, \lambda)| = \max\bigl(0,\; \lceil \lambda L \rceil - L - 1\bigr).
+\end{equation}
+In particular:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item When $\lambda = 1$, $\mathcal{S}(L, 1) = \emptyset$ for every $L \ge 1$ (zero separating gambles: exact behavioral equivalence).
+  \item At $L = 100$ and the median cumulative-prospect-theory value $\lambda = 9/4$~\cite{TverskyKahneman1992}, $\mathcal{S}(100, 9/4) = \{101, 102, \dots, 224\}$ has exact cardinality $124$, excluding both endpoints $G = 100$ (both reject) and $G = 225$ (EV accepts, PT is indifferent).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+An integer $G$ satisfies $L < G < \lambda L$ if and only if $G \ge L + 1$ and $G \le \lceil \lambda L \rceil - 1$ (since for any real $x$, the largest integer strictly less than $x$ is $\lceil x \rceil - 1$). The number of integers in $[L + 1, \lceil \lambda L \rceil - 1]$ is $\max(0, (\lceil \lambda L \rceil - 1) - (L + 1) + 1) = \max(0, \lceil \lambda L \rceil - L - 1)$, proving~\eqref{eq:sep-count}. At $\lambda = 1$, $\lceil L \rceil - L - 1 = -1$, so $|\mathcal{S}(L, 1)| = 0$. At $L = 100$ and $\lambda = 9/4$, $\lambda L = 225 \in \Z$, giving $\lceil 225 \rceil - 100 - 1 = 124$.
+\end{proof}
+
+Table~\ref{tab:separation} lists exact separation counts at $L = 100$ across six rational values of $\lambda \in [1, 3]$. Moreover, observing binary accept/reject responses over $\mathcal{S}(L, \lambda_{\max})$ locates an unknown $\lambda \in [1, \lambda_{\max}]$ to within an interval of width $1/L$ using at most $\lceil \log_2(|\mathcal{S}(L, \lambda_{\max})| + 1) \rceil$ adaptive binary-search trials (e.g., $8$ trials suffice for $L = 100, \lambda \le 3$ to pin down $\lambda$ to precision $0.01$).
+
+\begin{table}[t]
+\centering
+\caption{Exact integer separation window $\mathcal{S}(100, \lambda) = \{G \in \Z : 100 < G < 100\lambda\}$ between EV and PT models at loss $L = 100$ (Theorem~\ref{thm:separation}).}
+\label{tab:separation}
+\begin{tabular}{cccc}
+\toprule
+Loss aversion $\lambda$ & Upper cutoff $\lambda L$ & Separating gains $\mathcal{S}(100, \lambda)$ & Exact count $|\mathcal{S}(100, \lambda)|$ \\
+\midrule
+$1$   & $100$ & $\emptyset$         & $0$ \\
+$5/4$ & $125$ & $\{101,\dots,124\}$ & $24$ \\
+$3/2$ & $150$ & $\{101,\dots,149\}$ & $49$ \\
+$2$   & $200$ & $\{101,\dots,199\}$ & $99$ \\
+$9/4$ & $225$ & $\{101,\dots,224\}$ & $124$ \\
+$3$   & $300$ & $\{101,\dots,299\}$ & $199$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Computational Verification and Scope}\label{sec:verification}
+
+Every algebraic identity, witness, empirical margin bracket, and separation count in this paper is certified by the standalone exact-rational script \texttt{verify\_model\_constants.py} (Python~3.9+ standard library only: \texttt{fractions} and \texttt{sys}; zero floating-point arithmetic, zero \texttt{assert} statements, read-and-print only). Executing \texttt{verify\_model\_constants.py} under both \texttt{python3 -I -B} and \texttt{python3 -I -B -O} produces byte-identical standard output, empty standard error, and exit status~$0$, certifying:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item \textbf{Theorem~\ref{thm:identifiability} witnesses:} exact $\mu = 1$ invariance $q_1 \equiv 3/4$ for $N \in \{1,2,3,5,10\}$, strict $\mu = 2$ separation $q_1 \in \{3/4, 1/2, 0, -1/4\}$, and exact recovery of $N$ for $1 \le N \le 12$.
+  \item \textbf{Theorem~\ref{thm:stability} boundaries and empirical brackets:} exact boundary zeros at $(\mu, N) = (2, 4)$ and $(3, 2)$, sign reversals at $(2, 5)$ and $(3, 3)$, non-monotone rank reversal $f_{3/4}(2/3) = 1/3 > 1/4 = f_{3/4}(1)$, and all three exact integer-power brackets in Table~\ref{tab:emp-margins}.
+  \item \textbf{Theorem~\ref{thm:forgetting} orbit:} exact rational iterates $1 > 3/4 > 39/64 > 8463/16384 > 0$ and strict dominance over $(3/4)^t$ for $2 \le t \le 5$.
+  \item \textbf{Theorem~\ref{thm:angle} and Corollary~\ref{cor:multi}:} unit-norm and $\cos^2\theta_i = 1/m$ checks for all $m$-axis diagonals ($2 \le m \le K$) across $K \in \{2, 3, 4, 8\}$.
+  \item \textbf{Theorem~\ref{thm:separation}:} all six rows of Table~\ref{tab:separation}, endpoint exclusions $G \in \{100, 225\}$, and exhaustive cross-checks of~\eqref{eq:sep-count} against brute-force enumeration across $1{,}200$ rational pairs $(L, p/q)$.
+  \item \textbf{Adversarial controls:} \texttt{-{}-negative} injects four violations (demanding $N$-invariance at $\mu = 2$, nonnegativity at $N = 5$, $\cos^2\theta_1 > 1/2$ on the bisector, and $|\mathcal{S}(100, 1)| > 0$) and exits with status~$2$.
+\end{itemize}
+
+\paragraph{Distinction between proved and computed statements.}
+Theorems~\ref{thm:identifiability}, \ref{thm:stability}, \ref{thm:forgetting}, \ref{thm:angle}, Corollary~\ref{cor:multi}, and Theorem~\ref{thm:separation} are proved analytically for all parameter values in their stated domains. The script \texttt{verify\_model\_constants.py} independently certifies the finite worked examples, the three integer-power brackets in Table~\ref{tab:emp-margins}, the six rows of Table~\ref{tab:separation}, and the $1{,}200$-point grid check. As noted in Section~\ref{sec:intro}, the original simulation code of~\cite{JungJeongKralik2019} was not examined; our results specify reporting requirements mathematically without attributing coding errors.
+
+\section{Open Questions}\label{sec:open}
+
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+  \item \textbf{Settled:} For the power-law unchosen-decay model~\eqref{eq:chosen}--\eqref{eq:softmax}, we have proved the exact structural identifiability dichotomy for $N$ ($\mu = 1$ non-identifiable vs.\ $\mu \neq 1$ uniquely recoverable, Theorem~\ref{thm:identifiability}), the exact nonnegativity and $[0,1]$-invariance ceiling $\alpha_c N^{\mu - 1} \le 1$ and order-preservation ceiling $\alpha_c \mu N^{\mu - 1} \le 1$ (Theorem~\ref{thm:stability}), the algebraic forgetting rate~\eqref{eq:power-tail} (Theorem~\ref{thm:forgetting}), the exact angular uniqueness bound $\Theta_{\mathrm{threshold}} \le \pi/4$ for all $K \ge 2$ (Theorem~\ref{thm:angle}), and the exact integer EV-vs-PT separation window count $\max(0, \lceil \lambda L \rceil - L - 1)$ (Theorem~\ref{thm:separation}).
+  \item \textbf{Open:} Given only finite noisy choice sequences of length $T$ from the softmax model~\eqref{eq:chosen}--\eqref{eq:softmax} with unknown $(\alpha_c, \mu, \beta, \gamma, N, Q(0), \Theta_{\mathrm{threshold}})$, what is the exact finite-sample Cram\'er--Rao variance lower bound for recovering $N$ as $\mu \to 1$, and what minimum trial count $T(\mu, \beta, \delta)$ separates $N$ from $(\alpha_c, \beta)$ at a prescribed confidence level?
+  \item \textbf{Decisive step:} Passing from deterministic structural identifiability (Theorem~\ref{thm:identifiability}) to finite-sample statistical identifiability requires computing the exact Fisher information matrix $\mathcal{I}_T(\alpha_c, \mu, \beta, \gamma, N)$ of the softmax log-likelihood and bounding its smallest eigenvalue in terms of $|\mu - 1|$ and the empirical spread of attribute distinctiveness; the algebraic method of Lemma~\ref{lem:dimless} stops at noiseless observability and does not control finite-sample Fisher degeneracy near $\mu = 1$.
+  \item \textbf{Start here:} The smallest concrete open case is a two-option, single-attribute Bernoulli-reward task with $x_1 = 1$, $x_2 = 1/2$, $\alpha_c = 1/4$, $\beta = 10$, $\mu \in \{11/10, 2\}$, and $N \in \{1, 2\}$, computing the exact Kullback--Leibler divergence between choice-sequence distributions over $T \in \{10, 50, 200\}$ trials. Researchers can reuse \texttt{unchosen\_step}, \texttt{power\_forgetting\_orbit}, and \texttt{bisector\_cos\_sq} in \texttt{verify\_model\_constants.py} (included in the release archive); the deterministic separation argument degrades continuously as $\mu \to 1$ because $\partial q_1 / \partial N = -\alpha_c (\mu - 1) N^{\mu - 2} q_0^\mu \to 0$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\section*{AI Disclosure}
+
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{BellmanAstrom1970}
+R.~Bellman and K.~J.~{\AA}str{\"o}m,
+\emph{On structural identifiability},
+Mathematical Biosciences \textbf{7} (1970), no.~3--4, 329--339.
+
+\bibitem{Daw2011}
+N.~D.~Daw,
+\emph{Trial-by-trial data analysis using computational models},
+in \emph{Decision Making, Affect, and Learning: Attention and Performance XXIII}
+(M.~R.~Delgado, E.~A.~Phelps, and T.~W.~Robbins, eds.),
+Oxford University Press, New York, 2011, pp.~3--38.
+
+\bibitem{JungJeongKralik2019}
+K.~Jung, J.~Jeong, and J.~D.~Kralik,
+\emph{A computational model of attention control in multi-attribute, context-dependent decision making},
+Frontiers in Computational Neuroscience \textbf{13} (2019), 40,
+\href{https://doi.org/10.3389/fncom.2019.00040}{doi:10.3389/fncom.2019.00040}.
+
+\bibitem{KahnemanTversky1979}
+D.~Kahneman and A.~Tversky,
+\emph{Prospect theory: An analysis of decision under risk},
+Econometrica \textbf{47} (1979), no.~2, 263--291.
+
+\bibitem{TverskyKahneman1992}
+A.~Tversky and D.~Kahneman,
+\emph{Advances in prospect theory: Cumulative representation of uncertainty},
+Journal of Risk and Uncertainty \textbf{5} (1992), no.~4, 297--323.
+
+\end{thebibliography}
+
+\end{document}

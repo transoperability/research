@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=1.5cm,bottom=1.5cm,left=1.6cm,right=1.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{pdftitle={Linear and Quadratic Lists Below Capacity for Prime-Field Reed–Solomon Codes at Every Rate},
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RS}{\mathrm{RS}}
+\newcommand{\ord}{\operatorname{ord}}
+
+\title{\textbf{Linear and Quadratic Lists Below Capacity for Prime-Field Reed--Solomon Codes at Every Rate}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.1 $\cdot$ December 24, 2026 $\cdot$ Preprint (\texttt{doi:10.5281/zenodo.25550983})}
+
+\sloppy
+\hypersetup{pdfkeywords={B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25607314}{\nolinkurl{doi:10.5281/zenodo.25607314}}\end{center}
+
+\begin{abstract}
+Alrabiah, Goyal, and Guruswami (arXiv:2611.07607v1, Section~4) construct linear-sized lists of codewords below capacity for full-length Reed--Solomon codes over prime fields $\FF_p$ with $p \equiv 2 \pmod 3$, using shifted cubes $f_a(X)=(X+a)^3-a^3$ on a single multiplicative subgroup $H \subseteq \FF_p^\times$ of index $m \equiv 2 \pmod 3$; their construction lies at rate $R \approx 2/(3m) \le 1/3$, and their $\ell$-fold product amplification for polynomial lists $\Omega(n^\ell)$ lies at rate $R = \Theta(1/\ell)$. Here we extend that framework along two elementary directions: replacing the single subgroup $H$ with a union $U_c = \bigcup_{j=0}^{c-1}\gamma^j H$ of $c$ cosets ($1 \le c \le m-1$), and replacing the cube with any odd prime power $q \ge 3$ (and its two-fold iteration).
+
+In Theorem~\ref{thm:linear}, for every odd prime $q \ge 3$, every $m \ge 2$ with $m \not\equiv 0,1 \pmod q$, every $1 \le c \le m-1$, and every prime $p \equiv 1-m \pmod{qm}$ with $p \ge (2q-1)m+1$, the full-length code $\RS(\FF_p, k)$ with $t=(p-1)/m$, $r_1=(t+1)/q$, and $k=ct-r_1+1$ has at least $p$ distinct codewords at Hamming distance exactly $p-ct$ from $y=(\alpha^{ct})_{\alpha\in\FF_p}$. Its asymptotic rate $(qc-1)/(qm)$ is dense in $(0,1)$, and for $q \ge 5$ it covers infinitely many primes $p \equiv 1 \pmod 3$. In Theorem~\ref{thm:quadratic}, composing two shifted $q$-th powers $f_{u_1,u_2}(X)=((X+u_1)^q-u_1^q+u_2)^q-u_2^q$ over $U_c$ yields at least $(p-1)\lceil p/q\rceil + p = \Omega_q(p^2)$ distinct codewords at distance exactly $p-ct$ from $y$, for all primes $p \equiv 1-m \pmod{q^2 m}$ above an explicit threshold, with asymptotic rate $(q^2 c-1)/(q^2 m)$ dense in $(0,1)$. In both theorems, the gap below list-decoding capacity is $(r_1-1)/p \approx 1/(qm)$ (resp.\ $1/(q^2 m)$): it is a positive constant for fixed $(q,m)$ and shrinks as the rate approaches~$1$. All proofs are self-contained and accompanied by read-only integer verifiers in Python and ISO~C99, plus a Lean~4 formalization file.
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+
+A full-length Reed--Solomon code $\RS(\FF_p, k)$ over a prime field $\FF_p$ has block length $n = p$, dimension $k$, rate $R = k/p$, and encodes polynomials $g \in \FF_p[X]$ of degree less than $k$ by their evaluation vectors $(g(\alpha))_{\alpha \in \FF_p}$. Its list-decoding capacity is $1 - R$: for every $\varepsilon > 0$, a received word $y \in \FF_p^n$ can be within Hamming distance $(1 - R - \varepsilon)n$ of only polynomially many codewords in general, whereas beyond $1 - R$ list sizes become super-polynomial.
+
+Alrabiah, Goyal, and Guruswami~\cite{AGG2026} recently established two distinct families of combinatorial lower bounds on the list-decodability of full-length Reed--Solomon codes:
+\begin{itemize}
+  \item Over extension fields of small characteristic (their Theorem~1.1, Section~3), they show super-polynomial lists arbitrarily close to the Johnson radius at rates approaching $0$ and $1$. On page~4, they ask whether the same phenomenon occurs at every fixed rate $R \in (0,1)$. That question concerns extension fields and the Johnson radius; the present paper does not address it.
+  \item Over prime fields $\FF_p$ (their Theorem~1.2, Section~4), they construct at least $p$ distinct codewords at distance exactly $p - (p-1)/m$ from the monomial word $y = (\alpha^t)_{\alpha\in\FF_p}$, where $m \equiv 2 \pmod 3$, $p \equiv 2 \pmod 3$, $t = (p-1)/m$, and $k = 2(p+m-1)/(3m)$. Because $H$ is a single subgroup of index $m \ge 2$, the resulting rate is $R \approx 2/(3m) \le 1/3$. For larger polynomial lists $\Omega(n^\ell)$ (their Theorem~1.4, Section~4.2), they take products of $\ell$ error polynomials with $m = 12\ell^2 + 2$ to control pairwise overlap, so the rate is $R = \Theta(1/\ell)$.
+\end{itemize}
+Relatedly, Krachun, Kazanin, and Hab\"ock~\cite{KKH2026} construct large lists for Reed--Solomon codes evaluated on multiplicative subgroups of $\FF_p^\times$, with a capacity gap of order $1/\log n$. By contrast, the constructions in~\cite{AGG2026} and in the present paper are full-length over $\FF_p$ ($n = p$) and have a constant capacity gap for fixed parameters (specifically, $(r_1-1)/p \approx 1/(qm)$ in Theorem~\ref{thm:linear} and $\approx 1/(q^2 m)$ in Theorem~\ref{thm:quadratic}).
+
+\paragraph{Attribution and our step.}
+We rely directly on two ingredients introduced in~\cite{AGG2026}:
+\begin{enumerate}
+  \item \emph{Multiplicative-subgroup cancellation} (\cite[Lemma~4.1]{AGG2026}): for any subgroup $H \subseteq \FF_p^\times$ of order $t$ and any polynomial $f \in \FF_p[X]$ of degree $d < t$ with $f(0) = 0$, the product $\prod_{h\in H}(X - f(h)) = X^t + R(X)$ satisfies $\deg(R) \le t - \lceil t/d \rceil$.
+  \item \emph{Single-moment recovery} (\cite[Section~1.2]{AGG2026}): evaluating the $r_1$-th power sum of the error roots recovers the shift parameter~$a$ linearly.
+\end{enumerate}
+Our contribution is to apply both ingredients to a union of $c$ multiplicative cosets $U_c = \bigcup_{j=0}^{c-1}\gamma^j H$ with an arbitrary odd prime exponent $q \ge 3$ (Theorem~\ref{thm:linear}), and to analyze the two-fold composition $f_{u_1,u_2}(X) = ((X+u_1)^q - u_1^q + u_2)^q - u_2^q$ using a pair of moments $(M_{r_1}, M_{r_1+1})$ whose fiber size in $u_2$ is at most $q$ (Theorem~\ref{thm:quadratic}).
+
+\paragraph{A small concrete example ($p = 41$).}
+Before stating the general theorems, take $q = 3$, $m = 5$, $c = 3$, and $p = 41 \equiv 1 - 5 \pmod{15}$. Then $t = 40/5 = 8$, $r_1 = (8+1)/3 = 3$, $ct = 24$, and $k = 24 - 3 + 1 = 22$, so the rate is $R = 22/41 \approx 0.5366$ (already above $1/3$) and the gap below capacity is $(r_1-1)/p = 2/41$. Using the primitive root $\gamma = 6 \in \FF_{41}^\times$, we have $\zeta = 6^8 \equiv 10 \pmod{41}$ (order~$5$), subgroup $H = \{1, 3, 9, 14, 27, 32, 38, 40\}$, and coset union $U_3 = H \cup 6H \cup 36H$ of size $24$. For each $a \in \FF_{41}$, let $f_a(X) = (X+a)^3 - a^3$ and
+\[
+  g_a(X) := X^{24} - \prod_{u \in U_3}\big(X - f_a(u)\big).
+\]
+For $a = 1$, direct expansion modulo $41$ gives the degree-$21$ polynomial
+\begin{align*}
+  g_1(X) ={}& 40X^{21} + 13X^{20} + 17X^{19} + 34X^{18} + X^{17} + 10X^{16} + 8X^{15} + 37X^{14}\\
+            & + 21X^{13} + 35X^{12} + 36X^{11} + 9X^{10} + 16X^9 + 31X^8 + 9X^7 + X^6\\
+            & + 6X^5 + 21X^4 + 17X^3 + 5X^2 + 34X + 10.
+\end{align*}
+Because $\deg(g_1) = 21 < 22 = k$, the evaluation vector of $g_1$ is a codeword of $\RS(\FF_{41}, 22)$ agreeing with $y = (\alpha^{24})_{\alpha\in\FF_{41}}$ precisely on the $24$ distinct values $f_1(U_3)$. Meanwhile, the third power sum evaluates to $\sum_{u\in U_3} f_a(u)^3 \equiv (t+1)t\,\Sigma_{U_3}\,a \equiv 38a \pmod{41}$ (since $\Sigma_{U_3} = 1 + 10 + 10^2 \equiv 29 \pmod{41}$); for instance $M_3(0)=0$, $M_3(1)=38$, and $M_3(2)=35$. Hence all $41$ codewords $g_a$ are pairwise distinct.
+
+\paragraph{Literature search.}
+To check whether the coset-union or general odd-prime exponent variants appear in the literature, we searched arXiv, Google Scholar, and web indexes for \texttt{"arXiv:2611.07607"}, \texttt{"list-decoding Reed-Solomon" "coset" "power" subgroup union}, and \texttt{Krachun Kazanin Habock "2026/782"}. Beyond~\cite{AGG2026} and~\cite{KKH2026} (and~\cite{2612.20746} on explicit Reed--Solomon codes over linear-size fields), we did not find coset-union extensions of~\cite[Theorem~1.2]{AGG2026} or the iterated shifted $q$-th power count in Theorem~\ref{thm:quadratic}. This search is not a proof that no earlier manuscript contains a related result.
+
+\section{Preliminaries and Coset-Union Cancellation}
+
+We recall the cancellation lemma of~\cite{AGG2026} and deduce its immediate coset-union corollary.
+
+\begin{lemma}[Multiplicative-subgroup cancellation, {\cite[Lemma~4.1]{AGG2026}}]\label{lem:agg}
+Let $p$ be a prime, let $H \subseteq \FF_p^\times$ be a multiplicative subgroup of order $t$, and let $f \in \FF_p[X]$ be a polynomial of degree $d < t$ with $f(0) = 0$. Then
+\[
+  P_f(X) := \prod_{h \in H} \big(X - f(h)\big) = X^t + R_f(X)
+\]
+for a polynomial $R_f \in \FF_p[X]$ with $\deg(R_f) \le t - \lceil t/d \rceil$.
+\end{lemma}
+
+\begin{proof}[Proof (for completeness)]
+Write $P_f(X) = \sum_{j=0}^t (-1)^j e_j\, X^{t-j}$, where $e_j$ is the $j$-th elementary symmetric polynomial in $\{f(h) : h \in H\}$. By Newton's identities, each $e_j$ is a polynomial in the power sums $p_s = \sum_{h\in H} f(h)^s$ for $1 \le s \le j$ (since $p \nmid j!$ for $j < t < p$). For any $s$ with $1 \le s < t/d$, the polynomial $f(X)^s$ has zero constant term and degree $sd < t$. Since $\sum_{h\in H} h^e = 0$ for every integer $1 \le e < t$, we obtain $p_s = 0$ for all $1 \le s < \lceil t/d \rceil$. Thus $e_1 = \dots = e_{\lceil t/d \rceil - 1} = 0$, giving $\deg(R_f) \le t - \lceil t/d \rceil$.
+\end{proof}
+
+\begin{lemma}[Coset-union cancellation]\label{lem:coset}
+Let $p$ be a prime, let $\gamma \in \FF_p^\times$ be a primitive root, let $m \mid (p-1)$ with $t = (p-1)/m$, and let $H = \langle \gamma^m \rangle$. For any $c \in \{1,\dots,m-1\}$, set $U_c := \bigcup_{j=0}^{c-1} \gamma^j H$ ($|U_c|=ct$). If $f \in \FF_p[X]$ has degree $d < t$ and $f(0) = 0$, then letting $r := \lceil t/d \rceil$,
+\[
+  Q_f(X) := \prod_{u \in U_c} \big(X - f(u)\big) = X^{ct} + \widetilde{R}_f(X), \qquad \deg(\widetilde{R}_f) \le ct - r.
+\]
+\end{lemma}
+
+\begin{proof}
+For each $j \in \{0,\dots,c-1\}$, the polynomial $f^{(j)}(X) := f(\gamma^j X)$ still has degree $d < t$ and satisfies $f^{(j)}(0) = 0$. Applying Lemma~\ref{lem:agg} to $f^{(j)}$ yields
+\[
+  \prod_{h \in H} \big(X - f(\gamma^j h)\big) = X^t + R_j(X), \qquad \deg(R_j) \le t - r.
+\]
+Multiplying over $j = 0, \dots, c-1$ gives
+\[
+  Q_f(X) = \prod_{j=0}^{c-1} \big(X^t + R_j(X)\big) = X^{ct} + \sum_{\varnothing \ne S \subseteq \{0,\dots,c-1\}} X^{(c-|S|)t} \prod_{j \in S} R_j(X).
+\]
+For every nonempty $S$ with $s = |S| \ge 1$, the corresponding summand has degree at most $(c-s)t + s(t-r) = ct - sr \le ct - r$.
+\end{proof}
+
+\section{Theorem 1: All-Rate Linear Lists Over Prime Fields}
+
+\begin{theorem}[All-rate linear lists below capacity]\label{thm:linear}
+Let $q \ge 3$ be an odd prime, let $m \ge 2$ be an integer with $m \not\equiv 0, 1 \pmod q$, and let $c \in \{1, \dots, m-1\}$. Then:
+\begin{enumerate}
+  \item $\gcd(1-m, qm) = 1$, so by Dirichlet's theorem there exist infinitely many primes $p \equiv 1 - m \pmod{qm}$ with $p \ge (2q-1)m + 1$.
+  \item For every such prime $p$, set $t = (p-1)/m$, $r_1 = (t+1)/q \in \ZZ_{\ge 2}$, and $k = ct - r_1 + 1$. In the full-length code $\RS(\FF_p, k)$ of length $n = p$ and rate
+  \[
+    R = \frac{k}{p} = \frac{qc - 1}{qm} + \frac{qm - cq - m + 1}{qmp},
+  \]
+  the received word $y = (\alpha^{ct})_{\alpha\in\FF_p} \in \FF_p^p$ lies at Hamming distance exactly $p - ct$ from at least $p$ pairwise distinct codewords.
+  \item The decoding radius $\rho = 1 - ct/p$ lies at a strict positive gap below capacity $1 - R$:
+  \[
+    (1 - R) - \rho = \frac{r_1 - 1}{p} = \frac{1}{qm} - \frac{qm - m + 1}{qmp} > 0.
+  \]
+  For fixed $(q,m)$ this gap is constant ($\approx 1/(qm)$); as $R \to 1$ (which requires $m \to \infty$), the gap shrinks proportionally to $1/(qm)$.
+  \item As admissible pairs $(m,c)$ vary, the asymptotic rates $(qc-1)/(qm)$ are dense in $(0,1)$. For every $q \ge 5$, infinitely many covered primes satisfy $p \equiv 1 \pmod 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Arithmetic and bijectivity).}
+Clearly $\gcd(1-m, m) = 1$, and since $q$ is prime with $m \not\equiv 1 \pmod q$, we have $q \nmid (1-m)$. Thus $\gcd(1-m, qm) = 1$. For any prime $p \equiv 1-m \pmod{qm}$, we have $m \mid (p-1)$ so $t=(p-1)/m \in \ZZ_{>0}$, and $m(t+1) = p - 1 + m \equiv 0 \pmod{qm}$ so $q \mid (t+1)$ and $r_1 = (t+1)/q \in \ZZ$. The bound $p \ge (2q-1)m + 1$ implies $t \ge 2q - 1$, hence $r_1 \ge 2$. Since $q \nmid m$ and $q \mid (t+1)$ (so $q \nmid t$), we have $q \nmid mt = p-1$, i.e.\ $\gcd(q, p-1) = 1$. Therefore $x \mapsto x^q$ is a bijection on $\FF_p$, and for every $a \in \FF_p$, the shifted power $f_a(X) := (X+a)^q - a^q$ is a degree-$q$ bijection of $\FF_p$ satisfying $f_a(0) = 0$.
+
+\emph{Step 2 (Degree bound and exact distance).}
+Let $\gamma \in \FF_p^\times$ be a primitive root, $\zeta := \gamma^t$ (of exact order~$m$), $H := \langle \gamma^m \rangle$, and $U_c := \bigcup_{j=0}^{c-1}\gamma^j H$. Since $q < 2q - 1 \le t$, we have $\lceil t/q \rceil = \lceil (qr_1 - 1)/q \rceil = r_1$. By Lemma~\ref{lem:coset}, $Q_{f_a}(X) := \prod_{u\in U_c}(X - f_a(u)) = X^{ct} + \widetilde{R}_{f_a}(X)$ with $\deg(\widetilde{R}_{f_a}) \le ct - r_1 = k - 1$. Setting $g_a(X) := X^{ct} - Q_{f_a}(X) = -\widetilde{R}_{f_a}(X)$, we have $\deg(g_a) < k$, so the evaluation vector of $g_a$ belongs to $\RS(\FF_p, k)$. For any $\alpha \in \FF_p$, $g_a(\alpha) = \alpha^{ct}$ if and only if $Q_{f_a}(\alpha) = 0$. Since $f_a$ is a bijection of $\FF_p$, the set $f_a(U_c)$ has size exactly $|U_c| = ct$, so $d_H(y, g_a) = p - ct$.
+
+\emph{Step 3 (Distinctness via the $r_1$-th moment).}
+Expanding $f_a(X) = X^q + q a X^{q-1} + \sum_{i=1}^{q-2}\binom{q}{i}a^{q-i}X^i$ and raising to the power $r_1$ yields
+\[
+  f_a(X)^{r_1} = X^{qr_1} + q r_1 a X^{qr_1 - 1} + h_a(X) = X^{t+1} + (t+1)a X^t + h_a(X),
+\]
+where $h_a(X)$ has zero constant term and degree at most $t - 1$. Because $t \ge 2q - 1 \ge 5$, we have $1 < t + 1 < 2t$, so $\sum_{h\in H} h^e = 0$ for every integer $e \in \{1, \dots, t+1\} \setminus \{t\}$, while $\sum_{h\in H}(\gamma^j h)^t = t\,\zeta^j$. Summing over $U_c$ gives
+\[
+  \sum_{u \in U_c} f_a(u)^{r_1} = (t+1)\,t\,\Sigma_{U_c}\,a, \qquad \Sigma_{U_c} := \sum_{j=0}^{c-1}\zeta^j = \frac{\zeta^c - 1}{\zeta - 1}.
+\]
+Because $\ord(\zeta) = m$ and $1 \le c \le m-1$, we have $\zeta^c \ne 1$ and $\zeta \ne 1$, so $\Sigma_{U_c} \not\equiv 0 \pmod p$. Also $1 \le t < t+1 \le (p+1)/2 < p$, so $(t+1)t\,\Sigma_{U_c} \not\equiv 0 \pmod p$. Thus the $r_1$-th power sum of the root set $f_a(U_c)$ recovers $a \in \FF_p$ uniquely. Therefore the $p$ sets $f_a(U_c)$---and hence the $p$ monic polynomials $Q_{f_a}(X)$ and codewords $g_a$---are pairwise distinct.
+
+\emph{Step 4 (Rate, capacity gap, and $p \equiv 1 \pmod 3$).}
+From $r_1 = (t+1)/q$ and $k = ct - r_1 + 1$, we have $qk = (qc - 1)t + (q - 1)$. Substituting $t = (p-1)/m$ gives the exact rate and gap formulas stated in parts~(2) and~(3). Given any $\alpha \in (0,1)$, taking arbitrarily large $m \equiv 2 \pmod q$ and $c = \lfloor \alpha m \rfloor \in \{1,\dots,m-1\}$ makes $(qc-1)/(qm) \to \alpha$. Finally, for any prime $q \ge 5$, choosing $m = 3$ satisfies $m \not\equiv 0, 1 \pmod q$ and forces $p \equiv 1 - 3 \equiv 1 \pmod 3$ (and choosing $m = 4$ likewise forces $p \equiv 1 - 4 \equiv 1 \pmod 3$).
+\end{proof}
+
+\section{Theorem 2: Quadratic Lists \texorpdfstring{$\Omega_q(n^2)$}{Omega\_q(n\textasciicircum 2)} at Every Rate}
+
+We now iterate the shifted $q$-th power once. For each pair $(u_1, u_2) \in \FF_p^2$, set
+\[
+  h_1(X) := (X + u_1)^q - u_1^q, \qquad f_{u_1, u_2}(X) := \big(h_1(X) + u_2\big)^q - u_2^q.
+\]
+Whenever $\gcd(q, p-1) = 1$, each $f_{u_1, u_2}$ is a composition of two bijections of $\FF_p$ fixing $0$, so it is automatically a bijection of $\FF_p$ with $f_{u_1, u_2}(0) = 0$. Consequently $|f_{u_1, u_2}(U_c)| = ct$ holds automatically for all $p^2$ pairs (there is no birthday-paradox collision loss). The substantive task is to lower-bound the number of \emph{distinct} image sets $f_{u_1, u_2}(U_c)$.
+
+\begin{theorem}[All-rate quadratic lists below capacity]\label{thm:quadratic}
+Let $q \ge 3$ be an odd prime, let $m \ge 2$ be an integer with $m \not\equiv 0,1 \pmod q$, and let $c \in \{1, \dots, m-1\}$. Define
+\[
+  M(q, m) := \prod_{i=0}^{q-1}\big(m - 1 + q^2 m - iqm\big) - (q-1)!\,(qm)^{q-1}(m - 1 + q^2 m) \in \ZZ.
+\]
+Then:
+\begin{enumerate}
+  \item $M(q, m) \equiv -1 \pmod m$, and in particular $M(q, m) \ne 0$ in $\ZZ$.
+  \item $\gcd(1 - m, q^2 m) = 1$, so by Dirichlet's theorem there exist infinitely many primes $p \equiv 1 - m \pmod{q^2 m}$ with $p > \max(|M(q, m)|, (2q^2 - 1)m)$. For $q = 3$, the bound $|M(3, m)|$ is not needed: every prime $p \equiv 1 - m \pmod{9m}$ with $p \ge 17m + 1$ suffices.
+  \item For every such prime $p$, let $t = (p-1)/m$, $r_1 = (t+1)/q^2 \in \ZZ_{\ge 2}$, and $k = ct - r_1 + 1$. Then in $\RS(\FF_p, k)$ of length $n = p$ and rate $R = k/p = (q^2 c - 1)/(q^2 m) + O(1/p)$, the received word $y = (\alpha^{ct})_{\alpha\in\FF_p}$ lies at Hamming distance exactly $p - ct$ from at least
+  \[
+    L \ge (p - 1)\left\lceil \frac{p}{q} \right\rceil + p \ge \frac{p^2 + (q-1)p}{q} = \Omega_q(n^2)
+  \]
+  pairwise distinct codewords, at capacity gap $(1 - R) - \rho = (r_1 - 1)/p = 1/(q^2 m) - O(1/p) > 0$. As $(m,c)$ vary, the asymptotic rates $(q^2 c - 1)/(q^2 m)$ are dense in $(0,1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Non-vanishing of $M(q,m)$ and coprimality).}
+Modulo $m$, each of the $q$ factors $m - 1 + q^2 m - iqm$ is congruent to $-1$, so their product is $(-1)^q = -1 \pmod m$ because $q$ is odd. Since $q - 1 \ge 2$, the second term is divisible by $m$. Thus $M(q, m) \equiv -1 \pmod m$, and since $m \ge 2$ we have $M(q, m) \ne 0$ in $\ZZ$. Coprimality $\gcd(1-m, q^2 m) = 1$ follows from $\gcd(1-m, m) = 1$ and $q \nmid (1-m)$.
+
+\emph{Step 2 (Codeword membership and exact distance).}
+For $p \equiv 1-m \pmod{q^2 m}$ with $p \ge (2q^2-1)m + 1$, we have $t = (p-1)/m \ge 2q^2 - 1$, $r_1 = (t+1)/q^2 \in \ZZ_{\ge 2}$, and $\gcd(q, p-1) = 1$. Thus $f_{u_1,u_2}$ is a degree-$q^2$ bijection of $\FF_p$ with $f_{u_1,u_2}(0) = 0$. Since $q^2 < 2q^2 - 1 \le t$ and $\lceil t/q^2 \rceil = r_1$, Lemma~\ref{lem:coset} yields $g_{u_1,u_2}(X) := X^{ct} - \prod_{u\in U_c}(X - f_{u_1,u_2}(u)) \in \RS(\FF_p, k)$ at distance exactly $p - ct$ from $y$ for every $(u_1, u_2) \in \FF_p^2$.
+
+\emph{Step 3 (First moment $M_{r_1}$ recovers $u_1$).}
+Since $h_1(X) = X^q + qu_1 X^{q-1} + O(X^{q-2})$ and $f_{u_1,u_2}(X) = h_1(X)^q + O(X^{q^2-q})$ with $q^2 - q < q^2 - 1$ (as $q \ge 3$), we have
+\[
+  f_{u_1,u_2}(X) = X^{q^2} + q^2 u_1 X^{q^2 - 1} + O(X^{q^2 - 2}).
+\]
+Raising to the $r_1$-th power gives $f_{u_1,u_2}(X)^{r_1} = X^{t+1} + (t+1)u_1 X^t + (\text{terms of degree } 1 \le e < t)$. Because $t+1 < 2t$, summing over $U_c$ gives
+\[
+  M_{r_1}(u_1, u_2) := \sum_{u \in U_c} f_{u_1,u_2}(u)^{r_1} = (t+1)\,t\,\Sigma_{U_c}\,u_1.
+\]
+As in Theorem~\ref{thm:linear}, $(t+1)t\,\Sigma_{U_c} \not\equiv 0 \pmod p$, so the image set $f_{u_1,u_2}(U_c)$ uniquely determines $u_1 \in \FF_p$.
+
+\emph{Step 4 (Branch $u_1 = 0$: $p$ distinct sets).}
+When $u_1 = 0$, $f_{0,u_2}(U_c) = f_{u_2}(U_c^{(q)})$, where $U_c^{(q)} := \{x^q : x \in U_c\} = \bigcup_{j=0}^{c-1}\gamma^{qj}H$ (since $\gcd(q, t) = 1$, $H^q = H$). Evaluating the $r_1'$-th moment with $r_1' = (t+1)/q = qr_1$ as in Theorem~\ref{thm:linear} yields
+\[
+  \sum_{u \in U_c} f_{0,u_2}(u)^{r_1'} = (t+1)\,t\,\Sigma_{U_c^{(q)}}\,u_2, \qquad \Sigma_{U_c^{(q)}} := \sum_{j=0}^{c-1}\zeta^{qj} = \frac{\zeta^{qc} - 1}{\zeta^q - 1}.
+\]
+Because $q$ is prime and $m \not\equiv 0 \pmod q$, $\gcd(q, m) = 1$, so $\ord(\zeta^q) = m > c \ge 1$ and $\Sigma_{U_c^{(q)}} \not\equiv 0 \pmod p$. Hence all $p$ sets $f_{0,u_2}(U_c)$ are pairwise distinct.
+
+\emph{Step 5 (Branch $u_1 \ne 0$: second moment $M_{r_2}$ has fiber size $\le q$).}
+Fix $u_1 \in \FF_p^\times$ and let $r_2 := r_1 + 1$. Since $t \ge 2q^2 - 1 > q^2 + 1$, we have $q^2 r_2 = t + 1 + q^2 < 2t$. Hence in $M_{r_2}(u_1, u_2) := \sum_{u\in U_c} f_{u_1,u_2}(u)^{r_2}$, only the $X^t$ term survives summation over $U_c$:
+\[
+  M_{r_2}(u_1, u_2) = t\,\Sigma_{U_c}\,[X^t]\,f_{u_1,u_2}(X)^{r_2}.
+\]
+Expanding $f_{u_1,u_2}(X)^{r_2} = ((h_1(X) + u_2)^q - u_2^q)^{r_2}$ by the binomial theorem gives
+\[
+  f_{u_1,u_2}(X)^{r_2} = \sum_{s=0}^{r_2} (-1)^s \binom{r_2}{s} u_2^{qs} \big(h_1(X) + u_2\big)^{q(r_2-s)}
+  = \sum_{j=0}^{(q-1)r_2} C_{q,j}(r_2)\,u_2^j\,h_1(X)^{qr_2 - j},
+\]
+where $C_{q,j}(r_2) = \sum_{s=0}^{\lfloor j/q\rfloor} (-1)^s \binom{r_2}{s}\binom{q(r_2-s)}{j-qs}$. Note that $\deg_X(h_1(X)^{qr_2 - j}) = q(qr_2 - j) = t + 1 + q^2 - qj$:
+\begin{itemize}
+  \item For $j > q$, $\deg_X(h_1^{qr_2 - j}) \le t + 1 - q < t$, so $[X^t] h_1^{qr_2 - j} = 0$.
+  \item For $j = q$, $\deg_X(h_1^{qr_2 - q}) = t + 1$, $[X^t] h_1^{qr_2 - q} = q(qr_2 - q)u_1 = (t+1)u_1$, and $C_{q,q}(r_2) = \binom{qr_2}{q} - r_2$.
+\end{itemize}
+Therefore, as a function of $u_2$, $M_{r_2}(u_1, u_2)$ is a polynomial of degree at most $q$ whose coefficient of $u_2^q$ is
+\[
+  t\,\Sigma_{U_c}\,(t+1)\left(\binom{qr_2}{q} - r_2\right)u_1.
+\]
+Using $m(t+1) = p - 1 + m \equiv m - 1 \pmod p$ and $qr_2 = (t+1)/q + q$, so $qm \cdot qr_2 \equiv m - 1 + q^2 m \pmod p$, clearing denominators yields
+\[
+  q!\,(qm)^q \left(\binom{qr_2}{q} - r_2\right)
+  = \prod_{i=0}^{q-1} (qm\cdot qr_2 - iqm) - q!\,(qm)^q r_2
+  \equiv M(q, m) \pmod p.
+\]
+Since $p > \max(|M(q,m)|, (2q^2-1)m)$ and $M(q,m) \ne 0$, we have $p \nmid q!(qm)^q$ and $p \nmid M(q,m)$, so $\binom{qr_2}{q} - r_2 \not\equiv 0 \pmod p$. In the cubic case $q = 3$, the exact integer identity
+\[
+  \binom{3r_2}{3} - r_2 = \frac{3r_2(3r_2-1)(3r_2-2)}{6} - r_2 = \frac{r_2(9r_2^2 - 9r_2)}{2} = \frac{9r_2^2 r_1}{2}
+\]
+shows directly that $\binom{3r_2}{3} - r_2 \not\equiv 0 \pmod p$ for every prime $p \ge 17m + 1$ (since $0 < r_1 < r_2 < p$ and $p > 3$), without needing the bound $p > |M(3,m)|$.
+
+Hence for each fixed $u_1 \in \FF_p^\times$, the polynomial $u_2 \mapsto M_{r_2}(u_1, u_2)$ has exact degree $q$ over $\FF_p$. Every output value therefore has at most $q$ preimages $u_2 \in \FF_p$, yielding at least $\lceil p/q \rceil$ distinct image sets $f_{u_1,u_2}(U_c)$. Combining $u_1 = 0$ and the $p - 1$ nonzero values of $u_1$ gives at least $(p-1)\lceil p/q \rceil + p \ge (p^2 + (q-1)p)/q$ pairwise distinct codewords.
+\end{proof}
+
+\section{Computational Verification}
+
+The reproduction archive contains two read-only pure-integer verifiers using only standard-library arithmetic (\texttt{code/verify\_allrate\_rs.py} and \texttt{code/verify\_allrate\_rs.c}), a direct standalone checker for Theorem~\ref{thm:linear} (\texttt{code/check\_theorem1\_direct.py}), and a Pure-\texttt{Init} Lean~4.35.0 formalization file (\texttt{lean/AllRateRSListProof.lean}). Table~\ref{tab:verified} summarizes the verified parameter sets; in every listed case, degree $< k$, exact agreement $ct$, and distinct-set counts were confirmed directly.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Result & $q$ & $p$ & $m$ & $c$ & $t$ & $k$ & Rate $R = k/p$ & Distinct count / Gap \\
+\midrule
+Thm~\ref{thm:linear} (anchor) & $3$ & $53$ & $2$ & $1$ & $26$ & $18$ & $18/53 \approx 0.3396$ & $53$ / gap $8/53$ \\
+Thm~\ref{thm:linear} (worked) & $3$ & $41$ & $5$ & $3$ & $8$ & $22$ & $22/41 \approx 0.5366$ & $41$ / gap $2/41$ \\
+Thm~\ref{thm:linear} & $3$ & $41$ & $5$ & $4$ & $8$ & $30$ & $30/41 \approx 0.7317$ & $41$ / gap $2/41$ \\
+Thm~\ref{thm:linear} & $3$ & $89$ & $8$ & $7$ & $11$ & $74$ & $74/89 \approx 0.8315$ & $89$ / gap $3/89$ \\
+Thm~\ref{thm:linear} & $3$ & $131$ & $5$ & $4$ & $26$ & $96$ & $96/131 \approx 0.7328$ & $131$ / gap $8/131$ \\
+Thm~\ref{thm:linear} ($p\equiv 1\bmod 3$) & $5$ & $73$ & $3$ & $2$ & $24$ & $44$ & $44/73 \approx 0.6027$ & $73$ / gap $4/73$ \\
+Thm~\ref{thm:linear} ($p\equiv 1\bmod 3$) & $5$ & $103$ & $3$ & $2$ & $34$ & $62$ & $62/103 \approx 0.6019$ & $103$ / gap $6/103$ \\
+Thm~\ref{thm:linear} ($p\equiv 1\bmod 3$) & $5$ & $97$ & $4$ & $3$ & $24$ & $68$ & $68/97 \approx 0.7010$ & $97$ / gap $4/97$ \\
+\midrule
+Thm~\ref{thm:quadratic} & $3$ & $53$ & $2$ & $1$ & $26$ & $24$ & $24/53 \approx 0.4528$ & $1{,}873$ / gap $2/53$ \\
+Thm~\ref{thm:quadratic} & $3$ & $107$ & $2$ & $1$ & $53$ & $48$ & $48/107 \approx 0.4486$ & $7{,}633$ / gap $5/107$ \\
+Thm~\ref{thm:quadratic} & $3$ & $131$ & $5$ & $4$ & $26$ & $102$ & $102/131 \approx 0.7786$ & $11{,}441$ / gap $2/131$ \\
+\bottomrule
+\end{tabular}
+\caption{Verified instances of Theorems~\ref{thm:linear} and~\ref{thm:quadratic}. In all three Theorem~\ref{thm:quadratic} cases, the C99 verifier scanned all $p^2$ pairs $(u_1,u_2) \in \FF_p^2$ exhaustively and confirmed $\max\text{fiber} = 3 \le q$. Modular non-vanishing $M(q,m) \equiv -1 \pmod m$ was additionally verified for $51/51$ pairs in Python ($q \in \{3,5,7,11\}$, $2 \le m \le 20$) and $508/508$ pairs in C99 ($q \in \{3,5,7,11,13,17,19\}$, $2 \le m \le 100$).}
+\label{tab:verified}
+\end{table}
+
+In the final packaging environment, \texttt{verify\_allrate\_rs.py} (run with \texttt{python3 -I -B}), \texttt{check\_theorem1\_direct.py}, and \texttt{verify\_allrate\_rs.c} (compiled with \texttt{gcc -std=c99 -O3 -Wall -Wextra -Werror -pedantic}) all exited with status~$0$ and printed \texttt{STATUS=ALL\_PASS}. The Lean~4 binary was not installed in the final packaging environment; the file \texttt{lean/AllRateRSListProof.lean} is included as written for independent compilation.
+
+\section{Scope Boundaries}
+
+\begin{itemize}
+  \item \emph{Depth $s \ge 3$ is not proved.} Composing $s \ge 3$ shifted $q$-th powers yields degree $q^s$ bijections with automatic agreement $ct$, but proving an $\Omega_{q,s}(n^s)$ lower bound on distinct image sets requires certifying non-vanishing of a multivariate resultant (or Euclidean remainder) for the moments $M_{r_1+1}, \dots, M_{r_1+s-1}$ modulo $p$. Preliminary checks at $s = 3, q = 3$ ($p = 107$ and $p = 269$) are experimental evidence only, not a proof.
+  \item \emph{Fixed $q$ does not cover all primes.} Each fixed odd prime $q$ covers primes in the residue classes $p \equiv 1 - m \pmod{qm}$ (Theorem~\ref{thm:linear}) or $p \equiv 1 - m \pmod{q^2 m}$ (Theorem~\ref{thm:quadratic}).
+  \item \emph{Capacity gap depends on $(q,m)$.} At fixed $(q,m)$ the gap is a positive constant $\approx 1/(qm)$ or $1/(q^2 m)$; pushing the rate $R \to 1$ requires taking $m \to \infty$, which shrinks the gap proportionally.
+  \item \emph{Extension-field Johnson radius.} As noted in Section~1, the question on page~4 of~\cite{AGG2026} regarding Theorem~1.1 over small-characteristic extension fields is separate and untouched here.
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{enumerate}
+  \item \textbf{Settled:} For every odd prime $q \ge 3$, admissible $(m, c)$ with $m \not\equiv 0,1 \pmod q$ and $1 \le c \le m-1$, and primes $p$ in the specified residue classes, Theorems~\ref{thm:linear} and~\ref{thm:quadratic} give at least $p$ and $(p-1)\lceil p/q\rceil + p = \Omega_q(p^2)$ distinct codewords of $\RS(\FF_p, k)$ at distance exactly $p - ct$ from $y = (\alpha^{ct})$, at asymptotic rates dense in $(0,1)$ and positive gap $\approx 1/(qm)$ (resp.\ $1/(q^2 m)$) below capacity.
+  \item \textbf{Open:} For every integer depth $s \ge 3$ and odd prime $q \ge 3$, does the $s$-fold iterated shifted $q$-th power family $f_{u_1,\dots,u_s}$ over $U_c$ produce $\Omega_{q,s}(p^s)$ pairwise distinct image sets (and hence $\Omega_{q,s}(p^s)$ distinct codewords below capacity) at asymptotic rates $(q^s c - 1)/(q^s m)$ dense in $(0,1)$?
+  \item \textbf{Decisive step:} Proving a modular non-vanishing identity analogous to $M(q,m) \equiv -1 \pmod m$ for the top coefficients of the iterated resultant (or successive Euclidean remainders) of the moment polynomials $M_{r_1+1}, \dots, M_{r_1+s-1}$ in $(u_2, \dots, u_s)$. The present proof stops at $s = 2$ because a single univariate polynomial $u_2 \mapsto M_{r_2}(u_1, u_2)$ suffices there.
+  \item \textbf{Start here:} The smallest open case is $s = 3, q = 3, m = 2, c = 1$ (e.g.\ $p = 107$, where $t = 53, r_1 = (t+1)/27 = 2$, and $p = 269$, where $t = 134, r_1 = 5$). Reuse \texttt{code/verify\_allrate\_rs.py} and \texttt{code/verify\_allrate\_rs.c} from the archive as templates for computing the $(M_{r_1+1}, M_{r_1+2})$ fiber sizes. The single-moment bound fails once $s \ge 3$ because fixing $u_1$ leaves two free parameters $(u_2, u_3)$.
+\end{enumerate}
+
+\subsection*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{AGG2026}
+O.~Alrabiah, R.~Goyal, and V.~Guruswami, \emph{Combinatorial limitations of list-decoding Reed--Solomon codes}, arXiv:2611.07607v1 [cs.IT] (5 Nov 2026). \url{https://arxiv.org/abs/2611.07607}
+
+\bibitem{KKH2026}
+D.~Krachun, S.~Kazanin, and U.~Hab\"ock, \emph{Failure of proximity gaps close to capacity}, IACR Cryptology ePrint Archive, Paper 2026/782 (2026).
+
+\bibitem{2612.20746}
+\emph{Explicit Reed--Solomon codes over fields of linear size}, arXiv:2612.20746 [cs.IT] (16 Dec 2026). \url{https://arxiv.org/html/2612.20746}
+\end{thebibliography}
+
+\end{document}

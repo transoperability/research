@@ -1,0 +1,348 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.84in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+
+\definecolor{AccentBlue}{HTML}{1B4F72}
+\definecolor{MutedGray}{HTML}{566573}
+\definecolor{RuleGray}{HTML}{D5DBDB}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=AccentBlue,
+  citecolor=AccentBlue,
+  urlcolor=AccentBlue,
+  pdftitle={Explicit PiO Tables and Fact-Conditioned Profile Analysis for Two-Round Color Reduction Thresholds (Δ ≥ 4)},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Distributed Graph Coloring, LOCAL Model, Two-Round Color Reduction},
+  pdfkeywords={distributed graph coloring, LOCAL model, two-round color reduction, round elimination, intermediate problem, constructive knockout, Lean 4, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PiO}{\texorpdfstring{\Pi_{1.5}}{Pi1.5}}
+\newcommand{\wmin}{w_{\min}}
+\newcommand{\whe}{w_{\mathrm{he}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calF}{\mathcal{F}}
+
+\title{\vspace{-1.2em}\textbf{Explicit $\PiO$ Tables and Fact-Conditioned Profile Analysis\\
+for Two-Round Color Reduction Thresholds ($\Delta \ge 4$)}}
+
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY $\cdot$ ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{\small Version 1.0.3, December 25, 2026}
+
+\emergencystretch=2.5em
+\usepackage{adjustbox}
+\begin{document}
+\emergencystretch=3em
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25617111}{\nolinkurl{doi:10.5281/zenodo.25617111}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25570584}{\nolinkurl{doi:10.5281/zenodo.25570584}} $\cdot$ Prior version: \href{https://doi.org/10.5281/zenodo.25572532}{\nolinkurl{doi:10.5281/zenodo.25572532}}\end{center}
+
+\begin{abstract}
+We study the largest input palette size $m' \le 2\Delta$ for which a deterministic two-round $m'$-to-$(\Delta+1)$ color reduction exists in the \textup{\textsc{LOCAL}} model on graphs of maximum degree $\Delta \ge 4$, addressing Section~7 of Kashyap, Husz\'ar, Kerber, and Maus (\texttt{arXiv:2612.21141v1}, \texttt{cs.DS}, December~2026). The conjectured and previously reported threshold values are $8$ for $\Delta=4$, $9$ for $\Delta=5$, and $\Delta+3$ for all $\Delta \ge 6$ (cf.\ Zenodo \href{https://doi.org/10.5281/zenodo.25529668}{\texttt{10.5281/zenodo.25529668}}, whose full text could not be retrieved for direct verification here); we make no priority claim over these values.
+
+This revised Version~1.0.3 separates unconditional constructive results from conditional counting arguments: (i)~we publish explicit, self-contained $\PiO$ label tables under the true block semantics of Kashyap et~al.\ (Lemma~10) for $\Delta=4$ ($8 \to 5$, asymmetric profile $(2,2,1)$) and $\Delta=5$ ($9 \to 6$, $S_3$-symmetric profile $(2,2,2)$), together with a complete two-round decoder valid on every graph of maximum degree at most $\Delta$ (one input color beyond the $\Delta+3$ palette attained by iterating the one-round step, in both cases), and give the classical two-step one-round procedure attaining $\Delta+3$ for all $\Delta \ge 6$; (ii)~we prove a self-contained four-line arithmetic elimination of all $k=3$ counting profiles for every $\Delta \ge 6$ and classify $\Delta=5, k=4$ to the unique profile $(2,2,2,0)$, explicitly conditioned on the two counting axioms (Fact~1 and Fact~2) documented in Section~\ref{sec:impossibility}; and (iii)~we supply dual exact integer Python/C99 verifiers, an independent checker sweeping $\Delta \le 40$, and an \texttt{Init}-only Lean~4 source file (uncompiled in the build environment).
+\end{abstract}
+
+\section{Introduction}
+
+In the deterministic \textup{\textsc{LOCAL}} model, a central question is how many input colors $m'$ can be reduced to $m = \Delta + 1$ colors in two communication rounds on graphs of maximum degree $\Delta$. Iterating the classical one-round color-reduction step twice reduces any $(\Delta+3)$-coloring to a $(\Delta+1)$-coloring on every graph of maximum degree at most $\Delta$ (Section~\ref{sec:positive}). For small degrees $\Delta \in \{4,5\}$, even larger input palettes can be reduced.
+
+Kashyap, Husz\'ar, Kerber, and Maus~\cite{Kashyap2026} (\texttt{arXiv:2612.21141v1}, \texttt{cs.DS}, posted December~13, 2026) introduced a round-elimination intermediate problem $\PiO$ (their \textbf{Lemma~10}), a blocker-existence property (\textbf{Lemma~18}), a Hall-based alignment step (\textbf{Lemma~21}), and lower bounds ruling out $9 \to 5$ at $\Delta = 4$ and $11 \to 6$ at $\Delta = 5$ as special cases of their \textbf{Theorem~1}. In Section~7, they asked for the largest $m' \le 2\Delta$ admitting a two-round $m'$-to-$(\Delta+1)$ color reduction.
+
+The threshold values
+\begin{equation}\label{eq:thresholds}
+  m'(\Delta) \;=\;
+  \begin{cases}
+    8, & \Delta = 4,\\
+    9, & \Delta = 5,\\
+    \Delta + 3, & \Delta \ge 6,
+  \end{cases}
+\end{equation}
+were reported in a December~2026 Zenodo entry by A.~Rajic~\cite{Rajic2026} (\href{https://doi.org/10.5281/zenodo.25529668}{\texttt{10.5281/zenodo.25529668}}). Because full-text access to~\cite{Rajic2026} was unavailable during preparation (HTTP~403), we do not verify its internal lemmas, attribution details, or priority claim. A contemporaneous paper by Balliu et~al.~\cite{Balliu2026} (\texttt{arXiv:2612.21181}, \texttt{cs.DC}) studies a related distributed vertex coloring lower bound.
+
+\paragraph{Worked example ($\Delta = 4$, $8 \to 5$, block semantics).}
+Consider a vertex $v$ of extra input color $5$ facing four neighbors colored $\{0,1,2,6\}$ (base colors $\{0,1,2\}$ and extra color $6$). Each base neighbor $i \in \{0,1,2\}$ sends its singleton block $[\{i\}]$, forcing $v$ to choose $[5]\setminus\{i\}$ and leaving only $\{3,4\}$ available. Against extra neighbor $6$, vertex $v$ may choose any of the three blocks in $o(5,6)$ (Table~\ref{tab:o4}): $[\{0\}]$, $[\{1\}]$, or the composite block $(\{2,4\},\{3,4\})$. Because \emph{both} sets $\{2,4\}$ and $\{3,4\}$ in the composite block intersect the remaining colors $\{3,4\}$ (at $4$ and $\{3,4\}$, respectively), the node constraint of Definition~\ref{def:pi15} is satisfied regardless of which set in the composite block is paired with a disjoint set from $o(6,5)$ in round~2. The final output color is determined only after round~2 chooses the lexicographically smallest disjoint pair $(s,t)$ across the edge $\{5,6\}$ and takes the minimum color in $s \cap \{3,4\}$.
+
+\paragraph{Scope of Version~1.0.3.}
+This revision corrects the $\supp$ definition, abstract arithmetic, and residual Lean/checker header issues identified in post-release review of Versions~1.0.0--1.0.2:
+\begin{enumerate}
+  \item \textbf{Unconditional positive constructions (all graphs of max degree $\le \Delta$).} Explicit $\PiO$ label tables under the exact block semantics of Kashyap et~al.\ Lemma~10 witness $8 \to 5$ ($\Delta=4$) and $9 \to 6$ ($\Delta=5$), and the iterated classical one-round step witnesses $\Delta+3 \to \Delta+1$ for all $\Delta \ge 6$.
+  \item \textbf{Fact-conditioned impossibility analysis.} Section~\ref{sec:impossibility} states Fact~1 (Kashyap et~al.\ Lemma~15) and Fact~2 explicitly, aligns $\wmin(\Delta,k,d)$ with the verifier code, and proves unconditionally that \emph{under Fact~1 and Fact~2}, no $k=3$ profile exists for any $\Delta \ge 6$ and only $(2,2,2,0)$ survives for $\Delta=5, k=4$. Because a self-contained derivation of Fact~2 is not included here, we explicitly do \emph{not} claim an unconditional independent proof of the negative thresholds.
+  \item \textbf{Accurate Lean~4 and bibliography disclosures.} The header of the bundled Lean~4 source file now matches its uncompiled status and conditional scope, the independent checker docstring cites Lemma~10, and Table~\ref{tab:verifiers} reports the exact Lean line count and declaration audit.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of two-round $m' \to (\Delta+1)$ color reduction values for $\Delta \ge 4$. The negative bounds for $k=3$ ($\Delta \ge 6$) and $k=4$ ($\Delta=5$) are conditioned on Fact~1 and Fact~2 (Section~\ref{sec:impossibility}); $9\to 5$ ($\Delta=4$) and $11\to 6$ ($\Delta=5$) are special cases of Kashyap et~al.~\cite{Kashyap2026}, Theorem~1.}
+\label{tab:thresholds}
+\vspace{0.4em}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\Delta$ & $m = \Delta+1$ & $m'(\Delta)$ & $m'(\Delta)+1$ & Witnessing profile / method & Status in this paper \\
+\midrule
+$4$ & $5$ & $8$ & $9$ & $(2,2,1)$ (explicit table) & Uncond.\ positive; $9\to 5$: \cite{Kashyap2026} Thm.~1 \\
+$5$ & $6$ & $9$ & $10$ & $(2,2,2)$ ($S_3$-symmetric) & Uncond.\ positive; $10\to 6$: cond.\ on Facts~1--2 \\
+$\ge 6$ & $\Delta+1$ & $\Delta+3$ & $\Delta+4$ & Iterated 1-round step & Uncond.\ positive; $k=3$ empty under Facts~1--2 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\section{Block Semantics of \texorpdfstring{$\Pi_{1.5}$}{Pi1.5} and Half-Edge Width}\label{sec:prelim}
+
+Throughout, let $m = \Delta + 1$ and $m' = m + k$ ($k \ge 1$ extra input colors). The input palette is $\{0,1,\dots,m'-1\}$ and the target output palette is $[m] = \{0,1,\dots,m-1\}$.
+
+\begin{definition}[Intermediate problem $\PiO$; Kashyap et~al.~\cite{Kashyap2026}, Lemma~10]\label{def:pi15}
+An instance of $\PiO(\Delta, m, m')$ (stated here for every degree $d \le \Delta$, strengthening the $\Delta$-regular form of Lemma~10; both tables below are verified in this stronger form) assigns to every ordered pair of distinct colors $(x, y) \in \{0,\dots,m'-1\}^2$ a nonempty family $o(x,y)$ of nonempty collections (\emph{blocks}) of nonempty subsets of $[m]$, satisfying:
+\begin{enumerate}
+  \item \textbf{Edge constraint.} For every unordered pair $\{x,y\}$ ($x \ne y$) and every $C \in o(x,y)$ and $D \in o(y,x)$, there exist $s \in C$ and $t \in D$ such that $s \cap t = \emptyset$.
+  \item \textbf{Node constraint.} For every center color $x$ and every multiset $\{y_1, \dots, y_d\}$ of $d \le \Delta$ neighbor colors with $x \notin \{y_i\}$, there exist blocks $C_i \in o(x, y_i)$ ($1 \le i \le d$) such that for \emph{every} choice of $s_i \in C_i$, $\bigcap_{i=1}^d s_i \ne \emptyset$.
+\end{enumerate}
+\end{definition}
+
+\paragraph{Two-round decoder (\texttt{run\_\allowbreak{}2round\_\allowbreak{}decoder}).}
+Any valid $\PiO(\Delta, m, m')$ assignment induces a deterministic two-round \textup{\textsc{LOCAL}} algorithm on every graph of maximum degree at most $\Delta$:
+\begin{enumerate}
+  \item \emph{Round~1:} Each vertex $v$ learns the input colors of all neighbors $u \in N(v)$ and picks blocks $C_{v,u} \in o(c(v), c(u))$ satisfying the node constraint on its neighbor multiset.
+  \item \emph{Round~2:} Each vertex $v$ broadcasts $C_{v,u}$ to each neighbor $u$. On every edge $\{u,v\}$, both endpoints know the unordered pair of blocks $\{C_{u,v}, C_{v,u}\}$ and deterministically select the lexicographically smallest disjoint pair $(s_{u,v}, s_{v,u}) \in C_{u,v} \times C_{v,u}$ with $s_{u,v} \cap s_{v,u} = \emptyset$ (guaranteed to exist by the edge constraint; because both endpoints order the edge by input color (adjacent input colors differ) and apply the same lexicographic order, their selections agree). Each vertex $v$ outputs $\min \bigcap_{u \in N(v)} s_{v,u}$ (nonempty by the node constraint).
+\end{enumerate}
+For adjacent vertices $u, v$, their outputs belong to $s_{u,v}$ and $s_{v,u}$ respectively, which are disjoint.
+
+\paragraph{Support size versus half-edge width.}
+We keep two distinct quantities strictly separated:
+\begin{itemize}
+  \item The \emph{support} of a family $o(x,y)$ is $\supp(o(x,y)) = \bigcup_{C \in o(x,y)} \bigcap_{s \in C} s$ (Kashyap et~al., Definition~12; the verifier's \texttt{supp\_\allowbreak{}mask}), and its \emph{support size} is $|\supp(o(x,y))|$.
+  \item The \emph{half-edge width} of $o(x,y)$ is
+  \begin{equation}\label{eq:whe}
+    \whe(x \to y) \;=\; \max_{C \in o(x,y)} \min_{s \in C} |s|.
+  \end{equation}
+\end{itemize}
+For example, in Table~\ref{tab:o4}, $o(5,6)$ has support $\{0,1,4\}$ (size $3$: $\{0\}$ and $\{1\}$ from the singleton blocks, $\{4\}=\{2,4\}\cap\{3,4\}$ from the composite block) whereas its half-edge width is $\whe(5 \to 6) = 2$ (attained by the composite block $(\{2,4\},\{3,4\})$, whose sets both have size~$2$).
+
+\begin{lemma}[Half-edge width duality]\label{lem:width-duality}
+If $(x,y)$ satisfies the edge constraint of Definition~\ref{def:pi15}, then
+\begin{equation}\label{eq:width-duality}
+  \whe(x \to y) + \whe(y \to x) \;\le\; m.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose blocks $C^* \in o(x,y)$ and $D^* \in o(y,x)$ attaining the maxima in~\eqref{eq:whe}. By the edge constraint, there exist $s \in C^*$ and $t \in D^*$ with $s \cap t = \emptyset$. Therefore $\whe(x \to y) + \whe(y \to x) \le |s| + |t| \le m$.
+\end{proof}
+
+\begin{remark}[Relation to Kashyap et~al.\ Lemma~18]
+In our explicit tables (Section~\ref{sec:positive}), every base color $i \in \{0,\dots,m-1\}$ satisfies $o(i,y) = [\{i\}]$ and every extra color $a \ge m$ satisfies $o(a,i) = [\{[m]\setminus\{i\}\}]$. Note that this \emph{base-singleton form} is a property of our constructions and a structural hypothesis for the profile counting in Section~\ref{sec:impossibility}; it is \emph{not} proved as a general normal form in Kashyap et~al.~\cite{Kashyap2026}, whose Lemma~18 establishes blocker existence only.
+\end{remark}
+
+\section{Constructive Knockout Lemma}\label{sec:alignment}
+
+In Kashyap et~al.~\cite{Kashyap2026}, Lemma~21 applies Hall's Marriage Theorem to obtain a common element $a^*$ across a family of blocker sets. As a smaller, self-contained elementary lemma, the following finite knockout induction establishes disjointness from a finite forbidden list $L$ without invoking Hall's theorem or \texttt{Classical.choice}.
+
+\begin{lemma}[Constructive knockout]\label{lem:knockout}
+Let $L$ be a finite list of candidate colors in $[m]$, and let $\calF = [\calC_1, \dots, \calC_r]$ be a finite list of nonempty set families over $[m]$. If there is an injection assigning each $c \in L$ to a distinct index $j(c) \in \{1,\dots,r\}$ such that some $A_{j(c)} \in \calC_{j(c)}$ omits $c$, then we can constructively select one $A_j \in \calC_j$ for every $j \in \{1,\dots,r\}$ such that $\bigl(\bigcap_{j=1}^r A_j\bigr) \cap L = \emptyset$.
+\end{lemma}
+\begin{proof}
+Proceed by induction on $|L|$. If $L = \emptyset$, select any $A_j \in \calC_j$ (possible since each family is nonempty). Otherwise, let $c$ be the head of $L$, select $A_{j(c)} \in \calC_{j(c)}$ with $c \notin A_{j(c)}$, remove $c$ from $L$ and $j(c)$ from the available indices, and apply the induction hypothesis to the remaining list and remaining families. Because $c \notin A_{j(c)}$, the full intersection $\bigcap_{j=1}^r A_j$ is disjoint from $L$.
+\end{proof}
+
+\noindent\emph{Remark.} Lemma~\ref{lem:knockout} is a standalone elementary lemma and is not invoked in the profile-elimination proofs of Section~\ref{sec:impossibility}.
+
+\section{Fact-Conditioned Impossibility Analysis}\label{sec:impossibility}
+
+Let $I_0 = \{m, \dots, m'-1\}$ be the set of $k = m' - m$ extra colors ($m = \Delta + 1$). For each extra color $b_i \in I_0$, let $\mathrm{Int}^{I_0}(b_i) = \bigcap_{u \in I_0 \setminus \{b_i\}} \supp(o(b_i, u))$ and define its \emph{profile entry} $d_i = |\mathrm{Int}^{I_0}(b_i)|$. Sorting $(d_1, \dots, d_k)$ non-increasingly gives the \emph{profile} $t = (t_1, \dots, t_k)$.
+
+The counting filter \texttt{\small fact12\_\allowbreak{}profile\_\allowbreak{}ok}$(\Delta, k, t)$ implemented in both our Python/C99 verifiers and the independent checker rests on two axioms:
+\begin{itemize}
+  \item \textbf{Fact~1} (disjoint intersections; cf.\ Kashyap et~al.~\cite{Kashyap2026}, Lemma~15, which gives disjointness for every $W$; the sum bound follows since $\mathrm{Int}^{I_0}(b_i) \subseteq [m]$): $\sum_{i=1}^k d_i \le \Delta + 1$, with pairwise disjoint $\mathrm{Int}^{I_0}(b_i) \subseteq [m]$.
+  \item \textbf{Fact~2} (width lower bound): for every distinct $i, j \in \{1,\dots,k\}$,
+  \[
+    d_i \;\ge\; \min\bigl(\Delta - k + 1,\; \Delta - \whe(b_i \to b_j)\bigr).
+  \]
+\end{itemize}
+Equivalently, $\whe(b_i \to b_j) \ge \wmin(\Delta, k, d_i)$, where (matching \texttt{fact12\_\allowbreak{}wmin} verbatim)
+\begin{equation}\label{eq:wmin}
+  \wmin(\Delta, k, d) \;=\;
+  \begin{cases}
+    1, & d \ge \Delta - k + 1,\\
+    \Delta - d, & \text{otherwise.}
+  \end{cases}
+\end{equation}
+By Lemma~\ref{lem:width-duality}, every unordered pair $\{i, j\}$ ($i < j$) must satisfy $\wmin(\Delta, k, t_i) + \wmin(\Delta, k, t_j) \le \Delta + 1$.
+
+\begin{remark}[Epistemic status]
+We do not provide a self-contained derivation of Fact~2 in this paper. Accordingly, Theorems~\ref{thm:imp-ge6} and~\ref{thm:imp-d5-10} below are proved \emph{conditionally on Fact~1 and Fact~2}.
+\end{remark}
+
+\begin{theorem}[No $k=3$ profile for $\Delta \ge 6$ under Facts~1--2]\label{thm:imp-ge6}
+For every integer $\Delta \ge 6$ and $k = 3$, no sorted integer tuple $t = (t_1, t_2, t_3)$ with $t_1 \ge t_2 \ge t_3 \ge 0$ satisfies Fact~1, Fact~2, and Lemma~\ref{lem:width-duality}.
+\end{theorem}
+\begin{proof}
+Suppose such a tuple exists with $t_1 + t_2 + t_3 \le \Delta + 1$ and $\wmin(\Delta, 3, t_i) + \wmin(\Delta, 3, t_j) \le \Delta + 1$ for all $i < j$. Here the threshold in~\eqref{eq:wmin} is $\Delta - k + 1 = \Delta - 2$.
+
+First, we cannot have $t_2 \ge \Delta - 2$: since $t_1 \ge t_2$, that would imply $t_1 + t_2 + t_3 \ge 2(\Delta - 2) = 2\Delta - 4 > \Delta + 1$ for every $\Delta \ge 6$. Hence $t_3 \le t_2 \le \Delta - 3$, so~\eqref{eq:wmin} gives $\wmin(\Delta, 3, t_2) = \Delta - t_2$ and $\wmin(\Delta, 3, t_3) = \Delta - t_3$.
+
+Applying Lemma~\ref{lem:width-duality} to the pair $(2,3)$ yields
+\[
+  (\Delta - t_2) + (\Delta - t_3) \le \Delta + 1 \iff t_2 + t_3 \ge \Delta - 1.
+\]
+Combining this with $t_1 + t_2 + t_3 \le \Delta + 1$ gives $t_1 \le 2$. Because $t_1 \ge t_2 \ge t_3$, it follows that $t_2 + t_3 \le 4 < 5 \le \Delta - 1$ for all $\Delta \ge 6$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Unique surviving profile for $\Delta = 5, k = 4$ under Facts~1--2]\label{thm:imp-d5-10}
+For $\Delta = 5$ and $k = 4$, the unique sorted integer tuple $t = (t_1, t_2, t_3, t_4)$ satisfying Fact~1, Fact~2, and Lemma~\ref{lem:width-duality} is $t = (2,2,2,0)$.
+\end{theorem}
+\begin{proof}
+Here $\Delta + 1 = 6$, and the threshold in~\eqref{eq:wmin} is $\Delta - k + 1 = 2$, so $\wmin(5,4,d) = 1$ for $d \ge 2$ and $\wmin(5,4,d) = 5 - d$ for $d \in \{0,1\}$.
+
+If any entry equals $1$, then $\wmin(5,4,1) = 4$, so every other entry $d$ must satisfy $\wmin(5,4,d) \le 6 - 4 = 2$, forcing $d \ge 2$. Then the sum of entries is at least $1 + 2 + 2 + 2 = 7 > 6$, impossible.
+
+If at least two entries equal $0$, then the pair $(0,0)$ violates $5 + 5 = 10 \le 6$.
+
+Hence either no entry is $0$ (so all four entries are $\ge 2$, giving sum $\ge 8 > 6$, impossible) or exactly one entry is $0$ and the other three are each $\ge 2$. Since their sum is at most $6$, those three entries must all equal $2$, leaving $t = (2,2,2,0)$ uniquely.
+\end{proof}
+
+\begin{proposition}[Exhaustive profile sweep]\label{prop:sweep}
+Exhaustive integer enumeration of the filter \texttt{fact12\_\allowbreak{}profile\_\allowbreak{}ok}$(\Delta, k, t)$ confirms:
+\begin{enumerate}
+  \item For $k = 3$ and $6 \le \Delta \le 40$: no admissible profile exists ($6 \le \Delta \le 20$ in Python/C99; up to $\Delta = 40$ in the independent checker).
+  \item For $k = 3, \Delta = 4$: exactly $3$ profiles exist: $(3,2,0)$, $(2,2,1)$, and $(2,2,0)$.
+  \item For $k = 3, \Delta = 5$: exactly $2$ profiles exist: $(3,3,0)$ and $(2,2,2)$.
+  \item For $k = 4, \Delta = 5$: exactly $1$ profile exists: $(2,2,2,0)$.
+\end{enumerate}
+\end{proposition}
+
+\section{Unconditional Positive \texorpdfstring{$\Pi_{1.5}$}{Pi1.5} Constructions}\label{sec:positive}
+
+All constructions in this section satisfy Definition~\ref{def:pi15} unconditionally for every neighbor multiset of degree $0 \le d \le \Delta$. By the two-round decoder of Section~\ref{sec:prelim}, they yield deterministic two-round \textup{\textsc{LOCAL}} algorithms on \textbf{every graph of maximum degree at most $\Delta$}.
+
+\subsection{General \texorpdfstring{$\Delta \ge 6$: $m' = \Delta + 3$}{Delta >= 6: m' = Delta + 3} (Iterated One-Round Step)}
+For $\Delta \ge 6$, the bound $m' = \Delta + 3$ is attained by iterating the classical one-round step twice. In one round, a proper $(r+1)$-coloring with $r \ge \Delta + 1$ reduces to a proper $r$-coloring: vertices of the top color form an independent set, each sees at most $\Delta \le r - 1$ neighbor colors, so a color in $[r]$ absent from its neighborhood exists; recoloring only the top class keeps the coloring proper. Applying this with $r = \Delta + 2$ and then $r = \Delta + 1$ reduces $(\Delta+3)$-colorings to $(\Delta+1)$-colorings in two rounds on every graph of maximum degree at most $\Delta$.
+
+\subsection{Explicit Table for \texorpdfstring{$\Delta = 4$: $8 \to 5$}{Delta = 4: 8 to 5} (Profile \texorpdfstring{$(2,2,1)$}{(2,2,1)})}\label{sec:d4}
+Here $m = 5$ (base colors $0,1,2,3,4$) and $m' = 8$ (extra colors $5,6,7$). Base labels are $o(i,y) = [\{i\}]$ and $o(a,i) = [\{[5]\setminus\{i\}\}]$; the six directed extra-to-extra labels are listed verbatim in Table~\ref{tab:o4}. The profile $(2,2,1)$ is necessarily asymmetric because $5$ is odd and cannot be partitioned into three equal pairs of base colors; color $7$ carries the single intersection color $4$, while colors $5$ and $6$ each carry two.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit $\PiO(4, 5, 8)$ extra-to-extra label table (\texttt{o4Label} / \texttt{build\_\allowbreak{}o4}). Brackets $[\cdots]$ list selectable choice blocks; parentheses $(\cdots)$ group sets inside a composite block. All $28$ unordered edges and all $2{,}640$ neighbor multisets (degrees $0\dots 4$) pass. Half-edge widths are $(2,3,2,3,2,3)$ in opposing-pair order $(5,6),(6,5),(5,7),(7,5),(6,7),(7,6)$ (matching the main verifier; the independent checker lists lexicographic order $(5,6),(5,7),(6,5),(6,7),(7,5),(7,6)$ as $[2,2,3,2,3,3]$).}
+\label{tab:o4}
+\vspace{0.4em}
+\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}ll@{}}
+\toprule
+Ordered pair $(x,y)$ & Label $o(x,y)$ (exact choice blocks) \\
+\midrule
+$(5, 6)$ & $\bigl[\;\{0\},\; \{1\},\; \bigl(\{2,4\},\; \{3,4\}\bigr)\;\bigr]$ \\
+$(5, 7)$ & $\bigl[\;\{0\},\; \{1\},\; \bigl(\{2,3\},\; \{2,4\}\bigr)\;\bigr]$ \\
+$(6, 5)$ & $\bigl[\;\{2\},\; \{3\},\; \bigl(\{0,1,3\},\; \{0,2,3,4\},\; \{1,2,3,4\}\bigr)\;\bigr]$ \\
+$(6, 7)$ & $\bigl[\;\{2\},\; \{3\},\; \bigl(\{0,1\},\; \{0,4\}\bigr)\;\bigr]$ \\
+$(7, 5)$ & $\bigl[\;\{4\},\; \bigl(\{0,1,2\},\; \{0,1,3\},\; \{0,2,3\},\; \{1,2,3\}\bigr)\;\bigr]$ \\
+$(7, 6)$ & $\bigl[\;\{4\},\; \bigl(\{0,1,2\},\; \{0,1,3\},\; \{0,2,3\},\; \{1,2,3\}\bigr)\;\bigr]$ \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Explicit \texorpdfstring{$S_3$}{S3}-Symmetric Table for \texorpdfstring{$\Delta = 5$: $9 \to 6$}{Delta = 5: 9 to 6} (Profile \texorpdfstring{$(2,2,2)$}{(2,2,2)})}\label{sec:d5}
+Here $m = 6$ (base colors $0,1,2,3,4,5$) and $m' = 9$ (extra colors $6,7,8$). The construction is invariant under $S_3$ permuting $(6,7,8)$ simultaneously with the disjoint base-color pairs $(\{0,1\}, \{2,3\}, \{4,5\})$. Base labels are $o(i,y) = [\{i\}]$ and $o(a,i) = [\{[6]\setminus\{i\}\}]$; the six directed extra-to-extra labels appear verbatim in Table~\ref{tab:o5}.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit $S_3$-symmetric $\PiO(5, 6, 9)$ extra-to-extra label table (\texttt{o5Label} / \texttt{build\_\allowbreak{}o5}). All $36$ unordered edges and all $11{,}583$ neighbor multisets (degrees $0\dots 5$) pass. Profile: $(2,2,2)$; half-edge widths: $(3,3,3,3,3,3)$.}
+\label{tab:o5}
+\vspace{0.4em}
+\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}ll@{}}
+\toprule
+Ordered pair $(x,y)$ & Label $o(x,y)$ (exact choice blocks) \\
+\midrule
+$(6, 7),\; (6, 8)$ & $\bigl[\;\{0\},\; \{1\},\; \bigl(\{2,3,4\},\; \{2,3,5\},\; \{2,4,5\},\; \{3,4,5\}\bigr)\;\bigr]$ \\
+$(7, 6),\; (7, 8)$ & $\bigl[\;\{2\},\; \{3\},\; \bigl(\{0,1,4\},\; \{0,1,5\},\; \{0,4,5\},\; \{1,4,5\}\bigr)\;\bigr]$ \\
+$(8, 6),\; (8, 7)$ & $\bigl[\;\{4\},\; \{5\},\; \bigl(\{0,1,2\},\; \{0,1,3\},\; \{0,2,3\},\; \{1,2,3\}\bigr)\;\bigr]$ \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\section{Computational Verification and Lean~4 Scope}\label{sec:verification}
+
+Table~\ref{tab:verifiers} summarizes all exact checks run for Version~1.0.3.
+
+\begin{table}[htbp]
+\centering
+\caption{Verification checks executed for Version~1.0.3. Both Python scripts use pure integer arithmetic (zero floats, zero \texttt{assert}s).}
+\label{tab:verifiers}
+\vspace{0.4em}
+\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Artifact & Exact check / command & Result \\
+\midrule
+\texttt{\footnotesize verify\_\allowbreak{}two\_\allowbreak{}round\_\allowbreak{}color\_\allowbreak{}reduction.py} & \texttt{-I -S -B -W error} and \texttt{-O -W error}; \texttt{--negative 1|2|3} & \texttt{ALL\_\allowbreak{}PASS}, exit $0$; FNV-1a \texttt{e242b5c979dd3b11}; neg exits $1$ \\
+\texttt{\footnotesize verify\_\allowbreak{}two\_\allowbreak{}round\_\allowbreak{}color\_\allowbreak{}reduction.c} & \texttt{gcc -std=c99 -O3 -Wall -Wextra -Werror -pedantic} & \texttt{ALL\_\allowbreak{}PASS}, exit $0$; identical FNV-1a \texttt{e242b5c979dd3b11} \\
+\texttt{\footnotesize check\_\allowbreak{}independent\_\allowbreak{}color\_\allowbreak{}reduction.py} & \texttt{-I -S -B -W error}; sweeps $6 \le \Delta \le 40$; \texttt{--mutate 1..4} / invalid \texttt{5} & \texttt{9/9 PASS}, exit $0$; \texttt{1..4} exit $1$; \texttt{5} exits $2$ \\
+\texttt{TwoRoundColorReduction.lean} & Textual audit (\texttt{sorry}, \texttt{admit}, \texttt{axiom}) & no \texttt{sorry}/\texttt{admit}/\texttt{axiom} declarations ($731$ lines); \emph{not compiled} (\texttt{lean} absent) \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\paragraph{Honest scope of \texttt{lean/TwoRoundColorReduction.lean}.}
+The bundled Lean~4 file targets \texttt{Init}-only Lean~4.35.0 and was \emph{not} compiled in the release build environment (no \texttt{lean} binary installed). By textual inspection, \texttt{thm04} and \texttt{thm05} prove arithmetic consequences under explicit Fact~1--2 hypotheses; \texttt{thm09} and \texttt{thm10} decide the extra-color node constraints (base-color node constraints are checked by the Python/C99 verifiers); \texttt{thm11} derives disjointness from assumed witness sets; and \texttt{thm12} restates the threshold definition.
+
+\section{Open Questions}
+\begin{enumerate}
+  \item \textbf{Self-contained proof of Fact~2.} Derive the width lower bound $d_i \ge \min(\Delta - k + 1, \Delta - \whe(b_i \to b_j))$ directly from Definition~\ref{def:pi15} without unproved normal-form assumptions, upgrading Theorems~\ref{thm:imp-ge6}--\ref{thm:imp-d5-10} from Fact-conditioned to unconditional proofs.
+  \item \textbf{Singleton contradiction for $\Delta=4$ surviving profiles.} Write out the explicit label-level contradiction eliminating $(3,2,0)$ and $(2,2,0)$ at $\Delta=4, k=3$ (and $(2,2,2,0)$ at $\Delta=5, k=4$).
+  \item \textbf{End-to-end Lean~4 compilation.} Compile \texttt{TwoRoundColorReduction.lean} with Lean~4.35.0, inspect \texttt{\#print axioms}, and extend \texttt{thm09}--\texttt{thm10} to cover base-color node constraints.
+  \item \textbf{Three-round thresholds.} Determine the largest $m' \le 2\Delta$ admitting a deterministic three-round $m'$-to-$(\Delta+1)$ color reduction for $\Delta \ge 4$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+We thank Kritika Kashyap, Krist\'of Husz\'ar, Michael Kerber, and Yannic Maus for the $\PiO$ framework and open question in \texttt{arXiv:2612.21141v1}, and Alkida Balliu and coauthors for their distributed vertex coloring lower-bound work in \texttt{arXiv:2612.21181}. We also acknowledge the December~2026 Zenodo record \texttt{10.5281/zenodo.25529668} (full text unavailable during preparation).
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Kashyap2026}
+Kritika Kashyap, Krist\'of Husz\'ar, Michael Kerber, and Yannic Maus.
+\newblock Distributed Color Reduction Beyond Iterated One-Round Algorithms.
+\newblock \texttt{arXiv:2612.21141v1} [\texttt{cs.DS}], December~13, 2026.
+\newblock \url{https://arxiv.org/abs/2612.21141}
+
+\bibitem{Rajic2026}
+Alon Rajic.
+\newblock Zenodo record \texttt{10.5281/zenodo.25529668} (December~2026; full text not retrieved due to HTTP~403).
+\newblock \href{https://doi.org/10.5281/zenodo.25529668}{doi:10.5281/zenodo.25529668}
+
+\bibitem{Balliu2026}
+Alkida Balliu, Sebastian Brandt, Francesco d'Amore, Kritika Kashyap, Fabian Kuhn, Yannic Maus, Dennis Olivetti, Gustav Schmid, and Jukka Suomela.
+\newblock A Lower Bound for Distributed Vertex Coloring.
+\newblock \texttt{arXiv:2612.21181v1} [\texttt{cs.DC}], December~2026.
+\newblock \url{https://arxiv.org/abs/2612.21181}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,900 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 1mu\relax
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Selection lower bounds from truncated comparison trees}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}}
+\date{Version 1.0.3, 15 December 2026 (base Version 1.0.2, 9 December 2026; first published 1 December 2026)}
+\hypersetup{
+  pdftitle={Selection lower bounds from truncated comparison trees},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={comparison selection, decision trees, partial orders, Fussenegger--Gabow weight, lower bounds, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25233310}{\nolinkurl{doi:10.5281/zenodo.25233310}}\end{center}
+
+\begin{center}\small
+\href{https://www.transoperability.com/}{https://www.transoperability.com/} $\cdot$ \href{https://www.transoperability.org/}{https://www.transoperability.org/}\end{center}
+
+\begin{abstract}
+Jonathan Cremer's combined selection weight \cite[Theorem~5]{Cremer}
+is at most the Kraft weight of a correct comparison tree truncated
+at any depth \(k\) between zero and its depth budget \(b\), and the
+truncated weight is at most \(2^b\).
+The proof adds the two outcome weights at each comparison and counts
+the positions occupied by early leaves at depth \(k\).
+We further characterize the first rejection depth \(K(Q,b)\) where the
+budget-guarded horizon value \(\Upsilon_k(Q;b)\) reaches \(\infty\) via a
+min--max recurrence, prove that the rejected horizons form a tail
+interval \(\{K(Q,b),\dots,b\}\) without assuming numerical monotonicity
+of the weights, and separate rejection upper-bound certificates from
+pass lower-bound witnesses.
+The Lean~4 kernel checks the truncation inequalities under the stated
+hypotheses, and a Python bitmask verifier checks the explicit selection
+examples (the first-rejection-depth theorem is hand-proved).
+For the median of seven, Cremer's Proposition~8 family gives weights
+at most \(420<2^9\), while the depth-four test excludes nine comparisons
+and recovers the lower bound in D\"orrer et al.'s Table~3 \cite{Dorrer},
+with the orbit-reduced rejection tree and \(\Upsilon_3(E_7,4;9)=504<2^9\)
+together certifying \(K(E_7,4;9)=4\).
+A fifteen-comparison state on sixteen elements with its four runners-up
+in a chain has \(781\) down-sets. For rank eight, two elements can be
+deleted without comparisons, and the reduced horizon weights at depths
+zero, one, and two are \(1{,}161\), \(1{,}214\), and \(1{,}298\).
+The worst-case cost of selecting the eighth smallest of sixteen
+remains either \(28\) or \(29\) comparisons.
+\end{abstract}
+
+\noindent\textbf{Keywords:} comparison selection, decision trees, partial orders, Fussenegger--Gabow weight, lower bounds, B2AGI, Transoperability, Theory of Transoperability, ToT.
+
+\section{The twenty-eighth comparison}
+
+How many comparisons between two elements does it take, in the worst
+case, to find the eighth smallest of sixteen distinct numbers? Let
+\(V_i(n)\) be the minimum worst-case number of comparisons needed
+to select the \(i\)-th smallest of \(n\) distinct elements.
+Josua D\"orrer, Konrad Gendle, Johanna Betz, Julius von Smercek,
+Andreas Steding and Florian Stober determined \(V_i(n)\) by computer
+search for every rank up to fifteen elements, and for sixteen
+elements up to rank six \cite{Dorrer}. They give \(V_8(15)=27\), and
+their transfer lemma yields \(V_8(16)\ge28\)
+\cite[Lemma~1 and Table~3]{Dorrer}.
+Jonathan Cremer then found a \(28\)-comparison algorithm for rank
+seven, which meets the lower bound in that table and gives
+\(V_7(16)=28\) \cite[Theorem~1]{Cremer}, and his Theorem~2 reduces
+the upper bound for rank eight from \(31\) comparisons to \(29\)
+\cite[Theorem~2 and Table~1]{Cremer}. Selecting the eighth smallest of
+sixteen thus costs \(28\) or \(29\) comparisons, and the question is which.
+
+Cremer's Remark~9 identifies a limit of counting leaves.
+His \(252\)-function certificate for rank eight unfolds to
+\(248{,}381{,}440\) syntactic leaves. Suppressing comparisons with
+forced outcomes gives a correct tree with at most that many leaves.
+Since \(248{,}381{,}440<2^{28}\), the ceiling logarithm of any lower
+bound valid for the leaf count of every correct tree is at most \(28\)
+\cite[Remark~9]{Cremer}.
+
+The minimum of four unordered elements illustrates the role of
+weighting. There are four possible answers, so counting them gives a
+lower bound of two comparisons. Each of the three nonminimum elements
+must lose a comparison, and a running minimum takes three comparisons.
+Cremer's combined weight is eight and gives the lower bound of three
+directly \cite[Section~5]{Cremer}.
+
+D\"orrer et al.\ use rank reduction and compatible-solution counts in
+their forward search \cite[Observation~3 and Theorem~6]{Dorrer}.
+Cremer's search uses his combined depth bound and tests both outcomes
+of a comparison against the decremented budget
+\cite[Corollary~7 and Section~6]{Cremer}.
+We retain those budget tests and stop at a specified depth, where we
+sum the weights of the remaining states. Minimizing that sum gives a
+test that recovers the known lower bound for the median of seven.
+The same recurrence gives the weights through depth two for rank
+eight on the runner-up chain.
+
+In short, we prove that Cremer's weight never exceeds the weight of
+a correct comparison tree cut off at any depth, which turns it into a
+test that looks a fixed number of comparisons ahead. Looking four
+comparisons ahead shows that nine comparisons cannot find the median
+of seven elements. For rank eight of sixteen, at a state with the four
+runners-up in a chain, the weights two levels ahead are \(1{,}161\),
+\(1{,}214\) and \(1{,}298\), and the choice between \(28\) and \(29\)
+stays open. Section~\ref{sec:weights} recalls Cremer's weights,
+Sections~3 and~\ref{sec:budget} prove the truncation inequality,
+characterize the first rejection depth and its dual certificates, and
+apply them to the median of seven, and Sections~\ref{sec:chain} and~6
+treat the runner-up chain.
+
+We found neither the finite-horizon inequality below nor the
+runner-up chain's horizon values in Cremer's treatment of the opening
+and combined weight or in D\"orrer et al.'s treatment of rank reduction
+and selection search \cite[Sections~4--6]{Cremer}
+\cite[Sections~2--4]{Dorrer}. Appendix~\ref{app:verification} gives
+the scope of the source reading and the checks.
+
+\section{Cremer's weights on adjacent down-set levels}\label{sec:weights}
+
+A selection state \((P,i)\) consists of a finite strict partial order
+\(P\) on a set \(\Omega\) and a target rank \(1\le i\le|\Omega|\).
+The order records the known comparisons and their transitive
+consequences. An internal node of a comparison tree compares an
+incomparable pair. Its two children adjoin the two possible outcomes
+and take transitive closure. A correct tree returns the element of
+rank \(i\) for every total order extending \(P\). The maximum number of
+comparisons on a root-to-leaf path is its depth. Let \(V_i(P)\) be the
+least depth of a correct tree, and let \(E_n\) be the antichain on \(n\)
+elements, so \(V_i(E_n)=V_i(n)\)
+\cite[Section~2]{Cremer}\cite[Section~2]{Dorrer}.
+
+A compatible solution is a triple \((L,e,U)\) realized by a total order
+extending \(P\), with \(e\) at rank \(i\), \(L\) below \(e\), and \(U\)
+above \(e\). Write \(C(P,i)\) for the set of these triples. In suitable
+total extensions, an element can occur immediately after all its
+predecessors or immediately before all its successors. If the element
+always has rank \(i\), those two positions coincide, so every other
+element is known to lie below or above it. A state is therefore solved
+precisely when \(|C(P,i)|=1\) \cite[Section~5]{Cremer}.
+
+A down-set contains every predecessor of each of its members. Write
+\(\mathcal D_j(P)\) for the down-sets of size \(j\). For
+\(L\in\mathcal D_{i-1}(P)\) and \(A\in\mathcal D_i(P)\), set
+\[
+ b_P(L)=|\min_P(\Omega\setminus L)|-1,\qquad
+ a_P(A)=|\max_P(A)|-1,
+\]
+where minima and maxima refer to the indicated induced orders.
+With \(L\) fixed as the set below the answer, the possible answers are
+the minimal elements of \(\Omega\setminus L\). With \(A\) fixed as the
+initial segment of size \(i\), they are the maximal elements of \(A\).
+A compatible solution therefore corresponds to a pair \(L,A\) with
+\(A=L\cup\{e\}\), and
+\[
+ |C(P,i)|
+ =\sum_{L\in\mathcal D_{i-1}(P)}(b_P(L)+1)
+ =\sum_{A\in\mathcal D_i(P)}(a_P(A)+1).
+\]
+
+Cremer defines the Fussenegger--Gabow weight and its order dual by
+\begin{align*}
+ \mathrm{FG}(P,i)&=\sum_{L\in\mathcal D_{i-1}(P)}2^{b_P(L)},\\
+ \mathrm{FG}^{\delta}(P,i)&=\sum_{A\in\mathcal D_i(P)}2^{a_P(A)}.
+\end{align*}
+His combined weight and single-input bound are
+\begin{align*}
+ \Phi^*(P,i)&=\mathrm{FG}(P,i)+\mathrm{FG}^{\delta}(P,i)-|C(P,i)|,\\
+ \mathrm{KEY}(P,i)&=\max_{(L,e,U)\in C(P,i)}
+     \bigl(b_P(L)+a_P(L\cup\{e\})\bigr).
+\end{align*}
+Cremer's Theorem~5 bounds the leaf count of every correct tree below by
+\(\Phi^*(P,i)\). His Theorem~6 bounds its depth below by
+\(\mathrm{KEY}(P,i)\). Combining these, his Corollary~7 gives
+\[
+ B(P,i)=\max\{\lceil\log_2\Phi^*(P,i)\rceil,\mathrm{KEY}(P,i)\}
+ \le V_i(P).
+\]
+
+For functions \(F,G\) on the nonnegative integers with \(F(0)=G(0)=0\),
+Cremer considers the static weights
+\[
+ \Psi_{F,G}(P,i)=|C(P,i)|
+   +\sum_{L\in\mathcal D_{i-1}(P)}F(b_P(L))
+   +\sum_{A\in\mathcal D_i(P)}G(a_P(A)).
+\]
+Proposition~8 assumes \(\Psi_{F,G}(E_n,i)\le 2^{V_i(n)}\) for both
+\(i=1\) and \(i=n\) and every \(n\ge1\). Under these assumptions,
+\(F(j),G(j)\le2^j-j-1\) for every \(j\ge0\), so
+\(\Psi_{F,G}(P,i)\le\Phi^*(P,i)\) at every state.
+The choice \(F(j)=G(j)=2^j-j-1\) attains equality
+\cite[Proposition~8]{Cremer}.
+
+\section{The Kraft weight at a finite horizon}
+
+Let \(\Phi\) assign a nonnegative integer weight to each state of a
+finite binary comparison tree \(t\). To truncate \(t\) at a horizon
+\(k\ge0\), give every node at depth \(k\) the contribution \(\Phi(Q)\),
+where \(Q\) is its state. A leaf at depth \(d<k\) contributes
+\(2^{k-d}\), its Kraft mass \(2^{-d}\) measured in units of \(2^{-k}\).
+Write \(W_k(t)\) for the sum.
+
+The sum at the horizon retains at least the root weight and fits within
+the capacity of the depth budget. The two child weights cover the
+parent weight at each split, while each child has half its parent's
+capacity. For the minimum of two unordered elements, Cremer's root
+weight is two. At horizon one the two solved leaves contribute one
+each, attaining both bounds with budget one.
+
+\begin{theorem}\label{thm:frontier}
+Let \(t\) solve its root state \(Q_{\mathrm{root}}\) within a
+nonnegative integer budget \(b\), and let \(0\le k\le b\).
+Suppose that each split from a state \(Q\) to children \(Q_0,Q_1\)
+satisfies
+\[
+ \Phi(Q)\le\Phi(Q_0)+\Phi(Q_1).
+\]
+Suppose each solved leaf has weight at most one, and the root weight
+of each subtree solvable in at most \(r\) comparisons is at most
+\(2^r\). Then
+\[
+ \Phi(Q_{\mathrm{root}})\le W_k(t)\le2^b.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+A leaf at depth \(d<k\) contributes \(2^{k-d}\), which is at least its
+weight and at most \(2^{b-d}\). A node at depth \(k\) contributes its
+state weight, at most \(2^{b-k}\) by the subtree hypothesis.
+Induct upwards from these nodes. For the lower inequality, add the
+child inequalities and apply the split inequality. For the upper
+inequality, a node with \(r\) comparisons left has two children with
+capacities \(2^{r-1}\), whose sum is \(2^r\).
+\end{proof}
+
+Theorem~\ref{thm:frontier} is checked by the Lean~4 kernel in
+\nolinkurl{DepthWeightedSelectionLB.lean}, declaration
+\nolinkurl{treeWeight_sandwich}. For selection trees that retain
+all elements after each split, the proof of Cremer's Theorem~5
+supplies the split inequality for \(\Phi^*\) and weight one at
+a solved leaf. His leaf-count bound gives the subtree hypothesis
+because a binary tree of depth at most \(r\) has at most \(2^r\)
+leaves \cite[Theorem~5]{Cremer}.
+
+\section{Four levels exclude nine comparisons for the median of seven}
+\label{sec:budget}
+
+The recurrence uses the rank reduction of D\"orrer et al.\
+\cite[Section~2.2 and Observation~3]{Dorrer}.
+In a state on \(n\) elements at rank \(i\), an element with at
+least \(n-i+1\) strict successors lies below the answer. Deleting
+it lowers the target rank by one. An element with at least \(i\)
+strict predecessors lies above the answer and can be deleted at
+the same rank. The retained elements inherit the induced order.
+Iterating the deletions preserves the optimal comparison cost.
+
+For integers \(0\le k\le b\), let \(\Upsilon_k(P,i;b)\) be the
+budget-guarded horizon value. If \(B(P,i)>b\), return \(\infty\).
+A solved state passing the guard contributes \(2^k\).
+An unsolved state passing the guard at horizon zero contributes
+\(\Phi^*(P,i)\).
+At a positive horizon in an unsolved state, each incomparable pair
+gives two outcomes. Take the transitive closure and apply rank
+reduction in each outcome. The pair contributes the sum of the two
+resulting values at horizon \(k-1\) and budget \(b-1\).
+Take the least sum at most \(2^b\), with value \(\infty\) if no
+such sum exists. We order \(\infty\) above every integer and set
+any sum containing it equal to \(\infty\).
+
+Each finite child value is at most \(2^{b-1}\), so a pair passes
+precisely when both of its child values are finite. The rejection
+test is
+\begin{equation}\label{eq:budget-test}
+ \Upsilon_k(P,i;b)>2^b\quad\Longrightarrow\quad V_i(P)\ge b+1.
+\end{equation}
+
+\begin{proof}[Proof sketch]
+Suppose the state is solvable within \(b\) comparisons. Cremer's
+Corollary~7 gives \(B(P,i)\le b\). A solved state contributes
+\(2^k\le2^b\), and at horizon zero the guard gives
+\(\Phi^*(P,i)\le2^b\). At a positive horizon in an unsolved
+state, a correct tree supplies a comparison whose two outcomes
+are solvable within \(b-1\) comparisons. Rank reduction preserves
+this property. By induction on the horizon, both reduced children
+have finite values at most \(2^{b-1}\). Their sum is at most
+\(2^b\).
+\end{proof}
+
+\begin{example}\label{ex:seven}
+At rank four on \(E_7\), all opening comparisons are equivalent.
+Each outcome has weight \(230\) and passes the budget-eight guard,
+so \(\Upsilon_1(E_7,4;9)=230+230=460\). The Python bitmask verifier
+checks the explicit values in Table~\ref{tab:small}. The budgets
+for five and six elements are the exact costs listed by D\"orrer
+et al.\ \cite[Table~3]{Dorrer}.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+State & \(b\) & \(\mathrm{KEY}\) & \(\Upsilon_0\)
+      & \(\Upsilon_1\) & \(\Upsilon_2\) & \(\Upsilon_3\)
+      & \(\Upsilon_4\)\\ \hline
+\((E_5,3)\) & 6 & 4 & 50  & 52  &     &     & \\
+\((E_6,3)\) & 8 & 5 & 140 & 148 & 152 &     & \\
+\((E_7,4)\) & 9 & 6 & 420 & 460 & 488 & 504 & \(\infty\)
+\end{tabular}
+\caption{Guarded horizon values on three antichains at the displayed budgets.}
+\label{tab:small}
+\end{table}
+
+In each row the horizon-one value exceeds \(\Phi^*\), the largest
+static weight in Cremer's Proposition~8 family. For the median of
+seven, the static depth bound is \(B(E_7,4)=9\), and the finite
+horizon values satisfy
+\[
+ 420<460<488<504<512=2^9.
+\]
+At horizon four the recurrence rejects every opening comparison.
+Appendix~\ref{app:orbits} gives the outcome classes that account
+for the rejection. The checked value \(\Upsilon_4(E_7,4;9)=\infty\)
+and \eqref{eq:budget-test} give \(V_4(7)\ge10\), one comparison
+above the static depth bound. This recovers the lower bound for
+the known value \(V_4(7)=10\) \cite[Table~3]{Dorrer}.
+
+\subsection{First rejection depth and dual certificates}\label{sec:rejection-depth}
+
+For a selection state \(Q=(P,i)\) and a nonnegative integer budget \(b\ge0\),
+define the \emph{first rejection depth}
+\[
+ K(Q,b):=\min\bigl(\{k\in\{0,\dots,b\}:\Upsilon_k(Q;b)=\infty\}\cup\{\infty\}\bigr),
+\]
+with the convention \(1+\infty=\infty\). Write \(\mathcal P(Q)\) for the
+set of legal comparisons (incomparable pairs) in \(Q\), and for each
+\(p\in\mathcal P(Q)\) let \(Q(p,0)\) and \(Q(p,1)\) denote the two
+rank-reduced child states obtained by adjoining the two outcomes of \(p\),
+taking transitive closure, and iterating rank reduction.
+
+\begin{theorem}\label{thm:rejection-depth}
+For every selection state \(Q=(P,i)\) and every integer budget \(b\ge0\):
+\begin{enumerate}
+\item[(a)] \(K(Q,b)\) satisfies the recurrence:
+\begin{itemize}
+\item If \(B(Q)>b\), then \(K(Q,b)=0\).
+\item If \(B(Q)\le b\) and either \(Q\) is solved (\(|C(Q)|=1\)) or \(b=0\),
+then \(K(Q,b)=\infty\).
+\item If \(B(Q)\le b\), \(Q\) is unsolved (\(|C(Q)|>1\)), and \(b\ge1\):
+if \(\mathcal P(Q)=\varnothing\), then \(K(Q,b)=1\); otherwise
+(\(\mathcal P(Q)\neq\varnothing\)),
+\[
+ K(Q,b)=1+\max_{p\in\mathcal P(Q)}\min_{j\in\{0,1\}}K\bigl(Q(p,j),\,b-1\bigr).
+\]
+\end{itemize}
+\item[(b)] For every integer \(0\le k\le b\),
+\[
+ \Upsilon_k(Q;b)=\infty \quad\Longleftrightarrow\quad k\ge K(Q,b).
+\]
+\par\raggedright In particular, the set of rejected horizons is the tail interval
+\(\{K(Q,b),\dots,b\}\) \linebreak[1](empty when \(K(Q,b)=\infty\)).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove both parts simultaneously by induction on \(b\ge0\).
+
+If \(B(Q)>b\), then \(\Upsilon_k(Q;b)=\infty\) for every \(0\le k\le b\)
+by the budget guard, so \(K(Q,b)=0\) and \(\Upsilon_k(Q;b)=\infty\iff k\ge0\).
+If \(B(Q)\le b\) and \(Q\) is solved, then \(\Upsilon_k(Q;b)=2^k<\infty\)
+for every \(0\le k\le b\), so \(K(Q,b)=\infty\) and the rejected set is empty.
+If \(B(Q)\le b\), \(Q\) is unsolved, and \(b=0\), then only \(k=0\) lies in
+\(\{0,\dots,b\}\), and \(\Upsilon_0(Q;0)=\Phi^*(Q)\le 2^{B(Q)}\le 2^0<\infty\),
+so \(K(Q,0)=\infty\) as well. (For an unsolved partial order \(|C(Q)|\ge2\),
+the guard \(B(Q)\le0\) is in fact vacuous, but the base case \(b=0\) holds
+for the recurrence unconditionally.)
+
+Now suppose \(b\ge1\), \(B(Q)\le b\), and \(Q\) is unsolved. At \(k=0\),
+\(\Upsilon_0(Q;b)=\Phi^*(Q)\le 2^{B(Q)}\le 2^b<\infty\), so \(k=0\) is
+never rejected. If \(\mathcal P(Q)=\varnothing\) (which cannot occur for
+an unsolved strict partial order, since a linear order has \(|C(Q)|=1\),
+but arises as the degenerate boundary of the abstract recurrence), then no
+comparison is available at any \(1\le k\le b\), so \(\Upsilon_k(Q;b)=\infty\)
+for all \(1\le k\le b\) and \(K(Q,b)=1\), giving the tail interval
+\(\{1,\dots,b\}\).
+
+Assume henceforth that \(\mathcal P(Q)\neq\varnothing\). For any
+\(1\le k\le b\), by definition of \(\Upsilon_k(Q;b)\),
+\[
+\begin{aligned} & \Upsilon_k(Q;b)<\infty
+ \iff
+ \exists\,p\in\mathcal P(Q)\text{ such that }\\
+ &\quad  \Upsilon_{k-1}\bigl(Q(p,0);b-1\bigr)+\Upsilon_{k-1}\bigl(Q(p,1);b-1\bigr)\le 2^b.\end{aligned}
+\]
+Every finite value of \(\Upsilon_{k-1}(\cdot\,;b-1)\) is at most
+\(2^{b-1}\), so the sum of the two child values is at most \(2^b\) if and
+only if both child values are finite; no monotonicity of the numerical
+weights \(\Upsilon_k\) themselves is assumed. Applying the induction
+hypothesis at budget \(b-1\) to each child \(Q(p,j)\) at horizon
+\(0\le k-1\le b-1\), we obtain
+\begin{align*}
+ \Upsilon_k(Q;b)<\infty
+ &\iff \exists\,p\in\mathcal P(Q)\ \forall\,j\in\{0,1\}:\ k-1<K\bigl(Q(p,j),\,b-1\bigr)\\
+ &\iff k < 1+\max_{p\in\mathcal P(Q)}\min_{j\in\{0,1\}}K\bigl(Q(p,j),\,b-1\bigr).
+\end{align*}
+Let \(M:=1+\max_{p\in\mathcal P(Q)}\min_{j\in\{0,1\}}K(Q(p,j),\,b-1)\).
+If \(M=\infty\), then \(\Upsilon_k(Q;b)<\infty\) for all \(0\le k\le b\),
+so \(K(Q,b)=\infty=M\) and the rejected set is empty. Otherwise, every
+term \(\min_j K(Q(p,j),b-1)\) lies in \(\{0,\dots,b-1\}\), so
+\(1\le M\le b\); then \(\Upsilon_k(Q;b)=\infty\) for \(k\in\{0,\dots,b\}\)
+if and only if \(k\ge M\), whence \(K(Q,b)=M\) and both (a) and (b) hold.
+\end{proof}
+
+Theorem~\ref{thm:rejection-depth} separates two dual witnesses for
+determining the exact first rejection depth \(K(Q,b)=k\):
+\begin{itemize}
+\item \emph{Rejection upper-bound certificate (\(K(Q,b)\le k\)):}
+To certify \(\Upsilon_k(Q;b)=\infty\) (and hence \(V_i(P)\ge b+1\) by
+\eqref{eq:budget-test}), it suffices to record, at each unsolved node with
+\(B\le b'\) and remaining horizon \(r\ge1\), \emph{one} failing outcome
+\(j(p)\in\{0,1\}\) for every legal comparison \(p\in\mathcal P\) (or
+every orbit representative) together with a sub-certificate of depth
+\(r-1\) for \(Q(p,j(p))\) at budget \(b'-1\), terminating at leaves
+where \(B>b'\). This universal-over-\(p\), existential-over-\(j\) witness
+tree certifies \(K(Q,b)\le k\).
+\item \emph{Pass lower-bound witness (\(K(Q,b)\ge k\)):}
+A rejection certificate at depth \(k\) does not by itself show that
+\(k\) is minimal. To certify \(K(Q,b)=k\), one must separately exhibit
+a pass witness for \(\Upsilon_{k-1}(Q;b)<\infty\): an existential
+comparison \(p^*\in\mathcal P(Q)\) whose \emph{both} outcomes pass at
+horizon \(k-2\) and budget \(b-1\) (recursing until a solved state or
+horizon \(0\) with \(B\le b'\)).
+\end{itemize}
+
+For the median of seven \((E_7,4)\) at budget \(b=9\), these two roles
+split cleanly:
+\begin{enumerate}
+\item \emph{Rejection certificate for \(K(E_7,4;9)\le4\):}
+Appendix~\ref{app:orbits} exhibits the orbit-reduced rejection tree of
+depth \(4\). At the root \((E_7,4)\) (budget \(9\)), all opening
+comparisons are equivalent to \(0<1\). At \(0<1\) (budget \(8\)), the
+endpoint-to-isolate class fails immediately at outcome \(0<2\)
+(\(\Phi^*=164>128=2^7\), giving \(K=0\)), leaving only the two-isolate
+class \(2<3\). At \(0<1,\,2<3\) (budget \(7\)), three comparison classes
+fail immediately at their listed outcomes (\(\Phi^*\in\{86,78,98\}>64=2^6\)),
+leaving only the two-isolate class \(4<5\). Finally, at
+\(0<1,\,2<3,\,4<5\) (budget \(6\)), all three remaining classes fail
+immediately at their listed outcomes (\(\Phi^*\in\{44,40,50\}>32=2^5\)).
+\item \emph{Pass witness for \(K(E_7,4;9)>3\):}
+Separately, Table~\ref{tab:small} and the Python verifier record
+\(\Upsilon_3(E_7,4;9)=504<512=2^9\) (alongside \(\Upsilon_0=420\),
+\(\Upsilon_1=460\), \(\Upsilon_2=488\)), witnessing that depth three
+passes the budget guard. Combining \(K(E_7,4;9)\le4\) and
+\(K(E_7,4;9)\ge4\) gives \(K(E_7,4;9)=4\).
+\end{enumerate}
+This certificate decomposition does not extend to resolving the open
+rank-eight branch \(R_{16}^{\mathrm{ch}}\) at budget \(13\) or
+determining whether \(V_8(16)\) is \(28\) or \(29\). Theorem~\ref{thm:rejection-depth}
+is hand-proved and lies outside the Lean~4 checks in
+\nolinkurl{DepthWeightedSelectionLB.lean} and the Python replay in
+\nolinkurl{verify_v8_selection_v1.py}.
+
+\section{The \texorpdfstring{\(781\)}{781} down-sets of the runner-up chain}\label{sec:chain}
+
+Use the four groups of Cremer's opening, indexed by
+\(X\in\{A,B,C,D\}\). In each group \(w_X\) is the winner, \(b_X\)
+its initial opponent, \(r_X\) the runner-up, and \(d_X\) the
+runner-up's initial opponent. The within-group relations are
+\(w_X<b_X\), \(w_X<r_X\), and \(r_X<d_X\).
+Cremer's tournament state \(R_{16}\) has runner-up relations
+\(r_A<r_B\) and \(r_A<r_C<r_D\)
+\cite[Section~4 and Figure~1(b)]{Cremer}.
+The chain state \(R_{16}^{\mathrm{ch}}\) uses the same four
+groups and the three runner-up outcomes
+\[
+ r_A<r_B,\qquad r_B<r_C,\qquad r_C<r_D.
+\]
+The order includes all transitive consequences. The chain state
+is reached by twelve comparisons within the groups and three
+among the runners-up along the indicated outcomes.
+
+\begin{example}\label{ex:chain}
+A down-set of \(R_{16}^{\mathrm{ch}}\) meets the runner-up chain
+in a prefix of some length \(j\). In each group whose runner-up
+belongs to the prefix, the down-set contains \(w_X,r_X\), with
+\(b_X,d_X\) optional. In each other group the choices are
+\(\varnothing\), \(\{w_X\}\), and \(\{w_X,b_X\}\).
+The Python verifier enumerates the resulting
+\[
+ \sum_{j=0}^{4}4^j3^{4-j}=781
+\]
+down-sets.
+
+At rank eight, \(w_A\) has nine successors and \(d_D\) has eight
+predecessors. Both can be deleted without comparisons. Write
+\(Q_{14}\) for the retained order on fourteen elements. It has
+\(b_A\) isolated, and the target rank is seven.
+The verifier checks \(63\) down-sets of size six, \(73\) of size
+seven, and \(262\) compatible solutions at that rank. It checks
+the horizon values in Table~\ref{tab:chain} at budget \(13\).
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+State & \(|C(P,i)|\) & \(\mathrm{KEY}\) & \(\Upsilon_0\)
+      & \(\Upsilon_1\) & \(\Upsilon_2\)\\ \hline
+\((R_{16}^{\mathrm{ch}},7)\) & 216 & 9 & 836       & 880       & 936\\
+\((Q_{14},7)\)              & 262 & 9 & \(1{,}161\) & \(1{,}214\) & \(1{,}298\)
+\end{tabular}
+\caption{Horizon values at budget \(13\) for rank seven on the chain
+state and for its reduced rank-eight problem.}
+\label{tab:chain}
+\end{table}
+
+The two increases on \(Q_{14}\) leave the ceiling logarithm at \(11\),
+since
+\[
+ 2^{10}<1{,}161<1{,}214<1{,}298<2^{11}<2^{13}.
+\]
+Cremer's Figure~1(c) compares \(r_B\) with \(b_C\) at rank seven.
+In his tournament state the outcome \(r_B<b_C\) permits deletion of
+\(w_A\) and leaves rank six on fifteen elements with twelve comparisons
+available \cite[Section~4 and Figure~1(c)]{Cremer}.
+The same outcome on \(R_{16}^{\mathrm{ch}}\) permits deletion of
+\(w_A,r_D,d_D\), leaving rank six on thirteen elements.
+For this chain-state branch the verifier checks a weight of \(652\)
+both before and after the deletions.
+
+\section{The thirteen comparisons left at the chain state}
+
+A depth-\(28\) tree that reaches \(R_{16}^{\mathrm{ch}}\) after
+fifteen comparisons has thirteen comparisons left on that branch.
+The finite rank-eight values through horizon two show that there
+is a two-level prefix passing the guards. It remains open whether
+there is a correct rank-eight continuation within thirteen
+comparisons. Rejection at a longer horizon would exclude any
+depth-\(28\) tree that reaches this state after fifteen comparisons.
+A thirteen-comparison continuation would settle that branch.
+
+For the full sixteen-element problem, Cremer's two depth-first
+proof-number runs of \(6{,}600\) seconds each and his six-hour
+portfolio search left budget \(28\) undecided \cite[Section~6]{Cremer}.
+Proving \(V_8(16)=29\) requires excluding every depth-\(28\) tree.
+The median-of-seven example shows how that type of exclusion can
+follow from testing the remaining budget separately along each
+comparison path.
+
+\paragraph*{Acknowledgements.}
+We thank Jonathan Cremer for the combined selection weight of
+Theorem~5, on which every bound here is built, for the runner-up opening
+of Figure~1, from which the chain state is built, and for Remark~9,
+which showed that counting leaves alone cannot reach \(29\). We thank
+Josua D\"orrer, Konrad Gendle, Johanna Betz, Julius von Smercek,
+Andreas Steding and Florian Stober for the rank reduction of
+Observation~3, which our recurrence uses at every state, and for the
+selection costs in Table~3 that the depth-four test recovers.
+
+\paragraph*{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{2}
+
+\bibitem{Cremer}
+Jonathan Cremer.
+\newblock Selecting the 7th Smallest of 16 Elements Takes Exactly 28 Comparisons.
+\newblock \href{https://arxiv.org/abs/2610.18740v1}{arXiv:2610.18740v1}, 2026.
+
+\bibitem{Dorrer}
+Josua D\"orrer, Konrad Gendle, Johanna Betz, Julius von Smercek,
+Andreas Steding, and Florian Stober.
+\newblock Exact Lower Bounds for the Number of Comparisons in Selection.
+\newblock In \emph{23rd International Symposium on Experimental Algorithms
+(SEA 2025)}, LIPIcs~338, pp.~16:1--16:15, 2025.
+\newblock \href{https://doi.org/10.4230/LIPIcs.SEA.2025.16}
+  {doi:10.4230/LIPIcs.SEA.2025.16}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{app:verification}
+
+\subsection{Tree induction and integer comparisons}
+
+The archive accompanying this version contains the following files. Their SHA-256
+values are in the archive's \nolinkurl{SHA256SUMS}.
+\begin{quote}
+\small
+\nolinkurl{proof_files/DepthWeightedSelectionLB.lean}\\
+\nolinkurl{proof_files/mapping_v8_selection.md}\\
+\nolinkurl{proof_files/v8_selection_depth_proof.md}\\
+\nolinkurl{verification/verify_v8_selection_v1.py}\\
+\nolinkurl{witnesses/v8_selection_depth_witnesses.json}
+\end{quote}
+
+Lean~4.35.0 checked \nolinkurl{DepthWeightedSelectionLB.lean} with
+\texttt{Init} as its sole import. The tree type was \texttt{CmpTree}
+and the truncation weight was \texttt{treeWeight}.
+The declarations \nolinkurl{phi_le_treeWeight} and
+\nolinkurl{treeWeight_le_two_pow} checked the lower and upper
+inequalities, respectively. The declaration
+\nolinkurl{treeWeight_sandwich} combined them.
+The declaration \nolinkurl{e7_4_strict_horizon_chain} checked
+\(420<460<488<504<512\), and
+\nolinkurl{remark9_and_r16_arithmetic} checked
+\(248{,}381{,}440<2^{28}\) and
+\(2^{10}<1{,}161<1{,}214<1{,}298<2^{11}<2^{13}\).
+The five declarations had no dependency on \texttt{sorryAx}.
+
+The tree declarations checked the induction under the hypotheses
+of Theorem~\ref{thm:frontier}. The application to \(\Phi^*\) uses
+Cremer's split and leaf-count arguments. The guarded rejection
+test follows from the induction in Section~\ref{sec:budget} and
+the rank-reduction identity. The arithmetic declarations checked
+inequalities between integers. Their interpretation as weights
+uses the down-set enumeration and guarded recurrence checked by
+the Python verifier. Theorem~\ref{thm:rejection-depth} (first rejection
+depth and dual certificates, added in v1.0.3) is hand-proved and
+has not been added to \nolinkurl{DepthWeightedSelectionLB.lean} or
+\nolinkurl{verify_v8_selection_v1.py}.
+
+Run the following command in the extracted archive. Successful
+compilation prints \texttt{LEAN\_OK}.
+\begin{verbatim}
+elan run leanprover/lean4:v4.35.0 lean \
+  proof_files/DepthWeightedSelectionLB.lean && echo LEAN_OK
+\end{verbatim}
+This command checks compilation only and does not print axiom
+dependencies. Appending a line \texttt{\#print axioms} followed by a
+declaration name, for each of the five declarations above, makes the
+same command print their dependency lists.
+
+\subsection{Down-set transitions and minimum sums}
+
+The Python verifier represented the transitively closed order by
+successor bitmasks and tracked the down-sets of sizes \(i-1\) and \(i\).
+For the antichains it generated down-sets from the empty set by
+adjoining an absent element whose predecessors were already present,
+discarding duplicate masks. For the chain it used the prefix rule
+in Example~\ref{ex:chain}. It counted minima of each complement and
+maxima of each upper-level down-set to obtain \(b_P(L)+1\) and
+\(a_P(A)+1\). Summing the former gave \(|C(P,i)|\).
+For \(\mathrm{KEY}\) it maximized \(b_P(L)+a_P(L\cup\{e\})\) over
+lower down-sets \(L\) and minimal elements \(e\) of their complements.
+It computed the ceiling logarithm of a positive integer weight as
+\verb|(weight - 1).bit_length()|.
+
+For each comparison outcome the verifier filtered both levels and
+removed the elements meeting either deletion threshold. It restricted
+the order, decreased the rank by the number removed below the answer,
+projected the masks to the new levels, and removed duplicates.
+It repeated the deletion pass until the order stabilized.
+
+\begin{proof}[Proof sketch]
+For the outcome \(x<y\), an old down-set survives precisely when
+membership of \(y\) implies membership of \(x\). Closure under the old
+order and the new relation gives closure under their transitive
+consequences.
+
+In one reduction pass, let \(D\) be the elements deleted below the
+answer and \(H\) the elements deleted above it. Every down-set occurs
+as an initial segment of some total extension. Each down-set on either
+tracked level therefore contains \(D\) and omits \(H\).
+The successor threshold makes \(D\) a down-set, and the predecessor
+threshold makes \(H\) an up-set, a set containing every successor of
+each of its members. A down-set of the retained order lifts by
+adjoining \(D\), since every predecessor of a retained member is
+either retained or in \(D\). This inverts projection and subtracts
+\(|D|\) from both tracked sizes and the rank upon deletion.
+\end{proof}
+
+The evaluator applied the budget guard, returned \(2^k\) at solved
+states, and returned \(\Phi^*(P,i)\) at horizon zero in unsolved states.
+For \(0\le k\le b\), its budget-zero base case coincided with horizon
+zero. At a positive horizon it inspected incomparable pairs, using
+the two least-indexed isolated elements as representatives.
+Permuting isolated elements supplies a representative for a
+comparison of two isolates or of an isolate with a nonisolated
+element. The evaluator reduced both outcomes of every representative,
+and a failed child guard eliminated the pair.
+
+The evaluator ordered the remaining pairs by the larger child weight
+and then by the sum of child weights. It cached values by size, rank,
+successor masks, budget, and horizon. Its sentinel \(10^{18}\)
+exceeded every capacity in the tables. It skipped the second recursive
+call for a pair when the already evaluated child value was at least
+the current minimum or exceeded the parent capacity. Nonnegativity
+makes each test preserve every candidate for a smaller admissible sum.
+In the remaining cases it evaluated the other child and retained an
+improved sum when the sum fit within the parent capacity.
+
+For the empty-order calibration, every subset of the relevant size
+is a down-set of \(E_n\). Cremer's formulas give
+\[
+ \Phi^*(E_n,i)=
+ \binom{n}{i-1}2^{n-i}+\binom{n}{i}2^{i-1}
+      -\binom{n}{i-1}(n-i+1).
+\]
+The verifier evaluated the three weights below, reproducing in
+particular Cremer's \(23\)-comparison weight bound for rank eight
+\cite[Section~5]{Cremer}.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+State & \(|C(P,i)|\) & \(\Phi^*(P,i)\) &
+  \(\lceil\log_2\Phi^*(P,i)\rceil\)\\ \hline
+\((E_4,1)\)    & \(4\)       & \(8\)          & \(3\)\\
+\((E_{16},7)\) & \(80{,}080\)  & \(4{,}752{,}176\) & \(23\)\\
+\((E_{16},8)\) & \(102{,}960\) & \(4{,}473{,}040\) & \(23\)
+\end{tabular}
+\end{center}
+
+\subsection{Comparison classes for the median of seven}\label{app:orbits}
+
+\begin{proof}[Proof sketch]
+Label the elements \(0,\ldots,6\). After the outcome \(0<1\), a
+legal comparison joins an endpoint to an isolate or joins two
+isolates, up to relabeling and order reversal. Order reversal
+preserves rank four and \(\Phi^*\). The isolate comparison with
+outcome \(2<3\) leaves two disjoint ordered pairs and three isolates.
+A comparison there joins an endpoint to an isolate, joins endpoints
+at the same level of different pairs, joins opposite endpoints of
+different pairs, or joins two isolates. In the last class the outcome
+\(4<5\) leaves three disjoint pairs and one isolate, with just the
+three classes involving endpoints. These classes follow by permuting
+pairs and isolates and by reversing the order.
+
+With \(m\) disjoint ordered pairs and \(7-2m\) isolates, the
+down-set counts at sizes three and four are the coefficients
+of \(x^3\) and \(x^4\) in
+\[
+ (1+x+x^2)^m(1+x)^{7-2m},
+\]
+where \(x\) records down-set size. Both levels have size \(35\)
+at the root and sizes \(25\), \(18\), and \(13\) after the three
+successive disjoint-pair outcomes. The table gives a failing
+outcome for each class other than the two-isolate class, whose
+displayed outcome leads to the next state. Each row follows by
+filtering both levels by its outcome and applying the weights in
+Section~\ref{sec:weights}. The deletion thresholds retain all
+seven elements in these rows.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+Pairs before comparison & Outcome &
+ \(|\mathcal D_3|\) & \(|\mathcal D_4|\) & \(\Phi^*\) & Child capacity\\ \hline
+\(0<1\)                 & \(0<2\) & 19 & 21 & 164 & 128\\
+\(0<1,\ 2<3\)           & \(0<4\) & 14 & 15 &  86 & 64\\
+                        & \(0<2\) & 12 & 14 &  78 & 64\\
+                        & \(0<3\) & 15 & 15 &  98 & 64\\
+\(0<1,\ 2<3,\ 4<5\)     & \(0<6\) & 10 & 11 &  44 & 32\\
+                        & \(0<2\) &  9 & 10 &  40 & 32\\
+                        & \(0<3\) & 11 & 11 &  50 & 32
+\end{tabular}
+\end{center}
+
+In every row the child's weight exceeds the capacity left after
+that comparison. The last three rows exhaust the classes with
+three pairs. This rejects the two-isolate comparison in the state
+with two pairs, and the same reasoning rejects the two-isolate
+comparison after \(0<1\). All opening comparisons on \(E_7\) are
+equivalent.
+\end{proof}
+
+\subsection{Python replay and the JSON witness}
+
+Run the following command in the extracted archive with Python~3.10
+or later.
+\begin{verbatim}
+test -f witnesses/v8_selection_depth_witnesses.json &&
+  python3 -I verification/verify_v8_selection_v1.py
+\end{verbatim}
+The verifier recomputes the records and checks equality with the
+JSON witness before printing the following line. A mismatch raises
+an assertion error.
+{\scriptsize
+\begin{verbatim}
+VERIFIED_OK E16_8=4473040 E7_4_k4=INF R16_8_red=(1161,1214,1298)
+\end{verbatim}
+}
+The script uses \texttt{R16} for \(R_{16}^{\mathrm{ch}}\), and the
+last field gives the values on \(Q_{14}\). The witness records the
+calibration, the three antichain sequences and their
+\(\mathrm{KEY}\) values, the down-set count \(781\) (field
+\nolinkurl{R16_pilot.total_downsets}; the down-sets themselves are
+regenerated by the verifier and not stored), and the values in
+Table~\ref{tab:chain}. For the rank-seven outcome \(r_B<b_C\)
+on \(R_{16}^{\mathrm{ch}}\), the verifier checked the reduced size
+and rank and equality before and after reduction of \(\Phi^*\),
+its ceiling logarithm, \(\mathrm{KEY}\), \(B\), and \(|C(P,i)|\).
+For rank eight it checked the reduction to fourteen elements at
+rank seven and the level counts \(63\) and \(73\). The identities
+of the deleted elements and the isolated vertex follow from the
+relations in Section~\ref{sec:chain} and the deletion thresholds.
+
+The exact Python interpreter version and hardware were unspecified.
+The \(1{,}119\)-byte JSON witness has SHA-256
+\begin{center}
+\footnotesize
+\nolinkurl{f9f07a20695d4bcdb42c17d68cc1aa85fc2cc91fbb316f5668f7700d21eaf43f}.
+\end{center}
+
+\subsection{Kernel checks on encoded selection states}
+
+The checks in this subsection are author-reported. According to the
+author's record, Lean checked a separate file \nolinkurl{Proof_partial.lean}
+in namespace \texttt{C3}. Its declarations are assertions about an
+encoded evaluator: they state that the encoded evaluator returns the
+three empty-order calibrations, the listed finite values on five, six,
+and seven elements, and a depth-four rejection for the median of
+seven, together with the encoded chain-state down-set counts,
+reductions, statistics, and capped horizon outputs. They do not state
+that the encoded evaluator computes the exact guarded recurrence. The
+file, its entry point and toolchain are not in the archive, so these
+checks cannot be replayed from it.
+
+The reported axiom lists were empty for \nolinkurl{C3.bit_table_checked},
+\nolinkurl{C3.empty_order_calibrations}, and
+\nolinkurl{C3.weight_table_checked}. The axiom list was
+\texttt{[propext]} for each of the following declarations.
+\begin{quote}
+\small
+\nolinkurl{C3.e5_horizons}\\
+\nolinkurl{C3.e6_horizons}\\
+\nolinkurl{C3.e7_finite_horizons}\\
+\nolinkurl{C3.e7_upsilon4_infeasible}\\
+\nolinkurl{C3.r16_downsets}\\
+\nolinkurl{C3.r16_figure_1c}\\
+\nolinkurl{C3.r16_root_reduction_and_statistics}\\
+\nolinkurl{C3.r16_rank7_horizons}\\
+\nolinkurl{C3.r16_reduced_rank8_horizons}
+\end{quote}
+The correspondence of the encoded rejection and capped outputs to the
+exact guarded recurrence, the deduction of \(V_4(7)\ge10\), and the
+Python execution and JSON equality lie outside these kernel checks.
+
+\subsection{Computations without an independent check}
+
+The longer calculation on \(Q_{14}\) at budget \(13\) reached an
+eight-second cutoff at horizon three. Checking that cutoff requires
+the timing record and invocation for the longer calculation. The
+archived replay covers horizons zero through two.
+
+The median-of-seven rejection had a stated state count of \(232\)
+and an execution time below \(0.5\) seconds. Checking those figures
+requires the state-counting convention and a timing record.
+
+\subsection{Predictions in the author's record}
+
+The author's dated private record gives 27 November 2026 at \(22{:}40{:}02\)
+UTC\( +09{:}00\) for these predictions and places them before the
+computations. That chronology rests on the author's record alone; no
+independent timestamp is supplied, and the predictions are not
+presented as a prospective test. The record's SHA-256 is
+\begin{center}
+\footnotesize
+\nolinkurl{9887c013a510318f556a2e2941a35cb4b9ad3509dd8d8a91afce586d0242e8eb}.
+\end{center}
+The prediction document is not in the archive.
+\begin{enumerate}
+\item The weights \(4{,}473{,}040\), \(4{,}752{,}176\), and \(8\)
+for \((E_{16},8)\), \((E_{16},7)\), and \((E_4,1)\) matched the
+predictions. Both sixteen-element ceiling logarithms matched the
+predicted \(23\).
+\item The predicted increases \(50<52\) and \(140<148<152\) matched,
+as did rejection at horizon four and budget nine for \((E_7,4)\).
+\item The chain-state count matched the predicted \(781\) down-sets.
+The rank-eight reduction matched the predicted size fourteen,
+level counts \(63,73\), and weights \(1{,}161\), \(1{,}214\), and
+\(1{,}298\) through horizon two.
+\item The predicted kernel checks matched the declarations for the
+two tree inequalities, their conjunction, and the two arithmetic
+statements.
+\end{enumerate}
+
+\subsection{Scope of the source reading}
+
+The reading dated 27 November 2026 covered Sections~3--6 of Cremer's
+arXiv version~1, including Figure~1, Lemma~4, Theorems~5--6,
+Corollary~7, Proposition~8, and Remark~9. The SEA article by
+D\"orrer et al.\ was consulted for its rank reduction, its search
+recurrences and pruning rules, and the selection costs in Table~3.
+Whether either accompanying implementation computes a comparable
+transformation remains unchecked, as does priority beyond the two
+cited works \cite{Cremer,Dorrer}.
+
+\end{document}

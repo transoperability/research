@@ -1,0 +1,36 @@
+# Changelog
+
+## 1.0.5 — 2026-12-25
+- **Erratum & metadata fix (completing changes claimed in v1.0.2–v1.0.4):** actually added `https://www.transoperability.org/` alongside `https://www.transoperability.com/` on Page 1 of `main.tex`, replaced legacy abbreviations in `pdfkeywords` with `complete monotonicity, Hausdorff moment problem`, updated Page 1 lineage to `Concept DOI: 10.5281/zenodo.25536692` and `Previous version (v1.0.4): doi:10.5281/zenodo.25626202` (removing the self-DOI line), removed `"placeholder"` phrasing for live DOI `10.5281/zenodo.25626202`, and bumped `CITATION.cff` to `version: "1.0.5"` (omitting unassigned version DOI).
+- **Recommended upgrades:** added all twelve slope-equality points `o = 184, 189, ..., 239` (spacing `5`, `m_{o+5} - m_o = 121`, next candidate `o = 244` iff `m_244 = 5818`) to Theorem 2; stated the exact Hausdorff forward-difference identity `S(m,k,c) = sum_j (-1)^j binom(m,j) a_j = Delta^m a_0` in Section 1; added a fast `--negative-test` flag to `verify_h171.py` mutating `m_241` from `5745` to `5746` and verifying non-zero exit (`tail_sum=5615`, `offset_bad=1`).
+- **Optional polish:** clarified `"242 recorded plateaus (starting boundary plus 241 transitions)"` in Abstract; updated Open Questions runtime note from `~9 minutes near m=5745` to `~15 minutes (single core)`.
+- **Unchanged:** `TRANSITIONS`, Checks 1–5 logic, and `fig1_h171.png` remain unchanged from v1.0.4; the Figure 1(a) legend note remains in the caption (PNG not regenerated).
+
+## 1.0.4 — 2026-12-25
+- Post-release review fix (Required 1, erratum to v1.0.3): added `https://www.transoperability.org/` alongside `https://www.transoperability.com/` on Page 1 of `main.tex` (v1.0.3 omitted `.org` despite its changelog). Removed `"placeholder"` wording for the live v1.0.3 DOI `10.5281/zenodo.25614724`; set `CITATION.cff` `version: "1.0.4"`, `doi: "10.5281/zenodo.25626202"`, and `Previous version (v1.0.3): 10.5281/zenodo.25614724`.
+- Post-release review fix (Required 2): explicitly restricted Theorem 1 probe inequalities to the two recorded windows `(m_o-1, k_pre(o), c_min^pre(o), c_max^pre(o))` and `(m_o, k_res(o), c_min^res(o), c_max^res(o))`.
+- Recommended upgrades applied: documented slope equality points `o=234, 239` and re-crossing at `o=240` with condition `121(o-9)=5(m_o-131)` (Abstract, Theorem 2); indexed Block 45/46 `D` and `L_res` sequences (Theorem 2); clarified `k*(m)` domain (`k >= 2`, `c >= k+2`) and existence as part of Conjecture 4 (Section 1); added Hausdorff (1921) and companion asymptotic release `doi:10.5281/zenodo.25462245` citations (Section 1, References).
+- Minor cleanups: cleaned `pdfkeywords` (removed brand abbreviations), defined `242` plateaus (`m=6` plus `241` transitions), clarified `"byte-identical outputs across both modes, for each part"`, replaced `"confirming the inter-145 gap sequence"` in Abstract, and stated tuple field order in Open Questions item 4.
+- Unchanged: `verify_h171.py` (SHA-256 `805358f7680282d78b954e6a310970e5cbb028c33c64de692423ef45c4b7b211`) and `fig1_h171.png` remain byte-identical to v1.0.3 and were not re-executed.
+
+## 1.0.3 — 2026-12-24
+- Post-release review update: added the originating blow-up defect ratio definition and citation (`doi:10.5281/zenodo.25464255`) plus an explicit definition of `k*(m)` in Section 1.
+- Post-release review update: aligned Page 1 author block with both project URLs (`transoperability.com` and `transoperability.org`), removed the self-DOI line from the header, and updated lineage to `Concept DOI: 10.5281/zenodo.25536692` and `Previous version (v1.0.2): doi:10.5281/zenodo.25578364`.
+- Post-release review update: updated `CITATION.cff` (`version: "1.0.3"`, `license: "CC-BY-4.0"`, `doi: "10.5281/zenodo.25614724"`, `identifiers` for Concept DOI and v1.0.2, omitted `date-released`), cleaned `README.md` (removed duplicate/pre-assigned DOI lines and internal folder label), and removed legacy abbreviations from PDF keywords.
+- Post-release review update: replaced `linear offset law` with `linear offset relation` in Abstract and Theorem 1, removed redundant `gcd(5614,232)=2` from Abstract (retained in Theorem 2), and pointed Theorem 1 endpoints to the `TRANSITIONS` table in `verify_h171.py`.
+- `verify_h171.py` and `fig1_h171.png` are preserved byte-identical to v1.0.2 (`verify_h171.py` SHA-256 `805358f7680282d78b954e6a310970e5cbb028c33c64de692423ef45c4b7b211`); no verifier re-execution was needed for this metadata/citation update.
+
+## 1.0.2 — 2026-12-23
+- Post-release review update: added a Section 1 definition box specifying `g_c`, `f_{c-k,c}`, window widths `L_pre`/`L_res`, whiplash `\Delta L_res`, macro-block, and the length-121 benchmark slope `247/121 = 2 + 5/121`; defined `\bar{D}_o`, `\rho_o`, and `\mathrm{slope}_o` before Theorem 2.
+- Post-release review update: corrected the Section 1 nonpositive-set statement (not always a contiguous interval, citing the counterexample `(m,k)=(15,19)` where `S(15,19,21)<=0`, `S(15,19,22)>0`, `S(15,19,23)<=0`) and narrowed summary claims in the Abstract, Section 1, Table 1, Section 3, and Section 4 (`Settled`) to the five sampled window points and three next-gap probes checked by `verify_h171.py`.
+- Post-release review update: replaced finite-range over-naming (`all-time` -> `largest in the certified range 1 <= o <= 241`; `Period-145` / `period-121` -> `Length-145` / `length-121`; `sign-biconditional feedback law` -> `feedback identity on the certified tail indices`).
+- Post-release review update: updated `verify_h171.py` module docstring only (from stale `o=231` text to `o=241`); executable code and AST (modulo docstring) are identical to v1.0.1. Added a clarifying note for the Figure 1(a) legend, distinguished width-record (`L_res(242)>=36`) vs whiplash-record (`L_res(242)>=38`) thresholds in Open Questions, noted the `m=7,8,9` gap before `m_1=10` in Conjecture 4, removed legacy metadata abbreviations from PDF keywords, aligned Page 1 with both `.com` and `.org` URLs, and updated `CITATION.cff` to `version: "1.0.2"` with pre-assigned DOI `10.5281/zenodo.25578364`.
+
+## 1.0.1 — 2026-12-23
+- Post-release review fix (Theorem 2, last sentence; Section 1, last sentence): corrected "first time" wording for the cumulative tail slope exceeding $247/121$. Exact rational recomputation from `TRANSITIONS` in `verify_h171.py` confirms that the slope first exceeded $247/121$ at $o=210$ ($m=4995$, slope $9929/4864$, $+1/588544$), and also exceeded it at $o=215, 220, 225, 230, 235, 236, 240$ before $o=241$ ($5730/2807$, $+1/339647$).
+- Post-release review fix (Abstract, second milestone): corrected index for the benchmark deficit $-1/216711$ from $o=230$ (where the difference is $+1/647108$) to $o=231$ ($m=5504$, slope $3656/1791$).
+- Aligned Page 1 author block with both project URLs (`transoperability.com` and `transoperability.org`), labeled `Concept DOI` (`10.5281/zenodo.25536692`) and `Previous version (v1.0.0)` (`10.5281/zenodo.25536693`), and updated `CITATION.cff` (`version: "1.0.1"`, `type: article`, omitted `date-released`).
+- All counts, block lengths, Theorems 1 and 3, Figure 1, and `verify_h171.py` remain unchanged from v1.0.0.
+
+## 1.0.0 — 2026-12-23
+- Initial public release (`doi:10.5281/zenodo.25536693`).

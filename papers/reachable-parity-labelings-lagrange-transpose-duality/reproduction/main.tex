@@ -1,0 +1,287 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.70cm]{geometry}
+\usepackage{array}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\perm}{\mathrm{perm}}
+
+\title{\textbf{Reachable Parity Labelings, Lagrange Transpose Duality,\\
+and Non-Locality of $(n, d, J(P))$ in Area--Bounce\\
+Involution Constructions on Dyck Paths}}
+\author{Henry Chan Jung\\
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326} $\cdot$
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{December 24, 2026 (Version 1.0.1)}
+
+\linespread{0.95}
+\hypersetup{pdftitle={Reachable Parity Labelings, Lagrange Transpose Duality, and Non-Locality of (n, d, J(P)) in Area–Bounce Involution Constructions on Dyck Paths},pdfkeywords={Dyck paths, area-bounce symmetry, q, t-Catalan polynomials, Lagrange inversion, F2 elimination, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25608583}{\nolinkurl{doi:10.5281/zenodo.25608583}}\end{center}
+
+\begin{center}\small Version 1.0.1 $\cdot$ Concept DOI: \href{https://doi.org/10.5281/zenodo.25579509}{\nolinkurl{doi:10.5281/zenodo.25579509}} (previous release v1.0.0: \href{https://doi.org/10.5281/zenodo.25579510}{\nolinkurl{doi:10.5281/zenodo.25579510}})\end{center}
+
+
+\begin{abstract}
+Einar Steingr\'imsson (\emph{arXiv:2612.37690v1}, math.CO, 14~pp.) proposed a parity-based labeling procedure intended to yield an involution exchanging \texttt{area} and \texttt{bounce} on Dyck paths of semilength $n$. The paper proves its mechanism conditional on a label-set equality (Conjecture~1, p.~5), verifies it for $n \le 14$, announces a companion paper with a proposed proof, and poses three open questions (pp.~11--12): (Q1)~how many distinct involutions arise by varying the path order within each class, (Q2)~whether the assigned label $\lambda(P)$ can be computed from $P$ alone, and (Q3)~whether a canonical path order can be read directly from individual paths.
+
+In this note we make four contributions (with no prior result found in the arXiv and Zenodo sources searched), keeping every result strictly within its proved or verified scope. First, we recast Steingr\'imsson's parity assignment over $\F_2$ as greedy elimination over row permutations: a path-to-label bijection is reachable by reordering rows of an invertible matrix $C \in \GL_m(\F_2)$ if and only if it is the pivot assignment of greedy $\F_2$ elimination in some row order (which always succeeds, the rows being independent); the classical leading-principal-minor criterion characterizes the special case where the pivots are forced to appear in column order $1,\dots,m$. Counting reachable assignments class by class yields the exact Q1 counts for $n \le 7$ (rising from $1$ for $n\le 4$ to $8$ at $n=5$, $196{,}608$ at $n=6$, and the 52-digit count $1222733579296920738150424577085171966777753600000000$ at $n=7$); no closed formula in $n$ is claimed. Second, noting that over $\F_2$ the permanent equals the determinant (so the determinant form of $J(X)$ is a reformulation), we prove the transpose duality $J(X^{\mathsf{T}}) = \Phi(J(X))$ under the compositional involution $\Phi$ of the parity series, showing that the label-set half of Conjecture~1 reduces to the open span law $\Phi(V(A,B)) = V(B,A)$. Third, we prove over $\GL_m(\F_2)$ that every invertible matrix admits an odd number of support-respecting label maps, that the count of reachable maps is either $1$ or even, and that there exists a class-level path order eliminating all alien labels ($\lambda(P)\notin J(P)$). Because this order depends on the entire class rather than on a single path $P$, it addresses a different question from Q3 and does not resolve Q3. Fourth, we exhibit an explicit $n=5$ witness showing that $\lambda(P)$ is not determined by the triple $(n, d, J(P))$ alone; this rules out one local rule without resolving Q2 in the negative. Dual-mode exact verification in pure Python and C99 matches bit-for-bit (\texttt{TOTAL\_FNV1A\_64=bb110d558bcf344c}) through $n=6$, an independent enumerator extends checks through $n=7$, and the accompanying Lean~4 source contains 12 theorems (source-inspected only; no Lean binary was available in our verification sandbox).
+\end{abstract}
+
+\section{Context, Prior Work, and Boundary of Results}
+
+Let $\mathcal{D}_n$ denote the set of Dyck paths of semilength $n$. A longstanding problem in algebraic combinatorics asks for an explicit involution on $\mathcal{D}_n$ exchanging the statistics $\mathrm{area}$ and $\mathrm{bounce}$ (equivalently $\mathrm{area}$ and $\mathrm{dinv}$ via Haglund's zeta map), thereby giving a bijective proof of the symmetry $C_n(q,t) = C_n(t,q)$ of the $q,t$-Catalan polynomial introduced by Garsia and Haiman~\cite{GarsiaHaiman1996}. Notably, Garsia and Haiman~\cite{GarsiaHaiman1996} already deployed $q$-Lagrange inversion as a core algebraic engine in this exact setting, establishing the nearest classical precedent for the compositional-inversion operator $\Phi$ used in Section~\ref{sec:transpose}.
+
+Recent combinatorial advances on area--dinv symmetry include Hawkes's involutions~\cite{Hawkes2026a,Hawkes2026b} and the area--dinv bijection of Baek, Hwang, La, and Yang~\cite{Baek2026}. Taking a different route directly in the $(\mathrm{area}, \mathrm{bounce})$ coordinates, Steingr\'imsson~\cite{Steingrimsson2026} associates to each Dyck path $P$ a diagram $X(P)$ and a finite set of integer partitions $J(P)$ computed modulo~$2$ (the \emph{parity set}), partitions $\mathcal{D}_n$ into classes $D_n(A,B)$ indexed by the bounce-and-area profile $(A,B)$, orders the paths within each class (Section~1.4 of~\cite{Steingrimsson2026}), and assigns each path a unique partition label $\lambda(P)$ by successive symmetric differences (elimination over $\F_2$).
+
+Steingr\'imsson states Conjecture~1 and Proposition~1 on p.~5 of~\cite{Steingrimsson2026}, verifies the conjecture for $n \le 14$, announces a companion paper with a proposed proof, gives worked examples in Section~2.1 (pp.~7--10; notably $n=6$, classes $(7,3)$ and $(3,7)$) and Table~1 (pp.~10--11; $n=7$, classes $(17,2)$ and $(2,17)$), and records three open questions (pp.~11--12):
+\begin{itemize}
+  \item \textbf{Question 1 (p.~11):} How many distinct involutions can be obtained by varying the order of the paths in each class?
+  \item \textbf{Question 2 (p.~11):} Can $\lambda(P)$ be computed directly from $P$ without running the elimination procedure on the full class?
+  \item \textbf{Question 3 (p.~12):} Can one specify a canonical order of the paths read directly from individual paths?
+\end{itemize}
+
+\paragraph{Boundary of novelty.}
+Searches of arXiv and Zenodo located no prior result establishing the exact Q1 counts through $n=7$, the transpose identity $J(X^{\mathsf{T}}) = \Phi(J(X))$ in this parity setting, the $\GL_m(\F_2)$ reachable-map parity law, or the $n=5$ non-locality witness for $(n, d, J(P))$. (One OpenAlex API query returned HTTP~429 during the sweep, so our novelty statement is strictly scoped to ``no prior result found in these searched sources.'') We explicitly do \emph{not} claim a closed formula in $n$ for Q1, a resolution of Q3, a negative answer to Q2, or a proof of Conjecture~1's span law.
+
+\section{Greedy \texorpdfstring{$\F_2$}{F2} Elimination and Exact Q1 Counts (\texorpdfstring{$n \le 7$}{n <= 7})}
+
+Fix a class $D_n(A,B)$ of cardinality $m$ and list its parity sets as indicator rows of a binary matrix $C \in \F_2^{m \times r}$, whose columns are ordered in the decreasing order used by the elimination procedure. Steingr\'imsson's procedure processes the rows in a permutation order $\pi \in S_m$ and eliminates each row's leading (largest-column) entry against previously assigned labels using symmetric difference (addition in $\F_2$).
+
+\begin{lemma}[Reachable assignments via greedy $\F_2$ elimination]
+\label{lem:lu-minor}
+Fix an invertible matrix $C \in \GL_m(\F_2)$ (obtained by restricting to the $m$ pivot columns when the procedure succeeds) and a permutation $\pi \in S_m$.
+\begin{enumerate}
+  \item[(a)] Greedy symmetric-difference elimination in row order $\pi$ always succeeds (since the rows of $C$ are linearly independent over $\F_2$), assigning to row $\pi(k)$ the leading (pivot) column $\sigma(\pi(k))$ of row $\pi(k)$ after reducing modulo the span of rows $\pi(1),\dots,\pi(k-1)$.
+  \item[(b)] In the special case where the pivots appear in column order $1,\dots,m$ (i.e., $\sigma(\pi(k)) = k$ for all $1 \le k \le m$), greedy elimination without column reordering succeeds if and only if every leading principal minor of $P_\pi C$ equals $1$ in $\F_2$:
+  \begin{equation}
+    \det_{\F_2}\bigl((P_\pi C)_{[1..k],\,[1..k]}\bigr) = 1 \qquad (1 \le k \le m).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) At step $k$, because the rows of $C$ are linearly independent over $\F_2$, the reduced row $\pi(k)$ is nonzero and therefore has a unique leading column $\sigma(\pi(k))$ not previously chosen as a pivot; adding this row to eliminate its leading column from later rows preserves row independence. Thus every row order $\pi \in S_m$ produces a valid bijection $\sigma : [m] \to [m]$.
+(b) Requiring $\sigma(\pi(k)) = k$ for all $k$ means eliminating strictly along the diagonal without pivoting, which over any field holds if and only if all leading principal minors are nonzero. Over $\F_2$, nonzero means equal to $1$. (By contrast, general row-order greedy elimination need not satisfy the leading-minor condition: for $C = I_2$ and $\pi = (2,1)$, greedy elimination succeeds with assignment row~$2 \mapsto$ column~$2$, row~$1 \mapsto$ column~$1$, even though the leading $1\times 1$ minor of $P_\pi C$ is $0$.)
+\end{proof}
+
+\begin{remark}[Exact counting criterion for Q1]
+\label{rem:q1-criterion}
+Assume the label sets of $D_n(A,B)$ and $D_n(B,A)$ coincide (Conjecture~1 of~\cite{Steingrimsson2026}; verified here for $n \le 7$). Classes with $A=B$ contribute a factor of $1$, since the same order is used on both sides and the resulting matching is the identity, even though the label map itself may vary (reaching up to $792$ maps at $n=7$). For each unordered pair $\{(A,B),(B,A)\}$ with $A \neq B$, let $\mathcal{M}(A,B)$ be the set of distinct path-to-label bijections generated as $\pi$ runs over all row orders in Lemma~\ref{lem:lu-minor}(a). Then the number of distinct area--bounce involutions produced by varying path orders independently in each class is
+\begin{equation}
+  \#\mathrm{Inv}(n) \;=\; \prod_{\substack{(A,B):\, A < B \\ D_n(A,B)\neq\emptyset}}
+  \bigl|\{\, m_2^{-1} \circ m_1 : m_1 \in \mathcal{M}(A,B),\; m_2 \in \mathcal{M}(B,A) \,\}\bigr|.
+\end{equation}
+This gives an exact counting criterion for Q1 and determines $\#\mathrm{Inv}(n)$ for all $n \le 7$, though we do \emph{not} obtain a closed-form formula in $n$.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Exact counts for $n \le 7$ under Steingr\'imsson's Section~1.4 order and across all row orders. Values for $n \le 6$ are certified identically by pure Python, C99 (\texttt{TOTAL\_FNV1A\_64=bb110d558bcf344c}), and the independent enumerator; all $n = 7$ entries (marked $^{\dagger}$) are computed exclusively by \texttt{check\_independent\_area\_bounce\_parity\_labels.py} because the Python/C verifiers stop at $n = 6$.}
+\label{tab:counts}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Max class & Asym.\ pairs & Alien labels & Colliding max-$J$ & $\#\mathrm{Inv}(n)$ (all orders) \\
+\midrule
+1 & 1 & 0 & 0 & 0 & 1 \\
+2 & 1 & 1 & 0 & 0 & 1 \\
+3 & 1 & 2 & 0 & 0 & 1 \\
+4 & 1 & 6 & 0 & 0 & 1 \\
+5 & 2 & 16 & 2 & 4 & 8 \\
+6 & 4 & 36 & 10 & 21 & 196{,}608 \\
+7$^{\dagger}$ & 8 & 73 & 54 & 82 & {\scriptsize $1222733579296920738150424577085171966777753600000000$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:counts} summarizes the counts for $n \le 7$. The asymmetric-pair column counts nonempty classes $(A,B)$ with $A < B$, summing to $61$ across $n \le 6$ (matching \texttt{phi\_pairs=61} in the Python/C verifiers) and $134$ across $n \le 7$. At $n = 7$, the exact involution count has 52 decimal digits and was obtained by brute force over all permutations inside each class (maximum class size $8$, so $8! = 40{,}320$ orders per class) in \texttt{check\_independent\_area\_bounce\_parity\_labels.py} (exit status $0$, a few seconds depending on hardware).
+
+\section{Lagrange Transpose Duality and Parity Laws over \texorpdfstring{$\GL_m(\F_2)$}{GLm(F2)}}
+\label{sec:transpose}
+
+For a finite diagram $X = \{(x_i, y_i)\}_{i=1}^n$ (multisets permitted), the membership of a partition $\lambda$ in $J(X)$ counts slot assignments modulo~$2$. Over $\F_2$, the permanent and determinant coincide identically ($\perm_{\F_2} = \det_{\F_2}$), so writing the indicator of $J(X)$ as an $\F_2$-determinant is a \emph{reformulation}, not a new theorem for all $n$. The substantive algebraic content lies in how $J(X)$ interacts with diagram transposition $X^{\mathsf{T}} = \{(y_i, x_i)\}_{i=1}^n$ and the Lagrange compositional involution $\Phi$.
+
+Introduce formal commuting variables $z_k$ ($k \ge 1$) representing parts of size $k$, set $h(u) = 1 + \sum_{k \ge 1} z_k u^k$ and $w = u h(u)$ over $\F_2[z_1, z_2, \dots][\![u]\!]$, and define the $\F_2$-algebra homomorphism $\Phi$ sending each $z_k$ to the coefficient $TZ_k$ of the compositional inverse series $u(w)$ so that $\Phi$ exchanges the roles of $u$ and $w$ (matching the expansion verified through degree $8$ in \texttt{verify\_area\_bounce\_lagrange\_lu\_parity.py}, with $|TZ_7|=13$ terms and $|TZ_8|=9$ terms). This is the mod-$2$ specialization of the Lagrange inversion framework classically applied to $q,t$-Catalan combinatorics by Garsia and Haiman~\cite{GarsiaHaiman1996}. For each class $D_n(A,B)$, write
+\[
+  V(A,B) := \mathrm{span}_{\F_2}\bigl\{ J(P) : P \in D_n(A,B) \bigr\}.
+\]
+
+\begin{theorem}[Transpose duality and leading-term preservation]
+\label{thm:transpose}
+Let $\Phi$ be the $\F_2$-linear multiplicative operator induced by the compositional inverse series above. Then:
+\begin{enumerate}
+  \item $\Phi$ is a unitriangular involution ($\Phi \circ \Phi = \Id$) preserving leading terms with respect to the elimination order.
+  \item For every finite diagram $X$ (multisets included), the transpose satisfies the duality
+  \begin{equation}
+    J(X^{\mathsf{T}}) = \Phi(J(X)).
+  \end{equation}
+  In particular, for paired classes $D_n(A,B)$ and $D_n(B,A)$, we have $\Phi(V(A,B)) = V(B,A)$ for all $n \le 7$, even though $V(7,3) \neq V(3,7)$ as sets at $n = 6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Put $h(u) = 1 + \sum_{k \ge 1} z_k u^k$ and $w = u h(u)$. For an $n$-point diagram $X$ and slots $s = 0,\dots,n-1$, the indicator series of $J(X)$ is
+\[
+  \det\bigl([u^s]\, u^{x_i+y_i} h(u)^{y_i}\bigr) = \det\bigl([u^s]\, u^{x_i} w^{y_i}\bigr)
+\]
+(since permanent equals determinant over $\F_2$). The ring map $\Phi$ sends $z_k$ to the coefficients of the compositional inverse, so it exchanges the roles of $u$ and $w$:
+\[
+  \Phi(J(X)) = \det\bigl([w^s]\, w^{x_i} u^{y_i}\bigr).
+\]
+On the other hand, $J(X^{\mathsf{T}}) = \det\bigl([u^s]\, u^{y_i} w^{x_i}\bigr)$. Both expressions use the same $n$ series $u^{y_i} w^{x_i}$, expanded modulo degree $n$ in the bases $(u^s)_{s<n}$ and $(w^s)_{s<n}$. Since $w = u + O(u^2)$, the change of basis between $(u^s)_{s<n}$ and $(w^s)_{s<n}$ is unitriangular (determinant $1$), so the two determinants are equal. Finally, $\Phi(z_k) = z_k + (\text{products of smaller parts of total weight } k)$, so $\Phi(\lambda) = \lambda + (\text{lexicographically smaller terms})$, and $\Phi^2 = \Id$ because compositional inversion is an involution.
+\end{proof}
+
+\paragraph{Consequence for Conjecture~1.}
+Because $\Phi$ preserves leading terms and maps $J(X)$ to $J(X^{\mathsf{T}})$, the label-set equality half of Steingr\'imsson's Conjecture~1 reduces to the \emph{open span law}: proving that $\Phi$ carries the $\F_2$-span $V(A,B)$ of $\{J(P) : P \in D_n(A,B)\}$ onto the span $V(B,A)$ of $\{J(Q) : Q \in D_n(B,A)\}$, i.e., $\Phi(V(A,B)) = V(B,A)$. (Note that $V(A,B)$ itself is generally not $\Phi$-closed: e.g., at $n=5$, $V(1,6) = \langle (3) + (2,1) + (1,1,1) \rangle$ is mapped by $\Phi$ onto $V(6,1) = \langle (3) \rangle \neq V(1,6)$.) We do not prove this span law in full generality.
+
+\begin{theorem}[Parity laws over $\GL_m(\F_2)$]
+\label{thm:gl-parity}
+For every $m \ge 1$ and every invertible matrix $C \in \GL_m(\F_2)$, let $b(C)$ denote the number of distinct row-to-column label maps reachable by running Lemma~\ref{lem:lu-minor}(a) over all $m!$ row orders, and let $s(C)$ denote the number of \emph{support-respecting} bijections (permutations $\sigma \in S_m$ with $C_{i,\sigma(i)} = 1$ for all $i$). Then:
+\begin{enumerate}
+  \item $s(C) \equiv \perm_{\F_2}(C) = \det_{\F_2}(C) = 1 \pmod{2}$, so every invertible matrix admits an \emph{odd} number of support-respecting label maps.
+  \item The count of distinct reachable label maps satisfies $b(C) = 1$ if the rows of $C$ have distinct leading columns, and $b(C) \equiv 0 \pmod{2}$ otherwise (``$1$ or even'').
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Over $\F_2$, $s(C) \equiv \perm C = \det C = 1$.
+
+(2) We show by induction on $m$ that $b(C) = 1$ if the rows have distinct leading columns and $b(C)$ is even otherwise. A label map uniquely determines the pivot processing order (process rows by increasing label column), so $b(C)$ counts successful greedy pivot orders yielding distinct maps. Let $T$ be the set of rows with a $1$ in column~$1$; then $b(C) = \sum_{i \in T} b(C_i)$, where $C_i$ consists of the rows outside $T$ together with the rows $r + i$ ($r \in T \setminus \{i\}$), with column~$1$ deleted. If $T = \{i\}$, the claim passes directly to $C_i$. If $|T| \ge 2$, call $i \in T$ \emph{good} when $C_i$ has distinct leading columns, and let $d(r,i)$ be the leading column of $r + i$. For a good pivot $i$, choose $j \in T \setminus \{i\}$ with $d(i,j)$ maximal (unique, since $C_i$ has distinct leading columns). For every $r \in T \setminus \{i,j\}$, the leading column of $j + r = (i + j) + (i + r)$ equals $\min(d(i,j), d(i,r)) = d(i,r)$, so $C_j$ has the exact same set of leading columns as $C_i$; hence $j$ is also good and its maximal partner is $i$. Therefore good pivots occur in disjoint pairs, and by induction every non-good $C_i$ contributes an even term, so $b(C)$ is even. Finally, if the rows of $C$ have distinct leading columns, $|T| = 1$ and the remaining rows have distinct leading columns in $C_i$, giving $b(C) = 1$ by induction.
+\end{proof}
+
+\begin{remark}[Scope of verification for Theorem~\ref{thm:gl-parity}]
+Theorem~\ref{thm:gl-parity} is proved for all $m \ge 1$ above. Machine verification additionally covers $\GL_3(\F_2)$ ($|G| = 168$) and $\GL_4(\F_2)$ ($|G| = 20{,}160$) exhaustively, together with $400$ sampled matrices in $\GL_5(\F_2)$ (in \texttt{check\_independent\_area\_bounce\_parity\_labels.py}). Exact distributions are:
+\begin{itemize}
+  \item $\GL_3(\F_2)$: $\{1 : 48,\; 2 : 72,\; 4 : 48\}$ (sum $168$).
+  \item $\GL_4(\F_2)$: $\{1 : 1536,\; 2 : 4608,\; 4 : 7296,\; 8 : 4992,\; 10 : 1536,\; 16 : 192\}$ (sum $20{,}160$).
+\end{itemize}
+Notice the appearance of $b(C) = 10$ (even, non-power-of-$2$) in $1{,}536$ matrices of $\GL_4(\F_2)$, demonstrating that $b(C)$ is not always a power of $2$.
+\end{remark}
+
+\begin{theorem}[Alien-label-free class order]
+\label{thm:alien-free}
+For every $C \in \GL_m(\F_2)$, there exists a row order $\pi$ of the \emph{entire class} such that greedy elimination in Lemma~\ref{lem:lu-minor}(a) outputs a labeling with zero alien labels (i.e., $\lambda(P) \in J(P)$ for every path $P$ in the class).
+\end{theorem}
+
+\begin{proof}
+Expanding $\det_{\F_2} C = 1$ along the last column yields a row $i$ with $C_{i,m} = 1$ whose complementary $(m-1) \times (m-1)$ minor equals $1$. Process row $i$ last and assign it column $m$; recurse on the complementary minor. By construction, all leading minors in this ordering equal $1$ and every assigned label lies in the support of its row.
+\end{proof}
+
+\begin{remark}[Relation to Question~3]
+Theorem~\ref{thm:alien-free} builds the row order globally from the \emph{entire class} matrix $C$. Steingr\'imsson's Question~3 (p.~12 of~\cite{Steingrimsson2026}) asks instead for a canonical order read directly from individual paths $P$. Thus Theorem~\ref{thm:alien-free} removes alien labels, which is a \emph{different question}, and does \emph{not} resolve Q3.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.84\linewidth]{figures/fig_gl_distributions.pdf}
+\caption{(a)~Exact distributions of distinct reachable label maps $b(C)$ over $\GL_3(\F_2)$ ($|G|=168$) and $\GL_4(\F_2)$ ($|G|=20{,}160$); note the non-power-of-$2$ spike at $b(C)=10$ ($1{,}536$ matrices, $7.6\%$) in $\GL_4(\F_2)$. (b)~Counts of alien labels ($\lambda(P)\notin J(P)$) and colliding max-$J$ classes under the Section~1.4 order of~\cite{Steingrimsson2026} for $n = 4,5,6,7$ ($n\le 4$ are all $0$). All $n = 7$ values come from \texttt{check\_independent\_area\_bounce\_parity\_labels.py}.}
+\label{fig:gl-dist}
+\end{figure}
+
+\section{An Explicit \texorpdfstring{$n = 5$}{n = 5} Non-Locality Witness for \texorpdfstring{$(n, d, J(P))$}{(n, d, J(P))}}
+
+Here $d(P) = \binom{n}{2} - \mathrm{area}(P) - \mathrm{bounce}(P)$ is the deficit, so $\lambda(P)$ is a partition of $d(P)$; all three paths below have $d = 2$. Under the Section~1.4 order of~\cite{Steingrimsson2026}, the smallest semilength exhibiting alien labels and colliding maxima is $n = 5$ (in classes $(2,6)$ and $(3,4)$). The same semilength also produces an explicit witness ruling out any formula for $\lambda(P)$ that depends solely on $(n, d, J(P))$:
+
+\begin{table}[ht]
+\centering
+\caption{Explicit $n = 5$ witness verified by \texttt{check\_independent\_area\_bounce\_parity\_labels.py}. All three Dyck paths share $d = 2$ and the identical singleton parity set $J(P) = \{(2)\}$ yet receive two different labels under the Section~1.4 order.}
+\label{tab:witness}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Height sequence of $P$ & $(\mathrm{area}(P), \mathrm{bounce}(P))$ & $d$ & Parity set $J(P)$ & Assigned label $\lambda(P)$ \\
+\midrule
+$(1, 2, 4, 5, 5)$ & $(2, 6)$ & $2$ & $\{(2)\}$ & $(1, 1)$ \ (alien) \\
+$(2, 4, 5, 5, 5)$ & $(6, 2)$ & $2$ & $\{(2)\}$ & $(2)$ \\
+$(1, 4, 4, 4, 5)$ & $(3, 5)$ & $2$ & $\{(2)\}$ & $(2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The path $(1,2,4,5,5)$ receives the alien label $(1,1) \notin J(P)$, whereas $(2,4,5,5,5)$ and $(1,4,4,4,5)$ receive $(2) \in J(P)$, despite all three sharing $(n, d, J(P)) = (5, 2, \{(2)\})$. This proves that $\lambda(P)$ is \emph{not} a function of $(n, d, J(P))$ alone. It does \emph{not} provide a negative answer to Question~2, which asks whether $\lambda(P)$ can be recovered from the full path $P$ itself (potentially using finer statistics of $P$ beyond $J(P)$).
+
+\section{Verification Architecture and Honest Scope Disclosure}
+
+Every computational claim in this manuscript is backed by four files bundled in the reproduction archive under \texttt{verification/}, whose SHA-256 digests are recorded in \texttt{SHA256SUMS}:
+
+\begin{table}[ht]
+\centering
+\caption{Verification coverage and explicit scope boundaries.}
+\label{tab:verify}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{8.0cm}@{}}
+\toprule
+Artifact & Status & Exact verified scope \\
+\midrule
+\texttt{verify\_area\_bounce\_} \texttt{lagrange\_lu\_parity.py} & \texttt{PASS\_ALL} (dual-mode \texttt{-I -B} \& \texttt{-I -B -O}) & 4 gates (Lagrange checks $66$, $\GL_3/\GL_4$ exhaustive, Dyck $n\le 6$, span diagrams $n=2..5$); FNV-1a \texttt{bb110d558bcf344c}; negative controls 1--3 all exit~1. Stops at $n=6$. \\
+\texttt{verify\_area\_bounce\_} \texttt{lagrange\_lu\_parity.c} & \texttt{PASS\_ALL} (C99 \texttt{-O2 -Wall -Wextra -Werror -pedantic}) & Byte-for-byte identical stdout to Python; FNV-1a \texttt{bb110d558bcf344c}. Stops at $n=6$. \\
+\texttt{check\_independent\_area\_} \texttt{bounce\_parity\_labels.py} & \texttt{ALL\_OK} (exit~0) & Recomputes definitions from~\cite{Steingrimsson2026} \S{}\S{}1.1--1.4; certifies Sec.~2.1, Table~1, $V(7,3)\neq V(3,7)$, all $n\le 7$ counts ($73$ pairs at $n=7$, $54$ alien, $82$ colliding, 52-digit $\#\mathrm{Inv}(7)$), $n=5$ witness, and $400$ $\GL_5(\F_2)$ samples. \\
+\texttt{verify\_area\_bounce\_} \texttt{lagrange\_lu\_parity.lean} & Source-inspected only (\texttt{lean} absent in VM) & 12 theorems, no \texttt{sorry} in text; not compiled. Scope limits: \texttt{thm05--07} assume the combinatorial step; \texttt{thm11} uses a hand-entered $\Phi$ table; \texttt{thm12} multiplies hand factors. Theorems~\ref{thm:transpose}, \ref{thm:gl-parity}, and~\ref{thm:alien-free} are proved directly in text above. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Negative controls executed.}
+Running \texttt{verify\_area\_bounce\_lagrange\_lu\_parity.py} with \texttt{--negative 1}, \texttt{--negative 2}, and \texttt{--negative 3} each exits with status~$1$ and reports \texttt{Phi unitriangularity failed}, \texttt{GL3 distribution mismatch}, and \texttt{n=1..6 Steingrimsson audit mismatch}, respectively.
+
+\paragraph{Open directions.}
+Two questions remain open for follow-up work: (1)~proving the open span law $\Phi(V(A,B)) = V(B,A)$, which would complete the label-set half of Conjecture~1; and (2)~finding a closed-form asymptotic or exact formula in $n$ for $\#\mathrm{Inv}(n)$ (and computing $\#\mathrm{Inv}(8)$), as well as testing whether finer local invariants of $P$ determine $\lambda(P)$ (Q2) or induce a path-local order (Q3).
+
+\paragraph{Acknowledgments.}
+This note builds directly on the parity-labeling construction and open questions of Steingr\'imsson~\cite{Steingrimsson2026}, the $q$-Lagrange inversion framework of Garsia and Haiman~\cite{GarsiaHaiman1996}, and recent area--dinv work of Hawkes~\cite{Hawkes2026a,Hawkes2026b} and Baek, Hwang, La, and Yang~\cite{Baek2026}.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Steingrimsson2026}
+E.~Steingr\'imsson,
+\emph{A proposed involution exchanging area and bounce on Dyck paths},
+\href{https://arxiv.org/abs/2612.37690}{arXiv:2612.37690v1} (math.CO, 14~pp., 2026).
+
+\bibitem{GarsiaHaiman1996}
+A.~M. Garsia and M.~Haiman,
+\emph{A remarkable $q,t$-Catalan sequence and $q$-Lagrange inversion},
+J.~Algebraic Combin.\ \textbf{5} (1996), 191--244.
+
+\bibitem{Hawkes2026a}
+G.~Hawkes,
+\emph{An involution on Dyck paths in the region $\mathrm{def}\le\min(\mathrm{area},\mathrm{dinv})$ that interchanges area and dinv},
+\href{https://arxiv.org/abs/2609.21403}{arXiv:2609.21403v4} (2026).
+
+\bibitem{Hawkes2026b}
+G.~Hawkes,
+\emph{A combinatorial proof of area and dinv symmetry on Dyck paths},
+\href{https://arxiv.org/abs/2611.40274}{arXiv:2611.40274v2} (2026).
+
+\bibitem{Baek2026}
+J.~Baek, B.-H. Hwang, J.~La, and H.~Yang,
+\emph{An area--dinv bijection for the $(q,t)$-Catalan polynomial},
+\href{https://arxiv.org/abs/2612.06069}{arXiv:2612.06069} (2026).
+\end{thebibliography}
+
+\end{document}

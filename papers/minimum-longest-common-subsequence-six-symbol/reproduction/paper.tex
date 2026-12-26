@@ -1,0 +1,203 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.9cm,top=1.7cm,bottom=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[
+  pdftitle={Minimum Longest Common Subsequence of Six-Symbol Permutation Blocks: Lower-Bound Verification Through Row m = 17},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={longest common subsequence, permutation blocks, exact integer verification, finite search, superadditivity, deletion channel reconstruction, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\emergencystretch=1.5em
+
+\title{\textbf{Minimum Longest Common Subsequence of Six-Symbol Permutation Blocks: Lower-Bound Verification Through Row $m = 17$}}
+
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI \textperiodcentered{} TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+
+\date{December 26, 2026 \quad Version 1.4.2\\[2pt]
+\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25458203}{doi:10.5281/zenodo.25458203}\\
+\small Previous version (1.4.1): \href{https://doi.org/10.5281/zenodo.25634025}{doi:10.5281/zenodo.25634025}}
+
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25646607}{\nolinkurl{doi:10.5281/zenodo.25646607}}\end{center}
+
+
+
+
+\vspace{-0.8em}
+
+\begin{abstract}
+Let $L(q; m, M)$ denote the minimum length of a longest common subsequence between a sequence of $m$ concatenated permutations of $\{0,1,\dots,q-1\}$ and a sequence of $M$ concatenated permutations of the same alphabet (word lengths $qm$ and $qM$). This paper documents exact integer finite-search computations for $q = 6$ implemented in six standalone Python standard-library checkers (\texttt{verify\_q6\_12\_18.py} through \texttt{verify\_q6\_row17.py}). Relative to stored reference tables audited for symmetry, monotonicity, and $2$-way superadditivity (without a bundled table-generator script), the reduced-search checks record the \emph{lower-bound side} (zero witnesses at $t = \mathrm{val} - 1$) for
+\begin{align*}
+L(6; 12, 18) &\ge 27, & L(6; 13, M) &\ge M + 10 \quad (13 \le M \le 18),\\
+L(6; 14, M)  &\ge M + 11 \quad (14 \le M \le 18), & L(6; 15, M) &\ge M + 12 \quad (15 \le M \le 18),\\
+L(6; 16, M)  &\ge M + 13 \quad (16 \le M \le 18), & L(6; 17, M) &\ge M + 14 \quad (17 \le M \le 18),
+\end{align*}
+together with saturation $6m$ at $M = 6m$ (e.g., $102$ at $M = 102$). Matching upper-bound witness pairs are given by the cyclic construction $u = (0,1,2,3,4,5)^m$ against $v$ whose $b$-th block is $(5+b-j \bmod 6)_{j=0}^{5}$ (implemented as \texttt{build\_cyc\_plus} in the bundled checkers), achieving $\operatorname{LCS} = 27$ at $(12,18)$, $M+10$ through $M+14$ on rows $13$--$17$, and $33$ at $(18,18)$; the upper brackets are therefore unconditional, and equality remains conditional only on the stored-table lower-bound searches. Row-$16$ and row-$17$ full-search counts reported in Section~3 reflect prior parallel execution records whose complete logs are not bundled; in this revision, the audit modes of \texttt{verify\_q6\_row16.py} and \texttt{verify\_q6\_row17.py} are re-verified in dual mode (\texttt{-I -B} and \texttt{-I -B -O}) alongside negative controls (\texttt{-{}-negative}) and strict CLI rejection (\texttt{-{}-case bogus}). All verifier tokens have been updated to reflect finite-range, table-conditional checks rather than infinite-ray or unconditional claims. The infinite extension is \textbf{not} claimed here.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} longest common subsequence, permutation blocks, exact integer verification, finite search, superadditivity, deletion channel reconstruction.\par}
+
+\section{Introduction, Lineage, and Scope}
+Bounding the longest common subsequence (LCS) across structured words has roots in three classical lines of work: Chv\'atal and Sankoff~\cite{cs1975} established the superadditivity framework for LCS lengths; Levenshtein~\cite{lev2001} formulated sequence reconstruction over $q$-ary deletion channels; and Tiskin~\cite{tiskin2015} developed the semi-local permutation LCS framework. More recently, Wang, Li, and Fu~\cite{wang2026} studied $q$-ary deletion-channel reconstruction parameters $N_q(n,2,t)$ involving intersections of deletion balls rather than the permutation-block minimum $L(q; m, M)$ itself.
+
+For alphabet size $q \ge 2$, let $S_q$ be the symmetric group on $\{0,1,\dots,q-1\}$. Given $m$ blocks $\pi_1, \dots, \pi_m \in S_q$ and $v = \sigma_1 \cdots \sigma_M$ with $\sigma_j \in S_q$, define
+\[
+L(q; m, M) = \min_{\substack{\pi_1,\dots,\pi_m \in S_q \\ \sigma_1,\dots,\sigma_M \in S_q}} \operatorname{LCS}(\pi_1 \cdots \pi_m,\, \sigma_1 \cdots \sigma_M).
+\]
+By simultaneous relabeling invariance, $\pi_1$ is normalized to the identity $(0,1,\dots,q-1)$. For $q = 6$, each block has length $6$ and $|S_6| = 720$.
+
+We strictly separate four categories of statements:
+\begin{enumerate}
+  \item \textbf{Audited finite lower bounds (conditional on stored tables):} relative to the stored reference tables up to $16 \times 18$, the reduced-search scripts check zero witnesses at $t = \mathrm{val} - 1$ for $(12,18)$ and rows $m = 13\text{--}17$.
+  \item \textbf{Unconditional upper-bound witnesses (cyclic construction):} the explicit pair $u = (0,1,2,3,4,5)^m$ against $v$ whose $b$-th block is $(5+b-j \bmod 6)_{j=0}^{5}$ (implemented as \texttt{build\_cyc\_plus} in the bundled checkers and checked in \texttt{verify\_q6\_row16.py} and \texttt{verify\_q6\_row17.py} audit modes) achieves $\operatorname{LCS} = 27$ at $(12,18)$, $M+10$ through $M+14$ on rows $13$--$17$, and $33$ at $(18,18)$. For comparison, naive repeated identity versus repeated reverse blocks yields $(12,18)=29$, $(17,17)=33$, $(17,18)=34$, and $(18,18)=35$. Hence all upper brackets are unconditional, and equality remains conditional only on the stored-table lower-bound searches.
+  \item \textbf{Open finite entry:} $(18, 18)$, currently stored as the bracket $[32, 33]$ (saturation $108$ at $M = 108$).
+  \item \textbf{Infinite extension (not claimed):} general infinite-range closure via global superadditivity and periodic upper-bound constructions is explicitly \emph{not} claimed here.
+\end{enumerate}
+
+\section{Reference Table, Provenance Scope, and Exact Pruning Method}
+Each checker begins with a self-audit of its stored integer reference table $T[m][M]$: $11 \times 18$ ($8{,}415$ checks), $12 \times 18$ ($10{,}098$), $13 \times 18$ ($11{,}934$), $14 \times 18$ ($13{,}923$), $15 \times 18$ ($16{,}065$), and $16 \times 18$ ($18{,}360$ checks in \texttt{verify\_q6\_row17.py}). Table~\ref{tab:l6corr} lists the $16 \times 18$ values stored in \texttt{verify\_q6\_row17.py}, audited for symmetry on $1 \le m, M \le 16$, row and column monotonicity, and all $18{,}360$ two-way superadditivity inequalities $T[m_1+m_2][M_1+M_2] \ge T[m_1][M_1] + T[m_2][M_2]$ ($m_1, m_2, M_1, M_2 \ge 1$). Because no standalone generator script or recursive provenance proof for $T[m][M]$ is included in this archive, the lower-bound checks in Section~3 are strictly \emph{relative to} these stored tables.
+
+\begin{table}[htbp]
+\centering
+\caption{Stored reference table $T[m][M]$ for $q = 6$, $1 \le m \le 16$, $1 \le M \le 18$, audited for symmetry, monotonicity, and $18{,}360$ two-way superadditivity checks in \texttt{verify\_q6\_row17.py}. (Provenance note: generator script not bundled.)}
+\label{tab:l6corr}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{r|rrrrrrrrrrrrrrrrrr}
+\toprule
+$m \backslash M$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 \\
+\midrule
+1  & 1 & 2 & 3 & 4 & 5 & 6 & 6 & 6 & 6 & 6 & 6 & 6 & 6 & 6 & 6 & 6 & 6 & 6 \\
+2  & 2 & 3 & 4 & 5 & 6 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 12 & 12 & 12 & 12 & 12 & 12 \\
+3  & 3 & 4 & 5 & 6 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 12 & 13 & 14 & 15 & 16 & 17 & 18 \\
+4  & 4 & 5 & 6 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 13 & 14 & 15 & 16 & 17 & 18 & 19 \\
+5  & 5 & 6 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 14 & 15 & 16 & 17 & 18 & 19 & 20 \\
+6  & 6 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 15 & 16 & 17 & 18 & 19 & 20 & 21 \\
+7  & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 16 & 17 & 18 & 19 & 20 & 21 & 22 \\
+8  & 6 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 17 & 18 & 19 & 20 & 21 & 22 & 23 \\
+9  & 6 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 18 & 19 & 20 & 21 & 22 & 23 & 24 \\
+10 & 6 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 19 & 20 & 21 & 22 & 23 & 24 & 25 \\
+11 & 6 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 20 & 21 & 22 & 23 & 24 & 25 & 26 \\
+12 & 6 & 12 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 \\
+13 & 6 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 \\
+14 & 6 & 12 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 \\
+15 & 6 & 12 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 & 30 \\
+16 & 6 & 12 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 & 30 & 31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why the Reduced Search and Subset DP Are Exact}
+To exclude any $m$-block word $u$ having $\min_v \operatorname{LCS}(u, v) \le t$ over all $M$-block words $v$, the checkers apply three exact integer steps:
+\begin{enumerate}
+  \item \textbf{Certified $2$-block difference sets ($s_2$ encoding):} Zero-slack $3$-way splits impose exact bounds on $L(6; 2, M_{\mathrm{mid}})$. The certified sets list lexicographic permutation indices $b \in \{0,\dots,719\}$ of the second block relative to normalized $\pi_1 = 0$:
+  \[
+  s_{2,25} = \{0, 153, 600, 633\}\ (4/720,\ M_{\mathrm{mid}} \in \{2,5\}),
+  \]
+  along with $s_{2,345}$ ($10/720$, $M_{\mathrm{mid}} \in \{3,4,5\}$), $s_{2,45}$ ($38/720$, $M_{\mathrm{mid}} \in \{4,5\}$), and $s_{2,5}$ ($152/720$, $M_{\mathrm{mid}} = 5$). In row $m = 17$, positions $1,2,3$ have no $m_2 = 2$ zero-slack split and expand to $5{,}531$ prefixes at $\ell = 5$, collapsing to $64$ for $(17,17)$ and $65$ for $(17,18)$ at $\ell = 6$ once $m_2 = 3$ and prefix-cap filters fire.
+  \item \textbf{Prefix-cap pruning and center-overlap join:} Normalized left prefixes satisfy every zero-slack $2$-way prefix cap $t - T[m-k][M-M_1] = T[k][M_1]$. By reversal symmetry, valid right suffixes are reversals of valid left prefixes; for odd $m = 17$, \texttt{left9} ($u[0\dots 8]$) and \texttt{right9} ($u[8\dots 16]$) join on the single center block $u[8]$, keeping one representative per reversal class (\texttt{rev\_reps}).
+  \item \textbf{Exact \texttt{has\_witness} bitmask subset DP:} For a fixed word $u$ of length $6m$, represent any subset $P \subseteq \{0,\dots,6m-1\}$ of matched prefix endpoints by a $6m$-bit integer mask (up to $102$ bits for $m = 17$). Appending one target permutation block $\sigma \in S_6$ corresponds to matching a subset of symbols against the earliest available positions of $u$ while tracking the maximum reachable match count via the $2^6 = 64$ symbol-subset transitions. Because every target block is a full permutation of $\{0,\dots,5\}$, a witness $v$ of $M$ blocks with $\operatorname{LCS}(u, v) \le t$ exists if and only if some sequence of $M$ block transitions stays within the per-block cap $t$ across all reachable masks. Positive soundness is tested on the repeated identity word $(0,\dots,0)$ before rejecting $t$.
+\end{enumerate}
+
+\noindent\textbf{One-line saturation proof.} When $M = 6m$, every target block $\sigma_j \in S_6$ contains all six symbols, so matching the next required symbol of $u$ from each block in sequence guarantees $\operatorname{LCS}(u, v) \ge 6m$ and hence exact saturation $L(6; m, 6m) = 6m$ (in particular $102$ at $(17,102)$ and $108$ at $(18,108)$).
+
+\section{Lower-Bound Results and Stored Brackets}
+\subsection{Prior Rows \texorpdfstring{$(12,18)$}{(12,18)} Through \texorpdfstring{$m=16$}{m=16}}
+The following counts are carried forward from prior runs with updated finite-range, table-conditional tokens (not re-executed in full in version $1.4.2$):
+\begin{itemize}
+  \item \textbf{$(12,18) \ge 27$ (\texttt{verify\_q6\_12\_18.py}):} $8{,}415$ table checks; $\texttt{rev\_reps} = 1{,}088$, $\texttt{wit} = 0$, $\max\text{state} = 26$.
+  \item \textbf{Row $m=13$: $\ge 23\text{--}28$ (\texttt{verify\_q6\_row13.py}):} $10{,}098$ checks; $\texttt{rev\_reps} = 0,0,0,0,6,253$, all $\texttt{wit} = 0$.
+  \item \textbf{Row $m=14$: $\ge 25\text{--}29$ (\texttt{verify\_q6\_row14.py}):} $11{,}934$ checks; $\texttt{rev\_reps} = 40, 344, 4{,}976, 175{,}776, 192$, all $\texttt{wit} = 0$.
+  \item \textbf{Row $m=15$: $\ge 27\text{--}30$ (\texttt{verify\_q6\_row15.py}):} $13{,}923$ checks; $\texttt{rev\_reps} = 136, 2{,}080, 8{,}385, 11{,}175$, all $\texttt{wit} = 0$.
+  \item \textbf{Row $m=16$: $\ge 29\text{--}31$ (\texttt{verify\_q6\_row16.py}):} $16{,}065$ checks; prior parallel execution record $\texttt{rev\_reps} = 12{,}720, 31{,}600, 36{,}058$, all $\texttt{wit} = 0$ (full-search log not bundled; audit mode re-verified in version $1.4.2$).
+\end{itemize}
+
+\subsection{Row \texorpdfstring{$m = 17$}{m = 17} Audit and Prior Parallel Records}
+In version $1.4.2$, \texttt{verify\_q6\_row16.py --case audit} and \texttt{verify\_q6\_row17.py --case audit} (now including the cyclic upper-bound witness check \texttt{check\_cyclic\_upper\_bounds}) were re-executed in dual mode (\texttt{python3 -I -B} and \texttt{python3 -I -B -O}, exit code $0$, byte-identical stdout). In audit mode, \texttt{verify\_q6\_row17.py} confirms the $16 \times 18$ table checks ($18{,}360$ two-way superadditivity inequalities), positive soundness on $(0)^{17}$ ($\texttt{mst\_pos31} = 26$, $\texttt{mst\_pos32} = 31$), and all four $s_2$ sets, printing \texttt{ROW\_\allowbreak 17\_\allowbreak VALUES\_\allowbreak STORED\_\allowbreak NOT\_\allowbreak SEARCHED\_\allowbreak IN\_\allowbreak AUDIT\_\allowbreak MODE} without claiming a search pass. Table~\ref{tab:row17} lists the prior parallel full-search records for row $m = 17$ (full-search logs not bundled in this archive).
+
+\begin{table}[htbp]
+\centering
+\caption{Prior parallel execution records for row $m = 17$, $M = 17, 18$ (full-search logs not bundled in this archive; matching upper bounds proved unconditionally by the cyclic \texttt{build\_cyc\_plus} witness).}
+\label{tab:row17}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrllrrr}
+\toprule
+$(m, M)$ & Stored LB & Left prefix counts ($\ell = 2\dots 8$) & $\ell=9$ counts & \texttt{rev\_reps} & Witnesses & $\max\text{state}$ \\
+\midrule
+$(17, 17)$ & $31$ & $[4, 9, 75, 5531, 64, 128, 257]$ & $\texttt{left9}=532,\,\texttt{right9}=532$ & $141{,}778$ & $0$ & $16$ \\
+$(17, 18)$ & $32$ & $[4, 9, 75, 5531, 65, 131, 265]$ & $\texttt{left9}=552,\,\texttt{right9}=552$ & $152{,}628$ & $0$ & $24$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Remaining Entry \texorpdfstring{$(18, 18)$}{(18, 18)} and Reproducibility}
+After row $m = 17$, the single remaining entry inside $18 \times 18$ is $(18,18)$, stored as $[32, 33]$ (saturation $108$ at $M = 108$; the upper bracket $33$ is proved unconditionally by the cyclic \texttt{build\_cyc\_plus} witness).
+
+All six checkers use only the Python standard library, pure integer arithmetic, zero assertions, zero floats, and no file writes. The row-$16$ and row-$17$ checkers add strict CLI validation (rejecting unknown \texttt{-{}-case} arguments with exit code~$2$) and \texttt{-{}-negative} mutation checks (exiting with status~$1$ on tampered reference entries $T_{15}[15][18]: 30 \to 31$ and $T_{16}[16][18]: 31 \to 32$); the four carried-forward checkers take no arguments:
+\begin{verbatim}
+python3 -I -B verify_q6_row16.py --case audit
+python3 -I -B -O verify_q6_row16.py --case audit
+python3 -I -B verify_q6_row17.py --case audit
+python3 -I -B -O verify_q6_row17.py --case audit
+python3 -I -B verify_q6_row16.py --negative     # exits 1
+python3 -I -B verify_q6_row17.py --negative     # exits 1
+python3 -I -B verify_q6_row17.py --case bogus   # exits 2
+\end{verbatim}
+Full from-scratch row-$17$ searches (\texttt{-{}-case 17}, \texttt{18}, \texttt{all}) require substantial compute (prior parallel record: $652.23\,\mathrm{s} + 164.00\,\mathrm{s}$ for $(17,17)$ and $978.55\,\mathrm{s} + 535.96\,\mathrm{s}$ for $(17,18)$ on $2$ CPU cores).
+
+\section*{Open Questions}
+\begin{enumerate}
+  \item Can a reduced-search lower bound close $L(6; 18, 18) \ge 32$ (thereby pinning $L(6;18,18) \in \{32,33\}$ unconditionally on the upper side via the cyclic witness), and what is the algebraic reason behind the optimality of the cyclic shift construction?
+  \item Is $L(6; 18, 18)$ equal to $32$ or $33$?
+  \item Can the reference table $T[m][M]$ be accompanied by a self-contained recursive provenance certificate showing which split closes each entry unconditionally?
+\end{enumerate}
+
+\section*{Acknowledgments}
+The author thanks the authors of the works cited here, whose results this study builds on.
+
+\section*{Use of AI tools}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{cs1975}
+V.~Chv\'atal and D.~Sankoff,
+\emph{Longest common subsequences of two random sequences},
+J. Appl. Probab. \textbf{12}(2) (1975), 306--315.
+
+\bibitem{lev2001}
+V.~I.~Levenshtein,
+\emph{Efficient reconstruction of sequences},
+IEEE Trans. Inf. Theory \textbf{47}(1) (2001), 2--22.
+
+\bibitem{tiskin2015}
+A.~Tiskin,
+\emph{Fast distance multiplication of unit-Monge matrices},
+Algorithmica \textbf{71}(4) (2015), 859--888.
+
+\bibitem{wang2026}
+X.~Wang, H.~Li, and F.-W.~Fu,
+\emph{On Sequence Reconstruction Problem for $q$-ary Deletion Channels},
+\href{https://arxiv.org/abs/2609.16837}{arXiv:2609.16837} (September 15, 2026).
+\end{thebibliography}
+
+\end{document}

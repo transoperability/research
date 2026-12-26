@@ -1,27 +1,54 @@
-# Lag asymmetry under Ornstein--Uhlenbeck driving in a 16-node hierarchy
+# Strict contraction of lag asymmetry under Ornstein–Uhlenbeck driving in linear systems
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24704871](https://doi.org/10.5281/zenodo.24704871) · [Zenodo record](https://zenodo.org/records/24704871)
+[Version DOI: 10.5281/zenodo.25208015](https://doi.org/10.5281/zenodo.25208015) · [All versions: 10.5281/zenodo.24704870](https://doi.org/10.5281/zenodo.24704870) · [Zenodo record](https://zenodo.org/records/25208015) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, Ornstein–Uhlenbeck noise, lag covariance, time-reversal asymmetry, skew contraction
 
-## Research result and scope
+## Abstract
 
-Dingjie Wu, Yaoyao Wang, Ruyi Wang, and Ye Wu ask in the Discussion of [1] how temporal correlations in the driving interact with network relaxation. For one reciprocal 16-vertex hierarchy at fixed integrated noise covariance, the lag-weighted squared asymmetry strictly decreases at Ornstein–Uhlenbeck correlation times 0.01, 0.2, 1, 3, 8.
+Dingjie Wu, Yaozu Wang, Rong Wang, and Ying Wu ask how temporal correlations in stochastic driving interact with network relaxation (arXiv:2611.32130v1). We consider stable linear systems driven by Ornstein–Uhlenbeck noise at fixed integrated covariance and a common correlation time. As that time increases, both the unweighted and the lag-weighted integrals of the squared skew lag covariance strictly decrease, unless the skew covariance vanishes at every lag. The result also covers directed systems with nonnormal drift. The proof uses an odd extension of the skew covariance and a positive integral kernel that preserves the first moment. A 16-vertex benchmark compares modal calculations with a Lyapunov solve and numerical quadrature. The archive includes the proof, exact rational examples, and verification programs.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+Version 1.0.2 extends the earlier numerical benchmark to a general contraction theorem and adds exact examples at resonance. The earlier version is available at https://doi.org/10.5281/zenodo.24975810.
 
-## Public artifacts
+## Files of this version
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+| File | Bytes | SHA-256 | Download |
+|---|---:|---|---|
+| [Jung_2026_psyche-colored-noneq-response.pdf](Jung_2026_psyche-colored-noneq-response.pdf) | 138,731 | `03f7325426aed83ab39fbdff03540fd2d91aa824308ce2440f572821370b0c73` | [Zenodo](https://zenodo.org/records/25208015/files/Jung_2026_psyche-colored-noneq-response.pdf?download=1) |
+| psyche-colored-noneq-response-reproduction-1.0.2.zip | 157,891 | `a24df523c059b068f851ed815d23e8901b74ea1547e90e082935544ac0f1409d` | [Zenodo](https://zenodo.org/records/25208015/files/psyche-colored-noneq-response-reproduction-1.0.2.zip?download=1) |
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_psyche-colored-noneq-response.pdf](https://zenodo.org/records/24704871/files/Jung_2026_psyche-colored-noneq-response.pdf?download=1) | 118048 | `4a5cd49aecb07a038d0d9035bbcc1c9c5ae5b365a8d2329473f2b54675a51a5b` |
-| [psyche-colored-noneq-response-1.0.0.zip](https://zenodo.org/records/24704871/files/psyche-colored-noneq-response-1.0.0.zip?download=1) | 132161 | `8d746eeab6cd32ddc1e1ef4fd055d71cfd413b384f10b029acfed5315b0d61de` |
+## Reproduction
 
-## Tags
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DynamicalSystems #NeuralNetworks
+## Machine check before release
+
+- `verification/verify_psyche_colored_ou.py`: `compiled, no output`
+- `verification/verify_psyche_colored_ou_v2.py`: `compiled, no output`
+- `verification/verify_skew_contraction.py`: `compiled, no output`
+
+Full output: [machine-check.json](machine-check.json).
+
+## Versions
+
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25208015](https://doi.org/10.5281/zenodo.25208015) |
+
+## Cite
+
+```bibtex
+@misc{jung24704870,
+  author = {Jung, Henry Chan},
+  title = {Strict contraction of lag asymmetry under Ornstein–Uhlenbeck driving in linear systems},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25208015}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.

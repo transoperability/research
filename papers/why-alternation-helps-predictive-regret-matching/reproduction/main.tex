@@ -1,0 +1,288 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\mA}{\mathbf{A}}
+\newcommand{\vr}{\mathbf{r}}
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vy}{\mathbf{y}}
+\newcommand{\vu}{\mathbf{u}}
+\newcommand{\vv}{\mathbf{v}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\textbf{Why alternation helps predictive regret matching:\\an exact cycle, an exact contraction and a stability criterion}}
+\author{Henry Chan Jung\\[2pt]
+\small B2AGI $\cdot$ TRANSOPERABILITY\\
+{\small \href{https://www.transoperability.com/}{www.transoperability.com}}\\
+\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{Version 1.0.3 $\cdot$ December 24, 2026}
+
+\hypersetup{pdftitle={Why alternation helps predictive regret matching: an exact cycle, an exact contraction and a stability criterion},pdfkeywords={predictive regret matching, Schur-Cohn, zero-sum games, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25606540}{\nolinkurl{doi:10.5281/zenodo.25606540}}\end{center}
+
+\begin{center}\small Previous version: \href{https://doi.org/10.5281/zenodo.25585773}{\nolinkurl{doi:10.5281/zenodo.25585773}} $\cdot$ Concept DOI: \href{https://doi.org/10.5281/zenodo.25545563}{\nolinkurl{doi:10.5281/zenodo.25545563}}\end{center}
+
+
+\begin{abstract}
+Predictive regret matching$^+$ ($\mathrm{PRM}^+$, $\lambda=1$) is widely used in equilibrium solvers for two-player zero-sum games, where empirical work has reported markedly stronger last-iterate behavior under alternating updates than under simultaneous updates. On the explicit $4\times 4$ zero-sum matrix game $\mA$ introduced by Nguyen, Anagnostides, Zhang, and Sandholm (\emph{arXiv:2611.02521v1}, Section~8, Theorem~8.1, Eq.~(30)), we prove a complete analytical separation for standard $\mathrm{PRM}^+$ ($\lambda=1$) from standard zero initialization: (i) under simultaneous $\mathrm{PRM}^+$ the cumulative regrets of the three active actions never truncate (the prediction vectors truncate one of them at every step of the limit cycle), preserving $\|\tilde\vr^{(t)}\|_1\equiv 5/2$ for all $t\ge 2$, and converges geometrically to a period-$6$ limit cycle determined by the quartic (irreducible over $\mathbb{Q}$, as it is irreducible mod $11$) $28z^4 - 60z^3 + 90z^2 - 52z + 9 = 0$, with $\liminf_{t\to\infty}\mathrm{Gap}=2(1-2z^*)\in(0.759950,0.759951)$ and $\limsup_{t\to\infty}\mathrm{Gap}=2y^*\in(1.334447,1.334448)$; (ii) under alternating $\mathrm{PRM}^+$, on the three active actions neither the regrets nor the predictions ever truncate for $t\ge 2$ and the trajectory converges geometrically to the unique Nash equilibrium $(\tfrac13,\tfrac13,\tfrac13,0)$ via an exact complex linear contraction trap (Theorem~\ref{thm:separation}). To explain why alternation stabilizes predictive regret matching, we derive the exact local stability criteria in 3-action Rock--Paper--Scissors for all $\lambda\ge 0$: simultaneous $\mathrm{PRM}^+_\lambda$ is linearly stable (at frozen scale $R$) iff $\lambda>1/2$ and $R=\|\tilde\vr\|_1 > \lambda\sqrt{3(2\lambda+1)/(2\lambda-1)}$, whereas alternating $\mathrm{PRM}^+_\lambda$ is linearly stable (at frozen scale $R$) iff $\lambda>0$ and $R > \tfrac{\sqrt{3}}{2}(1+2\lambda)$, with a strictly positive squared-threshold gap $3(2\lambda+1)/(4(2\lambda-1))$ for every $\lambda>1/2$ (Theorem~\ref{thm:schur}). At $R=5/2$, simultaneous $\mathrm{PRM}^+_\lambda$ is strictly locally unstable for every $\lambda\ge 0$, with global minimum threshold at $\lambda^*=\phi/2=(1+\sqrt{5})/4$, while at the alternating threshold the critical eigenvalue is exactly $\mu=-1$ and induces a $\lambda$-independent quadratic norm pump $+3\sqrt{3}\|\delta\vx_t\|_2^2>0$ (Propositions~\ref{prop:golden} and~\ref{prop:flip}). Finally, we extend the simultaneous non-convergence proof on $\mA$ from $\lambda=1/2$ to the entire continuum $\lambda\in[0,1/2]$, establishing $\liminf_{t\to\infty}\mathrm{Gap}\ge 1/\sqrt{3}$ (Theorem~\ref{thm:continuum}). Within the prior works reviewed below, we did not find an analytical separation for standard $\mathrm{PRM}^+$ ($\lambda=1$) on~\eqref{eq:matrixA} or this exact $R$-threshold Schur--Cohn dichotomy.
+\end{abstract}
+
+\section{Introduction and Setting}
+
+Farina, Kroer, and Sandholm~\cite{farina2021} introduced predictive regret matching$^+$ ($\mathrm{PRM}^+$), a parameter-free online learning algorithm that pairs cumulative non-negative regret updates with a one-step utility prediction weighted by $\lambda\ge 0$ (standard $\mathrm{PRM}^+$ corresponds to $\lambda=1$; $\mathrm{RM}^+$ corresponds to $\lambda=0$). In self-play on two-player zero-sum matrix games, Cai et al.~\cite{cai2025} provided numerical evidence that $\mathrm{RM}^+$, predictive $\mathrm{RM}^+$, and alternating $\mathrm{RM}^+$ lack last-iterate convergence guarantees even on a $3\times 3$ game, proved convergence for smoothed variants, and left the strong empirical performance of alternating $\mathrm{PRM}^+$ without a theoretical explanation. Farina et al.~\cite{farina2023} had earlier given instability counterexamples for $\mathrm{RM}^+$ and its predictive version. For a scale-invariant variant, Li and Huang~\cite{li2026} derived sharp simultaneous/alternating stability thresholds $1/\sqrt{3}$ and $2/3$ on the limiting step size; the thresholds below are for standard $\mathrm{PRM}^+_\lambda$ as a function of the regret scale $R$.
+
+Nguyen, Anagnostides, Zhang, and Sandholm~\cite{nguyen2026} (hereafter NAZS) established an analytical update-order separation for half-prediction regret matching$^+$ ($\mathrm{HPRM}^+$, $\lambda=1/2$) on the explicit $4\times 4$ skew-symmetric matrix game (NAZS, Section~8, Theorem~8.1, Eq.~(30)):
+\begin{equation}\label{eq:matrixA}
+\mA \;=\; \begin{pmatrix}
+0 & -1 & 1 & 4 \\
+1 & 0 & -1 & 3 \\
+-1 & 1 & 0 & 3 \\
+-4 & -3 & -3 & 0
+\end{pmatrix}.
+\end{equation}
+Their proof relies on a nondecreasing potential $f^{(t)}=\|\tilde\vr^{(t)}\|_2^2 - \tfrac12\|\tilde\vr^{(t)}-\tilde\vr^{(t-1)}\|_2^2$ that drives $\|\tilde\vr^{(t)}\|_1\to\infty$ through repeated strict truncations. That mechanism does not apply at $\lambda=1$ ($\mathrm{PRM}^+$), where the cumulative regrets of the three active actions are never truncated, so that $\|\tilde\vr^{(t)}\|_1 \equiv 5/2$ for all $t\ge 2$.
+
+We denote the two-player zero-sum game by $\min_{\vx\in\Delta_4}\max_{\vy\in\Delta_4}\vx^\top(-\mA)\vy$, equivalently the row player receives $\vu_\cX^{(t)} = \mA\vy^{(t)}$ and the column player receives $\vu_\cY^{(t)} = -\mA^\top\vx^{(t)} = \mA\vx^{(t)}$ by skew symmetry $\mA^\top = -\mA$. With instantaneous regret $\boldsymbol{\ell}_\cX^{(t)} = \vu_\cX^{(t)} - \langle\vx^{(t)},\vu_\cX^{(t)}\rangle\one$, the $\lambda$-predictive regret matching$^+$ ($\mathrm{PRM}^+_\lambda$) update initializes $\tilde\vr^{(1)} = \mathbf{0}$, sets $\vx^{(1)} = (\tfrac14,\tfrac14,\tfrac14,\tfrac14)$, and for simultaneous play sets $\vy^{(1)} = \vx^{(1)}$; in alternating play the column player starts from the reference $\vy^{(0)} = (\tfrac14,\tfrac14,\tfrac14,\tfrac14)$, observes $\vx^{(t)}$ against $\vy^{(t-1)}$ to update $\tilde\vr_\cY^{(t+1)}$, and plays $\vy^{(t)} \propto [\tilde\vr_\cY^{(t+1)} + \lambda\boldsymbol{\ell}_\cY^{(t)}]_+$ for all $t\ge 1$. In simultaneous play, for $t\ge 2$ each player forms the prediction vector $\mathbf{p}^{(t)} = [\tilde\vr^{(t)} + \lambda\boldsymbol{\ell}^{(t-1)}]_+$, normalizes $\mathbf{p}^{(t)}/\|\mathbf{p}^{(t)}\|_1$ (or keeps the previous strategy if $\mathbf{p}^{(t)}=\mathbf{0}$), observes the instantaneous regret $\boldsymbol{\ell}^{(t)}$, and updates $\tilde\vr^{(t+1)} = [\tilde\vr^{(t)} + \boldsymbol{\ell}^{(t)}]_+$. In alternating play one round $t$ is: $\cX$ forms $\vx^{(t)}$ from $(\tilde\vr_\cX^{(t)}, \boldsymbol{\ell}_\cX^{(t-1)})$ (uniform at $t=1$); $\cY$ observes $\vx^{(t)}$, updates $\tilde\vr_\cY^{(t+1)}=[\tilde\vr_\cY^{(t)}+\boldsymbol{\ell}_\cY^{(t)}]_+$ where $\boldsymbol{\ell}_\cY^{(t)}$ is evaluated against its previous strategy $\vy^{(t-1)}$, then forms $\vy^{(t)}\propto[\tilde\vr_\cY^{(t+1)}+\lambda\boldsymbol{\ell}_\cY^{(t)}]_+$; $\cX$ observes $\vy^{(t)}$ and updates $\tilde\vr_\cX^{(t+1)}=[\tilde\vr_\cX^{(t)}+\boldsymbol{\ell}_\cX^{(t)}]_+$. The linearization matrix $L$ and state $Z^{(t)}=(z_X^{(t)},z_X^{(t-1)},z_Y^{(t)})$ in Section~\ref{sec:separation} are taken with respect to this schedule. The duality gap of $(\vx,\vy)$ is $\mathrm{Gap}(\vx,\vy) = \max_i (\mA\vy)_i + \max_j (-\mA^\top\vx)_j$.
+
+\paragraph{Scope.} Our results establish an analytical separation between simultaneous and alternating $\mathrm{PRM}^+$ ($\lambda=1$) on the explicit game~\eqref{eq:matrixA}, characterize local stability in 3-action Rock--Paper--Scissors (RPS), and extend the simultaneous non-convergence proof on~\eqref{eq:matrixA} to $\lambda\in[0,1/2]$. We do \emph{not} claim that alternating $\mathrm{PRM}^+$ converges globally on all finite zero-sum matrix games, and we do \emph{not} construct a game where alternating $\mathrm{PRM}^+$ ($\lambda=1$) diverges.
+
+\section{Analytical Separation for Standard \texorpdfstring{$\mathrm{PRM}^+$ ($\lambda=1$)}{PRM+ (lambda=1)}}\label{sec:separation}
+
+\begin{theorem}[Complete separation at $\lambda=1$ on $\mA$]\label{thm:separation}
+Consider the $4\times 4$ zero-sum game~\eqref{eq:matrixA} with standard initialization $\tilde\vr_\cX^{(1)}=\tilde\vr_\cY^{(1)}=\mathbf{0}$ and prediction weight $\lambda=1$.
+\begin{enumerate}
+\item \emph{(Simultaneous limit cycle.)} Under $\mathrm{Sim\text{-}PRM}^+$, the active regrets satisfy $\tilde r_1^{(t)},\tilde r_2^{(t)},\tilde r_3^{(t)}>0$ and $\tilde r_4^{(t)}=x_4^{(t)}=0$ for all $t\ge 2$, the $\ell_1$ norm satisfies the exact invariant $\|\tilde\vr^{(t)}\|_1 \equiv 5/2$ for all $t\ge 2$, and the trajectory converges geometrically to a period-$6$ limit cycle determined by the unique root $z^*\in(0.31001,0.31002)$ of the quartic
+\begin{equation}\label{eq:quartic}
+P(z) \;=\; 28z^4 - 60z^3 + 90z^2 - 52z + 9 \;=\; 0,
+\end{equation}
+with $y^* = (2(z^*)^2 - 2z^* - 1)/(6z^* - 4)\approx 0.667224$. Consequently,
+\begin{equation*}
+\liminf_{t\to\infty}\mathrm{Gap}(\vx^{(t)},\vy^{(t)}) = 2(1-2z^*) \approx 0.759950, \qquad
+\limsup_{t\to\infty}\mathrm{Gap}(\vx^{(t)},\vy^{(t)}) = 2y^* \approx 1.334448.
+\end{equation*}
+\item \emph{(Alternating convergence.)} Under $\mathrm{Alt\text{-}PRM}^+$, neither $\tilde\vr_\cX,\tilde\vr_\cY$ nor their prediction vectors truncate on actions $\{1,2,3\}$ for any $t\ge 2$, action $4$ remains strictly dominated with $r_4=x_4=y_4=0$, and $(\vx^{(t)},\vy^{(t)})$ converges geometrically to the unique Nash equilibrium $(\tfrac13,\tfrac13,\tfrac13,0)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1 (Simultaneous $\mathrm{PRM}^+$).} By skew symmetry $\mA^\top=-\mA$ and identical initialization, $\vx^{(t)}=\vy^{(t)}$ and $\tilde\vr_\cX^{(t)}=\tilde\vr_\cY^{(t)}=:\tilde\vr^{(t)}$ for all $t\ge 1$. Hence $\langle\vx^{(t)},\mA\vx^{(t)}\rangle = 0$ identically, so instantaneous regrets equal $\mA\vx^{(t)}$. Direct evaluation of $t=1$ gives $\vx^{(1)}=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$, $\mA\vx^{(1)}=(1,\tfrac34,\tfrac34,-\tfrac52)$, and $\tilde\vr^{(2)}=(1,\tfrac34,\tfrac34,0)$, which has $\|\tilde\vr^{(2)}\|_1 = 5/2$. Because $x_4^{(t)}=0$ and the fourth row of $\mA$ has entries $(-4,-3,-3,0)$, the fourth coordinate of $\mA\vx^{(t)}$ is strictly negative for every $t\ge 2$, keeping $\tilde r_4^{(t)}=x_4^{(t)}=0$. Whenever $\tilde r_1,\tilde r_2,\tilde r_3>0$ (no truncation), the column sums of the $3\times 3$ RPS block vanish, so $\sum_{i=1}^3 \tilde r_i^{(t)} \equiv 5/2$.
+
+In the alternating-prediction regime where $p_1<0<p_2,p_3$ at odd steps $t\ge 41$ and $q_2<0<q_1,q_3$ at the following even steps, define the rational map $\Phi_3(r_1,r_2,y)=(r_B,r_C,y_{\mathrm{new}})$ representing two iterations followed by the cyclic shift $(v_1,v_2,v_3)\mapsto(v_2,v_3,v_1)$. With $r_3=\tfrac52-r_1-r_2$:
+\begin{align*}
+p_1 &= r_1+1-2y<0,\; p_2 = r_2+y-1>0,\; p_3 = r_3+y>0,\; z = \tfrac{p_2}{p_2+p_3},\\
+(r_a,r_b,r_c) &= (r_1+1-2z,\; r_2+z-1,\; r_3+z),\\
+q_1 &= r_a+1-2z>0,\; q_2 = r_b+z-1<0,\; q_3 = r_c+z>0,\; y_{\mathrm{new}} = \tfrac{q_3}{q_1+q_3},\\
+(r_A,r_B,r_C) &= (r_a+y_{\mathrm{new}},\; r_b+1-2y_{\mathrm{new}},\; r_c+y_{\mathrm{new}}-1).
+\end{align*}
+Setting $(r_B,r_C,y_{\mathrm{new}})=(r_1,r_2,y)$ forces $r_c=\tfrac32$, $r_1=\tfrac12-y+z$, $r_2=\tfrac12+y$, and $r_3=\tfrac32-z$, leaving the two equations
+\begin{equation*}
+z(3y-z+1) = 2y-\tfrac12 \iff y = \frac{2z^2-2z-1}{6z-4}, \qquad y(4-y-2z) = \tfrac32+z.
+\end{equation*}
+Eliminating $y$ yields the quartic~\eqref{eq:quartic}. Its root in $(0.31001,0.31002)$ is $z^*\approx 0.3100123888$, giving $y^*\approx 0.6672238373$ and fixed point $S^*=(r_1^*,r_2^*,y^*)\approx(0.1428,1.1672,0.6672)$ of $\Phi_3$, corresponding to a period-$6$ orbit of $\mathrm{Sim\text{-}PRM}^+$. On the two active-support phases, $\max_i(\mA\vx)_i$ equals $1-2z^*$ and $y^*$, so the duality gap alternates between $2(1-2z^*)\approx 0.759950$ and $2y^*\approx 1.334448$.
+
+To certify convergence from $\tilde\vr^{(1)}=\mathbf{0}$, our standalone pure-rational interval verifier (\texttt{verify\_prm\_\allowbreak separation.py}) performs outward-rounded interval arithmetic at fixed scale: (a) it tracks $t=1,\dots,40$ strictly inside the non-truncating region with $x_4^{(t)}=0$ ($t\ge 2$), landing $S_{40}$ at $\ell_\infty$ distance $\le 0.000159 < \delta = 0.0002$ from $S^*$; and (b) centered-form interval automatic differentiation of $\Phi_3^6$ over the box $B_\delta(S^*)$ certifies that all six step sign conditions hold uniformly on $B_\delta(S^*)$ and that $\|D\Phi_3^6(S)\|_\infty \le 0.46700 < 1/2$ for all $S\in B_\delta(S^*)$. By the mean value theorem and Banach fixed-point theorem, $\Phi_3^6(B_\delta(S^*))\subset B_\delta(S^*)$ and $\Phi_3^{6k}(S_{40})\to S^*$ geometrically.
+
+\emph{Part 2 (Alternating $\mathrm{PRM}^+$).} Whenever neither $\tilde\vr_\cX,\tilde\vr_\cY$ nor their prediction vectors truncate on $\{1,2,3\}$ (and $r_4=x_4=y_4=0$), let $R_X^{(t)}=\|\tilde\vr_\cX^{(t)}\|_1$, $R_Y^{(t)}=\|\tilde\vr_\cY^{(t)}\|_1$, $S_X^{(t)}=2R_X^{(t)}-R_X^{(t-1)}$, and $S_Y^{(t)}=2R_Y^{(t+1)}-R_Y^{(t)}$. Project onto the zero-sum subspace $\{u\in\R^3 : u_1+u_2+u_3=0\}$ by setting $\delta\vr_X^{(t)}=\tilde\vr_\cX^{(t)}-\tfrac{R_X^{(t)}}{3}\one$ and $\delta\vr_Y^{(t)}=\tilde\vr_\cY^{(t)}-\tfrac{R_Y^{(t)}}{3}\one$. Because the projection annihilates $\one$, the nonlinear utility baseline $\langle\vx,\mA\vy\rangle\one$ cancels identically. In the complex coordinate $z(u):=(u_1-u_2)+i\sqrt{3}(u_1+u_2)$, which satisfies $|z(u)|^2=2\|u\|_2^2$ and $z(\mA_{\mathrm{RPS}}u)=i\sqrt{3}\,z(u)$, the state $Z^{(t)}=(z_X^{(t)},z_X^{(t-1)},z_Y^{(t)})^\top\in\C^3$ obeys the exact linear recursion $Z^{(t+1)}=L(S_X^{(t)},S_Y^{(t)})Z^{(t)}$, where ($\alpha_X=\sqrt{3}/S_X$, $\alpha_Y=\sqrt{3}/S_Y$)
+\begin{equation}\label{eq:Lmat}
+L(S_X,S_Y) \;=\; \begin{pmatrix}
+1-4\alpha_X\alpha_Y & 2\alpha_X\alpha_Y & i\alpha_Y \\
+1 & 0 & 0 \\
+2i\alpha_X & -i\alpha_X & 1
+\end{pmatrix},
+\end{equation}
+while the $\ell_1$ norms drift purely quadratically. With $M=\|Z^{(t)}\|_\infty$ and $S_X,S_Y\ge S_{\min}=2.639$, one has $\Delta R_X^{(t)}=-3\langle x^{(t)}-u,\mA(y^{(t)}-u)\rangle$ ($u$ uniform), $|z(x^{(t)}-u)|\le 3M/S_X$ and $|z(y^{(t)}-u)|\le(1+6\sqrt{3}/S_X)M/S_Y$; similarly $|\Delta R_Y^{(t)}|=3|\langle x^{(t)}-u,\mA(y^{(t-1)}-u)\rangle|$ with $|z(y^{(t-1)}-u)|=|z_X^{(t)}-z_X^{(t-1)}|/\sqrt{3}\le 2M/\sqrt{3}$. Since $|\langle v,\mA w\rangle|\le\tfrac{\sqrt{3}}{2}|z(v)|\,|z(w)|$ on $\mathbf{1}^\perp$, this gives $|\Delta R_X^{(t)}|,|\Delta R_Y^{(t)}|\le 6\|Z^{(t)}\|_\infty^2$.
+
+Exact outward-rounded interval simulation of $\mathrm{Alt\text{-}PRM}^+$ from $\tilde\vr^{(1)}=\mathbf{0}$ over $t=1,\dots,80$ confirms zero truncation on $\{1,2,3\}$ at every step, arriving at $R_X^{(81)}\approx 2.68180$ and $R_Y^{(81)}\approx 2.64239$ (both strictly above the alternating threshold $3\sqrt{3}/2\approx 2.59808$) with $\|Z^{(81)}\|_\infty < 0.000743$ (computed $0.00074203$). Interval complex matrix arithmetic certifies that for every sequence $(S_X^{(t)},S_Y^{(t)})$ within radius $0.003$ of $(R_X^{(81)},R_Y^{(81)})$, every 20-step product $\prod_{k=1}^{20} L(S_X^{(k)},S_Y^{(k)})$ has $\ell_\infty$ operator norm $<0.48349 < 1/2$ (computed $0.4834878$), while the cumulative quadratic drift over all $t\ge 81$ is $<0.002250 < 0.003$ (computed max $0.0022493$). Thus the trap is forward-invariant with zero truncation for all $t\ge 81$, and $\|Z^{(t)}\|_\infty\to 0$ geometrically.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_prm_separation.png}
+\caption{(a) Duality gap trajectories on the $4\times 4$ matrix game~\eqref{eq:matrixA} at $\lambda=1$ from standard zero initialization: simultaneous $\mathrm{PRM}^+$ converges to the period-$6$ cycle with gap alternating between $2(1-2z^*)\approx 0.760$ and $2y^*\approx 1.334$, while alternating $\mathrm{PRM}^+$ decays geometrically to zero. (b) Exact local stability boundaries $R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda)$ and $R_{\mathrm{crit}}^{\mathrm{Alt}}(\lambda)$ in 3-action Rock--Paper--Scissors. The dashed line $R=5/2$ lies strictly below $R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda)$ for all $\lambda\ge 0$, whose global minimum occurs at $\lambda^*=\phi/2\approx 0.809$, $R^*\approx 2.884$.}
+\label{fig:separation}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Summary of exact interval-certified quantities for Theorem~\ref{thm:separation} ($\lambda=1$ on $\mA$), reproduced by \texttt{verify\_prm\_\allowbreak separation.py}.}
+\label{tab:summary}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Certified bound / value & Verification check \\
+\midrule
+Quartic root $z^*$ of $P(z)=0$ & $(0.31001, 0.31002)$, $z^*\approx 0.310012$ & Sign change on $P$ \\
+Minimum limit-cycle gap $2(1-2z^*)$ & $(0.759950, 0.759951)$ & Exact interval eval. \\
+Maximum limit-cycle gap $2y^*$ & $(1.334447, 1.334448)$ & Exact interval eval. \\
+$\mathrm{Sim\text{-}PRM}^+$ distance at $t=40$ & $\le 0.000159 < \delta=0.0002$ & $t=1\dots 40$ interval \\
+$\mathrm{Sim\text{-}PRM}^+$ contraction $\|D\Phi_3^6\|_\infty$ on $B_\delta(S^*)$ & $\le 0.46700 < 1/2$ & Centered-form AD \\
+$\mathrm{Alt\text{-}PRM}^+$ norms $(R_X^{(81)},R_Y^{(81)})$ & $(2.68180, 2.64239) > 3\sqrt{3}/2$ & $t=1\dots 80$ interval \\
+$\mathrm{Alt\text{-}PRM}^+$ state bound $\|Z^{(81)}\|_\infty$ & $<0.000743$ & Complex interval \\
+$\mathrm{Alt\text{-}PRM}^+$ 20-step norm $\|\prod L\|_\infty$ & $<0.48349 < 1/2$ & Box radius $0.003$ \\
+$\mathrm{Alt\text{-}PRM}^+$ cumulative drift ($t\ge 81$) & $<0.002250 < 0.003$ & Geometric tail sum \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Universal Stability Criterion in 3-Action RPS}\label{sec:stability}
+
+To clarify why alternation stabilizes $\mathrm{PRM}^+_\lambda$, we linearize both update orders around an interior Nash equilibrium $\tilde\vr_\cX=\tilde\vr_\cY=\tfrac{R}{3}\one$ of 3-action RPS ($\mA_{\mathrm{RPS}}$ being the upper-left $3\times 3$ block of $\mA$) with scale parameter $\alpha=\sqrt{3}/R>0$.
+
+\begin{theorem}[Schur--Cohn stability dichotomy for all $\lambda\ge 0$]\label{thm:schur}
+Linearize at $\tilde\vr=\tfrac{R}{3}\one$ on the zero-sum subspace of 3-action RPS with the scale $R=\|\tilde\vr\|_1>0$ frozen:
+\begin{enumerate}
+\item For $\mathrm{Sim\text{-}PRM}^+_\lambda$, all eigenvalues satisfy $|\mu|<1$ if and only if $\lambda>1/2$ and
+\begin{equation*}
+R \;>\; R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda) \;:=\; \lambda\sqrt{\frac{3(2\lambda+1)}{2\lambda-1}}.
+\end{equation*}
+For every $\lambda\in[0,1/2]$, at least one eigenvalue satisfies $|\mu|>1$ for all $R>0$.
+\item For $\mathrm{Alt\text{-}PRM}^+_\lambda$ and $\lambda>0$, all eigenvalues satisfy $|\mu|<1$ if and only if
+\begin{equation*}
+R \;>\; R_{\mathrm{crit}}^{\mathrm{Alt}}(\lambda) \;:=\; \frac{\sqrt{3}}{2}(1+2\lambda).
+\end{equation*}
+At $\lambda=0$, one eigenvalue is $0$; the other two are the roots of $\mu^2+(\alpha^2-2)\mu+1=0$, which lie on the unit circle when $R\ge\sqrt{3}/2$ and are real with one of modulus $>1$ when $R<\sqrt{3}/2$.
+\item For every $\lambda>1/2$, the alternation stability threshold is strictly smaller:
+\begin{equation}\label{eq:gap}
+\bigl(R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda)\bigr)^2 - \bigl(R_{\mathrm{crit}}^{\mathrm{Alt}}(\lambda)\bigr)^2 \;=\; \frac{3(2\lambda+1)}{4(2\lambda-1)} \;>\; 0.
+\end{equation}
+\end{enumerate}
+The scale direction is neutral (every $R>0$ is an equilibrium): above threshold nearby strategies converge to uniform and $R$ converges to a nearby value. The alternating case $R=R_{\mathrm{crit}}^{\mathrm{Alt}}(\lambda)$ is not decided by the linearization.
+\end{theorem}
+
+\begin{proof}
+In the complex eigenbasis $z(u)$ of $\mA_{\mathrm{RPS}}$, simultaneous updates give the quadratic characteristic polynomial $\mu^2 - (1+i\alpha(1+\lambda))\mu + i\alpha\lambda = 0$. Writing $b=-(1+i\alpha(1+\lambda))$ and $c=i\alpha\lambda$, the Schur--Cohn discriminant simplifies identically to
+\begin{equation*}
+|b-\bar b c|^2 - (1-|c|^2)^2 \;=\; \alpha^2\bigl[(1-2\lambda)+\alpha^2\lambda^2(2\lambda+1)\bigr].
+\end{equation*}
+Thus all roots satisfy $|\mu|<1$ iff $2\lambda-1>0$ and $\alpha^2 < (2\lambda-1)/(\lambda^2(2\lambda+1))$, yielding part~(1).
+
+For alternating updates, the characteristic equation is $\mu(\mu-1)^2 = -\alpha^2((1+\lambda)\mu-\lambda)^2$, which factors via $s=\sqrt{\mu}$ into $s^3 - i\alpha(1+\lambda)s^2 - s + i\alpha\lambda = 0$ and its complex-conjugate partner. Setting $s=e^{i\theta}$ gives $2\sin\theta = \alpha(1+\lambda-\lambda\cos 2\theta + i\lambda\sin 2\theta)$. For $\lambda>0$, the imaginary part forces $\sin 2\theta=0$, leaving the unique positive crossing at $\theta=\pi/2$, where $\alpha = 2/(1+2\lambda)$, i.e., $R_{\mathrm{crit}}^{\mathrm{Alt}}(\lambda) = \tfrac{\sqrt{3}}{2}(1+2\lambda)$. At $\lambda=0$, the equation reduces to $\mu(\mu^2+(\alpha^2-2)\mu+1)=0$: one eigenvalue is $0$, and the other two lie on the unit circle when $R\ge\sqrt{3}/2$ ($\alpha\le 2$) and are real reciprocals with one of modulus $>1$ when $R<\sqrt{3}/2$ ($\alpha>2$). Direct algebra verifies~\eqref{eq:gap}.
+\end{proof}
+
+At $\lambda=1$, Theorem~\ref{thm:schur} produces the exact alternation-only stability window
+\begin{equation*}
+R \;\in\; \Bigl(\frac{3\sqrt{3}}{2},\; 3\Bigr) \;\approx\; (2.5981,\; 3.0000),
+\end{equation*}
+which is precisely where $\mathrm{Alt\text{-}PRM}^+$ settles on $\mA$ ($R_X^{(81)}\approx 2.6818$, $R_Y^{(81)}\approx 2.6424$).
+
+\begin{proposition}[Golden-ratio minimum and universal instability at $R=5/2$]\label{prop:golden}
+For every $\lambda\ge 0$, the Nash equilibrium $(\tfrac13,\tfrac13,\tfrac13,0)$ at $R=5/2$ is strictly locally unstable under $\mathrm{Sim\text{-}PRM}^+_\lambda$. Over $\lambda>1/2$, $R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda)$ attains its unique global minimum at $\lambda^*=\phi/2=(1+\sqrt{5})/4\approx 0.809017$, where $(R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda^*))^2 = 3(11+5\sqrt{5})/8\approx 8.317627 > 25/4$.
+\end{proposition}
+
+\begin{proof}
+For $\lambda\in[0,1/2]$, Theorem~\ref{thm:schur}(1) gives unconditional instability. For $\lambda>1/2$, let $u=2\lambda-1>0$. Expanding $(R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda))^2 - (5/2)^2$ yields the exact sum-of-squares identity
+\begin{equation*}
+\bigl(R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda)\bigr)^2 - \frac{25}{4}
+\;=\; \frac{3u^3 + 12\bigl(u - \tfrac{5}{12}\bigr)^2 + \tfrac{47}{12}}{4u} \;>\; 0.
+\end{equation*}
+Differentiating $\lambda^2(2\lambda+1)/(2\lambda-1)$ gives numerator $2\lambda(4\lambda^2-2\lambda-1)$, whose unique positive root is $\lambda^*=(1+\sqrt{5})/4=\phi/2$, yielding $(R_{\mathrm{crit}}^{\mathrm{Sim}}(\lambda^*))^2 = 3(11+5\sqrt{5})/8$.
+\end{proof}
+
+\begin{proposition}[Real-cubic Jury form and $\mu=-1$ flip pump]\label{prop:flip}
+With $s=3/R^2>0$, the alternating 3D linearization has real cubic characteristic polynomial
+\begin{equation*}
+P(\mu) \;=\; \mu^3 + \bigl((1+\lambda)^2 s - 2\bigr)\mu^2 + \bigl(1 - 2\lambda(1+\lambda)s\bigr)\mu + \lambda^2 s.
+\end{equation*}
+At the critical boundary $s_{\mathrm{crit}} = 4/(1+2\lambda)^2$, $P(-1)=0$ identically (a pure period-doubling eigenvalue $\mu=-1$) and the Jury boundary combination satisfies $(1+2\lambda)^4((1-a_0^2)+(a_1-a_0 a_2))=2(1+4\lambda)>0$ for all $\lambda>0$. Along the corresponding flip eigenvector, which satisfies $\delta\vy_t=\tfrac{1}{\sqrt{3}}\mA_{\mathrm{RPS}}\delta\vx_t$ and $\delta\vy_{t-1}=-\delta\vy_t$ (the $\mu=-1$ sign flip), in the interior no-truncation regime the row player's second-order norm pump is $-3\langle\delta\vx_t,\mA_{\mathrm{RPS}}\delta\vy_t\rangle=+3\sqrt{3}\|\delta\vx_t\|_2^2$, and the column player's second-order pump, evaluated at its update time against the fresh $\vx_t$ with its previous strategy $\vy_{t-1}$, is $-3\langle\delta\vy_{t-1},\mA_{\mathrm{RPS}}\delta\vx_t\rangle=+3\sqrt{3}\|\delta\vx_t\|_2^2$. With the same-time pairing $(\vx_t,\vy_t)$ the column pump would instead be $-3\sqrt{3}\|\delta\vx_t\|_2^2$; positivity for both players is a property of the alternating schedule, not of the profile alone (under simultaneous updates from a common profile, $\delta\vy_t=\delta\vx_t$, skew symmetry forces $\Delta\|\tilde\vr\|_1=0$).
+\end{proposition}
+
+\begin{proof}
+Expanding $\mu(\mu-1)^2 + s((1+\lambda)\mu-\lambda)^2$ yields $P(\mu)$ directly. Substituting $s_{\mathrm{crit}}=4/(1+2\lambda)^2$ gives $P(-1)=(1+2\lambda)^2 s_{\mathrm{crit}}-4=0$ and $(1+2\lambda)^4((1-a_0^2)+(a_1-a_0 a_2))=2(1+4\lambda)>0$. Substituting $\delta\vy_t=\tfrac{1}{\sqrt{3}}\mA_{\mathrm{RPS}}\delta\vx_t$ into the row player's second-order baseline term $-3\langle\delta\vx_t,\mA_{\mathrm{RPS}}\delta\vy_t\rangle$ gives $-3\cdot\tfrac{1}{\sqrt{3}}\langle\delta\vx_t,\mA_{\mathrm{RPS}}^2\delta\vx_t\rangle = +3\sqrt{3}\|\delta\vx_t\|_2^2$ since $\mA_{\mathrm{RPS}}^2=-3I$ on $\one^\perp$. For the column player, the update against $\vx_t$ uses $\vy_{t-1}$, and along the $\mu=-1$ flip mode $\delta\vy_{t-1}=-\delta\vy_t$, so $-3\langle\delta\vy_{t-1},\mA_{\mathrm{RPS}}\delta\vx_t\rangle = +3\langle\delta\vy_t,\mA_{\mathrm{RPS}}\delta\vx_t\rangle = -3\langle\delta\vx_t,\mA_{\mathrm{RPS}}\delta\vy_t\rangle = +3\sqrt{3}\|\delta\vx_t\|_2^2$ by skew symmetry $\mA_{\mathrm{RPS}}^\top=-\mA_{\mathrm{RPS}}$. Under simultaneous updates with $\delta\vy_t=\delta\vx_t$, $\langle\delta\vx_t,\mA_{\mathrm{RPS}}\delta\vx_t\rangle\equiv 0$.
+\end{proof}
+
+\section{Continuum Extension of Simultaneous Non-Convergence to \texorpdfstring{$[0,1/2]$}{[0,1/2]}}\label{sec:continuum}
+
+\begin{theorem}[Continuum extension on $\mA$]\label{thm:continuum}
+On the $4\times 4$ matrix game~\eqref{eq:matrixA} under standard initialization, for every $\lambda\in[0,1/2]$, simultaneous $\mathrm{Sim\text{-}PRM}^+_\lambda$ satisfies
+\begin{equation*}
+\liminf_{t\to\infty}\mathrm{Gap}(\vx^{(t)},\vy^{(t)}) \;\ge\; \frac{1}{\sqrt{3}}.
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+Set $f_\lambda^{(t)} := \|\tilde\vr^{(t)}\|_2^2 - \lambda\|\tilde\vr^{(t)}-\tilde\vr^{(t-1)}\|_2^2$ and $\Delta_t := \tilde\vr^{(t)}-\tilde\vr^{(t-1)}$. At $t=3$, independent of $\lambda$, we have $\vx^{(2)}=(2/5,3/10,3/10,0)$ and $\tilde\vr^{(3)}=(1,17/20,13/20,0)$, giving
+\begin{equation*}
+f_\lambda^{(3)} - \frac{\|\tilde\vr^{(3)}\|_1^2}{3} \;=\; \frac{37}{600} - \frac{\lambda}{50} \;\ge\; \frac{31}{600} \;>\; \frac{1}{24}.
+\end{equation*}
+For the monotonicity step, note componentwise that if $\ell_i^{(t-1)}>0$ then both sides of $\langle\Delta_t,[\mathbf{p}^{(t)}]_+-\tilde\vr^{(t)}\rangle \ge \tfrac{1}{\lambda}\|[\mathbf{p}^{(t)}]_+-\tilde\vr^{(t)}\|_2^2$ ($\lambda>0$) equal $\lambda(\ell_i^{(t-1)})^2$, while if $\ell_i^{(t-1)}\le 0$ then $[\mathbf{p}^{(t)}]_+$ does not exceed $\tilde\vr^{(t)}$ in that coordinate; applying Young's inequality (and directly at $\lambda=0$, where $[\mathbf{p}^{(t)}]_+=\tilde\vr^{(t)}$),
+\begin{equation*}
+f_\lambda^{(t+1)} - f_\lambda^{(t)} \ge (1-\lambda)\|\Delta_{t+1}\|_2^2 + \lambda\|\Delta_t\|_2^2 - \tfrac{\lambda}{2}\|\Delta_{t+1}+\Delta_t\|_2^2 = (1-2\lambda)\|\Delta_{t+1}\|_2^2 + \tfrac{\lambda}{2}\|\Delta_{t+1}-\Delta_t\|_2^2 \ge 0.
+\end{equation*}
+At any strict truncation at most two coordinates of $\tilde\vr^{(t+1)}$ are positive ($r_4=0$), so $\|\tilde\vr^{(t+1)}\|_2^2\ge\|\tilde\vr^{(t+1)}\|_1^2/2$; moreover $\|\Delta_{t+1}\|_2^2\le\|\boldsymbol{\ell}^{(t)}_{1:3}\|_2^2\le 2$ (the first three regrets sum to zero with $|\ell_i|\le 1$) and $\|\tilde\vr^{(t+1)}\|_1\ge 5/2$ (the $\ell_1$ norm only grows, through truncations). Hence $f_\lambda^{(t+1)} - \|\tilde\vr^{(t+1)}\|_1^2/3 \ge \tfrac16\|\tilde\vr^{(t+1)}\|_1^2 - 2\lambda \ge \tfrac{25}{24}-1 = \tfrac{1}{24}$. For $\lambda<1/2$ the increment bound above contains $(1-2\lambda)\|\Delta_{t+1}\|_2^2$, strictly stronger than at $\lambda=1/2$, so the divergence-to-infinity argument of NAZS (Section~8, Theorem~8.1) applies verbatim at $\lambda=1/2$ and with room to spare for $\lambda<1/2$, yielding $\liminf_{t\to\infty}\mathrm{Gap}(\vx^{(t)},\vy^{(t)})\ge 1/\sqrt{3}$ for every $\lambda\in[0,1/2]$.
+\end{proof}
+
+\section{Reproducibility}
+
+The interval certificates of Theorem~\ref{thm:separation} and sampled-point identity checks for Theorems~\ref{thm:schur} and~\ref{thm:continuum} and Propositions~\ref{prop:golden} and~\ref{prop:flip} are checked by the standalone pure-Python script \texttt{verify\_prm\_\allowbreak separation.py} (standard library only, zero floating-point arithmetic, zero \texttt{assert} statements, read-only). Running \texttt{python3 -I -B verify\_prm\_separation.py} and \texttt{python3 -I -B -O verify\_prm\_separation.py} produces identical passing output, while \texttt{--negative} exits with return code $1$ on a non-contractive single-step control.
+
+\section*{Open Questions}
+
+\textbf{Settled.} On the explicit $4\times 4$ matrix game~\eqref{eq:matrixA} with standard zero initialization, simultaneous $\mathrm{PRM}^+$ ($\lambda=1$) converges geometrically to an exact quartic period-$6$ cycle with duality gap in $[0.759950, 1.334448]$, whereas alternating $\mathrm{PRM}^+$ converges geometrically to the unique Nash equilibrium $(\tfrac13,\tfrac13,\tfrac13,0)$. In 3-action RPS, the exact Schur--Cohn stability dichotomy holds for all $\lambda\ge 0$, $R=5/2$ is strictly locally unstable under simultaneous $\mathrm{PRM}^+_\lambda$ for all $\lambda\ge 0$, the alternating boundary has critical eigenvalue $\mu=-1$ with positive norm pump $+3\sqrt{3}\|\delta\vx_t\|_2^2$, and simultaneous non-convergence on~\eqref{eq:matrixA} extends to all $\lambda\in[0,1/2]$.
+
+\textbf{Open.} A public repository by Nguyen, Anagnostides, Zhang, and Sandholm (December 2026) claims a finite two-player zero-sum game in which alternating $\mathrm{PRM}^+$ ($\lambda=1$) fails to approach Nash equilibrium in average, best, and last iterate, with an exact-rational verification script; the accompanying manuscript is forthcoming. Verifying that claim, and determining for which $\lambda>1/2$ such counterexamples exist, remains open. The separation and stability criteria above are unaffected: they concern the explicit game~\eqref{eq:matrixA} and the local RPS linearization.
+
+\textbf{Decisive step.} Proposition~\ref{prop:flip} shows that under the alternating update schedule, at the critical scale the flip eigendirection of the 3-action RPS subgame pumps both norms upward at second order (whereas the same-time pairing would have opposite signs). Whether alternating play on every skew-symmetric game with such a block is pushed above $R_{\mathrm{crit}}^{\mathrm{Alt}}(\lambda)$ is open; a search for non-convergence may therefore try games without this structure first (e.g., non-skew payoffs, or active boundary clipping).
+
+\textbf{Start here.} Search small asymmetric $3\times 3$ and $4\times 4$ zero-sum matrices whose unique interior Nash equilibrium lies in the unstable band $R < \tfrac{\sqrt{3}}{2}(1+2\lambda)$ where $\sum_i(\vu_i-\langle\vu,\vx\rangle)<0$ drives net $\ell_1$-norm contraction along the $\mu=-1$ mode, then verify any candidate cycle with the outward-rounded rational interval map in \texttt{verify\_prm\_\allowbreak separation.py}.
+
+\paragraph{Acknowledgments.}
+The author thanks the authors of the works cited here, whose results this paper builds on.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{cai2025}
+Y.~Cai, G.~Farina, J.~Grand-Cl\'ement, C.~Kroer, C.-W.~Lee, H.~Luo, and W.~Zheng.
+\newblock Last-iterate convergence properties of regret-matching algorithms in games.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+\newblock \url{https://arxiv.org/abs/2311.00676}.
+
+\bibitem{farina2023}
+G.~Farina, J.~Grand-Cl\'ement, C.~Kroer, C.-W.~Lee, and H.~Luo.
+\newblock Regret Matching+: (In)Stability and fast convergence in games.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\newblock \url{https://arxiv.org/abs/2305.14709}.
+
+\bibitem{li2026}
+B.~Li and L.~Huang.
+\newblock Linear last-iterate convergence of single-call scale-invariant regret matching.
+\newblock \emph{arXiv preprint arXiv:2611.36410 [cs.GT]}, 2026.
+\newblock \url{https://arxiv.org/abs/2611.36410}.
+
+\bibitem{farina2021}
+G.~Farina, C.~Kroer, and T.~Sandholm.
+\newblock Faster game solving via predictive Blackwell approachability: Connecting regret matching and mirror descent.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 2021.
+\newblock \url{https://arxiv.org/abs/2007.14358}.
+
+\bibitem{nguyen2026}
+A.~D.~Nguyen, I.~Anagnostides, B.~H.~Zhang, and T.~Sandholm.
+\newblock On the convergence of alternating regret matching algorithms.
+\newblock \emph{arXiv preprint arXiv:2611.02521v1 [cs.GT]}, 2026.
+\newblock \url{https://arxiv.org/abs/2611.02521}.
+
+\end{thebibliography}
+
+\end{document}

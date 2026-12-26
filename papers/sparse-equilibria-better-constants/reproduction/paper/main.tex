@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Better Constants for Sparse Correlated and Coarse Correlated Equilibria},
+  pdfauthor={Henry Chan Jung}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\twr}{\operatorname{twr}}
+\newcommand{\NFCCE}{\mathrm{NFCCE}}
+\newcommand{\CCE}{\mathrm{CCE}}
+\newcommand{\CE}{\mathrm{CE}}
+
+\title{\textbf{Better Constants for Sparse Correlated and\\Coarse Correlated Equilibria}}
+\author{Henry Chan Jung \quad$\cdot$\quad B2AGI \quad$\cdot$\quad TRANSOPERABILITY\\[2pt]
+\small ORCID: \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}
+\date{December 25, 2026 \quad$\cdot$\quad Version 1.0.1}
+
+\hypersetup{pdfkeywords={sparse correlated equilibrium, coarse correlated equilibrium, Ramsey theory, tower sparsity, bimatrix games, exact arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25627569}{\nolinkurl{doi:10.5281/zenodo.25627569}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25615878}{\nolinkurl{doi:10.5281/zenodo.25615878}} \quad$\cdot$\quad Previous version 1.0.0: \href{https://doi.org/10.5281/zenodo.25615879}{\nolinkurl{doi:10.5281/zenodo.25615879}}\\ \quad$\cdot$\quad \url{https://www.transoperability.com/}\end{center}
+
+
+\begin{abstract}
+We tighten the constant factors in the sparse equilibrium constructions of Chen, Daskalakis, Farina, Golowich, and Platanos (\emph{On the Computation of Sparse Equilibria in Normal-Form Games}, arXiv:2612.12219v1, 7~December 2026). First, for two-player correlated equilibrium (CE) support growth, we replace the triangular/square averaging argument in Proposition~4.6 of Chen et~al.\ by the truncated-square index set $P(r,m)=\{( \ell,j): 0\le \ell,j<m,\ \ell+j\le r\}$ and define $B^*(r)=\min_{m} 2m/|P(r,m)|$. Whenever $B^*(r)<\delta$, any sequence of rounds with player gains at least $\delta$ has length strictly below $\twr(r+k)$ for a $\log^*$-size term $k$. In particular, $r=\lfloor(2+\sqrt{2})/\delta\rfloor+1$ suffices, and $B^*(r)$ is the exact optimum of the averaging step at fixed~$r$ (though not of the tower height itself). Combining this with improved linear-program accuracy (Section~\ref{sec:ce}: primal and dual LPs solved to accuracy $\varepsilon/20$ each, so non-returning rounds satisfy the hypothesis with $\delta=0.9\varepsilon$) lowers the illustrative round-tower height at $\varepsilon=1/10$ from $961$ to $41$ (or $141$ at the original $\delta=\varepsilon/4$); heights in Table~\ref{tab:heights} minimize $r+k$ over integers $r\ge 2$, $2\le m\le r+1$ with $2m/|P(r,m)|<\delta$. Crucially, the CE sparsity bound \textbf{remains a tower of height $\Theta(1/\varepsilon)$}; the open question of Section~5 (p.~27), the $\exp(\mathrm{poly}(1/\varepsilon))$ target of Section~4.3, and the doubt recorded in footnote~4 (p.~26) of Chen et~al.\ remain open. Second, for normal-form coarse correlated equilibria (NFCCE) in bimatrix games, using $T=\lfloor 1/\varepsilon\rfloor+1$ rounds and mixing reciprocal weights $c=1/i$ and $c'=1/(i+1)$ yields $2(\lfloor 1/\varepsilon\rfloor+1)$-sparse $\varepsilon$-NFCCE with player~1's ex-post gap at most $\varepsilon$, improving on the bimatrix bound of Theorem~5 ($2\lceil 4/\varepsilon\rceil$) of Chen et~al.; Theorem~6 ($2\lceil 8/\varepsilon\rceil$) concerns general games under oracle access and is not directly comparable. Exact arithmetic checks cover all rational identities, LP duality certificates for $r\le 12$, tower-height tables, and 144 exact-saddle game instances; Lean~4 formalizes the underlying integer and rational arithmetic only.
+\end{abstract}
+
+\section{Introduction and Motivating Example}
+
+Chen, Daskalakis, Farina, Golowich, and Platanos~\cite{CDFGP26} prove the first polynomial-time algorithms computing sparse approximate correlated equilibria (CE) and normal-form coarse correlated equilibria (NFCCE) whose sparsity---the number of product distributions in the mixture---is independent of the numbers of actions; earlier small-support results measure joint support and grow with the number of actions. All theorem, proposition, lemma, and page citations below refer to the PDF of \href{https://arxiv.org/abs/2612.12219v1}{arXiv:2612.12219v1} (7~December 2026). In particular:
+\begin{itemize}
+\item \textbf{Proposition~4.6} shows that if player gains remain at least $\delta$ across rounds, the number of rounds is below $\twr(6\lceil 4/\delta\rceil + 1)$. Algorithm~2 and \textbf{Theorem~7} invoke Proposition~4.6 with $\delta=\varepsilon/4$, yielding tower height $6\lceil 16/\varepsilon\rceil + 1$ for bimatrix games.
+\item \textbf{Theorem~5} gives a $2\lceil 4/\varepsilon\rceil$-sparse $\varepsilon$-NFCCE in bimatrix games, and \textbf{Theorem~6} gives a $2\lceil 8/\varepsilon\rceil$-sparse $\varepsilon$-NFCCE in general games. In their proof, \textbf{Proposition~4.4} already records the sharper middle bound $(1-c)/T + \varepsilon(1-c)/2$ at $T=\lceil 2/\varepsilon\rceil$.
+\item \textbf{Section~5 (p.~27)} leaves open ``whether the tower sparsity of our CE algorithm can be significantly improved'' (see also \textbf{Section~4.3} and \textbf{footnote~4, p.~26}, where an $\exp(\mathrm{poly}(1/\varepsilon))$ target is discussed).
+\end{itemize}
+
+\paragraph{Smallest worked example.}
+To see how our truncated-square averaging saves tower levels, consider $r=3$ and $m=3$. The index set
+\[
+P(3,3) = \{(\ell,j) \in \{0,1,2\}^2 : \ell+j \le 3\}
+\]
+omits only the corner $(2,2)$, so $|P(3,3)| = 9 - 1 = 8$ cells. Running player~1's deviation maps along the first coordinates and player~2's along the last coordinates compares values on subsets of size at most~$r=3$ and produces $m=3$ telescoping boundary terms per player, for an average gain bound of
+\[
+B^*(3) = \frac{2m}{|P(3,3)|} = \frac{6}{8} = \frac{3}{4}
+\]
+plus bin-discretization error. Compare this with the naive bound $4/(r+2) = 4/5$: even at $r=3$ we already get $3/4 < 4/5$, and as $r\to\infty$ the product $r\cdot B^*(r)$ converges to $2+\sqrt{2}\approx 3.414214$ rather than~$4$.
+
+\paragraph{Summary of contributions and decomposition of the gain.}
+We make three elementary improvements inside the proof framework of~\cite{CDFGP26}:
+\begin{enumerate}
+\item \textbf{Fewer rounds in Proposition~4.6 (Section~\ref{sec:ce}).} Using the truncated-square region $P(r,m)$, whenever $B^*(r)<\delta$ the number of rounds is below $\twr(r+k)$ for a $\log^*$-size term~$k$. The choice $r=\lfloor(2+\sqrt{2})/\delta\rfloor+1$ always satisfies $B^*(r)<\delta$. The reduction in the leading constant from $24/\delta$ to $(2+\sqrt{2})/\delta$ can be read heuristically as three factors (this is an accounting of the two proofs, not a separate theorem):
+\[
+3 \;\text{(slack in Lemma~E.2)}
+\;\times\;
+2 \;\text{(finer payoff binning)}
+\;\times\;
+\frac{4}{2+\sqrt{2}} \approx 1.171573 \;\text{(region } P(r,m)\text{)},
+\]
+whose product is $24/(2+\sqrt{2}) \approx 7.029437$. All remaining tower-height reduction comes from tightening the LP accuracy parameter $\delta$ from $\varepsilon/4$ to $0.9\varepsilon$ (with rounding to control bit length, cf.\ footnote~3 of~\cite{CDFGP26}) or~$\varepsilon$.
+\item \textbf{Exact optimality of $B^*(r)$ for the averaging step (Section~\ref{sec:opt}).} By symmetrization (concavity of the minimum) and a layer-cake representation, $B^*(r)$ is the exact optimum of the averaging linear program at fixed~$r$. We emphasize that this optimality applies \emph{only} to the averaging step at fixed~$r$, not to the tower height itself.
+\item \textbf{Sparser NFCCE (Section~\ref{sec:nfcce}).} Setting $T=\lfloor 1/\varepsilon\rfloor+1$ and mixing consecutive reciprocal weights $c=1/i$ and $c'=1/(i+1)$ by a reciprocal-weight variant of the mixing step of Lemma~D.1 of~\cite{CDFGP26} (which assumes $c\le 2c'$ and weighted bound $\varepsilon/2$) yields a $2(\lfloor 1/\varepsilon\rfloor+1)$-sparse $\varepsilon$-NFCCE with player~1's ex-post gap at most~$\varepsilon$. We state the exact saddle-point accuracy required by the approximate version (checked by hand) and report exact-saddle verification on 144 game/$\varepsilon$ pairs.
+\end{enumerate}
+
+We do not claim priority over concurrent work (an automated OpenAlex citation search was unavailable on 24~December 2026), and we emphasize again that the CE bound remains a tower of height $\Theta(1/\varepsilon)$.
+
+\section{Truncated-Square Averaging for Sparse CE}\label{sec:ce}
+
+Let $\twr(0)=1$ and $\twr(h+1)=2^{\twr(h)}$. Following~\cite{CDFGP26}, $\twr_1(x)=x$ and $\twr_{r+1}(x)=2^{\twr_r(x)}$, so $\twr(h)=\twr_{h+1}(1)$ and $\twr_r(\twr(k+1))=\twr(r+k)$.
+
+\subsection{The region $P(r,m)$ and its exact area}
+
+For integers $r\ge 2$ and $1\le m\le r+1$, define the truncated square (pentagon)
+\[
+P(r,m) = \{(\ell,j)\in\mathbb{Z}^2 : 0\le \ell<m,\ 0\le j<m,\ \ell+j\le r\}.
+\]
+Its cardinality is
+\begin{equation}\label{eq:area}
+|P(r,m)| = m^2 - \frac{c(c+1)}{2}, \qquad c = \max(0,\, 2m-2-r).
+\end{equation}
+When $r+2\le 2m$ and $m\le r+1$, writing $k=2m-2-r$ gives the polynomial identity
+\[
+2|P(r,m)| + 2m^2 + (r+1)(r+2) = 2(2r+3)m.
+\]
+Define
+\[
+B^*(r) = \min_{1\le m\le r+1} \frac{2m}{|P(r,m)|}.
+\]
+
+\begin{lemma}[Bounds on $B^*(r)$]\label{lem:bstar-bounds}
+For every integer $r\ge 2$,
+\begin{equation}\label{eq:bstar-sandwich}
+\frac{1}{\,r+\tfrac{3}{2}-\sqrt{\tfrac{(r+1)(r+2)}{2}}\,}
+\;\le\; B^*(r)
+\;<\; \frac{2+\sqrt{2}}{r+1}.
+\end{equation}
+Moreover, $B^*(r) < 4/(r+2)$ for all $r\ge 3$ (with equality $B^*(2)=1$ at $r=2$ and $B^*(3)=3/4 < 4/5$ at $r=3$), and $\lim_{r\to\infty} r\cdot B^*(r) = 2+\sqrt{2}$.
+\end{lemma}
+
+\begin{proof}
+For any $m$ with $r+2\le 2m\le 2r+2$, dividing the exact area identity by $2m$ yields
+\[
+\frac{|P(r,m)|}{m} = (2r+3) - m - \frac{(r+1)(r+2)}{2m}.
+\]
+By AM--GM, $m + \frac{(r+1)(r+2)}{2m} \ge \sqrt{2(r+1)(r+2)}$, so
+\[
+\frac{|P(r,m)|}{2m} \le r + \frac{3}{2} - \sqrt{\frac{(r+1)(r+2)}{2}},
+\]
+which rearranges to the lower bound in~\eqref{eq:bstar-sandwich}. (For $2m<r+2$, $|P(r,m)|=m^2$, so $2m/|P(r,m)|=2/m \ge 4/(r+1)$, which exceeds the lower bound.)
+
+For the upper bound, choose an integer $m$ closest to $x:=\sqrt{(r+1)(r+2)/2}$; for $r\ge 2$ this $m$ satisfies $2\le m\le r+1$ and $2m\ge r+2$ (direct check at $r=2,3$ and $x-1/2\ge (r+2)/2$ for $r\ge 4$), so the area identity applies and $|m-x|\le 1/2$. Writing $x=\sqrt{(r+1)(r+2)/2}$, we have $m + x^2/m - 2x = (m-x)^2/m \le 1/(4m)$, whence
+\[
+\frac{|P(r,m)|}{2m} \ge r+\frac{3}{2} - x - \frac{1}{8m} > \frac{r+1}{2+\sqrt{2}}.
+\]
+The bound $B^*(r)<4/(r+2)$ for $r\ge 5$ follows from $(2+\sqrt{2})/(r+1)<4/(r+2)$; $r=3,4$ are the table values $3/4<4/5$ and $8/13<2/3$. Both sides of~\eqref{eq:bstar-sandwich} multiplied by $r$ tend to $1/(1-1/\sqrt{2})=2+\sqrt{2}$, so $r\cdot B^*(r)\to 2+\sqrt{2}$ by squeezing.
+\end{proof}
+
+Table~\ref{tab:bstar} lists exact values of $B^*(r)$ and the optimal integer $m^*(r)$ for $2\le r\le 12$, matching the exact duality checks in \texttt{check\_independent\_sparseeq.py}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact values of $B^*(r)=\min_m 2m/|P(r,m)|$ for $2\le r\le 12$.}
+\label{tab:bstar}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$r$ & $m^*$ & $|P(r,m^*)|$ & $B^*(r)$ & Decimal & $r\cdot B^*(r)$ & $(r+1)\cdot B^*(r)$ \\
+\midrule
+2 & 2 & 4 & $1$ & $1.000000$ & $2.000000$ & $3.000000$ \\
+3 & 3 & 8 & $3/4$ & $0.750000$ & $2.250000$ & $3.000000$ \\
+4 & 4 & 13 & $8/13$ & $0.615385$ & $2.461538$ & $3.076923$ \\
+5 & 5 & 19 & $10/19$ & $0.526316$ & $2.631579$ & $3.157895$ \\
+6 & 5 & 22 & $5/11$ & $0.454545$ & $2.727273$ & $3.181818$ \\
+7 & 6 & 30 & $2/5$ & $0.400000$ & $2.800000$ & $3.200000$ \\
+8 & 7 & 39 & $14/39$ & $0.358974$ & $2.871795$ & $3.230769$ \\
+9 & 7 & 43 & $14/43$ & $0.325581$ & $2.930233$ & $3.255814$ \\
+10 & 8 & 54 & $8/27$ & $0.296296$ & $2.962963$ & $3.259259$ \\
+11 & 9 & 66 & $3/11$ & $0.272727$ & $3.000000$ & $3.272727$ \\
+12 & 10 & 79 & $20/79$ & $0.253165$ & $3.037975$ & $3.291139$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tightened round bound (extension of Proposition~4.6)}
+
+\begin{theorem}[Round bound via $P(r,m)$]\label{thm:rounds}
+Suppose the setup of Proposition~4.6 in~\cite{CDFGP26} holds: supports $D_1=\{p_1^{(0)}\}$, $D_{k+1}=D_k\cup\Phi_k(D_k)$, and for every round $k\in[K]$, every $p_1\in D_k$, and every $p_2$,
+\[
+U_1(\Phi_k(p_1),p_2)-U_1(p_1,p_2)+U_2(p_1,\Psi_k(p_2))-U_2(p_1,p_2)\ge\delta\in(0,1).
+\] Fix integers $r\ge 2$ and $1\le m\le r+1$ such that $b = 2m/|P(r,m)| < \delta$, and choose an integer bin count $B$ satisfying
+\[
+b + \frac{2-b}{B} < \delta, \qquad\text{e.g., } B = \left\lfloor \frac{2-b}{\delta-b} \right\rfloor + 1.
+\]
+Let $e = 2(|P(r,m)| - m)$ be the number of binned payoff coordinates per $r$-subset, and let $k = \min\{t : \twr(t) \ge \lceil \log_2(3(2m-2)\ell_q)\rceil + \ell_q\}$, where $\ell_q = \lceil \log_2(B^e)\rceil$. Then
+\[
+K < \twr(r+k).
+\]
+In particular, $r = \lfloor (2+\sqrt{2})/\delta\rfloor + 1$ always satisfies $B^*(r) < \delta$ by Lemma~\ref{lem:bstar-bounds}.
+\end{theorem}
+
+\begin{proof}
+The proof follows the exact Ramsey-coloring template of Proposition~4.6 in~\cite{CDFGP26}, replacing its triangular/square index family by $P(r,m)$.
+
+\emph{Step 1 (Coloring and homogeneous set).}
+For an ordered set $I=\{r_1<\dots<r_{L+J}\}$ and a split $(L,J)$, let $V^1_{L,J}(I)=U_1(p_1[r_1,\dots,r_L],p_2[r_{L+1},\dots,r_{L+J}])$ and $V^2_{L,J}(I)$ analogously, with compositions as in Appendix~E of~\cite{CDFGP26}. Color each $r$-subset $J$ of rounds by the bins $\min\{B-1,\lfloor B V^i_{L,J'}(I)\rfloor\}$ of the values $V^1_{L,J'}$ for splits $(L,J')\in P(r,m)$ with $L\ge 1$ and $V^2_{L,J'}$ for splits in $P(r,m)$ with $J'\ge 1$, where $I$ is the initial segment of $J$ of size $L+J'$; there are $e=2(|P(r,m)|-m)$ coordinates and at most $q=B^e$ colors. Note $b<\delta<1$ forces $m\ge 2$, hence $e\ge 2$, $B\ge 2$, and $s:=2m+r-2>r\ge 2$, so Lemma~E.1 of~\cite{CDFGP26} applies: $\mathrm{Ram}_r(q,s)<\twr_r(3(s-r)q\log_2 q)$. Since $s-r=2m-2$ and $\log_2\bigl(3(2m-2)q\log_2 q\bigr)\le \ell_q+\lceil\log_2(3(2m-2)\ell_q)\rceil\le\twr(k)$ for $\ell_q=\lceil\log_2 q\rceil$, the Ramsey number is below $\twr_r(\twr(k+1))=\twr(r+k)$. Thus $K\ge\twr(r+k)$ yields a homogeneous set $H$ of size $s=2m+r-2$; its first $2m-1$ elements form the core below and the remaining $r-1$ largest elements serve as padding that extends any core subset of size at most $r$ to an $r$-subset having it as initial segment.
+
+\emph{Step 2 (Ordering player~1 and player~2 maps).}
+Label the first $2m-1$ elements of $H$ in increasing order as
+\[
+t_1 < t_2 < \dots < t_{m-1} < \mathrm{mid} < s_{m-1} < \dots < s_2 < s_1.
+\]
+For each cell $(\ell,j)\in P(r,m)$, set $\mathrm{early}(\ell)=(t_1,\dots,t_\ell)$ and $\mathrm{late}(j)=(s_j,\dots,s_1)$ in increasing order. Whenever $(\ell+1,j)\in P(r,m)$, the two subsets
+\[
+A_1(\ell,j) = \mathrm{early}(\ell) \cup \{\mathrm{mid}\} \cup \mathrm{late}(j),
+\qquad
+B_1(\ell,j) = \mathrm{early}(\ell+1) \cup \mathrm{late}(j)
+\]
+are contained in $H$, have equal size $\ell+j+1 \le r$, and have their first $\ell+1$ elements acting on player~1 and their remaining $j$ elements acting identically on player~2. Symmetrically, whenever $(\ell,j+1)\in P(r,m)$, the subsets
+\[
+A_2(\ell,j) = \mathrm{early}(\ell) \cup \{\mathrm{mid}\} \cup \mathrm{late}(j),
+\qquad
+B_2(\ell,j) = \mathrm{early}(\ell) \cup \mathrm{late}(j+1)
+\]
+have equal size $\ell+j+1\le r$ and share their first $\ell$ elements. Padding $A_1(\ell,j)$ and $B_1(\ell,j)$ with the largest elements of~$H$ gives two $r$-subsets with the same color, so $V^1_{\ell+1,j}$ on the two initial segments---that is, $U_1(\Phi_{\mathrm{mid}}(p_1^{(\ell)}),p_2^{(j)})$ and $U_1(p_1^{(\ell+1)},p_2^{(j)})$---agree within $1/B$; symmetrically for player~2 with coordinate $(\ell,j+1)$. The tested round's hypothesis applies at each cell $(\ell,j)\in P(r,m)$ since $p_1^{(\ell)}\in D_{\mathrm{mid}}$.
+
+\emph{Step 3 (Telescoping over $P(r,m)$).}
+There are exactly $|P(r,m)| - m$ interior transitions $(\ell,j)\to(\ell+1,j)$ for player~1, and $m$ boundary terms (one for each $j\in\{0,\dots,m-1\}$, taking the largest $\ell$ with $(\ell,j)\in P(r,m)$). Each row/column telescoping chain has values in $[0,1]$, so the sum of player~1's gains over all $(\ell,j)\in P(r,m)$ is at most
+\[
+m + \frac{|P(r,m)| - m}{B}.
+\]
+The identical bound holds for player~2. Averaging both players' gains across the $|P(r,m)|$ cells yields an average combined gain of at most
+\[
+\frac{2m}{|P(r,m)|} + \frac{2\bigl(|P(r,m)|-m\bigr)}{B\,|P(r,m)|}
+= b + \frac{2-b}{B} < \delta.
+\]
+Hence at least one cell violates the hypothesis that every round achieves gain at least~$\delta$, a contradiction. Therefore $K < \twr(r+k)$.
+\end{proof}
+
+\begin{remark}[Safe numeric bound on $k$]\label{rem:k-bound}
+The log-star term $k$ grows extraordinarily slowly, yet care is required near tower thresholds. At $\delta=10^{-10000}$ one has $e=\Theta(\delta^{-2})$ and $\log_2 B=\Theta(\log(1/\delta))$, so $\ell_q$ exceeds $\twr(5)=2^{65536}$ and $k=6$; \texttt{check\_independent\_sparseeq.py} verifies the arithmetic inequality $2\cdot 4\cdot 10^{20000}\cdot 2\cdot 33219>2^{65536}$ underlying this estimate. The threshold $\delta\ge 10^{-9800}$ for $k\le 5$ is an order-of-magnitude estimate, not a checked bound.
+\end{remark}
+
+\subsection{Tower-height comparisons}
+
+Table~\ref{tab:heights} reports the exact tower heights produced by \texttt{check\_independent\_sparseeq.py} (check~D) across $\varepsilon \in \{1/2, 1/4, 1/5, 1/10, 1/20\}$. For the bimatrix case, the baseline from Proposition~4.6 and Theorem~7 of~\cite{CDFGP26} is $6\lceil 4/\delta\rceil + 1 = 96/\varepsilon + 1$ at $\delta=\varepsilon/4$. Our main improved-LP column is $\delta=0.9\varepsilon$ (using rounding to control dual bit length, as highlighted in footnote~3 of~\cite{CDFGP26}); we also show $\delta=\varepsilon/4$ (isolating our structural improvement alone) and exact $\delta=\varepsilon$. The general-game round height is $6\lceil 8/\varepsilon\rceil + 1$ (Theorem~9 of~\cite{CDFGP26}); its support height $6\lceil 8/\varepsilon\rceil + 6$ is not compared here.
+
+For the $\delta=0.9\varepsilon$ column, run Algorithm~2 of~\cite{CDFGP26} with the primal LP solved to accuracy $\varepsilon/20$ and the dual LP to accuracy $\varepsilon/20$: if the round does not return, $\gamma(D_k)>\varepsilon-\varepsilon/20$ and the dual pair satisfies~(16) with $\delta=0.9\varepsilon$. Rounding each strategy in $\Phi_k(D_k)$ to total-variation error at most $\varepsilon/100$ (cf.\ footnote~3 of~\cite{CDFGP26}) perturbs every gain by at most $\varepsilon/50$, absorbed by using $\delta=0.88\varepsilon$; the table uses $\delta=0.9\varepsilon$ for the unrounded exact-arithmetic variant, in which LP optima are rational of bit length polynomial in the LP size. The $\delta=\varepsilon$ column is the exact-LP variant. All heights in Table~\ref{tab:heights} minimize $r+k$ over integers $r\ge 2$, $2\le m\le r+1$ with $2m/|P(r,m)|<\delta$ (for example, at $\varepsilon=1/10$ and $\delta=0.9\varepsilon$, the optimum $(r,m)=(37,25)$ gives height~$41$, whereas the closed-form choice $r=\lfloor(2+\sqrt{2})/\delta\rfloor+1=38$ gives height~$42$).
+
+\begin{table}[ht]
+\centering
+\caption{Tower heights from \texttt{check\_independent\_sparseeq.py}. Main improved-LP column is $\delta=0.9\varepsilon$ with rounding.}
+\label{tab:heights}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\varepsilon$ & General rounds & Bimatrix rounds & Ours ($\delta=\varepsilon/4$) & Ours ($\delta=0.9\varepsilon$) & Ours ($\delta=\varepsilon$) \\
+ & $6\lceil 8/\varepsilon\rceil+1$ & $6\lceil 16/\varepsilon\rceil+1$ & (same LP) & (main column) & (exact LP) \\
+\midrule
+$1/2$ & $97$ & $193$ & $30$ & $11$ & $10$ \\
+$1/4$ & $193$ & $385$ & $58$ & $18$ & $17$ \\
+$1/5$ & $241$ & $481$ & $71$ & $22$ & $20$ \\
+$1/10$ & $481$ & $961$ & $141$ & $41$ & $37$ \\
+$1/20$ & $961$ & $1921$ & $277$ & $79$ & $71$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Optimality of $B^*(r)$ for the Averaging Step}\label{sec:opt}
+
+We prove that at any fixed $r\ge 2$, no choice of weights on the cells $\{(\ell,j): 0\le \ell,j,\ \ell+j\le r\}$ yields a smaller constant in the averaging step than $B^*(r)$. Indeed, for weights $w$ summing to~$1$, summation by parts along each row and column bounds the weighted gain sum by $\Phi(w)$ below plus the binning error: along a fixed column the boundary coefficient is $\max_\ell w_{\ell,j}$, and similarly for rows. We emphasize that this establishes optimality of the \emph{averaging LP at fixed~$r$}, not optimality of the overall tower height.
+
+\begin{proposition}[Exact optimum of the averaging LP]\label{prop:opt}
+Consider the linear program over nonnegative weights $w_{\ell,j}\ge 0$ on the triangle $T_r = \{(\ell,j)\in\mathbb{Z}_{\ge 0}^2 : \ell+j\le r\}$ that minimizes
+\[
+\Phi(w) = \sum_{\ell=0}^r \max_{0\le j\le r-\ell} w_{\ell,j} + \sum_{j=0}^r \max_{0\le \ell\le r-j} w_{\ell,j}
+\qquad\text{subject to}\qquad
+\sum_{(\ell,j)\in T_r} w_{\ell,j} = 1.
+\]
+Then the exact minimum of $\Phi(w)$ is $B^*(r) = \min_{1\le m\le r+1} 2m/|P(r,m)|$, attained by the uniform distribution on $P(r,m^*(r))$.
+\end{proposition}
+
+\begin{proof}
+First, symmetrize any feasible $w$ by replacing $w$ with $\bar{w}_{\ell,j} = \tfrac{1}{2}(w_{\ell,j}+w_{j,\ell})$. Since the maximum is convex, the row- and column-maxima sums do not increase:
+\[
+\Phi(\bar{w}) \le \Phi(w),
+\]
+so the optimum is attained by a symmetric matrix $w_{\ell,j}=w_{j,\ell}$ with $\Phi(w) = 2\sum_{\ell=0}^r M_\ell$, where $M_\ell = \max_{j\le r-\ell} w_{\ell,j}$.
+
+Next, observe that for any fixed vector of row/column bounds $M_0,\dots,M_r \ge 0$, the constraint $w_{\ell,j}\le \min(M_\ell, M_j)$ is maximized simultaneously by setting $w_{\ell,j} = \min(M_\ell, M_j)$ (the row maxima of $\min(M_\ell,M_j)$ are at most $M_\ell$, so the ratio for the replaced weights is no larger). Thus the problem reduces to minimizing
+\[
+\frac{2\sum_{\ell=0}^r M_\ell}{\sum_{(\ell,j)\in T_r} \min(M_\ell, M_j)}
+\]
+over nonzero nonnegative vectors $M\in\mathbb{R}_{\ge 0}^{r+1}$.
+
+Apply the layer-cake representation: for any threshold $t\ge 0$, let $S_t = \{\ell\in\{0,\dots,r\} : M_\ell > t\}$. Then
+\[
+\sum_{\ell=0}^r M_\ell = \int_0^\infty |S_t|\,dt,
+\qquad
+\sum_{(\ell,j)\in T_r} \min(M_\ell, M_j) = \int_0^\infty |\{( \ell,j)\in T_r : \ell,j\in S_t\}|\,dt.
+\]
+Therefore the ratio is bounded below by the minimum of $2|S| / |T_r\cap (S\times S)|$ over subsets $S\subseteq \{0,\dots,r\}$ with $T_r\cap (S\times S)\ne\emptyset$ (the ratio is $+\infty$ otherwise, since then the numerator integrand is positive while the denominator integrand vanishes). Finally, for any fixed cardinality $m=|S|$, shifting any element $\ell\in S$ downward to a smaller index $\ell'<\ell$ can only add pairs $(\ell',j)$ with $\ell'+j\le r$, so $|T_r\cap (S\times S)|$ is maximized when $S=\{0,1,\dots,m-1\}$. For this initial segment, $T_r\cap (S\times S) = P(r,m)$, yielding the exact minimum $2m/|P(r,m)|$. Taking the minimum over $1\le m\le r+1$ gives $B^*(r)$.
+\end{proof}
+
+As an independent certificate, \texttt{check\_independent\_sparseeq.py} (check~B) constructs an explicit integral max-flow dual solution splitting $B^*(r)$'s numerator units per cell of $T_r$ between rows and columns with load at most the denominator, matching the primal value $B^*(r)$ exactly for every $r=2,\dots,12$.
+
+\section{Sparser NFCCE via Reciprocal-Weight Mixing}\label{sec:nfcce}
+
+In~\cite{CDFGP26}, Theorem~5 computes a $2\lceil 4/\varepsilon\rceil$-sparse $\varepsilon$-NFCCE in bimatrix games and Theorem~6 computes a $2\lceil 8/\varepsilon\rceil$-sparse $\varepsilon$-NFCCE in general games. We sharpen the bimatrix support size to $2(\lfloor 1/\varepsilon\rfloor+1)$ with the additional property that player~1's \emph{ex-post} deviation gap is at most~$\varepsilon$.
+
+\begin{theorem}[$2(\lfloor 1/\varepsilon\rfloor+1)$-sparse bimatrix $\varepsilon$-NFCCE]\label{thm:nfcce}
+Let $(U_1,U_2)$ be a bimatrix game with payoffs in $[0,1]$, and let $\varepsilon\in(0,1)$. Set
+\[
+T = \lfloor 1/\varepsilon\rfloor + 1,
+\qquad
+\gamma = \varepsilon - \frac{1}{T} > 0,
+\qquad
+i_{\max} = \lceil 1/\gamma\rceil + 1.
+\]
+For any mixing weight $c\in(0,1]$, let $\nu(c)$ be the uniform distribution over $T$ product profiles $(p_t, y_t)$ produced by iterating the weighted zero-sum saddle-point step of Lemma~D.1 in~\cite{CDFGP26}: given $p_t$, let $(z_t,y_t)$ be an exact optimal strategy pair of the matrix game
+\[
+\max_{z}\min_{y}\; z^\top\bigl((1-c)U_1 - \mathrm{base}(p_t)\bigr)y,
+\qquad
+\mathrm{base}_j(p_t) = \sum_i p_{t,i}\bigl((1-c)U_{1,ij} + c\,U_{2,ij}\bigr),
+\]
+and set $p_{t+1}=z_t$. Let $g_1^{\mathrm{exp}}(\nu)$ denote player~1's ex-post deviation gap and $g_2^{\mathrm{CCE}}(\nu)$ denote player~2's CCE deviation gap. Then:
+\begin{enumerate}
+\item For every $c\in(0,1]$,
+\begin{equation}\label{eq:weighted-tele}
+(1-c)\,g_1^{\mathrm{exp}}(\nu(c)) + c\,g_2^{\mathrm{CCE}}(\nu(c)) \;\le\; \frac{1-c}{T}.
+\end{equation}
+\item If $g_1^{\mathrm{exp}}(\nu(1)) \le \varepsilon$, then $\nu(1)$ itself is a $T$-sparse $\varepsilon$-NFCCE with $g_1^{\mathrm{exp}}(\nu(1))\le \varepsilon$.
+\item Otherwise, $g_1^{\mathrm{exp}}(\nu(1/i_{\max})) \le \varepsilon$. By binary search on $i\in\{1,\dots,i_{\max}\}$, there exists $i$ with $c=1/i$ and $c'=1/(i+1)$ such that $a=g_1^{\mathrm{exp}}(\nu(c))>\varepsilon$ and $a'=g_1^{\mathrm{exp}}(\nu(c'))\le\varepsilon$. Setting $\xi = (\varepsilon-a')/(a-a')\in[0,1]$, the mixture $\mu = \xi\,\nu(c) + (1-\xi)\,\nu(c')$ has support size at most $2T = 2(\lfloor 1/\varepsilon\rfloor+1)$ and satisfies
+\[
+g_1^{\mathrm{exp}}(\mu) \le \varepsilon
+\qquad\text{and}\qquad
+g_2^{\mathrm{CCE}}(\mu) \le \varepsilon.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\eqref{eq:weighted-tele}, let $v_t$ be the saddle value at round~$t$. Since $z_t$ is a best response to $y_t$, $(1-c)\bigl[\max_z U_1(z,y_t)-U_1(p_t,y_t)\bigr]-cU_2(p_t,y_t)=v_t$. Since $y_t$ minimizes against $z_t=p_{t+1}$, for every $y'$,
+\[
+v_t\le (1-c)U_1(p_{t+1},y')-(1-c)U_1(p_t,y')-cU_2(p_t,y').
+\]
+Averaging over $t$, choosing $y'$ maximizing $\frac{1}{T}\sum_t U_2(p_t,y')$, and adding $c\,g_2^{\mathrm{CCE}}(\nu(c))$ telescopes the $U_1(\cdot,y')$ terms to at most $(1-c)/T$, giving~\eqref{eq:weighted-tele}. Note $g_1^{\mathrm{exp}}\ge 0$ termwise.
+
+For part~(2), if $g_1^{\mathrm{exp}}(\nu(1))\le\varepsilon$ then~\eqref{eq:weighted-tele} at $c=1$ gives $g_2^{\mathrm{CCE}}(\nu(1))\le 0 \le \varepsilon$.
+
+For part~(3), at $c=1/i_{\max} \le \gamma = \varepsilon - 1/T$, note that $g_2^{\mathrm{CCE}}(\nu(c))$ is bounded below by~$-1$, so~\eqref{eq:weighted-tele} gives
+\[
+g_1^{\mathrm{exp}}(\nu(c)) \le \frac{1}{T} + \frac{c}{1-c} \le \varepsilon
+\]
+whenever $c/(1-c)=1/(i-1)\le\gamma$, which holds for $i\ge i_{\max}=\lceil 1/\gamma\rceil+1$. Binary search maintains the invariant $g_1^{\mathrm{exp}}(\nu(1/\mathrm{lo}))>\varepsilon\ge g_1^{\mathrm{exp}}(\nu(1/\mathrm{hi}))$ and therefore finds adjacent $i,i+1$ with the stated crossing without any monotonicity assumption, using $O(\log i_{\max})$ exact saddle solves.
+
+Now suppose $a = g_1^{\mathrm{exp}}(\nu(c)) > \varepsilon$ and $a' = g_1^{\mathrm{exp}}(\nu(c')) \le \varepsilon$ with $c=1/i$ and $c'=1/(i+1)$. From~\eqref{eq:weighted-tele}, since $(1-c)/T \le \varepsilon$, we have
+\[
+b := g_2^{\mathrm{CCE}}(\nu(c)) \le \frac{\varepsilon - (1-c)a}{c},
+\qquad
+b' := g_2^{\mathrm{CCE}}(\nu(c')) \le \frac{\mathrm{tol} - (1-c')\max(a',0)}{c'},
+\]
+where $\mathrm{tol} = \varepsilon c'/c=\varepsilon(1-c')$, using $c'/c=i/(i+1)=1-c'$ and $(1-c')/T<\varepsilon(1-c')$. Since $a'\ge 0$, both bounds are valid. Writing $(1-c)/c=i-1$ and $(1-c')/c'=i$ gives $b\le\varepsilon/c-(i-1)a$ and $b'\le\varepsilon/c-ia'$, whence with $\xi a+(1-\xi)a'=\varepsilon$,
+\[
+\xi b+(1-\xi)b'\le \varepsilon/c-(i-1)\varepsilon-(1-\xi)a'=\varepsilon-(1-\xi)a'\le\varepsilon.
+\] Since player~1's ex-post gap is convex in the mixture weight $\xi$, $g_1^{\mathrm{exp}}(\mu) \le \xi a + (1-\xi)a' = \varepsilon$, and player~2's CCE gap satisfies $g_2^{\mathrm{CCE}}(\mu) \le \xi b + (1-\xi)b' \le \varepsilon$. Finally, each $\nu(c)$ has support at most $T$, so $\mu$ has support at most $2T = 2(\lfloor 1/\varepsilon\rfloor+1)$.
+\end{proof}
+
+\begin{remark}[Approximate saddle points]
+When each matrix game in Theorem~\ref{thm:nfcce} is solved only to additive accuracy $\eta>0$, the right-hand side of~\eqref{eq:weighted-tele} becomes $(1-c)/T + \eta$ (matching the middle bound $(1-c)/T + \varepsilon/2$ of Proposition~4.4 in~\cite{CDFGP26} when $\eta=\varepsilon/2$). The mixing step then loses an additional $\eta/c$ in player~2's bound, so an approximate-saddle implementation needs $\eta\ll c\varepsilon$ with $c$ as small as $1/i_{\max}$; we do not claim the $2(\lfloor 1/\varepsilon\rfloor+1)$ bound for approximate saddles. The theorem as stated uses exact saddle points, which are rational LP optima of polynomial bit length in bimatrix games. Only the exact-saddle version was executed computationally (144 game/$\varepsilon$ pairs in \texttt{check\_independent\_sparseeq.py}, check~F).
+\end{remark}
+
+Table~\ref{tab:nfcce} compares support sizes across several values of $\varepsilon$.
+
+\begin{table}[ht]
+\centering
+\caption{NFCCE support sizes for bimatrix games (ours gives player~1 ex-post gap $\le\varepsilon$).}
+\label{tab:nfcce}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\varepsilon$ & Thm.~5 of~\cite{CDFGP26} & Thm.~6 of~\cite{CDFGP26} & Ours \\
+ & $2\lceil 4/\varepsilon\rceil$ & $2\lceil 8/\varepsilon\rceil$ & $2(\lfloor 1/\varepsilon\rfloor+1)$ \\
+\midrule
+$1/2$ & $16$ & $32$ & $6$ \\
+$1/3$ & $24$ & $48$ & $8$ \\
+$1/4$ & $32$ & $64$ & $10$ \\
+$1/5$ & $40$ & $80$ & $12$ \\
+$1/10$ & $80$ & $160$ & $22$ \\
+$1/20$ & $160$ & $320$ & $42$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Remarks: Threshold Example, Mixing Sharpness, and Separations}\label{sec:remarks}
+
+We record three short remarks verified in \texttt{check\_independent\_sparseeq.py} (checks E, G, and~H).
+
+\begin{remark}[Threshold game example]
+In the threshold payoff matrix $u(i,j)=\mathbf{1}[i\ge j]$, adding one fixed opponent strategy $j=k$ at round~$k$ yields $u(k,k)-u(x,k)=1$ for all $x<k$ while keeping $u(k,0)-u(x,0)=0$. Thus a single fixed opponent strategy per round allows arbitrarily many rounds with large gain, illustrating why Ramsey homogeneity across $r$-subsets (rather than a single round) is needed in the proof scheme of Proposition~4.6.
+\end{remark}
+
+\begin{remark}[Sharpness of the mixing threshold $\varepsilon c'/c$]
+In Theorem~\ref{thm:nfcce}, the tolerance $\mathrm{tol}=\varepsilon c'/c$ cannot in general be raised. For $\varepsilon=1/10$, $c=1/2$, and $c'=1/4$, \texttt{check\_independent\_sparseeq.py} (check~G) exhibits a $3\times 3$ game with two distributions $\nu_1,\nu_2$ satisfying $\tfrac{1}{2}g_1(\nu_1)+\tfrac{1}{2}g_2(\nu_1)=\varepsilon$, $g_1(\nu_1)=2\varepsilon$, $\tfrac{3}{4}g_1(\nu_2)+\tfrac{1}{4}g_2(\nu_2)=6/100 > 5/100=\varepsilon c'/c$, and $g_1(\nu_2)=0$, for which no convex combination $\xi\in\{0,0.01,\dots,1\}$ yields $\max(g_1,g_2)\le\varepsilon$.
+\end{remark}
+
+\begin{remark}[CCE versus CE separations]
+It is textbook that coarse correlated equilibria can fail to be correlated equilibria ($\CCE \neq \CE$). For concreteness, our checker records a $4\times 2$ game exhibiting exact gap triples $(g_1^{\mathrm{CCE}}, g_1^{\mathrm{CE}}, g_1^{\mathrm{exp}}) = (0, 1/2, 1/2)$ and $(0, 1/4, 1/2)$, as well as a $6\times 4$ game family where a mixture is an $\varepsilon$-CCE (with player~2 gap $\le 0$) while player~1's CE gap equals $\varepsilon + 1/4$.
+\end{remark}
+
+\section{Verification Scope and Open Questions}\label{sec:scope}
+
+\paragraph{Verification scope.}
+All numerical figures reported in Tables~\ref{tab:bstar}--\ref{tab:nfcce} and Remark~\ref{rem:k-bound} are taken verbatim from \texttt{check\_independent\_sparseeq.py} (pure standard library: \texttt{fractions}, \texttt{itertools}, \texttt{math}, \texttt{sys}; zero floating-point constants, zero assertions; 8/8 checks passing). Note that the companion script \texttt{verify\_sparseeq.py} (60/60 exact checks, FNV-1a-64 \texttt{feade2df061d5ce7}) prints older, weaker tower heights and the rounded $C=60$ comparison; it is retained for reproducibility of the algebraic checks, while \texttt{check\_independent\_sparseeq.py} is the primary source for all tables here.
+
+The Lean~4 file \texttt{SparseEqLemmas.lean} (core Lean~4 only, no imports; 16 declarations checked with \texttt{[propext, Classical.choice, Quot.sound]}) formalizes the \textbf{arithmetic only}: the pentagon area identity, AM--GM/SOS lower bound, upper bound, single-shift and symmetrization inequalities, telescoping identity, tower composition, threshold payoff, step-size identity, mixing inequalities, and the $4\times 2$ separation numerals. Games, Ramsey numbers, and the linear program itself are \emph{not} formalized in Lean~4. The Lean~4 compiler was not installed in the packaging sandbox, so \texttt{SparseEqLemmas.lean} and its pre-recorded output \texttt{SparseEqLemmas.out} are archived verbatim; check with \texttt{lean SparseEqLemmas.lean}, whose trailing \texttt{\#print axioms} lines should reproduce the archived axiom lists.
+
+\paragraph{Open questions.}
+\begin{enumerate}
+\item \textbf{Main open question (still open).} As asked in Section~5 (p.~27) of~\cite{CDFGP26}, can the tower sparsity of approximate correlated equilibria in two-player normal-form games be improved below a tower of height $\Theta(1/\varepsilon)$---in particular, to the $\exp(\mathrm{poly}(1/\varepsilon))$ target discussed in Section~4.3 and footnote~4 (p.~26)?
+\item \textbf{Optimal tower height beyond fixed-$r$ averaging.} Proposition~\ref{prop:opt} optimizes the averaging step at fixed~$r$, but does not rule out reducing the tower height inside the Ramsey framework itself by choosing non-uniform weights or modifying the coloring step.
+\item \textbf{General-game NFCCE computation.} The proof of Theorem~\ref{thm:nfcce} gives existence of $2(\lfloor 1/\varepsilon\rfloor+1)$-sparse $\varepsilon$-NFCCE also for the general two-player games of Section~4.1 of~\cite{CDFGP26}, using exact saddle points of $S_c$; computing it under oracle access, where saddles are only approximate, and the $n$-player extension remain open.
+\item \textbf{Approximate-saddle experiments.} Implementing and testing the approximate-saddle version of Theorem~\ref{thm:nfcce} with explicit bit-length bounds remains to be done.
+\end{enumerate}
+
+\section*{Changes from Version 1.0.0}
+Version 1.0.1 corrects the round-theorem hypothesis (summed gain as in eq.~(16) of~\cite{CDFGP26}), value-bin coloring, padding, and Chen et~al.'s tower convention $\twr_1(x)=x$; adds the $\varepsilon/20$ LP-accuracy derivation, unifies Table~\ref{tab:heights} on round height ($6\lceil 8/\varepsilon\rceil+1$ and $6\lceil 16/\varepsilon\rceil+1$), and states $(r,m)$ optimization; sets $i_{\max}=\lceil 1/\gamma\rceil+1$ and supplies the full telescoping, binary-search invariant, and mixing-algebra proofs while scoping Theorem~\ref{thm:nfcce} to exact saddles; completes the $B^*(r)$ and averaging-LP proofs; tightens five prior-work attributions (including Proposition~4.4's $(1-c)/T+\varepsilon(1-c)/2$ and Theorem~6's non-comparability); updates the open-question framing for general-game NFCCE existence; and cleans PDF metadata and version links.
+
+\section*{Acknowledgments}
+We thank Chen, Daskalakis, Farina, Golowich, and Platanos for making~\cite{CDFGP26} publicly available with explicit proofs and open questions that motivated this note.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{1}
+\bibitem{CDFGP26}
+F.~Chen, C.~Daskalakis, G.~Farina, N.~Golowich, and C.~Platanos,
+\emph{On the Computation of Sparse Equilibria in Normal-Form Games},
+\href{https://arxiv.org/abs/2612.12219v1}{arXiv:2612.12219v1} (7~December 2026).
+\end{thebibliography}
+
+\end{document}

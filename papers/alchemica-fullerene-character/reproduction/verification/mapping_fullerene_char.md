@@ -1,0 +1,11 @@
+# Formalization Mapping — `ALCHEMICA_FULLERENE_CHARACTER`
+
+STATUS: COMPLETE
+
+- **Lean Toolchain:** `Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`, pure `Init` (`0` Mathlib, `0` `sorryAx`, `0` native evaluation beyond kernel `decide`).
+- `C1` -> `proof_files/FullereneCharRefutation.lean` (`G1, G2` denoted `T_1, T_2` in proof text; `g1AdjFn`, `g2AdjFn` match `G1_adj`, `G2_adj` in `witnesses/fullerene_char_witnesses.json` verbatim):
+  - `is555Triangle adj a b c := (adj a).length == 5 && (adj b).length == 5 && (adj c).length == 5 && (adj a).contains b && (adj b).contains c && (adj a).contains c` (explicitly checks degree `5` on each of vertices `0`, `1`, and `2` in `G1`).
+  - `g1_g2_valid_dual_fullerenes_and_nonisomorphic` (`#print axioms`: `does not depend on any axioms` / `[]`): proves `g1AdjFn` and `g2AdjFn` are symmetric, loopless `24`-vertex graphs with `12` degree-`5` vertices and `12` degree-`6` vertices (`totalDeg = 132`, i.e., `66` undirected edges), that `G1` contains all-degree-5 triangle `(0, 1, 2)`, and that `G2` contains zero all-degree-5 triangles (`no555Triangle g2AdjFn = true`), establishing $G_1 \not\simeq G_2$.
+  - `g1_g2_cospectral_a_plus_d_k1_to_24` (`#print axioms`: `depends on axioms: [propext]`): proves exact trace equality $\operatorname{tr}((A_1+D_1)^k) = \operatorname{tr}((A_2+D_2)^k)$ for every power $k = 1,\dots,24$, which by Newton's identities forces identical characteristic polynomials $\det(\lambda I - (A+D))$ and identical $\operatorname{tr}(\exp(\alpha(A+D)))$ for every diagonal parameter $\alpha = \beta \in (0, 1)$, falsifying Bille–Buchstaber–Spodarev Conjecture 3.
+- `C2` -> `verification/verify_fullerene_char_v1.py`, `witnesses/fullerene_char_witnesses.json`, `raw/fullerene_char_scan.cpp`, `raw/fullerene_c20_c60_scan.log`:
+  - Exact `C_44` unequal-weight scalar character collision (`G, H` on `(2t*, t*)` for some transcendental `t* in (1/8, 1/4)` via certified degree-32 rational Taylor sign change and `|tail_32| < 2.2921e-14`), exact integer `Faddeev-LeVerrier` verification for `(G1, G2)`, live pure-Python `C_20..C_44` (`226` isomers) spherical triangulation + 3-connectivity + canonical mirror-identified deduplication + mod-$10^9+7$ polynomial distinctness audit, and `C_20..C_60` (`5,770` isomers) dual-prime C++ scan log validation.
