@@ -15,8 +15,8 @@ We certify the exact rational blow-up defect ratio sequence across all 999 integ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_quadruple-period-121-lock-at-order.pdf](Jung_2026_quadruple-period-121-lock-at-order.pdf) | 275,117 | `3ae85e5d46886244833e7cf0371bcb900e4b1c1f6a637b91923cd81e142f8efa` | [Zenodo](https://zenodo.org/records/25607188/files/Jung_2026_quadruple-period-121-lock-at-order.pdf?download=1) |
-| quadruple-period-121-lock-at-order-reproduction-1.0.2.zip | 469,376 | `efdf2bee1598c49633ed90b0f1498f43209a77fe73012b82fd225d1eba4ff2d7` | [Zenodo](https://zenodo.org/records/25607188/files/quadruple-period-121-lock-at-order-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_quadruple-period-121-lock-at-order.pdf |  | `3ae85e5d46886244833e7cf0371bcb900e4b1c1f6a637b91923cd81e142f8efa` | [Zenodo](https://zenodo.org/records/25607188/files/Jung_2026_quadruple-period-121-lock-at-order.pdf?download=1) |
+| quadruple-period-121-lock-at-order-reproduction-1.0.2.zip |  | `efdf2bee1598c49633ed90b0f1498f43209a77fe73012b82fd225d1eba4ff2d7` | [Zenodo](https://zenodo.org/records/25607188/files/quadruple-period-121-lock-at-order-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

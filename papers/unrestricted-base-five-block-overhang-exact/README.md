@@ -15,8 +15,8 @@ The baseline study (Concept DOI 10.5281/zenodo.24781022) establishes by exact al
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_unrestricted-base-five-block-overhang-exact.pdf](Jung_2026_unrestricted-base-five-block-overhang-exact.pdf) | 89,906 | `ebf52bccc09a1153fff57a0f3c7177165bdba5768aca4b4aa7b4135031ca6b25` | [Zenodo](https://zenodo.org/records/25290381/files/Jung_2026_unrestricted-base-five-block-overhang-exact.pdf?download=1) |
-| unrestricted-base-five-block-overhang-exact-reproduction-1.0.0.zip | 96,282 | `0216921a16b8dc60a6597570a235a30e528d3908467eb680e8554730189f67b5` | [Zenodo](https://zenodo.org/records/25290381/files/unrestricted-base-five-block-overhang-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_unrestricted-base-five-block-overhang-exact.pdf |  | `ebf52bccc09a1153fff57a0f3c7177165bdba5768aca4b4aa7b4135031ca6b25` | [Zenodo](https://zenodo.org/records/25290381/files/Jung_2026_unrestricted-base-five-block-overhang-exact.pdf?download=1) |
+| unrestricted-base-five-block-overhang-exact-reproduction-1.0.0.zip |  | `0216921a16b8dc60a6597570a235a30e528d3908467eb680e8554730189f67b5` | [Zenodo](https://zenodo.org/records/25290381/files/unrestricted-base-five-block-overhang-exact-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

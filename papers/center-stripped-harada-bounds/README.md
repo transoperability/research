@@ -1,11 +1,11 @@
 # Center-Stripped Commuting-Pair Inequalities and Sharp Harada Lower Bounds for Finite p-Groups
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-26 · Preprint · 6 pages
+Version 1.0.3 · 2026-12-27 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.25640639](https://doi.org/10.5281/zenodo.25640639) · [All versions: 10.5281/zenodo.25632049](https://doi.org/10.5281/zenodo.25632049) · [Zenodo record](https://zenodo.org/records/25640639)
+[Version DOI: 10.5281/zenodo.25661331](https://doi.org/10.5281/zenodo.25661331) · [All versions: 10.5281/zenodo.25632049](https://doi.org/10.5281/zenodo.25632049) · [Zenodo record](https://zenodo.org/records/25661331)
 
-**Keywords:** Harada number, finite p-groups, commuting pairs, conjugacy class sizes, Farkas dual certificate, B2AGI, Transoperability, Theory of Transoperability, ToT, finite $p$-groups
+**Keywords:** Harada number, finite p-groups, commuting pairs, conjugacy class sizes, Farkas dual certificate, B2AGI, Transoperability, Theory of Transoperability, ToT, finite $p$-groups, Farkas dual certificate. \textbfMSC 2020: 20D15, 20C15
 
 ## Abstract
 
@@ -17,8 +17,8 @@ Open question. All-order 2-group rigidity (n ≥ 13): Does h(G) ≥ 2^(2n − 4)
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_center-stripped-harada-bounds.pdf](Jung_2026_center-stripped-harada-bounds.pdf) | 164,363 | `850b0540b990f32a6d91faf070362323d19864806a4766254bfe5c12be7ce4d2` | [Zenodo](https://zenodo.org/records/25640639/files/Jung_2026_center-stripped-harada-bounds.pdf?download=1) |
-| center-stripped-harada-bounds-reproduction-1.0.2.zip | 205,793 | `4a204614562f99fa5f40a0bd3ef5ab41afccb3cb5d87755824ecec151da87c8c` | [Zenodo](https://zenodo.org/records/25640639/files/center-stripped-harada-bounds-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_center-stripped-harada-bounds.pdf |  | `c79dfc32756e42cb4cb7320d6ccc8121ed7c149eb1287c7ce64884f364fedc51` | [Zenodo](https://zenodo.org/records/25661331/files/Jung_2026_center-stripped-harada-bounds.pdf?download=1) |
+| center-stripped-harada-bounds-reproduction-1.0.3.zip |  | `eb76dc9c0354d01016000ff5d7544991e56b37b2e800ff5cd5aa978d0a3b0c0f` | [Zenodo](https://zenodo.org/records/25661331/files/center-stripped-harada-bounds-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
@@ -37,6 +37,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25661331](https://doi.org/10.5281/zenodo.25661331) |
 | 1.0.2 | 2026-12-26 | [10.5281/zenodo.25640639](https://doi.org/10.5281/zenodo.25640639) |
 | 1.0.1 | 2026-12-26 | [10.5281/zenodo.25635103](https://doi.org/10.5281/zenodo.25635103) |
 | 1.0.0 | 2026-12-25 | [10.5281/zenodo.25632050](https://doi.org/10.5281/zenodo.25632050) |
@@ -48,9 +49,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Center-Stripped Commuting-Pair Inequalities and Sharp Harada Lower Bounds for Finite p-Groups},
   year = {2026},
-  version = {1.0.2},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25640639}
+  doi = {10.5281/zenodo.25661331}
 }
 ```
 

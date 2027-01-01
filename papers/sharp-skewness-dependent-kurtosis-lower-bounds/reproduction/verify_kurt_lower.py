@@ -129,15 +129,30 @@ def run_all(neg_mode=False):
     # Also check a concrete 4-point perturbation preserving (1, 0, d, v, gam) has strictly larger E[X^4]
     # Add small mass at M = 2? Or check direct value at a different feasible law:
     # Take (M, d, v, gam) = (3, 1, 9/4, 27/8) from H87? There v/d^2 = 9/4, S^2 = (27/8)^2 / (9/4)^3 = 1
-    d_87, v_87, gam_87 = Fraction(27, 20), Fraction(9, 4), Fraction(27, 8)
+    h87_law = (
+        (Fraction(-1), Fraction(27, 40)),
+        (Fraction(3, 2), Fraction(1, 5)),
+        (Fraction(3), Fraction(1, 8)),
+    )
+    mass_87 = sum(w for _, w in h87_law)
+    mean_87 = sum(t * w for t, w in h87_law)
+    d_87 = sum((t if t >= 0 else -t) * w for t, w in h87_law)
+    v_87 = sum(t * t * w for t, w in h87_law)
+    gam_87 = sum((t ** 3) * w for t, w in h87_law)
     s_sq_87 = (gam_87 * gam_87) / (v_87 ** 3)
     our_87 = v_87 / (d_87 * d_87) + Fraction(3, 4) * s_sq_87
     pear_87 = Fraction(1) + s_sq_87
-    k4_87_law = Fraction(189, 16)
+    k4_87_law = sum((t ** 4) * w for t, w in h87_law)
     kurt_87_law = k4_87_law / (v_87 * v_87)
     check(
         "CONCRETE_WITNESS_AND_H87_CHECK",
-        our_w == Fraction(3)
+        mass_87 == Fraction(1)
+        and mean_87 == Fraction(0)
+        and d_87 == Fraction(27, 20)
+        and v_87 == Fraction(9, 4)
+        and gam_87 == Fraction(27, 8)
+        and k4_87_law == Fraction(189, 16)
+        and our_w == Fraction(3)
         and pear_w == Fraction(2)
         and s_sq_w == Fraction(1)
         and s_sq_87 == Fraction(1)
@@ -150,8 +165,8 @@ def run_all(neg_mode=False):
     if neg_mode:
         # Deliberately claim Pearson bound 1 + S^2 >= our bound at p0 > 0 (false!)
         ok_neg = pear_w >= our_w
-        print(f"NEG_CONTROL_EXPECTED_FAIL={not ok_neg} pear_w={pear_w} our_w={our_w}")
-        return 0 if ok_neg else 1
+        print(f"NEG_CONTROL_EXPECTED_FAIL={not ok_neg} pear_w={pear_w} our_w={our_w} SUMMARY={passed}/{total}")
+        return 0 if ok_neg else 1 if passed == total else 3
 
     print(f"DUAL_EVALS={dual_evals}")
     print(f"PEARSON_CHECKS={pearson_checks} BEATS={beat_count}")
@@ -162,5 +177,11 @@ def run_all(neg_mode=False):
 
 
 if __name__ == "__main__":
-    neg = "--negative" in sys.argv
-    sys.exit(run_all(neg_mode=neg))
+    args = sys.argv[1:]
+    if len(args) == 0:
+        sys.exit(run_all(neg_mode=False))
+    elif args == ["--negative"]:
+        sys.exit(run_all(neg_mode=True))
+    else:
+        print(f"ERROR: unknown argument(s): {' '.join(args)}", file=sys.stderr)
+        sys.exit(2)

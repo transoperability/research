@@ -1,22 +1,22 @@
 # Empty strict and ordinary cores on friendship cycles under average equal treatment
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.7 · 2026-12-26 · Preprint · 13 pages
+Version 1.0.8 · 2026-12-27 · Preprint · 14 pages
 
-[Version DOI: 10.5281/zenodo.25642882](https://doi.org/10.5281/zenodo.25642882) · [All versions: 10.5281/zenodo.24763403](https://doi.org/10.5281/zenodo.24763403) · [Zenodo record](https://zenodo.org/records/25642882) · [한국어](README_KO.md)
+[Version DOI: 10.5281/zenodo.25661459](https://doi.org/10.5281/zenodo.25661459) · [All versions: 10.5281/zenodo.24763403](https://doi.org/10.5281/zenodo.24763403) · [Zenodo record](https://zenodo.org/records/25661459) · [한국어](README_KO.md)
 
 **Keywords:** altruistic hedonic games, core stability, strict core, friendship graphs, cycle graphs, 2-regular graphs, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Rothe and Schlotter leave the complexity of deciding core and strict-core existence unclassified in every altruistic model (Section 4 of). On friendship cycles the existence question itself is settled here: in the average-based equal-treatment altruistic hedonic game, the nine-vertex cycle has an empty strict core and exactly 10 core-stable partitions, while the ten-vertex cycle has an empty ordinary core. Splitting each block into its connected components weakly improves every player’s utility, so it suffices to block partitions into connected arcs. Lean 4 checks the component dominance and the arc tests on C₉ and C₁₀, and exact rational enumeration checks the cycle counts. Furthermore, an explicit residue-class construction of consecutive arcs of sizes 4, 5, and 3 proves that every cycle C_(n) with n ≥ 11 has a nonempty strict core, and component-wise analysis extends this to all 2-regular friendship graphs: across all 2-regular graphs, the strict core is empty if and only if G ≅ C₉ or G ≅ C₁₀, and the ordinary core is empty if and only if G ≅ C₁₀. Adding isolated vertices exhibits non-monotonicity: C₉ ⊔ K₁ and C₁₀ ⊔ 2K₁ have nonempty strict cores, whereas C₁₀ ⊔ K₁ has an empty strict core and a nonempty ordinary core (exactly six partitions). Adding any single chord to C₉ or C₁₀ also restores a nonempty strict core. Together with the eight-vertex census replayed here and the census of orders three through seven in, nine is the minimum order of an empty strict core. Whether an empty ordinary core occurs on nine vertices (outside C₉) remains open here. Keywords: B2AGI, Transoperability, altruistic hedonic games, core stability, strict core, friendship graphs, cycle graphs, 2-regular graphs.
+Rothe and Schlotter leave the complexity of deciding core and strict-core existence unclassified in every altruistic model (Section 4 of). On friendship cycles the existence question itself is settled here: in the average-based equal-treatment altruistic hedonic game, the nine-vertex cycle has an empty strict core and exactly 10 core-stable partitions, while the ten-vertex cycle has an empty ordinary core. Splitting each block into its connected components weakly improves every player’s utility, so it suffices to block partitions into connected arcs. Lean 4 checks the component dominance and the arc tests on C₉ and C₁₀, and exact rational enumeration checks the cycle counts. Furthermore, an explicit residue-class construction of consecutive arcs of sizes 4, 5, and 3 proves that every cycle C_(n) with n ≥ 11 has a nonempty strict core, and component-wise analysis extends this to all 2-regular friendship graphs: across all 2-regular graphs, the strict core is empty if and only if G ≅ C₉ or G ≅ C₁₀, and the ordinary core is empty if and only if G ≅ C₁₀. Adding isolated vertices exhibits non-monotonicity: C₉ ⊔ K₁ and C₁₀ ⊔ 2K₁ have nonempty strict cores, whereas C₁₀ ⊔ K₁ has an empty strict core and a nonempty ordinary core (exactly six partitions). Adding any single chord to C₉ or C₁₀ also restores a nonempty strict core. Together with the eight-vertex census replayed here and the census of orders three through seven in, nine is the minimum order of an empty strict core. Whether an empty ordinary core occurs on nine vertices (outside C₉) remains open here. Keywords: altruistic hedonic games, core stability, strict core, friendship graphs, cycle graphs, 2-regular graphs.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_anthropos-ahg-avg-eq-core.pdf](Jung_2026_anthropos-ahg-avg-eq-core.pdf) | 151,001 | `35ed4cc6d5e07e43393d25581abd5901c569857b2fe76ef2bf41ee1cba520f03` | [Zenodo](https://zenodo.org/records/25642882/files/Jung_2026_anthropos-ahg-avg-eq-core.pdf?download=1) |
-| anthropos-ahg-avg-eq-core-reproduction-1.0.7.zip | 266,179 | `dd177f2d08f3f3a1f25735f2c371e53a7ab3a9988f7ac686f30bae22ba64894c` | [Zenodo](https://zenodo.org/records/25642882/files/anthropos-ahg-avg-eq-core-reproduction-1.0.7.zip?download=1) |
+| anthropos-ahg-avg-eq-core-reproduction-1.0.8.zip |  | `e4b4a80f2fe2e08341ee9341eb8000637f71f480b7fe2fdb0d13e5426d73ba8e` | [Zenodo](https://zenodo.org/records/25661459/files/anthropos-ahg-avg-eq-core-reproduction-1.0.8.zip?download=1) |
+| Jung_2026_anthropos-ahg-avg-eq-core.pdf |  | `cc39df7769236773e62461a52f2cb252a56b5b0f0f3a582f3344727aa8bd6eb6` | [Zenodo](https://zenodo.org/records/25661459/files/Jung_2026_anthropos-ahg-avg-eq-core.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,6 +35,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.8 | 2026-12-27 | [10.5281/zenodo.25661459](https://doi.org/10.5281/zenodo.25661459) |
 | 1.0.7 | 2026-12-26 | [10.5281/zenodo.25642882](https://doi.org/10.5281/zenodo.25642882) |
 | 1.0.6 | 2026-12-26 | [10.5281/zenodo.25638731](https://doi.org/10.5281/zenodo.25638731) |
 | 1.0.5 | 2026-12-23 | [10.5281/zenodo.25549259](https://doi.org/10.5281/zenodo.25549259) |
@@ -47,9 +48,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Empty strict and ordinary cores on friendship cycles under average equal treatment},
   year = {2026},
-  version = {1.0.7},
+  version = {1.0.8},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25642882}
+  doi = {10.5281/zenodo.25661459}
 }
 ```
 

@@ -15,8 +15,8 @@ Let M_(p, q)(a, b) (p > q ≥ 2, gcd (p, q) = 1, a, b > 0) be the S_(p) × S_(q)
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| complete-pell-equation-classification-sporadic-single-reproduction-1.0.0.zip | 124,980 | `98af840ac5271deeeb8a40bf815ea52f65a42cc0add304e3ba4705040396f300` | [Zenodo](https://zenodo.org/records/25404712/files/complete-pell-equation-classification-sporadic-single-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_complete-pell-equation-classification-sporadic-single.pdf](Jung_2026_complete-pell-equation-classification-sporadic-single.pdf) | 111,190 | `99c75b0c68e28b06fb9df38bd81e1989b15b3132544d5ad6ad9cf81df2645a77` | [Zenodo](https://zenodo.org/records/25404712/files/Jung_2026_complete-pell-equation-classification-sporadic-single.pdf?download=1) |
+| complete-pell-equation-classification-sporadic-single-reproduction-1.0.0.zip |  | `98af840ac5271deeeb8a40bf815ea52f65a42cc0add304e3ba4705040396f300` | [Zenodo](https://zenodo.org/records/25404712/files/complete-pell-equation-classification-sporadic-single-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-pell-equation-classification-sporadic-single.pdf |  | `99c75b0c68e28b06fb9df38bd81e1989b15b3132544d5ad6ad9cf81df2645a77` | [Zenodo](https://zenodo.org/records/25404712/files/Jung_2026_complete-pell-equation-classification-sporadic-single.pdf?download=1) |
 
 ## Reproduction
 

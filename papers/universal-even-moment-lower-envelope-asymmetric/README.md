@@ -15,8 +15,8 @@ Let 0 < L < M, 0 < d < d_harm(L,M):= (2LM)/(L+M), and let 𝒫(L, M, d, v) denot
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-even-moment-lower-envelope-asymmetric-reproduction-1.0.0.zip | 354,531 | `a30d85b2fe538695bd6e2fa73f8ddcf3695a4352d02975851f46000359a7a363` | [Zenodo](https://zenodo.org/records/25469410/files/universal-even-moment-lower-envelope-asymmetric-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_universal-even-moment-lower-envelope-asymmetric.pdf](Jung_2026_universal-even-moment-lower-envelope-asymmetric.pdf) | 230,094 | `f81163ecd3b40ae67e44fa81583fcdcb99b2d20d9a4443982fd07290c5f7995f` | [Zenodo](https://zenodo.org/records/25469410/files/Jung_2026_universal-even-moment-lower-envelope-asymmetric.pdf?download=1) |
+| universal-even-moment-lower-envelope-asymmetric-reproduction-1.0.0.zip |  | `a30d85b2fe538695bd6e2fa73f8ddcf3695a4352d02975851f46000359a7a363` | [Zenodo](https://zenodo.org/records/25469410/files/universal-even-moment-lower-envelope-asymmetric-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-even-moment-lower-envelope-asymmetric.pdf |  | `f81163ecd3b40ae67e44fa81583fcdcb99b2d20d9a4443982fd07290c5f7995f` | [Zenodo](https://zenodo.org/records/25469410/files/Jung_2026_universal-even-moment-lower-envelope-asymmetric.pdf?download=1) |
 
 ## Reproduction
 

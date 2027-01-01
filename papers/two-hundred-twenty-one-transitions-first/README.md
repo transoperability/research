@@ -15,8 +15,8 @@ We extend the breakdown-staircase verification for the sign of the alternating f
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_two-hundred-twenty-one-transitions-first.pdf](Jung_2026_two-hundred-twenty-one-transitions-first.pdf) | 337,013 | `d40ffde042a965328d4d681e6d8cbf1209f7cca8d1be561437f0087f2dfb0835` | [Zenodo](https://zenodo.org/records/25606614/files/Jung_2026_two-hundred-twenty-one-transitions-first.pdf?download=1) |
-| two-hundred-twenty-one-transitions-first-reproduction-1.0.3.zip | 577,467 | `69faabc379ffef2db98bf0019e8e60ea2d78a7a681aa88c56997b1b676d96f02` | [Zenodo](https://zenodo.org/records/25606614/files/two-hundred-twenty-one-transitions-first-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_two-hundred-twenty-one-transitions-first.pdf |  | `d40ffde042a965328d4d681e6d8cbf1209f7cca8d1be561437f0087f2dfb0835` | [Zenodo](https://zenodo.org/records/25606614/files/Jung_2026_two-hundred-twenty-one-transitions-first.pdf?download=1) |
+| two-hundred-twenty-one-transitions-first-reproduction-1.0.3.zip |  | `69faabc379ffef2db98bf0019e8e60ea2d78a7a681aa88c56997b1b676d96f02` | [Zenodo](https://zenodo.org/records/25606614/files/two-hundred-twenty-one-transitions-first-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

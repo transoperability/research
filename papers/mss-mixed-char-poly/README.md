@@ -17,8 +17,8 @@ Open question. Conjecture 1 holds in dimension d = 2 for every ε > 0 and every 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_mss-mixed-char-poly.pdf](Jung_2026_mss-mixed-char-poly.pdf) | 129,227 | `c4d9c1348e200cc03f8e475cc7a839c27a850f3f64277241c4587b4d94e3cbc1` | [Zenodo](https://zenodo.org/records/25646776/files/Jung_2026_mss-mixed-char-poly.pdf?download=1) |
-| mss-mixed-char-poly-reproduction-1.0.2.zip | 173,230 | `36cdd88d02264d924dc7d7608879b9ad146ffbc4a7aa6d0dd73eb25bad9d83c2` | [Zenodo](https://zenodo.org/records/25646776/files/mss-mixed-char-poly-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_mss-mixed-char-poly.pdf |  | `c4d9c1348e200cc03f8e475cc7a839c27a850f3f64277241c4587b4d94e3cbc1` | [Zenodo](https://zenodo.org/records/25646776/files/Jung_2026_mss-mixed-char-poly.pdf?download=1) |
+| mss-mixed-char-poly-reproduction-1.0.2.zip |  | `36cdd88d02264d924dc7d7608879b9ad146ffbc4a7aa6d0dd73eb25bad9d83c2` | [Zenodo](https://zenodo.org/records/25646776/files/mss-mixed-char-poly-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

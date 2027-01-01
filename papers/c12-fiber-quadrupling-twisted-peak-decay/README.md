@@ -1,22 +1,22 @@
-# C12 Fiber Lengthening and Twisted-Peak Decay at Optimal Coupling in Certified 3D Morse Perfection
+# Exhaustive Integer Certification of C12 3D Morse Perfection on Four Mapping Tori at wz,base=10^4
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-21 · Preprint · 2 pages
+Version 1.0.3 · 2026-12-30 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25488499](https://doi.org/10.5281/zenodo.25488499) · [All versions: 10.5281/zenodo.25460443](https://doi.org/10.5281/zenodo.25460443) · [Zenodo record](https://zenodo.org/records/25488499)
+[Version DOI: 10.5281/zenodo.25778969](https://doi.org/10.5281/zenodo.25778969) · [All versions: 10.5281/zenodo.25460443](https://doi.org/10.5281/zenodo.25460443) · [Zenodo record](https://zenodo.org/records/25778969)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, c12 fiber lengthening, twisted-peak decay, certified 3d morse perfection
+**Keywords:** discrete Morse theory, mapping torus, graph Laplacian, exact integer verification, Davis-Kahan theorem, B2AGI, Transoperability, Theory of Transoperability, ToT, Davis--Kahan theorem
 
 ## Abstract
 
-At fixed optimal vertical coupling w_(z, base) = 10⁴ on C₉ orientable 3D mapping tori T_(m, k)×_(ϕ)C₉ (581 nonconstant modes across (4, 3), (5, 3), (5, 4), (6, 3)), certified ℚ = 𝔽₂-3D-perfection reached a twisted sweet-spot peak of (11, 13, 14) modes. It remained open whether lengthening the fiber from C₉ to C₁₂ (L_(z) = 9 → 12, a factor 4/3; 776 nonconstant modes) at w_(z, base) = 10⁴ sustains that (11, 13, 14) peak or decays under longer-fiber dilution. Exact rational certification proves Untwisted Invariance with Twisted-Peak Decay: top-degree homology scales cleanly (rank_(ℚ)(∂₃) = rank_(𝔽₂)(∂₃) = 143, β₃ = 1 on (4, 3) × C₁₂), untwisted perfection preserves its exact O(1) ceiling 11/776 (1.42%, [3, 3, 2, 3], matching 11/581 on C₉), whereas both twisted peaks decay—half-twist drops 13/581 → 11/776 (2.24% → 1.42%, [4, 1, 1, 5]) with the even–odd m contrast (odd m = 5 at [2, 2] on C₉, [1, 1] on C₁₂) persisting, and point inversion σ drops 14/581 → 12/776 (2.41% → 1.55%, [3, 3, 3, 3]). All 34 C₁₂ witnesses and all controls are certified strictly over ℚ with zero floating-point arithmetic.
+Prior release v1.0.1 reported 34 exact witnesses for 3D cubical lower-star Morse perfection (c₀, c₁, c₂, c₃) = (1, 3, 3, 1) on C₁₂ orientable mapping tori T_(m, k)×_(ϕ)C₁₂ (776 nonconstant modes per seam across (m, k) ∈ {(4, 3), (5, 3), (5, 4), (6, 3)}) at fixed vertical coupling w_(z, base) = 10⁴. However, v1.0.1 used a non-scale-invariant Davis–Kahan inequality carrying a spurious ∥v_(int)∥₂² factor and lacked exclusion certificates for the remaining nonconstant modes. Here we replace that check with a homogeneous, scale-invariant spectral-theorem certificate (T = 10²⁴) covering all 12 integer Laplacians and all 2,328 nonconstant modes (, pure standard library, zero floats). Every eigenvalue is strictly isolated by its spectral interval [c − R, c + R], and every nonconstant mode satisfies 8∥r∥₂² < (Gd)² with worst ordering ratio at most 241,430/1,000,000. Exhaustive classification certifies that out of 776 nonconstant modes per seam, exactly 11 (id, profile [3, 3, 2, 3]), 11 (s_(⌊m/2⌋), profile [4, 1, 1, 5]), and 12 (σ, profile [3, 3, 3, 3]) satisfy (1, 3, 3, 1) for both signs, while the other 2,294 modes fail. Independent cellular boundary elimination confirms rank_(ℚ)(∂₃) = rank_(𝔽₂)(∂₃) = 143 (β₃ = 1) for all three orientable seams on (4, 3) × C₁₂ and parity mismatch (144,143) for non-orientable τ. Because the C₉ comparison counts (11, 13, 14) lack exhaustive exclusion certificates in this archive, claims of decay from C₉, coupling optimality, and asymptotic O(1) ceilings are explicitly reserved pending C₉ certification.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_c12-fiber-quadrupling-twisted-peak-decay.pdf](Jung_2026_c12-fiber-quadrupling-twisted-peak-decay.pdf) | 85,410 | `d667b983311796c5db5363e431a854120135473f0c2f8b3381613ca432c83a1d` | [Zenodo](https://zenodo.org/records/25488499/files/Jung_2026_c12-fiber-quadrupling-twisted-peak-decay.pdf?download=1) |
-| c12-fiber-quadrupling-twisted-peak-decay-reproduction-1.0.1.zip | 127,059 | `7902ce4c5b3361cfcd7f75960eb58405fadecee41a9a456f8b3098dbac764a68` | [Zenodo](https://zenodo.org/records/25488499/files/c12-fiber-quadrupling-twisted-peak-decay-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_c12-fiber-quadrupling-twisted-peak-decay.pdf |  | `b75bba7fa290729e91d6695bc20853e2a0a6f49043b05bae5b9adc43537ee895` | [Zenodo](https://zenodo.org/records/25778969/files/Jung_2026_c12-fiber-quadrupling-twisted-peak-decay.pdf?download=1) |
+| c12-fiber-quadrupling-twisted-peak-decay-reproduction-1.0.3.zip |  | `f1624cdcbe79a0bfc22d538ba7e9736fa24f0c75290d4133f02b7397c35c022e` | [Zenodo](https://zenodo.org/records/25778969/files/c12-fiber-quadrupling-twisted-peak-decay-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
@@ -24,7 +24,9 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `verify.py` (-ISB, -ISBO): `OVERALL=PASS`
+- `controls.py` (-ISB, -ISBO): `sign and scale preserved`
+- `verify.py` (-ISB, -ISBO): `PASS {'untwisted': [11, 776], 'half_twist': [11, 776], 'point_inv': [12, 776]}`
+- `check_topology_ranks.py` (-ISB, -ISBO): `TOPOLOGY_CONTROLS=PASS`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -32,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-30 | [10.5281/zenodo.25778969](https://doi.org/10.5281/zenodo.25778969) |
 | 1.0.1 | 2026-12-21 | [10.5281/zenodo.25488499](https://doi.org/10.5281/zenodo.25488499) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25460444](https://doi.org/10.5281/zenodo.25460444) |
 
@@ -40,11 +43,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25460443,
   author = {Jung, Henry Chan},
-  title = {C12 Fiber Lengthening and Twisted-Peak Decay at Optimal Coupling in Certified 3D Morse Perfection},
+  title = {Exhaustive Integer Certification of C12 3D Morse Perfection on Four Mapping Tori at wz,base=10^4},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25488499}
+  doi = {10.5281/zenodo.25778969}
 }
 ```
 

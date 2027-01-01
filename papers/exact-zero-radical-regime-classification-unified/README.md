@@ -15,8 +15,8 @@ Under fixed mean μ ∈ (0, 1), mean absolute deviation d = 𝔼|X − μ| ∈ (
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-zero-radical-regime-classification-unified-reproduction-1.0.0.zip | 194,281 | `370966e0dd48eb60af0a9cbf8ded0b632cb8366c47f97393abdd54e76a73e7ac` | [Zenodo](https://zenodo.org/records/25406890/files/exact-zero-radical-regime-classification-unified-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-zero-radical-regime-classification-unified.pdf](Jung_2026_exact-zero-radical-regime-classification-unified.pdf) | 152,699 | `f766b31587f10ff3caad862ad3141f3df007b81d12d6c6388079de4458831253` | [Zenodo](https://zenodo.org/records/25406890/files/Jung_2026_exact-zero-radical-regime-classification-unified.pdf?download=1) |
+| exact-zero-radical-regime-classification-unified-reproduction-1.0.0.zip |  | `370966e0dd48eb60af0a9cbf8ded0b632cb8366c47f97393abdd54e76a73e7ac` | [Zenodo](https://zenodo.org/records/25406890/files/exact-zero-radical-regime-classification-unified-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-zero-radical-regime-classification-unified.pdf |  | `f766b31587f10ff3caad862ad3141f3df007b81d12d6c6388079de4458831253` | [Zenodo](https://zenodo.org/records/25406890/files/Jung_2026_exact-zero-radical-regime-classification-unified.pdf?download=1) |
 
 ## Reproduction
 

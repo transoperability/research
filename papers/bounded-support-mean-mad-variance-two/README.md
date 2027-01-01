@@ -15,8 +15,8 @@ We establish exact closed-form rational upper and lower envelopes for the two-si
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bounded-support-mean-mad-variance-two-reproduction-1.0.0.zip | 94,036 | `1d670498a521f954811d1dbed556163bce11f43e6b995a5c73616e00c9da1eaa` | [Zenodo](https://zenodo.org/records/25397705/files/bounded-support-mean-mad-variance-two-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_bounded-support-mean-mad-variance-two.pdf](Jung_2026_bounded-support-mean-mad-variance-two.pdf) | 89,328 | `a4b288fee3711365696553007aba88d4d0f54774059f87d25dfec2b8706681c8` | [Zenodo](https://zenodo.org/records/25397705/files/Jung_2026_bounded-support-mean-mad-variance-two.pdf?download=1) |
+| bounded-support-mean-mad-variance-two-reproduction-1.0.0.zip |  | `1d670498a521f954811d1dbed556163bce11f43e6b995a5c73616e00c9da1eaa` | [Zenodo](https://zenodo.org/records/25397705/files/bounded-support-mean-mad-variance-two-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-two.pdf |  | `a4b288fee3711365696553007aba88d4d0f54774059f87d25dfec2b8706681c8` | [Zenodo](https://zenodo.org/records/25397705/files/Jung_2026_bounded-support-mean-mad-variance-two.pdf?download=1) |
 
 ## Reproduction
 

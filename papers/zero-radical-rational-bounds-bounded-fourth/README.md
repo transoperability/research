@@ -15,8 +15,8 @@ For a centered random variable Y ∈ [−L, R] (L, R > 0, L + R = 1) with fixed 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| zero-radical-rational-bounds-bounded-fourth-reproduction-1.0.0.zip | 167,829 | `0ff4a46fc6bac3a60cd7668a79ced60d3ec5b5defb24fda7738d019cfe949738` | [Zenodo](https://zenodo.org/records/25429947/files/zero-radical-rational-bounds-bounded-fourth-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_zero-radical-rational-bounds-bounded-fourth.pdf](Jung_2026_zero-radical-rational-bounds-bounded-fourth.pdf) | 135,105 | `a249f9796a33da0d9d258e32446de0f4f66a2d0a0999caab833c10f4f0f644c4` | [Zenodo](https://zenodo.org/records/25429947/files/Jung_2026_zero-radical-rational-bounds-bounded-fourth.pdf?download=1) |
+| zero-radical-rational-bounds-bounded-fourth-reproduction-1.0.0.zip |  | `0ff4a46fc6bac3a60cd7668a79ced60d3ec5b5defb24fda7738d019cfe949738` | [Zenodo](https://zenodo.org/records/25429947/files/zero-radical-rational-bounds-bounded-fourth-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_zero-radical-rational-bounds-bounded-fourth.pdf |  | `a249f9796a33da0d9d258e32446de0f4f66a2d0a0999caab833c10f4f0f644c4` | [Zenodo](https://zenodo.org/records/25429947/files/Jung_2026_zero-radical-rational-bounds-bounded-fourth.pdf?download=1) |
 
 ## Reproduction
 

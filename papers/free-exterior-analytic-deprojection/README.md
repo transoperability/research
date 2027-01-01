@@ -1,22 +1,24 @@
 # Free-Exterior Analytic Deprojection for Spherical Mass-Sheet and Force Identifiability
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-23 · Preprint · 6 pages
+Version 1.0.5 · 2026-12-28 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.25546366](https://doi.org/10.5281/zenodo.25546366) · [All versions: 10.5281/zenodo.25546365](https://doi.org/10.5281/zenodo.25546365) · [Zenodo record](https://zenodo.org/records/25546366)
+[Version DOI: 10.5281/zenodo.25708433](https://doi.org/10.5281/zenodo.25708433) · [All versions: 10.5281/zenodo.25546365](https://doi.org/10.5281/zenodo.25546365) · [Zenodo record](https://zenodo.org/records/25708433)
 
 **Keywords:** gravitational lensing, mass-sheet degeneracy, stellar kinematics, Abel transform, analytic continuation, spherical Jeans equation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-We remove the fixed-exterior assumption from finite-aperture spherical mass-sheet and force identifiability theorems by constructing an explicit holomorphic continuation of the interior gravitational potential perturbation from projected lensing and kinematic records. Against a uniform gravitating ball baseline, any finite signed spherical exterior mass variation enters the truncated Abel inverse through a family of exterior shell kernels whose upper-boundary real part is exact and whose imaginary part decays uniformly as O((1+log x)/√(x)). This boundary law yields four sharp results: (i) for any real positive power-law tracer ν(u) = (1 − u)^(p) (p > 0), simultaneous mass rescaling and projected quadratic addition are mutually exclusive under arbitrary finite signed spherical exterior variation, with pure scaling realizable by positive distribution functions for all p > 1/2; (ii) for noninteger p ∉ ℤ and exterior mass changes of bounded radial support (or superalgebraic tail decay), the remaining pure quadratic sheet is also excluded via the nonvanishing exterior phase sin (πp) ≠ 0; (iii) for a truncated exponentially tapered tracer ν(u) = (1 − u)^(n)e^(−μu) (or positive finite exponential mixture, n ≥ 1, μ > 0), nonnegative finite exterior mass against the vacuum exterior baseline forces exact interior force identification ϕ ≡ 0, even under independent spectral calibration of the two models; and (iv) under independent calibration for power-law tracers, freeing the zero-point offset at the integer quadratic phase a₀ = a₁ = −(4n + 2) physically restores a genuine mass-sheet transformation, whereas noninteger powers with bounded exterior support remain immune. None of the arguments infer a three-dimensional potential from an aperture-restricted Abel projection alone.
+We analyze finite-aperture spherical mass-sheet and force identifiability without imposing a fixed-exterior mass assumption by constructing an explicit holomorphic continuation of the interior gravitational potential perturbation from projected lensing and kinematic records, conditional on the spherical lensing–kinematic model equations and. Against a uniform gravitating ball baseline, any finite signed spherical exterior mass variation enters the truncated Abel inverse through a family of exterior shell kernels whose upper-boundary real part is exact, Re IH_t(x)=-(√(t)-x^-1/2)_+, and whose imaginary part decays uniformly as O((1+log x)/√(x)). This boundary law yields four results within the model class: (i) for any real positive power-law tracer ν(u) = (1 − u)^(p) (p > 0) with matched spectral calibration ((a₀, b₀) = (a₁, b₁)), simultaneous mass rescaling and projected quadratic addition are mutually exclusive under arbitrary finite signed spherical exterior variation, with pure scaling formally consistent at the level of the aperture records for all p > 0 (and realized, for every positive rescaling factor, by a positive isotropic polytropic distribution function if and only if p > 1/2, with p = 1/2 realized by a Dirac-mass measure distribution function and no nonnegative measure distribution function existing for p < 1/2); (ii) for noninteger p ∉ ℤ and exterior mass changes of bounded radial support (or superalgebraic tail decay), the remaining pure quadratic sheet is also excluded via the nonvanishing exterior phase sin (πp) ≠ 0; (iii) for a truncated exponentially tapered tracer ν(u) = (1 − u)^(n)e^(−κu) (or positive finite exponential mixture, n ≥ 1, κ > 0), nonnegative finite exterior mass against the vacuum exterior baseline forces exact interior force identification ϕ ≡ 0, even under independent spectral calibration of the two models; and (iv) under independent calibration for integer power-law tracers ν(u) = (1 − u)^(n) (n ≥ 1) at a₀ = a₁ = −(4n + 2) and b₁ − b₀ = nℓ (ℓ > −1), n moment conditions yield a smooth compact pure-quadratic potential ϕ₁ with vanishing aperture dispersion change, bounded interior force, and a positive isotropic distribution function for all sufficiently small |σ| (realizing a genuine mass-sheet transformation within the model), whereas noninteger powers with bounded exterior support or superalgebraic tail decay remain immune. None of the arguments infer a three-dimensional potential from an aperture-restricted Abel projection alone.
+
+Open question. Maximal amplitude of compact pure-quadratic sheets. Proposition (in the paper)(2) proves that for every integer p = n ≥ 1 and ℓ > −1, n moment conditions yield a compact pure-quadratic sheet ϕ₁ = A₁⁻¹B₁ with vanishing aperture dispersion change and a strictly positive isotropic distribution function for all sufficiently small |σ|. Determining the largest amplitude |σ| that preserves f ≥ 0, and characterizing the profile B₁ that maximizes it, remains open.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| free-exterior-analytic-deprojection-reproduction-1.0.0.zip | 153,015 | `4178517e65474f46e7f53c9e16a3d2511d19cd80063e9f593cdf3d83e314667f` | [Zenodo](https://zenodo.org/records/25546366/files/free-exterior-analytic-deprojection-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_free-exterior-analytic-deprojection.pdf](Jung_2026_free-exterior-analytic-deprojection.pdf) | 130,273 | `c10ee3399271102d96907a8aa93c1bf7ab679ecea958b1a792c1aef75f3f79b4` | [Zenodo](https://zenodo.org/records/25546366/files/Jung_2026_free-exterior-analytic-deprojection.pdf?download=1) |
+| free-exterior-analytic-deprojection-reproduction-1.0.5.zip |  | `479b59ffde37eb6bfd5bd1227ff4735c60299277e74ff6cf4fddfdbdbd5cdc4a` | [Zenodo](https://zenodo.org/records/25708433/files/free-exterior-analytic-deprojection-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_free-exterior-analytic-deprojection.pdf |  | `9ca3033fcb7885e71d697a249123dcffafae272cfccb4316a0a8ef32fe0b10b5` | [Zenodo](https://zenodo.org/records/25708433/files/Jung_2026_free-exterior-analytic-deprojection.pdf?download=1) |
 
 ## Reproduction
 
@@ -24,7 +26,7 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `verify_free_exterior_analytic_deprojection.py` (-ISB, -ISBO): `JSON_SHA256=afed04e5ec91ec836d2e757caf4a7cf1581bbbb01a1435b0c72c6a0b4b5ce3dd`
+- `verify_free_exterior_analytic_deprojection.py` (-ISB, -ISBO): `JSON_SHA256=2bda0b7ae36b1f35e052aea9c65b72d62acc1066821d2c6035b8079df6706523`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -32,6 +34,11 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.5 | 2026-12-28 | [10.5281/zenodo.25708433](https://doi.org/10.5281/zenodo.25708433) |
+| 1.0.4 | 2026-12-28 | [10.5281/zenodo.25701593](https://doi.org/10.5281/zenodo.25701593) |
+| 1.0.3 | 2026-12-28 | [10.5281/zenodo.25698953](https://doi.org/10.5281/zenodo.25698953) |
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25681288](https://doi.org/10.5281/zenodo.25681288) |
+| 1.0.1 | 2026-12-27 | [10.5281/zenodo.25674423](https://doi.org/10.5281/zenodo.25674423) |
 | 1.0.0 | 2026-12-23 | [10.5281/zenodo.25546366](https://doi.org/10.5281/zenodo.25546366) |
 
 ## Cite
@@ -41,9 +48,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Free-Exterior Analytic Deprojection for Spherical Mass-Sheet and Force Identifiability},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.5},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25546366}
+  doi = {10.5281/zenodo.25708433}
 }
 ```
 

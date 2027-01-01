@@ -15,8 +15,8 @@ We determine the exact minimum base order n_(min)(c) of connected C₄-free grap
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| complete-closed-form-determination-n-min-reproduction-1.0.0.zip | 104,283 | `fb7c914baad231afdfa4984d1b78e3e5d2b3b36de443cd1b8c699f3180e8808e` | [Zenodo](https://zenodo.org/records/25447687/files/complete-closed-form-determination-n-min-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_complete-closed-form-determination-n-min.pdf](Jung_2026_complete-closed-form-determination-n-min.pdf) | 98,917 | `7891b23730643bd4b44a85668fdc228a8a5b74b221282c31423bf8ddc3530a8c` | [Zenodo](https://zenodo.org/records/25447687/files/Jung_2026_complete-closed-form-determination-n-min.pdf?download=1) |
+| complete-closed-form-determination-n-min-reproduction-1.0.0.zip |  | `fb7c914baad231afdfa4984d1b78e3e5d2b3b36de443cd1b8c699f3180e8808e` | [Zenodo](https://zenodo.org/records/25447687/files/complete-closed-form-determination-n-min-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-closed-form-determination-n-min.pdf |  | `7891b23730643bd4b44a85668fdc228a8a5b74b221282c31423bf8ddc3530a8c` | [Zenodo](https://zenodo.org/records/25447687/files/Jung_2026_complete-closed-form-determination-n-min.pdf?download=1) |
 
 ## Reproduction
 

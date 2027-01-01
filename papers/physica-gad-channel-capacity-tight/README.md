@@ -1,29 +1,49 @@
 # Tighter two-way capacity bounds for seven generalized amplitude-damping channels
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24736978](https://doi.org/10.5281/zenodo.24736978) · [Zenodo record](https://zenodo.org/records/24736978)
+[Version DOI: 10.5281/zenodo.25234690](https://doi.org/10.5281/zenodo.25234690) · [All versions: 10.5281/zenodo.24736977](https://doi.org/10.5281/zenodo.24736977) · [Zenodo record](https://zenodo.org/records/25234690) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** generalized amplitude damping, two-way assisted capacity, Choi states, entanglement breaking, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For seven qubit generalized amplitude-damping channels in Stefano Pirandola’s Eq. (30), explicit channel mixtures give upper bounds on the two-way assisted quantum, entanglement-distribution, private, and secret-key capacities that are strictly below three published bounds [1].
+For seven generalized amplitude-damping channels we give explicit mixtures whose two-way capacity bounds improve on each of three benchmarks. Rational interval arithmetic certifies the Choi decompositions and strict inequalities. At probabilities (6/7, 1/4) the bound is 0.000235 bits per use.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_seven-amplitude-damping-channels.pdf](Jung_2026_seven-amplitude-damping-channels.pdf) | 114,979 | `md5:5374ef59023e99c7fc9f59a4172dbba5` | [Zenodo](https://zenodo.org/records/25234690/files/Jung_2026_seven-amplitude-damping-channels.pdf?download=1) |
+| seven-amplitude-damping-channels-reproduction-1.0.2.zip | 129,762 | `md5:fac7c9f6a3a64df9ea41dbb68c094588` | [Zenodo](https://zenodo.org/records/25234690/files/seven-amplitude-damping-channels-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_physica-gad-channel-capacity-tight.pdf](https://zenodo.org/records/24736978/files/Jung_2026_physica-gad-channel-capacity-tight.pdf?download=1) | 103057 | `b4d2fde748b53591ed0abace554a1fb3f0e8471f0825d9972552bcacccb8c407` |
-| [physica-gad-channel-capacity-tight-1.0.0.zip](https://zenodo.org/records/24736978/files/physica-gad-channel-capacity-tight-1.0.0.zip?download=1) | 116487 | `c63351f545629870238608828bd5dd8ecc53cba826c8adfbc53ef1a37d94f197` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #QuantumInformation #QuantumPhysics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25234690](https://doi.org/10.5281/zenodo.25234690) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24980961](https://doi.org/10.5281/zenodo.24980961) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24736978](https://doi.org/10.5281/zenodo.24736978) |
+
+## Cite
+
+```bibtex
+@misc{jung24736977,
+  author = {Jung, Henry Chan},
+  title = {Tighter two-way capacity bounds for seven generalized amplitude-damping channels},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25234690}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

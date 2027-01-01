@@ -15,8 +15,8 @@ Gigel Militaru asked which finite groups are automorphism groups of finite racks
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mathematica-quandle-aut-abelian-semisimple-reproduction-1.0.7.zip | 212,793 | `de0f33fff426db918d32cf386787e49be4a61c9156902a1c6eaa5b2e2a65d443` | [Zenodo](https://zenodo.org/records/25618349/files/mathematica-quandle-aut-abelian-semisimple-reproduction-1.0.7.zip?download=1) |
-| [Jung_2026_mathematica-quandle-aut-abelian-semisimple.pdf](Jung_2026_mathematica-quandle-aut-abelian-semisimple.pdf) | 163,800 | `d199bca6494e43282ed30baf782fa220a83b54fd455c81dc0508494c7171015a` | [Zenodo](https://zenodo.org/records/25618349/files/Jung_2026_mathematica-quandle-aut-abelian-semisimple.pdf?download=1) |
+| mathematica-quandle-aut-abelian-semisimple-reproduction-1.0.7.zip |  | `de0f33fff426db918d32cf386787e49be4a61c9156902a1c6eaa5b2e2a65d443` | [Zenodo](https://zenodo.org/records/25618349/files/mathematica-quandle-aut-abelian-semisimple-reproduction-1.0.7.zip?download=1) |
+| Jung_2026_mathematica-quandle-aut-abelian-semisimple.pdf |  | `d199bca6494e43282ed30baf782fa220a83b54fd455c81dc0508494c7171015a` | [Zenodo](https://zenodo.org/records/25618349/files/Jung_2026_mathematica-quandle-aut-abelian-semisimple.pdf?download=1) |
 
 ## Reproduction
 
@@ -42,8 +42,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.7 | 2026-12-25 | [10.5281/zenodo.25618349](https://doi.org/10.5281/zenodo.25618349) |
 | 1.0.6 | 2026-12-25 | [10.5281/zenodo.25614535](https://doi.org/10.5281/zenodo.25614535) |
 | 1.0.3 | 2026-12-20 | [10.5281/zenodo.25447424](https://doi.org/10.5281/zenodo.25447424) |
-| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25293217](https://doi.org/10.5281/zenodo.25293217) |
-| 1.0.1 | 2026-12-16 | [10.5281/zenodo.25276497](https://doi.org/10.5281/zenodo.25276497) |
 
 ## Cite
 

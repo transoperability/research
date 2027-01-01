@@ -15,8 +15,8 @@ We extend the breakdown-staircase verification for the sign of the alternating f
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_quadruple-period-121-return-centennial-jump.pdf](Jung_2026_quadruple-period-121-return-centennial-jump.pdf) | 413,079 | `37267ef4ff6001ab87509cfe0f7b9e0b4b10ade1561f54f23492744a6026fcd0` | [Zenodo](https://zenodo.org/records/25510150/files/Jung_2026_quadruple-period-121-return-centennial-jump.pdf?download=1) |
-| quadruple-period-121-return-centennial-jump-reproduction-1.0.0.zip | 717,527 | `c7c75fe970337131d8a0bceaeeeb0dfb1dd2445aa40800b38a86fcaf5aece798` | [Zenodo](https://zenodo.org/records/25510150/files/quadruple-period-121-return-centennial-jump-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_quadruple-period-121-return-centennial-jump.pdf |  | `37267ef4ff6001ab87509cfe0f7b9e0b4b10ade1561f54f23492744a6026fcd0` | [Zenodo](https://zenodo.org/records/25510150/files/Jung_2026_quadruple-period-121-return-centennial-jump.pdf?download=1) |
+| quadruple-period-121-return-centennial-jump-reproduction-1.0.0.zip |  | `c7c75fe970337131d8a0bceaeeeb0dfb1dd2445aa40800b38a86fcaf5aece798` | [Zenodo](https://zenodo.org/records/25510150/files/quadruple-period-121-return-centennial-jump-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

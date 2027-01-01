@@ -15,8 +15,8 @@ A common shorthand for noisy two-qubit states asserts that a Bell–CHSH inequal
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bell-visibility-correlation-family-reproduction-1.0.0.zip | 193,202 | `338607d6b03c968a9531e93aec6771c1220f1ed7e3f27a875481983ccdc3f5d0` | [Zenodo](https://zenodo.org/records/25535433/files/bell-visibility-correlation-family-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_bell-visibility-correlation-family.pdf](Jung_2026_bell-visibility-correlation-family.pdf) | 144,281 | `04cf80cbf935159c6c91d83aa3df5d72c225e5e116d657bea3d352bdef0b2d3c` | [Zenodo](https://zenodo.org/records/25535433/files/Jung_2026_bell-visibility-correlation-family.pdf?download=1) |
+| bell-visibility-correlation-family-reproduction-1.0.0.zip |  | `338607d6b03c968a9531e93aec6771c1220f1ed7e3f27a875481983ccdc3f5d0` | [Zenodo](https://zenodo.org/records/25535433/files/bell-visibility-correlation-family-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bell-visibility-correlation-family.pdf |  | `04cf80cbf935159c6c91d83aa3df5d72c225e5e116d657bea3d352bdef0b2d3c` | [Zenodo](https://zenodo.org/records/25535433/files/Jung_2026_bell-visibility-correlation-family.pdf?download=1) |
 
 ## Reproduction
 

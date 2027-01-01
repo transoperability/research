@@ -1,29 +1,50 @@
-# Quarter-Quadratic Type Rigidity ($\liminf_{d\to\infty} T_{\max}(d)/d^2 \ge 1/4$), Super-Linear Excess for All $d \ge 7$, and Unbounded-Embedding-Dimension Lifting at Fixed Apéry Drop
+# Quadratic Type Excess and Fixed-Drop Lifting in Numerical Semigroups
 
-- **Author**: Henry Chan Jung (B2AGI · TRANSOPERABILITY, ORCID `0009-0007-6512-3326`)
-- **Version**: `1.0.0` | **DOI**: `10.5281/zenodo.25468032` | **License**: `CC-BY-4.0`
-- **Direct Published Predecessor**: `doi:10.5281/zenodo.25457758`
+- **Author:** Henry Chan Jung (`B2AGI · TRANSOPERABILITY`, ORCID `0009-0007-6512-3326`, `www.transoperability.com`)
+- **Version:** `1.0.3`
+- **Concept DOI:** `10.5281/zenodo.25468031`
+- **Earlier version (v1.0.0) DOI:** `10.5281/zenodo.25468032`
+- **License:** CC-BY-4.0
 
-## Main Results
-1. **Theorem 1 ($W_{h,b,\ell}$ Complementary Modular $2$-Basis Family)**: For $h \ge 2$, $b \ge 2h - 1$, $\ell \ge 2$, and $m = (2h+1)b + 4h + 1$, the wrap/no-wrap blocks separate cleanly modulo $2h+1$ ($R_2^- = m - R_2^+$), yielding $e = d_m = 2h + b + 1$, $t = 2h(b+1)$, unique optimal shift $\delta = m(4\ell + 1)$, and $t - e = (2h-1)b - 1$.
-2. **Theorem 2 ($\liminf \ge 1/4$ & All $d \ge 7$ Super-Linear)**: Choosing $h = \lfloor d/4 \rfloor$, $b = d - 2h - 1$ realizes every integer $d \ge 8$ with $t - e = (d^2 - 4d - (d \bmod 4)^2)/4 > d - 2$, establishing $1/4 \le \liminf_{d\to\infty} T_{\max}(d)/d^2 \le \limsup_{d\to\infty} T_{\max}(d)/d^2 \le 1/2$ and $T_{\max}(d) > d - 2$ for every $d \ge 7$.
-3. **Theorem 3 ($K$-Fold Height-$(3,5,8)$ Lifting)**: For any symmetric complementary $2$-basis $(m_0, R_1)$, $\mathcal{L}_K(m_0, R_1)$ increases $e$ and $t$ by $p = (K-1)m_0/2 \to \infty$ while keeping both $d_M = d_0$ and $t - e = t_0 - d_0$ strictly invariant (unique $\delta = 13M$).
+## Archive Contents
 
-## Reproducible Verification (Zero Floating-Point)
-Requires Python 3 standard library only (`fractions.Fraction`, `heapq`, `json`):
+- `quarterquad_1.0.3.pdf` — Compiled manuscript (13 pages, A4, `199273` bytes, SHA-256 `4640c1bad1b34a14d176826efcb3db90bd5e89a7b38c4b6bc2531ac2688a4622`).
+- `main.tex` — LaTeX source for the manuscript (SHA-256 `b3f18359d9efda0eb5489681488223dc1cda182b91b786638c548d425a94e0d8`).
+- `fig_quarterquad.pdf` — Vector figure (SHA-256 `0f1f0a8b68f9cc0151694d04495bada0796381e5fb99ca51f8eb0caeb235330c`).
+- `verify_quarterquad.py` — Standalone zero-floating-point Python verifier over `Q` (SHA-256 `31143c9aa3c3d153793e75c47476ae2949f00acefc1ef7d18e42bf6b07ab1990`).
+- `CITATION.cff` — Citation metadata (CFF 1.2.0).
+- `CHANGELOG.md` — Summary of revisions from v1.0.2 to v1.0.3 (post-release review).
+- `RUN_RECORD.md` — Deterministic build and verification record.
+- `README.md` — This file.
+- `SHA256SUMS` — SHA-256 checksums for all archive files (excluding `SHA256SUMS` itself).
+
+## Build Parity
+
+From the extracted top folder, `quarterquad_1.0.3.pdf` is reproduced byte-for-byte via three passes of `pdflatex` (`pdfTeX-1.40.24`) with `SOURCE_DATE_EPOCH=1798761600`, `FORCE_SOURCE_DATE=1`, and `TZ=UTC`:
 
 ```bash
-python3 -I -S -B verify_quarterquad.py
-python3 -O -I -S -B verify_quarterquad.py
-python3 -I -S -B verify_quarterquad.py --negative   # exits with status 2
-python3 -I -S -B verify_quarterquad.py --full
+SOURCE_DATE_EPOCH=1798761600 FORCE_SOURCE_DATE=1 TZ=UTC pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-## Release Package Contents
-- `quarterquad_1.0.0.pdf` — Compiled manuscript (PDF)
-- `quarterquad_1.0.0.zip` — Complete source, figure, metadata, verifier, and inner `SHA256SUMS.txt`
-- `verify_quarterquad.py` — Standalone 4-mode pure-rational verifier
-- `README.md` — Package overview and reproduction commands
-- `SHA256SUMS.txt` — Outer SHA-256 manifest
+Run three passes so cross-references and page numbers stabilize; the resulting `main.pdf` is byte-identical to `quarterquad_1.0.3.pdf`.
 
-Paper and reproduction archive: https://doi.org/10.5281/zenodo.25468032
+## Reproducible Verification
+
+Verify archive checksums from the extracted top folder:
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+Run the standalone exact rational verifier (standard library only, Python 3.9+):
+
+```bash
+python3 -I -S -B -W error verify_quarterquad.py
+python3 -O -I -S -B -W error verify_quarterquad.py
+python3 -I -S -B -W error verify_quarterquad.py --negative
+python3 -I -S -B -W error verify_quarterquad.py --full
+```
+
+Default and `-O` modes emit byte-identical JSON with exit code `0`. The `--negative` mode runs five boundary-violation and mutation traps and exits with status `2`. The `--full` mode verifies 85 semigroups (`d = 8..23`, extended `b = 2h - 2`, lifts up to `K = 7`, and all five small-`d` improved witnesses).
+
+Paper and reproduction archive: https://doi.org/10.5281/zenodo.25872508

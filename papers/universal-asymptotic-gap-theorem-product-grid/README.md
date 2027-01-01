@@ -15,8 +15,8 @@ For a numerical semigroup S = ⟨a₀, …, a_(k − 1)⟩ with gcd (a₀, …, 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-asymptotic-gap-theorem-product-grid.pdf](Jung_2026_universal-asymptotic-gap-theorem-product-grid.pdf) | 151,530 | `d8325f254df8bdb0120ebf75c2c996404b278360f918d374679207dd3f757d82` | [Zenodo](https://zenodo.org/records/25603665/files/Jung_2026_universal-asymptotic-gap-theorem-product-grid.pdf?download=1) |
-| universal-asymptotic-gap-theorem-product-grid-reproduction-1.0.3.zip | 158,776 | `ca20a3a7d9f1fe38dc70cd72136389c9bd68191b6480f5cd1dbca693ad6b1c54` | [Zenodo](https://zenodo.org/records/25603665/files/universal-asymptotic-gap-theorem-product-grid-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_universal-asymptotic-gap-theorem-product-grid.pdf |  | `d8325f254df8bdb0120ebf75c2c996404b278360f918d374679207dd3f757d82` | [Zenodo](https://zenodo.org/records/25603665/files/Jung_2026_universal-asymptotic-gap-theorem-product-grid.pdf?download=1) |
+| universal-asymptotic-gap-theorem-product-grid-reproduction-1.0.3.zip |  | `ca20a3a7d9f1fe38dc70cd72136389c9bd68191b6480f5cd1dbca693ad6b1c54` | [Zenodo](https://zenodo.org/records/25603665/files/universal-asymptotic-gap-theorem-product-grid-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

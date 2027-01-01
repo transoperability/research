@@ -15,8 +15,8 @@ We lift the exact 3-adic perturbation theory of the odd-cycle Luce-mixture Laure
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_final-pure-sextic-perturbation-law-at.pdf](Jung_2026_final-pure-sextic-perturbation-law-at.pdf) | 125,303 | `0d5ce51326ebafc0767265e0202883367b8b53971c4f3106b9e65169a782d0d8` | [Zenodo](https://zenodo.org/records/25420501/files/Jung_2026_final-pure-sextic-perturbation-law-at.pdf?download=1) |
-| final-pure-sextic-perturbation-law-at-reproduction-1.0.0.zip | 162,126 | `224c7d4045b91f01fe7dab344d921b72da1cf0d3cce42b3f50bf97d5d9c3a588` | [Zenodo](https://zenodo.org/records/25420501/files/final-pure-sextic-perturbation-law-at-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_final-pure-sextic-perturbation-law-at.pdf |  | `0d5ce51326ebafc0767265e0202883367b8b53971c4f3106b9e65169a782d0d8` | [Zenodo](https://zenodo.org/records/25420501/files/Jung_2026_final-pure-sextic-perturbation-law-at.pdf?download=1) |
+| final-pure-sextic-perturbation-law-at-reproduction-1.0.0.zip |  | `224c7d4045b91f01fe7dab344d921b72da1cf0d3cce42b3f50bf97d5d9c3a588` | [Zenodo](https://zenodo.org/records/25420501/files/final-pure-sextic-perturbation-law-at-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

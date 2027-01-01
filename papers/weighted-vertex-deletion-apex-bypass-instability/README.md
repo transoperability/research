@@ -15,8 +15,8 @@ We characterize the behavior of the weighted burning number b_(w)(G) under singl
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_weighted-vertex-deletion-apex-bypass-instability.pdf](Jung_2026_weighted-vertex-deletion-apex-bypass-instability.pdf) | 82,842 | `9b84c2978fc76d0d2670620ce6b4a87e0097efa1514e92cd358a33a052d3414e` | [Zenodo](https://zenodo.org/records/25398158/files/Jung_2026_weighted-vertex-deletion-apex-bypass-instability.pdf?download=1) |
-| weighted-vertex-deletion-apex-bypass-instability-reproduction-1.0.0.zip | 85,546 | `99643ac4fce98b722837eafa985bc2263e4835a45563e857b1e880493e3dc2f3` | [Zenodo](https://zenodo.org/records/25398158/files/weighted-vertex-deletion-apex-bypass-instability-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_weighted-vertex-deletion-apex-bypass-instability.pdf |  | `9b84c2978fc76d0d2670620ce6b4a87e0097efa1514e92cd358a33a052d3414e` | [Zenodo](https://zenodo.org/records/25398158/files/Jung_2026_weighted-vertex-deletion-apex-bypass-instability.pdf?download=1) |
+| weighted-vertex-deletion-apex-bypass-instability-reproduction-1.0.0.zip |  | `99643ac4fce98b722837eafa985bc2263e4835a45563e857b1e880493e3dc2f3` | [Zenodo](https://zenodo.org/records/25398158/files/weighted-vertex-deletion-apex-bypass-instability-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

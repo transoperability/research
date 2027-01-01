@@ -1,29 +1,50 @@
 # A two-state transfer matrix for tridiagonal matching in multiplane point-mass lensing
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24790089](https://doi.org/10.5281/zenodo.24790089) · [Zenodo record](https://zenodo.org/records/24790089)
+[Version DOI: 10.5281/zenodo.25232722](https://doi.org/10.5281/zenodo.25232722) · [All versions: 10.5281/zenodo.24790088](https://doi.org/10.5281/zenodo.24790088) · [Zenodo record](https://zenodo.org/records/25232722) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** gravitational lensing, point masses, tridiagonal matching, mixed volume, transfer matrices, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the three-term form of the multiplane point-mass lens recursion [2, Eq. (3.9)], the tridiagonal matching recurrence that arises when the intermediate positions are retained reduces to a two-state transfer.
+A two-state transfer computes the tridiagonal matching count for multiplane point-mass lenses. We recover the recurrence of J. An, derive the exact two-plane deficit relative to Perry's bound and distinguish the matching count from a count of physical images. Lean checks the reduction and the comparison.
+Open question. The exact maximum number of physical images remains open for two planes with two masses each, where a 29-image example is reported, and for the corresponding profiles on K ≥ 3 planes. Start from: verification/verify_multiplane_lensing_20261203.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_multiplane-lensing-bound.pdf](Jung_2026_multiplane-lensing-bound.pdf) | 137,306 | `md5:3522b7f70f6f57e08afcec0582754abc` | [Zenodo](https://zenodo.org/records/25232722/files/Jung_2026_multiplane-lensing-bound.pdf?download=1) |
+| multiplane-lensing-bound-reproduction-1.0.2.zip | 163,706 | `md5:332ac9bbaa0457c7d1a4f4641ac19b7e` | [Zenodo](https://zenodo.org/records/25232722/files/multiplane-lensing-bound-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_astra-multiplane-lensing-bound.pdf](https://zenodo.org/records/24790089/files/Jung_2026_astra-multiplane-lensing-bound.pdf?download=1) | 123510 | `b239a96a79f6f1a68a310aa529394d7e1312262aff213d24ff4ab6ed45606433` |
-| [astra-multiplane-lensing-bound-1.0.0.zip](https://zenodo.org/records/24790089/files/astra-multiplane-lensing-bound-1.0.0.zip?download=1) | 148681 | `a49593a054c407e947e86a4830ee7bc6ee798b8cff8dd288da502ba719ac2fc9` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #Astrophysics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25232722](https://doi.org/10.5281/zenodo.25232722) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985005](https://doi.org/10.5281/zenodo.24985005) |
+| 1.0.0 | 2026-12-04 | [10.5281/zenodo.24790089](https://doi.org/10.5281/zenodo.24790089) |
+
+## Cite
+
+```bibtex
+@misc{jung24790088,
+  author = {Jung, Henry Chan},
+  title = {A two-state transfer matrix for tridiagonal matching in multiplane point-mass lensing},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25232722}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

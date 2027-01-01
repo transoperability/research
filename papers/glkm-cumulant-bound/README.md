@@ -15,8 +15,8 @@ For the generalized lumped kinetic model (GLKM) of linear chromatography with po
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| glkm-cumulant-bound-reproduction-1.0.1.zip | 138,001 | `37b41186bc5f3790128f44bd2348c44bd9255b4fd3505ce5f78465434053d363` | [Zenodo](https://zenodo.org/records/25622637/files/glkm-cumulant-bound-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_glkm-cumulant-bound.pdf](Jung_2026_glkm-cumulant-bound.pdf) | 107,329 | `8f91d4e1684da147ad64fb34af743d6de46555aa19bbec7aa9d8e04f5c7463c5` | [Zenodo](https://zenodo.org/records/25622637/files/Jung_2026_glkm-cumulant-bound.pdf?download=1) |
+| glkm-cumulant-bound-reproduction-1.0.1.zip |  | `37b41186bc5f3790128f44bd2348c44bd9255b4fd3505ce5f78465434053d363` | [Zenodo](https://zenodo.org/records/25622637/files/glkm-cumulant-bound-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_glkm-cumulant-bound.pdf |  | `8f91d4e1684da147ad64fb34af743d6de46555aa19bbec7aa9d8e04f5c7463c5` | [Zenodo](https://zenodo.org/records/25622637/files/Jung_2026_glkm-cumulant-bound.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,24 +1,24 @@
-# Cycles of Arbitrary Period in Non-Ellipsoidal Heterogeneous Hegselmann–Krause Dynamics
+# Cycles of Arbitrary Period in Non-Ellipsoidal Heterogeneous Hegselmann–Krause Dynamics: A Conditional Characterization
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.4 · 2026-12-26 · Preprint · 6 pages
+Version 1.0.11 · 2026-12-29 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.25642111](https://doi.org/10.5281/zenodo.25642111) · [All versions: 10.5281/zenodo.25579995](https://doi.org/10.5281/zenodo.25579995) · [Zenodo record](https://zenodo.org/records/25642111)
+[Version DOI: 10.5281/zenodo.25755472](https://doi.org/10.5281/zenodo.25755472) · [All versions: 10.5281/zenodo.25579995](https://doi.org/10.5281/zenodo.25579995) · [Zenodo record](https://zenodo.org/records/25755472)
 
 **Keywords:** Hegselmann--Krause dynamics, opinion dynamics, non-ellipsoidal norms, periodic orbits, convex geometry, Olovjanishnikov theorem, B2AGI, Transoperability, Theory of Transoperability, ToT, Olovjanishnikov's theorem
 
 ## Abstract
 
-Subject to the three measure-theoretic obligations (A)–(C) in Step 3 and the dual-density condition in Step 5, we prove the main conjecture posed in Section 6.3 (p. 12) of Proskurnikov and Zabarianska (arXiv:2611.21656v1): in any dimension d ≥ 3, a norm ∥⋅∥ on ℝ^(d) satisfies the five-agent escape criterion of their Proposition 4 for some (equivalently, every) integer minimal period m ≥ 2 if and only if ∥⋅∥ is not induced by an inner product (equivalently, its closed unit ball B is not an ellipsoid). Consequently, subject to the same obligations, every non-ellipsoidal norm in dimension d ≥ 3 admits strict-inequality five-agent heterogeneous Hegselmann–Krause periodic orbits of every minimal period m ≥ 2 and coexistence of all minimal periods 2, …, M. (The dual-density obligation is needed only under the standing assumption det (f₁, f₂, f₃) = 0 for every smooth balanced triple; bodies such as the cube, where dual density fails, are closed directly by the escape lemma.) The proof combines a Jordan–von Neumann reduction to d = 3, a first-order escape lemma for smooth balanced triples on bd (B), a planar intersection rigidity argument (Reidemeister, Ewald–Larman–Rogers, and Fubini/Coarea under explicitly listed measure-theoretic obligations (A)–(C)), central symmetry of half-height sections, a Hausdorff-continuity transfer from dense smooth tangent sections to all tangent sections in the closure of the smooth supporting set, and Olovjanishnikov’s characterization of ellipsoids. We explicitly distinguish the algebraic identities and finite-norm witnesses verified by exact rational Python scripts and Pure Init Lean 4 from the continuum convex-geometric steps proved analytically in prose.
+Subject to the dual-density condition in Step 5 (not needed for differentiable norms), we prove the main conjecture posed in Section 6.3 (p. 12) of Proskurnikov and Zabarianska (arXiv:2611.21656v1): in any dimension d ≥ 3, a norm ∥⋅∥ on ℝ^(d) satisfies the five-agent escape criterion of their Proposition 4 for some (equivalently, every) integer minimal period m ≥ 2 if and only if ∥⋅∥ is not induced by an inner product (equivalently, its closed unit ball B is not an ellipsoid). Consequently, subject to the same condition, every non-ellipsoidal norm in dimension d ≥ 3 admits strict-inequality five-agent heterogeneous Hegselmann–Krause periodic orbits of every minimal period m ≥ 2 and coexistence of all minimal periods 2, …, M. (The dual-density obligation is needed only under the standing assumption det (f₁, f₂, f₃) = 0 for every smooth balanced triple; bodies such as the cube, where dual density fails, are closed directly by the escape lemma, and for norms differentiable away from 0, dual density holds automatically via the Gauss map, giving without the dual-density hypothesis.) The proof combines a Jordan–von Neumann reduction to d = 3, a first-order escape lemma for smooth balanced triples on bd (B), a planar intersection rigidity argument (Reidemeister, Ewald–Larman–Rogers, and Fubini/Coarea), central symmetry of half-height sections, a Hausdorff-continuity transfer from dense smooth tangent sections to all tangent sections in the closure of the smooth supporting set, and Olovjanishnikov’s characterization of ellipsoids. We explicitly distinguish the algebraic identities and finite-norm witnesses verified by exact rational Python scripts and Pure Init Lean 4 from the continuum convex-geometric steps argued analytically in prose, modulo dual density in the non-differentiable case.
 
-Open question. Open: (a) Prove (or refute) the continuum measure-theoretic obligations (A)–(C) in Step 3 and the dual-density closure F_D = bd(B^) under the standing assumption det (f₁, f₂, f₃) = 0 in Step 5; formalization in a proof assistant (e.g., Mathlib) is a subsequent step. (b) What is the sharpest quantitative bound on ε = ε(m, ∥⋅∥) and the confidence-radius separation in (in the paper) as a function of the Banach–Mazur distance d_(BM)((ℝ^(d), ∥⋅∥), ℓ₂^(d))? Start here: Compute the exact dependence of |det (f₁, f₂, f₃)| on η > 0 for the family of norms ∥x∥_(η) = ∥x∥₂ + η∥x∥₁ as η → 0⁺ using the cyclic smooth triple (2, −1, −1), (−1, 2, −1), (−1, −1, 2) from our verification script.
+Open question. Open: (a) Prove (or refute), for non-smooth norms, the dual-density closure F_D = bd(B^) under the standing assumption det (f₁, f₂, f₃) = 0 in Step 5 (statements (A)–(B) are proved in Step 3, so Theorem (in the paper) holds for every differentiable norm without further hypotheses); formalization in a proof assistant (e.g., Mathlib) is a subsequent step. (b) What is the sharpest quantitative bound on ε = ε(m, ∥⋅∥) and the confidence-radius separation in (in the paper) as a function of the … Start here: For the family ∥x∥_(η) = ∥x∥₂ + η∥x∥₁ (η > 0) and the cyclic smooth triple in directions (2, −1, −1), (−1, 2, −1), (−1, −1, 2), the supporting functionals are f_i = d_i/√(6) + sign(d_i), giving the exact determinant (f_1,f_2,f_3) = -(8^2 …
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_cycles-arbitrary-period-non-ellipsoidal-heterogeneous.pdf](Jung_2026_cycles-arbitrary-period-non-ellipsoidal-heterogeneous.pdf) | 113,620 | `134f92dedcc9f47728f1b9b17ffda3a17d64ffd8c92cd5b05aa00f71ffd8949c` | [Zenodo](https://zenodo.org/records/25642111/files/Jung_2026_cycles-arbitrary-period-non-ellipsoidal-heterogeneous.pdf?download=1) |
-| cycles-arbitrary-period-non-ellipsoidal-heterogeneous-reproduction-1.0.4.zip | 141,718 | `7395f77402f53d48586aa1d504be85ee22bb458e7d7254047f46b472efbff2dd` | [Zenodo](https://zenodo.org/records/25642111/files/cycles-arbitrary-period-non-ellipsoidal-heterogeneous-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_cycles-arbitrary-period-non-ellipsoidal-heterogeneous.pdf |  | `c9731b9a1431416026215ddf93a2f710a57d0e5b716d39bf7be08814ab4ff970` | [Zenodo](https://zenodo.org/records/25755472/files/Jung_2026_cycles-arbitrary-period-non-ellipsoidal-heterogeneous.pdf?download=1) |
+| cycles-arbitrary-period-non-ellipsoidal-heterogeneous-reproduction-1.0.11.zip |  | `0ffef8a6f96582105f355ebb269215db3b54cbd731263912e7e35f9e1cf7d443` | [Zenodo](https://zenodo.org/records/25755472/files/cycles-arbitrary-period-non-ellipsoidal-heterogeneous-reproduction-1.0.11.zip?download=1) |
 
 ## Reproduction
 
@@ -36,6 +36,13 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.11 | 2026-12-29 | [10.5281/zenodo.25755472](https://doi.org/10.5281/zenodo.25755472) |
+| 1.0.10 | 2026-12-29 | [10.5281/zenodo.25747933](https://doi.org/10.5281/zenodo.25747933) |
+| 1.0.9 | 2026-12-29 | [10.5281/zenodo.25742237](https://doi.org/10.5281/zenodo.25742237) |
+| 1.0.8 | 2026-12-29 | [10.5281/zenodo.25739848](https://doi.org/10.5281/zenodo.25739848) |
+| 1.0.7 | 2026-12-29 | [10.5281/zenodo.25735882](https://doi.org/10.5281/zenodo.25735882) |
+| 1.0.6 | 2026-12-28 | [10.5281/zenodo.25720598](https://doi.org/10.5281/zenodo.25720598) |
+| 1.0.5 | 2026-12-27 | [10.5281/zenodo.25669592](https://doi.org/10.5281/zenodo.25669592) |
 | 1.0.4 | 2026-12-26 | [10.5281/zenodo.25642111](https://doi.org/10.5281/zenodo.25642111) |
 | 1.0.3 | 2026-12-25 | [10.5281/zenodo.25628609](https://doi.org/10.5281/zenodo.25628609) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25618127](https://doi.org/10.5281/zenodo.25618127) |
@@ -47,11 +54,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25579995,
   author = {Jung, Henry Chan},
-  title = {Cycles of Arbitrary Period in Non-Ellipsoidal Heterogeneous Hegselmann–Krause Dynamics},
+  title = {Cycles of Arbitrary Period in Non-Ellipsoidal Heterogeneous Hegselmann–Krause Dynamics: A Conditional Characterization},
   year = {2026},
-  version = {1.0.4},
+  version = {1.0.11},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25642111}
+  doi = {10.5281/zenodo.25755472}
 }
 ```
 

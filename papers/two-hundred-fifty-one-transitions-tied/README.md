@@ -15,8 +15,8 @@ We extend probe-certified pure-integer evaluation of the finite-difference break
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| two-hundred-fifty-one-transitions-tied-reproduction-1.0.3.zip | 402,471 | `a687c83cbc55cc756079091c040466169fb9c8b466849c9ff06c2f21bf457651` | [Zenodo](https://zenodo.org/records/25605860/files/two-hundred-fifty-one-transitions-tied-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_two-hundred-fifty-one-transitions-tied.pdf](Jung_2026_two-hundred-fifty-one-transitions-tied.pdf) | 244,574 | `be31206bb58f13d479977127bd0f6f8bde88bec8380e4c57baeac2c99e260a1c` | [Zenodo](https://zenodo.org/records/25605860/files/Jung_2026_two-hundred-fifty-one-transitions-tied.pdf?download=1) |
+| two-hundred-fifty-one-transitions-tied-reproduction-1.0.3.zip |  | `a687c83cbc55cc756079091c040466169fb9c8b466849c9ff06c2f21bf457651` | [Zenodo](https://zenodo.org/records/25605860/files/two-hundred-fifty-one-transitions-tied-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_two-hundred-fifty-one-transitions-tied.pdf |  | `be31206bb58f13d479977127bd0f6f8bde88bec8380e4c57baeac2c99e260a1c` | [Zenodo](https://zenodo.org/records/25605860/files/Jung_2026_two-hundred-fifty-one-transitions-tied.pdf?download=1) |
 
 ## Reproduction
 

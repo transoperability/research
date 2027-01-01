@@ -15,8 +15,8 @@ The partial-sum conjecture of Tamura, Palacios, and Petojević holds at k = 30 f
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mathematica-hta-tti-conj-dk30-reproduction-1.0.2.zip | 105,796 | `016dcacfedeb85c352a70d27d84238dc62c4385c71dfbac34674b54d0233b0c1` | [Zenodo](https://zenodo.org/records/25552835/files/mathematica-hta-tti-conj-dk30-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_mathematica-hta-tti-conj-dk30.pdf](Jung_2026_mathematica-hta-tti-conj-dk30.pdf) | 81,546 | `eda6cf2a4e6ab0d63e1c409a599de7c29289fcb36951f569493a343e4c02ace2` | [Zenodo](https://zenodo.org/records/25552835/files/Jung_2026_mathematica-hta-tti-conj-dk30.pdf?download=1) |
+| mathematica-hta-tti-conj-dk30-reproduction-1.0.2.zip |  | `016dcacfedeb85c352a70d27d84238dc62c4385c71dfbac34674b54d0233b0c1` | [Zenodo](https://zenodo.org/records/25552835/files/mathematica-hta-tti-conj-dk30-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_mathematica-hta-tti-conj-dk30.pdf |  | `eda6cf2a4e6ab0d63e1c409a599de7c29289fcb36951f569493a343e4c02ace2` | [Zenodo](https://zenodo.org/records/25552835/files/Jung_2026_mathematica-hta-tti-conj-dk30.pdf?download=1) |
 
 ## Reproduction
 

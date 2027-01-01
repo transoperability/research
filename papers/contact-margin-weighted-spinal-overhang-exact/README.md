@@ -15,8 +15,8 @@ Under a contact safety margin δ ∈ [0, 1/2), the total overhang S = ∑_k=1^N 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| contact-margin-weighted-spinal-overhang-exact-reproduction-1.0.2.zip | 114,513 | `298fd7fe041cc0f74fd76a698f86186694ca77b573aa0c2814eb96bd7aa24f15` | [Zenodo](https://zenodo.org/records/25634861/files/contact-margin-weighted-spinal-overhang-exact-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_contact-margin-weighted-spinal-overhang-exact.pdf](Jung_2026_contact-margin-weighted-spinal-overhang-exact.pdf) | 102,612 | `75292b3cf60a022fc1f9a1101146a87d382fae442248961b392206680f565a7f` | [Zenodo](https://zenodo.org/records/25634861/files/Jung_2026_contact-margin-weighted-spinal-overhang-exact.pdf?download=1) |
+| contact-margin-weighted-spinal-overhang-exact-reproduction-1.0.2.zip |  | `298fd7fe041cc0f74fd76a698f86186694ca77b573aa0c2814eb96bd7aa24f15` | [Zenodo](https://zenodo.org/records/25634861/files/contact-margin-weighted-spinal-overhang-exact-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_contact-margin-weighted-spinal-overhang-exact.pdf |  | `75292b3cf60a022fc1f9a1101146a87d382fae442248961b392206680f565a7f` | [Zenodo](https://zenodo.org/records/25634861/files/Jung_2026_contact-margin-weighted-spinal-overhang-exact.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-26 | [10.5281/zenodo.25634861](https://doi.org/10.5281/zenodo.25634861) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25549344](https://doi.org/10.5281/zenodo.25549344) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25315084](https://doi.org/10.5281/zenodo.25315084) |
 
 ## Cite
 

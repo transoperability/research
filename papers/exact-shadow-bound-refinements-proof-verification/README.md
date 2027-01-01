@@ -1,9 +1,9 @@
 # Exact Shadow-Bound Refinements and Proof Verification for Approximate k-Uniform Quantum States
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.4 · 2026-12-25 · Preprint · 9 pages
+Version 1.0.5 · 2026-12-29 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25624922](https://doi.org/10.5281/zenodo.25624922) · [All versions: 10.5281/zenodo.25574656](https://doi.org/10.5281/zenodo.25574656) · [Zenodo record](https://zenodo.org/records/25624922)
+[Version DOI: 10.5281/zenodo.25746887](https://doi.org/10.5281/zenodo.25746887) · [All versions: 10.5281/zenodo.25574656](https://doi.org/10.5281/zenodo.25574656) · [Zenodo record](https://zenodo.org/records/25746887)
 
 **Keywords:** approximate k-uniform quantum states, shadow inequalities, exact integer verification, Lean 4, linear programming denominator, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ We present an exact-integer verification and analytic refinement of shadow-inequ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-shadow-bound-refinements-proof-verification-reproduction-1.0.4.zip | 141,902 | `99b4754dacdb7bec4b513880fe0718c70563215111c1d78b469fb544df86bea9` | [Zenodo](https://zenodo.org/records/25624922/files/exact-shadow-bound-refinements-proof-verification-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_exact-shadow-bound-refinements-proof-verification.pdf](Jung_2026_exact-shadow-bound-refinements-proof-verification.pdf) | 114,852 | `3bd1ad5767606051fd6096107fce59ab39f901f71040af189f5b2fd9ceea796d` | [Zenodo](https://zenodo.org/records/25624922/files/Jung_2026_exact-shadow-bound-refinements-proof-verification.pdf?download=1) |
+| exact-shadow-bound-refinements-proof-verification-reproduction-1.0.5.zip |  | `86674ecaf2b9c9a4edb4ab967073e90ec53fc72266868464986516fab22d4c15` | [Zenodo](https://zenodo.org/records/25746887/files/exact-shadow-bound-refinements-proof-verification-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_exact-shadow-bound-refinements-proof-verification.pdf |  | `2eb9d5ad0efa4a0479497451eb8b1e8c6d0388457b9b31da007801412a4a5824` | [Zenodo](https://zenodo.org/records/25746887/files/Jung_2026_exact-shadow-bound-refinements-proof-verification.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.5 | 2026-12-29 | [10.5281/zenodo.25746887](https://doi.org/10.5281/zenodo.25746887) |
 | 1.0.4 | 2026-12-25 | [10.5281/zenodo.25624922](https://doi.org/10.5281/zenodo.25624922) |
 | 1.0.3 | 2026-12-25 | [10.5281/zenodo.25619584](https://doi.org/10.5281/zenodo.25619584) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25618223](https://doi.org/10.5281/zenodo.25618223) |
@@ -47,9 +48,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Exact Shadow-Bound Refinements and Proof Verification for Approximate k-Uniform Quantum States},
   year = {2026},
-  version = {1.0.4},
+  version = {1.0.5},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25624922}
+  doi = {10.5281/zenodo.25746887}
 }
 ```
 

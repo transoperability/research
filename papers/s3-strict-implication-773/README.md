@@ -1,9 +1,9 @@
 # At least (773) one-variable equivalence classes in S3 strict implication
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.9 · 2026-12-26 · Preprint · 20 pages
+Version 1.0.12 · 2026-12-29 · Preprint · 19 pages
 
-[Version DOI: 10.5281/zenodo.25638007](https://doi.org/10.5281/zenodo.25638007) · [All versions: 10.5281/zenodo.24706033](https://doi.org/10.5281/zenodo.24706033) · [Zenodo record](https://zenodo.org/records/25638007)
+[Version DOI: 10.5281/zenodo.25735022](https://doi.org/10.5281/zenodo.25735022) · [All versions: 10.5281/zenodo.24706033](https://doi.org/10.5281/zenodo.24706033) · [Zenodo record](https://zenodo.org/records/25735022)
 
 **Keywords:** strict implication, modal logic, free algebras, subdirectly irreducible algebras, Hilbert algebras, endomorphism monoids, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ Kowalski and Slaney proved that the one-variable strict implication fragment S3_
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| s3-strict-implication-773-reproduction-1.0.9.zip | 248,031 | `6ef6685fc6fb0e658aa215844c19cfe951f6a5f559ab58394a12e7a08b3e806c` | [Zenodo](https://zenodo.org/records/25638007/files/s3-strict-implication-773-reproduction-1.0.9.zip?download=1) |
-| [Jung_2026_s3-strict-implication-773.pdf](Jung_2026_s3-strict-implication-773.pdf) | 198,659 | `70fb8d989bac5e39c753a3a1e7efac815b5d6c670365c0edf735bcb4064c7f83` | [Zenodo](https://zenodo.org/records/25638007/files/Jung_2026_s3-strict-implication-773.pdf?download=1) |
+| Jung_2026_s3-strict-implication-773.pdf |  | `ae957d35c74776cac5d4d3c17650974268cce656a488e16c57e19249f414af1b` | [Zenodo](https://zenodo.org/records/25735022/files/Jung_2026_s3-strict-implication-773.pdf?download=1) |
+| s3-strict-implication-773-reproduction-1.0.12.zip |  | `b487e121eb820006ce902d206648cd7c2e0c2386d8632634630a1cf160bc2a30` | [Zenodo](https://zenodo.org/records/25735022/files/s3-strict-implication-773-reproduction-1.0.12.zip?download=1) |
 
 ## Reproduction
 
@@ -39,11 +39,12 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.12 | 2026-12-29 | [10.5281/zenodo.25735022](https://doi.org/10.5281/zenodo.25735022) |
+| 1.0.11 | 2026-12-28 | [10.5281/zenodo.25720055](https://doi.org/10.5281/zenodo.25720055) |
+| 1.0.10 | 2026-12-27 | [10.5281/zenodo.25661255](https://doi.org/10.5281/zenodo.25661255) |
 | 1.0.9 | 2026-12-26 | [10.5281/zenodo.25638007](https://doi.org/10.5281/zenodo.25638007) |
 | 1.0.8 | 2026-12-25 | [10.5281/zenodo.25625415](https://doi.org/10.5281/zenodo.25625415) |
 | 1.0.5 | 2026-12-23 | [10.5281/zenodo.25548491](https://doi.org/10.5281/zenodo.25548491) |
-| 1.0.4 | 2026-12-16 | [10.5281/zenodo.25266379](https://doi.org/10.5281/zenodo.25266379) |
-| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25245115](https://doi.org/10.5281/zenodo.25245115) |
 
 ## Cite
 
@@ -52,9 +53,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {At least (773) one-variable equivalence classes in S3 strict implication},
   year = {2026},
-  version = {1.0.9},
+  version = {1.0.12},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25638007}
+  doi = {10.5281/zenodo.25735022}
 }
 ```
 

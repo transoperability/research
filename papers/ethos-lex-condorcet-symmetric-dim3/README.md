@@ -15,8 +15,8 @@ Charikar, Lassota, Ramakrishnan, Vetta, and Wang’s Conjecture 1 asks in partic
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_ethos-lex-condorcet-symmetric-dim3.pdf](Jung_2026_ethos-lex-condorcet-symmetric-dim3.pdf) | 127,626 | `d9bee44d68d2aa2b07b056bfa9b51fc3387d792a29c4b8f03b53c1561eda0c00` | [Zenodo](https://zenodo.org/records/25533611/files/Jung_2026_ethos-lex-condorcet-symmetric-dim3.pdf?download=1) |
-| ethos-lex-condorcet-symmetric-dim3-reproduction-1.0.2.zip | 161,859 | `b8532014aec4c0dee004159683c44675a003e307442794052817d103f1cfd47c` | [Zenodo](https://zenodo.org/records/25533611/files/ethos-lex-condorcet-symmetric-dim3-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_ethos-lex-condorcet-symmetric-dim3.pdf |  | `d9bee44d68d2aa2b07b056bfa9b51fc3387d792a29c4b8f03b53c1561eda0c00` | [Zenodo](https://zenodo.org/records/25533611/files/Jung_2026_ethos-lex-condorcet-symmetric-dim3.pdf?download=1) |
+| ethos-lex-condorcet-symmetric-dim3-reproduction-1.0.2.zip |  | `b8532014aec4c0dee004159683c44675a003e307442794052817d103f1cfd47c` | [Zenodo](https://zenodo.org/records/25533611/files/ethos-lex-condorcet-symmetric-dim3-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

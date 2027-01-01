@@ -15,8 +15,8 @@ We extend pure-integer probe certification of the finite-difference breakdown st
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| two-hundred-sixty-one-transitions-crossing-reproduction-1.0.2.zip | 541,305 | `bf3ed757f03097ffb1d88fe754e00b8ffbf6e4aa032f21b0e96742ee9ce48019` | [Zenodo](https://zenodo.org/records/25590451/files/two-hundred-sixty-one-transitions-crossing-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_two-hundred-sixty-one-transitions-crossing.pdf](Jung_2026_two-hundred-sixty-one-transitions-crossing.pdf) | 310,003 | `209c3e7963c970a06f3540cdddf1614960e87bde5751ac194fca9ee35c0740c0` | [Zenodo](https://zenodo.org/records/25590451/files/Jung_2026_two-hundred-sixty-one-transitions-crossing.pdf?download=1) |
+| two-hundred-sixty-one-transitions-crossing-reproduction-1.0.2.zip |  | `bf3ed757f03097ffb1d88fe754e00b8ffbf6e4aa032f21b0e96742ee9ce48019` | [Zenodo](https://zenodo.org/records/25590451/files/two-hundred-sixty-one-transitions-crossing-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_two-hundred-sixty-one-transitions-crossing.pdf |  | `209c3e7963c970a06f3540cdddf1614960e87bde5751ac194fca9ee35c0740c0` | [Zenodo](https://zenodo.org/records/25590451/files/Jung_2026_two-hundred-sixty-one-transitions-crossing.pdf?download=1) |
 
 ## Reproduction
 

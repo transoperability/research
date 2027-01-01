@@ -3,13 +3,15 @@
 Tests whether twisted-seam perfection collapses to 0 beyond wz_base = 10^6:
 1) Exact pure-integer scaled LDL^T + Neumann/Weyl residual inertia brackets,
    exact homogeneous Davis-Kahan ordering stability (8*res2 < g0^2 * dmin^2 * norm2^2),
-   and exact 3D octahedron lower-star link Morse counts (1, 3, 3, 1) for both v and -v
+   and exact 3D octahedron cubical lower-link Morse counts (1, 3, 3, 1) for both v and -v
    across all 27 certified witnesses at wz_base = 100000000 (scale 10^20):
    - untwisted:  12/873 (1.37%) [4, 4, 4] (invariant at lowest modes; (7,3) at {1,2,5,6}),
    - half_twist:  8/873 (0.92%) [4, 2, 2] (rebounds from 4 at 10^6; odd-parity modes survive),
    - point_inv:   7/873 (0.80%) [2, 2, 3] (rebounds from 4 at 10^6 and 3 at 10^7).
-2) Negative controls (constant mode dmin=0, separable z-constant mode dmin=0).
-3) Sharpness check (untwisted 12 > half_twist 8 > point_inv 7 across 27 witnesses).
+2) Axis-neighbour induced octahedron counts (definition sensitivity):
+   (1, 3, 3, 1) for all 12 untwisted witnesses, (1, 1, 1, 1) for all 15 twisted witnesses.
+3) Negative controls (constant mode dmin=0, separable z-constant mode dmin=0).
+4) Sharpness check (untwisted 12 > half_twist 8 > point_inv 7 across 27 witnesses).
 Zero floats, zero / or // operators, zero assert statements, zero file writes.
 """
 import ast
@@ -182,11 +184,8 @@ def min_edge_diff_c12(vals, m, k, variant):
     n_layer = m * k
     n = z_len * n_layer
     half_m = divmod(m, 2)[0]
-    dirs = [
-        (1, 0, 0), (0, 1, 0), (0, 0, 1),
-        (1, 1, 0), (1, -1, 0), (1, 0, 1), (1, 0, -1), (0, 1, 1), (0, 1, -1),
-        (1, 1, 1), (1, 1, -1), (1, -1, 1), (1, -1, -1),
-    ]
+    dirs = [(dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1)
+            if (dx, dy, dz) != (0, 0, 0)]
     dmin = None
     for u in range(n):
         z, rem = divmod(u, n_layer)
@@ -288,7 +287,83 @@ def lower_star_morse_3d_c12(vals, m, k, variant):
     return tuple(tot)
 
 
+def axis_induced_morse_3d_c12(vals, m, k, variant):
+    """Induced subcomplex of the 6-vertex octahedron boundary using only the 6 axis neighbours."""
+    z_len = 12
+    n_layer = m * k
+    n = z_len * n_layer
+    half_m = divmod(m, 2)[0]
+    tot = [0, 0, 0, 0]
+    axes = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    for u in range(n):
+        z, rem = divmod(u, n_layer)
+        i, j = divmod(rem, k)
+        val_u = vals[u]
+
+        def idx(dx, dy, dz):
+            nz = z + dz
+            ni = (i + dx) % m
+            nj = (j + dy) % k
+            if nz >= z_len or nz < 0:
+                nz = nz % z_len
+                if variant == "half_twist":
+                    ni = (ni + half_m) % m if (z + dz >= z_len) else (ni - half_m) % m
+                elif variant == "point_inv":
+                    ni = (m - 1 - ni) % m
+                    nj = (k - 1 - nj) % k
+            return nz * n_layer + ni * k + nj
+
+        V = [a_i for a_i, a in enumerate(axes) if vals[idx(a[0], a[1], a[2])] < val_u]
+        if not V:
+            tot[0] += 1
+            continue
+        v_set = set(V)
+        E = []
+        for p in range(len(V)):
+            a_i = V[p]
+            ax, ay, az = axes[a_i]
+            for q in range(p + 1, len(V)):
+                b_i = V[q]
+                bx, by, bz = axes[b_i]
+                if ax * bx + ay * by + az * bz == 0:
+                    E.append((a_i, b_i))
+        F = 0
+        for sx_i in (0, 1):
+            for sy_i in (2, 3):
+                for sz_i in (4, 5):
+                    if sx_i in v_set and sy_i in v_set and sz_i in v_set:
+                        F += 1
+        if len(V) == 6 and len(E) == 12 and F == 8:
+            tot[3] += 1
+            continue
+        parent = {v: v for v in v_set}
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for a, b in E:
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[ra] = rb
+        b0 = len({find(v) for v in v_set})
+        b1 = b0 - (len(V) - len(E) + F)
+        tot[1] += b0 - 1
+        tot[2] += b1
+    return tuple(tot)
+
+
 def main():
+    args = sys.argv[1:]
+    neg_mode = False
+    if args:
+        if args == ["--negative"]:
+            neg_mode = True
+        else:
+            sys.stderr.write("Usage: python3 -I -S -B -W error evidence/verify.py [--negative]\n")
+            sys.exit(2)
     script_path = os.path.abspath(__file__)
     ast_ok, ast_viols = self_audit_ast(script_path)
     print("AST_SELF_AUDIT=" + ("PASS" if ast_ok else "FAIL"), "viols=" + str(ast_viols))
@@ -308,6 +383,7 @@ def main():
         sys.exit(1)
 
     counts = {"untwisted": [], "half_twist": [], "point_inv": []}
+    axis_ok = True
     all_ok = True
     n_witnesses = 0
     for g in data["grids"]:
@@ -316,6 +392,7 @@ def main():
             L = build_3d_laplacian_c12(m, k, wh, wv, wz_base, variant)
             wlist = g["variants"][variant]
             counts[variant].append(len(wlist))
+            exp_axis = (1, 3, 3, 1) if variant == "untwisted" else (1, 1, 1, 1)
             for w in wlist:
                 n_witnesses += 1
                 idx = w["mode_idx"]
@@ -329,17 +406,25 @@ def main():
                 res = [norm2 * Lv[t] - mu_num * vi[t] for t in range(len(vi))]
                 res2 = sum(x * x for x in res)
                 dmin = min_edge_diff_c12(vi, m, k, variant)
-                # Ensure lo < mu < hi and g0 <= min(mu - lo, hi - mu) via pure integer check
                 lo_ok = (lo + g0) * norm2 <= mu_num
                 hi_ok = mu_num <= (hi - g0) * norm2
                 dk_ok = 8 * res2 < (g0 * g0) * (dmin * dmin) * (norm2 * norm2)
                 c_pos = lower_star_morse_3d_c12(vi, m, k, variant)
                 c_neg = lower_star_morse_3d_c12([-x for x in vi], m, k, variant)
+                ax_pos = axis_induced_morse_3d_c12(vi, m, k, variant)
+                ax_neg = axis_induced_morse_3d_c12([-x for x in vi], m, k, variant)
+                if neg_mode and n_witnesses == 1:
+                    vi_mut = list(vi)
+                    vi_mut[0] = vi_mut[0] + 100000000000000000000
+                    c_pos = lower_star_morse_3d_c12(vi_mut, m, k, variant)
                 morse_ok = (c_pos == (1, 3, 3, 1)) and (c_neg == (1, 3, 3, 1))
+                ax_row_ok = (ax_pos == exp_axis) and (ax_neg == exp_axis)
+                if not ax_row_ok:
+                    axis_ok = False
                 neg_lo, ok_lo = certified_ldl_inertia(L, lo, m, k)
                 neg_hi, ok_hi = certified_ldl_inertia(L, hi, m, k)
                 inert_ok = ok_lo and ok_hi and (neg_lo == idx) and (neg_hi == idx + 1)
-                row_ok = lo_ok and hi_ok and dk_ok and morse_ok and inert_ok
+                row_ok = lo_ok and hi_ok and dk_ok and morse_ok and inert_ok and ax_row_ok
                 if not row_ok:
                     all_ok = False
                 print(
@@ -348,6 +433,7 @@ def main():
                     "inert=", inert_ok,
                     "dk=", dk_ok,
                     "morse=", morse_ok,
+                    "axis=", ax_row_ok,
                     "dmin=", dmin,
                     "g0=", g0,
                 )
@@ -357,8 +443,8 @@ def main():
     tot_h = sum(counts["half_twist"])
     tot_p = sum(counts["point_inv"])
     print("TOTALS untwisted=" + str(tot_u) + " half_twist=" + str(tot_h) + " point_inv=" + str(tot_p))
+    print("AXIS_SENSITIVITY=" + ("PASS" if axis_ok else "FAIL"), "untwisted=1,3,3,1 twisted=1,1,1,1")
 
-    # Negative controls on (6,4) x C_12
     n64 = 12 * 6 * 4
     dmin_const = min_edge_diff_c12([1] * n64, 6, 4, "untwisted")
     sep_vec = [((u % 24) + 1) for u in range(n64)]
@@ -366,7 +452,6 @@ def main():
     neg_ok = (dmin_const == 0) and (dmin_sep == 0)
     print("NEGATIVE_CONTROLS=" + ("PASS" if neg_ok else "FAIL"), "dmin_const=", dmin_const, "dmin_sep=", dmin_sep)
 
-    # Sharpness: asymptotic resurgence untwisted (12) > half_twist (8) > point_inv (7)
     sharp_ok = (
         counts["untwisted"] == [4, 4, 4]
         and counts["half_twist"] == [4, 2, 2]
@@ -376,7 +461,7 @@ def main():
         and n_witnesses == 27
     )
     print("ORDER_CHECK=" + ("PASS" if sharp_ok else "FAIL"))
-    overall = all_ok and neg_ok and sharp_ok
+    overall = all_ok and neg_ok and sharp_ok and axis_ok
     print("OVERALL=" + ("PASS" if overall else "FAIL"))
     if not overall:
         sys.exit(1)

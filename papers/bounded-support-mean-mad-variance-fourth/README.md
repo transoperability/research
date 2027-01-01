@@ -1,22 +1,22 @@
-# Bounded-Support Mean–MAD–Variance Fourth Central Moment Envelopes: Exact Quartic–Quadratic Certificates, Support Clipping, and Unimodal Separation
+# Sharp Fourth-Moment Envelopes for Bounded Mean–MAD–Variance Laws
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-25 · Preprint · 2 pages
+Version 1.0.4 · 2026-12-28 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25623329](https://doi.org/10.5281/zenodo.25623329) · [All versions: 10.5281/zenodo.25623328](https://doi.org/10.5281/zenodo.25623328) · [Zenodo record](https://zenodo.org/records/25623329)
+[Version DOI: 10.5281/zenodo.25693436](https://doi.org/10.5281/zenodo.25693436) · [All versions: 10.5281/zenodo.25623328](https://doi.org/10.5281/zenodo.25623328) · [Zenodo record](https://zenodo.org/records/25693436)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, bounded-support mean–mad–variance fourth central moment envelopes, exact quartic–quadratic certificates, support clipping, moment problems, extremal distributions, exact rational certificates
+**Keywords:** fourth central moment, mean absolute deviation, bounded support, Khintchine unimodality, semivariance envelope, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-For a random variable Y ∈ [0, 1] with fixed mean μ ∈ (0, 1), mean absolute deviation d = 𝔼[|Y − μ|], and variance v = 𝔼[(Y − μ)²], we establish sharp envelopes for the fourth central moment μ₄(Y) = 𝔼[(Y − μ)⁴] (and hence excess kurtosis γ₂(Y) = μ₄(Y)/v² − 3). Using a quartic–quadratic dual certificate without cubic terms, we prove the exact interior floor inf μ₄(Y) = v³/d² whenever v/d ≤ min (μ, 1 − μ), attained by a three-point law on {μ − v/d, μ, μ + v/d}, together with a support-clipped semivariance upper bound L²v + (R² − L²)𝒰_(SV)(μ, d, v) for R ≥ L. In the symmetric case μ = (1)/(2), an exact quartic–quadratic upper certificate yields sup μ₄(Y) = a + cd + ev on {−R, −x, x, R} with x = (Rd − v)/(R − d). Under μ-unimodality via Khintchine’s representation Y = μ + UX (U ∼ Unif[0, 1]), μ_4(Y) = (1)/(5)E[X^4] with rescaled moments (0, 2d, 3v), yielding an exact (27)/(20)× lower separation and (65)/(47)× upper separation at ((1)/(2),(1)/(5),(1)/(16)), and unimodal collapse to μ_4 = (1)/(80) (Unif[0, 1]) at ((1)/(2),(1)/(4),(1)/(12)).
+For a random variable Y ∈ [0, 1] with fixed mean μ ∈ (0, 1), mean absolute deviation d = 𝔼[|Y − μ|], and variance v = 𝔼[(Y − μ)²], this note pairs two restated symmetric-branch quartic–quadratic bounds from (Theorems 1 and 2(1), related to the global bounds in) with two new contributions: an explicit support-clipped fourth-moment upper bound driven by the semivariance envelope 𝒰_(SV) of (combined with the symmetric majorant U₄^(sym) of into a strictly stronger minimum bound), and a Khintchine unimodal separation analysis. Specifically, the interior floor inf μ₄(Y) = v³/d² holds whenever v/d ≤ min (μ, 1 − μ) and v ≥ d² (attained on {μ − v/d, μ, μ + v/d}), and in the symmetric case μ = (1)/(2) the exact upper certificate yields sup μ₄(Y) = a + cd + ev on {−R, −x, x, R} with x = (Rd − v)/(R − d) for every feasible (d, v) with 0 < d < R (with the degenerate case d = R yielding μ₄ = R⁴). Writing m = min (L, R) and M = max (L, R), support clipping gives μ₄(Y) ≤ min {m²v + (M² − m²)𝒰_(SV)(μ, d, v), U₄^(sym)(M, d, v)} ≤ M²v (not claimed sharp for μ ≠ (1)/(2)). Under μ-unimodality via Khintchine’s representation Y = μ + UX (U ∼ Unif[0, 1], d > 0, with 4d² ≤ 3v necessary for feasibility), μ_4(Y) = (1)/(5)E[X^4] for X with (𝔼[X], 𝔼[|X|], 𝔼[X²]) = (0, 2d, 3v). At ((1)/(2),(1)/(5),(1)/(16)), the unimodal infimum is (27)/(20)× the general MMV infimum, while the general MMV supremum is (65)/(47)× the unimodal supremum; at ((1)/(2),(1)/(4),(1)/(12)), μ-unimodality collapses uniquely to Unif[0, 1] (μ_4 = (1)/(80)), with ratio (27)/(20)× lower (unimodal/general) and (35)/(27)× upper (general/unimodal).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_bounded-support-mean-mad-variance-fourth.pdf](Jung_2026_bounded-support-mean-mad-variance-fourth.pdf) | 88,215 | `0a1eb3db9a740ba0c2a2c71ce0db270502da0b7f066840d13e4a79f62f89019d` | [Zenodo](https://zenodo.org/records/25623329/files/Jung_2026_bounded-support-mean-mad-variance-fourth.pdf?download=1) |
-| bounded-support-mean-mad-variance-fourth-reproduction-1.0.0.zip | 90,641 | `de30aded3ccf3d19c0b4d3ff50c3b45342b27223e7f0ee441ab38413484b93ba` | [Zenodo](https://zenodo.org/records/25623329/files/bounded-support-mean-mad-variance-fourth-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-fourth.pdf |  | `d8e726c4d451b52664a42c0120f9cff7db80924c9ff0a5e46651bb5ca4a52ee5` | [Zenodo](https://zenodo.org/records/25693436/files/Jung_2026_bounded-support-mean-mad-variance-fourth.pdf?download=1) |
+| bounded-support-mean-mad-variance-fourth-reproduction-1.0.4.zip |  | `882b1c5d0f502eb53e22429756297b811e19ac05a4309a3d38099b5ed33fabe1` | [Zenodo](https://zenodo.org/records/25693436/files/bounded-support-mean-mad-variance-fourth-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 
@@ -24,7 +24,7 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `verify_mmv_fourth_moment_envelopes.py` (-ISB, -ISBO): `CASE3_INF_1_135 CASE4_INF_1_320`
+- `verify_mmv_fourth_moment_envelopes.py` (-ISB, -ISBO): `FACTORISATIONS_EXACT CLIPPING_SQUARES_EXACT BOUNDARY_UNI_73_45 ORDER_P_2_TO_6_EXACT`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -32,6 +32,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-28 | [10.5281/zenodo.25693436](https://doi.org/10.5281/zenodo.25693436) |
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25675867](https://doi.org/10.5281/zenodo.25675867) |
+| 1.0.1 | 2026-12-27 | [10.5281/zenodo.25669013](https://doi.org/10.5281/zenodo.25669013) |
 | 1.0.0 | 2026-12-25 | [10.5281/zenodo.25623329](https://doi.org/10.5281/zenodo.25623329) |
 
 ## Cite
@@ -39,11 +42,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25623328,
   author = {Jung, Henry Chan},
-  title = {Bounded-Support Mean–MAD–Variance Fourth Central Moment Envelopes: Exact Quartic–Quadratic Certificates, Support Clipping, and Unimodal Separation},
+  title = {Sharp Fourth-Moment Envelopes for Bounded Mean–MAD–Variance Laws},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25623329}
+  doi = {10.5281/zenodo.25693436}
 }
 ```
 

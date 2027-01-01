@@ -15,8 +15,8 @@ In the facet-selection problem of Rongxuan Li and Gary P. T. Choi, an explicit 1
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| techne-origami-cosheaf-control-reproduction-1.0.4.zip | 192,536 | `791ef8338f09dcffe2a27a9bad02ab3f4f10e0982894ee1dcba201c64bb6aad3` | [Zenodo](https://zenodo.org/records/25421718/files/techne-origami-cosheaf-control-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_techne-origami-cosheaf-control.pdf](Jung_2026_techne-origami-cosheaf-control.pdf) | 144,726 | `bbc9d0cb5c9bd84049e12f572ea00bee757b25329df688e4e876d1e2d295ce91` | [Zenodo](https://zenodo.org/records/25421718/files/Jung_2026_techne-origami-cosheaf-control.pdf?download=1) |
+| techne-origami-cosheaf-control-reproduction-1.0.4.zip |  | `791ef8338f09dcffe2a27a9bad02ab3f4f10e0982894ee1dcba201c64bb6aad3` | [Zenodo](https://zenodo.org/records/25421718/files/techne-origami-cosheaf-control-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_techne-origami-cosheaf-control.pdf |  | `bbc9d0cb5c9bd84049e12f572ea00bee757b25329df688e4e876d1e2d295ce91` | [Zenodo](https://zenodo.org/records/25421718/files/Jung_2026_techne-origami-cosheaf-control.pdf?download=1) |
 
 ## Reproduction
 
@@ -36,7 +36,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.4 | 2026-12-20 | [10.5281/zenodo.25421718](https://doi.org/10.5281/zenodo.25421718) |
-| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25260496](https://doi.org/10.5281/zenodo.25260496) |
 
 ## Cite
 

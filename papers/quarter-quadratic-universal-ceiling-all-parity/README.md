@@ -1,9 +1,9 @@
 # A Quarter-Quadratic Universal Ceiling and All-Parity Realization for k-Fold Multiple Apéry Reference Elements in Numerical Semigroups
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-26 · Preprint · 15 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 15 pages
 
-[Version DOI: 10.5281/zenodo.25637250](https://doi.org/10.5281/zenodo.25637250) · [All versions: 10.5281/zenodo.25523709](https://doi.org/10.5281/zenodo.25523709) · [Zenodo record](https://zenodo.org/records/25637250)
+[Version DOI: 10.5281/zenodo.25677762](https://doi.org/10.5281/zenodo.25677762) · [All versions: 10.5281/zenodo.25523709](https://doi.org/10.5281/zenodo.25523709) · [Zenodo record](https://zenodo.org/records/25677762)
 
 **Keywords:** numerical semigroups, Apery sets, Cohen-Macaulay type, embedding dimension, symmetry drop, k-fold multiples, Sidon sets, Kunz coordinates, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. Open: Does T_(max)^(mult-2)(d)/d² converge to 1/8 as d → ∞, 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| quarter-quadratic-universal-ceiling-all-parity-reproduction-1.0.1.zip | 282,645 | `f9cfb7b8ded132bb7d4816c36626aae6224d2fe078effa26e63fbdf555ecd885` | [Zenodo](https://zenodo.org/records/25637250/files/quarter-quadratic-universal-ceiling-all-parity-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_quarter-quadratic-universal-ceiling-all-parity.pdf](Jung_2026_quarter-quadratic-universal-ceiling-all-parity.pdf) | 228,686 | `7bb999bf1f559e3b9daf4e1ab6fb3db09bc8bafcf2ee9dcf3cc9ca7b858500e1` | [Zenodo](https://zenodo.org/records/25637250/files/Jung_2026_quarter-quadratic-universal-ceiling-all-parity.pdf?download=1) |
+| quarter-quadratic-universal-ceiling-all-parity-reproduction-1.0.2.zip |  | `6736044974274c006ab86e34674f2ea9bff5999cab670a4b629afd9d800441ad` | [Zenodo](https://zenodo.org/records/25677762/files/quarter-quadratic-universal-ceiling-all-parity-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_quarter-quadratic-universal-ceiling-all-parity.pdf |  | `88f1ec8df79f358f893639f30e57d2b73471b9cb6dcc8438adf8e3c0e1873dee` | [Zenodo](https://zenodo.org/records/25677762/files/Jung_2026_quarter-quadratic-universal-ceiling-all-parity.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25677762](https://doi.org/10.5281/zenodo.25677762) |
 | 1.0.1 | 2026-12-26 | [10.5281/zenodo.25637250](https://doi.org/10.5281/zenodo.25637250) |
 | 1.0.0 | 2026-12-22 | [10.5281/zenodo.25523710](https://doi.org/10.5281/zenodo.25523710) |
 
@@ -44,9 +45,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {A Quarter-Quadratic Universal Ceiling and All-Parity Realization for k-Fold Multiple Apéry Reference Elements in Numerical Semigroups},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25637250}
+  doi = {10.5281/zenodo.25677762}
 }
 ```
 

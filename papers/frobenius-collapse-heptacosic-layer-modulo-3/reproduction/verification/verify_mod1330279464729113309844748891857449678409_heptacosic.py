@@ -2,9 +2,11 @@
 
 Checks the Frobenius collapse of Q_3(sigma)^27 mod 3 (3 terms on [54,108]),
 complete 54/54 full support of Q_243(sigma)^25 mod 243 (closing k=73 at v_3=4),
+Q_729, Q_2187, Q_6561, and Q_19683 support lifts (closing {56} in Q_2187^27 at 729;
+opening {112} in Q_19683^27), Jacobian determinant -16, q_k = 3^(k-4)*S_k/4,
 Q_9(sigma)^26 mod 9 (50/54, 4 gaps), boundary terms T_k and q_k for
 72 <= k <= 83, the B = 3^17 block engine (zero defect modulo 3^83 and 3^84),
-the base block m = 122 (y_366, y_367, y_368), and the twin repunit tower
+the base block n = 122 (y_366, y_367, y_368), and the twin repunit tower
 for 62 <= m <= 70 modulo 3^82.
 
 Read-only, standard library only, deterministic under -I -B and -I -B -O.
@@ -84,7 +86,8 @@ def hensel_S_mod(N, mod):
     for k in range(1, N + 1):
         conv = sum(rho[i] * rho[k - i] for i in range(1, k)) % mod
         rho[k] = ((R[k] - conv) * inv4) % mod
-    return [((P[k] + 2 * rho[k]) * inv4) % mod for k in range(N + 1)]
+    S = [((P[k] + 2 * rho[k]) * inv4) % mod for k in range(N + 1)]
+    return S, (c3, c2, c1, c0, p0, r0, P, R, rho)
 
 
 def pow_gamma_series(two_p, N, mod):
@@ -223,7 +226,28 @@ def main():
     check("MOD_CHK", MOD_CHK, 3990838394187339929534246675572349035227)
     check("B_17", B_17, 129140163)
 
-    S = hensel_S_mod(N_SERIES, MOD_Y)
+    S, (c3_q, c2_q, c1_q, c0_q, p0_q, r0_q, P_q, R_q, rho_q) = hensel_S_mod(N_SERIES, MOD_Y)
+    eq3_ok = all((p0_q[k] - P_q[k] - c3_q[k]) % MOD_Y == 0 for k in range(N_SERIES + 1))
+    eq2_ok = all(
+        (r0_q[k] + R_q[k] - sum(p0_q[i] * P_q[k - i] for i in range(k + 1)) - c2_q[k]) % MOD_Y == 0
+        for k in range(N_SERIES + 1)
+    )
+    eq1_ok = all(
+        (sum(p0_q[i] * R_q[k - i] for i in range(k + 1)) - sum(r0_q[i] * P_q[k - i] for i in range(k + 1)) - c1_q[k]) % MOD_Y == 0
+        for k in range(N_SERIES + 1)
+    )
+    eq0_ok = all(
+        (sum(r0_q[i] * R_q[k - i] for i in range(k + 1)) - c0_q[k]) % MOD_Y == 0
+        for k in range(N_SERIES + 1)
+    )
+    rho_sq_ok = all(
+        (sum(rho_q[i] * rho_q[k - i] for i in range(k + 1)) - R_q[k]) % MOD_Y == 0
+        for k in range(N_SERIES + 1)
+    )
+    check("quartic_factorization_ok", (eq3_ok, eq2_ok, eq1_ok, eq0_ok), (True, True, True, True))
+    check("rho_sq_eq_R", rho_sq_ok, True)
+    check("S0_eq_6", S[0], 6)
+    check("S0_not_quartic_root", S[0] ** 4 - 20 * S[0] ** 3 + 4 * S[0] ** 2, -2880)
     gamma = pow_gamma_series(1, N_SERIES, MOD_Y)
     T = [0] * (N_SERIES + 1)
     q = [0] * (N_SERIES + 1)
@@ -247,6 +271,7 @@ def main():
     check("c27_v3", v3(cm[27]), 78)
     check("c27_u3", (cm[27] // (3 ** 78)) % 3, 2)
     check("c28_vanishes_mod_3p79", cm[28], 0)
+    check("v3_C24_C25_C26", (v3(catalan(24)), v3(catalan(25)), v3(catalan(26))), (2, 2, 0))
 
     Q = [0] * (N_SERIES + 1)
     for k in range(2, N_SERIES + 1):
@@ -330,6 +355,89 @@ def main():
     span27_26 = list(range(52, 107))
     gaps27_26 = [k for k in span27_26 if k not in Q27_26]
     check("Q27_26_support_and_gaps", (len(Q27_26), gaps27_26, Q27_26.get(89), Q27_26.get(93)), (53, [81, 85], 18, 9))
+    Q81_dict = {k: q[k] % 81 for k in range(2, N_SERIES) if q[k] % 81 != 0}
+    Q81_27 = poly_pow_dict(Q81_dict, 27, 81)
+    gaps81_27 = [k for k in range(54, 109) if k not in Q81_27]
+    check("Q81_27_term_count", len(Q81_27), 43)
+    check("Q81_27_gaps", gaps81_27, [56, 60, 64, 68, 76, 80, 82, 86, 94, 98, 102, 106])
+    Q81_26 = poly_pow_dict(Q81_dict, 26, 81)
+    gaps81_26 = [k for k in range(52, 108) if k not in Q81_26]
+    check("Q81_26_support", (len(Q81_26), gaps81_26), (56, []))
+    check("Q81_26_k81_k85", (Q81_26.get(81), Q81_26.get(85)), (54, 54))
+    Q81_25 = poly_pow_dict(Q81_dict, 25, 81)
+    gaps81_25 = [k for k in range(50, 104) if k not in Q81_25]
+    check("Q81_25_gap", gaps81_25, [73])
+    Q243_26 = poly_pow_dict(Q243_dict, 26, 243)
+    gaps243_26 = [k for k in range(52, 108) if k not in Q243_26]
+    check("Q243_26_support", (len(Q243_26), gaps243_26), (56, []))
+    Q243_27 = poly_pow_dict(Q243_dict, 27, 243)
+    gaps243_27 = [k for k in range(54, 110) if k not in Q243_27]
+    check("Q243_27_support_and_gaps", (len(Q243_27), gaps243_27), (53, [56, 82, 106]))
+    Q729_dict = {k: q[k] % 729 for k in range(2, N_SERIES) if q[k] % 729 != 0}
+    check("Q729_q2_to_q8_mod729", [q[k] % 729 for k in range(2, 9)], [91, 47, 47, 618, 135, 405, 405])
+    check("Q729_q9plus_vanish", all(q[k] % 729 == 0 for k in range(9, N_SERIES)), True)
+    Q729_25 = poly_pow_dict(Q729_dict, 25, 729)
+    check("Q729_25_support", (min(Q729_25), max(Q729_25), len(Q729_25), [k for k in range(50, 105) if k not in Q729_25]), (50, 104, 55, []))
+    Q729_26 = poly_pow_dict(Q729_dict, 26, 729)
+    check("Q729_26_support", (min(Q729_26), max(Q729_26), len(Q729_26), [k for k in range(52, 110) if k not in Q729_26]), (52, 109, 58, []))
+    Q729_27 = poly_pow_dict(Q729_dict, 27, 729)
+    check("Q729_27_support_and_gaps", (min(Q729_27), max(Q729_27), len(Q729_27), [k for k in range(54, 112) if k not in Q729_27]), (54, 111, 57, [56]))
+    Q2187_dict = {k: q[k] % 2187 for k in range(2, N_SERIES) if q[k] % 2187 != 0}
+    check("Q2187_q2_to_q9_mod2187", [q[k] % 2187 for k in range(2, 10)], [820, 1505, 47, 1347, 1593, 1863, 405, 1458])
+    check("Q2187_q10plus_vanish", all(q[k] % 2187 == 0 for k in range(10, N_SERIES)), True)
+    Q2187_25 = poly_pow_dict(Q2187_dict, 25, 2187)
+    check("Q2187_25_support", (min(Q2187_25), max(Q2187_25), len(Q2187_25), [k for k in range(50, 107) if k not in Q2187_25]), (50, 106, 57, []))
+    Q2187_26 = poly_pow_dict(Q2187_dict, 26, 2187)
+    check("Q2187_26_support", (min(Q2187_26), max(Q2187_26), len(Q2187_26), [k for k in range(52, 111) if k not in Q2187_26]), (52, 110, 59, []))
+    Q2187_27 = poly_pow_dict(Q2187_dict, 27, 2187)
+    check("Q2187_27_support", (min(Q2187_27), max(Q2187_27), len(Q2187_27), [k for k in range(54, 112) if k not in Q2187_27]), (54, 111, 58, []))
+    check("Q2187_27_k56_val", (Q2187_27[56], v3(Q2187_27[56])), (729, 6))
+    check("v3_S80_S81_S82", (v3(S[80]), v3(S[81]), v3(S[82])), (3, 3, 3))
+
+    # Jacobian determinant at sigma=0 for (f3, f2, f1, f0) wrt (p0, r0, P, R)
+    J = [
+        [1, 0, -1, 0],
+        [-20, 1, 0, 1],
+        [4, -20, 0, 0],
+        [0, 4, 0, 0],
+    ]
+    def det4(M):
+        if len(M) == 1:
+            return M[0][0]
+        return sum(((-1) ** c) * M[0][c] * det4([row[:c] + row[c+1:] for row in M[1:]]) for c in range(len(M)))
+    check("jacobian_det_neg16", det4(J), -16)
+
+    # Closed form q_k = 3^(k-4)*S_k/4 mod M_D (k >= 4) and S/q valuations at k=9..12
+    inv4_d = pow(4, -1, MOD_D)
+    check("qk_closed_form_mod_MD", all((pow(3, k - 4, MOD_D) * (S[k] % MOD_D) * inv4_d) % MOD_D == q[k] for k in range(4, N_SERIES)), True)
+    check("v3_S9_to_S12", tuple(v3(S[k]) for k in (9, 10, 11, 12)), (1, 1, 2, 1))
+    check("v3_q9_to_q12", tuple(v3(q[k]) for k in (9, 10, 11, 12)), (6, 7, 9, 9))
+    check("Q9_q6plus_vanish", all(q[k] % 9 == 0 for k in range(6, N_SERIES)), True)
+
+    Q3_26 = poly_pow_dict(Q3_dict, 26, 3)
+    zeros3_26 = [k for k in range(52, 106) if k not in Q3_26]
+    check("Q3_26_zeros", zeros3_26, [55, 59, 63, 67, 71, 75, 81, 85, 89, 93, 97, 101, 105])
+
+    # Gift checks: mod 6561 and mod 19683
+    Q6561_dict = {k: q[k] % 6561 for k in range(2, N_SERIES) if q[k] % 6561 != 0}
+    check("Q6561_q2_to_q10", [q[k] % 6561 for k in range(2, 11)], [820, 3692, 2234, 3534, 3780, 4050, 405, 3645, 2187])
+    check("Q6561_q11plus_vanish", all(q[k] % 6561 == 0 for k in range(11, N_SERIES)), True)
+    Q6561_25 = poly_pow_dict(Q6561_dict, 25, 6561)
+    Q6561_26 = poly_pow_dict(Q6561_dict, 26, 6561)
+    Q6561_27 = poly_pow_dict(Q6561_dict, 27, 6561)
+    check("Q6561_25_support", (min(Q6561_25), max(Q6561_25), len(Q6561_25), [k for k in range(50, 107) if k not in Q6561_25]), (50, 106, 57, []))
+    check("Q6561_26_support", (min(Q6561_26), max(Q6561_26), len(Q6561_26), [k for k in range(52, 111) if k not in Q6561_26]), (52, 110, 59, []))
+    check("Q6561_27_support", (min(Q6561_27), max(Q6561_27), len(Q6561_27), [k for k in range(54, 112) if k not in Q6561_27]), (54, 111, 58, []))
+    check("Q6561_27_k56_val", (Q6561_27[56], v3(Q6561_27[56])), (5103, 6))
+
+    Q19683_dict = {k: q[k] % 19683 for k in range(2, N_SERIES) if q[k] % 19683 != 0}
+    check("Q19683_q2_to_q10", [q[k] % 19683 for k in range(2, 11)], [7381, 3692, 15356, 16656, 3780, 17172, 6966, 16767, 2187])
+    Q19683_25 = poly_pow_dict(Q19683_dict, 25, 19683)
+    Q19683_26 = poly_pow_dict(Q19683_dict, 26, 19683)
+    Q19683_27 = poly_pow_dict(Q19683_dict, 27, 19683)
+    check("Q19683_25_support", (min(Q19683_25), max(Q19683_25), len(Q19683_25), [k for k in range(50, 107) if k not in Q19683_25]), (50, 106, 57, []))
+    check("Q19683_26_support", (min(Q19683_26), max(Q19683_26), len(Q19683_26), [k for k in range(52, 111) if k not in Q19683_26]), (52, 110, 59, []))
+    check("Q19683_27_gaps", (min(Q19683_27), max(Q19683_27), len(Q19683_27), [k for k in range(54, 115) if k not in Q19683_27]), (54, 114, 60, [112]))
 
     expected_boundary = {
         72: (1170380394225650029594311468958271730138, 21673711004178704251746508684412439447),
@@ -358,6 +466,10 @@ def main():
     check("B17_B2e2_mod_3p82", B2e2_17 % MOD_Y, 468159739700680512824451507484738752465)
     check("B17_defect_mod_3p83", (BS1_17 - B2e2_17) % MOD_CHK, 0)
     check("B17_defect_mod_3p84", (BS1_17 - B2e2_17) % MOD_CHK2, 1 if mutate == 3 else 0)
+    levels86 = lift_block_polys(7, 17, 3 ** 86)
+    B17_86, _, F17_86 = levels86[17]
+    diff_86 = (B17_86 * F17_86[1] - B17_86 * B17_86 * F17_86[2]) % (3 ** 86)
+    check("B17_defect_v3_84", v3(diff_86), 84)
 
     def u3_fact_fast(n, mod):
         res = 1

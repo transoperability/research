@@ -1,9 +1,9 @@
 # Exact Constants, Parity Sharpness, and Reference-Scaling Analysis for Interaction Growth Complexity in Product-Reference Discrete Diffusion
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-26 · Preprint · 7 pages
+Version 1.0.3 · 2026-12-27 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25649937](https://doi.org/10.5281/zenodo.25649937) · [All versions: 10.5281/zenodo.25589130](https://doi.org/10.5281/zenodo.25589130) · [Zenodo record](https://zenodo.org/records/25649937)
+[Version DOI: 10.5281/zenodo.25665030](https://doi.org/10.5281/zenodo.25665030) · [All versions: 10.5281/zenodo.25589130](https://doi.org/10.5281/zenodo.25589130) · [Zenodo record](https://zenodo.org/records/25665030)
 
 **Keywords:** discrete diffusion, interaction growth complexity, total correlation, dual total correlation, information geometry, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ In the information-geometric theory of product-reference discrete diffusion deve
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| wainwright-igc-sharp-constants-reproduction-1.0.2.zip | 143,741 | `4bfc8224a7ae04886944ed72a3c5e3c26521d994fed38a3bbc94ba3dadf14046` | [Zenodo](https://zenodo.org/records/25649937/files/wainwright-igc-sharp-constants-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_wainwright-igc-sharp-constants.pdf](Jung_2026_wainwright-igc-sharp-constants.pdf) | 112,598 | `51795f556b3ef40cbfa348e0a3c33e6cdc06c935f0683a7e4b46167d9be1fa43` | [Zenodo](https://zenodo.org/records/25649937/files/Jung_2026_wainwright-igc-sharp-constants.pdf?download=1) |
+| wainwright-igc-sharp-constants-reproduction-1.0.3.zip |  | `b6860629a455942ee1cfe7d86d5a2f40e3ba7dcc2887b4170bddaf15006d703b` | [Zenodo](https://zenodo.org/records/25665030/files/wainwright-igc-sharp-constants-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_wainwright-igc-sharp-constants.pdf |  | `b48aadfd564f3ced1c7f34a125b0e2990c7d53eb04909918fdb453de5df1a866` | [Zenodo](https://zenodo.org/records/25665030/files/Jung_2026_wainwright-igc-sharp-constants.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,6 +35,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25665030](https://doi.org/10.5281/zenodo.25665030) |
 | 1.0.2 | 2026-12-26 | [10.5281/zenodo.25649937](https://doi.org/10.5281/zenodo.25649937) |
 | 1.0.1 | 2026-12-24 | [10.5281/zenodo.25589899](https://doi.org/10.5281/zenodo.25589899) |
 | 1.0.0 | 2026-12-24 | [10.5281/zenodo.25589131](https://doi.org/10.5281/zenodo.25589131) |
@@ -46,9 +47,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Exact Constants, Parity Sharpness, and Reference-Scaling Analysis for Interaction Growth Complexity in Product-Reference Discrete Diffusion},
   year = {2026},
-  version = {1.0.2},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25649937}
+  doi = {10.5281/zenodo.25665030}
 }
 ```
 

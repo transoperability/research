@@ -15,8 +15,8 @@ Previous computational verification established that the numerical semigroup tem
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_all-m-algebraic-proof-l-shaped.pdf](Jung_2026_all-m-algebraic-proof-l-shaped.pdf) | 135,089 | `84c475e7e7d26cef78281bd82e5c3922406744a33c326c883d0cb0d71f111986` | [Zenodo](https://zenodo.org/records/25431234/files/Jung_2026_all-m-algebraic-proof-l-shaped.pdf?download=1) |
-| all-m-algebraic-proof-l-shaped-reproduction-1.0.1.zip | 142,033 | `0157c96b9641389a769f2e6ad67d5fa9764df2d1001749b2b8f3f01294e7a2fa` | [Zenodo](https://zenodo.org/records/25431234/files/all-m-algebraic-proof-l-shaped-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_all-m-algebraic-proof-l-shaped.pdf |  | `84c475e7e7d26cef78281bd82e5c3922406744a33c326c883d0cb0d71f111986` | [Zenodo](https://zenodo.org/records/25431234/files/Jung_2026_all-m-algebraic-proof-l-shaped.pdf?download=1) |
+| all-m-algebraic-proof-l-shaped-reproduction-1.0.1.zip |  | `0157c96b9641389a769f2e6ad67d5fa9764df2d1001749b2b8f3f01294e7a2fa` | [Zenodo](https://zenodo.org/records/25431234/files/all-m-algebraic-proof-l-shaped-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

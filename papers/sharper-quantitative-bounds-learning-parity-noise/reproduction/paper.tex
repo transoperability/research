@@ -1,0 +1,169 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=19mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue!60!black,
+  pdftitle={Sharper Quantitative Bounds for Learning Parity with Noise Memory Lower Bounds},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={learning parity with noise, time-space tradeoffs, Chernoff bound, forecast recurrence, sparse parity, Fano inequality, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+\newtheorem{theorem}{Theorem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\setlength{\emergencystretch}{1.5em}
+
+\usepackage{array}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Sharper Quantitative Bounds for Learning Parity with Noise\\Memory Lower Bounds}\\[8pt]
+{\normalsize Henry Chan Jung}\\
+{\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+{\small ORCID 0009-0007-6512-3326}\\
+{\small www.transoperability.com}\\[4pt]
+{\small Version 1.0.4, January 1, 2027}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25866807}{\nolinkurl{doi:10.5281/zenodo.25866807}}\end{center}
+
+
+\vspace{2pt}
+\fcolorbox{black!55}{gray!6}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\textbf{Key idea.} Sherstov and Storozhenko (\href{https://arxiv.org/abs/2612.49123}{arXiv:2612.49123v1}) prove that learning parity with noise requires $\Omega(n^2/\epsilon^2)$ bits of memory or $2^{\Omega(n)}$ samples. Without adding hypotheses, we sharpen four quantitative components of their proof: (1) an exact pairwise Chernoff base halving the sample/memory requirement in the \emph{upper-bound} maximum-agreement learner (\texttt{Proposition~5.8} only, not the lower-bound constant); (2) the exact geometric-series closed form of the forecast recurrence; (3) a factor-16 dilation cutting the sparse-parity rectangle ceiling from $50ns$ to $24.8ns$ (fixed-point optimum $\approx 24.477ns$); and (4) a target-space denominator improvement from $7$ to $5$ ($1/(21\epsilon^2)\to 1/(7.3\epsilon^2)$ for success probability $p\ge 1/2$), with Fano's inequality asymptotically dominating the $\chi^2$ bound above the noise-dependent threshold $p_*(\epsilon)=C(\epsilon)\ln 2/\ln(1+\epsilon^2)\in(1/2,1)$ (which tends to $1/2$ as $\epsilon\to 0$).
+\end{minipage}}
+
+\vspace{2pt}
+\begin{abstract}
+Sherstov and Storozhenko (\href{https://arxiv.org/abs/2612.49123}{arXiv:2612.49123v1}) establish the optimal $\Omega(n^2/\epsilon^2)$ memory lower bound for learning parity with noise (LPN) under the noise convention where the correct label is observed with probability $(1+\epsilon)/2$ (note: $\epsilon = 2\epsilon_{\mathrm{GKLR}}$ relative to Garg--Kothari--Liu--Raz, arXiv:2107.02320, who use $1/2+\epsilon_{\mathrm{GKLR}}$). We tighten four internal bounds of their framework with zero extra hypotheses: (i) analyzing pairwise margins directly in the \emph{upper-bound} maximum-agreement learner yields the exact Chernoff base $\rho(\epsilon)=(1+\sqrt{1-\epsilon^2})/2 < 1-\epsilon^2/4 \le e^{-\epsilon^2/4}$, halving its sample/memory threshold from $\lceil 16n/\epsilon^2\rceil$ to $\lceil 8n/\epsilon^2\rceil$ and achieving an $8\ln 2>5.5\times$ exponent gain at $\epsilon=1$ (this applies solely to the upper bound, leaving the lower-bound constant unchanged); (ii) unrolling the affine forecast recurrence gives its exact geometric-series closed form, improving the error coefficient by a factor exceeding $\max(1,t\xi)$; (iii) replacing factor-$5$ dilation with sharp factor-$4$ dilation halves the sparse-parity rectangle-condition ceiling from $50ns$ to $\frac{124}{5}ns=24.8ns<25ns$ (transcendental optimum $16\alpha_{\mathrm{opt}}\approx 24.477ns$); and (iv) tightening $\log_2 N \ge (\bar{d}+\log_2\bar{k})/7$ to $/5$ sharpens the sample bound (for learners with success probability $p\ge 1/2$) from $1/(21\epsilon^2)$ to $1/(7.3\epsilon^2)>1/(8\epsilon^2)$, while as $N\to\infty$ at fixed $\epsilon\in(0,1)$ Fano's inequality with BSC capacity dominates the $\chi^2$ bound if $p>p_*(\epsilon)=C(\epsilon)\ln 2/\ln(1+\epsilon^2)\in(1/2,1)$ and loses if $p<p_*(\epsilon)$ (with $\lim_{\epsilon\to 0}p_*(\epsilon)=1/2$). All algebraic, rational, and integer-endpoint claims pass deterministically under pure-integer Python (dual-mode) and ISO C99, accompanied by a 22-theorem pure-\texttt{Init} Lean~4.35.0 formalization.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} learning parity with noise, time-space tradeoffs, Chernoff bound, forecast recurrence, sparse parity, Fano inequality, B2AGI, Transoperability, Theory of Transoperability, ToT\par}
+
+\section{Context, Noise Convention, and Scope}
+Throughout this paper, we follow the noise convention of Sherstov and Storozhenko (\href{https://arxiv.org/abs/2612.49123}{arXiv:2612.49123v1}, NSF Grant CCF-2220232): for a secret $X\in\mathbb{F}_2^n$ and uniform query $A_i\in\mathbb{F}_2^n$, the observed label agrees with $\langle A_i, X\rangle$ with probability $(1+\epsilon)/2$ for $\epsilon\in(0,1]$. By contrast, Garg, Kothari, Liu, and Raz (\href{https://arxiv.org/abs/2107.02320}{arXiv:2107.02320}, RANDOM 2021) use $1/2+\epsilon_{\mathrm{GKLR}}$, so $\epsilon = 2\epsilon_{\mathrm{GKLR}}$; keeping these conventions strictly separated prevents factor-$2$ (or factor-$4$ in $\epsilon^2$) mismatches.
+
+The boundary moved in this paper concerns four explicit quantitative constants inside Sherstov and Storozhenko's proof architecture:\newline Proposition~5.8, Lemma~3.7 (and its retirement corollary), Proposition~7.2, and Proposition~8.1. The decisive arguments are exact pairwise margin minimization, exact geometric-series induction, sharp floor-based dilation, and high-confidence Fano separation. The primary limit left is that propagating Theorems~2 and~3 through the full scan-overflow constants ($2^{-52}$ and $2^{-26}$ in the source) and closing the remaining $\log(n/s)$ sparse-parity gap remain open.
+
+\section{Four Quantitative Sharpenings}
+
+\begin{theorem}[Pairwise Chernoff base on \texttt{Proposition~5.8}]\label{thm:chernoff}
+In the $m$-sample maximum-agreement learner for parities with target set $\mathcal{X}\subseteq\mathbb{F}_2^n$ of size $N=|\mathcal{X}|$ (Proposition~5.8 of arXiv:2612.49123v1), analyzing the pairwise margin $D_x = \sum_{i=1}^m B_i(\chi_{A_i}(X)-\chi_{A_i}(x)) = \sum_{i=1}^m Z_i(x)$ for each $x\neq X$ gives, for every $\epsilon\in(0,1]$,
+\[
+\mathbb{P}(\mathrm{fail})
+\le (N-1)\left(\frac{1+\sqrt{1-\epsilon^2}}{2}\right)^m
+\le (N-1)\left(1-\frac{\epsilon^2}{4}\right)^m
+\le (N-1)e^{-m\epsilon^2/4}.
+\]
+In particular, for $\mathcal{X}=\mathbb{F}_2^n$, the upper-bound sample and memory threshold is halved from $m=\lceil 16n/\epsilon^2\rceil$ to $m=\lceil 8n/\epsilon^2\rceil$. This improvement applies strictly to the upper-bound learner of \texttt{Proposition~5.8} and does not alter the memory lower-bound constant in the main parity lower bound of arXiv:2612.49123v1.
+\end{theorem}
+
+\begin{proof}
+Under uniform $A_i\in\mathbb{F}_2^n$, each increment $Z_i(x)$ takes value $0$ with probability $1/2$, $+2$ with probability $(1+\epsilon)/4$, and $-2$ with probability $(1-\epsilon)/4$. Its moment-generating function is
+\[
+\mathbb{E}\bigl[e^{-\lambda Z_i(x)}\bigr]
+= \frac{1}{2} + \frac{1+\epsilon}{4}e^{-2\lambda} + \frac{1-\epsilon}{4}e^{2\lambda}.
+\]
+By AM--GM, the sum of the last two terms is minimized at $e^{4\lambda}=(1+\epsilon)/(1-\epsilon)$ (for $\epsilon<1$), attaining $\sqrt{1-\epsilon^2}/2$. Thus the exact Chernoff base is $\rho(\epsilon)=(1+\sqrt{1-\epsilon^2})/2$. The strict inequality $\rho(\epsilon) < 1-\epsilon^2/4$ follows directly from the polynomial identity $(2-\epsilon^2)^2 - 4(1-\epsilon^2) = \epsilon^4 > 0$, and $1-\epsilon^2/4 \le e^{-\epsilon^2/4}$ is elementary. Taking a union bound over the $N-1$ wrong hypotheses $x\neq X$ yields the claim for $\epsilon<1$; at $\epsilon=1$ each $Z_i(x)\in\{0,2\}$, so $\Pr[D_x\le0]=2^{-m}$ directly and $\rho(1)=1/2$ recovers the exact noiseless union bound $(N-1)2^{-m}$, an $8\ln 2 > 5.5\times$ exponent improvement over $Ne^{-m/8}$. The exponent gain $-8\ln\rho(\epsilon)/\epsilon^2$ increases from $2$ (as $\epsilon\to0$) to $8\ln2$ (at $\epsilon=1$): with $u=\epsilon^2$, $-\ln\rho$ has a power series in $u$ with positive coefficients beyond the linear term, so $-\ln\rho/u$ is increasing.
+\end{proof}
+
+\begin{theorem}[Exact geometric-series form of \texttt{Lemma~3.7}]\label{thm:forecast}
+For the prediction quantities of Lemma~3.7 of arXiv:2612.49123v1, which satisfy $P'_t=\Pr[\tau=t]$, $P'_j \le (1+\xi)P_{j-1}+\eta$, and $P_j\le P'_j$ ($1\le j\le t$) with $\xi\ge 0$ and $\eta\ge 0$,
+\[
+\mathbb{P}[\tau=t] \le (1+\xi)^t P_0 + \eta\sum_{k=0}^{t-1}(1+\xi)^k
+= \begin{cases}
+P_0 + t\eta, & \xi=0,\\
+(1+\xi)^t P_0 + \eta\,\dfrac{(1+\xi)^t-1}{\xi}, & \xi>0,
+\end{cases}
+\]
+attained with equality whenever $P_j=P'_j=(1+\xi)P_{j-1}+\eta$. For every $t\ge 1$ and $\xi>0$, the $\eta$-coefficient strictly improves upon $t(1+\xi)^t$ by the factor $\frac{t\xi(1+\xi)^t}{(1+\xi)^t-1} > \max(1,t\xi)$.
+\end{theorem}
+
+\begin{proof}
+Unrolling the recurrence by induction on $t$ yields the closed form immediately. For $\xi>0$, write $b=1+\xi>1$. Since $b^k < b^t$ for all $0\le k<t$, we have $\sum_{k=0}^{t-1} b^k < t b^t$. The improvement factor $\frac{t(b-1)b^t}{b^t-1}$ exceeds $t(b-1)$ because $b^t/(b^t-1)>1$, and exceeds $1$ because $1-b^{-t} < t\ln b < t(b-1)$, using $1-e^{-u}<u$ and $\ln(1+\xi)<\xi$. Concrete ratios confirmed by the verifier are $1.62\times$ at $(t,\xi)=(10,1/10)$, $3.22\times$ at $(12,1/4)$, $5.06\times$ at $(15,1/3)$, and $10.00\times$ at $(10,1)$.
+\end{proof}
+
+\begin{theorem}[Tightened sparse-parity rectangle ceiling on \texttt{Proposition~7.2}]\label{thm:rectlimit}
+In the setting of \texttt{Proposition~7.2}, let $s$ ($1\le s\le n/2$) denote the sparsity parameter ($\mathcal{S}=\{x\in\mathbb{F}_2^n:|x|=s\}$), $r_0=\lfloor r/4\rfloor$, $k'=k+r_0$, and $d'=d+r_0$. For all integers $k,d\ge 2$ and $r\ge 4096$ such that the matrix of the sparse-target problem, or of the sparse-row problem, satisfies the rectangle condition with parameters $(k,d,r)$, we have $k'<n$, $d'<n$, and
+\[
+(k+r)(d+r) < \frac{124}{5}\,ns = 24.8\,ns < 25\,ns,
+\]
+more than $2\times$ tighter than the original bound $50ns$. At the transcendental fixed point $\alpha_{\mathrm{opt}}=\log_2(\alpha_{\mathrm{opt}}/(\alpha_{\mathrm{opt}}-1))\approx 1.52981$, the threshold optimizes to $16\alpha_{\mathrm{opt}}\,ns \approx 24.477\,ns < 24.48\,ns$.
+\end{theorem}
+
+\begin{proof}
+The strict bounds $k'<n$ and $d'<n$ follow from \texttt{Lemma~6.16(ii)} (non-constancy of $F$ on any large rectangle), as in the first paragraph of the proof of \texttt{Proposition~7.2}. Since $r\le 4r_0+3$ and $k,d\ge 2$,
+\[
+k+r \le k+4r_0+3 = 4(k+r_0)-3k+3 \le 4k'-3 < 4k',
+\]
+and analogously $d+r \le 4d'-3 < 4d'$. Multiplying gives $(k+r)(d+r)<16k'd'$, replacing the $25k'd'$ dilation. Split at the rational threshold $k'=\frac{31}{20}s$:
+\begin{itemize}
+\item If $k'<\frac{31}{20}s$, then $d'<n$ immediately implies $k'd'<\frac{31}{20}ns$.
+\item If $k'\ge\frac{31}{20}s$, then $k'-s\ge\frac{11}{31}k'$, so $k'd' < ns\cdot\max_{y\in(0,1]} y\log_2\!\bigl(\frac{31}{11y}\bigr) = ns\log_2\!\bigl(\frac{31}{11}\bigr) < \frac{3}{2}ns < \frac{31}{20}ns$, using $\frac{31}{11}>2.719>e$ (monotonicity on $(0,1]$) and $31^2=961<968=8\cdot 11^2$.
+\end{itemize}
+In both branches, $(k+r)(d+r)<16\cdot\frac{31}{20}ns = \frac{124}{5}ns = 24.8ns$.
+\par\medskip\noindent\emph{The optimized threshold.} Let $\alpha=\alpha_{\mathrm{opt}}$, so that $\log_2(\alpha/(\alpha-1))=\alpha$ and $\alpha/(\alpha-1)\approx 2.887>e$. If $k'<\alpha s$, then $d'<n$ gives $k'd'<\alpha ns$. If $k'\ge\alpha s$, then $k'-s\ge\frac{\alpha-1}{\alpha}k'$. As in the proof of \texttt{Proposition~7.2}, the rows vanishing on the first $k'$ coordinates and the targets supported on those coordinates form a rectangle on which $F\equiv 1$; it is therefore not large, so $\binom{k'}{s}<2^{-d'}\binom{n}{s}$ and hence $d'<s\log_2\frac{n}{k'-s}$ (this is also the bound on $d'$ used in the case $k'\ge\frac{31}{20}s$ above). With $y=k'/n\in(0,1)$ this gives $k'd'<ns\cdot y\log_2\frac{\alpha}{(\alpha-1)y}\le ns\log_2\frac{\alpha}{\alpha-1}=\alpha ns$, because $y\mapsto y\log_2\frac{\alpha}{(\alpha-1)y}$ increases on $(0,1]$. In both cases $k'd'<\alpha ns$, and therefore $(k+r)(d+r)<16k'd'<16\alpha_{\mathrm{opt}}\,ns\approx 24.477\,ns$. This is optimal for the threshold method: splitting at a general $ts$ with $t>1$ gives the ceiling $16\max\bigl(t,\log_2\frac{t}{t-1}\bigr)ns$ by the same argument, the first term increases and the second decreases in $t$, and they cross uniquely at $t=\alpha_{\mathrm{opt}}$, so no other threshold improves on $16\alpha_{\mathrm{opt}}$. The sparse-row case follows by the symmetry $(k,d)\leftrightarrow(d,k)$ of Proposition~7.2 of the source.
+\end{proof}
+
+\begin{theorem}[Sharp target-space bound and comparison with Fano]\label{thm:fano}
+Under the hypotheses of \texttt{Proposition~8.1} ($k,d\ge 2$, $r\ge 4096$, $r_0=\lfloor r/4\rfloor\ge 1024$, $\epsilon\in(0,1)$), letting $\bar{k}=k+r$ and $\bar{d}=d+r$, we have $\log_2 N > (\bar{d}+\log_2\bar{k})/5$, and every learner that reads at most $\ell$ samples and succeeds with probability at least $1/2$ has
+\[
+\ell \ge \frac{\bar{d}+\log_2\bar{k}}{7.3\,\epsilon^2} > \frac{\bar{d}+\log_2\bar{k}}{8\,\epsilon^2},
+\]
+improving the denominators $7\to 5$ and $21\to 7.3$ ($>2.87\times$). For success probability $p$, Fano's inequality gives $\ell\ge (p\log_2 N - h_2(p))/C(\epsilon)$, where $C(\epsilon)=1-h_2\!\bigl(\tfrac{1-\epsilon}{2}\bigr)$. As $N\to\infty$ with $p,\epsilon$ fixed, its ratio to the bound $\ell\ge \ln(p^2N)/\ln(1+\epsilon^2)$ of \texttt{Proposition~2.5} tends to $p/p_*(\epsilon)$, where
+\[
+p_*(\epsilon)=\frac{C(\epsilon)\ln 2}{\ln(1+\epsilon^2)}\in(1/2,1),\qquad \lim_{\epsilon\to0}p_*(\epsilon)=\tfrac12 .
+\]
+Thus Fano's bound is asymptotically the stronger one if $p>p_*(\epsilon)$ and the weaker one if $p<p_*(\epsilon)$.
+\end{theorem}
+
+\begin{proof}
+By the rectangle-condition size bound of arXiv:2612.49123v1, $\log_2 N > d+r_0\ge 1026$. Theorem~\ref{thm:rectlimit} gives $\bar{d}\le 4(d+r_0)-3 < 4\log_2 N - 3$. For $\bar{k}=k+r<2N$, we combine two inequalities: (i) $r\le 4r_0+3 < 2^{r_0+2}\le 2^{d+r_0} < N$, certified inductively via $4m+3<2^{m+2}$ for all $m\ge 2$; and (ii) $k<N$: at most $2^N$ distinct rows exist, so some set $C$ of at least $2^{-N}|\mathcal{A}|$ rows are identical as functions on $\mathcal{X}$; if $N\le k$ then $|C|\ge2^{-k}|\mathcal{A}|$, and the larger side $D$ of the partition of $\mathcal{X}$ by the constant value of these rows has $|D|\ge N/2\ge2^{-d}N$ (as $d\ge2$), giving a constant rectangle $C\times D$ whose average has absolute value $1>2^{-r}$, contradicting the rectangle condition. Thus $\log_2\bar{k}<\log_2 N + 1$, giving
+\[
+\bar{d}+\log_2\bar{k} < (4\log_2 N - 3) + (\log_2 N + 1) = 5\log_2 N - 2 < 5\log_2 N.
+\]
+For a learner succeeding with probability $p\ge 1/2$, Proposition~2.5 of the source gives $(1+\epsilon^2)^\ell\ge p^2N\ge N/4$, hence $\ell\epsilon^2\ge\ln(N/4)=\ln2\,(\log_2N-2)$. With $L=\log_2N>1026$ and $\bar{d}+\log_2\bar{k}<5L-2$, it suffices that $7.23\ln2\,(L-2)\ge5L-2$; the ratio $(5L-2)/(L-2)$ decreases in $L$, so the worst case is $L=1026$, where $7.23\cdot0.693\cdot1024=5130.6>5128=5\cdot1026-2$. Thus $\ell\ge(\bar{d}+\log_2\bar{k})/(7.23\epsilon^2)$, and a fortiori with $7.3$ in place of $7.23$. Finally, as $N\to\infty$ with $p\in(0,1]$ and $\epsilon\in(0,1)$ fixed, the ratio of the leading terms of $(p\log_2 N - h_2(p))/C(\epsilon)$ and $\ln(p^2 N)/\ln(1+\epsilon^2)$ tends to $\frac{p\ln(1+\epsilon^2)}{C(\epsilon)\ln 2}=p/p_*(\epsilon)$. To prove $p_*(\epsilon)\in(1/2,1)$, note first that $C(\epsilon)\ln 2 = D_{\mathrm{KL}}(P\|Q)$ for $P=\mathrm{Ber}(\frac{1+\epsilon}{2})$ and $Q=\mathrm{Ber}(\frac{1}{2})$, and $D_{\mathrm{KL}}(P\|Q)=\mathbb{E}_P\ln\frac{dP}{dQ} < \ln\mathbb{E}_P\frac{dP}{dQ}=\ln(1+\chi^2(P\|Q))=\ln(1+\epsilon^2)$ by strict Jensen, since $dP/dQ$ is nonconstant under $P$ for $\epsilon\in(0,1)$; hence $p_*(\epsilon)<1$. Second, let $g(\epsilon)=C(\epsilon)\ln 2 - \tfrac{1}{2}\ln(1+\epsilon^2)=\tfrac{1}{2}\bigl[(1+\epsilon)\ln(1+\epsilon)+(1-\epsilon)\ln(1-\epsilon)\bigr]-\tfrac{1}{2}\ln(1+\epsilon^2)$. Then $g(0)=0$, $g'(0)=0$, and $g''(\epsilon)=\frac{1}{1-\epsilon^2}-\frac{1-\epsilon^2}{(1+\epsilon^2)^2}=\frac{4\epsilon^2}{(1-\epsilon^2)(1+\epsilon^2)^2}>0$ for all $\epsilon\in(0,1)$, so $g(\epsilon)>0$ and $p_*(\epsilon)>1/2$. Since $C(\epsilon)=\frac{\epsilon^2}{2\ln 2}(1+O(\epsilon^2))$ and $\ln(1+\epsilon^2)=\epsilon^2(1+O(\epsilon^2))$, we obtain $\lim_{\epsilon\to 0}p_*(\epsilon)=1/2$. (For example, at $\log_2 N=1026$, $\epsilon=0.9$, and $p=0.6<p_*(0.9)\approx 0.834$, Fano gives $861$ samples whereas $\chi^2$ gives $1197$.)
+\end{proof}
+
+\section{Deterministic Verification and Scope}
+Table~\ref{tab:summary} summarizes the quantitative improvements and exact verification checks.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Source Component & Original Bound & Sharpened Bound & Regime / Scope \\
+\midrule
+\texttt{Proposition~5.8} & $N e^{-m\epsilon^2/8}$ & $(N-1)\bigl(\frac{1+\sqrt{1-\epsilon^2}}{2}\bigr)^m$ & Upper bound only ($2\times$--$5.54\times$) \\
+\texttt{Lemma~3.7} & $t(1+\xi)^t\eta$ & $\frac{(1+\xi)^t-1}{\xi}\eta$ & Exact ($\text{gain}>\max(1,t\xi)$) \\
+\texttt{Proposition~7.2} & $50\,ns$ & $24.8\,ns$ (opt.\ $\approx 24.477\,ns$) & Sparse parity, $k,d\ge 2$, $r\ge 4096$ \\
+Proposition~8.1, 2.5 & $1/7$, $1/(21\epsilon^2)$ & $1/5$, $1/(7.3\epsilon^2)$ & Fano ratio $\to p/p_*(\epsilon)$ ($N\to\infty$) \\
+\bottomrule
+\end{tabular}
+\caption{Summary of the four sharpenings relative to arXiv:2612.49123v1 under Sherstov and Storozhenko's convention $(1+\epsilon)/2$.}
+\label{tab:summary}
+\end{table}
+
+{\sloppy The accompanying pure-integer verifier {\small\nolinkurl{verify_sherstov_2612_49123_lpn_memory.py}} runs identically under \texttt{python3 -I -B} and \texttt{python3 -I -B -O}, matching the ISO~C99 verifier {\small\nolinkurl{verify_sherstov_2612_49123_lpn_memory.c}} byte-for-byte (stdout SHA-256 {\scriptsize\nolinkurl{b9bf236e3ee53a946e55da79e988110b572753a9745a264cac4989de9fcc417a}}).\par} Negative controls \texttt{--negative 1} through \texttt{--negative 4} each fail with exit status~$1$. The pure-\texttt{Init} Lean~4.35.0 file {\small\texttt{sherstov\_2612\_49123\_lpn\_memory\_formal.lean}} formalizes 22 algebraic, inductive, and rational-endpoint statements without Mathlib (the sample-constant statement closes at denominator $8$, and the Fano statement is the leading-coefficient comparison $2p>1$, not the threshold $p_*(\epsilon)$); analytic steps (Markov--Chernoff minimization, monotonicity of $y\log_2(c/y)$, Fano's inequality, and the $p_*(\epsilon)\in(1/2,1)$ argument) are classical and kept separate from the finite algebraic certificates. In a limited search, no conflicting follow-up to arXiv:2612.49123v1 was found.
+
+\section*{Open Questions}
+\begin{enumerate}
+\item How many powers of two can be recovered from the $2^{-52}n^2/\epsilon^2$ and $2^{-26}n^2/\epsilon^2$ memory constants in arXiv:2612.49123v1 when Theorems~\ref{thm:forecast} and~\ref{thm:rectlimit} replace the linear and factor-$5$ bounds inside the scan-overflow optimization?
+\item Since Theorem~\ref{thm:rectlimit} sharpens the sparse-parity rectangle ceiling to $\approx 24.477ns$, can a direct Parseval-plus-scan proof specialized to $s$-sparse vectors close the remaining $\log(n/s)$ gap to the $\Theta(ns\log(n/s)/\epsilon^2)$ upper bound?
+\end{enumerate}
+
+\section*{Acknowledgments}
+Source problem metadata and acknowledgments follow Sherstov and Storozhenko (arXiv:2612.49123v1), supported by NSF Grant CCF-2220232. In their source AI statement, the authors report using OpenAI's GPT-6 Astra and GPT-6.3 Astra to build a complete proof since October 2026 and Anthropic's Claude Fable 5.2 for literature exploration and editorial polishing, assuming full responsibility for the content.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\section*{References}
+\begin{enumerate}
+\item A. A. Sherstov and A. A. Storozhenko, \textit{An Optimal Memory Lower Bound for Learning Parity with Noise}, arXiv:2612.49123v1 (2026).
+\item S. Garg, P. K. Kothari, P. Liu, and R. Raz, \textit{Memory-Sample Lower Bounds for Learning Parities with Noise}, RANDOM 2021, arXiv:2107.02320.
+\item R. Raz, \textit{Fast Learning Requires Good Memory: A Time-Space Lower Bound for Parity Learning}, FOCS 2016.
+\item R. M. Fano, \textit{Transmission of Information}, MIT Press, 1961 (Fano's inequality).
+\end{enumerate}
+\end{document}

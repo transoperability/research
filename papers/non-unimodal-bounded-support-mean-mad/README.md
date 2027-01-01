@@ -15,8 +15,8 @@ We determine the exact joint feasibility interval and sharp bounded-support stop
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_non-unimodal-bounded-support-mean-mad.pdf](Jung_2026_non-unimodal-bounded-support-mean-mad.pdf) | 89,428 | `b4cb9f64ec73245084a366cbea949df77649fa98735a56af61d3cb3f0e4ae107` | [Zenodo](https://zenodo.org/records/25397608/files/Jung_2026_non-unimodal-bounded-support-mean-mad.pdf?download=1) |
-| non-unimodal-bounded-support-mean-mad-reproduction-1.0.2.zip | 95,595 | `8caa4786add899dba61dc1890e50f79cc1eb22fbcf4f9e4daea4ef8645d00e2f` | [Zenodo](https://zenodo.org/records/25397608/files/non-unimodal-bounded-support-mean-mad-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_non-unimodal-bounded-support-mean-mad.pdf |  | `b4cb9f64ec73245084a366cbea949df77649fa98735a56af61d3cb3f0e4ae107` | [Zenodo](https://zenodo.org/records/25397608/files/Jung_2026_non-unimodal-bounded-support-mean-mad.pdf?download=1) |
+| non-unimodal-bounded-support-mean-mad-reproduction-1.0.2.zip |  | `8caa4786add899dba61dc1890e50f79cc1eb22fbcf4f9e4daea4ef8645d00e2f` | [Zenodo](https://zenodo.org/records/25397608/files/non-unimodal-bounded-support-mean-mad-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Alrabiah, Goyal, and Guruswami (arXiv:2611.07607v1, Section 4) construct linear-
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| linear-quadratic-lists-below-capacity-prime-reproduction-1.0.1.zip | 147,099 | `3819391071d6421c245c9f6307f8e2f3320014d9af8c2765312354da6ed0f924` | [Zenodo](https://zenodo.org/records/25607314/files/linear-quadratic-lists-below-capacity-prime-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_linear-quadratic-lists-below-capacity-prime.pdf](Jung_2026_linear-quadratic-lists-below-capacity-prime.pdf) | 122,802 | `735ae2e954cd18e0e709976ebd7126b77cffc1c004036f90568486e7970007c0` | [Zenodo](https://zenodo.org/records/25607314/files/Jung_2026_linear-quadratic-lists-below-capacity-prime.pdf?download=1) |
+| linear-quadratic-lists-below-capacity-prime-reproduction-1.0.1.zip |  | `3819391071d6421c245c9f6307f8e2f3320014d9af8c2765312354da6ed0f924` | [Zenodo](https://zenodo.org/records/25607314/files/linear-quadratic-lists-below-capacity-prime-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_linear-quadratic-lists-below-capacity-prime.pdf |  | `735ae2e954cd18e0e709976ebd7126b77cffc1c004036f90568486e7970007c0` | [Zenodo](https://zenodo.org/records/25607314/files/Jung_2026_linear-quadratic-lists-below-capacity-prime.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ For the higher-width numerical semigroup family S_(w, a)(p, d) = ⟨x − d, x �
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_offset-independence-parity-period-halving-breakdown.pdf](Jung_2026_offset-independence-parity-period-halving-breakdown.pdf) | 144,996 | `36e7e7e88885b91794288529586cbe0ebc3eff79b62d5313dd52f982ffa30f0a` | [Zenodo](https://zenodo.org/records/25620335/files/Jung_2026_offset-independence-parity-period-halving-breakdown.pdf?download=1) |
-| offset-independence-parity-period-halving-breakdown-reproduction-1.0.5.zip | 156,593 | `d224760c4987ed93fb605ede7d1e3eacd024985fb83775d4c2a8913569869292` | [Zenodo](https://zenodo.org/records/25620335/files/offset-independence-parity-period-halving-breakdown-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_offset-independence-parity-period-halving-breakdown.pdf |  | `36e7e7e88885b91794288529586cbe0ebc3eff79b62d5313dd52f982ffa30f0a` | [Zenodo](https://zenodo.org/records/25620335/files/Jung_2026_offset-independence-parity-period-halving-breakdown.pdf?download=1) |
+| offset-independence-parity-period-halving-breakdown-reproduction-1.0.5.zip |  | `d224760c4987ed93fb605ede7d1e3eacd024985fb83775d4c2a8913569869292` | [Zenodo](https://zenodo.org/records/25620335/files/offset-independence-parity-period-halving-breakdown-reproduction-1.0.5.zip?download=1) |
 
 ## Reproduction
 

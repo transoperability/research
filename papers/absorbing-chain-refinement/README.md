@@ -15,8 +15,8 @@ When a model generates a candidate answer, checks it with a verifier, and either
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| absorbing-chain-refinement-reproduction-1.0.4.zip | 400,655 | `f4aa57db308a2d02bd7afcdd5be00967397471785d9a9f8a7cfc59650b0c839f` | [Zenodo](https://zenodo.org/records/25606131/files/absorbing-chain-refinement-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_absorbing-chain-refinement.pdf](Jung_2026_absorbing-chain-refinement.pdf) | 150,817 | `56ca8de1ca118629350d997b17698f2f6c5b55aa678873c9bb75285b1105e90a` | [Zenodo](https://zenodo.org/records/25606131/files/Jung_2026_absorbing-chain-refinement.pdf?download=1) |
+| absorbing-chain-refinement-reproduction-1.0.4.zip |  | `f4aa57db308a2d02bd7afcdd5be00967397471785d9a9f8a7cfc59650b0c839f` | [Zenodo](https://zenodo.org/records/25606131/files/absorbing-chain-refinement-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_absorbing-chain-refinement.pdf |  | `56ca8de1ca118629350d997b17698f2f6c5b55aa678873c9bb75285b1105e90a` | [Zenodo](https://zenodo.org/records/25606131/files/Jung_2026_absorbing-chain-refinement.pdf?download=1) |
 
 ## Reproduction
 

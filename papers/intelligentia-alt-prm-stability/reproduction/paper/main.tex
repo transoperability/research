@@ -1,0 +1,618 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\urlstyle{tt}
+\def\UrlBreaks{\do\/\do\.\do\_\do\-}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{Half-angle and Jury identities for alternating predictive regret matching\texorpdfstring{\(^{+}\)}{+}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[2pt]
+  {\small \url{https://www.transoperability.com/} $\cdot$ \url{https://www.transoperability.org/}}}
+\date{Version 1.0.4, 13 December 2026}
+\hypersetup{pdftitle={Half-angle and Jury identities for alternating predictive regret matching\texorpdfstring{\(^{+}\)}{+}},pdfkeywords={predictive regret matching, alternating self-play, Jury criterion, unit-circle roots, zero-sum games, B2AGI, Transoperability, Theory of Transoperability, ToT}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25243257}{\nolinkurl{doi:10.5281/zenodo.25243257}}\end{center}
+
+\begin{abstract}
+For the alternating predictive regret matching\(^{+}\) update studied by Nguyen, Anagnostides, Zhang, and Sandholm \cite[Proposition~6.1 and \S9.1]{NAZS}, the fixed-support characteristic cubic has a positive half-angle residual for every positive prediction multiplier \(\lambda\) and half-angle parameter. Writing \(k=1+2\lambda\) and \(\mu_*=4/k^2\), the cubic is Schur stable on the real parameter interval \(0<\mu<\mu_*\). At the flip gain \(\mu_*\), the sum of the outer coefficients of the reduced Jury row is \((2+8\lambda)/k^4>0\), and the cubic factors as \((z+1)(z^2+dz+a_0)\) with \(d=(1-4\lambda-8\lambda^2)/k^2\) and \(a_0=4\lambda^2/k^2\). For every \(\lambda>0\), both roots of the quadratic factor lie strictly inside the open unit disk, transitioning across \(\lambda=(\sqrt{2}-1)/4\) from two distinct negative real roots to a negative double root and then to a nonreal conjugate pair, while \(-1\) is a simple root with \(P_z(-1)=8\lambda/k>0\) and crossing derivative \(dz/d\mu=-k^3/(8\lambda)<0\) (excluding the degenerate \(\lambda=0\) case). The Lean~4 kernel checks the cleared integer identities and inequalities, and exact rational arithmetic checks the \(28\)-pair Jury grid and the threshold identities over \(1{,}000\) rational multipliers. Nguyen et al.\ prove inverse-horizon decay of the average-profile gap and last-iterate convergence at \(\lambda=1/2\); whether the current-profile gap can fail to tend to zero in finite two-player zero-sum self-play with changing supports above half prediction remains open.
+\end{abstract}
+
+\noindent\textbf{Keywords:} predictive regret matching, alternating self-play, Jury criterion, unit-circle roots, zero-sum games, B2AGI, Transoperability, Theory of Transoperability, ToT.
+
+\section{Introduction}
+
+Regret matching lets each player of a repeated game move probability toward the actions it regrets not having played. In regret matching\(^{+}\) the accumulated regrets are clipped at zero, and with alternating updates the two players move in turn. Practical solvers for zero-sum games have long relied on alternating regret matching, which tends to outperform simultaneous updates, and its theory has lagged behind practice \cite{NAZS}. Nguyen, Anagnostides, Zhang, and Sandholm closed much of that gap. For alternating half-prediction regret matching\(^{+}\), started from uniform strategies and zero shifted regrets, they prove \(O(T^{-1})\) decay of the average-profile duality gap after \(T\) rounds and convergence of the last iterate to a single Nash equilibrium \cite[Proposition~5.13 and Theorem~7.5]{NAZS}. The duality gap is the sum of the gains available to the two players from unilateral best responses. The prediction multiplier \(\lambda\) weights the latest instantaneous regret in the update of the next strategy, and half prediction sets \(\lambda=1/2\).
+
+Their Proposition~6.1 gives an adversarial utility sequence for which their alternating regret bound in terms of utility variation, Alt-RVU, fails when \(\lambda>1/2\). In self-play no adversary chooses the utilities: the strategies generate them, and their \S9.1 asks whether the current-profile gap can then fail to tend to zero above half prediction. Below half prediction, their Figure~4 exhibits oscillating gaps in the three-action game of Cai et al.\ \cite{Cai} at \(\lambda=10^{-4}\), in \(K(19,11{,}000)\) at \(\lambda=10^{-2}\), and in \(K(19,177{,}700)\) at \(\lambda=1/3\) \cite[\S9.1 and Appendix~B.1]{NAZS}. Here \(K(k,a)\) denotes their block game with integer payoff parameter \(k\) and block multiplicity \(a\). Nguyen et al.\ negate the matrix of Cai et al.\ to use the maximizing-row convention.
+
+This paper looks at the question near equilibrium. At a stationary profile with fixed support, small perturbations evolve through the roots of a cubic whose coefficients depend on \(\lambda\) and on a gain \(\mu\) set by the game and the regret masses. A root at \(-1\) reverses the sign of a perturbation at each round. A nonreal root on the unit circle would instead rotate the perturbation without changing its amplitude. Theorem~\ref{thm:algebra} rules out the rotation: for every positive rational \(\lambda\) and every rational half-angle parameter, the residual that such a root would have to annihilate factors as a positive product. At the flip gain \(\mu_*=4/k^2\) (\(k=1+2\lambda\)), where \(-1\) becomes a root, the outer coefficients of the reduced Jury row sum to \((2+8\lambda)/k^4>0\). Theorem~\ref{thm:schur} extends this to the full real-parameter Schur interval \(0<\mu<\mu_*\), classifies the remaining two open-unit-disk roots across \(\lambda=(\sqrt{2}-1)/4\), and proves that \(-1\) is a simple root for \(\lambda>0\) with crossing derivative \(dz/d\mu=-k^3/(8\lambda)<0\). At \(\lambda=1\), for instance, the cubic at the flip gain is \((z+1)(z^2-11z/9+4/9)\), and its other two roots form a conjugate pair of modulus \(2/3\). Sections~6.1 and~9.1 of the full text of Nguyen et al.\ \cite{NAZS} give the comparison for these formulas. We did not find either factorization there.
+
+As a calibration, the finite replay reproduces the second simultaneous strategy that Nguyen et al.\ give for equation~(30). Their block-game experiments include the multipliers \(0.01\) and \(1/2\) and use double-double arithmetic through \(10^9\) rounds \cite[\S9.1]{NAZS}. The replay here includes those two controls and the multipliers \(1,2,5\) through \(500{,}000\) rounds, and a separate three-action example measures the terminal shifted regrets at seven multipliers. A local root test cannot settle the self-play question, because supports and clipping branches move along a trajectory; Section~\ref{sec:open} says what a proof would need. Section~\ref{sec:cubic} defines the update and the cubic, Section~\ref{sec:jury} proves the cleared integer identities and the real-parameter Schur classification, Sections~\ref{sec:grid} and~\ref{sec:runs} give the exact grid and the finite runs, and Appendix~\ref{app:checks} records the scope of the source comparison and the checks.
+
+\section{Alternating normalization and the mode cubic}\label{sec:cubic}
+
+Let \(A\) be the row player's payoff matrix in a finite two-player zero-sum game, and let \(x,y\) be the row and column probability vectors. The payoffs are \(x^\top Ay\) and \(-x^\top Ay\). With \(i\) indexing rows and \(j\) indexing columns, the duality gap is
+\[
+D(x,y)=\max_i(Ay)_i-\min_j(A^\top x)_j.
+\]
+Write \(\mathbf{1}\) for an all-ones vector of the appropriate dimension, \([\,\cdot\,]_+\) for the coordinatewise positive part, and \(\|\cdot\|_1\) for the sum of the absolute values of the coordinates. A player using strategy \(s\) with utility vector \(w\) incurs instantaneous regret \(g=w-\langle w,s\rangle\mathbf{1}\), where \(\langle\cdot,\cdot\rangle\) is the Euclidean inner product. From shifted regret \(\tilde r\), the update forms the shifted regret \(\tilde r'\), predictive regret \(r'\), and next strategy \(s'\) by
+\[
+\tilde r'=[\tilde r+g]_+,\qquad
+r'=\tilde r'+\lambda g,\qquad
+s'=\frac{[r']_+}{\|[r']_+\|_1}.
+\]
+The strategy is uniform when the denominator vanishes \cite[\S\S2--3 and 6.1]{NAZS}.
+
+At round \(t\), the column player uses utility vector \(-A^\top x^{(t)}\) at strategy \(y^{(t-1)}\) to form \(y^{(t)}\). The row player uses \(Ay^{(t)}\) at \(x^{(t)}\) to form \(x^{(t+1)}\). Each shifted-regret vector takes the index of the strategy formed in the same update. In the simultaneous update, both utility vectors use the strategies at the start of the round \cite[\S4, Algorithm~2, and \S8]{NAZS}.
+
+We take the fixed-support mode polynomial as the object of the algebraic calculation. For a positive scalar gain \(\mu\) and a complex round multiplier \(z\), write
+\begin{equation}
+\label{eq:cubic}
+\begin{aligned}
+P_{\lambda,\mu}(z)
+ &=z(z-1)^2+\mu\bigl((1+\lambda)z-\lambda\bigr)^2\\
+ &=z^3+a_2z^2+a_1z+a_0,
+\end{aligned}
+\end{equation}
+with coefficients
+\[
+\begin{aligned}
+a_2&=\mu(1+\lambda)^2-2,\\
+a_1&=1-2\mu\lambda(1+\lambda),\\
+a_0&=\mu\lambda^2.
+\end{aligned}
+\]
+Appendix~\ref{app:mode} gives the fixed-support reduction to this polynomial.
+
+\section{The half-angle residual and the Jury sum at the flip gain}\label{sec:jury}
+
+A polynomial is Schur stable if all its roots have modulus less than one. For the real monic cubic \eqref{eq:cubic}, the outer coefficients of the reduced Jury row are \(b_0=1-a_0^2\) and \(b_2=a_1-a_0a_2\). The strict cubic Jury inequalities are
+\[
+\begin{aligned}
+|a_0|&<1,& P_{\lambda,\mu}(1)&>0,\\
+b_0&>|b_2|,& -P_{\lambda,\mu}(-1)&>0.
+\end{aligned}
+\]
+Evaluation at the two real points of the unit circle gives
+\begin{equation}
+\label{eq:real-points}
+\begin{aligned}
+P_{\lambda,\mu}(1)&=\mu,\\
+-P_{\lambda,\mu}(-1)&=4-\mu(1+2\lambda)^2.
+\end{aligned}
+\end{equation}
+We call \(\mu_*=4/(1+2\lambda)^2\) the flip gain of the cubic.
+
+For \(z=e^{i\theta}\) with \(0<\theta<\pi\), let \(i\) denote the imaginary unit and let \(h=\tan(\theta/2)\). Substituting \(z=(1+ih)/(1-ih)\) into the root equation gives
+\begin{equation}
+\label{eq:half-angle}
+\begin{aligned}
+4h^2(1+ih)&=\mu W_\lambda(h),\\
+W_\lambda(h)&=(1-ih)\bigl(1+i(1+2\lambda)h\bigr)^2.
+\end{aligned}
+\end{equation}
+Subtracting \(h\) times the real part from the imaginary part eliminates the left side. Thus an upper-semicircle root at positive gain requires the residual \(\operatorname{Im}W_\lambda(h)-h\operatorname{Re}W_\lambda(h)\) to vanish. For rational \(\lambda=l/d\) and \(h=u/v\), with \(d,v>0\), we use the cleared expression
+\begin{equation}
+\label{eq:residual}
+d^2v^2
+\frac{\operatorname{Im}W_\lambda(h)-h\operatorname{Re}W_\lambda(h)}{h}.
+\end{equation}
+At \(u=0\) this denotes the polynomial extension after cancellation of \(h\).
+
+The factorization below excludes a nonreal unit-circle root at every rational half-angle parameter for positive rational \(\lambda\). Its proof uses the sign of the half-angle factorization and substitutes the flip gain before expanding the Jury sum. At half prediction the flip gain is \(1\), the constant coefficient there is \(1/4\), and the endpoint sum is \(3/8\). At \(\lambda=1\), the cubic at the flip gain factors as
+\[
+P_{1,4/9}(z)=(z+1)(z^2-11z/9+4/9).
+\]
+The quadratic has a conjugate pair of modulus \(2/3\), so the only unit-circle root in this example is \(-1\).
+
+\begin{theorem}
+\label{thm:algebra}
+Let \(l,d,p,q\) be positive integers, set \(\lambda=l/d\), and put \(K=d+2l\). For integers \(u,v\) with \(v>0\), the cleared residual \eqref{eq:residual} is
+\[
+2(K-d)(dv^2+Ku^2)>0.
+\]
+At \(\mu=\mu_*=4d^2/K^2\), the constant coefficient satisfies \(a_0=4l^2/K^2<1\). At \(\mu=p/q\), the Jury difference satisfies
+\[
+q^2d^4(b_0-b_2)
+ =pl\bigl(2qd^3+pl(d^2+2dl)\bigr)>0.
+\]
+At \(\mu=\mu_*\), the Jury sum satisfies
+\begin{align*}
+K^4(b_0+b_2)
+ &=2K^4-8ldK^2\\
+ &\quad{}-16l^2(2l^2+2dl+d^2)\\
+ &=2d^3(d+4l)>0.
+\end{align*}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Expanding \(W_\lambda(h)\) and clearing denominators in \eqref{eq:residual} gives the product. Its sign follows from \(K-d=2l>0\), \(dv^2>0\), and \(Ku^2\geq 0\). At the flip gain, \(K^2-4l^2=d^2+4dl>0\) gives the bound on \(a_0\). Substituting the coefficients of \eqref{eq:cubic} gives
+\[
+b_0-b_2=\mu\lambda\bigl(2+\mu\lambda(1+2\lambda)\bigr).
+\]
+Clearing denominators gives the stated numerator. For the sum, we substitute \(\mu_*\) and multiply by \(K^4\). Expanding \(K^2=d^2+4dl+4l^2\) cancels the terms in \(l^4\), \(dl^3\), and \(d^2l^2\), leaving \(2d^4+8d^3l\).
+\end{proof}
+
+The Lean~4 kernel checks the cleared integer statements listed in Appendix~\ref{app:checks} in \nolinkurl{AltPrmStability.lean}.
+
+\begin{theorem}[Real-parameter Schur interval, threshold root classification, and crossing direction]
+\label{thm:schur}
+Let \(\lambda>0\) be real, set \(k=1+2\lambda>1\), and put \(\mu_*=4/k^2\).
+\begin{enumerate}
+\item For real \(\mu>0\), the cubic \(P_{\lambda,\mu}\) is Schur stable (all three roots satisfy \(|z|<1\)) if and only if \(0<\mu<\mu_*\). For \(\mu>\mu_*\), \(P_{\lambda,\mu}\) has a real root strictly below \(-1\).
+\item At \(\mu=\mu_*\), the cubic factors as
+\[
+P_{\lambda,\mu_*}(z)=(z+1)\bigl(z^2+d z+a_0\bigr),\qquad
+d=\frac{1-4\lambda-8\lambda^2}{k^2},\qquad
+a_0=\frac{4\lambda^2}{k^2},
+\]
+and the quadratic factor \(Q_\lambda(z)=z^2+d z+a_0\) has discriminant \(\Delta(\lambda)=(1-8\lambda-16\lambda^2)/k^4\). Both roots of \(Q_\lambda\) lie strictly inside the open unit disk \(|z|<1\) for every \(\lambda>0\), and split across \(\lambda_*=(\sqrt{2}-1)/4\) as follows:
+\begin{itemize}
+\item for \(0<\lambda<(\sqrt{2}-1)/4\), \(\Delta(\lambda)>0\) and \(Q_\lambda\) has two distinct negative real roots in \((-1,0)\);
+\item for \(\lambda=(\sqrt{2}-1)/4\), \(\Delta(\lambda)=0\) and \(Q_\lambda\) has a negative real double root \(z=-(3-2\sqrt{2})=2\sqrt{2}-3\in(-1,0)\);
+\item for \(\lambda>(\sqrt{2}-1)/4\), \(\Delta(\lambda)<0\) and \(Q_\lambda\) has a nonreal complex conjugate pair of modulus \(2\lambda/k<1\).
+\end{itemize}
+\item At \((z,\mu)=(-1,\mu_*)\), \(\partial_z P_{\lambda,\mu_*}(-1)=Q_\lambda(-1)=8\lambda/k>0\), so \(-1\) is a simple root for every \(\lambda>0\) (the degenerate case \(\lambda=0\), where \(P_{0,4}(z)=z(z+1)^2\) has a double root at \(-1\), is excluded). Along the smooth root branch \(z(\mu)\) through \(z(\mu_*)=-1\),
+\[
+\left.\frac{dz}{d\mu}\right|_{\mu=\mu_*}=-\frac{k^3}{8\lambda}<0,
+\]
+so the root crosses \(-1\) strictly from inside the open unit disk to the negative real exterior as \(\mu\) increases through \(\mu_*\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For real \(\lambda,\mu>0\), the coefficient formulas give
+\[
+b_0+b_2=2-2\mu\lambda-\mu^2\lambda^2\bigl(\lambda^2+(1+\lambda)^2\bigr),
+\]
+which decreases strictly with \(\mu>0\). Setting \(d=1\) and \(l=\lambda\) in the endpoint identity of Theorem~\ref{thm:algebra} gives \(b_0+b_2=(2+8\lambda)/k^4>0\) at \(\mu=\mu_*\), hence \(b_0+b_2>0\) on \(0<\mu\leq\mu_*\). Likewise \(b_0-b_2=\mu\lambda\bigl(2+\mu\lambda k\bigr)>0\), \(0<a_0<\mu_*\lambda^2=4\lambda^2/k^2<1\), and \eqref{eq:real-points} show that all strict Jury inequalities hold for \(0<\mu<\mu_*\). At \(\mu=\mu_*\), \(-1\) is a root by \eqref{eq:real-points}; for \(\mu>\mu_*\), \(P_{\lambda,\mu}(-1)=\mu k^2-4>0\) while \(P_{\lambda,\mu}(z)\to-\infty\) as \(z\to-\infty\), so a real root lies strictly below \(-1\). This proves~(1).
+
+At \(\mu=\mu_*\), substituting \(a_2=4(1+\lambda)^2/k^2-2=(2-4\lambda^2)/k^2\) and \(a_1=(1-4\lambda-4\lambda^2)/k^2\) gives \(1+d=a_2\) and \(d+a_0=a_1\), proving the factorization \(P_{\lambda,\mu_*}(z)=(z+1)Q_\lambda(z)\). Its discriminant factors as a difference of squares:
+\[
+d^2-4a_0
+ =\frac{(1-4\lambda-8\lambda^2)^2-16\lambda^2 k^2}{k^4}
+ =\frac{(1-8\lambda-16\lambda^2)\cdot 1}{k^4}.
+\]
+The positive root of \(16\lambda^2+8\lambda-1=0\) is \(\lambda_*=(\sqrt{2}-1)/4\), so \(\Delta(\lambda)>0\) for \(0<\lambda<\lambda_*\), \(\Delta(\lambda_*)=0\), and \(\Delta(\lambda)<0\) for \(\lambda>\lambda_*\). When \(\lambda>\lambda_*\), the two roots form a nonreal conjugate pair of modulus \(\sqrt{a_0}=2\lambda/k<1\). When \(\lambda=\lambda_*\), the double root is \(-d/2=-\sqrt{a_0}=-2\lambda_*/(1+2\lambda_*)=-(\sqrt{2}-1)/(\sqrt{2}+1)=-(3-2\sqrt{2})\in(-1,0)\). When \(0<\lambda<\lambda_*\), \(1-8\lambda-16\lambda^2>0\) implies \(d>(4\lambda+8\lambda^2)/k^2>0\), and also \(d<1/k^2<2\), while \(Q_\lambda(0)=a_0>0\) and
+\[
+Q_\lambda(-1)=1-d+a_0=\frac{k^2-(1-4\lambda-8\lambda^2)+4\lambda^2}{k^2}=\frac{8\lambda}{k}>0.
+\]
+Since \(Q_\lambda\) is monic with midpoint \(-d/2\in(-1,0)\) and strictly positive values at \(-1\) and \(0\), both real roots lie strictly in \((-1,0)\). This proves~(2).
+
+Differentiating \(P_{\lambda,\mu}(z)=(z+1)Q_\lambda(z)+(\mu-\mu_*)\bigl((1+\lambda)z-\lambda\bigr)^2\) at \((z,\mu)=(-1,\mu_*)\) yields
+\[
+\frac{\partial P}{\partial z}(-1,\mu_*)=Q_\lambda(-1)=\frac{8\lambda}{k}>0,\qquad
+\frac{\partial P}{\partial \mu}(-1,\mu_*)=\bigl(-(1+2\lambda)\bigr)^2=k^2.
+\]
+Because \(\lambda>0\), \(-1\) is a simple root, and the implicit function theorem gives
+\[
+\left.\frac{dz}{d\mu}\right|_{\mu=\mu_*}
+ =-\frac{\partial P/\partial\mu}{\partial P/\partial z}(-1,\mu_*)
+ =-\frac{k^2}{8\lambda/k}
+ =-\frac{k^3}{8\lambda}<0,
+\]
+establishing~(3).
+\end{proof}
+
+\section{Rational gain rows and the second simultaneous strategy}\label{sec:grid}
+
+\begin{example}[The rational gain grid]
+Python's \nolinkurl{fractions.Fraction} checks the \(28\) gain--multiplier pairs
+\[
+\begin{aligned}
+\lambda&\in\{1/3,1/2,3/4,1,3/2,2,5\},\\
+\mu/\mu_*&\in\{1/4,1/2,9/10,1\}.
+\end{aligned}
+\]
+Every row has \(P_{\lambda,\mu}(1)=\mu>0\), \(a_0<1\), and \(b_0\pm b_2>0\). The coefficient formula gives \(a_0>0\) on the grid. At each multiplier, \(-P_{\lambda,\mu}(-1)\) is positive at the three subthreshold gains and zero at the threshold. The endpoint sum agrees with \((2+8\lambda)/(1+2\lambda)^4\) at all seven thresholds. Table~\ref{tab:jury} gives the four rows at \(\lambda=1\), and Table~\ref{tab:sums} gives the sums for the full grid.
+\end{example}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrr@{}}
+\hline
+\(\mu\) & \(-P_{1,\mu}(-1)\) & \(b_0-b_2\) & \(b_0+b_2\)\\
+\hline
+\(1/9\) & \(3\) & \(7/27\) & \(139/81\)\\
+\(2/9\) & \(2\) & \(16/27\) & \(106/81\)\\
+\(2/5\) & \(2/5\) & \(32/25\) & \(2/5\)\\
+\(4/9\) & \(0\) & \(40/27\) & \(10/81\)\\
+\hline
+\end{tabular}
+\caption{Exact Jury values at \(\lambda=1\).}
+\label{tab:jury}
+\end{table}
+
+\begin{example}[The second simultaneous strategy]
+Nguyen et al.\ compare simultaneous and alternating half prediction on the matrix \cite[equation~(30) and Theorem~8.1]{NAZS}
+\[
+A_{30}=\begin{pmatrix}
+0&-1&1&4\\
+1&0&-1&3\\
+-1&1&0&3\\
+-4&-3&-3&0
+\end{pmatrix}.
+\]
+At the uniform initial profile \(x^{(1)}=y^{(1)}\), both players receive utility vector \((1,3/4,3/4,-5/2)\) and have expected utility zero. Starting from zero shifted regret, half prediction multiplies the positive entries by \(3/2\) before normalization. This gives the second strategies in \cite[\S8]{NAZS},
+\[
+x^{(2)}=y^{(2)}=(2/5,\,3/10,\,3/10,\,0).
+\]
+The Python replay checks each coordinate to absolute tolerance \(10^{-12}\). The exact arithmetic check is described in Appendix~\ref{app:lean-evals}.
+\end{example}
+
+\section{Gaps and shifted regrets after \(500{,}000\) rounds}\label{sec:runs}
+
+The alternating runs start with uniform \(x^{(1)}\) and \(y^{(0)}\) on the full action sets and zero shifted regrets. Round \(t\) pairs \(x^{(t)}\) with the newly formed \(y^{(t)}\). For a positive integer \(n\), let \(\bar x_n,\bar y_n\) average the paired strategies over \(1\leq t\leq n\). Define \(G_n=D(\bar x_n,\bar y_n)\) and \(H_n=\max\{G_n,10^{-18}\}\). At \(T=500{,}000\), the two-point decay exponent \(S_T\) and the largest current gap \(L_T\) in the final \(1{,}000\) rounds are
+\[
+\begin{aligned}
+S_T&=-\frac{\log(H_T/H_{T/5})}{\log 5},\\
+L_T&=\max_{T-999\leq t\leq T}D(x^{(t)},y^{(t)}).
+\end{aligned}
+\]
+When both gaps exceed the floor, \(S_T=1\) means that the average-profile gap at \(500{,}000\) rounds is one fifth of its value at \(100{,}000\) rounds. The statistic \(R_T(\lambda)\) sums the row shifted regrets at index \(T+1\) and the column shifted regrets at index \(T\). For the block game it counts one per-copy value from each group of each player. The assertions and tables refer to floating-point evaluations of these finite runs.
+
+\begin{example}[Terminal shifted regrets on \(A_1\)]
+For the payoff matrix
+\[
+A_1=\begin{pmatrix}
+2&-1&12\\
+1&0&-8\\
+-4&4&0
+\end{pmatrix},
+\]
+the replay checks \(|S_T-1|<0.005\), \(L_T<10^{-4}\), and
+\[
+\left|\frac{R_T(\lambda)}{R_T(1/2)}-(\lambda+1/2)\right|<0.02
+\]
+at all seven multipliers in Table~\ref{tab:regret}. At \(\lambda=2\), for example, the ratio rounds to \(2.4936\) and the nominal value \(\lambda+1/2\) is \(2.5\). Appendix~\ref{app:maxima} gives a command to print the seven measured values of \(L_T\).
+\end{example}
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrr@{}}
+\hline
+\(\lambda\) & \(10^6G_T\) & \(S_T\) & \(R_T(\lambda)\)
+ & \(R_T(\lambda)/R_T(1/2)\)\\
+\hline
+\(0.5\) & \(6.7\)  & \(1.0000\) & \(29.019\)  & \(1.0000\)\\
+\(1\)   & \(10.2\) & \(1.0000\) & \(43.458\)  & \(1.4976\)\\
+\(1.5\) & \(13.7\) & \(1.0000\) & \(57.898\)  & \(1.9952\)\\
+\(2\)   & \(16.6\) & \(1.0000\) & \(72.362\)  & \(2.4936\)\\
+\(2.5\) & \(19.1\) & \(1.0000\) & \(86.841\)  & \(2.9926\)\\
+\(3\)   & \(21.7\) & \(1.0000\) & \(101.325\) & \(3.4917\)\\
+\(5\)   & \(31.8\) & \(1.0000\) & \(159.312\) & \(5.4899\)\\
+\hline
+\end{tabular}
+\caption{Rounded measurements on \(A_1\) at \(T=500{,}000\).}
+\label{tab:regret}
+\end{table}
+
+\begin{example}[The block game with multiplicity \(11{,}000\)]
+Nguyen et al.\ give the kernel for \(K(19,11{,}000)\) \cite[Appendix~B.1]{NAZS},
+\[
+\begin{pmatrix}
+-1&0&2\\
+19&-1&-19\\
+-19&2&-19
+\end{pmatrix}.
+\]
+The row multiplicities are \((11{,}000,1,1)\), and the column multiplicities are \((1,11{,}000,1)\). Each kernel entry gives the payoff for every pair of actions in its two groups. Copies within a group start with equal regrets and receive equal utilities at every round. The grouped replay stores their common per-copy shifted regret and uses the group's total probability in the kernel products.
+
+At \(\lambda=0.01\), the replay checks \(S_T<0.85\) and \(L_T>1\). At \(\lambda\in\{0.5,1,2,5\}\), it checks \(S_T>0.99\) and \(L_T<10^{-4}\). The four exponents at or above half prediction round to \(1.0000\). At \(\lambda=0.01\), the maximum current gap rounds to \(11.79830\).
+\end{example}
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrr@{}}
+\hline
+\(\lambda\) & \(G_T\) & \(S_T\) & \(L_T\) & \(R_T(\lambda)\)\\
+\hline
+\(0.01\) & \(0.009186\) & \(0.7776\) & \(11.79830\) & \(5{,}673.87\)\\
+\(0.5\)  & \(0.001841\) & \(1.0000\) & \(0.00000\)  & \(1{,}577.16\)\\
+\(1\)    & \(0.002271\) & \(1.0000\) & \(0.00000\)  & \(1{,}939.53\)\\
+\(2\)    & \(0.004827\) & \(1.0000\) & \(0.00000\)  & \(3{,}661.56\)\\
+\(5\)    & \(0.004327\) & \(1.0000\) & \(0.00000\)  & \(3{,}386.81\)\\
+\hline
+\end{tabular}
+\caption{Rounded measurements on \(K(19,11{,}000)\) at \(T=500{,}000\). The current-gap maximum is rounded to five decimal places.}
+\label{tab:block}
+\end{table}
+
+\section{Current-profile convergence with changing supports}\label{sec:open}
+
+It remains open whether a multiplier \(\lambda>1/2\) and a finite two-player zero-sum game yield a trajectory from uniform play and zero shifted regrets for which \(D(x^{(t)},y^{(t)})\) fails to tend to zero \cite[\S9.1]{NAZS}. Convergence of the paired strategies to a single Nash equilibrium is stronger than convergence of their gap to zero. Bounded external regret under alternating feedback is a separate question. At a given horizon each player's external regret is the maximum, over actions, of the sum of the instantaneous regrets for that action, computed using the player's pre-update strategy at each utility in the alternating sequence.
+
+The half-angle test applies to a single fixed cubic. Along a self-play trajectory, the two shifted-regret masses and the active payoff block can vary, as can the sets of coordinates that survive each of the two clips. Even on a fixed clipping branch, the derivative of the instantaneous regret with respect to the strategy can enter the update. For fixed utility \(w\), a direction \(\delta s\) contributes \(-\langle w,\delta s\rangle\mathbf{1}\). At the stationary profile this term vanishes in tangent directions on the support because the active utilities are constant and the perturbation sums to zero. A convergence proof using local damping would need control of products of the varying Jacobians and treatment of both clipping boundaries and the zero-denominator fallback. A two-point exponent of one alone leaves current-profile convergence open, since a periodic trajectory with an equilibrium period average can have an average-profile gap of order \(T^{-1}\) or zero.
+
+\paragraph*{Acknowledgements.}
+We thank Anh Duc Nguyen, Ioannis Anagnostides, Brian Hu Zhang, and Tuomas Sandholm for the alternating analysis whose guarantees at half prediction (Proposition~5.13 and Theorem~7.5) frame this paper, for Proposition~6.1, which marks \(\lambda=1/2\) as the boundary of their regret bound, for the self-play question of their \S9.1, and for equation~(30), Figure~4 and the block-game kernel of Appendix~B.1, against which the finite runs here are calibrated. We thank Yang Cai, Gabriele Farina, Julien Grand-Cl\'ement, Christian Kroer, Chung-Wei Lee, Haipeng Luo, and Weiqiang Zheng for the \(3\times3\) game on which they showed that regret-matching variants used in practice can lack last-iterate convergence.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{CFGKLLZ}
+
+\bibitem[NAZS]{NAZS}
+A.~D. Nguyen, I.~Anagnostides, B.~H. Zhang, and T.~Sandholm.
+\newblock On the Convergence of Alternating Regret Matching Algorithms.
+\newblock \href{https://arxiv.org/abs/2611.02521v1}{arXiv:2611.02521v1}, 2026.
+
+\bibitem[SK]{SK}
+M.~Sullins and I.~A. Kash.
+\newblock IR-PRM\(^{+}\) with Previous-Utility Prediction: Constant Regret and Best-Iterate Convergence.
+\newblock \href{https://arxiv.org/abs/2610.19016v1}{arXiv:2610.19016v1}, 2026.
+
+\bibitem[CFGKLLZ]{Cai}
+Y.~Cai, G.~Farina, J.~Grand-Cl\'ement, C.~Kroer, C.-W.~Lee, H.~Luo, and W.~Zheng.
+\newblock Last-Iterate Convergence Properties of Regret-Matching Algorithms in Games.
+\newblock \href{https://arxiv.org/abs/2311.00676v2}{arXiv:2311.00676v2}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:checks}
+
+\subsection{Cleared integer declarations}
+
+Lean~4.35.0 compiled \nolinkurl{AltPrmStability.lean} with only \nolinkurl{Init}. The declarations used no \nolinkurl{sorryAx}. The following declarations in the namespace \nolinkurl{AltPrmStability} check the integer parts of Theorem~\ref{thm:algebra}.
+
+\begin{itemize}
+\item \nolinkurl{alt_hopf_noncrossing} checks \(2(K-d)(dv^2+Ku^2)>0\).
+\item \nolinkurl{critical_a0_strictly_lt_one} checks \(4l^2<K^2\).
+\item \nolinkurl{jury_b0_minus_b2_pos} checks the positivity of \(pl\bigl(2qd^3+pl(d^2+2dl)\bigr)\).
+\item \nolinkurl{quartic_jury_cancellation} checks the equality of the two cleared endpoint expressions.
+\item \nolinkurl{quartic_jury_strictly_positive} checks strict positivity at the endpoint.
+\end{itemize}
+
+The proof sketch connects these integer expressions to the complex substitution and the Jury coefficients. The fixed-support reduction, the complex root argument, the extension to real parameters, and nonlinear self-play lie outside the Lean declarations. With the archive layout intact, run
+\begin{verbatim}
+lean proof_files/AltPrmStability.lean && echo LEAN_OK
+\end{verbatim}
+The expected final line is \verb|LEAN_OK|. The following queries print the types and axiom lists of the declarations. The lists omit \nolinkurl{sorryAx}.
+\begin{verbatim}
+{
+  cat proof_files/AltPrmStability.lean
+  printf '\n'
+  for decl in alt_hopf_noncrossing \
+      critical_a0_strictly_lt_one jury_b0_minus_b2_pos \
+      quartic_jury_cancellation quartic_jury_strictly_positive
+  do
+    printf '#check _root_.AltPrmStability.%s\n' "$decl"
+    printf '#print axioms _root_.AltPrmStability.%s\n' "$decl"
+  done
+} | lean --stdin
+\end{verbatim}
+
+\subsection{Exact rational grid and finite trajectory replay}
+
+The replay used Python~3.12.13 on ARM64. The rational routine formed the coefficients and checked \(P_{\lambda,\mu}(1)=\mu>0\), \(a_0<1\), and both reduced Jury signs on all \(28\) rows. It checked strict positivity of \(-P_{\lambda,\mu}(-1)\) on the \(21\) subthreshold rows and equality to zero on the seven threshold rows. It checked the formula for \(b_0+b_2\) at each threshold. The JSON stores the multipliers, gain ratios, gains, and the three Jury expressions illustrated in Table~\ref{tab:jury}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\hline
+\(\lambda\) & \(\mu_*\) & \(1/4\) & \(1/2\) & \(9/10\) & \(1\)\\
+\hline
+\(1/3\) & \(36/25\) & \(1{,}083/625\) & \(882/625\)
+ & \(12{,}242/15{,}625\) & \(378/625\)\\
+\(1/2\) & \(1\) & \(219/128\) & \(43/32\)
+ & \(19/32\) & \(3/8\)\\
+\(3/4\) & \(16/25\) & \(8{,}539/5{,}000\) & \(1{,}639/1{,}250\)
+ & \(14{,}359/31{,}250\) & \(128/625\)\\
+\(1\) & \(4/9\) & \(139/81\) & \(106/81\)
+ & \(2/5\) & \(10/81\)\\
+\(3/2\) & \(1/4\) & \(3{,}559/2{,}048\) & \(679/512\)
+ & \(4{,}567/12{,}800\) & \(7/128\)\\
+\(2\) & \(4/25\) & \(1{,}098/625\) & \(842/625\)
+ & \(5{,}402/15{,}625\) & \(18/625\)\\
+\(5\) & \(4/121\) & \(26{,}547/14{,}641\) & \(20{,}762/14{,}641\)
+ & \(5{,}162/14{,}641\) & \(42/14{,}641\)\\
+\hline
+\end{tabular}
+\caption{Exact values of \(b_0+b_2\). The last four columns give the gain ratio \(\mu/\mu_*\).}
+\label{tab:sums}
+\end{table}
+
+The dynamics routine compared all eight coordinates of the second simultaneous strategies with the calibration values to absolute tolerance \(10^{-12}\). It also computed the finite-run statistics on \(A_1\) and \(K(19,11{,}000)\). In the grouped update, let \(m_i\) be the multiplicity of group \(i\) and \(r_i\) its common per-copy predictive regret. The probability of group \(i\) is \(m_i[r_i]_+/\sum_j m_j[r_j]_+\) when the denominator is positive and \(m_i/\sum_j m_j\) otherwise, with \(j\) ranging over the groups of the player being updated. The routine clipped each per-copy shifted regret and counted each final per-copy shifted regret once per group in \(R_T\).
+
+Run the following command with the JSON in its listed location. The script compares the recomputed record with the stored values and exits successfully if all assertions hold.
+\begin{verbatim}
+python3 -I verification/verify_alt_prm_round26_v1.py
+\end{verbatim}
+The expected final line is
+\begin{verbatim}
+VERIFIED_OK jury=28 a1_scale=7 k19=5
+\end{verbatim}
+
+The pure-rational script \nolinkurl{verification/verify_threshold_cubic.py} independently checks all identities, discriminant signs, open-unit-disk confinement, and crossing-direction formulas of Theorem~\ref{thm:schur} at \(1{,}000\) rational multipliers \(\lambda=i/200\) (\(1\le i\le 1000\)) plus six bracket points around \((\sqrt{2}-1)/4\), together with exact \(\mathbb{Z}[\sqrt{2}]\) arithmetic at the double-root boundary. Run
+\begin{verbatim}
+python3 -I verification/verify_threshold_cubic.py
+\end{verbatim}
+for the expected output
+\begin{verbatim}
+THRESHOLD_CUBIC_PASS rationals=1006 real_regime=23
+  conjugate_regime=983 sqrt2_double_root=1 schur_checks=1006
+\end{verbatim}
+
+\paragraph*{Final-window maxima for \(A_1\).}
+\label{app:maxima}
+The JSON omits the \(A_1\) maxima. The third value returned by \nolinkurl{run_alt_3x3} is the unrounded \(L_T\) used by the assertion. The following command prints that value for each multiplier in Table~\ref{tab:regret}. All seven printed maxima should be below \(10^{-4}\).
+\begin{verbatim}
+python3 -I - <<'PY'
+from runpy import run_path
+
+script = "verification/verify_alt_prm_round26_v1.py"
+run = run_path(script)["run_alt_3x3"]
+payoff = ((2, -1, 12), (1, 0, -8), (-4, 4, 0))
+multiplicities = (1, 1, 1)
+for lam in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 5.0):
+    _, _, maximum, _ = run(
+        payoff, multiplicities, multiplicities, lam, 500_000
+    )
+    print(f"{lam:g} {maximum:.16e}")
+PY
+\end{verbatim}
+
+\subsection{Exact and native floating-point evaluations in Lean}
+\label{app:lean-evals}
+
+In the supplemental source \nolinkurl{proof_files/C3/Proof.lean}, \nolinkurl{C3.jury_grid_verified} checked the exact Jury predicates at all \(28\) grid points, and \nolinkurl{C3.sim_step_two_verified} checked both second-iterate strategies in exact arithmetic. The two axiom lists contain \nolinkurl{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}. The declaration \nolinkurl{C3.dynamics_grids_verified} checked the multiplier lists and had an empty axiom list.
+
+The native \nolinkurl{Float} declaration \nolinkurl{C3.a1_replay_verified} checked the exponent, last-window gap, and shifted-regret ratio bounds at the seven \(A_1\) multipliers. The declaration \nolinkurl{C3.k19_replay_verified} checked the separation bounds at the five \(K(19,11{,}000)\) multipliers. Both evaluated \(500{,}000\) rounds. Each axiom list contains \nolinkurl{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}, together with its respective native evaluation axiom. Join the two parts on each line to obtain the axiom name.
+\begin{quote}
+\small\raggedright
+\nolinkurl{C3.a1_replay_verified.}\allowbreak
+\nolinkurl{_native.native_decide.ax_1_1}\par
+\nolinkurl{C3.k19_replay_verified.}\allowbreak
+\nolinkurl{_native.native_decide.ax_1_1}
+\end{quote}
+The evaluations cover the specified inputs. Python execution, bit-for-bit agreement between the programs, error bounds relative to exact trajectories, and behavior outside the two grids lie beyond their scope. The supplemental source \nolinkurl{proof_files/C3/Proof.lean} ships with this record and is reported for reference: the public Python replay checks the Jury rows, the second-iterate strategies and the finite-run statistics, and the public Lean file \nolinkurl{AltPrmStability.lean} checks the cleared integer statements. The shipped source has SHA-256 beginning \nolinkurl{fd09776b398a}, the value the Lean line recorded for the run that printed the axiom lists above, and \nolinkurl{SHA256SUMS} lists it in full.
+
+From the extracted archive, run the following command with Lean 4.35.0 to print the five axiom lists.
+\begin{verbatim}
+lean -DwarningAsError=true proof_files/C3/Proof.lean
+\end{verbatim}
+
+\subsection{Computations without an independent check}
+
+\paragraph*{Fixed-support reduction.}
+\label{app:mode}
+The reduction below uses a stationary profile and fixed clipping branches. Its identification of the alternating dynamics with \eqref{eq:cubic} has no separate check.
+
+\begin{proof}[Proof sketch]
+Fix a Nash equilibrium \((x_*,y_*)\) with strictly negative instantaneous regrets outside the respective supports. Take the stationary shifted regrets to be \(\rho_x x_*\) and \(\rho_y y_*\) for positive masses \(\rho_x,\rho_y\), where a player's mass is the sum of that player's shifted regrets. On the supports, instantaneous regrets vanish and the clipping inputs are strictly positive. Off the supports, the shifted regrets vanish, the instantaneous regrets are negative, and both clips have strictly negative inputs for \(\lambda>0\). These signs fix the clipping branches in a neighborhood.
+
+Let \(\widehat A\) be the payoff block on the two supports, and use \(x_*,y_*\) in their active coordinates. Write \(I\) for the identity matrix of the corresponding support dimension and define
+\[
+\begin{aligned}
+Q_x&=I-x_*\mathbf{1}^\top,& Q_y&=I-y_*\mathbf{1}^\top,\\
+M_x&=(Q_xQ_x^\top)^{1/2},& M_y&=(Q_yQ_y^\top)^{1/2}.
+\end{aligned}
+\]
+The square roots are the positive semidefinite ones. The normalization derivatives on the supports are \(Q_x/\rho_x\) and \(Q_y/\rho_y\). Each support-tangent strategy perturbation has coordinate sum zero, and the equilibrium utilities are constant on the active coordinates. Thus the derivative of expected utility with respect to the player's own strategy vanishes in those directions. For active strategy perturbations \(\delta x,\delta y\), the instantaneous regret derivatives are \(Q_x^\top\widehat A\delta y\) and \(-Q_y^\top\widehat A^\top\delta x\).
+
+Let \(X_t,Y_t\) be the active shifted-regret perturbations after applying the corresponding normalization derivatives. The strategy perturbations at index \(t\) are \((1+\lambda)X_t-\lambda X_{t-1}\) and \((1+\lambda)Y_t-\lambda Y_{t-1}\). The alternating recurrences are
+\begin{align*}
+Y_t-Y_{t-1}
+ &=-\frac{M_y^2\widehat A^\top}{\rho_y}
+       \bigl((1+\lambda)X_t-\lambda X_{t-1}\bigr),\\
+X_{t+1}-X_t
+ &=\frac{M_x^2\widehat A}{\rho_x}
+       \bigl((1+\lambda)Y_t-\lambda Y_{t-1}\bigr).
+\end{align*}
+Each square root is invertible on the corresponding space of vectors with coordinate sum zero. In coordinates \(X_t=M_xU_t\) and \(Y_t=M_yV_t\), the couplings are scalar multiples of \(C=M_x\widehat A M_y\) and \(C^\top\).
+
+For a positive singular value \(\sigma\) of \(C\), the signed scalar couplings are \(\sigma/\rho_x\) and \(-\sigma/\rho_y\). At a nonzero multiplier \(z\), put \(f(z)=(1+\lambda)z-\lambda\) and write the scalar perturbations as \(az^t\) and \(bz^t\), with amplitudes \(a,b\). The recurrences give
+\[
+\begin{aligned}
+(z-1)b&=-\frac{\sigma}{\rho_y}f(z)a,\\
+z(z-1)a&=\frac{\sigma}{\rho_x}f(z)b.
+\end{aligned}
+\]
+Eliminating the amplitudes gives \eqref{eq:cubic} with \(\mu=\sigma^2/(\rho_x\rho_y)\). In the lag state \((X_t,X_{t-1},Y_{t-1},Y_{t-2})\), the unused lag \(Y_{t-2}\) gives a zero multiplier. The update overwrites strictly clipped coordinates. Shifted-regret directions along \(x_*,y_*\) change the stationary masses, and tangent directions in the kernels of \(C^\top\) or \(C\) have zero increments in the projected recurrences.
+\end{proof}
+
+\paragraph*{Real-parameter Schur interval and threshold classification.}
+The full proof for real \(\lambda,\mu>0\) is now in Theorem~\ref{thm:schur} (Section~\ref{sec:jury}), which also establishes the nonreal unit-circle exclusion via
+\[
+\frac{\operatorname{Im}W_\lambda(h)-h\operatorname{Re}W_\lambda(h)}{h}
+ =4\lambda\bigl[1+(1+2\lambda)h^2\bigr]>0\qquad(h>0),
+\]
+the root classification across \(\lambda=(\sqrt{2}-1)/4\), and the crossing derivative \(-k^3/(8\lambda)<0\). The Lean~4 kernel checks only the cleared integer identities of Theorem~\ref{thm:algebra}; Theorem~\ref{thm:schur} rests on the written proof and the \(1{,}006\)-rational exact check in \nolinkurl{verification/verify_threshold_cubic.py}, while convergence of the original nonlinear self-play game with changing supports remains open.
+
+\paragraph*{Small-gain comparison.}
+The expansion for the simultaneous and alternating pairs has no separate check.
+
+\begin{proof}[Proof sketch]
+For simultaneous updates, both increments use the strategy perturbation at index \(t\):
+\begin{align*}
+X_{t+1}-X_t
+ &=\frac{M_x^2\widehat A}{\rho_x}
+       \bigl((1+\lambda)Y_t-\lambda Y_{t-1}\bigr),\\
+Y_{t+1}-Y_t
+ &=-\frac{M_y^2\widehat A^\top}{\rho_y}
+       \bigl((1+\lambda)X_t-\lambda X_{t-1}\bigr).
+\end{align*}
+Projecting into the same singular-vector coordinates and substituting \(az^t,bz^t\) gives
+\[
+\begin{aligned}
+z(z-1)a&=\frac{\sigma}{\rho_x}f(z)b,\\
+z(z-1)b&=-\frac{\sigma}{\rho_y}f(z)a.
+\end{aligned}
+\]
+Eliminating the amplitudes gives \(z^2(z-1)^2=-\mu f(z)^2\). With \(\varepsilon=\sqrt{\mu}\), the simultaneous equation is \(z(z-1)=\pm i\varepsilon f(z)\), while the alternating equation is \(z(z-1)^2+\varepsilon^2 f(z)^2=0\).
+
+In each equation the substitution \(z=1+\varepsilon w\), followed by cancellation of the common power of \(\varepsilon\), gives a simple root \(w=i\) at \(\varepsilon=0\) on the branch with leading perturbation \(i\varepsilon\). Changing the sign of \(\varepsilon\) conjugates the branch, so its squared modulus is even in \(\varepsilon\). Matching coefficients gives
+\begin{align*}
+z_{\mathrm{Sim}}&=1+i\varepsilon-\lambda\varepsilon^2
+                    +O(\varepsilon^3),\\
+z_{\mathrm{Alt}}&=1+i\varepsilon-(\lambda+1/2)\varepsilon^2
+                    +O(\varepsilon^3).
+\end{align*}
+For fixed \(\lambda\), the squared moduli are
+\begin{align*}
+|z_{\mathrm{Sim}}|^2&=1+(1-2\lambda)\mu+O(\mu^2),\\
+|z_{\mathrm{Alt}}|^2&=1-2\lambda\mu+O(\mu^2).
+\end{align*}
+The simultaneous pair has a positive coefficient of \(\mu\) below half prediction and a vanishing coefficient at half prediction. Determining its radial behavior at \(\lambda=1/2\) from this approach requires higher-order terms.
+\end{proof}
+
+\paragraph*{The gain and the shifted-regret radius.}
+In the fixed-support model put \(\rho=\sqrt{\rho_x\rho_y}\). An entrywise constant addition to \(\widehat A\) leaves \(C\) unchanged because \(M_x\mathbf{1}=M_y\mathbf{1}=0\). Under the identification \(\mu=\sigma^2/\rho^2\), the flip gain corresponds to \(\rho=(\lambda+1/2)\sigma\). The proposed trajectory mechanism is that transient sign reversals increase the effective radius until it reaches this value. Testing that mechanism requires data tracking the geometric mean of the masses during the transient and relating it to the terminal sum measured in Table~\ref{tab:regret}.
+
+\paragraph*{Wider self-play sweep.}
+The sweep targeted finite zero-sum games of sizes \(2\times2\), \(3\times3\), and \(4\times4\), together with block games \(K(k,a)\) with \(a\leq177{,}700\). It covered more than \(11{,}500\) game instances with horizons up to \(5{,}000{,}000\). Its run manifest, per-run outcomes and screening rule are not part of this record, so we draw no conclusion from it. An independent check would require a run manifest or generator, a counting convention for game instances, the multipliers and horizons by instance, the fitting windows, and the current-gap screening thresholds and diagnostics. The additional \(500{,}000\)-round runs on \(A_2\) and \(A_3\) require their payoff definitions and inputs. The public replay covers \(A_1\) and \(K(19,11{,}000)\) at the multipliers in Tables~\ref{tab:regret} and~\ref{tab:block}.
+
+\subsection{Prediction outcomes}
+
+\begin{enumerate}
+\item The author's dated private record set the calibration criteria below; we do not claim a prospective test. The simultaneous strategies matched equation~(30), and \(K(19,11{,}000)\) met the finite-run criteria \(S_T<0.85\) and \(L_T>1\) at \(\lambda=0.01\). At \(\lambda=1/2\), the exponent rounded to \(1.0000\) and the last-window maximum was below \(10^{-4}\).
+\item The same record anticipated a self-play counterexample above half prediction. The wider sweep described above reported none, and its records are not part of this record. The infinite-trajectory question in \cite[\S9.1]{NAZS} remains open.
+\item The verification target shifted from a counterexample to the cubic and finite examples. The cleared integer checks, the \(28\) Jury rows, the simultaneous calibration, and the two finite dynamics grids met the stated checks.
+\end{enumerate}
+
+\subsection{Public files and prediction digest}
+
+The public archive contains the cubic proof source, derivation, and correspondence in
+\begin{quote}
+\small\raggedright
+\nolinkurl{proof_files/AltPrmStability.lean}\par
+\nolinkurl{proof_files/alt_prm_stability_proof.md}\par
+\nolinkurl{proof_files/mapping_alt_prm.md}.
+\end{quote}
+The replay program and its stored values are
+\begin{quote}
+\small\raggedright
+\nolinkurl{verification/verify_alt_prm_round26_v1.py}\par
+\nolinkurl{witnesses/alt_prm_stability_witnesses.json}.
+\end{quote}
+The archive's \nolinkurl{SHA256SUMS} gives the SHA-256 digest of each of these five files.
+
+The prediction record has a timestamp of 27 November 2026 at 21:39 Korea Standard Time. The archive excludes the prediction record's source bytes and an independently dated commitment. The two lines below give its SHA-256 digest when joined.
+\begin{quote}
+\small\raggedright
+\nolinkurl{241ae8443e75126b7e5e4862259141e3}\par
+\nolinkurl{d7f08120617d93b2ab04836f7145df68}
+\end{quote}
+
+\subsection{Coverage of the source comparison}
+
+The source comparison on 27 November 2026 used the full text of the 2 November version of Nguyen et al.\ \cite{NAZS}. Their update definitions, Proposition~6.1, equation~(30), Figure~4, and Appendix~B.1 supplied the prior guarantees, open question, and calibration inputs. The two factorizations were absent from the sections on scaled prediction and self-play consulted for the comparison.
+
+The comparison also used the abstracts of Sullins and Kash \cite{SK} and Cai et al.\ \cite{Cai}. Sullins and Kash study constant regret and best-iterate convergence for increasing-regret predictive regret matching\(^{+}\) with previous-utility prediction. Whether their full analysis contains a comparable local spectrum, and how the current-gap diagnostics compare with the full numerical study of Cai et al., remain unchecked. The comparison leaves open whether the factorizations or the finite benchmark values occur elsewhere.
+
+\end{document}

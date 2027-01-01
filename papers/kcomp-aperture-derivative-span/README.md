@@ -15,8 +15,8 @@ In single-photon optical aperture synthesis for a binary point source (K = 2) in
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_kcomp-aperture-derivative-span.pdf](Jung_2026_kcomp-aperture-derivative-span.pdf) | 108,402 | `41fa330954604bf814b823686271222d0a421e826f41703a403a33adb22ba59f` | [Zenodo](https://zenodo.org/records/25547806/files/Jung_2026_kcomp-aperture-derivative-span.pdf?download=1) |
-| kcomp-aperture-derivative-span-reproduction-1.0.1.zip | 120,141 | `318f5366f50facff01f18e084c41763838392b83735dfdb865f4b713eda31dce` | [Zenodo](https://zenodo.org/records/25547806/files/kcomp-aperture-derivative-span-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_kcomp-aperture-derivative-span.pdf |  | `41fa330954604bf814b823686271222d0a421e826f41703a403a33adb22ba59f` | [Zenodo](https://zenodo.org/records/25547806/files/Jung_2026_kcomp-aperture-derivative-span.pdf?download=1) |
+| kcomp-aperture-derivative-span-reproduction-1.0.1.zip |  | `318f5366f50facff01f18e084c41763838392b83735dfdb865f4b713eda31dce` | [Zenodo](https://zenodo.org/records/25547806/files/kcomp-aperture-derivative-span-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25547806](https://doi.org/10.5281/zenodo.25547806) |
-| 1.0.0 | 2026-12-16 | [10.5281/zenodo.25288424](https://doi.org/10.5281/zenodo.25288424) |
 
 ## Cite
 

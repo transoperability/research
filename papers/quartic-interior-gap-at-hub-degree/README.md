@@ -15,8 +15,8 @@ A recent exact analysis of isolated degree-2 inclusion switching 𝒟₁^((h, c)
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_quartic-interior-gap-at-hub-degree.pdf](Jung_2026_quartic-interior-gap-at-hub-degree.pdf) | 111,615 | `95db63f2f583128619a9012e77a3cc97223b59577934465dd4f8ce0b8b9dfa98` | [Zenodo](https://zenodo.org/records/25611192/files/Jung_2026_quartic-interior-gap-at-hub-degree.pdf?download=1) |
-| quartic-interior-gap-at-hub-degree-reproduction-1.0.1.zip | 122,279 | `db3a0d97eba9ec5b55bde23fea31502c009ffcfae569abc7c427d31fb429b371` | [Zenodo](https://zenodo.org/records/25611192/files/quartic-interior-gap-at-hub-degree-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_quartic-interior-gap-at-hub-degree.pdf |  | `95db63f2f583128619a9012e77a3cc97223b59577934465dd4f8ce0b8b9dfa98` | [Zenodo](https://zenodo.org/records/25611192/files/Jung_2026_quartic-interior-gap-at-hub-degree.pdf?download=1) |
+| quartic-interior-gap-at-hub-degree-reproduction-1.0.1.zip |  | `db3a0d97eba9ec5b55bde23fea31502c009ffcfae569abc7c427d31fb429b371` | [Zenodo](https://zenodo.org/records/25611192/files/quartic-interior-gap-at-hub-degree-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

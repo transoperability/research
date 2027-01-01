@@ -15,8 +15,8 @@ We lift the exact 3-adic closed form of the odd-cycle Luce-mixture Laurent squar
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-mod-6561-quadratic-perturbation-law.pdf](Jung_2026_exact-mod-6561-quadratic-perturbation-law.pdf) | 136,246 | `9540a6e3f433b802926f97552a8c7228037627a212c8dc64fe5c397e41283560` | [Zenodo](https://zenodo.org/records/25407260/files/Jung_2026_exact-mod-6561-quadratic-perturbation-law.pdf?download=1) |
-| exact-mod-6561-quadratic-perturbation-law-reproduction-1.0.0.zip | 162,964 | `e9628cca68bb6e2cd34a4540e7edd3050ec1d75a2d8c3a02abe9dbacb9916d39` | [Zenodo](https://zenodo.org/records/25407260/files/exact-mod-6561-quadratic-perturbation-law-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-mod-6561-quadratic-perturbation-law.pdf |  | `9540a6e3f433b802926f97552a8c7228037627a212c8dc64fe5c397e41283560` | [Zenodo](https://zenodo.org/records/25407260/files/Jung_2026_exact-mod-6561-quadratic-perturbation-law.pdf?download=1) |
+| exact-mod-6561-quadratic-perturbation-law-reproduction-1.0.0.zip |  | `e9628cca68bb6e2cd34a4540e7edd3050ec1d75a2d8c3a02abe9dbacb9916d39` | [Zenodo](https://zenodo.org/records/25407260/files/exact-mod-6561-quadratic-perturbation-law-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

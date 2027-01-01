@@ -15,8 +15,8 @@ We determine exact optimal pairs of tree fan-out k ∈ {2, …, N} and integer c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| tree-fan-out-check-spacing-reliable-reproduction-1.0.3.zip | 101,428 | `ba7bade1c38691d16f7557b01e9754bc30f408ae0394723d4e981daec51ead16` | [Zenodo](https://zenodo.org/records/25612976/files/tree-fan-out-check-spacing-reliable-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_tree-fan-out-check-spacing-reliable.pdf](Jung_2026_tree-fan-out-check-spacing-reliable.pdf) | 90,365 | `1b250e37b26ec5b2be6e1c33dfa13f7e9e1c231fa3faa8fe5aa270f2a8a5b560` | [Zenodo](https://zenodo.org/records/25612976/files/Jung_2026_tree-fan-out-check-spacing-reliable.pdf?download=1) |
+| tree-fan-out-check-spacing-reliable-reproduction-1.0.3.zip |  | `ba7bade1c38691d16f7557b01e9754bc30f408ae0394723d4e981daec51ead16` | [Zenodo](https://zenodo.org/records/25612976/files/tree-fan-out-check-spacing-reliable-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_tree-fan-out-check-spacing-reliable.pdf |  | `1b250e37b26ec5b2be6e1c33dfa13f7e9e1c231fa3faa8fe5aa270f2a8a5b560` | [Zenodo](https://zenodo.org/records/25612976/files/Jung_2026_tree-fan-out-check-spacing-reliable.pdf?download=1) |
 
 ## Reproduction
 

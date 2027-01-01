@@ -15,8 +15,8 @@ We certify that both kink-contact three-point families supported on [0, 1] under
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_global-dual-optimality-uniqueness-kink-contact.pdf](Jung_2026_global-dual-optimality-uniqueness-kink-contact.pdf) | 134,437 | `bab9d2e077af4b0551cc70e9aef6c207f3e979ee9e9f7fed33a34fbed7f71cfd` | [Zenodo](https://zenodo.org/records/25402927/files/Jung_2026_global-dual-optimality-uniqueness-kink-contact.pdf?download=1) |
-| global-dual-optimality-uniqueness-kink-contact-reproduction-1.0.0.zip | 163,357 | `27e99a31f1ed8af05cf9627aa9f4f44f8924b82397d9a74313dda50437a0bdf4` | [Zenodo](https://zenodo.org/records/25402927/files/global-dual-optimality-uniqueness-kink-contact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_global-dual-optimality-uniqueness-kink-contact.pdf |  | `bab9d2e077af4b0551cc70e9aef6c207f3e979ee9e9f7fed33a34fbed7f71cfd` | [Zenodo](https://zenodo.org/records/25402927/files/Jung_2026_global-dual-optimality-uniqueness-kink-contact.pdf?download=1) |
+| global-dual-optimality-uniqueness-kink-contact-reproduction-1.0.0.zip |  | `27e99a31f1ed8af05cf9627aa9f4f44f8924b82397d9a74313dda50437a0bdf4` | [Zenodo](https://zenodo.org/records/25402927/files/global-dual-optimality-uniqueness-kink-contact-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

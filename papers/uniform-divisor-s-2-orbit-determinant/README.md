@@ -15,8 +15,8 @@ The Complete All-Coprime Two-Block Diagonal Strict-Floor Theorem established the
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| uniform-divisor-s-2-orbit-determinant-reproduction-1.0.0.zip | 149,597 | `1021e2a10ef298ee660f1d2a137aeb5fa483043197126c5b2c59171fd8909a55` | [Zenodo](https://zenodo.org/records/25467321/files/uniform-divisor-s-2-orbit-determinant-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_uniform-divisor-s-2-orbit-determinant.pdf](Jung_2026_uniform-divisor-s-2-orbit-determinant.pdf) | 128,002 | `b3af2582095a7da11eff1485484f8fb9222276da0e9494f5d036d0b1eabf9f2a` | [Zenodo](https://zenodo.org/records/25467321/files/Jung_2026_uniform-divisor-s-2-orbit-determinant.pdf?download=1) |
+| uniform-divisor-s-2-orbit-determinant-reproduction-1.0.0.zip |  | `1021e2a10ef298ee660f1d2a137aeb5fa483043197126c5b2c59171fd8909a55` | [Zenodo](https://zenodo.org/records/25467321/files/uniform-divisor-s-2-orbit-determinant-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_uniform-divisor-s-2-orbit-determinant.pdf |  | `b3af2582095a7da11eff1485484f8fb9222276da0e9494f5d036d0b1eabf9f2a` | [Zenodo](https://zenodo.org/records/25467321/files/Jung_2026_uniform-divisor-s-2-orbit-determinant.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,29 +1,51 @@
 # An unrestricted pseudo-area upper bound and a noncyclic pentagon
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-15 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24750610](https://doi.org/10.5281/zenodo.24750610) · [Zenodo record](https://zenodo.org/records/24750610)
+[Version DOI: 10.5281/zenodo.25228363](https://doi.org/10.5281/zenodo.25228363) · [All versions: 10.5281/zenodo.24750609](https://doi.org/10.5281/zenodo.24750609) · [Zenodo record](https://zenodo.org/records/25228363) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** polygonal geometry, pseudo-area, cyclic polygons, noncyclic counterexample, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We prove that the area of a positive-area convex polygon with at least five sides is strictly below its pseudo-area by cutting off a triangle. Paul Lévy’s two pseudo-area bounds also hold for a strictly convex noncyclic pentagon with successive sides 24, 5, 25, 25, 5, area 408, and squared areato-pseudo-area ratio 1344/1369, giving a counterexample to Abd Raouf Chouikha’s proposed converse in Section 5, remark 2 of On a conjecture about cyclic polygons [1, 6].
+Cutting a triangle from a convex polygon yields a strict upper bound on its area by its pseudo-area for every n ≥ 5. A strictly convex noncyclic pentagon satisfies both of Lévy's bounds, answering the converse question in Section 5 of Chouikha (arXiv:2611.36157). This revision proves stability under coordinate perturbations of size 1/1000 and constructs infinitely many pairwise non-similar integer examples. It does not establish the general cyclic lower bound.
+Open question. A direct variational or Schur-convexity proof of φ_n ≥ φ_n^0 for all convex cyclic n-gons with n ≥ 5 remains open here; the inequality is proved conditionally along one majorization chain, near the regular polygon, and on the single-dominant-side boundary wall. First challenge: n = 5, the smallest cyclic case beyond the quadrilateral Start from: verification/verify_levy_pseudoarea_20261202.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_levy-pseudoarea.pdf](Jung_2026_levy-pseudoarea.pdf) | 146,660 | `md5:ef0fcaa96a2374decf7fe973feb28eda` | [Zenodo](https://zenodo.org/records/25228363/files/Jung_2026_levy-pseudoarea.pdf?download=1) |
+| levy-pseudoarea-reproduction-1.0.3.zip | 168,402 | `md5:ac87911afc6481a861740221affd07a2` | [Zenodo](https://zenodo.org/records/25228363/files/levy-pseudoarea-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-levy-pseudoarea-unconditional.pdf](https://zenodo.org/records/24750610/files/Jung_2026_mathematica-levy-pseudoarea-unconditional.pdf?download=1) | 110270 | `e231cbc92169beb18cc8f37b60ab01b4c229b12a27caf9ee28dbdb63d1627d8f` |
-| [mathematica-levy-pseudoarea-unconditional-1.0.0.zip](https://zenodo.org/records/24750610/files/mathematica-levy-pseudoarea-unconditional-1.0.0.zip?download=1) | 125223 | `22a4e792902b7bb096c42c628ea2241230745cea0f7b93b3d1e19f165267f40a` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25228363](https://doi.org/10.5281/zenodo.25228363) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981555](https://doi.org/10.5281/zenodo.24981555) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938286](https://doi.org/10.5281/zenodo.24938286) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24750610](https://doi.org/10.5281/zenodo.24750610) |
+
+## Cite
+
+```bibtex
+@misc{jung24750609,
+  author = {Jung, Henry Chan},
+  title = {An unrestricted pseudo-area upper bound and a noncyclic pentagon},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25228363}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

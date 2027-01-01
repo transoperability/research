@@ -15,8 +15,8 @@ Let H_(N, W): {0, 1}^(N) → ℤ_(≥ 0)^(N) be the cyclic moving-sum operator o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| which-binary-signals-survive-cyclic-moving-reproduction-1.0.0.zip | 213,571 | `87e0cd52eb21f8584ce9500a18a368551698e127b0b2077d6674eb227b1f941e` | [Zenodo](https://zenodo.org/records/25524544/files/which-binary-signals-survive-cyclic-moving-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_which-binary-signals-survive-cyclic-moving.pdf](Jung_2026_which-binary-signals-survive-cyclic-moving.pdf) | 169,287 | `3da87885b074e21cff5529403e8a1a779c3ae3b893d174308218387832f2fb30` | [Zenodo](https://zenodo.org/records/25524544/files/Jung_2026_which-binary-signals-survive-cyclic-moving.pdf?download=1) |
+| which-binary-signals-survive-cyclic-moving-reproduction-1.0.0.zip |  | `87e0cd52eb21f8584ce9500a18a368551698e127b0b2077d6674eb227b1f941e` | [Zenodo](https://zenodo.org/records/25524544/files/which-binary-signals-survive-cyclic-moving-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_which-binary-signals-survive-cyclic-moving.pdf |  | `3da87885b074e21cff5529403e8a1a779c3ae3b893d174308218387832f2fb30` | [Zenodo](https://zenodo.org/records/25524544/files/Jung_2026_which-binary-signals-survive-cyclic-moving.pdf?download=1) |
 
 ## Reproduction
 

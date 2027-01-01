@@ -13,20 +13,14 @@ In asymmetric-kernel non-contingency logic, each Kripke frame 𝔉 = (W, R) is e
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| eight-world-paley-fano-threshold-asymmetric-reproduction-1.0.0.zip | 120,459 | `c5ca15355ba9b3f73d8580f43c69b1514a78dc0dd5ca23a3ae8f3d4241131fd2` | [Zenodo](https://zenodo.org/records/25289287/files/eight-world-paley-fano-threshold-asymmetric-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_eight-world-paley-fano-threshold-asymmetric.pdf](Jung_2026_eight-world-paley-fano-threshold-asymmetric.pdf) | 108,017 | `9fe41d1f5110203b6623a704e23ca1493db804e067308614934fc6045d657ed4` | [Zenodo](https://zenodo.org/records/25289287/files/Jung_2026_eight-world-paley-fano-threshold-asymmetric.pdf?download=1) |
+| [Jung_2026_eight-world-paley-fano-threshold-asymmetric.pdf](Jung_2026_eight-world-paley-fano-threshold-asymmetric.pdf) | 108,017 | `md5:75775e29fa04bc0b0afccbbfcd2ca4f8` | [Zenodo](https://zenodo.org/records/25289287/files/Jung_2026_eight-world-paley-fano-threshold-asymmetric.pdf?download=1) |
+| eight-world-paley-fano-threshold-asymmetric-reproduction-1.0.0.zip | 120,459 | `md5:5bf89fe9035d5e4e35c78f5a881a754e` | [Zenodo](https://zenodo.org/records/25289287/files/eight-world-paley-fano-threshold-asymmetric-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_paley_fano_threshold.py` (-ISB, -ISBO): `PALEY_FANO_THRESHOLD_PASS ast_exact_int={'float_lit': 0, 'float_call': 0, 'assert': 0, 'div': 0, 'floordiv': 0, 'eval_ex`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

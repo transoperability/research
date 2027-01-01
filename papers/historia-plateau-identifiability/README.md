@@ -13,28 +13,22 @@ An integer model of radiocarbon calibration gives a sharp bound on the change in
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| historia-plateau-identifiability-reproduction-1.0.2.zip | 248,954 | `ed51b4ee53b269ab474df49584c233ef50eabf0c71f0d62b6850cc9641437aaa` | [Zenodo](https://zenodo.org/records/25217153/files/historia-plateau-identifiability-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_historia-plateau-identifiability.pdf](Jung_2026_historia-plateau-identifiability.pdf) | 140,892 | `c63f71a19498285cb7a0e46ab0fe0054d45e4ca84d9421195b808e8cc047ad2f` | [Zenodo](https://zenodo.org/records/25217153/files/Jung_2026_historia-plateau-identifiability.pdf?download=1) |
+| [Jung_2026_historia-plateau-identifiability.pdf](Jung_2026_historia-plateau-identifiability.pdf) | 140,892 | `md5:aeb37e6d590db1a489f44243f6c30bb6` | [Zenodo](https://zenodo.org/records/25217153/files/Jung_2026_historia-plateau-identifiability.pdf?download=1) |
+| historia-plateau-identifiability-reproduction-1.0.2.zip | 248,954 | `md5:1def058a82bf321d8368869b38178e91` | [Zenodo](https://zenodo.org/records/25217153/files/historia-plateau-identifiability-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verification/verify_sharp_residual_bound.py`: `compiled, no output`
-- `verification/verify_historia_plateau_v1.py`: `compiled, no output`
-- `verification/replay_plateau_binding_20261201.py`: `compiled, no output`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-15 | [10.5281/zenodo.25217153](https://doi.org/10.5281/zenodo.25217153) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976315](https://doi.org/10.5281/zenodo.24976315) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704752](https://doi.org/10.5281/zenodo.24704752) |
 
 ## Cite
 

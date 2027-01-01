@@ -15,8 +15,8 @@ Does Hassan Khodaiemehr’s real-place unit-sign criterion (C_(d)) hold beyond h
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| physica-zauner-cond-cd-reproduction-1.0.5.zip | 148,031 | `8f4583ddac2c1ba64a26fccfcde9e6f3fe70915d503a0478cdd129f4ab878b69` | [Zenodo](https://zenodo.org/records/25548441/files/physica-zauner-cond-cd-reproduction-1.0.5.zip?download=1) |
-| [Jung_2026_physica-zauner-cond-cd.pdf](Jung_2026_physica-zauner-cond-cd.pdf) | 133,076 | `8f954169aead8fa88176efa37302c68cfd937213f7842568b0232e053129593b` | [Zenodo](https://zenodo.org/records/25548441/files/Jung_2026_physica-zauner-cond-cd.pdf?download=1) |
+| physica-zauner-cond-cd-reproduction-1.0.5.zip |  | `8f4583ddac2c1ba64a26fccfcde9e6f3fe70915d503a0478cdd129f4ab878b69` | [Zenodo](https://zenodo.org/records/25548441/files/physica-zauner-cond-cd-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_physica-zauner-cond-cd.pdf |  | `8f954169aead8fa88176efa37302c68cfd937213f7842568b0232e053129593b` | [Zenodo](https://zenodo.org/records/25548441/files/Jung_2026_physica-zauner-cond-cd.pdf?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.5 | 2026-12-23 | [10.5281/zenodo.25548441](https://doi.org/10.5281/zenodo.25548441) |
-| 1.0.4 | 2026-12-16 | [10.5281/zenodo.25288633](https://doi.org/10.5281/zenodo.25288633) |
 
 ## Cite
 

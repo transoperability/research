@@ -15,8 +15,8 @@ In the odd-cycle Luce-mixture trisecant curve W_*(v) = v r(1/v)^2 = ∑_k=0^∞ 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| all-order-3-adic-integrality-exact-reproduction-1.0.0.zip | 174,941 | `f019d4b9ad0c8b5843e1b061d56469d405d94090301e15a9e9dae6082890c22e` | [Zenodo](https://zenodo.org/records/25404820/files/all-order-3-adic-integrality-exact-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_all-order-3-adic-integrality-exact.pdf](Jung_2026_all-order-3-adic-integrality-exact.pdf) | 149,251 | `73c0541faa5599a7056a3d645edc12fbc8176b27969d202bcc1c9503214636d5` | [Zenodo](https://zenodo.org/records/25404820/files/Jung_2026_all-order-3-adic-integrality-exact.pdf?download=1) |
+| all-order-3-adic-integrality-exact-reproduction-1.0.0.zip |  | `f019d4b9ad0c8b5843e1b061d56469d405d94090301e15a9e9dae6082890c22e` | [Zenodo](https://zenodo.org/records/25404820/files/all-order-3-adic-integrality-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_all-order-3-adic-integrality-exact.pdf |  | `73c0541faa5599a7056a3d645edc12fbc8176b27969d202bcc1c9503214636d5` | [Zenodo](https://zenodo.org/records/25404820/files/Jung_2026_all-order-3-adic-integrality-exact.pdf?download=1) |
 
 ## Reproduction
 

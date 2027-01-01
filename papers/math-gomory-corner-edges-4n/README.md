@@ -1,29 +1,50 @@
 # A strict polynomial comparison for Gomory corner polyhedron edge counts
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.4 · 2026-12-15 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24774563](https://doi.org/10.5281/zenodo.24774563) · [Zenodo record](https://zenodo.org/records/24774563)
+[Version DOI: 10.5281/zenodo.25234152](https://doi.org/10.5281/zenodo.25234152) · [All versions: 10.5281/zenodo.24774562](https://doi.org/10.5281/zenodo.24774562) · [Zenodo record](https://zenodo.org/records/25234152) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Gomory corner polyhedra, edge bounds, dyadic boxes, finite differences, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Chirkov, Veselov, Gribanov, Malyshev and Zolotykh count the bounded edges of a Gomory corner polyhedron whose endpoint sums lie in one dyadic box [1, Lemma 3]. For their per-box estimate we prove the strict polynomial comparison 22n−1 (L + 1)n + 2n 2n L(L + 2)n−1 + nLn + 4n L2 < 2 · 6n Ln for every integer dimension n ≥ 2 and integer scale L ≥ 2.
+A strict polynomial comparison bounds the edge count estimate for a single dyadic box in a Gomory corner polyhedron. We give the argument for integer dimension and scale at least two, with Lean checks for the comparison, finite differences and coordinate arithmetic.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_gomory-edge-comparison.pdf](Jung_2026_gomory-edge-comparison.pdf) | 147,911 | `md5:50e896d4754d6622b4d27a29e65ceee5` | [Zenodo](https://zenodo.org/records/25234152/files/Jung_2026_gomory-edge-comparison.pdf?download=1) |
+| gomory-edge-comparison-reproduction-1.0.4.zip | 178,167 | `md5:45b8237fbdfac4e69d9339601d2c2bc7` | [Zenodo](https://zenodo.org/records/25234152/files/gomory-edge-comparison-reproduction-1.0.4.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_math-gomory-corner-edges-4n.pdf](https://zenodo.org/records/24774563/files/Jung_2026_math-gomory-corner-edges-4n.pdf?download=1) | 124586 | `fc863c88bee8a261afc218275ddf4c512ea1e00aa9cb391f3171a7b1b1984340` |
-| [math-gomory-corner-edges-4n-1.0.0.zip](https://zenodo.org/records/24774563/files/math-gomory-corner-edges-4n-1.0.0.zip?download=1) | 150799 | `c1fcea052bb5762ab86674794ac485163cb59ec3aa6c56c539565f5882cb3637` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.4 | 2026-12-15 | [10.5281/zenodo.25234152](https://doi.org/10.5281/zenodo.25234152) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981850](https://doi.org/10.5281/zenodo.24981850) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938622](https://doi.org/10.5281/zenodo.24938622) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24774563](https://doi.org/10.5281/zenodo.24774563) |
+
+## Cite
+
+```bibtex
+@misc{jung24774562,
+  author = {Jung, Henry Chan},
+  title = {A strict polynomial comparison for Gomory corner polyhedron edge counts},
+  year = {2026},
+  version = {1.0.4},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25234152}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

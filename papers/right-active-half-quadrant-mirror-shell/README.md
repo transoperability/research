@@ -15,8 +15,8 @@ In earlier work on asymmetric interval-plus-multiplicity semigroups S = ⟨e, x 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| right-active-half-quadrant-mirror-shell-reproduction-1.0.3.zip | 431,159 | `c5ebbf8e2711b330a0517f7a00490ba9f58491b15a47fd6f64d5ea55a21a1d88` | [Zenodo](https://zenodo.org/records/25604683/files/right-active-half-quadrant-mirror-shell-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_right-active-half-quadrant-mirror-shell.pdf](Jung_2026_right-active-half-quadrant-mirror-shell.pdf) | 283,541 | `26587395506af7799f4507a16ec2cbf9d7ec84f61ffe184584c4ad474c24bb03` | [Zenodo](https://zenodo.org/records/25604683/files/Jung_2026_right-active-half-quadrant-mirror-shell.pdf?download=1) |
+| right-active-half-quadrant-mirror-shell-reproduction-1.0.3.zip |  | `c5ebbf8e2711b330a0517f7a00490ba9f58491b15a47fd6f64d5ea55a21a1d88` | [Zenodo](https://zenodo.org/records/25604683/files/right-active-half-quadrant-mirror-shell-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_right-active-half-quadrant-mirror-shell.pdf |  | `26587395506af7799f4507a16ec2cbf9d7ec84f61ffe184584c4ad474c24bb03` | [Zenodo](https://zenodo.org/records/25604683/files/Jung_2026_right-active-half-quadrant-mirror-shell.pdf?download=1) |
 
 ## Reproduction
 

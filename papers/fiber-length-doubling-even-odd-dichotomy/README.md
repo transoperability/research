@@ -15,8 +15,8 @@ Two discrete 3D mapping tori T_(m, k)×_(ϕ)C₃ and T_(m, k)×_(ϕ)C₆ built o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_fiber-length-doubling-even-odd-dichotomy.pdf](Jung_2026_fiber-length-doubling-even-odd-dichotomy.pdf) | 78,961 | `8ae3631207f9ef6cdb0c7f0401350e048cf5a543c29b477c0ed0c453eff7587b` | [Zenodo](https://zenodo.org/records/25397639/files/Jung_2026_fiber-length-doubling-even-odd-dichotomy.pdf?download=1) |
-| fiber-length-doubling-even-odd-dichotomy-reproduction-1.0.0.zip | 101,211 | `91f8a423d62d144b3263e27cb2384782d5aa73bf42a20b9e445ae9399a800647` | [Zenodo](https://zenodo.org/records/25397639/files/fiber-length-doubling-even-odd-dichotomy-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_fiber-length-doubling-even-odd-dichotomy.pdf |  | `8ae3631207f9ef6cdb0c7f0401350e048cf5a543c29b477c0ed0c453eff7587b` | [Zenodo](https://zenodo.org/records/25397639/files/Jung_2026_fiber-length-doubling-even-odd-dichotomy.pdf?download=1) |
+| fiber-length-doubling-even-odd-dichotomy-reproduction-1.0.0.zip |  | `91f8a423d62d144b3263e27cb2384782d5aa73bf42a20b9e445ae9399a800647` | [Zenodo](https://zenodo.org/records/25397639/files/fiber-length-doubling-even-odd-dichotomy-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

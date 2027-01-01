@@ -15,8 +15,8 @@ Answer. Under the average-degree-equalized coalition payoff u_i(S) = (N+1)/(d_S(
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-cut-bridge-density-thresholds-pure-reproduction-1.0.0.zip | 93,945 | `2fdb3d5dd084719004bad5a39089e15031d77a3f0d278d37057dfb7b57999685` | [Zenodo](https://zenodo.org/records/25397621/files/exact-cut-bridge-density-thresholds-pure-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-cut-bridge-density-thresholds-pure.pdf](Jung_2026_exact-cut-bridge-density-thresholds-pure.pdf) | 88,087 | `7aa45c0083ca8a071b37413069f94ca4d70bd6d7fabb6b5b932a3bbf950bea95` | [Zenodo](https://zenodo.org/records/25397621/files/Jung_2026_exact-cut-bridge-density-thresholds-pure.pdf?download=1) |
+| exact-cut-bridge-density-thresholds-pure-reproduction-1.0.0.zip |  | `2fdb3d5dd084719004bad5a39089e15031d77a3f0d278d37057dfb7b57999685` | [Zenodo](https://zenodo.org/records/25397621/files/exact-cut-bridge-density-thresholds-pure-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-cut-bridge-density-thresholds-pure.pdf |  | `7aa45c0083ca8a071b37413069f94ca4d70bd6d7fabb6b5b932a3bbf950bea95` | [Zenodo](https://zenodo.org/records/25397621/files/Jung_2026_exact-cut-bridge-density-thresholds-pure.pdf?download=1) |
 
 ## Reproduction
 

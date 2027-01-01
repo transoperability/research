@@ -15,8 +15,8 @@ For rational moments (μ, d, v) inside the interior–right branch (INT_RIGHT) o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| zero-radical-precision-bounds-certified-integer-reproduction-1.0.0.zip | 141,990 | `d8b6c800d374e4e359e4ab4e390a482b66bb23e4a2476cd99e9a6548363c736f` | [Zenodo](https://zenodo.org/records/25409589/files/zero-radical-precision-bounds-certified-integer-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_zero-radical-precision-bounds-certified-integer.pdf](Jung_2026_zero-radical-precision-bounds-certified-integer.pdf) | 121,508 | `0a97cc70b43623728d0c0830ade171394a3c9b6a38f84d4907317c4a46374063` | [Zenodo](https://zenodo.org/records/25409589/files/Jung_2026_zero-radical-precision-bounds-certified-integer.pdf?download=1) |
+| zero-radical-precision-bounds-certified-integer-reproduction-1.0.0.zip |  | `d8b6c800d374e4e359e4ab4e390a482b66bb23e4a2476cd99e9a6548363c736f` | [Zenodo](https://zenodo.org/records/25409589/files/zero-radical-precision-bounds-certified-integer-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_zero-radical-precision-bounds-certified-integer.pdf |  | `0a97cc70b43623728d0c0830ade171394a3c9b6a38f84d4907317c4a46374063` | [Zenodo](https://zenodo.org/records/25409589/files/Jung_2026_zero-radical-precision-bounds-certified-integer.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ For a random variable Y ∈ [0, 1] with fixed mean μ ∈ (0, 1), mean absolute 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bounded-support-mean-mad-variance-target-reproduction-1.0.5.zip | 153,822 | `d420de3a2e5d7f0acc9b73b1e34f7ee4f87b804bc9f3417331069c6b23616e26` | [Zenodo](https://zenodo.org/records/25619836/files/bounded-support-mean-mad-variance-target-reproduction-1.0.5.zip?download=1) |
-| [Jung_2026_bounded-support-mean-mad-variance-target.pdf](Jung_2026_bounded-support-mean-mad-variance-target.pdf) | 134,615 | `3dbfc5ec08c04d45dc3d8d3fe80447c369c739d49892beb12d7e8f1dee5e152e` | [Zenodo](https://zenodo.org/records/25619836/files/Jung_2026_bounded-support-mean-mad-variance-target.pdf?download=1) |
+| bounded-support-mean-mad-variance-target-reproduction-1.0.5.zip |  | `d420de3a2e5d7f0acc9b73b1e34f7ee4f87b804bc9f3417331069c6b23616e26` | [Zenodo](https://zenodo.org/records/25619836/files/bounded-support-mean-mad-variance-target-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-target.pdf |  | `3dbfc5ec08c04d45dc3d8d3fe80447c369c739d49892beb12d7e8f1dee5e152e` | [Zenodo](https://zenodo.org/records/25619836/files/Jung_2026_bounded-support-mean-mad-variance-target.pdf?download=1) |
 
 ## Reproduction
 

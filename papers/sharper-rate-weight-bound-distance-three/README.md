@@ -15,8 +15,8 @@ How large can the encoding rate R = k/n of a binary stabilizer code [ [n, k, d; 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_sharper-rate-weight-bound-distance-three.pdf](Jung_2026_sharper-rate-weight-bound-distance-three.pdf) | 127,603 | `6a37f921db31d606154e902c66ab94af84c33586baac5962d33f563ae2598504` | [Zenodo](https://zenodo.org/records/25628636/files/Jung_2026_sharper-rate-weight-bound-distance-three.pdf?download=1) |
-| sharper-rate-weight-bound-distance-three-reproduction-1.0.3.zip | 153,350 | `579c1490e47611b9f00f1a4da8e2de4bc5e7912c0951a787b9ea2251eb9ae45d` | [Zenodo](https://zenodo.org/records/25628636/files/sharper-rate-weight-bound-distance-three-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_sharper-rate-weight-bound-distance-three.pdf |  | `6a37f921db31d606154e902c66ab94af84c33586baac5962d33f563ae2598504` | [Zenodo](https://zenodo.org/records/25628636/files/Jung_2026_sharper-rate-weight-bound-distance-three.pdf?download=1) |
+| sharper-rate-weight-bound-distance-three-reproduction-1.0.3.zip |  | `579c1490e47611b9f00f1a4da8e2de4bc5e7912c0951a787b9ea2251eb9ae45d` | [Zenodo](https://zenodo.org/records/25628636/files/sharper-rate-weight-bound-distance-three-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

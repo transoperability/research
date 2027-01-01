@@ -15,8 +15,8 @@ For an unbalanced blow-up G(k) of a finite simple loopless connected C₄-free g
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| uniform-non-binary-threshold-cmin-3-reproduction-1.0.1.zip | 131,624 | `6abc004735e1e86db9c4ff589f5e043c331633108466f37b6b6ce1022d7b2a69` | [Zenodo](https://zenodo.org/records/25443662/files/uniform-non-binary-threshold-cmin-3-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_uniform-non-binary-threshold-cmin-3.pdf](Jung_2026_uniform-non-binary-threshold-cmin-3.pdf) | 127,310 | `7db9c07295d76289cdaaa36a80c1fbd886ce72eeee10a3cb3ec4598aef20b73b` | [Zenodo](https://zenodo.org/records/25443662/files/Jung_2026_uniform-non-binary-threshold-cmin-3.pdf?download=1) |
+| uniform-non-binary-threshold-cmin-3-reproduction-1.0.1.zip |  | `6abc004735e1e86db9c4ff589f5e043c331633108466f37b6b6ce1022d7b2a69` | [Zenodo](https://zenodo.org/records/25443662/files/uniform-non-binary-threshold-cmin-3-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_uniform-non-binary-threshold-cmin-3.pdf |  | `7db9c07295d76289cdaaa36a80c1fbd886ce72eeee10a3cb3ec4598aef20b73b` | [Zenodo](https://zenodo.org/records/25443662/files/Jung_2026_uniform-non-binary-threshold-cmin-3.pdf?download=1) |
 
 ## Reproduction
 

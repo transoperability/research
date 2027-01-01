@@ -15,8 +15,8 @@ For a centered random variable Y ∈ [−L, R] with L, R > 0, L + R = 1, fixed m
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-stieltjes-markov-krein-split-envelope-reproduction-1.0.1.zip | 173,400 | `157bd6252bfd272abdfbd4c6a6143ee276c00523a6d0d4d67d4c8c82ddbcaa40` | [Zenodo](https://zenodo.org/records/25443015/files/exact-stieltjes-markov-krein-split-envelope-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-stieltjes-markov-krein-split-envelope.pdf](Jung_2026_exact-stieltjes-markov-krein-split-envelope.pdf) | 137,067 | `902ef1af801513f639c21599cd971e8bfe8dda62a5a8c4295e0dac18d51e1f94` | [Zenodo](https://zenodo.org/records/25443015/files/Jung_2026_exact-stieltjes-markov-krein-split-envelope.pdf?download=1) |
+| exact-stieltjes-markov-krein-split-envelope-reproduction-1.0.1.zip |  | `157bd6252bfd272abdfbd4c6a6143ee276c00523a6d0d4d67d4c8c82ddbcaa40` | [Zenodo](https://zenodo.org/records/25443015/files/exact-stieltjes-markov-krein-split-envelope-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-stieltjes-markov-krein-split-envelope.pdf |  | `902ef1af801513f639c21599cd971e8bfe8dda62a5a8c4295e0dac18d51e1f94` | [Zenodo](https://zenodo.org/records/25443015/files/Jung_2026_exact-stieltjes-markov-krein-split-envelope.pdf?download=1) |
 
 ## Reproduction
 

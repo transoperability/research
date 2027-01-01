@@ -15,8 +15,8 @@ We establish the exact 3-adic closure of the normalized quartic Hensel root y(σ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-3-adic-henicosic-closure-bipartite.pdf](Jung_2026_exact-3-adic-henicosic-closure-bipartite.pdf) | 107,731 | `3c59f578e5afd08a9cda6b0e77a0d4a52c8333c5f981d42419b2473cd116662b` | [Zenodo](https://zenodo.org/records/25614195/files/Jung_2026_exact-3-adic-henicosic-closure-bipartite.pdf?download=1) |
-| exact-3-adic-henicosic-closure-bipartite-reproduction-1.0.1.zip | 135,166 | `3ae37ee9cd52f3ff85e1baae20afe5beb079b5b091c6d4fc99f1b3f8b845b2c1` | [Zenodo](https://zenodo.org/records/25614195/files/exact-3-adic-henicosic-closure-bipartite-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-3-adic-henicosic-closure-bipartite.pdf |  | `3c59f578e5afd08a9cda6b0e77a0d4a52c8333c5f981d42419b2473cd116662b` | [Zenodo](https://zenodo.org/records/25614195/files/Jung_2026_exact-3-adic-henicosic-closure-bipartite.pdf?download=1) |
+| exact-3-adic-henicosic-closure-bipartite-reproduction-1.0.1.zip |  | `3ae37ee9cd52f3ff85e1baae20afe5beb079b5b091c6d4fc99f1b3f8b845b2c1` | [Zenodo](https://zenodo.org/records/25614195/files/exact-3-adic-henicosic-closure-bipartite-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

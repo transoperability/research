@@ -15,8 +15,8 @@ We consider the one-parameter family of three-generator numerical semigroups Sâ‚
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-width-p-l-shaped-apery.pdf](Jung_2026_universal-width-p-l-shaped-apery.pdf) | 119,721 | `b0c15aaa9cb558284a0f37cd7364c72a8123b81083d9439c61d474429662a8d3` | [Zenodo](https://zenodo.org/records/25492118/files/Jung_2026_universal-width-p-l-shaped-apery.pdf?download=1) |
-| universal-width-p-l-shaped-apery-reproduction-1.0.1.zip | 129,469 | `941fa585a7dcda253302012ca10ac52fa65d496d91c37e947475ea65403381e4` | [Zenodo](https://zenodo.org/records/25492118/files/universal-width-p-l-shaped-apery-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_universal-width-p-l-shaped-apery.pdf |  | `b0c15aaa9cb558284a0f37cd7364c72a8123b81083d9439c61d474429662a8d3` | [Zenodo](https://zenodo.org/records/25492118/files/Jung_2026_universal-width-p-l-shaped-apery.pdf?download=1) |
+| universal-width-p-l-shaped-apery-reproduction-1.0.1.zip |  | `941fa585a7dcda253302012ca10ac52fa65d496d91c37e947475ea65403381e4` | [Zenodo](https://zenodo.org/records/25492118/files/universal-width-p-l-shaped-apery-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

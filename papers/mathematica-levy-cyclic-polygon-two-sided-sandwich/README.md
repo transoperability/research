@@ -1,29 +1,49 @@
-# Lévy's area to pseudo-area quotient for cyclic polygons along one majorization chain, near the regular polygon and at the edge of the cone
+# Levy's area to pseudo-area quotient for cyclic polygons along one majorization chain, near the regular polygon and at the edge of the cone
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-15 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24999437](https://doi.org/10.5281/zenodo.24999437) · [Zenodo record](https://zenodo.org/records/24999437)
+[Version DOI: 10.5281/zenodo.25231914](https://doi.org/10.5281/zenodo.25231914) · [All versions: 10.5281/zenodo.24999434](https://doi.org/10.5281/zenodo.24999434) · [Zenodo record](https://zenodo.org/records/25231914) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** cyclic polygons, pseudo-area, Levy conjecture, majorization, Schur-convexity, Brahmagupta formula, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For Lévy’s area to pseudo-area ratio of cyclic polygons, a single majorization chain gives both inequalities under strict Schur convexity. We construct the chain, compute the quadratic coeﬀicient at a regular polygon, and prove that its maximum over integer dimensions occurs at six sides.
+We give a majorization chain for both inequalities under a strict Schur-convexity assumption. Independently, the local coefficient at the regular polygon is largest at six sides, with value 1/144. We also study limits as a single side approaches half the perimeter, separating non-concentrated and concentrated paths.
+Open question. A proof of (S) for every n ≥ 5, which would make the chain an unconditional proof of Lévy's left inequality independent of the step in Chouikha's Theorem 2.2, and the concentrated regime max_i q_i = 1 with limits where several sides collapse simultaneously, remain open. First challenge: n = 5 in (S) Start from: verification/geometry/verify_geometry.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_cyclic-polygons-area-pseudo-area.pdf](Jung_2026_cyclic-polygons-area-pseudo-area.pdf) | 98,563 | `md5:b43c955ac6f6e5c18c2a2b0f82cc3ee5` | [Zenodo](https://zenodo.org/records/25231914/files/Jung_2026_cyclic-polygons-area-pseudo-area.pdf?download=1) |
+| cyclic-polygons-area-pseudo-area-reproduction-1.0.1.zip | 114,295 | `md5:8cb1fc444383d8e06c960a9994a069bf` | [Zenodo](https://zenodo.org/records/25231914/files/cyclic-polygons-area-pseudo-area-reproduction-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_mathematica-levy-cyclic-polygon-two-sided-sandwich.pdf](https://zenodo.org/records/24999437/files/Jung_2026_mathematica-levy-cyclic-polygon-two-sided-sandwich.pdf?download=1) | 81669 | `56ce6f155f4794f96507c5380917cd2c0b32b26ca3ec003eab67d6a14896b694` |
-| [mathematica-levy-cyclic-polygon-two-sided-sandwich-1.0.0.zip](https://zenodo.org/records/24999437/files/mathematica-levy-cyclic-polygon-two-sided-sandwich-1.0.0.zip?download=1) | 94406 | `ab3d3f33873fe83873197b19d8c1837973d4cfd8092f2d40663d668c477d387d` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-15 | [10.5281/zenodo.25231914](https://doi.org/10.5281/zenodo.25231914) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24999437](https://doi.org/10.5281/zenodo.24999437) |
+
+## Cite
+
+```bibtex
+@misc{jung24999434,
+  author = {Jung, Henry Chan},
+  title = {Levy's area to pseudo-area quotient for cyclic polygons along one majorization chain, near the regular polygon and at the edge of the cone},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25231914}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

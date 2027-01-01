@@ -1,22 +1,22 @@
 # Word-boundary conditioning and dispersion in speech information rates
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-20 · Preprint · 16 pages
+Version 1.0.4 · 2027-01-02 · Preprint · 16 pages
 
-[Version DOI: 10.5281/zenodo.25421432](https://doi.org/10.5281/zenodo.25421432) · [All versions: 10.5281/zenodo.24730599](https://doi.org/10.5281/zenodo.24730599) · [Zenodo record](https://zenodo.org/records/25421432) · [한국어](README_KO.md)
+[Version DOI: 10.5281/zenodo.25876624](https://doi.org/10.5281/zenodo.25876624) · [All versions: 10.5281/zenodo.24730599](https://doi.org/10.5281/zenodo.24730599) · [Zenodo record](https://zenodo.org/records/25876624) · [한국어](README_KO.md)
 
 **Keywords:** speech information rate, conditional entropy, word boundaries, coefficient of variation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Coupé, Oh, Dediu, and Pellegrino’s word-boundary reset gives a conditional entropy of 1/2 bit per symbol on the cycle 01 10 01 10, compared with 1 bit given the preceding symbol and 0 bits given both the preceding symbol and the boundary flag. A mutual-information decomposition separates the information lost by withholding the preceding symbol at word onsets from the information gained by revealing the boundary flag, proving sharp upper and lower bounds on their difference. The cycle 01 10 01 10 attains the balanced-onset binary lower bound −1/2, whereas the equal-length cycle 00 01 11 10 reverses the sign to (3)/(4)log_2 3 - 1 ≈ +0.1887 bits. Applying this mechanism to real language data is bounded by five structural gaps: unit and alphabet granularity, missing cross-word sequences in frequency dictionaries, the absence of a noiseless acoustic boundary flag, higher-order context and finite-sample bias, and the separation between mean entropy shifts and cross-language dispersion. Across Coupé et al.’s 2,288 supplementary observations, pooled dispersion falls from 0.1731 to 0.1302, but rises from 0.1172 to 0.1277 in the seven dictionary-based languages and from 0.1570 to 0.1637 in the three MULTEXT languages.
+Coupé, Oh, Dediu, and Pellegrino’s word-boundary reset gives a conditional entropy of 1/2 bit per symbol on the cycle 01 10 01 10, compared with 1 bit given the preceding symbol and 0 bits given both the preceding symbol and the boundary flag. A mutual-information decomposition separates the information lost by withholding the preceding symbol at word onsets from the information gained by revealing the boundary flag, proving upper and lower bounds on their difference, attained in the balanced binary case. The cycle 01 10 01 10 attains the balanced-onset binary lower bound −1/2, whereas the equal-length cycle 00 01 11 10 reverses the sign to (3)/(4)log_2 3 - 1 ≈ +0.1887 bits. Applying this mechanism to real language data is bounded by five structural gaps: unit and alphabet granularity, missing cross-word sequences in frequency dictionaries, the absence of a noiseless acoustic boundary flag, higher-order context and finite-sample bias, and the separation between mean entropy shifts and cross-language dispersion. Across Coupé et al.’s 2,288 supplementary observations, pooled dispersion falls from 0.1731 to 0.1302, but rises from 0.1172 to 0.1277 in the seven dictionary-based languages and from 0.1570 to 0.1637 in the three MULTEXT languages.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| lingua-info-rate-symmetry-reproduction-1.0.2.zip | 186,773 | `fdddaa86351441ab68a8794737c49f27e5289f2da74add156db9dff7afdf3fbe` | [Zenodo](https://zenodo.org/records/25421432/files/lingua-info-rate-symmetry-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_lingua-info-rate-symmetry.pdf](Jung_2026_lingua-info-rate-symmetry.pdf) | 128,793 | `06b53362704ae6427e27d7a06fa4f4efa9719af0ebdd136138c8efddc28836a5` | [Zenodo](https://zenodo.org/records/25421432/files/Jung_2026_lingua-info-rate-symmetry.pdf?download=1) |
+| lingua-info-rate-symmetry-reproduction-1.0.4.zip | 198,804 | `c5da03c09cb0718f8be4b6764a5adb45ee80b7523a20124e517bf26a6f1a8ad6` | [Zenodo](https://zenodo.org/records/25876624/files/lingua-info-rate-symmetry-reproduction-1.0.4.zip?download=1) |
+| [Jung_2026_lingua-info-rate-symmetry.pdf](Jung_2026_lingua-info-rate-symmetry.pdf) | 134,644 | `1dd99b026aa65f53f56d4e96151726caa4f2b0697903c4f0de045fec4966999f` | [Zenodo](https://zenodo.org/records/25876624/files/Jung_2026_lingua-info-rate-symmetry.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,6 +35,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2027-01-02 | [10.5281/zenodo.25876624](https://doi.org/10.5281/zenodo.25876624) |
+| 1.0.3 | 2027-01-01 | [10.5281/zenodo.25867015](https://doi.org/10.5281/zenodo.25867015) |
 | 1.0.2 | 2026-12-20 | [10.5281/zenodo.25421432](https://doi.org/10.5281/zenodo.25421432) |
 
 ## Cite
@@ -43,10 +45,10 @@ Full output: [machine-check.json](machine-check.json).
 @misc{jung24730599,
   author = {Jung, Henry Chan},
   title = {Word-boundary conditioning and dispersion in speech information rates},
-  year = {2026},
-  version = {1.0.2},
+  year = {2027},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25421432}
+  doi = {10.5281/zenodo.25876624}
 }
 ```
 

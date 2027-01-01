@@ -15,8 +15,8 @@ For a fixed multi-positive block tuple p = (p₁, …, p_(r)) ∈ ℤ_(≥ 2)^(r
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-universal-asymptotic-height-slope-law.pdf](Jung_2026_exact-universal-asymptotic-height-slope-law.pdf) | 170,578 | `4eb852b4f933c8285305e54f152b8e44f89f6bb30cab8e642e9a973d61d74e68` | [Zenodo](https://zenodo.org/records/25466953/files/Jung_2026_exact-universal-asymptotic-height-slope-law.pdf?download=1) |
-| exact-universal-asymptotic-height-slope-law-reproduction-1.0.0.zip | 208,847 | `2727b4e22ff412cb919f37e7db9cf38040ccda282480273d3a6faa0f4f54d066` | [Zenodo](https://zenodo.org/records/25466953/files/exact-universal-asymptotic-height-slope-law-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-universal-asymptotic-height-slope-law.pdf |  | `4eb852b4f933c8285305e54f152b8e44f89f6bb30cab8e642e9a973d61d74e68` | [Zenodo](https://zenodo.org/records/25466953/files/Jung_2026_exact-universal-asymptotic-height-slope-law.pdf?download=1) |
+| exact-universal-asymptotic-height-slope-law-reproduction-1.0.0.zip |  | `2727b4e22ff412cb919f37e7db9cf38040ccda282480273d3a6faa0f4f54d066` | [Zenodo](https://zenodo.org/records/25466953/files/exact-universal-asymptotic-height-slope-law-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

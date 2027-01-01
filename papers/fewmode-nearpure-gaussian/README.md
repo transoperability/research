@@ -15,8 +15,8 @@ Pan, Zhang, Chen, and Preskill proved that single-copy non-adaptive Gaussian lea
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_fewmode-nearpure-gaussian.pdf](Jung_2026_fewmode-nearpure-gaussian.pdf) | 169,526 | `186edbedece691a94db9929a67b7017bf872d475c2daa8e818c373ed987d4377` | [Zenodo](https://zenodo.org/records/25606256/files/Jung_2026_fewmode-nearpure-gaussian.pdf?download=1) |
-| fewmode-nearpure-gaussian-reproduction-1.0.3.zip | 217,250 | `5e81933baf129e4fc5cb4ae6a1144da767507d769a7a7031a12100d5eac3f4b2` | [Zenodo](https://zenodo.org/records/25606256/files/fewmode-nearpure-gaussian-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_fewmode-nearpure-gaussian.pdf |  | `186edbedece691a94db9929a67b7017bf872d475c2daa8e818c373ed987d4377` | [Zenodo](https://zenodo.org/records/25606256/files/Jung_2026_fewmode-nearpure-gaussian.pdf?download=1) |
+| fewmode-nearpure-gaussian-reproduction-1.0.3.zip |  | `5e81933baf129e4fc5cb4ae6a1144da767507d769a7a7031a12100d5eac3f4b2` | [Zenodo](https://zenodo.org/records/25606256/files/fewmode-nearpure-gaussian-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

@@ -1,22 +1,24 @@
-# Polynomial-Time ε-Equilibria and Rational Exact Equilibrium Existence for Hylland–Zeckhauser Markets with Few Three-Valued Buyers
+# Approximate Equilibria for Hylland–Zeckhauser Markets with Few Three-Valued Buyers
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-24 · Preprint · 5 pages
+Version 1.0.2 · 2026-12-28 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25596087](https://doi.org/10.5281/zenodo.25596087) · [All versions: 10.5281/zenodo.25596086](https://doi.org/10.5281/zenodo.25596086) · [Zenodo record](https://zenodo.org/records/25596087)
+[Version DOI: 10.5281/zenodo.25708098](https://doi.org/10.5281/zenodo.25708098) · [All versions: 10.5281/zenodo.25596086](https://doi.org/10.5281/zenodo.25596086) · [Zenodo record](https://zenodo.org/records/25708098)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, polynomial-time ε-equilibria, rational exact equilibrium existence, hylland–zeckhauser markets
+**Keywords:** Hylland-Zeckhauser market, approximate equilibrium, submodular price floor, three-valued utilities, market equilibrium, rational equilibrium, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Panageas, Shein, Taherijam, and Vazirani (arXiv:2610.35848v2, 3 November 2026; v1, 26 October 2026) prove that computing a normalized additive ε-equilibrium in Hylland–Zeckhauser (HZ) markets with three-valued utilities {0, a, 1} is PPAD-hard when all N buyers may use all three values, while the bi-valued case (k = 0) is polynomial-time solvable. Their Section 7 open problem asks whether, when only k buyers use all three values in {0, a, 1} and all remaining buyers use at most two, a normalized additive ε-equilibrium can be computed in time polynomial in N and 1/ε for every fixed k. We answer this first question affirmatively (): via a submodular price-floor reduction and grid rounding over the 2k threshold parameters of the k three-valued buyers, a normalized additive ε-equilibrium can be computed in time (O(k))^(2k) ε^(−2k − 1) poly(N). This is consistent with PPAD-hardness: at ε = ε^(*)/N the running time is N^(O(k)), whereas the hardness construction requires k = N. The stronger goal f(k) poly(N, 1/ε) remains open. For k = 1, we establish an existence result (): every k = 1 market has a rational exact equilibrium of the form p^(min)(L(q)). Not all equilibria need be rational or unique, as illustrated by a 4 × 4 witness having a continuum of exact equilibria with every p₃ ∈ [2/3, 1]. All companion Python and C verifiers check finite instances and identities only (60/60 identical in Python and C; 11/11 independent checks with 5/5 mutations rejected).
+Panageas, Shein, Taherijam, and Vazirani (arXiv:2610.35848v2, 3 November 2026; v1, 26 October 2026) prove that computing a normalized additive ε-equilibrium in Hylland–Zeckhauser (HZ) markets with three-valued utilities {0, a, 1} is PPAD-hard when all N buyers may use all three values, while the bi-valued case (k = 0) is polynomial-time solvable. Their Section 7 open problem asks whether, when only k buyers use all three values in {0, a, 1} and all remaining buyers use at most two, a normalized additive ε-equilibrium can be computed in time polynomial in N and 1/ε for every fixed k. We develop a submodular price-floor reduction based on the potential (p) = ∑_j=1^N p_j - ∑_i>k' g(min_j ∈ S_i p_j) (omitting constant-utility bi-valued buyers) and prove complete lattice stability properties—monotonicity, additive 1-Lipschitz stability, and multiplicative subhomogeneity—together with a max-weight closure oracle and an exact equilibrium-price representation theorem showing that every exact equilibrium (p, x) with cheapest optimal bundles remains an exact equilibrium when p is replaced by p^(min)(L(q)) (). For every fixed k ≥ 1 and ε ∈ (0, 1), discretizing the 2k threshold parameters in [0, N] with step ε yields a grid of size (⌈N/ε⌉ + 1)^(2k) and an algorithm running in time (⌈N/ε⌉ + 1)^(2k) poly(N, log (1/ε)) (), which is polynomial in N and 1/ε for every fixed k (with degree depending on k). This is consistent with PPAD-hardness, which requires k = N. The stronger goal f(k) poly(N, 1/ε) remains open. For k = 1, we conjecture (Conjecture [conj:k1]) that every k = 1 market with rational a ∈ (0, 1) has a rational exact equilibrium of the form p^(min)(L(q)), outline a four-regime case analysis over breakpoints in {r/s, r/(as)}, and certify the claim on all 40/40 finite k = 1 markets tested. Not all equilibria need be rational or unique, as illustrated by a 4 × 4 witness having a continuum of exact equilibria with every p₃ ∈ [2/3, 1]. All companion Python and C verifiers check finite instances and identities only (60/60 identical in Python and C; 11/11 independent checks with 5/5 mutations rejected in captured logs).
+
+Open question. Degree-independent running time: Does there exist an algorithm running in time f(k) poly(N, 1/ε), where the polynomial degree is independent of k (the second goal of [cited in the paper])?
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_hz-few-three-valued.pdf](Jung_2026_hz-few-three-valued.pdf) | 112,535 | `a7f308b12dcc425275649a0207e908290f29f4da89e1cfd33a3fcbdf15b5171c` | [Zenodo](https://zenodo.org/records/25596087/files/Jung_2026_hz-few-three-valued.pdf?download=1) |
-| hz-few-three-valued-reproduction-1.0.0.zip | 146,456 | `15b41227b25cd40070aa1b329de7d23ef319650b2707ca36b06876201cf01363` | [Zenodo](https://zenodo.org/records/25596087/files/hz-few-three-valued-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_hz-few-three-valued.pdf |  | `68db179248ca5c82e384941f59fde7c0a8bced4803021373920934af3953452d` | [Zenodo](https://zenodo.org/records/25708098/files/Jung_2026_hz-few-three-valued.pdf?download=1) |
+| hz-few-three-valued-reproduction-1.0.2.zip |  | `00e8d0828d5164e4b34e9f527c87de3fa19fc9a3feaa21046babeac0a4a1be24` | [Zenodo](https://zenodo.org/records/25708098/files/hz-few-three-valued-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -35,6 +37,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-28 | [10.5281/zenodo.25708098](https://doi.org/10.5281/zenodo.25708098) |
+| 1.0.1 | 2026-12-26 | [10.5281/zenodo.25652252](https://doi.org/10.5281/zenodo.25652252) |
 | 1.0.0 | 2026-12-24 | [10.5281/zenodo.25596087](https://doi.org/10.5281/zenodo.25596087) |
 
 ## Cite
@@ -42,11 +46,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25596086,
   author = {Jung, Henry Chan},
-  title = {Polynomial-Time ε-Equilibria and Rational Exact Equilibrium Existence for Hylland–Zeckhauser Markets with Few Three-Valued Buyers},
+  title = {Approximate Equilibria for Hylland–Zeckhauser Markets with Few Three-Valued Buyers},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25596087}
+  doi = {10.5281/zenodo.25708098}
 }
 ```
 

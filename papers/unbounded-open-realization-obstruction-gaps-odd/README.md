@@ -15,8 +15,8 @@ Let H_(bal)(p; q) denote the minimal weight height of a globally balanced positi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| unbounded-open-realization-obstruction-gaps-odd-reproduction-1.0.0.zip | 189,379 | `b7529c12b6e4b1b85e2bfa559f28506631a9ab40f9d3f3582ab494b84b04c493` | [Zenodo](https://zenodo.org/records/25467963/files/unbounded-open-realization-obstruction-gaps-odd-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_unbounded-open-realization-obstruction-gaps-odd.pdf](Jung_2026_unbounded-open-realization-obstruction-gaps-odd.pdf) | 148,934 | `ce179d9633e31e6818f12aa66590fa2b179249766ea09759701c562612422970` | [Zenodo](https://zenodo.org/records/25467963/files/Jung_2026_unbounded-open-realization-obstruction-gaps-odd.pdf?download=1) |
+| unbounded-open-realization-obstruction-gaps-odd-reproduction-1.0.0.zip |  | `b7529c12b6e4b1b85e2bfa559f28506631a9ab40f9d3f3582ab494b84b04c493` | [Zenodo](https://zenodo.org/records/25467963/files/unbounded-open-realization-obstruction-gaps-odd-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_unbounded-open-realization-obstruction-gaps-odd.pdf |  | `ce179d9633e31e6818f12aa66590fa2b179249766ea09759701c562612422970` | [Zenodo](https://zenodo.org/records/25467963/files/Jung_2026_unbounded-open-realization-obstruction-gaps-odd.pdf?download=1) |
 
 ## Reproduction
 

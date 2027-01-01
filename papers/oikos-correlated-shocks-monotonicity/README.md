@@ -1,29 +1,50 @@
 # The two-node quartic and a three-node budget reversal under correlated shocks
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.24784763](https://doi.org/10.5281/zenodo.24784763) · [Zenodo record](https://zenodo.org/records/24784763)
+[Version DOI: 10.5281/zenodo.25236982](https://doi.org/10.5281/zenodo.25236982) · [All versions: 10.5281/zenodo.24784761](https://doi.org/10.5281/zenodo.24784761) · [Zenodo record](https://zenodo.org/records/25236982) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** budget monotonicity, correlated shocks, network intervention, strategic substitutes, Stieltjes matrix, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Cianfanelli, Damonte, Como and Fagnani ask whether optimal protection is componentwise nondecreasing in the budget without entrywise nonnegativity of the volatility matrix in the first open question in Section V of Part II [1]. On a three-node path with strategic substitutes and positive shock correlations, optimal protection at one endpoint falls from 19/10 to 9/5 as the budget rises from 9,049/900 to 331/25.
+On a three-node path with correlated shocks, increasing the protection budget can decrease optimal protection at an endpoint. For Stieltjes volatility matrices a lattice argument proves componentwise monotonicity.
+Open question. The remaining characterization question for mixed-sign volatility matrices in dimensions three and higher is left open by Section 5; the paper settles the two-node case and proves Stieltjes monotonicity only under entrywise nonnegativity. Start from: verification/verify_stieltjes_and_sensitivity.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_protection-correlated-shocks.pdf](Jung_2026_protection-correlated-shocks.pdf) | 127,118 | `md5:ef042317bdaaca7385c4c7142ff0bc81` | [Zenodo](https://zenodo.org/records/25236982/files/Jung_2026_protection-correlated-shocks.pdf?download=1) |
+| protection-correlated-shocks-reproduction-1.0.2.zip | 145,172 | `md5:b951f9639f132e3920b4a4512a1b374c` | [Zenodo](https://zenodo.org/records/25236982/files/protection-correlated-shocks-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_oikos-correlated-shocks-monotonicity.pdf](https://zenodo.org/records/24784763/files/Jung_2026_oikos-correlated-shocks-monotonicity.pdf?download=1) | 102041 | `d2f213d037f51579f5c97ab480779069d93dadda0a168e91b5c2d7ec8449708c` |
-| [oikos-correlated-shocks-monotonicity-1.0.0.zip](https://zenodo.org/records/24784763/files/oikos-correlated-shocks-monotonicity-1.0.0.zip?download=1) | 116190 | `98e78bd45edb8f5a9e2120b9bbd7d152e466bdf9b90e1484c8243c0cbf62a67d` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `HANDOFF.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25236982](https://doi.org/10.5281/zenodo.25236982) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24983382](https://doi.org/10.5281/zenodo.24983382) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24784763](https://doi.org/10.5281/zenodo.24784763) |
+
+## Cite
+
+```bibtex
+@misc{jung24784761,
+  author = {Jung, Henry Chan},
+  title = {The two-node quartic and a three-node budget reversal under correlated shocks},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25236982}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

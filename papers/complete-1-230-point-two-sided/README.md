@@ -15,8 +15,8 @@ For a probability distribution X on [0, 1] with prescribed mean μ = L ∈ (0, 1
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_complete-1-230-point-two-sided.pdf](Jung_2026_complete-1-230-point-two-sided.pdf) | 125,809 | `dabcabfae17e9679b6ba7021d923297695727fb3fdb08e636efaa48aed4b139a` | [Zenodo](https://zenodo.org/records/25423677/files/Jung_2026_complete-1-230-point-two-sided.pdf?download=1) |
-| complete-1-230-point-two-sided-reproduction-1.0.0.zip | 152,356 | `ee4b7a253594398ef6dd364bdd219cafbb3eaee86c1d869121bb4b95fb772e2c` | [Zenodo](https://zenodo.org/records/25423677/files/complete-1-230-point-two-sided-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-1-230-point-two-sided.pdf |  | `dabcabfae17e9679b6ba7021d923297695727fb3fdb08e636efaa48aed4b139a` | [Zenodo](https://zenodo.org/records/25423677/files/Jung_2026_complete-1-230-point-two-sided.pdf?download=1) |
+| complete-1-230-point-two-sided-reproduction-1.0.0.zip |  | `ee4b7a253594398ef6dd364bdd219cafbb3eaee86c1d869121bb4b95fb772e2c` | [Zenodo](https://zenodo.org/records/25423677/files/complete-1-230-point-two-sided-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

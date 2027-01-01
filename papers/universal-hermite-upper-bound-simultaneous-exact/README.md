@@ -15,8 +15,8 @@ Earlier work resolved the exact lower bound M_(2k)^(min)(L, d, v) for all even c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-hermite-upper-bound-simultaneous-exact-reproduction-1.0.1.zip | 172,516 | `34a6fbeea1a6dc4833aa74e886a9258be38ba2b9def3f93191fc1c6718a7932c` | [Zenodo](https://zenodo.org/records/25547568/files/universal-hermite-upper-bound-simultaneous-exact-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_universal-hermite-upper-bound-simultaneous-exact.pdf](Jung_2026_universal-hermite-upper-bound-simultaneous-exact.pdf) | 132,384 | `6b53f0f66f5032877f42271ac9becfb93e4b38429386f86640da9a4db3951327` | [Zenodo](https://zenodo.org/records/25547568/files/Jung_2026_universal-hermite-upper-bound-simultaneous-exact.pdf?download=1) |
+| universal-hermite-upper-bound-simultaneous-exact-reproduction-1.0.1.zip |  | `34a6fbeea1a6dc4833aa74e886a9258be38ba2b9def3f93191fc1c6718a7932c` | [Zenodo](https://zenodo.org/records/25547568/files/universal-hermite-upper-bound-simultaneous-exact-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_universal-hermite-upper-bound-simultaneous-exact.pdf |  | `6b53f0f66f5032877f42271ac9becfb93e4b38429386f86640da9a4db3951327` | [Zenodo](https://zenodo.org/records/25547568/files/Jung_2026_universal-hermite-upper-bound-simultaneous-exact.pdf?download=1) |
 
 ## Reproduction
 

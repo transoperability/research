@@ -15,8 +15,8 @@ For a primitive tuple a = (a₀, …, a_(s − 1)) ∈ ℤ_(≥ 1)^(s) (s ≥ 2)
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-apery-sumset-hole-birth-identity.pdf](Jung_2026_exact-apery-sumset-hole-birth-identity.pdf) | 153,485 | `a0bac975735500f0d17540eba162e5e6151540ebf6909a144ead829a97a9ecfd` | [Zenodo](https://zenodo.org/records/25454696/files/Jung_2026_exact-apery-sumset-hole-birth-identity.pdf?download=1) |
-| exact-apery-sumset-hole-birth-identity-reproduction-1.0.0.zip | 208,697 | `465b8133b0f0e8432b88a085ee6b1fb2f440187006c673942489b1853a3997d9` | [Zenodo](https://zenodo.org/records/25454696/files/exact-apery-sumset-hole-birth-identity-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-apery-sumset-hole-birth-identity.pdf |  | `a0bac975735500f0d17540eba162e5e6151540ebf6909a144ead829a97a9ecfd` | [Zenodo](https://zenodo.org/records/25454696/files/Jung_2026_exact-apery-sumset-hole-birth-identity.pdf?download=1) |
+| exact-apery-sumset-hole-birth-identity-reproduction-1.0.0.zip |  | `465b8133b0f0e8432b88a085ee6b1fb2f440187006c673942489b1853a3997d9` | [Zenodo](https://zenodo.org/records/25454696/files/exact-apery-sumset-hole-birth-identity-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

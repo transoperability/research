@@ -1,25 +1,30 @@
-# MOD94143178827_SEPTIC 1.0.0
+# MOD94143178827_SEPTIC 1.0.1
 
-**Title:** The First Septic Activation at Modulo $3^{23}$, Universal Septic Cancellation on $k \equiv 1 \pmod{3}$, and Exact $m = 10$ Re-Convergence at $2 \cdot 3^{22}$
+**Title:** Septic Activation, Universal Cancellation, and Re-Convergence Modulo $3^{23}$
 **Author:** Henry Chan Jung (B2AGI · TRANSOPERABILITY · ORCID 0009-0007-6512-3326)
-**Date:** December 19, 2026
-**Status:** Preprint archive
+**Date:** January 1, 2027
+**Version:** 1.0.1
+**Web:** https://www.transoperability.com
 
 ## Contents
-- `paper/MOD94143178827_SEPTIC_1.0.0.tex` — LaTeX manuscript source (3 pages A4)
+- `paper/main.tex` — LaTeX manuscript source (5 pages A4)
 - `paper/fig_mod94143178827_septic.pdf` — Two-panel vector figure
-- `paper/MOD94143178827_SEPTIC_1.0.0.pdf` — Compiled PDF (SHA-256: `603955d4461b102993c9a17c8d3904a9ef2ab31195c624060eff7115f25e26a4`)
-- `verification/verify_mod94143178827_septic.py` — Read-only pure-stdlib Python verifier (59/59 checks, SHA-256: `f1a184c56b0b21f0771175eafa221d55b6b192c40bc4ee57b1666ecd3d916ad9`)
+- `paper/main.pdf` — Compiled PDF (518,932 bytes, SHA-256: `b967cda1e386c2ba42de2975f8117479ab7d459575a25972c3238ab7cc8dfdcf`)
+- `verification/verify_mod94143178827_septic.py` — Read-only pure-stdlib Python verifier (74/74 checks, SHA-256: `594b62df5ccd13412647dd8f3f2c76fe1c1f348c1b6dd4e1b8868d27a6135f88`)
 - `CITATION.cff`, `CHANGELOG.md`, `RUN_RECORD.md`, `SHA256SUMS`
 
 ## Quick Verification
 ```bash
-python3 verification/verify_mod94143178827_septic.py
+python3 -I -B verification/verify_mod94143178827_septic.py
+python3 -I -B -O verification/verify_mod94143178827_septic.py
 ```
-Expected result: `ALL CHECKS PASSED: 59/59` with stdout SHA-256 `2e8cfe5509b4ba9cb174937a29d623459799c6c648546f1806e7726d8599b451`.
+Expected result: `ALL CHECKS PASSED: 74/74` (byte-identical across both modes) with stdout SHA-256 `de99b0e0d8f01615ddf3270325fd67f89d0031a334a75584b21655dccad1f1fb`.
 
-## Web
-- https://www.transoperability.com
-- https://www.transoperability.org
+Built-in negative controls (each exits with code 1 and a `FAIL:` message):
+- `--negative-drop-septic`
+- `--negative-flip-t22`
+- `--negative-wrong-m10`
 
-Paper and reproduction archive: https://doi.org/10.5281/zenodo.25422141
+Unknown arguments are rejected with exit code 2.
+
+Paper and reproduction archive: https://doi.org/10.5281/zenodo.25876257

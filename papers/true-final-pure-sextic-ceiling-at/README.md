@@ -15,8 +15,8 @@ We establish the exact 3-adic perturbation law of the odd-cycle Luce-mixture Lau
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_true-final-pure-sextic-ceiling-at.pdf](Jung_2026_true-final-pure-sextic-ceiling-at.pdf) | 121,029 | `d3903221dddb586116e312e22d45936bf5ddc6c0608d7add1733a0f7c6d6506d` | [Zenodo](https://zenodo.org/records/25613080/files/Jung_2026_true-final-pure-sextic-ceiling-at.pdf?download=1) |
-| true-final-pure-sextic-ceiling-at-reproduction-1.0.3.zip | 149,211 | `3297c0221ae007f8e1fe9578457b8ff67953fc2018a393bc16615092986aafe6` | [Zenodo](https://zenodo.org/records/25613080/files/true-final-pure-sextic-ceiling-at-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_true-final-pure-sextic-ceiling-at.pdf |  | `d3903221dddb586116e312e22d45936bf5ddc6c0608d7add1733a0f7c6d6506d` | [Zenodo](https://zenodo.org/records/25613080/files/Jung_2026_true-final-pure-sextic-ceiling-at.pdf?download=1) |
+| true-final-pure-sextic-ceiling-at-reproduction-1.0.3.zip |  | `3297c0221ae007f8e1fe9578457b8ff67953fc2018a393bc16615092986aafe6` | [Zenodo](https://zenodo.org/records/25613080/files/true-final-pure-sextic-ceiling-at-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

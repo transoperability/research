@@ -15,8 +15,8 @@ The All-s Diagonal Strict-Floor Theorem proved H^(*)(d, d; q₁, …, q_(s)) ≤
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-d-singleton-basis-determinants-small-reproduction-1.0.0.zip | 187,589 | `b8ed13e8ea1b870abf51510dabd88b22a597f2e0c0ab22e7f6cde12ea701614c` | [Zenodo](https://zenodo.org/records/25467516/files/exact-d-singleton-basis-determinants-small-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-d-singleton-basis-determinants-small.pdf](Jung_2026_exact-d-singleton-basis-determinants-small.pdf) | 155,567 | `00cde90a4b025da68985aa15c2b96a417c1b67cd82d610694bdd9e62aa5797c9` | [Zenodo](https://zenodo.org/records/25467516/files/Jung_2026_exact-d-singleton-basis-determinants-small.pdf?download=1) |
+| exact-d-singleton-basis-determinants-small-reproduction-1.0.0.zip |  | `b8ed13e8ea1b870abf51510dabd88b22a597f2e0c0ab22e7f6cde12ea701614c` | [Zenodo](https://zenodo.org/records/25467516/files/exact-d-singleton-basis-determinants-small-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-d-singleton-basis-determinants-small.pdf |  | `00cde90a4b025da68985aa15c2b96a417c1b67cd82d610694bdd9e62aa5797c9` | [Zenodo](https://zenodo.org/records/25467516/files/Jung_2026_exact-d-singleton-basis-determinants-small.pdf?download=1) |
 
 ## Reproduction
 

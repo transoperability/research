@@ -15,8 +15,8 @@ Under iterated product-grid decoupling B_(t + 1) = B_(t) ⋅ {x_(t), y_(t)}, the
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| divisibility-tower-collapse-dead-block-filters-reproduction-1.0.0.zip | 140,355 | `38af280d97882fbe6f177282e1e90a97869659e30a2d2f84097d91b3c5b394f3` | [Zenodo](https://zenodo.org/records/25423967/files/divisibility-tower-collapse-dead-block-filters-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_divisibility-tower-collapse-dead-block-filters.pdf](Jung_2026_divisibility-tower-collapse-dead-block-filters.pdf) | 133,907 | `c47e3eead933c5583c61f99b3a6ef52b1bba1b794ee591a1375a8f0f5f463953` | [Zenodo](https://zenodo.org/records/25423967/files/Jung_2026_divisibility-tower-collapse-dead-block-filters.pdf?download=1) |
+| divisibility-tower-collapse-dead-block-filters-reproduction-1.0.0.zip |  | `38af280d97882fbe6f177282e1e90a97869659e30a2d2f84097d91b3c5b394f3` | [Zenodo](https://zenodo.org/records/25423967/files/divisibility-tower-collapse-dead-block-filters-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_divisibility-tower-collapse-dead-block-filters.pdf |  | `c47e3eead933c5583c61f99b3a6ef52b1bba1b794ee591a1375a8f0f5f463953` | [Zenodo](https://zenodo.org/records/25423967/files/Jung_2026_divisibility-tower-collapse-dead-block-filters.pdf?download=1) |
 
 ## Reproduction
 

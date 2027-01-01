@@ -1,0 +1,27 @@
+# Changelog
+
+## 1.0.3 (2027-01-01)
+- Replaced the one-cell exchange argument in the Theorem 3 proof with the exact Dinkelbach surplus threshold lemma (cells with conditional rate r_c > phi*/2 maximize F_1, with a footnote counterexample where replacing L with H drops F_1 from 98/151 to 4/53).
+- Replaced undefined shorthand in the Abstract (`exact decision alignment`, `zero boundary mass`, `nu=1`, `n=infty`, `a_n=0`) with the explicit population-level definitions already used in Theorem 1(1).
+- Added boundary hypotheses `rho > 0` to Theorem 2 and `beta > 0, rho > 0` to Theorem 4, and clarified that `q_{k,a}` is the mass-weighted linearized surplus contribution of applying plan `a` to cell `k` (cell mass included).
+- Added the exact sharpness witness for the Theorem 4 denominator upper bound `(1 + beta^2 rho)/(beta^2 rho)` (`p_pi in {0,1}`, `rho = 1/(1+beta^2)`, `d_- = 0`, `d_+ = 1`).
+- Added `(as a ratio of expectations)` to the Key idea box.
+- Updated `CITATION.cff` to version `1.0.3` with prior versions `10.5281/zenodo.25855886` (v1.0.2) and `10.5281/zenodo.25853594` (v1.0.1), and regenerated `RUN_RECORD.txt` dynamically from the compiled `paper/main.pdf`.
+
+## Version 1.0.2 (January 1, 2027) — Candidate
+- **Theorem 1(1) & Proof (MUST-FIX 1 [CRITICAL], Gift 1, Rec 4):** Defined the coupled-threshold surplus `Q_pi^c(phi)` (contrasted with decoupled `max_d` root `18/19`), added the piecewise-linear sign proof across `[0,1/5)`, `[1/5,2/5)`, `[2/5,infty)` and `[0,3/5)`, `[3/5,6/5)`, `[6/5,infty)`, replaced undefined shorthand (`alignment`, `nu=1`, `a_n=0`, `n=infty`), noted Algorithm 1 best-so-far retention and Step 6 locked-plan premise, added tie-breaking (`d=0`) and one-line population argument for per-plan order-statistic decoupling.
+- **Theorem 2 & Proof (MUST-FIX 2, Rec 2):** Specified per-unit-cell-mass cost accounting, LP objective (linearized Dinkelbach surplus at fixed `phi`), `sum_a x_{ka} = 1`, `q_{k,a}` definition, and `alpha = KB` top-bin randomization; replaced `Caratheodory` label with `basic feasibility for linear programs`.
+- **Theorem 3 & Proof (MUST-FIX 4, Gift 2):** Added `p_i in (0,1)`, stated the recalibrated decision class explicitly, added the one-line exchange argument for top-rate optimality, and added the OR-cascade reversal (`1 vee 2` cost `9/4 < 11/4`, `F_1 = 2/3 < 9/10`, efficiency `8/27 < 18/55`).
+- **Theorem 4 & Proof (MUST-FIX 3 [CRITICAL]):** Defined `tau_pi^* = V_pi^*/(1+beta^2)`, `d_pi^* = 1{p_pi > tau_pi^*}`, `q`, `a`, `h`, `t`, `d` in the statement, and removed undefined `rho_0` and dangling `eq:regret_id` references.
+- **Table 1, Open Questions & Bibliography (Rec 1, Rec 2, Selection 3):** Clarified verifier vs. text-proved scope in Table 1 caption, restated Open Question (1) without dangling `eq:assignment`, and added page numbers to Smith (1956), Koyejo et al. (2014), and Narasimhan et al. (2014).
+- **Build & Version history: ** Dynamic `RUN_RECORD.txt` generated directly from `paper/main.pdf` (`518461` bytes, `5` pages, `cb67a3cc93ebd2779c8aa245f7e95ad9a3668d771f00491c5569063fc1d7fab4`); previous version DOI updated to `10.5281/zenodo.25853594`.
+
+# Changelog
+
+## 1.0.1 (January 1, 2027)
+- **Theorem 1(1), Abstract, Key-idea box:** Narrowed the misspecification regret claim to the Step 5 coupled iteration from `phi=0` and the root of `max_pi Q_pi(phi) = 0` (`12/19`, Plan B), neither repaired by Step 6 refitting; noted explicitly that scanning trial values of `phi` and retaining the largest `F_1` escapes to Plan A (`18/19`) on `phi in [1/5, 2/5)`. Replaced `Full-pipeline misspecification regret.` with `Misspecification regret of Algorithm 1.`.
+- **Theorem 1(2) & (3):** Clarified that the `7371/40000` probability is conditional on the fixed scores (and added this product check to both verifiers). Fixed the plug-in fixed-point interval from `(7/20, 9/10)` to `(1/10, 7/20)`, added the finite-step Dinkelbach optimality sentence, qualified the `O(n^{-1/2})` generalization gap with margin/complexity conditions, and credited Koyejo et al. (2014) and Narasimhan et al. (2014).
+- **Theorem 2:** Added `rho <= 1/K` for top-bin concentration, explicit weak-judge (always 0) and oracle-judge (exact on positives) definitions, and defined `F_beta^{rand}` as the ratio of expectations rather than `E[F_beta]` of a single draw; stated the ordering assumption `q_{k*,a1} >= q_{k*,a2}` for the linearized rounding bound.
+- **Theorem 3:** Added the explicit joint law of `(y_1, y_2, Y)` (`P(1,1)=1/8, P(1,0)=1/4, P(0,1)=1/8, P(0,0)=1/2`, positive-label masses `9/80, 2/80, 9/80, 0`), derived cell rates (`9/50, 1/10, 9/10` and `1/30, 9/10, 9/10`) and optimal `F_1` (`3/5, 9/10`) directly in both the proof and the Python/C99 verifiers, and cited Smith (1956).
+- **Theorem 4:** Added the fourth stratum `(92/100, 0)` and explicit `d_-`, `d_+` definitions. Explained why `E[d] >= P(p_pi > tau + a + h)` (`||q - p_pi||_infty <= a` and `t <= tau + h` imply `q > t`). Scoped the denominator comparison to `beta^2 rho` rather than the unstated `beta^2 rho_0`.
+- **Bibliography & packaging:** Added Dinkelbach (1967), Smith (1956), Koyejo et al. (2014), and Narasimhan et al. (2014); removed the legacy page-1 DOI line and legacy URL-wrapping macro; cleaned `thm_15` in the Lean 4 companion file; clarified that the Lean 4 file formalizes arithmetic fragments of the rational cores; updated `CITATION.cff` to `version: "1.0.1"` without a top-level `doi:`.

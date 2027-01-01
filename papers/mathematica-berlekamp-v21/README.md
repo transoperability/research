@@ -15,8 +15,8 @@ In the Gale–Berlekamp switching game studied by Brown and Spencer, the minimum
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_mathematica-berlekamp-v21.pdf](Jung_2026_mathematica-berlekamp-v21.pdf) | 141,334 | `0a9ca009a362cafe59821a395b0bf1467d5db21e91d8a0e742274b208d652e48` | [Zenodo](https://zenodo.org/records/25422050/files/Jung_2026_mathematica-berlekamp-v21.pdf?download=1) |
-| mathematica-berlekamp-v21-reproduction-1.0.2.zip | 192,851 | `b85538f4c5962a54007d2bbfcd3842e3b0e1281ba58ca728b94217b890aa73e8` | [Zenodo](https://zenodo.org/records/25422050/files/mathematica-berlekamp-v21-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_mathematica-berlekamp-v21.pdf |  | `0a9ca009a362cafe59821a395b0bf1467d5db21e91d8a0e742274b208d652e48` | [Zenodo](https://zenodo.org/records/25422050/files/Jung_2026_mathematica-berlekamp-v21.pdf?download=1) |
+| mathematica-berlekamp-v21-reproduction-1.0.2.zip |  | `b85538f4c5962a54007d2bbfcd3842e3b0e1281ba58ca728b94217b890aa73e8` | [Zenodo](https://zenodo.org/records/25422050/files/mathematica-berlekamp-v21-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

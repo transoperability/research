@@ -17,8 +17,8 @@ Open question. General single-queue factor for K ≥ 2: Does every (possibly non
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| finite-buffer-overprovisioning-reproduction-1.0.2.zip | 155,803 | `5e7993846bcaf8fd10fcf1391666b59c84bfffd5c30e58bc05500e93abc5ca00` | [Zenodo](https://zenodo.org/records/25652124/files/finite-buffer-overprovisioning-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_finite-buffer-overprovisioning.pdf](Jung_2026_finite-buffer-overprovisioning.pdf) | 121,748 | `fe6bffd44e460a9fe6516773c7cce17ac4f90d715ff6ad56f1c366bcd88387f9` | [Zenodo](https://zenodo.org/records/25652124/files/Jung_2026_finite-buffer-overprovisioning.pdf?download=1) |
+| finite-buffer-overprovisioning-reproduction-1.0.2.zip |  | `5e7993846bcaf8fd10fcf1391666b59c84bfffd5c30e58bc05500e93abc5ca00` | [Zenodo](https://zenodo.org/records/25652124/files/finite-buffer-overprovisioning-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_finite-buffer-overprovisioning.pdf |  | `fe6bffd44e460a9fe6516773c7cce17ac4f90d715ff6ad56f1c366bcd88387f9` | [Zenodo](https://zenodo.org/records/25652124/files/Jung_2026_finite-buffer-overprovisioning.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We switch the unit-cost probe assumption of k-modal local minimax bracketing on 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| asymmetric-cost-anchored-k-modal-local-reproduction-1.0.2.zip | 125,422 | `b79d27a314ac341277484c1c63e43db4a98c00ffcaa1c0719c5008039a6bee75` | [Zenodo](https://zenodo.org/records/25601988/files/asymmetric-cost-anchored-k-modal-local-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_asymmetric-cost-anchored-k-modal-local.pdf](Jung_2026_asymmetric-cost-anchored-k-modal-local.pdf) | 114,406 | `970f686c00746dff9113a4500903508f38fb3445a0185243ed854e00f68abb81` | [Zenodo](https://zenodo.org/records/25601988/files/Jung_2026_asymmetric-cost-anchored-k-modal-local.pdf?download=1) |
+| asymmetric-cost-anchored-k-modal-local-reproduction-1.0.2.zip |  | `b79d27a314ac341277484c1c63e43db4a98c00ffcaa1c0719c5008039a6bee75` | [Zenodo](https://zenodo.org/records/25601988/files/asymmetric-cost-anchored-k-modal-local-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_asymmetric-cost-anchored-k-modal-local.pdf |  | `970f686c00746dff9113a4500903508f38fb3445a0185243ed854e00f68abb81` | [Zenodo](https://zenodo.org/records/25601988/files/Jung_2026_asymmetric-cost-anchored-k-modal-local.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-24 | [10.5281/zenodo.25601988](https://doi.org/10.5281/zenodo.25601988) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548115](https://doi.org/10.5281/zenodo.25548115) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25314011](https://doi.org/10.5281/zenodo.25314011) |
 
 ## Cite
 

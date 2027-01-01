@@ -15,8 +15,8 @@ Prior work in this lineage completely classified block-symmetric open realizabil
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-zero-obstruction-open-realizability-all.pdf](Jung_2026_universal-zero-obstruction-open-realizability-all.pdf) | 150,570 | `1c0243fe0cfbbc212074497e95356ee47ddd178fa76911670f8a21bb1f9226f6` | [Zenodo](https://zenodo.org/records/25467480/files/Jung_2026_universal-zero-obstruction-open-realizability-all.pdf?download=1) |
-| universal-zero-obstruction-open-realizability-all-reproduction-1.0.0.zip | 191,961 | `20a551bf71a893ec74a912c256662cc7aa5c6d89d8cd3c2f65e0f95ddab7c844` | [Zenodo](https://zenodo.org/records/25467480/files/universal-zero-obstruction-open-realizability-all-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-zero-obstruction-open-realizability-all.pdf |  | `1c0243fe0cfbbc212074497e95356ee47ddd178fa76911670f8a21bb1f9226f6` | [Zenodo](https://zenodo.org/records/25467480/files/Jung_2026_universal-zero-obstruction-open-realizability-all.pdf?download=1) |
+| universal-zero-obstruction-open-realizability-all-reproduction-1.0.0.zip |  | `20a551bf71a893ec74a912c256662cc7aa5c6d89d8cd3c2f65e0f95ddab7c844` | [Zenodo](https://zenodo.org/records/25467480/files/universal-zero-obstruction-open-realizability-all-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

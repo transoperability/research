@@ -1,22 +1,24 @@
-# The Nordhaus–Gaddum Conjecture for Normalized Algebraic Connectivity Holds for Every n ≥ 32, with Lower-Order Constants in the Large-n Regime
+# The Nordhaus–Gaddum Conjecture for Normalized Algebraic Connectivity Holds for Every n ≥ 31
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-25 · Preprint · 6 pages
+Version 1.0.5 · 2026-12-28 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.25620550](https://doi.org/10.5281/zenodo.25620550) · [All versions: 10.5281/zenodo.25620549](https://doi.org/10.5281/zenodo.25620549) · [Zenodo record](https://zenodo.org/records/25620550)
+[Version DOI: 10.5281/zenodo.25705163](https://doi.org/10.5281/zenodo.25705163) · [All versions: 10.5281/zenodo.25620549](https://doi.org/10.5281/zenodo.25620549) · [Zenodo record](https://zenodo.org/records/25705163)
 
-**Keywords:** normalized Laplacian, algebraic connectivity, Nordhaus-Gaddum inequality, spectral graph theory, computer-assisted proof, extremal graphs, B2AGI, Transoperability, Theory of Transoperability, ToT
+**Keywords:** normalized Laplacian, algebraic connectivity, Nordhaus-Gaddum inequality, spectral graph theory, computer-assisted proof, extremal graphs, B2AGI, Transoperability, Theory of Transoperability, ToT, Nordhaus--Gaddum inequality
 
 ## Abstract
 
-Let λ₂(G) denote the second smallest eigenvalue of the normalized Laplacian ℒ(G) = D^(−1/2)LD^(−1/2) of an n-vertex simple graph G (with diagonal entry 0 at isolated vertices). Sun, Zhang, and Das (arXiv:2612.39064v1, 2026) proved that for all n ≥ 488, max {λ₂(G), λ₂(Ḡ)} ≥ 2/(n − 1), with equality if and only if G ≅ K₁ ∨ (2K_(s)) or K₁ ∪ K_(s, s) (n = 2s + 1). This settles for n ≥ 488 their Conjecture 1, which is Conjecture 3.3 (p. 7) of Faught, Kempton, and Knudson (arXiv:2304.01979); note that Faught–Kempton–Knudson’s Conjecture 1.1 (n ≥ 2) fails at n = 4 (P₄). We lower the proved threshold from n ≥ 488 to every n ≥ 32 with the same extremal characterization. First, replacing the distance bound in inequality (2) of Lemma 3.4 (p. 10 of) with the exact BFS-layer distance dist_(H)(j, v₀) preserves the leading constant 4/27 (and agrees with at s = 1) while improving the lower-order terms, yielding the shifted-cube envelope (4/27)(s + 7/4)³ and closing all n ≥ 238 by the route of. Second, for all 206 orders 32 ≤ n ≤ 237, an exact integer-arithmetic box cover over the continuous eigenfunction parameters (x_(max), α) ∈ [0, 1/2] × [0, 1] certifies that no counterexample graph exists (verified independently in Python and ISO C99; the grid method does not close at n = 31). Third, addressing Remark 4.3 (p. 18) of on optimizing the constants in Theorem 1.3, we give a new lemma under the hypothesis λ₂ ≤ 1/100 (in place of λ₂ ≤ 1/8 in Lemma 4.1), yielding explicit constants c = 15 for n ≥ 2⁹⁶ and c = 8 for n ≥ 10⁴⁸ (versus c = 58 in). Fourth, exact rational LDL^(⊤) checks verify all labelled both-connected graphs at n = 4, 5, 6 (12,432, and 20,640 graphs, respectively). Small-n status: Faught–Kempton–Knudson checked n ≤ 9 numerically; our floating-point sweep covers n ≤ 10 as evidence only; 7 ≤ n ≤ 31 remains open without a proof.
+Let λ₂(G) denote the second smallest eigenvalue of the normalized Laplacian ℒ(G) = D^(−1/2)LD^(−1/2) of an n-vertex simple graph G (with diagonal entry 0 at isolated vertices). Sun, Zhang, and Das (arXiv:2612.39064v1, 2026) proved that for all n ≥ 488, max {λ₂(G), λ₂(Ḡ)} ≥ 2/(n − 1), with equality if and only if G ≅ K₁ ∨ (2K_(s)) or K₁ ∪ K_(s, s) (n = 2s + 1). This settles for n ≥ 488 their Conjecture 1, which is Conjecture 3.3 (p. 7) of Faught, Kempton, and Knudson (Appl. Math. Comput. 480 (2024) 128920; arXiv:2304.01979); note that their Conjecture 1.1 (n ≥ 2) fails at n = 4 (P₄). Meng and Zhang (arXiv:2612.41195, December 24, 2026) proved the conjecture at every order n ≥ 5, showing that equality is unattainable at even orders (where the exact minimum lies between 2/(n − 1) and 2/(n − 2)) and determining the second extremal value. The present paper gives an independent proof for every n ≥ 31 with the same odd-order extremal characterization, by a different route: a shifted-cube improvement of Lemma 3.4 of together with an exact integer box-cover certificate. First, replacing the distance bound in inequality (2) of Lemma 3.4 (p. 10 of) with the exact BFS-layer distance dist_(H)(j, v₀) preserves the leading constant 4/27 (and agrees with at s = 1) while improving the lower-order terms, yielding the shifted-cube envelope (4/27)(s + 7/4)³ and closing all n ≥ 238 by the route of. Second, for all 207 orders 31 ≤ n ≤ 237, an exact integer-arithmetic box cover over the continuous eigenfunction parameters (x_(max), α) ∈ [0, 1/2] × [0, 1] certifies that no counterexample graph exists (verified independently in Python and ISO C99 for 32 ≤ n ≤ 237; at n = 31 the 60 × 120 grid does not close, but the grid N_(X) = 240, N_(A) = 480 does). Third, on Remark 4.3 of we record exact numerical inequalities suggesting smaller constants in Theorem 1.3; no proof of those constants is claimed. Fourth, exact rational LDL^(⊤) checks verify all labelled both-connected graphs at n = 4, 5, 6 (12,432, and 20,640 graphs, respectively). Small-n status: Faught–Kempton–Knudson checked n ≤ 9 numerically; the exploratory floating-point search is not included in the accompanying archive. The range 7 ≤ n ≤ 30 is proved by Meng and Zhang and remains open only for the independent certificate route of this paper.
+
+Open question. Conjecture 1 of [cited in the paper] (FKK Conjecture 3.3, p. 7) and its extremal characterization hold for every n ≥ 31 (n ≥ 238 by the shifted-cube closed form in Theorem (in the paper); 31 ≤ n ≤ 237 by the exact integer box cover in Theorem (in the paper)). Exact LDL^(⊤) checks settle n = 5, 6 (and confirm P₄ fails at n = 4).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_normalized-ng-connectivity.pdf](Jung_2026_normalized-ng-connectivity.pdf) | 108,834 | `a0e393b932708d6f3765c4b4c7b9157b7e608f6ab4a462fde2f456c4dd3e48ab` | [Zenodo](https://zenodo.org/records/25620550/files/Jung_2026_normalized-ng-connectivity.pdf?download=1) |
-| normalized-ng-connectivity-reproduction-1.0.0.zip | 151,772 | `376c6b51000102c4c7e7dffb17ab36d0203ba3d3371a0b0d9ff132d27a2b9cae` | [Zenodo](https://zenodo.org/records/25620550/files/normalized-ng-connectivity-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_normalized-ng-connectivity.pdf |  | `34ae447107115ab65315c5b313f833feba914396a48b3f741e1046eeab4b5e84` | [Zenodo](https://zenodo.org/records/25705163/files/Jung_2026_normalized-ng-connectivity.pdf?download=1) |
+| normalized-ng-connectivity-reproduction-1.0.5.zip |  | `8fc66ad99d50e7fefd790803b718ad059916ca963b3a61642f6e005461d3b7ff` | [Zenodo](https://zenodo.org/records/25705163/files/normalized-ng-connectivity-reproduction-1.0.5.zip?download=1) |
 
 ## Reproduction
 
@@ -24,9 +26,10 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `szd_2612_39064_ng.lean`: `'NormalizedAlgebraicConnectivityNG.sylvester_n5_all_216_pairs_verified' depends on axioms: [propext]`
+- `szd_2612_39064_ng.lean`: `'NormalizedAlgebraicConnectivityNG.sylvester_n5_eight_representatives' depends on axioms: [propext]`
 - `verify_szd_2612_39064.c` (-O0, -O3): `VERDICT PASS_ALL`
 - `check_independent_szd.py` (-ISB, -ISBO): `SUMMARY 12/12 PASS`
+- `check_n31_second_impl.py` (-ISB, -ISBO): `CHECK N31_240x480 PASS sig=116211`
 - `verify_szd_2612_39064.py` (-ISB, -ISBO): `VERDICT PASS_ALL`
 
 Full output: [machine-check.json](machine-check.json).
@@ -35,6 +38,11 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.5 | 2026-12-28 | [10.5281/zenodo.25705163](https://doi.org/10.5281/zenodo.25705163) |
+| 1.0.4 | 2026-12-28 | [10.5281/zenodo.25701888](https://doi.org/10.5281/zenodo.25701888) |
+| 1.0.3 | 2026-12-28 | [10.5281/zenodo.25695753](https://doi.org/10.5281/zenodo.25695753) |
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25687825](https://doi.org/10.5281/zenodo.25687825) |
+| 1.0.1 | 2026-12-27 | [10.5281/zenodo.25676389](https://doi.org/10.5281/zenodo.25676389) |
 | 1.0.0 | 2026-12-25 | [10.5281/zenodo.25620550](https://doi.org/10.5281/zenodo.25620550) |
 
 ## Cite
@@ -42,11 +50,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25620549,
   author = {Jung, Henry Chan},
-  title = {The Nordhaus–Gaddum Conjecture for Normalized Algebraic Connectivity Holds for Every n ≥ 32, with Lower-Order Constants in the Large-n Regime},
+  title = {The Nordhaus–Gaddum Conjecture for Normalized Algebraic Connectivity Holds for Every n ≥ 31},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.5},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25620550}
+  doi = {10.5281/zenodo.25705163}
 }
 ```
 

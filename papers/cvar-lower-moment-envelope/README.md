@@ -15,8 +15,8 @@ Given only the mean μ ∈ (0, 1) and variance σ² ∈ (0, μ(1 − μ)] of a l
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_cvar-lower-moment-envelope.pdf](Jung_2026_cvar-lower-moment-envelope.pdf) | 91,894 | `fed9eb3238525b7974b62be3ee8ab61673bf4d9ab578e2fbd12e9917f3887849` | [Zenodo](https://zenodo.org/records/25290502/files/Jung_2026_cvar-lower-moment-envelope.pdf?download=1) |
-| cvar-lower-moment-envelope-reproduction-1.0.0.zip | 98,009 | `0c423f7f46325814dc119fe899be150eb647f7f8d7c21612e127e9b25c30cf2e` | [Zenodo](https://zenodo.org/records/25290502/files/cvar-lower-moment-envelope-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_cvar-lower-moment-envelope.pdf |  | `fed9eb3238525b7974b62be3ee8ab61673bf4d9ab578e2fbd12e9917f3887849` | [Zenodo](https://zenodo.org/records/25290502/files/Jung_2026_cvar-lower-moment-envelope.pdf?download=1) |
+| cvar-lower-moment-envelope-reproduction-1.0.0.zip |  | `0c423f7f46325814dc119fe899be150eb647f7f8d7c21612e127e9b25c30cf2e` | [Zenodo](https://zenodo.org/records/25290502/files/cvar-lower-moment-envelope-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

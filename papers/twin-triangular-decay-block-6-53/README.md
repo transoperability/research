@@ -15,8 +15,8 @@ We certify the exact rational blow-up defect ratio sequence at all 52 jump-trans
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| twin-triangular-decay-block-6-53-reproduction-1.0.3.zip | 512,137 | `573b5d34ed55fbdd6795a8fc187757cdcc316b198f2b1571bfbcb2d44c78f6c7` | [Zenodo](https://zenodo.org/records/25616199/files/twin-triangular-decay-block-6-53-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_twin-triangular-decay-block-6-53.pdf](Jung_2026_twin-triangular-decay-block-6-53.pdf) | 305,137 | `873c97d7f8507cd5ef764ab29640f670ea01087a0acc98382e502b69290b33e8` | [Zenodo](https://zenodo.org/records/25616199/files/Jung_2026_twin-triangular-decay-block-6-53.pdf?download=1) |
+| twin-triangular-decay-block-6-53-reproduction-1.0.3.zip |  | `573b5d34ed55fbdd6795a8fc187757cdcc316b198f2b1571bfbcb2d44c78f6c7` | [Zenodo](https://zenodo.org/records/25616199/files/twin-triangular-decay-block-6-53-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_twin-triangular-decay-block-6-53.pdf |  | `873c97d7f8507cd5ef764ab29640f670ea01087a0acc98382e502b69290b33e8` | [Zenodo](https://zenodo.org/records/25616199/files/Jung_2026_twin-triangular-decay-block-6-53.pdf?download=1) |
 
 ## Reproduction
 

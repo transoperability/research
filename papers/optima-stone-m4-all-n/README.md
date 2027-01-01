@@ -15,8 +15,8 @@ For R. E. Stone’s conjecture, we prove that in Sen Cao’s all-positive four-c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_optima-stone-m4-all-n.pdf](Jung_2026_optima-stone-m4-all-n.pdf) | 171,292 | `cd6681b94713fc68d8bfb293a93388b588344a37011f800e5f2371626f2a1769` | [Zenodo](https://zenodo.org/records/25311928/files/Jung_2026_optima-stone-m4-all-n.pdf?download=1) |
-| optima-stone-m4-all-n-reproduction-1.0.6.zip | 200,166 | `bb469f986cf0977fb3549f24dc5127fdf853905942b8c978c6fef1cf25b46c24` | [Zenodo](https://zenodo.org/records/25311928/files/optima-stone-m4-all-n-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_optima-stone-m4-all-n.pdf |  | `cd6681b94713fc68d8bfb293a93388b588344a37011f800e5f2371626f2a1769` | [Zenodo](https://zenodo.org/records/25311928/files/Jung_2026_optima-stone-m4-all-n.pdf?download=1) |
+| optima-stone-m4-all-n-reproduction-1.0.6.zip |  | `bb469f986cf0977fb3549f24dc5127fdf853905942b8c978c6fef1cf25b46c24` | [Zenodo](https://zenodo.org/records/25311928/files/optima-stone-m4-all-n-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 

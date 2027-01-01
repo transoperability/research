@@ -286,7 +286,8 @@ def main():
         if arg == "--negative":
             neg = True
         else:
-            fail("Unknown argument: " + arg)
+            sys.stderr.write("Unknown argument: " + arg + "\n")
+            sys.exit(2)
     if neg:
         run_negative_mode()
 

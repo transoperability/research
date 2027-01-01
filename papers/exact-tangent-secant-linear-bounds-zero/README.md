@@ -15,8 +15,8 @@ For rational moments (μ, d, v) inside the interior–right branch (INT_RIGHT) o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-tangent-secant-linear-bounds-zero.pdf](Jung_2026_exact-tangent-secant-linear-bounds-zero.pdf) | 182,824 | `64852b2193de4de2f1d31a8d6a57179c9b9a862366acb19b8e9419d8addd8a15` | [Zenodo](https://zenodo.org/records/25410849/files/Jung_2026_exact-tangent-secant-linear-bounds-zero.pdf?download=1) |
-| exact-tangent-secant-linear-bounds-zero-reproduction-1.0.0.zip | 219,978 | `73b508a390233efc80b5ec0e454fe6beb9254a41c1f754103a503f4d38ff6734` | [Zenodo](https://zenodo.org/records/25410849/files/exact-tangent-secant-linear-bounds-zero-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-tangent-secant-linear-bounds-zero.pdf |  | `64852b2193de4de2f1d31a8d6a57179c9b9a862366acb19b8e9419d8addd8a15` | [Zenodo](https://zenodo.org/records/25410849/files/Jung_2026_exact-tangent-secant-linear-bounds-zero.pdf?download=1) |
+| exact-tangent-secant-linear-bounds-zero-reproduction-1.0.0.zip |  | `73b508a390233efc80b5ec0e454fe6beb9254a41c1f754103a503f4d38ff6734` | [Zenodo](https://zenodo.org/records/25410849/files/exact-tangent-secant-linear-bounds-zero-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

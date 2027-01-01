@@ -15,8 +15,8 @@ We establish the exact third-level heptacosic (m ≤ 27 = 3³) expansion of the 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_third-heptacosic-expansion-modulo-3-84.pdf](Jung_2026_third-heptacosic-expansion-modulo-3-84.pdf) | 125,567 | `027c82797b35853e89624d8aa422fec10f07fa8a841e8c63a80b1f94e000c9af` | [Zenodo](https://zenodo.org/records/25619930/files/Jung_2026_third-heptacosic-expansion-modulo-3-84.pdf?download=1) |
-| third-heptacosic-expansion-modulo-3-84-reproduction-1.0.1.zip | 153,018 | `be678c2e77ad3fdb4f4f841acf166b3b52ba5ca447556cd917570acd066b9255` | [Zenodo](https://zenodo.org/records/25619930/files/third-heptacosic-expansion-modulo-3-84-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_third-heptacosic-expansion-modulo-3-84.pdf |  | `027c82797b35853e89624d8aa422fec10f07fa8a841e8c63a80b1f94e000c9af` | [Zenodo](https://zenodo.org/records/25619930/files/Jung_2026_third-heptacosic-expansion-modulo-3-84.pdf?download=1) |
+| third-heptacosic-expansion-modulo-3-84-reproduction-1.0.1.zip |  | `be678c2e77ad3fdb4f4f841acf166b3b52ba5ca447556cd917570acd066b9255` | [Zenodo](https://zenodo.org/records/25619930/files/third-heptacosic-expansion-modulo-3-84-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

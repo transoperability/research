@@ -15,8 +15,8 @@ For the nonbinary deletion-ball problem in F. Zhu’s Open Question 1 (Section 5
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_informatica-nq-zhu.pdf](Jung_2026_informatica-nq-zhu.pdf) | 126,335 | `c1413c64c2a46d2e89591aa5deecc320f3026f426889845332e1ab251e541348` | [Zenodo](https://zenodo.org/records/25602700/files/Jung_2026_informatica-nq-zhu.pdf?download=1) |
-| informatica-nq-zhu-reproduction-1.0.6.zip | 172,613 | `96ccc6119e23ae5c8ceca5db3f6d37173f2f6c9a99c0ea41f9d7bd739170be0d` | [Zenodo](https://zenodo.org/records/25602700/files/informatica-nq-zhu-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_informatica-nq-zhu.pdf |  | `c1413c64c2a46d2e89591aa5deecc320f3026f426889845332e1ab251e541348` | [Zenodo](https://zenodo.org/records/25602700/files/Jung_2026_informatica-nq-zhu.pdf?download=1) |
+| informatica-nq-zhu-reproduction-1.0.6.zip |  | `96ccc6119e23ae5c8ceca5db3f6d37173f2f6c9a99c0ea41f9d7bd739170be0d` | [Zenodo](https://zenodo.org/records/25602700/files/informatica-nq-zhu-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 
@@ -44,7 +44,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.6 | 2026-12-24 | [10.5281/zenodo.25602700](https://doi.org/10.5281/zenodo.25602700) |
 | 1.0.5 | 2026-12-23 | [10.5281/zenodo.25552214](https://doi.org/10.5281/zenodo.25552214) |
 | 1.0.4 | 2026-12-23 | [10.5281/zenodo.25548239](https://doi.org/10.5281/zenodo.25548239) |
-| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25290676](https://doi.org/10.5281/zenodo.25290676) |
 
 ## Cite
 

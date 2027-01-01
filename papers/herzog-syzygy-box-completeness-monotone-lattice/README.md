@@ -15,8 +15,8 @@ We establish an exact, coordinate-wise sharp characterization of positive-coordi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| herzog-syzygy-box-completeness-monotone-lattice-reproduction-1.0.1.zip | 208,517 | `7d7b922ab3b907ca602c29bfd804c0f3794966d3bdf9abbfdac6814b415f91e1` | [Zenodo](https://zenodo.org/records/25450159/files/herzog-syzygy-box-completeness-monotone-lattice-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_herzog-syzygy-box-completeness-monotone-lattice.pdf](Jung_2026_herzog-syzygy-box-completeness-monotone-lattice.pdf) | 156,774 | `f4a6d7a446b7a3fb0b1d60a7c06eac09b3e24d5cdf64ec46307c2312da71baa5` | [Zenodo](https://zenodo.org/records/25450159/files/Jung_2026_herzog-syzygy-box-completeness-monotone-lattice.pdf?download=1) |
+| herzog-syzygy-box-completeness-monotone-lattice-reproduction-1.0.1.zip |  | `7d7b922ab3b907ca602c29bfd804c0f3794966d3bdf9abbfdac6814b415f91e1` | [Zenodo](https://zenodo.org/records/25450159/files/herzog-syzygy-box-completeness-monotone-lattice-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_herzog-syzygy-box-completeness-monotone-lattice.pdf |  | `f4a6d7a446b7a3fb0b1d60a7c06eac09b3e24d5cdf64ec46307c2312da71baa5` | [Zenodo](https://zenodo.org/records/25450159/files/Jung_2026_herzog-syzygy-box-completeness-monotone-lattice.pdf?download=1) |
 
 ## Reproduction
 

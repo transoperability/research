@@ -13,30 +13,22 @@ Consider a simple undirected graph on at least three vertices with all degrees o
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_vita-xor-bn-symplectic-bound.pdf](Jung_2026_vita-xor-bn-symplectic-bound.pdf) | 140,770 | `e6f89e6134f832892d38faaa4ec5f69836a2784f0fd1bc98f5bd81e3f1b6806d` | [Zenodo](https://zenodo.org/records/25213661/files/Jung_2026_vita-xor-bn-symplectic-bound.pdf?download=1) |
-| vita-xor-bn-symplectic-bound-reproduction-1.0.2.zip | 163,032 | `b5f6ce6eebd324c5faf9e6564ac655f4ffbf0ecf54f1fbe118d3ffa1b719023b` | [Zenodo](https://zenodo.org/records/25213661/files/vita-xor-bn-symplectic-bound-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_vita-xor-bn-symplectic-bound.pdf](Jung_2026_vita-xor-bn-symplectic-bound.pdf) | 140,770 | `md5:c24891779b436c09a991384764a04ba9` | [Zenodo](https://zenodo.org/records/25213661/files/Jung_2026_vita-xor-bn-symplectic-bound.pdf?download=1) |
+| vita-xor-bn-symplectic-bound-reproduction-1.0.2.zip | 163,032 | `md5:6e155532806d2d859e5515c2bd76a687` | [Zenodo](https://zenodo.org/records/25213661/files/vita-xor-bn-symplectic-bound-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `certificates/r2_vita_xor_bn.py`: `compiled, no output`
-- `certificates/verify_symplectic_cert.py`: `compiled, no output`
-- `verification/replay_dense_krylov_20261201.py`: `compiled, no output`
-- `verification/verify_binary_input_bound.py`: `compiled, no output`
-- `verification/verify_vita_witnesses.py`: `compiled, no output`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-15 | [10.5281/zenodo.25213661](https://doi.org/10.5281/zenodo.25213661) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976375](https://doi.org/10.5281/zenodo.24976375) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24710260](https://doi.org/10.5281/zenodo.24710260) |
 
 ## Cite
 

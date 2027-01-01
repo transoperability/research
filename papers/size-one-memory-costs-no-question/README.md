@@ -15,8 +15,8 @@ Jäger and Peczarski (2015, Theorems 1 and 2) showed that a Mastermind codebreak
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_size-one-memory-costs-no-question.pdf](Jung_2026_size-one-memory-costs-no-question.pdf) | 132,400 | `03e3b5450076f910163958cade8e0e0a25c325f5f32d3aabc5b47610e64329b6` | [Zenodo](https://zenodo.org/records/25535039/files/Jung_2026_size-one-memory-costs-no-question.pdf?download=1) |
-| size-one-memory-costs-no-question-reproduction-1.0.1.zip | 162,344 | `aeaf433429ecb5a6daf19545abd420ba0897bb73f84ac5a464a5cd555b02f1d3` | [Zenodo](https://zenodo.org/records/25535039/files/size-one-memory-costs-no-question-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_size-one-memory-costs-no-question.pdf |  | `03e3b5450076f910163958cade8e0e0a25c325f5f32d3aabc5b47610e64329b6` | [Zenodo](https://zenodo.org/records/25535039/files/Jung_2026_size-one-memory-costs-no-question.pdf?download=1) |
+| size-one-memory-costs-no-question-reproduction-1.0.1.zip |  | `aeaf433429ecb5a6daf19545abd420ba0897bb73f84ac5a464a5cd555b02f1d3` | [Zenodo](https://zenodo.org/records/25535039/files/size-one-memory-costs-no-question-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

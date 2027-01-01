@@ -15,8 +15,8 @@ In the odd-cycle Luce-mixture trisecant curve W_*(v) = v r(1/v)^2 = ∑_k=0^∞ 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-mod-9-integrality-frobenius-central-reproduction-1.0.0.zip | 156,723 | `3f8c7dbd28c14effe2b74586beb71964888b8de9b288d3bc4bbb35928814571b` | [Zenodo](https://zenodo.org/records/25405055/files/exact-mod-9-integrality-frobenius-central-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-mod-9-integrality-frobenius-central.pdf](Jung_2026_exact-mod-9-integrality-frobenius-central.pdf) | 133,702 | `6992fc7afea572049fff81101a6018a2788d9a98e1e21b996b402a5af63d35d8` | [Zenodo](https://zenodo.org/records/25405055/files/Jung_2026_exact-mod-9-integrality-frobenius-central.pdf?download=1) |
+| exact-mod-9-integrality-frobenius-central-reproduction-1.0.0.zip |  | `3f8c7dbd28c14effe2b74586beb71964888b8de9b288d3bc4bbb35928814571b` | [Zenodo](https://zenodo.org/records/25405055/files/exact-mod-9-integrality-frobenius-central-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-mod-9-integrality-frobenius-central.pdf |  | `6992fc7afea572049fff81101a6018a2788d9a98e1e21b996b402a5af63d35d8` | [Zenodo](https://zenodo.org/records/25405055/files/Jung_2026_exact-mod-9-integrality-frobenius-central.pdf?download=1) |
 
 ## Reproduction
 

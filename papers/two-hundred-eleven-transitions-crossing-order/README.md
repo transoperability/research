@@ -1,11 +1,11 @@
-# Two Hundred Eleven Transitions: Crossing Order 5000, Reset Width 33, Pre-Jump Width 165, and Sixth Period-145 Macro-Block
+# Two Hundred Eleven Transitions Crossing Order 5000 With a Sixth Length-145 Block
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-26 · Preprint · 3 pages
+Version 1.0.3 · 2026-12-27 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25634109](https://doi.org/10.5281/zenodo.25634109) · [All versions: 10.5281/zenodo.25518572](https://doi.org/10.5281/zenodo.25518572) · [Zenodo record](https://zenodo.org/records/25634109)
+[Version DOI: 10.5281/zenodo.25679049](https://doi.org/10.5281/zenodo.25679049) · [All versions: 10.5281/zenodo.25518572](https://doi.org/10.5281/zenodo.25518572) · [Zenodo record](https://zenodo.org/records/25679049)
 
-**Keywords:** forward differences, exact rational verification, order 5000, reset width 33, pre-jump width 165, length-145 macro-block, plateau staircase, dyadic enclosure, B2AGI, Transoperability, Theory of Transoperability, ToT
+**Keywords:** forward differences, exact rational verification, order 5000, reset width 33, pre-jump width 165, length-145 macro-block, plateau staircase, dyadic enclosure, complete monotonicity, Hausdorff moment problem, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
@@ -15,8 +15,8 @@ We extend the breakdown-staircase tabulation for the sign of the alternating for
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| two-hundred-eleven-transitions-crossing-order-reproduction-1.0.1.zip | 600,913 | `b17f889f4d750627b37dae27887889804c5a24be41e14af60e463f115afbec29` | [Zenodo](https://zenodo.org/records/25634109/files/two-hundred-eleven-transitions-crossing-order-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_two-hundred-eleven-transitions-crossing-order.pdf](Jung_2026_two-hundred-eleven-transitions-crossing-order.pdf) | 365,453 | `7fa4bc8b421b27a030807bf7e900cf321f5c0f5d75de3cf4b55ddd935691d640` | [Zenodo](https://zenodo.org/records/25634109/files/Jung_2026_two-hundred-eleven-transitions-crossing-order.pdf?download=1) |
+| two-hundred-eleven-transitions-crossing-order-reproduction-1.0.3.zip |  | `6c18d6ba5234d995910670938b1616dbd6558624fafecb79fa3b3827a718281f` | [Zenodo](https://zenodo.org/records/25679049/files/two-hundred-eleven-transitions-crossing-order-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_two-hundred-eleven-transitions-crossing-order.pdf |  | `e0915cc84ab480e5ecd88e890658dc7c257f6688bb512e3d82f1c0026181f995` | [Zenodo](https://zenodo.org/records/25679049/files/Jung_2026_two-hundred-eleven-transitions-crossing-order.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25679049](https://doi.org/10.5281/zenodo.25679049) |
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25671191](https://doi.org/10.5281/zenodo.25671191) |
 | 1.0.1 | 2026-12-26 | [10.5281/zenodo.25634109](https://doi.org/10.5281/zenodo.25634109) |
 | 1.0.0 | 2026-12-22 | [10.5281/zenodo.25518573](https://doi.org/10.5281/zenodo.25518573) |
 
@@ -40,11 +42,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25518572,
   author = {Jung, Henry Chan},
-  title = {Two Hundred Eleven Transitions: Crossing Order 5000, Reset Width 33, Pre-Jump Width 165, and Sixth Period-145 Macro-Block},
+  title = {Two Hundred Eleven Transitions Crossing Order 5000 With a Sixth Length-145 Block},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25634109}
+  doi = {10.5281/zenodo.25679049}
 }
 ```
 

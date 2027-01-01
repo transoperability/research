@@ -15,8 +15,8 @@ We establish the second level of the four-level tricosic window (m = 23) of the 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_second-tricosic-congruence-modulo-3-72.pdf](Jung_2026_second-tricosic-congruence-modulo-3-72.pdf) | 92,113 | `9b6382815cda4a2c3af2238b7d32be0a689e18f5498bfd219d65366bdb7a37e1` | [Zenodo](https://zenodo.org/records/25540803/files/Jung_2026_second-tricosic-congruence-modulo-3-72.pdf?download=1) |
-| second-tricosic-congruence-modulo-3-72-reproduction-1.0.0.zip | 119,015 | `1ff333a482cfc6b12828b63250981f266a55bf748b95b4d401728ff4aece2aba` | [Zenodo](https://zenodo.org/records/25540803/files/second-tricosic-congruence-modulo-3-72-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_second-tricosic-congruence-modulo-3-72.pdf |  | `9b6382815cda4a2c3af2238b7d32be0a689e18f5498bfd219d65366bdb7a37e1` | [Zenodo](https://zenodo.org/records/25540803/files/Jung_2026_second-tricosic-congruence-modulo-3-72.pdf?download=1) |
+| second-tricosic-congruence-modulo-3-72-reproduction-1.0.0.zip |  | `1ff333a482cfc6b12828b63250981f266a55bf748b95b4d401728ff4aece2aba` | [Zenodo](https://zenodo.org/records/25540803/files/second-tricosic-congruence-modulo-3-72-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

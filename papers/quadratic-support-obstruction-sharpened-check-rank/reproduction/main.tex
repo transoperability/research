@@ -1,0 +1,356 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=0.66in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor}
+\usepackage[hidelinks,
+  pdftitle={Quadratic Support Obstruction and Sharpened Check-Rank Bounds for Binary Triorthogonal Codes},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Lower bounds on length and X-check rank of binary triorthogonal codes via subspace dimension, Reed-Muller lifting, and quadric parity},
+  pdfkeywords={binary triorthogonal codes, Reed--Muller codes, classical redundancy, Griesmer bound, quadratic forms, B2AGI, Transoperability, Theory of Transoperability, ToT}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\definecolor{keybg}{RGB}{244,247,251}
+\definecolor{keyrule}{RGB}{44,82,130}
+\newsavebox{\keybox}
+\newenvironment{keyideabox}{%
+  \begin{lrbox}{\keybox}%
+  \setlength{\fboxsep}{8pt}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \noindent\textbf{\color{keyrule}Key idea}\par\smallskip
+}{%
+  \end{minipage}%
+  \end{lrbox}%
+  \par\medskip\noindent{\setlength{\fboxsep}{8pt}\fcolorbox{keyrule}{keybg}{\usebox{\keybox}}}\par\medskip
+}
+
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+\emergencystretch=1.5em
+
+\title{\textbf{Quadratic Support Obstruction and Sharpened Check-Rank Bounds\\for Binary Triorthogonal Codes}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\ {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{January 1, 2027}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25861585}{\nolinkurl{doi:10.5281/zenodo.25861585}}\end{center}
+
+\begin{center}\small Previous version (v1.0.3): \href{https://doi.org/10.5281/zenodo.25742172}{doi:10.5281/zenodo.25742172}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25733822}{10.5281/zenodo.25733822} \quad$\cdot$\quad Version 1.0.4\end{center}
+
+\begin{abstract}
+Building on Peifeng Lin's classical-redundancy pairing bound for binary triorthogonal codes (\texttt{arXiv:2612.41005v1}), we sharpen the pairing rank, the $X$-check rank floor, and the resulting length lower bounds across three distance regimes. First, intersecting Lin's zero-diagonal pairing matrices with $\mathrm{Sym}_0(k,\mathbb{F}_2)$ of dimension $\binom{k}{2}$ gives $\sigma \ge r_2(k,d_Z)-\binom{k}{2}$, raising the conditional fixed-$k$ length slope from $(7-3\cdot 2^{1-k})d_Z$ to $(8-4\cdot 2^{1-k})d_Z$ under Griesmer redundancy. Second, a Boolean complement identity forces $h\ge 3$ for $d_Z\ge 2$, closing Lin's two-qubit shortfall directly inside Proposition~1 while recovering a bound already known from Li and Zhang--Liu. Third, Reed--Muller polynomial lifting forces $h\ge 6$ for $k\ge 2, d_Z\ge 3$ (two checks above Li's $h\ge d_Z+1$ at $d_Z=3$), an alternating-Gram bound forces $h\ge 7$ for $k\in\{22,\dots,26\}$ and $d_Z=3$, and a quadratic support obstruction rules out $\deg_{\mathrm{ANF}}(g_0)\le 2$ for all $h\ge 4$ when $d_Z\ge 4$---proved uniformly via a line-parity identity on $\mathbb{F}_2^h/\langle p\rangle$ and corroborated exhaustively for all Dickson canonical forms through $h=8$---forcing $h\ge 7$ for all $k\ge 1, d_Z\ge 4$ (and forcing $g_0(0)=0$ whenever $2\deg_{\mathrm{ANF}}(g_0)<h$, including every cubic $g_0\in\mathrm{RM}(3,7)$). Pure-integer Python and float-free ISO C99 verifiers certify the finite tables and witnesses below, including all $512$ Dickson canonical forms at $h=6$ ($1{,}024$ at $h=7$ and $2{,}560$ at $h=8$ in the extended Python check), and eight concrete codes including $h=6, n=63, d_Z=3$ sharpness witnesses for $h$.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} binary triorthogonal codes, Reed--Muller codes, classical redundancy, Griesmer bound, quadratic forms, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\begin{keyideabox}
+\textbf{The question.} Peifeng Lin (\texttt{arXiv:2612.41005v1}, December~24, 2026) asked how tightly the classical redundancy $r_2(k,d_Z)$ of a binary $[n,k,d_Z]$ code constrains the length $n$ of a binary triorthogonal matrix via $n\ge 3k+2h+2\sigma$.
+
+\textbf{What moves.} Inside Lin's own pairing framework, three elementary geometric constraints move the boundary: (i) zero-diagonal symmetric matrices live in a space of dimension $\binom{k}{2}$, (ii) Reed--Muller polynomial lifting bounds the degree of a pairing product when $k\ge 2, d_Z\ge 3$, and (iii) for $d_Z\ge 4$, the $p$-invariant function $G(x)=g_0(x)g_0(x+p)$ forces every $p\in S$ to lie on an odd number of zero-sum lines, contradicting odd weight of $f_1$ whenever $2\deg_{\mathrm{ANF}}(g_0)<h$ (and in particular for all $g_0\in\mathrm{RM}(2,h)$, $h\ge 4$).
+
+\textbf{Smallest worked example.} At $(k,d_Z)=(2,2)$, Lin's Theorem~1 gives $n\ge 3k+6=12$, two qubits below the Bravyi--Haah code $[[14,2,2]]$; the Boolean identity $\mathbf{1}_n=b_1+b_2+b_1*b_2$ rules out $h=2$ immediately, forcing $h\ge 3$ and $n\ge 14$. At $(k,d_Z)=(2,3)$, $g_1,g_2\in\mathrm{RM}(h-3,h)$ with $\langle g_1,g_2\rangle=1$ force $h\le 2(h-3)$, i.e.\ $h\ge 6$, raising the length floor from $18$ to $22$.
+
+\textbf{The decisive argument.} Every increment comes from counting ambient $\mathbb{F}_2$-dimensions or polynomial degrees: $\binom{k}{2}$ for hollow symmetric matrices, $2(h-3)\ge h$ for odd-row inner products, $\sum_{j=3}^{h-3}\binom{h}{j}$ for the alternating Gram rank, and the even-weight descent of $G(x)=g_0(x)g_0(x+p)$ onto $\mathbb{F}_2^{h-1}$ (corroborated by exhaustive Dickson-form certification for $h=6,7,8$) for $\deg_{\mathrm{ANF}}(g_0)\ge 3$.
+
+\textbf{The limit left.} For $k=1, d_Z\ge 4$, Theorem~\ref{thm:dz4} forces $h\ge 7$ and $\deg_{\mathrm{ANF}}(g_0)\ge 3$, and Corollary~\ref{cor:g0-zero} forces $g_0(0)=0$ when $h=7$ (an even number of active syndromes with odd multiplicity), but does not yet decide whether a cubic-support code with $g_0(0)=0$ exists at $h=7$ or whether $h\ge 8$ is required.
+\end{keyideabox}
+
+\section{Introduction, Definitions, and Verbatim Baseline Statements}
+
+Binary triorthogonal matrices, introduced by Bravyi and Haah~\cite{BH12}, underpin transversal-$T$ magic-state distillation and have motivated a series of length and check-rank lower bounds~\cite{CH18,NH22,WJS26,SK10,SJ26,Pr26,Li26a,Li26b,ZL26}. In a recent preprint, Peifeng Lin (Lomonosov Moscow State University, \texttt{arXiv:2612.41005v1}, December~24, 2026)~\cite{Lin26} established a global pairing framework linking the length $n$ of a binary triorthogonal matrix with $k\ge 1$ odd-weight logical rows, $h$ independent even-weight $X$-check rows, and $Z$-distance $d_Z\ge 2$ to the minimal classical redundancy $r_2(k,d_Z)$ of a binary linear $[n,k,d_Z]$ code. Lin's preprint contains no grant, funding, or generative-AI disclosure section.
+
+\begin{definition}[Triorthogonal matrix, $Z$-distance, and pairing ranks]\label{def:triorth}
+A binary matrix $G = \binom{B}{L} \in \mathbb{F}_2^{(h+k)\times n}$, with $B\in\mathbb{F}_2^{h\times n}$ ($X$-check rows) and $L\in\mathbb{F}_2^{k\times n}$ (logical rows), with $\operatorname{rank} B = h$ and $\operatorname{rank} G = h+k$ is \emph{triorthogonal} if: (i) every row of $B$ has even Hamming weight and every row of $L$ has odd Hamming weight; (ii) every pair of distinct rows $r_i, r_j$ of $G$ has even overlap ($\sum_{c=1}^n r_{i,c} r_{j,c} \equiv 0 \pmod 2$); and (iii) every triple of distinct rows $r_i, r_j, r_t$ of $G$ has even triple overlap ($\sum_{c=1}^n r_{i,c} r_{j,c} r_{t,c} \equiv 0 \pmod 2$). Its \emph{$Z$-distance} is
+\[
+  d_Z = \min\{\mathrm{wt}(z) : z\in\mathbb{F}_2^n,\; Bz = 0,\; Lz \ne 0\}.
+\]
+Writing $G^{\perp} = \ker G$ and $E_U = \operatorname{span}\{b_i * g_j : 1\le i\le h,\; 1\le j\le h+k\}$ (where $*$ denotes coordinatewise product), the pairing in Lin~\cite{Lin26}, Eq.~(4), associates to a generic vector $y$ in the row span of $B$ the bilinear pairing $(b_i, v) \mapsto \sum_{c=1}^n b_{i,c} v_c / y_c$ over a rational function field (specialized to $\mathbb{F}_{2^{16}}$ in the computational witnesses below). We denote by $\sigma$ the rank of this pairing on $B\times G^{\perp}$ and by $\rho$ the rank of its restriction to $B\times E_U$. Since $E_U\subseteq G^{\perp}$ by triorthogonality, $\rho \le \sigma$.
+\end{definition}
+
+For transparent attribution, we quote Lin's baseline statements verbatim~\cite{Lin26}:
+\begin{itemize}
+  \item \textbf{Theorem~1:} \emph{``For a binary triorthogonal matrix of length $n$ with $k \ge 1$ odd rows and $d_Z \ge 2$, put $r = r_2(k, d_Z)$. Then $n \ge 3k + 3r + d_Z + ((r + d_Z) \bmod 2)$.''}
+  \item \textbf{Proposition~1:} \emph{``The length satisfies $n \ge 3k + 2h + 2\sigma$.''} (extending Li~\cite{Li26a}, Lemma~2, $n\ge 3k+2h+2\rho$, via $\sigma\ge\rho$).
+  \item \textbf{Proposition~2:} \emph{``The number of independent $X$ checks satisfies $h \ge r_2(k, d_Z) + 1$.''}
+  \item \textbf{Proposition~3:} \emph{``The rank of the pairing in (4) satisfies $\sigma \ge \lceil (r_2(k, d_Z) + d_Z - 2)/2 \rceil$.''}
+  \item \textbf{Section~IV, Step~4:} \emph{``For $\alpha \ne 0$ the diagonal of $P_\alpha$ is $X \mathbf{1}_{I_\alpha} = 0$ by (12) and binary squaring. Therefore the diagonal comes entirely from $P_0$.''}
+  \item \textbf{Table~I (prior bounds already tabulated by Lin):} Campbell--Howard~\cite{CH18} $n\ge 14$ ($d_Z\ge 2$); Nezami--Haah~\cite{NH22} $n\ge 2k$ ($d_Z\ge 2$); Prakash~\cite{Pr26} $n\ge 2k+3d_Z-4$ ($d_Z\ge 2$); Li~\cite{Li26a} (Th.~1) exact minimum $6\lceil k/2\rceil+8$ ($d_Z\ge 2$); Li~\cite{Li26b} (Sec.~4) $n\ge 3k+2d_Z+6$ and $h\ge d_Z+1$ ($d_Z\ge 3$); Li~\cite{Li26a} (Lemma~2) $n\ge 3k+2h+2\rho$ ($d_Z\ge 2$).
+\end{itemize}
+
+\textbf{Prior-art scope and attribution.} In addition to the works tabulated by Lin, Zhang and Liu (\texttt{arXiv:2612.29978v1}, December~18, 2026)~\cite{ZL26} independently proved the optimality of the Bravyi--Haah $3k+8$ construction for even $k$ and $d_Z\ge 2$ via overlap counting. Small binary triorthogonal codes have also been classified by Nezami and Haah~\cite{NH22} (who introduced the Reed--Muller indicator correspondence for triorthogonal spaces) and extended through $n\le 54$ by Wills, Jain, and Singh (\texttt{arXiv:2609.30860})~\cite{WJS26}. Public Reed--Muller construction code is available in the repository \texttt{sgnez/\allowbreak Tri\_from\_RM} (2021)~\cite{TriRM21}, cited in~\cite{NH22}. Within the scope of our search, the specific subspace-dimension sharpening of Proposition~3, the $h\ge 6$ and alternating-Gram bounds for $k\ge 2, d_Z\ge 3$, and the quadratic support obstruction yielding $h\ge 7$ for $d_Z\ge 4$ were not found in earlier literature.
+
+Throughout, we strictly separate recoveries of known bounds inside Lin's framework from strictly new increments over both Lin~\cite{Lin26} and Li~\cite{Li26a,Li26b}.
+
+\section{Subspace-Dimension Sharpening of Proposition~3}
+
+Retain the notation of Lin~\cite{Lin26}, Section~IV. After Step~3 of Proposition~3, $I_k = XX^{\mathsf{T}} = P_0 + \sum_{\alpha\ne 0} P_\alpha$ where $P_\alpha = X_{I_\alpha} X_{I_\alpha}^{\mathsf{T}}\in\mathbb{F}_2^{k\times k}$. As already proved by Lin in Section~IV, Step~4, each $P_\alpha$ with $\alpha\ne 0$ is symmetric with zero diagonal ($X\mathbf{1}_{I_\alpha}=0$). Hence every such matrix lies in the subspace $\mathrm{Sym}_0(k,\mathbb{F}_2)$ of zero-diagonal symmetric $k\times k$ matrices over $\mathbb{F}_2$, whose exact dimension is $\binom{k}{2}$.
+
+\begin{theorem}[Hollow-symmetric subspace sharpening]\label{thm:sigma}
+For every binary triorthogonal matrix of length $n$ with $k\ge 1$ odd rows and $d_Z\ge 2$, put $r=r_2(k,d_Z)$. The pairing rank $\sigma$ in Lin's Proposition~1 satisfies
+\begin{equation}\label{eq:sigma-sharp}
+  \sigma \ge \max\!\left(\left\lceil \frac{r + d_Z - 2}{2} \right\rceil,\; r - \binom{k}{2}\right).
+\end{equation}
+Lin's branch binds whenever $r < d_Z + k(k-1)$; the subspace-dimension branch strictly binds whenever $r \ge d_Z + k(k-1)$. For fixed $k\ge 2$ as $d_Z\to\infty$, substituting the classical Griesmer redundancy lower bound $r_2(k,d_Z)\ge (2-2^{1-k})d_Z - k$ lifts the asymptotic length lower bound from Lin's $(7-3\cdot 2^{1-k})d_Z + O_k(1)$ to $(8-4\cdot 2^{1-k})d_Z + O_k(1)$, a conditional gain of $(1-2^{1-k})d_Z$.
+\end{theorem}
+
+\begin{proof}
+Because every $P_\alpha$ ($\alpha\ne 0$) belongs to $\mathrm{Sym}_0(k,\mathbb{F}_2)$ (Lin, Section~IV, Step~4), we have $\dim_{\mathbb{F}_2}\operatorname{span}\{P_\alpha:\alpha\ne 0\}\le\binom{k}{2}$. Lin's $\mathcal{J}$ is chosen by expressing $\sum_{\alpha\ne 0}P_\alpha$ in a basis selected from the $P_\alpha$ (Section~IV, Step~4), so $|\mathcal{J}|\le\dim\operatorname{span}\{P_\alpha:\alpha\ne 0\}$. Intersecting this with Lin's span bound $t-d_Z+2$ and with $\dim\mathrm{Sym}_0(k,\mathbb{F}_2)=\binom{k}{2}$ gives
+\[
+  |\mathcal{J}| \le \min\!\left(t - d_Z + 2,\; \binom{k}{2}\right).
+\]
+Step~5 of Lin's proof yields $r_2(k,d_Z)\le b(A)\le t + |\mathcal{J}| \le t + \min(t-d_Z+2,\binom{k}{2})$. Since $\sigma\ge t$, taking the maximum of the two resulting lower bounds on $t$ yields~\eqref{eq:sigma-sharp}. The crossover occurs at $r-\binom{k}{2} > (r+d_Z-2)/2$, equivalently $r > d_Z - 2 + k(k-1)$ (with integer ceiling parity giving strict gain for $r\ge d_Z+k(k-1)$).
+
+For the asymptotic statement, fix $k\ge 2$. The classical Griesmer bound~\cite{Griesmer60} gives
+\[
+  n_2(k,d_Z) \ge \sum_{i=0}^{k-1}\lceil d_Z/2^i\rceil \ge (2-2^{1-k})d_Z,
+\]
+so $r_2(k,d_Z) = n_2(k,d_Z)-k \ge (2-2^{1-k})d_Z - k$. For sufficiently large $d_Z$ at fixed $k$, $r_2(k,d_Z)\ge d_Z+k(k-1)$ holds because $2-2^{1-k}\ge 3/2 > 1$. Combining Proposition~1 ($n\ge 3k+2h+2\sigma$), Proposition~2 ($h\ge r+1$), and $\sigma\ge r-\binom{k}{2}$ gives $n\ge 3k+4r+2-2\binom{k}{2}\ge (8-4\cdot 2^{1-k})d_Z + O_k(1)$, whereas Lin's Theorem~1 gives $3r+d_Z+O_k(1)=(7-3\cdot 2^{1-k})d_Z+O_k(1)$.
+\end{proof}
+
+\begin{remark}[Scope of the asymptotic slope]
+The slope gain in Theorem~\ref{thm:sigma} is strictly conditional on \emph{fixed $k\ge 2$ as $d_Z\to\infty$} and Griesmer redundancy asymptotics. It is not uniform in $k$, and it sits in the opposite asymptotic regime from positive-rate families ($k=\Theta(n)$) such as San-Jos\'e~\cite{SJ26}, where the crossover condition $r\ge d_Z+k(k-1)$ is not expected to hold and Lin's branch $\lceil(r+d_Z-2)/2\rceil$ is the operative one.
+\end{remark}
+
+\noindent\textbf{Why the whole family sharpens.} Once $d_Z$ grows past $k(k-1)$ at fixed $k$, the zero-diagonal pairing matrices run out of ambient coordinates in $\mathrm{Sym}_0(k,\mathbb{F}_2)$, so every extra bit of classical redundancy must be paid by the pairing rank $\sigma$ itself rather than split in half with $|\mathcal{J}|$.
+
+Table~\ref{tab:sigma} lists $12$ finite-$(k,d_Z)$ evaluations at the Griesmer redundancy lower bound $r_G(k,d_Z)=\sum_{i=0}^{k-1}\lceil d_Z/2^i\rceil - k\le r_2(k,d_Z)$; both length bounds are increasing in $r$, so every entry remains a valid lower bound at the true $r_2$. Ten of the $12$ rows strictly beat Lin's Theorem~1.
+
+\begin{table}[h]
+\centering
+\caption{Subspace-dimension sharpening of $\sigma$ and $n$ against Lin's Theorem~1 (Griesmer lower bound $r_G\le r_2$).}
+\label{tab:sigma}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$k$ & $d_Z$ & $r=r_G(k,d_Z)$ & $\sigma_{\mathrm{Lin}}$ & $\sigma_{\mathrm{new}}$ & $n_{\mathrm{Lin}}$ & $n_{\mathrm{new}}$ & Gain (qubits) \\
+\midrule
+2 &  6 &  7 &  6 &  6 &  34 &  34 & 0 \\
+2 &  8 & 10 &  8 &  9 &  44 &  46 & 2 \\
+2 & 10 & 13 & 11 & 12 &  56 &  58 & 2 \\
+2 & 12 & 16 & 13 & 15 &  66 &  70 & 4 \\
+2 & 16 & 22 & 18 & 21 &  88 &  94 & 6 \\
+2 & 20 & 28 & 23 & 27 & 110 & 118 & 8 \\
+3 & 12 & 18 & 14 & 15 &  75 &  77 & 2 \\
+3 & 16 & 25 & 20 & 22 & 101 & 105 & 4 \\
+3 & 20 & 32 & 25 & 29 & 125 & 133 & 8 \\
+4 & 16 & 26 & 20 & 20 & 106 & 106 & 0 \\
+4 & 20 & 34 & 26 & 28 & 134 & 138 & 4 \\
+4 & 24 & 41 & 32 & 35 & 160 & 166 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Boolean Complement Mechanism (\texorpdfstring{$d_Z \ge 2$}{dZ >= 2})}
+
+\begin{theorem}[Recovery of $n\ge 3k+8$ via $h\ge 3$]\label{thm:dz2}
+Every binary triorthogonal matrix with $k\ge 1$ odd rows and $d_Z\ge 2$ satisfies $h\ge 3$. Substituting $h\ge 3$ and $\sigma\ge 1$ into Lin's Proposition~1 yields $n\ge 3k+8$.
+\end{theorem}
+
+\begin{proof}
+Delete any zero columns of the $h\times n$ check matrix $B$ (for $d_Z\ge 2$ the logical column there is zero, else $e_i$ is a logical error of weight $1$; deleting it preserves all overlap and row parities and only shortens the code, cf.\ Lin~\cite{Lin26}, Section~II-A). Thus every column $a_i\in\mathbb{F}_2^h\setminus\{0\}$. If $h=1$, then $b_1=\mathbf{1}_n$, so for any odd logical row $\ell$, $\mathrm{wt}(\ell)\equiv\langle b_1,\ell\rangle=0\pmod 2$, a contradiction. If $h=2$, the Boolean complement identity $\mathbf{1}_n = b_1 + b_2 + b_1*b_2$ holds on all three nonzero vectors in $\mathbb{F}_2^2$; since $B\ell^{\mathsf{T}}=0$ and $(b_1*b_2)\cdot\ell=0$ by triorthogonality, $\mathrm{wt}(\ell)\equiv 0\pmod 2$, a contradiction. Hence $h\ge 3$. Moreover, $\sigma\ge 1$ by Proposition~3 since $r_2(k,d_Z)\ge 1$ and $d_Z\ge 2$; substituting $h\ge 3$ and $\sigma\ge 1$ into Proposition~1 gives $n\ge 3k+8$.
+\end{proof}
+
+\begin{remark}[Attribution guard]
+The length bound $n\ge 3k+8$ for $d_Z\ge 2$ is \emph{not new} in the literature: Li~\cite{Li26a} (Theorem~1) already proved the exact minimum length $6\lceil k/2\rceil+8$ (matching $3k+8$ for even $k$ and strictly stronger, $3k+11$, for odd $k$), and Zhang--Liu~\cite{ZL26} independently proved Bravyi--Haah $3k+8$ optimality for even $k$ via overlap counting. Theorem~\ref{thm:dz2} closes Lin's specific two-qubit shortfall ($3k+6\to 3k+8$) directly inside Lin's Proposition~1 without invoking Li~\cite{Li26a}.
+\end{remark}
+
+\section{Reed--Muller Lifting and Alternating-Gram Bounds (\texorpdfstring{$d_Z \ge 3$}{dZ >= 3})}
+
+The lifting below is the syndrome-side form of the Nezami--Haah Reed--Muller indicator correspondence~\cite{NH22} (an $r$-dimensional unital triorthogonal space has indicator in $\mathrm{RM}(r-5,r-1)$); the increments are the check-rank floors derived from it. For any binary triorthogonal matrix with $d_Z\ge 3$, a zero column of $B$ has zero logical column (otherwise $e_i$ is a nontrivial logical error of weight $1$), so it may be deleted without changing any overlap parity, and two columns with the same syndrome have the same logical column (otherwise $e_i+e_j$ is a nontrivial logical error of weight $2$). After grouping identical syndromes $a\in\mathbb{F}_2^h\setminus\{0\}$ by multiplicity $m_a\ge 1$, every active syndrome carries a unique logical column $\phi(a)\in\mathbb{F}_2^k$. Define Boolean functions on $\mathbb{F}_2^h$ by $f_0(a)=m_a\bmod 2$ and $f_u(a)=(m_a\bmod 2)\phi_u(a)$ (with $f_0(0)=f_u(0)=0$), and lift them by setting
+\[
+  g_0 = f_0 + c\,\delta_0 \quad (c=\mathrm{wt}(f_0)\bmod 2), \qquad g_u = f_u + \delta_0 \quad (u=1,\dots,k),
+\]
+where $\delta_0$ is the indicator of $0\in\mathbb{F}_2^h$. Because $B L^{\mathsf{T}}=0$ and triorthogonality annihilates all degree-$\le 3$ coordinate products against $f_0$ and all degree-$\le 2$ coordinate products against $f_u$ (while the $c\,\delta_0$ and $\delta_0$ shifts cancel the constant-function parities so that $\sum_a g_0(a)=\sum_a g_u(a)=0$), Reed--Muller duality $\mathrm{RM}(r,h)^{\perp}=\mathrm{RM}(h-r-1,h)$ yields
+\[
+  g_0\in\mathrm{RM}(h-4,h) \;\;(h\ge 4), \qquad g_u\in\mathrm{RM}(h-3,h), \qquad g_u(0)=1,
+\]
+together with the alternating Gram matrix $\langle g_u, g_v\rangle = (J_k-I_k)_{uv}$, which has $\mathbb{F}_2$-rank $2\lfloor k/2\rfloor$. Indeed, splitting the inner product into the $a=0$ term and the $a\ne 0$ sum gives $\langle g_u,g_v\rangle = g_u(0)g_v(0) + \sum_{c=1}^n \ell_{u,c}\ell_{v,c} = 1 + \langle\ell_u,\ell_v\rangle \pmod 2$, which equals $1+0=1$ for $u\ne v$ (by pairwise orthogonality of distinct logical rows) and $1+1=0$ for $u=v$ (since each logical row has odd weight).
+
+\begin{theorem}[Check-rank floors and alternating-Gram bound for $d_Z\ge 3$]\label{thm:dz3}
+Let a binary triorthogonal matrix satisfy $k\ge 1$ and $d_Z\ge 3$.
+\begin{enumerate}\renewcommand{\labelenumi}{(\alph{enumi})}
+  \item \emph{(Recovery of $h\ge 4$.)} For $k\ge 1$, $h\ge 4$. At $k=1, d_Z=3$, this gives $n\ge 15$, matching $[[15,1,3]]$ with gap $0$ ($+2$ qubits over Lin's Theorem~1 bound of $13$).
+  \item \emph{(New increment: sharp $h\ge 6$ floor.)} For $k\ge 2$, $h\ge 6$. This exceeds Li's~\cite{Li26b} $h\ge d_Z+1=4$ by $+2$ checks, giving $+4$ qubits over Lin's Theorem~1 at $k\in\{2,3,4\}, d_Z=3$ ($22,25,28$ vs.\ $18,21,24$) and $+2$ qubits at $k\in\{5,\dots,11\}, d_Z=3$ ($3k+18$ vs.\ $3k+16$).
+  \item \emph{(New increment: alternating-Gram rank ceiling.)} For $k\ge 2$,
+  \[
+    2\lfloor k/2\rfloor \le \dim_{\mathbb{F}_2}\!\left(\frac{\mathrm{RM}(h-3,h)}{\mathrm{RM}(h-3,h)\cap\mathrm{RM}(2,h)}\right) = \sum_{j=3}^{h-3}\binom{h}{j}.
+  \]
+  At $h=6$ this yields $k\le 21$, forcing $h\ge 7$ for $k\in\{22,\dots,26\}, d_Z=3$ ($+1$ check and $+2$ qubits over Lin's $h\ge 6$). At $h=7$ it yields $k\le 71$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), Theorem~\ref{thm:dz2} already forces $h\ge 3$, so only $h=3$ remains. At $h=3$, a binary triorthogonal code with $k\ge 1, d_Z\ge 3$ gives a subset $S_1=\operatorname{supp}(f_1)\subseteq\mathbb{F}_2^3\setminus\{0\}$ (encoded by a $7$-bit mask, $2^7=128$ subsets) of odd weight satisfying $B\ell_1^{\mathsf{T}}=0$, pairwise orthogonality $b_p b_q\cdot \ell_1=0$, and triple orthogonality $b_0 b_1 b_2\cdot \ell_1=0$. Exhaustive enumeration of all $128$ masks yields exactly one solution satisfying the degree-$\le 2$ equations (namely $S_1=\mathbb{F}_2^3\setminus\{0\}$) and $0$ full triorthogonal solutions (already covered by Li~\cite{Li26b}, $h\ge d_Z+1$). For (b), when $k\ge 2$, the product $g_1g_2$ has odd weight because $\langle g_1,g_2\rangle=1$. A Boolean function on $\mathbb{F}_2^h$ has odd weight if and only if its algebraic normal form has degree $h$, so $h=\deg(g_1g_2)\le \deg(g_1)+\deg(g_2)\le 2(h-3)$, which simplifies to $h\ge 6$. (Explicitly, at $h=4$ the $120$ distinct affine pairs $1+\langle c,a\rangle$ have odd overlap on $a\ne 0$, hence inner product $0$ including $a=0$; at $h=5$, $\mathrm{RM}(2,5)$ is self-orthogonal, so all $16$ basis vectors are mutually orthogonal with $0$ nonzero dot pairs.) For (c), any element of $\mathrm{RM}(2,h)\cap\mathrm{RM}(h-3,h)$ pairs to $0$ against all of $\mathrm{RM}(h-3,h)$ because $2+(h-3)=h-1<h$, so it lies in the radical of the pairing. Therefore the rank $2\lfloor k/2\rfloor$ of the Gram matrix $(J_k-I_k)$ cannot exceed the dimension of the quotient $\mathrm{RM}(h-3,h)/(\mathrm{RM}(h-3,h)\cap\mathrm{RM}(2,h))$, which is $\sum_{j=3}^{h-3}\binom{h}{j}$ (as the bilinear pairing descends non-degenerately modulo its radical). Evaluating at $h=6$ gives $\binom{6}{3}=20$, so $2\lfloor k/2\rfloor\le 20\implies k\le 21$; at $h=7$, $\binom{7}{3}+\binom{7}{4}=70\implies k\le 71$.
+\end{proof}
+
+\section{Quadratic Support Obstruction (\texorpdfstring{$d_Z \ge 4$}{dZ >= 4})}
+
+For any binary triorthogonal code with $k\ge 1$ and $d_Z\ge 4$, no three columns of $B$ sum to zero with distinct logical labels on a single row; concretely, on every zero-sum triple $\{a,b,a+b\}\subseteq S=\operatorname{supp}(f_0)$, the indicator $f_1$ satisfies the triple-additivity constraint $f_1(a)+f_1(b)+f_1(a+b)=0$.
+
+\begin{theorem}[Quadratic support obstruction and $h\ge 7$ floor]\label{thm:dz4}
+In the $\mathrm{RM}(h-4,h)$ lifting model for arbitrary length $n$ and arbitrary column multiplicities, no Boolean function $g_0\in\mathrm{RM}(2,h)$ ($h\ge 4$) supports a binary triorthogonal code with $k\ge 1$ and $d_Z\ge 4$. Consequently, $\deg_{\mathrm{ANF}}(g_0)\ge 3$ for all $h\ge 4$, forcing
+\[
+  h - 4 \ge 3 \implies h \ge 7 \qquad (\text{all } k\ge 1,\; d_Z\ge 4).
+\]
+This improves Lin's $h\ge r+1$ by $+3$ checks ($+6$ qubits) at $k=1, d_Z=4$ ($17\to 23$) and by $+2$ checks ($+4$ qubits) at $k\in\{2,3,4\}, d_Z=4$ ($22\to 26, 25\to 29, 28\to 32$), and improves Li's~\cite{Li26b} $h\ge d_Z+1=5$ by $+2$ checks ($+4$ qubits at $k=1, d_Z=4$).
+\end{theorem}
+
+\begin{proof}
+Assume for contradiction that $g_0\in\mathrm{RM}(2,h)$ with $h\ge 4$.
+\begin{itemize}
+  \item \emph{Case~1 ($g_0(0)=0$).} Then $g_0$ has no constant term, so every monomial in its algebraic normal form has degree $1$ or $2$. Since $g_0(a)=1$ on $S=\operatorname{supp}(f_0)\supseteq\operatorname{supp}(f_1)$, the inner product $\langle f_1,g_0\rangle$ equals $\mathrm{wt}(f_1)\bmod 2$; on the other hand, each degree-$1$ monomial pairs to $0$ with $f_1$ by $BL^{\mathsf{T}}=0$ and each degree-$2$ monomial pairs to $0$ with $f_1$ by $B^2L=0$. Hence $\mathrm{wt}(f_1)\equiv 0\pmod 2$, contradicting odd weight of $f_1$ (already holding for $d_Z\ge 3$).
+  \item \emph{Case~2 ($g_0(0)=1$).} Let $S=\{a\ne 0: g_0(a)=1\}$. Note that $S\ne\emptyset$ because $\operatorname{supp}(f_1)\subseteq S$ and $\mathrm{wt}(f_1)$ is odd. Fix any $p\in S$. The function
+  \[
+    G(x) = g_0(x)\,g_0(x+p) = g_0(x) + g_0(x)\,D_p g_0(x)
+  \]
+  (where $D_p g_0(x)=g_0(x)+g_0(x+p)$ is the discrete derivative in direction $p$ and we used $g_0^2=g_0$) is invariant under $x\mapsto x+p$, so it descends to a Boolean function $\overline{G}$ on the quotient $\mathbb{F}_2^h/\langle p\rangle\cong\mathbb{F}_2^{h-1}$. Choosing coordinates with $p=e_1$ shows that $\deg(\overline{G})=\deg(G)$. If $e=\deg_{\mathrm{ANF}}(g_0)\ge 1$, then $\deg(D_p g_0)\le e-1$ and thus $\deg(\overline{G})\le 2e-1$. For $g_0\in\mathrm{RM}(2,h)$ we have $e\le 2$:
+  \begin{itemize}
+    \item If $h\ge 5$, then $\deg(\overline{G})\le 3 < h-1$, so $\overline{G}$ has even Hamming weight on $\mathbb{F}_2^{h-1}$.
+    \item If $h=4$, the lifting gives $g_0\in\mathrm{RM}(0,4)\cap\mathrm{RM}(2,4)$, so $g_0$ is the constant function $1$ and $\overline{G}\equiv 1$ on $\mathbb{F}_2^3$ has even weight $8$. (The intersection is essential: line parity fails for general quadratics at $h=4$.) If $e=0$ and $h\ge 5$, then $g_0\equiv 1$, $G\equiv 1$, and $\overline{G}$ has even weight $2^{h-1}$ directly.
+  \end{itemize}
+  A coset $\{x,x+p\}$ lies in $\operatorname{supp}(\overline{G})$ if and only if both $x$ and $x+p$ lie in $S\cup\{0\}$. The coset $\{0,p\}$ is always counted (contributing $1$), and every other counted coset $\{q,p+q\}$ corresponds to a unique zero-sum line $\{p,q,p+q\}\subseteq S$ through $p$. Therefore every $p\in S$ lies on an \emph{odd} number $d_S(p)$ of zero-sum lines in $S$. Since $d_Z\ge 4$, $f_1$ satisfies $f_1(p)+f_1(q)+f_1(p+q)=0$ on every such line. Summing over all unordered zero-sum lines in $S$ yields
+  \[
+    0 = \sum_{\{p,q,p+q\}\subseteq S}\bigl(f_1(p)+f_1(q)+f_1(p+q)\bigr) = \sum_{p\in S} d_S(p)\,f_1(p) \equiv \sum_{p\in S} f_1(p) = \mathrm{wt}(f_1) \pmod 2,
+  \]
+  contradicting the odd weight of $f_1$.
+\end{itemize}
+Combining Cases~1 and~2 rules out $\deg_{\mathrm{ANF}}(g_0)\le 2$ for every $h\ge 4$ in the lifting model, forcing $h-4\ge 3$ and hence $h\ge 7$.
+\end{proof}
+
+Notice that the proof of Case~2 uses only the inequality $2e-1<h-1$ (i.e.\ $2e<h$) for $e\ge 1$, yielding an immediate restriction on any candidate code at $h=7$ (partial answer to Open Question~1):
+
+\begin{corollary}[Even-syndrome parity when $2\deg_{\mathrm{ANF}}(g_0)<h$]\label{cor:g0-zero}
+In the lifting model with $h\ge 4$, $k\ge 1$, and $d_Z\ge 4$, no code has $g_0(0)=1$ whenever $2\deg_{\mathrm{ANF}}(g_0)<h$ (the case $\deg_{\mathrm{ANF}}(g_0)=0$ is the constant function $1$, excluded by the same even-weight count). In particular, any code with $h=7$, $k\ge 1$, and $d_Z\ge 4$ has $g_0\in\mathrm{RM}(3,7)$ ($2\cdot 3 < 7$) and must therefore satisfy $g_0(0)=0$, i.e.\ an even number of active syndromes with odd multiplicity.
+\end{corollary}
+
+\textbf{Independent finite Dickson-orbit certification ($h=4\text{--}8$).} As an independent computational check of Theorem~\ref{thm:dz4}, we exhaustively certify all $\mathrm{GL}(h,\mathbb{F}_2)$-orbit representatives of quadratic polynomials $q_{2r}+\ell+c$ via an $\mathbb{F}_2$ Farkas infeasibility check (the all-ones vector lies outside the constraint row span; Table~\ref{tab:quadric}). Because the constraint system (coordinate rows, pairwise product rows $B^2L$, and zero-sum triples) is invariant under $\mathrm{GL}(h,\mathbb{F}_2)$ and the ANF quadratic part is classified by its rank $2r$ ($r\le\lfloor h/2\rfloor$), enumerating all parameter triples $(r,\ell,c)$ with $\ell$ ranging over all $2^h$ linear forms and $c\in\mathbb{F}_2$ (without enforcing $\mathrm{wt}(f_0)\bmod 2 = c$ at $h=6,7,8$, which is strictly more general) covers every quadratic $g_0\in\mathrm{RM}(2,h)$; at $h=4,5$, the table reports the $22$ and $28$ orbit representatives respectively. In Table~\ref{tab:quadric}, $\mathrm{Add}(S)=\{f:S\to\mathbb{F}_2 : f(p)+f(q)+f(p+q)=0\text{ on zero-sum lines}\}$ and \texttt{even\_by\_triples}=1 indicates that the all-ones vector lies in the row span of the zero-sum triple equations, forcing $\mathrm{wt}(f_1)$ even. This yields $0/512$ feasible forms at $h=6$ ($36/512$ feasible when $B^2L$ is dropped, confirming triorthogonality is essential at $h=6$), $0/1{,}024$ feasible forms at $h=7$ ($0/1{,}024$ without $B^2L$), and $0/2{,}560$ feasible forms at $h=8$ ($0/2{,}560$ without $B^2L$, showing that $B^2L$ is redundant in the linear-algebraic obstruction at $h=7,8$).
+
+\begin{table}[h]
+\centering
+\caption{Exhaustive Dickson-orbit certification and quadric linearity base cases (reproduced by \texttt{verify\_triorthogonal\_bounds.py}).}
+\label{tab:quadric}
+\scriptsize
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Label / Scope & $h$ & $|S|$ or Cases & $\dim\mathrm{Add}(S)$ / Feas. & Certificate Result \\
+\midrule
+\texttt{P3\_DICKSON\_H6} (triorth) & 6 & 512 & 0 & All 512 infeasible (\texttt{max\_terms}=12, \texttt{max\_triples}=7) \\
+\texttt{P3\_DICKSON\_H6} (no $B^2L$) & 6 & 512 & 36 & Mutant contrast: triorthogonality essential \\
+\texttt{P3\_DICKSON\_H7} (triorth / no $B^2L$) & 7 & 1,024 & 0 / 0 & All 1,024 infeasible (extended check) \\
+\texttt{P3\_DICKSON\_H8} (triorth / no $B^2L$) & 8 & 2,560 & 0 / 0 & All 2,560 infeasible; $B^2L$ redundant at $h=8$ \\
+\texttt{Q6\_0} ($1+q_6$) & 6 & 35 & 6 & \texttt{even\_by\_triples}=1 (linear on $Q^+(5,2)$) \\
+\texttt{Q6\_x0} ($1+q_6+x_0$) & 6 & 35 & 6 & \texttt{even\_by\_triples}=1 (linear on $Q^+(5,2)$) \\
+\texttt{Q6\_x01} ($1+q_6+x_0+x_1$) & 6 & 27 & 6 & \texttt{even\_by\_triples}=1 (linear on $Q^-(5,2)$) \\
+\texttt{P5\_0}, \texttt{P5\_x0}, \texttt{P5\_x01} & 5 & 15 & 5 & \texttt{even\_by\_triples}=1 (parabolic $r=2$) \\
+\texttt{P7\_0}, \texttt{P7\_x0}, \texttt{P7\_x01} & 7 & 63 & 7 & \texttt{even\_by\_triples}=1 (parabolic $r=3$) \\
+\texttt{P3\_ALLH} ($h=4\text{--}8$) & 4--8 & 170 total & 0 & $22/28/34/40/46$ reps; \texttt{total\_sat}=0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tightness Witnesses, Strict \texorpdfstring{$\sigma>\rho$}{sigma > rho} Separation, and Summary Comparison}
+
+Table~\ref{tab:witnesses} collects eight concrete binary triorthogonal codes whose triorthogonality (and, for the $h=6$ codes, $d_Z=3$) is verified directly by the accompanying pure-integer Python and float-free ISO C99 verifiers (for the first five rows, $d_Z$ follows from distinct nonzero syndromes together with repeated-syndrome or weight-$3$ logical errors): gap-$0$ tightness witnesses for $[[15,1,3]]$ and Bravyi--Haah $[[3k+8,k,2]]$ ($k=2,4,6$), a strict separation $\sigma=3>\rho=2$ on punctured $\mathrm{RM}(1,5)$ ($[[31,1,3]]$) over $\mathbb{F}_{2^{16}}$, and explicit $h=6, n=63, d_Z=3$ codes certifying exact sharpness of $h$ in Theorem~\ref{thm:dz3}(b) at $k=2,3,4$.
+
+\begin{remark}[Certifying $\sigma=3>\rho=2$ on \texttt{RM15\_31\_1\_3}]
+Because the rank of a matrix over a field cannot decrease under specialization, the explicit $\mathbb{F}_{2^{16}}$ specializations in the verifier certify the lower bounds $\sigma\ge 3$ and $\rho\ge 2$. For the matching upper bounds, let $t=(t_1,\dots,t_5)$ be generic indeterminates over $\mathbb{F}_2$, write $y_a=\langle a,t\rangle\in\mathbb{F}_2(t)$ for $a\in\mathbb{F}_2^5\setminus\{0\}$, and define the pairing column $C_v = \bigl(\sum_{a\ne 0} a_i v(a)/y_a\bigr)_{i=1}^5$. For every $v\in G^{\perp}$, the identities $\sum_{a\ne 0} v(a)=0$ and $\sum_{a\ne 0} v(a)\langle a,t\rangle = 0$ place both $w=t$ and $w=t^{(2)}=(t_1^2,\dots,t_5^2)$ in the left kernel:
+\[
+  t\cdot C_v = \sum_{a\ne 0} v(a) = 0, \qquad t^{(2)}\cdot C_v = \sum_{a\ne 0} v(a)\,y_a = 0,
+\]
+using Frobenius linearity in characteristic~$2$. Since $t$ and $t^{(2)}$ are linearly independent over $\mathbb{F}_2(t)$, this forces $\sigma \le 5-2 = 3$. On the subspace $E_U$, which is spanned by degree-$1$ and degree-$2$ coordinate monomials, the vector $w=t^{(4)}=(t_1^4,\dots,t_5^4)$ also lies in the left kernel because $y_a^3 = \langle a,t\rangle^3$ has algebraic normal form degree at most $2$ in $a$, so its product with any degree-$\le 2$ monomial $v$ has degree at most $4<5$ and therefore even weight on $\mathbb{F}_2^5$:
+\[
+  t^{(4)}\cdot C_v = \sum_{a\ne 0} v(a)\,y_a^3 = 0.
+\]
+As $t,t^{(2)},t^{(4)}$ are linearly independent over $\mathbb{F}_2(t)$, this yields $\rho\le 5-3 = 2$. Combining both bounds with the specialization lower bounds proves $\sigma=3>\rho=2$ unconditionally. For the remaining rows of Table~\ref{tab:witnesses} with $\rho=\sigma\in\{1,2\}$, the upper bound follows directly from Proposition~1 ($\sigma\le (n-3k-2h)/2$) together with the specialization lower bounds.
+\end{remark}
+
+\begin{table}[h]
+\centering
+\caption{Concrete binary triorthogonal code witnesses verified in Python and ISO C99.}
+\label{tab:witnesses}
+\small
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+Code Name & $n$ & $k$ & $h$ & $d_Z$ & $\rho$ & $\sigma$ & Role \\
+\midrule
+\texttt{RM14\_15\_1\_3} ($[[15,1,3]]$) & 15 & 1 & 4 & 3 & 2 & 2 & Gap 0 (tight for Prop.~1 + $h\ge 4$) \\
+\texttt{BH\_14\_2\_2} ($[[14,2,2]]$) & 14 & 2 & 3 & 2 & 1 & 1 & Gap 0 (tight for Prop.~1 + $h\ge 3$) \\
+\texttt{BH\_20\_4\_2} ($[[20,4,2]]$) & 20 & 4 & 3 & 2 & 1 & 1 & Gap 0 (tight for Prop.~1 + $h\ge 3$) \\
+\texttt{BH\_26\_6\_2} ($[[26,6,2]]$) & 26 & 6 & 3 & 2 & 1 & 1 & Gap 0 (tight for Prop.~1 + $h\ge 3$) \\
+\texttt{RM15\_31\_1\_3} ($[[31,1,3]]$) & 31 & 1 & 5 & 3 & 2 & 3 & Strict separation $\sigma>\rho$ over $\mathbb{F}_{2^{16}}$ \\
+\texttt{H6\_63\_2\_3} & 63 & 2 & 6 & 3 & -- & -- & \texttt{wts}=[31, 29]; sharpness of $h\ge 6$ \\
+\texttt{H6\_63\_3\_3} & 63 & 3 & 6 & 3 & -- & -- & \texttt{wts}=[31, 29, 31]; sharpness of $h\ge 6$ \\
+\texttt{H6\_63\_4\_3} & 63 & 4 & 6 & 3 & -- & -- & \texttt{wts}=[31, 29, 31, 27]; sharpness of $h\ge 6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:compare} summarizes the combined comparison across Lin~\cite{Lin26}, Li~\cite{Li26a,Li26b}, and the present results.
+
+\begin{table}[h]
+\centering
+\caption{Comparison of length and check-rank lower bounds against Lin~\cite{Lin26} and Li~\cite{Li26a,Li26b}.}
+\label{tab:compare}
+\setlength{\tabcolsep}{4pt}\scriptsize
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Regime $(k,d_Z)$ & $r_2$ & Lin Thm.~1 & Li~\cite{Li26a,Li26b} & Present Bound & Status / Attribution \\
+\midrule
+All $k\ge 1, d_Z=2$ & 1 & $3k+6$ & $6\lceil k/2\rceil+8$ & $3k+8$ & Recovery inside Lin Prop.~1 \\
+$k=1, d_Z=3$ & 2 & 13 & $h\ge 4, n\ge 15$ & $h\ge 4, n\ge 15$ & Recovery ($+2$ vs.\ Lin) \\
+$k\in\{2,3,4\}, d_Z=3$ & 3 & 18/21/24 & $h\ge 4$ & $h\ge 6$, 22/25/28 & New ($+4$ vs.\ Lin, $+2$ checks vs.\ Li) \\
+$k\in\{5..11\}, d_Z=3$ & 4 & $3k+16$ & $h\ge 4$ & $h\ge 6, 3k+18$ & New ($+2$ vs.\ Lin) \\
+$k\in\{22..26\}, d_Z=3$ & 5 & $3k+18$ & $h\ge 4$ & $h\ge 7, 3k+20$ & New ($+2$ vs.\ Lin, Thm.~\ref{thm:dz3}c) \\
+$k=1, d_Z=4$ & 3 & 17 & $h\ge 5, n\ge 17$ & $h\ge 7, n\ge 23$ & New ($+6$ vs.\ Lin \& Li) \\
+$k\in\{2,3,4\}, d_Z=4$ & 4 & 22/25/28 & $h\ge 5$ & $h\ge 7$, 26/29/32 & New ($+4$ vs.\ Lin) \\
+Fixed $k\ge 2, d_Z\to\infty$ & $\ge(2{-}2^{1-k})d_Z{-}k$ & $(7{-}3\cdot 2^{1-k})d_Z$ & $3k{+}2d_Z{+}6$ & $(8{-}4\cdot 2^{1-k})d_Z$ & Conditional Griesmer slope \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open Questions}
+
+\begin{itemize}
+  \item \textbf{Settled.} Subspace-dimension sharpening $\sigma\ge r_2(k,d_Z)-\binom{k}{2}$ (Theorem~\ref{thm:sigma}), Boolean complement $h\ge 3$ for $d_Z\ge 2$ (Theorem~\ref{thm:dz2}), sharp $h\ge 6$ floor for $k\ge 2, d_Z\ge 3$ with explicit $n=63$ witnesses for $h$ (Theorem~\ref{thm:dz3}b, Table~\ref{tab:witnesses}), alternating-Gram $h\ge 7$ forcing for $k\in\{22,\dots,26\}, d_Z=3$ (Theorem~\ref{thm:dz3}c), the unconditional quadratic support obstruction $\deg_{\mathrm{ANF}}(g_0)\ge 3$ forcing $h\ge 7$ for all $k\ge 1, d_Z\ge 4$ (Theorem~\ref{thm:dz4}), and the parity restriction $g_0(0)=0$ whenever $2\deg_{\mathrm{ANF}}(g_0)<h$ (Corollary~\ref{cor:g0-zero}).
+  \item \textbf{Open.} (1) Does there exist a binary triorthogonal code with $h=7, k=1, d_Z\ge 4$ (necessarily having $\deg_{\mathrm{ANF}}(g_0)=3$ and $g_0(0)=0$ in the $\mathrm{RM}(3,7)$ lifting model by Theorem~\ref{thm:dz4} and Corollary~\ref{cor:g0-zero}), or does a cubic support obstruction force $h\ge 8$? (2) Does $h\ge r_2(k,d_Z)+2$ hold for every binary triorthogonal code with $k\ge 1, d_Z\ge 2$, or does a counterexample exist at $h=6, k\in\{12,\dots,21\}, d_Z=3$?
+  \item \textbf{Decisive step.} Classify cubic forms $g_0\in\mathrm{RM}(3,7)$ with $g_0(0)=0$ modulo $\mathrm{GL}(7,\mathbb{F}_2)$ under the zero-sum triple-additivity constraint on $\operatorname{supp}(g_0)$ (for Question~1), or search for $k=12$ vectors $g_u\in\mathrm{RM}(3,6)$ with $g_u(0)=1$, pairwise inner product $1$, and triple condition $\sum_{a\in\mathbb{F}_2^6} g_u g_v g_w \equiv 1$ (equivalently $\sum_{a\ne 0} g_u g_v g_w \equiv 0$, the triple overlap of the logical rows) for $u<v<w$ (for Question~2).
+  \item \textbf{Start here.} Run \texttt{python3 -I verify\_triorthogonal\_bounds.py} from the top directory of the companion archive to reproduce the canonical verification output ending in \texttt{ALL\_4\_PARTS\_VERIFIED PASS}; extend \texttt{H6\_63\_4\_3} by searching for additional $\mathrm{RM}(3,6)$ logical rows orthogonal to $B$ and mutually non-orthogonal.
+\end{itemize}
+
+\section{Computational Verification and Acknowledgements}
+
+The companion archive includes \texttt{verify\_triorthogonal\_bounds.py} (pure-integer Python, no external imports), \texttt{verify\_triorthogonal\_bounds.c} (float-free ISO C99), and \texttt{triorthogonal\_bounds.lean} (pure-\texttt{Init} Lean~4.35.0 formalization of the arithmetic cores of the 16 statements, where geometric hypotheses enter as assumptions; included as source, not re-run in environments without Lean). Running the Python verifier under both \texttt{python3 -I} and \texttt{python3 -O} yields bit-identical canonical output ending in \texttt{ALL\_4\_PARTS\_VERIFIED PASS}, matching the compiled ISO C99 binary byte-for-byte. All four negative-control mutation flags (\texttt{--negative 1} through \texttt{4}) exit with code~1 in both languages. The three verifier/formalization source files retain their v1.0.2 headers unchanged (byte-identical to v1.0.2 and v1.0.3). In addition, the Python verifier checks all $1{,}024$ Dickson forms at $h=7$ and all $2{,}560$ forms at $h=8$ via \texttt{--extended-dickson} (confirming $0$ feasible forms both with and without $B^2L=0$).
+
+\textbf{Acknowledgements.} I thank Peifeng Lin for posing and publishing the classical-redundancy pairing framework (\texttt{arXiv:2612.41005v1}), Y.~Li for the exact minimum-length and check-rank baselines~\cite{Li26a,Li26b}, Zhang and Liu for their independent overlap-counting proof~\cite{ZL26}, and the authors of \texttt{sgnez/\allowbreak Tri\_from\_RM}~\cite{TriRM21} for public Reed--Muller construction code.
+
+\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{99}
+\bibitem{Lin26} P.~Lin, ``A Lower Bound on the Length of Binary Triorthogonal Codes via Classical Redundancy,'' \texttt{arXiv:2612.41005v1} [cs.IT, quant-ph], Dec.~24, 2026.
+\bibitem{BH12} S.~Bravyi and J.~Haah, ``Magic-state distillation with low overhead,'' \emph{Phys.\ Rev.\ A} \textbf{86}, 052329 (2012); doi:10.1103/physreva.86.052329.
+\bibitem{CH18} E.~T.~Campbell and M.~Howard, ``Magic state parity-checker with pre-distilled components,'' \emph{Quantum} \textbf{2}, 56 (2018); doi:10.22331/q-2018-03-14-56.
+\bibitem{NH22} S.~Nezami and J.~Haah, ``Classification of small triorthogonal codes,'' \emph{Phys.\ Rev.\ A} \textbf{106}, 012437 (2022); \texttt{arXiv:2107.09684v2}.
+\bibitem{WJS26} A.~Wills, S.~P.~Jain, and S.~Singh, ``Classification of Generalised Triorthogonal Codes through Length 54,'' \texttt{arXiv:2609.30860v1} [quant-ph] (2026).
+\bibitem{SK10} P.~Sarvepalli and A.~Klappenecker, ``Degenerate quantum codes and the quantum Hamming bound,'' \emph{Phys.\ Rev.\ A} \textbf{81}, 032318 (2010); doi:10.1103/physreva.81.032318.
+\bibitem{SJ26} R.~San-Jos\'e, ``Asymptotically good binary triorthogonal codes and higher-level transversal gates,'' \texttt{arXiv:2609.08203v2} (2026).
+\bibitem{Pr26} S.~Prakash, ``A Singleton bound for codes with transversal non-Clifford gates, and a Tsfasman--Vl\u{a}du\c{t}--Zink construction for large alphabets,'' \texttt{arXiv:2612.00424v1} (2026).
+\bibitem{Li26a} Y.~Li, ``The exact minimum length of triorthogonal codes,'' Zenodo \texttt{10.5281/zenodo.25186619}, Dec.~14, 2026.
+\bibitem{Li26b} Y.~Li, ``Optimal transversal phase rotations in binary stabilizer codes,'' Zenodo \texttt{10.5281/zenodo.25186485}, Dec.~14, 2026.
+\bibitem{ZL26} Q.~Zhang and W.~Liu, ``Exact stabilizer lengths for addressable transversal phase gates,'' \texttt{arXiv:2612.29978v1}, Dec.~18, 2026.
+\bibitem{Griesmer60} J.~H.~Griesmer, ``A bound for error-correcting codes,'' \emph{IBM J.\ Res.\ Dev.} \textbf{4}(5), 532--542 (1960); doi:10.1147/rd.45.0532.
+\bibitem{TriRM21} \texttt{sgnez/Tri\_from\_RM}, SageMath code for constructing triorthogonal codes from Reed--Muller codewords, GitHub (2021), \url{https://github.com/sgnez/Tri_from_RM}.
+\end{thebibliography}
+
+\end{document}

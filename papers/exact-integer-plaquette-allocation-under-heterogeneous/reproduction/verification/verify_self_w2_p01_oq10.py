@@ -1,4 +1,5 @@
 import sys
+from fractions import Fraction
 
 
 def divmod_pure(num, den):
@@ -21,34 +22,47 @@ def marginal_gain(hp, ap, bp):
     return ap + bp * (2 * hp + 1)
 
 
-def greedy_optimal_allocation(mu, alpha, beta):
+def greedy_optimal_allocation(mu, alpha, beta, caps=None):
     p = len(alpha)
+    if caps is None:
+        caps = [mu] * p
+    if sum(caps) < mu:
+        return None
     h = [0] * p
     for _ in range(mu):
-        best_idx = 0
-        best_gain = marginal_gain(h[0], alpha[0], beta[0])
-        for j in range(1, p):
+        best_idx = None
+        best_gain = None
+        for j in range(p):
+            if h[j] >= caps[j]:
+                continue
             g = marginal_gain(h[j], alpha[j], beta[j])
-            if g < best_gain:
+            if best_idx is None or g < best_gain:
                 best_gain = g
                 best_idx = j
+        if best_idx is None:
+            return None
         h[best_idx] += 1
     return tuple(h)
 
 
-def check_kkt_condition(h, alpha, beta):
+def check_kkt_condition(h, alpha, beta, caps=None):
     p = len(h)
+    if caps is None:
+        caps = [sum(h)] * p
     max_dec = None
     min_inc = None
     for j in range(p):
-        inc = marginal_gain(h[j], alpha[j], beta[j])
-        if min_inc is None or inc < min_inc:
-            min_inc = inc
+        if h[j] < 0 or h[j] > caps[j]:
+            return False
+        if h[j] < caps[j]:
+            inc = marginal_gain(h[j], alpha[j], beta[j])
+            if min_inc is None or inc < min_inc:
+                min_inc = inc
         if h[j] > 0:
             dec = marginal_gain(h[j] - 1, alpha[j], beta[j])
             if max_dec is None or dec > max_dec:
                 max_dec = dec
-    if max_dec is None:
+    if max_dec is None or min_inc is None:
         return True
     return max_dec <= min_inc
 
@@ -76,6 +90,23 @@ def linear_capped_optimal(mu, weights, caps):
     if rem != 0:
         return None
     return tuple(h)
+
+
+def check_linear_kkt(h, weights, caps):
+    max_used = None
+    min_avail = None
+    for j in range(len(h)):
+        if h[j] < 0 or h[j] > caps[j]:
+            return False
+        if h[j] > 0:
+            if max_used is None or weights[j] > max_used:
+                max_used = weights[j]
+        if h[j] < caps[j]:
+            if min_avail is None or weights[j] < min_avail:
+                min_avail = weights[j]
+    if max_used is None or min_avail is None:
+        return True
+    return max_used <= min_avail
 
 
 def encode_coord(coord, dims):
@@ -116,17 +147,35 @@ def apply_layer(state, layer):
     return out, True
 
 
-def simulate_allocation_on_grid(dims, v, partners, h):
+def build_sequence(h, interleaved=False):
+    if not interleaved:
+        seq = []
+        for pid, count in enumerate(h):
+            for _ in range(count):
+                seq.append(pid)
+        return seq
+    rem = list(h)
+    seq = []
+    while True:
+        added = False
+        for pid in range(len(rem)):
+            if rem[pid] > 0:
+                seq.append(pid)
+                rem[pid] -= 1
+                added = True
+        if not added:
+            break
+    return seq
+
+
+def simulate_allocation_on_grid(dims, v, partners, h, interleaved=False):
     k = len(dims)
     last_axis = k - 1
     total_verts = 1
     for n in dims:
         total_verts *= n
 
-    seq = []
-    for pid, count in enumerate(h):
-        for _ in range(count):
-            seq.append(pid)
+    seq = build_sequence(h, interleaved=interleaved)
     mu = len(seq)
 
     a_idx = encode_coord(v, dims)
@@ -155,7 +204,7 @@ def simulate_allocation_on_grid(dims, v, partners, h):
         native_layer = [(a_idx, b_idx)] + other_lines
         target_state, ok_t = apply_layer(target_state, native_layer)
         if not ok_t:
-            return None
+            return False
         native_layers += 1
         native_swaps += len(native_layer)
 
@@ -180,7 +229,7 @@ def simulate_allocation_on_grid(dims, v, partners, h):
         for lyr in word:
             actual_state, ok_a = apply_layer(actual_state, lyr)
             if not ok_a:
-                return None
+                return False
             detour_layers += 1
             detour_swaps += len(lyr)
 
@@ -191,10 +240,18 @@ def simulate_allocation_on_grid(dims, v, partners, h):
     )
 
 
+def tamper_shift_hit(h, src, dst):
+    tampered = list(h)
+    tampered[src] -= 1
+    tampered[dst] += 1
+    return tuple(tampered)
+
+
 def run_checks(negative_mode):
     passed = 0
     failed = 0
     comps_checked = 0
+    feasible_lin = {}
 
     def record(ok, label):
         nonlocal passed, failed
@@ -204,9 +261,8 @@ def run_checks(negative_mode):
             failed += 1
             print("FAIL:", label)
 
-    # 1. Exhaustive verification of Theorem 1 (discrete-convex quadratic resource allocation)
+    # 1. Exhaustive verification of Theorem 1 (uncapped discrete-convex quadratic)
     quad_cases = [
-        # (name, mu, alpha, beta)
         ("homog_3_4", 3, (2, 2, 2, 2), (1, 1, 1, 1)),
         ("homog_5_4", 5, (3, 3, 3, 3), (1, 1, 1, 1)),
         ("hetero_a_5_4", 5, (1, 3, 6, 8), (1, 1, 1, 1)),
@@ -219,6 +275,9 @@ def run_checks(negative_mode):
     table_lines = []
     for name, mu, alpha, beta in quad_cases:
         h_g = greedy_optimal_allocation(mu, alpha, beta)
+        if negative_mode == 1 and name == "hetero_ab_5_4":
+            # Real tampered allocation: shift 1 hit from plaquette 2 to plaquette 3
+            h_g = tamper_shift_hit(h_g, 2, 3)
         c_g = quad_cost(h_g, alpha, beta)
         kkt_ok = check_kkt_condition(h_g, alpha, beta)
 
@@ -228,9 +287,6 @@ def run_checks(negative_mode):
             cc = quad_cost(h_cand, alpha, beta)
             if min_c is None or cc < min_c:
                 min_c = cc
-
-        if negative_mode and name == "hetero_ab_5_4":
-            c_g += 1
 
         ok = (c_g == min_c) and kkt_ok
         record(ok, "quad_" + name)
@@ -243,7 +299,37 @@ def run_checks(negative_mode):
             + " cost=" + str(c_g)
         )
 
-    # 2. Exhaustive check of capped linear model (Proposition 1)
+    # 2. Exhaustive check of capped quadratic model (Theorem 1 general cap form)
+    qcap_cases = [
+        ("qcap_hetero_ab_5_4", 5, (2, 1, 4, 3), (2, 3, 1, 4), (2, 2, 1, 2)),
+        ("qcap_skew_7_4", 7, (1, 10, 12, 15), (1, 1, 1, 1), (3, 2, 2, 2)),
+        ("qcap_rational_5_3", 5,
+         (Fraction(1, 3), Fraction(5, 6), Fraction(1, 2)),
+         (Fraction(2, 5), Fraction(1, 2), Fraction(3, 4)),
+         (3, 3, 2)),
+    ]
+    for name, mu, alpha, beta, caps in qcap_cases:
+        h_q = greedy_optimal_allocation(mu, alpha, beta, caps)
+        if negative_mode == 2 and name == "qcap_skew_7_4":
+            h_q = tamper_shift_hit(h_q, 0, 3)
+        c_q = quad_cost(h_q, alpha, beta)
+        kkt_ok = check_kkt_condition(h_q, alpha, beta, caps)
+        min_qc = None
+        feas = 0
+        tot = 0
+        for h_cand in all_compositions(mu, len(alpha)):
+            comps_checked += 1
+            tot += 1
+            if any(h_cand[i] > caps[i] for i in range(len(alpha))):
+                continue
+            feas += 1
+            cc = quad_cost(h_cand, alpha, beta)
+            if min_qc is None or cc < min_qc:
+                min_qc = cc
+        feasible_lin[name] = (feas, tot)
+        record((c_q == min_qc) and kkt_ok, "qcap_" + name)
+
+    # 3. Exhaustive check of capped linear model (Proposition 1)
     lin_cases = [
         ("lin_5_4_uncap", 5, (4, 1, 3, 2), (5, 5, 5, 5)),
         ("lin_5_4_cap2", 5, (4, 1, 3, 2), (2, 2, 2, 2)),
@@ -251,20 +337,29 @@ def run_checks(negative_mode):
     ]
     for name, mu, w, caps in lin_cases:
         h_l = linear_capped_optimal(mu, w, caps)
+        if negative_mode == 3 and name == "lin_5_4_cap2":
+            # Real tampered allocation: shift 1 hit from cheaper plaquette 3 to costlier plaquette 0
+            h_l = tamper_shift_hit(h_l, 3, 0)
         c_l = sum(wp * hp for wp, hp in zip(w, h_l))
+        kkt_l = check_linear_kkt(h_l, w, caps)
         min_lin = None
+        feas = 0
+        tot = 0
         for h_cand in all_compositions(mu, len(w)):
             comps_checked += 1
+            tot += 1
             if any(h_cand[i] > caps[i] for i in range(len(w))):
                 continue
+            feas += 1
             cc = sum(wp * hp for wp, hp in zip(w, h_cand))
             if min_lin is None or cc < min_lin:
                 min_lin = cc
-        if negative_mode and name == "lin_5_4_cap2":
-            c_l += 1
-        record(c_l == min_lin, "lin_" + name)
+        feasible_lin[name] = (feas, tot)
+        record((c_l == min_lin) and kkt_l, "lin_" + name)
 
-    # 3. Concrete 3D grid simulation verifying (3*mu, 4*mu) penalty invariance for heterogeneous h
+    # 4. Concrete 3D grid simulation verifying (3*mu, 4*mu) penalty invariance
+    #    for the greedy allocation of each of the 7 P=4 quadratic cases
+    #    (grouped by plaquette), plus one interleaved ordering check.
     dims = (4, 4, 4)
     v = (1, 1, 0)
     partners = [(0, -1), (0, 1), (1, -1), (1, 1)]
@@ -272,17 +367,34 @@ def run_checks(negative_mode):
         if len(alpha) != 4:
             continue
         h_g = greedy_optimal_allocation(mu, alpha, beta)
-        ok_sim = simulate_allocation_on_grid(dims, v, partners, h_g)
+        ok_sim = simulate_allocation_on_grid(dims, v, partners, h_g, interleaved=False)
         record(ok_sim, "sim_" + name)
 
+    h_inter = greedy_optimal_allocation(5, (2, 1, 4, 3), (2, 3, 1, 4))
+    ok_inter = simulate_allocation_on_grid(dims, v, partners, h_inter, interleaved=True)
+    record(ok_inter, "sim_interleaved_hetero_ab_5_4")
+
     print("PASSED=" + str(passed) + " FAILED=" + str(failed) + " COMPOSITIONS=" + str(comps_checked))
+    for k, (f, t) in feasible_lin.items():
+        print("FEASIBLE " + k + " " + str(f) + "/" + str(t))
     for ln in table_lines:
         print(ln)
     return 0 if failed == 0 else 1
 
 
+def parse_args(argv):
+    if len(argv) == 1:
+        return 0
+    if len(argv) == 2 and argv[1] == "--negative":
+        return 1
+    if len(argv) == 3 and argv[1] == "--negative" and argv[2] in ("1", "2", "3"):
+        return int(argv[2])
+    sys.stderr.write("Usage: verify_self_w2_p01_oq10.py [--negative [1|2|3]]\n")
+    sys.exit(2)
+
+
 def main():
-    neg = ("--negative" in sys.argv)
+    neg = parse_args(sys.argv)
     rc = run_checks(neg)
     sys.exit(rc)
 

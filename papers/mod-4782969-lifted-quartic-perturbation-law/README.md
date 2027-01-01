@@ -15,8 +15,8 @@ We lift the 3-adic perturbation analysis of the odd-cycle Luce-mixture Laurent t
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mod-4782969-lifted-quartic-perturbation-law-reproduction-1.0.0.zip | 148,171 | `60fc97422da0f656a1a09fcb9ba667c146a6b778d53cb0bcc4bfacf83822edda` | [Zenodo](https://zenodo.org/records/25413683/files/mod-4782969-lifted-quartic-perturbation-law-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_mod-4782969-lifted-quartic-perturbation-law.pdf](Jung_2026_mod-4782969-lifted-quartic-perturbation-law.pdf) | 124,376 | `6ffb6d14dc8f22663c5ab75a1ca9f710f82030ba3278b351939f5c2f2da52de0` | [Zenodo](https://zenodo.org/records/25413683/files/Jung_2026_mod-4782969-lifted-quartic-perturbation-law.pdf?download=1) |
+| mod-4782969-lifted-quartic-perturbation-law-reproduction-1.0.0.zip |  | `60fc97422da0f656a1a09fcb9ba667c146a6b778d53cb0bcc4bfacf83822edda` | [Zenodo](https://zenodo.org/records/25413683/files/mod-4782969-lifted-quartic-perturbation-law-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-4782969-lifted-quartic-perturbation-law.pdf |  | `6ffb6d14dc8f22663c5ab75a1ca9f710f82030ba3278b351939f5c2f2da52de0` | [Zenodo](https://zenodo.org/records/25413683/files/Jung_2026_mod-4782969-lifted-quartic-perturbation-law.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We close the sub-threshold gap d² ≤ v ≤ v_(R) in the unpinned fourth-moment
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sub-threshold-global-fourth-moment-maximum-reproduction-1.0.0.zip | 441,264 | `9daba3ef5170cb83b3664499c8770e5393d8fd985098fff062e508b5a0936dc9` | [Zenodo](https://zenodo.org/records/25466576/files/sub-threshold-global-fourth-moment-maximum-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_sub-threshold-global-fourth-moment-maximum.pdf](Jung_2026_sub-threshold-global-fourth-moment-maximum.pdf) | 266,037 | `400b4ed6837f2a725c6bcd48784ccae4c0ec8654c4806af1b26f7829b8285974` | [Zenodo](https://zenodo.org/records/25466576/files/Jung_2026_sub-threshold-global-fourth-moment-maximum.pdf?download=1) |
+| sub-threshold-global-fourth-moment-maximum-reproduction-1.0.0.zip |  | `9daba3ef5170cb83b3664499c8770e5393d8fd985098fff062e508b5a0936dc9` | [Zenodo](https://zenodo.org/records/25466576/files/sub-threshold-global-fourth-moment-maximum-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sub-threshold-global-fourth-moment-maximum.pdf |  | `400b4ed6837f2a725c6bcd48784ccae4c0ec8654c4806af1b26f7829b8285974` | [Zenodo](https://zenodo.org/records/25466576/files/Jung_2026_sub-threshold-global-fourth-moment-maximum.pdf?download=1) |
 
 ## Reproduction
 

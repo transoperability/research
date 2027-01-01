@@ -13,27 +13,22 @@ When does the minimum number of linear hash maps force the directions with no co
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_linear-hash-seed-rigidity.pdf](Jung_2026_linear-hash-seed-rigidity.pdf) | 126,546 | `f811f1283317cbf943db19b329feb6ad2adc1268362bef343ba9b2c68c4e3b7a` | [Zenodo](https://zenodo.org/records/25226311/files/Jung_2026_linear-hash-seed-rigidity.pdf?download=1) |
-| linear-hash-seed-rigidity-reproduction-1.0.2.zip | 141,827 | `5825468c46d14335ed61962ed560625a14b649b69a95a1104a5080477b66204f` | [Zenodo](https://zenodo.org/records/25226311/files/linear-hash-seed-rigidity-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_linear-hash-seed-rigidity.pdf](Jung_2026_linear-hash-seed-rigidity.pdf) | 126,546 | `md5:c2c414a1f932ced9cd12403c46521abc` | [Zenodo](https://zenodo.org/records/25226311/files/Jung_2026_linear-hash-seed-rigidity.pdf?download=1) |
+| linear-hash-seed-rigidity-reproduction-1.0.2.zip | 141,827 | `md5:4bb0eae60d445bed5662a178057b0c20` | [Zenodo](https://zenodo.org/records/25226311/files/linear-hash-seed-rigidity-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `PASS six dimensions, including both sides of n=2m`
-- `verify_general_field_and_mrd.py` (-ISB, -ISBO): `LINEAR_HASH_GENERAL_VERIFIED fp_cases=5 swap_nonsubspace=4 hall_f3_mrd=9/9 hall_nonadditive_shifts=9/9 negative_checks=2`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `GIANTS.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-15 | [10.5281/zenodo.25226311](https://doi.org/10.5281/zenodo.25226311) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985527](https://doi.org/10.5281/zenodo.24985527) |
+| 1.0.0 | 2026-12-05 | [10.5281/zenodo.24864397](https://doi.org/10.5281/zenodo.24864397) |
 
 ## Cite
 

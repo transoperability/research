@@ -15,8 +15,8 @@ On a compact symmetric interval [−M, M] (M > 0) with prescribed mean absolute 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| limiting-cubic-duality-exact-upper-skewness-reproduction-1.0.0.zip | 171,138 | `99bb5980465358a37deaa51cbc2321dec435161307994cb32fddf22eb6b1feea` | [Zenodo](https://zenodo.org/records/25466768/files/limiting-cubic-duality-exact-upper-skewness-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_limiting-cubic-duality-exact-upper-skewness.pdf](Jung_2026_limiting-cubic-duality-exact-upper-skewness.pdf) | 134,444 | `969de7884955439be9d3b6f371db3f2b75d2a3f3891c748f0ca4806af6c9d963` | [Zenodo](https://zenodo.org/records/25466768/files/Jung_2026_limiting-cubic-duality-exact-upper-skewness.pdf?download=1) |
+| limiting-cubic-duality-exact-upper-skewness-reproduction-1.0.0.zip |  | `99bb5980465358a37deaa51cbc2321dec435161307994cb32fddf22eb6b1feea` | [Zenodo](https://zenodo.org/records/25466768/files/limiting-cubic-duality-exact-upper-skewness-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_limiting-cubic-duality-exact-upper-skewness.pdf |  | `969de7884955439be9d3b6f371db3f2b75d2a3f3891c748f0ca4806af6c9d963` | [Zenodo](https://zenodo.org/records/25466768/files/Jung_2026_limiting-cubic-duality-exact-upper-skewness.pdf?download=1) |
 
 ## Reproduction
 

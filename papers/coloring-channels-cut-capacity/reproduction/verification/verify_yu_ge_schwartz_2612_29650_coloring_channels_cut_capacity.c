@@ -188,20 +188,59 @@ static u128 ipow_u128(u128 base, int e) {
     return res;
 }
 
+
+static i128 core1_explicit_mu_num(uint64_t denom) {
+    uint32_t ov_adj[6];
+    memset(ov_adj, 0, sizeof(ov_adj));
+    int ov_blocks[2][4] = {{0, 1, 2, 3}, {2, 3, 4, 5}};
+    for (int bi = 0; bi < 2; bi++) {
+        for (int a = 0; a < 4; a++) {
+            for (int b = 0; b < 4; b++) {
+                if (ov_blocks[bi][a] != ov_blocks[bi][b]) {
+                    ov_adj[ov_blocks[bi][a]] |= (1U << ov_blocks[bi][b]);
+                }
+            }
+        }
+    }
+    int i_cnt[7];
+    memset(i_cnt, 0, sizeof(i_cnt));
+    for (uint32_t mask = 0; mask < (1U << 6); mask++) {
+        int ok = 1;
+        int sz = 0;
+        for (int u = 0; u < 6; u++) {
+            if ((mask >> u) & 1U) {
+                sz++;
+                if ((ov_adj[u] & mask) != 0U) {
+                    ok = 0;
+                    break;
+                }
+            }
+        }
+        if (ok) i_cnt[sz]++;
+    }
+    i128 d = (i128)denom;
+    i128 ov_num = (i128)i_cnt[0] * d * d - (i128)i_cnt[1] * d + (i128)i_cnt[2];
+    return (d - 1) * (d - 1) * d * d * d - d * d * d + (d - 4) * (d - 4) * (d - 4) * ov_num - d * d * d * d * d;
+}
+
+
 static int run_negative_tests(void) {
     u128 y1 = find_y_for_z(105400ULL, 1750ULL);
     int neg1 = !cut_deletion_cert_pass(1000000ULL, 4ULL, 2000000ULL, 1750ULL, 105400ULL, y1, SCALE_U);
     int neg2 = (gubarev_poly_upper_at_inv_theta(100000000ULL, 6ULL, 1000000000ULL, 8950000ULL) < 0);
     int neg3 = (kr_poly_lower_at_inv_theta(20ULL, 2ULL, 12ULL) > 0);
-    printf("NEGATIVE_CONTROL NEG1=%d NEG2=%d NEG3=%d\n", neg1, neg2, neg3);
-    return (neg1 && neg2 && neg3) ? 1 : 2;
+    int neg4 = (core1_explicit_mu_num(13ULL) > 0);
+    printf("NEGATIVE_CONTROL NEG1=%d NEG2=%d NEG3=%d NEG4=%d\n", neg1, neg2, neg3, neg4);
+    return (neg1 && neg2 && neg3 && neg4) ? 1 : 2;
 }
 
 int main(int argc, char **argv) {
-    for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--negative") == 0) {
-            return run_negative_tests();
-        }
+    if (argc == 2 && strcmp(argv[1], "--negative") == 0) {
+        return run_negative_tests();
+    }
+    if (argc != 1) {
+        fprintf(stderr, "ERROR: unknown arguments\n");
+        return 2;
     }
 
     uint64_t h = fnv1a_init();
@@ -276,9 +315,16 @@ int main(int argc, char **argv) {
                      + (i128)(ipow_u128(11, 4) * (14 * 14 - 4 * 14 + 1))
                      - (i128)ipow_u128(14, 6);
         check_cond(z13_num < 0 && z14_num > 0, "prot G_prot bracket");
+        i128 c1_12 = core1_explicit_mu_num(12ULL);
+        i128 c1_13 = core1_explicit_mu_num(13ULL);
+        check_cond(c1_12 * (i128)486 == (i128)(-5) * (i128)ipow_u128(12, 5), "prot explicit core1 mu(1/12)");
+        check_cond(c1_13 * (i128)371293 == (i128)12133 * (i128)ipow_u128(13, 5), "prot explicit core1 mu(1/13)");
+        check_cond(c1_12 < 0 && c1_13 > 0, "prot explicit core1 bracket");
         h = fnv1a_u64(h, (uint64_t)(-z13_num));
         h = fnv1a_u64(h, (uint64_t)z14_num);
-        printf("SUITE_B PROT_q20_k5_t12 CORE1_LT=12 BBBC_KR_GT=12 EXACT_G_BRACKET=13_14\n");
+        h = fnv1a_u64(h, (uint64_t)(-c1_12));
+        h = fnv1a_u64(h, (uint64_t)c1_13);
+        printf("SUITE_B PROT_q20_k5_t12 PROXY_LT=12 CORE1_EXPLICIT_12_13=1 BBBC_KR_GT=12 EXACT_G_BRACKET=13_14\n");
     }
 
     /* SUITE C: k = 3..20 */

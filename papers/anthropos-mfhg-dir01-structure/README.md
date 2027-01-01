@@ -1,29 +1,50 @@
 # Triangle blocks and cycle obstructions in strongly popular modified fractional hedonic games
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 14 pages
 
-[Version DOI: 10.5281/zenodo.24777575](https://doi.org/10.5281/zenodo.24777575) · [Zenodo record](https://zenodo.org/records/24777575)
+[Version DOI: 10.5281/zenodo.25230941](https://doi.org/10.5281/zenodo.25230941) · [All versions: 10.5281/zenodo.24777574](https://doi.org/10.5281/zenodo.24777574) · [Zenodo record](https://zenodo.org/records/25230941) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** modified fractional hedonic games, strong popularity, directed graphs, perfect matchings, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In Martin Olsen’s modified fractional hedonic games [1], a threeplayer block of a strongly popular partition has equal positive edge weights in the symmetric model and is a bidirected triangle or a directed three-cycle in the directed binary model. Nonnegative weights allow at most one singleton.
+In a strongly popular partition, a symmetric three-player block must have three equal positive weights. With directed binary weights, a directed cycle also works locally. We derive restrictions on arcs between blocks and show when a perfect matching of one-way pairs wins every vote. Counterexamples separate necessary local conditions from global sufficiency.
+Open question. The complexity of deciding existence of a strongly popular partition remains open for general directed binary inputs and for symmetric weighted inputs that allow unequal triangle weights. Start from: verification/verify_mfhg_dir01.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mfhg-dir01-structure.pdf](Jung_2026_mfhg-dir01-structure.pdf) | 111,609 | `md5:47648dc570afc4fd3b0ed56469694091` | [Zenodo](https://zenodo.org/records/25230941/files/Jung_2026_mfhg-dir01-structure.pdf?download=1) |
+| mfhg-dir01-structure-reproduction-1.0.2.zip | 131,924 | `md5:1b427666cc45293fcb167477f14c1de2` | [Zenodo](https://zenodo.org/records/25230941/files/mfhg-dir01-structure-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_anthropos-mfhg-dir01-structure.pdf](https://zenodo.org/records/24777575/files/Jung_2026_anthropos-mfhg-dir01-structure.pdf?download=1) | 101041 | `63da8d0c8635eea544f8cfb6cefc87d1d2fa087655a81527aae5a56807407e02` |
-| [anthropos-mfhg-dir01-structure-1.0.0.zip](https://zenodo.org/records/24777575/files/anthropos-mfhg-dir01-structure-1.0.0.zip?download=1) | 120498 | `a9a789e675615b96f8a034381011a7355456e742f4e7ce8210ebac9682d47ae3` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #GameTheory #CooperativeGames
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25230941](https://doi.org/10.5281/zenodo.25230941) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981805](https://doi.org/10.5281/zenodo.24981805) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24777575](https://doi.org/10.5281/zenodo.24777575) |
+
+## Cite
+
+```bibtex
+@misc{jung24777574,
+  author = {Jung, Henry Chan},
+  title = {Triangle blocks and cycle obstructions in strongly popular modified fractional hedonic games},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25230941}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

@@ -15,8 +15,8 @@ Question. During the final lockstep stage (a = k) of a center-rooted k-dimension
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_zero-overhead-plaquette-alternation-lockstep-fault.pdf](Jung_2026_zero-overhead-plaquette-alternation-lockstep-fault.pdf) | 109,469 | `5adf6747c7cfbd8b214fe29e1ac628bb9b57012cebc197be464c35f23ab529be` | [Zenodo](https://zenodo.org/records/25405191/files/Jung_2026_zero-overhead-plaquette-alternation-lockstep-fault.pdf?download=1) |
-| zero-overhead-plaquette-alternation-lockstep-fault-reproduction-1.0.0.zip | 116,260 | `04fb4b25ccec62b7bb340afde3b3a5b949b0e5d490ac05bd87a7badcc0fdc26f` | [Zenodo](https://zenodo.org/records/25405191/files/zero-overhead-plaquette-alternation-lockstep-fault-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_zero-overhead-plaquette-alternation-lockstep-fault.pdf |  | `5adf6747c7cfbd8b214fe29e1ac628bb9b57012cebc197be464c35f23ab529be` | [Zenodo](https://zenodo.org/records/25405191/files/Jung_2026_zero-overhead-plaquette-alternation-lockstep-fault.pdf?download=1) |
+| zero-overhead-plaquette-alternation-lockstep-fault-reproduction-1.0.0.zip |  | `04fb4b25ccec62b7bb340afde3b3a5b949b0e5d490ac05bd87a7badcc0fdc26f` | [Zenodo](https://zenodo.org/records/25405191/files/zero-overhead-plaquette-alternation-lockstep-fault-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

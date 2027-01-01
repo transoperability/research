@@ -15,8 +15,8 @@ Einar Steingrímsson (arXiv:2612.37690v1, math.CO, 14 pp.) proposed a parity-bas
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_reachable-parity-labelings-lagrange-transpose-duality.pdf](Jung_2026_reachable-parity-labelings-lagrange-transpose-duality.pdf) | 136,732 | `9d661592297344100ef42c4986f54e4268839290817594ef5c1b969bd5593395` | [Zenodo](https://zenodo.org/records/25608583/files/Jung_2026_reachable-parity-labelings-lagrange-transpose-duality.pdf?download=1) |
-| reachable-parity-labelings-lagrange-transpose-duality-reproduction-1.0.1.zip | 191,451 | `4701b226c755a2c8ab96b0593329a9595b861d54cd42cb4f06fbcbdc821d72c6` | [Zenodo](https://zenodo.org/records/25608583/files/reachable-parity-labelings-lagrange-transpose-duality-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_reachable-parity-labelings-lagrange-transpose-duality.pdf |  | `9d661592297344100ef42c4986f54e4268839290817594ef5c1b969bd5593395` | [Zenodo](https://zenodo.org/records/25608583/files/Jung_2026_reachable-parity-labelings-lagrange-transpose-duality.pdf?download=1) |
+| reachable-parity-labelings-lagrange-transpose-duality-reproduction-1.0.1.zip |  | `4701b226c755a2c8ab96b0593329a9595b861d54cd42cb4f06fbcbdc821d72c6` | [Zenodo](https://zenodo.org/records/25608583/files/reachable-parity-labelings-lagrange-transpose-duality-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

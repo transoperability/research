@@ -1,0 +1,10 @@
+# Proofs & Certificates — `R(B4, B7)`
+
+1. **Exact Goodman–Pigeonhole Theorem (`K_{22}`, `B_4` vs `B_7`):**
+   - For any 2-coloring $(G, \overline{G})$ of $K_{22}$ without red $B_4$ ($c_R(u,v)\le 3$) and blue $B_7$ ($c_B(u,v)\le 6$), let $\sigma_R(v) = 3 d_v - 2 e(G[N_R(v)]) \ge 0$ and $\sigma_B(v) = 6(21-d_v) - 2 e(\overline{G}[N_B(v)]) \ge 0$.
+   - Summing $T_R = |E_R| - \frac{1}{6}\sum_v \sigma_R(v)$ and $T_B = 2|E_B| - \frac{1}{6}\sum_v \sigma_B(v)$ against Goodman's identity (A. W. Goodman, 1959) yields:
+     $$\sum_{v=0}^{21} \left[(d_v - 10)^2 + \frac{\sigma_R(v) + \sigma_B(v)}{3}\right] = 44.$$
+   - Therefore: (a) $\Delta_R(G) \le 8$ gives $\sum (d_v-10)^2 \ge 22 \cdot 4 = 88 > 44$ (impossible); (b) some vertex achieves $(d_v-10)^2 + (\sigma_R(v)+\sigma_B(v))/3 \le 2$, isolating `d_v in {9,10,11}` into 16 exact `(d_v, e_R(v), e_B(v))` cases; (c) $\sigma_R(v)+\sigma_B(v) \equiv d_v \pmod 2$, giving the global degree-distribution inequality $\frac{76}{3} n_5 + 16 n_6 + \frac{28}{3}(n_7 + n_{13}) + 4(n_8 + n_{12}) + \frac{4}{3}(n_9 + n_{11}) \le 44$.
+2. **Pure-Python Verification in This Archive (`verification/verify_ramsey_b4_b7_v1.py`, `verify_ramsey_104.py`, `verify_ramsey_105.py`, `verify_ramsey_106.py`):**
+   - Running `verify_ramsey_b4_b7_v1.py` with no arguments (stdlib only) verifies the two 21-vertex witnesses (`LMPV_21_red`, `IND_21_red`), their `graph6` encodings and triangle counts (`80`, `83`), the 22-vertex near-witness (`C_BEST_ERR2_n22`), the exhaustive 16-triple derivation, slack parity, global degree-distribution bounds, and the analytical bounds $R(B_4, B_6) \le 22$ and $R(B_4, B_5)$ for $D \le 8$.
+   - The 22 SAT/DRAT proof certificates referenced in the manuscript (`local_NB(d=3,4)`, `local_NR(d=14,15,16)`, `global_max_deg(D=13, 12)`, `LMPV_21 + 1 vertex`, 4 symmetry orbit families, and `R(B_4, B_5)` for `D=9..18`) are **not** bundled in this archive and are **not** part of the default replay. If `kissat` and `drat-trim` are installed on `PATH`, formula generation and checking can be invoked separately via `--sat`.

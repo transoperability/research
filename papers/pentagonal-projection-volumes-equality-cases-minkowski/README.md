@@ -15,8 +15,8 @@ For a compact convex body K ⊂ ℝ⁵, let E_(i) = P_(i, i + 1)(K) and D_(i) = 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| pentagonal-projection-volumes-equality-cases-minkowski-reproduction-1.0.1.zip | 264,052 | `6360148faf33c8640f8f5510ec560c8d7006d00918518d16378b118a690d3762` | [Zenodo](https://zenodo.org/records/25439930/files/pentagonal-projection-volumes-equality-cases-minkowski-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_pentagonal-projection-volumes-equality-cases-minkowski.pdf](Jung_2026_pentagonal-projection-volumes-equality-cases-minkowski.pdf) | 207,147 | `47e0ce3a17e48372de5a30189c1e7cd5da9d98e705fc82fab7bf4ce42083371e` | [Zenodo](https://zenodo.org/records/25439930/files/Jung_2026_pentagonal-projection-volumes-equality-cases-minkowski.pdf?download=1) |
+| pentagonal-projection-volumes-equality-cases-minkowski-reproduction-1.0.1.zip |  | `6360148faf33c8640f8f5510ec560c8d7006d00918518d16378b118a690d3762` | [Zenodo](https://zenodo.org/records/25439930/files/pentagonal-projection-volumes-equality-cases-minkowski-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_pentagonal-projection-volumes-equality-cases-minkowski.pdf |  | `47e0ce3a17e48372de5a30189c1e7cd5da9d98e705fc82fab7bf4ce42083371e` | [Zenodo](https://zenodo.org/records/25439930/files/Jung_2026_pentagonal-projection-volumes-equality-cases-minkowski.pdf?download=1) |
 
 ## Reproduction
 

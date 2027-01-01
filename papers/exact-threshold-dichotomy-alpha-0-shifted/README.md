@@ -15,8 +15,8 @@ For every real parameter m ≥ 2, let θ_(m)^(*) ∈ (0, 1) denote the unique po
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-threshold-dichotomy-alpha-0-shifted.pdf](Jung_2026_exact-threshold-dichotomy-alpha-0-shifted.pdf) | 254,836 | `4ada307f5c8e726bf202d36e8d4d96044fc66dce012d9c0292c42e9d5d81fa4e` | [Zenodo](https://zenodo.org/records/25489155/files/Jung_2026_exact-threshold-dichotomy-alpha-0-shifted.pdf?download=1) |
-| exact-threshold-dichotomy-alpha-0-shifted-reproduction-1.0.1.zip | 403,640 | `eaaa280b3df370e944fef3131d8c94587d8212921f5122e040a8b903708ddaea` | [Zenodo](https://zenodo.org/records/25489155/files/exact-threshold-dichotomy-alpha-0-shifted-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-threshold-dichotomy-alpha-0-shifted.pdf |  | `4ada307f5c8e726bf202d36e8d4d96044fc66dce012d9c0292c42e9d5d81fa4e` | [Zenodo](https://zenodo.org/records/25489155/files/Jung_2026_exact-threshold-dichotomy-alpha-0-shifted.pdf?download=1) |
+| exact-threshold-dichotomy-alpha-0-shifted-reproduction-1.0.1.zip |  | `eaaa280b3df370e944fef3131d8c94587d8212921f5122e040a8b903708ddaea` | [Zenodo](https://zenodo.org/records/25489155/files/exact-threshold-dichotomy-alpha-0-shifted-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

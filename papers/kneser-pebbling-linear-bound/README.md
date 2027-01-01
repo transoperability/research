@@ -15,8 +15,8 @@ Akdogan and Yerger (arXiv:2612.37687v1, 2026) obtain weight-function pebbling bo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| kneser-pebbling-linear-bound-reproduction-1.0.1.zip | 115,373 | `efffebff9742f05cf2b78895b87af479ca0a61d5c3360eeb8e3e5c5999a67d37` | [Zenodo](https://zenodo.org/records/25627205/files/kneser-pebbling-linear-bound-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_kneser-pebbling-linear-bound.pdf](Jung_2026_kneser-pebbling-linear-bound.pdf) | 83,739 | `d77a11fe49a8b8022ee8ff83eb862e5865a2ff639a2b046a9e8b6d59bddfabfb` | [Zenodo](https://zenodo.org/records/25627205/files/Jung_2026_kneser-pebbling-linear-bound.pdf?download=1) |
+| kneser-pebbling-linear-bound-reproduction-1.0.1.zip |  | `efffebff9742f05cf2b78895b87af479ca0a61d5c3360eeb8e3e5c5999a67d37` | [Zenodo](https://zenodo.org/records/25627205/files/kneser-pebbling-linear-bound-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_kneser-pebbling-linear-bound.pdf |  | `d77a11fe49a8b8022ee8ff83eb862e5865a2ff639a2b046a9e8b6d59bddfabfb` | [Zenodo](https://zenodo.org/records/25627205/files/Jung_2026_kneser-pebbling-linear-bound.pdf?download=1) |
 
 ## Reproduction
 

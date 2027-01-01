@@ -10,30 +10,27 @@ Version 1.0.3 · 2026-12-14 · Preprint · 7 pages
 ## Abstract
 
 How many words can survive when several infinite languages have a finite intersection? For each integer s ≥ 3 we give s + 1 binary partially ordered nondeterministic automata with s states each. One automaton fixes the number of separators. Each remaining automaton bounds a single block, so the number of common words is a product of independent block counts. The intersection contains s^Θ(s) words, with longest word of length floor((3s² − 2s − 4)/4). For s = 7 this gives 43,200 words of maximum length 32. We compare the construction with the product-depth bound in Butoi and Cotterell and provide two exact Python checks.
+Open question. Theorems (in the paper) and (in the paper) together pin down L(2, s) = 2(s − 1) exactly and establish ℓ(s) ≤ L(s + 1, s) ≤ s² − 1 together with s^(Θ(s)) = P(s) ≤ N(s + 1, s) ≤ 2^(s²) − 1. We leave four questions unanswered. First, does the following limit exist, and if so, what is its value: lim_(s → ∞)L(s + 1, s)/s² ∈ [3/4, 1]? Second, what is the true asymptotic order of log₂N(s + 1, s) between Θ(slog s) and O(s²)? Third, can some other family with fewer than s + 1 factors reach the count …
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| mathematica-lingua-ponfa-quadratic-superexp-reproduction-1.0.3.zip | 138,357 | `77d77e104cac41e4dc230734c4c51520e9cb2b9d05a65cea77b1ffaff444fde6` | [Zenodo](https://zenodo.org/records/25171437/files/mathematica-lingua-ponfa-quadratic-superexp-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_mathematica-lingua-ponfa-quadratic-superexp.pdf](Jung_2026_mathematica-lingua-ponfa-quadratic-superexp.pdf) | 118,428 | `9e51ba5b51c473a2f8090e250ec67c2d7b3174763258ec0f25cad3831fa3d4ff` | [Zenodo](https://zenodo.org/records/25171437/files/Jung_2026_mathematica-lingua-ponfa-quadratic-superexp.pdf?download=1) |
+| [Jung_2026_mathematica-lingua-ponfa-quadratic-superexp.pdf](Jung_2026_mathematica-lingua-ponfa-quadratic-superexp.pdf) | 118,428 | `md5:81035c1ddabb620867b164bec00c3694` | [Zenodo](https://zenodo.org/records/25171437/files/Jung_2026_mathematica-lingua-ponfa-quadratic-superexp.pdf?download=1) |
+| mathematica-lingua-ponfa-quadratic-superexp-reproduction-1.0.3.zip | 138,357 | `md5:1b8b335a627ff032b2c5eb6931b2efc1` | [Zenodo](https://zenodo.org/records/25171437/files/mathematica-lingua-ponfa-quadratic-superexp-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_ponfa_quadratic.py` (-ISB, -ISBO): `PONFA_QUADRATIC_PASS product_s3to7=5/5 s5_card=288>251 s7_card=43200>3431 s7_len=32 beats_bc_s5to30=26/26 negative_contr`
-- `verify_ponfa_upper_bound.py` (-ISB, -ISBO): `PONFA_UPPER_PASS witness_s3to7=5/5 two_factor_L2_s1to7=7/7 ratio_strict_below_3_4_s3to500=498/498 card_ub_s3to30=28/28 b`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.3 | 2026-12-14 | [10.5281/zenodo.25171437](https://doi.org/10.5281/zenodo.25171437) |
+| 1.0.2 | 2026-12-11 | [10.5281/zenodo.25079402](https://doi.org/10.5281/zenodo.25079402) |
+| 1.0.1 | 2026-12-11 | [10.5281/zenodo.25065279](https://doi.org/10.5281/zenodo.25065279) |
+| 1.0.0 | 2026-12-10 | [10.5281/zenodo.25022759](https://doi.org/10.5281/zenodo.25022759) |
 
 ## Cite
 

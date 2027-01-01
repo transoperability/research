@@ -15,8 +15,8 @@ Six stage extensions on seven arguments give a family with no realization under 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_compact-stage-block-replication.pdf](Jung_2026_compact-stage-block-replication.pdf) | 181,645 | `ec4a41f2581bd893739029920ff645b7b5c8d87fd95104551692ba7184489557` | [Zenodo](https://zenodo.org/records/25508965/files/Jung_2026_compact-stage-block-replication.pdf?download=1) |
-| compact-stage-block-replication-reproduction-1.0.1.zip | 203,686 | `d0dd1b56d4ed21c8fa1888b98f0c30fff16b115acb39ec8c212bb02a754f063b` | [Zenodo](https://zenodo.org/records/25508965/files/compact-stage-block-replication-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_compact-stage-block-replication.pdf |  | `ec4a41f2581bd893739029920ff645b7b5c8d87fd95104551692ba7184489557` | [Zenodo](https://zenodo.org/records/25508965/files/Jung_2026_compact-stage-block-replication.pdf?download=1) |
+| compact-stage-block-replication-reproduction-1.0.1.zip |  | `d0dd1b56d4ed21c8fa1888b98f0c30fff16b115acb39ec8c212bb02a754f063b` | [Zenodo](https://zenodo.org/records/25508965/files/compact-stage-block-replication-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Why did the two-generator enumeration of falling-apart isonemal prefabrics in th
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_ars-isonemal-type2-3gen.pdf](Jung_2026_ars-isonemal-type2-3gen.pdf) | 112,387 | `61cbc549708bcce37de7d3603a56279a98801fe78dcfa435c0500bcee795f988` | [Zenodo](https://zenodo.org/records/25548071/files/Jung_2026_ars-isonemal-type2-3gen.pdf?download=1) |
-| ars-isonemal-type2-3gen-reproduction-1.0.2.zip | 122,988 | `db63578ef84134dc6dcea42c1c7bdc97d250b09d4ee0eece1fa8e91230e63bda` | [Zenodo](https://zenodo.org/records/25548071/files/ars-isonemal-type2-3gen-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_ars-isonemal-type2-3gen.pdf |  | `61cbc549708bcce37de7d3603a56279a98801fe78dcfa435c0500bcee795f988` | [Zenodo](https://zenodo.org/records/25548071/files/Jung_2026_ars-isonemal-type2-3gen.pdf?download=1) |
+| ars-isonemal-type2-3gen-reproduction-1.0.2.zip |  | `db63578ef84134dc6dcea42c1c7bdc97d250b09d4ee0eece1fa8e91230e63bda` | [Zenodo](https://zenodo.org/records/25548071/files/ars-isonemal-type2-3gen-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25548071](https://doi.org/10.5281/zenodo.25548071) |
-| 1.0.0 | 2026-12-16 | [10.5281/zenodo.25288269](https://doi.org/10.5281/zenodo.25288269) |
 
 ## Cite
 

@@ -15,8 +15,8 @@ We certify, on the tested range 0 ≤ k ≤ 119, the second hexatriacontic level
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_hexatriacontic-second-level-modulo-3-111.pdf](Jung_2026_hexatriacontic-second-level-modulo-3-111.pdf) | 137,152 | `d79f9b7993f80710d5dcb39f99796c043cabfcc23c3f7954d54b880d33664de7` | [Zenodo](https://zenodo.org/records/25612893/files/Jung_2026_hexatriacontic-second-level-modulo-3-111.pdf?download=1) |
-| hexatriacontic-second-level-modulo-3-111-reproduction-1.0.1.zip | 168,431 | `1f520c7198d7c7f568c1899424d6a4edf268b62fe1aa8554623934851c10f794` | [Zenodo](https://zenodo.org/records/25612893/files/hexatriacontic-second-level-modulo-3-111-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_hexatriacontic-second-level-modulo-3-111.pdf |  | `d79f9b7993f80710d5dcb39f99796c043cabfcc23c3f7954d54b880d33664de7` | [Zenodo](https://zenodo.org/records/25612893/files/Jung_2026_hexatriacontic-second-level-modulo-3-111.pdf?download=1) |
+| hexatriacontic-second-level-modulo-3-111-reproduction-1.0.1.zip |  | `1f520c7198d7c7f568c1899424d6a4edf268b62fe1aa8554623934851c10f794` | [Zenodo](https://zenodo.org/records/25612893/files/hexatriacontic-second-level-modulo-3-111-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

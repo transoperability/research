@@ -1,22 +1,24 @@
 # Exact 2 × 2 Dichotomy and a 3-Tier Lower Bound for the Money-Burning Ratio in Independent Bilateral Trade
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-25 · Preprint · 7 pages
+Version 1.0.5 · 2026-12-30 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25626416](https://doi.org/10.5281/zenodo.25626416) · [All versions: 10.5281/zenodo.25614855](https://doi.org/10.5281/zenodo.25614855) · [Zenodo record](https://zenodo.org/records/25626416)
+[Version DOI: 10.5281/zenodo.25773505](https://doi.org/10.5281/zenodo.25773505) · [All versions: 10.5281/zenodo.25614855](https://doi.org/10.5281/zenodo.25614855) · [Zenodo record](https://zenodo.org/records/25773505)
 
 **Keywords:** bilateral trade, money burning, weakly budget-balanced, mechanism design, independent values, posted prices, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Babaioff, Nisan, and Shaulker (arXiv:2611.05505v1, Table 1, p. 5; PDF p. 6) leave open the exact worst-case money-burning ratio for general dominant-strategy incentive-compatible (DSIC) mechanisms in independent bilateral trade under traders’ utility, establishing only the strict inequality > 1 and the upper bound ≤ 1.355 coming from fixed-price welfare guarantees. We establish three exact results. First, over all 2 × 2 independent distributions with positive strongly budget-balanced optimum, the supremum of the ratio sup_(WBB-DSIC)/sup_(SBB-DSIC) is exactly 4/3 for both traders’ utility and social welfare, via a self-contained 3-block lower-bound construction matching a short AM–GM upper bound. Second, for any five thresholds 0 < b₁ < s₁ < t₁ < s₂ < t₂ < 1, we construct a closed-form 3-tier step allocation rule on [0, 1]² that is monotone, weakly budget balanced (WBB), DSIC, and individually rational (IR), burning zero money on all three seller-low rectangles (s^(′) ≤ b₁ ≤ b^(′)). Third, applying this rule to an equalized 3 × 3 independent prior family at (c, q₂, A) = (151/100,363/1000, 57/50) yields the exact rational lower bound _F_S, F_B _M ∈ WBB-DSIC TU_M(F_S × F_B) _M' ∈ SBB-DSIC TU_M'(F_S × F_B) ≥ (2479411780817)/(1837827712595) ≈ 1.349099137, with a clean rational limit at (c, q₂, A) = (3/2, 4/11, 8/7) and a finite rational prior at M = 10¹⁰ exceeding 1.349 while improving both traders’ utilities simultaneously over the symmetric SBB lottery (details). The remaining gap to 1/β_(*) ≈ 1.355 stays open.
+Babaioff, Nisan, and Shaulker (arXiv:2611.05505v1, Table 1 and its caption) leave open the exact worst-case money-burning ratio for general dominant-strategy incentive-compatible (DSIC) mechanisms in independent bilateral trade under traders’ utility, establishing only the strict inequality > 1 and the upper bound ≤ 1.355 coming from fixed-price welfare guarantees. We establish three exact results. First, over all 2 × 2 independent distributions (on [0, ∞)²; the 3 × 3 bound is on [0, 1]) with positive strongly budget-balanced optimum, the supremum of the ratio sup_(WBB-DSIC)/sup_(SBB-DSIC) is exactly 4/3 for both traders’ utility and social welfare, via a self-contained 3-block lower-bound construction matching a short AM–GM upper bound. Second, for any five thresholds 0 < b₁ < s₁ < t₁ < s₂ < t₂ < 1, we construct a closed-form 3-tier step allocation rule on [0, 1]² that is monotone, weakly budget balanced (WBB), DSIC, and individually rational (IR), burning zero money on all three seller-low rectangles (s^(′) ≤ b₁ ≤ b^(′)). Third, applying this rule to an equalized 3 × 3 independent prior family at (c, q₂, A) = (7549/5000,363/1000, 11397/10000) yields the exact rational lower bound _F_S, F_B _M ∈ WBB-DSIC TU_M(F_S × F_B) _M' ∈ SBB-DSIC TU_M'(F_S × F_B) ≥ (206491823363464072)/(153059042733462295) ≈ 1.349099143, with a clean rational limit at (c, q₂, A) = (3/2, 4/11, 8/7) and a finite rational prior at M = 10¹⁰ exceeding 1.349 while improving both traders’ utilities simultaneously over the symmetric SBB lottery (details). The remaining gap to 1/β_(*) ≈ 1.355 stays open.
+
+Open question. Is the exact ratio strictly below 1/β_(*) ≈ 1.354969? Our 3-tier two-scale construction reaches 100% of first-best asymptotically on the equalized 3 × 3 family, yielding the exact rational bound 206491823363464072/153059042733462295 ≈ 1.349099143. Is the exact supremum over 3 × 3 independent supports equal to the family optimum ≈ 1.349099143, and does a k-tier recursion (one phantom threshold per support level) push the lower bound toward 1/β_(*) as k grows, or does the equalization constraint …
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| money-burning-ratio-3tier-reproduction-1.0.1.zip | 142,627 | `b1b7c827396a9d5b6c44130c03f8c568a6147fd3104c986da8d1545446cd9b06` | [Zenodo](https://zenodo.org/records/25626416/files/money-burning-ratio-3tier-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_money-burning-ratio-3tier.pdf](Jung_2026_money-burning-ratio-3tier.pdf) | 111,299 | `36000ea75b4bcea0087f49a748d97208eb4424271545246d29c14551864b4f5f` | [Zenodo](https://zenodo.org/records/25626416/files/Jung_2026_money-burning-ratio-3tier.pdf?download=1) |
+| money-burning-ratio-3tier-reproduction-1.0.5.zip |  | `560b2ddf9ee4e281fe3eea53e41044ef0ac740087c15ebe614f654c0c39224f2` | [Zenodo](https://zenodo.org/records/25773505/files/money-burning-ratio-3tier-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_money-burning-ratio-3tier.pdf |  | `ef0b684acaba8feec718802d01124672f4c7244051aa718e9aa1a6a2c62b9c19` | [Zenodo](https://zenodo.org/records/25773505/files/Jung_2026_money-burning-ratio-3tier.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,6 +37,10 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.5 | 2026-12-30 | [10.5281/zenodo.25773505](https://doi.org/10.5281/zenodo.25773505) |
+| 1.0.4 | 2026-12-29 | [10.5281/zenodo.25735080](https://doi.org/10.5281/zenodo.25735080) |
+| 1.0.3 | 2026-12-29 | [10.5281/zenodo.25729550](https://doi.org/10.5281/zenodo.25729550) |
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25684518](https://doi.org/10.5281/zenodo.25684518) |
 | 1.0.1 | 2026-12-25 | [10.5281/zenodo.25626416](https://doi.org/10.5281/zenodo.25626416) |
 | 1.0.0 | 2026-12-25 | [10.5281/zenodo.25614856](https://doi.org/10.5281/zenodo.25614856) |
 
@@ -45,9 +51,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Exact 2 × 2 Dichotomy and a 3-Tier Lower Bound for the Money-Burning Ratio in Independent Bilateral Trade},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.5},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25626416}
+  doi = {10.5281/zenodo.25773505}
 }
 ```
 

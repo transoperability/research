@@ -15,8 +15,8 @@ We determine the third dotriacontic level (m ≤ 32, on the tested range 0 ≤ k
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_third-dotriacontic-level-modulo-3-99.pdf](Jung_2026_third-dotriacontic-level-modulo-3-99.pdf) | 108,021 | `9b64b1ade83c7f392e7b32779cc8fcfbb1271dc9530045eaeb4f2462cd6ad359` | [Zenodo](https://zenodo.org/records/25540532/files/Jung_2026_third-dotriacontic-level-modulo-3-99.pdf?download=1) |
-| third-dotriacontic-level-modulo-3-99-reproduction-1.0.0.zip | 140,629 | `4c56b2bc96205c6da76930d87a5e34c8fe5ebcaf0e1fd4310d163bacca05c032` | [Zenodo](https://zenodo.org/records/25540532/files/third-dotriacontic-level-modulo-3-99-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_third-dotriacontic-level-modulo-3-99.pdf |  | `9b64b1ade83c7f392e7b32779cc8fcfbb1271dc9530045eaeb4f2462cd6ad359` | [Zenodo](https://zenodo.org/records/25540532/files/Jung_2026_third-dotriacontic-level-modulo-3-99.pdf?download=1) |
+| third-dotriacontic-level-modulo-3-99-reproduction-1.0.0.zip |  | `4c56b2bc96205c6da76930d87a5e34c8fe5ebcaf0e1fd4310d163bacca05c032` | [Zenodo](https://zenodo.org/records/25540532/files/third-dotriacontic-level-modulo-3-99-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

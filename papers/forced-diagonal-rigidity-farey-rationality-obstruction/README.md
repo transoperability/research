@@ -15,8 +15,8 @@ We study the membership problem for three-block equicorrelated boundary Lorentzi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| forced-diagonal-rigidity-farey-rationality-obstruction-reproduction-1.0.0.zip | 148,598 | `cdcf8dbbbfb6eb0367e3f419a7281f8d27c049d6b58c4be68ebf12ee64a5b93b` | [Zenodo](https://zenodo.org/records/25404772/files/forced-diagonal-rigidity-farey-rationality-obstruction-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_forced-diagonal-rigidity-farey-rationality-obstruction.pdf](Jung_2026_forced-diagonal-rigidity-farey-rationality-obstruction.pdf) | 130,634 | `70e07864389e4663bce201bc503e7b861c93bb5ac13d4340afffb5fadaf24a58` | [Zenodo](https://zenodo.org/records/25404772/files/Jung_2026_forced-diagonal-rigidity-farey-rationality-obstruction.pdf?download=1) |
+| forced-diagonal-rigidity-farey-rationality-obstruction-reproduction-1.0.0.zip |  | `cdcf8dbbbfb6eb0367e3f419a7281f8d27c049d6b58c4be68ebf12ee64a5b93b` | [Zenodo](https://zenodo.org/records/25404772/files/forced-diagonal-rigidity-farey-rationality-obstruction-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_forced-diagonal-rigidity-farey-rationality-obstruction.pdf |  | `70e07864389e4663bce201bc503e7b861c93bb5ac13d4340afffb5fadaf24a58` | [Zenodo](https://zenodo.org/records/25404772/files/Jung_2026_forced-diagonal-rigidity-farey-rationality-obstruction.pdf?download=1) |
 
 ## Reproduction
 

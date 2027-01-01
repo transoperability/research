@@ -15,8 +15,8 @@ Aaronson, Lee, and Li (arXiv:2603.07388v3, Theorem 8, p. 11) proved that the cla
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| semialgebraic-subspace-juntas-reproduction-1.0.1.zip | 151,144 | `8884227addde5a85c1ea2b2a3723af82a3fc57a9750ba711731a43b313732a74` | [Zenodo](https://zenodo.org/records/25609881/files/semialgebraic-subspace-juntas-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_semialgebraic-subspace-juntas.pdf](Jung_2026_semialgebraic-subspace-juntas.pdf) | 124,509 | `669fe8bdeeacb86c62715d06729083df827a71e495e9f6c493824c8ea40d370b` | [Zenodo](https://zenodo.org/records/25609881/files/Jung_2026_semialgebraic-subspace-juntas.pdf?download=1) |
+| semialgebraic-subspace-juntas-reproduction-1.0.1.zip |  | `8884227addde5a85c1ea2b2a3723af82a3fc57a9750ba711731a43b313732a74` | [Zenodo](https://zenodo.org/records/25609881/files/semialgebraic-subspace-juntas-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_semialgebraic-subspace-juntas.pdf |  | `669fe8bdeeacb86c62715d06729083df827a71e495e9f6c493824c8ea40d370b` | [Zenodo](https://zenodo.org/records/25609881/files/Jung_2026_semialgebraic-subspace-juntas.pdf?download=1) |
 
 ## Reproduction
 

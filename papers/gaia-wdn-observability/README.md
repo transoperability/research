@@ -10,36 +10,28 @@ Version 1.0.4 · 2026-12-19 · Preprint · 18 pages
 ## Abstract
 
 The archived 66-state Hanoi input hanoi-3.inp requires exactly four sensors under the two-pattern definite-entry colorability test; the Hanoi row of van Gemert, Breschi, Yntema, Keesman and Lazar reports six, and the two instances share the state count but we have not matched their typed supports. A cycle obstruction forces three flow measurements, and head propagation requires a head measurement. Direct propagation checks a placement of size four. For the archived endpoint multigraphs the exact minimum is m − n + 2c, where m, n, c count links, heads and components. The inputs are connected and loopless, with minima 4 (Hanoi), 23 (AnyTown), 24 (Net3), 54 (D-Town) and 126 (L-Town). A placement of minimum size m − n + 2c passes the two-pattern definite-entry test if and only if, in every connected component, the unmeasured links form a spanning tree and exactly one head is measured. With distinguishable link coordinates, the exact number of minimum passing placements is _r=1^c|V(C_r)|(C_r), where isolated heads contribute factor 1 and parallel links are counted with multiplicity in the multigraph Laplacian; independent exact matrix-tree determinants yield 33,536 minimal placements on Hanoi and 14,775,793,650 on AnyTown (where three parallel pumps form a cut-set multiplying τ by three), along with exact counts for Net3, D-Town and L-Town. This enumeration is restricted to the two-pattern definite-entry test and does not generalize to other observability models: for the full-rank rule on archived Hanoi the exact minimum is five, and all 33,536 minimum definite-entry placements fail.
+Open question. Two natural questions remain open beyond the two-pattern definite-entry characterization established in Propositions (in the paper)– (in the paper). First, while Proposition (in the paper) settles the exact full-rank color-rule minimum on the archived Hanoi input (= 5), certified minimum sensor counts under the stricter full-rank color rule remain open on the four larger EPANET benchmarks (AnyTown, Net3, D-Town, and L-Town). Second, it remains open whether the spanning-tree enumeration of …
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| gaia-wdn-observability-reproduction-1.0.4.zip | 436,994 | `f129518d28e85e312176f73ccdc1f15f28c15a7f02364e338f127b81a60f10fb` | [Zenodo](https://zenodo.org/records/25394244/files/gaia-wdn-observability-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_gaia-wdn-observability.pdf](Jung_2026_gaia-wdn-observability.pdf) | 176,553 | `988fb400c436d6fbb8d0b4ae5707721b6ad5372e816e2332f794ffb3f1744b0f` | [Zenodo](https://zenodo.org/records/25394244/files/Jung_2026_gaia-wdn-observability.pdf?download=1) |
+| [Jung_2026_gaia-wdn-observability.pdf](Jung_2026_gaia-wdn-observability.pdf) | 176,553 | `md5:53ed726a506dbf02731c9badca9a5e97` | [Zenodo](https://zenodo.org/records/25394244/files/Jung_2026_gaia-wdn-observability.pdf?download=1) |
+| gaia-wdn-observability-reproduction-1.0.4.zip | 436,994 | `md5:483230752a2fb67ef4274cfcde90a153` | [Zenodo](https://zenodo.org/records/25394244/files/gaia-wdn-observability-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `AnyTownBTree.lean`: `'mb_slice_0' depends on axioms: [propext]`
-- `DTownBTree.lean`: `'mb_slice_0' depends on axioms: [propext]`
-- `HanoiBTree.lean`: `'mb_slice_0' depends on axioms: [propext]`
-- `LTownFast.lean`: `'mb_slice_0' depends on axioms: [propext]`
-- `Net3BTree.lean`: `'mb_slice_0' depends on axioms: [propext]`
-- `check_gaia_witnesses_v2.py` (-ISB, -ISBO): `WITNESS_OK LTown k=126 N=1694 M=True Mbar=True`
-- `verify_min_placement_count.py` (-ISB, -ISBO): `ALL_MIN_PLACEMENT_COUNTS_VERIFIED`
-- `verify_wdn_exact.py` (-ISB, -ISBO): `SUPPORTS LTown: 1694 rows per pattern, zero white states in both`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.4 | 2026-12-19 | [10.5281/zenodo.25394244](https://doi.org/10.5281/zenodo.25394244) |
+| 1.0.3 | 2026-12-08 | [10.5281/zenodo.24977128](https://doi.org/10.5281/zenodo.24977128) |
+| 1.0.2 | 2026-12-07 | [10.5281/zenodo.24935036](https://doi.org/10.5281/zenodo.24935036) |
+| 1.0.1 | 2026-12-05 | [10.5281/zenodo.24840246](https://doi.org/10.5281/zenodo.24840246) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24706030](https://doi.org/10.5281/zenodo.24706030) |
 
 ## Cite
 

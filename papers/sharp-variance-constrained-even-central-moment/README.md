@@ -15,8 +15,8 @@ Earlier work established exact closed-form upper and lower bounds for all even c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_sharp-variance-constrained-even-central-moment.pdf](Jung_2026_sharp-variance-constrained-even-central-moment.pdf) | 119,493 | `cd7c20b414e03ff0e4ddf3598feceb73f78f1e2f22c597efe46d58332489e114` | [Zenodo](https://zenodo.org/records/25516030/files/Jung_2026_sharp-variance-constrained-even-central-moment.pdf?download=1) |
-| sharp-variance-constrained-even-central-moment-reproduction-1.0.0.zip | 141,861 | `450f9706f5c0137e014761aefd9cea7fdc34438f9c6b3573dd7136723ff0388f` | [Zenodo](https://zenodo.org/records/25516030/files/sharp-variance-constrained-even-central-moment-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sharp-variance-constrained-even-central-moment.pdf |  | `cd7c20b414e03ff0e4ddf3598feceb73f78f1e2f22c597efe46d58332489e114` | [Zenodo](https://zenodo.org/records/25516030/files/Jung_2026_sharp-variance-constrained-even-central-moment.pdf?download=1) |
+| sharp-variance-constrained-even-central-moment-reproduction-1.0.0.zip |  | `450f9706f5c0137e014761aefd9cea7fdc34438f9c6b3573dd7136723ff0388f` | [Zenodo](https://zenodo.org/records/25516030/files/sharp-variance-constrained-even-central-moment-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

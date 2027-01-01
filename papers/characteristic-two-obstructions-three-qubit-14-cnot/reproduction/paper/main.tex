@@ -1,0 +1,219 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.80cm,top=1.65cm,bottom=1.70cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Characteristic-Two Obstructions for Three-Qubit 14-CNOT Patterns},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={three-qubit synthesis, CNOT patterns, characteristic-two obstruction, localization graph, Sylvester resultant, linear topology, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\setlength{\parskip}{0.26em}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-0.65cm}\textbf{\large Characteristic-Two Obstructions for\\Three-Qubit 14-CNOT Patterns}}
+
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\ {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+
+\date{\small January 1, 2027 $\cdot$ Version 1.0.0}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25867894}{\nolinkurl{doi:10.5281/zenodo.25867894}}\end{center}
+
+\vspace{-0.45cm}
+
+\begin{abstract}
+\noindent
+Yang, Zhang, Liu, and Xie (arXiv:2612.49110v1) study fixed-pattern $14$-CNOT circuits for
+three-qubit unitary synthesis and leave $957{,}096$ patterns unclassified, all of which vanish
+under every mod-two degree pairing. That vanishing, including for every $xxx$-free pattern with
+at least three repetitions, as well as the counts $42{,}600$ open two-repetition patterns and
+$110$ of $132$ universal linear two-repetition patterns, is established in their Section~3.4.
+This note does not resolve their third open problem. It gives an independent pure-Python
+recomputation over $\mathbb{F}_{64}$ on their $6{,}720$-state localization graph and makes
+local mechanisms explicit: annihilation of the unweighted repeated-label operator,
+$M_{\mathrm{xx}}(1) = 0$, which yields a short pigeonhole explanation of the vanishing for
+$r \ge 3$; swap symmetries, a closed-form diagonal $(e_2(A)+e_2(B))/\mathrm{Res}(A,B)$ and a
+degree-$2$ relation; the five-step relations
+$M_{\mathrm{xx}}(z_{1a}) M_y M_{\mathrm{xx}}(z_{1b}) = 0$ for $y = bc$ and
+$M_{\mathrm{xx}}(z_{1b}) M_z M_{\mathrm{xx}}(z_{1a}) = 0$ for $z = ac$ ($x = ab$), verified
+exhaustively across all $6{,}720$ states; and the explicit list of the $11$ $x$-start pairs
+($22$ patterns) that remain open on the linear chain. Vanishing modulo~$2$ does not certify
+non-universality.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} three-qubit synthesis, CNOT patterns, characteristic-two obstruction, localization graph, Sylvester resultant, linear topology, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\smallskip
+\noindent\colorbox{blue!5}{%
+\vrule width 2.2pt height 2.3em depth 1.7em\hspace{0.55em}%
+\parbox{\dimexpr\textwidth-1.6em\relax}{\small\textbf{Key idea.}
+Over $\mathbb{F}_{64}$, every consecutive pair of identical CNOT-pair labels annihilates the
+unweighted localization transfer operator identically: $M_{\mathrm{xx}}(1) \equiv 0 \pmod{2}$.
+A single pairing $z_m z_n$ can supply nonzero weights to at most two repetition sites, so for
+$r \ge 3$ repetitions at least one site collapses modulo~$2$. This gives a local explanation of the
+vanishing reported in Section~3.4 of~\cite{yang2026}, leaving characteristic-$0$ universality and the open $r = 2$ patterns undecided.}}
+
+\section{The Open Question, Scope, and Prior Context}
+In \emph{On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates}~\cite{yang2026},
+Zhaohui Yang, Ruiyun Zhang, and Yuan Xie (The Hong Kong University of Science and Technology,
+Hong Kong) and Yingjian Liu (Instituut-Lorentz for Theoretical Physics, Leiden University,
+2300~RA Leiden, The Netherlands) study fixed-topology $14$-CNOT circuits for three-qubit
+unitaries, providing numerical synthesis scripts and datasets in their public repository
+(\texttt{yang2026su8syncnot}). Their Open Problem~3 asks which fixed $14$-CNOT patterns
+surviving Proposition~4(ii)--(iii) exclusions of~\cite{yang2026} are universal.
+
+The localization graph, the $\mathbb{F}_{64}$ recurrence, the pairing formula, the evaluation of
+all $406$ pairings, their vanishing for three or more repetitions, and the counts $42{,}600$
+(general, $r = 2$), $110$ of $132$ (linear, $r = 2$) and $946$ (linear, open) are due
+to~\cite{yang2026} (Sections~3.2--3.4 and Lemmas~6--9). This note recomputes them
+independently and adds the explicit local operator identities of Theorem~\ref{thm:mxx}, the
+five-step relations of Section~3 and the list of open linear two-repetition patterns. It does
+not decide universality over $\mathbb{C}$ for any pattern left open in~\cite{yang2026}.
+
+\section{The $\mathbb{F}_{64}$ Localization Graph and Exhaustive Mod-2 Identities}
+Work over the finite field $\mathbb{F}_{64} = \mathbb{F}_2[t]/(t^6 + t + 1)$ (characteristic~$2$,
+no division by zero on nonzero elements). The initial state is the triple of $3$-element subsets
+\[
+  S_0 = \bigl(\{1, 2, 3\},\; \{4, 8, 12\},\; \{16, 32, 48\}\bigr) \subset \mathbb{F}_{64}^3.
+\]
+Each step selects a qubit pair $p \in \{(0,1), (1,2), (0,2)\}$, picks $x \in A = S[i]$ and
+$y \in B = S[k]$, sets $d = x + y$, updates the remaining elements of $A$ and $B$ by adding $d$,
+and tracks the sorting-parity sheet bit $\pi \in \{0, 1\}$. The Lagrange interpolation weights
+are $w_A(x) = \prod_{a \in A \setminus \{x\}} (a + x)^{-1}$ and $w_B(y) = \prod_{b \in B \setminus \{y\}} (b + y)^{-1}$,
+with transition weight $w = w_A(x) w_B(y)$ (unweighted), $wx$ (marking $z_{1a}$), or $wy$
+(marking $z_{1b}$).
+
+The Euler class over the subspace of elements with at least two nonzero base-$4$ digits is
+\[
+  e(o) = \prod_{\substack{v \in \mathbb{F}_{64}^\times \\ \mathrm{wt}_4(v) \ge 2}} v = 17,
+\]
+satisfying $e(o) \cdot 54 = 1$ in $\mathbb{F}_{64}$.
+
+\begin{theorem}[Exhaustive $6{,}720$-state mod-2 transfer identities]
+\label{thm:mxx}
+The reachable localization graph from $S_0$ has exactly $6{,}720$ states ($13{,}440$
+parity-sheet nodes). Across \emph{every} state $S = (A, B, C)$ in this graph, the two-step
+repeated-label transfer operator $M_{\mathrm{xx}}$ in $\mathbb{F}_{64}$ satisfies:
+\begin{enumerate}
+\item \textbf{Unweighted annihilation:} $M_{\mathrm{xx}}(1) \equiv 0 \pmod{2}$ identically.
+\item \textbf{Swap symmetries:} $M_{\mathrm{xx}}(z_{1a}) = M_{\mathrm{xx}}(z_{2b})$ and
+$M_{\mathrm{xx}}(z_{1b}) = M_{\mathrm{xx}}(z_{2a})$.
+\item \textbf{Closed-form diagonal:}
+$\bigl[M_{\mathrm{xx}}(z_{1a})\bigr]_{S,S} = \bigl[M_{\mathrm{xx}}(z_{1b})\bigr]_{S,S}
+= \bigl(e_2(A) + e_2(B)\bigr) / \mathrm{Res}(A, B)$,
+where $e_2(t_0, t_1, t_2) = t_0 t_1 + t_0 t_2 + t_1 t_2$ and
+$\mathrm{Res}(A, B) = \prod_{a \in A, b \in B} (a + b)$.
+\item \textbf{Degree-$2$ syzygy:} $M_{\mathrm{xx}}\bigl((z_{1a} + z_{1b})(z_{2a} + z_{2b})\bigr) \equiv 0 \pmod{2}$.
+\end{enumerate}
+\end{theorem}
+
+All identities above are identities in $\mathbb{F}_{64}$. A vanishing mod-$2$ pairing is
+inconclusive over $\mathbb{C}$, so mod-$2$ annihilation does not certify non-universality.
+
+\section{Pigeonhole Explanation for $r \ge 3$ and Five-Step Relations}
+Let $r$ denote the number of consecutive repeated-label sites ($xx$) in an $xxx$-free $14$-CNOT
+pattern word.
+
+\begin{proposition}[Pigeonhole weighting bound for $r \ge 3$]
+\label{prop:pigeon}
+For any pairing $z_m z_n$ (including squares $m = n$), each factor $z_k$ contributes a nonzero
+$M_{\mathrm{xx}}(1)$ weight to at most one consecutive repetition site along the circuit word.
+Hence a single pairing weights at most two distinct repetition sites. For every pattern with
+$r \ge 3$ repetitions, by the pigeonhole principle at least one repetition site remains
+unweighted, so its local transfer matrix collapses identically to $M_{\mathrm{xx}}(1) \equiv 0 \pmod{2}$.
+\end{proposition}
+
+Counting $xxx$-free words of length $14$ over $3$ symbols (general) and $2$ alternating symbols
+(linear) gives
+\[
+  G_{\text{no-}xxx} = \sum_{r=0}^{7} 3 \cdot 2^{13 - r} \binom{14 - r}{r} = 1{,}526{,}976,
+  \qquad
+  L_{\text{no-}xxx} = \sum_{r=0}^{7} 2 \binom{14 - r}{r} = 1{,}220.
+\]
+Subtracting the Proposition~4(ii)--(iii) exclusions of~\cite{yang2026} yields the exact
+non-reduced open counts:
+\begin{itemize}
+\item \textbf{General $r \ge 3$:} $937{,}152 - 22{,}656 = 914{,}496$ ($95.55\%$ of $957{,}096$).
+\item \textbf{Linear $r \ge 3$:} $1{,}060 - 136 = 924$ ($97.67\%$ of $946$).
+\end{itemize}
+The vanishing of all pairings on these patterns is stated in~\cite[Section~3.4]{yang2026}.
+Using the exact pairing symmetries, the naive workload $1{,}526{,}976 \times 406 = 619{,}952{,}256$
+collapses to $24{,}576 \times 1 + 159{,}744 \times 55 + 405{,}504 \times 4 = 10{,}432{,}512$
+(or $20{,}385{,}792$ if the $r = 0$ class uses $406$).
+
+Furthermore, with $x = (0,1)$, the five-step operators
+\[
+  M_{\mathrm{xx}}(z_{1a})\, M_{(1,2)}\, M_{\mathrm{xx}}(z_{1b})
+  \qquad\text{and}\qquad
+  M_{\mathrm{xx}}(z_{1b})\, M_{(0,2)}\, M_{\mathrm{xx}}(z_{1a})
+\]
+vanish identically on all $6{,}720$ states (operators written in circuit order); for each of the
+two middle pairs the other three choices of weights are nonzero on every state. On $S_0$, the
+shorter $3$-step and $4$-step subwords have supports of sizes $521$, $705$, and $713$.
+
+\section{Complete Classification of the 132 Linear 2-Repetition Patterns}
+Using exact meet-in-the-middle evaluation ($7$ forward steps paired against $7$ backward
+transpose steps over the $13{,}440$-sheet vector space), the verifier classifies all
+$66$ $x$-start ($132$ total) linear $2$-repetition $14$-CNOT patterns over $\mathbb{F}_{64}$,
+testing all four pairings $(z_1, z_2) \in \{0, 1\}^2$. Every output lands in $\mathbb{F}_2$
+($0$ non-$\mathbb{F}_2$ values). The classification yields:
+\begin{itemize}
+\item \textbf{$110$ mod-$2$ universal patterns} ($55$ $x$-start pairs), with zero violations of
+the $xxyxx$ or $yyxyy$ annihilation rules.
+\item \textbf{$22$ open patterns} ($11$ $x$-start pairs):
+$(0,2)$, $(0,11)$, $(2,4)$, $(2,8)$, $(2,9)$, $(3,7)$, $(3,9)$, $(4,7)$, $(4,8)$, $(7,9)$, $(9,11)$.
+\end{itemize}
+
+\begin{table}[!ht]
+\centering
+\small
+\caption{Distribution of the 4-bit pairing-response mask across all $66$ $x$-start linear $2$-repetition patterns (mask bit $2z_1 + z_2$; mask $0$ means all four pairings vanish modulo~$2$).}
+\label{tab:masks}
+\begin{tabular}{r*{16}{r}}
+\toprule
+Mask & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 \\
+\midrule
+Count & 11 & 6 & 8 & 1 & 8 & 1 & 5 & 4 & 2 & 2 & 3 & 3 & 3 & 3 & 4 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open Questions and Reproducibility}
+Open Problem~3 of~\cite{yang2026} remains open: specifically, $42{,}600$ general $r = 2$
+patterns and the $22$ linear $2$-repetition patterns above are not settled by mod-$2$
+annihilation, and lifting the $r \ge 3$ mod-$2$ obstruction to characteristic~$0$ remains open.
+
+The bundled pure-Python script \texttt{verification/verify\_cnot3q\_mod2\_obstruction.py}
+uses only the standard library (\texttt{sys}), runs with no arguments from the top folder,
+and reproduces every count and identity above identically under \texttt{-I -B} and
+\texttt{-O -I -B} (exit~$0$). Passing \texttt{--negative 1} through \texttt{--negative 4}
+triggers four independent mutation failures (Euler class, exhaustive $M_{\mathrm{xx}}(1)$,
+$5$-step $xxyxx$ annihilation, and linear $2$-repetition count; all exit~$1$). Unknown
+arguments exit with code~$2$.
+
+\section*{Acknowledgments}
+The author thanks Zhaohui Yang, Ruiyun Zhang, Yingjian Liu, and Yuan Xie for posing the
+fixed-pattern three-qubit CNOT synthesis classification problem.
+
+\section*{AI Disclosure}
+Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{yang2026}
+Z.~Yang, R.~Zhang, Y.~Liu, and Y.~Xie,
+\emph{On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates},
+arXiv preprint arXiv:2612.49110v1 (2026).
+\url{https://arxiv.org/abs/2612.49110v1}
+\end{thebibliography}
+
+\end{document}

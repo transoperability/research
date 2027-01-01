@@ -1,9 +1,9 @@
 # Closed-Form Operating-Window Optima for Compensated LGADs under Exponential Removal
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-25 · Preprint · 8 pages
+Version 1.0.3 · 2026-12-27 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.25627246](https://doi.org/10.5281/zenodo.25627246) · [All versions: 10.5281/zenodo.25615066](https://doi.org/10.5281/zenodo.25615066) · [Zenodo record](https://zenodo.org/records/25627246)
+[Version DOI: 10.5281/zenodo.25664218](https://doi.org/10.5281/zenodo.25664218) · [All versions: 10.5281/zenodo.25615066](https://doi.org/10.5281/zenodo.25615066) · [Zenodo record](https://zenodo.org/records/25664218)
 
 **Keywords:** compensated LGAD, acceptor removal, donor removal, operating window, radiation hardness, silicon detectors, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ We analyze the analytical dose-optimization problem for compensated low-gain ava
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_closed-form-operating-window-optima-compensated.pdf](Jung_2026_closed-form-operating-window-optima-compensated.pdf) | 135,865 | `48742c73762259e76bf575f5ac1b3903cdb09eb25dc24fbb207064ec404d4a5a` | [Zenodo](https://zenodo.org/records/25627246/files/Jung_2026_closed-form-operating-window-optima-compensated.pdf?download=1) |
-| closed-form-operating-window-optima-compensated-reproduction-1.0.2.zip | 192,398 | `3907fbadbe522cd7d3ad943156330076c30daed7a7374c2bfc3cb702265807aa` | [Zenodo](https://zenodo.org/records/25627246/files/closed-form-operating-window-optima-compensated-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_closed-form-operating-window-optima-compensated.pdf |  | `8d856596fbd7977fbf44bfb512d53f02b4f6044e7e3d7360a35e249c0a11d118` | [Zenodo](https://zenodo.org/records/25664218/files/Jung_2026_closed-form-operating-window-optima-compensated.pdf?download=1) |
+| closed-form-operating-window-optima-compensated-reproduction-1.0.3.zip |  | `46ec449129de812ebad5f26273bc32b402f4e674768ada162f5f3ef0f86a46c9` | [Zenodo](https://zenodo.org/records/25664218/files/closed-form-operating-window-optima-compensated-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
@@ -35,6 +35,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25664218](https://doi.org/10.5281/zenodo.25664218) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25627246](https://doi.org/10.5281/zenodo.25627246) |
 | 1.0.0 | 2026-12-25 | [10.5281/zenodo.25615067](https://doi.org/10.5281/zenodo.25615067) |
 
@@ -45,9 +46,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Closed-Form Operating-Window Optima for Compensated LGADs under Exponential Removal},
   year = {2026},
-  version = {1.0.2},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25627246}
+  doi = {10.5281/zenodo.25664218}
 }
 ```
 

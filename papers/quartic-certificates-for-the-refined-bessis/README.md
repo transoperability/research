@@ -15,8 +15,8 @@ Hägele reduced the inequality (E_(n, 3)), 𝒜_(n, 3)(A, B) ≥ Tr (A^(n/3)B)³
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| quartic-certificates-for-the-refined-bessis-reproduction-1.0.1.zip | 187,649 | `c0f840729202b0e273663f2b97e87d1e014ac2951b9f4e208bbec1416cee7a60` | [Zenodo](https://zenodo.org/records/25533331/files/quartic-certificates-for-the-refined-bessis-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_quartic-certificates-for-the-refined-bessis.pdf](Jung_2026_quartic-certificates-for-the-refined-bessis.pdf) | 147,080 | `bb873ee678995e9d9e0c07ee76f54bc026f140a719317ff70eaf1c5d0dde7ca6` | [Zenodo](https://zenodo.org/records/25533331/files/Jung_2026_quartic-certificates-for-the-refined-bessis.pdf?download=1) |
+| quartic-certificates-for-the-refined-bessis-reproduction-1.0.1.zip |  | `c0f840729202b0e273663f2b97e87d1e014ac2951b9f4e208bbec1416cee7a60` | [Zenodo](https://zenodo.org/records/25533331/files/quartic-certificates-for-the-refined-bessis-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_quartic-certificates-for-the-refined-bessis.pdf |  | `bb873ee678995e9d9e0c07ee76f54bc026f140a719317ff70eaf1c5d0dde7ca6` | [Zenodo](https://zenodo.org/records/25533331/files/Jung_2026_quartic-certificates-for-the-refined-bessis.pdf?download=1) |
 
 ## Reproduction
 

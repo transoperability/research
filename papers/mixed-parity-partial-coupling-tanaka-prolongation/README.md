@@ -15,8 +15,8 @@ We generalize the all-or-nothing coupling dichotomy of multi-chain Tanaka prolon
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mixed-parity-partial-coupling-tanaka-prolongation-reproduction-1.0.2.zip | 131,340 | `5eb461651a183f9726a377d6f6b14012bf674d4f52ff32407345644b2349b620` | [Zenodo](https://zenodo.org/records/25602244/files/mixed-parity-partial-coupling-tanaka-prolongation-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_mixed-parity-partial-coupling-tanaka-prolongation.pdf](Jung_2026_mixed-parity-partial-coupling-tanaka-prolongation.pdf) | 119,743 | `a5a9380ee615bf637e922532ecb13a2a96d982546d1414de27cf29952566cb6e` | [Zenodo](https://zenodo.org/records/25602244/files/Jung_2026_mixed-parity-partial-coupling-tanaka-prolongation.pdf?download=1) |
+| mixed-parity-partial-coupling-tanaka-prolongation-reproduction-1.0.2.zip |  | `5eb461651a183f9726a377d6f6b14012bf674d4f52ff32407345644b2349b620` | [Zenodo](https://zenodo.org/records/25602244/files/mixed-parity-partial-coupling-tanaka-prolongation-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_mixed-parity-partial-coupling-tanaka-prolongation.pdf |  | `a5a9380ee615bf637e922532ecb13a2a96d982546d1414de27cf29952566cb6e` | [Zenodo](https://zenodo.org/records/25602244/files/Jung_2026_mixed-parity-partial-coupling-tanaka-prolongation.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-24 | [10.5281/zenodo.25602244](https://doi.org/10.5281/zenodo.25602244) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548325](https://doi.org/10.5281/zenodo.25548325) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25311163](https://doi.org/10.5281/zenodo.25311163) |
 
 ## Cite
 

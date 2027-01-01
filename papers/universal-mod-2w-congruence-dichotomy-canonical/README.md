@@ -15,8 +15,8 @@ For integers w ≥ 1, d ≥ w + 1, and p ≥ 4, set x = pd + 2 and consider the 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-mod-2w-congruence-dichotomy-canonical-reproduction-1.0.0.zip | 126,802 | `58bdedf5a8c11ff410c79f9544e4e198acb0c7dd05c980e79c5f40d6d985b831` | [Zenodo](https://zenodo.org/records/25467836/files/universal-mod-2w-congruence-dichotomy-canonical-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_universal-mod-2w-congruence-dichotomy-canonical.pdf](Jung_2026_universal-mod-2w-congruence-dichotomy-canonical.pdf) | 121,680 | `9fe72bea13241ace8242754abb53ad11bae95c90ce69dda07d597ee041f2f7b7` | [Zenodo](https://zenodo.org/records/25467836/files/Jung_2026_universal-mod-2w-congruence-dichotomy-canonical.pdf?download=1) |
+| universal-mod-2w-congruence-dichotomy-canonical-reproduction-1.0.0.zip |  | `58bdedf5a8c11ff410c79f9544e4e198acb0c7dd05c980e79c5f40d6d985b831` | [Zenodo](https://zenodo.org/records/25467836/files/universal-mod-2w-congruence-dichotomy-canonical-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-mod-2w-congruence-dichotomy-canonical.pdf |  | `9fe72bea13241ace8242754abb53ad11bae95c90ce69dda07d597ee041f2f7b7` | [Zenodo](https://zenodo.org/records/25467836/files/Jung_2026_universal-mod-2w-congruence-dichotomy-canonical.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We advance the pure-tridecic 3-adic window (3⁴⁰–3⁴²) for y(σ) = (1 + �
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mod-9-tridecic-lift-at-modulus-reproduction-1.0.0.zip | 160,343 | `2a3833abb2e1f2585c529e861f9800563a509d13e3798d0e26b1db618488aead` | [Zenodo](https://zenodo.org/records/25437778/files/mod-9-tridecic-lift-at-modulus-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_mod-9-tridecic-lift-at-modulus.pdf](Jung_2026_mod-9-tridecic-lift-at-modulus.pdf) | 122,572 | `f95e5f4d02e184d31a15b8cacf15d14ba0de23877a7c98f24f8f34a2ead0ff16` | [Zenodo](https://zenodo.org/records/25437778/files/Jung_2026_mod-9-tridecic-lift-at-modulus.pdf?download=1) |
+| mod-9-tridecic-lift-at-modulus-reproduction-1.0.0.zip |  | `2a3833abb2e1f2585c529e861f9800563a509d13e3798d0e26b1db618488aead` | [Zenodo](https://zenodo.org/records/25437778/files/mod-9-tridecic-lift-at-modulus-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-9-tridecic-lift-at-modulus.pdf |  | `f95e5f4d02e184d31a15b8cacf15d14ba0de23877a7c98f24f8f34a2ead0ff16` | [Zenodo](https://zenodo.org/records/25437778/files/Jung_2026_mod-9-tridecic-lift-at-modulus.pdf?download=1) |
 
 ## Reproduction
 

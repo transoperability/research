@@ -1,9 +1,9 @@
 # A Short Proof of the Lóczi–Ketcheson Dispersion Bound and Its Extremal Measures
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-26 · Preprint · 7 pages
+Version 1.0.1 · 2026-12-30 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25636345](https://doi.org/10.5281/zenodo.25636345) · [All versions: 10.5281/zenodo.25636344](https://doi.org/10.5281/zenodo.25636344) · [Zenodo record](https://zenodo.org/records/25636345)
+[Version DOI: 10.5281/zenodo.25764797](https://doi.org/10.5281/zenodo.25764797) · [All versions: 10.5281/zenodo.25636344](https://doi.org/10.5281/zenodo.25636344) · [Zenodo record](https://zenodo.org/records/25764797)
 
 **Keywords:** periodic wave equation, effective medium dispersion, Hill operator, extremal measures, Kolmogorov inequality, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. Open: (1) Writing R(s)^(−1/2) = 1 + g₁s + g₂s² + ⋯ for t
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf](Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf) | 166,286 | `43836ff0d2485e0beb17c3ba877bf410f41012ac2144a24e6302fcdd38329a86` | [Zenodo](https://zenodo.org/records/25636345/files/Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf?download=1) |
-| short-proof-l-czi-ketcheson-dispersion-reproduction-1.0.0.zip | 268,739 | `e25632f1a96b793dd5b94adc11967387e0a080a8a910092ade0e100c3ea16f7c` | [Zenodo](https://zenodo.org/records/25636345/files/short-proof-l-czi-ketcheson-dispersion-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf |  | `011ec5e372947725f9b660c44051bdaebe61425259267323d887cd44dd7ff23b` | [Zenodo](https://zenodo.org/records/25764797/files/Jung_2026_short-proof-l-czi-ketcheson-dispersion.pdf?download=1) |
+| short-proof-l-czi-ketcheson-dispersion-reproduction-1.0.1.zip |  | `b59f831e0f7003d1f32219a32f19eb84eabdb76df0ac8405a2d9a5672b433d2a` | [Zenodo](https://zenodo.org/records/25764797/files/short-proof-l-czi-ketcheson-dispersion-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
@@ -37,6 +37,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.1 | 2026-12-30 | [10.5281/zenodo.25764797](https://doi.org/10.5281/zenodo.25764797) |
 | 1.0.0 | 2026-12-26 | [10.5281/zenodo.25636345](https://doi.org/10.5281/zenodo.25636345) |
 
 ## Cite
@@ -46,9 +47,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {A Short Proof of the Lóczi–Ketcheson Dispersion Bound and Its Extremal Measures},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25636345}
+  doi = {10.5281/zenodo.25764797}
 }
 ```
 

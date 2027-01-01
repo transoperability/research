@@ -15,8 +15,8 @@ Gairing, Vetta and Zhao’s two-neighbourhood Schelling game in Figure 6 of Citi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_anthropos-schelling-gap.pdf](Jung_2026_anthropos-schelling-gap.pdf) | 184,355 | `abe429924c37aa237e509b91fce0e658ba6e9480eaf17f015cbfad6aa6a01790` | [Zenodo](https://zenodo.org/records/25602389/files/Jung_2026_anthropos-schelling-gap.pdf?download=1) |
-| anthropos-schelling-gap-reproduction-1.0.7.zip | 238,665 | `31f79dbdc8d06ba3fc4baa706db1c8d801661540298d54f1c9a9c772dfa5a4a0` | [Zenodo](https://zenodo.org/records/25602389/files/anthropos-schelling-gap-reproduction-1.0.7.zip?download=1) |
+| Jung_2026_anthropos-schelling-gap.pdf |  | `abe429924c37aa237e509b91fce0e658ba6e9480eaf17f015cbfad6aa6a01790` | [Zenodo](https://zenodo.org/records/25602389/files/Jung_2026_anthropos-schelling-gap.pdf?download=1) |
+| anthropos-schelling-gap-reproduction-1.0.7.zip |  | `31f79dbdc8d06ba3fc4baa706db1c8d801661540298d54f1c9a9c772dfa5a4a0` | [Zenodo](https://zenodo.org/records/25602389/files/anthropos-schelling-gap-reproduction-1.0.7.zip?download=1) |
 
 ## Reproduction
 
@@ -41,7 +41,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.7 | 2026-12-24 | [10.5281/zenodo.25602389](https://doi.org/10.5281/zenodo.25602389) |
 | 1.0.6 | 2026-12-23 | [10.5281/zenodo.25548778](https://doi.org/10.5281/zenodo.25548778) |
-| 1.0.5 | 2026-12-16 | [10.5281/zenodo.25267923](https://doi.org/10.5281/zenodo.25267923) |
 
 ## Cite
 

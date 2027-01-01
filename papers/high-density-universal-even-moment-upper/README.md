@@ -15,8 +15,8 @@ Let 0 < L < M, L ≤ d < d_harm(L,M):= (2LM)/(L+M), and let 𝒫(L, M, d, v) be 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_high-density-universal-even-moment-upper.pdf](Jung_2026_high-density-universal-even-moment-upper.pdf) | 228,277 | `08a1de0596b6e4b722bc108b52bb4c335e1c0dbb275506a6450c37f589e6e6b6` | [Zenodo](https://zenodo.org/records/25469499/files/Jung_2026_high-density-universal-even-moment-upper.pdf?download=1) |
-| high-density-universal-even-moment-upper-reproduction-1.0.0.zip | 357,596 | `67ecfa7cadca28b019ddeb24dd2011e95ada3d6ce7d4bf715e1cd4ca1181f9e4` | [Zenodo](https://zenodo.org/records/25469499/files/high-density-universal-even-moment-upper-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_high-density-universal-even-moment-upper.pdf |  | `08a1de0596b6e4b722bc108b52bb4c335e1c0dbb275506a6450c37f589e6e6b6` | [Zenodo](https://zenodo.org/records/25469499/files/Jung_2026_high-density-universal-even-moment-upper.pdf?download=1) |
+| high-density-universal-even-moment-upper-reproduction-1.0.0.zip |  | `67ecfa7cadca28b019ddeb24dd2011e95ada3d6ce7d4bf715e1cd4ca1181f9e4` | [Zenodo](https://zenodo.org/records/25469499/files/high-density-universal-even-moment-upper-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

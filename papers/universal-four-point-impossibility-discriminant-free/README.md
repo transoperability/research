@@ -15,8 +15,8 @@ Earlier papers resolved the asymmetric bounded fourth central moment supremum Uâ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-four-point-impossibility-discriminant-free-reproduction-1.0.1.zip | 161,640 | `f7af840655d99037e75e2075bea25e7d3b83dc613d282524e57951bcafd7631d` | [Zenodo](https://zenodo.org/records/25445442/files/universal-four-point-impossibility-discriminant-free-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_universal-four-point-impossibility-discriminant-free.pdf](Jung_2026_universal-four-point-impossibility-discriminant-free.pdf) | 135,079 | `aafcb9eaf9d656c14f9bcaee0f9ecba9f287cdb143d8039ac191d32471bdf1ff` | [Zenodo](https://zenodo.org/records/25445442/files/Jung_2026_universal-four-point-impossibility-discriminant-free.pdf?download=1) |
+| universal-four-point-impossibility-discriminant-free-reproduction-1.0.1.zip |  | `f7af840655d99037e75e2075bea25e7d3b83dc613d282524e57951bcafd7631d` | [Zenodo](https://zenodo.org/records/25445442/files/universal-four-point-impossibility-discriminant-free-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_universal-four-point-impossibility-discriminant-free.pdf |  | `aafcb9eaf9d656c14f9bcaee0f9ecba9f287cdb143d8039ac191d32471bdf1ff` | [Zenodo](https://zenodo.org/records/25445442/files/Jung_2026_universal-four-point-impossibility-discriminant-free.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,9 +1,9 @@
 # A Certified Re-Check of the Admissibility Boundary and Curvature Invariant in Nazari (2026)
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.3 · 2026-12-26 · Preprint · 6 pages
+Version 1.0.4 · 2026-12-27 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.25639484](https://doi.org/10.5281/zenodo.25639484) · [All versions: 10.5281/zenodo.25617818](https://doi.org/10.5281/zenodo.25617818) · [Zenodo record](https://zenodo.org/records/25639484)
+[Version DOI: 10.5281/zenodo.25669523](https://doi.org/10.5281/zenodo.25669523) · [All versions: 10.5281/zenodo.25617818](https://doi.org/10.5281/zenodo.25617818) · [Zenodo record](https://zenodo.org/records/25669523)
 
 **Keywords:** shallow water equations, draining vortex, transcritical flow, sonic horizon, Sturm sequence, exact rational arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ We present a short certified re-check of the algebraic relations governing the t
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| draining-vortex-recheck-reproduction-1.0.3.zip | 121,539 | `dc677d001d5ff2f0a7976875449de6e6fc575cf0f37898710eb71c6781945850` | [Zenodo](https://zenodo.org/records/25639484/files/draining-vortex-recheck-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_draining-vortex-recheck.pdf](Jung_2026_draining-vortex-recheck.pdf) | 86,715 | `99bf24808cf3e287d91d751ec4794b5eabc637bf654e87287105e8f78dc12e39` | [Zenodo](https://zenodo.org/records/25639484/files/Jung_2026_draining-vortex-recheck.pdf?download=1) |
+| draining-vortex-recheck-reproduction-1.0.4.zip |  | `a6d4dc8f5dcf97e17416fda2dd36a169a2cc9708649ed64eb5095b430760e193` | [Zenodo](https://zenodo.org/records/25669523/files/draining-vortex-recheck-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_draining-vortex-recheck.pdf |  | `8fb191c2715faecf62bb853b48a5195fbfffd0f23dabe93b9ee9ad8977f1ba82` | [Zenodo](https://zenodo.org/records/25669523/files/Jung_2026_draining-vortex-recheck.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-27 | [10.5281/zenodo.25669523](https://doi.org/10.5281/zenodo.25669523) |
 | 1.0.3 | 2026-12-26 | [10.5281/zenodo.25639484](https://doi.org/10.5281/zenodo.25639484) |
 | 1.0.2 | 2026-12-26 | [10.5281/zenodo.25634894](https://doi.org/10.5281/zenodo.25634894) |
 | 1.0.1 | 2026-12-25 | [10.5281/zenodo.25631884](https://doi.org/10.5281/zenodo.25631884) |
@@ -46,9 +47,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {A Certified Re-Check of the Admissibility Boundary and Curvature Invariant in Nazari (2026)},
   year = {2026},
-  version = {1.0.3},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25639484}
+  doi = {10.5281/zenodo.25669523}
 }
 ```
 

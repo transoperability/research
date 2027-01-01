@@ -15,8 +15,8 @@ For the nested-matching problem posed by Bašić, Damnjanović, Stevanović and 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| cyclic-ramsey-matchings-paths-reproduction-1.0.4.zip | 131,256 | `b09f9f29c9323eaadbbfb57fa06ce5e2d23fa3a695b7756b217b5f9a05ddd529` | [Zenodo](https://zenodo.org/records/25548745/files/cyclic-ramsey-matchings-paths-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_cyclic-ramsey-matchings-paths.pdf](Jung_2026_cyclic-ramsey-matchings-paths.pdf) | 112,316 | `234a64e16b46090f6bac37806000c4931bac33e7ea7257583db542f461e82f45` | [Zenodo](https://zenodo.org/records/25548745/files/Jung_2026_cyclic-ramsey-matchings-paths.pdf?download=1) |
+| cyclic-ramsey-matchings-paths-reproduction-1.0.4.zip |  | `b09f9f29c9323eaadbbfb57fa06ce5e2d23fa3a695b7756b217b5f9a05ddd529` | [Zenodo](https://zenodo.org/records/25548745/files/cyclic-ramsey-matchings-paths-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_cyclic-ramsey-matchings-paths.pdf |  | `234a64e16b46090f6bac37806000c4931bac33e7ea7257583db542f461e82f45` | [Zenodo](https://zenodo.org/records/25548745/files/Jung_2026_cyclic-ramsey-matchings-paths.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,8 +35,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.4 | 2026-12-23 | [10.5281/zenodo.25548745](https://doi.org/10.5281/zenodo.25548745) |
-| 1.0.3 | 2026-12-17 | [10.5281/zenodo.25311857](https://doi.org/10.5281/zenodo.25311857) |
-| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25236824](https://doi.org/10.5281/zenodo.25236824) |
 
 ## Cite
 

@@ -1,57 +1,39 @@
-# Run Record (1.0.1)
+# Run Record (1.0.8)
 
-- **Date**: 25 December 2026
-- **Verifier**: `evidence/verify_regge_pick.py`
-  - SHA-256: `153bf3b0003d42ed40901faa0cf5fb789b7f5adc1eaf0d4010b9d3610deb26fa`
-- **PDF**: `paper/regge_nevanlinna_pick_three_point_1.0.1.pdf`
-  - SHA-256: `2759fec51b118994b60e1f9387b5c53898e9ec81fe5611db4bf5b7517609d377`
+- **Date**: January 2, 2027
+- **Package**: `regge-nevanlinna-pick-three-point-1.0.8`
+- **Verifier**: `evidence/verify_regge_pick.py` (version `1.0.7`, unchanged)
+  - Size: `40180` bytes
+  - SHA-256: `9cc865baa97bfcb30da71ba69fe1230830e7924a8b538d8a8a45211b8cdf16bc`
+- **PDF**: `paper/regge_nevanlinna_pick_three_point_1.0.8.pdf`
+  - Size: `432364` bytes (9 pages, A4 `595.276 x 841.89 pts`)
+  - SHA-256: `2f0c7e39a0fde51953e9096ffee3d78ab1aba4d6fb28bb3e1818c30891bcc625`
+- **LaTeX Source**: `paper/main.tex`
+  - Size: `36418` bytes
+  - SHA-256: `a0853f3167482ff7fb45a6a73d61d2871ef01adde9c3e20a286b344f44e4d6a1`
 
 ## Deterministic Dual-Mode Verification
 
-Commands:
-```bash
-python3 -I -S -B -W error evidence/verify_regge_pick.py
-python3 -I -S -B -O -W error evidence/verify_regge_pick.py
-```
+- `python3 -I -S -B -W error evidence/verify_regge_pick.py` -> exit `0`, stderr `0 B`, stdout `2260 B` (SHA-256 `8d65a976b4780b4e4ef7d212ded0219c65ae1887ad70e2ccc61d2337e269ed8a`), `SUMMARY | 24/24 ALL_PASS | RC=0`
+- `python3 -I -S -B -O -W error evidence/verify_regge_pick.py` -> exit `0`, stderr `0 B`, byte-identical stdout
+- `--negative`, `--mutate 1..5`, `--bogus` -> all exit `1`, stderr `0 B`
 
-Both exited with code `0`, zero stderr, and byte-identical stdout:
-```text
-PASS | G0A_EXACT_DET_FOUNDATION | det_p3=1007/4320000
-PASS | G0B_MUTATE_ID_STRICT_GUARD | declared=1,2,3,4 rejected_sample=0,5,6,9,-1,abc
-PASS | G1A_LINEAR_PRODUCT_DISCRIMINANT_SQUARE | exploratory verified_quadruples=180
-PASS | G1B_RICHARDS_MOBIUS_COLLAPSE_N2_TO_N6 | exploratory cases=n2:sq_ok,n3:sq_ok,n4_unif:sq_ok,n4_gen:sq_ok,n5:sq_ok,n6:sq_ok
-PASS | G2A_PICK_3X3_EXACT_FACTORIZATION | verified_6tuples=64
-PASS | G2B_EQUAL_SPACING_CLOSED_FORM_H1_H2 | h_grid=1,2,3,5 exact_match=True
-PASS | G2C_EXACT_7_OVER_5_THRESHOLD_AND_VENEZIANO | crit=7/5 d3_lo(crit)=7/5 2>49/25=True
-PASS | G2D_GENERAL_SHIFTED_BOUNDARY_R_QUALIFICATION | half_grid_R=2_interval=[5/4,23/10]_flat_PSD=True shift2_R=8/7_L=5/4>6/5
-PASS | G2E_MIDDLE_POINT_SECANT_VS_JENSEN_PRECISION | exploratory at_(d1=1,d3=2):3/2<32/19<2
-PASS | G2F_PRINTED_DET3_FACTORIZATION | exact_eq_det3fac_no_vandermonde det(2,3,5;2,4,8)=27/24500
-PASS | G3A_SHIFT_INTERVALS_Q0_VS_Q1 | q0=[2661/1244,377/163] q1=[151/70,209/90] submatrices_strictly_contain=True
-PASS | G3B_WITNESS_A_Q0_PASS_Q1_FAIL | M4=43/20 q0_PD=True conc=True det_q1=-31/17280000
-PASS | G3C_WITNESS_B_Q1_PASS_Q0_FAIL | M4=58/25 q1_PD=True det_q0=-163183/13230000000000
-PASS | G3D_WITNESS_C_BOTH_PASS_CONCAVITY_FAILS | M4=231/100 q0_PD=True q1_PD=True conc_fail=True
-PASS | G3E_THM5_INTEGER_CROSSCHECK | scale_84000_and_6000_exact_match=True
-PASS | G4A_PDG_CENTRAL_MULTI_SHIFT_AUDIT | exploratory q=3/5,1,2,3:NEG q=4:POS
-PASS | G4B_PDG_Q3_CENTRAL_AND_1SIGMA_FLOORS | exploratory central=1343913/514750 1sigma=4913/2000
-PASS | G4C_BACKWARD_RHO770_FLOOR_Q_3_5 | exploratory M1_min=28713/67840 fHyp=0 det=0
-PASS | G4D_VENEZIANO_INTEGER_SHIFT_PSD | p={1,4,9,16,25} q0(5x5)=PD q1(4x4)=PD q4(3x3)=PD
-PASS | G4E_NONANALYTIC_KINK_REJECTION | conc=True det4=-17/15120000
-PASS | G5A_LOCAL_GLOBAL_4NODE_OBSTRUCTION | origin_included_strict_concave=True proper_minors_pos=14/14 det4=-114253/1938591586713600
-PASS | G6A_VERIFIER_SCOPE_METADATA | target=arXiv:2612.35453v1 version=1.0.1
-SUMMARY | 22/22 ALL_PASS | RC=0
-```
+## Typesetting & Revision Context
 
-## Negative & Mutation Checks
+- 3-pass `pdflatex` on `paper/main.tex`: `9` pages A4, zero warnings/errors/overfulls/underfulls, `Title: Three-Point Nevanlinna–Pick Bounds for Regge Trajectories`, `Author: Henry Chan Jung`.
+- Revision addresses post-release review of version 1.0.7 (`https://doi.org/10.5281/zenodo.25777517`). All digests above are generated programmatically from the exact shipped files and match root-relative `SHA256SUMS`.
 
-- `python3 -I -S -B -W error evidence/verify_regge_pick.py --negative`: exit `1` (`SUMMARY | 0/4 FAILED | RC=1`)
-- `--mutate 1`: exit `1` (`SUMMARY | 21/22 FAILED | RC=1`)
-- `--mutate 2`: exit `1` (`SUMMARY | 21/22 FAILED | RC=1`)
-- `--mutate 3`: exit `1` (`SUMMARY | 21/22 FAILED | RC=1`, input shifted into `I_{q=1}`)
-- `--mutate 4`: exit `1` (`SUMMARY | 20/22 FAILED | RC=1`, input `M_6` raised above `q=3` floor)
-- `--mutate 5`: exit `1` (`SUMMARY | 0/1 PASS | RC=1`)
-- `--bogus`: exit `1` (`SUMMARY | 0/1 PASS | RC=1`)
+## Historical Record for v1.0.7 Deposited Archive
+
+- The deposited v1.0.7 archive (`10.5281/zenodo.25777517`, ZIP `154647` bytes, SHA-256 `9d928fca2ce01f7eaf18b33fbc0da3769d9a57950a5b3c4bb870d419efa76fb0`) carried the minted DOI line and contained:
+  - `paper/regge_nevanlinna_pick_three_point_1.0.7.pdf`: `124831` bytes, SHA-256 `607ef15e21259961f914c394e0a883642c751fe9ec2ea47c7c3e1f53f5a5e7e6` (candidate build was `428378` bytes).
+  - `paper/main.tex`: `34882` bytes, SHA-256 `0fbc8e602f5e6dde582dec8dc33cc7c9c645b36eb25126308b49f395a0402b33` (candidate build was `34725` bytes).
 
 ## Release build
 
-- Released version: 1.0.1, https://doi.org/10.5281/zenodo.25621288
+- Released version: 1.0.8, https://doi.org/10.5281/zenodo.25875851
 - The deposited PDF was typeset again from the same paper source with Tectonic (XeTeX engine) to print the DOI on page 1; its PDF creation date is the release date. The checks above describe the submitted candidate and were re-run on the released archive.
+
+## Final deposited PDF
+
+The PDF described above is the reviewed candidate. The deposited file paper/regge_nevanlinna_pick_three_point_1.0.8.pdf was typeset again with its DOI: 127592 bytes, SHA-256 2f0c7e39a0fde51953e9096ffee3d78ab1aba4d6fb28bb3e1818c30891bcc625. SHA256SUMS lists the deposited bytes.

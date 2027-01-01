@@ -15,8 +15,8 @@ We determine the exact sharp upper expectile envelope E_(max)(τ; μ, σ²) for 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bounded-support-expectile-envelopes-exact-three-reproduction-1.0.2.zip | 120,508 | `89573ff8c78418a5857f6b84eab78740ae9627c2a7e4c75730662aeab64fd3f3` | [Zenodo](https://zenodo.org/records/25548416/files/bounded-support-expectile-envelopes-exact-three-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_bounded-support-expectile-envelopes-exact-three.pdf](Jung_2026_bounded-support-expectile-envelopes-exact-three.pdf) | 110,032 | `51c1329e055bd02fb636c0d972956f0b3c1abd108d5612945de0836eeac135cb` | [Zenodo](https://zenodo.org/records/25548416/files/Jung_2026_bounded-support-expectile-envelopes-exact-three.pdf?download=1) |
+| bounded-support-expectile-envelopes-exact-three-reproduction-1.0.2.zip |  | `89573ff8c78418a5857f6b84eab78740ae9627c2a7e4c75730662aeab64fd3f3` | [Zenodo](https://zenodo.org/records/25548416/files/bounded-support-expectile-envelopes-exact-three-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_bounded-support-expectile-envelopes-exact-three.pdf |  | `51c1329e055bd02fb636c0d972956f0b3c1abd108d5612945de0836eeac135cb` | [Zenodo](https://zenodo.org/records/25548416/files/Jung_2026_bounded-support-expectile-envelopes-exact-three.pdf?download=1) |
 
 ## Reproduction
 
@@ -33,8 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25548416](https://doi.org/10.5281/zenodo.25548416) |
-| 1.0.1 | 2026-12-17 | [10.5281/zenodo.25316099](https://doi.org/10.5281/zenodo.25316099) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25303274](https://doi.org/10.5281/zenodo.25303274) |
 
 ## Cite
 

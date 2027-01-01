@@ -15,8 +15,8 @@ Using pure-integer binary-splitting rational arithmetic with zero floating-point
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| block-4-decay-width-7-at-reproduction-1.0.1.zip | 458,907 | `7837b3ac058960f93900c61723812abb4bb6bd2ac44c8cd2c2c37e5e9de247ca` | [Zenodo](https://zenodo.org/records/25551492/files/block-4-decay-width-7-at-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_block-4-decay-width-7-at.pdf](Jung_2026_block-4-decay-width-7-at.pdf) | 268,498 | `e239f7d1a11b02e13b2769f00cac4a68957e207eac94f7fa8fa6d7418648374f` | [Zenodo](https://zenodo.org/records/25551492/files/Jung_2026_block-4-decay-width-7-at.pdf?download=1) |
+| block-4-decay-width-7-at-reproduction-1.0.1.zip |  | `7837b3ac058960f93900c61723812abb4bb6bd2ac44c8cd2c2c37e5e9de247ca` | [Zenodo](https://zenodo.org/records/25551492/files/block-4-decay-width-7-at-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_block-4-decay-width-7-at.pdf |  | `e239f7d1a11b02e13b2769f00cac4a68957e207eac94f7fa8fa6d7418648374f` | [Zenodo](https://zenodo.org/records/25551492/files/Jung_2026_block-4-decay-width-7-at.pdf?download=1) |
 
 ## Reproduction
 

@@ -137,7 +137,7 @@ def eval_PB_direct(B_val, mod):
     return prod
 
 
-def main():
+def main(neg_mode=None):
     passed = 0
     failed = 0
 
@@ -443,9 +443,57 @@ def main():
         )
     check("tower_m_23_eq_1_3p35", exp_tower[23][0] == MOD_PREV)
 
+    # 10. Four-point Q27 support, shift-27 higher-precision activation, truncation safety, and BS1-B^2e2 checks
+    check("Q27_four_point_support", Q27 == {2: 10, 3: 20, 4: 20, 5: 24}, f"got={Q27}")
+    for mod_hi, exp_terms_hi, exp_c27 in ((81, 25, 27), (243, 27, 108), (729, 28, 594)):
+        Qm = {k: q[k] % mod_hi for k in range(2, N_SERIES + 1) if q[k] % mod_hi != 0}
+        Qp = poly_pow_dict(Qm, 11, mod_hi)
+        cnt_hi = sum(1 for k in Qp if k < N_SERIES)
+        c27_hi = Qp.get(27, 0)
+        check(
+            f"shift27_mod_{mod_hi}",
+            cnt_hi == exp_terms_hi and c27_hi == exp_c27 and v3(c27_hi) == 3,
+            f"cnt={cnt_hi} c27={c27_hi}",
+        )
+    trunc_ok = True
+    for m in range(1, 12):
+        vv = v3(cm[m])
+        m_sub = 3 ** (33 - vv)
+        if any(q[k] % m_sub != 0 for k in range(40, N_SERIES + 1)):
+            trunc_ok = False
+    check("q_truncation_k_2_to_39_exact", trunc_ok)
+
+    hb_ok = True
+    for n_hb in (2, 3, 4):
+        Bn = 3 ** n_hb
+        s1_f = sum(Fraction(1, j) for j in range(1, Bn) if j % 3 != 0)
+        s2_f = sum(Fraction(1, j * j) for j in range(1, Bn) if j % 3 != 0)
+        e2_f = (s1_f * s1_f - s2_f) / 2
+        df = Bn * s1_f - Bn * Bn * e2_f
+        vn = v3(df.numerator) - v3(df.denominator)
+        un = ((df.numerator // (3 ** v3(df.numerator))) * pow(df.denominator // (3 ** v3(df.denominator)), -1, 3)) % 3
+        if vn != 5 * n_hb - 1 or un != 2:
+            hb_ok = False
+    check("harmonic_balance_n_2_3_4", hb_ok)
+
+    if neg_mode is not None:
+        # Apply exactly one adversarial mutation
+        if neg_mode == 1:
+            check("NEG1_mutated_T32_plus_1", T[32] == 31501343210481298)
+        elif neg_mode == 2:
+            check("NEG2_mutated_Q27_11_c22_to_20", Q27_11.get(22, 0) == 20)
+        elif neg_mode == 3:
+            check("NEG3_mutated_decic_mm_96", len(mm_dec) == 96)
+
     print(f"SUMMARY: passed={passed} failed={failed}")
     sys.exit(0 if failed == 0 else 1)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 1:
+        main(None)
+    elif len(sys.argv) == 3 and sys.argv[1] == "--negative" and sys.argv[2] in ("1", "2", "3"):
+        main(int(sys.argv[2]))
+    else:
+        print("USAGE: verify_mod150094635296999121_undecic.py [--negative 1|2|3]")
+        sys.exit(2)

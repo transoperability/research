@@ -15,8 +15,8 @@ In multi-representation Apéry envelope minimization, each residue r ∈ {0, …
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_strict-optimality-gaps-forced-apery-lower.pdf](Jung_2026_strict-optimality-gaps-forced-apery-lower.pdf) | 148,797 | `7f3e2ef273c7de3097cb9552c317fe766421ced5739d22341caad4bd8c5649d8` | [Zenodo](https://zenodo.org/records/25416044/files/Jung_2026_strict-optimality-gaps-forced-apery-lower.pdf?download=1) |
-| strict-optimality-gaps-forced-apery-lower-reproduction-1.0.0.zip | 154,404 | `cfe0ef8d8d740a1424a1ca6dce833433e81351754868c7c82eed703a12115481` | [Zenodo](https://zenodo.org/records/25416044/files/strict-optimality-gaps-forced-apery-lower-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_strict-optimality-gaps-forced-apery-lower.pdf |  | `7f3e2ef273c7de3097cb9552c317fe766421ced5739d22341caad4bd8c5649d8` | [Zenodo](https://zenodo.org/records/25416044/files/Jung_2026_strict-optimality-gaps-forced-apery-lower.pdf?download=1) |
+| strict-optimality-gaps-forced-apery-lower-reproduction-1.0.0.zip |  | `cfe0ef8d8d740a1424a1ca6dce833433e81351754868c7c82eed703a12115481` | [Zenodo](https://zenodo.org/records/25416044/files/strict-optimality-gaps-forced-apery-lower-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

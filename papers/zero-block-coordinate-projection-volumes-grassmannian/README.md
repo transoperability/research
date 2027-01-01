@@ -15,8 +15,8 @@ When a compact convex set in ℝ^(n) has zero projection volume whenever one of 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_zero-block-coordinate-projection-volumes-grassmannian.pdf](Jung_2026_zero-block-coordinate-projection-volumes-grassmannian.pdf) | 151,156 | `136788822902c7f6baa681add255318183a6c7a9760158471d3a45f05823e908` | [Zenodo](https://zenodo.org/records/25553135/files/Jung_2026_zero-block-coordinate-projection-volumes-grassmannian.pdf?download=1) |
-| zero-block-coordinate-projection-volumes-grassmannian-reproduction-1.0.2.zip | 176,837 | `1a9690c9932cdccd8fa4fa1b8fb3d078e2cd0660ab03df4fee66e06dda582317` | [Zenodo](https://zenodo.org/records/25553135/files/zero-block-coordinate-projection-volumes-grassmannian-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_zero-block-coordinate-projection-volumes-grassmannian.pdf |  | `136788822902c7f6baa681add255318183a6c7a9760158471d3a45f05823e908` | [Zenodo](https://zenodo.org/records/25553135/files/Jung_2026_zero-block-coordinate-projection-volumes-grassmannian.pdf?download=1) |
+| zero-block-coordinate-projection-volumes-grassmannian-reproduction-1.0.2.zip |  | `1a9690c9932cdccd8fa4fa1b8fb3d078e2cd0660ab03df4fee66e06dda582317` | [Zenodo](https://zenodo.org/records/25553135/files/zero-block-coordinate-projection-volumes-grassmannian-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

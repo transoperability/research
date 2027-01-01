@@ -1,5 +1,5 @@
 """
-Pure-integer dual-mode verifier for SELF-W2-P01-OQ37 (1.0.0-rc1):
+Pure-integer dual-mode verifier (version 1.0.1):
 Exact Gap Factorization and Complete All-Pivot Characterization
 for Product Grids {2, 3} x {r, s}.
 
@@ -382,6 +382,9 @@ def main():
     for arg in sys.argv[1:]:
         if arg == "--negative":
             negative = True
+        else:
+            print("UNKNOWN_ARGUMENT=" + arg)
+            return 2
     return run_suite(negative)
 
 

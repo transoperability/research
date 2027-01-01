@@ -13,20 +13,14 @@ For three hospitals in a pairwise kidney exchange, how many universally compatib
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_odd-cliques-kidney-exchange.pdf](Jung_2026_odd-cliques-kidney-exchange.pdf) | 95,333 | `36cd39159a29eae9a16855e8b9ed6f0f547e53f6a128de64947beb6329f097a9` | [Zenodo](https://zenodo.org/records/25168355/files/Jung_2026_odd-cliques-kidney-exchange.pdf?download=1) |
-| odd-cliques-kidney-exchange-reproduction-1.0.3.zip | 107,989 | `9c35e2e43887ae4bc60aabf6f18e49a0a2ab05dc9981e8c187898f14d1d3b07a` | [Zenodo](https://zenodo.org/records/25168355/files/odd-cliques-kidney-exchange-reproduction-1.0.3.zip?download=1) |
+| [Jung_2026_odd-cliques-kidney-exchange.pdf](Jung_2026_odd-cliques-kidney-exchange.pdf) | 95,333 | `md5:1b919e2424cbeb786e8300f7b09895bb` | [Zenodo](https://zenodo.org/records/25168355/files/Jung_2026_odd-cliques-kidney-exchange.pdf?download=1) |
+| odd-cliques-kidney-exchange-reproduction-1.0.3.zip | 107,989 | `md5:24653daf85f618fae15e7efae271aedc` | [Zenodo](https://zenodo.org/records/25168355/files/odd-cliques-kidney-exchange-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `ODD_CLIQUE_THRESHOLD_PASS Ha_exact_1to10=10/10 dual_orbits_v3to15=92/92 tight=2 paradox_a1to6=6/6 literature_comparison=`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
@@ -34,6 +28,8 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.3 | 2026-12-14 | [10.5281/zenodo.25168355](https://doi.org/10.5281/zenodo.25168355) |
 | 1.0.2 | 2026-12-14 | [10.5281/zenodo.25163271](https://doi.org/10.5281/zenodo.25163271) |
+| 1.0.1 | 2026-12-11 | [10.5281/zenodo.25078998](https://doi.org/10.5281/zenodo.25078998) |
+| 1.0.0 | 2026-12-11 | [10.5281/zenodo.25068735](https://doi.org/10.5281/zenodo.25068735) |
 
 ## Cite
 

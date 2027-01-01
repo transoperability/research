@@ -13,20 +13,14 @@ For pentaborane B5H9, three formal bond counts satisfy the balance equations. St
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_lipscomb-boranes.pdf](Jung_2026_lipscomb-boranes.pdf) | 116,739 | `ab1abd0094f92e51fdf27a524d85bcfd27416823956ad41120a347a36f11c9ef` | [Zenodo](https://zenodo.org/records/25223227/files/Jung_2026_lipscomb-boranes.pdf?download=1) |
-| lipscomb-boranes-reproduction-1.0.0.zip | 132,658 | `af2705e028da16962497db280dad0f2a3403420e6f7d12dc4aaed275082db8aa` | [Zenodo](https://zenodo.org/records/25223227/files/lipscomb-boranes-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_lipscomb-boranes.pdf](Jung_2026_lipscomb-boranes.pdf) | 116,739 | `md5:f7992842c78a16c5c802ee6dc74e51af` | [Zenodo](https://zenodo.org/records/25223227/files/Jung_2026_lipscomb-boranes.pdf?download=1) |
+| lipscomb-boranes-reproduction-1.0.0.zip | 132,658 | `md5:38ac19c42ee1e4d9481ca7af2e69f654` | [Zenodo](https://zenodo.org/records/25223227/files/lipscomb-boranes-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `ALL 9 GATES PASSED: LIPSCOMB BORANES STYX WADE-MINGOS DELTAHEDRA AND 3C-2E HUCKEL VERIFIED`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

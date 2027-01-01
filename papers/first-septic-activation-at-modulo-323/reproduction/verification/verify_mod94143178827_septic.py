@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """
 Read-only exact verifier for:
-  "The First Septic Activation at Modulo 3^23, Universal Septic Cancellation
-   on k == 1 (mod 3), and Exact m = 10 Re-Convergence at 2 * 3^22"
+  "Septic Activation, Universal Cancellation, and Re-Convergence Modulo 3^(23)"
 
 Uses only Python standard-library modules: fractions, sys.
 Zero floating-point operations, zero assertions, zero eval/exec, zero file writes.
+
+Usage:
+  python3 -I -B verify_mod94143178827_septic.py
+  python3 -I -B verify_mod94143178827_septic.py --negative-drop-septic
+  python3 -I -B verify_mod94143178827_septic.py --negative-flip-t22
+  python3 -I -B verify_mod94143178827_septic.py --negative-wrong-m10
 """
 
 from fractions import Fraction
@@ -18,6 +23,12 @@ B = 3 ** 10       # 59,049
 
 PASSED = 0
 FAILED = 0
+
+KNOWN_FLAGS = {
+    "--negative-drop-septic",
+    "--negative-flip-t22",
+    "--negative-wrong-m10",
+}
 
 
 def check(cond, msg):
@@ -41,15 +52,8 @@ def v3(n):
     return c
 
 
-def s3(n):
-    s = 0
-    while n > 0:
-        s += n % 3
-        n //= 3
-    return s
-
-
 def hensel_S_mod(N, mod):
+    """Exact Hensel recurrence for S_k in the quartic-factorization system."""
     c3 = [0] * (N + 1)
     c3[0] = (-20) % mod
     c3[1] = 4 % mod
@@ -90,6 +94,7 @@ def hensel_S_mod(N, mod):
 
 
 def pow_gamma_series(two_p, N, mod):
+    """Exact series for gamma(sigma)^(two_p / 2) = (1 + sigma/2)^(two_p / 2) mod `mod`."""
     out = [0] * (N + 1)
     num = 1
     den = 1
@@ -128,6 +133,7 @@ def poly_pow(a, e, N, mod):
 
 
 def b_mod3(n):
+    """b_n = binom(2n, n) / 4^n == binom(2n, n) (mod 3) via Frobenius identity."""
     res = 1
     while n > 0:
         d = n % 3
@@ -147,6 +153,15 @@ def factorial_int(n):
 
 
 def main():
+    args = sys.argv[1:]
+    if set(args) - KNOWN_FLAGS:
+        print("usage: verify_mod94143178827_septic.py [--negative-drop-septic] [--negative-flip-t22] [--negative-wrong-m10]")
+        sys.exit(2)
+
+    neg_drop_septic = "--negative-drop-septic" in args
+    neg_flip_t22 = "--negative-flip-t22" in args
+    neg_wrong_m10 = "--negative-wrong-m10" in args
+
     # --- Section 1: Exact Hensel extraction T_2..T_26 and q_k mod 3^20 (25 checks) ---
     N = 120
     S = hensel_S_mod(N, MOD_Y)
@@ -187,6 +202,10 @@ def main():
         25: (0,           999, 0),
         26: (0,           999, 0),
     }
+    if neg_flip_t22:
+        et22, ev22, eq22 = expected_T_q[22]
+        expected_T_q[22] = (et22 - 1, ev22, eq22)
+
     for k, (et, ev, eq) in expected_T_q.items():
         check(
             T[k] == et and v3(T[k]) == ev and q[k] == eq,
@@ -194,7 +213,7 @@ def main():
         )
     print("Section 1 PASS: T_2..T_26 and q_k mod 3^20 verified (25 checks); T_22 activates at 2*3^22.")
 
-    # --- Section 2: Exact first septic activation v_3(m=7)=22 & window 3^23-3^25 (8 checks) ---
+    # --- Section 2: Exact septic activation v_3(m=7)=22 & window 3^23-3^25 (8 checks) ---
     cm = {}
     expected_v3_term = {1: 3, 2: 6, 3: 9, 4: 12, 5: 15, 6: 19, 7: 22, 8: 25}
     for m in range(1, 9):
@@ -207,7 +226,7 @@ def main():
         val_term = v3(f.numerator) + 3
         cm[m] = (f.numerator * pow(f.denominator, -1, MOD_D)) % MOD_D
         check(val_term == expected_v3_term[m], f"v3(m={m} term) == {expected_v3_term[m]}")
-    print("Section 2 PASS: First septic activation v_3(m=7)=22 and window 3^23-3^25 verified (8 checks).")
+    print("Section 2 PASS: Septic activation v_3(m=7)=22 and window 3^23-3^25 verified (8 checks).")
 
     # --- Section 3: Exact septic perturbation law mod 3^23 (6 checks) ---
     check(cm[7] == 2 * (3 ** 19), "c_7 == 2 * 3^19 (mod 3^20)")
@@ -236,7 +255,8 @@ def main():
             add = (cm[m] * term[k]) % MOD_D
             if m <= 6:
                 d_sextic[k] = (d_sextic[k] + add) % MOD_D
-            d_septic[k] = (d_septic[k] + add) % MOD_D
+            if not (neg_drop_septic and m == 7):
+                d_septic[k] = (d_septic[k] + add) % MOD_D
 
     mm_sep = [k for k in range(N) if d_septic[k] != d_direct[k]]
     mm_sex = [k for k in range(N) if d_sextic[k] != d_direct[k]]
@@ -249,8 +269,8 @@ def main():
     check(len(nz7) == 15 and nz7[0] == (14, 1) and nz7[-1] == (28, 2), "Q_3^7 has 15 nonzero terms (14..28)")
     print("Section 3 PASS: Exact septic law mod 3^23 verified (6 checks).")
 
-    # --- Section 4: Universal septic cancellation on k == 1 (mod 3) (2 checks) ---
-    N4 = 150
+    # --- Section 4: Universal cancellation for all m == 1 (mod 3) and mod 9 failure (12 checks) ---
+    N4 = 200
     g13 = pow_gamma_series(-13, N4, 3)
     q3_pad = [0] * (N4 + 1)
     q3_pad[2] = 1
@@ -259,7 +279,7 @@ def main():
     q3_7_pad = poly_pow(q3_pad, 7, 30, 3)
     t7 = poly_mul(q3_7_pad, g13, N4, 3)
     nz_1mod3 = [k for k in range(N4) if k % 3 == 1 and t7[k] != 0]
-    check(len(nz_1mod3) == 0, "t_7(3m+1) == 0 (mod 3) for all 0 <= 3m+1 < 150")
+    check(len(nz_1mod3) == 0, "t_7(3n+1) == 0 (mod 3) for all 0 <= 3n+1 < 200")
 
     def g13_fast_mod3(k):
         s = 0
@@ -269,10 +289,38 @@ def main():
                 s = (s + c * b_mod3(k - 3 * j)) % 3
         return s
 
-    check(all(g13_fast_mod3(k) == g13[k] for k in range(N4 + 1)), "g13 Frobenius identity exact (0..150)")
-    print("Section 4 PASS: Universal septic cancellation on k == 1 (mod 3) verified (2 checks).")
+    check(all(g13_fast_mod3(k) == g13[k] for k in range(151)), "g13 Frobenius identity exact (0..150)")
 
-    # --- Section 5: Wolstenholme B=3^10, base block m=122 & twin repunit tower m=4..10 (18 checks) ---
+    # Theorem 3: vanishing on k == 1 (mod 3) for ALL m == 1 (mod 3), parity-independent
+    for m in (1, 4, 7, 10, 13):
+        gm = pow_gamma_series(1 - 2 * m, N4, 3)
+        qm = poly_pow(q3_pad, m, 4 * m + 2, 3)
+        tm = poly_mul(qm, gm, N4, 3)
+        bad = [k for k in range(N4 + 1) if k % 3 == 1 and tm[k] != 0]
+        check(len(bad) == 0, f"m={m} (==1 mod 3): Q_3^m gamma^(1-2m) vanishes on k==1 mod 3 (k<=200)")
+
+    # Immediate counterexamples for m not == 1 (mod 3)
+    for m, k_ce in ((2, 4), (3, 7), (5, 10)):
+        gm = pow_gamma_series(1 - 2 * m, k_ce + 1, 3)
+        qm = poly_pow(q3_pad, m, k_ce + 1, 3)
+        tm = poly_mul(qm, gm, k_ce + 1, 3)
+        check(tm[k_ce] != 0, f"m={m} (!=1 mod 3): nonzero counterexample at k={k_ce}")
+
+    # Mod 9 failure point for septic term: Q_9 = s^2 + 2s^3 + 2s^4 + 6s^5 (mod 9)
+    q9_pad = [0] * 20
+    for k in range(2, 20):
+        q9_pad[k] = q[k] % 9
+    check(q9_pad[2:6] == [1, 2, 2, 6], "Q_9 leading coefficients [1,2,2,6] mod 9")
+    g13_9 = pow_gamma_series(-13, 19, 9)
+    q9_7 = poly_pow(q9_pad, 7, 19, 9)
+    t7_9 = poly_mul(q9_7, g13_9, 19, 9)
+    check(
+        all(t7_9[k] == 0 for k in (1, 4, 7, 10, 13)) and t7_9[16] == 6,
+        "Mod-9 septic cancellation holds for k=1,4,7,10,13 and fails at k=16 with residue 6",
+    )
+    print("Section 4 PASS: Universal cancellation (m==1 mod 3) and mod-9 failure at k=16 verified (12 checks).")
+
+    # --- Section 5: Block constancy B=3^10, base block m=122 & twin repunit tower m=4..10 (22 checks) ---
     p0 = 1
     s1 = 0
     s2 = 0
@@ -284,7 +332,19 @@ def main():
         s1 = (s1 + invj) % MOD_Y
         s2 = (s2 + invj * invj) % MOD_Y
     e2 = ((s1 * s1 - s2) * INV2) % MOD_Y
-    check(p0 == 4632925490 and (B * s1) % MOD_Y == 0 and (B * B * e2) % MOD_Y == 0, "Wolstenholme B=3^10 exact constancy mod 3^23")
+    check(p0 == 4632925490, "P_B(0) == 4632925490 mod 3^23")
+    check(s1 == 5811307335 and v3(s1) == 19, "S_1 == 5811307335 and v3(S_1) == 19")
+    check(v3(e2) == 9, "v3(e_2(B)) == 9")
+    check((B * s1) % MOD_Y == 0 and (B * B * e2) % MOD_Y == 0, "B*S_1 == B^2*e_2 == 0 mod 3^23")
+
+    # Direct verification of P_B(r*B) == P_B(0) (mod 3^23) for r = 1, 2
+    for r in (1, 2):
+        pr = 1
+        base = r * B
+        for j in range(1, B):
+            if j % 3 != 0:
+                pr = (pr * (base + j)) % MOD_Y
+        check(pr == p0, f"Direct block product P_B({r}*B) == P_B(0) mod 3^23")
 
     # Fast cached u3_fact_mod using exact constancy P_B(rB) == P_B(0) (mod 3^23)
     def u3_fact_mod(n, mod):
@@ -302,11 +362,7 @@ def main():
             n //= 3
         return res
 
-    # Step-cached central binomial evaluator: computes comb(2*x, x) mod `mod`
-    # for a contiguous window [lo..hi] using only ONE u3_fact_mod call pair at `lo`!
     def comb_window_mod(lo, hi, mod):
-        # Need extra precision for any factor of 3 removed when stepping? Actually keep u3_part & v3 separately!
-        # Even simpler: maintain (v_num, u_num) for (2*x)! and (v_den, u_den) for x!
         def u3_and_v3(n):
             v = 0
             t = n // 3
@@ -339,7 +395,6 @@ def main():
                 ud = (ud * w) % mod
         return out
 
-    # Precompute sparse q_polys for m=1..7
     def poly_mul_dict(a, b, mod):
         out = {}
         for ia, va in a.items():
@@ -375,12 +430,8 @@ def main():
             if ms > max_shift:
                 max_shift = ms
 
-    # Note: for r = m - 1 in 0..6, den = (2r-1)!! has max v3 at r=6: 1*3*5*7*9*11 -> v3 = 3!
     EXTRA_3 = 3
-    MOD_HI = MOD_Y * (3 ** EXTRA_3)
-
     def eval_yk_fast(k):
-        # Compute comb(2*x, x) for x in [k - max_shift .. k] ONCE at MOD_HI (plus any v3(2k-1) extra if needed)
         lo = k - max_shift
         d0 = 2 * k - 1
         vd0 = v3(d0)
@@ -388,7 +439,6 @@ def main():
         mod_w = MOD_Y * (3 ** extra)
         cw = comb_window_mod(lo, k, mod_w)
 
-        # gamma_k
         du0 = d0 // (3 ** vd0)
         gk = ((cw[k] // (3 ** vd0)) * pow(du0, -1, MOD_Y)) % MOD_Y
         if (k - 1) % 2 == 1:
@@ -450,13 +500,17 @@ def main():
         9:  (5230248046,  41841412812),
         10: (15690601249, 62762119218),
     }
+    if neg_wrong_m10:
+        k10, e10 = expected_d2[10]
+        expected_d2[10] = (k10, e10 + 1)
+
     for m in range(4, 11):
         k1, e1 = expected_d1[m]
         k2, e2_val = expected_d2[m]
         check(eval_yk_fast(k1) == e1, f"d3=1 witness m={m} (k={k1})")
         check(eval_yk_fast(k2) == e2_val, f"d3=2 witness m={m} (k={k2})")
 
-    print("Section 5 PASS: Wolstenholme B=3^10, base block m=122 & twin tower m=4..10 verified (18 checks).")
+    print("Section 5 PASS: Block constancy B=3^10, base block m=122 & twin tower m=4..10 verified (23 checks).")
     print(f"ALL CHECKS PASSED: {PASSED}/{PASSED + FAILED}")
 
 

@@ -1,9 +1,9 @@
 # A Seven-Fold Protected-Scrutiny Reversal and Cost-Sustainability Thresholds in Consensus Bandwagons
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-21 · Preprint · 10 pages
+Version 1.0.3 · 2026-12-27 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.25487897](https://doi.org/10.5281/zenodo.25487897) · [All versions: 10.5281/zenodo.25325478](https://doi.org/10.5281/zenodo.25325478) · [Zenodo record](https://zenodo.org/records/25487897)
+[Version DOI: 10.5281/zenodo.25676994](https://doi.org/10.5281/zenodo.25676994) · [All versions: 10.5281/zenodo.25325478](https://doi.org/10.5281/zenodo.25325478) · [Zenodo record](https://zenodo.org/records/25676994)
 
 **Keywords:** committee design, public pressure, protected scrutiny, bandwagons, phase reversal, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ In a unanimity committee under strong public pressure, how many independent inve
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| seven-fold-protected-scrutiny-reversal-cost-reproduction-1.0.2.zip | 171,898 | `a975ef44390c0feb457fbcd3141150021e8d1eb5ca7c365950d492b87f2bfdd0` | [Zenodo](https://zenodo.org/records/25487897/files/seven-fold-protected-scrutiny-reversal-cost-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_seven-fold-protected-scrutiny-reversal-cost.pdf](Jung_2026_seven-fold-protected-scrutiny-reversal-cost.pdf) | 147,782 | `5ca29e51fed3f6b7be73b00e53af6e74e3d5063e027c581cfe161af1733295a0` | [Zenodo](https://zenodo.org/records/25487897/files/Jung_2026_seven-fold-protected-scrutiny-reversal-cost.pdf?download=1) |
+| seven-fold-protected-scrutiny-reversal-cost-reproduction-1.0.3.zip |  | `65b5fc6d47dd9503ad0eb2492399a6c39838866aae2b2b7a9123104ae33d5041` | [Zenodo](https://zenodo.org/records/25676994/files/seven-fold-protected-scrutiny-reversal-cost-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_seven-fold-protected-scrutiny-reversal-cost.pdf |  | `39b3914e092f9ed80e5fbcb80678144b46edd48810173a2f6566baecc29bccd7` | [Zenodo](https://zenodo.org/records/25676994/files/Jung_2026_seven-fold-protected-scrutiny-reversal-cost.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,9 +34,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25676994](https://doi.org/10.5281/zenodo.25676994) |
 | 1.0.2 | 2026-12-21 | [10.5281/zenodo.25487897](https://doi.org/10.5281/zenodo.25487897) |
-| 1.0.1 | 2026-12-18 | [10.5281/zenodo.25338420](https://doi.org/10.5281/zenodo.25338420) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25325479](https://doi.org/10.5281/zenodo.25325479) |
 
 ## Cite
 
@@ -45,9 +44,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {A Seven-Fold Protected-Scrutiny Reversal and Cost-Sustainability Thresholds in Consensus Bandwagons},
   year = {2026},
-  version = {1.0.2},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25487897}
+  doi = {10.5281/zenodo.25676994}
 }
 ```
 

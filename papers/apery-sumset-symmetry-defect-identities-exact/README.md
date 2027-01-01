@@ -1,9 +1,9 @@
 # Apéry-Sumset Symmetry-Defect Identities, Exact Characterization of Symmetric and Pseudo-Symmetric Numerical Semigroups, and the Realizable One-Step Hole-Burst Ceiling on Positive Syzygy Boxes
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-26 · Preprint · 8 pages
+Version 1.0.3 · 2026-12-27 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.25635433](https://doi.org/10.5281/zenodo.25635433) · [All versions: 10.5281/zenodo.25454904](https://doi.org/10.5281/zenodo.25454904) · [Zenodo record](https://zenodo.org/records/25635433)
+[Version DOI: 10.5281/zenodo.25678148](https://doi.org/10.5281/zenodo.25678148) · [All versions: 10.5281/zenodo.25454904](https://doi.org/10.5281/zenodo.25454904) · [Zenodo record](https://zenodo.org/records/25678148)
 
 **Keywords:** numerical semigroups, Apery set, symmetric semigroup, pseudo-symmetric semigroup, almost symmetric semigroup, syzygy box, exact rational arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ When a palindromically complete positive syzygy box B(V) over a numerical semigr
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| apery-sumset-symmetry-defect-identities-exact-reproduction-1.0.2.zip | 215,018 | `f3ed0f312b74e0466b9b7689d0367e5bd2e6b5880fa9017ce4cba6d33d60d2b0` | [Zenodo](https://zenodo.org/records/25635433/files/apery-sumset-symmetry-defect-identities-exact-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_apery-sumset-symmetry-defect-identities-exact.pdf](Jung_2026_apery-sumset-symmetry-defect-identities-exact.pdf) | 162,667 | `6397b031abf0caf70cf326438c2ffb0d2c63e29a61d3f0a865c41c67f4655ecd` | [Zenodo](https://zenodo.org/records/25635433/files/Jung_2026_apery-sumset-symmetry-defect-identities-exact.pdf?download=1) |
+| apery-sumset-symmetry-defect-identities-exact-reproduction-1.0.3.zip |  | `17e3231636145c479cfc6c57cd360a0f6acfd35f9367a6450863ebdc1d860235` | [Zenodo](https://zenodo.org/records/25678148/files/apery-sumset-symmetry-defect-identities-exact-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_apery-sumset-symmetry-defect-identities-exact.pdf |  | `802052d096877bdf5fbe5330ce9c28d3e676b4b0a3dab008ac51e1916b6a9400` | [Zenodo](https://zenodo.org/records/25678148/files/Jung_2026_apery-sumset-symmetry-defect-identities-exact.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25678148](https://doi.org/10.5281/zenodo.25678148) |
 | 1.0.2 | 2026-12-26 | [10.5281/zenodo.25635433](https://doi.org/10.5281/zenodo.25635433) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25515765](https://doi.org/10.5281/zenodo.25515765) |
 | 1.0.0 | 2026-12-20 | [10.5281/zenodo.25454905](https://doi.org/10.5281/zenodo.25454905) |
@@ -43,9 +44,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Apéry-Sumset Symmetry-Defect Identities, Exact Characterization of Symmetric and Pseudo-Symmetric Numerical Semigroups, and the Realizable One-Step Hole-Burst Ceiling on Positive Syzygy Boxes},
   year = {2026},
-  version = {1.0.2},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25635433}
+  doi = {10.5281/zenodo.25678148}
 }
 ```
 

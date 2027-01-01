@@ -15,8 +15,8 @@ Banerjee, Goyal, Biswas, Verma, and Parshad (arXiv:2612.08546v1, December 2026) 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-deficiency-jumps-counterexamples-biocontrol-chemical-reproduction-1.0.1.zip | 195,516 | `92d195f0c28de239cd96a67b47c4787e793a835e67957d0be1f39a3956058747` | [Zenodo](https://zenodo.org/records/25610067/files/exact-deficiency-jumps-counterexamples-biocontrol-chemical-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-deficiency-jumps-counterexamples-biocontrol-chemical.pdf](Jung_2026_exact-deficiency-jumps-counterexamples-biocontrol-chemical.pdf) | 149,438 | `f1e335d042837b28d9f1a14ceba68c8ab7e9a5c6ea1ca2a366a830c4e1f4fc95` | [Zenodo](https://zenodo.org/records/25610067/files/Jung_2026_exact-deficiency-jumps-counterexamples-biocontrol-chemical.pdf?download=1) |
+| exact-deficiency-jumps-counterexamples-biocontrol-chemical-reproduction-1.0.1.zip |  | `92d195f0c28de239cd96a67b47c4787e793a835e67957d0be1f39a3956058747` | [Zenodo](https://zenodo.org/records/25610067/files/exact-deficiency-jumps-counterexamples-biocontrol-chemical-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-deficiency-jumps-counterexamples-biocontrol-chemical.pdf |  | `f1e335d042837b28d9f1a14ceba68c8ab7e9a5c6ea1ca2a366a830c4e1f4fc95` | [Zenodo](https://zenodo.org/records/25610067/files/Jung_2026_exact-deficiency-jumps-counterexamples-biocontrol-chemical.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,9 +1,9 @@
 # Direct Minimal-Transfer Routing and Bounce Elimination in Multi-Level Laminar Fault Detours
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-26 · Preprint · 5 pages
+Version 1.0.2 · 2026-12-30 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.25642122](https://doi.org/10.5281/zenodo.25642122) · [All versions: 10.5281/zenodo.25624316](https://doi.org/10.5281/zenodo.25624316) · [Zenodo record](https://zenodo.org/records/25642122)
+[Version DOI: 10.5281/zenodo.25769966](https://doi.org/10.5281/zenodo.25769966) · [All versions: 10.5281/zenodo.25624316](https://doi.org/10.5281/zenodo.25624316) · [Zenodo record](https://zenodo.org/records/25769966)
 
 **Keywords:** lockstep fault detours, minimal transfer, bounce elimination, laminar hierarchy, discrete convexity, greedy prefix invariant, L1 transport lower bound, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ Bottom-up dominant-chain migration computes the exact optimal fault-detour alloc
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| direct-minimal-transfer-routing-bounce-elimination-reproduction-1.0.1.zip | 150,947 | `5de3cd5e4bfa5979104203e3c3f6b26bb0866a0ff2b01c1d57fd8cacb61b6baf` | [Zenodo](https://zenodo.org/records/25642122/files/direct-minimal-transfer-routing-bounce-elimination-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_direct-minimal-transfer-routing-bounce-elimination.pdf](Jung_2026_direct-minimal-transfer-routing-bounce-elimination.pdf) | 142,960 | `dea1e0fcd5de93a319f8fde01de50abfae0e3c7c27243d04b0e325fc730128c6` | [Zenodo](https://zenodo.org/records/25642122/files/Jung_2026_direct-minimal-transfer-routing-bounce-elimination.pdf?download=1) |
+| direct-minimal-transfer-routing-bounce-elimination-reproduction-1.0.2.zip |  | `f419fcc8b8477bb0fffa42c9a1ce9732e5cc91ea982c49dfb4b4bf3bcce929a4` | [Zenodo](https://zenodo.org/records/25769966/files/direct-minimal-transfer-routing-bounce-elimination-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_direct-minimal-transfer-routing-bounce-elimination.pdf |  | `321725201c3c70a149899f71cacdfbd2753c8c0b359375be1f72aad5a3ebf17b` | [Zenodo](https://zenodo.org/records/25769966/files/Jung_2026_direct-minimal-transfer-routing-bounce-elimination.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-30 | [10.5281/zenodo.25769966](https://doi.org/10.5281/zenodo.25769966) |
 | 1.0.1 | 2026-12-26 | [10.5281/zenodo.25642122](https://doi.org/10.5281/zenodo.25642122) |
 | 1.0.0 | 2026-12-25 | [10.5281/zenodo.25624317](https://doi.org/10.5281/zenodo.25624317) |
 
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Direct Minimal-Transfer Routing and Bounce Elimination in Multi-Level Laminar Fault Detours},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25642122}
+  doi = {10.5281/zenodo.25769966}
 }
 ```
 

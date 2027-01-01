@@ -15,8 +15,8 @@ We determine the second tetratriacontic level (m ≤ 34, on the tested window 0 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| second-tetratriacontic-level-modulo-3-105-reproduction-1.0.1.zip | 178,360 | `7c6fdae5b3506759f78187f6657066d91c2290a9d7934b246ba4ea85ff225322` | [Zenodo](https://zenodo.org/records/25627296/files/second-tetratriacontic-level-modulo-3-105-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_second-tetratriacontic-level-modulo-3-105.pdf](Jung_2026_second-tetratriacontic-level-modulo-3-105.pdf) | 144,308 | `d209fab3e83753bb816894d60838104d7d8c96eab18f6273bb1bbfa2db469036` | [Zenodo](https://zenodo.org/records/25627296/files/Jung_2026_second-tetratriacontic-level-modulo-3-105.pdf?download=1) |
+| second-tetratriacontic-level-modulo-3-105-reproduction-1.0.1.zip |  | `7c6fdae5b3506759f78187f6657066d91c2290a9d7934b246ba4ea85ff225322` | [Zenodo](https://zenodo.org/records/25627296/files/second-tetratriacontic-level-modulo-3-105-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_second-tetratriacontic-level-modulo-3-105.pdf |  | `d209fab3e83753bb816894d60838104d7d8c96eab18f6273bb1bbfa2db469036` | [Zenodo](https://zenodo.org/records/25627296/files/Jung_2026_second-tetratriacontic-level-modulo-3-105.pdf?download=1) |
 
 ## Reproduction
 

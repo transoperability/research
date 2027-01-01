@@ -1,9 +1,9 @@
 # Exact Primal Boundary and Analytic Hermite Proof for Asymmetric Three-Point Universal Maximizers Under Fixed Support, MAD, Variance, and Skewness
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-21 · Preprint · 2 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.25466596](https://doi.org/10.5281/zenodo.25466596) · [All versions: 10.5281/zenodo.25448035](https://doi.org/10.5281/zenodo.25448035) · [Zenodo record](https://zenodo.org/records/25466596)
+[Version DOI: 10.5281/zenodo.25677578](https://doi.org/10.5281/zenodo.25677578) · [All versions: 10.5281/zenodo.25448035](https://doi.org/10.5281/zenodo.25448035) · [Zenodo record](https://zenodo.org/records/25677578)
 
 **Keywords:** moment problem, mean absolute deviation, variance, skewness, universal maximizer, Hermite duality, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ For zero-mean random variables Y on [−M, M] with fixed mean absolute deviation
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-algebraic-dual-criterion-asymmetric-three-reproduction-1.0.1.zip | 194,916 | `2455385b80f233be19166ce7183649133a90fb15c041e24e024195f82670a156` | [Zenodo](https://zenodo.org/records/25466596/files/exact-algebraic-dual-criterion-asymmetric-three-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-algebraic-dual-criterion-asymmetric-three.pdf](Jung_2026_exact-algebraic-dual-criterion-asymmetric-three.pdf) | 153,490 | `a74832036186dfc361b2f45e273a0724e57c977d32fbdd2e09e77fe024ac1415` | [Zenodo](https://zenodo.org/records/25466596/files/Jung_2026_exact-algebraic-dual-criterion-asymmetric-three.pdf?download=1) |
+| exact-algebraic-dual-criterion-asymmetric-three-reproduction-1.0.2.zip |  | `fd30db3c8d959a6c16b33132d6b3fa1d19debd9798f62784330a01930183800c` | [Zenodo](https://zenodo.org/records/25677578/files/exact-algebraic-dual-criterion-asymmetric-three-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_exact-algebraic-dual-criterion-asymmetric-three.pdf |  | `ed4b25aca10987781a0ced39cd692e3f3109913f854fc99eaaacfe394b62cdce` | [Zenodo](https://zenodo.org/records/25677578/files/Jung_2026_exact-algebraic-dual-criterion-asymmetric-three.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25677578](https://doi.org/10.5281/zenodo.25677578) |
 | 1.0.1 | 2026-12-21 | [10.5281/zenodo.25466596](https://doi.org/10.5281/zenodo.25466596) |
 | 1.0.0 | 2026-12-20 | [10.5281/zenodo.25448036](https://doi.org/10.5281/zenodo.25448036) |
 
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Exact Primal Boundary and Analytic Hermite Proof for Asymmetric Three-Point Universal Maximizers Under Fixed Support, MAD, Variance, and Skewness},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25466596}
+  doi = {10.5281/zenodo.25677578}
 }
 ```
 

@@ -15,8 +15,8 @@ We derive an exact O(1) closed-form formula for the genus g(S) = |ℤ_(≥ 0) S|
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| normalized-apery-quotient-lemma-o-1-reproduction-1.0.0.zip | 123,065 | `254139ccb8ac00ce63af2fefb174befab43a05d44df63bd88c9da43129ac92c8` | [Zenodo](https://zenodo.org/records/25467664/files/normalized-apery-quotient-lemma-o-1-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_normalized-apery-quotient-lemma-o-1.pdf](Jung_2026_normalized-apery-quotient-lemma-o-1.pdf) | 115,183 | `97d7217471a8f91206a46699965025abc662098d15b198e133d8dccc38595886` | [Zenodo](https://zenodo.org/records/25467664/files/Jung_2026_normalized-apery-quotient-lemma-o-1.pdf?download=1) |
+| normalized-apery-quotient-lemma-o-1-reproduction-1.0.0.zip |  | `254139ccb8ac00ce63af2fefb174befab43a05d44df63bd88c9da43129ac92c8` | [Zenodo](https://zenodo.org/records/25467664/files/normalized-apery-quotient-lemma-o-1-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_normalized-apery-quotient-lemma-o-1.pdf |  | `97d7217471a8f91206a46699965025abc662098d15b198e133d8dccc38595886` | [Zenodo](https://zenodo.org/records/25467664/files/Jung_2026_normalized-apery-quotient-lemma-o-1.pdf?download=1) |
 
 ## Reproduction
 

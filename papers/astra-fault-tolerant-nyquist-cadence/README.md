@@ -1,9 +1,9 @@
 # Four-slot obstructions and residue bounds for fault-tolerant Nyquist cadences
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.4 · 2026-12-26 · Preprint · 16 pages
+Version 1.0.6 · 2026-12-29 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.25650958](https://doi.org/10.5281/zenodo.25650958) · [All versions: 10.5281/zenodo.24706781](https://doi.org/10.5281/zenodo.24706781) · [Zenodo record](https://zenodo.org/records/25650958) · [한국어](README_KO.md)
+[Version DOI: 10.5281/zenodo.25725482](https://doi.org/10.5281/zenodo.25725482) · [All versions: 10.5281/zenodo.24706781](https://doi.org/10.5281/zenodo.24706781) · [Zenodo record](https://zenodo.org/records/25725482) · [한국어](README_KO.md)
 
 **Keywords:** irregular sampling, Nyquist frequency, slot deletion, residue classes, bipartite flow, fractional matching, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ For the common-step Nyquist criterion of Eyer and Bartholdi, the repeating windo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| astra-fault-tolerant-nyquist-cadence-reproduction-1.0.4.zip | 187,453 | `8f38554b6ee4b21db4c42f96ff42dbc36e2facf565d47f509decad84e1606b10` | [Zenodo](https://zenodo.org/records/25650958/files/astra-fault-tolerant-nyquist-cadence-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_astra-fault-tolerant-nyquist-cadence.pdf](Jung_2026_astra-fault-tolerant-nyquist-cadence.pdf) | 160,716 | `231449ae6cdbb2ccab71854681f0dd9d23673fb13e361757d55b8689638ebe9b` | [Zenodo](https://zenodo.org/records/25650958/files/Jung_2026_astra-fault-tolerant-nyquist-cadence.pdf?download=1) |
+| astra-fault-tolerant-nyquist-cadence-reproduction-1.0.6.zip |  | `968138effc961335abf9b543ea1e9660d8ddc7877a861c325809c75df0c4f2de` | [Zenodo](https://zenodo.org/records/25725482/files/astra-fault-tolerant-nyquist-cadence-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_astra-fault-tolerant-nyquist-cadence.pdf |  | `f679acdc8483baedcd54599758f8f1e543728aea2d40234aec52453b59adf44b` | [Zenodo](https://zenodo.org/records/25725482/files/Jung_2026_astra-fault-tolerant-nyquist-cadence.pdf?download=1) |
 
 ## Reproduction
 
@@ -27,7 +27,7 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 - `AstraNyquistCadence.lean`: `'AstraNyquistCadence.three_prime_30_d0_witness' does not depend on any axioms`
 - `verify_astra_nyquist_v1.py` (-IB, -IBO): `ASTRA_NYQUIST_VERIFIED grid=99 even2=1725 two_prime=450 thmA=200 w15_opt=4 w30_gap=3/2.0`
 - `verify_nyquist_exact_v2.py` (-IB, -IBO): `NYQUIST_EXACT_V2_PASS grid=99/99 l6_flow=189/189 w15_int_lp=4/4 w30_int_lp=3/2 controls=2/2`
-- `verify_nyquist_revision_v3.py` (-IB, -IBO): `NYQUIST_REVISION_V3_PASS checks=6 two_prime_lp_gap=3/2<2 w30_rounded_gap=2<3 w15_zero_gap=4/4`
+- `verify_nyquist_revision_v3.py` (-IB, -IBO): `NYQUIST_REVISION_V3_PASS checks=7 two_prime_lp_gap=3/2<2 w30_rounded_gap=2<3 w105_rounded_gap=3<4 w15_zero_gap=4/4`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -35,9 +35,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.6 | 2026-12-29 | [10.5281/zenodo.25725482](https://doi.org/10.5281/zenodo.25725482) |
+| 1.0.5 | 2026-12-27 | [10.5281/zenodo.25672288](https://doi.org/10.5281/zenodo.25672288) |
 | 1.0.4 | 2026-12-26 | [10.5281/zenodo.25650958](https://doi.org/10.5281/zenodo.25650958) |
-| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25278532](https://doi.org/10.5281/zenodo.25278532) |
-| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25246120](https://doi.org/10.5281/zenodo.25246120) |
 
 ## Cite
 
@@ -46,9 +46,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Four-slot obstructions and residue bounds for fault-tolerant Nyquist cadences},
   year = {2026},
-  version = {1.0.4},
+  version = {1.0.6},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25650958}
+  doi = {10.5281/zenodo.25725482}
 }
 ```
 

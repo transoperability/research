@@ -210,6 +210,42 @@ def find_y_for_z(theta_int, d0):
     return hi, y_den
 
 
+
+def core1_explicit_mu_num(denom):
+    """
+    Exact integer numerator of mu_{G_core1}(1/denom) * denom^5 for the completed 12-channel
+    family q=20, k=5, t=12: {{0} u D_j, {1} u D_j} with residual blocks
+    [2..5],[6..9],[10..13],[14..17],[16..19] plus padding channels {0,1,2,3,4} and {0,1,6,7,8}.
+    The two padding channels add only the single edge {0,1}, turning core {0,1} into K_2: (1 - 2z).
+    Residual {2..13} is three disjoint K_4 components: (1 - 4z)^3.
+    Overlap subgraph on {14..19} is evaluated by exact independent-set enumeration.
+    """
+    ov_adj = [0] * 6
+    ov_blocks = [[0, 1, 2, 3], [2, 3, 4, 5]]
+    for blk in ov_blocks:
+        for u in blk:
+            for v in blk:
+                if u != v:
+                    ov_adj[u] = ov_adj[u] | (1 << v)
+    i_cnt = [0] * 7
+    for mask in range(1 << 6):
+        ok = True
+        sz = 0
+        for u in range(6):
+            if (mask >> u) & 1:
+                sz = sz + 1
+                if (ov_adj[u] & mask) != 0:
+                    ok = False
+                    break
+        if ok:
+            i_cnt[sz] = i_cnt[sz] + 1
+    ov_num = 0
+    for s in range(3):
+        sign = 1 if (s & 1) == 0 else -1
+        ov_num = ov_num + sign * i_cnt[s] * (denom ** (2 - s))
+    return ((denom - 1) ** 2) * (denom ** 3) - (denom ** 3) + ((denom - 4) ** 3) * ov_num - (denom ** 5)
+
+
 def run_suite():
     h = fnv1a_init()
     lines = []
@@ -298,9 +334,61 @@ def run_suite():
     z13_num = ((13 - 2) ** 2) * (13 ** 4) + ((13 - 3) ** 4) * (13 * 13 - 4 * 13 + 1) - (13 ** 6)
     z14_num = ((14 - 2) ** 2) * (14 ** 4) + ((14 - 3) ** 4) * (14 * 14 - 4 * 14 + 1) - (14 ** 6)
     check(z13_num < 0 and z14_num > 0, "prot exact G_prot root bracket (13, 14)")
+    # Completed 12-channel explicit core-one family (padded by {0,1,2,3,4}, {0,1,6,7,8}):
+    # mu(z) = 1 - 20z + 124z^2 - 400z^3 + 576z^4 - 256z^5
+    # Verify exact channel count, distinctness, and that padding adds only edge {0,1}.
+    c1_res = [[2, 3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13], [14, 15, 16, 17], [16, 17, 18, 19]]
+    c1_base = [[0] + blk for blk in c1_res] + [[1] + blk for blk in c1_res]
+    c1_pad = [[0, 1, 2, 3, 4], [0, 1, 6, 7, 8]]
+    c1_full = c1_base + c1_pad
+    check(len(c1_full) == 12, "prot explicit core1 12 channels")
+    c1_base_adj = [0] * 20
+    for ch in c1_base:
+        for u in ch:
+            for v in ch:
+                if u != v:
+                    c1_base_adj[u] = c1_base_adj[u] | (1 << v)
+    c1_full_adj = [0] * 20
+    for ch in c1_full:
+        for u in ch:
+            for v in ch:
+                if u != v:
+                    c1_full_adj[u] = c1_full_adj[u] | (1 << v)
+    for u in range(20):
+        expected = c1_base_adj[u]
+        if u == 0:
+            expected = expected | (1 << 1)
+        elif u == 1:
+            expected = expected | (1 << 0)
+        check(c1_full_adj[u] == expected, "prot explicit core1 padding adds only {0,1}")
+    # mu(1/12) = -5/486 < 0 < 12133/371293 = mu(1/13); Bernstein coeffs on [0, 1/13] all > 0
+    c1_12 = core1_explicit_mu_num(12)
+    c1_13 = core1_explicit_mu_num(13)
+    check(c1_12 * 486 == -5 * (12 ** 5), "prot explicit core1 mu(1/12) exact value")
+    check(c1_13 * 371293 == 12133 * (13 ** 5), "prot explicit core1 mu(1/13) exact value")
+    check(c1_12 < 0 and c1_13 > 0, "prot explicit core1 root bracket (12, 13)")
+    # Degree-5 Bernstein coefficients on [0, 1/13]: all strictly positive => no root in [0, 1/13]
+    b_nums = [1, 9, 387, 3063, 20089, 12133]
+    b_dens = [1, 13, 845, 10985, 142805, 371293]
+    c1_poly = [1, -20, 124, -400, 576, -256]
+    comb5 = [1, 5, 10, 10, 5, 1]
+    for j in range(6):
+        # Compute scaled B_j * 13^j * comb(5,j) using exact integer arithmetic
+        # B_j = sum_{i=0}^j (comb(j,i)/comb(5,i)) * a_i / 13^i
+        # Multiply by 13^5 * 10 (lcm of comb5 is 10):
+        num_scaled = 0
+        c_ji = 1
+        for i in range(j + 1):
+            term = c_ji * idiv(10, comb5[i]) * c1_poly[i] * (13 ** (5 - i))
+            num_scaled = num_scaled + term
+            c_ji = idiv(c_ji * (j - i), i + 1)
+        check(num_scaled > 0, "prot explicit core1 Bernstein coeff > 0")
+        check(num_scaled * b_dens[j] == 10 * b_nums[j] * (13 ** 5), "prot explicit core1 Bernstein exact")
     h = fnv1a_u64(h, -z13_num)
     h = fnv1a_u64(h, z14_num)
-    lines.append("SUITE_B PROT_q20_k5_t12 CORE1_LT=12 BBBC_KR_GT=12 EXACT_G_BRACKET=13_14")
+    h = fnv1a_u64(h, -c1_12)
+    h = fnv1a_u64(h, c1_13)
+    lines.append("SUITE_B PROT_q20_k5_t12 PROXY_LT=12 CORE1_EXPLICIT_12_13=1 BBBC_KR_GT=12 EXACT_G_BRACKET=13_14")
 
     # =========================================================================
     # SUITE C: Exact Bipartite Cut Bound vs Core-1 & Gubarev Across k = 3..20
@@ -335,24 +423,34 @@ def run_negative_tests():
     # NEG2: Tampered claim that Gubarev bound at A6 is below 895000 (FALSE! Gubarev > 908000!)
     neg2_caught = gubarev_poly_upper_at_inv_theta(100000000, 6, 1000000000, 8950000) < 0
 
-    # NEG3: Tampered claim that core-1 at q=20, k=5, t=12 exceeds 12 (FALSE! K_{2,18} < 12!)
+    # NEG3: Tampered claim that core-1 proxy at q=20, k=5, t=12 exceeds 12 (FALSE! K_{2,18} < 12!)
     neg3_caught = kr_poly_lower_at_inv_theta(20, 2, 12) > 0
+
+    # NEG4: Tampered claim that completed 12-channel core-1 family has Theta > 13 (FALSE! mu(1/13) > 0!)
+    neg4_caught = core1_explicit_mu_num(13) > 0
 
     sys.stdout.write(
         "NEGATIVE_CONTROL NEG1=" + ("1" if neg1_caught else "0")
         + " NEG2=" + ("1" if neg2_caught else "0")
-        + " NEG3=" + ("1" if neg3_caught else "0") + "\n"
+        + " NEG3=" + ("1" if neg3_caught else "0")
+        + " NEG4=" + ("1" if neg4_caught else "0") + "\n"
     )
-    if neg1_caught and neg2_caught and neg3_caught:
+    if neg1_caught and neg2_caught and neg3_caught and neg4_caught:
         sys.exit(1)
     sys.exit(2)
 
 
 def main():
-    if "--negative" in sys.argv:
+    args = sys.argv[1:]
+    if len(args) == 0:
+        for ln in run_suite():
+            sys.stdout.write(ln + "\n")
+        return
+    if len(args) == 1 and args[0] == "--negative":
         run_negative_tests()
-    for ln in run_suite():
-        sys.stdout.write(ln + "\n")
+        return
+    sys.stderr.write("ERROR: unknown arguments\n")
+    sys.exit(2)
 
 
 if __name__ == "__main__":

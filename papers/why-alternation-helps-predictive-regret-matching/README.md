@@ -15,8 +15,8 @@ Predictive regret matching⁺ (PRM⁺, λ = 1) is widely used in equilibrium sol
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| why-alternation-helps-predictive-regret-matching-reproduction-1.0.3.zip | 553,607 | `37736ad98fa3c46398477fc54a5b0044e941227e1fdde16dfda0b56107fdbafd` | [Zenodo](https://zenodo.org/records/25606540/files/why-alternation-helps-predictive-regret-matching-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_why-alternation-helps-predictive-regret-matching.pdf](Jung_2026_why-alternation-helps-predictive-regret-matching.pdf) | 344,093 | `bcc637d91988dc37ecda9325d1aecdf47eb85946b1ef5bbaafa2ef045e879325` | [Zenodo](https://zenodo.org/records/25606540/files/Jung_2026_why-alternation-helps-predictive-regret-matching.pdf?download=1) |
+| why-alternation-helps-predictive-regret-matching-reproduction-1.0.3.zip |  | `37736ad98fa3c46398477fc54a5b0044e941227e1fdde16dfda0b56107fdbafd` | [Zenodo](https://zenodo.org/records/25606540/files/why-alternation-helps-predictive-regret-matching-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_why-alternation-helps-predictive-regret-matching.pdf |  | `bcc637d91988dc37ecda9325d1aecdf47eb85946b1ef5bbaafa2ef045e879325` | [Zenodo](https://zenodo.org/records/25606540/files/Jung_2026_why-alternation-helps-predictive-regret-matching.pdf?download=1) |
 
 ## Reproduction
 

@@ -30,7 +30,7 @@ This repository is the research catalogue and reproducibility companion to [tran
 
 Publication status and verification status are separate. A preprint with a DOI is not necessarily peer reviewed. A successful proof checker verifies the encoded statement; correspondence with the intended mathematical claim must also be established.
 
-This catalogue mirrors the public Zenodo records of the author: 1407 papers with 2737 public versions (synced 2026-12-26).
+This catalogue mirrors the public Zenodo records of the author: 1609 papers with 4536 public versions (synced 2027-01-02).
 
 For citation, use the manuscript's authors, title, version and DOI when available. See [citation guidance](CITATION.md) and the [release policy](PUBLICATION_POLICY.md).
 

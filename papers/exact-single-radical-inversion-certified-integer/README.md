@@ -15,8 +15,8 @@ Under fixed mean μ ∈ (0, 1), mean absolute deviation d = 𝔼|X − μ| ∈ (
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-single-radical-inversion-certified-integer.pdf](Jung_2026_exact-single-radical-inversion-certified-integer.pdf) | 137,146 | `f80188d88a7b2c22cb948fdc8480f3e63924b8614f79f24c85537b1e7b3decb4` | [Zenodo](https://zenodo.org/records/25407640/files/Jung_2026_exact-single-radical-inversion-certified-integer.pdf?download=1) |
-| exact-single-radical-inversion-certified-integer-reproduction-1.0.0.zip | 157,697 | `70c932f266d39407e8dd5cec8f78ee4818d7dd58f0c2be7a551b30c09160dbd9` | [Zenodo](https://zenodo.org/records/25407640/files/exact-single-radical-inversion-certified-integer-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-single-radical-inversion-certified-integer.pdf |  | `f80188d88a7b2c22cb948fdc8480f3e63924b8614f79f24c85537b1e7b3decb4` | [Zenodo](https://zenodo.org/records/25407640/files/Jung_2026_exact-single-radical-inversion-certified-integer.pdf?download=1) |
+| exact-single-radical-inversion-certified-integer-reproduction-1.0.0.zip |  | `70c932f266d39407e8dd5cec8f78ee4818d7dd58f0c2be7a551b30c09160dbd9` | [Zenodo](https://zenodo.org/records/25407640/files/exact-single-radical-inversion-certified-integer-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

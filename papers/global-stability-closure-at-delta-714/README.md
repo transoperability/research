@@ -15,8 +15,8 @@ We integrate and extend the exact finite stability theory for 5-uniform set fami
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_global-stability-closure-at-delta-714.pdf](Jung_2026_global-stability-closure-at-delta-714.pdf) | 108,460 | `043fc847225c62d8b9feef748f258705f0457ec2d437b8a27ec8df6e948ca9a2` | [Zenodo](https://zenodo.org/records/25448512/files/Jung_2026_global-stability-closure-at-delta-714.pdf?download=1) |
-| global-stability-closure-at-delta-714-reproduction-1.0.1.zip | 134,645 | `4f1002c43d5b3ef071fd4ed9c9931b6cd01c85098333f02afa709f772e0edb24` | [Zenodo](https://zenodo.org/records/25448512/files/global-stability-closure-at-delta-714-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_global-stability-closure-at-delta-714.pdf |  | `043fc847225c62d8b9feef748f258705f0457ec2d437b8a27ec8df6e948ca9a2` | [Zenodo](https://zenodo.org/records/25448512/files/Jung_2026_global-stability-closure-at-delta-714.pdf?download=1) |
+| global-stability-closure-at-delta-714-reproduction-1.0.1.zip |  | `4f1002c43d5b3ef071fd4ed9c9931b6cd01c85098333f02afa709f772e0edb24` | [Zenodo](https://zenodo.org/records/25448512/files/global-stability-closure-at-delta-714-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

@@ -13,20 +13,14 @@ Under the average equal-treatment altruistic hedonic game (avg-EQ) on friendship
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_figure-eight-two-cycle-graphs-always.pdf](Jung_2026_figure-eight-two-cycle-graphs-always.pdf) | 88,042 | `c205563366f610bbc0d0fd3eaae5bbf29488bb7cebc3461d394edb424924c577` | [Zenodo](https://zenodo.org/records/25313952/files/Jung_2026_figure-eight-two-cycle-graphs-always.pdf?download=1) |
-| figure-eight-two-cycle-graphs-always-reproduction-1.0.0.zip | 96,329 | `7c1f12beab0917a01d0c0a4172fc5b1373f8a542be0e960ae509e32b0222d4c0` | [Zenodo](https://zenodo.org/records/25313952/files/figure-eight-two-cycle-graphs-always-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_figure-eight-two-cycle-graphs-always.pdf](Jung_2026_figure-eight-two-cycle-graphs-always.pdf) | 88,042 | `md5:1e8161f8e87c80cc919fe3f3b9b74395` | [Zenodo](https://zenodo.org/records/25313952/files/Jung_2026_figure-eight-two-cycle-graphs-always.pdf?download=1) |
+| figure-eight-two-cycle-graphs-always-reproduction-1.0.0.zip | 96,329 | `md5:cc21b12d148e66635ca7accae6ee310e` | [Zenodo](https://zenodo.org/records/25313952/files/figure-eight-two-cycle-graphs-always-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_figure8_cycles_avg_eq.py` (-ISB, -ISBO): `exhaustive=25 canonical_3_to_16=105 alg_checks=488 negative_controls=2/2`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

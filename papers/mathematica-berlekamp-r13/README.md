@@ -15,8 +15,8 @@ In David Gale and Elwyn Berlekamp’s square switching game, let G_(n) be the mi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mathematica-berlekamp-r13-reproduction-1.0.7.zip | 677,015 | `406bb7a404c1d734e5e6e56788b7238c1fb343f7c0a2d826aad44ecb63bc646a` | [Zenodo](https://zenodo.org/records/25536714/files/mathematica-berlekamp-r13-reproduction-1.0.7.zip?download=1) |
-| [Jung_2026_mathematica-berlekamp-r13.pdf](Jung_2026_mathematica-berlekamp-r13.pdf) | 189,391 | `e844aae442f3c0b403a80ed6008df744d12c1c396934043410c4fbd3537066e9` | [Zenodo](https://zenodo.org/records/25536714/files/Jung_2026_mathematica-berlekamp-r13.pdf?download=1) |
+| mathematica-berlekamp-r13-reproduction-1.0.7.zip |  | `406bb7a404c1d734e5e6e56788b7238c1fb343f7c0a2d826aad44ecb63bc646a` | [Zenodo](https://zenodo.org/records/25536714/files/mathematica-berlekamp-r13-reproduction-1.0.7.zip?download=1) |
+| Jung_2026_mathematica-berlekamp-r13.pdf |  | `e844aae442f3c0b403a80ed6008df744d12c1c396934043410c4fbd3537066e9` | [Zenodo](https://zenodo.org/records/25536714/files/Jung_2026_mathematica-berlekamp-r13.pdf?download=1) |
 
 ## Reproduction
 

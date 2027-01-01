@@ -15,8 +15,8 @@ In multi-representation Apéry envelope minimization for a numerical semigroup S
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-brauer-shockley-decoupling-threshold-arbitrary.pdf](Jung_2026_universal-brauer-shockley-decoupling-threshold-arbitrary.pdf) | 141,823 | `f759449040444512c8062d39f46d003befa26226ff0977fe55a04b356f0f2ed5` | [Zenodo](https://zenodo.org/records/25422408/files/Jung_2026_universal-brauer-shockley-decoupling-threshold-arbitrary.pdf?download=1) |
-| universal-brauer-shockley-decoupling-threshold-arbitrary-reproduction-1.0.0.zip | 147,826 | `1a4ce39ab85f9f9ccc1be31d85b4dcbc6e1e47a331838af1ba9b0deaf38d8496` | [Zenodo](https://zenodo.org/records/25422408/files/universal-brauer-shockley-decoupling-threshold-arbitrary-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-brauer-shockley-decoupling-threshold-arbitrary.pdf |  | `f759449040444512c8062d39f46d003befa26226ff0977fe55a04b356f0f2ed5` | [Zenodo](https://zenodo.org/records/25422408/files/Jung_2026_universal-brauer-shockley-decoupling-threshold-arbitrary.pdf?download=1) |
+| universal-brauer-shockley-decoupling-threshold-arbitrary-reproduction-1.0.0.zip |  | `1a4ce39ab85f9f9ccc1be31d85b4dcbc6e1e47a331838af1ba9b0deaf38d8496` | [Zenodo](https://zenodo.org/records/25422408/files/universal-brauer-shockley-decoupling-threshold-arbitrary-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

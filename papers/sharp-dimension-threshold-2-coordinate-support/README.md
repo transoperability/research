@@ -15,8 +15,8 @@ When can two distinct terminal components (bottom strongly connected components,
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_sharp-dimension-threshold-2-coordinate-support.pdf](Jung_2026_sharp-dimension-threshold-2-coordinate-support.pdf) | 136,273 | `566603ac7b881566c975117968364c13f7251680924b1d43b6d635b706819816` | [Zenodo](https://zenodo.org/records/25609831/files/Jung_2026_sharp-dimension-threshold-2-coordinate-support.pdf?download=1) |
-| sharp-dimension-threshold-2-coordinate-support-reproduction-1.0.0.zip | 161,402 | `5cd200bcb8525c7d3cb5efb562d5a6b4673c6a7182d557a64a4fa97e659d8e11` | [Zenodo](https://zenodo.org/records/25609831/files/sharp-dimension-threshold-2-coordinate-support-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sharp-dimension-threshold-2-coordinate-support.pdf |  | `566603ac7b881566c975117968364c13f7251680924b1d43b6d635b706819816` | [Zenodo](https://zenodo.org/records/25609831/files/Jung_2026_sharp-dimension-threshold-2-coordinate-support.pdf?download=1) |
+| sharp-dimension-threshold-2-coordinate-support-reproduction-1.0.0.zip |  | `5cd200bcb8525c7d3cb5efb562d5a6b4673c6a7182d557a64a4fa97e659d8e11` | [Zenodo](https://zenodo.org/records/25609831/files/sharp-dimension-threshold-2-coordinate-support-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

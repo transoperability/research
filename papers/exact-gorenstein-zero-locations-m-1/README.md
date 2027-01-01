@@ -15,8 +15,8 @@ On the bounded branches d = 2 − w + 2wm (m ≥ 1) of the numerical semigroup f
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-gorenstein-zero-locations-m-1.pdf](Jung_2026_exact-gorenstein-zero-locations-m-1.pdf) | 124,762 | `9cf233f184ed5c99dc19e9b683602887b5c505c667158e0141a5d61ef7affb32` | [Zenodo](https://zenodo.org/records/25616909/files/Jung_2026_exact-gorenstein-zero-locations-m-1.pdf?download=1) |
-| exact-gorenstein-zero-locations-m-1-reproduction-1.0.4.zip | 133,527 | `77707fe3e251879f733525362dd2fe41772d00014b3fde3a824cbbde592501d3` | [Zenodo](https://zenodo.org/records/25616909/files/exact-gorenstein-zero-locations-m-1-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_exact-gorenstein-zero-locations-m-1.pdf |  | `9cf233f184ed5c99dc19e9b683602887b5c505c667158e0141a5d61ef7affb32` | [Zenodo](https://zenodo.org/records/25616909/files/Jung_2026_exact-gorenstein-zero-locations-m-1.pdf?download=1) |
+| exact-gorenstein-zero-locations-m-1-reproduction-1.0.4.zip |  | `77707fe3e251879f733525362dd2fe41772d00014b3fde3a824cbbde592501d3` | [Zenodo](https://zenodo.org/records/25616909/files/exact-gorenstein-zero-locations-m-1-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 

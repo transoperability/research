@@ -15,8 +15,8 @@ For an unbalanced blow-up G(k) of a finite simple loopless connected C₄-free g
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-excess-3-monotonicity-law-exact.pdf](Jung_2026_universal-excess-3-monotonicity-law-exact.pdf) | 125,454 | `6f4a800ebbcbbd86251b20165001868e4a78c4d810d3b87bf1d5407e7fd23f2d` | [Zenodo](https://zenodo.org/records/25437552/files/Jung_2026_universal-excess-3-monotonicity-law-exact.pdf?download=1) |
-| universal-excess-3-monotonicity-law-exact-reproduction-1.0.0.zip | 130,604 | `614064ed3ca691985717b38485c98893539b30d13f837feaf5d5b6911e57ea2f` | [Zenodo](https://zenodo.org/records/25437552/files/universal-excess-3-monotonicity-law-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-excess-3-monotonicity-law-exact.pdf |  | `6f4a800ebbcbbd86251b20165001868e4a78c4d810d3b87bf1d5407e7fd23f2d` | [Zenodo](https://zenodo.org/records/25437552/files/Jung_2026_universal-excess-3-monotonicity-law-exact.pdf?download=1) |
+| universal-excess-3-monotonicity-law-exact-reproduction-1.0.0.zip |  | `614064ed3ca691985717b38485c98893539b30d13f837feaf5d5b6911e57ea2f` | [Zenodo](https://zenodo.org/records/25437552/files/universal-excess-3-monotonicity-law-exact-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

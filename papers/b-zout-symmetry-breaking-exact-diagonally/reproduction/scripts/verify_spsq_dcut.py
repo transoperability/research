@@ -3,12 +3,17 @@
 Checks:
   1. Universal cut-balance obstruction for coprime (p, q) and unscaled uniform
      cut decomposition when gcd(p, q) > 1 (2 <= p <= q <= 12).
-  2. Bezout Selection Lemma and exact 5-orbit boundary identity for every
-     coprime pair 3 <= p < q <= 40 (302 pairs).
+  2. Bezout Selection Lemma, exact 5-orbit boundary identity, and equality
+     classification (mu == 2*lam iff q == p + 1) for every coprime pair
+     3 <= p < q <= 40 (431 pairs).
   3. Full entry-by-entry matrix verification of boundary and interior shift
      decompositions, exact Sylvester inertia, and the 7-point non-cut metric
      witness M_{3,4}(4/3, 3/2, 1) in (Met_7 \\ CUT_7) cap DCUT_7.
-  4. Negative control (--negative): verifies non-Lorentzian failure at
+  4. Closed-form p = 2 single-orbit identity (q = 3..9, 35 (q, t) pairs) and
+     interior shift at t = ceil(q/3).
+  5. Closed-form quadratic Delta_a formula (removing IVT) verified in exact
+     rational arithmetic via integer square roots on all witnesses and p = 2.
+  6. Negative control (--negative): verifies non-Lorentzian failure at
      M_{3,4}(21/10, 1, 1) with exit code 2.
 """
 
@@ -16,11 +21,25 @@ from fractions import Fraction
 import itertools
 import math
 import sys
+from itertools import combinations
 
 
 def fail(msg):
     sys.stdout.write("FAIL: " + msg + "\n")
     sys.exit(2)
+
+
+def exact_sqrt_fraction(x):
+    """Exact rational square root of a nonnegative Fraction, or fail if not a square."""
+    if x < 0:
+        fail(f"Negative radicand in exact_sqrt_fraction: {x}")
+    num = x.numerator
+    den = x.denominator
+    sn = math.isqrt(num)
+    sd = math.isqrt(den)
+    if sn * sn != num or sd * sd != den:
+        fail(f"Non-square rational in exact_sqrt_fraction: {x}")
+    return Fraction(sn, sd)
 
 
 def exact_inertia(M):
@@ -120,7 +139,6 @@ def check_1_uniform_and_obstruction():
                     fail(f"Missing symmetric balanced cut for ({p},{q})")
                 p_pr = p // g
                 q_pr = q // g
-                # Averaged cut delta_{p', q'} scaled by g^2 / (2*(g-1))
                 scale = Fraction(g * g, 2 * (g - 1))
                 entry_AA = scale * Fraction(2 * p_pr * (p - p_pr), p * (p - 1))
                 entry_BB = scale * Fraction(2 * q_pr * (q - q_pr), q * (q - 1))
@@ -161,6 +179,7 @@ def orbit_vec_0st(p, q, s, t):
 
 def check_2_bezout_all_coprime():
     count = 0
+    eq_cases = 0
     for p in range(3, 41):
         for q in range(p + 1, 41):
             if math.gcd(p, q) != 1:
@@ -170,6 +189,15 @@ def check_2_bezout_all_coprime():
             mu = Fraction(q) - (p - 1) * lam
             if mu <= 0 or mu > 2 * lam:
                 fail(f"mu bounds failed for ({p},{q}): mu={mu}, lam={lam}")
+            is_eq = (mu == 2 * lam)
+            if is_eq != (q == p + 1):
+                fail(f"Equality classification mu==2*lam iff q==p+1 failed for ({p},{q})")
+            if is_eq:
+                eq_cases += 1
+            a0 = Fraction(q, p - 1)
+            d1 = Fraction(1) / lam
+            if d1 * a0 <= 1:
+                fail(f"d1*a0 > 1 failed for ({p},{q}): d1*a0={d1 * a0}")
             s_max = ((p - 1) // d) * d
             s_star = Fraction(p, 2) - Fraction((p - 2) * eps, 2 * u)
             if not (d <= s_star <= s_max):
@@ -184,13 +212,11 @@ def check_2_bezout_all_coprime():
             t2 = int(lam * s2)
             if Fraction(t1, s1) != lam or Fraction(t2, s2) != lam:
                 fail(f"Non-integer t_i for ({p},{q})")
-            # Compute W1 = q / (mu * lam), and weights w1, w2 >= 0
             W1 = Fraction(q) / (mu * lam)
             if s1 == s2:
                 w1 = W1 / s1
                 w2 = Fraction(0)
             else:
-                # w1*s1 + w2*s2 = W1, w1*s1^2 + w2*s2^2 = s_star * W1
                 w1 = W1 * (s2 - s_star) / (s1 * (s2 - s1))
                 w2 = W1 * (s_star - s1) / (s2 * (s2 - s1))
             if w1 < 0 or w2 < 0:
@@ -198,7 +224,6 @@ def check_2_bezout_all_coprime():
             v1 = orbit_vec_0st(p, q, s1, t1)
             v2 = orbit_vec_0st(p, q, s2, t2)
             got = tuple(w1 * v1[k] + w2 * v2[k] for k in range(5))
-            a0 = Fraction(q, p - 1)
             b0 = Fraction(p, q - 1)
             target = (
                 a0 / (mu * lam),
@@ -211,7 +236,8 @@ def check_2_bezout_all_coprime():
                 fail(f"5-orbit mismatch for ({p},{q}): got={got}, target={target}")
             count += 1
     sys.stdout.write(
-        f"[CHECK 2] Bezout Selection Lemma + exact 5-orbit boundary identity verified for all {count} coprime pairs 3<=p<q<=40\n"
+        f"[CHECK 2] Bezout Selection Lemma + exact 5-orbit boundary identity + "
+        f"mu==2*lam iff q==p+1 ({eq_cases} cases) verified for all {count} coprime pairs 3<=p<q<=40\n"
     )
 
 
@@ -235,7 +261,6 @@ def build_averaged_cut_matrix(p, q, s, t):
                 M[i][j] = e_A2B
             else:
                 M[i][j] = e_BB
-    # Also verify by direct enumeration when n <= 12 (small enough for exact subset sum)
     if n <= 10:
         cnt = math.comb(p2, s) * math.comb(q, t)
         S_sum = [[Fraction(0)] * n for _ in range(n)]
@@ -301,7 +326,6 @@ def check_3_concrete_matrices_and_noncut():
         iner_b = exact_inertia(M_ceil)
         if iner_b != (1, n - 2, 1):
             fail(f"Boundary inertia mismatch for ({p},{q}): got {iner_b}")
-        # Interior Shift Lemma at Delta_a = 1
         da = Fraction(1)
         c_delta0 = d1 * (d0 - d1 / 2) * da
         c_deltaA = (d1 * d1 / 2) * da
@@ -334,11 +358,6 @@ def check_3_concrete_matrices_and_noncut():
             f"cuts=(0,{s1},{t1}) & (0,{s2},{t2}), ceil_iner={iner_b}, int_iner={iner_i} OK\n"
         )
 
-    # Explicit 7-point non-cut metric witness M_{3,4}(4/3, 3/2, 1)
-    # Triangle inequalities: a=4/3 <= 2, b=3/2 <= 2 -> in Met_7.
-    # 7-point hypermetric v = (-1,-1,-1, 1,1,1,1) (sum = +1):
-    # sum_{i<j} v_i v_j M_{ij} = 3*a + 6*b - 12*c = 4 + 9 - 12 = +1 > 0 -> NOT in CUT_7!
-    # Ratio ab/c^2 = 2 = 3*4/(2*3) -> exact Lorentzian boundary -> in DCUT_7!
     M_noncut = build_Mpq(3, 4, Fraction(4, 3), Fraction(3, 2), Fraction(1))
     v = [-1, -1, -1, 1, 1, 1, 1]
     hyp_val = Fraction(0)
@@ -350,17 +369,6 @@ def check_3_concrete_matrices_and_noncut():
     iner_nc = exact_inertia(M_noncut)
     if iner_nc != (1, 5, 1):
         fail(f"Non-cut witness inertia mismatch: got {iner_nc}")
-    # Diagonal scaling D_nc = diag(sqrt_free? Wait: a=4/3, b=3/2 vs a0=2, b0=1 -> rho^2 = 2/3?
-    # Better: rescale B by 3/2 -> M_{3,4}(4/3, 3/2, 1) = D_r M_{3,4}(2, 1, 1) D_r?
-    # Check: a = 4/3, b = 3/2, c = 1 -> D = diag(3/2, 3/2, 3/4, 1, 1, 1, 1)!!
-    # Let's check D M_{3,4}(4/3, 3/2, 1) D directly!
-    # For (3,4), Bezout has d=1, u=1, eps=+1, lam=1, mu=2, s1=s2=1, t1=1, w1=2 ->
-    # Wait: D_std = diag(1/2, 1, 1, 1, 1, 1, 1) maps M_{3,4}(2, 1, 1) to 2 * avg_{(0,1,1)}.
-    # Here b = 3/2 = (3/2)*1, a = 4/3 = (2/3)*2 -> scale A by 3/2 relative to B!
-    # So D_nc = diag(3/4, 3/2, 3/2, 1, 1, 1, 1):
-    # (0,1): (3/4)(3/2)(4/3) = 3/2; (1,2): (3/2)(3/2)(4/3) = 3;
-    # (0,j): (3/4)(1)(1) = 3/4; (1,j): (3/2)(1)(1) = 3/2; (j,j'): (1)(1)(3/2) = 3/2!
-    # That is (3/2) * D_std M_{3,4}(2, 1, 1) D_std = 3 * avg_{(0,1,1)} = (3/8) * sum_{i in {1,2}, j in B} delta_{{i,j}}!
     D_nc = [Fraction(3, 4), Fraction(3, 2), Fraction(3, 2), Fraction(1), Fraction(1), Fraction(1), Fraction(1)]
     C_nc_target = diag_congruence(D_nc, M_noncut)
     C_nc_sum = [[Fraction(0)] * 7 for _ in range(7)]
@@ -378,11 +386,116 @@ def check_3_concrete_matrices_and_noncut():
     )
 
 
+def avg_p2_cut(q, t):
+    n = 2 + q
+    combos = list(combinations(range(2, n), t))
+    inv_cnt = Fraction(1, len(combos))
+    mat = [[Fraction(0)] * n for _ in range(n)]
+    for T in combos:
+        S = {1} | set(T)
+        cm = cut_matrix_from_set(n, S)
+        for i in range(n):
+            for j in range(n):
+                mat[i][j] += inv_cnt * cm[i][j]
+    return mat
+
+
+def check_4_p2_single_orbit_and_shift():
+    """Verify the closed-form p=2 single-orbit identity and interior shift for q=3..9."""
+    total_pairs = 0
+    for q in range(3, 10):
+        n = 2 + q
+        a0 = Fraction(q)
+        b0 = Fraction(2, q - 1)
+        M_star = build_Mpq(2, q, a0, b0, Fraction(1))
+        for t in range(1, q):
+            lam = Fraction(t)
+            mu = Fraction(q - t)
+            D = [Fraction(1) / mu, Fraction(1) / lam] + [Fraction(1)] * q
+            target = diag_congruence(D, M_star)
+            avg_cut = avg_p2_cut(q, t)
+            w = Fraction(q, t * (q - t))
+            C_ceil = [[w * avg_cut[i][j] for j in range(n)] for i in range(n)]
+            if C_ceil != target:
+                fail(f"p=2 single-orbit identity failed for q={q}, t={t}")
+            total_pairs += 1
+        t_shift = (q + 2) // 3
+        lam = Fraction(t_shift)
+        mu = Fraction(q - t_shift)
+        if mu > 2 * lam:
+            fail(f"p=2 shift condition mu <= 2*lam failed for q={q}, t={t_shift}")
+        d0 = Fraction(1) / mu
+        d1 = Fraction(1) / lam
+        D = [d0, d1] + [Fraction(1)] * q
+        avg_cut = avg_p2_cut(q, t_shift)
+        w = Fraction(q, t_shift * (q - t_shift))
+        C_ceil = [[w * avg_cut[i][j] for j in range(n)] for i in range(n)]
+        da = Fraction(1, 2)
+        c0 = da * d1 * (d0 - d1 / 2)
+        cA = da * (d1 * d1) / 2
+        c1 = da * (d1 * d1) / 2
+        m0 = cut_matrix_from_set(n, {0})
+        mA = cut_matrix_from_set(n, {0, 1})
+        m1 = cut_matrix_from_set(n, {1})
+        C_int = [
+            [C_ceil[i][j] + c0 * m0[i][j] + cA * mA[i][j] + c1 * m1[i][j] for j in range(n)]
+            for i in range(n)
+        ]
+        M_int = build_Mpq(2, q, a0 + da, b0, Fraction(1) + d1 * da)
+        if C_int != diag_congruence(D, M_int):
+            fail(f"p=2 interior shift matrix mismatch for q={q}")
+        iner_i = exact_inertia(M_int)
+        if iner_i != (1, n - 1, 0):
+            fail(f"p=2 interior inertia mismatch for q={q}: got {iner_i}")
+    sys.stdout.write(
+        f"[CHECK 4] p=2 single-orbit identity (q=3..9, {total_pairs} (q,t) pairs) "
+        f"and interior shift (t=ceil(q/3)) OK\n"
+    )
+
+
+def check_5_closed_form_delta_a():
+    """Verify the closed-form quadratic formula for Delta_a in exact rational arithmetic."""
+    cases = []
+    for p, q in [(3, 4), (3, 5), (4, 5), (5, 7), (5, 8)]:
+        d, u, _ = bezout_triple(p, q)
+        cases.append((p, q, Fraction(q, p - 1), Fraction(p, q - 1), Fraction(d, u)))
+    for q in range(3, 10):
+        t_shift = (q + 2) // 3
+        cases.append((2, q, Fraction(q), Fraction(2, q - 1), Fraction(1, t_shift)))
+    tested = 0
+    for p, q, a0, b0, d1 in cases:
+        if d1 * a0 <= 1:
+            fail(f"Closed-form precondition d1*a0 > 1 failed for ({p},{q})")
+        for da_true in (Fraction(0), Fraction(1, 2), Fraction(1), Fraction(3, 2)):
+            r = (a0 + da_true) * b0 / ((Fraction(1) + d1 * da_true) ** 2)
+            disc = b0 * b0 + Fraction(4) * r * d1 * b0 * (d1 * a0 - Fraction(1))
+            disc_alt = (b0 - Fraction(2) * r * d1) ** 2 + Fraction(4) * r * d1 * d1 * (a0 * b0 - r)
+            if disc != disc_alt:
+                fail(f"Discriminant identity mismatch for ({p},{q})")
+            sqrt_disc = exact_sqrt_fraction(disc)
+            da_got = (b0 - Fraction(2) * r * d1 + sqrt_disc) / (Fraction(2) * r * d1 * d1)
+            if da_got != da_true:
+                fail(f"Closed-form Delta_a mismatch for ({p},{q}): got {da_got}, expected {da_true}")
+            tested += 1
+    sys.stdout.write(
+        f"[CHECK 5] Closed-form quadratic Delta_a formula verified identically across {tested} exact rational cases\n"
+    )
+
+
 def main():
-    neg_mode = "--negative" in sys.argv[1:]
+    args = sys.argv[1:]
+    if args == []:
+        neg_mode = False
+    elif args == ["--negative"]:
+        neg_mode = True
+    else:
+        sys.stderr.write("Usage: python3 -I -S -B verify_spsq_dcut.py [--negative]\n")
+        sys.exit(2)
     check_1_uniform_and_obstruction()
     check_2_bezout_all_coprime()
     check_3_concrete_matrices_and_noncut()
+    check_4_p2_single_orbit_and_shift()
+    check_5_closed_form_delta_a()
     if neg_mode:
         M_bad = build_Mpq(3, 4, Fraction(21, 10), Fraction(1), Fraction(1))
         iner_bad = exact_inertia(M_bad)

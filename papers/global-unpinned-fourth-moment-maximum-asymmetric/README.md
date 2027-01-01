@@ -15,8 +15,8 @@ Removing both endpoint-pinning constraints on [−L, M] (0 < L < M), we establis
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_global-unpinned-fourth-moment-maximum-asymmetric.pdf](Jung_2026_global-unpinned-fourth-moment-maximum-asymmetric.pdf) | 279,539 | `36d0abd34ff8e1a735e65d62d44c7558c009ca90b7b09af742f628b12a3cf668` | [Zenodo](https://zenodo.org/records/25618424/files/Jung_2026_global-unpinned-fourth-moment-maximum-asymmetric.pdf?download=1) |
-| global-unpinned-fourth-moment-maximum-asymmetric-reproduction-1.0.4.zip | 464,496 | `9e06adb50f4ca7eee3c5eb61ff71bde78d260893d863115cec95367567a54f03` | [Zenodo](https://zenodo.org/records/25618424/files/global-unpinned-fourth-moment-maximum-asymmetric-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_global-unpinned-fourth-moment-maximum-asymmetric.pdf |  | `36d0abd34ff8e1a735e65d62d44c7558c009ca90b7b09af742f628b12a3cf668` | [Zenodo](https://zenodo.org/records/25618424/files/Jung_2026_global-unpinned-fourth-moment-maximum-asymmetric.pdf?download=1) |
+| global-unpinned-fourth-moment-maximum-asymmetric-reproduction-1.0.4.zip |  | `9e06adb50f4ca7eee3c5eb61ff71bde78d260893d863115cec95367567a54f03` | [Zenodo](https://zenodo.org/records/25618424/files/global-unpinned-fourth-moment-maximum-asymmetric-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 

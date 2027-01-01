@@ -15,8 +15,8 @@ How far can the horizontal positions of the blocks in a fixed 120-block stack be
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-equilibrium-radius-fixed-120-block-reproduction-1.0.2.zip | 127,941 | `1356fc44aa01b44b370a41d84f0864934212d4019f063f7d7e70c9707d400d5e` | [Zenodo](https://zenodo.org/records/25543272/files/exact-equilibrium-radius-fixed-120-block-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_exact-equilibrium-radius-fixed-120-block.pdf](Jung_2026_exact-equilibrium-radius-fixed-120-block.pdf) | 113,515 | `b8c342beb552e28f5fd196b5cb2d7fbb771d93df76cf7b45af7a47418a9fd0ca` | [Zenodo](https://zenodo.org/records/25543272/files/Jung_2026_exact-equilibrium-radius-fixed-120-block.pdf?download=1) |
+| exact-equilibrium-radius-fixed-120-block-reproduction-1.0.2.zip |  | `1356fc44aa01b44b370a41d84f0864934212d4019f063f7d7e70c9707d400d5e` | [Zenodo](https://zenodo.org/records/25543272/files/exact-equilibrium-radius-fixed-120-block-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_exact-equilibrium-radius-fixed-120-block.pdf |  | `b8c342beb552e28f5fd196b5cb2d7fbb771d93df76cf7b45af7a47418a9fd0ca` | [Zenodo](https://zenodo.org/records/25543272/files/Jung_2026_exact-equilibrium-radius-fixed-120-block.pdf?download=1) |
 
 ## Reproduction
 

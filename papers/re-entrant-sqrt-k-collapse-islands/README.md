@@ -15,8 +15,8 @@ In regular-apex wheel clusters R_(k, d) + C_(r), the naked-core collapse regime 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_re-entrant-sqrt-k-collapse-islands.pdf](Jung_2026_re-entrant-sqrt-k-collapse-islands.pdf) | 140,148 | `20a6ef9657f51c7e3013b4c44876d9473f495333693c5801b74a7e1aed6541e4` | [Zenodo](https://zenodo.org/records/25466069/files/Jung_2026_re-entrant-sqrt-k-collapse-islands.pdf?download=1) |
-| re-entrant-sqrt-k-collapse-islands-reproduction-1.0.0.zip | 141,499 | `75fa28854d7c9f6fed0770641d0444366697f7a00798147814a1791228ddf8ce` | [Zenodo](https://zenodo.org/records/25466069/files/re-entrant-sqrt-k-collapse-islands-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_re-entrant-sqrt-k-collapse-islands.pdf |  | `20a6ef9657f51c7e3013b4c44876d9473f495333693c5801b74a7e1aed6541e4` | [Zenodo](https://zenodo.org/records/25466069/files/Jung_2026_re-entrant-sqrt-k-collapse-islands.pdf?download=1) |
+| re-entrant-sqrt-k-collapse-islands-reproduction-1.0.0.zip |  | `75fa28854d7c9f6fed0770641d0444366697f7a00798147814a1791228ddf8ce` | [Zenodo](https://zenodo.org/records/25466069/files/re-entrant-sqrt-k-collapse-islands-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

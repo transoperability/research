@@ -13,26 +13,21 @@ In the deterministic Schlögl model, the deeper of the two potential wells has t
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| schlogl-bistability-reproduction-1.0.1.zip | 169,701 | `e42b7225c94daee341e9058fc1ec2a4fdebdd1bf560afbdcaca431466f138290` | [Zenodo](https://zenodo.org/records/25221618/files/schlogl-bistability-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_schlogl-bistability.pdf](Jung_2026_schlogl-bistability.pdf) | 125,974 | `66f6ea04ee8a43469cd3fa31c4702c7ee24d1563aed8eb641e2d7a69447dcb1b` | [Zenodo](https://zenodo.org/records/25221618/files/Jung_2026_schlogl-bistability.pdf?download=1) |
+| [Jung_2026_schlogl-bistability.pdf](Jung_2026_schlogl-bistability.pdf) | 125,974 | `md5:0e1d7565573ed1834f18465d8f822986` | [Zenodo](https://zenodo.org/records/25221618/files/Jung_2026_schlogl-bistability.pdf?download=1) |
+| schlogl-bistability-reproduction-1.0.1.zip | 169,701 | `md5:579cd633e2bd6b5f8f8041f67151673c` | [Zenodo](https://zenodo.org/records/25221618/files/schlogl-bistability-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_schlogl_bistability.py` (-ISB, -ISBO): `SCHLOGL_BISTABILITY_PASS thm1=41 thm2=42 thm3=4 thm4=9 baseline_checks=4 rejection_checks=3 floats=0 divs=0 asserts=0 ev`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-15 | [10.5281/zenodo.25221618](https://doi.org/10.5281/zenodo.25221618) |
+| 1.0.0 | 2026-12-13 | [10.5281/zenodo.25141141](https://doi.org/10.5281/zenodo.25141141) |
 
 ## Cite
 

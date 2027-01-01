@@ -1,30 +1,52 @@
-# Half-angle and Jury identities for alternating predictive regret matching\texorpdfstring{$^{+}$}{+}
+# Half-angle and Jury identities for alternating predictive regret matching+
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.4 · 2026-12-15 · Preprint · 17 pages
 
-[Version DOI: 10.5281/zenodo.24704763](https://doi.org/10.5281/zenodo.24704763) · [Zenodo record](https://zenodo.org/records/24704763)
+[Version DOI: 10.5281/zenodo.25243257](https://doi.org/10.5281/zenodo.25243257) · [All versions: 10.5281/zenodo.24704762](https://doi.org/10.5281/zenodo.24704762) · [Zenodo record](https://zenodo.org/records/25243257) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** predictive regret matching, alternating self-play, Jury criterion, unit-circle roots, zero-sum games, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the alternating predictive regret matching+ update studied by Nguyen, Anagnostides, Zhang, and Sandholm [NAZS, Proposition 6.1 and §9.1], the fixed-support characteristic cubic has a positive half-angle residual for every positive rational prediction multiplier λ and rational halfangle parameter. At gain 4/(1 + 2λ)2 , the sum of the outer coeﬀicients of the reduced Jury row is (2 + 8λ)/(1 + 2λ)4 .
+For the alternating predictive regret matching+ update studied by Nguyen, Anagnostides, Zhang, and Sandholm [NAZS, Proposition 6.1 and §9.1], the fixed-support characteristic cubic has a positive half-angle residual for every positive prediction multiplier λ and half-angle param- eter. Writing k = 1 + 2λ and µ∗= 4/k2, the cubic is Schur stable on the real parameter interval 0 < µ < µ∗. At the flip gain µ∗, the sum of the outer coefficients of the reduced Jury row is (2 + 8λ)/k4 > 0, and the cubic factors as (z + 1)(z2 + dz + a0) with d = (1 −4λ −8λ2)/k2 and a0 = 4λ2/k2. For every λ > 0, both roots of the quadratic factor lie strictly inside the open unit disk, transitioning across λ = ( √ 2−1)/4 from two distinct negative real roots to a negative double root and then to a nonreal conjugate pair, while −1 is a simple root with Pz(−1) = 8λ/k > 0 and crossing derivative dz/dµ = −k3/(8λ) < 0 (excluding the degenerate λ = 0 case). The Lean 4 kernel checks the cleared integer identities and
+Open question. Whether a multiplier λ > 1/2 and a finite two-player zero-sum game yield a trajectory from uniform play and zero shifted regrets for which the current-profile gap D(x(t), y(t)) fails to tend to zero remains open; convergence of the paired strategies to a single Nash equilibrium and bounded external regret are separate questions left outside this paper. Start from: verification/verify_threshold_cubic.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_alt-prm-stability.pdf](Jung_2026_alt-prm-stability.pdf) | 169,101 | `md5:1ad8df3378e01ca0cbe47cadca1e3eb4` | [Zenodo](https://zenodo.org/records/25243257/files/Jung_2026_alt-prm-stability.pdf?download=1) |
+| alt-prm-stability-reproduction-1.0.4.zip | 202,511 | `md5:69b657224a0ebc3b8ff5f6c56a6c74a1` | [Zenodo](https://zenodo.org/records/25243257/files/alt-prm-stability-reproduction-1.0.4.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_intelligentia-alt-prm-stability.pdf](https://zenodo.org/records/24704763/files/Jung_2026_intelligentia-alt-prm-stability.pdf?download=1) | 147923 | `7763ef9666e6cc507f259f48d0de83c3eb272239e805aa19fc1f1f8f5afa7488` |
-| [intelligentia-alt-prm-stability-1.0.0.zip](https://zenodo.org/records/24704763/files/intelligentia-alt-prm-stability-1.0.0.zip?download=1) | 171363 | `a5310df576df61c2605af9cc4d47acd8eeaafeed3c32c72e02570274ffa3ef37` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #LearningTheory #VCDimension
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.4 | 2026-12-15 | [10.5281/zenodo.25243257](https://doi.org/10.5281/zenodo.25243257) |
+| 1.0.3 | 2026-12-08 | [10.5281/zenodo.24976494](https://doi.org/10.5281/zenodo.24976494) |
+| 1.0.2 | 2026-12-08 | [10.5281/zenodo.24942461](https://doi.org/10.5281/zenodo.24942461) |
+| 1.0.1 | 2026-12-05 | [10.5281/zenodo.24836785](https://doi.org/10.5281/zenodo.24836785) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704763](https://doi.org/10.5281/zenodo.24704763) |
+
+## Cite
+
+```bibtex
+@misc{jung24704762,
+  author = {Jung, Henry Chan},
+  title = {Half-angle and Jury identities for alternating predictive regret matching+},
+  year = {2026},
+  version = {1.0.4},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25243257}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

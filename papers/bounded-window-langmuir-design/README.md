@@ -13,21 +13,14 @@ In a Langmuir model with nearly coincident affinities, how should a measurement 
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| bounded-window-langmuir-design-reproduction-1.0.0.zip | 420,389 | `456fa5fb897af3951218e4bc5bc99ad6583c4c7022301a73dafce6c03df9f7ad` | [Zenodo](https://zenodo.org/records/25225499/files/bounded-window-langmuir-design-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_bounded-window-langmuir-design.pdf](Jung_2026_bounded-window-langmuir-design.pdf) | 142,158 | `511cda0885ede030ed53253aa89952954edf2518870c8bfa54664af4bde7dcfd` | [Zenodo](https://zenodo.org/records/25225499/files/Jung_2026_bounded-window-langmuir-design.pdf?download=1) |
+| [Jung_2026_bounded-window-langmuir-design.pdf](Jung_2026_bounded-window-langmuir-design.pdf) | 142,158 | `md5:cf06108dd304a5b9897a9ee8d57493a8` | [Zenodo](https://zenodo.org/records/25225499/files/Jung_2026_bounded-window-langmuir-design.pdf?download=1) |
+| bounded-window-langmuir-design-reproduction-1.0.0.zip | 420,389 | `md5:52a32e494d8b252a51e74a3c32030262` | [Zenodo](https://zenodo.org/records/25225499/files/bounded-window-langmuir-design-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `figures`, `shot_noise_bounded_window_langmuir_1.0.0.tex`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_shot_noise_bounded_window.py` (-ISB, -ISBO): `ALL GATES PASSED: 10/10 (source checks passed)`
-- `generate_fig1_bounded_window.py` (-IB, -IBO): `Figure 1 generated successfully.`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `figures`, `shot_noise_bounded_window_langmuir_1.0.0.tex`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

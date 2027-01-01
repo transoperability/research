@@ -1,0 +1,9 @@
+# Gomory Corner Polyhedron Edge Bound: Exact Binomial Exponential Reduction 6^n -> 4^n (v2)
+
+World: MATH · Owner: · Updated: 2026-12-03T12:12:00
+
+## What was found (one paragraph, exact statements)
+By partitioning the dyadic-box endpoint index pairs of bounded edges in Gomory corner polyhedra into four complementary regimes without applying Chirkov et al.'s `3^n max` weakening, we obtain the closed-form bound `((L_delta + 1)^n - L_delta^n) * E_bin(n, L_delta) + (L_delta + 1)^(n-1)`, improving Chirkov et al.'s Theorem 2 upper bound from `2*n*6^n*(1 + log_2 2*delta)^(2n-3)` to asymptotic leading order `(1/2)*n*4^n*(1 + log_2 delta)^(2n-3)` for all `n >= 2` and `delta >= 2` (`L_delta = 1 + log_2 delta >= 2`, verified for real `L >= 2` by monotonicity of `E_bin(n,L)/L^(n-2)`). In dimension `n = 3`, Euler's planar graph formula on the truncated polytope yields `|E(conv(G))| <= 12*L_delta^2 - 6 = O(L_delta^2)`, settling that `2n - 3 = 3` is not optimal in 3D and leaving exponent optimality open only for `n >= 4`. All core algebraic/binomial identities are proved in `Init`-only Lean 4 (`GomoryCornerEdges4N.lean`, `0 sorryAx`) and `10,550` 2D instances plus `5` 3D instances pass pure-integer Python checks (`8/8`).
+
+## Where the giants stopped and what this adds
+Chirkov, Veselov, Gribanov, Malyshev, and Zolotykh (`arXiv:2611.16839v1`, Theorem 2) estimated each diagonal class by multiplying the index count by a uniform maximum `3^n * ...`, inflating the dimensional base to `6^n`. Exact unordered 4-regime summation eliminates the leading `L^(n-1)` power in the step-2 finite difference and lowers the base to `4^n`, while providing coordinate-projection ray counts, non-integer `L_delta >= 2` monotonicity, integer-coordinate floor correction to Theorem 1, and the `<= 12*L_delta^2 - 6` 3D planar bound.

@@ -13,26 +13,21 @@ With a fixed budget of 320 units, how many verification votes should be spent on
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| moment-robust-verification-votes-reproduction-1.0.1.zip | 122,683 | `ac03ba7a76ac8f647a8951b3e9551609922ed2829cb39803be499f381c972fa1` | [Zenodo](https://zenodo.org/records/25173461/files/moment-robust-verification-votes-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_moment-robust-verification-votes.pdf](Jung_2026_moment-robust-verification-votes.pdf) | 113,096 | `7c88e8a9398585d70627205bb8589bd6faca16431988aa4714c87d3e0ab3965b` | [Zenodo](https://zenodo.org/records/25173461/files/Jung_2026_moment-robust-verification-votes.pdf?download=1) |
+| [Jung_2026_moment-robust-verification-votes.pdf](Jung_2026_moment-robust-verification-votes.pdf) | 113,096 | `md5:edf81d732900f328ead52c24d03d25d2` | [Zenodo](https://zenodo.org/records/25173461/files/Jung_2026_moment-robust-verification-votes.pdf?download=1) |
+| moment-robust-verification-votes-reproduction-1.0.1.zip | 122,683 | `md5:99d66c609bbbf409097032d3625e806d` | [Zenodo](https://zenodo.org/records/25173461/files/moment-robust-verification-votes-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `VOTE_BUDGET_PASS feasible=638 parametric=4 minimax_votes=11 candidates=85 bernstein=3072 ast=0`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-14 | [10.5281/zenodo.25173461](https://doi.org/10.5281/zenodo.25173461) |
+| 1.0.0 | 2026-12-11 | [10.5281/zenodo.25072698](https://doi.org/10.5281/zenodo.25072698) |
 
 ## Cite
 

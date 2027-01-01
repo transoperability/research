@@ -15,8 +15,8 @@ Kowalski and Sadri’s KELPS (Theory and Practice of Logic Programming 16(3), 20
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_simultaneous-and-sequential-updates-two-agent.pdf](Jung_2026_simultaneous-and-sequential-updates-two-agent.pdf) | 167,553 | `7e20ebc1c99286f76fff82d4e93997d1a0638feeaaa89484889f86969e066e46` | [Zenodo](https://zenodo.org/records/25618320/files/Jung_2026_simultaneous-and-sequential-updates-two-agent.pdf?download=1) |
-| simultaneous-and-sequential-updates-two-agent-reproduction-1.0.5.zip | 204,945 | `4be3c22916e6dabe5660619eb9f5dcde229f9f76bcb330f7411b13ffb625505c` | [Zenodo](https://zenodo.org/records/25618320/files/simultaneous-and-sequential-updates-two-agent-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_simultaneous-and-sequential-updates-two-agent.pdf |  | `7e20ebc1c99286f76fff82d4e93997d1a0638feeaaa89484889f86969e066e46` | [Zenodo](https://zenodo.org/records/25618320/files/Jung_2026_simultaneous-and-sequential-updates-two-agent.pdf?download=1) |
+| simultaneous-and-sequential-updates-two-agent-reproduction-1.0.5.zip |  | `4be3c22916e6dabe5660619eb9f5dcde229f9f76bcb330f7411b13ffb625505c` | [Zenodo](https://zenodo.org/records/25618320/files/simultaneous-and-sequential-updates-two-agent-reproduction-1.0.5.zip?download=1) |
 
 ## Reproduction
 
@@ -38,8 +38,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.5 | 2026-12-25 | [10.5281/zenodo.25618320](https://doi.org/10.5281/zenodo.25618320) |
 | 1.0.4 | 2026-12-25 | [10.5281/zenodo.25614264](https://doi.org/10.5281/zenodo.25614264) |
 | 1.0.3 | 2026-12-23 | [10.5281/zenodo.25548588](https://doi.org/10.5281/zenodo.25548588) |
-| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25267558](https://doi.org/10.5281/zenodo.25267558) |
-| 1.0.1 | 2026-12-16 | [10.5281/zenodo.25261282](https://doi.org/10.5281/zenodo.25261282) |
 
 ## Cite
 

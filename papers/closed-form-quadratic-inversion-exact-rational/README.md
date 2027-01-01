@@ -15,8 +15,8 @@ We invert the forward variance map (t, D) ↦ (d, v) of the interior–right thr
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| closed-form-quadratic-inversion-exact-rational-reproduction-1.0.0.zip | 142,582 | `3da6060a94ad61e23375becc5c4da7b14e74bddf18bf6e189d2660d7ec07d00f` | [Zenodo](https://zenodo.org/records/25405779/files/closed-form-quadratic-inversion-exact-rational-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_closed-form-quadratic-inversion-exact-rational.pdf](Jung_2026_closed-form-quadratic-inversion-exact-rational.pdf) | 124,656 | `7f5349bd53f4df33a8f06aa35ab74d7c4b188cd2601e7dc4096daabe90c4c070` | [Zenodo](https://zenodo.org/records/25405779/files/Jung_2026_closed-form-quadratic-inversion-exact-rational.pdf?download=1) |
+| closed-form-quadratic-inversion-exact-rational-reproduction-1.0.0.zip |  | `3da6060a94ad61e23375becc5c4da7b14e74bddf18bf6e189d2660d7ec07d00f` | [Zenodo](https://zenodo.org/records/25405779/files/closed-form-quadratic-inversion-exact-rational-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_closed-form-quadratic-inversion-exact-rational.pdf |  | `7f5349bd53f4df33a8f06aa35ab74d7c4b188cd2601e7dc4096daabe90c4c070` | [Zenodo](https://zenodo.org/records/25405779/files/Jung_2026_closed-form-quadratic-inversion-exact-rational.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We give a complete, exact classification of all three-block partitions (3, p₂,
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_complete-classification-block-symmetric-three-block-p1-three.pdf](Jung_2026_complete-classification-block-symmetric-three-block-p1-three.pdf) | 106,766 | `ce39db5a1889705f03731a8df479d247ec3dfc77ef51942d0663f530a7fe6d8d` | [Zenodo](https://zenodo.org/records/25404669/files/Jung_2026_complete-classification-block-symmetric-three-block-p1-three.pdf?download=1) |
-| complete-classification-block-symmetric-three-block-p1-three-reproduction-1.0.0.zip | 123,193 | `d3b42c0d23c8d26497cde6172cc8a02ab9528b4edae4ac33cc2c88c556878753` | [Zenodo](https://zenodo.org/records/25404669/files/complete-classification-block-symmetric-three-block-p1-three-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-classification-block-symmetric-three-block-p1-three.pdf |  | `ce39db5a1889705f03731a8df479d247ec3dfc77ef51942d0663f530a7fe6d8d` | [Zenodo](https://zenodo.org/records/25404669/files/Jung_2026_complete-classification-block-symmetric-three-block-p1-three.pdf?download=1) |
+| complete-classification-block-symmetric-three-block-p1-three-reproduction-1.0.0.zip |  | `d3b42c0d23c8d26497cde6172cc8a02ab9528b4edae4ac33cc2c88c556878753` | [Zenodo](https://zenodo.org/records/25404669/files/complete-classification-block-symmetric-three-block-p1-three-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

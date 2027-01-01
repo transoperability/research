@@ -13,20 +13,14 @@ Does the two-qubit bound-magic equality B_2 = _2 (Jung 2026, Concept DOI 10.5281
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_unital-entanglement-breaking-non-pauli-channels.pdf](Jung_2026_unital-entanglement-breaking-non-pauli-channels.pdf) | 79,621 | `f12178666bb63a133a1a5749f79e5a7a6845b169a11159d066f20097a09480cf` | [Zenodo](https://zenodo.org/records/25288369/files/Jung_2026_unital-entanglement-breaking-non-pauli-channels.pdf?download=1) |
-| unital-entanglement-breaking-non-pauli-channels-reproduction-1.0.0.zip | 85,298 | `af5ae042edc45f5e4badb6964e5ad1d97be2ace6ed161f5458d953034f06967c` | [Zenodo](https://zenodo.org/records/25288369/files/unital-entanglement-breaking-non-pauli-channels-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_unital-entanglement-breaking-non-pauli-channels.pdf](Jung_2026_unital-entanglement-breaking-non-pauli-channels.pdf) | 79,621 | `md5:ceaf2c038470cd93c4a0624179c0041b` | [Zenodo](https://zenodo.org/records/25288369/files/Jung_2026_unital-entanglement-breaking-non-pauli-channels.pdf?download=1) |
+| unital-entanglement-breaking-non-pauli-channels-reproduction-1.0.0.zip | 85,298 | `md5:dce50cfcff850bf0b492943b57527a17` | [Zenodo](https://zenodo.org/records/25288369/files/unital-entanglement-breaking-non-pauli-channels-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `VERIFIED_NONPAULI_UNITAL_EB stab60=60 max_y1q_stab=1 max_yent_stab=1 val_1q=7/5 val_ent=119/75 t_star=75/119 bnd_samples`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

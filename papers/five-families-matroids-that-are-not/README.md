@@ -15,8 +15,8 @@ A finite matroid M = (E, r) is q-entropic if there exists a random vector (X_(e)
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| five-families-matroids-that-are-not-reproduction-1.0.3.zip | 132,368 | `3fc0fd1fb0c8f1bb70ebea4b8b22d6d16bdbe1974baa3e053046f7f8bb20ff1a` | [Zenodo](https://zenodo.org/records/25618445/files/five-families-matroids-that-are-not-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_five-families-matroids-that-are-not.pdf](Jung_2026_five-families-matroids-that-are-not.pdf) | 104,329 | `26718450170483a86198990c995864d8ff244b1232945ed560782e46fdaaa3d9` | [Zenodo](https://zenodo.org/records/25618445/files/Jung_2026_five-families-matroids-that-are-not.pdf?download=1) |
+| five-families-matroids-that-are-not-reproduction-1.0.3.zip |  | `3fc0fd1fb0c8f1bb70ebea4b8b22d6d16bdbe1974baa3e053046f7f8bb20ff1a` | [Zenodo](https://zenodo.org/records/25618445/files/five-families-matroids-that-are-not-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_five-families-matroids-that-are-not.pdf |  | `26718450170483a86198990c995864d8ff244b1232945ed560782e46fdaaa3d9` | [Zenodo](https://zenodo.org/records/25618445/files/Jung_2026_five-families-matroids-that-are-not.pdf?download=1) |
 
 ## Reproduction
 

@@ -85,12 +85,12 @@ def main():
     t0 = time.time()
     fails = []
 
-    # 1. POSCTRL-1: Reconstruct and verify unique 112-cap on Q^-(5,3)
+    # 1. POSITIVE_CHECK-1: Reconstruct and verify unique 112-cap on Q^-(5,3)
     cap112 = CAP56 + [tuple((2 * x) % 3 for x in v) for v in CAP56]
     cap_set = set(cap112)
     bad_cap112 = count_collinear(cap112, 6)
     iso_bad = sum(1 for v in cap112 if sum(x * x for x in v) % 3 != 0)
-    print(f"[POSCTRL-1a] |cap112|={len(cap_set)}, collinear_triples={bad_cap112}, non_isotropic={iso_bad}")
+    print(f"[POSITIVE_CHECK-1a] |cap112|={len(cap_set)}, collinear_triples={bad_cap112}, non_isotropic={iso_bad}")
     check(len(cap_set) == 112 and bad_cap112 == 0 and iso_bad == 0, "cap112 invalid", fails)
 
     pg5 = []
@@ -116,7 +116,7 @@ def main():
         elif sum(x * x for x in d) % 3 == 0:
             d40_q.append(d)
 
-    print(f"[POSCTRL-1b] Hyperplane distribution of cap112: {dict(h_dist)}")
+    print(f"[POSITIVE_CHECK-1b] Hyperplane distribution of cap112: {dict(h_dist)}")
     check(h_dist == Counter({(40, 36, 36): 308, (45, 45, 22): 56}), "cap112 hyperplane distribution mismatch", fails)
 
     # Check common zero-set of all 56 22-hyperplanes (111 = 112 - 1 Fourier uniqueness lemma)
@@ -157,14 +157,14 @@ def main():
         nq_case1[c] += 1
         sum_n += c
         sum_n2 += c * c
-    print(f"[POSCTRL-1c] Option 2 Case 1 (cap112 vs comp112) n(Q): {sorted(nq_case1.items())}, sum={sum_n}, sum_sq={sum_n2}")
+    print(f"[POSITIVE_CHECK-1c] Option 2 Case 1 (cap112 vs comp112) n(Q): {sorted(nq_case1.items())}, sum={sum_n}, sum_sq={sum_n2}")
     check(nq_case1 == Counter({0: 1, 16: 504, 20: 224}) and sum_n == 12544 and sum_n2 == 218624, "Case 1 n(Q) mismatch", fails)
 
-    # 2. POSCTRL-2: Standard diagram reproductions for (n,s) = (5,45) and (7,289)
+    # 2. POSITIVE_CHECK-2: Standard diagram reproductions for (n,s) = (5,45) and (7,289)
     cr5 = std_cr(5, 45)
     p45a, p45b = std_pt(18, 18, 9), std_pt(15, 15, 15)
     d_45 = (cr5[1] - p45a[1]) - Fraction(p45a[1] - p45b[1], p45a[0] - p45b[0]) * (cr5[0] - p45a[0])
-    print(f"[POSCTRL-2a] (5,45) P_Cr signed vertical offset from L: {d_45}")
+    print(f"[POSITIVE_CHECK-2a] (5,45) P_Cr signed vertical offset from L: {d_45}")
     check(d_45 == 0, "(5,45) P_Cr should lie on L", fails)
 
     cr289 = std_cr(7, 289)
@@ -179,7 +179,7 @@ def main():
                 px, py = std_pt(a, b, c)
                 if (py - p289a[1]) - m289 * (px - p289a[0]) < 0:
                     below289.append((a, b, c))
-    print(f"[POSCTRL-2b] (7,289) d(Cr)={d_289}, strictly below L={below289}")
+    print(f"[POSITIVE_CHECK-2b] (7,289) d(Cr)={d_289}, strictly below L={below289}")
     check(d_289 == Fraction(-499824, 46999) and below289 == [(111, 111, 67), (112, 110, 67), (112, 111, 66), (112, 112, 65)],
           "Thackeray s=289 reproduction mismatch", fails)
 
@@ -308,25 +308,25 @@ def main():
     print(f"[TARGET-3b] (112, 109, 67) spectral threshold: required W_45 >= {float(req_w45):.2f} (exact {req_w45})")
     check(27294 < req_w45 < 27296, "W_45 threshold mismatch", fails)
 
-    # 7. NEGCTRLs
-    # NEGCTRL-1: 1-point swap breaks cap112
+    # 7. BOUNDARY_CHECKs
+    # BOUNDARY_CHECK-1: 1-point swap breaks cap112
     non_cap_pt = next(p for p in all_pts if p not in cap_set)
     corrupt112 = cap112[:-1] + [non_cap_pt]
     bad_neg1 = count_collinear(corrupt112, 6)
-    print(f"[NEGCTRL-1] 1-point corrupted cap112 has collinear_triples={bad_neg1} (>0 rejected)")
-    check(bad_neg1 > 0, "NEGCTRL-1 failed", fails)
+    print(f"[BOUNDARY_CHECK-1] 1-point corrupted cap112 has collinear_triples={bad_neg1} (>0 rejected)")
+    check(bad_neg1 > 0, "BOUNDARY_CHECK-1 failed", fails)
 
-    # NEGCTRL-2: Retaining either (111,110,67) or (112,109,67) fails s=288 contradiction
-    print(f"[NEGCTRL-2] Retaining (111,110,67) or (112,109,67) leaves d(Cr)>0 -> honest OPEN barrier")
-    check(cr288[1] - y_all > 0 and cr288[1] - y_no_111 > 0, "NEGCTRL-2 failed", fails)
+    # BOUNDARY_CHECK-2: Retaining either (111,110,67) or (112,109,67) fails s=288 contradiction
+    print(f"[BOUNDARY_CHECK-2] Retaining (111,110,67) or (112,109,67) leaves d(Cr)>0 -> honest OPEN barrier")
+    check(cr288[1] - y_all > 0 and cr288[1] - y_no_111 > 0, "BOUNDARY_CHECK-2 failed", fails)
 
-    # NEGCTRL-3: k=56 translation gives variance >> 3.8103 (naive k=0 Parseval inapplicable when k>0)
+    # BOUNDARY_CHECK-3: k=56 translation gives variance >> 3.8103 (naive k=0 Parseval inapplicable when k>0)
     var_trans = Fraction((112*1**2 + 616*20**2 + 1*112**2), N) - mean_n * mean_n
-    print(f"[NEGCTRL-3] Translation (k=56) variance={float(var_trans):.2f} > k=0 variance={float(var_n):.4f} (rejected for k=0 formula)")
-    check(var_trans > var_n, "NEGCTRL-3 failed", fails)
+    print(f"[BOUNDARY_CHECK-3] Translation (k=56) variance={float(var_trans):.2f} > k=0 variance={float(var_n):.4f} (rejected for k=0 formula)")
+    check(var_trans > var_n, "BOUNDARY_CHECK-3 failed", fails)
 
     # 6. TARGET-4 (Theorem D): Eliminate ALL {112, 109, 67} -> c_7 <= 287
-    # 6a. POSCTRL: Verify exact Parseval-product identity on a real AG(7,3) capset (112, 3, 109)
+    # 6a. POSITIVE_CHECK: Verify exact Parseval-product identity on a real AG(7,3) capset (112, 3, 109)
     s_p1 = cap112[:109]
     s_p1_set = set(s_p1)
     forbidden_0 = {tuple((-(m[i] + q[i])) % 3 for i in range(6)) for m in cap112 for q in s_p1}
@@ -338,7 +338,7 @@ def main():
             if len(s_0) == 3:
                 break
     ag7_pos = [m + (2,) for m in cap112] + [p + (0,) for p in s_0] + [q + (1,) for q in s_p1]
-    check(len(s_0) == 3 and count_collinear(ag7_pos, 7) == 0, "TARGET-4 POSCTRL capset invalid", fails)
+    check(len(s_0) == 3 and count_collinear(ag7_pos, 7) == 0, "TARGET-4 POSITIVE_CHECK capset invalid", fails)
     k_pos = sum(1 for q in s_p1 if tuple((-q[i]) % 3 for i in range(6)) in set(s_0))
     total_d45_pos = 0
     for d in d45:
@@ -352,11 +352,11 @@ def main():
         total_d45_pos += 3 * p0_d - len(s_p1) * len(s_0)
     lhs_id = 27 * total_d45_pos
     rhs_id = 108 * len(s_p1) * len(s_0) + 2916 * k_pos
-    print(f"[TARGET-4a POSCTRL] (112,3,109) k={k_pos}: 27*sum_D45={lhs_id} == 108*|S+1||S0|+2916k={rhs_id}")
+    print(f"[TARGET-4a POSITIVE_CHECK] (112,3,109) k={k_pos}: 27*sum_D45={lhs_id} == 108*|S+1||S0|+2916k={rhs_id}")
     check(lhs_id == rhs_id, "TARGET-4a Parseval-product identity mismatch", fails)
 
     # 6b. Exhaustive single-direction maximization over all slice distributions for {112, 109, 67}
-    # Each slice S_{+1}|_t, S_0|_t lies in AG(5,3), so v_t, u_t <= c_5 = 45 (POSCTRL-2a),
+    # Each slice S_{+1}|_t, S_0|_t lies in AG(5,3), so v_t, u_t <= c_5 = 45 (POSITIVE_CHECK-2a),
     # and each (t_1, t_2, t_3) with sum=0 mod 3 lies in a hyperplane AG(6,3), so |M_{-1}|_{t1}| + u_{t2} + v_{t3} <= c_6 = 112.
     def max_d45_term(c6_cap, c5_cap=45):
         lim_45 = min(c5_cap, c6_cap - 45)
@@ -390,10 +390,10 @@ def main():
     print(f"[TARGET-4b] Theorem D ({112,109,67}): max_term={best_112} at {cfg_112}, 56*max={56*best_112} < {rhs_req} (shortfall={rhs_req - 56*best_112}) -> c_7 <= 287")
     check(best_112 == 494 and 56 * best_112 < rhs_req, "TARGET-4b Theorem D failed", fails)
 
-    # 6c. NEGCTRL-4: Relaxing c_6=112 to c_6=115 breaks the contradiction
+    # 6c. BOUNDARY_CHECK-4: Relaxing c_6=112 to c_6=115 breaks the contradiction
     best_115, _ = max_d45_term(115, 45)
-    print(f"[NEGCTRL-4] Relaxed c_6=115: 56*max={56*best_115} >= {rhs_req} (c_6=112 tightness essential)")
-    check(56 * best_115 >= rhs_req, "NEGCTRL-4 failed", fails)
+    print(f"[BOUNDARY_CHECK-4] Relaxed c_6=115: 56*max={56*best_115} >= {rhs_req} (c_6=112 tightness essential)")
+    check(56 * best_115 >= rhs_req, "BOUNDARY_CHECK-4 failed", fails)
 
     elapsed = time.time() - t0
     if fails:

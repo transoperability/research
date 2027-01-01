@@ -15,8 +15,8 @@ We give the exact closed-form characterization of both kink-contact three-point 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-kink-contact-three-point-envelopes.pdf](Jung_2026_exact-kink-contact-three-point-envelopes.pdf) | 124,871 | `867e0a8eca83d4c7a0b1c764a9d7964a92a811df9062dad602a878672a370ea1` | [Zenodo](https://zenodo.org/records/25402906/files/Jung_2026_exact-kink-contact-three-point-envelopes.pdf?download=1) |
-| exact-kink-contact-three-point-envelopes-reproduction-1.0.0.zip | 148,352 | `81cdf9d158848857d609310862bcb17ed861bfa090222bde855f4d714fc10c74` | [Zenodo](https://zenodo.org/records/25402906/files/exact-kink-contact-three-point-envelopes-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-kink-contact-three-point-envelopes.pdf |  | `867e0a8eca83d4c7a0b1c764a9d7964a92a811df9062dad602a878672a370ea1` | [Zenodo](https://zenodo.org/records/25402906/files/Jung_2026_exact-kink-contact-three-point-envelopes.pdf?download=1) |
+| exact-kink-contact-three-point-envelopes-reproduction-1.0.0.zip |  | `81cdf9d158848857d609310862bcb17ed861bfa090222bde855f4d714fc10c74` | [Zenodo](https://zenodo.org/records/25402906/files/exact-kink-contact-three-point-envelopes-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone pure-Fraction 5-ZERO verifier for the infinite Tardos-Yachbes
+Standalone pure-Fraction verifier for the infinite Tardos-Yachbes
 (arXiv:2606.22226v1) record family mu_{(a, w)} breaking 39/31, the minimal
 n=11 8-point cyclic C5 witness (29/23), the Fibonacci convergent ladder toward
 (77 - 8*sqrt(10))/41, and negative controls.
@@ -211,20 +211,20 @@ def check_positive_controls():
 def check_negative_controls():
     neg_passed = 0
 
-    # NEGCTRL 1: Below w >= a threshold (a=2, w=1): Action 4 violates block-3 obedience (w/(a+w) = 1/3 < 1/2)
+    # Rejected case 1: Below w >= a threshold (a=2, w=1): Action 4 violates block-3 obedience (w/(a+w) = 1/3 < 1/2)
     a_bad, w_bad = 2, 1
     if Fraction(w_bad, a_bad + w_bad) >= Fraction(1, 2):
         sys.exit(1)
     neg_passed += 1
 
-    # NEGCTRL 2: Outside beating window 5a < 4w < 8a fails strict beat of 39/31
+    # Rejected case 2: Outside beating window 5a < 4w < 8a fails strict beat of 39/31
     for a, w in [(1, 1), (4, 5), (1, 2), (2, 5)]:
         ratio = Fraction(5 * a * a + 13 * a * w + 2 * w * w, 5 * a * a + 9 * a * w + 2 * w * w)
         if ratio > Fraction(39, 31):
             fail(f"neg2:{a}:{w}:{ratio}")
     neg_passed += 1
 
-    # NEGCTRL 3: Non-beating simplex7 + 0^7 prior (n=7, p_j = 1/8):
+    # Rejected case 3: Non-beating simplex7 + 0^7 prior (n=7, p_j = 1/8):
     # Global pooling action q = 1^7 violates coordinate obedience (1/8 < 1/2),
     # while obedient zero-bit action q = 0^7 achieves only R = R0 = 49/8 (ratio = 1)
     p_simplex = [Fraction(1, 8)] * 7
@@ -237,6 +237,9 @@ def check_negative_controls():
 
 
 def main():
+    if len(sys.argv) != 1:
+        sys.stderr.write("Usage: python3 -I -S -B verify_tardos_fibonacci.py\n")
+        sys.exit(2)
     pos = check_positive_controls()
     neg = check_negative_controls()
     expected_pos = 4
@@ -246,7 +249,7 @@ def main():
     n11_ratio = Fraction(29, 23)
     top_conv = Fraction(5 * 191 * 191 + 13 * 191 * 302 + 2 * 302 * 302,
                         5 * 191 * 191 + 9 * 191 * 302 + 2 * 302 * 302)
-    print(f"POSCTRL={pos} NEGCTRL={neg} N11_RATIO={n11_ratio.numerator}_{n11_ratio.denominator} "
+    print(f"POSCTRL={pos} REJECTED={neg} N11_RATIO={n11_ratio.numerator}_{n11_ratio.denominator} "
           f"TOP_CONV={top_conv.numerator}_{top_conv.denominator} PY_VERIFY_STATUS=PASS checks={pos + neg}_{expected_pos + expected_neg}")
 
 

@@ -1,9 +1,9 @@
 # Quadruple Period-121 Return, Record Reset Widths 28 and 29, Cycle-Head Trough 12, and Eleventh Pre-Jump Drop Through Order 3810
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-26 · Preprint · 3 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25640779](https://doi.org/10.5281/zenodo.25640779) · [All versions: 10.5281/zenodo.25511740](https://doi.org/10.5281/zenodo.25511740) · [Zenodo record](https://zenodo.org/records/25640779)
+[Version DOI: 10.5281/zenodo.25672657](https://doi.org/10.5281/zenodo.25672657) · [All versions: 10.5281/zenodo.25511740](https://doi.org/10.5281/zenodo.25511740) · [Zenodo record](https://zenodo.org/records/25672657)
 
 **Keywords:** forward differences, exact rational verification, period-121 return, period-145 macro-block, record reset width, non-monotone pre-jump window, plateau staircase, dyadic enclosure, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. Does trough L_(res)(157) = 12 trigger a fourth period-145 macro-b
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_quadruple-period-121-return-record-reset.pdf](Jung_2026_quadruple-period-121-return-record-reset.pdf) | 283,002 | `029548d23cb966fe0fb4cc5dc24e08498418feb12e67f07ae4fd3b0ff8c620c0` | [Zenodo](https://zenodo.org/records/25640779/files/Jung_2026_quadruple-period-121-return-record-reset.pdf?download=1) |
-| quadruple-period-121-return-record-reset-reproduction-1.0.1.zip | 437,583 | `92883545f3088351c447747b192b719417a109e2b190dce821fda638b907a7b8` | [Zenodo](https://zenodo.org/records/25640779/files/quadruple-period-121-return-record-reset-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_quadruple-period-121-return-record-reset.pdf |  | `3d0ee641e786d6070c8627a15510472fe06402868ecfa611f3cefcd9159b500b` | [Zenodo](https://zenodo.org/records/25672657/files/Jung_2026_quadruple-period-121-return-record-reset.pdf?download=1) |
+| quadruple-period-121-return-record-reset-reproduction-1.0.2.zip |  | `240d32327f5cf012a6a1684d15d16830ea3f611fbde7149c60fc6cc003dd10d0` | [Zenodo](https://zenodo.org/records/25672657/files/quadruple-period-121-return-record-reset-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25672657](https://doi.org/10.5281/zenodo.25672657) |
 | 1.0.1 | 2026-12-26 | [10.5281/zenodo.25640779](https://doi.org/10.5281/zenodo.25640779) |
 | 1.0.0 | 2026-12-22 | [10.5281/zenodo.25511742](https://doi.org/10.5281/zenodo.25511742) |
 
@@ -44,9 +45,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Quadruple Period-121 Return, Record Reset Widths 28 and 29, Cycle-Head Trough 12, and Eleventh Pre-Jump Drop Through Order 3810},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25640779}
+  doi = {10.5281/zenodo.25672657}
 }
 ```
 

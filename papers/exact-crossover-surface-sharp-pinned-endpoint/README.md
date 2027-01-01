@@ -1,9 +1,9 @@
-# Exact Crossover Surface and Sharp Pinned-Endpoint Duality for Compactly Supported Outer-Regime Kurtosis Minimizers
+# Crossover Surfaces and Pinned-Endpoint Duality for Compact-Support Kurtosis Minimizers
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.3 · 2026-12-26 · Preprint · 3 pages
+Version 1.0.4 · 2026-12-28 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25649129](https://doi.org/10.5281/zenodo.25649129) · [All versions: 10.5281/zenodo.25466744](https://doi.org/10.5281/zenodo.25466744) · [Zenodo record](https://zenodo.org/records/25649129)
+[Version DOI: 10.5281/zenodo.25707219](https://doi.org/10.5281/zenodo.25707219) · [All versions: 10.5281/zenodo.25466744](https://doi.org/10.5281/zenodo.25466744) · [Zenodo record](https://zenodo.org/records/25707219)
 
 **Keywords:** kurtosis, skewness, mean absolute deviation, compact support, duality, crossover surface, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. The exact global kurtosis minimizer in the slack-failure wedge a 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-crossover-surface-sharp-pinned-endpoint.pdf](Jung_2026_exact-crossover-surface-sharp-pinned-endpoint.pdf) | 163,938 | `214f5aec6e8d2ff5b91cb58a27efea2e57b3669c4311df723c30beb985a9fdad` | [Zenodo](https://zenodo.org/records/25649129/files/Jung_2026_exact-crossover-surface-sharp-pinned-endpoint.pdf?download=1) |
-| exact-crossover-surface-sharp-pinned-endpoint-reproduction-1.0.3.zip | 224,673 | `a851bc8b36701d3e2cdf6dc14d0f83808ad77a5937f2c89b2a5d651d37e78ab4` | [Zenodo](https://zenodo.org/records/25649129/files/exact-crossover-surface-sharp-pinned-endpoint-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_exact-crossover-surface-sharp-pinned-endpoint.pdf |  | `583e2b4cf4a612e4d0fe3f6a5332126a9a5e91655b073c866d9202c9a9186e30` | [Zenodo](https://zenodo.org/records/25707219/files/Jung_2026_exact-crossover-surface-sharp-pinned-endpoint.pdf?download=1) |
+| exact-crossover-surface-sharp-pinned-endpoint-reproduction-1.0.4.zip |  | `ac735d348013e2692e9c1afddfa41d293666d7de7299e6569f6ecbcf69bc276e` | [Zenodo](https://zenodo.org/records/25707219/files/exact-crossover-surface-sharp-pinned-endpoint-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-28 | [10.5281/zenodo.25707219](https://doi.org/10.5281/zenodo.25707219) |
 | 1.0.3 | 2026-12-26 | [10.5281/zenodo.25649129](https://doi.org/10.5281/zenodo.25649129) |
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25552844](https://doi.org/10.5281/zenodo.25552844) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25501556](https://doi.org/10.5281/zenodo.25501556) |
@@ -44,11 +45,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25466744,
   author = {Jung, Henry Chan},
-  title = {Exact Crossover Surface and Sharp Pinned-Endpoint Duality for Compactly Supported Outer-Regime Kurtosis Minimizers},
+  title = {Crossover Surfaces and Pinned-Endpoint Duality for Compact-Support Kurtosis Minimizers},
   year = {2026},
-  version = {1.0.3},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25649129}
+  doi = {10.5281/zenodo.25707219}
 }
 ```
 

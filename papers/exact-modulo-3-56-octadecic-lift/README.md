@@ -15,8 +15,8 @@ We establish the exact modulo 3⁵⁶ reduction of the algebraic generating seri
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-modulo-3-56-octadecic-lift.pdf](Jung_2026_exact-modulo-3-56-octadecic-lift.pdf) | 103,263 | `ae5d4ee24db243ea050e269ec7b9f013b570d687deaf47ab6c5854ca61bb850a` | [Zenodo](https://zenodo.org/records/25612416/files/Jung_2026_exact-modulo-3-56-octadecic-lift.pdf?download=1) |
-| exact-modulo-3-56-octadecic-lift-reproduction-1.0.1.zip | 132,439 | `cfb3724341e565afe3d778def35a10f5cc33bffb78db6ebc3e6775b7141d3c01` | [Zenodo](https://zenodo.org/records/25612416/files/exact-modulo-3-56-octadecic-lift-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-modulo-3-56-octadecic-lift.pdf |  | `ae5d4ee24db243ea050e269ec7b9f013b570d687deaf47ab6c5854ca61bb850a` | [Zenodo](https://zenodo.org/records/25612416/files/Jung_2026_exact-modulo-3-56-octadecic-lift.pdf?download=1) |
+| exact-modulo-3-56-octadecic-lift-reproduction-1.0.1.zip |  | `cfb3724341e565afe3d778def35a10f5cc33bffb78db6ebc3e6775b7141d3c01` | [Zenodo](https://zenodo.org/records/25612416/files/exact-modulo-3-56-octadecic-lift-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

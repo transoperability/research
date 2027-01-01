@@ -15,8 +15,8 @@ For a centered random variable Y supported on [−L, R] (L, R > 0, L + R = 1, T 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-wall-constrained-c-3-duality.pdf](Jung_2026_universal-wall-constrained-c-3-duality.pdf) | 123,571 | `25ccd301fac9bb0d26f3b1f104eab85aa220fa8e8a0fd17c4ceb5f3bd627502f` | [Zenodo](https://zenodo.org/records/25626498/files/Jung_2026_universal-wall-constrained-c-3-duality.pdf?download=1) |
-| universal-wall-constrained-c-3-duality-reproduction-1.0.1.zip | 148,200 | `daf33ea068cd51140277cd37a6febc70de4dd1c87da634a91791030bb510ffce` | [Zenodo](https://zenodo.org/records/25626498/files/universal-wall-constrained-c-3-duality-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_universal-wall-constrained-c-3-duality.pdf |  | `25ccd301fac9bb0d26f3b1f104eab85aa220fa8e8a0fd17c4ceb5f3bd627502f` | [Zenodo](https://zenodo.org/records/25626498/files/Jung_2026_universal-wall-constrained-c-3-duality.pdf?download=1) |
+| universal-wall-constrained-c-3-duality-reproduction-1.0.1.zip |  | `daf33ea068cd51140277cd37a6febc70de4dd1c87da634a91791030bb510ffce` | [Zenodo](https://zenodo.org/records/25626498/files/universal-wall-constrained-c-3-duality-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

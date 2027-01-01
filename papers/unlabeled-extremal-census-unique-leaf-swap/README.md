@@ -15,8 +15,8 @@ For an unbalanced blow-up G(k) of a finite simple loopless connected C₄-free g
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_unlabeled-extremal-census-unique-leaf-swap.pdf](Jung_2026_unlabeled-extremal-census-unique-leaf-swap.pdf) | 98,262 | `3801a62a0b64d76548a42161eea275f74a908313e39d539063b6acc472bd3980` | [Zenodo](https://zenodo.org/records/25447732/files/Jung_2026_unlabeled-extremal-census-unique-leaf-swap.pdf?download=1) |
-| unlabeled-extremal-census-unique-leaf-swap-reproduction-1.0.0.zip | 105,623 | `cf0336630bfbed65967eaa10ba338915fe1b80a0921a60c8e76069991954576a` | [Zenodo](https://zenodo.org/records/25447732/files/unlabeled-extremal-census-unique-leaf-swap-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_unlabeled-extremal-census-unique-leaf-swap.pdf |  | `3801a62a0b64d76548a42161eea275f74a908313e39d539063b6acc472bd3980` | [Zenodo](https://zenodo.org/records/25447732/files/Jung_2026_unlabeled-extremal-census-unique-leaf-swap.pdf?download=1) |
+| unlabeled-extremal-census-unique-leaf-swap-reproduction-1.0.0.zip |  | `cf0336630bfbed65967eaa10ba338915fe1b80a0921a60c8e76069991954576a` | [Zenodo](https://zenodo.org/records/25447732/files/unlabeled-extremal-census-unique-leaf-swap-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

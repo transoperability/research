@@ -1,9 +1,15 @@
-"""Pure-integer verifier for SELF-W2-P01-OQ70.
+"""Pure-integer verifier for S_{w,2}(p, d) = <x-d, x-w, ..., x+w>.
 
-Audits the unified w-independent Gorenstein zero law r0 == 1 - 2m (mod T),
-the m=3 six-point colength and generator stencils, and the m=3 odd-w
-twin-peak midpoint crater on S_{w,2}(p, d) = <x-d, x-w, ..., x+w> with
+Audits the w-independent Gorenstein zero residue r0 == 1 - 2m (mod T),
+the m=3 six-point colength and generator stencils (w=3..7), the m=3 odd-w
+twin-peak midpoint crater (w=3,5,7), the m=2 odd-w midpoint spike triple
+(w=3,5,7), and the full 18-pair grid (w=2..7, m=1..3) with
 x = p*d + 2, d = 2 - w + 2*w*m, and T = 2*(w*m + 1).
+
+Uses the exact pseudo-Frobenius reduction: K_S is generated as an S-module
+by {F - f : f in PF(S)}, so (S : K_S) = {y in S : y + (F - f) in S for all
+f in PF(S)} and tr(S) = K_S + (S : K_S). Imports only sys; zero floats,
+zero /, //, %, and zero assert statements. Compatible with Python 3.9+.
 """
 
 import sys
@@ -15,6 +21,17 @@ def is_even(n):
 
 def half(n):
     return n >> 1
+
+
+def popcount(x):
+    """Exact bit population count compatible with Python 3.9+."""
+    if hasattr(x, "bit_count"):
+        return x.bit_count()
+    cnt = 0
+    while x != 0:
+        x &= x - 1
+        cnt += 1
+    return cnt
 
 
 def divmod_pos(a, b):
@@ -40,7 +57,7 @@ def mod_pos(a, b):
 
 
 def direct_colen_and_mu(p, d, w):
-    """Direct pure-integer bitmask computation for S_{w,2}(p, d), x = p*d + 2."""
+    """Exact pure-integer computation of (colen(tr(S)), mu(tr(S))) via Ap(S, x-d) and PF(S)."""
     x = p * d + 2
     m = x - d
     gens = [m]
@@ -98,53 +115,92 @@ def direct_colen_and_mu(p, d, w):
                 dist[nr] = nv
                 heap_push((nv, nr))
 
+    # Minimal generators of S: non-zero Apéry elements not expressible as a sum of two others
+    # Actually we only need to check maximal elements of Ap(S, m) under the S-poset for PF(S).
+    # f in PF(S) <=> f + m = a_r is maximal in Ap(S, m) w.r.t. <=_S (i.e., a_r + g > a_{(r+g) mod m} for all g in gens \ {m}).
+    non_pivot_gens = gens[1:]
+    pf = []
     frob = 0
-    for val in dist:
-        if val - m > frob:
-            frob = val - m
+    for r in range(m):
+        ar = dist[r]
+        if ar == 0:
+            continue
+        if ar - m > frob:
+            frob = ar - m
+        is_max = True
+        for g in non_pivot_gens:
+            nr = r + g
+            while nr >= m:
+                nr -= m
+            if ar + g == dist[nr]:
+                is_max = False
+                break
+        if is_max:
+            pf.append(ar - m)
 
-    s_mask = 0
-    gaps_rev_mask = 0
-    rem = 0
-    for n in range(0, frob + 1):
-        if n >= dist[rem]:
-            s_mask |= (1 << n)
-        else:
-            gaps_rev_mask |= (1 << (frob - n))
-        rem += 1
-        if rem == m:
-            rem = 0
+    # Canonical module generators: c_j = F - f_j for f_j in PF(S)
+    k_gens = [frob - f for f in pf]
 
-    low_frob_mask = (1 << (frob + 1)) - 1
-    s_colon_k_mask = 0
-    y = 0
-    shifted_k = gaps_rev_mask
-    while y <= frob:
-        if ((s_mask >> y) & 1) == 1:
-            req = shifted_k & low_frob_mask
-            if (req & s_mask) == req:
-                s_colon_k_mask |= (1 << y)
-        y += 1
-        shifted_k <<= 1
+    # Compute Apéry thresholds for (S : K_S):
+    # y in (S : K_S) <=> for every c in k_gens, y + c in S
+    # <=> for residue r = y mod m, y >= max_{c in k_gens} (dist[(r + c) mod m] - c).
+    # Also y in S requires y >= dist[r]. (Since 0 in K_S, 0 in k_gens holds when frob in PF(S).)
+    colon_min = [0] * m
+    for r in range(m):
+        req = dist[r]
+        for c in k_gens:
+            nr = r + c
+            while nr >= m:
+                nr -= m
+            cand = dist[nr] - c
+            if cand > req:
+                req = cand
+        # Align req up to a value congruent to r mod m if needed (req is already == r mod m!)
+        colon_min[r] = req
 
-    tr_mask = 0
-    tmp = s_colon_k_mask
-    while tmp != 0:
-        lsb = tmp & -tmp
-        shift_y = lsb.bit_length() - 1
-        tr_mask |= (gaps_rev_mask << shift_y) & low_frob_mask
-        tmp ^= lsb
+    # Compute Apéry thresholds for tr(S) = K_S + (S : K_S):
+    # t in tr(S) <=> exists c in k_gens such that t - c in (S : K_S)
+    # <=> for residue r = t mod m, t >= min_{c in k_gens} (colon_min[(r - c) mod m] + c).
+    tr_min = [inf_val] * m
+    for r in range(m):
+        best = inf_val
+        for c in k_gens:
+            nr = r - c
+            while nr < 0:
+                nr += m
+            while nr >= m:
+                nr -= m
+            cand = colon_min[nr] + c
+            if cand < best:
+                best = cand
+        tr_min[r] = best
 
-    colen = (s_mask & (~tr_mask) & low_frob_mask).bit_count()
+    # colen(tr(S)) = |S \ tr(S)| = sum_{r=0}^{m-1} (tr_min[r] - dist[r]) / m
+    colen = 0
+    for r in range(m):
+        diff = tr_min[r] - dist[r]
+        q_step, _ = divmod_pos(diff, m)
+        colen += q_step
 
-    full_limit = frob + m
-    high_mask = ((1 << (full_limit + 1)) - 1) ^ low_frob_mask
-    tr_full = tr_mask | high_mask
-    not_minimal = 0
-    full_mask = (1 << (full_limit + 1)) - 1
-    for g in gens:
-        not_minimal |= (tr_full << g)
-    mu = (tr_full & (~not_minimal) & full_mask).bit_count()
+    # mu(tr(S)) = |{t in tr(S) : t - g not in tr(S) for all g in gens}|.
+    # For each residue r, t = tr_min[r] + k*m cannot be minimal if k >= 1 (since t - m in tr(S)).
+    # Thus only the m elements tr_min[r] can be minimal generators!
+    mu = 0
+    for r in range(m):
+        tr_r = tr_min[r]
+        minimal = True
+        for g in non_pivot_gens:
+            nr = r - g
+            while nr < 0:
+                nr += m
+            while nr >= m:
+                nr -= m
+            if tr_r - g >= tr_min[nr]:
+                minimal = False
+                break
+        if minimal:
+            mu += 1
+
     return colen, mu
 
 
@@ -159,7 +215,7 @@ def run_all(neg_shift):
 
     gates = []
 
-    # Gate 1: Unified w-independent zero r0 == 1 - 2m (mod T) and r0 + T/2 for even w
+    # G1: Even-w unified zero r0 == 1 - 2m (mod T) and antipode r0 + T/2 (7 core pairs)
     even_pairs = [(2, 1), (2, 2), (2, 3), (4, 1), (4, 2), (4, 3), (6, 1)]
     ok = 0
     for w, m in even_pairs:
@@ -171,9 +227,9 @@ def run_all(neg_shift):
         c1, u1 = eval_cm(2 * T + r1, d, w)
         if c0 == 0 and u0 == 1 and c1 == 0 and u1 == 1:
             ok += 1
-    gates.append(("G1 even-w unified zero 1-2m & +T/2", ok, len(even_pairs)))
+    gates.append(("G1 even-w core unified zero 1-2m & +T/2", ok, len(even_pairs)))
 
-    # Gate 2: Unified w-independent zero r0 == 1 - 2m (mod T) for odd w
+    # G2: Odd-w unified zero r0 == 1 - 2m (mod T) (6 core pairs)
     odd_pairs = [(3, 1), (3, 2), (3, 3), (5, 1), (5, 2), (5, 3)]
     ok = 0
     for w, m in odd_pairs:
@@ -183,9 +239,9 @@ def run_all(neg_shift):
         c0, u0 = eval_cm(2 * T + r0, d, w)
         if c0 == 0 and u0 == 1:
             ok += 1
-    gates.append(("G2 odd-w unified zero 1-2m", ok, len(odd_pairs)))
+    gates.append(("G2 odd-w core unified zero 1-2m", ok, len(odd_pairs)))
 
-    # Gate 3: Equivalence of prior formulas with 1 - 2m (mod T) across w=2..7, m=1..3
+    # G3: Algebraic collapse identity across w=2..7, m=1..3 (18 checks)
     ok = 0
     tot = 0
     for w in [2, 3, 4, 5, 6, 7]:
@@ -203,10 +259,10 @@ def run_all(neg_shift):
                     ok += 1
     gates.append(("G3 algebraic identity old == 1-2m (mod T)", ok, tot))
 
-    # Gate 4: m=3 six-point colength stencil [0, 2w+1, 4w+2, 6w+3, 4w+7, 2w+5] for w in {3,4,5}
-    w_list = [3, 4, 5]
+    # G4: m=3 six-point colength stencil [0, 2w+1, 4w+2, 6w+3, 4w+7, 2w+5] for w=3..5
+    w_core = [3, 4, 5]
     ok = 0
-    for w in w_list:
+    for w in w_core:
         m = 3
         T = 2 * (w * m + 1)
         d = 2 - w + 2 * w * m
@@ -222,11 +278,11 @@ def run_all(neg_shift):
         got = [eval_cm(2 * T + mod_pos(r0 + k, T), d, w)[0] for k in range(6)]
         if got == expected:
             ok += 1
-    gates.append(("G4 m=3 six-point colen stencil (w=3,4,5)", ok, len(w_list)))
+    gates.append(("G4 m=3 six-point colen stencil (w=3,4,5)", ok, len(w_core)))
 
-    # Gate 5: m=3 six-point mu stencil [1, 2w+2, 2w+1, 3w+1, 4w-1, 2w+2] for w in {3,4,5}
+    # G5: m=3 six-point mu stencil [1, 2w+2, 2w+1, 3w+1, 4w-1, 2w+2] for w=3..5
     ok = 0
-    for w in w_list:
+    for w in w_core:
         m = 3
         T = 2 * (w * m + 1)
         d = 2 - w + 2 * w * m
@@ -242,9 +298,9 @@ def run_all(neg_shift):
         got = [eval_cm(2 * T + mod_pos(r0 + k, T), d, w)[1] for k in range(6)]
         if got == expected:
             ok += 1
-    gates.append(("G5 m=3 six-point mu stencil (w=3,4,5)", ok, len(w_list)))
+    gates.append(("G5 m=3 six-point mu stencil (w=3,4,5)", ok, len(w_core)))
 
-    # Gate 6: m=3 odd-w midpoint crater (colen, mu) = (6w+5, 3w) at k=T/2 for w in {3,5}
+    # G6: m=3 odd-w midpoint crater (colen, mu) = (6w+5, 3w) at k=T/2 for w=3,5
     odd_m3 = [3, 5]
     ok = 0
     for w in odd_m3:
@@ -256,9 +312,9 @@ def run_all(neg_shift):
         c, u = eval_cm(2 * T + mod_pos(r0 + mid, T), d, w)
         if c == 6 * w + 5 + neg_shift and u == 3 * w + neg_shift:
             ok += 1
-    gates.append(("G6 m=3 odd-w midpoint crater (6w+5, 3w)", ok, len(odd_m3)))
+    gates.append(("G6 m=3 odd-w midpoint crater (w=3,5)", ok, len(odd_m3)))
 
-    # Gate 7: m=3 odd-w twin peaks (colen, mu) = (6w+4, 4w+2) at k=T/2 +/- 1 for w in {3,5}
+    # G7: m=3 odd-w twin peaks (colen, mu) = (6w+4, 4w+2) at k=T/2 +/- 1 for w=3,5
     ok = 0
     for w in odd_m3:
         m = 3
@@ -272,20 +328,98 @@ def run_all(neg_shift):
         tu = 4 * w + 2 + neg_shift
         if cm == tc and um == tu and cp == tc and up == tu:
             ok += 1
-    gates.append(("G7 m=3 odd-w twin peaks (6w+4, 4w+2)", ok, len(odd_m3)))
+    gates.append(("G7 m=3 odd-w twin peaks (w=3,5)", ok, len(odd_m3)))
+
+    # G8: Extended m=3 stencil (w=6,7) and crater/twin peaks at (7,3)
+    ext_m3 = [6, 7]
+    ok = 0
+    for w in ext_m3:
+        m = 3
+        T = 2 * (w * m + 1)
+        d = 2 - w + 2 * w * m
+        r0 = mod_pos(1 - 2 * m, T)
+        exp_c = [0 + neg_shift, 2 * w + 1 + neg_shift, 4 * w + 2 + neg_shift,
+                 6 * w + 3 + neg_shift, 4 * w + 7 + neg_shift, 2 * w + 5 + neg_shift]
+        exp_u = [1 + neg_shift, 2 * w + 2 + neg_shift, 2 * w + 1 + neg_shift,
+                 3 * w + 1 + neg_shift, 4 * w - 1 + neg_shift, 2 * w + 2 + neg_shift]
+        got_c = [eval_cm(2 * T + mod_pos(r0 + k, T), d, w)[0] for k in range(6)]
+        got_u = [eval_cm(2 * T + mod_pos(r0 + k, T), d, w)[1] for k in range(6)]
+        if got_c == exp_c and got_u == exp_u:
+            ok += 1
+    w7, m3 = 7, 3
+    T7 = 2 * (w7 * m3 + 1)
+    d7 = 2 - w7 + 2 * w7 * m3
+    r0_7 = mod_pos(1 - 2 * m3, T7)
+    mid7 = half(T7)
+    cm7, um7 = eval_cm(2 * T7 + mod_pos(r0_7 + mid7 - 1, T7), d7, w7)
+    c0_7, u0_7 = eval_cm(2 * T7 + mod_pos(r0_7 + mid7, T7), d7, w7)
+    cp7, up7 = eval_cm(2 * T7 + mod_pos(r0_7 + mid7 + 1, T7), d7, w7)
+    if (cm7 == 6 * w7 + 4 + neg_shift and um7 == 4 * w7 + 2 + neg_shift
+            and c0_7 == 6 * w7 + 5 + neg_shift and u0_7 == 3 * w7 + neg_shift
+            and cp7 == 6 * w7 + 4 + neg_shift and up7 == 4 * w7 + 2 + neg_shift):
+        ok += 1
+    gates.append(("G8 m=3 extended stencils (w=6,7) & crater (7,3)", ok, 3))
+
+    # G9: m=2 odd-w midpoint spike triple (w+2, 2w+2), (4w+3, 4w+2), (w+2, 2w+2) for w=3,5,7
+    odd_m2 = [3, 5, 7]
+    ok = 0
+    for w in odd_m2:
+        m = 2
+        T = 2 * (w * m + 1)
+        d = 2 - w + 2 * w * m
+        r0 = mod_pos(1 - 2 * m, T)
+        mid = half(T)
+        cm, um = eval_cm(2 * T + mod_pos(r0 + mid - 1, T), d, w)
+        c0, u0 = eval_cm(2 * T + mod_pos(r0 + mid, T), d, w)
+        cp, up = eval_cm(2 * T + mod_pos(r0 + mid + 1, T), d, w)
+        if (cm == w + 2 + neg_shift and um == 2 * w + 2 + neg_shift
+                and c0 == 4 * w + 3 + neg_shift and u0 == 4 * w + 2 + neg_shift
+                and cp == w + 2 + neg_shift and up == 2 * w + 2 + neg_shift):
+            ok += 1
+    gates.append(("G9 m=2 odd-w midpoint spike triple (w=3,5,7)", ok, len(odd_m2)))
+
+    # G10: Remaining 5 pairs completing the full w=2..7, m=1..3 zero grid: (6,2),(6,3),(7,1),(7,2),(7,3)
+    extra_pairs = [(6, 2), (6, 3), (7, 1), (7, 2), (7, 3)]
+    ok = 0
+    for w, m in extra_pairs:
+        T = 2 * (w * m + 1)
+        d = 2 - w + 2 * w * m
+        r0 = mod_pos(1 - 2 * m + neg_shift, T)
+        c0, u0 = eval_cm(2 * T + r0, d, w)
+        if is_even(w):
+            r1 = mod_pos(r0 + half(T), T)
+            c1, u1 = eval_cm(2 * T + r1, d, w)
+            if c0 == 0 and u0 == 1 and c1 == 0 and u1 == 1:
+                ok += 1
+        else:
+            if c0 == 0 and u0 == 1:
+                ok += 1
+    gates.append(("G10 extended zeros (6,2),(6,3),(7,1),(7,2),(7,3)", ok, len(extra_pairs)))
 
     passed = 0
+    tot_items = 0
+    ok_items = 0
     for name, g_ok, g_tot in gates:
+        tot_items += g_tot
+        ok_items += g_ok
         tag = "PASS" if g_ok == g_tot else "FAIL"
         if g_ok == g_tot:
             passed += 1
         sys.stdout.write(f"[{tag}] {name}: {g_ok}/{g_tot}\n")
+    sys.stdout.write(f"ITEMS: {ok_items}/{tot_items}\n")
     sys.stdout.write(f"SUMMARY: {passed}/{len(gates)} PASS\n")
     return 0 if passed == len(gates) else 1
 
 
 def main():
-    neg = "--negative" in sys.argv[1:]
+    args = sys.argv[1:]
+    if len(args) == 0:
+        neg = False
+    elif len(args) == 1 and args[0] == "--negative":
+        neg = True
+    else:
+        sys.stderr.write(f"ERROR: invalid arguments: {args}\n")
+        sys.exit(2)
     rc = run_all(1 if neg else 0)
     sys.exit(rc)
 

@@ -13,20 +13,14 @@ When each apex in an independent-apex wheel K_k + C_r (k ≥ 2, r ≥ 3) connect
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_rim-degree-suppression-restored-heavy-rim.pdf](Jung_2026_rim-degree-suppression-restored-heavy-rim.pdf) | 111,631 | `4ed23a8f6fa670d57461b9572c329cc5b50ba0362dc089e2024c9ef5a162c07b` | [Zenodo](https://zenodo.org/records/25395504/files/Jung_2026_rim-degree-suppression-restored-heavy-rim.pdf?download=1) |
-| rim-degree-suppression-restored-heavy-rim-reproduction-1.0.0.zip | 116,946 | `c553a2b79d3424419da44612fc2a896c530dd0563b57cc71e656fffae6200efd` | [Zenodo](https://zenodo.org/records/25395504/files/rim-degree-suppression-restored-heavy-rim-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_rim-degree-suppression-restored-heavy-rim.pdf](Jung_2026_rim-degree-suppression-restored-heavy-rim.pdf) | 111,631 | `md5:a8a936b37a54596092a258715d5e004a` | [Zenodo](https://zenodo.org/records/25395504/files/Jung_2026_rim-degree-suppression-restored-heavy-rim.pdf?download=1) |
+| rim-degree-suppression-restored-heavy-rim-reproduction-1.0.0.zip | 116,946 | `md5:0801f734a9898807bc97ac59c531afbe` | [Zenodo](https://zenodo.org/records/25395504/files/rim-degree-suppression-restored-heavy-rim-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `main.tex`, `verify_partial_rim_wheel_avg_eq.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_partial_rim_wheel_avg_eq.py` (-ISB, -ISBO): `PARTIAL_RIM_VERIFIED AST=0/0/0/0 GRID_CHECKS=1611 INSTANCE_CHECKS=6 NEG_CONTROLS=2 STATUS=PASS_ALL`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `main.tex`, `verify_partial_rim_wheel_avg_eq.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

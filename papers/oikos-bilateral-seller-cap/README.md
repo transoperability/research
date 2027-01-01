@@ -1,29 +1,50 @@
 # Welfare below 0.793291 for seller-offering with arbitrary price caps
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-15 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24791836](https://doi.org/10.5281/zenodo.24791836) · [Zenodo record](https://zenodo.org/records/24791836)
+[Version DOI: 10.5281/zenodo.25229885](https://doi.org/10.5281/zenodo.25229885) · [All versions: 10.5281/zenodo.24791835](https://doi.org/10.5281/zenodo.24791835) · [Zenodo record](https://zenodo.org/records/25229885) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** bilateral trade, seller-offering, price caps, social welfare, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For seller-offering with a price cap, posed by Saurav Bellam in Section 7, item 4 of [1], we give a rational instance with 42 buyer values and 41 seller costs in which every cap yields strictly less than 0.793291 of optimal welfare, and caps at buyer values yield strictly less than 0.785466. The bound holds for every choice among positive-profit maximizing offers when sellers stay out at zero maximum profit.
+A price cap between two buyer values can outperform every cap at a buyer value. We illustrate this using a two-by-two example and bound the best cap on a rational instance with 42 buyer values and 41 seller costs. Under the convention of staying out at zero profit, even welfare-maximizing positive-profit ties give less than 0.793291 of optimal welfare. Two rational checkers cover support points, ties, entry thresholds and the intervals between them.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_seller-price-caps.pdf](Jung_2026_seller-price-caps.pdf) | 122,619 | `md5:b65e46cca74650b3ee4cbba293fb347b` | [Zenodo](https://zenodo.org/records/25229885/files/Jung_2026_seller-price-caps.pdf?download=1) |
+| seller-price-caps-reproduction-1.0.3.zip | 141,365 | `md5:050a98864103d08f642695eac5f066cb` | [Zenodo](https://zenodo.org/records/25229885/files/seller-price-caps-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_oikos-bilateral-seller-cap.pdf](https://zenodo.org/records/24791836/files/Jung_2026_oikos-bilateral-seller-cap.pdf?download=1) | 108140 | `c76af363eaa4b8ca3c43f76ffe6bf1cdb98fb81e44e4bab79df65965b56c306f` |
-| [oikos-bilateral-seller-cap-1.0.0.zip](https://zenodo.org/records/24791836/files/oikos-bilateral-seller-cap-1.0.0.zip?download=1) | 121804 | `2732b1ae700288855c19f3006b85bb3d5636e839e0451af57690b7b34f44aed6` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `DISCOVERY.md`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25229885](https://doi.org/10.5281/zenodo.25229885) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24985146](https://doi.org/10.5281/zenodo.24985146) |
+| 1.0.1 | 2026-12-04 | [10.5281/zenodo.24829498](https://doi.org/10.5281/zenodo.24829498) |
+| 1.0.0 | 2026-12-04 | [10.5281/zenodo.24791836](https://doi.org/10.5281/zenodo.24791836) |
+
+## Cite
+
+```bibtex
+@misc{jung24791835,
+  author = {Jung, Henry Chan},
+  title = {Welfare below 0.793291 for seller-offering with arbitrary price caps},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25229885}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

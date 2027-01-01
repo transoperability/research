@@ -15,8 +15,8 @@ We determine the pentatriacontic (m = 35) debut level (m ≤ 35, on the tested r
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| pentatriacontic-debut-modulo-3-107-symmetric-reproduction-1.0.1.zip | 169,509 | `860495c9fa9ec789de2ac7f623b28b3374c841ae5ace7ff9c7c03b7a7b04a5db` | [Zenodo](https://zenodo.org/records/25627268/files/pentatriacontic-debut-modulo-3-107-symmetric-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_pentatriacontic-debut-modulo-3-107-symmetric.pdf](Jung_2026_pentatriacontic-debut-modulo-3-107-symmetric.pdf) | 135,439 | `0d06077f17f9f76a57298b31e7935e859341a7dd005601c7d4828977c74708f1` | [Zenodo](https://zenodo.org/records/25627268/files/Jung_2026_pentatriacontic-debut-modulo-3-107-symmetric.pdf?download=1) |
+| pentatriacontic-debut-modulo-3-107-symmetric-reproduction-1.0.1.zip |  | `860495c9fa9ec789de2ac7f623b28b3374c841ae5ace7ff9c7c03b7a7b04a5db` | [Zenodo](https://zenodo.org/records/25627268/files/pentatriacontic-debut-modulo-3-107-symmetric-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_pentatriacontic-debut-modulo-3-107-symmetric.pdf |  | `0d06077f17f9f76a57298b31e7935e859341a7dd005601c7d4828977c74708f1` | [Zenodo](https://zenodo.org/records/25627268/files/Jung_2026_pentatriacontic-debut-modulo-3-107-symmetric.pdf?download=1) |
 
 ## Reproduction
 

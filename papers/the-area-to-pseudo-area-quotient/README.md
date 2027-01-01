@@ -1,29 +1,48 @@
-# The area to pseudo-area quotient of cyclic polygons and Lévy's left-hand inequality
+# The area to pseudo-area quotient of cyclic polygons and Levy's left-hand inequality
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-15 · Preprint · 15 pages
 
-[Version DOI: 10.5281/zenodo.24995969](https://doi.org/10.5281/zenodo.24995969) · [Zenodo record](https://zenodo.org/records/24995969)
+[Version DOI: 10.5281/zenodo.25228629](https://doi.org/10.5281/zenodo.25228629) · [All versions: 10.5281/zenodo.24995967](https://doi.org/10.5281/zenodo.24995967) · [Zenodo record](https://zenodo.org/records/25228629) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** cyclic polygon, pseudo-area, isoperimetric inequality, Schur-convexity, majorization, 51M16, 26D15, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Paul Lévy conjectured in 1966 that for n ≥ 5 the quotient φn = An /Pn of the area of a non-regular cyclic convex n-gon by its pseudo-area lies strictly between the regular value φ0n and 1. Chouikha states and proves the lower bound as Theorem 2.2 of arXiv:2611.36157, through a logarithmic expansion, and proves the upper bound under a side-length condition (his Theorem 3.2).
+How does spreading the side lengths at fixed perimeter affect the ratio of area to pseudo-area for a cyclic polygon? Signed apothems give a gradient identity. Merging two angles reduces the remaining sign question to the two-angle identity. The argument for strict Schur-convexity for n ≥ 5 uses classical results on prescribed sides and majorization. A local quadratic expansion and finite arithmetic checks are given separately.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_levy-left-schur.pdf](Jung_2026_levy-left-schur.pdf) | 136,591 | `md5:ebc2bfd58edf15004d021d06a0e12b84` | [Zenodo](https://zenodo.org/records/25228629/files/Jung_2026_levy-left-schur.pdf?download=1) |
+| levy-left-schur-reproduction-1.0.1.zip | 158,134 | `md5:5161479a93f061f6d94ac8776c367e12` | [Zenodo](https://zenodo.org/records/25228629/files/levy-left-schur-reproduction-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_the-area-to-pseudo-area-quotient.pdf](https://zenodo.org/records/24995969/files/Jung_2026_the-area-to-pseudo-area-quotient.pdf?download=1) | 125319 | `c6c123a3cd0127c7f0f0a9a3f4f9af171c034e487701f8cee7585d22321f573f` |
-| [the-area-to-pseudo-area-quotient-1.0.0.zip](https://zenodo.org/records/24995969/files/the-area-to-pseudo-area-quotient-1.0.0.zip?download=1) | 19920 | `860281d19a4e764086442dbfc58ce5ffc4062e7b1d1490f461e724c3e7e1a4bb` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-15 | [10.5281/zenodo.25228629](https://doi.org/10.5281/zenodo.25228629) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24995969](https://doi.org/10.5281/zenodo.24995969) |
+
+## Cite
+
+```bibtex
+@misc{jung24995967,
+  author = {Jung, Henry Chan},
+  title = {The area to pseudo-area quotient of cyclic polygons and Levy's left-hand inequality},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25228629}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

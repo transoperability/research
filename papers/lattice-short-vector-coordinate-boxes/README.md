@@ -13,26 +13,23 @@ A change of lattice basis can enlarge a coordinate search box while leaving the 
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| lattice-short-vector-coordinate-boxes-reproduction-1.0.3.zip | 127,660 | `af17cb18d84b3b1624964a8e85c89e74d3e821f46d943ca6b3047ce0266e1bce` | [Zenodo](https://zenodo.org/records/25176928/files/lattice-short-vector-coordinate-boxes-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_lattice-short-vector-coordinate-boxes.pdf](Jung_2026_lattice-short-vector-coordinate-boxes.pdf) | 116,327 | `b4682aa2ba2ce1e28a3d4e2efdb52220812ba103fcacda8e2dd8fcf8c0872a51` | [Zenodo](https://zenodo.org/records/25176928/files/Jung_2026_lattice-short-vector-coordinate-boxes.pdf?download=1) |
+| [Jung_2026_lattice-short-vector-coordinate-boxes.pdf](Jung_2026_lattice-short-vector-coordinate-boxes.pdf) | 116,327 | `md5:7523b033256e7594a55e78eb56d249c3` | [Zenodo](https://zenodo.org/records/25176928/files/Jung_2026_lattice-short-vector-coordinate-boxes.pdf?download=1) |
+| lattice-short-vector-coordinate-boxes-reproduction-1.0.3.zip | 127,660 | `md5:d06dd8110030893f337900b446d0c078` | [Zenodo](https://zenodo.org/records/25176928/files/lattice-short-vector-coordinate-boxes-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `check_lattice_box.py` (-ISB, -ISBO): `LATTICE_BOX_PASS checks=13 fails=0 bases2d=496 example=5/4 k0=1x1/8_vs_4 d4_skew=944_vs_24 e8_box=30405374_vs_ell=240_ki`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.3 | 2026-12-14 | [10.5281/zenodo.25176928](https://doi.org/10.5281/zenodo.25176928) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24984414](https://doi.org/10.5281/zenodo.24984414) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24900947](https://doi.org/10.5281/zenodo.24900947) |
+| 1.0.0 | 2026-12-06 | [10.5281/zenodo.24881205](https://doi.org/10.5281/zenodo.24881205) |
 
 ## Cite
 

@@ -15,8 +15,8 @@ We extend exact rational probe certification of the finite-difference breakdown 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| two-hundred-seventy-one-transitions-eighth-reproduction-1.0.1.zip | 778,430 | `3df0d3f73cc73f9d8ae5601cbd0829e6488cb04f92b6070662f04af7ac6043af` | [Zenodo](https://zenodo.org/records/25612221/files/two-hundred-seventy-one-transitions-eighth-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_two-hundred-seventy-one-transitions-eighth.pdf](Jung_2026_two-hundred-seventy-one-transitions-eighth.pdf) | 430,496 | `bb2eb593949e232db645f363da22b324b2a4cbd77f7c1522fc692449bd972277` | [Zenodo](https://zenodo.org/records/25612221/files/Jung_2026_two-hundred-seventy-one-transitions-eighth.pdf?download=1) |
+| two-hundred-seventy-one-transitions-eighth-reproduction-1.0.1.zip |  | `3df0d3f73cc73f9d8ae5601cbd0829e6488cb04f92b6070662f04af7ac6043af` | [Zenodo](https://zenodo.org/records/25612221/files/two-hundred-seventy-one-transitions-eighth-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_two-hundred-seventy-one-transitions-eighth.pdf |  | `bb2eb593949e232db645f363da22b324b2a4cbd77f7c1522fc692449bd972277` | [Zenodo](https://zenodo.org/records/25612221/files/Jung_2026_two-hundred-seventy-one-transitions-eighth.pdf?download=1) |
 
 ## Reproduction
 

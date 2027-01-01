@@ -15,8 +15,8 @@ We lift the odd-cycle perturbation expansion of the two-component finite Luce-mi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mod-129140163-3-pow-17-quintic-reproduction-1.0.0.zip | 149,230 | `97e8bc5489e056c44fcd733ebb0b3a397b51287ce9c2cc9a79a801c48947fd88` | [Zenodo](https://zenodo.org/records/25418181/files/mod-129140163-3-pow-17-quintic-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_mod-129140163-3-pow-17-quintic.pdf](Jung_2026_mod-129140163-3-pow-17-quintic.pdf) | 118,267 | `2c34d98d8634922ae91c1ff9dc00b7577b49df6573af8f993793b2a437be226e` | [Zenodo](https://zenodo.org/records/25418181/files/Jung_2026_mod-129140163-3-pow-17-quintic.pdf?download=1) |
+| mod-129140163-3-pow-17-quintic-reproduction-1.0.0.zip |  | `97e8bc5489e056c44fcd733ebb0b3a397b51287ce9c2cc9a79a801c48947fd88` | [Zenodo](https://zenodo.org/records/25418181/files/mod-129140163-3-pow-17-quintic-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-129140163-3-pow-17-quintic.pdf |  | `2c34d98d8634922ae91c1ff9dc00b7577b49df6573af8f993793b2a437be226e` | [Zenodo](https://zenodo.org/records/25418181/files/Jung_2026_mod-129140163-3-pow-17-quintic.pdf?download=1) |
 
 ## Reproduction
 

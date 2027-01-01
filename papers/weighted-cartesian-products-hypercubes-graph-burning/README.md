@@ -15,8 +15,8 @@ We investigate the weighted burning number b_(w)(G₁ ▫ G₂) of weighted Cart
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| weighted-cartesian-products-hypercubes-graph-burning-reproduction-1.0.0.zip | 98,694 | `b85856494aa1b72c243a66318d5a56ec388b2919e500d62d796efd92d0df467d` | [Zenodo](https://zenodo.org/records/25649894/files/weighted-cartesian-products-hypercubes-graph-burning-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_weighted-cartesian-products-hypercubes-graph-burning.pdf](Jung_2026_weighted-cartesian-products-hypercubes-graph-burning.pdf) | 88,603 | `64bd36a21ef5518ad971dd525b3346e7018078983946ebbed76c0911c3daa497` | [Zenodo](https://zenodo.org/records/25649894/files/Jung_2026_weighted-cartesian-products-hypercubes-graph-burning.pdf?download=1) |
+| weighted-cartesian-products-hypercubes-graph-burning-reproduction-1.0.0.zip |  | `b85856494aa1b72c243a66318d5a56ec388b2919e500d62d796efd92d0df467d` | [Zenodo](https://zenodo.org/records/25649894/files/weighted-cartesian-products-hypercubes-graph-burning-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_weighted-cartesian-products-hypercubes-graph-burning.pdf |  | `64bd36a21ef5518ad971dd525b3346e7018078983946ebbed76c0911c3daa497` | [Zenodo](https://zenodo.org/records/25649894/files/Jung_2026_weighted-cartesian-products-hypercubes-graph-burning.pdf?download=1) |
 
 ## Reproduction
 

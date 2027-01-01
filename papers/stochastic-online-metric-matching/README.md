@@ -15,8 +15,8 @@ We study constants in the stochastic online metric matching framework of Bansal,
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_stochastic-online-metric-matching.pdf](Jung_2026_stochastic-online-metric-matching.pdf) | 118,070 | `5d039fe689586eda9a555419ef1199c3bd0ebff22a91b3e6d769bce026e0d8df` | [Zenodo](https://zenodo.org/records/25652387/files/Jung_2026_stochastic-online-metric-matching.pdf?download=1) |
-| stochastic-online-metric-matching-reproduction-1.0.1.zip | 154,281 | `92000a0bfa179568f251ea1af9730537af07e4d2a9744deda63c029030975193` | [Zenodo](https://zenodo.org/records/25652387/files/stochastic-online-metric-matching-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_stochastic-online-metric-matching.pdf |  | `5d039fe689586eda9a555419ef1199c3bd0ebff22a91b3e6d769bce026e0d8df` | [Zenodo](https://zenodo.org/records/25652387/files/Jung_2026_stochastic-online-metric-matching.pdf?download=1) |
+| stochastic-online-metric-matching-reproduction-1.0.1.zip |  | `92000a0bfa179568f251ea1af9730537af07e4d2a9744deda63c029030975193` | [Zenodo](https://zenodo.org/records/25652387/files/stochastic-online-metric-matching-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

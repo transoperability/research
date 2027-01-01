@@ -10,23 +10,18 @@ Version 1.0.0 · 2026-12-17 · Preprint · 7 pages
 ## Abstract
 
 We study the reflexive-transitive (preorder) non-contingency operator Δ^(*) on Kripke frames 𝔉 = (W, R), where w ⊨ Δ^(*)φ holds if and only if φ is constant on the reflexive-transitive reachability cone R^(*)(w) = {w} ∪ {v ∈ W: wR⁺v}. We prove six exact structural theorems and verify every finite statement exhaustively across all 66, 066 labeled Kripke frames of cardinality n ∈ {1, 2, 3, 4} using a deterministic pure-integer verifier. First, unlike transitive-closure non-contingency (which undergoes a second-stage quotient collapse on low-degree worlds), Δ^(*) exhibits exact preorder rigidity: two frames on W induce the same unary operator Δ^(*) if and only if they have the same preorder closure R^(*), giving an exact bijection with labeled preorders (finite Alexandroff topologies), enumerated by 1, 4, 29, 355 for n = 1, 2, 3, 4. Second, on every Kripke frame of arbitrary cardinality, □^(*)φ ↔ (φ ∧ Δ^(*)φ) is universally valid (yielding universal S4 interdefinability), positive introspection Δ^(*)φ → Δ^(*)Δ^(*)φ is universally valid, and the entire iteration hierarchy collapses at depth 2: Δ^(*)^(k)φ ↔ Δ^(*)²φ for all k ≥ 2 without exception. Third, 𝔉 ⊨ Δ^(*)Δ^(*)p holds if and only if R^(*) is symmetric (an equivalence relation, i.e., an S5 frame), enumerated at the preorder quotient level by the Bell numbers B_(n) = 1, 2, 5, 15 (2, 8, 176, 27, 008 labeled frames). Fourth, on finite frames, depth-1 collapse 𝔉 ⊨ Δ^(*)²p ↔ Δ^(*)p holds if and only if every non-sink world (|R^(*)(w)| ≥ 2) reaches a singleton sink (|R^(*)(u)| = 1), holding on 1, 3, 22, 277 preorders (2, 12, 272, 24, 528 frames); the exact intersection of the S5 class and the depth-1 collapse class consists solely of the 2^(n) diagonal-only frames (R ⊆ id_(W)). Fifth, we give exact pointwise coincidence criteria for Δ^(*)≡_(𝔉)Δ (2, 9, 78, 1, 136 frames) and Δ^(*)≡_(𝔉)Δ^(tr) (2, 12, 350, 48, 264 frames), completing a unified five-closure synthesis across R^(≠), R, R⁺, R^(tr), and R^(*).
+Open question. Limitations and Open Questions: Theorem 4.2(i) assumes finiteness so that every world reaches a sink cluster (on infinite frames an infinite ascending chain with no sink cluster can still refute Delta*2p -> Delta*p); natural next problems include extending Theorem 4.2(i) to arbitrary, possibly infinite, frames via well-foundedness / cofinality conditions, and characterising the two-variable modal fragments of Delta* between S4 and S5. Start from: verification/verify_preorder_contingency.py
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_preorder-contingency.pdf](Jung_2026_preorder-contingency.pdf) | 113,111 | `1c102c340d8db9d71aad1ef8f4e8f5e3396700353da0b2e3c099356194fa816b` | [Zenodo](https://zenodo.org/records/25313800/files/Jung_2026_preorder-contingency.pdf?download=1) |
-| preorder-contingency-reproduction-1.0.0.zip | 123,723 | `8b04d5efb5c1556f31abf38bf3aa44273f6a8212bad2f39b4103f700420cd528` | [Zenodo](https://zenodo.org/records/25313800/files/preorder-contingency-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_preorder-contingency.pdf](Jung_2026_preorder-contingency.pdf) | 113,111 | `md5:cabc66c58b4424e2cfede45c26f4fa0e` | [Zenodo](https://zenodo.org/records/25313800/files/Jung_2026_preorder-contingency.pdf?download=1) |
+| preorder-contingency-reproduction-1.0.0.zip | 123,723 | `md5:3b001fa1f0282a2a202af52d5617be2c` | [Zenodo](https://zenodo.org/records/25313800/files/preorder-contingency-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `LICENSE`, `README.md`, `SHA256SUMS`, `preorder_contingency.tex`, `verify_preorder_contingency.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_preorder_contingency.py` (-ISB, -ISBO): `TOTAL_FRAMES_VERIFIED=66066 ALL_CHECKS_PASS=True`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `LICENSE`, `README.md`, `SHA256SUMS`, `preorder_contingency.tex`, `verify_preorder_contingency.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

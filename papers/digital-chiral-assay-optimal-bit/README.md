@@ -10,26 +10,18 @@ Version 1.0.0 · 2026-12-15 · Preprint · 12 pages
 ## Abstract
 
 Which single bit of the total molecule count is most informative when a chiral detector records only a thresholded sign? In an ideal Poisson model at zero enantiomeric excess, with detection thresholds of at least two, the best bit separates counts 2, 4 and 6 from the other informative counts. Rational certificates locate the optimum for each of five readout classes. At fixed nonzero excess, the dilute limit identifies separate switches caused by bit errors and by the size of the excess. These are model predictions, not experimental measurements.
+Open question. Two extensions remain open within the ideal Poisson model: characterizing the joint double limit (e → 0, λ → 0) that bridges the zero-excess regime and the fixed-e dilute regime, and global optimization of one-bit achiral readouts at fixed nonzero excess over all finite loadings λ > 0. Start from: verification/checks.py
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_digital-chiral-assay-optimal-bit.pdf](Jung_2026_digital-chiral-assay-optimal-bit.pdf) | 179,927 | `45dc71872ace6be1213b925166931a1969c5763b8d4bdebc07565209a8ba13b3` | [Zenodo](https://zenodo.org/records/25226437/files/Jung_2026_digital-chiral-assay-optimal-bit.pdf?download=1) |
-| digital-chiral-assay-optimal-bit-reproduction-1.0.0.zip | 201,143 | `9d38dbdf048f76734c6ef100ce18ca98dd2323cad17cb29a5f14c524f002f2f1` | [Zenodo](https://zenodo.org/records/25226437/files/digital-chiral-assay-optimal-bit-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_digital-chiral-assay-optimal-bit.pdf](Jung_2026_digital-chiral-assay-optimal-bit.pdf) | 179,927 | `md5:a18bc88424b1145ae38edda016b1c327` | [Zenodo](https://zenodo.org/records/25226437/files/Jung_2026_digital-chiral-assay-optimal-bit.pdf?download=1) |
+| digital-chiral-assay-optimal-bit-reproduction-1.0.0.zip | 201,143 | `md5:07b923c87c4021e5f8b668211961ed77` | [Zenodo](https://zenodo.org/records/25226437/files/digital-chiral-assay-optimal-bit-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `tail.py` (-ISB, -ISBO): `effective fixed-count tail tests 301950`
-- `checks.py` (-ISB, -ISBO): `a 50 critical excess times 1e7 bracket 7149054 7149055`
-- `unique.py` (-ISB, -ISBO): `full loading x1e12 5180199812074 5180199812274 eff x1e13 8398580114204 8398580114205 log curvature upper x1e3 -147`
-- `finite.py` (-ISB, -ISBO): `full upper and localization pass`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

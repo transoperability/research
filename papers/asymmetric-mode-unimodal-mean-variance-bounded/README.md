@@ -15,8 +15,8 @@ We determine the exact upper worst-case τ-expectile envelope sup_(X ∈ 𝒰(μ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf](Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf) | 156,335 | `45fb5d401601ed969e9f497d750d3d65c62b1fdfa386d8c40c9602f14cb9354d` | [Zenodo](https://zenodo.org/records/25620457/files/Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf?download=1) |
-| asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.3.zip | 175,849 | `d98be21198e0d6357bcfd2509e183457d9c321b60db68e8fe4db61e1a03e17c2` | [Zenodo](https://zenodo.org/records/25620457/files/asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf |  | `45fb5d401601ed969e9f497d750d3d65c62b1fdfa386d8c40c9602f14cb9354d` | [Zenodo](https://zenodo.org/records/25620457/files/Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf?download=1) |
+| asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.3.zip |  | `d98be21198e0d6357bcfd2509e183457d9c321b60db68e8fe4db61e1a03e17c2` | [Zenodo](https://zenodo.org/records/25620457/files/asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

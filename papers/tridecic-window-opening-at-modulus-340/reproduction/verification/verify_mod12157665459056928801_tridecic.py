@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only exact verifier for MOD12157665459056928801-TRIDECIC (3^40).
+"""Read-only exact verifier for tridecic window opening at modulus 3^40.
 
 Pure Python standard library only (fractions, math, sys).
 Zero floats, zero asserts, zero eval/exec, zero file writes, dual-mode deterministic.
@@ -16,6 +16,7 @@ MOD_CHK = 3 ** 42
 INV2 = pow(2, -1, MOD_Y)
 B = 3 ** 10
 N_SERIES = 120
+N_EXT = 900
 
 PASSED = 0
 FAILED = 0
@@ -143,7 +144,69 @@ def poly_pow_dict(a, e, mod):
     return res
 
 
+def truncation_splits(N_lim, exp_y):
+    """Run direct Hensel vs m<=12 and m<=13 truncations modulo 3^exp_y."""
+    mod_y = 3 ** exp_y
+    mod_d = 3 ** (exp_y - 3)
+    inv2 = pow(2, -1, mod_y)
+    S = hensel_S_mod(N_lim, mod_y)
+    T = [0] * (N_lim + 1)
+    q = [0] * (N_lim + 1)
+    A = [0] * (N_lim + 1)
+    A[0] = 1
+    A[1] = inv2
+    for k in range(2, N_lim + 1):
+        T[k] = (pow(3, k - 1, mod_y) * S[k] * inv2) % mod_y
+        A[k] = T[k]
+        q[k] = ((T[k] // 27) * inv2) % mod_d
+    div27_T = all(T[k] % 27 == 0 for k in range(N_lim + 1))
+
+    y = [0] * (N_lim + 1)
+    y[0] = 1
+    for k in range(1, N_lim + 1):
+        conv = sum(y[i] * y[k - i] for i in range(1, k)) % mod_y
+        y[k] = ((A[k] - conv) * inv2) % mod_y
+    gam = pow_gamma_series(1, N_lim, mod_y)
+    d_direct = [(((y[k] - gam[k]) % mod_y) // 27) % mod_d for k in range(N_lim + 1)]
+
+    d_dodec = [0] * (N_lim + 1)
+    d_tridec = [0] * (N_lim + 1)
+    exp_d = exp_y - 3
+    for m in range(1, 14):
+        Cj = catalan(m - 1)
+        f_cat = Fraction((-1) ** (m - 1) * (3 ** (3 * m - 3)) * Cj, 2 ** (m - 1))
+        vv = v3(f_cat.numerator)
+        if vv >= exp_d:
+            continue
+        cm_m = (f_cat.numerator * pow(f_cat.denominator, -1, mod_d)) % mod_d
+        m_sub = 3 ** (exp_d - vv)
+        qm = [x % m_sub for x in q]
+        qpow = poly_pow(qm, m, N_lim, m_sub)
+        gm = pow_gamma_series(1 - 2 * m, N_lim, m_sub)
+        term = poly_mul(qpow, gm, N_lim, m_sub)
+        for k in range(N_lim + 1):
+            add = (cm_m * term[k]) % mod_d
+            if m <= 12:
+                d_dodec[k] = (d_dodec[k] + add) % mod_d
+            d_tridec[k] = (d_tridec[k] + add) % mod_d
+
+    mm_tri = [k for k in range(N_lim) if d_tridec[k] != d_direct[k]]
+    mm_dod = [k for k in range(N_lim) if d_dodec[k] != d_direct[k]]
+    split = (
+        len([k for k in mm_dod if k % 3 == 0]),
+        len([k for k in mm_dod if k % 3 == 1]),
+        len([k for k in mm_dod if k % 3 == 2]),
+    )
+    return len(mm_tri), len(mm_dod), split, div27_T
+
+
 def main():
+    args = sys.argv[1:]
+    if set(args) - {"--negative"}:
+        print("usage: verify_mod12157665459056928801_tridecic.py [--negative]")
+        sys.exit(2)
+    negative = "--negative" in args
+
     check("MOD_Y", MOD_Y, 12157665459056928801)
     check("MOD_D", MOD_D, 450283905890997363)
     check("MOD_PREV", MOD_PREV, 4052555153018976267)
@@ -181,19 +244,24 @@ def main():
         42: 0,
     }
     for k, val in expected_T.items():
-        check(f"T[{k}]", T[k], val)
+        exp_val = val + (1 if negative and k == 35 else 0)
+        check(f"T[{k}]", T[k], exp_val)
         check(f"q[{k}]", q[k], expected_q[k])
 
     # Exact Catalan binomial weights
     cm = {}
+    f_cats = {}
     for m in range(1, 17):
         Cj = catalan(m - 1)
         f_cat = Fraction((-1) ** (m - 1) * (3 ** (3 * m - 3)) * Cj, 2 ** (m - 1))
+        f_cats[m] = f_cat
         cm[m] = (f_cat.numerator * pow(f_cat.denominator, -1, MOD_D)) % MOD_D
     check("v3_C12", v3(catalan(12)), 0)
+    check("C12_exact", catalan(12), 208012)
+    check("c13_exact_fraction", f_cats[13], Fraction(3 ** 36 * 52003, 1024))
     check("c12_mod_D", cm[12], 122299332464221506)
     check("c13_mod_D", cm[13], 150094635296999121)
-    check("c13_is_3p36", cm[13], 3 ** 36)
+    check("c13_congr_3p36_mod_D", cm[13], 3 ** 36)
     check("c14_mod_D", cm[14], 0)
     check("c15_mod_D", cm[15], 0)
     check("c16_mod_D", cm[16], 0)
@@ -232,6 +300,23 @@ def main():
     check("mm_mod3_0", len([k for k in mm_dod if k % 3 == 0]), 22)
     check("mm_mod3_1", len([k for k in mm_dod if k % 3 == 1]), 0)
     check("mm_mod3_2", len([k for k in mm_dod if k % 3 == 2]), 13)
+
+    # Extended checks: k < 900 at 3^40, and k < 120 at 3^41, 3^42
+    tri900, dod900, split900, div27_900 = truncation_splits(N_EXT, 40)
+    check("ext_900_div27_T", div27_900, True)
+    check("ext_900_tridecic_mismatches", tri900, 0)
+    check("ext_900_dodecic_mismatches", dod900, 168)
+    check("ext_900_split", split900, (108, 0, 60))
+
+    tri41, dod41, split41, _ = truncation_splits(N_SERIES, 41)
+    check("mod_3p41_tridecic_mismatches", tri41, 0)
+    check("mod_3p41_dodecic_mismatches", dod41, 66)
+    check("mod_3p41_split", split41, (31, 14, 21))
+
+    tri42, dod42, split42, _ = truncation_splits(N_SERIES, 42)
+    check("mod_3p42_tridecic_mismatches", tri42, 0)
+    check("mod_3p42_dodecic_mismatches", dod42, 85)
+    check("mod_3p42_split", split42, (31, 25, 29))
 
     # Q_3^13 mod 3
     Q3 = {k: q[k] % 3 for k in range(2, N_SERIES) if q[k] % 3 != 0}

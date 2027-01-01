@@ -1,11 +1,11 @@
 # Universal Pairwise-Circuit Syzygy-Box Completeness, O(s) Bipartite Conformal Circuit Rounding, and Full Palindromic Set Equality for Arbitrary Numerical Semigroups
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-21 · Preprint · 9 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25492742](https://doi.org/10.5281/zenodo.25492742) · [All versions: 10.5281/zenodo.25453067](https://doi.org/10.5281/zenodo.25453067) · [Zenodo record](https://zenodo.org/records/25492742)
+[Version DOI: 10.5281/zenodo.25677732](https://doi.org/10.5281/zenodo.25677732) · [All versions: 10.5281/zenodo.25453067](https://doi.org/10.5281/zenodo.25453067) · [Zenodo record](https://zenodo.org/records/25677732)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, universal pairwise-circuit syzygy-box completeness, bipartite conformal circuit rounding, full palindromic set equality
+**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, universal pairwise-circuit syzygy-box completeness, bipartite conformal circuit rounding, full palindromic set equality, numerical semigroups
 
 ## Abstract
 
@@ -15,8 +15,8 @@ Let a = (a₀, …, a_(s − 1)) ∈ ℤ_(≥ 1)^(s) be an arbitrary primitive t
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-pairwise-circuit-syzygy-box-completeness-reproduction-1.0.1.zip | 222,875 | `70257844ee1f88359cfd134a86fe6d81c360475019b20b7baa0544d752b16751` | [Zenodo](https://zenodo.org/records/25492742/files/universal-pairwise-circuit-syzygy-box-completeness-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_universal-pairwise-circuit-syzygy-box-completeness.pdf](Jung_2026_universal-pairwise-circuit-syzygy-box-completeness.pdf) | 181,970 | `d38bfea9a5e949a10566bb34a123e18f6a34fd1b3d62bcd8a4e0d46894ae5562` | [Zenodo](https://zenodo.org/records/25492742/files/Jung_2026_universal-pairwise-circuit-syzygy-box-completeness.pdf?download=1) |
+| universal-pairwise-circuit-syzygy-box-completeness-reproduction-1.0.2.zip |  | `4aa4a6446fbdaa2968e788f0dcad9a8c26d49e108f3e0211540227b2b9bfa1c9` | [Zenodo](https://zenodo.org/records/25677732/files/universal-pairwise-circuit-syzygy-box-completeness-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_universal-pairwise-circuit-syzygy-box-completeness.pdf |  | `11a2db27a18af80b09c1c3a0734fd0b5919f33b2f4ccf64f272050701d48d149` | [Zenodo](https://zenodo.org/records/25677732/files/Jung_2026_universal-pairwise-circuit-syzygy-box-completeness.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25677732](https://doi.org/10.5281/zenodo.25677732) |
 | 1.0.1 | 2026-12-21 | [10.5281/zenodo.25492742](https://doi.org/10.5281/zenodo.25492742) |
 | 1.0.0 | 2026-12-20 | [10.5281/zenodo.25453068](https://doi.org/10.5281/zenodo.25453068) |
 
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Universal Pairwise-Circuit Syzygy-Box Completeness, O(s) Bipartite Conformal Circuit Rounding, and Full Palindromic Set Equality for Arbitrary Numerical Semigroups},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25492742}
+  doi = {10.5281/zenodo.25677732}
 }
 ```
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Exact rational verifier for:
   "Exact Fibonacci Complexity of Two-Outlier Modular Knapsack Phase Diagrams
    on the Lorentz Cut-Cone Boundary"
@@ -78,11 +78,7 @@ def homogeneous_lower_hull(e1, e2, d, U):
     where e1*u1 + e2*u2 == 0 (mod d), ordered by increasing u1.
     """
     pts = []
-    for u2 in range(1, U + 1):
-        # Find smallest u1 in 1..U with e1*u1 + e2*u2 == 0 (mod d)
-        # If gcd(e1, d) == 1, direct; otherwise scan small u1
-        # Keep all feasible points in 1..U, or for efficiency when gcd(e1,d)==1 use mod inverse
-        pass
+    # Exact scan using modular inverse when gcd(e1, d) == 1
     # General exact scan using modular step when gcd(e1,d)==1
     if gcd_int(e1, d) == 1:
         # Compute modular inverse of e1 mod d via extended Euclid
@@ -317,8 +313,10 @@ def run_verification(negative_mode=False):
             fail("Upper bound violated at d=%d: got %d > %d" % (d, max_k_seen, exp_ub_k))
         if d in (3, 8, 21, 55) and max_k_seen != exp_ub_k:
             fail("Fibonacci sharpness failed at d=%d: got %d expected %d" % (d, max_k_seen, exp_ub_k))
-        if d == 9 and max_k_seen != 2:
-            fail("Non-monotonicity witness at d=9 failed: got %d" % max_k_seen)
+        if d in (9, 10) and max_k_seen != 2:
+            fail("Non-monotonicity witness at d=%d failed: got %d" % (d, max_k_seen))
+        if d in (32, 33, 54) and max_k_seen != 3:
+            fail("Non-monotonicity witness at d=%d failed: got %d" % (d, max_k_seen))
         total_checks += 1
 
     # =========================================================================
@@ -350,11 +348,25 @@ def run_verification(negative_mode=False):
         fib_families += 1
         total_checks += 1
 
-        # Cap-restricted negative control: U = F_{2K-1} - 1 cannot achieve K chambers!
+        # Supporting functional L_j(z) = F_{2(K-j)-2} z_1 + F_{2j+2} z_2 = F_{2K}
+        for j in range(K - 1):
+            a_coeff = F[2 * (K - j) - 2]
+            b_coeff = F[2 * j + 2]
+            if a_coeff * hull[j][0] + b_coeff * hull[j][1] != d:
+                fail("Supporting functional L_j(u^(j)) != F_{2K} at K=%d j=%d" % (K, j))
+            if a_coeff * hull[j + 1][0] + b_coeff * hull[j + 1][1] != d:
+                fail("Supporting functional L_j(u^(j+1)) != F_{2K} at K=%d j=%d" % (K, j))
+        # Large-U sail completeness check up to U = 300 for K = 2..6
+        if 2 <= K <= 6:
+            hull_big = homogeneous_lower_hull(1, alpha, d, 300)
+            if hull_big != exp_hull:
+                fail("Large-U sail completeness failed at K=%d" % K)
+            total_checks += 1
+        # Cap-restricted negative control: U = F_{2K-1} - 1 drops to K - 2 chambers!
         if K >= 2:
             hull_capped = homogeneous_lower_hull(1, alpha, d, U_min - 1)
-            if len(hull_capped) >= K:
-                fail("Cap-restricted bound failed at K=%d" % K)
+            if len(hull_capped) != K - 2:
+                fail("Cap-restricted exact count failed at K=%d: got %d expected %d" % (K, len(hull_capped), K - 2))
             negative_controls += 1
 
     # Negative mode trigger check (--negative)
@@ -462,5 +474,11 @@ def run_verification(negative_mode=False):
 
 
 if __name__ == "__main__":
-    neg = ("--negative" in sys.argv[1:])
-    run_verification(negative_mode=neg)
+    args = sys.argv[1:]
+    if len(args) == 0:
+        run_verification(negative_mode=False)
+    elif args == ["--negative"]:
+        run_verification(negative_mode=True)
+    else:
+        sys.stderr.write("UNKNOWN_ARGUMENT: %s\n" % " ".join(args))
+        sys.exit(2)

@@ -15,8 +15,8 @@ In double-rf storage rings with digital I/Q proportional–integral (PI) feedbac
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_pi-feedback-sidebands.pdf](Jung_2026_pi-feedback-sidebands.pdf) | 262,649 | `e76607e605d4d07b766ce6f45edd03444ff9ab165a738163ca2d6b8dd8ddb160` | [Zenodo](https://zenodo.org/records/25586689/files/Jung_2026_pi-feedback-sidebands.pdf?download=1) |
-| pi-feedback-sidebands-reproduction-1.0.0.zip | 425,911 | `da3928be2d097b1420ff7e1a105eea45742b4c58b290dfe89151ee5328cfe1bf` | [Zenodo](https://zenodo.org/records/25586689/files/pi-feedback-sidebands-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_pi-feedback-sidebands.pdf |  | `e76607e605d4d07b766ce6f45edd03444ff9ab165a738163ca2d6b8dd8ddb160` | [Zenodo](https://zenodo.org/records/25586689/files/Jung_2026_pi-feedback-sidebands.pdf?download=1) |
+| pi-feedback-sidebands-reproduction-1.0.0.zip |  | `da3928be2d097b1420ff7e1a105eea45742b4c58b290dfe89151ee5328cfe1bf` | [Zenodo](https://zenodo.org/records/25586689/files/pi-feedback-sidebands-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

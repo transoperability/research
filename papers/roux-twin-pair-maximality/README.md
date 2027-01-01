@@ -15,8 +15,8 @@ Prior work on thirty-row binary strength-three covering arrays fixed a 29 × 64 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_roux-twin-pair-maximality.pdf](Jung_2026_roux-twin-pair-maximality.pdf) | 94,155 | `f520e8e70e4e865ea2de4237c09952b580b4c2d79bb7ef28c005cb6bcbc61737` | [Zenodo](https://zenodo.org/records/25601892/files/Jung_2026_roux-twin-pair-maximality.pdf?download=1) |
-| roux-twin-pair-maximality-reproduction-1.0.3.zip | 106,225 | `f920dcf3e388bb657bab42e4f94d14e53a84f1a9ea13e6801239c5894c0dd502` | [Zenodo](https://zenodo.org/records/25601892/files/roux-twin-pair-maximality-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_roux-twin-pair-maximality.pdf |  | `f520e8e70e4e865ea2de4237c09952b580b4c2d79bb7ef28c005cb6bcbc61737` | [Zenodo](https://zenodo.org/records/25601892/files/Jung_2026_roux-twin-pair-maximality.pdf?download=1) |
+| roux-twin-pair-maximality-reproduction-1.0.3.zip |  | `f920dcf3e388bb657bab42e4f94d14e53a84f1a9ea13e6801239c5894c0dd502` | [Zenodo](https://zenodo.org/records/25601892/files/roux-twin-pair-maximality-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
@@ -34,8 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.3 | 2026-12-24 | [10.5281/zenodo.25601892](https://doi.org/10.5281/zenodo.25601892) |
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25548022](https://doi.org/10.5281/zenodo.25548022) |
-| 1.0.1 | 2026-12-17 | [10.5281/zenodo.25322630](https://doi.org/10.5281/zenodo.25322630) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25301318](https://doi.org/10.5281/zenodo.25301318) |
 
 ## Cite
 

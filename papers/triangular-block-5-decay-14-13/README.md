@@ -15,8 +15,8 @@ We extend exact rational probe certification of the blow-up defect ratio stairca
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_triangular-block-5-decay-14-13.pdf](Jung_2026_triangular-block-5-decay-14-13.pdf) | 296,262 | `28f93e29b00fc8a6e5ca0f3c6876dd8219633b1475b9600687094ef9fbbf1baa` | [Zenodo](https://zenodo.org/records/25619499/files/Jung_2026_triangular-block-5-decay-14-13.pdf?download=1) |
-| triangular-block-5-decay-14-13-reproduction-1.0.3.zip | 497,351 | `a88ce2299a0c847299b439820b6eb423fb91a6e212131abdd414bc2efbbf1fb2` | [Zenodo](https://zenodo.org/records/25619499/files/triangular-block-5-decay-14-13-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_triangular-block-5-decay-14-13.pdf |  | `28f93e29b00fc8a6e5ca0f3c6876dd8219633b1475b9600687094ef9fbbf1baa` | [Zenodo](https://zenodo.org/records/25619499/files/Jung_2026_triangular-block-5-decay-14-13.pdf?download=1) |
+| triangular-block-5-decay-14-13-reproduction-1.0.3.zip |  | `a88ce2299a0c847299b439820b6eb423fb91a6e212131abdd414bc2efbbf1fb2` | [Zenodo](https://zenodo.org/records/25619499/files/triangular-block-5-decay-14-13-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

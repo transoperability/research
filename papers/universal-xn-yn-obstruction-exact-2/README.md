@@ -5,7 +5,7 @@ Version 1.0.0 · 2026-12-19 · Preprint · 3 pages
 
 [Version DOI: 10.5281/zenodo.25395592](https://doi.org/10.5281/zenodo.25395592) · [All versions: 10.5281/zenodo.25395591](https://doi.org/10.5281/zenodo.25395591) · [Zenodo record](https://zenodo.org/records/25395592)
 
-**Keywords:** rotated toric codes, Dehn twist, encoded fusion, GF(2) symplectic geometry, B2AGI, Transoperability, Theory of Transoperability, ToT, $\mathbbF_2$ symplectic geometry
+**Keywords:** rotated toric codes, Dehn twist, encoded fusion, GF(2) symplectic geometry, $\mathbbF_2$ symplectic geometry, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
@@ -13,20 +13,14 @@ On unrotated Dehn-twisted toric codes TC(d₁, d₂; s) (2d₁d₂ edge qubits),
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| universal-xn-yn-obstruction-exact-2-reproduction-1.0.0.zip | 100,947 | `dd53efce09a8f93f19961b70abda7a5114284941d40f3d077cd15e8396b9b41c` | [Zenodo](https://zenodo.org/records/25395592/files/universal-xn-yn-obstruction-exact-2-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_universal-xn-yn-obstruction-exact-2.pdf](Jung_2026_universal-xn-yn-obstruction-exact-2.pdf) | 94,266 | `c239bb0d92204c9b1bc2e117faca06568f11dfb8ea19302551615830d423d33c` | [Zenodo](https://zenodo.org/records/25395592/files/Jung_2026_universal-xn-yn-obstruction-exact-2.pdf?download=1) |
+| [Jung_2026_universal-xn-yn-obstruction-exact-2.pdf](Jung_2026_universal-xn-yn-obstruction-exact-2.pdf) | 94,266 | `md5:db75204b5c3f80245184fc83c6d71059` | [Zenodo](https://zenodo.org/records/25395592/files/Jung_2026_universal-xn-yn-obstruction-exact-2.pdf?download=1) |
+| universal-xn-yn-obstruction-exact-2-reproduction-1.0.0.zip | 100,947 | `md5:992bafccd8ebef0cddd1f098b5ee725c` | [Zenodo](https://zenodo.org/records/25395592/files/universal-xn-yn-obstruction-exact-2-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `ROTATED_TWISTED_TORIC_PASS lattices=231 comm=231/231 x_css=231/231 uniform_y=231/231 diag_iff=231/231 d10_2basis=150/150`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

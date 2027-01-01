@@ -15,8 +15,8 @@ When replacing an isotropic Coulomb friction disc by an inscribed convex polygon
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| friction-polygons-exact-directions-reproduction-1.0.1.zip | 169,022 | `ca7e68c7f53bb4a0b747f621089efb1116ac9cf56716b8cb0b572ab3bbaa3bfe` | [Zenodo](https://zenodo.org/records/25547618/files/friction-polygons-exact-directions-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_friction-polygons-exact-directions.pdf](Jung_2026_friction-polygons-exact-directions.pdf) | 141,990 | `c7837b60e37b0bd30567cca34c32b8602c81385c3fe8239c345a44360bdd4a74` | [Zenodo](https://zenodo.org/records/25547618/files/Jung_2026_friction-polygons-exact-directions.pdf?download=1) |
+| friction-polygons-exact-directions-reproduction-1.0.1.zip |  | `ca7e68c7f53bb4a0b747f621089efb1116ac9cf56716b8cb0b572ab3bbaa3bfe` | [Zenodo](https://zenodo.org/records/25547618/files/friction-polygons-exact-directions-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_friction-polygons-exact-directions.pdf |  | `c7837b60e37b0bd30567cca34c32b8602c81385c3fe8239c345a44360bdd4a74` | [Zenodo](https://zenodo.org/records/25547618/files/Jung_2026_friction-polygons-exact-directions.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Advancing the odd-cycle Luce-mixture Laurent tower beyond t = 27 at precision 3Â
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_refutation-v3-15-barrier-first-v3.pdf](Jung_2026_refutation-v3-15-barrier-first-v3.pdf) | 143,856 | `570127ed2dabab58532fb28509f41766a69ec6899fcdad800483b7f1105d940c` | [Zenodo](https://zenodo.org/records/25416528/files/Jung_2026_refutation-v3-15-barrier-first-v3.pdf?download=1) |
-| refutation-v3-15-barrier-first-v3-reproduction-1.0.0.zip | 182,059 | `f7e89aacdced374997039f733f99f57d8d9fd8cfa51742c650aa6680299411ee` | [Zenodo](https://zenodo.org/records/25416528/files/refutation-v3-15-barrier-first-v3-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_refutation-v3-15-barrier-first-v3.pdf |  | `570127ed2dabab58532fb28509f41766a69ec6899fcdad800483b7f1105d940c` | [Zenodo](https://zenodo.org/records/25416528/files/Jung_2026_refutation-v3-15-barrier-first-v3.pdf?download=1) |
+| refutation-v3-15-barrier-first-v3-reproduction-1.0.0.zip |  | `f7e89aacdced374997039f733f99f57d8d9fd8cfa51742c650aa6680299411ee` | [Zenodo](https://zenodo.org/records/25416528/files/refutation-v3-15-barrier-first-v3-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

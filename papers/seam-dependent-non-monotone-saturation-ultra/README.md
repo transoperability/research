@@ -1,11 +1,9 @@
 # Seam-Dependent Non-Monotone Saturation in Ultra-Strong Coupling 3D Morse Perfection on C9 Mapping Tori
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-19 · Preprint · 2 pages
+Version 1.0.0 · 2026-12-19 · Preprint
 
 [Version DOI: 10.5281/zenodo.25396933](https://doi.org/10.5281/zenodo.25396933) · [All versions: 10.5281/zenodo.25396932](https://doi.org/10.5281/zenodo.25396932) · [Zenodo record](https://zenodo.org/records/25396933)
-
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, seam-dependent non-monotone saturation, ultra-strong coupling 3d morse perfection, c9 mapping tori
 
 ## Abstract
 
@@ -15,18 +13,12 @@ Across weak-to-strong vertical coupling w_(z, base) ∈ {10,100, 1000} on orient
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_seam-dependent-non-monotone-saturation-ultra.pdf](Jung_2026_seam-dependent-non-monotone-saturation-ultra.pdf) | 85,306 | `cf5b545c33745974877b69f3631bf971253cc924fffce1bdddd54a68637b3f3d` | [Zenodo](https://zenodo.org/records/25396933/files/Jung_2026_seam-dependent-non-monotone-saturation-ultra.pdf?download=1) |
-| seam-dependent-non-monotone-saturation-ultra-reproduction-1.0.0.zip | 143,497 | `2ce70ee3d1f487b6b1716c06d6977b18f960878c9015448b747655c0fe83af00` | [Zenodo](https://zenodo.org/records/25396933/files/seam-dependent-non-monotone-saturation-ultra-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_seam-dependent-non-monotone-saturation-ultra.pdf |  | `cf5b545c33745974877b69f3631bf971253cc924fffce1bdddd54a68637b3f3d` | [Zenodo](https://zenodo.org/records/25396933/files/Jung_2026_seam-dependent-non-monotone-saturation-ultra.pdf?download=1) |
+| seam-dependent-non-monotone-saturation-ultra-reproduction-1.0.0.zip |  | `2ce70ee3d1f487b6b1716c06d6977b18f960878c9015448b747655c0fe83af00` | [Zenodo](https://zenodo.org/records/25396933/files/seam-dependent-non-monotone-saturation-ultra-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
 Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `c9-ultrastrong-saturation-1.0.0.tex`, `evidence`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `OVERALL=PASS`
-
-Full output: [machine-check.json](machine-check.json).
 
 ## Versions
 

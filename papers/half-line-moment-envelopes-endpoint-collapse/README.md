@@ -15,8 +15,8 @@ On a bounded interval [0, M], prescribing the first three or four moments yields
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_half-line-moment-envelopes-endpoint-collapse.pdf](Jung_2026_half-line-moment-envelopes-endpoint-collapse.pdf) | 97,150 | `b45c4b690d41e59251f7ec0b74d15a44ff69909b1b5ab87f23d728e3f83ca66f` | [Zenodo](https://zenodo.org/records/25602196/files/Jung_2026_half-line-moment-envelopes-endpoint-collapse.pdf?download=1) |
-| half-line-moment-envelopes-endpoint-collapse-reproduction-1.0.2.zip | 108,722 | `a387701869211617b2b2f384e8d0abb828c44f57ad9d288ec02bf4a9adf428e8` | [Zenodo](https://zenodo.org/records/25602196/files/half-line-moment-envelopes-endpoint-collapse-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_half-line-moment-envelopes-endpoint-collapse.pdf |  | `b45c4b690d41e59251f7ec0b74d15a44ff69909b1b5ab87f23d728e3f83ca66f` | [Zenodo](https://zenodo.org/records/25602196/files/Jung_2026_half-line-moment-envelopes-endpoint-collapse.pdf?download=1) |
+| half-line-moment-envelopes-endpoint-collapse-reproduction-1.0.2.zip |  | `a387701869211617b2b2f384e8d0abb828c44f57ad9d288ec02bf4a9adf428e8` | [Zenodo](https://zenodo.org/records/25602196/files/half-line-moment-envelopes-endpoint-collapse-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-24 | [10.5281/zenodo.25602196](https://doi.org/10.5281/zenodo.25602196) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548282](https://doi.org/10.5281/zenodo.25548282) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25301369](https://doi.org/10.5281/zenodo.25301369) |
 
 ## Cite
 

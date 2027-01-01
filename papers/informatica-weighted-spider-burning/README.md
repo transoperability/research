@@ -1,29 +1,49 @@
 # Surviving arms and finite covers in uniformly weighted spider burning
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.24795528](https://doi.org/10.5281/zenodo.24795528) · [Zenodo record](https://zenodo.org/records/24795528)
+[Version DOI: 10.5281/zenodo.25236694](https://doi.org/10.5281/zenodo.25236694) · [All versions: 10.5281/zenodo.24795527](https://doi.org/10.5281/zenodo.24795527) · [Zenodo record](https://zenodo.org/records/25236694) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** graph burning, vertex weights, spiders, path forests, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Abdoli Masinan, Ataiy, Mehrabiun, and Rahmani ask whether spiders with vertex delays satisfy the square-root burning bound they prove for graphs with a Hamiltonian path [1, Conclusion and open problems]. For a√spider with n vertices and common positive integer delay W , set R = ⌈ nW ⌉ and let s be the remainder of R modulo W .
+Counting the arms that survive an initial ignition at the head gives a bound for uniform vertex delays. A 32-vertex example defeats the head-first strategy. Delaying that ignition proves the square-root bound for spiders with two unit arms and one long arm.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_uniform-spider-burning.pdf](Jung_2026_uniform-spider-burning.pdf) | 107,692 | `md5:6ac5ffb64e13dbb1693ddfe710ad8fc7` | [Zenodo](https://zenodo.org/records/25236694/files/Jung_2026_uniform-spider-burning.pdf?download=1) |
+| uniform-spider-burning-reproduction-1.0.2.zip | 120,234 | `md5:ab216d7de0ca9b3275fddfe6d2256580` | [Zenodo](https://zenodo.org/records/25236694/files/uniform-spider-burning-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_informatica-weighted-spider-burning.pdf](https://zenodo.org/records/24795528/files/Jung_2026_informatica-weighted-spider-burning.pdf?download=1) | 92564 | `c95d2680077dabebdd23765681a4fe4175e367a6ef2907c6e044575a0f81f8b7` |
-| [informatica-weighted-spider-burning-1.0.0.zip](https://zenodo.org/records/24795528/files/informatica-weighted-spider-burning-1.0.0.zip?download=1) | 102794 | `590315ff7f9fe00678faf758e252f57c964589fc9103112849b280d992072f43` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #TheoreticalComputerScience #Algorithms
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25236694](https://doi.org/10.5281/zenodo.25236694) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985135](https://doi.org/10.5281/zenodo.24985135) |
+| 1.0.0 | 2026-12-04 | [10.5281/zenodo.24795528](https://doi.org/10.5281/zenodo.24795528) |
+
+## Cite
+
+```bibtex
+@misc{jung24795527,
+  author = {Jung, Henry Chan},
+  title = {Surviving arms and finite covers in uniformly weighted spider burning},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25236694}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

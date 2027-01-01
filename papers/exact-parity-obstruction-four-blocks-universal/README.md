@@ -15,8 +15,8 @@ Does the rich arithmetic obstruction landscape of block-symmetric open realizabi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-parity-obstruction-four-blocks-universal-reproduction-1.0.0.zip | 234,376 | `d5f0956e938fc055872e48eec596ae841cf2a8260d5daff17500f34340c4f755` | [Zenodo](https://zenodo.org/records/25467168/files/exact-parity-obstruction-four-blocks-universal-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-parity-obstruction-four-blocks-universal.pdf](Jung_2026_exact-parity-obstruction-four-blocks-universal.pdf) | 172,913 | `a8726db69796d52a1e028a1b9e80ab546746ff02ff364bb3667e6eaea8f2054b` | [Zenodo](https://zenodo.org/records/25467168/files/Jung_2026_exact-parity-obstruction-four-blocks-universal.pdf?download=1) |
+| exact-parity-obstruction-four-blocks-universal-reproduction-1.0.0.zip |  | `d5f0956e938fc055872e48eec596ae841cf2a8260d5daff17500f34340c4f755` | [Zenodo](https://zenodo.org/records/25467168/files/exact-parity-obstruction-four-blocks-universal-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-parity-obstruction-four-blocks-universal.pdf |  | `a8726db69796d52a1e028a1b9e80ab546746ff02ff364bb3667e6eaea8f2054b` | [Zenodo](https://zenodo.org/records/25467168/files/Jung_2026_exact-parity-obstruction-four-blocks-universal.pdf?download=1) |
 
 ## Reproduction
 

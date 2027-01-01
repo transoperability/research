@@ -15,8 +15,8 @@ Earlier work proved universal four-point impossibility and discriminant-free glo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| order-independent-rational-phase-diagram-simultaneous-reproduction-1.0.0.zip | 214,748 | `e7455d85e52319cfa30524eafb8614905a620b1c4fe5ff7b31d5460c8e1dff8b` | [Zenodo](https://zenodo.org/records/25437431/files/order-independent-rational-phase-diagram-simultaneous-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_order-independent-rational-phase-diagram-simultaneous.pdf](Jung_2026_order-independent-rational-phase-diagram-simultaneous.pdf) | 161,591 | `cc5fc3ca22fa56eae86034396a8f695d0ec34e4bbfd5c9bf18d2313d9d6dfa02` | [Zenodo](https://zenodo.org/records/25437431/files/Jung_2026_order-independent-rational-phase-diagram-simultaneous.pdf?download=1) |
+| order-independent-rational-phase-diagram-simultaneous-reproduction-1.0.0.zip |  | `e7455d85e52319cfa30524eafb8614905a620b1c4fe5ff7b31d5460c8e1dff8b` | [Zenodo](https://zenodo.org/records/25437431/files/order-independent-rational-phase-diagram-simultaneous-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_order-independent-rational-phase-diagram-simultaneous.pdf |  | `cc5fc3ca22fa56eae86034396a8f695d0ec34e4bbfd5c9bf18d2313d9d6dfa02` | [Zenodo](https://zenodo.org/records/25437431/files/Jung_2026_order-independent-rational-phase-diagram-simultaneous.pdf?download=1) |
 
 ## Reproduction
 

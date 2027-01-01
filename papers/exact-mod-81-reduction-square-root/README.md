@@ -15,8 +15,8 @@ In the odd-cycle Luce-mixture trisecant curve W_*(v) = v r(1/v)^2 = ∑_k=0^∞ 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-mod-81-reduction-square-root.pdf](Jung_2026_exact-mod-81-reduction-square-root.pdf) | 135,875 | `96df8098e2c949cd71d7021eef5720f7a358b62e39434a136bcaf80d216f650c` | [Zenodo](https://zenodo.org/records/25405083/files/Jung_2026_exact-mod-81-reduction-square-root.pdf?download=1) |
-| exact-mod-81-reduction-square-root-reproduction-1.0.0.zip | 159,536 | `cf8975bd7c9ee77fe79038311738bbf366d75a9d2a884a097c5f21fbfae94ed5` | [Zenodo](https://zenodo.org/records/25405083/files/exact-mod-81-reduction-square-root-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-mod-81-reduction-square-root.pdf |  | `96df8098e2c949cd71d7021eef5720f7a358b62e39434a136bcaf80d216f650c` | [Zenodo](https://zenodo.org/records/25405083/files/Jung_2026_exact-mod-81-reduction-square-root.pdf?download=1) |
+| exact-mod-81-reduction-square-root-reproduction-1.0.0.zip |  | `cf8975bd7c9ee77fe79038311738bbf366d75a9d2a884a097c5f21fbfae94ed5` | [Zenodo](https://zenodo.org/records/25405083/files/exact-mod-81-reduction-square-root-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Let θ_(m)^(*) ∈ (0, 1) denote the unique root of the critical variance equati
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_boundary-locking-exponents-closed-form-asymptotics.pdf](Jung_2026_boundary-locking-exponents-closed-form-asymptotics.pdf) | 283,608 | `e3c02d5977ff3d5c00c8887b0dc2c33f66770db4504a49b336d1ef44e328b563` | [Zenodo](https://zenodo.org/records/25613364/files/Jung_2026_boundary-locking-exponents-closed-form-asymptotics.pdf?download=1) |
-| boundary-locking-exponents-closed-form-asymptotics-reproduction-1.0.4.zip | 478,569 | `1c732bbf05dc2975b7aba24cbfde5504fb41c53a3e391b60501c8e9f954f824e` | [Zenodo](https://zenodo.org/records/25613364/files/boundary-locking-exponents-closed-form-asymptotics-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_boundary-locking-exponents-closed-form-asymptotics.pdf |  | `e3c02d5977ff3d5c00c8887b0dc2c33f66770db4504a49b336d1ef44e328b563` | [Zenodo](https://zenodo.org/records/25613364/files/Jung_2026_boundary-locking-exponents-closed-form-asymptotics.pdf?download=1) |
+| boundary-locking-exponents-closed-form-asymptotics-reproduction-1.0.4.zip |  | `1c732bbf05dc2975b7aba24cbfde5504fb41c53a3e391b60501c8e9f954f824e` | [Zenodo](https://zenodo.org/records/25613364/files/boundary-locking-exponents-closed-form-asymptotics-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 

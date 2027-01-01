@@ -1,29 +1,50 @@
 # A welfare guarantee of 0.82 for buyer-offering with a reserve on a three-cost parameter cube
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-04 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.24795005](https://doi.org/10.5281/zenodo.24795005) · [Zenodo record](https://zenodo.org/records/24795005)
+[Version DOI: 10.5281/zenodo.25230124](https://doi.org/10.5281/zenodo.25230124) · [All versions: 10.5281/zenodo.24795004](https://doi.org/10.5281/zenodo.24795004) · [Zenodo record](https://zenodo.org/records/25230124) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** bilateral trade, buyer-offering, reserve welfare, rational interval bounds, independent draws, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In the three-cost case of Saurav Bellam’s Conjecture 8 [1, Appendix B], buyer-offering with a reserve attains at least 0.82 of optimal expected welfare when buyer and seller values are drawn independently and the two cumulative probabilities below the highest cost and the normalized middle cost lie in [1/20, 19/20]. Independence is a stated hypothesis: the three tests are product-measure tests, and no claim is made for joint laws that correlate cost and value (Section 5).
+For independent draws and normalized seller costs 0, c and 1 we certify a welfare ratio of at least 0.82 for buyer-offering with a reserve when c and both cumulative probabilities lie between 1/20 and 19/20. The proof uses Bellam's reserve tests and rational subdivision. It distinguishes certified boundary strips from inconclusive boxes and finite samples.
+Open question. The gap from the proved 0.82 to Bellam's conjectured ρ3 ≈ 0.849633 remains open, as do the boundary strips A < 1/100, B < 1/20, B > 19/20, c < 1/20 and c > 19/20, draws that correlate the seller's cost with the buyer's value, and Conjecture 8 for four or more costs. First challenge: the strip A < 1/100 at three costs, the smallest region left uncovered at the proved bound Start from: verification/verify_3cost_20261204.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_buyer-reserve-three-costs.pdf](Jung_2026_buyer-reserve-three-costs.pdf) | 140,065 | `md5:fd328a4f41da6bf51f46cee4c2686aa2` | [Zenodo](https://zenodo.org/records/25230124/files/Jung_2026_buyer-reserve-three-costs.pdf?download=1) |
+| buyer-reserve-three-costs-reproduction-1.0.2.zip | 153,983 | `md5:9f75051bb88003d9f3a094b958c9f196` | [Zenodo](https://zenodo.org/records/25230124/files/buyer-reserve-three-costs-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_oikos-bilateral-buyer-3cost.pdf](https://zenodo.org/records/24795005/files/Jung_2026_oikos-bilateral-buyer-3cost.pdf?download=1) | 111049 | `b75ed13872cf9c2d0d3b684f6ea77cc825ac54659886befe2ff7372ef298c3fa` |
-| [oikos-bilateral-buyer-3cost-1.0.0.zip](https://zenodo.org/records/24795005/files/oikos-bilateral-buyer-3cost-1.0.0.zip?download=1) | 120660 | `9a75872416b525af43f172f45ce90fb462b3c370de1bf851d0c085b669f71487` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25230124](https://doi.org/10.5281/zenodo.25230124) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24985158](https://doi.org/10.5281/zenodo.24985158) |
+| 1.0.0 | 2026-12-04 | [10.5281/zenodo.24795005](https://doi.org/10.5281/zenodo.24795005) |
+
+## Cite
+
+```bibtex
+@misc{jung24795004,
+  author = {Jung, Henry Chan},
+  title = {A welfare guarantee of 0.82 for buyer-offering with a reserve on a three-cost parameter cube},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25230124}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

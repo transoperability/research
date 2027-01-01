@@ -15,8 +15,8 @@ For a primitive numerical semigroup S with embedding dimension e(S), type t(S), 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-drop-1-bijection-drop-2.pdf](Jung_2026_exact-drop-1-bijection-drop-2.pdf) | 158,589 | `e004fc0e6099e59fe1ad2787c11ddba40231d396e9896e1852fdd99efd5ca972` | [Zenodo](https://zenodo.org/records/25466944/files/Jung_2026_exact-drop-1-bijection-drop-2.pdf?download=1) |
-| exact-drop-1-bijection-drop-2-reproduction-1.0.0.zip | 203,465 | `93f4b2e95c14e1ac0b0a4114aa23221d1e4903d70253d23efd6d7408609a3aba` | [Zenodo](https://zenodo.org/records/25466944/files/exact-drop-1-bijection-drop-2-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-drop-1-bijection-drop-2.pdf |  | `e004fc0e6099e59fe1ad2787c11ddba40231d396e9896e1852fdd99efd5ca972` | [Zenodo](https://zenodo.org/records/25466944/files/Jung_2026_exact-drop-1-bijection-drop-2.pdf?download=1) |
+| exact-drop-1-bijection-drop-2-reproduction-1.0.0.zip |  | `93f4b2e95c14e1ac0b0a4114aa23221d1e4903d70253d23efd6d7408609a3aba` | [Zenodo](https://zenodo.org/records/25466944/files/exact-drop-1-bijection-drop-2-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -1,0 +1,276 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Eightfold zCDP Tightening for Private Longitudinal Synthetic Data},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={differential privacy, zero-concentrated differential privacy, synthetic longitudinal data, continual release, non-adjacent form, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{\textbf{Eightfold zCDP Tightening for Private Longitudinal\\Synthetic Data}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\ {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{\small Version 1.0.0, January 1, 2027}
+
+\begin{document}
+{\footnotesize \maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25865816}{\nolinkurl{doi:10.5281/zenodo.25865816}}\end{center}
+
+
+\noindent\textbf{Keywords:} differential privacy, zero-concentrated differential privacy, synthetic longitudinal data, continual release, non-adjacent form, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\smallskip
+
+\begin{abstract}
+Negar Babashah, Anamay Chaturvedi, Monika Henzinger, and Teresa Anna Steiner (\emph{Cardinality-Preserving Continual Release of Private Synthetic Longitudinal Data}, arXiv:2612.48806v1, December~2026) introduce cardinality-preserving continual differentially private mechanisms for binary and categorical longitudinal streams. Keeping their algorithms unchanged, we establish four exact analytical sharpenings. First, bounded-range zero-concentrated differential privacy (zCDP) combined with block monotonicity and the exact active level-step count reduces the zCDP budget by a factor of at least eight, cutting every error bound by at least $2\sqrt{2}$ universally and more when the horizon $T$ is close to the pattern length $k$. Second, an explicit three-layer Hamming-weight dataset proves that the quadratic surplus bound $\frac{\ell(\ell+1)}{2}\eta$ is sharp down to its leading constant under any deficit-only recursion, while a one-layer companion forces linear growth even with zero higher-level noise. Third, encoding invalid categorical codewords in Non-Adjacent Form (NAF) yields pointwise dominance over standard binary suffix decomposition, halves the asymptotic worst-case coefficient, and collapses the binary worst-case count from cubic to quadratic order in the bit length. Fourth, a domain-proportional adaptive union bound removes a factor of $(n+1)/2$ from inside the logarithm of both binary and categorical error bounds.
+\end{abstract}
+
+\medskip
+\begingroup\setlength{\fboxsep}{8pt}\setlength{\fboxrule}{0.6pt}
+\noindent\fcolorbox{blue!45!black}{blue!3!white}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\noindent\textbf{\textcolor{blue!45!black}{Key idea}}\par\smallskip
+\textbf{Original question.} Babashah, Chaturvedi, Henzinger, and Steiner (arXiv:2612.48806v1) prove $\rho$-zCDP via up to $2kT$ exponential-mechanism calls at $(\varepsilon_0^2/2)$-zCDP each, bound binary error via quadratic surplus accumulation $\frac{\ell(\ell+1)}{2}\eta$ and a uniform union bound over $n(n+1)kT$ terms, and bound invalid categorical codewords via unsigned binary suffix decomposition $B_{\mathrm{bin}}(r) = \Theta(b^3)$.
+
+\smallskip
+\textbf{Boundary moved.} With zero change to Algorithm~1 or Algorithm~2, we cut the zCDP cost per active level-step from $\varepsilon_0^2$ to $\varepsilon_0^2/8$ over $N_{\mathrm{lev}}(k,T)$ active steps, prove universal exact sharpness of $\frac{\ell(\ell+1)}{2}\eta$ under deficit-only recursion, compress categorical invalid-codeword error by $2\times$ in general and from cubic to quadratic order at $r = 2^{b-1}-1$ via NAF signed suffixes, and drop a factor $(n+1)/2$ inside the logarithm via domain-proportional failure budgets.
+
+\smallskip
+\textbf{Decisive argument.} When a user's change affects two distinct middle blocks $z \neq z'$, each block is monotonic in the exponential-mechanism score difference ($R = \varepsilon_0/2$), so Hoeffding's bounded-range zCDP inequality charges only $2 \cdot (\varepsilon_0/2)^2/8 = \varepsilon_0^2/16$; when $z = z'$, a single call has range $\varepsilon_0$, charging $\varepsilon_0^2/8$. \emph{Smallest example:} at $k = 4, T = 4$, counting only the $N_{\mathrm{lev}}(4,4) = 10$ active level-steps (rather than $kT = 16$) yields a $12.8\times$ budget cut ($3.58\times$ error cut) with identical mechanism outputs.
+
+\smallskip
+\textbf{Limit left.} Whether a coupled mechanism that regularizes surplus across adjacent middle blocks breaks the $\Theta(\ell^2\eta)$ barrier down to $O(\ell\eta)$, and whether public trie constraints can eliminate invalid categorical codewords ($B(r) = 0$) for arbitrary $|\Sigma| \ge 3$, remain open.
+}}\endgroup
+\medskip
+
+\section{Introduction and Scope}
+
+Continual release of differentially private synthetic longitudinal data preserves population trajectories across time steps $t \in [T]$ and pattern lengths up to $k$. Building on zero-concentrated differential privacy (zCDP)~\cite{bs2016} and bounded-range analysis of the exponential mechanism~\cite{ddr2020,cr2021}, Babashah, Chaturvedi, Henzinger, and Steiner~\cite{bchs2026} (arXiv:2612.48806v1, December~30, 2026) design cardinality-preserving continual mechanisms for binary streams (Algorithm~1) and categorical streams over an alphabet $\Sigma$ with $|\Sigma| > 2$ (Algorithm~2). Their design avoids the exponential dataset-size inflation $n' = n + O(2^k\sqrt{kT\log T})$ of Bun, Gaboardi, Neunhoeffer, and Zhang~\cite{bgnz2024}.
+
+Their analysis establishes: (i) $\rho$-zCDP with per-call parameter $\varepsilon_0 = \sqrt{\rho/(kT)}$ by charging up to $2kT$ calls at $(\varepsilon_0^2/2)$-zCDP each \cite[Theorem~4]{bchs2026}; (ii) binary error at most $\ell(\ell+1)\sqrt{\frac{kT}{\rho}}\ln\frac{n(n+1)kT}{\beta}$ with probability at least $1-\beta$ via linear deficit recursion $D_j^t \le j\eta$ and quadratic surplus accumulation $S_j^t \le \frac{j(j+1)}{2}\eta$ \cite[Theorem~3]{bchs2026}; and (iii) categorical invalid-codeword error governed by $B_{\mathrm{bin}}(r) = \sum_{j: r_j = 1} (b-j)(b-j+1)$ where $b = \lceil \log_2 |\Sigma| \rceil$ and $r = 2^b - |\Sigma|$ \cite[Lemma~10 and Theorem~5]{bchs2026}.
+
+We prove four exact improvements with \emph{zero change} to Algorithm~1 or Algorithm~2. In a limited search across arXiv, Zenodo, OpenAlex, and GitHub (citing-papers endpoint for arXiv:2612.48806 returned HTTP~404 during the sweep; OpenAlex returned only unrelated preprints), no overlapping sharpening of~\cite{bchs2026} was found; we make no priority claim beyond that searched scope. Theorem and lemma numbers for~\cite{bchs2026} refer to arXiv:2612.48806v1.
+
+\section{Main Results and Proofs}
+
+\begin{theorem}[Exact Eightfold zCDP Tightening and Active Level-Step Count]\label{thm:zcdp}
+Consider Algorithm~1 of~\cite{bchs2026} with exponential-mechanism parameter $\varepsilon_0 > 0$, sensitivity $\Delta = 1$, horizon $T \ge 1$, and maximum pattern length $k \ge 1$. (Algorithm~2 of~\cite{bchs2026} runs Algorithm~1 on the binary encoding with window $K = bk$ and horizon $H = bT$, $b = \lceil \log_2 |\Sigma| \rceil$; for it, every occurrence of $(k, T)$ below is to be replaced by $(K, H)$.) Define the exact active level-step count
+\[
+N_{\mathrm{lev}}(k, T) \coloneqq \sum_{t=1}^T \min(k, t) =
+\begin{cases}
+kT - \dfrac{k(k-1)}{2}, & T \ge k,\\[6pt]
+\dfrac{T(T+1)}{2}, & T < k.
+\end{cases}
+\]
+Then the mechanism satisfies $\frac{N_{\mathrm{lev}}(k,T)\,\varepsilon_0^2}{8}$-zCDP. Setting
+\[
+\varepsilon_0^\star \coloneqq \sqrt{\frac{8\rho}{N_{\mathrm{lev}}(k,T)}} \ge \sqrt{\frac{8\rho}{kT}}
+\]
+achieves exact $\rho$-zCDP and reduces the per-step error parameter $\eta$ and every resulting error bound by at least $2\sqrt{2} \approx 2.828\times$ for all $T \ge 1$, and by $\sqrt{\frac{16k}{k+1}} \to 4\times$ at $T = k$.
+\end{theorem}
+
+\begin{proof}
+Each exponential-mechanism call samples $u \in F_z^t$ with probability proportional to $\exp\bigl(\frac{\varepsilon_0}{2} q_z(u)\bigr)$, where $q_z(u) = -\max_{x,b \in \{0,1\}} [C_{xzb}^t - p_{xzb}^t(u)]_+$. For neighboring datasets $(D, D')$ differing in one user's stream, let $\delta(u) \coloneqq \frac{\varepsilon_0}{2}(q_z'(u) - q_z(u))$ and $R \coloneqq \max_u \delta(u) - \min_u \delta(u)$. By the bounded-range zCDP bound~\cite{ddr2020,cr2021} (Hoeffding's lemma applied to the log-moment generating function of $\delta(u)$), the call satisfies $(R^2/8)$-zCDP.
+
+Fix an active level-step $(t, j)$ with $t \in [T]$ and $j \in [\min(k, t)]$:
+\begin{enumerate}
+  \item \emph{Level $j = 1$:} One call is affected. Counts $C_0^t$ and $C_1^t$ move in opposite directions by $\pm 1$, so $q'(u) - q(u) \in [-1, +1]$ and $R \le \varepsilon_0$, incurring at most $\varepsilon_0^2/8$-zCDP.
+  \item \emph{Level $j \ge 2$, distinct middle blocks ($z \neq z'$):} In the removed user's block $z$, exactly one cell $C_{x_0 z b_0}^t$ decreases by~$1$ while the remaining three cells are unchanged. Hence $q_z'(u) - q_z(u) \in [0, +1]$ is monotonic with range $R = \varepsilon_0/2$, costing $(\varepsilon_0/2)^2/8 = \varepsilon_0^2/32$-zCDP. Symmetrically, the added user's block $z'$ has $q_{z'}'(u) - q_{z'}(u) \in [-1, 0]$ and range $R = \varepsilon_0/2$, costing $\varepsilon_0^2/32$-zCDP. Their sum is $\varepsilon_0^2/16 \le \varepsilon_0^2/8$.
+  \item \emph{Level $j \ge 2$, same middle block ($z = z'$):} A single call is affected, with $q_z'(u) - q_z(u) \in [-1, +1]$ and $R \le \varepsilon_0$, costing at most $\varepsilon_0^2/8$-zCDP.
+\end{enumerate}
+Because every active level-step $(t, j)$ incurs at most $\varepsilon_0^2/8$-zCDP---versus $2 \cdot (\varepsilon_0^2/2) = \varepsilon_0^2$ in~\cite{bchs2026}---adaptive zCDP composition~\cite{bs2016} over all $N_{\mathrm{lev}}(k, T)$ active steps yields $\frac{N_{\mathrm{lev}}(k,T)\varepsilon_0^2}{8}$-zCDP. The closed form for $N_{\mathrm{lev}}(k, T)$ follows by splitting the sum at $t = k$: $\sum_{t=1}^{k-1} t + (T-k+1)k = kT - \frac{k(k-1)}{2}$ for $T \ge k$, and $\sum_{t=1}^T t = \frac{T(T+1)}{2}$ for $T < k$. Since the whole active-step family shares the single worst-case cost $\varepsilon_0^2/8$ per level, substituting $\varepsilon_0^\star$ preserves $\rho$-zCDP and shrinks every linear-in-$1/\varepsilon_0$ error term by $\sqrt{8kT / N_{\mathrm{lev}}(k,T)} \ge 2\sqrt{2}$.
+\end{proof}
+
+\begin{theorem}[Universal Sharpness of Quadratic Surplus Growth]\label{thm:sharp}
+For every integer $\ell \ge 1$ and positive integer scale $\eta \ge 1$, define true counts $C$ and synthetic counts $p$ on $\{0,1\}^\ell$ solely by the number of zeros $r(w) \coloneqq \ell - \mathrm{wt}(w)$:
+\[
+C(w) \coloneqq \begin{cases} \eta\ell, & r(w) = 1,\\ 0, & \text{otherwise,} \end{cases}
+\qquad
+p(w) \coloneqq \begin{cases} \eta\dfrac{\ell(\ell+1)}{2}, & r(w) = 0,\\[6pt] \eta, & r(w) = 2,\\ 0, & \text{otherwise.} \end{cases}
+\]
+Then:
+\begin{enumerate}
+  \item \emph{Cardinality preservation:} $\sum_w C(w) = \sum_w p(w) = \eta\ell^2$.
+  \item \emph{Exact margin errors:} For every $t \in [\ell]$, $j \in [t]$, and $s \in \{0,1\}^j$ with $z(s)$ zeros (leaving $m = \ell - j$ unconstrained bits), writing $e_s^t \coloneqq C_s^t - p_s^t$:
+  \[
+  e_s^t = \begin{cases}
+  -\eta\,\dfrac{j(j+1)}{2}, & z(s) = 0\quad (\text{surplus } \frac{j(j+1)}{2}\eta),\\[6pt]
+  +j\eta, & z(s) = 1\quad (\text{deficit } j\eta),\\
+  -\eta, & z(s) = 2\quad (\text{surplus } \eta),\\
+  0, & z(s) \ge 3.
+  \end{cases}
+  \]
+  \item \emph{Subproblem optimality:} At every $z = 1^{j-2}$ ($j \ge 2$), the four cell errors for $(0z0, 0z1, 1z0, 1z1)$ equal $(-\eta, j\eta, j\eta, -\tfrac{j(j+1)}{2}\eta)$, achieving minimum feasible deficit $(j-1)\eta$ equal to $\max(D_{j-1}^t, D_{j-1}^{t-1})$, so a single $+\eta$ step produces $D_j^t = j\eta$ and $S_j^t = \frac{j(j+1)}{2}\eta$.
+  \item \emph{Forced linear growth:} Setting $C(w) = \eta$ for $r(w) = 1$ and $p(1^\ell) = \eta\ell$ ($n = \eta\ell$) gives level-$1$ error $\eta$ at every $t$, forces singleton feasible sets $F_z^t = \{0\}$ because $p_0^t = 0$, and forces surplus $S_j^t = j\eta$ for every cardinality-preserving mechanism regardless of its score function.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), $\sum_w C(w) = \eta\ell \cdot \binom{\ell}{1} = \eta\ell^2$ and $\sum_w p(w) = \eta\frac{\ell(\ell+1)}{2} + \eta\binom{\ell}{2} = \eta\ell^2$. For~(2), fix $s \in \{0,1\}^j$ with $z(s)$ zeros and $m = \ell - j$ free bits. The number of completions of $s$ with total zero count $r$ is $\binom{m}{r - z(s)}$. Therefore:
+\begin{itemize}
+  \item $z(s) = 0$: $e_s^t = \eta\bigl(\ell m - \frac{\ell(\ell+1)}{2} - \binom{m}{2}\bigr)$. Writing $\ell = m + j$ gives $\ell m - \frac{\ell(\ell+1)}{2} - \frac{m(m-1)}{2} = -\frac{j(j+1)}{2}$.
+  \item $z(s) = 1$: $e_s^t = \eta(\ell \cdot 1 - m) = \eta j$.
+  \item $z(s) = 2$: $e_s^t = \eta(0 - 1) = -\eta$.
+  \item $z(s) \ge 3$: no completion has $r \le 2$, so $e_s^t = 0$.
+\end{itemize}
+For~(3), shifting the subproblem variable $u \mapsto u - \eta$ transforms the cell errors at $z = 1^{j-2}$ to $(0, (j-1)\eta, (j-1)\eta, -(\frac{j(j+1)}{2}-1)\eta)$, so the optimal feasible deficit equals $(j-1)\eta$ and adding $\eta$ yields $D_j^t = j\eta$ and $S_j^t = \frac{j(j+1)}{2}\eta$. For~(4), $p(1^\ell) = \eta\ell$ assigns zero synthetic mass to every string containing a~$0$, forcing $p_0^t = 0$ and $|p_0^t - C_0^t| = \eta$; since every subproblem's $0$-containing cells have $0$ budget, $F_z^t = \{0\}$ and $p_{1^j}^t = \eta\ell$ leaves surplus $S_j^t = \eta\ell - \eta(\ell - j) = j\eta$. In short, the quadratic $\frac{j(j+1)}{2}\eta$ bound is tight down to the leading constant $1/2$ because every level injects one unit of deficit $\eta$ that accumulates onto the single all-ones suffix $1^j$.
+\end{proof}
+
+\emph{Scope note on Theorem~\ref{thm:sharp}.} This establishes exact sharpness of the \emph{deterministic} deficit-to-surplus propagation bound. Under random exponential-mechanism noise, average-case cancellations can produce smaller empirical error than the adversarial worst case.
+
+\begin{theorem}[NAF Signed-Suffix Compression of Categorical Error]\label{thm:naf}
+Let $b = \lceil \log_2 |\Sigma| \rceil \ge 2$ and $r = 2^b - |\Sigma| \in [0, 2^{b-1}-1]$. Write $r = \sum_{j=0}^{b-1} d_j 2^j$ in its unique Non-Adjacent Form (NAF), where $d_j \in \{-1, 0, +1\}$ and $d_j d_{j+1} = 0$. Define
+\[
+B_{\mathrm{NAF}}(r) \coloneqq \sum_{j : d_j \neq 0} (b - j)(b - j + 1),
+\qquad
+B_{\mathrm{bin}}(r) \coloneqq \sum_{j : r_j = 1} (b - j)(b - j + 1),
+\]
+where $r = \sum_{j=0}^{b-1} r_j 2^j$ is standard binary ($r_j \in \{0,1\}$). Then:
+\begin{enumerate}
+  \item \emph{Valid signed-suffix bound:} The invalid-codeword set $U = \{|\Sigma|, \dots, 2^b - 1\}$ admits an exact pointwise signed-indicator decomposition into at most $\lceil b/2 \rceil$ aligned dyadic suffixes, yielding categorical invalid-codeword error $N_{t'} \le B_{\mathrm{NAF}}(r)\,\Gamma$ with zero change to Algorithm~2.
+  \item \emph{Pointwise dominance:} $B_{\mathrm{NAF}}(r) \le B_{\mathrm{bin}}(r)$ for every $r \in [0, 2^{b-1}-1]$.
+  \item \emph{Exact worst-case maxima:} Over $r \in [0, 2^{b-1}-1]$,
+  \[
+  B_{\mathrm{NAF}}^{\max}(b) = \begin{cases}
+  \dfrac{b(b+2)(2b+5)}{12}, & b \text{ even},\\[6pt]
+  \dfrac{(b+1)(b+3)(2b+1)}{12}, & b \text{ odd},
+  \end{cases}
+  \qquad\text{vs.}\qquad
+  B_{\mathrm{bin}}^{\max}(b) = \frac{b(b+1)(b+2)}{3} - 2,
+  \]
+  strictly smaller for every $b \ge 3$ with exact asymptotic ratio $2\times$ as $b \to \infty$.
+  \item \emph{Collapse at $r = 2^{b-1}-1$:} For every $b \ge 3$, $B_{\mathrm{NAF}}(2^{b-1}-1) = b^2 + b + 2 = \Theta(b^2)$, reducing the cubic binary bound $B_{\mathrm{bin}}(2^{b-1}-1) = \frac{b(b+1)(b+2)}{3} - 2$ by a factor of $\Theta(b)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Process the nonzero NAF indices $j_1 > j_2 > \dots > j_v$ from most significant to least significant with running boundary $B_0 \coloneqq 2^b$ and $B_h \coloneqq B_{h-1} - d_{j_h} 2^{j_h}$. Because $d_j d_{j+1} = 0$, every $B_{h-1}$ is divisible by $2^{j_h + 1}$, so the interval $I_h$ between $B_{h-1}$ and $B_h$ is a single aligned dyadic block $\{0,1\}^{j_h} u_{j_h}$ corresponding to one binary suffix $u_{j_h}$ of length $b - j_h$. Moreover, $d_{j_1} = +1$ and $\sum_{h \ge 2} |d_{j_h}| 2^{j_h} < 2^{j_1 - 1}$, so all intermediate boundaries stay in $[0, 2^b]$ and $B_v = 2^b - r = |\Sigma|$. Hence pointwise on $\{0,1\}^b$, $\mathbf{1}_U(v) = \sum_{h=1}^v d_{j_h} \mathbf{1}_{\{0,1\}^{j_h} u_{j_h}}(v)$. Since $\overline{C}_{u_{j_h}}^{bt'} = 0$ on $U$, the triangle inequality gives $N_{t'} \le B_{\mathrm{NAF}}(r)\,\Gamma$.
+
+For~(2), obtain the NAF from the binary expansion by repeatedly taking the lowest maximal run of $m \ge 2$ consecutive ones, at positions $j, \dots, j+m-1$, and replacing it by $-1$ at position $j$ and a carry $+1$ at position $j+m$ (a zero position; the carry may extend the next run, which is treated in a later step). Writing $c(t) = t(t+1)$ and $L = b - (j+m)$, each step changes the cost from $\sum_{q=1}^{m} c(L+q)$ to $c(L) + c(L+m)$, which is strictly smaller since $\sum_{q=1}^{m-1} c(L+q) \ge c(L+1) > c(L)$. (At $b = 2$, $r = 1 = 2^0$ has a single nonzero digit, so $B_{\mathrm{NAF}}(1) = B_{\mathrm{bin}}(1) = 6$; strict improvement begins at $b \ge 3$.)
+
+For~(3), because $c(b-j) = (b-j)(b-j+1)$ is strictly decreasing in $j$, the NAF maximum places nonzero digits at the smallest possible indices subject to non-adjacency and $r < 2^{b-1}$: positions $0, 2, 4, \dots, b-2$ for even $b$, and positions $0, 2, 4, \dots, b-1$ for odd $b$ (with signs chosen so that $0 \le r \le 2^{b-1}-1$: top digit $+1$, all others $-1$). Summing $(b-j)(b-j+1)$ over these positions yields $\frac{b(b+2)(2b+5)}{12}$ for even $b$ and $\frac{(b+1)(b+3)(2b+1)}{12}$ for odd $b$. Both have leading term $b^3/6$, exactly half the leading term $b^3/3$ of $B_{\mathrm{bin}}^{\max}(b)$.
+
+For~(4), when $b \ge 3$, $2^{b-1} - 1 = 2^{b-1} - 2^0$ has exactly two nonzero NAF digits at $j = b-1$ and $j = 0$, giving $B_{\mathrm{NAF}}(2^{b-1}-1) = 1\cdot 2 + b(b+1) = b^2 + b + 2$.
+\end{proof}
+
+\begin{theorem}[Domain-Proportional Adaptive Union Bound]\label{thm:union}
+For every $n \ge 1$, $k \ge 2$, and $T \ge 1$, every sample path of Algorithm~1 satisfies the deterministic total feasible-domain bound
+\[
+\sum_{t=1}^T \left((n+1) + \sum_{j=2}^{\min(k,t)} \sum_{z \in A_j^t} |F_z^t|\right) \le T\bigl((n+1) + 2n(k-1)\bigr) \le 2nkT.
+\]
+Assigning each subproblem $(t, j, z)$ the $\mathrm{Past}_{j,z}^t$-measurable failure budget
+\[
+\beta'_{t,j,z} \coloneqq \frac{\beta\, |F_z^t|}{2nkT}
+\]
+preserves total failure probability at most $\beta$ while canceling $|F_z^t|$ identically inside the exponential-mechanism accuracy term: $\frac{2}{\varepsilon_0}\ln\frac{|F_z^t|}{\beta'_{t,j,z}} = \frac{2}{\varepsilon_0}\ln\frac{2nkT}{\beta}$. Combining with Theorem~\ref{thm:zcdp} yields the sharpened binary accuracy bound (with zero change to Algorithm~1)
+\[
+\max_{s \in \{0,1\}^\ell} |p_s^t - C_s^t| \le \frac{\ell(\ell+1)}{2\sqrt{2}} \sqrt{\frac{N_{\mathrm{lev}}(k,T)}{\rho}}\, \ln\frac{2nkT}{\beta}.
+\]
+\end{theorem}
+
+\begin{proof}
+At level $j = 1$, the feasible domain size is $n + 1$. By the running-time invariant of~\cite{bchs2026} \cite[proof of Lemma~3]{bchs2026}, at every $t$ and $j \ge 2$ the public feasible sets satisfy $\sum_{z \in A_j^t} |F_z^t| \le n + |A_j^t| \le 2n$. Summing over $j \le k$ and $t \le T$ yields $T(2nk - n + 1) \le 2nkT$ because $n \ge 1$. Conditioned on $\mathrm{Past}_{j,z}^t$, the exponential mechanism fails with probability at most $\beta'_{t,j,z}$; summing expectations gives $\mathbb{E}\bigl[\sum_{t,j,z} \beta'_{t,j,z}\bigr] \le \beta$. Substituting $\beta'_{t,j,z}$ cancels $|F_z^t|$ directly, removing the factor $(n+1)/2$ from inside the logarithm. Applying $\varepsilon_0^\star$ from Theorem~\ref{thm:zcdp} yields the combined bound.
+\end{proof}
+
+\emph{Categorical consequence.} Algorithm~2 of~\cite{bchs2026} is Algorithm~1 with $K = bk$ and $H = bT$, $b = \lceil \log_2 |\Sigma| \rceil$. Apply Theorems~\ref{thm:zcdp} and~\ref{thm:union} with $(K, H)$: set $\varepsilon_0 = \sqrt{8\rho / N_{\mathrm{lev}}(K, H)}$ and $\beta'_{t,j,z} = \beta |F_z^t| / (2nKH)$. Then with probability at least $1 - \beta$, every binary pattern $w$ of length $q \le \min(K, \tau)$ at every microstep $\tau$ satisfies $|p_w - C_w| \le q(q+1)\Gamma'$, where $\Gamma' = \frac{1}{2\sqrt{2}}\sqrt{N_{\mathrm{lev}}(K, H)/\rho}\,\ln\frac{2nKH}{\beta}$. Thus $\Gamma'$ replaces $\Gamma = \sqrt{KH/\rho}\,\ln\frac{n(n+1)KH}{\beta}$ in the categorical analysis of~\cite{bchs2026}, removing the factor $(n+1)/2$ inside the logarithm there as well.
+
+\emph{Boundary at $k = 1$.} When $k = 1$, no $j \ge 2$ levels exist, so the total domain is $T(n+1)$, giving $\ln\frac{(n+1)T}{\beta}$ directly without needing the $2nkT$ bound.
+
+\section{Quantitative Summary and Verification}
+
+Table~\ref{tab:summary} collects exact values computed by the bundled pure-integer verifiers. On the categorical worst case $r = 2^{b-1}-1$, NAF compression cuts $B(r)$ by $3.91\times$ at $b = 10$ ($438 \to 112$) and $7.29\times$ at $b = 20$ ($3078 \to 422$); multiplying by the universal $2\sqrt{2} \approx 2.828\times$ gain of Theorem~\ref{thm:zcdp} gives a $20.63\times$ combined reduction at $b = 20$. For binary streams at $n = 10^6, k = 10, T = 100, \beta = 0.05$, combining Theorems~\ref{thm:zcdp} and~\ref{thm:union} cuts the theoretical error bound by $4.45\times$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Exact verification values for active level-steps (Theorem~\ref{thm:zcdp}) and NAF compression (Theorem~\ref{thm:naf}).}\label{tab:summary}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\multicolumn{5}{c}{\textbf{Active level-steps (Theorem~\ref{thm:zcdp})}}\\
+$k$ & $T$ & $N_{\mathrm{lev}}(k,T)$ & Budget cut ($8kT/N_{\mathrm{lev}}$) & Error cut\\
+\midrule
+4 & 4 & 10 & $12.80\times$ & $3.58\times$\\
+4 & 10 & 34 & $9.41\times$ & $3.07\times$\\
+10 & 10 & 55 & $14.55\times$ & $3.81\times$\\
+10 & 100 & 955 & $8.38\times$ & $2.89\times$\\
+\midrule
+\multicolumn{5}{c}{\textbf{Categorical invalid codewords at $r = 2^{b-1}-1$ (Theorem~\ref{thm:naf})}}\\
+$b$ & $r$ & $B_{\mathrm{bin}}(r)$ & $B_{\mathrm{NAF}}(r)$ & Ratio ($B_{\mathrm{bin}}/B_{\mathrm{NAF}}$)\\
+\midrule
+2 & 1 & 6 & 6 & $1.00\times$\\
+3 & 3 & 18 & 14 & $1.29\times$\\
+4 & 7 & 38 & 22 & $1.73\times$\\
+6 & 31 & 110 & 44 & $2.50\times$\\
+8 & 127 & 238 & 74 & $3.22\times$\\
+10 & 511 & 438 & 112 & $3.91\times$\\
+20 & 524{,}287 & 3{,}078 & 422 & $7.29\times$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Reproducibility and Verification.} The accompanying archive contains:
+\begin{itemize}
+  \item \texttt{verify\_henzinger\_2612\_48806\_private\_longitudinal.py}: exact-integer Python verifier passing identically under \texttt{python3 -I -B} and \texttt{python3 -I -B -O} (\texttt{ALL\_CHECKS\_PASS}, exit code~$0$), with four negative controls (\texttt{--negative 1..4}, exit code~$1$).
+  \item \texttt{verify\_henzinger\_2612\_48806\_private\_longitudinal.c}: pure-integer ISO~C99 verifier compiling under \texttt{-std=c99 -Wall -Wextra -Werror -pedantic -O3} with byte-identical stdout.
+  \item \texttt{henzinger\_2612\_48806\_private\_longitudinal\_formal.lean}: bundled Lean~4.35.0 certificate covering the $22$ exact arithmetic and combinatorial lemmas cited in the proofs (included verbatim; not re-compiled in this build environment).
+\end{itemize}
+The exhaustive checks cover $\ell = 2..6$ for Theorem~\ref{thm:sharp} and $b = 2..8$ for Theorem~\ref{thm:naf}; the theorems themselves hold for all stated parameters by the analytical proofs above. The bounded-range zCDP inequality ($R^2/8$-zCDP) and adaptive composition are classical results~\cite{bs2016,ddr2020,cr2021}.
+
+\section{Open Questions}
+
+\noindent\textbf{Settled.} With zero change to Algorithm~1 or Algorithm~2 of~\cite{bchs2026}: (i) exact $8\times$ per-level zCDP tightening over $N_{\mathrm{lev}}(k,T)$ active steps, with $(k,T)$ replaced by $(bk,bT)$ for Algorithm~2 (Theorem~\ref{thm:zcdp}); (ii) universal exact sharpness of the quadratic surplus bound $\frac{\ell(\ell+1)}{2}\eta$ under deficit-only recursion (Theorem~\ref{thm:sharp}); (iii) pointwise NAF dominance, $2\times$ asymptotic worst-case reduction, and $\Theta(b^2)$ collapse at $r = 2^{b-1}-1$ (Theorem~\ref{thm:naf}); and (iv) elimination of $(n+1)/2$ inside the logarithm via domain-proportional failure budgets (Theorem~\ref{thm:union}).
+
+\medskip
+\noindent\textbf{Open.}
+\begin{enumerate}
+  \item \emph{Breaking quadratic surplus growth:} Can a modified cardinality-preserving mechanism with $O(nkT)$ runtime jointly regularize surplus across adjacent middle blocks to achieve $O(\ell\eta)$ error instead of $\Theta(\ell^2\eta)$? (Our Theorem~\ref{thm:sharp} rules this out only for deficit-only recursions.)
+  \item \emph{Eliminating invalid categorical codewords ($B(r) = 0$):} Can Algorithm~2 enforce zero synthetic mass on publicly forbidden trie extensions inside Algorithm~1 without inflating lower-level deficit recursion, eliminating the extra invalid-codeword overhead for arbitrary $|\Sigma| \ge 3$?
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Decisive step.} For~(1), analyze coupled two-sided subproblem optimization across consecutive middle blocks $z, z'$ sharing a prefix; for~(2), track the exact deficit increment caused by restricting $F_z^t$ to valid trie prefixes.
+
+\medskip
+\noindent\textbf{Start here.} Begin with the smallest non-trivial case $\ell = 3$ for~(1) (comparing decoupled vs.\ coupled subproblem selection against the Theorem~\ref{thm:sharp} witness) and $|\Sigma| = 5$ ($b = 3, r = 3$) for~(2).
+
+\section*{Acknowledgments}
+We thank Negar Babashah, Anamay Chaturvedi, Monika Henzinger, and Teresa Anna Steiner for making their preprint (arXiv:2612.48806v1) publicly available.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{bchs2026}
+N.~Babashah, A.~Chaturvedi, M.~Henzinger, and T.~A.~Steiner.
+\newblock Cardinality-preserving continual release of private synthetic longitudinal data.
+\newblock arXiv:2612.48806v1, December 2026.
+
+\bibitem{bs2016}
+M.~Bun and T.~Steinke.
+\newblock Concentrated differential privacy: Simplifications, extensions, and lower bounds.
+\newblock In \emph{Theory of Cryptography Conference (TCC)}, 2016. arXiv:\href{https://arxiv.org/abs/1605.02065}{1605.02065} [cs.CR], doi:\href{https://doi.org/10.48550/arXiv.1605.02065}{10.48550/arXiv.1605.02065}.
+
+\bibitem{bgnz2024}
+M.~Bun, M.~Gaboardi, M.~Neunhoeffer, and W.~Zhang.
+\newblock Continual release of synthetic longitudinal data.
+\newblock Referenced in~\cite{bchs2026}, 2024.
+
+\bibitem{cr2021}
+M.~Cesar and R.~Rogers.
+\newblock Bounding, concentrating, and truncating: Unifying privacy loss composition for data analytics.
+\newblock In \emph{Proceedings of the 32nd International Conference on Algorithmic Learning Theory (ALT)}, PMLR \textbf{132} (2021), 421--457. arXiv:\href{https://arxiv.org/abs/2004.07223}{2004.07223} [cs.DS].
+
+\bibitem{ddr2020}
+J.~Dong, D.~Durfee, and R.~Rogers.
+\newblock Optimal differential privacy composition for exponential mechanisms.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine Learning (ICML)}, PMLR \textbf{119} (2020), 2597--2606. arXiv:\href{https://arxiv.org/abs/1905.04273}{1905.04273} [cs.LG].
+\end{thebibliography}
+
+\end{document}

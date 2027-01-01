@@ -15,8 +15,8 @@ Khodaiemehr’s Galois reduction of Zauner’s conjecture (arXiv:2611.01524) is 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_zauner-unit-sign-lucas-index.pdf](Jung_2026_zauner-unit-sign-lucas-index.pdf) | 135,667 | `34dda86420abb4eb4428ecedaa93928fa3d427dc73606ac94734fe41d508565b` | [Zenodo](https://zenodo.org/records/25617245/files/Jung_2026_zauner-unit-sign-lucas-index.pdf?download=1) |
-| zauner-unit-sign-lucas-index-reproduction-1.0.2.zip | 154,060 | `cd7d48f8de3e4e696b5370a5be780bbaf7dc562cb562b07bb32e717ff04ece3c` | [Zenodo](https://zenodo.org/records/25617245/files/zauner-unit-sign-lucas-index-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_zauner-unit-sign-lucas-index.pdf |  | `34dda86420abb4eb4428ecedaa93928fa3d427dc73606ac94734fe41d508565b` | [Zenodo](https://zenodo.org/records/25617245/files/Jung_2026_zauner-unit-sign-lucas-index.pdf?download=1) |
+| zauner-unit-sign-lucas-index-reproduction-1.0.2.zip |  | `cd7d48f8de3e4e696b5370a5be780bbaf7dc562cb562b07bb32e717ff04ece3c` | [Zenodo](https://zenodo.org/records/25617245/files/zauner-unit-sign-lucas-index-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

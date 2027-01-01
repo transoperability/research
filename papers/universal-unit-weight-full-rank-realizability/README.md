@@ -15,8 +15,8 @@ For a multi-positive (r, s)-block partition (p; q) ∈ ℤ_(≥ 2)^(r + s) (r, s
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-unit-weight-full-rank-realizability.pdf](Jung_2026_universal-unit-weight-full-rank-realizability.pdf) | 177,328 | `8d83fa8c76272d463c17edeaee1497036c5c5051d6d60519b95526645454b325` | [Zenodo](https://zenodo.org/records/25467576/files/Jung_2026_universal-unit-weight-full-rank-realizability.pdf?download=1) |
-| universal-unit-weight-full-rank-realizability-reproduction-1.0.0.zip | 217,929 | `b1f3c17c81cb540c55f2e271afed43e37691d92bed9421b940dd71411916e501` | [Zenodo](https://zenodo.org/records/25467576/files/universal-unit-weight-full-rank-realizability-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-unit-weight-full-rank-realizability.pdf |  | `8d83fa8c76272d463c17edeaee1497036c5c5051d6d60519b95526645454b325` | [Zenodo](https://zenodo.org/records/25467576/files/Jung_2026_universal-unit-weight-full-rank-realizability.pdf?download=1) |
+| universal-unit-weight-full-rank-realizability-reproduction-1.0.0.zip |  | `b1f3c17c81cb540c55f2e271afed43e37691d92bed9421b940dd71411916e501` | [Zenodo](https://zenodo.org/records/25467576/files/universal-unit-weight-full-rank-realizability-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

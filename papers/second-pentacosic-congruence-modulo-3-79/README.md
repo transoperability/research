@@ -15,8 +15,8 @@ We certify, on the finite tested range 0 ≤ k < 120, the second level of the pe
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_second-pentacosic-congruence-modulo-3-79.pdf](Jung_2026_second-pentacosic-congruence-modulo-3-79.pdf) | 116,416 | `e1c4fee679dfabc6f86f174772612fa50978db88e338be5adeb3723964ab0eed` | [Zenodo](https://zenodo.org/records/25612342/files/Jung_2026_second-pentacosic-congruence-modulo-3-79.pdf?download=1) |
-| second-pentacosic-congruence-modulo-3-79-reproduction-1.0.1.zip | 152,362 | `309f2766078250557535c68654e59d0e1db8098d157eabdec4921cb21c646e04` | [Zenodo](https://zenodo.org/records/25612342/files/second-pentacosic-congruence-modulo-3-79-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_second-pentacosic-congruence-modulo-3-79.pdf |  | `e1c4fee679dfabc6f86f174772612fa50978db88e338be5adeb3723964ab0eed` | [Zenodo](https://zenodo.org/records/25612342/files/Jung_2026_second-pentacosic-congruence-modulo-3-79.pdf?download=1) |
+| second-pentacosic-congruence-modulo-3-79-reproduction-1.0.1.zip |  | `309f2766078250557535c68654e59d0e1db8098d157eabdec4921cb21c646e04` | [Zenodo](https://zenodo.org/records/25612342/files/second-pentacosic-congruence-modulo-3-79-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

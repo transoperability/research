@@ -1,30 +1,30 @@
-# Universal Split-Hub Strict Cores and the C4-Petal Obstruction for Sparse-Hub Networks under Average Equal Treatment
+# The C4-Petal Obstruction and Counterexamples for Sparse-Hub Average Equal Treatment
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-21 · Preprint · 3 pages
+Version 1.0.3 · 2027-01-01 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.25469051](https://doi.org/10.5281/zenodo.25469051) · [All versions: 10.5281/zenodo.25469050](https://doi.org/10.5281/zenodo.25469050) · [Zenodo record](https://zenodo.org/records/25469051)
+[Version DOI: 10.5281/zenodo.25850604](https://doi.org/10.5281/zenodo.25850604) · [All versions: 10.5281/zenodo.25469050](https://doi.org/10.5281/zenodo.25469050) · [Zenodo record](https://zenodo.org/records/25850604)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, hedonic games, strict core, average equal treatment, sparse-hub networks, sun-rings
+**Keywords:** hedonic games, strict core, average equal treatment, sparse-hub networks, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Prior strict-core constructions for Average Equal Treatment (avg-EQ) hedonic games established existence on isolated families—cycles C_(n) (n ≥ 11), edge-sharing cycle-books, and two-pole generalized theta graphs—leaving open whether a single local decomposition principle governs arbitrary multi-hub networks. We resolve this for all finite simple connected sparse-hub networks G = (V, E) whose hub set W = {w ∈ V: d_(G)(w) ≥ 3} ≠ ∅ satisfies dist_(G)(w, w^(′)) ≥ 3 for all distinct w, w^(′) ∈ W (so the closed hub neighborhoods H_(w) = N_(G)[w] are pairwise vertex-disjoint and G ⋃_(w ∈ W)H_(w) is a disjoint union of paths 𝒫_(rem)(G)). Defining the universal split-hub partition Π_(hub)^(split)(G) = {H_(w): w ∈ W} ∪ ⋃_(P ∈ 𝒫_(rem)(G))𝒫(P) via canonical path blocks of size at most 6, we prove an exact characterization: Π_(hub)^(split)(G) ∈ SC(G) holds universally across barbells, sun-rings, trees, lollipops, and flowers if and only if G contains no C₄-petal at a degree-3 hub. Whenever a degree-3 hub w lies on a 4-cycle C₄, that 4-cycle weakly blocks Π_(hub)^(split)(G) via an exact 2N − 1 tie on its two hub neighbors, and replacing H_(w) with the C₄-petal block repairs the partition into SC(G). Exact rational verification using pure integer and fractions.Fraction arithmetic (DIFF=0 across standard and optimized execution modes) confirms 17 exhaustive connected instances up to N = 16, 3 C₄-petal obstruction-and-repair cases, 2,690 algebraic inequalities, and 3/3 negative controls.
+We correct and tighten our prior study of strict cores for Average Equal Treatment (avg-EQ) hedonic games on sparse-hub networks G = (V, E) whose hubs W = {w ∈ V: d_(G)(w) ≥ 3} ≠ ∅ satisfy dist_(G)(w, w^(′)) ≥ 3 for all distinct w, w^(′) ∈ W. First, we retract the universal sufficiency claim of Theorem 3 in version 1.0.0 and exhibit three verified rational counterexamples: a 17-vertex tree blocked under a (5, 6) residual-path cut, a 22-vertex three-leg network with an unavoidable 10-vertex blocker that defeats every choice of residual-path cut, and the generalized theta graph Θ(6, 6, 31) (N = 42) blocked under an adverse (3, 5⁵) cut. Second, we record the exact components that remain valid: (i) the connected-coalition reduction for strict-core stability, (ii) exact closed-form payoffs for star hubs and one-triangle hubs, and (iii) the C₄-petal obstruction and uniqueness proposition showing that any degree-3 hub on a 4-cycle lies on at most one 4-cycle, whose apex has degree 2 and which weakly blocks the split-hub partition via an exact 2N − 1 tie on the two hub neighbors. Third, we fix the prescribed canonical path cut (r = 5q + j, q ≥ 1) and state an open conjecture for generalized theta graphs. Pure integer and fractions.Fraction verification confirms all 17 exhaustive connected instances under both path-cut orientations, G₁₇ under both canonical orientations, all 8 residual-P₂ cuts on G₂₂, 3 C₄-petal repairs, all 3 counterexamples, 2,690 algebraic inequalities, 12 one-triangle payoff identities, and 14 canonical path-cut cases with identical output across python3 -I -S -B and python3 -I -B -O.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-split-hub-strict-cores-c-reproduction-1.0.0.zip | 96,138 | `418d4cb663dc8cd4a737234b0309d62b905966d6f6c28d848360eeb1b0ce16b3` | [Zenodo](https://zenodo.org/records/25469051/files/universal-split-hub-strict-cores-c-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_universal-split-hub-strict-cores-c.pdf](Jung_2026_universal-split-hub-strict-cores-c.pdf) | 91,022 | `f729fa045cbcac857dfccb83f144e80490522f8c6277783b3cb7950df0c5e0d0` | [Zenodo](https://zenodo.org/records/25469051/files/Jung_2026_universal-split-hub-strict-cores-c.pdf?download=1) |
+| universal-split-hub-strict-cores-c-reproduction-1.0.3.zip | 126,467 | `85d4abf6c4df6a445689dafa7ea58837d8bd7612a5006b527a8a3c5fadf2cac3` | [Zenodo](https://zenodo.org/records/25850604/files/universal-split-hub-strict-cores-c-reproduction-1.0.3.zip?download=1) |
+| [Jung_2026_universal-split-hub-strict-cores-c.pdf](Jung_2026_universal-split-hub-strict-cores-c.pdf) | 110,458 | `970417c8b58fc4cdc7569391ce06f0c9321fdd3a80f7ed764138b1d8f0c70db0` | [Zenodo](https://zenodo.org/records/25850604/files/Jung_2026_universal-split-hub-strict-cores-c.pdf?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.txt`, `SHA256SUMS`, `main.tex`, `run_IB.txt`, `run_IO.txt`, `verify_sparse_hub_avg_eq.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
 ## Machine check before release
 
-- `verify_sparse_hub_avg_eq.py` (-ISB, -ISBO): `VERIFIED_ALL: exhaustive=17, c4_repair_checks=3, alg_checks=2690, negative_controls=3/3`
+- `verify_sparse_hub_avg_eq.py` (-ISB, -ISBO): `VERIFIED_ALL: exhaustive=17, c4_repair_checks=3, counterexamples=3, alg_checks=2690, triangle_checks=12, barbell_p5_bloc`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -32,6 +32,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2027-01-01 | [10.5281/zenodo.25850604](https://doi.org/10.5281/zenodo.25850604) |
+| 1.0.2 | 2026-12-31 | [10.5281/zenodo.25828465](https://doi.org/10.5281/zenodo.25828465) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25469051](https://doi.org/10.5281/zenodo.25469051) |
 
 ## Cite
@@ -39,11 +41,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25469050,
   author = {Jung, Henry Chan},
-  title = {Universal Split-Hub Strict Cores and the C4-Petal Obstruction for Sparse-Hub Networks under Average Equal Treatment},
-  year = {2026},
-  version = {1.0.0},
+  title = {The C4-Petal Obstruction and Counterexamples for Sparse-Hub Average Equal Treatment},
+  year = {2027},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25469051}
+  doi = {10.5281/zenodo.25850604}
 }
 ```
 

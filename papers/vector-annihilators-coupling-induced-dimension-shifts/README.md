@@ -15,8 +15,8 @@ For a direct-sum operator T₁ ⊕ T₂ at v = v₁ ⊕ v₂, the vector annihil
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| vector-annihilators-coupling-induced-dimension-shifts-reproduction-1.0.0.zip | 116,413 | `263b21b55e38990520642a4d36e38d5270cec91de8d14007418239fd168d7db9` | [Zenodo](https://zenodo.org/records/25288948/files/vector-annihilators-coupling-induced-dimension-shifts-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_vector-annihilators-coupling-induced-dimension-shifts.pdf](Jung_2026_vector-annihilators-coupling-induced-dimension-shifts.pdf) | 113,824 | `ace1d6d68e15cc0cefe3cbd979925eed2cfe270d46531a1198ebe594a3508dfa` | [Zenodo](https://zenodo.org/records/25288948/files/Jung_2026_vector-annihilators-coupling-induced-dimension-shifts.pdf?download=1) |
+| vector-annihilators-coupling-induced-dimension-shifts-reproduction-1.0.0.zip |  | `263b21b55e38990520642a4d36e38d5270cec91de8d14007418239fd168d7db9` | [Zenodo](https://zenodo.org/records/25288948/files/vector-annihilators-coupling-induced-dimension-shifts-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_vector-annihilators-coupling-induced-dimension-shifts.pdf |  | `ace1d6d68e15cc0cefe3cbd979925eed2cfe270d46531a1198ebe594a3508dfa` | [Zenodo](https://zenodo.org/records/25288948/files/Jung_2026_vector-annihilators-coupling-induced-dimension-shifts.pdf?download=1) |
 
 ## Reproduction
 

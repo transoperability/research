@@ -15,8 +15,8 @@ Amdeberhan, Shareshian, and Stanley (arXiv:2605.27828v1) prove that the number o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| noncommutative-sprout-record-compositions-reproduction-1.0.1.zip | 393,162 | `dc91abc3ea515e20df30f9768f01e26fbaa210efd488385b9c3eaf0bfab9f302` | [Zenodo](https://zenodo.org/records/25618944/files/noncommutative-sprout-record-compositions-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_noncommutative-sprout-record-compositions.pdf](Jung_2026_noncommutative-sprout-record-compositions.pdf) | 259,916 | `af9d66a8dcc9cb1cfab16ed44743be9b89f5c12d2778b7a376e9e61e2af18fc3` | [Zenodo](https://zenodo.org/records/25618944/files/Jung_2026_noncommutative-sprout-record-compositions.pdf?download=1) |
+| noncommutative-sprout-record-compositions-reproduction-1.0.1.zip |  | `dc91abc3ea515e20df30f9768f01e26fbaa210efd488385b9c3eaf0bfab9f302` | [Zenodo](https://zenodo.org/records/25618944/files/noncommutative-sprout-record-compositions-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_noncommutative-sprout-record-compositions.pdf |  | `af9d66a8dcc9cb1cfab16ed44743be9b89f5c12d2778b7a376e9e61e2af18fc3` | [Zenodo](https://zenodo.org/records/25618944/files/Jung_2026_noncommutative-sprout-record-compositions.pdf?download=1) |
 
 ## Reproduction
 

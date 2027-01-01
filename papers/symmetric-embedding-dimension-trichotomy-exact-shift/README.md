@@ -15,8 +15,8 @@ When a complete positive syzygy box V ∈ ℤ_(≥ 1)^(e) over a primitive numer
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| symmetric-embedding-dimension-trichotomy-exact-shift-reproduction-1.0.0.zip | 210,914 | `4e71d83e60c35eeaefe37e1200ba065ecd5fe8b85c1797bea077ef4c9ff1e31e` | [Zenodo](https://zenodo.org/records/25455521/files/symmetric-embedding-dimension-trichotomy-exact-shift-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_symmetric-embedding-dimension-trichotomy-exact-shift.pdf](Jung_2026_symmetric-embedding-dimension-trichotomy-exact-shift.pdf) | 157,512 | `fe7bef8887bd0364a1cbb18a04e4c0b655970f40d8fe23a610cddabe1ef8286e` | [Zenodo](https://zenodo.org/records/25455521/files/Jung_2026_symmetric-embedding-dimension-trichotomy-exact-shift.pdf?download=1) |
+| symmetric-embedding-dimension-trichotomy-exact-shift-reproduction-1.0.0.zip |  | `4e71d83e60c35eeaefe37e1200ba065ecd5fe8b85c1797bea077ef4c9ff1e31e` | [Zenodo](https://zenodo.org/records/25455521/files/symmetric-embedding-dimension-trichotomy-exact-shift-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_symmetric-embedding-dimension-trichotomy-exact-shift.pdf |  | `fe7bef8887bd0364a1cbb18a04e4c0b655970f40d8fe23a610cddabe1ef8286e` | [Zenodo](https://zenodo.org/records/25455521/files/Jung_2026_symmetric-embedding-dimension-trichotomy-exact-shift.pdf?download=1) |
 
 ## Reproduction
 

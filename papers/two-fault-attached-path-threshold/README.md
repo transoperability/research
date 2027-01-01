@@ -15,8 +15,8 @@ Zero forcing becomes harder when seeds may be lost. When a path is attached betw
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| two-fault-attached-path-threshold-reproduction-1.0.13.zip | 311,508 | `9b64a2b603531f5751c862cbb6a0f81e321fd74a23dd6e0209c2bffe3e61cab5` | [Zenodo](https://zenodo.org/records/25613439/files/two-fault-attached-path-threshold-reproduction-1.0.13.zip?download=1) |
-| [Jung_2026_two-fault-attached-path-threshold.pdf](Jung_2026_two-fault-attached-path-threshold.pdf) | 220,215 | `31d4c491b5382eecb2682431c6ab7b1993e43dec6df84736c83453770d175948` | [Zenodo](https://zenodo.org/records/25613439/files/Jung_2026_two-fault-attached-path-threshold.pdf?download=1) |
+| two-fault-attached-path-threshold-reproduction-1.0.13.zip |  | `9b64a2b603531f5751c862cbb6a0f81e321fd74a23dd6e0209c2bffe3e61cab5` | [Zenodo](https://zenodo.org/records/25613439/files/two-fault-attached-path-threshold-reproduction-1.0.13.zip?download=1) |
+| Jung_2026_two-fault-attached-path-threshold.pdf |  | `31d4c491b5382eecb2682431c6ab7b1993e43dec6df84736c83453770d175948` | [Zenodo](https://zenodo.org/records/25613439/files/Jung_2026_two-fault-attached-path-threshold.pdf?download=1) |
 
 ## Reproduction
 
@@ -44,8 +44,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.13 | 2026-12-25 | [10.5281/zenodo.25613439](https://doi.org/10.5281/zenodo.25613439) |
 | 1.0.12 | 2026-12-24 | [10.5281/zenodo.25572766](https://doi.org/10.5281/zenodo.25572766) |
 | 1.0.8 | 2026-12-23 | [10.5281/zenodo.25548720](https://doi.org/10.5281/zenodo.25548720) |
-| 1.0.7 | 2026-12-16 | [10.5281/zenodo.25270430](https://doi.org/10.5281/zenodo.25270430) |
-| 1.0.6 | 2026-12-16 | [10.5281/zenodo.25266509](https://doi.org/10.5281/zenodo.25266509) |
 
 ## Cite
 

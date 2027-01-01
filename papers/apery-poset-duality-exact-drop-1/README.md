@@ -15,8 +15,8 @@ For a primitive numerical semigroup S(a) = ⟨a₀, …, a_(e − 1)⟩ of embed
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_apery-poset-duality-exact-drop-1.pdf](Jung_2026_apery-poset-duality-exact-drop-1.pdf) | 190,825 | `a9180ffcf6aed793bbb09f903ab9fa34dbfba377c8b814a55b3b9c8bc1334d4c` | [Zenodo](https://zenodo.org/records/25546716/files/Jung_2026_apery-poset-duality-exact-drop-1.pdf?download=1) |
-| apery-poset-duality-exact-drop-1-reproduction-1.0.2.zip | 244,933 | `1dbf70be5eac80d67c36fc6b1e8d22cbc6095f6131db85c18a7d110e336d15f3` | [Zenodo](https://zenodo.org/records/25546716/files/apery-poset-duality-exact-drop-1-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_apery-poset-duality-exact-drop-1.pdf |  | `a9180ffcf6aed793bbb09f903ab9fa34dbfba377c8b814a55b3b9c8bc1334d4c` | [Zenodo](https://zenodo.org/records/25546716/files/Jung_2026_apery-poset-duality-exact-drop-1.pdf?download=1) |
+| apery-poset-duality-exact-drop-1-reproduction-1.0.2.zip |  | `1dbf70be5eac80d67c36fc6b1e8d22cbc6095f6131db85c18a7d110e336d15f3` | [Zenodo](https://zenodo.org/records/25546716/files/apery-poset-duality-exact-drop-1-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

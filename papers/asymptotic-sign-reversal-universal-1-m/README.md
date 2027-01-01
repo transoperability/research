@@ -15,8 +15,8 @@ For the stretched-exponential peak variance family g_β,γ(m) = (1 + β e^-γ√
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_asymptotic-sign-reversal-universal-1-m.pdf](Jung_2026_asymptotic-sign-reversal-universal-1-m.pdf) | 261,135 | `285331fb760e78d2f9479111683a7fd3f02e0b70a3c7585c449dd691e5869b15` | [Zenodo](https://zenodo.org/records/25474498/files/Jung_2026_asymptotic-sign-reversal-universal-1-m.pdf?download=1) |
-| asymptotic-sign-reversal-universal-1-m-reproduction-1.0.0.zip | 411,134 | `1e71ec38d6f2cde6d569809841965c5dbb3f3279d2d3361b190b74d75535950f` | [Zenodo](https://zenodo.org/records/25474498/files/asymptotic-sign-reversal-universal-1-m-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_asymptotic-sign-reversal-universal-1-m.pdf |  | `285331fb760e78d2f9479111683a7fd3f02e0b70a3c7585c449dd691e5869b15` | [Zenodo](https://zenodo.org/records/25474498/files/Jung_2026_asymptotic-sign-reversal-universal-1-m.pdf?download=1) |
+| asymptotic-sign-reversal-universal-1-m-reproduction-1.0.0.zip |  | `1e71ec38d6f2cde6d569809841965c5dbb3f3279d2d3361b190b74d75535950f` | [Zenodo](https://zenodo.org/records/25474498/files/asymptotic-sign-reversal-universal-1-m-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

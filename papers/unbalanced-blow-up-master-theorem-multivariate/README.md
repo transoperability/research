@@ -15,8 +15,8 @@ For a finite simple loopless graph G = (V, E) with minimum degree δ(G) ≥ 1 an
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_unbalanced-blow-up-master-theorem-multivariate.pdf](Jung_2026_unbalanced-blow-up-master-theorem-multivariate.pdf) | 127,251 | `56638512525a665bf7f3ca5d9983651e7a5f6ba5db2aaa5fb2ad426e17b7c32c` | [Zenodo](https://zenodo.org/records/25438624/files/Jung_2026_unbalanced-blow-up-master-theorem-multivariate.pdf?download=1) |
-| unbalanced-blow-up-master-theorem-multivariate-reproduction-1.0.1.zip | 134,317 | `9af585982d3efad0136b8725c8390f967f8c1aa40305b7b116f6d11ada75cb2f` | [Zenodo](https://zenodo.org/records/25438624/files/unbalanced-blow-up-master-theorem-multivariate-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_unbalanced-blow-up-master-theorem-multivariate.pdf |  | `56638512525a665bf7f3ca5d9983651e7a5f6ba5db2aaa5fb2ad426e17b7c32c` | [Zenodo](https://zenodo.org/records/25438624/files/Jung_2026_unbalanced-blow-up-master-theorem-multivariate.pdf?download=1) |
+| unbalanced-blow-up-master-theorem-multivariate-reproduction-1.0.1.zip |  | `9af585982d3efad0136b8725c8390f967f8c1aa40305b7b116f6d11ada75cb2f` | [Zenodo](https://zenodo.org/records/25438624/files/unbalanced-blow-up-master-theorem-multivariate-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

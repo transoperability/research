@@ -15,8 +15,8 @@ For zero-mean real random variables with prescribed mean absolute deviation d = 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| global-bijection-outer-regime-kurtosis-minimizer-reproduction-1.0.0.zip | 164,875 | `1fb6be52dda61eea23a2cec8a1986af58088f3eb426054c1d3c45a6847a36e9e` | [Zenodo](https://zenodo.org/records/25466732/files/global-bijection-outer-regime-kurtosis-minimizer-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_global-bijection-outer-regime-kurtosis-minimizer.pdf](Jung_2026_global-bijection-outer-regime-kurtosis-minimizer.pdf) | 131,075 | `e9acc7def2224f23d6ae82ec25fcb606edecc3eb18fb3ad8ef6c28ad7570bf40` | [Zenodo](https://zenodo.org/records/25466732/files/Jung_2026_global-bijection-outer-regime-kurtosis-minimizer.pdf?download=1) |
+| global-bijection-outer-regime-kurtosis-minimizer-reproduction-1.0.0.zip |  | `1fb6be52dda61eea23a2cec8a1986af58088f3eb426054c1d3c45a6847a36e9e` | [Zenodo](https://zenodo.org/records/25466732/files/global-bijection-outer-regime-kurtosis-minimizer-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_global-bijection-outer-regime-kurtosis-minimizer.pdf |  | `e9acc7def2224f23d6ae82ec25fcb606edecc3eb18fb3ad8ef6c28ad7570bf40` | [Zenodo](https://zenodo.org/records/25466732/files/Jung_2026_global-bijection-outer-regime-kurtosis-minimizer.pdf?download=1) |
 
 ## Reproduction
 

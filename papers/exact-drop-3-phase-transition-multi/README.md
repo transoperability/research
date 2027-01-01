@@ -15,8 +15,8 @@ For a numerical semigroup S = ⟨a₀, …, a_(e − 1)⟩ with Frobenius number
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-drop-3-phase-transition-multi-reproduction-1.0.0.zip | 223,305 | `f044fa7809b73a30bc6a8abeff5e8d4e669fd77ff84e2bfa0d8e4eb61bccb780` | [Zenodo](https://zenodo.org/records/25466913/files/exact-drop-3-phase-transition-multi-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-drop-3-phase-transition-multi.pdf](Jung_2026_exact-drop-3-phase-transition-multi.pdf) | 174,424 | `98fa1e7d1a9789b6b361849cfaa12fd27aba6c2153332743b3733a1b118c90ad` | [Zenodo](https://zenodo.org/records/25466913/files/Jung_2026_exact-drop-3-phase-transition-multi.pdf?download=1) |
+| exact-drop-3-phase-transition-multi-reproduction-1.0.0.zip |  | `f044fa7809b73a30bc6a8abeff5e8d4e669fd77ff84e2bfa0d8e4eb61bccb780` | [Zenodo](https://zenodo.org/records/25466913/files/exact-drop-3-phase-transition-multi-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-drop-3-phase-transition-multi.pdf |  | `98fa1e7d1a9789b6b361849cfaa12fd27aba6c2153332743b3733a1b118c90ad` | [Zenodo](https://zenodo.org/records/25466913/files/Jung_2026_exact-drop-3-phase-transition-multi.pdf?download=1) |
 
 ## Reproduction
 

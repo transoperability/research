@@ -15,8 +15,8 @@ When a continuous-time feedback law with nonnegative damping, u(q, v) = âˆ’kq âˆ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_damping-law-that-gains-energy-when.pdf](Jung_2026_damping-law-that-gains-energy-when.pdf) | 250,499 | `9878700960c6f3efefa44fec6227c17acb4c143e2385e34e2fd8907355eb9c7c` | [Zenodo](https://zenodo.org/records/25613027/files/Jung_2026_damping-law-that-gains-energy-when.pdf?download=1) |
-| damping-law-that-gains-energy-when-reproduction-1.0.3.zip | 406,497 | `1fd4bf53f426df3be432aa9ab73dd5aafd754bbe00a538ed4b03fcd4c2c02bcf` | [Zenodo](https://zenodo.org/records/25613027/files/damping-law-that-gains-energy-when-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_damping-law-that-gains-energy-when.pdf |  | `9878700960c6f3efefa44fec6227c17acb4c143e2385e34e2fd8907355eb9c7c` | [Zenodo](https://zenodo.org/records/25613027/files/Jung_2026_damping-law-that-gains-energy-when.pdf?download=1) |
+| damping-law-that-gains-energy-when-reproduction-1.0.3.zip |  | `1fd4bf53f426df3be432aa9ab73dd5aafd754bbe00a538ed4b03fcd4c2c02bcf` | [Zenodo](https://zenodo.org/records/25613027/files/damping-law-that-gains-energy-when-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

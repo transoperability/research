@@ -13,20 +13,14 @@ Prior subgroup-twirl analysis of Pythagorean unital PPT measure-and-prepare chan
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_complete-67-x-60-subgroup-stabilizer.pdf](Jung_2026_complete-67-x-60-subgroup-stabilizer.pdf) | 107,047 | `33b88554a676d7337444d9d1a95add7837e12fac3fe4307c237d9fec3da0cdc9` | [Zenodo](https://zenodo.org/records/25315544/files/Jung_2026_complete-67-x-60-subgroup-stabilizer.pdf?download=1) |
-| complete-67-x-60-subgroup-stabilizer-reproduction-1.0.0.zip | 111,568 | `11e2e79dc7f1ab8084401966c408b69b032eba8f9dc2f8d24102c3bc4b7dbfe3` | [Zenodo](https://zenodo.org/records/25315544/files/complete-67-x-60-subgroup-stabilizer-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_complete-67-x-60-subgroup-stabilizer.pdf](Jung_2026_complete-67-x-60-subgroup-stabilizer.pdf) | 107,047 | `md5:790108da5cea403901af1a86b7b85faa` | [Zenodo](https://zenodo.org/records/25315544/files/Jung_2026_complete-67-x-60-subgroup-stabilizer.pdf?download=1) |
+| complete-67-x-60-subgroup-stabilizer-reproduction-1.0.0.zip | 111,568 | `md5:ba8aac1806e85abfc4c81b2da2c37366` | [Zenodo](https://zenodo.org/records/25315544/files/complete-67-x-60-subgroup-stabilizer-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `evidence`, `ppt-67x60-thue-1.0.0.tex`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `OVERALL: PASS`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `evidence`, `ppt-67x60-thue-1.0.0.tex`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

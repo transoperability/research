@@ -13,20 +13,14 @@ Prior work on off-center pedal polytopes showed that shifting the pedal point al
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_dimension-two-homothety-restoration-all-dimension.pdf](Jung_2026_dimension-two-homothety-restoration-all-dimension.pdf) | 87,511 | `a9bb549f9c19237c60298c7151a00107b17c074cf928d75169153ed8311dcf02` | [Zenodo](https://zenodo.org/records/25312449/files/Jung_2026_dimension-two-homothety-restoration-all-dimension.pdf?download=1) |
-| dimension-two-homothety-restoration-all-dimension-reproduction-1.0.0.zip | 92,108 | `c9b414beb5daca05dd06d780ba2d2e762a7f2009de9d2eeed409689a0acc6460` | [Zenodo](https://zenodo.org/records/25312449/files/dimension-two-homothety-restoration-all-dimension-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_dimension-two-homothety-restoration-all-dimension.pdf](Jung_2026_dimension-two-homothety-restoration-all-dimension.pdf) | 87,511 | `md5:a485c47ddf900fae8229093a7e07c490` | [Zenodo](https://zenodo.org/records/25312449/files/Jung_2026_dimension-two-homothety-restoration-all-dimension.pdf?download=1) |
+| dimension-two-homothety-restoration-all-dimension-reproduction-1.0.0.zip | 92,108 | `md5:96f0cb192aa7a1136275deddf2d9262d` | [Zenodo](https://zenodo.org/records/25312449/files/dimension-two-homothety-restoration-all-dimension-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `HYPERCUBE_PEDAL_PASS cases=81 d2_square=9/9 d3plus_break=64/64 nc1=True nc2=True`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

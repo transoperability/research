@@ -15,8 +15,8 @@ For two-block (S_(p) × S_(q)-invariant) zero-diagonal symmetric matrices, diago
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_arithmetic-obstructions-diagonal-cut-realizations-multi.pdf](Jung_2026_arithmetic-obstructions-diagonal-cut-realizations-multi.pdf) | 114,796 | `b52a69c9822568de7f43303143b79ae3447fc3dc1549e5a1de84b45dd1cc0971` | [Zenodo](https://zenodo.org/records/25404621/files/Jung_2026_arithmetic-obstructions-diagonal-cut-realizations-multi.pdf?download=1) |
-| arithmetic-obstructions-diagonal-cut-realizations-multi-reproduction-1.0.0.zip | 128,417 | `094a6004454b1ddd4a3c749083351a5d9ff83477f445c202b07d93b1efacb8bd` | [Zenodo](https://zenodo.org/records/25404621/files/arithmetic-obstructions-diagonal-cut-realizations-multi-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_arithmetic-obstructions-diagonal-cut-realizations-multi.pdf |  | `b52a69c9822568de7f43303143b79ae3447fc3dc1549e5a1de84b45dd1cc0971` | [Zenodo](https://zenodo.org/records/25404621/files/Jung_2026_arithmetic-obstructions-diagonal-cut-realizations-multi.pdf?download=1) |
+| arithmetic-obstructions-diagonal-cut-realizations-multi-reproduction-1.0.0.zip |  | `094a6004454b1ddd4a3c749083351a5d9ff83477f445c202b07d93b1efacb8bd` | [Zenodo](https://zenodo.org/records/25404621/files/arithmetic-obstructions-diagonal-cut-realizations-multi-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

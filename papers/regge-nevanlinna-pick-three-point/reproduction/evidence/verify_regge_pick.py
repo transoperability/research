@@ -5,7 +5,7 @@ Target: Avik Banerjee, Debsubhra Chakraborty, Rick S. Gupta, and Tejaswini Majum
         "Duality shapes Regge trajectories: Convexity and Nevanlinna-Pick positivity",
         arXiv:2612.35453v1 [hep-th] (TIFR/TH/26-40, 21 Dec 2026).
 Author: Henry Chan Jung (B2AGI · TRANSOPERABILITY, ORCID 0009-0007-6512-3326)
-Version: 1.0.1
+Version: 1.0.7
 
 Pure-Fraction deterministic verifier (stdlib only, read-only, no floats, no assert,
 no /, //, or % AST operators).
@@ -13,7 +13,7 @@ Pick matrix convention (Banerjee et al., Eq. (5.12)):
     P_{ij} = (d_i + d_j) / (x_i + x_j),  x_i = p_i - q > 0,  d_i = M_i - M_0(q).
 
 Scope note:
-    Main paper theorems/propositions are checked by G0A, G2A-G2D, G2F, G3A-G3E, G4D-G4E, and G5A.
+    Main paper theorems/propositions are checked by G0A, G2A-G2D, G2F-G2G, G3A-G3E, G4D-G4E, and G5A-G5B.
     Groups G1 (n=2..6 quadratic discriminant checks), G2E (middle-point precision), and G4A-G4C
     (illustrative PDG numerical checks) are exploratory companion checks not claimed as theorems
     in the manuscript.
@@ -24,7 +24,7 @@ import sys
 
 DECLARED_MUTATE_IDS = ("1", "2", "3", "4")
 TARGET_ARXIV_ID = "arXiv:2612.35453v1"
-VERIFIER_VERSION = "1.0.1"
+VERIFIER_VERSION = "1.0.7"
 
 
 def f_div(a, b):
@@ -169,6 +169,56 @@ def f_hyp_int(x1, x2, x3, d1, d2, d3):
         + d1 * d3 * x2 * (x1 * x1 - x3 * x3)
         - d2 * d3 * x1 * (x2 * x2 - x3 * x3)
     )
+
+
+def frac_pow_int(val, exp):
+    """Exact non-negative integer power of a Fraction (zero /, //, or %)."""
+    out = Fraction(1, 1)
+    fv = val if isinstance(val, Fraction) else Fraction(val, 1)
+    for _ in range(exp):
+        out = out * fv
+    return out
+
+
+def is_even_idx(k):
+    """Parity test without % operator."""
+    return (k & 1) == 0
+
+
+def parity_matrices(xs, ds):
+    """Build (M_ev, M_od) with (M_ev)_{ik} = d_i x_i^k for even k else x_i^k, and reversed for M_od."""
+    n = len(xs)
+    mev = []
+    mod = []
+    for i in range(n):
+        xi = xs[i] if isinstance(xs[i], Fraction) else Fraction(xs[i], 1)
+        di = ds[i] if isinstance(ds[i], Fraction) else Fraction(ds[i], 1)
+        rev = []
+        rod = []
+        for k in range(n):
+            xk = frac_pow_int(xi, k)
+            if is_even_idx(k):
+                rev.append(di * xk)
+                rod.append(xk)
+            else:
+                rev.append(xk)
+                rod.append(di * xk)
+        mev.append(rev)
+        mod.append(rod)
+    return mev, mod
+
+
+def parity_kappa(xs):
+    """Exact kappa(x) = 2^n / prod_{i,j} (x_i + x_j)."""
+    n = len(xs)
+    num = Fraction(1 << n, 1)
+    den = Fraction(1, 1)
+    for xi in xs:
+        fxi = xi if isinstance(xi, Fraction) else Fraction(xi, 1)
+        for xj in xs:
+            fxj = xj if isinstance(xj, Fraction) else Fraction(xj, 1)
+            den = den * (fxi + fxj)
+    return f_div(num, den)
 
 
 def three_pt_interval(x, y, z, a, b):
@@ -457,6 +507,75 @@ def run_suite(mutate_id, negative_mode):
         "exact_eq_det3fac_no_vandermonde det(2,3,5;2,4,8)=27/24500",
     )
 
+    # G2G: Endpoint-difference identities for (x,z)/(y,z) minors, U-L derivative, max at R, R monotonicity
+    g2g_ok = True
+    minor_tuples = (
+        (Fraction(1, 1), Fraction(2, 1), Fraction(3, 1), Fraction(1, 1), Fraction(3, 2)),
+        (Fraction(1, 2), Fraction(3, 2), Fraction(5, 2), Fraction(2, 1), Fraction(5, 2)),
+        (Fraction(2, 1), Fraction(3, 1), Fraction(5, 1), Fraction(3, 1), Fraction(4, 1)),
+        (Fraction(1, 1), Fraction(4, 1), Fraction(7, 1), Fraction(5, 2), Fraction(6, 1)),
+    )
+    for (xm, ym, zm, am, bm) in minor_tuples:
+        rm = f_div(bm, am)
+        big_a = xm * (zm * zm - ym * ym)
+        big_b = ym * (zm * zm - xm * xm)
+        big_c = zm * (ym * ym - xm * xm)
+        lo_m, hi_m = three_pt_interval(xm, ym, zm, am, bm)
+        # U - L identity
+        ul_rhs = f_div(
+            am * (zm * zm - xm * xm) * (zm * zm - ym * ym) * (ym - rm * xm) * (rm * ym - xm),
+            zm * (ym * ym - xm * xm) * (big_b - big_a * rm),
+        )
+        if (hi_m - lo_m) != ul_rhs:
+            g2g_ok = False
+        # Four endpoint differences
+        d1_lhs = lo_m - f_div(am * xm, zm)
+        d1_rhs = f_div(am * ym * (zm * zm - xm * xm) * (rm * ym - xm), zm * (big_b - big_a * rm))
+        d2_lhs = lo_m - f_div(bm * ym, zm)
+        d2_rhs = f_div(am * rm * xm * (zm * zm - ym * ym) * (rm * ym - xm), zm * (big_b - big_a * rm))
+        d3_lhs = f_div(am * zm, xm) - hi_m
+        d3_rhs = f_div(am * ym * (zm * zm - xm * xm) * (ym - rm * xm), xm * big_c)
+        d4_lhs = f_div(bm * zm, ym) - hi_m
+        d4_rhs = f_div(am * xm * (zm * zm - ym * ym) * (ym - rm * xm), ym * big_c)
+        if d1_lhs != d1_rhs or d2_lhs != d2_rhs or d3_lhs != d3_rhs or d4_lhs != d4_rhs:
+            g2g_ok = False
+        if not (d1_lhs >= Fraction(0, 1) and d2_lhs >= Fraction(0, 1) and d3_lhs >= Fraction(0, 1) and d4_lhs >= Fraction(0, 1)):
+            g2g_ok = False
+        # Max width at r = R
+        r_crit = f_div(xm * xm + ym * zm, xm * (ym + zm))
+        lo_r, hi_r = three_pt_interval(xm, ym, zm, am, am * r_crit)
+        max_rhs = f_div(am * (zm - xm) * (zm + xm) * (zm - ym), xm * zm * (ym + zm))
+        if (hi_r - lo_r) != max_rhs:
+            g2g_ok = False
+        # Check exact quotient-rule numerator == factored derivative numerator
+        # f(r) = (y - rx)(ry - x) / (B - Ar), check derivative at r
+        p_num_const = am * (zm * zm - xm * xm) * (zm * zm - ym * ym)
+        p_den_const = zm * (ym * ym - xm * xm)
+        for rr in (rm, r_crit, f_div(xm, ym), f_div(ym, xm)):
+            num_qr = (
+                (-xm * (rr * ym - xm) + (ym - rr * xm) * ym) * (big_b - big_a * rr)
+                + big_a * (ym - rr * xm) * (rr * ym - xm)
+            )
+            num_fac = -ym * (xm * xm + ym * zm - rr * xm * (ym + zm)) * (xm * xm - ym * zm + rr * xm * (zm - ym))
+            if num_qr != num_fac:
+                g2g_ok = False
+        # R monotonicity for z2 > z1 > y
+        z2m = zm + Fraction(3, 1)
+        r_z2 = f_div(xm * xm + ym * z2m, xm * (ym + z2m))
+        diff_rhs = f_div((ym * ym - xm * xm) * (z2m - zm), xm * (ym + zm) * (ym + z2m))
+        if (r_z2 - r_crit) != diff_rhs or not (diff_rhs > Fraction(0, 1)):
+            g2g_ok = False
+        # Bounds (x^2+y^2)/(2xy) < R < y/x
+        r_lo_b = f_div(xm * xm + ym * ym, Fraction(2, 1) * xm * ym)
+        r_hi_b = f_div(ym, xm)
+        if not (r_lo_b < r_crit and r_crit < r_hi_b):
+            g2g_ok = False
+    record(
+        "G2G_MINOR_DIFFERENCES_AND_WIDTH_DERIVATIVE",
+        g2g_ok,
+        "tuples=4 minor_diffs=16 width_max_at_R=True deriv_factored=True R_mono=True",
+    )
+
     # =========================================================================
     # GROUP G3: Bi-Directional Shift-Hierarchy Independence (Theorem 2)
     # =========================================================================
@@ -648,10 +767,101 @@ def run_suite(mutate_id, negative_mode):
         "origin_included_strict_concave=True proper_minors_pos=14/14 det4=" + str(det_obs_4),
     )
 
+    # G5B: General-n parity factorization, discriminant = kappa^2(AD-BC)^2, PD-prefix endpoint order
+    g5b_ok = True
+    parity_cases = (
+        ([Fraction(1, 1), Fraction(2, 1)], [Fraction(-1, 2), Fraction(3, 1)]),
+        ([Fraction(1, 1), Fraction(3, 1), Fraction(2, 1)], [Fraction(1, 1), Fraction(2, 1), Fraction(-1, 3)]),
+        ([Fraction(1, 2), Fraction(5, 3), Fraction(7, 2), Fraction(11, 2)], [Fraction(1, 1), Fraction(-2, 5), Fraction(5, 2), Fraction(7, 3)]),
+        ([Fraction(1, 1), Fraction(2, 1), Fraction(3, 1), Fraction(4, 1), Fraction(5, 1)], [Fraction(1, 1), Fraction(3, 2), Fraction(19, 10), Fraction(2, 1), Fraction(21, 10)]),
+        ([Fraction(1, 1), Fraction(4, 1), Fraction(9, 1), Fraction(16, 1), Fraction(25, 1), Fraction(36, 1)], [Fraction(1, 1), Fraction(2, 1), Fraction(3, 1), Fraction(4, 1), Fraction(5, 1), Fraction(6, 1)]),
+        ([Fraction(1, 1), Fraction(2, 1), Fraction(3, 1), Fraction(4, 1), Fraction(5, 1), Fraction(6, 1), Fraction(7, 1)], [Fraction(1, 1), Fraction(3, 2), Fraction(2, 1), Fraction(9, 4), Fraction(5, 2), Fraction(11, 4), Fraction(3, 1)]),
+    )
+    for xs_p, ds_p in parity_cases:
+        kap = parity_kappa(xs_p)
+        mev, mod = parity_matrices(xs_p, ds_p)
+        lhs_p = det_exact(pick_matrix(xs_p, ds_p))
+        rhs_p = kap * det_exact(mev) * det_exact(mod)
+        if lhs_p != rhs_p or not (kap > Fraction(0, 1)):
+            g5b_ok = False
+        # Discriminant identity for last value t = d_n
+        ds_pre = ds_p[:-1]
+        mev0, mod0 = parity_matrices(xs_p, ds_pre + [Fraction(0, 1)])
+        mev1, mod1 = parity_matrices(xs_p, ds_pre + [Fraction(1, 1)])
+        c_ev = det_exact(mev0)
+        d_ev = det_exact(mev1) - c_ev
+        a_od = det_exact(mod0)
+        b_od = det_exact(mod1) - a_od
+        _, a_q, b_q, c_q, disc_q, _, _ = richards_quadratic_interval(xs_p, ds_pre)
+        diff_adbc = a_od * d_ev - b_od * c_ev
+        if disc_q != kap * kap * diff_adbc * diff_adbc:
+            g5b_ok = False
+
+    # PD-prefix endpoint identification & m-parity ordering (covering both even and odd m)
+    pd_order_cases = (
+        # n=2: m=0 (odd/even check), m=1
+        ([Fraction(3, 1), Fraction(1, 1)], [Fraction(1, 1)]),
+        ([Fraction(1, 1), Fraction(3, 1)], [Fraction(1, 1)]),
+        # n=3: m=0, m=1, m=2
+        ([Fraction(2, 1), Fraction(3, 1), Fraction(1, 1)], [Fraction(3, 2), Fraction(19, 10)]),
+        ([Fraction(1, 1), Fraction(3, 1), Fraction(2, 1)], [Fraction(1, 1), Fraction(19, 10)]),
+        ([Fraction(1, 1), Fraction(2, 1), Fraction(3, 1)], [Fraction(1, 1), Fraction(3, 2)]),
+        # n=4: m=2 (even), m=3 (odd)
+        ([Fraction(1, 1), Fraction(2, 1), Fraction(4, 1), Fraction(3, 1)], [Fraction(1, 1), Fraction(3, 2), Fraction(22, 10)]),
+        ([Fraction(1, 1), Fraction(2, 1), Fraction(3, 1), Fraction(4, 1)], [Fraction(1, 1), Fraction(3, 2), Fraction(19, 10)]),
+        # n=5: m=4 (even)
+        ([Fraction(1, 1), Fraction(4, 1), Fraction(9, 1), Fraction(16, 1), Fraction(25, 1)], [Fraction(1, 1), Fraction(2, 1), Fraction(3, 1), Fraction(4, 1)]),
+    )
+    for xs_o, ds_pre_o in pd_order_cases:
+        xs_pre_o = xs_o[:-1]
+        xn_o = xs_o[-1]
+        pre_minors = leading_principal_minors(pick_matrix(xs_pre_o, ds_pre_o))
+        if not all(mv > Fraction(0, 1) for mv in pre_minors):
+            g5b_ok = False
+        mev0, mod0 = parity_matrices(xs_o, ds_pre_o + [Fraction(0, 1)])
+        mev1, mod1 = parity_matrices(xs_o, ds_pre_o + [Fraction(1, 1)])
+        c_ev = det_exact(mev0)
+        d_ev = det_exact(mev1) - c_ev
+        a_od = det_exact(mod0)
+        b_od = det_exact(mod1) - a_od
+        if d_ev == Fraction(0, 1) or b_od == Fraction(0, 1):
+            g5b_ok = False
+            continue
+        r_ev = f_div(-c_ev, d_ev)
+        r_od = f_div(-a_od, b_od)
+        lo_o = r_ev if r_ev < r_od else r_od
+        hi_o = r_od if r_ev < r_od else r_ev
+        m_cnt = 0
+        for xv in xs_pre_o:
+            if xv < xn_o:
+                m_cnt = m_cnt + 1
+        if is_even_idx(m_cnt):
+            if not (hi_o == r_od and lo_o == r_ev):
+                g5b_ok = False
+        else:
+            if not (hi_o == r_ev and lo_o == r_od):
+                g5b_ok = False
+        if det_exact(pick_matrix(xs_o, ds_pre_o + [lo_o])) != Fraction(0, 1):
+            g5b_ok = False
+        if det_exact(pick_matrix(xs_o, ds_pre_o + [hi_o])) != Fraction(0, 1):
+            g5b_ok = False
+        mid_o = f_div(lo_o + hi_o, Fraction(2, 1))
+        if not all(mv > Fraction(0, 1) for mv in leading_principal_minors(pick_matrix(xs_o, ds_pre_o + [mid_o]))):
+            g5b_ok = False
+        if not (det_exact(pick_matrix(xs_o, ds_pre_o + [lo_o - Fraction(1, 100)])) < Fraction(0, 1)):
+            g5b_ok = False
+        if not (det_exact(pick_matrix(xs_o, ds_pre_o + [hi_o + Fraction(1, 100)])) < Fraction(0, 1)):
+            g5b_ok = False
+    record(
+        "G5B_PARITY_FACTORIZATION_AND_ENDPOINT_ORDER",
+        g5b_ok,
+        "parity_n=2..7_exact=True disc_sq=True pd_order_cases=8/8",
+    )
+
     # =========================================================================
     # GROUP G6: Verifier Metadata
     # =========================================================================
-    g6a_ok = (TARGET_ARXIV_ID == "arXiv:2612.35453v1") and (VERIFIER_VERSION == "1.0.1")
+    g6a_ok = (TARGET_ARXIV_ID == "arXiv:2612.35453v1") and (VERIFIER_VERSION == "1.0.7")
     record("G6A_VERIFIER_SCOPE_METADATA", g6a_ok, "target=" + TARGET_ARXIV_ID + " version=" + VERIFIER_VERSION)
 
     return results

@@ -15,8 +15,8 @@ Previous work [20] reduced the asymmetric bounded fourth central moment supremum
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_closed-form-rational-phase-diagram-cubic.pdf](Jung_2026_closed-form-rational-phase-diagram-cubic.pdf) | 159,519 | `702d25606f40e5c89cf1bd0c4b8bc76d4a9bd4742b16a43dbb7622e7c37c0c72` | [Zenodo](https://zenodo.org/records/25432241/files/Jung_2026_closed-form-rational-phase-diagram-cubic.pdf?download=1) |
-| closed-form-rational-phase-diagram-cubic-reproduction-1.0.1.zip | 206,063 | `376247f0bbd3c2264a909b1f0c098d7bb71b168104340e0de75e085c8e3f20fd` | [Zenodo](https://zenodo.org/records/25432241/files/closed-form-rational-phase-diagram-cubic-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_closed-form-rational-phase-diagram-cubic.pdf |  | `702d25606f40e5c89cf1bd0c4b8bc76d4a9bd4742b16a43dbb7622e7c37c0c72` | [Zenodo](https://zenodo.org/records/25432241/files/Jung_2026_closed-form-rational-phase-diagram-cubic.pdf?download=1) |
+| closed-form-rational-phase-diagram-cubic-reproduction-1.0.1.zip |  | `376247f0bbd3c2264a909b1f0c098d7bb71b168104340e0de75e085c8e3f20fd` | [Zenodo](https://zenodo.org/records/25432241/files/closed-form-rational-phase-diagram-cubic-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

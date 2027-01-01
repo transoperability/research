@@ -15,8 +15,8 @@ In the two-component Luce-mixture model studied by Suleymanov (2026), the binary
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-quadratic-field-laurent-expansion-parity.pdf](Jung_2026_exact-quadratic-field-laurent-expansion-parity.pdf) | 139,450 | `db872273c346095efb558f0b69459abc9512f620137561c74ed5b637580bc875` | [Zenodo](https://zenodo.org/records/25405013/files/Jung_2026_exact-quadratic-field-laurent-expansion-parity.pdf?download=1) |
-| exact-quadratic-field-laurent-expansion-parity-reproduction-1.0.0.zip | 164,679 | `cea90c6e2c50b4709759b1308483346ceae9c8da4d78843d23a0e2c05e33d76a` | [Zenodo](https://zenodo.org/records/25405013/files/exact-quadratic-field-laurent-expansion-parity-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-quadratic-field-laurent-expansion-parity.pdf |  | `db872273c346095efb558f0b69459abc9512f620137561c74ed5b637580bc875` | [Zenodo](https://zenodo.org/records/25405013/files/Jung_2026_exact-quadratic-field-laurent-expansion-parity.pdf?download=1) |
+| exact-quadratic-field-laurent-expansion-parity-reproduction-1.0.0.zip |  | `cea90c6e2c50b4709759b1308483346ceae9c8da4d78843d23a0e2c05e33d76a` | [Zenodo](https://zenodo.org/records/25405013/files/exact-quadratic-field-laurent-expansion-parity-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

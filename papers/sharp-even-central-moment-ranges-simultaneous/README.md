@@ -15,8 +15,8 @@ Earlier work resolved the sharp upper bound and sign-lock threshold for all odd 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sharp-even-central-moment-ranges-simultaneous-reproduction-1.0.0.zip | 151,986 | `5922d6f1bf338a251f76bbc531c483af75eb98c13632cbcae96465ec171fb870` | [Zenodo](https://zenodo.org/records/25515422/files/sharp-even-central-moment-ranges-simultaneous-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_sharp-even-central-moment-ranges-simultaneous.pdf](Jung_2026_sharp-even-central-moment-ranges-simultaneous.pdf) | 124,688 | `9c1392a2ae9a4dc17eb47f50ddcc9c02d770ee0d134e8eac7684b787b02e820f` | [Zenodo](https://zenodo.org/records/25515422/files/Jung_2026_sharp-even-central-moment-ranges-simultaneous.pdf?download=1) |
+| sharp-even-central-moment-ranges-simultaneous-reproduction-1.0.0.zip |  | `5922d6f1bf338a251f76bbc531c483af75eb98c13632cbcae96465ec171fb870` | [Zenodo](https://zenodo.org/records/25515422/files/sharp-even-central-moment-ranges-simultaneous-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sharp-even-central-moment-ranges-simultaneous.pdf |  | `9c1392a2ae9a4dc17eb47f50ddcc9c02d770ee0d134e8eac7684b787b02e820f` | [Zenodo](https://zenodo.org/records/25515422/files/Jung_2026_sharp-even-central-moment-ranges-simultaneous.pdf?download=1) |
 
 ## Reproduction
 

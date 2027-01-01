@@ -15,8 +15,8 @@ Theorem 1 of established a fiber-wise zero-drop coupling criterion for Full-Suff
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-attainment-optimal-fiber-tight-outer.pdf](Jung_2026_exact-attainment-optimal-fiber-tight-outer.pdf) | 134,855 | `101a47cd3b8ff6e84a5bca1f5be7dddd5e81b9d451a80b6696aec4b2d07fe169` | [Zenodo](https://zenodo.org/records/25406238/files/Jung_2026_exact-attainment-optimal-fiber-tight-outer.pdf?download=1) |
-| exact-attainment-optimal-fiber-tight-outer-reproduction-1.0.0.zip | 140,321 | `f0474331467087efefbb4e5ec71d99d041802a2d1c14d88bc417f5363e9b8189` | [Zenodo](https://zenodo.org/records/25406238/files/exact-attainment-optimal-fiber-tight-outer-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-attainment-optimal-fiber-tight-outer.pdf |  | `101a47cd3b8ff6e84a5bca1f5be7dddd5e81b9d451a80b6696aec4b2d07fe169` | [Zenodo](https://zenodo.org/records/25406238/files/Jung_2026_exact-attainment-optimal-fiber-tight-outer.pdf?download=1) |
+| exact-attainment-optimal-fiber-tight-outer-reproduction-1.0.0.zip |  | `f0474331467087efefbb4e5ec71d99d041802a2d1c14d88bc417f5363e9b8189` | [Zenodo](https://zenodo.org/records/25406238/files/exact-attainment-optimal-fiber-tight-outer-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Exact pure-rational certification of mean–MAD–variance third-moment envelope
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| quartic-heron-upper-bounds-two-sided-reproduction-1.0.0.zip | 185,445 | `63a78ec2d49f7d061a4aae25edaaf175d8d2d13502f85c11883d0e93bc31d4b7` | [Zenodo](https://zenodo.org/records/25413631/files/quartic-heron-upper-bounds-two-sided-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_quartic-heron-upper-bounds-two-sided.pdf](Jung_2026_quartic-heron-upper-bounds-two-sided.pdf) | 153,420 | `ba2c03c6bd716d4b3bcfb0bf78862d9a08de41f8374739beaaee77aa0e3f8e60` | [Zenodo](https://zenodo.org/records/25413631/files/Jung_2026_quartic-heron-upper-bounds-two-sided.pdf?download=1) |
+| quartic-heron-upper-bounds-two-sided-reproduction-1.0.0.zip |  | `63a78ec2d49f7d061a4aae25edaaf175d8d2d13502f85c11883d0e93bc31d4b7` | [Zenodo](https://zenodo.org/records/25413631/files/quartic-heron-upper-bounds-two-sided-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_quartic-heron-upper-bounds-two-sided.pdf |  | `ba2c03c6bd716d4b3bcfb0bf78862d9a08de41f8374739beaaee77aa0e3f8e60` | [Zenodo](https://zenodo.org/records/25413631/files/Jung_2026_quartic-heron-upper-bounds-two-sided.pdf?download=1) |
 
 ## Reproduction
 

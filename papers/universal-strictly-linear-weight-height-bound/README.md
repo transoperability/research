@@ -15,8 +15,8 @@ For a multi-positive (r, s)-block partition (p; q) ∈ ℤ_(≥ 2)^(r + s) (r, s
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-strictly-linear-weight-height-bound-reproduction-1.0.0.zip | 206,079 | `bca0963ca817b6a65d8c17249e1b9905d6a6e21b0684ba450756742739eb6ce1` | [Zenodo](https://zenodo.org/records/25467183/files/universal-strictly-linear-weight-height-bound-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_universal-strictly-linear-weight-height-bound.pdf](Jung_2026_universal-strictly-linear-weight-height-bound.pdf) | 156,050 | `19faea0e833b88064cf4623e7e0b484ef6c715819a16bdeffb63a183beefb2dc` | [Zenodo](https://zenodo.org/records/25467183/files/Jung_2026_universal-strictly-linear-weight-height-bound.pdf?download=1) |
+| universal-strictly-linear-weight-height-bound-reproduction-1.0.0.zip |  | `bca0963ca817b6a65d8c17249e1b9905d6a6e21b0684ba450756742739eb6ce1` | [Zenodo](https://zenodo.org/records/25467183/files/universal-strictly-linear-weight-height-bound-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-strictly-linear-weight-height-bound.pdf |  | `19faea0e833b88064cf4623e7e0b484ef6c715819a16bdeffb63a183beefb2dc` | [Zenodo](https://zenodo.org/records/25467183/files/Jung_2026_universal-strictly-linear-weight-height-bound.pdf?download=1) |
 
 ## Reproduction
 

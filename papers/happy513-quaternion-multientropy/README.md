@@ -15,8 +15,8 @@ Akella (arXiv:2510.08520v1, 9 October 2025, Section 5) asked whether injecting n
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_happy513-quaternion-multientropy.pdf](Jung_2026_happy513-quaternion-multientropy.pdf) | 109,893 | `1768f5be05283a11eef98ccb606e8a0cd0962551ec4350b3a62542d73954791f` | [Zenodo](https://zenodo.org/records/25406577/files/Jung_2026_happy513-quaternion-multientropy.pdf?download=1) |
-| happy513-quaternion-multientropy-reproduction-1.0.0.zip | 129,358 | `460e12f9aa36a6bae51349aa97f42ef123a028abdae3125dbbb9239f6cce8802` | [Zenodo](https://zenodo.org/records/25406577/files/happy513-quaternion-multientropy-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_happy513-quaternion-multientropy.pdf |  | `1768f5be05283a11eef98ccb606e8a0cd0962551ec4350b3a62542d73954791f` | [Zenodo](https://zenodo.org/records/25406577/files/Jung_2026_happy513-quaternion-multientropy.pdf?download=1) |
+| happy513-quaternion-multientropy-reproduction-1.0.0.zip |  | `460e12f9aa36a6bae51349aa97f42ef123a028abdae3125dbbb9239f6cce8802` | [Zenodo](https://zenodo.org/records/25406577/files/happy513-quaternion-multientropy-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

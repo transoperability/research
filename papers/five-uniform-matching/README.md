@@ -15,8 +15,8 @@ Erdős proposed two extremal constructions for families with no four pairwise di
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| five-uniform-matching-reproduction-1.1.9.zip | 724,595 | `e76f3aca9ebcc1526a04036414008afdbe4fd66c1a51abf29f063065718907e7` | [Zenodo](https://zenodo.org/records/25562908/files/five-uniform-matching-reproduction-1.1.9.zip?download=1) |
-| [Jung_2026_five-uniform-matching.pdf](Jung_2026_five-uniform-matching.pdf) | 131,844 | `5c67f8811f48c6ad06f377cc75f722f53aecaee72ae944184006a3a6193b23c4` | [Zenodo](https://zenodo.org/records/25562908/files/Jung_2026_five-uniform-matching.pdf?download=1) |
+| five-uniform-matching-reproduction-1.1.9.zip |  | `e76f3aca9ebcc1526a04036414008afdbe4fd66c1a51abf29f063065718907e7` | [Zenodo](https://zenodo.org/records/25562908/files/five-uniform-matching-reproduction-1.1.9.zip?download=1) |
+| Jung_2026_five-uniform-matching.pdf |  | `5c67f8811f48c6ad06f377cc75f722f53aecaee72ae944184006a3a6193b23c4` | [Zenodo](https://zenodo.org/records/25562908/files/Jung_2026_five-uniform-matching.pdf?download=1) |
 
 ## Reproduction
 
@@ -47,12 +47,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.1.8 | 2026-12-23 | [10.5281/zenodo.25554795](https://doi.org/10.5281/zenodo.25554795) |
 | 1.1.7 | 2026-12-23 | [10.5281/zenodo.25546790](https://doi.org/10.5281/zenodo.25546790) |
 | 1.1.6 | 2026-12-22 | [10.5281/zenodo.25523577](https://doi.org/10.5281/zenodo.25523577) |
-| 1.1.5 | 2026-12-18 | [10.5281/zenodo.25379450](https://doi.org/10.5281/zenodo.25379450) |
-| 1.1.4 | 2026-12-18 | [10.5281/zenodo.25372331](https://doi.org/10.5281/zenodo.25372331) |
-| 1.1.3 | 2026-12-18 | [10.5281/zenodo.25367531](https://doi.org/10.5281/zenodo.25367531) |
-| 1.1.2 | 2026-12-18 | [10.5281/zenodo.25365244](https://doi.org/10.5281/zenodo.25365244) |
-| 1.1.1 | 2026-12-18 | [10.5281/zenodo.25339489](https://doi.org/10.5281/zenodo.25339489) |
-| 1.1.0 | 2026-12-17 | [10.5281/zenodo.25325834](https://doi.org/10.5281/zenodo.25325834) |
 
 ## Cite
 

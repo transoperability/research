@@ -15,8 +15,8 @@ For integers p ≥ 4 and d ≥ 2, let S(p, d) = ⟨x, x − d, x − 1, x + 1⟩
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-canonical-trace-bitmask-zero-trace-reproduction-1.0.4.zip | 159,225 | `bbd4cbd5b1ec7fed0b7360ea09180fe972d1923ea57c7e14318c534a8abcf8e8` | [Zenodo](https://zenodo.org/records/25616696/files/exact-canonical-trace-bitmask-zero-trace-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_exact-canonical-trace-bitmask-zero-trace.pdf](Jung_2026_exact-canonical-trace-bitmask-zero-trace.pdf) | 148,489 | `a748b7c10bcccf0aed97e74a115c16bacc84b919c8b4bbff1a875772b300c2f7` | [Zenodo](https://zenodo.org/records/25616696/files/Jung_2026_exact-canonical-trace-bitmask-zero-trace.pdf?download=1) |
+| exact-canonical-trace-bitmask-zero-trace-reproduction-1.0.4.zip |  | `bbd4cbd5b1ec7fed0b7360ea09180fe972d1923ea57c7e14318c534a8abcf8e8` | [Zenodo](https://zenodo.org/records/25616696/files/exact-canonical-trace-bitmask-zero-trace-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_exact-canonical-trace-bitmask-zero-trace.pdf |  | `a748b7c10bcccf0aed97e74a115c16bacc84b919c8b4bbff1a875772b300c2f7` | [Zenodo](https://zenodo.org/records/25616696/files/Jung_2026_exact-canonical-trace-bitmask-zero-trace.pdf?download=1) |
 
 ## Reproduction
 

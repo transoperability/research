@@ -15,8 +15,8 @@ Previous bounded-multiplicity Frobenius window theorems fixed an arbitrary singl
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| multi-representation-apery-envelope-minimization-exact-reproduction-1.0.0.zip | 159,246 | `f27e25eea5087592403177767870c6512f4796450e68ecfc477437048d6ea0be` | [Zenodo](https://zenodo.org/records/25416021/files/multi-representation-apery-envelope-minimization-exact-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_multi-representation-apery-envelope-minimization-exact.pdf](Jung_2026_multi-representation-apery-envelope-minimization-exact.pdf) | 152,073 | `724d79909346da71f9673482881ea54912371234bc973ea15f5bbb408dd2ffc8` | [Zenodo](https://zenodo.org/records/25416021/files/Jung_2026_multi-representation-apery-envelope-minimization-exact.pdf?download=1) |
+| multi-representation-apery-envelope-minimization-exact-reproduction-1.0.0.zip |  | `f27e25eea5087592403177767870c6512f4796450e68ecfc477437048d6ea0be` | [Zenodo](https://zenodo.org/records/25416021/files/multi-representation-apery-envelope-minimization-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_multi-representation-apery-envelope-minimization-exact.pdf |  | `724d79909346da71f9673482881ea54912371234bc973ea15f5bbb408dd2ffc8` | [Zenodo](https://zenodo.org/records/25416021/files/Jung_2026_multi-representation-apery-envelope-minimization-exact.pdf?download=1) |
 
 ## Reproduction
 

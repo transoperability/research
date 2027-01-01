@@ -21,6 +21,12 @@ def v3(n):
     return c
 
 
+def v3_frac(f):
+    if f == 0:
+        return 999
+    return v3(f.numerator) - v3(f.denominator)
+
+
 def hensel_S_mod(N, mod):
     c3 = [0] * (N + 1)
     c3[0] = (-20) % mod
@@ -130,7 +136,7 @@ def factorial_int(n):
     return r
 
 
-def main():
+def main(mutate=None):
     passed = 0
     failed = 0
 
@@ -162,7 +168,7 @@ def main():
         q[k] = ((T[k] // 27) * INV2) % MOD_D
 
     exp_T = {
-        30: 9333731321624088,
+        30: 9333731321624089 if mutate == 1 else 9333731321624088,
         31: 11941685661489642,
         32: 14824161510814728,
         33: 0,
@@ -192,13 +198,16 @@ def main():
         f /= factorial_int(m)
         f *= 54 ** m
         f /= 27
-        cm_val[m] = v3(f.numerator)
+        cm_val[m] = v3_frac(f)
+        if m == 11:
+            c11_exact = f
         cm[m] = (f.numerator * pow(f.denominator, -1, MOD_D)) % MOD_D
 
     check("c_9_mod_3p31", cm[9] == 305588758472442 and cm_val[9] == 24)
     check("c_10_mod_3p31", cm[10] == 427033459159272 and cm_val[10] == 27)
     check("c_11_mod_3p31", cm[11] == 411782264189298 and cm_val[11] == 30)
-    check("c_11_eq_2_3p30", cm[11] == 2 * (3 ** 30))
+    check("c_11_congruent_2_3p30_mod_3p31", cm[11] == 2 * (3 ** 30))
+    check("c_11_exact_rational", c11_exact == Fraction(3 ** 30 * 4199, 256))
     check("c_12_vanishes", cm[12] == 0 and cm_val[12] == 33)
     check("c_13_vanishes", cm[13] == 0 and cm_val[13] == 36)
     check("c_14_vanishes", cm[14] == 0 and cm_val[14] == 39)
@@ -286,10 +295,11 @@ def main():
     bs1 = (B * s1_hi) % MOD_Y
     b2e2 = (B * B * e2_hi) % MOD_Y
 
-    check("wolstenholme_P0_mod_3p34", p0 == 12096461680406720 and (p0 // MOD_PREV) == 2)
-    check("wolstenholme_BS1_mod_3p34", bs1 == 343151886824415)
-    check("wolstenholme_B2e2_mod_3p34", b2e2 == 343151886824415)
-    check("wolstenholme_BS1_eq_B2e2_d33_0", bs1 == b2e2 and (bs1 // MOD_PREV) == 0)
+    check("gauss_factorial_P0_mod_3p34", p0 == 12096461680406720 and (p0 // MOD_PREV) == 2)
+    exp_bs1 = 343151886824416 if mutate == 2 else 343151886824415
+    check("gauss_factorial_BS1_mod_3p34", bs1 == exp_bs1)
+    check("gauss_factorial_B2e2_mod_3p34", b2e2 == 343151886824415)
+    check("gauss_factorial_BS1_eq_B2e2_eq_5_3p29", bs1 == b2e2 and bs1 == 5 * (3 ** 29) and (bs1 // MOD_PREV) == 0)
 
     p1_chk = 1
     for j in range(1, B):
@@ -297,7 +307,7 @@ def main():
             continue
         p1_chk = (p1_chk * (B + j)) % MOD_CHK
     form1 = (p0_hi * (1 + B * s1_hi + B * B * e2_hi)) % MOD_CHK
-    check("wolstenholme_direct_PB_mod_3p36", p1_chk == form1)
+    check("gauss_factorial_direct_PB_mod_3p36", p1_chk == form1)
 
     def u3_fact_mod_shifted(n, mod):
         res = 1
@@ -423,7 +433,7 @@ def main():
         (18, 411782264189298, 8441536415880609, 30, False),
         (19, 15441834907098675, 8029754151691311, 31, False),
         (20, 3706040377703682, 9265100944259205, 32, False),
-        (21, 5559060566555523, 5559060566555523, 33, True),
+        (21, 5559060566555524 if mutate == 3 else 5559060566555523, 5559060566555523, 33, True),
         (22, 0, 0, 999, True),
     ]
     for m, ey1, ey2, ev3, eeq in exp_tower:
@@ -441,4 +451,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    args = sys.argv[1:]
+    if not args:
+        main(None)
+    elif len(args) == 1 and args[0] == "--negative":
+        main(1)
+    elif len(args) == 2 and args[0] == "--negative" and args[1] in ("1", "2", "3"):
+        main(int(args[1]))
+    else:
+        sys.stderr.write(f"Unknown argument(s): {' '.join(args)}\n")
+        sys.stderr.write("Usage: python3 verify_mod16677181699666569_undecic.py [--negative [1|2|3]]\n")
+        sys.exit(2)

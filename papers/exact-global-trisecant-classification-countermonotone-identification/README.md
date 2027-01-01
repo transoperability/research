@@ -15,8 +15,8 @@ When does a finite mixture of Luce (multinomial logit) decision-makers fail to b
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-global-trisecant-classification-countermonotone-identification-reproduction-1.0.0.zip | 125,987 | `e91aa447454b1b938d874354e1d34c9b0d1f096d9d4450c9ed14ef420b319f04` | [Zenodo](https://zenodo.org/records/25406518/files/exact-global-trisecant-classification-countermonotone-identification-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-global-trisecant-classification-countermonotone-identification.pdf](Jung_2026_exact-global-trisecant-classification-countermonotone-identification.pdf) | 106,435 | `602aa1798aceb8945f65baf0faa3f7ae319d467f6c4c38e16f9305e392da90af` | [Zenodo](https://zenodo.org/records/25406518/files/Jung_2026_exact-global-trisecant-classification-countermonotone-identification.pdf?download=1) |
+| exact-global-trisecant-classification-countermonotone-identification-reproduction-1.0.0.zip |  | `e91aa447454b1b938d874354e1d34c9b0d1f096d9d4450c9ed14ef420b319f04` | [Zenodo](https://zenodo.org/records/25406518/files/exact-global-trisecant-classification-countermonotone-identification-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-global-trisecant-classification-countermonotone-identification.pdf |  | `602aa1798aceb8945f65baf0faa3f7ae319d467f6c4c38e16f9305e392da90af` | [Zenodo](https://zenodo.org/records/25406518/files/Jung_2026_exact-global-trisecant-classification-countermonotone-identification.pdf?download=1) |
 
 ## Reproduction
 

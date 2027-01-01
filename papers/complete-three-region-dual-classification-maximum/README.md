@@ -15,8 +15,8 @@ We close the bounded four-moment maximum-skewness problem γ_(max)(M, d, v) = su
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| complete-three-region-dual-classification-maximum-reproduction-1.0.0.zip | 196,867 | `102deac7072660e1c2b120c82ac6c8ee3cb641163e8617b4fbb1816636bbf23c` | [Zenodo](https://zenodo.org/records/25466659/files/complete-three-region-dual-classification-maximum-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_complete-three-region-dual-classification-maximum.pdf](Jung_2026_complete-three-region-dual-classification-maximum.pdf) | 149,712 | `6541627e9dc1f3475bfb8dc302b40bfa4d6c07eba9899075cd88d3afa250992e` | [Zenodo](https://zenodo.org/records/25466659/files/Jung_2026_complete-three-region-dual-classification-maximum.pdf?download=1) |
+| complete-three-region-dual-classification-maximum-reproduction-1.0.0.zip |  | `102deac7072660e1c2b120c82ac6c8ee3cb641163e8617b4fbb1816636bbf23c` | [Zenodo](https://zenodo.org/records/25466659/files/complete-three-region-dual-classification-maximum-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-three-region-dual-classification-maximum.pdf |  | `6541627e9dc1f3475bfb8dc302b40bfa4d6c07eba9899075cd88d3afa250992e` | [Zenodo](https://zenodo.org/records/25466659/files/Jung_2026_complete-three-region-dual-classification-maximum.pdf?download=1) |
 
 ## Reproduction
 

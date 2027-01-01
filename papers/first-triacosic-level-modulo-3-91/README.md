@@ -15,8 +15,8 @@ We open the triacosic regime (m ≤ 30) of the exact 3-adic Hensel power series 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| first-triacosic-level-modulo-3-91-reproduction-1.0.1.zip | 143,891 | `185062becdd309f013fbc0d6084cabcc9ee32c6b1918409491c133e45ffa1071` | [Zenodo](https://zenodo.org/records/25544443/files/first-triacosic-level-modulo-3-91-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_first-triacosic-level-modulo-3-91.pdf](Jung_2026_first-triacosic-level-modulo-3-91.pdf) | 111,616 | `1f9b310046b2b554c4c797679d344dd87f024dd5cd077778af5cea528749094a` | [Zenodo](https://zenodo.org/records/25544443/files/Jung_2026_first-triacosic-level-modulo-3-91.pdf?download=1) |
+| first-triacosic-level-modulo-3-91-reproduction-1.0.1.zip |  | `185062becdd309f013fbc0d6084cabcc9ee32c6b1918409491c133e45ffa1071` | [Zenodo](https://zenodo.org/records/25544443/files/first-triacosic-level-modulo-3-91-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_first-triacosic-level-modulo-3-91.pdf |  | `1f9b310046b2b554c4c797679d344dd87f024dd5cd077778af5cea528749094a` | [Zenodo](https://zenodo.org/records/25544443/files/Jung_2026_first-triacosic-level-modulo-3-91.pdf?download=1) |
 
 ## Reproduction
 

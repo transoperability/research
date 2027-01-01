@@ -15,8 +15,8 @@ Building on the univariate and multivariate polynomial-commitment analyses of do
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_strong-grobner-quotient-leakage-hensel-multi.pdf](Jung_2026_strong-grobner-quotient-leakage-hensel-multi.pdf) | 105,307 | `0660fd299793a0076f81f0357a6f72fb278235bea7f2930f3cb593a1f78433cc` | [Zenodo](https://zenodo.org/records/25552628/files/Jung_2026_strong-grobner-quotient-leakage-hensel-multi.pdf?download=1) |
-| strong-grobner-quotient-leakage-hensel-multi-reproduction-1.0.2.zip | 113,687 | `a35878b7a1fa263fa167914e04270aae88a1ad7dc04b4e1b0be9c54efde8e1e2` | [Zenodo](https://zenodo.org/records/25552628/files/strong-grobner-quotient-leakage-hensel-multi-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_strong-grobner-quotient-leakage-hensel-multi.pdf |  | `0660fd299793a0076f81f0357a6f72fb278235bea7f2930f3cb593a1f78433cc` | [Zenodo](https://zenodo.org/records/25552628/files/Jung_2026_strong-grobner-quotient-leakage-hensel-multi.pdf?download=1) |
+| strong-grobner-quotient-leakage-hensel-multi-reproduction-1.0.2.zip |  | `a35878b7a1fa263fa167914e04270aae88a1ad7dc04b4e1b0be9c54efde8e1e2` | [Zenodo](https://zenodo.org/records/25552628/files/strong-grobner-quotient-leakage-hensel-multi-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

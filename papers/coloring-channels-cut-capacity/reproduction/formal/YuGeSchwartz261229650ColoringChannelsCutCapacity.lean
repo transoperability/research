@@ -362,9 +362,10 @@ theorem thm11_power_convex_endpoint (P Q d w : Nat) (hPQ : P ≤ Q) (hdw : d ≤
       rw [hLfull, hRfull]
       omega
 
-/-- Theorem 12 (Exact Protein Alphabet q = 20, k = 5, t = 12 Separation):
-    At z = 1/12: mu_{K_{4,16}}(1/12) < 0 < mu_{K_{2,18}}(1/12), certifying
-    Theta_BBBC(20, 5, 12) > 12 > Theta(K_{2,18}) (complete-bipartite proxy; explicit core-one family has 12 < Theta < 13). -/
+/-- Theorem 12 (Complete-Bipartite Proxy Inequalities at q = 20, k = 5, t = 12):
+    Certifies only the two complete-bipartite proxy inequalities
+    11^16 + 11^4 * 12^12 < 12^16 (K_{4,16}) and 12^18 < 11^18 + 11^2 * 12^16 (K_{2,18}).
+    Does not formalize the completed 12-channel explicit core-one family or its Bernstein certificate. -/
 theorem thm12_protein_q20_k5_t12_separation :
     11 ^ 16 + 11 ^ 4 * 12 ^ 12 < 12 ^ 16 ∧
     12 ^ 18 < 11 ^ 18 + 11 ^ 2 * 12 ^ 16 := by

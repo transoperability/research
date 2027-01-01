@@ -1,30 +1,49 @@
 # Odd girth and exact small-board calculations for the torus shuffle
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-14 · Preprint · 19 pages
 
-[Version DOI: 10.5281/zenodo.24704801](https://doi.org/10.5281/zenodo.24704801) · [Zenodo record](https://zenodo.org/records/24704801)
+[Version DOI: 10.5281/zenodo.25180497](https://doi.org/10.5281/zenodo.25180497) · [All versions: 10.5281/zenodo.24704800](https://doi.org/10.5281/zenodo.24704800) · [Zenodo record](https://zenodo.org/records/25180497) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** torus shuffle, odd girth, spectral gap, total variation mixing, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Persi Diaconis’s torus shuffle [1, Chapter 4, §G, Problem 4] has shortest odd return of length n on every odd n × n board with n ≥ 3. At total variation threshold 1/4, the half-lazy shuffle mixes in 6 steps at size 2 and 23 at size 3, and the shuffle without holding mixes in 12 steps at size 3.
+On an odd n by n board with n at least three, every shortest odd return of the torus shuffle repeats one signed rotation n times. This revision counts the equality cases and checks them at sizes three and five. Integer calculations give the finite-board mixing thresholds. An alternating three-card eigenfunction separates the full-board and one-card spectral gaps at size three without determining the exact second full-board eigenvalue. The Lean file checks selected arithmetic implications.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_torus-shuffle-discrete.pdf](Jung_2026_torus-shuffle-discrete.pdf) | 140,956 | `md5:70c3b08cb722479db90e3f369e7ece4e` | [Zenodo](https://zenodo.org/records/25180497/files/Jung_2026_torus-shuffle-discrete.pdf?download=1) |
+| torus-shuffle-discrete-reproduction-1.0.2.zip | 166,567 | `md5:8af2b12255bad16bfc15f76c3a37a73d` | [Zenodo](https://zenodo.org/records/25180497/files/torus-shuffle-discrete-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_math-torus-shuffle-discrete.pdf](https://zenodo.org/records/24704801/files/Jung_2026_math-torus-shuffle-discrete.pdf?download=1) | 134836 | `2fb28e12248d25637727a6712e64af3a756fc153cc4b5760aadb1a5eca42c430` |
-| [math-torus-shuffle-discrete-1.0.0.zip](https://zenodo.org/records/24704801/files/math-torus-shuffle-discrete-1.0.0.zip?download=1) | 158576 | `89d5e6f11e9acacdfde6faab2c057184c5dc1611b2e405fd4f3ca563536853e7` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #DiscreteMathematics #Combinatorics
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-14 | [10.5281/zenodo.25180497](https://doi.org/10.5281/zenodo.25180497) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976455](https://doi.org/10.5281/zenodo.24976455) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704801](https://doi.org/10.5281/zenodo.24704801) |
+
+## Cite
+
+```bibtex
+@misc{jung24704800,
+  author = {Jung, Henry Chan},
+  title = {Odd girth and exact small-board calculations for the torus shuffle},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25180497}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

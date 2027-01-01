@@ -15,8 +15,8 @@ Huang, Huh, Soskin, and Wang (arXiv:2510.25030v3, 6 November 2026) formulated Co
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| circulant-supremum-clique-web-bounded-ratio-reproduction-1.0.2.zip | 149,111 | `6258d0d87f055daebb47547062a0a1130f38146e31ab356d3930e0ed437e403a` | [Zenodo](https://zenodo.org/records/25617232/files/circulant-supremum-clique-web-bounded-ratio-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_circulant-supremum-clique-web-bounded-ratio.pdf](Jung_2026_circulant-supremum-clique-web-bounded-ratio.pdf) | 119,828 | `a22053a5a9aa316c48d64b01c6ef674dd34bcd69c1fe01dfc1dcf3f9319a93dc` | [Zenodo](https://zenodo.org/records/25617232/files/Jung_2026_circulant-supremum-clique-web-bounded-ratio.pdf?download=1) |
+| circulant-supremum-clique-web-bounded-ratio-reproduction-1.0.2.zip |  | `6258d0d87f055daebb47547062a0a1130f38146e31ab356d3930e0ed437e403a` | [Zenodo](https://zenodo.org/records/25617232/files/circulant-supremum-clique-web-bounded-ratio-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_circulant-supremum-clique-web-bounded-ratio.pdf |  | `a22053a5a9aa316c48d64b01c6ef674dd34bcd69c1fe01dfc1dcf3f9319a93dc` | [Zenodo](https://zenodo.org/records/25617232/files/Jung_2026_circulant-supremum-clique-web-bounded-ratio.pdf?download=1) |
 
 ## Reproduction
 

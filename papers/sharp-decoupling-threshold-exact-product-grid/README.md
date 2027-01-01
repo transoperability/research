@@ -15,8 +15,8 @@ In multi-representation Apéry envelope minimization for a numerical semigroup S
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sharp-decoupling-threshold-exact-product-grid-reproduction-1.0.3.zip | 152,134 | `bbb4d27a15f4d0772640529bbdc5ac591fd9d0bd0e7a85644168717a2be43ba9` | [Zenodo](https://zenodo.org/records/25603731/files/sharp-decoupling-threshold-exact-product-grid-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_sharp-decoupling-threshold-exact-product-grid.pdf](Jung_2026_sharp-decoupling-threshold-exact-product-grid.pdf) | 144,033 | `3aeeb1463eb548ac9cb11cf2f11e3d223a10be62e7eea65f84fc04e414ed4ea2` | [Zenodo](https://zenodo.org/records/25603731/files/Jung_2026_sharp-decoupling-threshold-exact-product-grid.pdf?download=1) |
+| sharp-decoupling-threshold-exact-product-grid-reproduction-1.0.3.zip |  | `bbb4d27a15f4d0772640529bbdc5ac591fd9d0bd0e7a85644168717a2be43ba9` | [Zenodo](https://zenodo.org/records/25603731/files/sharp-decoupling-threshold-exact-product-grid-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_sharp-decoupling-threshold-exact-product-grid.pdf |  | `3aeeb1463eb548ac9cb11cf2f11e3d223a10be62e7eea65f84fc04e414ed4ea2` | [Zenodo](https://zenodo.org/records/25603731/files/Jung_2026_sharp-decoupling-threshold-exact-product-grid.pdf?download=1) |
 
 ## Reproduction
 

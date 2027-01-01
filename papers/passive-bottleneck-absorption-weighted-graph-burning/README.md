@@ -15,8 +15,8 @@ Why does a naive path–radius isolation bound b_(w)(G) ≤ c_(r) + max {ρ, s +
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| passive-bottleneck-absorption-weighted-graph-burning-reproduction-1.0.0.zip | 88,619 | `ef7df868f22420d390e9f5a49d6060325562f6e17e297dda3205626e819e1f86` | [Zenodo](https://zenodo.org/records/25642733/files/passive-bottleneck-absorption-weighted-graph-burning-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_passive-bottleneck-absorption-weighted-graph-burning.pdf](Jung_2026_passive-bottleneck-absorption-weighted-graph-burning.pdf) | 80,563 | `562676ab81362f6dfc6f02acbf37379da7c692833860f9c1062ecf0ad7646d8b` | [Zenodo](https://zenodo.org/records/25642733/files/Jung_2026_passive-bottleneck-absorption-weighted-graph-burning.pdf?download=1) |
+| passive-bottleneck-absorption-weighted-graph-burning-reproduction-1.0.0.zip |  | `ef7df868f22420d390e9f5a49d6060325562f6e17e297dda3205626e819e1f86` | [Zenodo](https://zenodo.org/records/25642733/files/passive-bottleneck-absorption-weighted-graph-burning-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_passive-bottleneck-absorption-weighted-graph-burning.pdf |  | `562676ab81362f6dfc6f02acbf37379da7c692833860f9c1062ecf0ad7646d8b` | [Zenodo](https://zenodo.org/records/25642733/files/Jung_2026_passive-bottleneck-absorption-weighted-graph-burning.pdf?download=1) |
 
 ## Reproduction
 

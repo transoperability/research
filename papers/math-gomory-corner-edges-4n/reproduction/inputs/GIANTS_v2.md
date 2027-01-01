@@ -1,0 +1,6 @@
+# Giants & Lineage — GOMORY_CORNER_EDGES_4N (v2)
+
+1. **A. Yu. Chirkov, S. I. Veselov, D. V. Gribanov, D. S. Malyshev, N. Yu. Zolotykh (`arXiv:2611.16839v1`, 12 Nov 2026):** Established the first bound breaking $(1 + \log \delta)^{2n - 2}$ on edges of Gomory corner polyhedra: $2 n \cdot 6^n (1 + \log_2 2\delta)^{2n - 3}$.
+2. **V. N. Shevchenko (1981, 1996) (floor-corrected integer-box form):** Bounds irreducible points in $G \cap [0, a]^n$ by $(1 + \lfloor \log_2(a + 1) \rfloor)^{n - 1}$ (correcting Chirkov et al. Theorem 1's unfloored $(1 + \log_2 a)^{n-1}$ expression, which fails at $a = 1$ since $2^{n-1}$ integer vertices can lie in $[0,1]^n$).
+3. **I. Bárány, R. Howe, L. Lovász (1992):** Posed optimal log-exponent edge/vertex growth questions and constructed $\Omega_n(\varphi^{n - 1})$ vertex lower bounds.
+4. **This Work:** Replaces the naive $3^n \cdot 2^{n+1} = 2\cdot 6^n$ maximization with exact 4-regime binomial summation `E_bin(n, L)` and `(L+1)^n - L^n` orbit count, dropping `2n * 6^n -> (n/2) * 4^n` for all $n \ge 2, \delta \ge 2$, plus the $n=3$ planar bound $\le 12 L_\delta^2 - 6$, formally verified in `Init`-only Lean 4 and on `10,550` real 2D + `5` 3D Gomory polyhedra.

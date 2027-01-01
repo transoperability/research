@@ -1,9 +1,9 @@
 # Exact Two-Sided Fourth-Moment Sandwich, Extremal Dual Polynomials, and Complete Ordering of Asymmetric Pinned Laws on [-L, M]
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-22 · Preprint · 2 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 2 pages
 
-[Version DOI: 10.5281/zenodo.25509005](https://doi.org/10.5281/zenodo.25509005) · [All versions: 10.5281/zenodo.25466542](https://doi.org/10.5281/zenodo.25466542) · [Zenodo record](https://zenodo.org/records/25509005)
+[Version DOI: 10.5281/zenodo.25677173](https://doi.org/10.5281/zenodo.25677173) · [All versions: 10.5281/zenodo.25466542](https://doi.org/10.5281/zenodo.25466542) · [Zenodo record](https://zenodo.org/records/25677173)
 
 **Keywords:** fourth-moment bounds, Markov-Krein duality, asymmetric support, pinned laws, exact rational verification, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ For zero-mean probability measures μ supported on the pinned asymmetric set {�
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-two-sided-fourth-moment-sandwich-reproduction-1.0.1.zip | 416,445 | `047737b99fe8adc2a720cae6f6f72558faf46afd091c7384cf6376f858c42d58` | [Zenodo](https://zenodo.org/records/25509005/files/exact-two-sided-fourth-moment-sandwich-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-two-sided-fourth-moment-sandwich.pdf](Jung_2026_exact-two-sided-fourth-moment-sandwich.pdf) | 252,900 | `57ac365b7856187d95a54e40ebbb824a5feb57faba33dfcf5ebda66a72ae7cd9` | [Zenodo](https://zenodo.org/records/25509005/files/Jung_2026_exact-two-sided-fourth-moment-sandwich.pdf?download=1) |
+| exact-two-sided-fourth-moment-sandwich-reproduction-1.0.2.zip |  | `c9065981a6c0deb22669f19eac81a06c1a0a7f3623c8475b5efbe39eb39b3265` | [Zenodo](https://zenodo.org/records/25677173/files/exact-two-sided-fourth-moment-sandwich-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_exact-two-sided-fourth-moment-sandwich.pdf |  | `edd6416172bf8e01d2e5d3e005b227ebad4b4afb3ebd55a1dd00cda6ed780640` | [Zenodo](https://zenodo.org/records/25677173/files/Jung_2026_exact-two-sided-fourth-moment-sandwich.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25677173](https://doi.org/10.5281/zenodo.25677173) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25509005](https://doi.org/10.5281/zenodo.25509005) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25466543](https://doi.org/10.5281/zenodo.25466543) |
 
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Exact Two-Sided Fourth-Moment Sandwich, Extremal Dual Polynomials, and Complete Ordering of Asymmetric Pinned Laws on [-L, M]},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25509005}
+  doi = {10.5281/zenodo.25677173}
 }
 ```
 

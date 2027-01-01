@@ -13,20 +13,14 @@ How many periods of scalar coupling are needed to transfer the largest possible 
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_minimum-coupling-windows.pdf](Jung_2026_minimum-coupling-windows.pdf) | 124,686 | `a235337741033b5b8522ca85ec95dafedada7906c51568bc9f8969fc5c084b1b` | [Zenodo](https://zenodo.org/records/25224398/files/Jung_2026_minimum-coupling-windows.pdf?download=1) |
-| minimum-coupling-windows-reproduction-1.0.0.zip | 141,883 | `88b9a5c411a89955863c61411d48c02a7abac99009f009777db8a9ab02f9ef97` | [Zenodo](https://zenodo.org/records/25224398/files/minimum-coupling-windows-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_minimum-coupling-windows.pdf](Jung_2026_minimum-coupling-windows.pdf) | 124,686 | `md5:0227a689647ae58401f9942ae18505b8` | [Zenodo](https://zenodo.org/records/25224398/files/Jung_2026_minimum-coupling-windows.pdf?download=1) |
+| minimum-coupling-windows-reproduction-1.0.0.zip | 141,883 | `md5:656b4105171ab5c3fcb71c71141009ce` | [Zenodo](https://zenodo.org/records/25224398/files/minimum-coupling-windows-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`PAPER_METADATA.json`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `SUMMARY: 9/9 CHECKS PASSED`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`PAPER_METADATA.json`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

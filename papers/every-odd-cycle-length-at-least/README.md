@@ -15,8 +15,8 @@ Every bipartite pair-augmentation graph admits exact pointwise collinearity (a K
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_every-odd-cycle-length-at-least.pdf](Jung_2026_every-odd-cycle-length-at-least.pdf) | 85,152 | `0c260c78210cefa256df7e3e6fa5af648bbc3525b8d32138275b84a3998c203f` | [Zenodo](https://zenodo.org/records/25404835/files/Jung_2026_every-odd-cycle-length-at-least.pdf?download=1) |
-| every-odd-cycle-length-at-least-reproduction-1.0.0.zip | 95,350 | `f2fc46f2a7b55741a93a24c5ec34fdd872f896755deeb85e0f929d6ced3269e8` | [Zenodo](https://zenodo.org/records/25404835/files/every-odd-cycle-length-at-least-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_every-odd-cycle-length-at-least.pdf |  | `0c260c78210cefa256df7e3e6fa5af648bbc3525b8d32138275b84a3998c203f` | [Zenodo](https://zenodo.org/records/25404835/files/Jung_2026_every-odd-cycle-length-at-least.pdf?download=1) |
+| every-odd-cycle-length-at-least-reproduction-1.0.0.zip |  | `f2fc46f2a7b55741a93a24c5ec34fdd872f896755deeb85e0f929d6ced3269e8` | [Zenodo](https://zenodo.org/records/25404835/files/every-odd-cycle-length-at-least-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

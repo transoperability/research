@@ -15,8 +15,8 @@ Prior asynchronous analysis of the eight-cube Magic Photo Cube proved that all 1
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_total-two-dimensional-asynchronous-certification-parallel.pdf](Jung_2026_total-two-dimensional-asynchronous-certification-parallel.pdf) | 83,050 | `489c021484dd98702ae0af7191be86cb5a657123cc09d92413194a54ef63c0b1` | [Zenodo](https://zenodo.org/records/25400448/files/Jung_2026_total-two-dimensional-asynchronous-certification-parallel.pdf?download=1) |
-| total-two-dimensional-asynchronous-certification-parallel-reproduction-1.0.1.zip | 93,870 | `dfcf8e01c1187abd1f8b677fb7396e4d25fe44189e9fa3cf5d3ac49692e45b06` | [Zenodo](https://zenodo.org/records/25400448/files/total-two-dimensional-asynchronous-certification-parallel-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_total-two-dimensional-asynchronous-certification-parallel.pdf |  | `489c021484dd98702ae0af7191be86cb5a657123cc09d92413194a54ef63c0b1` | [Zenodo](https://zenodo.org/records/25400448/files/Jung_2026_total-two-dimensional-asynchronous-certification-parallel.pdf?download=1) |
+| total-two-dimensional-asynchronous-certification-parallel-reproduction-1.0.1.zip |  | `dfcf8e01c1187abd1f8b677fb7396e4d25fe44189e9fa3cf5d3ac49692e45b06` | [Zenodo](https://zenodo.org/records/25400448/files/total-two-dimensional-asynchronous-certification-parallel-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-19 | [10.5281/zenodo.25400448](https://doi.org/10.5281/zenodo.25400448) |
-| 1.0.0 | 2026-12-16 | [10.5281/zenodo.25289220](https://doi.org/10.5281/zenodo.25289220) |
 
 ## Cite
 

@@ -47,21 +47,17 @@ ve = (B + np.sqrt(B * B + 16 * R * C)) / (8 * R)
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.55), dpi=300)
 fig.subplots_adjust(left=0.085, right=0.975, top=0.86, bottom=0.19, wspace=0.29)
 
-# Panel (a): Zoomed concavity-reversal & Newton-Secant bracket around v_edge
 vv = np.linspace(0.04120, 0.04210, 400)
 pv_scaled = P(vv) * 1e4
 ax1.axhline(0.0, color="#666666", lw=0.7, ls="--")
 ax1.plot(vv, pv_scaled, color="#1f4e79", lw=1.6, label=r"$P_{\mathrm{edge}}(v)$ (concave)")
 
-# Newton tangent at v_sec
 vt = np.linspace(vs - 0.00008, vn + 0.00009, 100)
 pt = (ps + pps * (vt - vs)) * 1e4
 ax1.plot(vt, pt, color="#c0392b", lw=1.1, ls="-.", label=r"Tangent at $v_{\mathrm{sec}}$")
 
-# Chord between (v_sec, P(v_sec)) and (v_newt, P(v_newt))
 ax1.plot([vs, vn], [ps * 1e4, pn * 1e4], color="#27ae60", lw=1.2, ls=":", label=r"Chord $(v_{\mathrm{sec}}, v_{\mathrm{newt}})$")
 
-# Mark roots
 ax1.scatter([vs, vrf, ve, vn], [ps * 1e4, P(vrf) * 1e4, 0.0, pn * 1e4],
             color=["#7f8c8d", "#27ae60", "#111111", "#c0392b"], s=22, zorder=5)
 
@@ -81,7 +77,6 @@ ax1.set_title(r"(a) Newton--Secant Bracket on $P_{\mathrm{edge}}$")
 ax1.legend(loc="upper right", frameon=True, framealpha=0.92, edgecolor="#cccccc")
 ax1.grid(True, alpha=0.22, lw=0.5)
 
-# Panel (b): Efficiency g_edge / (s_edge - sqrt(D_ir)) across (v_edge, v_2pt^R)
 v_grid = np.linspace(ve + 0.0005, v2pt - 0.0008, 400)
 U = min(1.0 + 2.0 * (d / R), 4.0 / 3.0)
 Pe_g = P(v_grid)
@@ -104,7 +99,6 @@ ax2.plot(v_grid, g58 / gex, color="#d35400", lw=1.1, ls="-.", label=r"Adaptive $
 ax2.plot(v_grid, g57 / gex, color="#7f8c8d", lw=1.0, ls=":", label=r"Uniform $2R^2$")
 ax2.axhline(1.0, color="#333333", lw=0.6, ls="--")
 
-# Mark WIR_EDGE_DROP_60
 v_drop = 229.0 / 5000.0
 Pe_d = P(v_drop)
 Sl_d = S_lin(v_drop)

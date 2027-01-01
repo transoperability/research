@@ -15,8 +15,8 @@ For a finite simple loopless graph G = (V, E) with |V| = n, |E| = m, and Î´(G) â
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| o-v-collapse-law-unbalanced-blow-reproduction-1.0.2.zip | 141,956 | `850dadab22b3644cd2a0fc8301719734713a1a6c5eed4d972767938deffbef1f` | [Zenodo](https://zenodo.org/records/25552276/files/o-v-collapse-law-unbalanced-blow-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_o-v-collapse-law-unbalanced-blow.pdf](Jung_2026_o-v-collapse-law-unbalanced-blow.pdf) | 132,718 | `a7389412936264199478961f0e6506b2273df6eaa71b78b7382839bdc623e93b` | [Zenodo](https://zenodo.org/records/25552276/files/Jung_2026_o-v-collapse-law-unbalanced-blow.pdf?download=1) |
+| o-v-collapse-law-unbalanced-blow-reproduction-1.0.2.zip |  | `850dadab22b3644cd2a0fc8301719734713a1a6c5eed4d972767938deffbef1f` | [Zenodo](https://zenodo.org/records/25552276/files/o-v-collapse-law-unbalanced-blow-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_o-v-collapse-law-unbalanced-blow.pdf |  | `a7389412936264199478961f0e6506b2273df6eaa71b78b7382839bdc623e93b` | [Zenodo](https://zenodo.org/records/25552276/files/Jung_2026_o-v-collapse-law-unbalanced-blow.pdf?download=1) |
 
 ## Reproduction
 

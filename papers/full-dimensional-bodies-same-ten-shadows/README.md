@@ -13,29 +13,22 @@ A five-dimensional polytope can have the same ten three-dimensional coordinate p
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_full-dimensional-bodies-same-ten-shadows.pdf](Jung_2026_full-dimensional-bodies-same-ten-shadows.pdf) | 93,919 | `71604737b7d3e3693c38f7b4f88f0b549a23f49c2d6916d8da4690b635c59a49` | [Zenodo](https://zenodo.org/records/25183865/files/Jung_2026_full-dimensional-bodies-same-ten-shadows.pdf?download=1) |
-| full-dimensional-bodies-same-ten-shadows-reproduction-1.0.2.zip | 112,326 | `27af87a4dd06863102a09f58b879f20a125045e649693b4cb1f58c62cb5c98a8` | [Zenodo](https://zenodo.org/records/25183865/files/full-dimensional-bodies-same-ten-shadows-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_full-dimensional-bodies-same-ten-shadows.pdf](Jung_2026_full-dimensional-bodies-same-ten-shadows.pdf) | 93,919 | `md5:b6afccbc9e904acc82732d191451df4a` | [Zenodo](https://zenodo.org/records/25183865/files/Jung_2026_full-dimensional-bodies-same-ten-shadows.pdf?download=1) |
+| full-dimensional-bodies-same-ten-shadows-reproduction-1.0.2.zip | 112,326 | `md5:949ec375ef7a70feb9e025e51d632aab` | [Zenodo](https://zenodo.org/records/25183865/files/full-dimensional-bodies-same-ten-shadows-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `mixed_volume.py` (-ISB, -ISBO): `MIXED_VOLUME_PASS boundary_checks=3/3`
-- `polytope.py` (-ISB, -ISBO): `POLYTOPE_PASS perturbation_checks=3/3`
-- `verify.py` (-ISB, -ISBO): `CYCLIC_PROJECTIONS_PASS`
-- `parallelotope.py` (-ISB, -ISBO): `PARALLELOTOPE_PASS sub_phi_checks=3/3`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-14 | [10.5281/zenodo.25183865](https://doi.org/10.5281/zenodo.25183865) |
+| 1.0.1 | 2026-12-11 | [10.5281/zenodo.25079042](https://doi.org/10.5281/zenodo.25079042) |
+| 1.0.0 | 2026-12-11 | [10.5281/zenodo.25068318](https://doi.org/10.5281/zenodo.25068318) |
 
 ## Cite
 

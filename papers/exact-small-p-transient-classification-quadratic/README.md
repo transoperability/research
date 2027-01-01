@@ -15,8 +15,8 @@ For d ≥ 2 and p ≥ 4, set x = pd + 2 and consider S(p, d) = ⟨x, x − d, x 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-small-p-transient-classification-quadratic-reproduction-1.0.3.zip | 137,655 | `45ca379f27c67d09e7136bf80857911baf55a2a0464f529a519606fe4f131da2` | [Zenodo](https://zenodo.org/records/25603983/files/exact-small-p-transient-classification-quadratic-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_exact-small-p-transient-classification-quadratic.pdf](Jung_2026_exact-small-p-transient-classification-quadratic.pdf) | 128,526 | `6e83ddccac31dca46b2ec36f5f459b69dacac91149339ce05398e53655654596` | [Zenodo](https://zenodo.org/records/25603983/files/Jung_2026_exact-small-p-transient-classification-quadratic.pdf?download=1) |
+| exact-small-p-transient-classification-quadratic-reproduction-1.0.3.zip |  | `45ca379f27c67d09e7136bf80857911baf55a2a0464f529a519606fe4f131da2` | [Zenodo](https://zenodo.org/records/25603983/files/exact-small-p-transient-classification-quadratic-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_exact-small-p-transient-classification-quadratic.pdf |  | `6e83ddccac31dca46b2ec36f5f459b69dacac91149339ce05398e53655654596` | [Zenodo](https://zenodo.org/records/25603983/files/Jung_2026_exact-small-p-transient-classification-quadratic.pdf?download=1) |
 
 ## Reproduction
 

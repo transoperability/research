@@ -15,8 +15,8 @@ We determine the exact feasible region, worst-case stop-loss envelope, and worst
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf](Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf) | 114,261 | `71b1d575b77ba241b61f18fa65ce28e88333bf39ebdbb5a9a2fbcaf72b326613` | [Zenodo](https://zenodo.org/records/25549017/files/Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf?download=1) |
-| asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.1.zip | 125,130 | `da79beb61cda09c6bf89b82b4a381e30875e9945f9f4f9efd288b9025901429d` | [Zenodo](https://zenodo.org/records/25549017/files/asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf |  | `71b1d575b77ba241b61f18fa65ce28e88333bf39ebdbb5a9a2fbcaf72b326613` | [Zenodo](https://zenodo.org/records/25549017/files/Jung_2026_asymmetric-mode-unimodal-mean-variance-bounded.pdf?download=1) |
+| asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.1.zip |  | `da79beb61cda09c6bf89b82b4a381e30875e9945f9f4f9efd288b9025901429d` | [Zenodo](https://zenodo.org/records/25549017/files/asymmetric-mode-unimodal-mean-variance-bounded-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25549017](https://doi.org/10.5281/zenodo.25549017) |
-| 1.0.0 | 2026-12-18 | [10.5281/zenodo.25385464](https://doi.org/10.5281/zenodo.25385464) |
 
 ## Cite
 

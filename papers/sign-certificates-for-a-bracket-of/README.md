@@ -1,29 +1,48 @@
 # Sign certificates for a bracket of width 1/(24β) around the crossing parameter of Ma, Shan and Chen
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-15 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24993520](https://doi.org/10.5281/zenodo.24993520) · [Zenodo record](https://zenodo.org/records/24993520)
+[Version DOI: 10.5281/zenodo.25228016](https://doi.org/10.5281/zenodo.25228016) · [All versions: 10.5281/zenodo.24993519](https://doi.org/10.5281/zenodo.24993519) · [Zenodo record](https://zenodo.org/records/25228016) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** spectral radius, matching number, extremal graph, quadratic field, polynomial positivity, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Ma, Shan and Chen determine the graphs of maximum adjacency spectral radius with given size and matching number(β,) and show that the extremal family changes at the threshold Mβ = β2 + β(2β − 1) + ⌈γβ ⌉, where γβ is the crossing parameter of two polynomials [MSC, Theorem 1.1(iii)(b), Lemma 4.10]. We give two√functions clo (β) < √ chi (β) with coeﬀicients in Q( 21), both equal to 721 β + c0 + O(1/β) √ 21 171 − 179 with c0 = 392 2744 and 1/(24β) apart, and four polynomial quantities whose positivity for every real β ≥ 5 is checked in rational arithmetic.
+Ma, Shan and Chen determine a spectral threshold by the crossing of two polynomial roots. We bound the crossing parameter in an interval of width 1/(24β). Rounding the endpoints gives the same threshold for a set of matching numbers of natural density one. A Pell orbit gives infinitely many exceptions to endpoint agreement, and rational bisection resolves one such case.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_spectral-matching-shrinking-bracket.pdf](Jung_2026_spectral-matching-shrinking-bracket.pdf) | 106,493 | `md5:68cea8f4be27f8bf689b05de20465954` | [Zenodo](https://zenodo.org/records/25228016/files/Jung_2026_spectral-matching-shrinking-bracket.pdf?download=1) |
+| spectral-matching-shrinking-bracket-reproduction-1.0.1.zip | 119,494 | `md5:e108445eea7e5a23cf4f6ad711df5f74` | [Zenodo](https://zenodo.org/records/25228016/files/spectral-matching-shrinking-bracket-reproduction-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_sign-certificates-for-a-bracket-of.pdf](https://zenodo.org/records/24993520/files/Jung_2026_sign-certificates-for-a-bracket-of.pdf?download=1) | 92396 | `310ab4b434f42ab6c137135cedefae335a65a908223d9600ec8b0c7adb475584` |
-| [sign-certificates-for-a-bracket-of-1.0.0.zip](https://zenodo.org/records/24993520/files/sign-certificates-for-a-bracket-of-1.0.0.zip?download=1) | 15777 | `991390d42da01be518826f787e72f65463c597d6491ba47ee241fe1d20b63f8d` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-15 | [10.5281/zenodo.25228016](https://doi.org/10.5281/zenodo.25228016) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24993520](https://doi.org/10.5281/zenodo.24993520) |
+
+## Cite
+
+```bibtex
+@misc{jung24993519,
+  author = {Jung, Henry Chan},
+  title = {Sign certificates for a bracket of width 1/(24β) around the crossing parameter of Ma, Shan and Chen},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25228016}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

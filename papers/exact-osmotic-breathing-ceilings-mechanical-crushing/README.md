@@ -15,8 +15,8 @@ Flexible soft porous crystals—canonical examples of the metal–organic framew
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-osmotic-breathing-ceilings-mechanical-crushing.pdf](Jung_2026_exact-osmotic-breathing-ceilings-mechanical-crushing.pdf) | 128,496 | `5b122cfd1245f3cb1fac62e970c2b396c143beb3e800b207e17f93e7d5eb20c5` | [Zenodo](https://zenodo.org/records/25640061/files/Jung_2026_exact-osmotic-breathing-ceilings-mechanical-crushing.pdf?download=1) |
-| exact-osmotic-breathing-ceilings-mechanical-crushing-reproduction-1.0.2.zip | 141,134 | `547554074fa2ed668934ea51381ecc9f5e5cc7ca3e6bb6210a2f7d8c52846a2f` | [Zenodo](https://zenodo.org/records/25640061/files/exact-osmotic-breathing-ceilings-mechanical-crushing-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_exact-osmotic-breathing-ceilings-mechanical-crushing.pdf |  | `5b122cfd1245f3cb1fac62e970c2b396c143beb3e800b207e17f93e7d5eb20c5` | [Zenodo](https://zenodo.org/records/25640061/files/Jung_2026_exact-osmotic-breathing-ceilings-mechanical-crushing.pdf?download=1) |
+| exact-osmotic-breathing-ceilings-mechanical-crushing-reproduction-1.0.2.zip |  | `547554074fa2ed668934ea51381ecc9f5e5cc7ca3e6bb6210a2f7d8c52846a2f` | [Zenodo](https://zenodo.org/records/25640061/files/exact-osmotic-breathing-ceilings-mechanical-crushing-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

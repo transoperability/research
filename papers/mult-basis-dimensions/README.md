@@ -1,9 +1,9 @@
 # Dimensions of the varieties of algebras with a multiplicative or quasi-multiplicative basis
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-26 · Preprint · 10 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.25641231](https://doi.org/10.5281/zenodo.25641231) · [All versions: 10.5281/zenodo.25637223](https://doi.org/10.5281/zenodo.25637223) · [Zenodo record](https://zenodo.org/records/25641231)
+[Version DOI: 10.5281/zenodo.25669574](https://doi.org/10.5281/zenodo.25669574) · [All versions: 10.5281/zenodo.25637223](https://doi.org/10.5281/zenodo.25637223) · [Zenodo record](https://zenodo.org/records/25669574)
 
 **Keywords:** multiplicative basis, quasi-multiplicative basis, varieties of algebras, degenerations, Zariski closure, Lie algebras, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. For n = 2, how many irreducible components of dimension 6 does M_
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mult-basis-dimensions-reproduction-1.0.1.zip | 158,060 | `c3ed7da7cf181bcf0f6dafd99424dfd7a12a726663545f3256a3b52023d00f05` | [Zenodo](https://zenodo.org/records/25641231/files/mult-basis-dimensions-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_mult-basis-dimensions.pdf](Jung_2026_mult-basis-dimensions.pdf) | 126,519 | `f1f48dce03bd03a3c248925311df4c0ddcfa32b9600362c043bdf138d8bade8a` | [Zenodo](https://zenodo.org/records/25641231/files/Jung_2026_mult-basis-dimensions.pdf?download=1) |
+| mult-basis-dimensions-reproduction-1.0.2.zip |  | `d11cbf6d11f3df9276a6244720c1a2656dfab17cbb50dc3d0a0dd750785d793a` | [Zenodo](https://zenodo.org/records/25669574/files/mult-basis-dimensions-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_mult-basis-dimensions.pdf |  | `d0416cad2cf21f931881f65b466d1644956aea89f7e8b26d7b80cc6ae164c4ef` | [Zenodo](https://zenodo.org/records/25669574/files/Jung_2026_mult-basis-dimensions.pdf?download=1) |
 
 ## Reproduction
 
@@ -37,6 +37,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25669574](https://doi.org/10.5281/zenodo.25669574) |
 | 1.0.1 | 2026-12-26 | [10.5281/zenodo.25641231](https://doi.org/10.5281/zenodo.25641231) |
 | 1.0.0 | 2026-12-26 | [10.5281/zenodo.25637224](https://doi.org/10.5281/zenodo.25637224) |
 
@@ -47,9 +48,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Dimensions of the varieties of algebras with a multiplicative or quasi-multiplicative basis},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25641231}
+  doi = {10.5281/zenodo.25669574}
 }
 ```
 

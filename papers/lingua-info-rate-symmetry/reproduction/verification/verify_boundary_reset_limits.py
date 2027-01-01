@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Independent exact-arithmetic and empirical-limits verifier for word-boundary reset."""
 
+import argparse
 from collections import Counter
-from itertools import product
 import csv
+from itertools import product
 import json
 import math
 from pathlib import Path
@@ -83,9 +84,33 @@ def cycle_metrics(words: list[str]) -> dict[str, float]:
     }
 
 
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Verify cyclic boundary-reset regimes, bounds, and empirical corpus counts."
+    )
+    parser.add_argument(
+        "--negative",
+        action="store_true",
+        help="Run a negative-control bound-violation check and exit with status 1.",
+    )
+    return parser.parse_args(argv)
+
+
 def main() -> None:
+    args = parse_args(sys.argv[1:])
     root = Path(__file__).resolve().parent.parent
     tol = 1e-12
+
+    if args.negative:
+        m_neg = cycle_metrics(["01", "10", "01", "10"])
+        # Deliberately test the false claim H_w >= H_u on "01 10 01 10"
+        if m_neg["diff"] < -tol:
+            print(
+                f"NEGATIVE_CONTROL_TRIGGERED: false bound H_w >= H_u violated on 01 10 01 10 (diff={m_neg['diff']:.4f})",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        fail("negative control did not trigger")
 
     # 1. Exact four-regime cyclic benchmarks
     m_neg = cycle_metrics(["01", "10", "01", "10"])
@@ -96,7 +121,6 @@ def main() -> None:
     check(abs(m_neg["L_onset"] - 0.5) < tol, "01 10 L_onset mismatch")
     check(abs(m_neg["G_bnd"] - 1.0) < tol, "01 10 G_bnd mismatch")
     check(abs(m_neg["diff"] - (-0.5)) < tol, "01 10 diff mismatch")
-    # Attains sharp lower bound p_init * H(Y_t | B_t=1) - log2(2) = -0.5
     lb_neg = m_neg["p_init"] * m_neg["H_onset"] - 1.0
     check(abs(m_neg["diff"] - lb_neg) < tol, "01 10 lower bound equality failed")
 
@@ -115,6 +139,7 @@ def main() -> None:
     check(abs(m_zero["H_b"]) < tol and abs(m_zero["H_w"]) < tol and abs(m_zero["H_u"]) < tol,
           "01 01 zero-entropy check failed")
 
+    # Endpoint p_init = 1: "0 1" attains upper bound p_init * H_onset = 1
     m_pos1 = cycle_metrics(["0", "1"])
     check(abs(m_pos1["p_init"] - 1.0) < tol, "0 1 p_init mismatch")
     check(abs(m_pos1["H_b"] - 0.0) < tol, "0 1 H_b mismatch")
@@ -123,6 +148,13 @@ def main() -> None:
     check(abs(m_pos1["diff"] - 1.0) < tol, "0 1 diff mismatch")
     ub_pos1 = m_pos1["p_init"] * m_pos1["H_onset"]
     check(abs(m_pos1["diff"] - ub_pos1) < tol, "0 1 upper bound equality failed")
+
+    # Endpoint p_init = 1 with uniform unmarked transitions: de Bruijn cycle "0 0 1 1"
+    m_p1_lb = cycle_metrics(["0", "0", "1", "1"])
+    check(abs(m_p1_lb["p_init"] - 1.0) < tol, "p_init=1 lower-bound witness p_init mismatch")
+    check(abs(m_p1_lb["H_u"] - 1.0) < tol, "p_init=1 lower-bound witness H_u mismatch")
+    check(abs(m_p1_lb["diff"] - (m_p1_lb["p_init"] * m_p1_lb["H_onset"] - 1.0)) < tol,
+          "p_init=1 lower-bound equality failed")
 
     # 2. Exhaustive bound & sign-reversal check over all 2-letter-word cycles of length k in {2,3,4}
     two_words = ["00", "01", "10", "11"]

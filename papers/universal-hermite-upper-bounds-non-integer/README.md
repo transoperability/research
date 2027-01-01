@@ -15,8 +15,8 @@ Earlier work established a Hermite quadratic upper bound H_(2k)(L, d, v) for eve
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-hermite-upper-bounds-non-integer-reproduction-1.0.1.zip | 162,873 | `8c66014ee89bd9ce265d18deb9eb39d94a6440d353ce7ca75c05c78c8529d230` | [Zenodo](https://zenodo.org/records/25547590/files/universal-hermite-upper-bounds-non-integer-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_universal-hermite-upper-bounds-non-integer.pdf](Jung_2026_universal-hermite-upper-bounds-non-integer.pdf) | 134,573 | `1fcf43c54628264fc256e364c1180b783b2815206fe539361ff5269152b95484` | [Zenodo](https://zenodo.org/records/25547590/files/Jung_2026_universal-hermite-upper-bounds-non-integer.pdf?download=1) |
+| universal-hermite-upper-bounds-non-integer-reproduction-1.0.1.zip |  | `8c66014ee89bd9ce265d18deb9eb39d94a6440d353ce7ca75c05c78c8529d230` | [Zenodo](https://zenodo.org/records/25547590/files/universal-hermite-upper-bounds-non-integer-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_universal-hermite-upper-bounds-non-integer.pdf |  | `1fcf43c54628264fc256e364c1180b783b2815206fe539361ff5269152b95484` | [Zenodo](https://zenodo.org/records/25547590/files/Jung_2026_universal-hermite-upper-bounds-non-integer.pdf?download=1) |
 
 ## Reproduction
 

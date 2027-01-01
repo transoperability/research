@@ -1,11 +1,9 @@
 # Improved lower bounds on the Shannon capacities of C15, C19, and C23
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.3 · 2026-12-19 · Preprint · 11 pages
+Version 1.0.3 · 2026-12-19 · Preprint
 
 [Version DOI: 10.5281/zenodo.25396436](https://doi.org/10.5281/zenodo.25396436) · [All versions: 10.5281/zenodo.24729696](https://doi.org/10.5281/zenodo.24729696) · [Zenodo record](https://zenodo.org/records/25396436) · [한국어](README_KO.md)
-
-**Keywords:** Shannon capacity, odd cycles, strong graph products, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
@@ -15,19 +13,12 @@ For the odd cycles C₁₅, C₁₉, and C₂₃ in Table 1 of Buys, Polak, and 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_informatica-shannon-capacity.pdf](Jung_2026_informatica-shannon-capacity.pdf) | 132,721 | `b54392cd3144762ca75f9c734f88608be2eb579b5f3a4e39e13348b4cfd09e17` | [Zenodo](https://zenodo.org/records/25396436/files/Jung_2026_informatica-shannon-capacity.pdf?download=1) |
-| informatica-shannon-capacity-reproduction-1.0.3.zip | 390,838 | `95da762a56faf09f02092e5dd39d125f5cf73f84c9ba9e701df7629dee504c5c` | [Zenodo](https://zenodo.org/records/25396436/files/informatica-shannon-capacity-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_informatica-shannon-capacity.pdf |  | `b54392cd3144762ca75f9c734f88608be2eb579b5f3a4e39e13348b4cfd09e17` | [Zenodo](https://zenodo.org/records/25396436/files/Jung_2026_informatica-shannon-capacity.pdf?download=1) |
+| informatica-shannon-capacity-reproduction-1.0.3.zip |  | `95da762a56faf09f02092e5dd39d125f5cf73f84c9ba9e701df7629dee504c5c` | [Zenodo](https://zenodo.org/records/25396436/files/informatica-shannon-capacity-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
 Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_c23_monotonicity_and_decimals.py` (-ISB, -ISBO): `C23_MONOTONICITY_AND_DECIMALS_PASS S3a_N=[8, 13, 3, 3, 0, 3, 3] S2a_N=[0, 1, 2, 2, 2, 2, 2] S3h_N=[8, 6, 2, 2, 0, 3, 3] `
-- `verify_shannon_20261201.py` (-ISB, -ISBO): `INFORMATICA_SHANNON_CAPACITY_PASS c15=7.3016321229901536@3952 c19=9.3572026638546072@15664 c23=11.334565884271355@3040 w`
-
-Full output: [machine-check.json](machine-check.json).
 
 ## Versions
 

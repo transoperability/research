@@ -15,8 +15,8 @@ Weng and Yu cast rider dispatch on a meal-delivery platform as a queueing proble
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mathematica-055-meal-delivery-queue-reproduction-1.0.3.zip | 94,755 | `0afbf1b00922709714632b344f8d85c1699e5d713644c621cd7ba3f625d3ccaa` | [Zenodo](https://zenodo.org/records/25632845/files/mathematica-055-meal-delivery-queue-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_mathematica-055-meal-delivery-queue.pdf](Jung_2026_mathematica-055-meal-delivery-queue.pdf) | 82,961 | `71c19e7f4c86a8af625a9a970b87156a2e3ef780a1943081cbd0af07058718d4` | [Zenodo](https://zenodo.org/records/25632845/files/Jung_2026_mathematica-055-meal-delivery-queue.pdf?download=1) |
+| mathematica-055-meal-delivery-queue-reproduction-1.0.3.zip |  | `0afbf1b00922709714632b344f8d85c1699e5d713644c621cd7ba3f625d3ccaa` | [Zenodo](https://zenodo.org/records/25632845/files/mathematica-055-meal-delivery-queue-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_mathematica-055-meal-delivery-queue.pdf |  | `71c19e7f4c86a8af625a9a970b87156a2e3ef780a1943081cbd0af07058718d4` | [Zenodo](https://zenodo.org/records/25632845/files/Jung_2026_mathematica-055-meal-delivery-queue.pdf?download=1) |
 
 ## Reproduction
 

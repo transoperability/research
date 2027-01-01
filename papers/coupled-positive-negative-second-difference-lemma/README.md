@@ -15,8 +15,8 @@ The Two-Block Weighted-Difference Strict-Floor Theorem proved H^(*)(d, d; q₁, 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| coupled-positive-negative-second-difference-lemma-reproduction-1.0.0.zip | 183,242 | `709458055b18462b8ec8479aef2f6d4124d4736fdca369efc65c9a0fb467e2c3` | [Zenodo](https://zenodo.org/records/25466867/files/coupled-positive-negative-second-difference-lemma-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_coupled-positive-negative-second-difference-lemma.pdf](Jung_2026_coupled-positive-negative-second-difference-lemma.pdf) | 148,186 | `b34a6e6acc3b77dbfc1c11d17fdb55bf0f063435d6d776c458baee5bc30d234b` | [Zenodo](https://zenodo.org/records/25466867/files/Jung_2026_coupled-positive-negative-second-difference-lemma.pdf?download=1) |
+| coupled-positive-negative-second-difference-lemma-reproduction-1.0.0.zip |  | `709458055b18462b8ec8479aef2f6d4124d4736fdca369efc65c9a0fb467e2c3` | [Zenodo](https://zenodo.org/records/25466867/files/coupled-positive-negative-second-difference-lemma-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_coupled-positive-negative-second-difference-lemma.pdf |  | `b34a6e6acc3b77dbfc1c11d17fdb55bf0f063435d6d776c458baee5bc30d234b` | [Zenodo](https://zenodo.org/records/25466867/files/Jung_2026_coupled-positive-negative-second-difference-lemma.pdf?download=1) |
 
 ## Reproduction
 

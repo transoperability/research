@@ -5,7 +5,7 @@ Version 1.0.0 · 2026-12-19 · Preprint · 8 pages
 
 [Version DOI: 10.5281/zenodo.25396026](https://doi.org/10.5281/zenodo.25396026) · [All versions: 10.5281/zenodo.25396025](https://doi.org/10.5281/zenodo.25396025) · [Zenodo record](https://zenodo.org/records/25396026)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, Covering radius, Binary linear codes, Even redundancy, Second-order cancellation, Depth-offset collapse
+**Keywords:** Covering radius, Binary linear codes, Even redundancy, Second-order cancellation, Depth-offset collapse, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
@@ -13,20 +13,14 @@ For binary linear codes of even redundancy r = 2m and covering radius R = 2, let
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-1-sqrt-3-2-m.pdf](Jung_2026_exact-1-sqrt-3-2-m.pdf) | 121,249 | `4ffffe6b37a9f129d9ba5b3e17cb34cd86d521c37797d17b03b70863d3b7521a` | [Zenodo](https://zenodo.org/records/25396026/files/Jung_2026_exact-1-sqrt-3-2-m.pdf?download=1) |
-| exact-1-sqrt-3-2-m-reproduction-1.0.0.zip | 136,809 | `5c31e1a1974161ccf74510d103ddf58ef64a64fca44c0287b59cc0021bba75cd` | [Zenodo](https://zenodo.org/records/25396026/files/exact-1-sqrt-3-2-m-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_exact-1-sqrt-3-2-m.pdf](Jung_2026_exact-1-sqrt-3-2-m.pdf) | 121,249 | `md5:d823cfe5dee0458d01d1d44fcd3bd36e` | [Zenodo](https://zenodo.org/records/25396026/files/Jung_2026_exact-1-sqrt-3-2-m.pdf?download=1) |
+| exact-1-sqrt-3-2-m-reproduction-1.0.0.zip | 136,809 | `md5:e8fcc08e4c4b611451708a391291785c` | [Zenodo](https://zenodo.org/records/25396026/files/exact-1-sqrt-3-2-m-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `README.md`, `SHA256SUMS`, `main.tex`, `verify_additive_constant_even_wall.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_additive_constant_even_wall.py` (-ISB, -ISBO): `ALL_CHECKS_PASSED: TRUE`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `README.md`, `SHA256SUMS`, `main.tex`, `verify_additive_constant_even_wall.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

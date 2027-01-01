@@ -15,8 +15,8 @@ We compute by exact rational arithmetic the complete maximal failing gap k_(max)
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_eight-plateau-breakdown-staircase-refutation-length.pdf](Jung_2026_eight-plateau-breakdown-staircase-refutation-length.pdf) | 309,991 | `39c65b6a9f223eb2697db6be3e78bb4277518431a93260a99ad410773f083763` | [Zenodo](https://zenodo.org/records/25581829/files/Jung_2026_eight-plateau-breakdown-staircase-refutation-length.pdf?download=1) |
-| eight-plateau-breakdown-staircase-refutation-length-reproduction-1.0.3.zip | 518,377 | `cfd2bc1e4beeeed3b59aadf66b769966dee566e6aeabf0774aeecd029c1ce412` | [Zenodo](https://zenodo.org/records/25581829/files/eight-plateau-breakdown-staircase-refutation-length-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_eight-plateau-breakdown-staircase-refutation-length.pdf |  | `39c65b6a9f223eb2697db6be3e78bb4277518431a93260a99ad410773f083763` | [Zenodo](https://zenodo.org/records/25581829/files/Jung_2026_eight-plateau-breakdown-staircase-refutation-length.pdf?download=1) |
+| eight-plateau-breakdown-staircase-refutation-length-reproduction-1.0.3.zip |  | `cfd2bc1e4beeeed3b59aadf66b769966dee566e6aeabf0774aeecd029c1ce412` | [Zenodo](https://zenodo.org/records/25581829/files/eight-plateau-breakdown-staircase-refutation-length-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

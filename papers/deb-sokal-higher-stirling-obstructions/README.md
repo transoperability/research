@@ -15,8 +15,8 @@ For each integer r ≥ 1, the r-th order Stirling cycle triangle C^((r)) and sub
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| deb-sokal-higher-stirling-obstructions-reproduction-1.0.1.zip | 185,166 | `a74f10f0138995a3f6985ff8c5ca236185fbe6ba6097a99b59d54b877f692752` | [Zenodo](https://zenodo.org/records/25580443/files/deb-sokal-higher-stirling-obstructions-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_deb-sokal-higher-stirling-obstructions.pdf](Jung_2026_deb-sokal-higher-stirling-obstructions.pdf) | 110,564 | `9065a4de7741280b1e4061e264347553fa5215d078962762f428f8958f4f8348` | [Zenodo](https://zenodo.org/records/25580443/files/Jung_2026_deb-sokal-higher-stirling-obstructions.pdf?download=1) |
+| deb-sokal-higher-stirling-obstructions-reproduction-1.0.1.zip |  | `a74f10f0138995a3f6985ff8c5ca236185fbe6ba6097a99b59d54b877f692752` | [Zenodo](https://zenodo.org/records/25580443/files/deb-sokal-higher-stirling-obstructions-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_deb-sokal-higher-stirling-obstructions.pdf |  | `9065a4de7741280b1e4061e264347553fa5215d078962762f428f8958f4f8348` | [Zenodo](https://zenodo.org/records/25580443/files/Jung_2026_deb-sokal-higher-stirling-obstructions.pdf?download=1) |
 
 ## Reproduction
 

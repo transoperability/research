@@ -15,8 +15,8 @@ We prove the first uniform infinite-family exclusion theorem for the binary line
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| linear-fixed-point-uniform-odd-wall-plus-one-reproduction-1.0.1.zip | 162,954 | `461dfbc1d6d0aa64c6da092e9949dc7260ee0738c3f2e82c799925b773131e98` | [Zenodo](https://zenodo.org/records/25398136/files/linear-fixed-point-uniform-odd-wall-plus-one-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_linear-fixed-point-uniform-odd-wall-plus-one.pdf](Jung_2026_linear-fixed-point-uniform-odd-wall-plus-one.pdf) | 144,095 | `abfade8e27fa039953dcf8f8413f8919b55d274e3aa664a2afc3f5d3f42b97a3` | [Zenodo](https://zenodo.org/records/25398136/files/Jung_2026_linear-fixed-point-uniform-odd-wall-plus-one.pdf?download=1) |
+| linear-fixed-point-uniform-odd-wall-plus-one-reproduction-1.0.1.zip |  | `461dfbc1d6d0aa64c6da092e9949dc7260ee0738c3f2e82c799925b773131e98` | [Zenodo](https://zenodo.org/records/25398136/files/linear-fixed-point-uniform-odd-wall-plus-one-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_linear-fixed-point-uniform-odd-wall-plus-one.pdf |  | `abfade8e27fa039953dcf8f8413f8919b55d274e3aa664a2afc3f5d3f42b97a3` | [Zenodo](https://zenodo.org/records/25398136/files/Jung_2026_linear-fixed-point-uniform-odd-wall-plus-one.pdf?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-19 | [10.5281/zenodo.25398136](https://doi.org/10.5281/zenodo.25398136) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25311136](https://doi.org/10.5281/zenodo.25311136) |
 
 ## Cite
 

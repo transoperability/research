@@ -1,29 +1,49 @@
 # Compact preferred and stage signatures separate from stable signatures at every order from ten
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 14 pages
 
-[Version DOI: 10.5281/zenodo.24784764](https://doi.org/10.5281/zenodo.24784764) · [Zenodo record](https://zenodo.org/records/24784764)
+[Version DOI: 10.5281/zenodo.25227398](https://doi.org/10.5281/zenodo.25227398) · [All versions: 10.5281/zenodo.24784762](https://doi.org/10.5281/zenodo.24784762) · [Zenodo record](https://zenodo.org/records/25227398) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** abstract argumentation, compact signatures, preferred semantics, stage semantics, stable realizability, minimum stable completion, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For every n ≥ 10, there is a family with compact preferred and compact stage realizations, but with no compact stable realization on the same n arguments. This disproves the proposed preferred–stage inclusion of Baumann and coauthors [1, Section 6.2].
+For every order from ten onward, seven extensions can form both a compact preferred family and a compact stage family but cannot form the exact stable family. Preserving all seven forces an eighth. This revision counts the labeled frameworks that preserve the seven extensions and shows that a single additional extension suffices at every such order. The order-ten count is 177,192,271,872.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_compact-preferred-stage-separation.pdf](Jung_2026_compact-preferred-stage-separation.pdf) | 152,823 | `md5:98a1bb12fa609f30463507fe667d40bd` | [Zenodo](https://zenodo.org/records/25227398/files/Jung_2026_compact-preferred-stage-separation.pdf?download=1) |
+| compact-preferred-stage-separation-reproduction-1.0.2.zip | 195,653 | `md5:3ba02c24c185877b9ed886329b68eb15` | [Zenodo](https://zenodo.org/records/25227398/files/compact-preferred-stage-separation-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-compact-af-sec62-inf.pdf](https://zenodo.org/records/24784764/files/Jung_2026_ethos-lex-compact-af-sec62-inf.pdf?download=1) | 113898 | `08eb667fd06fcde57127d722fb0497ba2f90aed817cc6c41ef3f0b68a8dabdb6` |
-| [ethos-lex-compact-af-sec62-inf-1.0.0.zip](https://zenodo.org/records/24784764/files/ethos-lex-compact-af-sec62-inf-1.0.0.zip?download=1) | 145890 | `800948daa0b2d0a7f869f78a642c6c0f44285946b495ce9408728945afdf1469` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25227398](https://doi.org/10.5281/zenodo.25227398) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24983372](https://doi.org/10.5281/zenodo.24983372) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24784764](https://doi.org/10.5281/zenodo.24784764) |
+
+## Cite
+
+```bibtex
+@misc{jung24784762,
+  author = {Jung, Henry Chan},
+  title = {Compact preferred and stage signatures separate from stable signatures at every order from ten},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25227398}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

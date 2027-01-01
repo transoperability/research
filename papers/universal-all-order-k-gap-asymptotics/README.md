@@ -15,8 +15,8 @@ For integers d ≥ 2 and a ≥ 2, let W(d, a) = C(d + a − 1, a) − d, f_(d, c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-all-order-k-gap-asymptotics-reproduction-1.0.0.zip | 105,036 | `9b06f507fb50d7b452a9cabd32600c54fb132d6c0dcb4e836d5e36c69fca824b` | [Zenodo](https://zenodo.org/records/25462246/files/universal-all-order-k-gap-asymptotics-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_universal-all-order-k-gap-asymptotics.pdf](Jung_2026_universal-all-order-k-gap-asymptotics.pdf) | 96,779 | `ac6779ec38624d32d2a865e808f7088ab7bddbbc6487e635903515a5b205e36b` | [Zenodo](https://zenodo.org/records/25462246/files/Jung_2026_universal-all-order-k-gap-asymptotics.pdf?download=1) |
+| universal-all-order-k-gap-asymptotics-reproduction-1.0.0.zip |  | `9b06f507fb50d7b452a9cabd32600c54fb132d6c0dcb4e836d5e36c69fca824b` | [Zenodo](https://zenodo.org/records/25462246/files/universal-all-order-k-gap-asymptotics-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-all-order-k-gap-asymptotics.pdf |  | `ac6779ec38624d32d2a865e808f7088ab7bddbbc6487e635903515a5b205e36b` | [Zenodo](https://zenodo.org/records/25462246/files/Jung_2026_universal-all-order-k-gap-asymptotics.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,4 +1,4 @@
-"""Exact rational verifier for SELF-24961794-H100 (v1.0.0).
+"""Exact rational verifier for SELF-24961794-H100 (v1.0.3-rc1).
 
 Pure stdlib: fractions, sys. Zero floats, zero asserts.
 Dual-mode identical under `python3 -I -B` and `python3 -O`.
@@ -32,6 +32,18 @@ def dr_dg(a, d, M):
     return M * d - (2 * M - d) * a
 
 
+
+
+def disc_cubic(a3, a2, a1, a0):
+    return (
+        a2 * a2 * a1 * a1
+        - 4 * a3 * a1 ** 3
+        - 4 * a2 ** 3 * a0
+        - 27 * a3 * a3 * a0 * a0
+        + 18 * a3 * a2 * a1 * a0
+    )
+
+
 def check_all(negative=False):
     bmax_cases = [
         (Fraction(1), Fraction(4), Fraction(1, 2)),
@@ -58,12 +70,19 @@ def check_all(negative=False):
         dR_dg_formula = -a_max * th * (M - 2 * a_max)
 
         # 1. Exact pivot independence and ordering 0 < a_* < a_max < M/2
+        #    plus pivot uniqueness check at a_* + 1/100
         r_star_wall = r_poly(a_star, d, v, g_max, M)
         r_star_shift = r_poly(a_star, d, v, g_max - Fraction(1, 3), M)
+        off_shift = (
+            r_poly(a_star + Fraction(1, 100), d, v, g_max - Fraction(1), M)
+            - r_poly(a_star + Fraction(1, 100), d, v, g_max, M)
+        )
         if (
             0 < a_star < a_max < M / 2
             and r_star_wall == r_star_shift
             and r_star_wall < 0
+            and off_shift == (2 * M - d) / 100
+            and off_shift != 0
             and dR_dg_val == dR_dg_formula
             and dR_dg_val < 0
         ):
@@ -91,12 +110,15 @@ def check_all(negative=False):
         if all_deltas_ok:
             ivt_ok += 1
 
-        # 4. Exact non-positivity on [a_*, infty) above gamma_max
+        # 4. Exact signs above gamma_max: R(a1_wall) > 0, and R < 0 at a_*, a_max, M, 10M, 100M
         g_hi = g_max + Fraction(1, 10)
         if (
-            r_poly(a_star, d, v, g_hi, M) < 0
+            r_poly(a1_wall, d, v, g_hi, M) > 0
+            and r_poly(a_star, d, v, g_hi, M) < 0
             and r_poly(a_max, d, v, g_hi, M) < 0
             and r_poly(M, d, v, g_hi, M) < 0
+            and r_poly(10 * M, d, v, g_hi, M) < 0
+            and r_poly(100 * M, d, v, g_hi, M) < 0
         ):
             above_ok += 1
 
@@ -108,19 +130,55 @@ def check_all(negative=False):
         print(f"NEGATIVE_TEST_PIVOT shift_at_a_max={d_shift} == 0? {d_shift == 0}")
         return 1 if d_shift != 0 else 0
 
+    # 5. Exact above-wall discriminant converse counterexample:
+    #    (M, d, v) = (4, 7/5, 11/4), gamma_max = 51/8, gamma = 83/8
+    ce_M, ce_d, ce_v = Fraction(4), Fraction(7, 5), Fraction(11, 4)
+    _, _, _, d_chk, v_chk, gmax_ce = moments_bmax(Fraction(1), ce_M, Fraction(1, 2))
+    ce_g = Fraction(83, 8)
+    ce_a3 = -ce_M * ce_d
+    ce_a2 = ce_d * (2 * ce_v - ce_M * ce_M)
+    ce_a1_hi = 2 * ce_M * ce_M * ce_v + ce_M * ce_d * ce_v - 2 * ce_v * ce_v - (2 * ce_M - ce_d) * ce_g
+    ce_a0_hi = -ce_M * ce_d * (ce_M * ce_v - ce_g)
+    ce_a1_w = 2 * ce_M * ce_M * ce_v + ce_M * ce_d * ce_v - 2 * ce_v * ce_v - (2 * ce_M - ce_d) * gmax_ce
+    ce_a0_w = -ce_M * ce_d * (ce_M * ce_v - gmax_ce)
+    ce_ok = (
+        d_chk == ce_d
+        and v_chk == ce_v
+        and gmax_ce == Fraction(51, 8)
+        and disc_cubic(ce_a3, ce_a2, ce_a1_w, ce_a0_w) == 0
+        and disc_cubic(ce_a3, ce_a2, ce_a1_hi, ce_a0_hi) == Fraction(63164934, 625)
+        and r_poly(Fraction(-4), ce_d, ce_v, ce_g, ce_M) == Fraction(81, 2)
+        and r_poly(Fraction(0), ce_d, ce_v, ce_g, ce_M) == Fraction(-7, 2)
+        and r_poly(Fraction(1, 2), ce_d, ce_v, ce_g, ce_M) == Fraction(81, 40)
+        and r_poly(Fraction(83, 100), ce_d, ce_v, ce_g, ce_M) == Fraction(-987093, 2500000)
+    )
+    ce_pass = 1 if ce_ok else 0
+
     n = len(bmax_cases)
     print(f"PIVOT_INDEPENDENCE_CHECKS={pivot_ok}/{n}")
     print(f"VIETA_FACTORIZATION_CHECKS={vieta_ok}/{n}")
     print(f"IVT_BRACKET_CHECKS={ivt_ok}/{n}")
     print(f"ABOVE_WALL_SIGN_CHECKS={above_ok}/{n}")
-    total_pass = int(pivot_ok == n) + int(vieta_ok == n) + int(ivt_ok == n) + int(above_ok == n)
-    print(f"SUMMARY={total_pass}/4")
-    return 0 if total_pass == 4 else 1
+    print(f"ABOVE_WALL_DISCRIMINANT_COUNTEREXAMPLE={ce_pass}/1")
+    total_pass = (
+        int(pivot_ok == n)
+        + int(vieta_ok == n)
+        + int(ivt_ok == n)
+        + int(above_ok == n)
+        + ce_pass
+    )
+    print(f"SUMMARY={total_pass}/5")
+    return 0 if total_pass == 5 else 1
 
 
 def main():
-    negative = "--negative" in sys.argv[1:]
-    return check_all(negative=negative)
+    args = sys.argv[1:]
+    if args == []:
+        return check_all(negative=False)
+    if args == ["--negative"]:
+        return check_all(negative=True)
+    print("USAGE_ERROR: expected no arguments or '--negative'", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":

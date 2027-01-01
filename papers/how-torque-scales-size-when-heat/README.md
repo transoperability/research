@@ -15,8 +15,8 @@ When a legged robot or electromagnetic actuator is scaled up isotropically by a 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| how-torque-scales-size-when-heat-reproduction-1.0.3.zip | 436,390 | `1a95b85237b59cdd4b91b9d532696a209d01b334671db6c59f4b08dd48c90e97` | [Zenodo](https://zenodo.org/records/25602507/files/how-torque-scales-size-when-heat-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_how-torque-scales-size-when-heat.pdf](Jung_2026_how-torque-scales-size-when-heat.pdf) | 142,004 | `c0e6dcf692966bf39f37a54bfe6beac8103786f9cd8f0f1a6b8b7ca6a8c01e63` | [Zenodo](https://zenodo.org/records/25602507/files/Jung_2026_how-torque-scales-size-when-heat.pdf?download=1) |
+| how-torque-scales-size-when-heat-reproduction-1.0.3.zip |  | `1a95b85237b59cdd4b91b9d532696a209d01b334671db6c59f4b08dd48c90e97` | [Zenodo](https://zenodo.org/records/25602507/files/how-torque-scales-size-when-heat-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_how-torque-scales-size-when-heat.pdf |  | `c0e6dcf692966bf39f37a54bfe6beac8103786f9cd8f0f1a6b8b7ca6a8c01e63` | [Zenodo](https://zenodo.org/records/25602507/files/Jung_2026_how-torque-scales-size-when-heat.pdf?download=1) |
 
 ## Reproduction
 

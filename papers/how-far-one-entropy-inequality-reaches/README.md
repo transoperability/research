@@ -1,11 +1,11 @@
 # How far one entropy inequality reaches: CSS codes and the hashing rate of the depolarizing channel
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.4 · 2026-12-26 · Preprint · 8 pages
+Version 1.0.6 · 2026-12-29 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25645272](https://doi.org/10.5281/zenodo.25645272) · [All versions: 10.5281/zenodo.25546797](https://doi.org/10.5281/zenodo.25546797) · [Zenodo record](https://zenodo.org/records/25645272)
+[Version DOI: 10.5281/zenodo.25724301](https://doi.org/10.5281/zenodo.25724301) · [All versions: 10.5281/zenodo.25546797](https://doi.org/10.5281/zenodo.25546797) · [Zenodo record](https://zenodo.org/records/25724301)
 
-**Keywords:** depolarizing channel, CSS codes, stabilizer codes, hashing bound, classical duality, Bhattacharyya inequality, erasure channel, Walsh-Hadamard inequality, B2AGI, Transoperability, Theory of Transoperability, ToT
+**Keywords:** depolarizing channel, CSS codes, stabilizer codes, hashing bound, classical duality, Bhattacharyya inequality, erasure channel, Walsh-Hadamard inequality, B2AGI, Transoperability, Theory of Transoperability, ToT, Walsh--Hadamard inequality
 
 ## Abstract
 
@@ -17,8 +17,8 @@ Open question. First, what is the exact duality threshold π_(dual)^(*) ∈ [0.0
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| how-far-one-entropy-inequality-reaches-reproduction-1.0.4.zip | 182,164 | `65f58591abf751c86cdf6be1350c2ed88d1614a5da2571e1ef7e46fb62b75c37` | [Zenodo](https://zenodo.org/records/25645272/files/how-far-one-entropy-inequality-reaches-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_how-far-one-entropy-inequality-reaches.pdf](Jung_2026_how-far-one-entropy-inequality-reaches.pdf) | 153,776 | `ecaef849425923e289cb27285ca93a928b440fb5462caa734a2484ef81a11a2f` | [Zenodo](https://zenodo.org/records/25645272/files/Jung_2026_how-far-one-entropy-inequality-reaches.pdf?download=1) |
+| how-far-one-entropy-inequality-reaches-reproduction-1.0.6.zip |  | `0a17a8449ebc0084b3491c915581152dbce27b5cc987cb75d5ded7234de78d4d` | [Zenodo](https://zenodo.org/records/25724301/files/how-far-one-entropy-inequality-reaches-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_how-far-one-entropy-inequality-reaches.pdf |  | `b888be8a400941d29f1145206d94ee3c38e0fa61c8e091f49cfd1ec5b86168b8` | [Zenodo](https://zenodo.org/records/25724301/files/Jung_2026_how-far-one-entropy-inequality-reaches.pdf?download=1) |
 
 ## Reproduction
 
@@ -28,7 +28,8 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 - `EntropyReachIdentities.lean`: `'EntropyReachIdentities.simplex7_support_dim_step_monotone' depends on axioms: [propext]`
 - `verify_entropy_reach_floatfree.c` (-O0, -O3): `ERASURE_RANK_NULLITY: [7,4] Hamming 128/128 PASS | [[5,1,3]] non-CSS 32/32 PASS`
-- `verify_entropy_reach.py` (-ISB, -ISBO): `THM4_4ARY: Walsh-Hadamard exact checks=378 PASS | ODE conservation & Z-match 41/41 PASS`
+- `small_code_thresholds.py` (-ISB, -ISBO): `DUALITY_IDENTITY_CHECKS: 4/4 PASS`
+- `verify_entropy_reach.py` (-ISB, -ISBO): `LEMMA4_PROP5: Walsh-Hadamard exact checks=378 PASS | ODE conservation & Z-match 41/41 PASS`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -36,6 +37,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.6 | 2026-12-29 | [10.5281/zenodo.25724301](https://doi.org/10.5281/zenodo.25724301) |
+| 1.0.5 | 2026-12-27 | [10.5281/zenodo.25672225](https://doi.org/10.5281/zenodo.25672225) |
 | 1.0.4 | 2026-12-26 | [10.5281/zenodo.25645272](https://doi.org/10.5281/zenodo.25645272) |
 | 1.0.3 | 2026-12-26 | [10.5281/zenodo.25633284](https://doi.org/10.5281/zenodo.25633284) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25621749](https://doi.org/10.5281/zenodo.25621749) |
@@ -48,9 +51,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {How far one entropy inequality reaches: CSS codes and the hashing rate of the depolarizing channel},
   year = {2026},
-  version = {1.0.4},
+  version = {1.0.6},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25645272}
+  doi = {10.5281/zenodo.25724301}
 }
 ```
 

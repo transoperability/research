@@ -15,8 +15,8 @@ We determine sharp envelopes for the expected sample maximum 𝔼[Y_(n: n)], exp
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bounded-support-mean-mad-variance-order-reproduction-1.0.2.zip | 88,832 | `493f3932ccccb44893d255568acf2e18ee070da78fde8fd77456c2e34686e1a4` | [Zenodo](https://zenodo.org/records/25459242/files/bounded-support-mean-mad-variance-order-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_bounded-support-mean-mad-variance-order.pdf](Jung_2026_bounded-support-mean-mad-variance-order.pdf) | 81,948 | `2c04aaad56cf52e9bcdec7fac471514540c36ec29ca89503210e7b256432cedb` | [Zenodo](https://zenodo.org/records/25459242/files/Jung_2026_bounded-support-mean-mad-variance-order.pdf?download=1) |
+| bounded-support-mean-mad-variance-order-reproduction-1.0.2.zip |  | `493f3932ccccb44893d255568acf2e18ee070da78fde8fd77456c2e34686e1a4` | [Zenodo](https://zenodo.org/records/25459242/files/bounded-support-mean-mad-variance-order-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-order.pdf |  | `2c04aaad56cf52e9bcdec7fac471514540c36ec29ca89503210e7b256432cedb` | [Zenodo](https://zenodo.org/records/25459242/files/Jung_2026_bounded-support-mean-mad-variance-order.pdf?download=1) |
 
 ## Reproduction
 

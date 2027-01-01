@@ -15,8 +15,8 @@ The Uniform-Divisor (s + 2)-Orbit Determinant Theorem proved H^(*)(d, d; q‚ÇÅ, ‚
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_pair-sum-determinant-certificates-universal-block.pdf](Jung_2026_pair-sum-determinant-certificates-universal-block.pdf) | 154,439 | `4208ec01d7a83a83140b3a69e0c14a4ec4d2240cb47d220f6d2455570e2eba8c` | [Zenodo](https://zenodo.org/records/25467196/files/Jung_2026_pair-sum-determinant-certificates-universal-block.pdf?download=1) |
-| pair-sum-determinant-certificates-universal-block-reproduction-1.0.0.zip | 184,646 | `1cdc9cca95edad81ce07ac4f07f723760a0b370923622e86e233a264d9dad7a0` | [Zenodo](https://zenodo.org/records/25467196/files/pair-sum-determinant-certificates-universal-block-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_pair-sum-determinant-certificates-universal-block.pdf |  | `4208ec01d7a83a83140b3a69e0c14a4ec4d2240cb47d220f6d2455570e2eba8c` | [Zenodo](https://zenodo.org/records/25467196/files/Jung_2026_pair-sum-determinant-certificates-universal-block.pdf?download=1) |
+| pair-sum-determinant-certificates-universal-block-reproduction-1.0.0.zip |  | `1cdc9cca95edad81ce07ac4f07f723760a0b370923622e86e233a264d9dad7a0` | [Zenodo](https://zenodo.org/records/25467196/files/pair-sum-determinant-certificates-universal-block-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

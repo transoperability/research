@@ -1,9 +1,9 @@
 # Correction: Refutation of Unconditional n0(2m) Bounds under A3(C) ≥ n and Retained Half-Stratum Trimmed Sieve Polynomial Certificates
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-26 · Preprint · 9 pages
+Version 1.0.3 · 2026-12-27 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25641922](https://doi.org/10.5281/zenodo.25641922) · [All versions: 10.5281/zenodo.25314351](https://doi.org/10.5281/zenodo.25314351) · [Zenodo record](https://zenodo.org/records/25641922)
+[Version DOI: 10.5281/zenodo.25677623](https://doi.org/10.5281/zenodo.25677623) · [All versions: 10.5281/zenodo.25314351](https://doi.org/10.5281/zenodo.25314351) · [Zenodo record](https://zenodo.org/records/25677623)
 
 **Keywords:** binary linear codes, correction, counterexample, Hamming code, half-stratum trimming, Weighted Cauchy-Schwarz, exact-integer polynomial certificates, B2AGI, Transoperability, Theory of Transoperability, ToT, Weighted Cauchy--Schwarz
 
@@ -15,8 +15,8 @@ This Version 1.0.2 correction supersedes Version 1.0.1 (doi:10.5281/zenodo.25549
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| half-stratum-trimmed-sieve-reproduction-1.0.2.zip | 170,033 | `c6f4792b4fa598f73fe5dde07724d142277cba977861fdca7cceac14860145ef` | [Zenodo](https://zenodo.org/records/25641922/files/half-stratum-trimmed-sieve-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_half-stratum-trimmed-sieve.pdf](Jung_2026_half-stratum-trimmed-sieve.pdf) | 149,468 | `147f58979d8068efc86a015d5f98b1727d41ba3aaf219fb106b130dedfbc4b20` | [Zenodo](https://zenodo.org/records/25641922/files/Jung_2026_half-stratum-trimmed-sieve.pdf?download=1) |
+| half-stratum-trimmed-sieve-reproduction-1.0.3.zip |  | `33eeb51fb9515fe38db0a6cdca3ad92be5678015e63a2b06482b6cd4dde6f62c` | [Zenodo](https://zenodo.org/records/25677623/files/half-stratum-trimmed-sieve-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_half-stratum-trimmed-sieve.pdf |  | `665ac8e7642111637681d9750fefe860b66953e1840c289bec68b9f8d424e200` | [Zenodo](https://zenodo.org/records/25677623/files/Jung_2026_half-stratum-trimmed-sieve.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,9 +32,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25677623](https://doi.org/10.5281/zenodo.25677623) |
 | 1.0.2 | 2026-12-26 | [10.5281/zenodo.25641922](https://doi.org/10.5281/zenodo.25641922) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25549070](https://doi.org/10.5281/zenodo.25549070) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25314352](https://doi.org/10.5281/zenodo.25314352) |
 
 ## Cite
 
@@ -43,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Correction: Refutation of Unconditional n0(2m) Bounds under A3(C) ≥ n and Retained Half-Stratum Trimmed Sieve Polynomial Certificates},
   year = {2026},
-  version = {1.0.2},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25641922}
+  doi = {10.5281/zenodo.25677623}
 }
 ```
 

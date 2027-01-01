@@ -15,8 +15,8 @@ For the compact signature questions of Baumann, Dvořák, Linsbichler, Spanring,
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_ethos-lex-compact-af-intersection.pdf](Jung_2026_ethos-lex-compact-af-intersection.pdf) | 199,440 | `eb57503a5592c78ffdd96541f3c0716f7448b9c3a5da333f14fb813287c93841` | [Zenodo](https://zenodo.org/records/25570386/files/Jung_2026_ethos-lex-compact-af-intersection.pdf?download=1) |
-| ethos-lex-compact-af-intersection-reproduction-1.0.8.zip | 264,365 | `3f3feaccc861e4e0a14d914a5aa0ed9f06eb744f2e1a5cea6c994149c9480ba3` | [Zenodo](https://zenodo.org/records/25570386/files/ethos-lex-compact-af-intersection-reproduction-1.0.8.zip?download=1) |
+| Jung_2026_ethos-lex-compact-af-intersection.pdf |  | `eb57503a5592c78ffdd96541f3c0716f7448b9c3a5da333f14fb813287c93841` | [Zenodo](https://zenodo.org/records/25570386/files/Jung_2026_ethos-lex-compact-af-intersection.pdf?download=1) |
+| ethos-lex-compact-af-intersection-reproduction-1.0.8.zip |  | `3f3feaccc861e4e0a14d914a5aa0ed9f06eb744f2e1a5cea6c994149c9480ba3` | [Zenodo](https://zenodo.org/records/25570386/files/ethos-lex-compact-af-intersection-reproduction-1.0.8.zip?download=1) |
 
 ## Reproduction
 
@@ -41,8 +41,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.7 | 2026-12-23 | [10.5281/zenodo.25568217](https://doi.org/10.5281/zenodo.25568217) |
 | 1.0.6 | 2026-12-23 | [10.5281/zenodo.25552098](https://doi.org/10.5281/zenodo.25552098) |
 | 1.0.5 | 2026-12-23 | [10.5281/zenodo.25548891](https://doi.org/10.5281/zenodo.25548891) |
-| 1.0.4 | 2026-12-17 | [10.5281/zenodo.25312483](https://doi.org/10.5281/zenodo.25312483) |
-| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25266253](https://doi.org/10.5281/zenodo.25266253) |
 
 ## Cite
 

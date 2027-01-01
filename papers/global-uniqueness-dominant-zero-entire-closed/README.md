@@ -1,22 +1,22 @@
-# Global Uniqueness of the Dominant Zero on the Entire Closed Unit Disk via a Degree-4 Rouche-Bernstein-Schur Certificate
+# Uniqueness of the Dominant Zero on the Closed Unit Disk
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-22 · Preprint · 3 pages
+Version 1.0.7 · 2026-12-31 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25496747](https://doi.org/10.5281/zenodo.25496747) · [All versions: 10.5281/zenodo.25496746](https://doi.org/10.5281/zenodo.25496746) · [Zenodo record](https://zenodo.org/records/25496747)
+[Version DOI: 10.5281/zenodo.25826105](https://doi.org/10.5281/zenodo.25826105) · [All versions: 10.5281/zenodo.25496746](https://doi.org/10.5281/zenodo.25496746) · [Zenodo record](https://zenodo.org/records/25826105)
 
 **Keywords:** stretched-exponential scaling, boundary-locking exponents, Rouche theorem, Bernstein positivity, Schur-Cohn criterion, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-In the asymptotic expansion C(u) = ∑_n=2^∞ c_n u^n = u^2 h'(u)/h(u) of the mixed-regime boundary-locking exponent gap, earlier work localized the real zero u_(*) ≈ 0.645500 of h(z) = -(2)/(z)(1-z) - (1)/(1-z) - (z)/(1+z) and checked its uniqueness in |z| ≤ 0.95 using numerical winding numbers. We replace that numerical check with a completely elementary, exact rational proof on the entire closed unit disk |z| ≤ 1. After correcting a minor sign typo in the printed coefficient formula for h_(n) (from 1 + (−1)^(n) to 1 − (−1)^(n)), multiplying by (1 − z²) cancels the oscillating term identically and yields the absolutely convergent series H(z) = (1-z^2)h(z) = 1 - z - (1)/(3)z^2 - ∑_n=3^∞ (4)/(n^2-1)z^n. Truncating at degree 4 produces P_4(z) = 1 - z - (1)/(3)z^2 - (1)/(2)z^3 - (4)/(15)z^4 with exact telescoping tail |H(z)-P_4(z)| ≤ (9)/(10) for all |z| ≤ 1. On the unit circle z = e^(iθ), the degree-4 polynomial Q(θ) = |P_4(e^iθ)|^2 - ((9)/(10))^2 has strictly positive Bernstein coefficients on both [−1, 0] (minimum (37)/(90)) and [0, 1] (minimum (2)/(5)). Four exact rational steps of the Schur transform prove that P₄(z) has exactly one zero in |z| < 1, so Rouché’s theorem certifies that h(z) has no other zeros anywhere in |z| ≤ 1.
+In the asymptotic expansion C(u) = ∑_n=2^∞ c_n u^n = u^2 h'(u)/h(u) of the mixed-regime boundary-locking exponent gap, earlier work localized the real zero u_(*) ≈ 0.6455 of h(z) = -(2)/(z)(1-z) - (1)/(1-z) - (z)/(1+z) and checked its uniqueness inside a subdisk via numerical winding numbers. We replace that numerical check with an elementary, exact rational proof on the entire closed unit disk |z| ≤ 1. Correcting a sign typo in the printed formula for h_(n) (from 1 + (−1)^(n) to 1 − (−1)^(n)) and multiplying by (1 − z²) cancels the oscillating term identically, yielding an absolutely convergent telescoping series H(z) = (1 − z²)h(z) on |z| ≤ 1. Its degree-4 truncation P₄ satisfies |H − P₄| ≤ 9/10 on |z| ≤ 1 and |P₄| ≥ 11/10 on |z| = 1 by Bernstein positivity on [−1, 0] and [0, 1]. Four exact rational Schur-transform steps prove P₄ has exactly one zero in |z| < 1, so Rouché’s theorem certifies that h has no other zero in |z| < 1 and none on |z| = 1 {±1}; a degree-9 Bernstein certificate strengthens the boundary lower bound to |H(z)| > 0.8383 on |z| = 1. An argument-principle count on the slit plane ℂ [1, ∞) shows h has exactly three zeros there: u_(*) and one simple non-real conjugate pair with |z| > 1, yielding the second-order asymptotics c_(n) = −u_(*)^(−(n − 1)) + 1 + (−1)^(n + 1) + 2/n + O(log²n/n²).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_global-uniqueness-dominant-zero-entire-closed.pdf](Jung_2026_global-uniqueness-dominant-zero-entire-closed.pdf) | 263,488 | `f8c8f46de4b94455a17178f0141fd3f6dcc855f05841ea7f1ec7412ca8cc3c98` | [Zenodo](https://zenodo.org/records/25496747/files/Jung_2026_global-uniqueness-dominant-zero-entire-closed.pdf?download=1) |
-| global-uniqueness-dominant-zero-entire-closed-reproduction-1.0.0.zip | 425,780 | `6593c6302bf2993d00eb743f343e524d04a301d94c8c219263fdf92f9e50bca3` | [Zenodo](https://zenodo.org/records/25496747/files/global-uniqueness-dominant-zero-entire-closed-reproduction-1.0.0.zip?download=1) |
+| closed-disk-rouche-reproduction-1.0.7.zip |  | `8eb8e7ef7b5360d8b07ec051616b97e3ed5ac4aec3b0adbcfef87c57e4ed7c17` | [Zenodo](https://zenodo.org/records/25826105/files/closed-disk-rouche-reproduction-1.0.7.zip?download=1) |
+| Jung_2026_closed-disk-rouche.pdf |  | `1de91aa4dc2e2a505ac22ff433b428dd586388ab1140658766787966ee073355` | [Zenodo](https://zenodo.org/records/25826105/files/Jung_2026_closed-disk-rouche.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,13 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.7 | 2026-12-31 | [10.5281/zenodo.25826105](https://doi.org/10.5281/zenodo.25826105) |
+| 1.0.6 | 2026-12-30 | [10.5281/zenodo.25786421](https://doi.org/10.5281/zenodo.25786421) |
+| 1.0.5 | 2026-12-30 | [10.5281/zenodo.25775434](https://doi.org/10.5281/zenodo.25775434) |
+| 1.0.4 | 2026-12-30 | [10.5281/zenodo.25771891](https://doi.org/10.5281/zenodo.25771891) |
+| 1.0.3 | 2026-12-30 | [10.5281/zenodo.25759598](https://doi.org/10.5281/zenodo.25759598) |
+| 1.0.2 | 2026-12-29 | [10.5281/zenodo.25748107](https://doi.org/10.5281/zenodo.25748107) |
+| 1.0.1 | 2026-12-29 | [10.5281/zenodo.25743881](https://doi.org/10.5281/zenodo.25743881) |
 | 1.0.0 | 2026-12-22 | [10.5281/zenodo.25496747](https://doi.org/10.5281/zenodo.25496747) |
 
 ## Cite
@@ -39,11 +46,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25496746,
   author = {Jung, Henry Chan},
-  title = {Global Uniqueness of the Dominant Zero on the Entire Closed Unit Disk via a Degree-4 Rouche-Bernstein-Schur Certificate},
+  title = {Uniqueness of the Dominant Zero on the Closed Unit Disk},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.7},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25496747}
+  doi = {10.5281/zenodo.25826105}
 }
 ```
 

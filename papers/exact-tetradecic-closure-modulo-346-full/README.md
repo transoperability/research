@@ -15,8 +15,8 @@ We lift the exact 3-adic binomial–Catalan expansion of the quartic root series
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-tetradecic-closure-modulo-346-full-reproduction-1.0.0.zip | 391,759 | `a2df249f3f46cb4f1395786f2111ae37e4f384d84ba44dbe54765f400a3704c2` | [Zenodo](https://zenodo.org/records/25444476/files/exact-tetradecic-closure-modulo-346-full-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-tetradecic-closure-modulo-346-full.pdf](Jung_2026_exact-tetradecic-closure-modulo-346-full.pdf) | 244,594 | `cf9f00811e0398a69e89ef9b5040bc5a37b0589044d9935cf38ca71d30739655` | [Zenodo](https://zenodo.org/records/25444476/files/Jung_2026_exact-tetradecic-closure-modulo-346-full.pdf?download=1) |
+| exact-tetradecic-closure-modulo-346-full-reproduction-1.0.0.zip |  | `a2df249f3f46cb4f1395786f2111ae37e4f384d84ba44dbe54765f400a3704c2` | [Zenodo](https://zenodo.org/records/25444476/files/exact-tetradecic-closure-modulo-346-full-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-tetradecic-closure-modulo-346-full.pdf |  | `cf9f00811e0398a69e89ef9b5040bc5a37b0589044d9935cf38ca71d30739655` | [Zenodo](https://zenodo.org/records/25444476/files/Jung_2026_exact-tetradecic-closure-modulo-346-full.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,29 +1,51 @@
 # Isolated singletons and sink cycles in strongly popular partitions of binary modified fractional hedonic games
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-15 · Preprint · 11 pages
 
-[Version DOI: 10.5281/zenodo.24777570](https://doi.org/10.5281/zenodo.24777570) · [Zenodo record](https://zenodo.org/records/24777570)
+[Version DOI: 10.5281/zenodo.25231174](https://doi.org/10.5281/zenodo.25231174) · [All versions: 10.5281/zenodo.24777568](https://doi.org/10.5281/zenodo.24777568) · [Zenodo record](https://zenodo.org/records/25231174) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** modified fractional hedonic games, strong popularity, directed graphs, oriented graphs, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-In modified fractional hedonic games introduced by Olsen and studied by Monaco, Moscardelli and Velaj, oriented binary weights force each singleton block in a strongly popular partition to be isolated and each directed triangle block to be a sink [3, 1, 2]. With arbitrary directed binary weights, the same arc restrictions apply to neighbouring blocks other than bidirected pairs.
+In an oriented binary modified fractional hedonic game, a strongly popular partition isolates each singleton and makes each directed triangle a sink. Small counterexamples show how bidirected pairs change these conclusions. We also derive a necessary sink condition for partitions into one-way pairs.
+Open question. For a given partition into one-way pairs it remains open whether recognizing strong popularity takes polynomial time or is coNP-hard, and for oriented and for general directed binary modified fractional hedonic games it remains open whether deciding existence takes polynomial time or is NP-hard. Start from: verification/verify_dir01_oriented.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_mfhg-dir01-oriented-collapse.pdf](Jung_2026_mfhg-dir01-oriented-collapse.pdf) | 119,724 | `md5:d139062aeb1a60aaec762d8d66e9ade1` | [Zenodo](https://zenodo.org/records/25231174/files/Jung_2026_mfhg-dir01-oriented-collapse.pdf?download=1) |
+| mfhg-dir01-oriented-collapse-reproduction-1.0.3.zip | 137,695 | `md5:199b2c77831eaf76c290a8f9e777e024` | [Zenodo](https://zenodo.org/records/25231174/files/mfhg-dir01-oriented-collapse-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_anthropos-mfhg-dir01-oriented-collapse.pdf](https://zenodo.org/records/24777570/files/Jung_2026_anthropos-mfhg-dir01-oriented-collapse.pdf?download=1) | 111209 | `e2e06207376df241d5cb309d72f31ed1ac5ad215a45d6261aaefae08ce42f6be` |
-| [anthropos-mfhg-dir01-oriented-collapse-1.0.0.zip](https://zenodo.org/records/24777570/files/anthropos-mfhg-dir01-oriented-collapse-1.0.0.zip?download=1) | 128712 | `10048e6e8e5a088dfcaffab20937091d70061be64f9670b706dc8037e4b83334` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #GameTheory #CooperativeGames
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25231174](https://doi.org/10.5281/zenodo.25231174) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981813](https://doi.org/10.5281/zenodo.24981813) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938677](https://doi.org/10.5281/zenodo.24938677) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24777570](https://doi.org/10.5281/zenodo.24777570) |
+
+## Cite
+
+```bibtex
+@misc{jung24777568,
+  author = {Jung, Henry Chan},
+  title = {Isolated singletons and sink cycles in strongly popular partitions of binary modified fractional hedonic games},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25231174}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

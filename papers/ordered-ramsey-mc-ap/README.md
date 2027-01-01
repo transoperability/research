@@ -15,8 +15,8 @@ Conjecture 4.13 of Bašić, Damnjanović, Stevanović and Stošić—listed as o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| ordered-ramsey-mc-ap-reproduction-1.0.5.zip | 133,550 | `17fed47ac45ae4b8d2a40537a96f9a63260ceb0a483f54c1d587c86ec4ea6c4e` | [Zenodo](https://zenodo.org/records/25628786/files/ordered-ramsey-mc-ap-reproduction-1.0.5.zip?download=1) |
-| [Jung_2026_ordered-ramsey-mc-ap.pdf](Jung_2026_ordered-ramsey-mc-ap.pdf) | 114,988 | `493e5bf7422ca55946a03a315afe5fcfaa786ca1d4c1da7c08d6697c5081cb3d` | [Zenodo](https://zenodo.org/records/25628786/files/Jung_2026_ordered-ramsey-mc-ap.pdf?download=1) |
+| ordered-ramsey-mc-ap-reproduction-1.0.5.zip |  | `17fed47ac45ae4b8d2a40537a96f9a63260ceb0a483f54c1d587c86ec4ea6c4e` | [Zenodo](https://zenodo.org/records/25628786/files/ordered-ramsey-mc-ap-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_ordered-ramsey-mc-ap.pdf |  | `493e5bf7422ca55946a03a315afe5fcfaa786ca1d4c1da7c08d6697c5081cb3d` | [Zenodo](https://zenodo.org/records/25628786/files/Jung_2026_ordered-ramsey-mc-ap.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Prior exhaustive work on 5 × 5 quinary character submatrices over 𝔽₅² est
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| solvable-quintic-galois-release-f54-p4-reproduction-1.0.0.zip | 93,276 | `d813f6582a11d317880250a0d395506dfca765fc83c38155bd4f7b8574c61aae` | [Zenodo](https://zenodo.org/records/25399217/files/solvable-quintic-galois-release-f54-p4-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_solvable-quintic-galois-release-f54-p4.pdf](Jung_2026_solvable-quintic-galois-release-f54-p4.pdf) | 84,506 | `99f987bb52811e1d0d69bfc9b8f1109261bfacf5ae11ef6f3582043576296fa5` | [Zenodo](https://zenodo.org/records/25399217/files/Jung_2026_solvable-quintic-galois-release-f54-p4.pdf?download=1) |
+| solvable-quintic-galois-release-f54-p4-reproduction-1.0.0.zip |  | `d813f6582a11d317880250a0d395506dfca765fc83c38155bd4f7b8574c61aae` | [Zenodo](https://zenodo.org/records/25399217/files/solvable-quintic-galois-release-f54-p4-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_solvable-quintic-galois-release-f54-p4.pdf |  | `99f987bb52811e1d0d69bfc9b8f1109261bfacf5ae11ef6f3582043576296fa5` | [Zenodo](https://zenodo.org/records/25399217/files/Jung_2026_solvable-quintic-galois-release-f54-p4.pdf?download=1) |
 
 ## Reproduction
 

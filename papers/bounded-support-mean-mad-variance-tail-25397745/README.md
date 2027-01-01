@@ -15,8 +15,8 @@ We determine exact closed-form rational lower and upper envelopes for the tail-v
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bounded-support-mean-mad-variance-tail-reproduction-1.0.0.zip | 94,947 | `b9293607ec8676bc931c1ad69b4eab3425a1d3b426d64878b51fd74306670988` | [Zenodo](https://zenodo.org/records/25397746/files/bounded-support-mean-mad-variance-tail-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_bounded-support-mean-mad-variance-tail.pdf](Jung_2026_bounded-support-mean-mad-variance-tail.pdf) | 92,543 | `ada5bb4796e95b1dbb86116e738cf4ce9e26b6c5a0fa48171f2ba398d4449a2d` | [Zenodo](https://zenodo.org/records/25397746/files/Jung_2026_bounded-support-mean-mad-variance-tail.pdf?download=1) |
+| bounded-support-mean-mad-variance-tail-reproduction-1.0.0.zip |  | `b9293607ec8676bc931c1ad69b4eab3425a1d3b426d64878b51fd74306670988` | [Zenodo](https://zenodo.org/records/25397746/files/bounded-support-mean-mad-variance-tail-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-tail.pdf |  | `ada5bb4796e95b1dbb86116e738cf4ce9e26b6c5a0fa48171f2ba398d4449a2d` | [Zenodo](https://zenodo.org/records/25397746/files/Jung_2026_bounded-support-mean-mad-variance-tail.pdf?download=1) |
 
 ## Reproduction
 

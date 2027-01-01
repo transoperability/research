@@ -15,8 +15,8 @@ Let S(a) = ⟨a₀, …, a_(e − 1)⟩ ⊂ ℤ_(≥ 0) be a primitive numerical
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| modular-dichotomy-odd-generator-rigidity-e-reproduction-1.0.0.zip | 231,845 | `488a5811153d4052a1dc4f99aa72eac4fb91cc3aa7e5307bf4e599eab38655db` | [Zenodo](https://zenodo.org/records/25466900/files/modular-dichotomy-odd-generator-rigidity-e-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_modular-dichotomy-odd-generator-rigidity-e.pdf](Jung_2026_modular-dichotomy-odd-generator-rigidity-e.pdf) | 170,342 | `68cbcec7177b6fe447d8bc1ad18a7d24eb1bf06e59df3aa3b255eb29eb0724ca` | [Zenodo](https://zenodo.org/records/25466900/files/Jung_2026_modular-dichotomy-odd-generator-rigidity-e.pdf?download=1) |
+| modular-dichotomy-odd-generator-rigidity-e-reproduction-1.0.0.zip |  | `488a5811153d4052a1dc4f99aa72eac4fb91cc3aa7e5307bf4e599eab38655db` | [Zenodo](https://zenodo.org/records/25466900/files/modular-dichotomy-odd-generator-rigidity-e-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_modular-dichotomy-odd-generator-rigidity-e.pdf |  | `68cbcec7177b6fe447d8bc1ad18a7d24eb1bf06e59df3aa3b255eb29eb0724ca` | [Zenodo](https://zenodo.org/records/25466900/files/Jung_2026_modular-dichotomy-odd-generator-rigidity-e.pdf?download=1) |
 
 ## Reproduction
 

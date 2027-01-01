@@ -15,8 +15,8 @@ We certify, on 0 ≤ k < 120, the exact 3-adic closure of the normalized quartic
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-3-adic-henicosic-closure-three-reproduction-1.0.1.zip | 134,249 | `a7fcb71ecc73198d9a085a31bf265c8a48a17767ca03c6ac13543a32f4106cae` | [Zenodo](https://zenodo.org/records/25622270/files/exact-3-adic-henicosic-closure-three-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-3-adic-henicosic-closure-three.pdf](Jung_2026_exact-3-adic-henicosic-closure-three.pdf) | 106,698 | `48de14c456e4b6008d1c715b73bbda3dd8bdcdf3aeeb3fe29dc57dba086acc96` | [Zenodo](https://zenodo.org/records/25622270/files/Jung_2026_exact-3-adic-henicosic-closure-three.pdf?download=1) |
+| exact-3-adic-henicosic-closure-three-reproduction-1.0.1.zip |  | `a7fcb71ecc73198d9a085a31bf265c8a48a17767ca03c6ac13543a32f4106cae` | [Zenodo](https://zenodo.org/records/25622270/files/exact-3-adic-henicosic-closure-three-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-3-adic-henicosic-closure-three.pdf |  | `48de14c456e4b6008d1c715b73bbda3dd8bdcdf3aeeb3fe29dc57dba086acc96` | [Zenodo](https://zenodo.org/records/25622270/files/Jung_2026_exact-3-adic-henicosic-closure-three.pdf?download=1) |
 
 ## Reproduction
 

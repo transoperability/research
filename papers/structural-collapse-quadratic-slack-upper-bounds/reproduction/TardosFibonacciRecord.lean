@@ -1,6 +1,6 @@
 /-
   TardosFibonacciRecord.lean — Pure Init Lean 4 Formalization (0 Mathlib / 0 sorryAx / 0 native_decide)
-  Target: Éva Tardos & Eric Yachbes, "The Maximum Prophet Ratio for Independent Marginal Distributions"
+  Target: E. Yachbes & É. Tardos, "Quantifying Theoretical AI Alignment Guarantees: Receiver-Utility Bounds in Bayesian Persuasion"
           (arXiv:2606.22226v1, Open Problem: sharpening C^* >= 39/31)
 
   Proves:
@@ -12,7 +12,7 @@
      In particular `(a=2, w=3)` (`n=11`) achieves `29/23 > 39/31`, and `(a=5, w=8)` (`n=28`) achieves `773/613`.
   5. Exact algebraic SOS ceiling (`algebraic_limit_sos_identity`):
      `(45*a^2 + 40*a*w + 18*w^2)^2 = 40*(5*a^2 + 9*a*w + 2*w^2)^2 + 41*(5*a^2 - 2*w^2)^2`,
-     establishing the sharp supremum `(77 - 8*sqrt(10)) / 41 ≈ 1.2610299474`.
+     establishing the sharp supremum `(77 - 8*sqrt(10)) / 41 ≈ 1.2610189931`.
 -/
 
 namespace TardosFibonacciRecord

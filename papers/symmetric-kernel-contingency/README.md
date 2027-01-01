@@ -13,20 +13,14 @@ Having completed the eight-element cube of relational closures in the SELF-25065
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_symmetric-kernel-contingency.pdf](Jung_2026_symmetric-kernel-contingency.pdf) | 106,363 | `95e009d86b1256561642294cb535fd7c14ff33512a28478c37bfbb2dc6763c9c` | [Zenodo](https://zenodo.org/records/25313838/files/Jung_2026_symmetric-kernel-contingency.pdf?download=1) |
-| symmetric-kernel-contingency-reproduction-1.0.0.zip | 117,060 | `4b279147c2e07fc52a0b3e8a1059a0540282ee224f6cbccec32da0a4f5b4d88c` | [Zenodo](https://zenodo.org/records/25313838/files/symmetric-kernel-contingency-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_symmetric-kernel-contingency.pdf](Jung_2026_symmetric-kernel-contingency.pdf) | 106,363 | `md5:38a74e742e91d4b7b49c990168c350c3` | [Zenodo](https://zenodo.org/records/25313838/files/Jung_2026_symmetric-kernel-contingency.pdf?download=1) |
+| symmetric-kernel-contingency-reproduction-1.0.0.zip | 117,060 | `md5:d7b6bbb0bf882e1031450c7f8913708c` | [Zenodo](https://zenodo.org/records/25313838/files/symmetric-kernel-contingency-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `LICENSE`, `README.md`, `SHA256SUMS`, `symmetric_kernel_contingency.tex`, `verify_symmetric_kernel_contingency.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_symmetric_kernel_contingency.py` (-ISB, -ISBO): `ALL_CHECKS_PASSED=TRUE`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `LICENSE`, `README.md`, `SHA256SUMS`, `symmetric_kernel_contingency.tex`, `verify_symmetric_kernel_contingency.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

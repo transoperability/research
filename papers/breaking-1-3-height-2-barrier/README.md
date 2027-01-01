@@ -1,9 +1,9 @@
-# Exact All-Height Quadratic Asymptotic Constant limd→∞ Tmax(d)/d^2 = 1/2 via Height-4 Sidon-Reflection Apéry Sets, Strict Dominance over Height-2 for All d ≥ 9, and All-K Fixed-Drop Lifting
+# Exact All-Height Quadratic Constant 1/2 via Height-4 Sidon-Reflection Apéry Sets
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.5 · 2026-12-26 · Preprint · 16 pages
+Version 1.0.6 · 2026-12-30 · Preprint · 16 pages
 
-[Version DOI: 10.5281/zenodo.25649198](https://doi.org/10.5281/zenodo.25649198) · [All versions: 10.5281/zenodo.25472165](https://doi.org/10.5281/zenodo.25472165) · [Zenodo record](https://zenodo.org/records/25649198)
+[Version DOI: 10.5281/zenodo.25771318](https://doi.org/10.5281/zenodo.25771318) · [All versions: 10.5281/zenodo.25472165](https://doi.org/10.5281/zenodo.25472165) · [Zenodo record](https://zenodo.org/records/25771318)
 
 **Keywords:** numerical semigroups, Apery set, Apery drop, Cohen-Macaulay type, embedding dimension, Sidon sets, height-4 Apery sets, exact asymptotic constant, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. Tightening the linear O(d) term between ⌊(d² − 6d + 6)/2⌋ 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| breaking-1-3-height-2-barrier-reproduction-1.0.5.zip | 274,349 | `a9761f87a56be4364edc9f5b82b978ee9289eb73ddcd442ed16794ed6798108c` | [Zenodo](https://zenodo.org/records/25649198/files/breaking-1-3-height-2-barrier-reproduction-1.0.5.zip?download=1) |
-| [Jung_2026_breaking-1-3-height-2-barrier.pdf](Jung_2026_breaking-1-3-height-2-barrier.pdf) | 221,507 | `6acd46d569b16519acc0a6cb44d4baf715421759f6170f31e63c1561c1d17ad3` | [Zenodo](https://zenodo.org/records/25649198/files/Jung_2026_breaking-1-3-height-2-barrier.pdf?download=1) |
+| breaking-1-3-height-2-barrier-reproduction-1.0.6.zip |  | `85502d0190e80cdea26570a16e7f46cc04b7887d14c795bb17f584ea99850840` | [Zenodo](https://zenodo.org/records/25771318/files/breaking-1-3-height-2-barrier-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_breaking-1-3-height-2-barrier.pdf |  | `29d6a091cf243e853602e20c82414a8334a211ada8517aafa090bfda4aa5a645` | [Zenodo](https://zenodo.org/records/25771318/files/Jung_2026_breaking-1-3-height-2-barrier.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.6 | 2026-12-30 | [10.5281/zenodo.25771318](https://doi.org/10.5281/zenodo.25771318) |
 | 1.0.5 | 2026-12-26 | [10.5281/zenodo.25649198](https://doi.org/10.5281/zenodo.25649198) |
 | 1.0.4 | 2026-12-23 | [10.5281/zenodo.25570923](https://doi.org/10.5281/zenodo.25570923) |
 | 1.0.3 | 2026-12-23 | [10.5281/zenodo.25557636](https://doi.org/10.5281/zenodo.25557636) |
@@ -46,11 +47,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25472165,
   author = {Jung, Henry Chan},
-  title = {Exact All-Height Quadratic Asymptotic Constant limd→∞ Tmax(d)/d^2 = 1/2 via Height-4 Sidon-Reflection Apéry Sets, Strict Dominance over Height-2 for All d ≥ 9, and All-K Fixed-Drop Lifting},
+  title = {Exact All-Height Quadratic Constant 1/2 via Height-4 Sidon-Reflection Apéry Sets},
   year = {2026},
-  version = {1.0.5},
+  version = {1.0.6},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25649198}
+  doi = {10.5281/zenodo.25771318}
 }
 ```
 

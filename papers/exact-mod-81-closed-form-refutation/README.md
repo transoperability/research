@@ -17,8 +17,8 @@ Open question. Does γ_(3m + r)/27 ≡ b_(m − 1) (mod 3) hold for every m = 81
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-mod-81-closed-form-refutation.pdf](Jung_2026_exact-mod-81-closed-form-refutation.pdf) | 151,303 | `76e377cd8ca01b9496ee3d0c7973df2b66736efd5a1ae5fb8680589d596b2265` | [Zenodo](https://zenodo.org/records/25639427/files/Jung_2026_exact-mod-81-closed-form-refutation.pdf?download=1) |
-| exact-mod-81-closed-form-refutation-reproduction-1.0.5.zip | 182,366 | `c1839245394c88082542fde58cf2bd32e1f95b635f19fb1a614b7b21042865ba` | [Zenodo](https://zenodo.org/records/25639427/files/exact-mod-81-closed-form-refutation-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_exact-mod-81-closed-form-refutation.pdf |  | `76e377cd8ca01b9496ee3d0c7973df2b66736efd5a1ae5fb8680589d596b2265` | [Zenodo](https://zenodo.org/records/25639427/files/Jung_2026_exact-mod-81-closed-form-refutation.pdf?download=1) |
+| exact-mod-81-closed-form-refutation-reproduction-1.0.5.zip |  | `c1839245394c88082542fde58cf2bd32e1f95b635f19fb1a614b7b21042865ba` | [Zenodo](https://zenodo.org/records/25639427/files/exact-mod-81-closed-form-refutation-reproduction-1.0.5.zip?download=1) |
 
 ## Reproduction
 

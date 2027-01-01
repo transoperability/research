@@ -15,8 +15,8 @@ For an unbalanced blow-up G(k) (k ∈ ℤ_(≥ 1)^(V)) of a finite simple loople
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_sharp-ratio-bounds-between-twin-duplication.pdf](Jung_2026_sharp-ratio-bounds-between-twin-duplication.pdf) | 139,527 | `5c721d44b3a8fb34e0115c108b78129a63bcca176a137d39e0ea16df1804c486` | [Zenodo](https://zenodo.org/records/25569735/files/Jung_2026_sharp-ratio-bounds-between-twin-duplication.pdf?download=1) |
-| sharp-ratio-bounds-between-twin-duplication-reproduction-1.0.3.zip | 150,280 | `0c07aec06a801eac9abe50f4ed9e19c5c1bf695ed7b49ddc6dddd3634f003160` | [Zenodo](https://zenodo.org/records/25569735/files/sharp-ratio-bounds-between-twin-duplication-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_sharp-ratio-bounds-between-twin-duplication.pdf |  | `5c721d44b3a8fb34e0115c108b78129a63bcca176a137d39e0ea16df1804c486` | [Zenodo](https://zenodo.org/records/25569735/files/Jung_2026_sharp-ratio-bounds-between-twin-duplication.pdf?download=1) |
+| sharp-ratio-bounds-between-twin-duplication-reproduction-1.0.3.zip |  | `0c07aec06a801eac9abe50f4ed9e19c5c1bf695ed7b49ddc6dddd3634f003160` | [Zenodo](https://zenodo.org/records/25569735/files/sharp-ratio-bounds-between-twin-duplication-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

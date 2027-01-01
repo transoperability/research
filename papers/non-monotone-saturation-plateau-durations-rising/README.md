@@ -15,8 +15,8 @@ We extend the exact rational audit of the breakdown staircase for the alternatin
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| non-monotone-saturation-plateau-durations-rising-reproduction-1.0.2.zip | 514,244 | `9eaff81f5ff65e1a70fc1f478a5571754c82c55811c590d7aa842acf67e79bda` | [Zenodo](https://zenodo.org/records/25563773/files/non-monotone-saturation-plateau-durations-rising-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_non-monotone-saturation-plateau-durations-rising.pdf](Jung_2026_non-monotone-saturation-plateau-durations-rising.pdf) | 307,744 | `d8650f9d88329bda2c3c7215b1a8e81c0e82978545c9156fcee04f93c55d51cd` | [Zenodo](https://zenodo.org/records/25563773/files/Jung_2026_non-monotone-saturation-plateau-durations-rising.pdf?download=1) |
+| non-monotone-saturation-plateau-durations-rising-reproduction-1.0.2.zip |  | `9eaff81f5ff65e1a70fc1f478a5571754c82c55811c590d7aa842acf67e79bda` | [Zenodo](https://zenodo.org/records/25563773/files/non-monotone-saturation-plateau-durations-rising-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_non-monotone-saturation-plateau-durations-rising.pdf |  | `d8650f9d88329bda2c3c7215b1a8e81c0e82978545c9156fcee04f93c55d51cd` | [Zenodo](https://zenodo.org/records/25563773/files/Jung_2026_non-monotone-saturation-plateau-durations-rising.pdf?download=1) |
 
 ## Reproduction
 

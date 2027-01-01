@@ -15,8 +15,8 @@ Given a random variable Y ∈ [0, 1] with fixed mean μ ∈ (0, 1), mean absolut
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_bounded-support-mean-mad-variance-second.pdf](Jung_2026_bounded-support-mean-mad-variance-second.pdf) | 115,409 | `60f927ce385f07c8c330fee666d7b162e8fbcdb4a8a7586e08d496da7053be42` | [Zenodo](https://zenodo.org/records/25548306/files/Jung_2026_bounded-support-mean-mad-variance-second.pdf?download=1) |
-| bounded-support-mean-mad-variance-second-reproduction-1.0.2.zip | 119,929 | `ac80a28379127f0ef511707d75c6bfa190ffe5a436057c192ef1a2e3c7800b7b` | [Zenodo](https://zenodo.org/records/25548306/files/bounded-support-mean-mad-variance-second-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-second.pdf |  | `60f927ce385f07c8c330fee666d7b162e8fbcdb4a8a7586e08d496da7053be42` | [Zenodo](https://zenodo.org/records/25548306/files/Jung_2026_bounded-support-mean-mad-variance-second.pdf?download=1) |
+| bounded-support-mean-mad-variance-second-reproduction-1.0.2.zip |  | `ac80a28379127f0ef511707d75c6bfa190ffe5a436057c192ef1a2e3c7800b7b` | [Zenodo](https://zenodo.org/records/25548306/files/bounded-support-mean-mad-variance-second-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25548306](https://doi.org/10.5281/zenodo.25548306) |
-| 1.0.1 | 2026-12-17 | [10.5281/zenodo.25314080](https://doi.org/10.5281/zenodo.25314080) |
 
 ## Cite
 

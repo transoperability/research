@@ -1,0 +1,175 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!45!black,
+  pdftitle={Local-curvature adaptive weights and reverse-halving restarts remove the need for a known optimal value},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={Gauss-Newton methods, adaptive optimization, reverse-halving restart, generalized smoothness, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+
+\begin{document}
+\emergencystretch=3em
+
+\begin{center}
+  {\LARGE\bfseries Local-curvature adaptive weights and reverse-halving restarts\\ remove the need for a known optimal value\par}
+  \vspace{0.7em}
+  {\large Henry Chan Jung\par}
+  \vspace{2pt}
+  {\small B2AGI $\cdot$ TRANSOPERABILITY\par}
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}\par}
+  {\small \href{https://www.transoperability.com}{www.transoperability.com}\par}
+  \vspace{0.35em}
+  {\small Version 1.0.4, January 1, 2027\par}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25875971}{\nolinkurl{doi:10.5281/zenodo.25875971}}\end{center}
+
+\vspace{0.45em}
+\begin{abstract}
+\noindent Building on Yudin and Gasnikov~\cite{yg2026a,yg2026b}, we prove three statements for accelerated Gauss--Newton methods. (1) With weights defined by $A_k=A_{k-1}+\alpha_k$, $H_k\alpha_k^2=A_k$, and $a_k\coloneqq \alpha_k/A_k$ (so $A_kH_ka_k^2=1$) set by the accepted local curvature $H_k>0$, a minorizing model gives $\Delta(x_K)\le 2R^2/(\sum_{k=1}^K H_k^{-1/2})^2$ in the exact case ($e_k=0$), and $\Delta(x_K)\le 2R^2/(\sum_{k=1}^K H_k^{-1/2})^2 + K\bar{E}$ under additive acceptance slack $0\le e_k\le\bar{E}$. (2) Under sharpness $\Delta(x)\ge\kappa\,\mathrm{dist}(x,X_*)$ and an acceptance oracle supplying $H_k\le\bar{H}$ (same model), a reverse-halving restart schedule needs no knowledge of $f_*$ or $\kappa$ and reaches $\Delta\le\kappa^2/(32\bar{H})$ within $\max\{5,16\sqrt{2\bar{H}\Delta_0}/\kappa\}$ iterations; if the subproblems are solved as stated and each acceptance test is relaxed by an additive slack at most $\bar{E}\le\kappa^2/(192\bar{H})$, it reaches $\Delta\le 5\kappa^2/(384\bar{H})<\kappa^2/(64\bar{H})$ within $\max\{1,32\sqrt{c_0}\}$ iterations, with $c_0\coloneqq \bar{H}\Delta_0/\kappa^2$. (3) Among real-length geometric schedules with base $b>1$, the worst-case bound $B(b)=\max\{b/(b-1),\,\sqrt{2c_0}\,b^4/(b-1)^2\}$ is uniquely minimized at $b=2$ if and only if $c_0\ge 1/128$; for $0<c_0<1/128$ the unique minimizer is the root $b>2$ of $b-1=\sqrt{2c_0}\,b^3$.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} Gauss-Newton methods, adaptive optimization, reverse-halving restart, generalized smoothness, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Setting}
+
+Restart schedules that do not use the optimal value $f_*$ are known for accelerated first-order methods~\cite{ra}; the statements below adapt the idea to accelerated Gauss--Newton steps, building on Yudin and Gasnikov~\cite{yg2026a,yg2026b}. Specific LC-AGN/RH-AGN statements in the exact form below were \emph{not found in a limited search} of recent preprints through January~1, 2027.
+
+Let $f(x)=\varphi(F(x))+g(x)$ with $\varphi$ convex and $1$-Lipschitz, $F$ differentiable with Jacobian $J$, and $g$ proper, closed, and convex. Assume a nonempty minimizer set $X_*\neq\emptyset$, optimal value $f_*\coloneqq\min f$, objective gap $\Delta(x)\coloneqq f(x)-f_*$, and the \emph{minorizing model} condition
+\[
+  \varphi\bigl(F(y)+J(y)(z-y)\bigr) \;\le\; \varphi\bigl(F(z)\bigr)
+\]
+for all relevant points $y,z$. Initialize at $x_0=v_0\in\mathrm{dom}\,g$ and $A_0=0$. At step $k\ge 1$, an acceptance oracle supplies a curvature $H_k>0$ for which the trial below passes the acceptance test; we do not specify how $H_k$ is found (in Yudin--Gasnikov it is found by backtracking under a Lipschitz-Jacobian hypothesis, which we do not assume). Given such an $H_k$, let $\alpha_k>0$ solve $H_k\alpha_k^2 = A_{k-1}+\alpha_k \eqqcolon A_k$, set $a_k\coloneqq \alpha_k/A_k$ (so that $A_kH_ka_k^2=1$), and define $y_k\coloneqq (1-a_k)x_{k-1}+a_kv_{k-1}$,
+\[
+  v_k \;\coloneqq\; \arg\min_w \Bigl\{\varphi\bigl(F(y_k)+a_kJ(y_k)(w-v_{k-1})\bigr) + a_kg(w) + \tfrac{H_ka_k^2}{2}\|w-v_{k-1}\|^2\Bigr\},
+\]
+and $z_k\coloneqq (1-a_k)x_{k-1}+a_kv_k$. The trial is accepted if
+\[
+  f(z_k) \;\le\; \varphi\bigl(F(y_k)+J(y_k)(z_k-y_k)\bigr) + g(z_k) + \frac{H_k}{2}\|z_k-y_k\|^2 + e_k,
+\]
+where $e_k\ge 0$ is an additive acceptance slack ($e_k=0$ for the exact test), and $x_k$ is chosen as the better of $z_k$ and $x_{k-1}$ in objective value. Note that writing $A_k=A_{k-1}+a_k$ instead of $A_k=A_{k-1}+\alpha_k$ would be incorrect: for $H_k\equiv 1$ and $K=100$, the unnormalized recursion yields $\sqrt{A_{100}}\approx 5.29<50$.
+
+\section{Main Results}
+
+\begin{theorem}[Local-curvature weights]
+If every step $k=1,\dots,K$ is accepted, then for every $x_*\in X_*$, setting $R\coloneqq\|v_0-x_*\|$,
+\[
+  A_K\Delta(x_K) \;\le\; \frac{R^2}{2} + \sum_{k=1}^K A_ke_k,
+  \qquad
+  \sqrt{A_K} \;\ge\; \frac{1}{2}\sum_{k=1}^K H_k^{-1/2}.
+\]
+Hence, if $0\le e_k\le\bar{E}$ for all $k\le K$,
+\[
+  \Delta(x_K) \;\le\; \frac{2R^2}{\bigl(\sum_{k=1}^K H_k^{-1/2}\bigr)^2} + K\bar{E}.
+\]
+In particular, if $K_1\ge 1$ of the steps satisfy $H_k\le 2L_0$ (with $L_0>0$) and $\bar{E}=0$, then $\Delta(x_K)\le 4L_0R^2/K_1^2$.
+\end{theorem}
+\begin{proof}
+Observe that $y_k+a_k(w-v_{k-1})=(1-a_k)x_{k-1}+a_kw$. The subproblem defining $v_k$ is $H_ka_k^2$-strongly convex, so its value at $v_k$ is at most its value at $x_*$ minus $\frac{H_ka_k^2}{2}\|x_*-v_k\|^2$. By convexity of $u\mapsto\varphi(F(y_k)+J(y_k)(u-y_k))$ and the minorizing condition, the $\varphi$-term evaluated at $(1-a_k)x_{k-1}+a_kx_*$ is at most $(1-a_k)\varphi(F(x_{k-1}))+a_k\varphi(F(x_*))$. The subproblem is $H_ka_k^2$-strongly convex and coercive (the quadratic term dominates the affine minorant of the proper closed convex $g$), so $v_k$ exists and is unique; the $1$-Lipschitz assumption on $\varphi$ is not used. Since $z_k=(1-a_k)x_{k-1}+a_kv_k$, convexity of $g$ gives $g(z_k)\le(1-a_k)g(x_{k-1})+a_kg(v_k)$. Combining this with the acceptance condition and $z_k-y_k=a_k(v_k-v_{k-1})$ gives
+\[
+  \Delta(z_k) \;\le\; (1-a_k)\Delta(x_{k-1}) + \tfrac{H_ka_k^2}{2}\bigl(\|x_*-v_{k-1}\|^2-\|x_*-v_k\|^2\bigr) + e_k.
+\]
+Multiplying by $A_k=1/(H_ka_k^2)$, using $A_k(1-a_k)=A_{k-1}$ and $\Delta(x_k)\le\Delta(z_k)$, and telescoping from $k=1$ to $K$ (with $A_0=0$) yields $A_K\Delta(x_K)\le R^2/2+\sum_{k=1}^K A_ke_k$. For the growth bound,
+\[
+  A_k \;=\; H_k(A_k-A_{k-1})^2 \;=\; H_k\bigl(\sqrt{A_k}+\sqrt{A_{k-1}}\bigr)^2\bigl(\sqrt{A_k}-\sqrt{A_{k-1}}\bigr)^2 \;\le\; 4H_kA_k\bigl(\sqrt{A_k}-\sqrt{A_{k-1}}\bigr)^2,
+\]
+so dividing by $4H_kA_k$ and taking square roots yields $\sqrt{A_k}-\sqrt{A_{k-1}}\ge 1/(2\sqrt{H_k})$, and summing gives $\sqrt{A_K}\ge\frac{1}{2}\sum_{k=1}^K H_k^{-1/2}$. Using $A_k\le A_K$ in $\sum_{k=1}^K A_ke_k\le KA_K\bar{E}$ and dividing by $A_K$ gives the stated bound on $\Delta(x_K)$. Finally, when $\bar{E}=0$ and $K_1\ge 1$ steps satisfy $H_k\le 2L_0$, we have $\sum_{k=1}^K H_k^{-1/2}\ge K_1/\sqrt{2L_0}$, so $\Delta(x_K)\le 4L_0R^2/K_1^2$.
+\end{proof}
+If the acceptance oracle additionally guarantees $(L_0,L_1)$-type control $H_k\le 2(L_0+L_1\|J(y_k)\|)$ (an assumption we do not prove here), then only steps with $L_1\|J(y_k)\|=0$ are guaranteed by that bound alone to satisfy $H_k\le 2L_0$; spikes in $\|J(y_k)\|$ during earlier iterations simply contribute smaller positive terms $H_k^{-1/2}$ to the denominator.
+
+\begin{theorem}[Reverse-halving restarts]
+Assume sharpness $\Delta(x)\ge\kappa\,\mathrm{dist}(x,X_*)$ with $\kappa>0$ and that all accepted curvatures satisfy $H_k\le\bar{H}$ (with $\bar{H}>0$). Cycle $r=0,1,2,\dots$ runs epochs of lengths $2^r,2^{r-1},\dots,1$, each restarted ($A_0=0$, $v_0=x_0$) from the previous epoch's output; cycles $0,\dots,r$ consume $\sum_{t=0}^r (2^{t+1}-1)=2^{r+2}-r-3$ iterations in total. Let $\Delta_0\coloneqq\Delta(x_0)$ and write $c\coloneqq\bar{H}\Delta/\kappa^2$ (with $c_0\coloneqq\bar{H}\Delta_0/\kappa^2$).
+\begin{enumerate}
+  \item[(a)] \emph{Exact acceptance test ($e_k=0$):} If an epoch of length $L$ starts with $c_{\mathrm{in}}\le L^2/8$, it ends with $c_{\mathrm{out}}\le c_{\mathrm{in}}/4$. Consequently, $c\le 1/32$ after at most $\max\{5,16\sqrt{2c_0}\}$ iterations, and from then on every epoch satisfies $2c_{\mathrm{out}}\le (2c_{\mathrm{in}})^2$ (with $2c\le 1/16$).
+  \item[(b)] \emph{Additive acceptance slack ($0\le e_k\le\bar{E}\le\kappa^2/(192\bar{H})$):} After cycle $r_*$, the first integer $r_*\ge 0$ with $4^{r_*}\ge 16c_0$, one has $c\le 5/384<1/64$, reached within $\max\{1,32\sqrt{c_0}\}$ iterations, and monotonicity keeps $c\le 5/384<1/64$ thereafter.
+\end{enumerate}
+The schedule uses neither $f_*$ nor $\kappa$.
+\end{theorem}
+\begin{proof}
+By Theorem~1, choosing $x_*\in X_*$ minimizing $\|x_0-x_*\|$ gives $R=\mathrm{dist}(x_0,X_*)\le\Delta_{\mathrm{in}}/\kappa$. Since $H_k\le\bar{H}$ on all $L$ steps of the epoch, $\sum_{k=1}^L H_k^{-1/2}\ge L/\sqrt{\bar{H}}$, so Theorem~1 and monotonicity of $x_k$ yield
+\[
+  \Delta_{\mathrm{out}} \;\le\; \min\Bigl\{\Delta_{\mathrm{in}},\,\frac{2\bar{H}\Delta_{\mathrm{in}}^2}{\kappa^2L^2} + L\bar{E}\Bigr\}
+  \quad\Longleftrightarrow\quad
+  c_{\mathrm{out}} \;\le\; \min\Bigl\{c_{\mathrm{in}},\,\frac{2c_{\mathrm{in}}^2}{L^2} + \frac{L\bar{H}\bar{E}}{\kappa^2}\Bigr\}.
+\]
+(a) When $\bar{E}=0$ and $c_{\mathrm{in}}\le L^2/8$, we have $2c_{\mathrm{in}}^2/L^2\le c_{\mathrm{in}}/4\le (L/2)^2/8$, so every epoch within a cycle starting at $c\le 4^r/8$ quarters $c$ and preserves the invariant for the next epoch of length $L/2$. Let $r\ge 1$ be minimal with $4^r\ge 8c_0$. By monotonicity, $c\le c_0\le 4^r/8$ at the start of cycle $r$, so after all $r+1$ epochs of cycle $r$, $c\le c_0/4^{r+1}\le 1/32<1/2$. If $r=1$, at most $2^3-1-3=4\le 5$ iterations were used; if $r\ge 2$, minimality gives $4^{r-1}<8c_0$, hence $2^r<2\sqrt{8c_0}$ and $2^{r+2}-r-3<2^{r+2}<16\sqrt{2c_0}$. Thereafter $L\ge 1$ implies $c_{\mathrm{out}}\le 2c_{\mathrm{in}}^2$, i.e., $2c_{\mathrm{out}}\le (2c_{\mathrm{in}})^2$.
+
+(b) When $\bar{E}\le\kappa^2/(192\bar{H})$, the epoch bound becomes $c_{\mathrm{out}}\le\min\{c_{\mathrm{in}},\,2c_{\mathrm{in}}^2/L^2+L/192\}$. At the start of cycle $r_*$, monotonicity ensures $c\le c_0\le 4^{r_*}/16$. For any epoch of length $L=2^j$ ($j=r_*,r_*-1,\dots,0$), if $c_{\mathrm{in}}\le 4^j/16$ then
+\[
+  c_{\mathrm{out}} \;\le\; \frac{c_{\mathrm{in}}}{8} + \frac{2^j}{192} \;\le\; \frac{4^j}{128} + \frac{4^j}{192} \;=\; \frac{5\cdot 4^j}{384} \;\le\; \frac{4^j}{64} \;=\; \frac{4^{j-1}}{16},
+\]
+using $2^j\le 4^j$ for all $j\ge 0$. Thus the invariant propagates down to $j=0$, where it yields $c_{\mathrm{out}}\le 1/128+1/192=5/384<1/64$. Monotonicity maintains $c\le 1/64$ in all subsequent epochs. For the iteration count, cycle~$r$ takes $\sum_{j=0}^r 2^j = 2^{r+1}-1$ iterations, so cycles $0,\dots,r_*$ cost $2^{r_*+2}-r_*-3$: if $r_*=0$ this equals $1$, while if $r_*\ge 1$ minimality gives $4^{r_*-1}<16c_0$, i.e., $2^{r_*}<8\sqrt{c_0}$, and hence $2^{r_*+2}-r_*-3 < 32\sqrt{c_0}$.
+\end{proof}
+
+\begin{theorem}[Dyadic base]
+Consider real-length geometric schedules with cycle lengths $b^r,b^{r-1},\dots$ (summed as infinite geometric series) for $b>1$, using the invariant $c\le L^2/(2b^2)$. The resulting worst-case bound on the iterations needed to finish the first admissible cycle is
+\[
+  B(b) \;\coloneqq\; \max\!\left\{\frac{b}{b-1},\; \sqrt{2c_0}\,\frac{b^4}{(b-1)^2}\right\},
+\]
+where the first term is the cost of cycle~$0$ (admissible when $c_0\le 1/(2b^2)$) and the second bounds cycles $0,\dots,r$ for $r\ge 1$. For $c_0>0$, the bound $B$ is uniquely minimized at $b=2$ if and only if $c_0\ge 1/128$; for $0<c_0<1/128$, the unique minimizer is the root $b_*>2$ solving $b_*-1=\sqrt{2c_0}\,b_*^3$. Here $B(b)$ bounds the idealized real-length cost and is not directly an implementable schedule for $b\neq 2$.
+\end{theorem}
+\begin{proof}
+Under $c\le L^2/(2b^2)$, an epoch of length $L$ satisfies $c_{\mathrm{out}}\le 2c^2/L^2\le c/b^2\le (L/b)^2/(2b^2)$. A cycle beginning at length $b^r$ costs at most $\sum_{j=0}^\infty b^{r-j}=b^r\frac{b}{b-1}$, and cycles $0,\dots,r$ cost at most $b^r\bigl(\frac{b}{b-1}\bigr)^2$. Let $r\ge 0$ be the least integer with $b^r\ge b\sqrt{2c_0}$. If $r=0$ (which occurs precisely when $c_0\le 1/(2b^2)$), cycle~$0$ is already admissible and has cost $b/(b-1)$. If $r\ge 1$, minimality gives $b^{r-1}<b\sqrt{2c_0}$, hence $b^r<b^2\sqrt{2c_0}$, yielding the total iteration bound $\sqrt{2c_0}\,b^4/(b-1)^2$. Thus $B(b)$ holds for all $c_0>0$.
+
+Let $f(b):=b/(b-1)$ and $g(b):=\sqrt{2c_0}\,b^4/(b-1)^2$ on $(1,\infty)$. Comparing $b^4/(b-1)^2$ against $b=2$ (where $2^4/(2-1)^2=16$) gives
+\[
+  b^4 - 16(b-1)^2 \;=\; (b-2)^2(b^2+4b-4).
+\]
+For every $b>1$, $b^2+4b-4 > 1+4-4 = 1 > 0$, so $g$ is uniquely minimized at $b=2$ with $g(2)=16\sqrt{2c_0}$. Meanwhile $f'(b)=-1/(b-1)^2<0$ and $g'(b)=2\sqrt{2c_0}\,b^3(b-2)/(b-1)^3$, so $f$ strictly decreases from $\infty$ to $1$ while $g$ strictly increases on $[2,\infty)$ to $\infty$. At $b=2$, $g(2)\ge f(2)=2$ holds if and only if $16\sqrt{2c_0}\ge 2$, i.e., $c_0\ge 1/128$. When $c_0\ge 1/128$, every $b\ne 2$ satisfies $B(b)\ge g(b)>g(2)=B(2)$, so $b=2$ is the unique minimizer. When $0<c_0<1/128$, $g(2)<f(2)$, so $f-g$ strictly decreases on $[2,\infty)$ from a positive value to $-\infty$ and vanishes at a unique $b_*>2$ satisfying $b_*/(b_*-1)=\sqrt{2c_0}\,b_*^4/(b_*-1)^2$, i.e., $b_*-1=\sqrt{2c_0}\,b_*^3$. For $b<b_*$ we have $B(b)\ge f(b)>f(b_*)=B(b_*)$, and for $b>b_*$ we have $B(b)\ge g(b)>g(b_*)=B(b_*)$, establishing uniqueness.
+\end{proof}
+
+\begin{remark}[Constant drop obstruction for a sharp cone]
+For $f(x)=\kappa|x|$ and $x\ge\kappa/H$, one Gauss--Newton step with curvature $H$ moves to $z=x-\kappa/H$, decreasing $f$ by the constant $\kappa^2/H$ (and the model value, proximal term included, by $\kappa^2/(2H)$). Hence a relative-decrease trigger need not fire far from the solution.
+\end{remark}
+
+\section*{Verification}
+The bundled pure-integer script \texttt{verify\_\allowbreak{}lc\_\allowbreak{}rh\_\allowbreak{}agn.py} runs with no arguments from the top-level directory under both \texttt{python3 -I -B} and \texttt{python3 -I -B -O}, exiting~$0$ with identical stdout ending in \texttt{ALL\_\allowbreak{}PASS\_\allowbreak{}LC\_\allowbreak{}RH\_\allowbreak{}AGN} and zero stderr bytes. Its four negative controls (\texttt{--negative 1..4}) each exit~$1$; invalid flags or out-of-range arguments exit~$2$. It checks integer instances of the weight recursion (three perfect-square curvature schedules), the cumulative schedule identities ($r=0,\dots,20$) and quarter-drop simulations ($c_0\le 10^9$), the dyadic factorization on $1\le q<p\le 60$ plus the sharp-cone model decrease, and the inexact downward-induction recursion ($c_0\le 10^7$, running epochs $j=r_*,\dots,0$ with per-epoch error $2^j/192$ and verifying $c\le 1/64$ after $j=0$). The theorems themselves are proved analytically in Section~2; finite checks serve only as regression certificates. In particular, MOD3 checks the dyadic factorization on a finite grid, not that the Theorem~3 bound dominates the actual cycle cost for small $c_0$, and the $c_0<1$ regime of MOD2 and MOD4 is covered by the analytic proof only. Companion C99 and Lean~4 files are bundled but were not executed or compiled during this revision.
+
+\section*{Open Questions}
+\begin{itemize}
+  \item \textbf{Settled.} Normalized local-curvature weight growth and spike-forgetting bound (Theorem~1), level-free reverse-halving restarts in the exact and bounded-acceptance-slack regimes (Theorem~2), and the corrected real-length bound $B(b)=\max\{b/(b-1),\,\sqrt{2c_0}\,b^4/(b-1)^2\}$, uniquely minimized at $b=2$ if and only if $c_0\ge 1/128$ (Theorem~3).
+  \item \textbf{Open.} Extending Theorem~2(b) to stochastic or sketched oracles with unknown noise variance, or to inexact linearizations inside the subproblem, replacing the deterministic acceptance-slack bound by a high-probability bound across restarts; quantifying the exact constant shift from integer rounding of epoch lengths near $b=2$.
+  \item \textbf{Decisive step.} Replace the deterministic slack $\bar{E}\le\kappa^2/(192\bar{H})$ with a martingale concentration inequality that survives repeated restarts without knowing $\kappa$ or the noise variance.
+  \item \textbf{Start here.} Run \texttt{python3 -I -B verify\_\allowbreak{}lc\_\allowbreak{}rh\_\allowbreak{}agn.py} and test additive sub-Gaussian noise at fixed $c_{\mathrm{start}}/c_{\mathrm{end}}$ ratio.
+\end{itemize}
+
+\section*{Acknowledgments}
+This note builds directly on Nikita Yudin and Alexander Gasnikov~\cite{yg2026a,yg2026b} and on level-free restart ideas for accelerated first-order methods~\cite{ra}. No external funding is claimed for this note.
+
+\paragraph{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{yg2026a}
+N.~Yudin and A.~Gasnikov.
+\newblock Optimal Gauss--Newton Methods: Lower Complexity Bounds and Matching Algorithms for Nonlinear Systems.
+\newblock arXiv:2612.00355v1, November~30, 2026.
+
+\bibitem{yg2026b}
+N.~Yudin and A.~Gasnikov.
+\newblock Accelerated Gauss--Newton Methods: Uniform Optimality with Inexact, Sketched and Stochastic Linearizations.
+\newblock arXiv:2612.45365v1, December~28, 2026.
+
+\bibitem{ra}
+V.~Roulet and A.~d'Aspremont.
+\newblock Sharpness, restart and acceleration.
+\newblock \emph{Advances in Neural Information Processing Systems~30} (NeurIPS 2017); arXiv:1702.03828.
+\end{thebibliography}
+
+\end{document}

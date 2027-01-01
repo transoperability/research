@@ -15,8 +15,8 @@ Let M_(p, q)(a, b) (p ≥ q ≥ 2, a, b > 0) be the S_(p) × S_(q)-invariant zer
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bezout-hypermetric-obstructions-coprime-dichotomy-symmetry-reproduction-1.0.0.zip | 119,338 | `9fe9449f46319c5130875dbfe591a07ba44602d918d2ce82218cf7f1942f8a86` | [Zenodo](https://zenodo.org/records/25404583/files/bezout-hypermetric-obstructions-coprime-dichotomy-symmetry-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_bezout-hypermetric-obstructions-coprime-dichotomy-symmetry.pdf](Jung_2026_bezout-hypermetric-obstructions-coprime-dichotomy-symmetry.pdf) | 109,458 | `056e9c4ab0c88dcf79c9c392a7243dfabfc020926b7205ec9835baa29c00023a` | [Zenodo](https://zenodo.org/records/25404583/files/Jung_2026_bezout-hypermetric-obstructions-coprime-dichotomy-symmetry.pdf?download=1) |
+| bezout-hypermetric-obstructions-coprime-dichotomy-symmetry-reproduction-1.0.0.zip |  | `9fe9449f46319c5130875dbfe591a07ba44602d918d2ce82218cf7f1942f8a86` | [Zenodo](https://zenodo.org/records/25404583/files/bezout-hypermetric-obstructions-coprime-dichotomy-symmetry-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bezout-hypermetric-obstructions-coprime-dichotomy-symmetry.pdf |  | `056e9c4ab0c88dcf79c9c392a7243dfabfc020926b7205ec9835baa29c00023a` | [Zenodo](https://zenodo.org/records/25404583/files/Jung_2026_bezout-hypermetric-obstructions-coprime-dichotomy-symmetry.pdf?download=1) |
 
 ## Reproduction
 

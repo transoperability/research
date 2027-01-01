@@ -15,8 +15,8 @@ Recent exact studies of isolated degree-2 inclusion switching 𝒟₁^((h, c)) =
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-extinction-lower-switching-island-at.pdf](Jung_2026_exact-extinction-lower-switching-island-at.pdf) | 132,122 | `fe62b7196a4998e0abdad8a148a50d2487d963a78f7b4ad2438138f9a84a49f5` | [Zenodo](https://zenodo.org/records/25611525/files/Jung_2026_exact-extinction-lower-switching-island-at.pdf?download=1) |
-| exact-extinction-lower-switching-island-at-reproduction-1.0.1.zip | 141,120 | `7695b1009c0fcccf97eb231641ab1607e9576034a4d79f87831e456e433f8156` | [Zenodo](https://zenodo.org/records/25611525/files/exact-extinction-lower-switching-island-at-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-extinction-lower-switching-island-at.pdf |  | `fe62b7196a4998e0abdad8a148a50d2487d963a78f7b4ad2438138f9a84a49f5` | [Zenodo](https://zenodo.org/records/25611525/files/Jung_2026_exact-extinction-lower-switching-island-at.pdf?download=1) |
+| exact-extinction-lower-switching-island-at-reproduction-1.0.1.zip |  | `7695b1009c0fcccf97eb231641ab1607e9576034a4d79f87831e456e433f8156` | [Zenodo](https://zenodo.org/records/25611525/files/exact-extinction-lower-switching-island-at-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

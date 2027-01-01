@@ -15,8 +15,8 @@ Motivated by a question of Volkmar Welker, Imre Bárány (arXiv:2609.23203v1, 20
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_barany-bounded-cell-discrepancy.pdf](Jung_2026_barany-bounded-cell-discrepancy.pdf) | 130,362 | `cc51b28a27d94570ddc39b1affd2ce4458b0a7f8968b9190bdede6e91e689351` | [Zenodo](https://zenodo.org/records/25607536/files/Jung_2026_barany-bounded-cell-discrepancy.pdf?download=1) |
-| barany-bounded-cell-discrepancy-reproduction-1.0.1.zip | 162,744 | `f41060e432f2c49a9a2a58122be1a16d0e3d4a65c2744f14d9a9aab6c1a5a91f` | [Zenodo](https://zenodo.org/records/25607536/files/barany-bounded-cell-discrepancy-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_barany-bounded-cell-discrepancy.pdf |  | `cc51b28a27d94570ddc39b1affd2ce4458b0a7f8968b9190bdede6e91e689351` | [Zenodo](https://zenodo.org/records/25607536/files/Jung_2026_barany-bounded-cell-discrepancy.pdf?download=1) |
+| barany-bounded-cell-discrepancy-reproduction-1.0.1.zip |  | `f41060e432f2c49a9a2a58122be1a16d0e3d4a65c2744f14d9a9aab6c1a5a91f` | [Zenodo](https://zenodo.org/records/25607536/files/barany-bounded-cell-discrepancy-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

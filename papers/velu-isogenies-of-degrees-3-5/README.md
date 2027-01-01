@@ -15,8 +15,8 @@ Vélu (1971) gave explicit equations for the quotient of an elliptic curve by a 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| velu-isogenies-of-degrees-3-5-reproduction-1.0.1.zip | 135,572 | `c3e0f109990e9f8b479a414248f2f919274e5048afa33d304de2a9582fde0671` | [Zenodo](https://zenodo.org/records/25292474/files/velu-isogenies-of-degrees-3-5-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_velu-isogenies-of-degrees-3-5.pdf](Jung_2026_velu-isogenies-of-degrees-3-5.pdf) | 120,174 | `97bc5ce6b82957c62d6b8d4089484ca804026520f30f7f78572167fa800eb9c8` | [Zenodo](https://zenodo.org/records/25292474/files/Jung_2026_velu-isogenies-of-degrees-3-5.pdf?download=1) |
+| velu-isogenies-of-degrees-3-5-reproduction-1.0.1.zip |  | `c3e0f109990e9f8b479a414248f2f919274e5048afa33d304de2a9582fde0671` | [Zenodo](https://zenodo.org/records/25292474/files/velu-isogenies-of-degrees-3-5-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_velu-isogenies-of-degrees-3-5.pdf |  | `97bc5ce6b82957c62d6b8d4089484ca804026520f30f7f78572167fa800eb9c8` | [Zenodo](https://zenodo.org/records/25292474/files/Jung_2026_velu-isogenies-of-degrees-3-5.pdf?download=1) |
 
 ## Reproduction
 

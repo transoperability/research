@@ -13,26 +13,22 @@ The January–July 2019 assessment of the 132 MW Saemangeum layout leaves five m
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| saemangeum-partial-year-wind-reproduction-1.0.2.zip | 88,111 | `82087790532737ca75939dd2d6f66f2193632dbbe7277133999a1dea84612470` | [Zenodo](https://zenodo.org/records/25166395/files/saemangeum-partial-year-wind-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_saemangeum-partial-year-wind.pdf](Jung_2026_saemangeum-partial-year-wind.pdf) | 79,943 | `8f63aee4df6ae2fde3d8aceba0b30172f6a21b47ae21dfbaeb769a9b4c192941` | [Zenodo](https://zenodo.org/records/25166395/files/Jung_2026_saemangeum-partial-year-wind.pdf?download=1) |
+| [Jung_2026_saemangeum-partial-year-wind.pdf](Jung_2026_saemangeum-partial-year-wind.pdf) | 79,943 | `md5:67caa430c10e09353e184878f55306cc` | [Zenodo](https://zenodo.org/records/25166395/files/Jung_2026_saemangeum-partial-year-wind.pdf?download=1) |
+| saemangeum-partial-year-wind-reproduction-1.0.2.zip | 88,111 | `md5:c8942f561bf7019de5462b5a2c5690e5` | [Zenodo](https://zenodo.org/records/25166395/files/saemangeum-partial-year-wind-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `SOURCES.md`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `WIND_HOLDOUT_PASS saemangeum_wind cap_ratio=165/124 held_cov=212/365 y_obs=125/528 y_miss_match=32425/121176 y_miss_5pct`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `SOURCES.md`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-14 | [10.5281/zenodo.25166395](https://doi.org/10.5281/zenodo.25166395) |
+| 1.0.1 | 2026-12-11 | [10.5281/zenodo.25079327](https://doi.org/10.5281/zenodo.25079327) |
+| 1.0.0 | 2026-12-11 | [10.5281/zenodo.25064263](https://doi.org/10.5281/zenodo.25064263) |
 
 ## Cite
 

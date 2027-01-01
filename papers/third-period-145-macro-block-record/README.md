@@ -1,9 +1,9 @@
 # Third Period-145 Macro-Block, Record Reset Width 26, Record +20 Whiplash, and Ninth Pre-Jump Drop Through Order 3326
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-26 · Preprint · 4 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25638174](https://doi.org/10.5281/zenodo.25638174) · [All versions: 10.5281/zenodo.25512181](https://doi.org/10.5281/zenodo.25512181) · [Zenodo record](https://zenodo.org/records/25638174)
+[Version DOI: 10.5281/zenodo.25672608](https://doi.org/10.5281/zenodo.25672608) · [All versions: 10.5281/zenodo.25512181](https://doi.org/10.5281/zenodo.25512181) · [Zenodo record](https://zenodo.org/records/25672608)
 
 **Keywords:** forward differences, exact rational verification, period-145 macro-block, reset width, whiplash jump, non-monotone pre-jump window, plateau staircase, dyadic enclosure, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. Does the inter-145 spacing continue to shorten below 4? The gaps 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| third-period-145-macro-block-record-reproduction-1.0.1.zip | 418,312 | `27ea4260250e78d8d79afb41470e7187197deb4bcb364de1eaca58134a5cdd06` | [Zenodo](https://zenodo.org/records/25638174/files/third-period-145-macro-block-record-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_third-period-145-macro-block-record.pdf](Jung_2026_third-period-145-macro-block-record.pdf) | 266,262 | `a458624bc765cd7dc9e8bce62b0458a28b19597eca55f7ee918b9024a433acd8` | [Zenodo](https://zenodo.org/records/25638174/files/Jung_2026_third-period-145-macro-block-record.pdf?download=1) |
+| third-period-145-macro-block-record-reproduction-1.0.2.zip |  | `8e11df7d659c6eba146463a1d31269b31d3fd4c8d56685a10049760b0cb09297` | [Zenodo](https://zenodo.org/records/25672608/files/third-period-145-macro-block-record-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_third-period-145-macro-block-record.pdf |  | `02c129529dd2f4b2c47600597e24804417decbb4a966187da3cd4aa3d1e4bc19` | [Zenodo](https://zenodo.org/records/25672608/files/Jung_2026_third-period-145-macro-block-record.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25672608](https://doi.org/10.5281/zenodo.25672608) |
 | 1.0.1 | 2026-12-26 | [10.5281/zenodo.25638174](https://doi.org/10.5281/zenodo.25638174) |
 | 1.0.0 | 2026-12-22 | [10.5281/zenodo.25512182](https://doi.org/10.5281/zenodo.25512182) |
 
@@ -44,9 +45,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Third Period-145 Macro-Block, Record Reset Width 26, Record +20 Whiplash, and Ninth Pre-Jump Drop Through Order 3326},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25638174}
+  doi = {10.5281/zenodo.25672608}
 }
 ```
 

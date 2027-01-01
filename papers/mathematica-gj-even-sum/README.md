@@ -15,8 +15,8 @@ For the Cartesian products of three complete graphs in Gledel and Jäger’s con
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mathematica-gj-even-sum-reproduction-1.0.4.zip | 174,139 | `f22447d8e5c51034c9de3808645a5eebed314292236baa693ac853a95387d0e3` | [Zenodo](https://zenodo.org/records/25628118/files/mathematica-gj-even-sum-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_mathematica-gj-even-sum.pdf](Jung_2026_mathematica-gj-even-sum.pdf) | 107,733 | `0f02610c7365d50d7d693897cc864138ad4bf512af51ba49ac4016f106770906` | [Zenodo](https://zenodo.org/records/25628118/files/Jung_2026_mathematica-gj-even-sum.pdf?download=1) |
+| mathematica-gj-even-sum-reproduction-1.0.4.zip |  | `f22447d8e5c51034c9de3808645a5eebed314292236baa693ac853a95387d0e3` | [Zenodo](https://zenodo.org/records/25628118/files/mathematica-gj-even-sum-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_mathematica-gj-even-sum.pdf |  | `0f02610c7365d50d7d693897cc864138ad4bf512af51ba49ac4016f106770906` | [Zenodo](https://zenodo.org/records/25628118/files/Jung_2026_mathematica-gj-even-sum.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We eliminate the remaining search in the Frobenius problem for the four-generato
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-x-multiple-height-lemma-single-reproduction-1.0.0.zip | 123,382 | `7eb73d29c7275800c4ac378b38c31627a62a4d580227a5217bee36c159fa5857` | [Zenodo](https://zenodo.org/records/25467656/files/exact-x-multiple-height-lemma-single-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-x-multiple-height-lemma-single.pdf](Jung_2026_exact-x-multiple-height-lemma-single.pdf) | 114,440 | `0ee905f1fe663ec5733a59d18cc282428e86b45a7c0ae21a8577cf84a940a508` | [Zenodo](https://zenodo.org/records/25467656/files/Jung_2026_exact-x-multiple-height-lemma-single.pdf?download=1) |
+| exact-x-multiple-height-lemma-single-reproduction-1.0.0.zip |  | `7eb73d29c7275800c4ac378b38c31627a62a4d580227a5217bee36c159fa5857` | [Zenodo](https://zenodo.org/records/25467656/files/exact-x-multiple-height-lemma-single-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-x-multiple-height-lemma-single.pdf |  | `0ee905f1fe663ec5733a59d18cc282428e86b45a7c0ae21a8577cf84a940a508` | [Zenodo](https://zenodo.org/records/25467656/files/Jung_2026_exact-x-multiple-height-lemma-single.pdf?download=1) |
 
 ## Reproduction
 

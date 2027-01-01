@@ -15,8 +15,8 @@ In strategic metric voting with public candidate locations and private voter loc
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| strategic-randomized-voting-three-candidates-exact-reproduction-1.0.1.zip | 140,729 | `a919523cda975dfc792f94605107aa9d0d27f370518cd4c4934c90a3fecf4166` | [Zenodo](https://zenodo.org/records/25626316/files/strategic-randomized-voting-three-candidates-exact-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_strategic-randomized-voting-three-candidates-exact.pdf](Jung_2026_strategic-randomized-voting-three-candidates-exact.pdf) | 97,418 | `d98d16b6946e96ece06daea7bbeac11ef5be8de61ce0a57eac540ffae772d356` | [Zenodo](https://zenodo.org/records/25626316/files/Jung_2026_strategic-randomized-voting-three-candidates-exact.pdf?download=1) |
+| strategic-randomized-voting-three-candidates-exact-reproduction-1.0.1.zip |  | `a919523cda975dfc792f94605107aa9d0d27f370518cd4c4934c90a3fecf4166` | [Zenodo](https://zenodo.org/records/25626316/files/strategic-randomized-voting-three-candidates-exact-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_strategic-randomized-voting-three-candidates-exact.pdf |  | `d98d16b6946e96ece06daea7bbeac11ef5be8de61ce0a57eac540ffae772d356` | [Zenodo](https://zenodo.org/records/25626316/files/Jung_2026_strategic-randomized-voting-three-candidates-exact.pdf?download=1) |
 
 ## Reproduction
 

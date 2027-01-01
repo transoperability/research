@@ -1,11 +1,18 @@
 # Changelog
 
-## 1.0.1 (2026-12-20)
-- **Editorial correction (Theorem 2, edge count clarification):** Explicitly distinguished the union of the `t` selected spanning trees (`|E(G_t)| = t(5(2t+1)-1)`, giving `102` edges at `t=3`) from retaining all five full reservoir cliques `K_{2t+1}` plus the `4t` cross-clique edges (`5 * C(2t+1, 2) + 4t`, giving `117` edges at `t=3`).
-- **Simplified proof (Lemma 1 & Theorem 1):** Replaced the finite 99-configuration case analysis with a direct two-coordinate projection proof showing that in any packed spanning tree, at most one crossing shore contributes `1` and all others contribute at least `2`.
-- **New Section 3 (Theorem 3 & Corollary 4):** Generalized the exact lower bound and sharp simple-graph Walecki construction to all `m >= 2` pairwise crossing shores (`sum >= (2m-1)t`, `max >= ceil((2m-1)t/m) = 2t - floor(t/m)`), together with the clique-number bound `omega(X_L(G)) <= floor(t/(2t-L))` for `t <= L < 2t`.
-- **Added Figure 1, Table 2, and `verification/verify_clique_threshold.py`:** Pure-integer read-only verifier checking the 99-configuration census, all 80 positive witnesses (`m=2..9, t=1..10`), 80 missing-overlap controls, anchors `(3,3)` and `(4,1)`, and all 55 corollary pairs (`84/84 PASS`, dual-mode 0-byte diff).
-- **Updated Open Questions** (Section 4, standalone page) to reflect the resolved `L < 2t` clique-number problem.
+## 1.0.2 — January 1, 2027
+- Replaced the erroneous 2024 citation with verified references to Klein and Olver (FOCS 2023, `arXiv:2304.07674`), Klein, Olver, and Yeoh (ICALP 2026, `arXiv:2605.12669`), and Lucas (1883) for Walecki's Hamiltonian cycle decomposition.
+- Grounded the laminar cut-size threshold $3t/2$ directly in Lemma 1 ($m=2$) rather than an external citation.
+- Removed the unverified chordal-bipartite companion premise from the Abstract.
+- Corrected the Concept DOI to `10.5281/zenodo.25421484`.
+- Defined the crossing graph $\mathcal{X}(G)$ and threshold subgraph $\mathcal{X}_L(G)$ explicitly in Section 1.
+- Clarified the Lemma 1 edge-contribution argument (diagonal edges contribute $2$) and explicitly verified connectivity and edge count for the spanning trees $T_j$ in Theorems 2 and 3.
+- Added the equality-characterization remark after Theorem 3 and sharpened Open Question 1 for $m > t$.
+- Shortened the title to 9 words, added the visible Keywords line and Key idea callout box, standardized the 4-line `.com` author block, and removed unminted version DOIs (in the reviewed candidate; the release step adds the version DOI and its release records to the deposited archive).
 
-## 1.0.0 (2026-12-18)
-- Initial release (`doi:10.5281/zenodo.25421485`): exact `5t/3` triangle threshold for `m=3` pairwise crossing cuts under tree packing.
+## 1.0.1 — December 20, 2026
+- Replaced the finite Venn-census proof of Theorem 1 with the two-coordinate projection proof (Lemma 1) and extended the bound to all $m$-cliques.
+- Added the clique-number corollary below $2t$ and the standalone `verify_clique_threshold.py` script (`84/84` checks).
+
+## 1.0.0 — December 2026
+- Initial proof of the $5t/3$ triangle threshold via the $99$-configuration Venn census.

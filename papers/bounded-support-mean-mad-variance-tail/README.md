@@ -1,9 +1,9 @@
 # Mean–MAD–Variance Tail Probability Envelopes on the Line, Bounded-Support Attainment, and the Factor-of-Two Unimodality Sharpening
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.7 · 2026-12-26 · Preprint · 4 pages
+Version 1.0.8 · 2026-12-27 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.25650868](https://doi.org/10.5281/zenodo.25650868) · [All versions: 10.5281/zenodo.25639364](https://doi.org/10.5281/zenodo.25639364) · [Zenodo record](https://zenodo.org/records/25650868)
+[Version DOI: 10.5281/zenodo.25667193](https://doi.org/10.5281/zenodo.25667193) · [All versions: 10.5281/zenodo.25639364](https://doi.org/10.5281/zenodo.25639364) · [Zenodo record](https://zenodo.org/records/25667193)
 
 **Keywords:** mean-MAD-variance, tail probability, unimodality, Khinchine representation, Cantelli inequality, B2AGI, Transoperability, Theory of Transoperability, ToT, mean--MAD--variance
 
@@ -17,8 +17,8 @@ Open question. (1) At μ=m_0=12, x=710, what is the closed-form unimodal maximum
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_bounded-support-mean-mad-variance-tail.pdf](Jung_2026_bounded-support-mean-mad-variance-tail.pdf) | 143,269 | `aa238676ae2bfce2dae383c1253e878250ea1d97ec23ed15a0e6010adb03af0b` | [Zenodo](https://zenodo.org/records/25650868/files/Jung_2026_bounded-support-mean-mad-variance-tail.pdf?download=1) |
-| bounded-support-mean-mad-variance-tail-reproduction-1.0.7.zip | 177,922 | `e746b0fad3f6306744fb57af9b3946f607a13f5bf107b6031d7523ce6b9a088d` | [Zenodo](https://zenodo.org/records/25650868/files/bounded-support-mean-mad-variance-tail-reproduction-1.0.7.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-tail.pdf |  | `59e170979dfcb6015ad952f13526c500f90ca70a646a822eee10c8608df6f08e` | [Zenodo](https://zenodo.org/records/25667193/files/Jung_2026_bounded-support-mean-mad-variance-tail.pdf?download=1) |
+| bounded-support-mean-mad-variance-tail-reproduction-1.0.8.zip |  | `8fa5a857f454015ca8a4cb99e3b3a5346075cc6de7e67266abc737502b265204` | [Zenodo](https://zenodo.org/records/25667193/files/bounded-support-mean-mad-variance-tail-reproduction-1.0.8.zip?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.8 | 2026-12-27 | [10.5281/zenodo.25667193](https://doi.org/10.5281/zenodo.25667193) |
 | 1.0.7 | 2026-12-26 | [10.5281/zenodo.25650868](https://doi.org/10.5281/zenodo.25650868) |
 | 1.0.6 | 2026-12-26 | [10.5281/zenodo.25645409](https://doi.org/10.5281/zenodo.25645409) |
 | 1.0.5 | 2026-12-26 | [10.5281/zenodo.25643833](https://doi.org/10.5281/zenodo.25643833) |
@@ -47,9 +48,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Mean–MAD–Variance Tail Probability Envelopes on the Line, Bounded-Support Attainment, and the Factor-of-Two Unimodality Sharpening},
   year = {2026},
-  version = {1.0.7},
+  version = {1.0.8},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25650868}
+  doi = {10.5281/zenodo.25667193}
 }
 ```
 

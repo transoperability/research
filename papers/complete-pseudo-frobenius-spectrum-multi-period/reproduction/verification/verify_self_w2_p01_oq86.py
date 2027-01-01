@@ -1,4 +1,6 @@
-"""Exact pure-integer verifier for SELF-W2-P01-OQ86 (1.0.0-rc1).
+"""Exact pure-integer verifier for the complete pseudo-Frobenius spectrum
+and multi-period invariance of the odd-w almost-interval numerical semigroup
+family S_{w,2}(p_j, d) = <x_j - d, x_j - w, ..., x_j + w> (version 1.0.1).
 
 Imports only sys. Uses zero floating-point arithmetic, zero division or
 modulo operators, and zero assert statements.
@@ -78,10 +80,12 @@ def analyze_full(w, d, p):
     """Return (colen, mu, cm_type, frob, pf, e) for S_{w,2}(p, d) = <x-d, x-w, ..., x+w>.
 
     Here colen = |S \\ tr(K(S))| is the colength of the canonical trace ideal
-    tr(K(S)) = K(S) + (S : K(S)), and mu is its minimal generator count.
+    tr(K(S)) = K(S) + (S : K(S)) (the residue res(S) of Herzog-Hibi-Stamate),
+    and mu is its minimal generator count.
     """
     x = p * d + 2
     e = x - d
+    # e = x - d is omitted: e = 0 (mod e), so Apery minima are attained without it.
     steps = [x - w + j for j in range((w << 1) + 1)]
     inf = 1000000000000000000
     ap = [inf] * e
@@ -145,7 +149,10 @@ def analyze_full(w, d, p):
         vr = tp[r]
         is_min = True
         for g in steps:
-            if vr - g >= tp[red(r - g + e, e)]:
+            idx = r - g
+            while idx < 0:
+                idx += e
+            if vr - g >= tp[red(idx, e)]:
                 is_min = False
                 break
         if is_min:
@@ -196,14 +203,22 @@ def check_all_gates(delta):
     g4_ok = g4_tot = 0  # Dual-symmetry involution inside period 0
 
     configs = [
+        # Original 8 configurations (with (3,4) and (5,2) extended to 6 periods)
         (3, 2, 3),
         (3, 3, 3),
-        (3, 4, 3),
+        (3, 4, 6),
         (3, 5, 3),
-        (5, 2, 3),
+        (5, 2, 6),
         (5, 3, 3),
         (5, 4, 2),
         (7, 2, 2),
+        # Extended configurations up to w <= 11, m <= 8
+        (3, 6, 3),
+        (3, 8, 2),
+        (5, 5, 2),
+        (7, 3, 2),
+        (9, 2, 3),
+        (11, 2, 2),
     ]
 
     for w, m, num_periods in configs:
@@ -304,8 +319,11 @@ def run_all(neg_mode):
 
 
 def main():
-    neg_mode = "--negative" in sys.argv[1:]
-    sys.exit(run_all(neg_mode))
+    args = sys.argv[1:]
+    if args not in ([], ["--negative"]):
+        print(f"ERROR: unrecognized argument: {' '.join(args)}", file=sys.stderr)
+        sys.exit(2)
+    sys.exit(run_all(args == ["--negative"]))
 
 
 if __name__ == "__main__":

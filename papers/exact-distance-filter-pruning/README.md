@@ -1,22 +1,22 @@
 # Exact Distance-Filter Pruning and Gated Adaptive Probe Selection: Rational Certificates, Hardware-Cost Crossover Envelopes, and Negative Results
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-25 · Preprint · 7 pages
+Version 1.0.3 · 2026-12-29 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25628348](https://doi.org/10.5281/zenodo.25628348) · [All versions: 10.5281/zenodo.25615204](https://doi.org/10.5281/zenodo.25615204) · [Zenodo record](https://zenodo.org/records/25628348)
+[Version DOI: 10.5281/zenodo.25724252](https://doi.org/10.5281/zenodo.25724252) · [All versions: 10.5281/zenodo.25615204](https://doi.org/10.5281/zenodo.25615204) · [Zenodo record](https://zenodo.org/records/25724252)
 
 **Keywords:** exact range search, metric pruning, triangle inequality, rational arithmetic certification, oracle-assisted cost ratio, k-d tree, VP-tree, negative results, B2AGI, Transoperability, Theory of Transoperability, ToT, $k$-d tree
 
 ## Abstract
 
-Exact range-search and distance-filter kernels underpin spatial indexing, robotics localization, and metric database retrieval, yet headline pruning gains often conflate distinct cost metrics or omit strong classical baselines. This paper certifies an exact rational benchmark suite comparing a single-pivot ℓ₁ triangle-inequality filter (v5.3) and an oracle-assisted gated probe model (ρ_(gate) = 1/250, K = 4) against exact enumeration (EE), flattened k-d trees, and flattened vantage-point (VP) trees, using seven self-contained standard-library Python verifiers executed under strict isolated-mode exact rational arithmetic. Three positive results are proved on the evaluated workloads and given integer inputs: (i) the classical single-pivot triangle-inequality filter in ℓ₁⁴ (anchor a = (0, 0, 0, 0)) eliminates 3794 of 8192 candidate pairs (exact ratio 1897/4096 = 46.3134765625%) with zero false eliminations and zero mask mismatches at radius t = 24, and zero pruned pairs at the ℓ₁ diameter saturation bound R = 160; (ii) within the fixed candidate family {EE, 1-anchor, 2-anchor, 4-anchor}, an oracle-assisted cost model—which charges a probe cost of 4 EE-equivalents, amortized at rate ρ, and then assumes the oracle mode is known—has maximum cost ratio 210085/208292 ≈ 1.0086 over the 16 evaluated (workload, regime) cells, versus 36573875/28431017 ≈ 1.2864 for static enumeration on the same cells; this finite-cell maximum is not a competitive ratio in the sense of, and no probe procedure that identifies the oracle mode is specified or evaluated; and (iii) exact hardware-cost crossover, cache/branch penalty, symmetric penalty-surface, build/query amortization, and modelled cost-ratio envelopes separate regimes where multi-anchor distance-filter units outperform flattened trees from regimes where trees dominate under assumed coefficient triples. Two negative observations from the sealed benchmark harness are recorded: (a) on a general-purpose CPU (-O2) the anchor pipeline did not outperform flattened k-d/VP-trees, and (b) at R = 160 a triangle-inequality fast-accept was observed to favour the flattened trees. The timing tables behind both observations are not part of this archive, so they are reported as unarchived observations rather than certified rejections; the archived evidence is the counter table () and the exact envelopes derived from it. Throughout, the v5.2 operation-count figure (∼ 6×) and the v5.3 pair-pruning ratio (1897/4096) are treated as distinct, non-combinable measures.
+Exact range-search and distance-filter kernels underpin spatial indexing, robotics localization, and metric database retrieval, yet headline pruning gains often conflate distinct cost metrics or omit strong classical baselines. This paper certifies an exact rational benchmark suite comparing a single-pivot ℓ₁ triangle-inequality filter (v5.3) and an oracle-assisted gated probe model (ρ_(gate) = 1/250, K = 4) against exact enumeration (EE), flattened k-d trees, and flattened vantage-point (VP) trees, using seven self-contained standard-library Python verifiers executed under strict isolated-mode exact rational arithmetic. Three positive results are proved on the evaluated workloads and given integer inputs: (i) the classical single-pivot triangle-inequality filter in ℓ₁⁴ (anchor a = (0, 0, 0, 0)) eliminates 3794 of 8192 candidate pairs (exact ratio 1897/4096 = 46.3134765625%) with zero false eliminations and zero mask mismatches at radius t = 24, and zero pruned pairs at the ℓ₁ diameter saturation bound R = 160; (ii) within the fixed candidate family {EE, 1-anchor, 2-anchor, 4-anchor}, an oracle-assisted cost model—which charges a probe cost of 4 EE-equivalents, amortized at rate ρ, and then assumes the oracle mode is known—has maximum cost ratio 210085/208292 ≈ 1.0086 over the 16 evaluated (workload, regime) cells, versus 36573875/28431017 ≈ 1.2864 for static enumeration on the same cells; this finite-cell maximum is not a competitive ratio in the sense of, and no probe procedure that identifies the oracle mode is specified or evaluated; and (iii) exact hardware-cost crossover, cache/branch penalty, symmetric penalty-surface, build/query amortization, and modelled cost-ratio envelopes separate regimes where multi-anchor distance-filter units outperform flattened trees from regimes where trees dominate under assumed coefficient triples. Two negative observations from the sealed benchmark harness are recorded: (a) on a general-purpose CPU (-O2) the anchor pipeline did not outperform flattened k-d/VP-trees, and (b) at R = 160 a triangle-inequality fast-accept was observed to favour the flattened trees. The timing tables behind both observations are not part of this archive, so they are reported as unarchived observations rather than certified rejections; the archived evidence is the counter table () and the exact envelopes derived from it. Throughout, the v5.2 operation-count figure (∼ 6×, unarchived) and the v5.3 pair-pruning ratio (1897/4096) are treated as distinct, non-combinable measures.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-distance-filter-pruning-reproduction-1.0.1.zip | 146,299 | `717de411f0936304345f4e770a7cf1065ab5cabeebc9267fa01dfc1cee58e3b6` | [Zenodo](https://zenodo.org/records/25628348/files/exact-distance-filter-pruning-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-distance-filter-pruning.pdf](Jung_2026_exact-distance-filter-pruning.pdf) | 113,230 | `fb2313f8ba6f78f321d8f37ae3952a6dc7aae3f91d542522838aba1216872a66` | [Zenodo](https://zenodo.org/records/25628348/files/Jung_2026_exact-distance-filter-pruning.pdf?download=1) |
+| exact-distance-filter-pruning-reproduction-1.0.3.zip |  | `398ec49d325776ed08b7a9da225c7aae430679e1ada2a2df2f63ea2fcbcceb6e` | [Zenodo](https://zenodo.org/records/25724252/files/exact-distance-filter-pruning-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_exact-distance-filter-pruning.pdf |  | `73a7601bd4a1919dec514ce2d71703bc2a1211c9b0e5234226a4fcbac361b6b8` | [Zenodo](https://zenodo.org/records/25724252/files/Jung_2026_exact-distance-filter-pruning.pdf?download=1) |
 
 ## Reproduction
 
@@ -38,6 +38,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-29 | [10.5281/zenodo.25724252](https://doi.org/10.5281/zenodo.25724252) |
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25666854](https://doi.org/10.5281/zenodo.25666854) |
 | 1.0.1 | 2026-12-25 | [10.5281/zenodo.25628348](https://doi.org/10.5281/zenodo.25628348) |
 | 1.0.0 | 2026-12-25 | [10.5281/zenodo.25615205](https://doi.org/10.5281/zenodo.25615205) |
 
@@ -48,9 +50,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Exact Distance-Filter Pruning and Gated Adaptive Probe Selection: Rational Certificates, Hardware-Cost Crossover Envelopes, and Negative Results},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25628348}
+  doi = {10.5281/zenodo.25724252}
 }
 ```
 

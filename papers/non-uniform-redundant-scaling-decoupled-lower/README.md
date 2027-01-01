@@ -15,8 +15,8 @@ Earlier results established that adjoining a single uniform redundant block qm_(
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| non-uniform-redundant-scaling-decoupled-lower-reproduction-1.0.0.zip | 133,156 | `309412e99339418a170312db0d743a70b1202be767f7784ed83ec40cac546b4b` | [Zenodo](https://zenodo.org/records/25426476/files/non-uniform-redundant-scaling-decoupled-lower-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_non-uniform-redundant-scaling-decoupled-lower.pdf](Jung_2026_non-uniform-redundant-scaling-decoupled-lower.pdf) | 127,725 | `5d425039b8465d4accfb05ded74bed3de434534c523fe83daf3408a57a1090ab` | [Zenodo](https://zenodo.org/records/25426476/files/Jung_2026_non-uniform-redundant-scaling-decoupled-lower.pdf?download=1) |
+| non-uniform-redundant-scaling-decoupled-lower-reproduction-1.0.0.zip |  | `309412e99339418a170312db0d743a70b1202be767f7784ed83ec40cac546b4b` | [Zenodo](https://zenodo.org/records/25426476/files/non-uniform-redundant-scaling-decoupled-lower-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_non-uniform-redundant-scaling-decoupled-lower.pdf |  | `5d425039b8465d4accfb05ded74bed3de434534c523fe83daf3408a57a1090ab` | [Zenodo](https://zenodo.org/records/25426476/files/Jung_2026_non-uniform-redundant-scaling-decoupled-lower.pdf?download=1) |
 
 ## Reproduction
 

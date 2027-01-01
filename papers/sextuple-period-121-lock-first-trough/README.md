@@ -15,8 +15,8 @@ We certify the 55 exact jump-transition pairs (m_(j) − 1, m_(j)) and the start
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_sextuple-period-121-lock-first-trough.pdf](Jung_2026_sextuple-period-121-lock-first-trough.pdf) | 352,303 | `29729707018f10629e2e3233ea9aa6d645d6d9d4c3ebe9ef515b792f5453af65` | [Zenodo](https://zenodo.org/records/25500206/files/Jung_2026_sextuple-period-121-lock-first-trough.pdf?download=1) |
-| sextuple-period-121-lock-first-trough-reproduction-1.0.1.zip | 620,382 | `0c67d65fe7e753a5be27829f7067ad1acf6a00cb631efc733ff43b82c12c8317` | [Zenodo](https://zenodo.org/records/25500206/files/sextuple-period-121-lock-first-trough-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_sextuple-period-121-lock-first-trough.pdf |  | `29729707018f10629e2e3233ea9aa6d645d6d9d4c3ebe9ef515b792f5453af65` | [Zenodo](https://zenodo.org/records/25500206/files/Jung_2026_sextuple-period-121-lock-first-trough.pdf?download=1) |
+| sextuple-period-121-lock-first-trough-reproduction-1.0.1.zip |  | `0c67d65fe7e753a5be27829f7067ad1acf6a00cb631efc733ff43b82c12c8317` | [Zenodo](https://zenodo.org/records/25500206/files/sextuple-period-121-lock-first-trough-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

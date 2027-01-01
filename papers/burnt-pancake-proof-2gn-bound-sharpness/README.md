@@ -17,8 +17,8 @@ Open question. Exact enumeration of d(π) = 2 g_(n)(π) for all n. Beyond the tw
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| burnt-pancake-proof-2gn-bound-sharpness-reproduction-1.0.0.zip | 131,396 | `a6ff613390f92a0f86955abae9b1c6133ff92dc986d558807ab6a868f5363427` | [Zenodo](https://zenodo.org/records/25643851/files/burnt-pancake-proof-2gn-bound-sharpness-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_burnt-pancake-proof-2gn-bound-sharpness.pdf](Jung_2026_burnt-pancake-proof-2gn-bound-sharpness.pdf) | 123,332 | `81dd507d90e3caa0cdddd49c1c56e7254bb9d63d578cc50a8e1ad4db44a11df6` | [Zenodo](https://zenodo.org/records/25643851/files/Jung_2026_burnt-pancake-proof-2gn-bound-sharpness.pdf?download=1) |
+| burnt-pancake-proof-2gn-bound-sharpness-reproduction-1.0.0.zip |  | `a6ff613390f92a0f86955abae9b1c6133ff92dc986d558807ab6a868f5363427` | [Zenodo](https://zenodo.org/records/25643851/files/burnt-pancake-proof-2gn-bound-sharpness-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_burnt-pancake-proof-2gn-bound-sharpness.pdf |  | `81dd507d90e3caa0cdddd49c1c56e7254bb9d63d578cc50a8e1ad4db44a11df6` | [Zenodo](https://zenodo.org/records/25643851/files/Jung_2026_burnt-pancake-proof-2gn-bound-sharpness.pdf?download=1) |
 
 ## Reproduction
 

@@ -13,20 +13,14 @@ Prior subgroup-twirl analysis of unital PPT measure-and-prepare channels (Concep
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-subgroup-twirl-laws-bell-stabilizer.pdf](Jung_2026_universal-subgroup-twirl-laws-bell-stabilizer.pdf) | 103,404 | `0ea0e80d70488c2dd520e1fa27c38b839244c9e2741c17acb9819dde437c5b48` | [Zenodo](https://zenodo.org/records/25316381/files/Jung_2026_universal-subgroup-twirl-laws-bell-stabilizer.pdf?download=1) |
-| universal-subgroup-twirl-laws-bell-stabilizer-reproduction-1.0.0.zip | 111,022 | `e0b6e7b4c6b5886d95454942133aacac653c0d80eadf7f6d37b8b9297fdc275d` | [Zenodo](https://zenodo.org/records/25316381/files/universal-subgroup-twirl-laws-bell-stabilizer-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_universal-subgroup-twirl-laws-bell-stabilizer.pdf](Jung_2026_universal-subgroup-twirl-laws-bell-stabilizer.pdf) | 103,404 | `md5:d36f2edc0531774df53e02885d2d4dc9` | [Zenodo](https://zenodo.org/records/25316381/files/Jung_2026_universal-subgroup-twirl-laws-bell-stabilizer.pdf?download=1) |
+| universal-subgroup-twirl-laws-bell-stabilizer-reproduction-1.0.0.zip | 111,022 | `md5:2f1f311f23ae91b75c087bd50bebf4f2` | [Zenodo](https://zenodo.org/records/25316381/files/universal-subgroup-twirl-laws-bell-stabilizer-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `FAILURES: 0`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `evidence`, `paper`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

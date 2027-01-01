@@ -15,8 +15,8 @@ For zero-mean random variables X supported on [−M, M] (M > 0) with fixed mean 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_sharp-global-fourth-moment-kurtosis-bounds.pdf](Jung_2026_sharp-global-fourth-moment-kurtosis-bounds.pdf) | 136,338 | `dc92b3213ca4202fa2b78c23b7a2014067b33fe8fa6d9f0cb4443d257cea3161` | [Zenodo](https://zenodo.org/records/25466677/files/Jung_2026_sharp-global-fourth-moment-kurtosis-bounds.pdf?download=1) |
-| sharp-global-fourth-moment-kurtosis-bounds-reproduction-1.0.0.zip | 171,436 | `841b1c9828a3ec22aaefb978b3b9c51a184c688e35cd387d42448205700c5462` | [Zenodo](https://zenodo.org/records/25466677/files/sharp-global-fourth-moment-kurtosis-bounds-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sharp-global-fourth-moment-kurtosis-bounds.pdf |  | `dc92b3213ca4202fa2b78c23b7a2014067b33fe8fa6d9f0cb4443d257cea3161` | [Zenodo](https://zenodo.org/records/25466677/files/Jung_2026_sharp-global-fourth-moment-kurtosis-bounds.pdf?download=1) |
+| sharp-global-fourth-moment-kurtosis-bounds-reproduction-1.0.0.zip |  | `841b1c9828a3ec22aaefb978b3b9c51a184c688e35cd387d42448205700c5462` | [Zenodo](https://zenodo.org/records/25466677/files/sharp-global-fourth-moment-kurtosis-bounds-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

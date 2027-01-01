@@ -15,8 +15,8 @@ We lift the exact 3-adic perturbation theory of the generating series y(σ) = (1
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| pure-septic-lifting-at-modulo-324-reproduction-1.0.0.zip | 133,704 | `7ace17c0f86c96022c9f6c774bc4a67819672382785d25290695d6ce10225e9f` | [Zenodo](https://zenodo.org/records/25422710/files/pure-septic-lifting-at-modulo-324-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_pure-septic-lifting-at-modulo-324.pdf](Jung_2026_pure-septic-lifting-at-modulo-324.pdf) | 108,188 | `4f960858d4386aeb660dff5ee29d23da136afecef546a8665bd788ec5955d5b7` | [Zenodo](https://zenodo.org/records/25422710/files/Jung_2026_pure-septic-lifting-at-modulo-324.pdf?download=1) |
+| pure-septic-lifting-at-modulo-324-reproduction-1.0.0.zip |  | `7ace17c0f86c96022c9f6c774bc4a67819672382785d25290695d6ce10225e9f` | [Zenodo](https://zenodo.org/records/25422710/files/pure-septic-lifting-at-modulo-324-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_pure-septic-lifting-at-modulo-324.pdf |  | `4f960858d4386aeb660dff5ee29d23da136afecef546a8665bd788ec5955d5b7` | [Zenodo](https://zenodo.org/records/25422710/files/Jung_2026_pure-septic-lifting-at-modulo-324.pdf?download=1) |
 
 ## Reproduction
 

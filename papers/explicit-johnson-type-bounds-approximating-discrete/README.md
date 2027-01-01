@@ -15,8 +15,8 @@ Let p ≥ 3 be a prime, N = p − 1, and g a primitive root modulo p. Recent wor
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_explicit-johnson-type-bounds-approximating-discrete.pdf](Jung_2026_explicit-johnson-type-bounds-approximating-discrete.pdf) | 107,473 | `a93246314b9e56e665f5dd2fb65e33d890d8290be0fdea335c28fa6eaba84994` | [Zenodo](https://zenodo.org/records/25618743/files/Jung_2026_explicit-johnson-type-bounds-approximating-discrete.pdf?download=1) |
-| explicit-johnson-type-bounds-approximating-discrete-reproduction-1.0.2.zip | 133,013 | `0c384bf0b559efc67604c29d47746008eca0e85ec98bc589ea5559f1254f61ff` | [Zenodo](https://zenodo.org/records/25618743/files/explicit-johnson-type-bounds-approximating-discrete-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_explicit-johnson-type-bounds-approximating-discrete.pdf |  | `a93246314b9e56e665f5dd2fb65e33d890d8290be0fdea335c28fa6eaba84994` | [Zenodo](https://zenodo.org/records/25618743/files/Jung_2026_explicit-johnson-type-bounds-approximating-discrete.pdf?download=1) |
+| explicit-johnson-type-bounds-approximating-discrete-reproduction-1.0.2.zip |  | `0c384bf0b559efc67604c29d47746008eca0e85ec98bc589ea5559f1254f61ff` | [Zenodo](https://zenodo.org/records/25618743/files/explicit-johnson-type-bounds-approximating-discrete-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

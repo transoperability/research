@@ -1,9 +1,9 @@
 # Quorum Rules and the Spread of Misalignment in Agent Teams under ε-Expansion
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-25 · Preprint · 9 pages
+Version 1.0.2 · 2026-12-30 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25617314](https://doi.org/10.5281/zenodo.25617314) · [All versions: 10.5281/zenodo.25547769](https://doi.org/10.5281/zenodo.25547769) · [Zenodo record](https://zenodo.org/records/25617314)
+[Version DOI: 10.5281/zenodo.25776003](https://doi.org/10.5281/zenodo.25776003) · [All versions: 10.5281/zenodo.25547769](https://doi.org/10.5281/zenodo.25547769) · [Zenodo record](https://zenodo.org/records/25776003)
 
 **Keywords:** AI agent teams, misalignment, quorum rules, epsilon-expansion, Bernstein polynomials, drift sign threshold, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ Balcan and Blum (arXiv:2612.31309v1) prove that in cooperative teams of learning
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_quorum-epsilon-expansion.pdf](Jung_2026_quorum-epsilon-expansion.pdf) | 129,374 | `184a74f7b32ba72e963d5b3b1f4fdede8aa68db76c98120c82c8a09c87dd6ad9` | [Zenodo](https://zenodo.org/records/25617314/files/Jung_2026_quorum-epsilon-expansion.pdf?download=1) |
-| quorum-epsilon-expansion-reproduction-1.0.1.zip | 149,694 | `bc09cacdf11ad0034cdad3a8f912b54e9d90fe992ab18d8cc0f4f3a1bb928bc2` | [Zenodo](https://zenodo.org/records/25617314/files/quorum-epsilon-expansion-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_quorum-epsilon-expansion.pdf |  | `00791a2ac9868129f7494074883a2bd2a2beba7322cba4e2f834b67585249613` | [Zenodo](https://zenodo.org/records/25776003/files/Jung_2026_quorum-epsilon-expansion.pdf?download=1) |
+| quorum-epsilon-expansion-reproduction-1.0.2.zip |  | `fdcf38603aa905bcb8b4651be67c140a2900b4d8ea50e8c8797dc269df7cb853` | [Zenodo](https://zenodo.org/records/25776003/files/quorum-epsilon-expansion-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -33,6 +33,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-30 | [10.5281/zenodo.25776003](https://doi.org/10.5281/zenodo.25776003) |
 | 1.0.1 | 2026-12-25 | [10.5281/zenodo.25617314](https://doi.org/10.5281/zenodo.25617314) |
 | 1.0.0 | 2026-12-23 | [10.5281/zenodo.25547770](https://doi.org/10.5281/zenodo.25547770) |
 
@@ -43,9 +44,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Quorum Rules and the Spread of Misalignment in Agent Teams under ε-Expansion},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25617314}
+  doi = {10.5281/zenodo.25776003}
 }
 ```
 

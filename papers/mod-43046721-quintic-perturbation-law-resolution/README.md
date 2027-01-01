@@ -15,8 +15,8 @@ We lift the 3-adic perturbation theory of the odd-cycle Luce-mixture Laurent tow
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mod-43046721-quintic-perturbation-law-resolution-reproduction-1.0.0.zip | 188,914 | `fdc1cba90abd4f0e63e61437243ccb3d948951206fe9cb02d9be5b906110a555` | [Zenodo](https://zenodo.org/records/25416611/files/mod-43046721-quintic-perturbation-law-resolution-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_mod-43046721-quintic-perturbation-law-resolution.pdf](Jung_2026_mod-43046721-quintic-perturbation-law-resolution.pdf) | 150,101 | `91683214ce828db38ef7f18b55c8b369bb2d2416a41dfd770d70b3268ef29ca7` | [Zenodo](https://zenodo.org/records/25416611/files/Jung_2026_mod-43046721-quintic-perturbation-law-resolution.pdf?download=1) |
+| mod-43046721-quintic-perturbation-law-resolution-reproduction-1.0.0.zip |  | `fdc1cba90abd4f0e63e61437243ccb3d948951206fe9cb02d9be5b906110a555` | [Zenodo](https://zenodo.org/records/25416611/files/mod-43046721-quintic-perturbation-law-resolution-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-43046721-quintic-perturbation-law-resolution.pdf |  | `91683214ce828db38ef7f18b55c8b369bb2d2416a41dfd770d70b3268ef29ca7` | [Zenodo](https://zenodo.org/records/25416611/files/Jung_2026_mod-43046721-quintic-perturbation-law-resolution.pdf?download=1) |
 
 ## Reproduction
 

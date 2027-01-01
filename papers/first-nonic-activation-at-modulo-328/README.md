@@ -17,8 +17,8 @@ Open question. At modulo 3²⁹, where v₃(BS₁) = v₃(B²e₂(B)) = 29 for B
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_first-nonic-activation-at-modulo-328.pdf](Jung_2026_first-nonic-activation-at-modulo-328.pdf) | 118,395 | `35b082c7ee10e8114e412f0287882a168069c1e1187a6d9b9a06b73337d74505` | [Zenodo](https://zenodo.org/records/25640577/files/Jung_2026_first-nonic-activation-at-modulo-328.pdf?download=1) |
-| first-nonic-activation-at-modulo-328-reproduction-1.0.2.zip | 147,418 | `1decee810dcdc1ca1fbf4557c267143e78ba8b15c421b790630b91db8facb6af` | [Zenodo](https://zenodo.org/records/25640577/files/first-nonic-activation-at-modulo-328-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_first-nonic-activation-at-modulo-328.pdf |  | `35b082c7ee10e8114e412f0287882a168069c1e1187a6d9b9a06b73337d74505` | [Zenodo](https://zenodo.org/records/25640577/files/Jung_2026_first-nonic-activation-at-modulo-328.pdf?download=1) |
+| first-nonic-activation-at-modulo-328-reproduction-1.0.2.zip |  | `1decee810dcdc1ca1fbf4557c267143e78ba8b15c421b790630b91db8facb6af` | [Zenodo](https://zenodo.org/records/25640577/files/first-nonic-activation-at-modulo-328-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Let H_(a, r)^(c)(n) denote, as in Plesa, Erban, Gasull, and Craciun, the supremu
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_more-limit-cycles-reversible-planar-chemical.pdf](Jung_2026_more-limit-cycles-reversible-planar-chemical.pdf) | 148,424 | `6fde25f776e6e583532bfe44107c266ccb9fea16c77a68954ba9d3223bad9ccf` | [Zenodo](https://zenodo.org/records/25619850/files/Jung_2026_more-limit-cycles-reversible-planar-chemical.pdf?download=1) |
-| more-limit-cycles-reversible-planar-chemical-reproduction-1.0.1.zip | 182,351 | `9dfbf1a5ec9a34b93241d663f66e043ee895e576802ac1d3732f1871fe995279` | [Zenodo](https://zenodo.org/records/25619850/files/more-limit-cycles-reversible-planar-chemical-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_more-limit-cycles-reversible-planar-chemical.pdf |  | `6fde25f776e6e583532bfe44107c266ccb9fea16c77a68954ba9d3223bad9ccf` | [Zenodo](https://zenodo.org/records/25619850/files/Jung_2026_more-limit-cycles-reversible-planar-chemical.pdf?download=1) |
+| more-limit-cycles-reversible-planar-chemical-reproduction-1.0.1.zip |  | `9dfbf1a5ec9a34b93241d663f66e043ee895e576802ac1d3732f1871fe995279` | [Zenodo](https://zenodo.org/records/25619850/files/more-limit-cycles-reversible-planar-chemical-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

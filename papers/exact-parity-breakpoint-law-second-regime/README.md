@@ -1,22 +1,24 @@
-# The Exact Parity Breakpoint Law, Second-Regime Run Length, and Higher-Width Plateau Universality
+# Finite-Range Certification of Parity Breakpoint Offset, Second-Regime Run Length, and Higher-Width Zero Plateaus for T = ⟨ S, e ⟩ on wR = 0
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-21 · Preprint · 3 pages
+Version 1.0.1 · 2026-12-31 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.25472397](https://doi.org/10.5281/zenodo.25472397) · [All versions: 10.5281/zenodo.25472396](https://doi.org/10.5281/zenodo.25472396) · [Zenodo record](https://zenodo.org/records/25472397)
+[Version DOI: 10.5281/zenodo.25817535](https://doi.org/10.5281/zenodo.25817535) · [All versions: 10.5281/zenodo.25472396](https://doi.org/10.5281/zenodo.25472396) · [Zenodo record](https://zenodo.org/records/25817535)
 
-**Keywords:** numerical semigroups, nearly Gorenstein, trace ideal, canonical ideal, parity law, breakpoint offset, exact integer verification, B2AGI, Transoperability, Theory of Transoperability, ToT
+**Keywords:** numerical semigroups, canonical ideal, colon ideal, trace ideal, Apery set, parity law, breakpoint offset, exact integer verification, B2AGI, Transoperability, Theory of Transoperability, ToT, Ap\'ery set
 
 ## Abstract
 
-We resolve all three open questions raised in our previous study of the left-only boundary w_(R) = 0 of interval-generated numerical semigroups S = ⟨x − w_(L), …, x⟩ (d = 2 + w_(L)m, x = p_(L)d + 2, e = x − d), governed by the full ideal-difference cardinality Δ(S) = |tr (K(S))/C(S)|. First, at the single-step transition j_(b) = j_(max)(p_(L)) + 1 = ⌊(p_(L) − 1)/2⌋ + 1 preceding the +4p_(L) slope jump, both w_(L) = 3 (m₄ = 4p_(L) − 1, k = 4) and w_(L) = 4 (m₃ = 3p_(L) − 1, k = 3) obey the exact, w_(L)-independent parity breakpoint law Δ(S_(m_(k) − j_(b))) − j_(b)σ(k, p_(L)) = (1 + 2(p_(L) mod 2))p_(L) for all p_(L) ∈ {6, …, 12}. Second, the second linear regime at slope σ(k + 2, p_(L)) = σ(k, p_(L)) + 4p_(L) persists for exactly L₂(p_(L)) = ⌊p_(L)/2⌋ − 1 consecutive steps, and immediately terminates in a linear drop: 2p_(L) + 2 for w_(L) = 3 and p_(L) + 2 for w_(L) = 4. Third, the initial nearly Gorenstein plateau Δ(S_(m)) = 0 on ⌊p_(L)/2⌋ + 1 ≤ m ≤ p_(L), its parity edge Δ(S_(⌊p_(L)/2⌋)) = 1 + 2(p_(L) mod 2), and the exact right cliff Δ(S_(p_(L) + 1)) = w_(L)(p_(L)² − 1) − p_(L) extend unchanged to w_(L) ∈ {6, 7, 8} (p_(L) ∈ {6, 7, 8}). A pure-integer, division-free verifier (sys only, need = -inf) certifies 125/125 gate checks; its shifted control (--negative) yields 0/125 passing checks.
+We certify, within explicit finite parameter ranges, three structural patterns along the left-only boundary w_(R) = 0 for the enlarged numerical semigroup T_(w_(L), m, p_(L)) = ⟨e, x − w_(L), …, x⟩ = S_(w_(L), m, p_(L)) + eℕ, where S_(w_(L), m, p_(L)) = ⟨x − w_(L), …, x⟩, d = 2 + w_(L)m, x = p_(L)d + 2, a = x − w_(L), and e = x − d < a is the multiplicity of T (e ∉ S). Writing K = K(T) for the standard canonical ideal and I = (T: K) for its colon ideal (not the usual conductor [F(T) + 1, ∞)), the checked invariant is Δ(T) = |(K + I) I|. First, for (w_(L), k, m_(k)) ∈ {(3, 4, 4p_(L) − 1), (4, 3, 3p_(L) − 1)} and p_(L) ∈ {6, …, 12}, the vertical offset at j_(b) = ⌊(p_(L) − 1)/2⌋ + 1 satisfies Δ(T_(m_(k) − j_(b))) − j_(b)σ(k, p_(L)) = (1 + 2(p_(L) mod 2))p_(L). Second, the second linear regime at slope σ(k + 2, p_(L)) = σ(k, p_(L)) + 4p_(L) persists for L₂(p_(L)) = ⌊p_(L)/2⌋ − 1 steps and terminates in a linear drop of 2p_(L) + 2 (w_(L) = 3) or p_(L) + 2 (w_(L) = 4). Third, for w_(L) ∈ {6, 7, 8} and p_(L) ∈ {6, 7, 8}, the initial zero plateau Δ(T_(m)) = 0 on m₀ = ⌊p_(L)/2⌋ + 1 ≤ m ≤ p_(L), its left edge Δ(T_(m₀ − 1)) = 1 + 2(p_(L) mod 2), and the right cliff Δ(T_(p_(L) + 1)) = w_(L)(p_(L)² − 1) − p_(L) all hold. A pure-integer, division-free script (sys only, finite sentinel inf = 10¹⁸) certifies 125/125 checks (37 + 37 + 51), with its shifted control (--negative) yielding 0/125. We do not identify Δ(T) = 0 with the nearly Gorenstein property.
+
+Open question. Closed-form exit drop for general w_(L). Our certified values give 2p_(L) + 2 for w_(L) = 3 and p_(L) + 2 for w_(L) = 4 at s = L₂(p_(L)) + 1. Determine the exact drop formula for general w_(L) ≥ 5 and relate it to the index k of the nearest zero m_(k).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-parity-breakpoint-law-second-regime-reproduction-1.0.0.zip | 187,838 | `f2d0f58c95a05c338f410512eefeab5257b2e76ba39a96bec44e60493cb65db1` | [Zenodo](https://zenodo.org/records/25472397/files/exact-parity-breakpoint-law-second-regime-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-parity-breakpoint-law-second-regime.pdf](Jung_2026_exact-parity-breakpoint-law-second-regime.pdf) | 143,727 | `7114b5a78d34f3cf3269a20846a14699d94e2cb67cb494bd37ffa3d4c12f4c1a` | [Zenodo](https://zenodo.org/records/25472397/files/Jung_2026_exact-parity-breakpoint-law-second-regime.pdf?download=1) |
+| exact-parity-breakpoint-law-second-regime-reproduction-1.0.1.zip |  | `7b71a58ebdd73e3f0bf5aecaa8447e22e2225befcc8bc463a414fd262c46c41e` | [Zenodo](https://zenodo.org/records/25817535/files/exact-parity-breakpoint-law-second-regime-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-parity-breakpoint-law-second-regime.pdf |  | `9545ffb7f5d6c6c5c4e7ceea14fed0c76569d2e98a0d16fe79a1b93ed606bcb6` | [Zenodo](https://zenodo.org/records/25817535/files/Jung_2026_exact-parity-breakpoint-law-second-regime.pdf?download=1) |
 
 ## Reproduction
 
@@ -24,7 +26,7 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `verify_self_w2_p01_oq100.py` (-ISB, -ISBO): `VERIFICATION: PASS`
+- `verify_parity_breakpoint.py` (-ISB, -ISBO): `VERIFICATION: PASS`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -32,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.1 | 2026-12-31 | [10.5281/zenodo.25817535](https://doi.org/10.5281/zenodo.25817535) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25472397](https://doi.org/10.5281/zenodo.25472397) |
 
 ## Cite
@@ -39,11 +42,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25472396,
   author = {Jung, Henry Chan},
-  title = {The Exact Parity Breakpoint Law, Second-Regime Run Length, and Higher-Width Plateau Universality},
+  title = {Finite-Range Certification of Parity Breakpoint Offset, Second-Regime Run Length, and Higher-Width Zero Plateaus for T = ⟨ S, e ⟩ on wR = 0},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25472397}
+  doi = {10.5281/zenodo.25817535}
 }
 ```
 

@@ -15,8 +15,8 @@ Under fixed mean μ ∈ (0, 1), mean absolute deviation d = 𝔼|X − μ| ∈ (
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-piecewise-quadratic-farkas-certificate-complete-reproduction-1.0.0.zip | 164,509 | `e597022f2184a43fadd58413e42bdcbfe6c1c5243188a77069d0ed21b8d77671` | [Zenodo](https://zenodo.org/records/25407179/files/exact-piecewise-quadratic-farkas-certificate-complete-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-piecewise-quadratic-farkas-certificate-complete.pdf](Jung_2026_exact-piecewise-quadratic-farkas-certificate-complete.pdf) | 135,520 | `641530320a35ed55e201d0d8a99e31265dd206d53f1928d7a0b31d91ef0c5985` | [Zenodo](https://zenodo.org/records/25407179/files/Jung_2026_exact-piecewise-quadratic-farkas-certificate-complete.pdf?download=1) |
+| exact-piecewise-quadratic-farkas-certificate-complete-reproduction-1.0.0.zip |  | `e597022f2184a43fadd58413e42bdcbfe6c1c5243188a77069d0ed21b8d77671` | [Zenodo](https://zenodo.org/records/25407179/files/exact-piecewise-quadratic-farkas-certificate-complete-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-piecewise-quadratic-farkas-certificate-complete.pdf |  | `641530320a35ed55e201d0d8a99e31265dd206d53f1928d7a0b31d91ef0c5985` | [Zenodo](https://zenodo.org/records/25407179/files/Jung_2026_exact-piecewise-quadratic-farkas-certificate-complete.pdf?download=1) |
 
 ## Reproduction
 

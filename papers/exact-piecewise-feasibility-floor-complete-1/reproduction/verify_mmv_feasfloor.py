@@ -72,8 +72,6 @@ def run_checks(negative_mode=False):
                 rhs = Fraction(0)
                 alt = vmin
             elif kind == "V2L":
-                rhs = d * (d - L) * (d - L) / (L * (2 * L - d))
-                # Note: check exact formula v2L = L^2*d/(2L - d)
                 alt = L * L * d / (2 * L - d)
                 # Excess = L^2*d/(2L-d) - d^2 = d*(L^2 - 2Ld + d^2)/(2L-d) = d*(d-L)^2/(2L-d)
                 rhs = d * (d - L) * (d - L) / (2 * L - d)
@@ -124,6 +122,8 @@ def run_checks(negative_mode=False):
     lc_certified = 0
     lc_unpinned = 0
     witness_infeas = 0
+    seen_triples = set()
+    upper_bound_ok = 0
 
     for L in means:
         R = Fraction(1) - L
@@ -139,6 +139,9 @@ def run_checks(negative_mode=False):
             C = R * R * d**3
             for j in range(41):
                 v = d * d + Fraction(j, 40) * (v2ptR - d * d)
+                seen_triples.add((L, d, v))
+                if v <= d / 2 and v2ptR <= d / 2:
+                    upper_bound_ok += 1
                 if v < vmin_eff:
                     tag = f"INFEASIBLE_{kind}"
                     if L == L0 and d == d0:
@@ -173,6 +176,8 @@ def run_checks(negative_mode=False):
 
     total = sum(counts.values())
     check("grid_total_1230", total == 1230, f"got {total}")
+    check("distinct_triples_1190", len(seen_triples) == 1190, f"got {len(seen_triples)}")
+    check("all_grid_le_d_over_2", upper_bound_ok == 1230, f"got {upper_bound_ok}/1230")
     check("witness_infeasible_count_7", witness_infeas == 7, f"got {witness_infeas}")
     check("all_21_pocket_certified", lc_certified == 21 and lc_unpinned == 0, f"cert={lc_certified} unpin={lc_unpinned}")
     check(
@@ -192,7 +197,11 @@ def run_checks(negative_mode=False):
     cs_lb = d0 * d0 / (4 * pL0 * (Fraction(1) - pL0))
     check("lower_bound_blocks_j6", Fraction(448, 5625) < cs_lb, f"cs_lb={cs_lb}")
 
-    print(f"GRID_TOTAL={total} FEASIBLE={total - counts['INFEASIBLE_V2L'] - counts['INFEASIBLE_V2R']} INFEASIBLE={counts['INFEASIBLE_V2L'] + counts['INFEASIBLE_V2R']}")
+    print(
+        f"GRID_TOTAL={total} DISTINCT_TRIPLES={len(seen_triples)} "
+        f"FEASIBLE={total - counts['INFEASIBLE_V2L'] - counts['INFEASIBLE_V2R']} "
+        f"INFEASIBLE={counts['INFEASIBLE_V2L'] + counts['INFEASIBLE_V2R']}"
+    )
     print(f"COUNTS={counts}")
     print(f"LC_CERTIFIED={lc_certified} LC_UNPINNED={lc_unpinned} WITNESS_INFEAS={witness_infeas}")
     print(f"SUMMARY PASSED={passed} FAILED={failed}")
@@ -200,5 +209,12 @@ def run_checks(negative_mode=False):
 
 
 if __name__ == "__main__":
-    neg = ("--negative" in sys.argv)
+    args = sys.argv[1:]
+    if args == []:
+        neg = False
+    elif args == ["--negative"]:
+        neg = True
+    else:
+        print("USAGE: verify_mmv_feasfloor.py [--negative]", file=sys.stderr)
+        sys.exit(2)
     sys.exit(run_checks(negative_mode=neg))

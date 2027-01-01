@@ -15,8 +15,8 @@ In the sequential epistemic gossip model of Cooper, Herzig, Maffre, Maris and RÃ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_metaphysica-gossip-tree8-caterpillar.pdf](Jung_2026_metaphysica-gossip-tree8-caterpillar.pdf) | 115,894 | `2b4d6445bd9074822d52298c2110ad7bfca2376d49a8b00303045c56ff26b1a7` | [Zenodo](https://zenodo.org/records/25602641/files/Jung_2026_metaphysica-gossip-tree8-caterpillar.pdf?download=1) |
-| metaphysica-gossip-tree8-caterpillar-reproduction-1.0.6.zip | 135,242 | `324c3fdcefdb0a5de518fe6a8649f664d35ff777d557b918657d5ca53f66d2eb` | [Zenodo](https://zenodo.org/records/25602641/files/metaphysica-gossip-tree8-caterpillar-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_metaphysica-gossip-tree8-caterpillar.pdf |  | `2b4d6445bd9074822d52298c2110ad7bfca2376d49a8b00303045c56ff26b1a7` | [Zenodo](https://zenodo.org/records/25602641/files/Jung_2026_metaphysica-gossip-tree8-caterpillar.pdf?download=1) |
+| metaphysica-gossip-tree8-caterpillar-reproduction-1.0.6.zip |  | `324c3fdcefdb0a5de518fe6a8649f664d35ff777d557b918657d5ca53f66d2eb` | [Zenodo](https://zenodo.org/records/25602641/files/metaphysica-gossip-tree8-caterpillar-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 
@@ -36,7 +36,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.6 | 2026-12-24 | [10.5281/zenodo.25602641](https://doi.org/10.5281/zenodo.25602641) |
 | 1.0.5 | 2026-12-23 | [10.5281/zenodo.25552147](https://doi.org/10.5281/zenodo.25552147) |
 | 1.0.4 | 2026-12-23 | [10.5281/zenodo.25548156](https://doi.org/10.5281/zenodo.25548156) |
-| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25261382](https://doi.org/10.5281/zenodo.25261382) |
 
 ## Cite
 

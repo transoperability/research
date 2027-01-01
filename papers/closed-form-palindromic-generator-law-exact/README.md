@@ -15,8 +15,8 @@ We determine exact closed-form formulas for the two remaining even-width invaria
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| closed-form-palindromic-generator-law-exact-reproduction-1.0.0.zip | 129,177 | `7fd13310f8e7c7bec9beee35845d24d743f8f0d1b6dfc1d6ffb382fa4f9a04b4` | [Zenodo](https://zenodo.org/records/25468350/files/closed-form-palindromic-generator-law-exact-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_closed-form-palindromic-generator-law-exact.pdf](Jung_2026_closed-form-palindromic-generator-law-exact.pdf) | 122,902 | `ca4e86990f8543eb6b045c1da6f177da3f80fc5c051d0adeb3eeddad5f01d280` | [Zenodo](https://zenodo.org/records/25468350/files/Jung_2026_closed-form-palindromic-generator-law-exact.pdf?download=1) |
+| closed-form-palindromic-generator-law-exact-reproduction-1.0.0.zip |  | `7fd13310f8e7c7bec9beee35845d24d743f8f0d1b6dfc1d6ffb382fa4f9a04b4` | [Zenodo](https://zenodo.org/records/25468350/files/closed-form-palindromic-generator-law-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_closed-form-palindromic-generator-law-exact.pdf |  | `ca4e86990f8543eb6b045c1da6f177da3f80fc5c051d0adeb3eeddad5f01d280` | [Zenodo](https://zenodo.org/records/25468350/files/Jung_2026_closed-form-palindromic-generator-law-exact.pdf?download=1) |
 
 ## Reproduction
 

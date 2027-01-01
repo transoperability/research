@@ -1,22 +1,22 @@
-# Orientable Seam Restoration, Torsion-Free Q = F2 Two-Sided Perfection, and Dm x Dk Eigenmode Certification on Discrete 2-Torus Cubical Grids
+# Two-Sided Morse Perfection on Discrete Two-Torus Cubical Grids
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-17 · Preprint · 4 pages
+Version 1.0.6 · 2026-12-30 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.25315568](https://doi.org/10.5281/zenodo.25315568) · [All versions: 10.5281/zenodo.25315567](https://doi.org/10.5281/zenodo.25315567) · [Zenodo record](https://zenodo.org/records/25315568)
+[Version DOI: 10.5281/zenodo.25776960](https://doi.org/10.5281/zenodo.25776960) · [All versions: 10.5281/zenodo.25315567](https://doi.org/10.5281/zenodo.25315567) · [Zenodo record](https://zenodo.org/records/25776960)
 
-**Keywords:** cubical persistent homology, 2-torus graph Laplacians, Q vs F2 perfection, Davis-Kahan certification, discrete torus, cubical complexes, Q-torsion, F_2-perfection, dihedral symmetry, B2AGI, Transoperability, Theory of Transoperability, ToT
+**Keywords:** cubical persistent homology, 2-torus graph Laplacians, Q vs F2 perfection, Davis-Kahan certification, discrete torus, cubical complexes, Q-torsion, F2-perfection, dihedral symmetry, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Prior analysis of heat-persistence identifiability on discrete Klein-bottle cubical grids K_(m, k) (Concept DOI 10.5281/zenodo.24780883) established that closing all boundaries eliminates the ∂ ≠ ∅ escape while creating a sharp -torsion obstruction: β_2() = 0 forces 0/133 -perfect eigenmodes across seven 1%-perturbed m × k grids (4 × 3 through 7 × 3), even though 23/133 modes are _2-two-sided perfect, and the non-orientable half-twist seam breaks commutation with the uniform vertical cyclic shift S_(i). Here we relax the non-orientable seam (i, k) ∼ (m − 1 − i, 0) to the orientable periodic seam (i, k) ∼ (i, 0), yielding the boundaryless discrete 2-torus T_(m, k) = C_(m)▫C_(k) (m, k ≥ 3). Three structural results follow. First, orientable seam restoration restores full D_(m) × D_(k) dihedral symmetry (S_(i), S_(j), τ_(i), τ_(j) all commute with L₀^(Torus)), decomposing L₀^(Torus) = L(C_(m)) ⊗ I_(k) + I_(m) ⊗ L(C_(k)) with exact separable Fourier eigenvalues. Second, because T_(m, k) is closed and orientable (∂T_(m, k) = ∅, χ = 0, H_1(T_m,k;) ^2 torsion-free), β₀ = 1, β₁ = 2, and β₂ = 1 coincide over and _2; consequently, an injective profile f: V(T_m,k) → is -two-sided perfect if and only if it is _2-two-sided perfect, if and only if c₀(f) = c₂(f) = c₀(−f) = c₂(−f) = 1. Third, exact rational LDL^(T) inertia brackets and Davis–Kahan ordering bounds certify 17/133 - and _2-two-sided perfect eigenmodes (3, 3, 3, 2, 1, 2, 3 respectively) on the identical seven 1%-perturbed grids. All claims are certified by evidence/verify.py.
+On seven perturbed m × k grids (4 × 3, 5 × 3, 5 × 4, 6 × 3, 6 × 4, 6 × 5, 7 × 3; integer edge weights in [9911, 10149], ratio ≈ 1.024), the discrete Klein bottle K_(m, k) has ∑_(r)β_(r)(ℚ) = 2 < 4, hence 0/133 ℚ-two-sided perfect eigenmodes, while 23 certified witnesses (agreeing with 23/133 by enumeration) are 𝔽₂-two-sided perfect, and its non-orientable half-twist seam breaks commutation with the uniform vertical cyclic shift S_(i). Here we relax the non-orientable seam (i, k) ∼ (m − 1 − i, 0) to the orientable periodic seam (i, k) ∼ (i, 0), yielding the boundaryless discrete 2-torus T_(m, k) = C_(m)▫C_(k) (m, k ≥ 3). Three structural results follow. First, orientable seam restoration restores full D_(m) × D_(k) dihedral symmetry (S_(i), S_(j), τ_(i), τ_(j) all commute with L₀^(Torus)), decomposing L₀^(Torus) = L(C_(m)) ⊗ I_(k) + I_(m) ⊗ L(C_(k)) with exact separable Fourier eigenvalues. Second, because T_(m, k) is closed and orientable (∂T_(m, k) = ∅, χ = 0, H₁(T_(m, k); ℤ) ≅ ℤ² torsion-free), β₀ = 1, β₁ = 2, and β₂ = 1 coincide over ℚ and 𝔽₂; consequently, an injective profile f: V(T_(m, k)) → ℝ is ℚ-two-sided perfect if and only if it is 𝔽₂-two-sided perfect, if and only if c₀(f) = c₂(f) = c₀(−f) = c₂(−f) = 1. Third, exact rational LDL^(T) inertia brackets and Davis–Kahan ordering bounds certify 17 ℚ- and 𝔽₂-two-sided perfect eigenmodes (3, 3, 3, 2, 1, 2, 3 respectively) among the 133 nonconstant modes on T_(m, k), alongside certified witnesses on all four comparison surfaces computed on the same archived weight arrays with absent edges deleted (Neumann 9, cylinder 9, Möbius 14, Klein 23 over 𝔽₂; Klein 0 over ℚ by the Euler–Morse bound and ∑_(r)β_(r)(ℚ) = 2). Exact totals (17/133, 9/133, 9/133, 14/133, 23/133) agree with uncertified floating-point enumeration of all modes; exact negative certificates for the remaining 593 modes are open (see Open Questions). All 72 certified positive witness modes are verified by evidence/verify.py.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_orientable-seam-restoration-torsion-free-q.pdf](Jung_2026_orientable-seam-restoration-torsion-free-q.pdf) | 93,349 | `21354d0a52c490a0610549145ee5fccefb226ff2087fc51df3488ef7878c49ea` | [Zenodo](https://zenodo.org/records/25315568/files/Jung_2026_orientable-seam-restoration-torsion-free-q.pdf?download=1) |
-| orientable-seam-restoration-torsion-free-q-reproduction-1.0.0.zip | 102,994 | `3e1ed274e4b5e72302952ab67865ac61ab63a965386f5378b76d5b39640bfd24` | [Zenodo](https://zenodo.org/records/25315568/files/orientable-seam-restoration-torsion-free-q-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_orientable-seam-restoration-torsion-free-q.pdf |  | `19b9077102f66271c8b5edcff9ac02facc1faa77c3619cda1325285c0b55aa06` | [Zenodo](https://zenodo.org/records/25776960/files/Jung_2026_orientable-seam-restoration-torsion-free-q.pdf?download=1) |
+| orientable-seam-restoration-torsion-free-q-reproduction-1.0.6.zip |  | `1063000ceb3d45e17833fd801ac17051ccd73e22a1f3ba0fe428e6178eea6ec5` | [Zenodo](https://zenodo.org/records/25776960/files/orientable-seam-restoration-torsion-free-q-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 
@@ -32,18 +32,23 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25315568](https://doi.org/10.5281/zenodo.25315568) |
+| 1.0.6 | 2026-12-30 | [10.5281/zenodo.25776960](https://doi.org/10.5281/zenodo.25776960) |
+| 1.0.5 | 2026-12-29 | [10.5281/zenodo.25744720](https://doi.org/10.5281/zenodo.25744720) |
+| 1.0.4 | 2026-12-28 | [10.5281/zenodo.25700977](https://doi.org/10.5281/zenodo.25700977) |
+| 1.0.3 | 2026-12-27 | [10.5281/zenodo.25679908](https://doi.org/10.5281/zenodo.25679908) |
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25673074](https://doi.org/10.5281/zenodo.25673074) |
+| 1.0.1 | 2026-12-26 | [10.5281/zenodo.25654227](https://doi.org/10.5281/zenodo.25654227) |
 
 ## Cite
 
 ```bibtex
 @misc{jung25315567,
   author = {Jung, Henry Chan},
-  title = {Orientable Seam Restoration, Torsion-Free Q = F2 Two-Sided Perfection, and Dm x Dk Eigenmode Certification on Discrete 2-Torus Cubical Grids},
+  title = {Two-Sided Morse Perfection on Discrete Two-Torus Cubical Grids},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.6},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25315568}
+  doi = {10.5281/zenodo.25776960}
 }
 ```
 

@@ -15,8 +15,8 @@ In X-ray grating interferometry, Men et al. (arXiv:2612.37197v1) formulated a lo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| explicit-crossover-thresholds-rational-continued-fraction-reproduction-1.0.1.zip | 155,803 | `efb6d76c40a80c267f426521a33240b73d822d758f8149ebafe5adb015f7cf19` | [Zenodo](https://zenodo.org/records/25610829/files/explicit-crossover-thresholds-rational-continued-fraction-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_explicit-crossover-thresholds-rational-continued-fraction.pdf](Jung_2026_explicit-crossover-thresholds-rational-continued-fraction.pdf) | 122,117 | `07da41841a2d96881163598953d921d48c3aac248948d6779d9de53fa7c1c0c0` | [Zenodo](https://zenodo.org/records/25610829/files/Jung_2026_explicit-crossover-thresholds-rational-continued-fraction.pdf?download=1) |
+| explicit-crossover-thresholds-rational-continued-fraction-reproduction-1.0.1.zip |  | `efb6d76c40a80c267f426521a33240b73d822d758f8149ebafe5adb015f7cf19` | [Zenodo](https://zenodo.org/records/25610829/files/explicit-crossover-thresholds-rational-continued-fraction-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_explicit-crossover-thresholds-rational-continued-fraction.pdf |  | `07da41841a2d96881163598953d921d48c3aac248948d6779d9de53fa7c1c0c0` | [Zenodo](https://zenodo.org/records/25610829/files/Jung_2026_explicit-crossover-thresholds-rational-continued-fraction.pdf?download=1) |
 
 ## Reproduction
 

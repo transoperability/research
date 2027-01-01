@@ -15,8 +15,8 @@ Alkassar, Fouz and Mehlhorn’s four-favorite construction has a prescribed-size
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| balanced-favorite-pinned-efx-reproduction-1.0.9.zip | 227,854 | `cf85ee24a63904e8e2bf74e17c45f26ac4dcb3ffafa676d693f4b4748a438426` | [Zenodo](https://zenodo.org/records/25644346/files/balanced-favorite-pinned-efx-reproduction-1.0.9.zip?download=1) |
-| [Jung_2026_balanced-favorite-pinned-efx.pdf](Jung_2026_balanced-favorite-pinned-efx.pdf) | 186,170 | `b8db8f388ce46a377ba0f81d39c3a3773f0414f15e16ba1bfbf5a678aaa1235c` | [Zenodo](https://zenodo.org/records/25644346/files/Jung_2026_balanced-favorite-pinned-efx.pdf?download=1) |
+| balanced-favorite-pinned-efx-reproduction-1.0.9.zip |  | `cf85ee24a63904e8e2bf74e17c45f26ac4dcb3ffafa676d693f4b4748a438426` | [Zenodo](https://zenodo.org/records/25644346/files/balanced-favorite-pinned-efx-reproduction-1.0.9.zip?download=1) |
+| Jung_2026_balanced-favorite-pinned-efx.pdf |  | `b8db8f388ce46a377ba0f81d39c3a3773f0414f15e16ba1bfbf5a678aaa1235c` | [Zenodo](https://zenodo.org/records/25644346/files/Jung_2026_balanced-favorite-pinned-efx.pdf?download=1) |
 
 ## Reproduction
 
@@ -41,7 +41,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.8 | 2026-12-26 | [10.5281/zenodo.25638759](https://doi.org/10.5281/zenodo.25638759) |
 | 1.0.7 | 2026-12-23 | [10.5281/zenodo.25554857](https://doi.org/10.5281/zenodo.25554857) |
 | 1.0.6 | 2026-12-23 | [10.5281/zenodo.25535162](https://doi.org/10.5281/zenodo.25535162) |
-| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25235628](https://doi.org/10.5281/zenodo.25235628) |
 
 ## Cite
 

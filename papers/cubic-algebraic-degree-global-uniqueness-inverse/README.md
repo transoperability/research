@@ -15,8 +15,8 @@ The outer-regime global kurtosis minimizer family on ℝ for zero-mean laws with
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_cubic-algebraic-degree-global-uniqueness-inverse.pdf](Jung_2026_cubic-algebraic-degree-global-uniqueness-inverse.pdf) | 117,116 | `9903481bd31b2d7aaf8a63aee9099075b0db671ffade0bf27029b97a1236e23b` | [Zenodo](https://zenodo.org/records/25466714/files/Jung_2026_cubic-algebraic-degree-global-uniqueness-inverse.pdf?download=1) |
-| cubic-algebraic-degree-global-uniqueness-inverse-reproduction-1.0.0.zip | 141,102 | `d2193cf20d640a08241c7b201b8a668d320c0412628a49cd28c61fdb71a4b33b` | [Zenodo](https://zenodo.org/records/25466714/files/cubic-algebraic-degree-global-uniqueness-inverse-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_cubic-algebraic-degree-global-uniqueness-inverse.pdf |  | `9903481bd31b2d7aaf8a63aee9099075b0db671ffade0bf27029b97a1236e23b` | [Zenodo](https://zenodo.org/records/25466714/files/Jung_2026_cubic-algebraic-degree-global-uniqueness-inverse.pdf?download=1) |
+| cubic-algebraic-degree-global-uniqueness-inverse-reproduction-1.0.0.zip |  | `d2193cf20d640a08241c7b201b8a668d320c0412628a49cd28c61fdb71a4b33b` | [Zenodo](https://zenodo.org/records/25466714/files/cubic-algebraic-degree-global-uniqueness-inverse-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

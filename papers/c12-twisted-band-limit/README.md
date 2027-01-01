@@ -15,8 +15,8 @@ For the twisted 3-torus grids T_(m, k)×_(σ)C₁₂ over (m, k) ∈ {(6, 4), (7
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| c12-twisted-band-limit-reproduction-1.0.1.zip | 167,407 | `adafd8fbe3955db02ca0a4422f0cf085b8e85140d15fe59e1de7897a0ee0df0a` | [Zenodo](https://zenodo.org/records/25618808/files/c12-twisted-band-limit-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_c12-twisted-band-limit.pdf](Jung_2026_c12-twisted-band-limit.pdf) | 95,722 | `a63d23d0156cf21dd9801be49163610d61858ae2020de20e06fa4e8b42759fd8` | [Zenodo](https://zenodo.org/records/25618808/files/Jung_2026_c12-twisted-band-limit.pdf?download=1) |
+| c12-twisted-band-limit-reproduction-1.0.1.zip |  | `adafd8fbe3955db02ca0a4422f0cf085b8e85140d15fe59e1de7897a0ee0df0a` | [Zenodo](https://zenodo.org/records/25618808/files/c12-twisted-band-limit-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_c12-twisted-band-limit.pdf |  | `a63d23d0156cf21dd9801be49163610d61858ae2020de20e06fa4e8b42759fd8` | [Zenodo](https://zenodo.org/records/25618808/files/Jung_2026_c12-twisted-band-limit.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We cross the quartic barrier of the odd-cycle Luce-mixture Laurent tower series 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mod-1594323-quartic-perturbation-law-identical-reproduction-1.0.3.zip | 163,351 | `0d0f601655591f6e5e658c45d14866dac17f10a640989fbd82c949da3b01db49` | [Zenodo](https://zenodo.org/records/25603458/files/mod-1594323-quartic-perturbation-law-identical-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_mod-1594323-quartic-perturbation-law-identical.pdf](Jung_2026_mod-1594323-quartic-perturbation-law-identical.pdf) | 135,055 | `c21c1534349ef7f2e30b50d6248cfa3a798f0291ef612510bbee913ce2eb1601` | [Zenodo](https://zenodo.org/records/25603458/files/Jung_2026_mod-1594323-quartic-perturbation-law-identical.pdf?download=1) |
+| mod-1594323-quartic-perturbation-law-identical-reproduction-1.0.3.zip |  | `0d0f601655591f6e5e658c45d14866dac17f10a640989fbd82c949da3b01db49` | [Zenodo](https://zenodo.org/records/25603458/files/mod-1594323-quartic-perturbation-law-identical-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_mod-1594323-quartic-perturbation-law-identical.pdf |  | `c21c1534349ef7f2e30b50d6248cfa3a798f0291ef612510bbee913ce2eb1601` | [Zenodo](https://zenodo.org/records/25603458/files/Jung_2026_mod-1594323-quartic-perturbation-law-identical.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We close the left-boundary clipped regime of the sharp upper envelope M⁺(μ, d
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_left-boundary-clipped-third-central-moment.pdf](Jung_2026_left-boundary-clipped-third-central-moment.pdf) | 102,063 | `e3f8692b923c4f9c6ef4470861f5ba95685850e309e4a7c795aa26d8d7f717cb` | [Zenodo](https://zenodo.org/records/25401043/files/Jung_2026_left-boundary-clipped-third-central-moment.pdf?download=1) |
-| left-boundary-clipped-third-central-moment-reproduction-1.0.0.zip | 106,435 | `4ac594bb0a2f192ad8bc37cce251368e4e3617f6e4520af3661031b1252e9818` | [Zenodo](https://zenodo.org/records/25401043/files/left-boundary-clipped-third-central-moment-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_left-boundary-clipped-third-central-moment.pdf |  | `e3f8692b923c4f9c6ef4470861f5ba95685850e309e4a7c795aa26d8d7f717cb` | [Zenodo](https://zenodo.org/records/25401043/files/Jung_2026_left-boundary-clipped-third-central-moment.pdf?download=1) |
+| left-boundary-clipped-third-central-moment-reproduction-1.0.0.zip |  | `4ac594bb0a2f192ad8bc37cce251368e4e3617f6e4520af3661031b1252e9818` | [Zenodo](https://zenodo.org/records/25401043/files/left-boundary-clipped-third-central-moment-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

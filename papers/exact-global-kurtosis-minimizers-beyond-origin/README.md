@@ -15,8 +15,8 @@ For zero-mean real random variables with prescribed mean absolute deviation d = 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-global-kurtosis-minimizers-beyond-origin-reproduction-1.0.0.zip | 150,463 | `0a722978b59ac74a7fcc01520559458dd70db7e08a3f3356032889e4cfe572d9` | [Zenodo](https://zenodo.org/records/25467105/files/exact-global-kurtosis-minimizers-beyond-origin-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-global-kurtosis-minimizers-beyond-origin.pdf](Jung_2026_exact-global-kurtosis-minimizers-beyond-origin.pdf) | 123,247 | `cfa9e69da11bcf0ffb212f862f5d91d859ee73982a260bd45705ff4986fe93ee` | [Zenodo](https://zenodo.org/records/25467105/files/Jung_2026_exact-global-kurtosis-minimizers-beyond-origin.pdf?download=1) |
+| exact-global-kurtosis-minimizers-beyond-origin-reproduction-1.0.0.zip |  | `0a722978b59ac74a7fcc01520559458dd70db7e08a3f3356032889e4cfe572d9` | [Zenodo](https://zenodo.org/records/25467105/files/exact-global-kurtosis-minimizers-beyond-origin-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-global-kurtosis-minimizers-beyond-origin.pdf |  | `cfa9e69da11bcf0ffb212f862f5d91d859ee73982a260bd45705ff4986fe93ee` | [Zenodo](https://zenodo.org/records/25467105/files/Jung_2026_exact-global-kurtosis-minimizers-beyond-origin.pdf?download=1) |
 
 ## Reproduction
 

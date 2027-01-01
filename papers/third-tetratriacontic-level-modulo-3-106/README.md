@@ -15,8 +15,8 @@ We certify, on the finite tested range 0 ≤ k ≤ 119, the third tetratriaconti
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| third-tetratriacontic-level-modulo-3-106-reproduction-1.0.1.zip | 178,017 | `22ca27817544770ec643f61c3254cf2910043af7b934e5de15b3a4f3d0f0aa87` | [Zenodo](https://zenodo.org/records/25611974/files/third-tetratriacontic-level-modulo-3-106-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_third-tetratriacontic-level-modulo-3-106.pdf](Jung_2026_third-tetratriacontic-level-modulo-3-106.pdf) | 143,961 | `f46534e572141126ec54aea0dabf253c9941ab276cc3ec935adf3e2e1b2be6f4` | [Zenodo](https://zenodo.org/records/25611974/files/Jung_2026_third-tetratriacontic-level-modulo-3-106.pdf?download=1) |
+| third-tetratriacontic-level-modulo-3-106-reproduction-1.0.1.zip |  | `22ca27817544770ec643f61c3254cf2910043af7b934e5de15b3a4f3d0f0aa87` | [Zenodo](https://zenodo.org/records/25611974/files/third-tetratriacontic-level-modulo-3-106-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_third-tetratriacontic-level-modulo-3-106.pdf |  | `f46534e572141126ec54aea0dabf253c9941ab276cc3ec935adf3e2e1b2be6f4` | [Zenodo](https://zenodo.org/records/25611974/files/Jung_2026_third-tetratriacontic-level-modulo-3-106.pdf?download=1) |
 
 ## Reproduction
 

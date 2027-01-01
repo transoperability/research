@@ -15,8 +15,8 @@ Answer. For any d-regular module M of size t in an N-vertex average-degree-equal
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| attached-vertex-vetoes-core-degree-bottlenecks-reproduction-1.0.1.zip | 99,154 | `ee183f2ba4e278217f61c00b0c73f7bc903f0e1a7d4c121a5f94f0bc34363846` | [Zenodo](https://zenodo.org/records/25498864/files/attached-vertex-vetoes-core-degree-bottlenecks-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_attached-vertex-vetoes-core-degree-bottlenecks.pdf](Jung_2026_attached-vertex-vetoes-core-degree-bottlenecks.pdf) | 90,132 | `5dd332d1c694a561019d1acf225d53f8fc8f905d7ab0fee41c298000e546e58a` | [Zenodo](https://zenodo.org/records/25498864/files/Jung_2026_attached-vertex-vetoes-core-degree-bottlenecks.pdf?download=1) |
+| attached-vertex-vetoes-core-degree-bottlenecks-reproduction-1.0.1.zip |  | `ee183f2ba4e278217f61c00b0c73f7bc903f0e1a7d4c121a5f94f0bc34363846` | [Zenodo](https://zenodo.org/records/25498864/files/attached-vertex-vetoes-core-degree-bottlenecks-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_attached-vertex-vetoes-core-degree-bottlenecks.pdf |  | `5dd332d1c694a561019d1acf225d53f8fc8f905d7ab0fee41c298000e546e58a` | [Zenodo](https://zenodo.org/records/25498864/files/Jung_2026_attached-vertex-vetoes-core-degree-bottlenecks.pdf?download=1) |
 
 ## Reproduction
 

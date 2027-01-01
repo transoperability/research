@@ -15,8 +15,8 @@ We establish the global upper variance ceiling v_(feas)^(max)(L, d) = d/2 for ce
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| global-upper-variance-ceiling-mirror-symmetry-reproduction-1.0.1.zip | 211,656 | `3701cc0f8f92adb6cef09af7922716300e20eec362db0690026f6915755711fb` | [Zenodo](https://zenodo.org/records/25441377/files/global-upper-variance-ceiling-mirror-symmetry-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_global-upper-variance-ceiling-mirror-symmetry.pdf](Jung_2026_global-upper-variance-ceiling-mirror-symmetry.pdf) | 155,239 | `c272e827a3115c494fb3f14b2c45f3062d0ac7afbc6c52482cebaaddba0db59f` | [Zenodo](https://zenodo.org/records/25441377/files/Jung_2026_global-upper-variance-ceiling-mirror-symmetry.pdf?download=1) |
+| global-upper-variance-ceiling-mirror-symmetry-reproduction-1.0.1.zip |  | `3701cc0f8f92adb6cef09af7922716300e20eec362db0690026f6915755711fb` | [Zenodo](https://zenodo.org/records/25441377/files/global-upper-variance-ceiling-mirror-symmetry-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_global-upper-variance-ceiling-mirror-symmetry.pdf |  | `c272e827a3115c494fb3f14b2c45f3062d0ac7afbc6c52482cebaaddba0db59f` | [Zenodo](https://zenodo.org/records/25441377/files/Jung_2026_global-upper-variance-ceiling-mirror-symmetry.pdf?download=1) |
 
 ## Reproduction
 

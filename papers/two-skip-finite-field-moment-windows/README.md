@@ -13,20 +13,14 @@ We extend the contiguous and single-skip finite-field moment framework (Concept 
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_two-skip-finite-field-moment-windows.pdf](Jung_2026_two-skip-finite-field-moment-windows.pdf) | 92,252 | `a86b4aedeffc17dcad251fef090b7d8ec34f96632258ff9728cdb9e1e8630ae9` | [Zenodo](https://zenodo.org/records/25301359/files/Jung_2026_two-skip-finite-field-moment-windows.pdf?download=1) |
-| two-skip-finite-field-moment-windows-reproduction-1.0.0.zip | 100,844 | `ed984c52e476b9d9a090b36d8d1384d530ed084f950729ca2d18fe5552e16c57` | [Zenodo](https://zenodo.org/records/25301359/files/two-skip-finite-field-moment-windows-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_two-skip-finite-field-moment-windows.pdf](Jung_2026_two-skip-finite-field-moment-windows.pdf) | 92,252 | `md5:f59c510bd4ff1043c72945bf31bd9fe6` | [Zenodo](https://zenodo.org/records/25301359/files/Jung_2026_two-skip-finite-field-moment-windows.pdf?download=1) |
+| two-skip-finite-field-moment-windows-reproduction-1.0.0.zip | 100,844 | `md5:54e4e632bc868ed56736b28bf71ee00f` | [Zenodo](https://zenodo.org/records/25301359/files/two-skip-finite-field-moment-windows-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `TWO_SKIP_MOMENT_PASS ast=(0, 0, 0, 0, 0, 0, 0) det=3576 rk_m1=408 rk_m2=2 rec=11976 mds=3 near_mds=6 sub_m=3 zero_drop=1`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

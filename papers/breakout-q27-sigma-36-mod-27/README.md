@@ -15,8 +15,8 @@ Advancing the 3-adic Hensel–Catalan–Frobenius tower to M_(Y) = 3¹¹² (54 d
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_breakout-q27-sigma-36-mod-27.pdf](Jung_2026_breakout-q27-sigma-36-mod-27.pdf) | 131,762 | `0416d74be18a72919b1b931786a90428e42c4c27e6d21d4b6bdf0dd62dd3fb5a` | [Zenodo](https://zenodo.org/records/25618305/files/Jung_2026_breakout-q27-sigma-36-mod-27.pdf?download=1) |
-| breakout-q27-sigma-36-mod-27-reproduction-1.0.1.zip | 158,764 | `295962b31cb4790b8a4ac24f5d3460df3d5604cd42408c75abd9fdaa99d944d9` | [Zenodo](https://zenodo.org/records/25618305/files/breakout-q27-sigma-36-mod-27-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_breakout-q27-sigma-36-mod-27.pdf |  | `0416d74be18a72919b1b931786a90428e42c4c27e6d21d4b6bdf0dd62dd3fb5a` | [Zenodo](https://zenodo.org/records/25618305/files/Jung_2026_breakout-q27-sigma-36-mod-27.pdf?download=1) |
+| breakout-q27-sigma-36-mod-27-reproduction-1.0.1.zip |  | `295962b31cb4790b8a4ac24f5d3460df3d5604cd42408c75abd9fdaa99d944d9` | [Zenodo](https://zenodo.org/records/25618305/files/breakout-q27-sigma-36-mod-27-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

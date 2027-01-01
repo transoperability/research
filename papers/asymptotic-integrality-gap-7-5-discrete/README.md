@@ -15,8 +15,8 @@ Hennebelle and Segev (arXiv:2612.39243v1) gave an e/(e − 1) approximation for 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_asymptotic-integrality-gap-7-5-discrete.pdf](Jung_2026_asymptotic-integrality-gap-7-5-discrete.pdf) | 94,835 | `bcbdbea94fca36e95b9fc8c13cc224d711388e6a3a57ed5b76c10d8de80867bf` | [Zenodo](https://zenodo.org/records/25626635/files/Jung_2026_asymptotic-integrality-gap-7-5-discrete.pdf?download=1) |
-| asymptotic-integrality-gap-7-5-discrete-reproduction-1.0.1.zip | 128,490 | `53da82cb3a464ada61bd7ac53d5d01dc72360afc37e0074397efe35292724bda` | [Zenodo](https://zenodo.org/records/25626635/files/asymptotic-integrality-gap-7-5-discrete-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_asymptotic-integrality-gap-7-5-discrete.pdf |  | `bcbdbea94fca36e95b9fc8c13cc224d711388e6a3a57ed5b76c10d8de80867bf` | [Zenodo](https://zenodo.org/records/25626635/files/Jung_2026_asymptotic-integrality-gap-7-5-discrete.pdf?download=1) |
+| asymptotic-integrality-gap-7-5-discrete-reproduction-1.0.1.zip |  | `53da82cb3a464ada61bd7ac53d5d01dc72360afc37e0074397efe35292724bda` | [Zenodo](https://zenodo.org/records/25626635/files/asymptotic-integrality-gap-7-5-discrete-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

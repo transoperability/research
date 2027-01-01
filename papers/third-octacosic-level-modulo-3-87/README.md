@@ -1,11 +1,11 @@
 # The Third Octacosic Level Modulo 3^(87): A 34-Entry Burst in Q27(σ)^(28), Singleton Gap {56} in Q729(σ)^(27), and Persistence of the B = 3^(18) Block-Shift Engine
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-21 · Preprint · 3 pages
+Version 1.0.1 · 2026-12-30 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.25491015](https://doi.org/10.5281/zenodo.25491015) · [All versions: 10.5281/zenodo.25491014](https://doi.org/10.5281/zenodo.25491014) · [Zenodo record](https://zenodo.org/records/25491015)
+[Version DOI: 10.5281/zenodo.25773686](https://doi.org/10.5281/zenodo.25773686) · [All versions: 10.5281/zenodo.25491014](https://doi.org/10.5281/zenodo.25491014) · [Zenodo record](https://zenodo.org/records/25773686)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, third octacosic level modulo, 34-entry burst, singleton gap {56}, luce-mixture trisecant curve, p-adic valuation, modular arithmetic
+**Keywords:** 3-adic power series, Catalan expansion, Hensel lifting, multiple harmonic sums, block-shift engine, B2AGI, Transoperability, Theory of Transoperability, ToT, \paperkw
 
 ## Abstract
 
@@ -15,8 +15,8 @@ We advance the octacosic (m ≤ 28) window of the Hensel power series y(σ) ≡ 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_third-octacosic-level-modulo-3-87.pdf](Jung_2026_third-octacosic-level-modulo-3-87.pdf) | 113,022 | `76746ea02829538ec628f39c9c06afa893e5f59c4a4ce0ad633078ffa7b8e192` | [Zenodo](https://zenodo.org/records/25491015/files/Jung_2026_third-octacosic-level-modulo-3-87.pdf?download=1) |
-| third-octacosic-level-modulo-3-87-reproduction-1.0.0.zip | 139,987 | `31da2d0d205f37487e13b5ead0fe67a9ad649def5523a265814e2c25dd4d20eb` | [Zenodo](https://zenodo.org/records/25491015/files/third-octacosic-level-modulo-3-87-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_third-octacosic-level-modulo-3-87.pdf |  | `0e296a82bdec5030802228aa766ad353af4b4ba76a5686d1b76b78997a60c7ce` | [Zenodo](https://zenodo.org/records/25773686/files/Jung_2026_third-octacosic-level-modulo-3-87.pdf?download=1) |
+| third-octacosic-level-modulo-3-87-reproduction-1.0.1.zip |  | `d8cd9f49365d89cc79c538ac78fd87165a1bd189d1b687f78500fdcee5d15238` | [Zenodo](https://zenodo.org/records/25773686/files/third-octacosic-level-modulo-3-87-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.1 | 2026-12-30 | [10.5281/zenodo.25773686](https://doi.org/10.5281/zenodo.25773686) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25491015](https://doi.org/10.5281/zenodo.25491015) |
 
 ## Cite
@@ -41,9 +42,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {The Third Octacosic Level Modulo 3^(87): A 34-Entry Burst in Q27(σ)^(28), Singleton Gap {56} in Q729(σ)^(27), and Persistence of the B = 3^(18) Block-Shift Engine},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25491015}
+  doi = {10.5281/zenodo.25773686}
 }
 ```
 

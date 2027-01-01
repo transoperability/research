@@ -17,8 +17,8 @@ Open question. (1) Does a kernel-verified, Mathlib-free Lean 4 proof of Taylor-r
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_beam-constants-recheck.pdf](Jung_2026_beam-constants-recheck.pdf) | 83,103 | `32093c4f8a1f35b429e25e0617b175a0698c27e1370b59bd66a7a05792b960af` | [Zenodo](https://zenodo.org/records/25646813/files/Jung_2026_beam-constants-recheck.pdf?download=1) |
-| beam-constants-recheck-reproduction-1.0.2.zip | 108,393 | `96911135cb28b01e090d9c40759458241c232091f7b5f12d2b096db9e021ee36` | [Zenodo](https://zenodo.org/records/25646813/files/beam-constants-recheck-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_beam-constants-recheck.pdf |  | `32093c4f8a1f35b429e25e0617b175a0698c27e1370b59bd66a7a05792b960af` | [Zenodo](https://zenodo.org/records/25646813/files/Jung_2026_beam-constants-recheck.pdf?download=1) |
+| beam-constants-recheck-reproduction-1.0.2.zip |  | `96911135cb28b01e090d9c40759458241c232091f7b5f12d2b096db9e021ee36` | [Zenodo](https://zenodo.org/records/25646813/files/beam-constants-recheck-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

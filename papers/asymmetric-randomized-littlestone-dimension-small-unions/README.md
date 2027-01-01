@@ -15,8 +15,8 @@ We introduce an asymmetric, p-biased generalization RL_(p)(H) (p ∈ (0, 1)) of 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_asymmetric-randomized-littlestone-dimension-small-unions.pdf](Jung_2026_asymmetric-randomized-littlestone-dimension-small-unions.pdf) | 116,612 | `c71800f17843cb4d8775f77354d015c0bb4198f98c2bf97924bdccd90fc4e56f` | [Zenodo](https://zenodo.org/records/25643102/files/Jung_2026_asymmetric-randomized-littlestone-dimension-small-unions.pdf?download=1) |
-| asymmetric-randomized-littlestone-dimension-small-unions-reproduction-1.0.0.zip | 124,599 | `bf34bf30c218a1a7863f5674993c4f0392d09422c28248f5f595d86a2c7b2053` | [Zenodo](https://zenodo.org/records/25643102/files/asymmetric-randomized-littlestone-dimension-small-unions-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_asymmetric-randomized-littlestone-dimension-small-unions.pdf |  | `c71800f17843cb4d8775f77354d015c0bb4198f98c2bf97924bdccd90fc4e56f` | [Zenodo](https://zenodo.org/records/25643102/files/Jung_2026_asymmetric-randomized-littlestone-dimension-small-unions.pdf?download=1) |
+| asymmetric-randomized-littlestone-dimension-small-unions-reproduction-1.0.0.zip |  | `bf34bf30c218a1a7863f5674993c4f0392d09422c28248f5f595d86a2c7b2053` | [Zenodo](https://zenodo.org/records/25643102/files/asymmetric-randomized-littlestone-dimension-small-unions-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

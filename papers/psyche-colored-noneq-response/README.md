@@ -5,38 +5,33 @@ Version 1.0.2 · 2026-12-15 · Preprint · 7 pages
 
 [Version DOI: 10.5281/zenodo.25208015](https://doi.org/10.5281/zenodo.25208015) · [All versions: 10.5281/zenodo.24704870](https://doi.org/10.5281/zenodo.24704870) · [Zenodo record](https://zenodo.org/records/25208015) · [한국어](README_KO.md)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, Ornstein–Uhlenbeck noise, lag covariance, time-reversal asymmetry, skew contraction
+**Keywords:** Ornstein–Uhlenbeck noise, lag covariance, time-reversal asymmetry, skew contraction, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
 Dingjie Wu, Yaozu Wang, Rong Wang, and Ying Wu ask how temporal correlations in stochastic driving interact with network relaxation (arXiv:2611.32130v1). We consider stable linear systems driven by Ornstein–Uhlenbeck noise at fixed integrated covariance and a common correlation time. As that time increases, both the unweighted and the lag-weighted integrals of the squared skew lag covariance strictly decrease, unless the skew covariance vanishes at every lag. The result also covers directed systems with nonnormal drift. The proof uses an odd extension of the skew covariance and a positive integral kernel that preserves the first moment. A 16-vertex benchmark compares modal calculations with a Lyapunov solve and numerical quadrature. The archive includes the proof, exact rational examples, and verification programs.
 
 Version 1.0.2 extends the earlier numerical benchmark to a general contraction theorem and adds exact examples at resonance. The earlier version is available at https://doi.org/10.5281/zenodo.24975810.
+Open question. Quantitative spectral comparison constants for nonnormal drifts, sharp colored-driving bounds in terms of the spectrum and singular-value condition number of V, sharp bounds on the initial flux F, and whether a finite driving correlation time improves the fit to empirical lag covariances all remain open. Start from: verification/verify_skew_contraction.py
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_psyche-colored-noneq-response.pdf](Jung_2026_psyche-colored-noneq-response.pdf) | 138,731 | `03f7325426aed83ab39fbdff03540fd2d91aa824308ce2440f572821370b0c73` | [Zenodo](https://zenodo.org/records/25208015/files/Jung_2026_psyche-colored-noneq-response.pdf?download=1) |
-| psyche-colored-noneq-response-reproduction-1.0.2.zip | 157,891 | `a24df523c059b068f851ed815d23e8901b74ea1547e90e082935544ac0f1409d` | [Zenodo](https://zenodo.org/records/25208015/files/psyche-colored-noneq-response-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_psyche-colored-noneq-response.pdf](Jung_2026_psyche-colored-noneq-response.pdf) | 138,731 | `md5:8f5ed90ee5f46d068304de65009e0ec6` | [Zenodo](https://zenodo.org/records/25208015/files/Jung_2026_psyche-colored-noneq-response.pdf?download=1) |
+| psyche-colored-noneq-response-reproduction-1.0.2.zip | 157,891 | `md5:3f095c6d73f0e37e2d2a469f9306881d` | [Zenodo](https://zenodo.org/records/25208015/files/psyche-colored-noneq-response-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verification/verify_psyche_colored_ou.py`: `compiled, no output`
-- `verification/verify_psyche_colored_ou_v2.py`: `compiled, no output`
-- `verification/verify_skew_contraction.py`: `compiled, no output`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-15 | [10.5281/zenodo.25208015](https://doi.org/10.5281/zenodo.25208015) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24975810](https://doi.org/10.5281/zenodo.24975810) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704871](https://doi.org/10.5281/zenodo.24704871) |
 
 ## Cite
 

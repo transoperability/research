@@ -13,27 +13,22 @@ Two polynomial charge families satisfy all six anomaly equations for seven Weyl 
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_physica-u1sq-chiral-n7.pdf](Jung_2026_physica-u1sq-chiral-n7.pdf) | 143,521 | `e4740687c7c28cf13668f1ccc27f734737a904145876bdae8258b7a549338107` | [Zenodo](https://zenodo.org/records/25217093/files/Jung_2026_physica-u1sq-chiral-n7.pdf?download=1) |
-| physica-u1sq-chiral-n7-reproduction-1.0.2.zip | 166,148 | `3ff1f24d10cc6985f4edf2be69a19ebf2dc2b48d5fe7725a8eda42a838dc30ef` | [Zenodo](https://zenodo.org/records/25217093/files/physica-u1sq-chiral-n7-reproduction-1.0.2.zip?download=1) |
+| [Jung_2026_physica-u1sq-chiral-n7.pdf](Jung_2026_physica-u1sq-chiral-n7.pdf) | 143,521 | `md5:45b6f8510cb5b734bff466d98d057074` | [Zenodo](https://zenodo.org/records/25217093/files/Jung_2026_physica-u1sq-chiral-n7.pdf?download=1) |
+| physica-u1sq-chiral-n7-reproduction-1.0.2.zip | 166,148 | `md5:f2c999d8b50ca4148391c518f033a549` | [Zenodo](https://zenodo.org/records/25217093/files/physica-u1sq-chiral-n7-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verification/verify_u1sq_n7_v1.py`: `compiled, no output`
-- `verification/verify_mod3_height3_v1.py`: `compiled, no output`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-15 | [10.5281/zenodo.25217093](https://doi.org/10.5281/zenodo.25217093) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976305](https://doi.org/10.5281/zenodo.24976305) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704866](https://doi.org/10.5281/zenodo.24704866) |
 
 ## Cite
 

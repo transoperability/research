@@ -13,20 +13,14 @@ In our companion study (, v1.0.2), a DRAT proof certifies A₃(5, 3) = 18 and ex
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| decoupling-a3-5-3-18-from-reproduction-1.0.0.zip | 97,550 | `d221a90022a1b8b36d00f38483123d8382c36671ffdf99154ab0fbdb358560e7` | [Zenodo](https://zenodo.org/records/25308889/files/decoupling-a3-5-3-18-from-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_decoupling-a3-5-3-18-from.pdf](Jung_2026_decoupling-a3-5-3-18-from.pdf) | 91,449 | `ee89e50174651de303e442d35ac816c4defd9c9bb03f9ee838563c6c7bb90a38` | [Zenodo](https://zenodo.org/records/25308889/files/Jung_2026_decoupling-a3-5-3-18-from.pdf?download=1) |
+| [Jung_2026_decoupling-a3-5-3-18-from.pdf](Jung_2026_decoupling-a3-5-3-18-from.pdf) | 91,449 | `md5:490bf158872ff28d64223b5628ecc82d` | [Zenodo](https://zenodo.org/records/25308889/files/Jung_2026_decoupling-a3-5-3-18-from.pdf?download=1) |
+| decoupling-a3-5-3-18-from-reproduction-1.0.0.zip | 97,550 | `md5:b13b52831abaf882f4ddfa55a2d0c9f6` | [Zenodo](https://zenodo.org/records/25308889/files/decoupling-a3-5-3-18-from-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_k15_split_reduction.py` (-ISB, -ISBO): `VERIFICATION_OK: Z_3^5 overlaps, 165 triples (min excess 5), (20,25) reduction, and (5,18,3)_3 code verified.`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

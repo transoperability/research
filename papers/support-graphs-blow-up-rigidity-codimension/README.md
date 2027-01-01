@@ -1,9 +1,9 @@
 # Support Graphs and Blow-Up Rigidity for Codimension-Two Coordinate Projection Volumes
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-22 · Preprint · 12 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.25509159](https://doi.org/10.5281/zenodo.25509159) · [All versions: 10.5281/zenodo.25467542](https://doi.org/10.5281/zenodo.25467542) · [Zenodo record](https://zenodo.org/records/25509159)
+[Version DOI: 10.5281/zenodo.25678127](https://doi.org/10.5281/zenodo.25678127) · [All versions: 10.5281/zenodo.25467542](https://doi.org/10.5281/zenodo.25467542) · [Zenodo record](https://zenodo.org/records/25678127)
 
 **Keywords:** coordinate projection volumes, convex bodies, Lorentzian matrices, support graphs, complete multipartite graphs, positive Grassmannian, permutohedron, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ Which zero patterns can appear in the matrix of codimension-two coordinate proje
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| support-graphs-blow-up-rigidity-codimension-reproduction-1.0.1.zip | 168,164 | `8776641bc650d4ed83eb17879d0540901de03b77c3f9869e4159b04ac82c7794` | [Zenodo](https://zenodo.org/records/25509159/files/support-graphs-blow-up-rigidity-codimension-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_support-graphs-blow-up-rigidity-codimension.pdf](Jung_2026_support-graphs-blow-up-rigidity-codimension.pdf) | 146,552 | `9aefb9fe5e9bc34e1757e9d73c6b6914761c74cf01bf5ecca34fc05fb4032781` | [Zenodo](https://zenodo.org/records/25509159/files/Jung_2026_support-graphs-blow-up-rigidity-codimension.pdf?download=1) |
+| support-graphs-blow-up-rigidity-codimension-reproduction-1.0.2.zip |  | `82356324624ba2b4c80212cc94bb3a6d26f48b5059eefe2cdd8fb9eb81ccc101` | [Zenodo](https://zenodo.org/records/25678127/files/support-graphs-blow-up-rigidity-codimension-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_support-graphs-blow-up-rigidity-codimension.pdf |  | `ebc4ad0ee5de9fe1643f400f4788f324f0efef917b6ad836da4f76f25fffbf6c` | [Zenodo](https://zenodo.org/records/25678127/files/Jung_2026_support-graphs-blow-up-rigidity-codimension.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25678127](https://doi.org/10.5281/zenodo.25678127) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25509159](https://doi.org/10.5281/zenodo.25509159) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25467543](https://doi.org/10.5281/zenodo.25467543) |
 
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Support Graphs and Blow-Up Rigidity for Codimension-Two Coordinate Projection Volumes},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25509159}
+  doi = {10.5281/zenodo.25678127}
 }
 ```
 

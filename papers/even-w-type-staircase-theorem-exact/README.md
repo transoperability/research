@@ -1,22 +1,24 @@
-# The Even-w Type Staircase Theorem, Exact Two-Element Canonical-Gap Law, and the w=7 Odd-Width Standing Wave on <x-d, x-w, ..., x+w>
+# Staircase type symmetry on shifted interval numerical semigroups
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-21 · Preprint · 4 pages
+Version 1.0.2 · 2027-01-01 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.25468327](https://doi.org/10.5281/zenodo.25468327) · [All versions: 10.5281/zenodo.25468326](https://doi.org/10.5281/zenodo.25468326) · [Zenodo record](https://zenodo.org/records/25468327)
+[Version DOI: 10.5281/zenodo.25842791](https://doi.org/10.5281/zenodo.25842791) · [All versions: 10.5281/zenodo.25468326](https://doi.org/10.5281/zenodo.25468326) · [Zenodo record](https://zenodo.org/records/25842791)
 
-**Keywords:** numerical semigroup, canonical trace, Cohen-Macaulay type, Apéry set, pseudo-Frobenius numbers, B2AGI, Transoperability, Theory of Transoperability, ToT, Cohen--Macaulay type, Ap\'ery set
+**Keywords:** numerical semigroup, canonical trace, Cohen-Macaulay type, Apéry set, pseudo-Frobenius numbers, residue, B2AGI, Transoperability, Theory of Transoperability, ToT, Cohen--Macaulay type, Ap\'ery set
 
 ## Abstract
 
-We resolve three structural questions for the canonical trace ideal tr (S_(w, 2)) = K_(S_(w, 2))(S_(w, 2): K_(S_(w, 2))) of the two-parameter numerical semigroup family S_(w, 2)(p, d) = ⟨x − d, x − w, …, x + w⟩ with x = pd + 2, d = 2 − w + 2wm, and period T = d + w = 2wm + 2. First, for every even width w = 2s ≥ 2, the Cohen–Macaulay type t(k) along the half-period k = 0, …, T_(h) (T_(h) = wm + 1) forms an exact s-block staircase: block b = ⌊(k − 1)/(2m)⌋ repeats the pair (w + 2 + 2b, 2 + 2b) exactly m times. Consequently, although colen (k) and μ(k) are strictly palindromic across k ↔ T_(h) − k, the type satisfies the constant anti-palindromic sum t(k) + t(T_(h) − k) = 2w + 2 for every interior point 1 ≤ k ≤ wm, and the apex parity law t(m) ∈ {2, w + 2} drops out directly because k = m sits in block b = 0. Second, at every even-w, even-m apex (t = 2, PF (S_(w, 2)) = {q₀, F (S_(w, 2))}), the canonical gap obeys the exact linear law F (S_(w, 2)) − q₀ = (m/2 − 1)e + m(wm − w + 1), where e = x − d is the multiplicity. Third, we certify the next odd width w = 7 across m = 1, …, 6, confirming every invariant of the universal odd-w standing-wave law: μ = (16, 30, 21, 42), t = (8, 15), alternating left-half steps (7m + 8, 7m − 20), and midpoint colength 7m² − 5m + {13, −1}. All theorems are certified across 6/6 pure-integer gates with zero floating-point arithmetic, zero division or modulo operators, and byte-identical dual-mode output.
+We study the canonical trace ideal tr (S_(w, 2)) = K_(S_(w, 2)) + (S_(w, 2): K_(S_(w, 2))) and residue colen (tr (S_(w, 2))) of the shifted-interval numerical semigroup family S_(w, 2)(p, d) = ⟨x − d, x − w, …, x + w⟩ along x = pd + 2, d = 2 − w + 2wm, and period T = d + w. On the tested even-w half-periods (w = 2s, T_(h) = wm + 1; Proposition 1), the Cohen–Macaulay type t(k) follows an s-block staircase whose alternating peak and trough step upward by two at each block boundary. Algebraically (Corollary 1), any such staircase satisfies the constant anti-palindromic sum t(k) + t(T_(h) − k) = 2w + 2 across the interior and forces the block-zero apex parity law, while colen (k) and μ(k) remain palindromic across all tested Gate 5 pairs. On the tested even-w, even-m apexes (Proposition 2 and Table 1), the two pseudo-Frobenius numbers satisfy a closed canonical-gap law modulo the multiplicity e = x − d. Finally, on the tested w = 7 slice (Proposition 3), every centered-window point matches the odd-w standing-wave formulas for μ, t, step increments, and midpoint colength. All finite-range checks pass exact integer verification across every certified grid.
+
+Open question. Uniform proof of the even-w staircase. Prove Proposition 1 for every even w = 2s ≥ 2 and every m ≥ 1 by exhibiting an explicit bijection between the minimal non-trivial Apéry elements generating PF (S_(w, 2)) at positions k and T_(h) − k explaining the constant sum t(k) + t(T_(h) − k) = 2w + 2.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_even-w-type-staircase-theorem-exact.pdf](Jung_2026_even-w-type-staircase-theorem-exact.pdf) | 123,732 | `b7543a83f3e3cd3b9527d7f2265585b515743ac33f7ba7d17e71f5a88ebf33a4` | [Zenodo](https://zenodo.org/records/25468327/files/Jung_2026_even-w-type-staircase-theorem-exact.pdf?download=1) |
-| even-w-type-staircase-theorem-exact-reproduction-1.0.0.zip | 131,443 | `93d0e0fd64d25a748b0021b526fdb2d47f31e457e22c6c708f8e99e1df089667` | [Zenodo](https://zenodo.org/records/25468327/files/even-w-type-staircase-theorem-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_even-w-type-staircase-theorem-exact.pdf |  | `529cadd8c96db779a3489487fefc378412a6f24a981e13adde75c61ace1c7f2b` | [Zenodo](https://zenodo.org/records/25842791/files/Jung_2026_even-w-type-staircase-theorem-exact.pdf?download=1) |
+| even-w-type-staircase-theorem-exact-reproduction-1.0.2.zip |  | `3cedce1456273cdb2fb7dedfd22c3d2688c1cf204f53521ca17aa3a54ba14475` | [Zenodo](https://zenodo.org/records/25842791/files/even-w-type-staircase-theorem-exact-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -32,6 +34,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2027-01-01 | [10.5281/zenodo.25842791](https://doi.org/10.5281/zenodo.25842791) |
+| 1.0.1 | 2027-01-01 | [10.5281/zenodo.25839346](https://doi.org/10.5281/zenodo.25839346) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25468327](https://doi.org/10.5281/zenodo.25468327) |
 
 ## Cite
@@ -39,11 +43,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25468326,
   author = {Jung, Henry Chan},
-  title = {The Even-w Type Staircase Theorem, Exact Two-Element Canonical-Gap Law, and the w=7 Odd-Width Standing Wave on <x-d, x-w, ..., x+w>},
-  year = {2026},
-  version = {1.0.0},
+  title = {Staircase type symmetry on shifted interval numerical semigroups},
+  year = {2027},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25468327}
+  doi = {10.5281/zenodo.25842791}
 }
 ```
 

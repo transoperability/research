@@ -15,8 +15,8 @@ We establish the second level of the pure-tetradecic window (3⁴³–3⁴⁵) f
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mod-9-tetradecic-lift-at-modulus-reproduction-1.0.0.zip | 134,417 | `ea54c1ef8bf4f018ecfdf5b7baaa50e9507e4c78cae4cf7b32e63eebdca1e437` | [Zenodo](https://zenodo.org/records/25445238/files/mod-9-tetradecic-lift-at-modulus-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_mod-9-tetradecic-lift-at-modulus.pdf](Jung_2026_mod-9-tetradecic-lift-at-modulus.pdf) | 103,677 | `9f6483a81e4536d93191ef8c49720fc2119c316d2395a4302931d83f4c9cf1ce` | [Zenodo](https://zenodo.org/records/25445238/files/Jung_2026_mod-9-tetradecic-lift-at-modulus.pdf?download=1) |
+| mod-9-tetradecic-lift-at-modulus-reproduction-1.0.0.zip |  | `ea54c1ef8bf4f018ecfdf5b7baaa50e9507e4c78cae4cf7b32e63eebdca1e437` | [Zenodo](https://zenodo.org/records/25445238/files/mod-9-tetradecic-lift-at-modulus-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-9-tetradecic-lift-at-modulus.pdf |  | `9f6483a81e4536d93191ef8c49720fc2119c316d2395a4302931d83f4c9cf1ce` | [Zenodo](https://zenodo.org/records/25445238/files/Jung_2026_mod-9-tetradecic-lift-at-modulus.pdf?download=1) |
 
 ## Reproduction
 

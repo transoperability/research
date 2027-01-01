@@ -15,8 +15,8 @@ In our companion ternary study and the exhaustive classification below, cyclic g
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_involution-count-obstructions-non-normal-transversals.pdf](Jung_2026_involution-count-obstructions-non-normal-transversals.pdf) | 108,488 | `94058f8605dcb0296a0eb0af9ac3c6dacbb5659e0d477a4f083921f75d506817` | [Zenodo](https://zenodo.org/records/25602131/files/Jung_2026_involution-count-obstructions-non-normal-transversals.pdf?download=1) |
-| involution-count-obstructions-non-normal-transversals-reproduction-1.0.2.zip | 120,818 | `06474993282c94aedbd3bba5a7c2d37af6a77a5d957e092b74f5141ed6e29661` | [Zenodo](https://zenodo.org/records/25602131/files/involution-count-obstructions-non-normal-transversals-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_involution-count-obstructions-non-normal-transversals.pdf |  | `94058f8605dcb0296a0eb0af9ac3c6dacbb5659e0d477a4f083921f75d506817` | [Zenodo](https://zenodo.org/records/25602131/files/Jung_2026_involution-count-obstructions-non-normal-transversals.pdf?download=1) |
+| involution-count-obstructions-non-normal-transversals-reproduction-1.0.2.zip |  | `06474993282c94aedbd3bba5a7c2d37af6a77a5d957e092b74f5141ed6e29661` | [Zenodo](https://zenodo.org/records/25602131/files/involution-count-obstructions-non-normal-transversals-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-24 | [10.5281/zenodo.25602131](https://doi.org/10.5281/zenodo.25602131) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548259](https://doi.org/10.5281/zenodo.25548259) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25316405](https://doi.org/10.5281/zenodo.25316405) |
 
 ## Cite
 

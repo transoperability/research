@@ -1,8 +1,8 @@
 import sys
 
-# Strict 5-ZERO pure-integer verifier for:
+# Pure-integer verifier for:
 # "Iterated Product-Grid Decoupling, Tree-Sum Gap Laws, and Constant-x Branch Collapse"
-# Stdlib sys only. Zero floats, zero divisions (/, //, %), zero asserts.
+# Stdlib sys only. Zero floats, zero "/" operators (divmod used for quotient/remainder), zero asserts.
 
 
 def mod_nonneg(a, m):
@@ -203,6 +203,9 @@ def product_grid(gens, x, y):
 
 
 def main():
+    if any(arg not in ("--negative",) for arg in sys.argv[1:]):
+        print("usage: verify_self_w2_p01_oq43.py [--negative]")
+        sys.exit(2)
     negative = ("--negative" in sys.argv)
     passed = 0
     failed = 0
@@ -220,7 +223,7 @@ def main():
 
     # Suite 1: Full depth-2 Apery-set bijection on small base B0 = <2, 3>, u0 = 2.
     # Step 0: (x0, y0) = (3, 5), y0 >= M0+1 = 4 -> B1 = <6, 9, 10, 15>, u1 = 6, M1 = 29, F1 = 23.
-    # Step 1: (x1, y1) = (2, 23), y1 >= M1+1 = 30 -> B2 (8 gens), u2 = 12, M2 = 265, F2 = 253.
+    # Step 1: (x1, y1) = (2, 31), y1 >= M1+1 = 30 -> B2 (8 gens), u2 = 12, M2 = 337, F2 = 325.
     b0 = [2, 3]
     ap0, m0, f0, _, _, g0 = exact_envelope_gap(b0, 0)
     b1 = product_grid(b0, 3, 5)
@@ -397,6 +400,34 @@ def main():
         "DEPTH2_TRIPLY_ACTIVE_NONCONST_X",
         ok_d2nc,
         "M2=" + str(nc_m2) + " F2=" + str(nc_f2) + " gap2=" + str(nc_g2) + "=210+588+7060",
+    )
+
+    # Suite 6: Threshold separation at y = M_B(u) for B = <4, 3, 5>, u = 4, x = 7, y = 6.
+    bs = [4, 3, 5]
+    ap_bs, m_bs, _, _, _, g_bs = exact_envelope_gap(bs, 0)
+    cs = [7] + bs
+    ap_cs, m_cs, _, _, _, g_cs = exact_envelope_gap(cs, 0)
+    b1s = product_grid(bs, 7, 6)
+    ap_b1s, m_b1s, f_b1s, lb_b1s, env_b1s, g_b1s = exact_envelope_gap(b1s, 0)
+    pred_aps = sorted([7 * a + 6 * z for a in ap_bs for z in ap_cs])
+    ok_s6 = (
+        (m_bs == 6)
+        and (g_bs == 0)
+        and (m_cs == 9)
+        and (g_cs == 0)
+        and (sorted(ap_b1s) == pred_aps)
+        and (len(ap_b1s) == 28)
+        and (m_b1s == 96)
+        and (m_b1s == 7 * m_bs + 6 * m_cs)
+        and (lb_b1s == 146)
+        and (env_b1s == 167)
+        and (g_b1s == 21)
+        and (g_b1s != 7 * g_bs + 6 * g_cs)
+    )
+    record(
+        "THRESHOLD_SEPARATION_Y_EQ_MB",
+        ok_s6,
+        "M1=" + str(m_b1s) + " lb=" + str(lb_b1s) + " env=" + str(env_b1s) + " gap=" + str(g_b1s),
     )
 
     print(

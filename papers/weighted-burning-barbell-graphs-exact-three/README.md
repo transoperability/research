@@ -15,8 +15,8 @@ We determine the exact weighted burning number b_(w)(G) for weighted barbell gra
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_weighted-burning-barbell-graphs-exact-three.pdf](Jung_2026_weighted-burning-barbell-graphs-exact-three.pdf) | 78,152 | `3801c3acffb1171998e50faf8887e66206cd9013d7cc413d22d492dbfa70458a` | [Zenodo](https://zenodo.org/records/25398203/files/Jung_2026_weighted-burning-barbell-graphs-exact-three.pdf?download=1) |
-| weighted-burning-barbell-graphs-exact-three-reproduction-1.0.0.zip | 79,776 | `9372afcce8c48f3612df02186470fc291159855ba344e580f80ceefff73fde3f` | [Zenodo](https://zenodo.org/records/25398203/files/weighted-burning-barbell-graphs-exact-three-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_weighted-burning-barbell-graphs-exact-three.pdf |  | `3801c3acffb1171998e50faf8887e66206cd9013d7cc413d22d492dbfa70458a` | [Zenodo](https://zenodo.org/records/25398203/files/Jung_2026_weighted-burning-barbell-graphs-exact-three.pdf?download=1) |
+| weighted-burning-barbell-graphs-exact-three-reproduction-1.0.0.zip |  | `9372afcce8c48f3612df02186470fc291159855ba344e580f80ceefff73fde3f` | [Zenodo](https://zenodo.org/records/25398203/files/weighted-burning-barbell-graphs-exact-three-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

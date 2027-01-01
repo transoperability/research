@@ -15,8 +15,8 @@ In the baseline study of length-21 binary codes with minimum Hamming distance d 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| frobenius-multiplier-preservation-affine-collapse-cyclic-reproduction-1.0.0.zip | 83,038 | `78b2f65cbe554dd6d1812687788fc9a7e0cdcc027596dec76d3abefaee35ed74` | [Zenodo](https://zenodo.org/records/25448417/files/frobenius-multiplier-preservation-affine-collapse-cyclic-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_frobenius-multiplier-preservation-affine-collapse-cyclic.pdf](Jung_2026_frobenius-multiplier-preservation-affine-collapse-cyclic.pdf) | 76,080 | `5ac8ae634cf9686da45b5aec7df8cfd08bf1679774fcbb492983bcafeb338d4f` | [Zenodo](https://zenodo.org/records/25448417/files/Jung_2026_frobenius-multiplier-preservation-affine-collapse-cyclic.pdf?download=1) |
+| frobenius-multiplier-preservation-affine-collapse-cyclic-reproduction-1.0.0.zip |  | `78b2f65cbe554dd6d1812687788fc9a7e0cdcc027596dec76d3abefaee35ed74` | [Zenodo](https://zenodo.org/records/25448417/files/frobenius-multiplier-preservation-affine-collapse-cyclic-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_frobenius-multiplier-preservation-affine-collapse-cyclic.pdf |  | `5ac8ae634cf9686da45b5aec7df8cfd08bf1679774fcbb492983bcafeb338d4f` | [Zenodo](https://zenodo.org/records/25448417/files/Jung_2026_frobenius-multiplier-preservation-affine-collapse-cyclic.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We determine exact minimum base orders n_(min)(c) for connected C₄-free graphs
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-minimum-base-orders-n-min-reproduction-1.0.0.zip | 110,688 | `03f3ecd8a06ce98bd45c15d8cd79dd81f13286ae042094b4885a59c4a4645132` | [Zenodo](https://zenodo.org/records/25445370/files/exact-minimum-base-orders-n-min-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-minimum-base-orders-n-min.pdf](Jung_2026_exact-minimum-base-orders-n-min.pdf) | 103,948 | `6436a6df02661923f682ca1c5a0285e11bfa471b8961f1a6bff220beea69c67c` | [Zenodo](https://zenodo.org/records/25445370/files/Jung_2026_exact-minimum-base-orders-n-min.pdf?download=1) |
+| exact-minimum-base-orders-n-min-reproduction-1.0.0.zip |  | `03f3ecd8a06ce98bd45c15d8cd79dd81f13286ae042094b4885a59c4a4645132` | [Zenodo](https://zenodo.org/records/25445370/files/exact-minimum-base-orders-n-min-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-minimum-base-orders-n-min.pdf |  | `6436a6df02661923f682ca1c5a0285e11bfa471b8961f1a6bff220beea69c67c` | [Zenodo](https://zenodo.org/records/25445370/files/Jung_2026_exact-minimum-base-orders-n-min.pdf?download=1) |
 
 ## Reproduction
 

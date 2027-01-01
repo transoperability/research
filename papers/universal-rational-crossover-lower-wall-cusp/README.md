@@ -15,8 +15,8 @@ Let Y = X − μ ∈ [−L, R] with L ∈ (0, 1), R = 1 − L, 𝔼[Y] = 0, mean
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-rational-crossover-lower-wall-cusp.pdf](Jung_2026_universal-rational-crossover-lower-wall-cusp.pdf) | 151,127 | `8080370bde26d4551ff028d635b32560371314a0ac23e6eef8c1298f640285bc` | [Zenodo](https://zenodo.org/records/25545526/files/Jung_2026_universal-rational-crossover-lower-wall-cusp.pdf?download=1) |
-| universal-rational-crossover-lower-wall-cusp-reproduction-1.0.3.zip | 195,126 | `45143c28dac6405dab99d93c17bb31ea7f6986ae7a4b9245fcafd11dfd394633` | [Zenodo](https://zenodo.org/records/25545526/files/universal-rational-crossover-lower-wall-cusp-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_universal-rational-crossover-lower-wall-cusp.pdf |  | `8080370bde26d4551ff028d635b32560371314a0ac23e6eef8c1298f640285bc` | [Zenodo](https://zenodo.org/records/25545526/files/Jung_2026_universal-rational-crossover-lower-wall-cusp.pdf?download=1) |
+| universal-rational-crossover-lower-wall-cusp-reproduction-1.0.3.zip |  | `45143c28dac6405dab99d93c17bb31ea7f6986ae7a4b9245fcafd11dfd394633` | [Zenodo](https://zenodo.org/records/25545526/files/universal-rational-crossover-lower-wall-cusp-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

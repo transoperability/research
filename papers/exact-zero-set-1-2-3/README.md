@@ -15,8 +15,8 @@ Question. During the final lockstep stage (a = k) of a center-rooted k-dimension
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-zero-set-1-2-3.pdf](Jung_2026_exact-zero-set-1-2-3.pdf) | 92,524 | `0964c156885559b13b4041128b1f6cd0f95224879df1bb754dcc781b096e3563` | [Zenodo](https://zenodo.org/records/25405208/files/Jung_2026_exact-zero-set-1-2-3.pdf?download=1) |
-| exact-zero-set-1-2-3-reproduction-1.0.0.zip | 97,900 | `1373ff3be565e5e1cac24adb9d2a5aac9457ee94ec909d4b44f3e328534ea6cd` | [Zenodo](https://zenodo.org/records/25405208/files/exact-zero-set-1-2-3-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-zero-set-1-2-3.pdf |  | `0964c156885559b13b4041128b1f6cd0f95224879df1bb754dcc781b096e3563` | [Zenodo](https://zenodo.org/records/25405208/files/Jung_2026_exact-zero-set-1-2-3.pdf?download=1) |
+| exact-zero-set-1-2-3-reproduction-1.0.0.zip |  | `1373ff3be565e5e1cac24adb9d2a5aac9457ee94ec909d4b44f3e328534ea6cd` | [Zenodo](https://zenodo.org/records/25405208/files/exact-zero-set-1-2-3-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

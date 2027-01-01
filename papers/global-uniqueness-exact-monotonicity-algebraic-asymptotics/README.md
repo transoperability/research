@@ -15,8 +15,8 @@ In the two-weight construction of non-trivial K = 2 Luce-mixture trisecants on o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| global-uniqueness-exact-monotonicity-algebraic-asymptotics-reproduction-1.0.0.zip | 102,284 | `acf2f72ea7463049ceff23f4898a0d722a4b207daf3df027fc853939b9984c11` | [Zenodo](https://zenodo.org/records/25405124/files/global-uniqueness-exact-monotonicity-algebraic-asymptotics-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_global-uniqueness-exact-monotonicity-algebraic-asymptotics.pdf](Jung_2026_global-uniqueness-exact-monotonicity-algebraic-asymptotics.pdf) | 90,782 | `64a583de88532ab86a614a40b65f10bed984f558c9f5d69e86928faeaa254bdb` | [Zenodo](https://zenodo.org/records/25405124/files/Jung_2026_global-uniqueness-exact-monotonicity-algebraic-asymptotics.pdf?download=1) |
+| global-uniqueness-exact-monotonicity-algebraic-asymptotics-reproduction-1.0.0.zip |  | `acf2f72ea7463049ceff23f4898a0d722a4b207daf3df027fc853939b9984c11` | [Zenodo](https://zenodo.org/records/25405124/files/global-uniqueness-exact-monotonicity-algebraic-asymptotics-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_global-uniqueness-exact-monotonicity-algebraic-asymptotics.pdf |  | `64a583de88532ab86a614a40b65f10bed984f558c9f5d69e86928faeaa254bdb` | [Zenodo](https://zenodo.org/records/25405124/files/Jung_2026_global-uniqueness-exact-monotonicity-algebraic-asymptotics.pdf?download=1) |
 
 ## Reproduction
 

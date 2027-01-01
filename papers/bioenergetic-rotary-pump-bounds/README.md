@@ -15,8 +15,8 @@ How much turnover, thermodynamic efficiency, or catalytic output is lost when a 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_bioenergetic-rotary-pump-bounds.pdf](Jung_2026_bioenergetic-rotary-pump-bounds.pdf) | 121,273 | `904625013a73e4b9659d1c4f5d351413def73d6f86d6ea5806b157f5089ec0ba` | [Zenodo](https://zenodo.org/records/25639401/files/Jung_2026_bioenergetic-rotary-pump-bounds.pdf?download=1) |
-| bioenergetic-rotary-pump-bounds-reproduction-1.0.1.zip | 135,131 | `c3b591c05f5aed9e0725d4c22f487e3ac4592ea1c65a6e2235ca315ce13ad75c` | [Zenodo](https://zenodo.org/records/25639401/files/bioenergetic-rotary-pump-bounds-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_bioenergetic-rotary-pump-bounds.pdf |  | `904625013a73e4b9659d1c4f5d351413def73d6f86d6ea5806b157f5089ec0ba` | [Zenodo](https://zenodo.org/records/25639401/files/Jung_2026_bioenergetic-rotary-pump-bounds.pdf?download=1) |
+| bioenergetic-rotary-pump-bounds-reproduction-1.0.1.zip |  | `c3b591c05f5aed9e0725d4c22f487e3ac4592ea1c65a6e2235ca315ce13ad75c` | [Zenodo](https://zenodo.org/records/25639401/files/bioenergetic-rotary-pump-bounds-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

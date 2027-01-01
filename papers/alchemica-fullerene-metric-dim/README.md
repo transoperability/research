@@ -15,8 +15,8 @@ Akhter and Farooq’s conjecture that every (3, 6)- and (4, 6)-fullerene has met
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| alchemica-fullerene-metric-dim-reproduction-1.0.4.zip | 238,424 | `16a6c2f0710a60d35d1b9eb3a79701178396d02be9a51b8cdda581f21c1ebfae` | [Zenodo](https://zenodo.org/records/25602277/files/alchemica-fullerene-metric-dim-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_alchemica-fullerene-metric-dim.pdf](Jung_2026_alchemica-fullerene-metric-dim.pdf) | 165,283 | `e95211c2e36c9840adba4fc2ac8be6b655d8faa367ab574acec519a96a00f24b` | [Zenodo](https://zenodo.org/records/25602277/files/Jung_2026_alchemica-fullerene-metric-dim.pdf?download=1) |
+| alchemica-fullerene-metric-dim-reproduction-1.0.4.zip |  | `16a6c2f0710a60d35d1b9eb3a79701178396d02be9a51b8cdda581f21c1ebfae` | [Zenodo](https://zenodo.org/records/25602277/files/alchemica-fullerene-metric-dim-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_alchemica-fullerene-metric-dim.pdf |  | `e95211c2e36c9840adba4fc2ac8be6b655d8faa367ab574acec519a96a00f24b` | [Zenodo](https://zenodo.org/records/25602277/files/Jung_2026_alchemica-fullerene-metric-dim.pdf?download=1) |
 
 ## Reproduction
 
@@ -38,7 +38,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.4 | 2026-12-24 | [10.5281/zenodo.25602277](https://doi.org/10.5281/zenodo.25602277) |
 | 1.0.3 | 2026-12-23 | [10.5281/zenodo.25548367](https://doi.org/10.5281/zenodo.25548367) |
-| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25257855](https://doi.org/10.5281/zenodo.25257855) |
 
 ## Cite
 

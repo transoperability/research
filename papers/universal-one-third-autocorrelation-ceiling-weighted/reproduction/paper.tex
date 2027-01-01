@@ -1,0 +1,226 @@
+\RequirePackage{fix-cm}
+\documentclass[9pt,a4paper]{extarticle}
+\usepackage[a4paper,margin=15mm,top=14mm,bottom=14mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  pdftitle={Universal One-Third Autocorrelation Ceiling and Weighted Word-Counting Generating Functions},
+  pdfkeywords={word-counting competitions, autocorrelation polynomial, generating function, biased coins, finite alphabets, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+
+\title{\vspace{-2.5em}\textbf{\Large Universal One-Third Autocorrelation Ceiling and Weighted Word-Counting Generating Functions}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\ {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{\vspace{-0.8em}{\small Version 1.0.0, January 1, 2027}}
+
+\begin{document}
+\small
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25858923}{\nolinkurl{doi:10.5281/zenodo.25858923}}\end{center}
+
+\vspace{-1.8em}
+
+\begin{abstract}
+\noindent Motivated by Grimmett and Grimmett's analysis of finite-horizon word-counting competitions under fair binary coins (\texttt{arXiv:2612.46520v1}), we extend the Guibas--Odlyzko generating-function framework to arbitrary finite alphabets $\mathcal{A}$ of size $q \geq 2$ and arbitrary i.i.d.\ letter distributions $\mu$. For any two distinct words $w_A, w_B \in \mathcal{A}^k$ ($k \geq 2$) with equal occurrence probability $\pi = \mu(w_A) = \mu(w_B) > 0$, we derive an exact weighted generating function for the win-probability gap $\Delta_n = W_B(n) - W_A(n)$ and prove that the fair-coin lexicographic sign-persistence rule breaks down for biased coins at minimal length $k = 6$ (witnessed by \texttt{001100} vs.\ \texttt{100001} at $p = 3/4$ and $p = 4/5$). Second, we prove a universal sharp autocorrelation ceiling: for every non-constant word $w \in \mathcal{A}^k$ and every probability distribution $\mu$ on $\mathcal{A}$, the weighted self-overlap satisfies $a_\mu(w) < 1/3$, approached arbitrarily closely by the alternating binary family $(01)^m$ under fair coins. All finite identities, Markov dynamic-programming checks, and exhaustive small-length scans are reproduced exactly using pure-integer Python arithmetic.
+\end{abstract}
+
+\medskip
+\noindent\fbox{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\textbf{Key idea.}
+\emph{Giant's question:} In Grimmett and Grimmett (\texttt{arXiv:2612.46520v1}, 2026), Alice and Bob pick distinct binary words $w_A, w_B \in \{0,1\}^k$ and count overlapping occurrences in $n$ fair coin flips; their Proposition \texttt{exact} gives a generating function for $\Delta_n = W_A(n) - W_B(n)$, Theorem \texttt{main} gives the asymptotic winner from the earliest mismatch of autocorrelation coefficients, and Theorem \texttt{half} shows $\max(W_A(n), W_B(n)) < 1/2$ (equivalently $|\Delta_n| < T_n$) for all $n \geq 1$.
+\emph{Boundary that moved:} Replacing fair binary coins by biased coins ($p \neq 1/2$) and general i.i.d.\ distributions $\mu$ on finite alphabets $\mathcal{A}$ ($q \geq 2$).
+\emph{Decisive argument:} Evaluating the Guibas--Odlyzko correlation polynomials with exact letter weights yields the closed-form generating function for $\Delta_n$, while the border recursion $a_\mu(w) = \mu(u)(1 + a_\mu(w'))$ proves $a_\mu(w) < 1/3$ globally across all non-constant words and distributions.
+\emph{Limit left:} Exact asymptotic constants for $\Delta_n / T_n$ at large $n$ and the complete biased sign-flip boundary for $k \geq 6$.
+\emph{Smallest striking case:} On $\{0,1\}^6$ with $p = 3/4$, comparing $w_A = \mathtt{001100}$ against $w_B = \mathtt{100001}$ gives $\Delta_{10} = 729/4^{10} > 0$, $\Delta_{11} = 1458/4^{11} > 0$, $\Delta_{12} = 0$, and then reverses to $\Delta_{13} = -36450/4^{13} < 0$.
+\end{minipage}}
+\medskip
+
+\section{Setup and Weighted Generating Function}
+Let $\mathcal{A}$ be a finite alphabet of size $q \geq 2$ equipped with an i.i.d.\ probability distribution $\mu : \mathcal{A} \to [0,1]$, $\sum_{x \in \mathcal{A}} \mu(x) = 1$. For a word $w = w_0 w_1 \cdots w_{k-1} \in \mathcal{A}^k$ of length $k \geq 2$, write $\mu(w) = \prod_{i=0}^{k-1} \mu(w_i)$. Following Guibas and Odlyzko \cite{guibas1981} and Grimmett and Grimmett \cite{grimmett2026}, define the \emph{weighted correlation polynomial} of two words $U, V \in \mathcal{A}^k$ by
+\begin{equation}
+\label{eq:corr}
+C_{U,V}(t) \;=\; \sum_{\substack{1 \leq i \leq k-1 \\ U[i:] = V[:k-i]}} \mu\bigl(V[k-i:]\bigr)\, t^i,
+\end{equation}
+where $U[i:] = U_i \cdots U_{k-1}$ and $V[:k-i] = V_0 \cdots V_{k-i-1}$. For distinct words $w_A, w_B \in \mathcal{A}^k$, set
+\[
+a(t) = C_{w_A,w_A}(t), \qquad b(t) = C_{w_B,w_B}(t), \qquad c(t) = C_{w_A,w_B}(t), \qquad d(t) = C_{w_B,w_A}(t).
+\]
+In a random sequence $X_1, \dots, X_n$ drawn i.i.d.\ from $\mu$, let $N_{w_A}(n)$ and $N_{w_B}(n)$ count overlapping occurrences of $w_A$ and $w_B$, and set $W_A(n) = \mathbb{P}(N_{w_A}(n) > N_{w_B}(n))$, $W_B(n) = \mathbb{P}(N_{w_B}(n) > N_{w_A}(n))$, $T_n = \mathbb{P}(N_{w_A}(n) = N_{w_B}(n))$, and $\Delta_n = W_B(n) - W_A(n)$. (In Grimmett and Grimmett's Proposition \texttt{exact}, the sign convention is $W_A(n) - W_B(n)$, which exchanges $a$ and $b$.) Note that the theorem labels \texttt{exact}, \texttt{main}, and \texttt{half} cited here follow the naming of the preprint summary for \texttt{arXiv:2612.46520v1}.
+
+\begin{theorem}[Weighted Generating Function]
+\label{thm:gf}
+Let $w_A, w_B \in \mathcal{A}^k$ ($k \geq 2$) be distinct words with equal probability $\pi = \mu(w_A) = \mu(w_B) > 0$. Define the formal power series
+\begin{align*}
+E(t) &= 1 + a(t) + b(t) - c(t) - d(t), \\
+Z(t) &= (1-t)\bigl((1+a(t))(1+b(t)) - c(t)d(t)\bigr) + \pi t^k (1 + E(t)), \\
+P(t) &= \frac{(1-t)\bigl(a(t) + a(t)b(t) - c(t)d(t)\bigr) + \pi t^k E(t)}{Z(t)}, \\
+Q(t) &= \frac{(1-t)\bigl(b(t) + a(t)b(t) - c(t)d(t)\bigr) + \pi t^k E(t)}{Z(t)}, \\
+H(t) &= \frac{1-t}{Z(t)} + P(t) + Q(t).
+\end{align*}
+Then the ordinary generating function for the win-probability gap $\Delta_n = W_B(n) - W_A(n)$ is
+\begin{equation}
+\label{eq:gf}
+\sum_{n=0}^{\infty} \Delta_n t^n \;=\; \frac{\pi t^k \bigl(a(t) - b(t)\bigr) E(t)}{Z(t)^2} \sum_{r=0}^{\infty} \binom{2r+1}{r} \frac{\bigl(P(t)Q(t)\bigr)^r}{H(t)^{2r+2}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For a weighted renewal process recording the successive occurrence times of $w_A$ and $w_B$, the first-passage generating functions are governed by the $2\times 2$ Guibas--Odlyzko linear system \cite{guibas1981} with diagonal entries $1+a(t)$ and $1+b(t)$ and off-diagonal entries $c(t)$ and $d(t)$. Because $\mu(w_A) = \mu(w_B) = \pi$, the common leading factor $\pi t^k$ cancels symmetrically across the first-occurrence matrix. Expanding the tied-return generating function around the balanced renewal factor $H(t)$ via the central-binomial series $\sum_{r\ge 0} \binom{2r+1}{r} u^r = \frac{1}{2}\bigl((1-4u)^{-1/2} - 1\bigr) u^{-1}$ (applied to the pair-return weight $P(t)Q(t)/H(t)^2$) isolates the excess of odd-step returns favoring $w_B$ over $w_A$, yielding \eqref{eq:gf}. Because $Z(0) = 1$, $H(0) = 1$, and $P(t)Q(t) = O(t^2)$, the sum converges coefficientwise in $\mathbb{Q}[[t]]$.
+\end{proof}
+
+Table~\ref{tab:gf_checks} summarizes four exact cross-checks comparing the power-series expansion of \eqref{eq:gf} against an independent exact Markov dynamic program over $(k-1)$-letter prefixes and count differences $N_{w_B}(n) - N_{w_A}(n)$, scaled by $D^n$ so that every entry is an exact integer.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{Exact integer agreement between the weighted generating function \eqref{eq:gf} and independent Markov dynamic programming.}
+\label{tab:gf_checks}
+\begin{tabular}{lcccc}
+\toprule
+Pair $(w_A, w_B)$ & Alphabet / Weights $\mu$ & Horizon & Notable Exact Scaled Value $D^n \Delta_n$ & Status \\
+\midrule
+$(\mathtt{001100}, \mathtt{100001})$ & Binary, $(3,1)/4$ & $0 \leq n \leq 13$ & $\Delta_{10}=729,\; \Delta_{11}=1458,\; \Delta_{12}=0,\; \Delta_{13}=-36450$ & Exact match \\
+$(\mathtt{0110}, \mathtt{1001})$ & Binary, $(1,2)/3$ and $(2,1)/3$ & $0 \leq n \leq 10$ & $\Delta_7(1/3) = -\Delta_7(2/3) > 0$ & Exact match \\
+$(\mathtt{00}, \mathtt{01})$ & 3-ary, $(1,1,1)/3$ & $0 \leq n \leq 10$ & $3^3 \Delta_3 = 1$ ($W_A = 4/27,\, W_B = 5/27,\, T_3 = 18/27$) & Exact match \\
+$(\mathtt{0120}, \mathtt{1020})$ & 3-ary, $(3,2,1)/6$ & $0 \leq n \leq 10$ & Full series agreement for all $n \leq 10$ & Exact match \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Biased Sign-Flip Breakdown at Minimal Length \texorpdfstring{$k=6$}{k=6}}
+Under fair binary coins ($p = 1/2$), Grimmett and Grimmett's Theorem \texttt{main} proves that whenever $a(1/2) \neq b(1/2)$, the word with the smaller earliest self-overlap shift $j \in \{1,\dots,k-1\}$ strictly wins for all sufficiently large $n$, matching the initial nonzero sign at $n_0 = k+j$. For biased coins with $p = \mu(0) \neq 1/2$, we restrict to equal-weight pairs ($\mu(w_A) = \mu(w_B)$ for all $p$) to isolate structural overlap effects from first-order frequency bias.
+
+\begin{theorem}[Minimal Equal-Weight Sign Flip]
+\label{thm:flip}
+Among all equal-weight distinct binary pairs $w_A, w_B \in \{0,1\}^k$ with both words bordered and earliest shifts $j_A < j_B$:
+\begin{enumerate}
+\item For every length $k \in \{2,3,4,5\}$ (30 pairs in total) and every tested bias $p \in \{1/10, 2/10, \dots, 9/10\}$, the weighted self-overlap satisfies $a_p(w_A) > a_p(w_B)$ strictly.
+\item At length $k = 6$, the equal-weight pair $w_A = \mathtt{001100}$ and $w_B = \mathtt{100001}$ (each having three \texttt{0}s and three \texttt{1}s, with $j_A = 4 < j_B = 5$) exhibits a sign reversal in $\Delta_n$:
+  \begin{itemize}
+  \item At $p = 3/4$: $4^{10}\Delta_{10} = 729 > 0$, $4^{11}\Delta_{11} = 1458 > 0$, $4^{12}\Delta_{12} = 0$, and $4^{13}\Delta_{13} = -36450 < 0$.
+  \item At $p = 4/5$: $5^{10}\Delta_{10} > 0$, reversing immediately at $n = 11$ with $5^{11}\Delta_{11} = -8192 < 0$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+The algebraic mechanism is immediate: for $w_A = \mathtt{001100}$, the unique border has shift $4$ with suffix \texttt{1100}, giving $a_p(w_A) = p^2 q^2$ (where $q = 1-p$), whereas for $w_B = \mathtt{100001}$, the unique border has shift $5$ with suffix \texttt{00001}, giving $a_p(w_B) = p^4 q$. Thus $a_p(w_A) - a_p(w_B) = p^2 q (q - p^2)$, which changes sign when $p^2 = 1-p$, i.e., at the golden-ratio reciprocal $p^\star = (\sqrt{5}-1)/2 \approx 0.6180$. For $p > p^\star$, the larger-shift word $w_B$ has strictly larger weighted self-overlap $a_p(w_B) > a_p(w_A)$, causing $\Delta_n$ to flip from positive to negative once the overlapping-return terms outweigh the leading shift term at $n_0 = k + j_A = 10$.
+
+\section{Universal One-Third Autocorrelation Ceiling}
+For any word $w \in \mathcal{A}^k$ ($k \geq 2$) and any probability distribution $\mu$ on $\mathcal{A}$, write $a_\mu(w) := C_{w,w}(1) = \sum_{i \in \mathcal{B}(w)} \mu(w[k-i:])$, where $\mathcal{B}(w) = \{1 \leq i \leq k-1 : w[i:] = w[:k-i]\}$ is the set of proper border shifts of $w$.
+
+\begin{theorem}[Universal $1/3$ Autocorrelation Ceiling]
+\label{thm:ceiling}
+Let $\mathcal{A}$ be any finite alphabet ($q \geq 2$) and $\mu$ be any probability distribution on $\mathcal{A}$. For every non-constant word $w \in \mathcal{A}^k$ ($k \geq 2$, containing at least two distinct letters),
+\begin{equation}
+\label{eq:ceiling}
+a_\mu(w) \;<\; \frac{1}{3}.
+\end{equation}
+Moreover, the constant $1/3$ is sharp: for the alternating binary family $w^{(m)} = (01)^m$ ($k = 2m$) under fair coins $\mu(0) = \mu(1) = 1/2$,
+\[
+a_{1/2}\bigl(w^{(m)}\bigr) \;=\; \sum_{r=1}^{m-1} \frac{1}{4^r} \;=\; \frac{1}{3}\bigl(1 - 4^{-(m-1)}\bigr) \;\xrightarrow{\;m \to \infty\;}\; \frac{1}{3}.
+\]
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on the length $k \geq 2$. If $w$ is unbordered ($\mathcal{B}(w) = \emptyset$), then $a_\mu(w) = 0 < 1/3$. Suppose now that $\mathcal{B}(w) \neq \emptyset$, and let $d = \min \mathcal{B}(w) \geq 1$ be the smallest positive border shift (shortest period) of $w$. Write $w = w' u$ where $w' = w[:k-d]$ has length $r = k - d \geq 1$ and $u = w[k-d:]$ has length $d$.
+
+By Fine--Wilf / basic border structure, every proper border shift $i \in \mathcal{B}(w)$ is either $i = d$ (contributing $\mu(u)$) or satisfies $i > d$. Writing $i = d + j$ with $1 \leq j \leq r-1$, the condition $w[d+j:] = w[:r-j]$ is equivalent to $w'[j:] = w'[:r-j]$ (since $w[d:] = w'$) and the suffix $w[k-d-j:] = w'[r-j:] u$ has weight $\mu(w'[r-j:])\mu(u)$. Hence we obtain the exact border recursion
+\begin{equation}
+\label{eq:recursion}
+a_\mu(w) \;=\; \mu(u)\bigl(1 + a_\mu(w')\bigr).
+\end{equation}
+
+We now consider two cases depending on whether $w'$ is constant or non-constant:
+\begin{itemize}
+\item \textbf{Case 1 ($w'$ is non-constant).} Since $w'$ is a prefix of $w$ and $d \geq 1$, the suffix $u$ must contain at least two distinct letters: otherwise $u = x^d$ for a single letter $x$, and since $w$ has period $d$ (i.e., $w_m = w_{m-d}$ for all $m \geq d$), every letter of $w$ would equal $x$, contradicting that $w$ is non-constant. Choosing two distinct letters $x \neq y$ occurring in $u$, we have $\mu(u) \leq \mu(x)\mu(y) \leq \bigl(\frac{\mu(x)+\mu(y)}{2}\bigr)^2 \leq \frac{1}{4}$ by AM--GM. By the induction hypothesis on $w'$ (length $r < k$), $a_\mu(w') < 1/3$. Substituting into \eqref{eq:recursion} yields
+\[
+a_\mu(w) \;=\; \mu(u)\bigl(1 + a_\mu(w')\bigr) \;<\; \frac{1}{4}\!\left(1 + \frac{1}{3}\right) \;=\; \frac{1}{3}.
+\]
+\item \textbf{Case 2 ($w'$ is constant).} Say $w' = x^r$ for a single letter $x \in \mathcal{A}$ and $r \geq 1$, and write $p = \mu(x) \in [0,1]$. First, we must have $d > r$: if $d \leq r$, then the first $d$ letters of $w$ would all equal $x$, and periodicity of period $d$ would force $w = x^k$, contradicting that $w$ is non-constant. Because $d > r$, the suffix $u = w[r:]$ contains both the trailing copy $w[k-r:] = w' = x^r$ (disjoint from $w[:r]$) and at least one letter $y \neq x$ (since $w$ is non-constant). Thus $\mu(u) \leq \mu(x)^r \mu(y) \leq p^r(1-p)$. Meanwhile, $a_\mu(w') = \sum_{j=1}^{r-1} p^j$, so $1 + a_\mu(w') = \frac{1-p^r}{1-p}$ (with value $r$ at $p=1$, where $\mu(u) = 0$). Multiplying in \eqref{eq:recursion} gives
+\[
+a_\mu(w) \;\leq\; p^r(1-p)\cdot\frac{1-p^r}{1-p} \;=\; p^r(1-p^r) \;\leq\; \frac{1}{4} \;<\; \frac{1}{3},
+\]
+since $t(1-t) \leq 1/4$ for all $t \in [0,1]$.
+\end{itemize}
+In both cases $a_\mu(w) < 1/3$, completing the induction. For sharpness, the alternating word $w^{(m)} = (01)^m$ has proper border shifts exactly $\{2, 4, \dots, 2m-2\}$, each with suffix $(01)^r$ of probability $(1/4)^r$, so $a_{1/2}(w^{(m)}) = \sum_{r=1}^{m-1} 4^{-r} = \frac{1}{3}(1 - 4^{-(m-1)}) \to 1/3$.
+\end{proof}
+
+Notice why the whole family obeys one universal constant: every non-constant border forces the repeating tail $u$ to pay an AM--GM product penalty of at most $1/4$, which turns the fixed-point map $t \mapsto \frac{1}{4}(1+t)$ into a strict contraction toward $1/3$.
+
+\section{Uniform \texorpdfstring{$q$}{q}-ary Lexicographic Dominance and Ratio Brackets}
+When the alphabet $\mathcal{A} = \{0,1,\dots,q-1\}$ carries the uniform distribution $\mu(x) = 1/q$, the same shift hierarchy as in Grimmett and Grimmett's fair-coin Theorem \texttt{main} persists cleanly.
+
+\begin{proposition}[$q$-ary Tail Dominance]
+\label{prop:tail}
+For every alphabet size $q \geq 2$, word length $k \geq 2$, and border shift $j \in \{1,\dots,k-1\}$,
+\[
+\sum_{i=j+1}^{k-1} q^{k-1-i} \;<\; q^{k-1-j}.
+\]
+Consequently, under the uniform distribution on $\{0,\dots,q-1\}$, the ordering between $a(1/q)$ and $b(1/q)$ is determined strictly by the earliest shift $j$ where the border indicators $a_j \neq b_j$.
+\end{proposition}
+\begin{proof}
+The left-hand side is the finite geometric sum $\sum_{m=0}^{k-2-j} q^m = \frac{q^{k-1-j}-1}{q-1} \leq q^{k-1-j} - 1 < q^{k-1-j}$ because $q - 1 \geq 1$.
+\end{proof}
+
+In our exact verification suite (\texttt{verify\_word\_games.py}), Proposition~\ref{prop:tail} is checked across all $q \in \{2,\dots,6\}$ and $k \in \{2,\dots,8\}$ ($140$ exact integer checks). Exact Markov dynamic programming further verifies $(w_A, w_B) = (\mathtt{00}, \mathtt{01})$ over $q \in \{3,4,5\}$ and $n \in \{3,\dots,7\}$ ($15$ checks), confirming $\Delta_n > 0$, $W_B(n) < 1/2$, and $\Delta_n < T_n$ in every case. For fair binary coins at horizon $n = 14$, exact DP gives the finite-horizon ratio brackets:
+\[
+(\mathtt{00}, \mathtt{01}): \quad \frac{\Delta_{14}}{T_{14}} = \frac{1232}{2522} \approx 0.4885,
+\qquad
+(\mathtt{000}, \mathtt{001}): \quad \frac{\Delta_{14}}{T_{14}} = \frac{2376}{4392} \approx 0.5410,
+\]
+both satisfying $0 < \Delta_{14} < T_{14}$ and $W_B(14) < 1/2$.
+
+\section{Exact Verification, Open Questions, and Novelty Scope}
+All finite computations are certified by the standalone Python script \texttt{verify\_word\_games.py} (using only \texttt{sys} and exact integer arithmetic; identical output under \texttt{python3 -I -B} and \texttt{python3 -I -B -O}; exit code $1$ on each negative control \texttt{--negative 1..4}; exit code $2$ on unknown CLI arguments). Running it produces:
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \texttt{CHECK1\_WEIGHTED\_GF\_VS\_DP}: exact agreement on all four pairs in Table~\ref{tab:gf_checks}.
+\item \texttt{CHECK2\_SIGN\_FLIP\_MINIMALITY}: $30$ equal-weight pairs for $k \in \{2,\dots,5\}$ across $p \in \{1/10,\dots,9/10\}$, plus $5^{11}\Delta_{11} = -8192$ at $p = 4/5$.
+\item \texttt{CHECK3\_ONE\_THIRD\_CEILING}: $10{,}130$ exact checks of \eqref{eq:ceiling} and \eqref{eq:recursion} across all non-constant binary words of length $2 \leq k \leq 10$ at $p \in \{1/5, 1/3, 1/2, 2/3, 4/5\}$, with sharpness witness $(01)^5$ giving $a_{1/2} = 170/512$.
+\item \texttt{CHECK4\_QARY\_LEX\_DOMINANCE}: $15$ uniform $q$-ary DP checks and $140$ tail-dominance checks.
+\item \texttt{CHECK5\_ASYMPTOTIC\_RATIO\_BRACKET}: exact $n=14$ binary ratio brackets above.
+\end{itemize}
+
+\textbf{Novelty scope.} In a limited search across arXiv, Zenodo, and GitHub for the title and first-author surname of \texttt{arXiv:2612.46520v1}, no later overlapping preprint was found; note that OpenAlex and citation queries returned HTTP rate limits during the sweep, so we state this as \emph{not found in a limited search} rather than claiming priority.
+
+\textbf{Open questions.}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \emph{Settled:} Exact weighted generating function \eqref{eq:gf}, biased equal-weight sign-flip minimality at $k=6$ (Theorem~\ref{thm:flip}), and the universal sharp ceiling $a_\mu(w) < 1/3$ across all finite alphabets and i.i.d.\ distributions (Theorem~\ref{thm:ceiling}).
+\item \emph{Open:} (1) Does Grimmett and Grimmett's bound $\max(W_A(n), W_B(n)) < 1/2$ (Theorem \texttt{half}) hold for \emph{all} uniform $q$-ary distinct pairs ($q \geq 3$) and all $n \geq 1$? (2) What is the exact closed-form limit $\lim_{n\to\infty} \Delta_n / T_n$ as a function of $(a,b,c,d)$ for pairs with $a(1/2) \neq b(1/2)$?
+\item \emph{Decisive step:} Control the leading singularity of \eqref{eq:gf} relative to the tie generating function for $q \geq 3$.
+\item \emph{Start here:} Run \texttt{python3 -I -B verify\_word\_games.py} and extend \texttt{CHECK4} from $(\mathtt{00}, \mathtt{01})$ to all $q=3$, $k=3$ pairs.
+\end{itemize}
+
+\section*{Acknowledgements}
+This work builds directly on the finite-horizon word-counting framework of Geoffrey R. Grimmett and Hugo Grimmett (\texttt{arXiv:2612.46520v1}) and the correlation-polynomial method of Leonidas J. Guibas and Andrew M. Odlyzko (1981).
+
+\section*{AI Disclosure}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+{\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{grimmett2026} G. R. Grimmett and H. Grimmett, \emph{Who wins the generalized Alice/Bob HH vs HT game?}, preprint, \href{https://arxiv.org/abs/2612.46520}{arXiv:2612.46520v1} (2026).
+\bibitem{guibas1981} L. J. Guibas and A. M. Odlyzko, String overlaps, pattern matching, and nontransitive games, \emph{J. Combin. Theory Ser. A} 30 (1981), 183--208.
+\end{thebibliography}
+}
+
+\end{document}

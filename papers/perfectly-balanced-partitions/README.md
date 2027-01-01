@@ -15,8 +15,8 @@ Lascabettes, Ali, Popoff and Andreatta give a perfectly balanced partition of th
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_perfectly-balanced-partitions.pdf](Jung_2026_perfectly-balanced-partitions.pdf) | 143,655 | `3912aed475799ea6237edbd09f10c47ad65ef0e156ae0e85dd66a19f67d2ac0d` | [Zenodo](https://zenodo.org/records/25631801/files/Jung_2026_perfectly-balanced-partitions.pdf?download=1) |
-| perfectly-balanced-partitions-reproduction-1.0.6.zip | 170,538 | `4936e460704168b0c77932c8d32dad2a0e295ca762928c7b415a2758ff5e2892` | [Zenodo](https://zenodo.org/records/25631801/files/perfectly-balanced-partitions-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_perfectly-balanced-partitions.pdf |  | `3912aed475799ea6237edbd09f10c47ad65ef0e156ae0e85dd66a19f67d2ac0d` | [Zenodo](https://zenodo.org/records/25631801/files/Jung_2026_perfectly-balanced-partitions.pdf?download=1) |
+| perfectly-balanced-partitions-reproduction-1.0.6.zip |  | `4936e460704168b0c77932c8d32dad2a0e295ca762928c7b415a2758ff5e2892` | [Zenodo](https://zenodo.org/records/25631801/files/perfectly-balanced-partitions-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 
@@ -36,7 +36,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.6 | 2026-12-25 | [10.5281/zenodo.25631801](https://doi.org/10.5281/zenodo.25631801) |
 | 1.0.5 | 2026-12-25 | [10.5281/zenodo.25621818](https://doi.org/10.5281/zenodo.25621818) |
 | 1.0.4 | 2026-12-25 | [10.5281/zenodo.25615093](https://doi.org/10.5281/zenodo.25615093) |
-| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25235117](https://doi.org/10.5281/zenodo.25235117) |
 
 ## Cite
 

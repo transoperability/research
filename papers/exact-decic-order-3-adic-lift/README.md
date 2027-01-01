@@ -15,8 +15,8 @@ We advance the exact rational and 3-adic perturbation hierarchy for the generati
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-decic-order-3-adic-lift-reproduction-1.0.2.zip | 135,487 | `46d6e45daee0aa931f7b58e9c82753c8beb7dfc425b4628c419b288d66196cb1` | [Zenodo](https://zenodo.org/records/25481924/files/exact-decic-order-3-adic-lift-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_exact-decic-order-3-adic-lift.pdf](Jung_2026_exact-decic-order-3-adic-lift.pdf) | 107,843 | `d19573d9922fbe1a9f6007f2d2d24621acdb63d78d67225afaf7a8b6f169255a` | [Zenodo](https://zenodo.org/records/25481924/files/Jung_2026_exact-decic-order-3-adic-lift.pdf?download=1) |
+| exact-decic-order-3-adic-lift-reproduction-1.0.2.zip |  | `46d6e45daee0aa931f7b58e9c82753c8beb7dfc425b4628c419b288d66196cb1` | [Zenodo](https://zenodo.org/records/25481924/files/exact-decic-order-3-adic-lift-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_exact-decic-order-3-adic-lift.pdf |  | `d19573d9922fbe1a9f6007f2d2d24621acdb63d78d67225afaf7a8b6f169255a` | [Zenodo](https://zenodo.org/records/25481924/files/Jung_2026_exact-decic-order-3-adic-lift.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ In multi-representation Apéry envelope minimization for a numerical semigroup S
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| complete-sub-ab-classification-unified-all-reproduction-1.0.0.zip | 148,653 | `fa293bf46c3ed6ea1c5e775467a5cd8b17920eb14fcb6a62e862845e50a791e7` | [Zenodo](https://zenodo.org/records/25419902/files/complete-sub-ab-classification-unified-all-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_complete-sub-ab-classification-unified-all.pdf](Jung_2026_complete-sub-ab-classification-unified-all.pdf) | 143,665 | `e8d050204090cc533db422a3c43167bfff9bc4d44daba16c30ee28d9ab841999` | [Zenodo](https://zenodo.org/records/25419902/files/Jung_2026_complete-sub-ab-classification-unified-all.pdf?download=1) |
+| complete-sub-ab-classification-unified-all-reproduction-1.0.0.zip |  | `fa293bf46c3ed6ea1c5e775467a5cd8b17920eb14fcb6a62e862845e50a791e7` | [Zenodo](https://zenodo.org/records/25419902/files/complete-sub-ab-classification-unified-all-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-sub-ab-classification-unified-all.pdf |  | `e8d050204090cc533db422a3c43167bfff9bc4d44daba16c30ee28d9ab841999` | [Zenodo](https://zenodo.org/records/25419902/files/Jung_2026_complete-sub-ab-classification-unified-all.pdf?download=1) |
 
 ## Reproduction
 

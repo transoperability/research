@@ -15,8 +15,8 @@ We establish exact closed-form stability laws for complete split hub clusters S_
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_cubic-naked-core-collapse-windows-ib.pdf](Jung_2026_cubic-naked-core-collapse-windows-ib.pdf) | 117,734 | `4c71e1a53c44ae639152f852e040410b98fd2d4a62cec888c13db3996e512af0` | [Zenodo](https://zenodo.org/records/25584618/files/Jung_2026_cubic-naked-core-collapse-windows-ib.pdf?download=1) |
-| cubic-naked-core-collapse-windows-ib-reproduction-1.0.2.zip | 129,011 | `19a2d37c27dd1b05cc08dec6b380a38ef7b3fa70cbc3959a91e329c799f25614` | [Zenodo](https://zenodo.org/records/25584618/files/cubic-naked-core-collapse-windows-ib-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_cubic-naked-core-collapse-windows-ib.pdf |  | `4c71e1a53c44ae639152f852e040410b98fd2d4a62cec888c13db3996e512af0` | [Zenodo](https://zenodo.org/records/25584618/files/Jung_2026_cubic-naked-core-collapse-windows-ib.pdf?download=1) |
+| cubic-naked-core-collapse-windows-ib-reproduction-1.0.2.zip |  | `19a2d37c27dd1b05cc08dec6b380a38ef7b3fa70cbc3959a91e329c799f25614` | [Zenodo](https://zenodo.org/records/25584618/files/cubic-naked-core-collapse-windows-ib-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-24 | [10.5281/zenodo.25584618](https://doi.org/10.5281/zenodo.25584618) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548619](https://doi.org/10.5281/zenodo.25548619) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25314067](https://doi.org/10.5281/zenodo.25314067) |
 
 ## Cite
 

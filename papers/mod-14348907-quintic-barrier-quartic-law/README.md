@@ -15,8 +15,8 @@ We lift the 3-adic perturbation analysis of the odd-cycle Luce-mixture Laurent t
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_mod-14348907-quintic-barrier-quartic-law.pdf](Jung_2026_mod-14348907-quintic-barrier-quartic-law.pdf) | 120,709 | `d32f279cf7193551ca724a098ef16b5d197424130767a65ee24b85303e5d99c2` | [Zenodo](https://zenodo.org/records/25415413/files/Jung_2026_mod-14348907-quintic-barrier-quartic-law.pdf?download=1) |
-| mod-14348907-quintic-barrier-quartic-law-reproduction-1.0.0.zip | 144,791 | `e7d9ebdb37f0f5365050e4e772de61a94b845ddae10d7ea776a6a216b80170ee` | [Zenodo](https://zenodo.org/records/25415413/files/mod-14348907-quintic-barrier-quartic-law-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-14348907-quintic-barrier-quartic-law.pdf |  | `d32f279cf7193551ca724a098ef16b5d197424130767a65ee24b85303e5d99c2` | [Zenodo](https://zenodo.org/records/25415413/files/Jung_2026_mod-14348907-quintic-barrier-quartic-law.pdf?download=1) |
+| mod-14348907-quintic-barrier-quartic-law-reproduction-1.0.0.zip |  | `e7d9ebdb37f0f5365050e4e772de61a94b845ddae10d7ea776a6a216b80170ee` | [Zenodo](https://zenodo.org/records/25415413/files/mod-14348907-quintic-barrier-quartic-law-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

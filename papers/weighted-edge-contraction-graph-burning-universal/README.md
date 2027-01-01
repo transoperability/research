@@ -17,8 +17,8 @@ Open question. Multi-edge exact sharpness. For a set F of k ≥ 2 edges, which w
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| weighted-edge-contraction-graph-burning-universal-reproduction-1.0.1.zip | 103,796 | `820e2227874cc5753e73979d099e1ad77d5e7f39e8110ff139b1cd68e0f81e2e` | [Zenodo](https://zenodo.org/records/25645323/files/weighted-edge-contraction-graph-burning-universal-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_weighted-edge-contraction-graph-burning-universal.pdf](Jung_2026_weighted-edge-contraction-graph-burning-universal.pdf) | 94,385 | `6c61e4d733b95c331e07991114daf7255ec8159313c214b70423eb6c6ecedbb2` | [Zenodo](https://zenodo.org/records/25645323/files/Jung_2026_weighted-edge-contraction-graph-burning-universal.pdf?download=1) |
+| weighted-edge-contraction-graph-burning-universal-reproduction-1.0.1.zip |  | `820e2227874cc5753e73979d099e1ad77d5e7f39e8110ff139b1cd68e0f81e2e` | [Zenodo](https://zenodo.org/records/25645323/files/weighted-edge-contraction-graph-burning-universal-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_weighted-edge-contraction-graph-burning-universal.pdf |  | `6c61e4d733b95c331e07991114daf7255ec8159313c214b70423eb6c6ecedbb2` | [Zenodo](https://zenodo.org/records/25645323/files/Jung_2026_weighted-edge-contraction-graph-burning-universal.pdf?download=1) |
 
 ## Reproduction
 

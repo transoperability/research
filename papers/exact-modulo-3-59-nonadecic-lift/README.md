@@ -15,8 +15,8 @@ We establish the exact modulo 3⁵⁹ coefficient identity for y(σ) = (1 + σ/2
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-modulo-3-59-nonadecic-lift-reproduction-1.0.1.zip | 140,242 | `0f1e35c89c12884964d94da2b7be364fc6ddd84c1e48209dcada521ae3bd7239` | [Zenodo](https://zenodo.org/records/25620594/files/exact-modulo-3-59-nonadecic-lift-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-modulo-3-59-nonadecic-lift.pdf](Jung_2026_exact-modulo-3-59-nonadecic-lift.pdf) | 108,525 | `7475134f9ee861e65c7fe4c8fc7eb4b7feda444522cdafa76ef38067aca6e4b1` | [Zenodo](https://zenodo.org/records/25620594/files/Jung_2026_exact-modulo-3-59-nonadecic-lift.pdf?download=1) |
+| exact-modulo-3-59-nonadecic-lift-reproduction-1.0.1.zip |  | `0f1e35c89c12884964d94da2b7be364fc6ddd84c1e48209dcada521ae3bd7239` | [Zenodo](https://zenodo.org/records/25620594/files/exact-modulo-3-59-nonadecic-lift-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-modulo-3-59-nonadecic-lift.pdf |  | `7475134f9ee861e65c7fe4c8fc7eb4b7feda444522cdafa76ef38067aca6e4b1` | [Zenodo](https://zenodo.org/records/25620594/files/Jung_2026_exact-modulo-3-59-nonadecic-lift.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Monahan and Neumann (arXiv:2612.35849v1) compute the one-loop matching of polari
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sector-by-sector-classification-coefficient-vectors-reproduction-1.0.2.zip | 109,223 | `9b137aef04bd047c59203ffaa9749c1dcb441a5016b3b79562088477f54cb95e` | [Zenodo](https://zenodo.org/records/25610892/files/sector-by-sector-classification-coefficient-vectors-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_sector-by-sector-classification-coefficient-vectors.pdf](Jung_2026_sector-by-sector-classification-coefficient-vectors.pdf) | 86,206 | `4adec345fb2e7c728ab252631c766be843255d54aef44bdf5bc9cc36d04b5391` | [Zenodo](https://zenodo.org/records/25610892/files/Jung_2026_sector-by-sector-classification-coefficient-vectors.pdf?download=1) |
+| sector-by-sector-classification-coefficient-vectors-reproduction-1.0.2.zip |  | `9b137aef04bd047c59203ffaa9749c1dcb441a5016b3b79562088477f54cb95e` | [Zenodo](https://zenodo.org/records/25610892/files/sector-by-sector-classification-coefficient-vectors-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_sector-by-sector-classification-coefficient-vectors.pdf |  | `4adec345fb2e7c728ab252631c766be843255d54aef44bdf5bc9cc36d04b5391` | [Zenodo](https://zenodo.org/records/25610892/files/Jung_2026_sector-by-sector-classification-coefficient-vectors.pdf?download=1) |
 
 ## Reproduction
 

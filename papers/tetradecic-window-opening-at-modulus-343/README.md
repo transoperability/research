@@ -15,8 +15,8 @@ We work at modulus 3⁴³ (the first level of the pure-tetradecic window 3⁴³�
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_tetradecic-window-opening-at-modulus-343.pdf](Jung_2026_tetradecic-window-opening-at-modulus-343.pdf) | 150,177 | `3760ed82071ae7ef1a58cdb2fd46731cdeb60198eb8d5df55a5cbda94f5b2a38` | [Zenodo](https://zenodo.org/records/25628518/files/Jung_2026_tetradecic-window-opening-at-modulus-343.pdf?download=1) |
-| tetradecic-window-opening-at-modulus-343-reproduction-1.0.4.zip | 181,673 | `66c212d286a1fed4d65bb65c6250f36f5807844dbdf1b7170834c2baf8fdd4ae` | [Zenodo](https://zenodo.org/records/25628518/files/tetradecic-window-opening-at-modulus-343-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_tetradecic-window-opening-at-modulus-343.pdf |  | `3760ed82071ae7ef1a58cdb2fd46731cdeb60198eb8d5df55a5cbda94f5b2a38` | [Zenodo](https://zenodo.org/records/25628518/files/Jung_2026_tetradecic-window-opening-at-modulus-343.pdf?download=1) |
+| tetradecic-window-opening-at-modulus-343-reproduction-1.0.4.zip |  | `66c212d286a1fed4d65bb65c6250f36f5807844dbdf1b7170834c2baf8fdd4ae` | [Zenodo](https://zenodo.org/records/25628518/files/tetradecic-window-opening-at-modulus-343-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 

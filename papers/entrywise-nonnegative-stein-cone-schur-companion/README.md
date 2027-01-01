@@ -15,8 +15,8 @@ Wang, Colaneri, and Chen recently proved that the unique solution of the continu
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_entrywise-nonnegative-stein-cone-schur-companion.pdf](Jung_2026_entrywise-nonnegative-stein-cone-schur-companion.pdf) | 103,150 | `6f90f3d98c149200c4aca57e07714863d4db453ea75fd0b0b40c5b18702bc5e8` | [Zenodo](https://zenodo.org/records/25578996/files/Jung_2026_entrywise-nonnegative-stein-cone-schur-companion.pdf?download=1) |
-| entrywise-nonnegative-stein-cone-schur-companion-reproduction-1.0.0.zip | 117,395 | `158f10c273df76845c5d3f2a7c6caa0f9eac133495dd304b5e75ca409be26906` | [Zenodo](https://zenodo.org/records/25578996/files/entrywise-nonnegative-stein-cone-schur-companion-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_entrywise-nonnegative-stein-cone-schur-companion.pdf |  | `6f90f3d98c149200c4aca57e07714863d4db453ea75fd0b0b40c5b18702bc5e8` | [Zenodo](https://zenodo.org/records/25578996/files/Jung_2026_entrywise-nonnegative-stein-cone-schur-companion.pdf?download=1) |
+| entrywise-nonnegative-stein-cone-schur-companion-reproduction-1.0.0.zip |  | `158f10c273df76845c5d3f2a7c6caa0f9eac133495dd304b5e75ca409be26906` | [Zenodo](https://zenodo.org/records/25578996/files/entrywise-nonnegative-stein-cone-schur-companion-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We establish four exact algebraic and analytic results for the idealized time-st
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-algebraic-structure-closed-form-sonic.pdf](Jung_2026_exact-algebraic-structure-closed-form-sonic.pdf) | 113,087 | `9d0eb2925ac90c3582e29fd1e664e0c18c7d819372e57da41485dd2631cb6470` | [Zenodo](https://zenodo.org/records/25610847/files/Jung_2026_exact-algebraic-structure-closed-form-sonic.pdf?download=1) |
-| exact-algebraic-structure-closed-form-sonic-reproduction-1.0.1.zip | 150,748 | `b579141aea1926cc8fef07d58d9be259eb1c033ec1946cdecaede4d474664a27` | [Zenodo](https://zenodo.org/records/25610847/files/exact-algebraic-structure-closed-form-sonic-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-algebraic-structure-closed-form-sonic.pdf |  | `9d0eb2925ac90c3582e29fd1e664e0c18c7d819372e57da41485dd2631cb6470` | [Zenodo](https://zenodo.org/records/25610847/files/Jung_2026_exact-algebraic-structure-closed-form-sonic.pdf?download=1) |
+| exact-algebraic-structure-closed-form-sonic-reproduction-1.0.1.zip |  | `b579141aea1926cc8fef07d58d9be259eb1c033ec1946cdecaede4d474664a27` | [Zenodo](https://zenodo.org/records/25610847/files/exact-algebraic-structure-closed-form-sonic-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

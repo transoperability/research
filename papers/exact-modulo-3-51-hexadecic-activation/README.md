@@ -15,8 +15,8 @@ We establish the exact modulo 3⁵¹ reduction of the algebraic generating serie
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-modulo-3-51-hexadecic-activation.pdf](Jung_2026_exact-modulo-3-51-hexadecic-activation.pdf) | 96,580 | `029be3afd8a6d9b88f317eb0329b1109e2858ee2ad7a4e6ba64bd4f14d595158` | [Zenodo](https://zenodo.org/records/25618981/files/Jung_2026_exact-modulo-3-51-hexadecic-activation.pdf?download=1) |
-| exact-modulo-3-51-hexadecic-activation-reproduction-1.0.1.zip | 126,220 | `b2ab5faadae4c675c44b7c46db316a1da06e70d85004977811724739ac5a38dc` | [Zenodo](https://zenodo.org/records/25618981/files/exact-modulo-3-51-hexadecic-activation-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-modulo-3-51-hexadecic-activation.pdf |  | `029be3afd8a6d9b88f317eb0329b1109e2858ee2ad7a4e6ba64bd4f14d595158` | [Zenodo](https://zenodo.org/records/25618981/files/Jung_2026_exact-modulo-3-51-hexadecic-activation.pdf?download=1) |
+| exact-modulo-3-51-hexadecic-activation-reproduction-1.0.1.zip |  | `b2ab5faadae4c675c44b7c46db316a1da06e70d85004977811724739ac5a38dc` | [Zenodo](https://zenodo.org/records/25618981/files/exact-modulo-3-51-hexadecic-activation-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

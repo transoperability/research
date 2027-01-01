@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.1 (2027-01-01)
+
+Revision following post-release review of version 1.0.0 (prior DOI `10.5281/zenodo.25468127`, concept DOI `10.5281/zenodo.25468126`).
+
+### Fixed
+- **Scope alignment (title, abstract, Theorem 1):** Removed "Universal" from the title and Theorem 2; separated the algebraic collapse identity (now quantified over all integers `w, m` in Theorem 1(1)) from the finite zero verification (all 18 pairs in `w = 2..7, m = 1..3`, checked in Gates 1, 2, and 10). Clarified after Theorem 1 that the odd-`w` prior formula equals `r_0` directly while the even-`w` prior formula equals the antipode `r_0 + T/2`.
+- **Bibliography and attribution:** Replaced incorrect `[HMP2019]` and unverified `[BFG2022]`, `[GMP2024]` entries with Herzog–Hibi–Stamate (2019), Herzog–Hibi–Stamate (2021), Moscariello–Strazzanti (2021), and Barucci–Fröberg (1997) with verified DOIs. Explicitly identified `colen(tr(S))` with the residue `res(S)` of Herzog–Hibi–Stamate (2021).
+- **Theorem environments and definitions:** Converted Theorems 1–3 to formal `theorem` environments, explicitly defined `colen(k)` and `mu(k)`, noted `gcd = 1`, multiplicity `x - d`, and the `p = 2T + r` convention, and added the Apéry/pseudo-Frobenius reduction soundness explanation in Section 3.
+- **Verifier upgrades (Python 3.9+, Apéry/PF reduction, and Gates 8–10):** Switched to the exact Apéry/pseudo-Frobenius reduction (`sys` only, zero floats, zero `/`, `//`, `%`, zero `assert`, Python 3.9+ compatible `popcount()`), added strict CLI flag rejection (invalid or duplicate flags exit `2`), and added Gate 8 (`m=3` stencils for `w=6,7` and `(7,3)` crater), Gate 9 (`m=2` midpoint spike triple for `w=3,5,7`), and Gate 10 (remaining 5 pairs completing the 18-pair zero grid). Updated Table 1 with `w=6,7`, Table 2 with 10 gates (52 items), and Figure 1 left panel with colength values.
+- **Open Questions and metadata:** Replaced answered Open Question 2 (`(7,3)` blind check) with proving Theorems 2–3 for all `w >= 3`; updated Open Question 3 with `m=4,5` reference data (explicitly unbundled); added quotient-`q` invariance question. Added `CITATION.cff` (`version: "1.0.1"`, `type: article`, DOIs under `identifiers:`), `RUN_RECORD.txt`, fixed `README.md` (`SHA256SUMS` filename and `52` checked items), switched to A4 (4 pages, `532917` bytes), placed house keywords after topic keywords, added MSC 2020 codes, removed the unminted own-version DOI line and trailing slash on `www.transoperability.com`, and set date to `January 1, 2027`.

@@ -15,8 +15,8 @@ Earlier papers established an order-independent O(1) rational phase diagram and 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-simultaneous-maximizer-convex-derivative-cone-reproduction-1.0.1.zip | 196,996 | `12e5cf2b5fe1c142b09e68a289b8c388f515953093d3016a82fc6234ff2137a3` | [Zenodo](https://zenodo.org/records/25445791/files/universal-simultaneous-maximizer-convex-derivative-cone-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_universal-simultaneous-maximizer-convex-derivative-cone.pdf](Jung_2026_universal-simultaneous-maximizer-convex-derivative-cone.pdf) | 162,958 | `64f29240df65ef4921e27bdf007a6a7c0883e587cfc1c5870a1f78fa493f29ea` | [Zenodo](https://zenodo.org/records/25445791/files/Jung_2026_universal-simultaneous-maximizer-convex-derivative-cone.pdf?download=1) |
+| universal-simultaneous-maximizer-convex-derivative-cone-reproduction-1.0.1.zip |  | `12e5cf2b5fe1c142b09e68a289b8c388f515953093d3016a82fc6234ff2137a3` | [Zenodo](https://zenodo.org/records/25445791/files/universal-simultaneous-maximizer-convex-derivative-cone-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_universal-simultaneous-maximizer-convex-derivative-cone.pdf |  | `64f29240df65ef4921e27bdf007a6a7c0883e587cfc1c5870a1f78fa493f29ea` | [Zenodo](https://zenodo.org/records/25445791/files/Jung_2026_universal-simultaneous-maximizer-convex-derivative-cone.pdf?download=1) |
 
 ## Reproduction
 

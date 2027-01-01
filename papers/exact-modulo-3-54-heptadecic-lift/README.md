@@ -15,8 +15,8 @@ We establish the exact modulo 3⁵⁴ reduction of the formal generating series 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-modulo-3-54-heptadecic-lift-reproduction-1.0.1.zip | 134,512 | `829c5d1773b2873988c1feb67d64efa5bb70a1cceb989a44c5ab7db75a666999` | [Zenodo](https://zenodo.org/records/25612739/files/exact-modulo-3-54-heptadecic-lift-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-modulo-3-54-heptadecic-lift.pdf](Jung_2026_exact-modulo-3-54-heptadecic-lift.pdf) | 103,708 | `21cf975052eef9acce96f46cb5d349e66588291d4837a0b9d70d8cc80d569d3b` | [Zenodo](https://zenodo.org/records/25612739/files/Jung_2026_exact-modulo-3-54-heptadecic-lift.pdf?download=1) |
+| exact-modulo-3-54-heptadecic-lift-reproduction-1.0.1.zip |  | `829c5d1773b2873988c1feb67d64efa5bb70a1cceb989a44c5ab7db75a666999` | [Zenodo](https://zenodo.org/records/25612739/files/exact-modulo-3-54-heptadecic-lift-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-modulo-3-54-heptadecic-lift.pdf |  | `21cf975052eef9acce96f46cb5d349e66588291d4837a0b9d70d8cc80d569d3b` | [Zenodo](https://zenodo.org/records/25612739/files/Jung_2026_exact-modulo-3-54-heptadecic-lift.pdf?download=1) |
 
 ## Reproduction
 

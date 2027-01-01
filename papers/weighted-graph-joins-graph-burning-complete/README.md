@@ -17,8 +17,8 @@ Open question. For a t-part weighted join G₁+_(W)⋯+_(W)G_(t) (t ≥ 3) with 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| weighted-graph-joins-graph-burning-complete-reproduction-1.0.0.zip | 93,735 | `137500a17093cdbe026db9809955096a9860ab929f9d4a9ffe0ac170488b67ad` | [Zenodo](https://zenodo.org/records/25650634/files/weighted-graph-joins-graph-burning-complete-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_weighted-graph-joins-graph-burning-complete.pdf](Jung_2026_weighted-graph-joins-graph-burning-complete.pdf) | 84,455 | `1724aecee6371a0d8fc8c167b1b8bcc8ccd91a6c64006f0e076a7aa293a5568c` | [Zenodo](https://zenodo.org/records/25650634/files/Jung_2026_weighted-graph-joins-graph-burning-complete.pdf?download=1) |
+| weighted-graph-joins-graph-burning-complete-reproduction-1.0.0.zip |  | `137500a17093cdbe026db9809955096a9860ab929f9d4a9ffe0ac170488b67ad` | [Zenodo](https://zenodo.org/records/25650634/files/weighted-graph-joins-graph-burning-complete-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_weighted-graph-joins-graph-burning-complete.pdf |  | `1724aecee6371a0d8fc8c167b1b8bcc8ccd91a6c64006f0e076a7aa293a5568c` | [Zenodo](https://zenodo.org/records/25650634/files/Jung_2026_weighted-graph-joins-graph-burning-complete.pdf?download=1) |
 
 ## Reproduction
 

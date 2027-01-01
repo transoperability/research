@@ -15,8 +15,8 @@ Two 16-vertex all-P₁ clusters on H₄ = C₄, B₄ = C₄ with identical inter
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| degree-variance-stabilization-hub-splitting-local-reproduction-1.0.0.zip | 149,164 | `6d5ce38ece46039040471225f2ae9422260919ed1942f1570c3efd8b465b91a2` | [Zenodo](https://zenodo.org/records/25466210/files/degree-variance-stabilization-hub-splitting-local-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_degree-variance-stabilization-hub-splitting-local.pdf](Jung_2026_degree-variance-stabilization-hub-splitting-local.pdf) | 145,660 | `fe7b20a516e694fc0fd23028367d7c81cfffa1acdab63f34c8b243a9312858e3` | [Zenodo](https://zenodo.org/records/25466210/files/Jung_2026_degree-variance-stabilization-hub-splitting-local.pdf?download=1) |
+| degree-variance-stabilization-hub-splitting-local-reproduction-1.0.0.zip |  | `6d5ce38ece46039040471225f2ae9422260919ed1942f1570c3efd8b465b91a2` | [Zenodo](https://zenodo.org/records/25466210/files/degree-variance-stabilization-hub-splitting-local-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_degree-variance-stabilization-hub-splitting-local.pdf |  | `fe7b20a516e694fc0fd23028367d7c81cfffa1acdab63f34c8b243a9312858e3` | [Zenodo](https://zenodo.org/records/25466210/files/Jung_2026_degree-variance-stabilization-hub-splitting-local.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""
+r"""
 Standalone exact rational and integer verifier for:
   Gluing-Tree Complete-Intersection Semigroups, Recursive Asymmetric
-  Box-Cap Frobenius Windows, and Tree-Guided Cut-Cone Realizability.
+  Box-Cap Frobenius Windows, and Certified Cut-Variance Orbit Lifts.
 
 Zero external dependencies (uses only stdlib 'fractions' and 'sys').
 Zero floating-point operations; zero 'assert' statements (safe under -O).
 Run modes:
-  python3 -I -S -B verify_gluetree_frob.py
-  python3 -I -S -B -O verify_gluetree_frob.py
-  python3 -I -S -B verify_gluetree_frob.py --negative
+  python3 -I -S -B -W error verify_gluetree_frob.py
+  python3 -I -S -B -O -W error verify_gluetree_frob.py
+  python3 -I -S -B -W error verify_gluetree_frob.py --negative
+Fail-closed CLI: any unrecognized argument exits with code 2.
 """
 
 from fractions import Fraction
@@ -86,31 +87,31 @@ def in_nonneg_semigroup(target, gens):
 
 
 def apery_g_plus(a_tuple):
-    """Exact positive-coordinate Frobenius number g_+(a) via pure-integer Apery relaxation."""
+    """Exact positive-coordinate Frobenius number g_+(a) via exact integer Apery set (mod min(a))."""
     if len(a_tuple) == 1:
         check(a_tuple[0] == 1, "Single generator must be 1")
         return -1, 0
-    a_max = max(a_tuple)
-    others = [x for x in a_tuple if x != a_max]
-    INF = 10 ** 18
-    dist = [INF] * a_max
-    dist[0] = 0
-    changed = True
-    while changed:
-        changed = False
-        for r in range(a_max):
-            if dist[r] == INF:
-                continue
-            cur = dist[r]
-            for x in others:
-                nr = (r + x) % a_max
-                nd = cur + x
-                if nd < dist[nr]:
-                    dist[nr] = nd
-                    changed = True
-    for r in range(a_max):
-        check(dist[r] < INF, "Tuple is not coprime")
-    g_F = max(dist) - a_max
+    m = min(a_tuple)
+    check(m >= 1, "Generators must be positive")
+    apery = [None] * m
+    apery[0] = 0
+    visited = [False] * m
+    for _ in range(m):
+        u = None
+        best = None
+        for r in range(m):
+            if not visited[r] and apery[r] is not None:
+                if best is None or apery[r] < best:
+                    best = apery[r]
+                    u = r
+        check(u is not None, "Tuple is not coprime")
+        visited[u] = True
+        for x in a_tuple:
+            v = (u + x) % m
+            cand = best + x
+            if apery[v] is None or cand < apery[v]:
+                apery[v] = cand
+    g_F = max(apery) - m
     return g_F, g_F + sum(a_tuple)
 
 
@@ -141,6 +142,8 @@ class GlueNode:
             check(gcd_int(k1, k2) == 1, "Gluing multipliers must be coprime")
             check(in_nonneg_semigroup(k1, right.gens), "k1=%d not in <right>" % k1)
             check(in_nonneg_semigroup(k2, left.gens), "k2=%d not in <left>" % k2)
+            check(k1 not in right.gens, "k1=%d must not be a minimal generator of right" % k1)
+            check(k2 not in left.gens, "k2=%d must not be a minimal generator of left" % k2)
             self.gens = tuple(k1 * x for x in left.gens) + tuple(k2 * y for y in right.gens)
             self.g_plus = k1 * left.g_plus + k2 * right.g_plus + k1 * k2
 
@@ -562,16 +565,69 @@ def suite_3_uniform_bound_vs_gcd():
             "  C=%-18s d_max=%d  V_perm=%d  V_glue=%d  (window W=%d at V_glue) [OK]"
             % (str(C), d_max, V_perm, V_glue, W_g)
         )
+    # Reproduce Figure 1(b) uniform-cap hole curves H_C(V) for V = 1..6
+    print("  -- Figure 1(b) uniform-cap hole curves H_C(V) for V=1..6 --")
+    fig_trees = [GlueNode(pair_node(2, 3), leaf(), 5, 7)] + trees
+    for ft in fig_trees:
+        C = ft.gens
+        s = ft.dim()
+        curve = []
+        for V_u in range(1, 7):
+            L_u, R_u, W_u = ft.window_bounds((V_u,) * s)
+            if W_u <= 0:
+                curve.append(0)
+            else:
+                S_u = sumset_box(C, (V_u,) * s)
+                curve.append(sum(1 for n in range(L_u, R_u + 1) if n not in S_u))
+        print("  H_%s(1..6) = %s" % (str(C), str(curve)))
+    # Extended balanced s=4 sample (5 leave-one-out-coprime zero-gap + 1 unit-gap witness)
+    print("  -- Extended balanced s=4 uniform-cap sample (V=1..8) --")
+    ext_cases = [
+        (GlueNode(pair_node(2, 3), pair_node(3, 4), 11, 7), 1, 5, 5, [0, 0, 0, 5, 0, 0, 0, 0]),
+        (GlueNode(pair_node(2, 5), pair_node(3, 7), 17, 11), 1, 7, 7, [0, 0, 0, 0, 48, 32, 0, 0]),
+        (GlueNode(pair_node(3, 5), pair_node(2, 7), 13, 17), 1, 7, 7, [0, 0, 0, 0, 36, 20, 0, 0]),
+        (GlueNode(pair_node(2, 7), pair_node(3, 5), 19, 13), 1, 7, 7, [0, 0, 0, 0, 46, 24, 0, 0]),
+        (GlueNode(pair_node(3, 4), pair_node(2, 5), 11, 13), 1, 5, 5, [0, 0, 0, 2, 0, 0, 0, 0]),
+        (GlueNode(pair_node(2, 3), pair_node(3, 4), 13, 8), 2, 4, 5, [0, 0, 0, 0, 0, 0, 0, 0]),
+    ]
+    for et, exp_dmax, exp_vperm, exp_vglue, exp_curve in ext_cases:
+        C = et.gens
+        s = et.dim()
+        _, g_ap = apery_g_plus(C)
+        check(g_ap == et.g_plus, "g_+ mismatch in extended Suite 3 for %r" % (C,))
+        d_max = max(gcd_list([C[i] for i in range(s) if i != j]) for j in range(s))
+        check(d_max == exp_dmax, "d_max mismatch for %r" % (C,))
+        vg = 1
+        while not et.check_recursive_sufficiency((vg,) * s):
+            vg += 1
+        check(vg == exp_vglue, "V_glue mismatch for %r" % (C,))
+        curve8 = []
+        for V_u in range(1, 9):
+            L_u, R_u, W_u = et.window_bounds((V_u,) * s)
+            if W_u <= 0:
+                curve8.append(0)
+            else:
+                S_u = sumset_box(C, (V_u,) * s)
+                curve8.append(sum(1 for n in range(L_u, R_u + 1) if n not in S_u))
+        check(curve8 == exp_curve, "H_C(1..8) mismatch for %r: got %r" % (C, curve8))
+        vp = None
+        for V0 in range(1, vg + 1):
+            _, _, W0 = et.window_bounds((V0,) * s)
+            if W0 > 0 and all(curve8[v - 1] == 0 for v in range(V0, vg + 1)):
+                vp = V0
+                break
+        check(vp == exp_vperm, "V_perm mismatch for %r" % (C,))
+        print("  C=%-18s g_+=%3d d_max=%d V_perm=%d V_glue=%d H(1..8)=%s [OK]" % (str(C), et.g_plus, d_max, vp, vg, str(curve8)))
 
 
-def suite_4_cut_cone_lifting_glued():
+def suite_4_cut_variance_orbit_lifts():
     """
-    Suite 4: Verify Theorem 3.1 — Tree-Guided Cut-Cone Realizability for non-CRT
+    Suite 4: Certify Proposition 3.1 — Cut-variance orbit lifts for non-CRT
     glued negative sides:
-      - s=3: q = (10, 15, 7), V = (5, 3, 5) -> 10x10 full-rank cut-variance matrices
-      - s=4: q = (14, 21, 15, 20), V = (4, 3, 5, 3) -> 15x15 full-rank cut-variance matrices
+      - s=3: q = (10, 15, 7), V = (5, 3, 5) -> 12x12 full-rank cut-variance orbit matrices
+      - s=4: q = (14, 21, 15, 20), V = (4, 3, 5, 3) -> 15x15 full-rank cut-variance orbit matrices
     """
-    print("\n=== Suite 4: Tree-Guided Cut-Cone Realizability (Non-CRT s=3 & s=4) ===")
+    print("\n=== Suite 4: Certified Cut-Variance Orbit Lifts (Non-CRT s=3 & s=4) ===")
     t3 = GlueNode(pair_node(2, 3), leaf(), 5, 7)  # (10, 15, 7), g_+=65
     V3 = (5, 3, 5)
     check(t3.check_recursive_sufficiency(V3), "V3 not sufficient")
@@ -605,32 +661,13 @@ def suite_4_cut_cone_lifting_glued():
 
 def suite_5_leaf_extinction_and_revival():
     """
-    Suite 5: Verify Theorem 3.2 — Leaf-Gluing Selective Chamber Extinction & Revival
+    Suite 5: Certify Corollary 3.2 & Proposition 3.3 — Leaf-Gluing Selective Extinction & Revival
     on q = (10, 15, 7) (k1 = 5, k2 = 7): dropping ONLY V_3 from 5 to 4 extinguishes
     chambers with 5 | Q while keeping 5 nmid Q alive at full rank, and V_3 = 5 revives all.
     """
     print("\n=== Suite 5: Leaf-Gluing Selective Chamber Extinction & Revival ===")
     t3 = GlueNode(pair_node(2, 3), leaf(), 5, 7)  # (10, 15, 7), g_+=65
     k_unit, p_bg, E = 7, 9, [4, 7]  # base = 63
-    chambers = [
-        ((1, 2), 79),  # 79 mod 5 = 4 -> ALIVE
-        ((2, 2), 84),  # 84 mod 5 = 4 -> ALIVE
-        ((1, 3), 86),  # 86 mod 5 = 1 -> ALIVE
-        ((2, 5), 105), # wait keep inside drop window [66, 108] for V=(7,4,4)!
-    ]
-    # Better 4 consecutive-range chambers with u_E <= 4 inside [66, 108]:
-    # 60 + 5*u1 + 7*u2:
-    #   (2, 2) -> 84 (5 nmid 84)
-    #   (3, 5)? u2=5 -> 110. Let's use E = [5, 6] so (1, 5) not needed:
-    #   With E = [5, 8], base = 60:
-    #     (1, 2) -> 81 (5 nmid 81)
-    #     (2, 2) -> 86 (5 nmid 86)
-    #     (1, 5)? No, u_E=(2, 5)->110. Wait: 60 + 5*u1 + 8*u2 = 0 mod 5 iff 5 | u2!
-    #   With E = [4, 7], base = 60:
-    #     (1, 3) -> 60 + 4 + 21 = 85 (5 | 85 -> EXTINCT!)
-    #     (2, 2) -> 60 + 8 + 14 = 82 (5 nmid 82 -> ALIVE!)
-    #     (3, 3) -> 60 + 12 + 21 = 93 (5 nmid 93 -> ALIVE!)
-    #     (4, 2) -> 60 + 16 + 14 = 90 (5 | 90 -> EXTINCT!)
     chambers = [
         ((2, 2), 85),  # 63 + 8 + 14 = 85 (5 | Q -> EXTINCT)
         ((1, 3), 88),  # 63 + 4 + 21 = 88 (5 nmid Q -> ALIVE)
@@ -670,13 +707,16 @@ def negative_tests():
 
 
 def main():
-    if "--negative" in sys.argv:
+    args = sys.argv[1:]
+    if args not in ([], ["--negative"]):
+        fail("Unrecognized CLI arguments: %r. Allowed: none or --negative" % (args,))
+    if args == ["--negative"]:
         negative_tests()
         fail("Negative mode failed to catch injected falsification")
     suite_1_gluing_composition_theorem()
     suite_2_leaf_branch_drop_extinction()
     suite_3_uniform_bound_vs_gcd()
-    suite_4_cut_cone_lifting_glued()
+    suite_4_cut_variance_orbit_lifts()
     suite_5_leaf_extinction_and_revival()
     ratio = Fraction(1, 5)
     check(ratio == Fraction(2, 10), "Fraction sanity check failed")

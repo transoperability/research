@@ -15,8 +15,8 @@ Building on the three-boson Efimov threshold expansion of Wang (arXiv:2612.35019
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| efimov-riccati-expansion-reproduction-1.0.2.zip | 193,306 | `e0b645c5d8fbf0f1e3d59df8607b50641f8ddba5ce8aea7074423fe4b8a1e618` | [Zenodo](https://zenodo.org/records/25607260/files/efimov-riccati-expansion-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_efimov-riccati-expansion.pdf](Jung_2026_efimov-riccati-expansion.pdf) | 138,744 | `085c0c017f413c42558cc1205e6055317472036c2182b3bd22fb2cfe7c55175d` | [Zenodo](https://zenodo.org/records/25607260/files/Jung_2026_efimov-riccati-expansion.pdf?download=1) |
+| efimov-riccati-expansion-reproduction-1.0.2.zip |  | `e0b645c5d8fbf0f1e3d59df8607b50641f8ddba5ce8aea7074423fe4b8a1e618` | [Zenodo](https://zenodo.org/records/25607260/files/efimov-riccati-expansion-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_efimov-riccati-expansion.pdf |  | `085c0c017f413c42558cc1205e6055317472036c2182b3bd22fb2cfe7c55175d` | [Zenodo](https://zenodo.org/records/25607260/files/Jung_2026_efimov-riccati-expansion.pdf?download=1) |
 
 ## Reproduction
 

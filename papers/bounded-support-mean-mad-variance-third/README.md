@@ -15,8 +15,8 @@ Given a random variable Y ∈ [0, 1] with fixed mean μ ∈ (0, 1), mean absolut
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bounded-support-mean-mad-variance-third-reproduction-1.0.0.zip | 94,474 | `663ce20400f785465b858a0021eae65448a1c690b8cf9a33b31e7f2f953d2843` | [Zenodo](https://zenodo.org/records/25452913/files/bounded-support-mean-mad-variance-third-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_bounded-support-mean-mad-variance-third.pdf](Jung_2026_bounded-support-mean-mad-variance-third.pdf) | 92,887 | `af3072382366122a3d6180c926d6cd5bddbaff350f89fa716ec8c9f09d3d53c3` | [Zenodo](https://zenodo.org/records/25452913/files/Jung_2026_bounded-support-mean-mad-variance-third.pdf?download=1) |
+| bounded-support-mean-mad-variance-third-reproduction-1.0.0.zip |  | `663ce20400f785465b858a0021eae65448a1c690b8cf9a33b31e7f2f953d2843` | [Zenodo](https://zenodo.org/records/25452913/files/bounded-support-mean-mad-variance-third-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-third.pdf |  | `af3072382366122a3d6180c926d6cd5bddbaff350f89fa716ec8c9f09d3d53c3` | [Zenodo](https://zenodo.org/records/25452913/files/Jung_2026_bounded-support-mean-mad-variance-third.pdf?download=1) |
 
 ## Reproduction
 

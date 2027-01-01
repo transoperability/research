@@ -15,8 +15,8 @@ When does a heavy head delay force a two-weight spider to pay an extra round abo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_heavy-head-dichotomy-zero-slack-tightness.pdf](Jung_2026_heavy-head-dichotomy-zero-slack-tightness.pdf) | 87,096 | `60377f3e881ebf9ff4656533d24be21159a6c63fd0d531693e85ae71c67708fc` | [Zenodo](https://zenodo.org/records/25625665/files/Jung_2026_heavy-head-dichotomy-zero-slack-tightness.pdf?download=1) |
-| heavy-head-dichotomy-zero-slack-tightness-reproduction-1.0.0.zip | 95,250 | `0c1bad1a11b5591cdbfd9d594dad8886bd53e6834ac42b1ab097d0c3bcc27f95` | [Zenodo](https://zenodo.org/records/25625665/files/heavy-head-dichotomy-zero-slack-tightness-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_heavy-head-dichotomy-zero-slack-tightness.pdf |  | `60377f3e881ebf9ff4656533d24be21159a6c63fd0d531693e85ae71c67708fc` | [Zenodo](https://zenodo.org/records/25625665/files/Jung_2026_heavy-head-dichotomy-zero-slack-tightness.pdf?download=1) |
+| heavy-head-dichotomy-zero-slack-tightness-reproduction-1.0.0.zip |  | `0c1bad1a11b5591cdbfd9d594dad8886bd53e6834ac42b1ab097d0c3bcc27f95` | [Zenodo](https://zenodo.org/records/25625665/files/heavy-head-dichotomy-zero-slack-tightness-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

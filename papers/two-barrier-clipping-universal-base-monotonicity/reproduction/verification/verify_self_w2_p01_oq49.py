@@ -1,8 +1,9 @@
 """Pure-integer dual-mode verifier for Non-Redundant Extension Clipping.
 
 Uses only sys from the Python standard library.
-Strict 5-ZERO hygiene: zero floats, zero division operators, zero modulo,
-zero assert statements, dual-mode invariant (-I -B vs -I -B -O).
+Zero floats, zero division operators, zero modulo operators, zero assert
+statements; byte-identical output under -I -B and -I -B -O.
+Checks every Table 1 quantity against expected values across nine suites.
 """
 
 import sys
@@ -133,7 +134,7 @@ def compute_min_envelope(apery, gens):
 
 
 def verify_pure_ray_lb(apery_set, gens, lbs):
-    """Verify OQ48 pure-ray rigidity on every coordinate of gens."""
+    """Verify pure-ray rigidity on every coordinate of gens."""
     m = len(gens)
     for j in range(m):
         g = gens[j]
@@ -158,7 +159,7 @@ def verify_pure_ray_lb(apery_set, gens, lbs):
 
 
 def compute_barriers(ap1_set, base_gens, h, lb0):
-    """Compute Apéry eviction K_j(h) and bifurcation U_j(h) barriers."""
+    """Compute Apery eviction K_j(h) and bifurcation U_j(h) barriers."""
     ext_gens = base_gens + (h,)
     m = len(base_gens)
     K_list = []
@@ -192,10 +193,16 @@ def compute_barriers(ap1_set, base_gens, h, lb0):
     return tuple(K_list), tuple(U_list), tuple(pred)
 
 
-def run_suite(name, x, base_gens, h, expected_lb_h):
-    """Run full non-redundant extension clipping and monotonicity checks."""
+def run_suite(name, x, base_gens, h, expected):
+    """Check every Table 1 quantity against expected tuple:
+    (evicted, F0, F1, K_list, U_list, lb0, lb1_base, lb_h, env0, env1, gap0, gap1).
+    """
+    (
+        exp_ev, exp_f0, exp_f1, exp_K, exp_U,
+        exp_lb0, exp_lb1, exp_lbh, exp_env0, exp_env1, exp_gap0, exp_gap1
+    ) = expected
+
     ap0 = compute_apery(x, base_gens)
-    # Confirm h is strictly non-redundant (h not in S_0)
     r_h = mod_sub(h, x)
     if h >= ap0[r_h]:
         return (False, name, "h_is_redundant")
@@ -204,7 +211,6 @@ def run_suite(name, x, base_gens, h, expected_lb_h):
     ap1 = compute_apery(x, ext_gens)
     ap1_set = set(ap1)
 
-    # Check residuewise Apéry drop and Frobenius monotonicity
     evicted = 0
     for r in range(x):
         if ap1[r] > ap0[r]:
@@ -222,32 +228,46 @@ def run_suite(name, x, base_gens, h, expected_lb_h):
     if not verify_pure_ray_lb(ap1_set, ext_gens, lb1_full):
         return (False, name, "ext_rigidity_failed")
 
-    # Universal base monotonicity
     for j in range(len(base_gens)):
         if lb1_base[j] > lb0[j]:
             return (False, name, "base_lb_increased")
+    if lb_h < 1:
+        return (False, name, "lb_h_not_positive")
 
-    # Exact two-barrier clipping law
     K_list, U_list, pred_base = compute_barriers(ap1_set, base_gens, h, lb0)
     if lb1_base != pred_base:
         return (False, name, "two_barrier_mismatch")
-
-    if lb_h != expected_lb_h:
-        return (False, name, "lb_h_mismatch")
 
     env0 = compute_min_envelope(ap0, base_gens)
     env1 = compute_min_envelope(ap1, ext_gens)
     gap0 = env0 - dot(lb0, base_gens)
     gap1 = env1 - dot(lb1_full, ext_gens)
-    max0 = max(ap0)
-    max1 = max(ap1)
+    f0 = max(ap0) - x
+    f1 = max(ap1) - x
+
+    if evicted != exp_ev:
+        return (False, name, "evicted_mismatch")
+    if f0 != exp_f0 or f1 != exp_f1:
+        return (False, name, "frobenius_mismatch")
+    if K_list != exp_K:
+        return (False, name, "K_barrier_mismatch")
+    if U_list != exp_U:
+        return (False, name, "U_barrier_mismatch")
+    if lb0 != exp_lb0 or lb1_base != exp_lb1:
+        return (False, name, "base_lb_mismatch")
+    if lb_h != exp_lbh:
+        return (False, name, "lb_h_mismatch")
+    if env0 != exp_env0 or env1 != exp_env1:
+        return (False, name, "envelope_mismatch")
+    if gap0 != exp_gap0 or gap1 != exp_gap1:
+        return (False, name, "gap_mismatch")
 
     msg = (
         "x=" + str(x)
         + " G0=" + str(base_gens)
         + " h=" + str(h)
         + " evict=" + str(evicted)
-        + " F=" + str(max0 - x) + "->" + str(max1 - x)
+        + " F=" + str(f0) + "->" + str(f1)
         + " L0=" + str(lb0)
         + " K=" + str(K_list)
         + " U=" + str(U_list)
@@ -260,16 +280,30 @@ def run_suite(name, x, base_gens, h, expected_lb_h):
 
 
 def main():
-    neg_mode = "--negative" in sys.argv
+    args = sys.argv[1:]
+    if len(args) == 0:
+        mode = "normal"
+    elif args == ["--negative"]:
+        mode = "neg_lb"
+    elif args == ["--negative-env"]:
+        mode = "neg_env"
+    else:
+        sys.stderr.write("Usage: verify_self_w2_p01_oq49.py [--negative|--negative-env]\n")
+        sys.exit(2)
+
+    s5_lbh = 2 if mode == "neg_lb" else 1
+    s9_env1 = 8 if mode == "neg_env" else 9
+
     suites = [
-        ("S1_both_barriers", 11, (5, 7), 3, 3),
-        ("S2_pure_bifurcation", 17, (2, 5), 3, 1),
-        ("S3_pure_eviction", 9, (3, 7), 5, 1),
-        ("S4_zero_clip_immune", 19, (6, 9), 5, 2),
-        ("S5_env_increase", 11, (3, 7), 8, 2 if neg_mode else 1),
-        ("S6_triple_base", 17, (4, 7, 10), 5, 1),
-        ("S7_deep_ray_clip", 19, (3, 11), 4, 2),
-        ("S8_dual_drop", 13, (4, 6), 3, 1),
+        ("S1_both_barriers", 11, (5, 7), 3, (5, 13, 4, (4, 2), (2, None), (4, 2), (1, 1), 3, 34, 21, 0, 0)),
+        ("S2_pure_bifurcation", 17, (2, 5), 3, (1, 3, 1, (None, None), (3, 1), (4, 1), (2, 0), 1, 20, 18, 7, 11)),
+        ("S3_pure_eviction", 9, (3, 7), 5, (3, 11, 4, (None, 2), (None, None), (2, 2), (2, 1), 1, 20, 18, 0, 0)),
+        ("S4_zero_clip_immune", 19, (6, 9), 5, (11, 41, 13, (None, None), (None, None), (2, 1), (2, 1), 2, 60, 37, 39, 6)),
+        ("S5_env_increase", 11, (3, 7), 8, (1, 8, 5, (None, None), (5, None), (5, 1), (4, 1), s5_lbh, 22, 27, 0, 0)),
+        ("S6_triple_base", 17, (4, 7, 10), 5, (3, 13, 6, (None, None, None), (3, None, 1), (4, 1, 1), (2, 1, 0), 1, 37, 30, 4, 10)),
+        ("S7_deep_ray_clip", 19, (3, 11), 4, (6, 16, 5, (9, None), (4, 1), (9, 1), (3, 0), 2, 38, 24, 0, 7)),
+        ("S8_dual_drop", 13, (4, 6), 3, (5, 15, 5, (None, None), (None, 1), (2, 1), (2, 0), 1, 28, 21, 14, 10)),
+        ("S9_small_env_increase", 5, (2, 4), 3, (1, 3, 1, (None, None), (None, None), (1, 0), (1, 0), 1, 8, s9_env1, 6, 4)),
     ]
     passed = 0
     failed = 0

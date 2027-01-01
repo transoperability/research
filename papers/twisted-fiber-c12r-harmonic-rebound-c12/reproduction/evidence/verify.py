@@ -1,9 +1,9 @@
 """Pure-stdlib exact integer verifier for C_12 ultra-asymptotic coupling (wz_base = 100000000)
 3D Morse perfection on T_{m,k} x C_12 across (6,4), (7,3), (7,4) (873 nonconstant modes):
-Demonstrates twisted-fiber C_{12r} harmonic rebound for both twisted seams:
-- untwisted:  12/873 (1.37%) [4, 4, 4] (invariant across [10^4, 10^8]!),
-- half_twist:  8/873 (0.92%) [4, 2, 2] (locked across [1.5e6, 10^8]; C_24 / C_84 bands),
-- point_inv:   7/873 (0.80%) [2, 2, 3] (rebounds from 3/873 [0, 2, 1] at 10^7; C_24 band).
+Certifies lower bounds on (1,3,3,1)-perfect witness modes across three seam families:
+- untwisted:  >= 12/873 (1.37%) [4, 4, 4] (861 unexcluded),
+- half_twist: >=  8/873 (0.92%) [4, 2, 2] (865 unexcluded; C_24 / C_84 bands),
+- point_inv:  >=  7/873 (0.80%) [2, 2, 3] (866 unexcluded; lower bound rose from 3 at 10^7).
 All 27 witnesses pass pure-integer scaled LDL^T + Neumann/Weyl residual inertia brackets,
 exact Davis-Kahan stability checks, and exact 3D octahedron lower-star link Morse counts
 (1, 3, 3, 1) for both v and -v.
@@ -179,9 +179,11 @@ def min_edge_diff_c12(vals, m, k, variant):
     n = z_len * n_layer
     half_m = divmod(m, 2)[0]
     dirs = [
-        (1, 0, 0), (0, 1, 0), (0, 0, 1),
-        (1, 1, 0), (1, -1, 0), (1, 0, 1), (1, 0, -1), (0, 1, 1), (0, 1, -1),
-        (1, 1, 1), (1, 1, -1), (1, -1, 1), (1, -1, -1),
+        (dx, dy, dz)
+        for dx in (-1, 0, 1)
+        for dy in (-1, 0, 1)
+        for dz in (-1, 0, 1)
+        if (dx, dy, dz) != (0, 0, 0)
     ]
     dmin = None
     for u in range(n):
@@ -285,6 +287,15 @@ def lower_star_morse_3d_c12(vals, m, k, variant):
 
 
 def main():
+    args = sys.argv[1:]
+    neg_mode = False
+    for a in args:
+        if a == "--negative":
+            neg_mode = True
+        else:
+            sys.stderr.write("ERROR: unknown argument: " + a + "\n")
+            sys.exit(2)
+
     script_path = Path(__file__).resolve()
     ast_ok, ast_viols = self_audit_ast(script_path)
     print("AST_SELF_AUDIT=" + ("PASS" if ast_ok else "FAIL"), "viols=" + str(ast_viols))
@@ -301,8 +312,21 @@ def main():
         print("FAIL: unexpected wz_base")
         sys.exit(1)
 
+    if neg_mode:
+        g0 = data["grids"][0]
+        m0, k0, wh0, wv0 = g0["m"], g0["k"], g0["wh"], g0["wv"]
+        w0 = g0["variants"]["untwisted"][0]
+        L0 = build_3d_laplacian_c12(m0, k0, wh0, wv0, wz_base, "untwisted")
+        mut_idx = w0["mode_idx"] + 1
+        neg_lo0, ok_lo0 = certified_ldl_inertia(L0, w0["lo"], m0, k0)
+        neg_hi0, ok_hi0 = certified_ldl_inertia(L0, w0["hi"], m0, k0)
+        mut_ok = ok_lo0 and ok_hi0 and (neg_lo0 == mut_idx) and (neg_hi0 == mut_idx + 1)
+        print("NEGATIVE_MUTATION_CHECK=" + ("FAIL_REJECTED" if not mut_ok else "UNEXPECTED_PASS"), "expected=", mut_idx, "got_lo=", neg_lo0)
+        sys.exit(1 if not mut_ok else 0)
+
     counts = {"untwisted": [], "half_twist": [], "point_inv": []}
     all_ok = True
+    mut_rejected_count = 0
     n_witnesses = 0
     for g in data["grids"]:
         m, k, wh, wv = g["m"], g["k"], g["wh"], g["wv"]
@@ -325,13 +349,15 @@ def main():
                 dmin = min_edge_diff_c12(vi, m, k, variant)
                 lo_ok = (lo + g0) * norm2 <= mu_num
                 hi_ok = mu_num <= (hi - g0) * norm2
-                dk_ok = 8 * res2 < (g0 * g0) * (dmin * dmin) * (norm2 * norm2 * norm2)
+                dk_ok = 8 * res2 < (g0 * g0) * (dmin * dmin) * (norm2 * norm2)
                 c_pos = lower_star_morse_3d_c12(vi, m, k, variant)
                 c_neg = lower_star_morse_3d_c12([-x for x in vi], m, k, variant)
                 morse_ok = (c_pos == (1, 3, 3, 1)) and (c_neg == (1, 3, 3, 1))
                 neg_lo, ok_lo = certified_ldl_inertia(L, lo, m, k)
                 neg_hi, ok_hi = certified_ldl_inertia(L, hi, m, k)
                 inert_ok = ok_lo and ok_hi and (neg_lo == idx) and (neg_hi == idx + 1)
+                if ok_lo and ok_hi and (neg_lo != idx + 1):
+                    mut_rejected_count += 1
                 row_ok = lo_ok and hi_ok and dk_ok and morse_ok and inert_ok
                 if not row_ok:
                     all_ok = False
@@ -355,20 +381,20 @@ def main():
     dmin_const = min_edge_diff_c12([1] * n64, 6, 4, "untwisted")
     sep_vec = [((u % 24) + 1) for u in range(n64)]
     dmin_sep = min_edge_diff_c12(sep_vec, 6, 4, "untwisted")
-    neg_ok = (dmin_const == 0) and (dmin_sep == 0)
-    print("NEGATIVE_CONTROLS=" + ("PASS" if neg_ok else "FAIL"), "dmin_const=", dmin_const, "dmin_sep=", dmin_sep)
+    neg_ok = (dmin_const == 0) and (dmin_sep == 0) and (mut_rejected_count == n_witnesses)
+    print("NEGATIVE_CONTROLS=" + ("PASS" if neg_ok else "FAIL"), "dmin_const=", dmin_const, "dmin_sep=", dmin_sep, "mut_rejected=", mut_rejected_count)
 
-    sharp_ok = (
+    lower_bounds_ok = (
         counts["untwisted"] == [4, 4, 4]
         and counts["half_twist"] == [4, 2, 2]
         and counts["point_inv"] == [2, 2, 3]
         and tot_u == 12
         and tot_h == 8
         and tot_p == 7
-        and tot_u > tot_h > tot_p
         and n_witnesses == 27
     )
-    print("SHARPNESS=" + ("PASS" if sharp_ok else "FAIL"))
+    print("LOWER_BOUNDS_COUNT=" + ("PASS" if lower_bounds_ok else "FAIL"), "unexcluded_per_family=", 873 - tot_u, 873 - tot_h, 873 - tot_p)
+    sharp_ok = lower_bounds_ok
     overall = all_ok and neg_ok and sharp_ok
     print("OVERALL=" + ("PASS" if overall else "FAIL"))
     if not overall:

@@ -1,0 +1,239 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.0cm,top=1.85cm,bottom=1.85cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{accentblue}{RGB}{24,78,119}
+\definecolor{accentred}{RGB}{153,34,24}
+\definecolor{accentgreen}{RGB}{26,112,68}
+\definecolor{boxbg}{RGB}{242,247,252}
+\definecolor{boxborder}{RGB}{68,114,164}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\setlength{\abovedisplayskip}{4.5pt}
+\setlength{\belowdisplayskip}{4.5pt}
+
+\hypersetup{
+  pdftitle={Minibatch collapse thresholds and remedy impossibility for Switch routing},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Mixture-of-Experts, Switch load-balancing loss, Top-K routing, IID minibatch collapse, soft-L2 blend},
+  pdfkeywords={mixture of experts, Switch load balancing, Top-K routing, dead experts, minibatch collapse, soft-L2 penalty, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\title{\textbf{Minibatch collapse thresholds and remedy impossibility\\for Switch routing}}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\ {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{\small January 1, 2027 $\cdot$ Working Manuscript (Version 1.0.1)}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25851990}{\nolinkurl{doi:10.5281/zenodo.25851990}}\end{center}
+
+
+\vspace{-6pt}
+\begin{abstract}
+Liu, Chen, Wu, Chen, and Yan (\href{https://arxiv.org/abs/2612.49105}{arXiv:2612.49105v1}, December 30, 2026) analyze the global geometry of the Switch load-balancing loss $L_{\mathrm{sw}}$ in Mixture-of-Experts (MoE) routing, showing when dead experts strictly lower $L_{\mathrm{sw}}$ below its uniform value $1$. Prior to that preprint, Tyagi (\href{https://hexagonmath.org/2612.07272}{hexagonmath.org/2612.07272}, December 24, 2026) closed the exact Top-$K$ Switch-loss global infimum $\min\{N/(K(N-K+1)),\, NK/\lfloor(N+K)^2/4\rfloor\}$ for all $2 \le K \le N$ and the crossover $N_*(K) = 4K^2 - 3K$. We explicitly credit Tyagi for those Top-$K$ results and supply an independent pure-integer re-verification across $350{,}232$ ranked quadratic entries and $57{,}733$ disjoint splits (Propositions~\ref{prop:topk}--\ref{prop:ranked}). Using the fixed-load minibatch formula of Liu et al.\ (Proposition~D.2), we add (not found in a limited search): (1) the sharp threshold proving that $\inf_p \mathbb{E}[L_{\mathrm{sw}}^{(T)}(p)] < 1$ if and only if $T(N - 1) > N$, with an explicit two-active witness $x^* = \frac{T(N-1)-N}{2(T-1)N} \in (0, 1/2)$ giving deficit $\frac{(T(N-1)-N)^2}{4T(T-1)N(N-1)}$ (e.g., $47/48$ at $N=3, T=2$); and (2) remedy impossibility for the two remedy families considered, showing that every soft-$L_2$ convex blend $L_\lambda = (1-\lambda)L_{\mathrm{sw}} + \lambda N\sum P_i^2$ ($\lambda \in [0,1)$) remains strictly below $1$ across all three regimes ($\lambda = 0$, $0 < \lambda < 1/(N-1)$, and $1/(N-1) \le \lambda < 1$), and every cross-monomial loss $N^{\alpha+\beta-1}\sum f_i^\alpha P_i^\beta$ ($\alpha,\beta>0$) collapses at rate $\Theta(N^{-\beta}) \to 0$, in contrast to the hard-$L_2$ Lagrange identity $N\sum f_i^2 - (\sum f_i)^2 = \sum_{i<j}(f_i - f_j)^2 \ge 0$ (as a function of the hard load alone).
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} mixture of experts, Switch load balancing, Top-$K$ routing, dead experts, minibatch collapse, soft-$L_2$ penalty, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\medskip
+\noindent\fcolorbox{boxborder}{boxbg}{%
+\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+\small\textbf{Key idea.}\vspace{3pt}
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{The giant's question:} In Switch-loss MoE routing over $N$ experts, when do dead experts beat uniform routing ($L_{\mathrm{sw}} = 1$), and do finite minibatches or soft auxiliary penalties eliminate collapse?
+\item \textbf{The boundary that moved:} While Tyagi (\href{https://hexagonmath.org/2612.07272}{2612.07272}) already closed the exact population Top-$K$ infimum and crossover $N_*(K) = 4K^2 - 3K$, we pinpoint the exact IID minibatch threshold $T(N-1) > N$ from the minibatch formula of Liu et al.\ and show that neither soft-$L_2$ blends ($\lambda < 1$) nor cross-monomial losses ($\alpha,\beta > 0$) prevent sub-unit collapse.
+\item \textbf{The decisive argument:} An asymmetric two-active-plus-$(N-2)$-dead load $(0,\dots,0,x^*,1-x^*)$ breaks $L = 1$ immediately once $T(N-1) > N$, and an explicit one-dead-expert perturbation with parameter $\delta \in [0, \frac{N-2}{2(N-1)}]$ gives deficit $(1-\lambda)\delta - \lambda(N-1)\delta^2 > 0$ for all $\lambda \in (0, 1)$.
+\item \textbf{The limit left:} Exact Top-$K$ infimum and crossover results are credited to Tyagi (not claimed novel here), and the fixed-load minibatch infimum is credited to Liu et al.\ (Proposition~D.2). All MoE architecture numbers below are exact arithmetic evaluations of the theoretical infimum formula, not empirical checkpoint measurements. Novelty of Theorems~\ref{thm:iid}--\ref{thm:remedy} is stated as not found in a limited search.
+\end{itemize}}}
+
+\section{Definitions, Prior-Work Attribution, and Scope Boundaries}
+
+For a token $x$ with router probability vector $p(x) \in \Delta_N$ over $N$ experts, Top-1 Switch dispatch assigns $a(x) = \arg\max_i p_i(x)$ (with measurable tie-breaking); the population hard load is $f_i = \Pr[a(X)=i]$, the mean soft probability is $P_i = \mathbb{E}[p_i(X)]$, and the Switch load-balancing loss is $L_{\mathrm{sw}} = N\sum_{i=1}^N f_i P_i$ (Fedus, Zoph, and Shazeer~\cite{fedus2021}). The empirical IID minibatch loss $L_{\mathrm{sw}}^{(T)}$ replaces $f$ and $P$ by their empirical averages over $T$ i.i.d.\ tokens drawn from the same distribution. Under uniform routing ($f_i = P_i = 1/N$), $L_{\mathrm{sw}} = 1$.
+
+This manuscript builds on \href{https://arxiv.org/abs/2612.49105}{arXiv:2612.49105v1} (Liu, Chen, Wu, Chen, and Yan, December 30, 2026) and carefully separates prior theorems from our new results:
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{Tyagi (\href{https://hexagonmath.org/2612.07272}{hexagonmath.org/2612.07272}, December 24, 2026):} Already proved the exact Top-$K$ Switch-loss global infimum $\min\!\bigl\{\frac{N}{K(N-K+1)},\, \frac{NK}{\lfloor(N+K)^2/4\rfloor}\bigr\}$ for all mixed Top-$K$ routers ($2 \le K \le N$), the crossover $N_*(K) = 4K^2 - 3K$, and the benchmark evaluations $4/7$ ($N=8, K=2$) and $8/57$ ($N=64, K=8$). Propositions~\ref{prop:topk}--\ref{prop:ranked} below are \emph{independent formal re-verifications} of those results, not new claims.
+\item \textbf{Liu et al.\ (\href{https://arxiv.org/abs/2612.49105}{arXiv:2612.49105v1}, Appendix~D.2, Proposition~D.2):} Already give the exact expected IID minibatch infimum at fixed load,
+\[\inf L^{(T)}_{\mathrm{sw}}=N\sum_i f_i\min_{S\ni i}\Bigl\{\Bigl(1-\frac1T\Bigr)\frac{\sum_{j\in S}f_j}{|S|}+\frac{1}{T|S|}\Bigr\},\]
+its value $1$ at $T=1$, and its step-load form. Our addition in Theorem~\ref{thm:iid} is the threshold $T(N-1)>N$ with an explicit two-active witness, and in Theorem~\ref{thm:remedy} we prove remedy impossibility for the two families considered (soft-$L_2$ blends and cross-monomial losses) contrasted with hard-$L_2$ uniqueness.
+\end{itemize}
+
+\section{Independent Re-Verification of Top-$K$ Switch Geometry}
+
+\begin{proposition}[Top-$K$ crossover and theoretical infimum evaluations; credit: Tyagi~\cite{tyagi2026}]
+\label{prop:topk}
+For every integer $K \ge 1$, the crossover $N_*(K) = 4K^2 - 3K$ satisfies
+\[
+  \Bigl\lfloor \frac{(N_*(K) + K)^2}{4} \Bigr\rfloor = K^2(N_*(K) - K + 1),
+\]
+with strict Heavy-Anchor dominance for $K < N < N_*(K)$ ($K \ge 2$; at $N = K$ both values equal $1$) and strict Half-Dead dominance for $N > N_*(K)$. Verified exactly in pure integer arithmetic for $K = 1, \dots, 16$. Table~\ref{tab:moe} lists exact arithmetic evaluations of the theoretical infimum formula at representative MoE $(N, K)$ parameters (not empirical checkpoint measurements).
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\caption{Exact arithmetic evaluations of the theoretical Top-$K$ infimum formula (scaled by $10^6$, truncated) at representative MoE $(N, K)$ dimensions (not empirical checkpoint measurements). Credited to Tyagi~\cite{tyagi2026}.}
+\label{tab:moe}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccrrrc@{}}
+\toprule
+Architecture / Case & $N$ & $K$ & Anchor ($\times 10^6$) & Half-Dead ($\times 10^6$) & HD/Anc ($\times 100$) & Winner \\
+\midrule
+Top-2 ($N=3$)       & 3   & 2 & 750{,}000 & 1{,}000{,}000 & 133 & Anchor \\
+Top-2 ($N=4$)       & 4   & 2 & 666{,}666 & 888{,}888     & 133 & Anchor \\
+Mixtral-8x7B        & 8   & 2 & 571{,}428 & 640{,}000     & 112 & Anchor ($4/7$) \\
+Top-2 tie           & 10  & 2 & 555{,}555 & 555{,}555     & 100 & Exact tie \\
+Top-2 ($N=12$)      & 12  & 2 & 545{,}454 & 489{,}795     & 89  & Half-Dead \\
+Qwen2-57B-A14B      & 64  & 8 & 140{,}350 & 395{,}061     & 281 & Anchor ($8/57$) \\
+DeepSeek-V2         & 160 & 6 & 172{,}043 & 139{,}352     & 80  & Half-Dead \\
+Top-8 tie           & 232 & 8 & 128{,}888 & 128{,}888     & 100 & Exact tie \\
+DeepSeek-V3         & 256 & 8 & 128{,}514 & 117{,}539     & 91  & Half-Dead \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Pure Type-II ranked quadratic matrix nonnegativity; credit: Tyagi~\cite{tyagi2026}]
+\label{prop:ranked}
+With $M^*_{N,K} = \max\{K^2(N-K+1),\, \lfloor(N+K)^2/4\rfloor\}$ and $w_a = N - a + 1$, define the candidate-size minimum entry
+\[
+  c_K(a, b) = \min_{s \in \{K,\, N,\, \min(N, a+K-1),\, \min(N, b+K-1)\}} \frac{2K + \max(0, s-K-a+1) + \max(0, s-K-b+1)}{2s}.
+\]
+The integer-scaled entrywise nonnegativity test $M^*_{N,K}\, c_K(a,b) \ge K w_a$ passes across all $350{,}232$ checked entries for $2 \le K \le 12$, $K+1 \le N \le \max(40, 4K^2+4)$, $1 \le a \le \min(K+2, N)$, and $b \in \{a, \min(N, a+1), N\}$. Disjoint Type-I/Type-II Cauchy--Schwarz splits pass all $57{,}733$ exhaustive checks for $K \in \{2,3,4,8\}$.
+\end{proposition}
+
+\section{Minibatch Collapse Threshold and Remedy Impossibility}
+
+\begin{theorem}[Exact sharp IID minibatch collapse threshold]
+\label{thm:iid}
+Consider the expected IID minibatch Switch loss $\inf_p \mathbb{E}[L_{\mathrm{sw}}^{(T)}(p)] = \inf_{f \in \Delta_N} \inf_{p \text{ realizing } f} \mathbb{E}[L_{\mathrm{sw}}^{(T)}(p)]$ over all measurable nonatomic routers $p$ inducing population hard load $f$ and choosing soft gates conditional on hard assignment (with tie-breaking allowed, as in Proposition~D.2 of Liu et al.~\cite{liu2026}). For integers $N \ge 2$ and $T \ge 1$,
+\[
+  \inf_p \mathbb{E}\bigl[L_{\mathrm{sw}}^{(T)}(p)\bigr] < 1
+  \quad\Longleftrightarrow\quad
+  T(N - 1) > N,
+\]
+equivalently $(N = 2 \land T \ge 3) \lor (N \ge 3 \land T \ge 2)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Necessity ($T=1$ all $N$, and $N=2, T=2$).} At $T = 1$, every realization satisfies $p_{a(X)} \ge 1/N$, giving $\mathbb{E}[L_{\mathrm{sw}}^{(1)}] = N\mathbb{E}[p_{a(X)}] \ge 1$. At $(N,T) = (2,2)$, any load $f = (x, 1-x)$ satisfies $(1 - 1/2)x + 1/2 = (x+1)/2 \ge 1/2$, forcing $\min\{(x+1)/2, 1/2\} = 1/2$ for both experts and hence $\mathbb{E}[L_{\mathrm{sw}}^{(2)}] \ge 2(x/2 + (1-x)/2) = 1$.
+
+\emph{Sufficiency ($T(N-1) > N$).} Take the asymmetric two-active-plus-$(N-2)$-dead load $f = (0,\dots,0, x^*, 1-x^*)$ with
+\[
+  x^* = \frac{T(N-1) - N}{2(T-1)N}.
+\]
+Because $T(N-1) - N > 0$, we have $x^* > 0$; because $T(N-1) - N < (T-1)N \iff 0 < T$, we have $x^* < 1/2$ strictly for every $T \ge 1$. Let a token routed to the expert of load $x^*$ put (in the limit) uniform soft mass on that expert and the $N-2$ unused experts, and let a token routed to the other active expert have the uniform gate $1/N$. By the diagonal/off-diagonal identity (formula~(24) of Liu et al.~\cite{liu2026}), this router has the loss
+\[
+  L^*(N, T) = 1 - \frac{\bigl(T(N-1) - N\bigr)^2}{4T(T-1)N(N-1)} < 1.
+\]
+In particular, at $(N,T) = (3,2)$ the witness $(0, 1/6, 5/6)$ achieves deficit $1/48$ and loss $47/48 \approx 0.979166$; at $(N,T) = (64,2)$ the deficit rises to $3844/32256 \approx 0.119172$ (loss $\approx 0.880828$).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=4.0cm]
+  \draw[->,gray!70] (0,0.84) -- (10.8,0.84) node[right,black] {\footnotesize $(N, T)$ IID minibatch case};
+  \draw[->,gray!70] (0,0.84) -- (0,1.03) node[above,black] {\footnotesize Witness loss $L^*(N,T)$};
+  \foreach \y in {0.86,0.90,0.94,0.98,1.00}{
+    \draw[gray!20] (0,\y) -- (10.5,\y);
+    \node[left,font=\scriptsize] at (0,\y) {\y};
+  }
+  \draw[accentred,dashed,thick] (0,1.00) -- (10.5,1.00) node[right,font=\scriptsize,accentred] {uniform $1.0$};
+  \foreach \x/\val/\lbl in {
+    0.8/1.0000/{(2,1)},
+    1.8/1.0000/{(2,2)},
+    2.8/0.9792/{(2,3)},
+    3.8/0.9583/{(2,4)},
+    4.8/1.0000/{(3,1)},
+    5.8/0.9792/{(3,2)},
+    6.8/0.9375/{(3,3)},
+    7.8/0.9583/{(4,2)},
+    8.8/0.9196/{(8,2)},
+    9.8/0.8808/{(64,2)}
+  }{
+    \fill[accentblue!80] (\x-0.28,0.84) rectangle (\x+0.28,\val);
+    \node[below,font=\scriptsize] at (\x,0.835) {\lbl};
+  }
+\end{tikzpicture}
+\caption{IID minibatch Switch loss $L^*(N,T)$ of the two-active witness of Theorem~\ref{thm:iid} (value $1$ where no collapse is possible); it is an upper bound on the infimum, not always optimal. Collapse below $1$ occurs precisely when $T(N-1) > N$: $(2,1)$, $(2,2)$, and $(3,1)$ hold at $1.0$, whereas $(2,3)$ and $(3,2)$ drop to $47/48 \approx 0.9792$, and $(64,2)$ drops to $0.8808$.}
+\label{fig:iid}
+\end{figure}
+
+\begin{theorem}[Cross-monomial and soft-$L_2$ remedy impossibility vs.\ hard-$L_2$ uniqueness]
+\label{thm:remedy}
+For every $N \ge 3$:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{Soft-$L_2$ convex blend.} Define $L_\lambda = (1-\lambda)L_{\mathrm{sw}} + \lambda N\sum_{i=1}^N P_i^2$. Then $\inf L_\lambda < 1$ for every $\lambda \in [0, 1)$, splitting cleanly into three disjoint regimes:
+  \begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item $\lambda = 0$: $L_0 = L_{\mathrm{sw}}$ approaches the half-dead value $N/\lfloor(N+1)^2/4\rfloor < 1$ (e.g., $3/4$ at $N = 3$).
+  \item $0 < \lambda < \frac{1}{N-1}$: the witness below at $\delta=\frac{N-2}{2(N-1)}$ gives $1 - L_\lambda \ge \frac{(N-2)(2-N\lambda)}{4(N-1)} > 0$.
+  \item $\frac{1}{N-1} \le \lambda < 1$: the witness below at $\delta^* = \frac{1-\lambda}{2\lambda(N-1)} \in \bigl(0, \frac{N-2}{2(N-1)}\bigr]$ gives $1 - L_\lambda = \frac{(1-\lambda)^2}{4\lambda(N-1)} > 0$.
+  Even at $\lambda = 99/100$ and $N = 64$, the deficit remains strictly positive ($400 \times 10^{-9}$).
+  \end{itemize}
+\item \textbf{Cross-monomial collapse.} Consider $L_{\alpha,\beta} = N^{\alpha+\beta-1}\sum_{i=1}^N f_i^\alpha P_i^\beta$ ($\alpha,\beta > 0$). For even $N = 2h$, the half-dead load gives $L_{\alpha,\beta} = \frac{2^{\alpha+\beta-1}}{(h+1)^\beta} = \Theta(N^{-\beta}) \to 0$. For odd $N = 2h-1$ ($h \ge 2$), choosing $h$ active and $h-1$ dead experts yields $f_i = 1/h$ and $P_i = 1/h^2$, giving $L_{\alpha,\beta} = (2h-1)^{\alpha+\beta-1} h^{1-\alpha-2\beta} = \Theta(N^{-\beta}) \to 0$.
+\item \textbf{Hard-$L_2$ uniqueness.} For every $N \ge 2$, the Lagrange identity
+\[
+  N\sum_{i=1}^N f_i^2 - \Bigl(\sum_{i=1}^N f_i\Bigr)^2 = \sum_{1 \le i < j \le N} (f_i - f_j)^2 \ge 0
+\]
+guarantees a unique global minimum at the uniform load $f_i = 1/N$ as a function of the hard load alone, avoiding dead-expert collapse completely.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of \textup{(1)} and \textup{(2)}]
+Let $0\le\delta\le\frac{N-2}{2(N-1)}$ and $b=\frac{1+(N-1)\delta}{N}\le\frac12$. Expert $N$ is never selected, $f_i=\frac1{N-1}$ for $i<N$, and on the tokens routed to $i$ the gate puts $b$ on $i$, $b$ on $N$ and $\frac{1-2b}{N-2}$ on each other expert (ties broken towards $i$, or perturbed). Then $P_N=b$ and $P_i=\frac{1-\delta}{N}$ for $i<N$, so $L_{\mathrm{sw}}=1-\delta$ and $N\sum_iP_i^2=1+(N-1)\delta^2$. Hence $1-L_\lambda=(1-\lambda)\delta-\lambda(N-1)\delta^2$, which gives the two bounds for $\lambda>0$. For $\lambda=0$ and for \textup{(2)}, take $h=\lfloor (N+1)/2\rfloor$ experts with $f_i=1/h$ and let the gate of a token routed to $i$ be (in the limit) uniform on $i$ and the $N-h$ unused experts. Then $P_i=\frac{1}{h(N-h+1)}$ on the used experts (in \textup{(2)}, $\alpha,\beta>0$, so unused experts contribute nothing), so $L_{\mathrm{sw}}=\frac{N}{h(N-h+1)}<1$ and $N^{\alpha+\beta-1}\sum_i f_i^\alpha P_i^\beta=N^{\alpha+\beta-1}h^{1-\alpha-2\beta}(N-h+1)^{-\beta}$, which is the stated value in both parities.
+\end{proof}
+
+\section{Pure-Integer Verification}
+
+All crossover identities, MoE evaluations, ranked quadratic checks, IID minibatch witness identities, soft-$L_2$ deficits, and cross-monomial ratios are verified by the standalone script \texttt{verification/verify\_switch\_topk.py} (Table~\ref{tab:gates}). It imports only \texttt{sys} and contains zero floating-point literals, zero division or modulo operators (using a bit-shift integer division helper \texttt{idiv}), and zero \texttt{assert} statements. Standard (\texttt{-I -B}) and optimized (\texttt{-I -B -O}) runs produce byte-identical output and exit code $0$; each negative control \texttt{--negative 1..4} exits with code $1$; unrecognized flags exit with code $2$.
+
+\begin{table}[ht]
+\centering
+\caption{Verification gates in \texttt{verify\_switch\_topk.py} (zero floats, zero div/mod, zero \texttt{assert}).}
+\label{tab:gates}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+Part & Property Audited & Standard / \texttt{-O} & Negative Control \\
+\midrule
+1 & Crossover $N_*(K)=4K^2-3K$ ($K=1..16$), 9 MoE formulas & PASS & \texttt{--negative 1}: FAIL (RC 1) \\
+2 & Ranked quadratic $C_K$ ($350{,}232$ entries), $57{,}733$ splits & PASS & \texttt{--negative 2}: FAIL (RC 1) \\
+3 & IID threshold $T(N-1)>N$ (14 cases, direct check) & PASS & \texttt{--negative 3}: FAIL (RC 1) \\
+4 & Soft-$L_2$ (16 pairs, 3 regimes), cross-monomial ($N=64$) & PASS & \texttt{--negative 4}: FAIL (RC 1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open Questions}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{Optimal load for IID minibatches.} The two-active load of Theorem~\ref{thm:iid} is not optimal in general: the $k$-active step loads of Liu et al.\ (Eq.~(26)) give $\frac{N}{N-k+1}\bigl(\frac{1-1/T}{k}+\frac1T\bigr)$, which at $(N,T,k)=(3,10,2)$ equals $\frac{33}{40}<1-\frac{289}{2160}$. Determine the minimum of their formula~(25) over all loads for each $(N,T)$.
+\item \textbf{General-$K$ soft-$L_2$ blend.} Extend Theorem~\ref{thm:remedy}'s three-regime deficit formula from $K = 1$ to arbitrary Top-$K$ routing ($2 \le K < N$).
+\end{enumerate}
+
+\noindent{\small\textbf{Settled:} Top-$K$ infimum and crossover (Tyagi~\cite{tyagi2026}, independently re-verified); fixed-load IID minibatch formula (Liu et al.~\cite{liu2026}, Proposition~D.2); sharp IID collapse iff $T(N-1) > N$; soft-$L_2$ and cross-monomial ($\alpha,\beta > 0$) impossibility; hard-$L_2$ uniqueness. \textbf{Open:} the optimal load for general $(N,T)$. \textbf{Decisive step:} minimise formula~(25) over the simplex. \textbf{Start here:} Run \texttt{python3 -I -B verification/verify\_switch\_topk.py}.\par}
+
+\section*{Acknowledgments}
+The author thanks W.~Fedus, B.~Zoph, and N.~Shazeer~\cite{fedus2021} for introducing the Switch load-balancing loss, K.~Liu, Z.~Chen, J.~Wu, X.~Chen, and X.~Yan (\href{https://arxiv.org/abs/2612.49105}{arXiv:2612.49105v1}) for formulating the Switch-loss dead-expert geometry and fixed-load minibatch formula, and K.~Tyagi (\href{https://hexagonmath.org/2612.07272}{hexagonmath.org/2612.07272}) for the exact Top-$K$ global infimum and crossover theorem independently re-verified in Propositions~\ref{prop:topk}--\ref{prop:ranked}. This version revises Version~1.0.0 (\href{https://doi.org/10.5281/zenodo.25838725}{doi:10.5281/zenodo.25838725}) by correcting the small-$\lambda$ soft-$L_2$ bound, crediting Liu et al.\ Proposition~D.2, adding formal definitions and proofs, and updating Open Question~1.
+
+\medskip
+\noindent\textbf{Use of AI tools.} AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{3}\small\setlength{\itemsep}{1.5pt}
+\bibitem{fedus2021} W.~Fedus, B.~Zoph, and N.~Shazeer, ``Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity,'' \emph{J.\ Mach.\ Learn.\ Res.}, 23:1--40, 2022 (arXiv:2101.03961), \href{https://arxiv.org/abs/2101.03961}{https://arxiv.org/abs/2101.03961}.
+\bibitem{liu2026} K.~Liu, Z.~Chen, J.~Wu, X.~Chen, and X.~Yan, ``When a Load-Balancing Loss Rewards Dead Experts: Sharp Global Geometry of Switch Routing,'' arXiv:2612.49105v1 [cs.LG], December 30, 2026, \href{https://arxiv.org/abs/2612.49105}{https://arxiv.org/abs/2612.49105}.
+\bibitem{tyagi2026} K.~Tyagi, Exact Top-$K$ Switch-loss global infimum and crossover analysis, Hexagon Math 2612.07272, December 24, 2026, \href{https://hexagonmath.org/2612.07272}{https://hexagonmath.org/2612.07272}.
+\end{thebibliography}
+
+\end{document}

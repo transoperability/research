@@ -1,14 +1,14 @@
-"""Pure-stdlib exact integer verifier for the Universal Even-Width C_24 Quartet Law
-in C_12 twisted-fiber 3D Morse perfection at wz_base = 100000000.
+"""Pure-stdlib exact integer verifier for the Even-Width C_24 Quartet Law
+in C_12 twisted-fiber 3D discrete Morse theory at wz_base = 100000000.
 Certifies all 12 witnesses across three fresh even-width grids (4,3), (4,4), and (6,3)
 at shifted quartet indices {mk/2, mk/2+1, mk/2+2, mk/2+3}:
 - (4,3): n=144, idx0=6,  quartet {6,7,8,9}
 - (4,4): n=192, idx0=8,  quartet {8,9,10,11}
 - (6,3): n=216, idx0=9,  quartet {9,10,11,12}
-Each witness passes pure-integer scaled LDL^T + Neumann/Weyl residual inertia brackets,
-exact Rayleigh residual and Davis-Kahan gap checks, pure-integer horizontal-dominance
-ratios (zero y-variation in the leading fiber-split quartet), and exact 3D octahedron
-lower-star link Morse counts (1, 3, 3, 1) for both v and -v.
+Each witness passes pure-integer scaled LDL^T + Neumann residual inertia brackets,
+exact Rayleigh residual and scale-invariant Davis-Kahan transfer checks, pure-integer
+horizontal-dominance ratios, Euler identity checks, and exact 3D cubical lower-star
+link Morse counts (1, 3, 3, 1) (Robins-Wood-Sheppard 2011) for both v and -v.
 Zero floats, zero / or // operators, zero assert statements, zero file writes, pathlib-only.
 """
 import ast
@@ -81,6 +81,7 @@ def mat_vec_int(A, v):
 
 
 def certified_ldl_inertia(L_int, shift_int, m, k):
+    """Exact pure-integer scaled LDL^T inertia with rigorous Neumann residual bound."""
     z_len = 12
     n_layer = m * k
     n = z_len * n_layer
@@ -133,42 +134,40 @@ def certified_ldl_inertia(L_int, shift_int, m, k):
             for kk in range(lo_k, r + 1):
                 if L_hat[r][kk] != 0 and L_hat[c][kk] != 0:
                     s_val += L_hat[r][kk] * D_hat[kk] * L_hat[c][kk]
-            diff = s_val - A0[r][c] * S3
+            diff = (A0[r][c] * S3) - s_val
             if diff != 0:
                 e_sq += diff * diff if r == c else 2 * diff * diff
-    if e_sq == 0:
-        return sum(1 for d in D_hat if d < 0), True
-    # Check ||E||_F < min |d_hat| / (2 * ||L_hat||_F^2) is too loose; use exact residual test
-    # Instead verify strict diagonal dominance of scaled residual via norm bound:
-    # We compute ||E||_inf * 2^8 < min_piv / (||L_hat^{-1}||_2)^2 using row-sum bound on L_hat^{-1}
-    # Here we use direct Gershgorin-free exact bound: ||E||_F * S^2 < min |D_hat| * S^2
-    # Wait: use exact Sylvester inertia stability: |E_{ij}| is O(1) while |D_hat| is O(S),
-    # so compute ||E||_F^2 against (min |D_hat|)^2 * S^4 with exact row-wise forward check.
-    min_abs_d = min(abs(d) for d in D_hat)
-    # Solve L_hat y = e_j is O(n^3); instead use Neumann bound on M = L_hat D_hat L_hat^T
-    # Check that e_sq * (n * n) * S^2 < min_abs_d^2 * S^4 (conservative check with 2^120 scaling)
-    # Wait: refine with exact e_inf_sq = (max_r sum_c |diff_rc|)^2
-    max_row_e = 0
-    for r in range(n):
-        lo_k = max(0, r - 2 * bw0)
-        hi_c = min(n, r + 2 * bw0 + 1)
-        row_e = 0
-        for c in range(max(0, r - 2 * bw0), hi_c):
+    y_sq = 0
+    rl_sq = 0
+    S2 = S * S
+    for j in range(n):
+        y_col = [0] * n
+        y_col[j] = S
+        for r in range(j + 1, n):
             s_val = 0
-            for kk in range(max(0, max(r, c) - 2 * bw0), min(r, c) + 1):
-                if L_hat[r][kk] != 0 and L_hat[c][kk] != 0:
-                    s_val += L_hat[r][kk] * D_hat[kk] * L_hat[c][kk]
-            diff = s_val - A0[r][c] * S3
-            if diff < 0:
-                diff = -diff
-            row_e += diff
-        if row_e > max_row_e:
-            max_row_e = row_e
-    # Compare max_row_e against S^2 * min_abs_d (since A0 is scaled by S^3 and D_hat by S)
-    # With S = 2^120, residual error max_row_e is typically ~ 2^135 while min_abs_d * S^2 ~ 2^240+
-    ok = (max_row_e * (1 << 40)) < (min_abs_d * S * S)
+            lo_k = max(j, r - bw0)
+            for kk in range(lo_k, r):
+                if L_hat[r][kk] != 0:
+                    s_val += L_hat[r][kk] * y_col[kk]
+            y_col[r] = divmod(-s_val, S)[0]
+        for r in range(j, n):
+            y_sq += y_col[r] * y_col[r]
+            s_val = 0
+            lo_k = max(j, r - bw0)
+            for kk in range(lo_k, r + 1):
+                if L_hat[r][kk] != 0:
+                    s_val += L_hat[r][kk] * y_col[kk]
+            target = S2 if r == j else 0
+            d_rl = s_val - target
+            if d_rl != 0:
+                rl_sq += d_rl * d_rl
+    rl_ok = 4 * rl_sq < S2 * S2
+    min_d = min(abs(d) for d in D_hat)
+    lhs = 16 * (y_sq * y_sq) * e_sq
+    rhs = (S2 * S2 * min_d) * (S2 * S2 * min_d)
+    neumann_ok = rl_ok and (lhs < rhs)
     neg = sum(1 for d in D_hat if d < 0)
-    return neg, ok
+    return neg, neumann_ok
 
 
 def min_edge_diff_3d_c12(vals, m, k):
@@ -200,6 +199,7 @@ def min_edge_diff_3d_c12(vals, m, k):
 
 
 def lower_star_morse_3d_c12(vals, m, k):
+    """Robins-Wood-Sheppard (2011) 3D cubical lower-star link Morse counts (c0, c1, c2, c3)."""
     z_len = 12
     n_layer = m * k
     n = z_len * n_layer
@@ -292,6 +292,15 @@ def xy_variation_int(v, m, k):
 
 
 def main():
+    args = sys.argv[1:]
+    neg_mode = False
+    for a in args:
+        if a == "--negative":
+            neg_mode = True
+        else:
+            sys.stderr.write("ERROR: unknown argument: " + a + "\n")
+            sys.exit(2)
+
     script_path = Path(__file__).resolve()
     ok_ast, viols = self_audit_ast(script_path)
     print("AST_SELF_AUDIT=" + ("PASS" if ok_ast else "FAIL") + " viols=" + str(viols))
@@ -304,12 +313,31 @@ def main():
     print("WITNESS_SHA16=" + sha16)
     data = json.loads(raw.decode("utf-8"))
     wz_base = data["wz_base"]
-    witnesses = data["witnesses"]
+    if wz_base != 100000000:
+        print("FAIL: unexpected wz_base")
+        sys.exit(1)
+
+    if neg_mode:
+        w0 = data["witnesses"][0]
+        m0, k0 = w0["grid"]
+        L0 = build_3d_laplacian_c12_half_twist(m0, k0, wz_base)
+        mut_idx = w0["idx"] + 1
+        neg_lo0, ok_lo0 = certified_ldl_inertia(L0, w0["lo"], m0, k0)
+        neg_hi0, ok_hi0 = certified_ldl_inertia(L0, w0["hi"], m0, k0)
+        mut_ok = ok_lo0 and ok_hi0 and (neg_lo0 == mut_idx) and (neg_hi0 == mut_idx + 1)
+        print(
+            "NEGATIVE_MUTATION_CHECK=" + ("FAIL_REJECTED" if not mut_ok else "UNEXPECTED_PASS")
+            + " expected=" + str(mut_idx)
+            + " got_lo=" + str(neg_lo0)
+        )
+        sys.exit(1 if not mut_ok else 0)
 
     L_cache = {}
     inertia_cache = {}
     passed = 0
-    for w in witnesses:
+    euler_ok_all = True
+    mut_rejected = 0
+    for w in data["witnesses"]:
         m, k = w["grid"]
         idx0 = w["idx0"]
         idx = w["idx"]
@@ -332,32 +360,42 @@ def main():
 
         ok_idx0 = (idx0 == divmod(m * k, 2)[0])
         ok_in = ok_lo and ok_hi and (neg_lo == idx) and (neg_hi == idx + 1)
+        if ok_lo and ok_hi and (neg_lo != idx + 1):
+            mut_rejected += 1
 
         Lv = mat_vec_int(L, v)
         vv = sum(x * x for x in v)
         lam_num = sum(Lv[r] * v[r] for r in range(len(v)))
-        # Exact rational Rayleigh residual (zero truncation error): r = L v - (lam_num / vv) v
         res_scaled_sq = sum((vv * Lv[r] - lam_num * v[r]) * (vv * Lv[r] - lam_num * v[r]) for r in range(len(v)))
-        # Verify ||r|| / ||v|| < 1/100 in pure integer arithmetic
         res_ok = (res_scaled_sq * 10000 < vv * vv * vv)
 
         dmin = min_edge_diff_3d_c12(v, m, k)
+        gap_num = min(lam_num - lo * vv, hi * vv - lam_num)
+        dk_ok = (gap_num > 0) and (dmin > 0) and (8 * res_scaled_sq < (gap_num * gap_num) * (dmin * dmin))
+
         c_pos = lower_star_morse_3d_c12(v, m, k)
         c_neg = lower_star_morse_3d_c12([-x for x in v], m, k)
-        morse_ok = (dmin > 0) and (c_pos == (1, 3, 3, 1)) and (c_neg == (1, 3, 3, 1))
+        euler_pos = (c_pos[2] == c_pos[1] + c_pos[3] - c_pos[0])
+        euler_neg = (c_neg[2] == c_neg[1] + c_neg[3] - c_neg[0])
+        if not (euler_pos and euler_neg):
+            euler_ok_all = False
+        morse_ok = (dmin > 0) and (c_pos == (1, 3, 3, 1)) and (c_neg == (1, 3, 3, 1)) and euler_pos and euler_neg
 
         xv, yv = xy_variation_int(v, m, k)
         dom_ok = (xv > 0) and (yv * 1000000 < xv)
 
-        w_ok = ok_idx0 and ok_in and res_ok and morse_ok and dom_ok
+        w_ok = ok_idx0 and ok_in and res_ok and dk_ok and morse_ok and dom_ok
         if w_ok:
             passed += 1
         print(
             "W (" + str(m) + "," + str(k) + ") idx=" + str(idx)
             + " neg=(" + str(neg_lo) + "," + str(neg_hi) + ")"
             + " dmin=" + str(dmin)
-            + " res_lt_1e-2=" + str(res_ok) + " y_over_x_lt_1e-6=" + str(dom_ok)
+            + " res_ok=" + str(res_ok)
+            + " dk=" + str(dk_ok)
+            + " y_over_x_lt_1e-6=" + str(dom_ok)
             + " morse=" + str(c_pos) + "/" + str(c_neg)
+            + " euler=" + str(euler_pos and euler_neg)
             + " status=" + ("PASS" if w_ok else "FAIL")
         )
 
@@ -365,11 +403,23 @@ def main():
     const_vec = [1] * 144
     dmin_const = min_edge_diff_3d_c12(const_vec, 4, 3)
     bad_sep_lo, ok_bad = certified_ldl_inertia(L_cache[(4, 3)], 6834956, 4, 3)
-    neg_ctrl_ok = (dmin_const == 0) and ok_bad and (bad_sep_lo != 6)
-    print("NEGATIVE_CONTROLS=" + ("PASS" if neg_ctrl_ok else "FAIL") + " dmin_const=" + str(dmin_const) + " neg_at_6834956=" + str(bad_sep_lo))
+    neg_ctrl_ok = (
+        (dmin_const == 0)
+        and ok_bad
+        and (bad_sep_lo != 6)
+        and (mut_rejected == len(data["witnesses"]))
+        and euler_ok_all
+    )
+    print(
+        "NEGATIVE_CONTROLS=" + ("PASS" if neg_ctrl_ok else "FAIL")
+        + " dmin_const=" + str(dmin_const)
+        + " neg_at_6834956=" + str(bad_sep_lo)
+        + " mut_rejected=" + str(mut_rejected)
+        + " euler_all=" + str(euler_ok_all)
+    )
 
-    overall = (passed == len(witnesses)) and (len(witnesses) == 12) and neg_ctrl_ok
-    print("SUMMARY passed=" + str(passed) + " total=" + str(len(witnesses)))
+    overall = (passed == len(data["witnesses"])) and (len(data["witnesses"]) == 12) and neg_ctrl_ok
+    print("SUMMARY passed=" + str(passed) + " total=" + str(len(data["witnesses"])))
     print("OVERALL=" + ("PASS" if overall else "FAIL"))
     if not overall:
         sys.exit(1)

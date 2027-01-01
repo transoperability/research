@@ -15,8 +15,8 @@ For the almost-interval numerical semigroup family S_(w, 2)(p, d) = ⟨x − d, 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| first-outer-echo-theorem-gorenstein-emergence-reproduction-1.0.3.zip | 140,100 | `c9857949e1215a0f090f43e9be07c029c564fab6477eee5f825f105e928d93fe` | [Zenodo](https://zenodo.org/records/25604599/files/first-outer-echo-theorem-gorenstein-emergence-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_first-outer-echo-theorem-gorenstein-emergence.pdf](Jung_2026_first-outer-echo-theorem-gorenstein-emergence.pdf) | 130,446 | `70b23d92bcf1a6c2dc91fbc1b713d9ad62cffe0eff77ba19d3853768959a34ce` | [Zenodo](https://zenodo.org/records/25604599/files/Jung_2026_first-outer-echo-theorem-gorenstein-emergence.pdf?download=1) |
+| first-outer-echo-theorem-gorenstein-emergence-reproduction-1.0.3.zip |  | `c9857949e1215a0f090f43e9be07c029c564fab6477eee5f825f105e928d93fe` | [Zenodo](https://zenodo.org/records/25604599/files/first-outer-echo-theorem-gorenstein-emergence-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_first-outer-echo-theorem-gorenstein-emergence.pdf |  | `70b23d92bcf1a6c2dc91fbc1b713d9ad62cffe0eff77ba19d3853768959a34ce` | [Zenodo](https://zenodo.org/records/25604599/files/Jung_2026_first-outer-echo-theorem-gorenstein-emergence.pdf?download=1) |
 
 ## Reproduction
 

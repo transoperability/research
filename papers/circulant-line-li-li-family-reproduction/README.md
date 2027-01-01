@@ -15,8 +15,8 @@ The Li–Li (2004) and Harvey–Kleinberg–Lehman (2004) multiple-unicast conje
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_circulant-line-li-li-family-reproduction.pdf](Jung_2026_circulant-line-li-li-family-reproduction.pdf) | 101,588 | `92d1cf3179131bafee6aa619617eedba516e751f2e2118c29f39783e500a0f3f` | [Zenodo](https://zenodo.org/records/25618386/files/Jung_2026_circulant-line-li-li-family-reproduction.pdf?download=1) |
-| circulant-line-li-li-family-reproduction-reproduction-1.0.1.zip | 120,997 | `6fdc388cd6d8183545c90a177ad8b84ecce5902c9ef1b35a01429b4be739e748` | [Zenodo](https://zenodo.org/records/25618386/files/circulant-line-li-li-family-reproduction-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_circulant-line-li-li-family-reproduction.pdf |  | `92d1cf3179131bafee6aa619617eedba516e751f2e2118c29f39783e500a0f3f` | [Zenodo](https://zenodo.org/records/25618386/files/Jung_2026_circulant-line-li-li-family-reproduction.pdf?download=1) |
+| circulant-line-li-li-family-reproduction-reproduction-1.0.1.zip |  | `6fdc388cd6d8183545c90a177ad8b84ecce5902c9ef1b35a01429b4be739e748` | [Zenodo](https://zenodo.org/records/25618386/files/circulant-line-li-li-family-reproduction-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

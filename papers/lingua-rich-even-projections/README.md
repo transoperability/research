@@ -1,9 +1,9 @@
 # Reversal-shift symmetry and palindromic returns for rich-word projections onto even alphabets
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.9 · 2026-12-26 · Preprint · 27 pages
+Version 1.0.10 · 2026-12-27 · Preprint · 28 pages
 
-[Version DOI: 10.5281/zenodo.25640675](https://doi.org/10.5281/zenodo.25640675) · [All versions: 10.5281/zenodo.24748840](https://doi.org/10.5281/zenodo.24748840) · [Zenodo record](https://zenodo.org/records/25640675) · [한국어](README_KO.md)
+[Version DOI: 10.5281/zenodo.25668629](https://doi.org/10.5281/zenodo.25668629) · [All versions: 10.5281/zenodo.24748840](https://doi.org/10.5281/zenodo.24748840) · [Zenodo record](https://zenodo.org/records/25668629) · [한국어](README_KO.md)
 
 **Keywords:** combinatorics on words, palindromic richness, repetition thresholds, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. Critical exponent for even d ≥ 6. With ordinary richness and G-
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| lingua-rich-even-projections-reproduction-1.0.9.zip | 324,502 | `23e9956e0a186b2aec842171e653a106b7082d24954bb989efda179a5dc2d8d1` | [Zenodo](https://zenodo.org/records/25640675/files/lingua-rich-even-projections-reproduction-1.0.9.zip?download=1) |
-| [Jung_2026_lingua-rich-even-projections.pdf](Jung_2026_lingua-rich-even-projections.pdf) | 265,339 | `76dfa60fd31e3726e2cfb448e442646f4cddba709c1bb03b79583c0b30d70514` | [Zenodo](https://zenodo.org/records/25640675/files/Jung_2026_lingua-rich-even-projections.pdf?download=1) |
+| lingua-rich-even-projections-reproduction-1.0.10.zip |  | `65b1059bb7ca6f5de8cddc4b77958aa3929e82a951ceba2f3f739f35e85fb60c` | [Zenodo](https://zenodo.org/records/25668629/files/lingua-rich-even-projections-reproduction-1.0.10.zip?download=1) |
+| Jung_2026_lingua-rich-even-projections.pdf |  | `61c91ecf3172b768621ab9815b96b170964301db81b47a1efb11fe0a37ed8a95` | [Zenodo](https://zenodo.org/records/25668629/files/Jung_2026_lingua-rich-even-projections.pdf?download=1) |
 
 ## Reproduction
 
@@ -38,9 +38,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.10 | 2026-12-27 | [10.5281/zenodo.25668629](https://doi.org/10.5281/zenodo.25668629) |
 | 1.0.9 | 2026-12-26 | [10.5281/zenodo.25640675](https://doi.org/10.5281/zenodo.25640675) |
 | 1.0.8 | 2026-12-25 | [10.5281/zenodo.25627005](https://doi.org/10.5281/zenodo.25627005) |
-| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25219746](https://doi.org/10.5281/zenodo.25219746) |
 
 ## Cite
 
@@ -49,9 +49,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Reversal-shift symmetry and palindromic returns for rich-word projections onto even alphabets},
   year = {2026},
-  version = {1.0.9},
+  version = {1.0.10},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25640675}
+  doi = {10.5281/zenodo.25668629}
 }
 ```
 

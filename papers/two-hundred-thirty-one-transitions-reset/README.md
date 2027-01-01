@@ -17,8 +17,8 @@ Open question. Does Block 45 close as the seventh period-145 macro-block (extend
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| two-hundred-thirty-one-transitions-reset-reproduction-1.0.2.zip | 596,936 | `5b257d0613d5717185e18d8c7e8492e39ace3c942e4d8d3ebd87abdc9f5111e5` | [Zenodo](https://zenodo.org/records/25647530/files/two-hundred-thirty-one-transitions-reset-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_two-hundred-thirty-one-transitions-reset.pdf](Jung_2026_two-hundred-thirty-one-transitions-reset.pdf) | 359,179 | `104fc233088f53d092ce17d8d7a12c66d3b6749d1cf462912d2c105b29403bfd` | [Zenodo](https://zenodo.org/records/25647530/files/Jung_2026_two-hundred-thirty-one-transitions-reset.pdf?download=1) |
+| two-hundred-thirty-one-transitions-reset-reproduction-1.0.2.zip |  | `5b257d0613d5717185e18d8c7e8492e39ace3c942e4d8d3ebd87abdc9f5111e5` | [Zenodo](https://zenodo.org/records/25647530/files/two-hundred-thirty-one-transitions-reset-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_two-hundred-thirty-one-transitions-reset.pdf |  | `104fc233088f53d092ce17d8d7a12c66d3b6749d1cf462912d2c105b29403bfd` | [Zenodo](https://zenodo.org/records/25647530/files/Jung_2026_two-hundred-thirty-one-transitions-reset.pdf?download=1) |
 
 ## Reproduction
 

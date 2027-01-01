@@ -15,8 +15,8 @@ Can a finite mixture of two Luce (multinomial logit) decision-makers produce thr
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| no-two-component-luce-mixture-trisecants-reproduction-1.0.0.zip | 92,778 | `940645be4bcbc67d45d89a246e065a679aed3d1916e69b95475ff27dcde5e3d6` | [Zenodo](https://zenodo.org/records/25404987/files/no-two-component-luce-mixture-trisecants-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_no-two-component-luce-mixture-trisecants.pdf](Jung_2026_no-two-component-luce-mixture-trisecants.pdf) | 81,876 | `287fbbc264aa5509de03bc89c1d91f7a023f06e5c65805b835d3352e6fd920ca` | [Zenodo](https://zenodo.org/records/25404987/files/Jung_2026_no-two-component-luce-mixture-trisecants.pdf?download=1) |
+| no-two-component-luce-mixture-trisecants-reproduction-1.0.0.zip |  | `940645be4bcbc67d45d89a246e065a679aed3d1916e69b95475ff27dcde5e3d6` | [Zenodo](https://zenodo.org/records/25404987/files/no-two-component-luce-mixture-trisecants-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_no-two-component-luce-mixture-trisecants.pdf |  | `287fbbc264aa5509de03bc89c1d91f7a023f06e5c65805b835d3352e6fd920ca` | [Zenodo](https://zenodo.org/records/25404987/files/Jung_2026_no-two-component-luce-mixture-trisecants.pdf?download=1) |
 
 ## Reproduction
 

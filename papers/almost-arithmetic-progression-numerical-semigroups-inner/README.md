@@ -15,8 +15,8 @@ We establish exact box-capped Frobenius completeness windows for arbitrary-dimen
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| almost-arithmetic-progression-numerical-semigroups-inner-reproduction-1.0.0.zip | 199,340 | `c522190875a65d60f9a546b5625f9887ec5c01d3fa575116a48030f3e8ccb6d8` | [Zenodo](https://zenodo.org/records/25449730/files/almost-arithmetic-progression-numerical-semigroups-inner-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_almost-arithmetic-progression-numerical-semigroups-inner.pdf](Jung_2026_almost-arithmetic-progression-numerical-semigroups-inner.pdf) | 150,890 | `5388465000e31edede51898602a87c008f93d6a298d78d26c1d3839e764cfff3` | [Zenodo](https://zenodo.org/records/25449730/files/Jung_2026_almost-arithmetic-progression-numerical-semigroups-inner.pdf?download=1) |
+| almost-arithmetic-progression-numerical-semigroups-inner-reproduction-1.0.0.zip |  | `c522190875a65d60f9a546b5625f9887ec5c01d3fa575116a48030f3e8ccb6d8` | [Zenodo](https://zenodo.org/records/25449730/files/almost-arithmetic-progression-numerical-semigroups-inner-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_almost-arithmetic-progression-numerical-semigroups-inner.pdf |  | `5388465000e31edede51898602a87c008f93d6a298d78d26c1d3839e764cfff3` | [Zenodo](https://zenodo.org/records/25449730/files/Jung_2026_almost-arithmetic-progression-numerical-semigroups-inner.pdf?download=1) |
 
 ## Reproduction
 

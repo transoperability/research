@@ -1,9 +1,9 @@
 # Unconditional All-q Monotonicity, Positivity, and Sharp Gap for Rényi-2 Multi-Entropy on the Partition Lattice
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.4 · 2026-12-26 · Preprint · 7 pages
+Version 1.0.5 · 2026-12-27 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25639997](https://doi.org/10.5281/zenodo.25639997) · [All versions: 10.5281/zenodo.25550811](https://doi.org/10.5281/zenodo.25550811) · [Zenodo record](https://zenodo.org/records/25639997)
+[Version DOI: 10.5281/zenodo.25668098](https://doi.org/10.5281/zenodo.25668098) · [All versions: 10.5281/zenodo.25550811](https://doi.org/10.5281/zenodo.25550811) · [Zenodo record](https://zenodo.org/records/25668098)
 
 **Keywords:** Renyi multi-entropy, multipartite entanglement, partition lattice, monotonicity, Lagrange identity, exact rational verification, Gram matrix, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ The Rényi multi-entropy S_(n)^((q)) was conjectured by Gadde, Jain, and collabo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| unconditional-all-q-monotonicity-positivity-sharp-reproduction-1.0.4.zip | 155,663 | `d878b295cfa0f3e54a2f7b9a1935de06d8c1a7b1807f7740ebe485ae77c1e1ad` | [Zenodo](https://zenodo.org/records/25639997/files/unconditional-all-q-monotonicity-positivity-sharp-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_unconditional-all-q-monotonicity-positivity-sharp.pdf](Jung_2026_unconditional-all-q-monotonicity-positivity-sharp.pdf) | 118,632 | `bc5703be21552fbf4e399cce2f21c8e2150e70a9f147c5119965378a4a2e699b` | [Zenodo](https://zenodo.org/records/25639997/files/Jung_2026_unconditional-all-q-monotonicity-positivity-sharp.pdf?download=1) |
+| unconditional-all-q-monotonicity-positivity-sharp-reproduction-1.0.5.zip |  | `a3e988d5dbd7e733a2886f7837a824e33c4d0e204b9df25e3c819e812453898e` | [Zenodo](https://zenodo.org/records/25668098/files/unconditional-all-q-monotonicity-positivity-sharp-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_unconditional-all-q-monotonicity-positivity-sharp.pdf |  | `87e9cf72e9301f3cb01d5ad27173578e3a1eed7b8878d340aab555571c871fd1` | [Zenodo](https://zenodo.org/records/25668098/files/Jung_2026_unconditional-all-q-monotonicity-positivity-sharp.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,6 +35,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.5 | 2026-12-27 | [10.5281/zenodo.25668098](https://doi.org/10.5281/zenodo.25668098) |
 | 1.0.4 | 2026-12-26 | [10.5281/zenodo.25639997](https://doi.org/10.5281/zenodo.25639997) |
 | 1.0.3 | 2026-12-25 | [10.5281/zenodo.25627056](https://doi.org/10.5281/zenodo.25627056) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25617849](https://doi.org/10.5281/zenodo.25617849) |
@@ -48,9 +49,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Unconditional All-q Monotonicity, Positivity, and Sharp Gap for Rényi-2 Multi-Entropy on the Partition Lattice},
   year = {2026},
-  version = {1.0.4},
+  version = {1.0.5},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25639997}
+  doi = {10.5281/zenodo.25668098}
 }
 ```
 

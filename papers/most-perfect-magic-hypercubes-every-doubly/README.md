@@ -1,22 +1,22 @@
 # Most-Perfect Magic Hypercubes of Every Doubly Even Order in Every Dimension m≥ 2, and the Mixed-Box Threshold: A Common Generalization of Ollerenshaw–Brée and Bhargava
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.3 · 2026-12-25 · Preprint · 13 pages
+Version 1.0.4 · 2026-12-29 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.25626587](https://doi.org/10.5281/zenodo.25626587) · [All versions: 10.5281/zenodo.25550442](https://doi.org/10.5281/zenodo.25550442) · [Zenodo record](https://zenodo.org/records/25626587)
+[Version DOI: 10.5281/zenodo.25751520](https://doi.org/10.5281/zenodo.25751520) · [All versions: 10.5281/zenodo.25550442](https://doi.org/10.5281/zenodo.25550442) · [Zenodo record](https://zenodo.org/records/25751520)
 
 **Keywords:** most-perfect magic hypercubes, Krasner-Ranulac factorization, Ollerenshaw-Bree, Bhargava, mixed rectangular hyperboxes, discrete Fourier transform, combinatorics, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Bhargava (arXiv:2609.26762v2, Corollary 11(b)) enumerates all most-perfect magic hypercubes of order k = 4 in every dimension m ≥ 1 as 4^(m)(2m)!, and in Section 6.3 recalls Ollerenshaw and Brée’s (1998) enumeration in dimension m = 2 for all doubly even orders (OEIS A051235) and highlights a common generalization to arbitrary even order k and dimension m ≥ 2 as a natural and interesting direction. Here we establish that common generalization for all even hypercubes and extend it to all doubly even rectangular hyperboxes, and we determine the exact existence threshold for mixed rectangular hyperboxes containing side lengths congruent to 2 (mod 4). First, a most-perfect magic hypercube of even order k ≥ 2 and dimension m ≥ 2 exists if and only if 4 ∣ k; whenever 4 ∣ k, compactness and completeness automatically force every orthogonal line, great diagonal, and great pandiagonal to be magic. Second, for every hyperbox shape (k₁, …, k_(m)) with 4 ∣ k_(r), a discrete Fourier normal form and a sign-absorbing parity involution produce an exact bijection with pairs consisting of a Krasner–Ranulac mixed-radix factorization of N=_r=1^m k_r and an independent signed permutation of k_(r)/2 elements per axis, giving M_total(k_1,…,k_m)=KR(k_1,…,k_m)_r=1^m (k_r/2)! 2^k_r/2 with an explicit formal multivariable Möbius–Dirichlet generating function. For k = 2^(r) (r ≥ 2), this collapses to ((mr)!)/((r!)^m)((2^r-1)! 2^2^r-1)^m, simultaneously recovering Bhargava’s 4^(m)(2m)! (r = 2), Ollerenshaw–Brée’s counts (m = 2), and 64^(m)(3m)! for k = 8. Third, mixed rectangular most-perfect hyperboxes with some k_(r) ≡ 2 (mod 4) exist only when the count q of such axes is even and at least 2, m ≥ 3, and every such side satisfies k_(r) ≥ 18; the unique smallest shape up to axis order is (4, 18, 30) (N = 2,160), with exactly 4 valid Krasner–Ranulac chains (Section 4). We exhibit an explicit certified (4, 18, 30) witness box, include its complete data file in the reproduction archive, and provide a standalone direct checker verifying Bhargava’s definition without reference to the construction.
+Bhargava (arXiv:2609.26762v2, Corollary 11(b)) enumerates all most-perfect magic hypercubes of order k = 4 in every dimension m ≥ 1 as 4^(m)(2m)!, and in Section 6.3 recalls Ollerenshaw and Brée’s (1998) enumeration in dimension m = 2 for all doubly even orders (OEIS A051235) and highlights a common generalization to arbitrary even order k and dimension m ≥ 2 as a natural and interesting direction. Here we establish that common generalization for all even hypercubes (existence dichotomy) and all doubly even rectangular hyperboxes (exact enumeration), and we determine the exact existence threshold for mixed rectangular hyperboxes containing side lengths congruent to 2 (mod 4). First, a most-perfect magic hypercube of even order k ≥ 2 and dimension m ≥ 2 exists if and only if 4 ∣ k; whenever 4 ∣ k, compactness and completeness automatically force every orthogonal line, great diagonal, and great pandiagonal to be magic. Second, for every hyperbox shape (k₁, …, k_(m)) with 4 ∣ k_(r), a discrete Fourier normal form and a sign-absorbing parity involution produce an exact bijection with pairs consisting of a Krasner–Ranulac mixed-radix factorization of N=_r=1^m k_r and an independent signed permutation of k_(r)/2 elements per axis, giving M_total(k_1,…,k_m)=KR(k_1,…,k_m)_r=1^m (k_r/2)! 2^k_r/2 with an explicit formal multivariable Möbius–Dirichlet generating function. For k = 2^(r) (r ≥ 2), this collapses to ((mr)!)/((r!)^m)((2^r-1)! 2^2^r-1)^m, simultaneously recovering Bhargava’s 4^(m)(2m)! (r = 2), Ollerenshaw–Brée’s counts (m = 2), and 64^(m)(3m)! for k = 8. Third, mixed rectangular most-perfect hyperboxes with some k_(r) ≡ 2 (mod 4) exist only when the count q of such axes is even and at least 2, m ≥ 3, and every such side satisfies k_(r) ≥ 18; the unique smallest shape up to axis order is (4, 18, 30) (N = 2,160), with exactly 4 valid Krasner–Ranulac chains (Section 4). We exhibit an explicit certified (4, 18, 30) witness box, include its complete data file in the reproduction archive, and provide a standalone direct checker verifying Bhargava’s definition without reference to the construction.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| most-perfect-magic-hypercubes-every-doubly-reproduction-1.0.3.zip | 235,764 | `fb1b78aacfd4875660969b28e18d9ed5cb5ad79dfc5aa9acbb59febb01b9b695` | [Zenodo](https://zenodo.org/records/25626587/files/most-perfect-magic-hypercubes-every-doubly-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_most-perfect-magic-hypercubes-every-doubly.pdf](Jung_2026_most-perfect-magic-hypercubes-every-doubly.pdf) | 163,984 | `28774d094dab9289b2e7bd692a053ea05e3079cd8bd93d9d2b6c8c158c664802` | [Zenodo](https://zenodo.org/records/25626587/files/Jung_2026_most-perfect-magic-hypercubes-every-doubly.pdf?download=1) |
+| most-perfect-magic-hypercubes-every-doubly-reproduction-1.0.4.zip |  | `32c8a405a3eb0c4e871588daf79d743f1af9c612a84b418d7880a06812fa5eea` | [Zenodo](https://zenodo.org/records/25751520/files/most-perfect-magic-hypercubes-every-doubly-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_most-perfect-magic-hypercubes-every-doubly.pdf |  | `ee325216132df167810eaca712aa3d03486ee9bdae1e61eb6ca65bb266942998` | [Zenodo](https://zenodo.org/records/25751520/files/Jung_2026_most-perfect-magic-hypercubes-every-doubly.pdf?download=1) |
 
 ## Reproduction
 
@@ -42,6 +42,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-29 | [10.5281/zenodo.25751520](https://doi.org/10.5281/zenodo.25751520) |
 | 1.0.3 | 2026-12-25 | [10.5281/zenodo.25626587](https://doi.org/10.5281/zenodo.25626587) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25617897](https://doi.org/10.5281/zenodo.25617897) |
 | 1.0.1 | 2026-12-25 | [10.5281/zenodo.25607674](https://doi.org/10.5281/zenodo.25607674) |
@@ -54,9 +55,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Most-Perfect Magic Hypercubes of Every Doubly Even Order in Every Dimension m≥ 2, and the Mixed-Box Threshold: A Common Generalization of Ollerenshaw–Brée and Bhargava},
   year = {2026},
-  version = {1.0.3},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25626587}
+  doi = {10.5281/zenodo.25751520}
 }
 ```
 

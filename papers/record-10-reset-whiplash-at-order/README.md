@@ -15,8 +15,8 @@ We certify the blow-up defect ratio sign sequence across all 805 consecutive ord
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_record-10-reset-whiplash-at-order.pdf](Jung_2026_record-10-reset-whiplash-at-order.pdf) | 271,395 | `a80b6547c41f23c764184669f71c68e32b151be826cb3c1545b16ede710012b3` | [Zenodo](https://zenodo.org/records/25584913/files/Jung_2026_record-10-reset-whiplash-at-order.pdf?download=1) |
-| record-10-reset-whiplash-at-order-reproduction-1.0.3.zip | 460,390 | `17e88f7460203079b904d922150ccd35b97ed117a75c9b2fec8b41d81a8ff30c` | [Zenodo](https://zenodo.org/records/25584913/files/record-10-reset-whiplash-at-order-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_record-10-reset-whiplash-at-order.pdf |  | `a80b6547c41f23c764184669f71c68e32b151be826cb3c1545b16ede710012b3` | [Zenodo](https://zenodo.org/records/25584913/files/Jung_2026_record-10-reset-whiplash-at-order.pdf?download=1) |
+| record-10-reset-whiplash-at-order-reproduction-1.0.3.zip |  | `17e88f7460203079b904d922150ccd35b97ed117a75c9b2fec8b41d81a8ff30c` | [Zenodo](https://zenodo.org/records/25584913/files/record-10-reset-whiplash-at-order-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

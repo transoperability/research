@@ -1,9 +1,9 @@
 # The Defect Shift-Intersection Identity and the Exact Pseudo-Symmetric Embedding-Dimension Trichotomy for One-Step Hole-Burst Ceilings on Positive Syzygy Boxes
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.3 · 2026-12-24 · Preprint · 14 pages
+Version 1.0.4 · 2026-12-27 · Preprint · 14 pages
 
-[Version DOI: 10.5281/zenodo.25585440](https://doi.org/10.5281/zenodo.25585440) · [All versions: 10.5281/zenodo.25456675](https://doi.org/10.5281/zenodo.25456675) · [Zenodo record](https://zenodo.org/records/25585440)
+[Version DOI: 10.5281/zenodo.25676544](https://doi.org/10.5281/zenodo.25676544) · [All versions: 10.5281/zenodo.25456675](https://doi.org/10.5281/zenodo.25456675) · [Zenodo record](https://zenodo.org/records/25676544)
 
 **Keywords:** numerical semigroups, pseudo-symmetric numerical semigroups, Apery sets, positive syzygy boxes, Cauchy-Lorentz weight-slice matrices, exact rational arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ For a primitive numerical semigroup S(a) = ⟨a₀, …, a_(e − 1)⟩ and a pa
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| defect-shift-intersection-identity-exact-pseudo-reproduction-1.0.3.zip | 269,588 | `55778c61c3b902d2f0915a28a4a202aff1bfa23dc6a55546adf305e57e3e11da` | [Zenodo](https://zenodo.org/records/25585440/files/defect-shift-intersection-identity-exact-pseudo-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_defect-shift-intersection-identity-exact-pseudo.pdf](Jung_2026_defect-shift-intersection-identity-exact-pseudo.pdf) | 213,095 | `63ba3fcc59fe808c24d2beb8f5ee11bc5f1331726cd9f96d940b377c193e3d0b` | [Zenodo](https://zenodo.org/records/25585440/files/Jung_2026_defect-shift-intersection-identity-exact-pseudo.pdf?download=1) |
+| Jung_2026_defect-shift-intersection-identity-exact-pseudo.pdf |  | `5dbc7a82097263b100d4bcbac739731494d47915874e39f0db98ea17c12e8116` | [Zenodo](https://zenodo.org/records/25676544/files/Jung_2026_defect-shift-intersection-identity-exact-pseudo.pdf?download=1) |
+| defect-shift-intersection-identity-exact-pseudo-reproduction-1.0.4.zip |  | `6e4858e156d099adde4152e497f3ce6fc1c26c98578ee86b846c65843e5fcf58` | [Zenodo](https://zenodo.org/records/25676544/files/defect-shift-intersection-identity-exact-pseudo-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-27 | [10.5281/zenodo.25676544](https://doi.org/10.5281/zenodo.25676544) |
 | 1.0.3 | 2026-12-24 | [10.5281/zenodo.25585440](https://doi.org/10.5281/zenodo.25585440) |
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25547746](https://doi.org/10.5281/zenodo.25547746) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25516835](https://doi.org/10.5281/zenodo.25516835) |
@@ -44,9 +45,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {The Defect Shift-Intersection Identity and the Exact Pseudo-Symmetric Embedding-Dimension Trichotomy for One-Step Hole-Burst Ceilings on Positive Syzygy Boxes},
   year = {2026},
-  version = {1.0.3},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25585440}
+  doi = {10.5281/zenodo.25676544}
 }
 ```
 

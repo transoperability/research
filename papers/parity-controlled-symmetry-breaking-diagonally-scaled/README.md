@@ -15,8 +15,8 @@ Every cut semimetric C ∈ CUT_(n) is of negative type, so positive diagonal con
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| parity-controlled-symmetry-breaking-diagonally-scaled-reproduction-1.0.0.zip | 126,579 | `27cba6a62dbe57cd2b7014ccbf0a9caf761673e4c4560fd078eed35c1b93f921` | [Zenodo](https://zenodo.org/records/25404767/files/parity-controlled-symmetry-breaking-diagonally-scaled-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_parity-controlled-symmetry-breaking-diagonally-scaled.pdf](Jung_2026_parity-controlled-symmetry-breaking-diagonally-scaled.pdf) | 114,809 | `8c6e13927728055d8143c8561d12c84bfcd32f8ef4fa7697d57b355feb408332` | [Zenodo](https://zenodo.org/records/25404767/files/Jung_2026_parity-controlled-symmetry-breaking-diagonally-scaled.pdf?download=1) |
+| parity-controlled-symmetry-breaking-diagonally-scaled-reproduction-1.0.0.zip |  | `27cba6a62dbe57cd2b7014ccbf0a9caf761673e4c4560fd078eed35c1b93f921` | [Zenodo](https://zenodo.org/records/25404767/files/parity-controlled-symmetry-breaking-diagonally-scaled-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_parity-controlled-symmetry-breaking-diagonally-scaled.pdf |  | `8c6e13927728055d8143c8561d12c84bfcd32f8ef4fa7697d57b355feb408332` | [Zenodo](https://zenodo.org/records/25404767/files/Jung_2026_parity-controlled-symmetry-breaking-diagonally-scaled.pdf?download=1) |
 
 ## Reproduction
 

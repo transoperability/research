@@ -1,11 +1,11 @@
 # Changelog
 
-## 1.0.0 — 2026-12-20
-- Opened the three-level pure-undecic 3-adic window (`3^34`–`3^36`) at modulus `3^34 = 16,677,181,699,666,569`.
-- Certified `0/120` undecic-law mismatches on `0 <= k < 120` and documented `56` decic-only ablation mismatches with exact symmetric split `16/24/16` (earliest `k = 22`).
-- Established the exact Frobenius factorization `Q_3^11 ≡ Q_3^9 * Q_3^2 (mod 3)` (15 nonzero terms, `max_shift = 44`).
-- Verified persistent `B = 3^10` Wolstenholme balance `BS_1 ≡ B^2 e_2 ≡ 343,151,886,824,415 (mod 3^34)` (`d_33 = 0`) and cross-checked `P_B(B)` modulo `3^36`.
-- Extended base block `m = 122` and twin repunit tower `m = 18..22` modulo `3^34`, confirming alternating re-convergence `(2, 1, 2, 1) * 3^(h-1)` at `m = 21` (`1 * 3^33`).
-- Added deterministic pure-stdlib dual-mode verifier (`67/67 PASS`, 0-byte `-O` diff, `3/3` single-mutation tests `rc=1`).
-
-- Corrected the displayed valuation formula in Section 1 to the exact Catalan identity `v_3(c_m) = 3m - 3 + v_3(C_{m-1}) >= 3m - 3` (verified for `m = 1..20` in exact rational arithmetic) and refined Open Question 2 regarding the `B = 3^n` harmonic-sum discrepancy threshold.
+## 1.0.1 — 2027-01-01
+- Shortened title to 7 words ("Undecic truncation and Gauss-factorial balance modulo 3^(34)") across `paper/main.tex`, PDF metadata, `README.md`, and `CITATION.cff` to satisfy pre-flight readability rules.
+- Corrected Cosgrave–Dilcher bibliographic entry to *Amer. Math. Monthly* **118** (2011), no. 9, 812–829 with `doi:10.4169/amer.math.monthly.118.09.812`.
+- Added an `Acknowledgments` section and removed priority phrasing in the Key idea box, Open Questions, Theorem 1, and Figure 1 caption.
+- Corrected `c_11` from a false equality to the congruence `c_11 ≡ 2 * 3^30 (mod 3^31)` and stated the exact rational `c_11 = 3^30 * 4199 / 256` in abstract, theorem, and verifier.
+- Corrected abstract formula for `q_k` from `mod 3^(k-3)` to `mod 3^31` and clarified `3^31 = 3^34 / 27`.
+- Added a self-contained Definitions box in Section 1 covering `S_k`, `T_k`, `q_k`, `Q_3`, `y_k`, `gamma_k`, `D_k`, `t_m(k)`, `P_B(0)`, `S_1`, `e_2`, `d_33`, `u_27`, base block `m=122`, and twin-grid offsets.
+- Declared explicit verification scope: finite certification on `0 <= k < 120` vs. conditional outputs of the fast evaluator (`k in {48,80,119}` cross-checked), and marked `m=22` vanishing as trivial modulo `3^34`.
+- Upgraded verifier to use full rational valuation `v3_frac`, renamed `c_11_eq_2_3p30` to `c_11_congruent_2_3p30_mod_3p31`, added `c_11_exact_rational`, added `--negative 1|2|3` mutation modes (exit 1), and rejected unknown arguments (exit 2).

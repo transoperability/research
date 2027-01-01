@@ -1,30 +1,49 @@
 # Nine chores are necessary for TEF1 nonexistence and unbounded approximation with three agents
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-14 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.24704658](https://doi.org/10.5281/zenodo.24704658) · [Zenodo record](https://zenodo.org/records/24704658)
+[Version DOI: 10.5281/zenodo.25193486](https://doi.org/10.5281/zenodo.25193486) · [All versions: 10.5281/zenodo.24704657](https://doi.org/10.5281/zenodo.24704657) · [Zenodo record](https://zenodo.org/records/25193486) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** temporal fair division, indivisible chores, TEF1, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Nicholas Teh’s two minimum-chore questions for three agents [1, Section 7] have the same answer for strictly positive additive costs. Nine chores are necessary for temporal envy-freeness up to one chore (TEF1) to fail and for optimal approximation factors to be unbounded across instances.
+How soon can fairness fail as indivisible chores arrive one at a time? For three agents with strictly positive additive costs and a known sequence, both thresholds asked about by Nicholas Teh are nine chores. We reduce the search for counterexamples through eight chores to linear real arithmetic. Z3 reports all five reduced formulas unsatisfiable. At nine chores the optimal factor can be arbitrarily large across instances. For Teh's fixed Table 3 matrix, exact enumeration gives an optimum of 11/10, attained by three assignments. The archive includes the solver inputs, an independent check of their encoding and exact finite enumerations. The solver verdicts have no separate proof objects.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_tef1-nine-chores.pdf](Jung_2026_tef1-nine-chores.pdf) | 110,359 | `md5:031d102e7332c75502f48504907b442b` | [Zenodo](https://zenodo.org/records/25193486/files/Jung_2026_tef1-nine-chores.pdf?download=1) |
+| tef1-nine-chores-reproduction-1.0.2.zip | 398,327 | `md5:de6fddad6db5fa5b70b92451ed285164` | [Zenodo](https://zenodo.org/records/25193486/files/tef1-nine-chores-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_ethos-lex-tef1-min-chores.pdf](https://zenodo.org/records/24704658/files/Jung_2026_ethos-lex-tef1-min-chores.pdf?download=1) | 100511 | `f75a252aaab25ee1f9110f4e95c5dde3d95be82f52763dcd108e81f783ce90ab` |
-| [ethos-lex-tef1-min-chores-1.0.0.zip](https://zenodo.org/records/24704658/files/ethos-lex-tef1-min-chores-1.0.0.zip?download=1) | 659658 | `eb23e894c0ae6891759df171d699c2a31d9a434e3c5cee04a079f0db36eeeba4` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-14 | [10.5281/zenodo.25193486](https://doi.org/10.5281/zenodo.25193486) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24975858](https://doi.org/10.5281/zenodo.24975858) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704658](https://doi.org/10.5281/zenodo.24704658) |
+
+## Cite
+
+```bibtex
+@misc{jung24704657,
+  author = {Jung, Henry Chan},
+  title = {Nine chores are necessary for TEF1 nonexistence and unbounded approximation with three agents},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25193486}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

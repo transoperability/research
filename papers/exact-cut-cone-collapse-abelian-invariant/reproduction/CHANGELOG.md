@@ -1,24 +1,26 @@
 # Changelog
 
-## Version 1.0.1
+## Version 1.0.3
 
-### Mathematical & Logical Corrections
-- **Lorentzian Cone & Dimension-Four Context (Abstract & Section 1):** Removed the unproved attribution of general non-symmetric $P(Z) \in \mathcal{L}\mathrm{or}_n^+$ to Brändén–Huh and removed the unproved dimension-four diagonal-congruence claim; framed $\mathcal{L}\mathrm{or}_n^+$ as a natural spectral outer cone (with $G$-invariant membership proved directly via $\mathrm{CUT}_n \subseteq \mathrm{NEG}_n$ in Section 2).
-- **Transitivity Scope (Abstract, Theorem 1.4(c), Section 5):** Narrowed the transitivity claim to state precisely that unscaled cut-cone collapse fails without transitivity already for two-orbit actions.
-- **Automorphism Pullback Fix (Proof of Theorem 1.3):** Corrected the coordinate-permutation orientation by defining the pullback $(\Pi_a w)_k := w_{ak \bmod n}$ (equivalently the pushforward by $\pi_{a^{-1}}$), satisfying $S_1 \Pi_a = \Pi_a S_a$, $P_{0,1}(\Pi_a(Z)) = P_{0,a}(Z)$, and $P_{0,2}(\Pi_a(Z)) = P_{0,2a}(Z)$.
-- **Rigor Clarifications (Sections 1, 3, 4):** Added explicit one-line justifications that (i) any transitive abelian subgroup $G \subseteq S_n$ acts freely and regularly of order $n$, (ii) $P_{0,1}(Z) > 0$ for every non-degenerate $\mathbb{Z}_n$-invariant zonoid, and (iii) the generating measure satisfies $\int \|u\|\, d\mu(u) < \infty$ so the entrywise integral converges absolutely into the closed convex cone $\mathrm{CUT}_n$.
-- **Open Question 1:** Removed the unsubstantiated remark about exploratory linear-programming searches and added the exact reference to Deza–Laurent for $\mathrm{CUT}_5 = \mathrm{MET}_5$.
+Following post-release review of Version 1.0.2 (`doi:10.5281/zenodo.25655151`), Version 1.0.3 introduces four improvements:
 
-### Additions, Citations & Presentation
-- **Literature Citations:** Added Assouad–Deza (1980) for $\ell_1$-embeddability and cut cones, Averkov–Soprunov (2023) for Plücker-type mixed-area inequalities, and specific Deza–Laurent (1997) section references.
-- **Quantitative Extensions:** Added an explicit cut-lift error constant $K(C) = \frac{1}{8}W^2 + 2W + 12$ in Proof of Theorem 1.1(b), Corollary 4.1 (quantitative triangle defect bound for atomic cyclic zonoids), and clarified $M_7' \in \mathrm{int}(\mathrm{MET}_7)$ in full $\mathrm{MET}_7$.
-- **Visual & Tabular Aids:** Added Figure 1 ($C_5$-circulant chord-to-edge ratio hierarchy) and Table 1 (summary of exact separation witnesses).
-- **Open Question 3:** Framed the concrete first test around whether any single cut ray $\delta(S)$ (or its orbit average) is attained by $P(Z)$.
+### Mathematical Extensions & Rigor
+- **General Finite-Abelian Boundary Non-Attainment (Proposition 4.2):** Extended strict boundary non-attainment of $P_{0,2a}(Z) = 2 P_{0,a}(Z)$ from cyclic groups to every finite abelian group $G$ of order $n \ge 3$ and every element $a \in G$ of order $m \ge 3$: equality forces the generating measure into a linear subspace $V_\sigma$ of dimension $n/m < n$, so no $G$-invariant zonoid with $\dim(Z) > n/m$ (in particular, no full-dimensional $G$-invariant zonoid) attains this boundary facet, while coset-indicator zonoids sharply attain it at $\dim(Z) = n/m$. This recovers Theorem 1.3 at $m = n$.
+- **Open Question 3 Refinement, Measure Normalization & Citation:** Refined Open Question 3 to distinguish non-invariant cut-ray attainment (every $\delta(S)$ is attained exactly by the two-generator zonotope with generators $\tfrac12 \mathbf{1}_S$ and $\tfrac12 \mathbf{1}_{V\setminus S}$) and index-two coset-indicator attainment ($P(Z) = 4\delta(H)$) from the open questions of other $G$-orbit averages and full-dimensional hypermetric facet attainment; clarified the normalization of the atomic generating measure $\mu$ entering equation (7) in Corollary 4.1; and updated the citation of Averkov, von Dichter, Richard, and Soprunov (2026) in *Beiträge zur Algebra und Geometrie* with its published DOI (`10.1007/s13366-026-00863-9`).
 
 ### Verifier & Archive Hygiene
-- Fixed `SyntaxWarning` on escape sequences in `verify_abelian_zonoid_cut.py` docstring (raw string `r"""..."""`) and added a strict CLI argument guard rejecting unknown flags with exit code 2.
-- Extended `verify_abelian_zonoid_cut.py` to check the $\Pi_a$ pullback identity for all generators in $(\mathbb{Z}/5\mathbb{Z})^\times$ and $(\mathbb{Z}/7\mathbb{Z})^\times$, the atomic quantitative defect bound, and the explicit $K(C)$ bound.
-- Replaced PDF metadata keywords with mathematical terms, synchronized all byte sizes and SHA-256 checksums across `README.md`, `RUN_RECORD.md`, and `SHA256SUMS.txt`, and removed placeholder DOI notes.
+- **Verifier Extension & Exit-Code Separation:** Extended `verify_abelian_zonoid_cut.py` with exact rational verification of Proposition 4.2 on $\mathbb{Z}_2 \times \mathbb{Z}_4$ ($a = (0,1)$, mixed-sign defect and dimension-2 coset-indicator attainment) and $\mathbb{Z}_2 \times \mathbb{Z}_3$ ($a = (0,1)$, dimension-2 coset-indicator attainment), and separated the negative-control exit code (`--negative`, status `1`) from invalid CLI argument rejection (status `2`).
+- **Programmatic Checksum & Build Parity Synchronization:** Synchronized compiled PDF byte size, SHA-256 digests, and manifest filename (`SHA256SUMS`) programmatically across `README.md`, `RUN_RECORD.md`, `CHANGELOG.md`, and `CITATION.cff` under a single authoritative deterministic three-pass `pdflatex` build.
+
+## Version 1.0.2
+
+- Published as `doi:10.5281/zenodo.25655151` under Concept DOI `10.5281/zenodo.25634919`.
+- Corrected the five-point cone inclusion ($\mathrm{CUT}_n = \mathrm{HYP}_n \subsetneq \mathrm{MET}_n$ for $n \in \{5,6\}$), added Corollary 4.1 (general finite abelian triangle defect bound), added Minkowski ratio-interval continuity, and extended exact rational verification to $\mathbb{Z}_2 \times \mathbb{Z}_6$.
+
+## Version 1.0.1
+
+- Published as `doi:10.5281/zenodo.25634920` under Concept DOI `10.5281/zenodo.25634919`.
+- Refined Lorentzian framing, transitivity scope, pullback orientation, and quantitative cut-lift constant $K(C)$; added Figure 1 and Table 1.
 
 ## Version 1.0.0
 

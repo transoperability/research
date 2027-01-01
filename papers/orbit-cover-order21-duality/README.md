@@ -15,8 +15,8 @@ For cyclic orbit covers of ℤ_(n), Pálfy’s theorem rules out affinely inequi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| orbit-cover-order21-duality-reproduction-1.0.1.zip | 80,008 | `1d9e5b811661b1881d7d9b516c976488f06971f9d898c10af295b13cb8a8e999` | [Zenodo](https://zenodo.org/records/25548640/files/orbit-cover-order21-duality-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_orbit-cover-order21-duality.pdf](Jung_2026_orbit-cover-order21-duality.pdf) | 71,026 | `355fb495b570fb67dc606873a27d2770d51ec62e292f0f2bd475a4d17c1a0daa` | [Zenodo](https://zenodo.org/records/25548640/files/Jung_2026_orbit-cover-order21-duality.pdf?download=1) |
+| orbit-cover-order21-duality-reproduction-1.0.1.zip |  | `1d9e5b811661b1881d7d9b516c976488f06971f9d898c10af295b13cb8a8e999` | [Zenodo](https://zenodo.org/records/25548640/files/orbit-cover-order21-duality-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_orbit-cover-order21-duality.pdf |  | `355fb495b570fb67dc606873a27d2770d51ec62e292f0f2bd475a4d17c1a0daa` | [Zenodo](https://zenodo.org/records/25548640/files/Jung_2026_orbit-cover-order21-duality.pdf?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548640](https://doi.org/10.5281/zenodo.25548640) |
-| 1.0.0 | 2026-12-16 | [10.5281/zenodo.25288712](https://doi.org/10.5281/zenodo.25288712) |
 
 ## Cite
 

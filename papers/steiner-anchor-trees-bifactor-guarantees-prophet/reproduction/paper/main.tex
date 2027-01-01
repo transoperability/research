@@ -1,0 +1,413 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=21mm,top=20mm,bottom=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{bm}
+\usepackage{lmodern}
+\usepackage{xcolor}
+
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{accentblue}{RGB}{24,74,126}
+\definecolor{softbg}{RGB}{244,247,251}
+\definecolor{rulegray}{RGB}{188,200,214}
+\definecolor{accentgreen}{RGB}{32,108,74}
+\definecolor{accentamber}{RGB}{168,98,22}
+
+\hypersetup{
+  pdftitle={Steiner-Anchor Trees and Bifactor Guarantees for Prophet Prize-Collecting TSP},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={prize-collecting traveling salesman problem, single-sample prophet inequality, Steiner-anchor tree metrics, bifactor approximation, Lagrange multiplier preserving algorithm, Dickman distribution, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\TSP}{\mathrm{TSP}}
+\newcommand{\LP}{\mathrm{LP}}
+\newcommand{\PCST}{\mathrm{PCST}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\emergencystretch=2em
+
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{accentblue} Steiner-Anchor Trees and Bifactor Guarantees\\[2pt] for Prophet Prize-Collecting TSP\par}
+  \vspace{8pt}
+  {\large Henry Chan Jung}\\[2pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\[1pt]
+  {\small ORCID 0009-0007-6512-3326}\\[1pt]
+  {\small \href{https://www.transoperability.com}{www.transoperability.com}}\\[5pt]
+  {\small January 1, 2027}
+\end{center}
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25862728}{\nolinkurl{doi:10.5281/zenodo.25862728}}\end{center}
+
+\begin{center}\small Concept DOI: \href{https://doi.org/10.5281/zenodo.25732932}{10.5281/zenodo.25732932} $\cdot$ Previous version (v1.0.3): \href{https://doi.org/10.5281/zenodo.25743781}{10.5281/zenodo.25743781}\end{center}
+
+
+
+\vspace{2pt}
+\setlength{\fboxsep}{8pt}\setlength{\fboxrule}{0.7pt}\noindent\fcolorbox{accentblue}{softbg}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+\textbf{Key idea.}
+MacRury, Miyake, and Toriello (2026, \texttt{arXiv:2612.40366v1}) establish single-sample prophet inequalities for the prize-collecting traveling salesman problem (PC-TSP): a tight charging framework yields $2+\sqrt{2}$ in exponential time, black-box $\rho$-approximations yield $(\rho+3+\sqrt{\rho^2+6\rho+1})/2$ via iterative repair, and a single-cluster Dickman construction proves a lower bound near $1.390$. This paper moves two boundaries in that framework. On finite tree metrics, keeping Steiner branch junctions of the Euler tour in the anchor set cuts the augmentation constant in half and delivers a linear-time $(3+\sqrt{3})/2$-competitive algorithm. On general metrics, seeding the repair chain with a $(\gamma_C,\gamma_P)$-bifactor algorithm decouples routing cost from penalty cost, allowing purely combinatorial Goemans--Williamson pruning to achieve $(5+\sqrt{13})/2+\varepsilon$ (for every fixed $\varepsilon>0$ via a sufficiently large harmonic grid) and, for each base ratio $\rho>(7+\sqrt{13})/6$, beat black-box repair once $\varepsilon<\alpha_{\mathrm{MMT}}(\rho)-(5+\sqrt{13})/2$. Exact variational sum-of-squares identities show Pareto scaling and the harmonic grid are uniquely optimal inside the charging functional, and an exact factorization isolates the finite-$n$ non-monotonicity of the Dickman lower-bound sequence. What remains open is whether a sub-$5/3$ Lagrange-multiplier-preserving PC-TSP algorithm exists, or whether tree metrics force a lower bound strictly above $1.390$.
+}}
+
+\begin{abstract}
+\noindent
+We prove five exact structural results extending the single-sample prophet inequality framework of MacRury, Miyake, and Toriello (\texttt{arXiv:2612.40366v1}) for the metric prize-collecting traveling salesman problem (PC-TSP). First, on any finite tree metric, retaining the full physical vertex set (including Steiner junctions) of the unique inclusion-minimal optimal subtree yields an $O(|V|+n)$-time algorithm with competitive ratio $(3+\sqrt{3})/2 \approx 2.366$, strictly improving the general-metric $2+\sqrt{2}$ bound via exact lattice modularity and disjoint-subtree charging. Second, on the depth-$2$ broom tree $B_k$, request-only anchors incur an augmentation coefficient $2k/(k+1) \to 2$, whereas Steiner anchors halve it to $k/(k+1) < 1$. Third, on general metrics, seeding iterative repair with a $(\gamma_C,\gamma_P)$-bifactor PC-TSP oracle ($\gamma_C\ge 0$, $\gamma_P>0$, $\gamma_P\le\gamma_C+2$) at penalty $b\cdot w$ yields competitive ratio $(\gamma_C+3+\sqrt{(\gamma_C+1)^2+4\gamma_P})/2+\varepsilon$ for every fixed $\varepsilon>0$ (via a sufficiently large harmonic grid $s$); in particular, deterministic Goemans--Williamson pruning produces a combinatorial $(5+\sqrt{13})/2+\varepsilon \approx 4.303+\varepsilon$ guarantee whose infimum $(5+\sqrt{13})/2$ lies below $\alpha_{\mathrm{MMT}}(\rho)$ for every approximation ratio $\rho$ above $(7+\sqrt{13})/6$ (so it beats that pairing once $\varepsilon<\alpha_{\mathrm{MMT}}(\rho)-(5+\sqrt{13})/2$). Fourth, inside the charging functional with fixed backbone bound $C+bP$, continuous Pareto scaling and the harmonic $s$-point grid are the unique global minimizers via exact telescoping sum-of-squares identities. Fifth, the discrete Dickman lower-bound coefficients factor exactly as $c_{n,k}=\rho_k/n$ for $1\le k<n$, exposing the structural zero $\rho_2=0$ and finite-$n$ non-monotonicity of the lower-bound sequence. All algebraic claims and finite exhaustive witnesses are verified in pure-rational Python and integer ISO C99, with a companion Lean~4.35.0 file containing sixteen algebraic fragments.
+\end{abstract}
+
+\noindent{\footnotesize\textbf{Keywords:} prize-collecting traveling salesman problem, single-sample prophet inequality, Steiner-anchor tree metrics, bifactor approximation, Lagrange multiplier preserving algorithm, Dickman distribution, B2AGI, Transoperability, Theory of Transoperability, ToT.}
+
+\vspace{4pt}
+\noindent\textbf{A first tiny example (the broom $B_2$).}
+Let a tree have depot $0$, one Steiner junction $1$, and two leaves $2,3$, all edges of length $1$, with one request of penalty $w=100$ at each leaf. The optimal tour visits both leaves at cost $C=2(2+1)=6$ with zero penalty. Under null replacement ($\bm{y}=\perp$) at $\lambda=1$, deleting leaf $2$ removes only the leaf edge $(1,2)$ from the minimal optimal subtree $F_1^{\min}$; junction $1$ stays inside the backbone Euler tour. With request-only anchors, the online detour must travel back to the nearest visited request ($3$), paying $2\,d(2,3)=4$ per leaf and $8/6=4/3$ total. With Steiner anchors, the detour splices at junction $1$, paying $2\,d(2,1)=2$ per leaf and $4/6=2/3$ total---an exact factor-of-$2$ drop already at $k=2$.
+
+\section{Model, Baseline Attribution, and Scope}
+
+In the single-sample prophet inequality for metric PC-TSP~\cite{MMT2026}, a finite metric space $(V,d)$ with depot $r\in V$ is fixed in advance. A sequence of $n$ independent (not necessarily identically distributed) random requests $\bm{Y}=(Y_1,\dots,Y_n)$ arrives online, each carrying a location in $V$ and a nonnegative rejection penalty $w(Y_i)$; the algorithm observes a single independent sample $\bm{X}=(X_1,\dots,X_n)$ drawn from the same product distribution prior to arrival. Upon seeing $Y_i$, the algorithm must irrevocably decide whether to accept $Y_i$ (later paying the routing cost to visit all accepted requests from $r$) or reject $Y_i$ (paying $w(Y_i)$). The objective is to minimize the expected sum of tour length and rejected penalties, compared against the offline prophet optimum $\E[\OPT(\bm{Y})]$.
+
+\subsection{Baseline Results and Corrections to Prior Comparisons}
+
+All baseline guarantees below come from MacRury, Miyake, and Toriello~\cite{MMT2026} (\texttt{arXiv:2612.40366v1}):
+\begin{itemize}
+  \item \textbf{Exponential-time bound (Theorem~1.1 of~\cite{MMT2026}).} Using a random scale $\Lambda\sim\mathrm{Pareto}(b)$ with $\E[2/\Lambda]=1/b$, their Lemmas~3.3 and~3.4 give $\E[\TSP(A_\Lambda(\bm{X}))] = \OPT_b(\bm{X})$ and an augmentation bound of $(2+2/\lambda)C+P$, optimizing at $2+\sqrt{2}\approx 3.41421$.
+  \item \textbf{Polynomial-time black-box repair (Theorem~1.2 of~\cite{MMT2026}).} Given a $\rho$-approximation for offline PC-TSP and the walk guarantee of Definition~3.6 implemented via IterPCA (Theorem~4.1), the resulting competitive ratio is
+  \begin{equation}\label{eq:alpha-mmt}
+    \alpha_{\mathrm{MMT}}(\rho) = \frac{\rho + 3 + \sqrt{\rho^2 + 6\rho + 1}}{2}.
+  \end{equation}
+  Pairing~\eqref{eq:alpha-mmt} with Goemans--Williamson~\cite{GW1995} ($\rho=2$) yields $\alpha_{\mathrm{MMT}}(2) = (5+\sqrt{17})/2 \approx 4.56155$. Pairing~\eqref{eq:alpha-mmt} with the $1.599$-approximation of Blauth, Klein, and N\"agele~\cite{BKN2024} (cited in Section~1.1 of~\cite{MMT2026}) yields $\alpha_{\mathrm{MMT}}(1.599)\approx 4.113$. Pairing~\eqref{eq:alpha-mmt} with Li's~\cite{Li2026} $\rho\approx 1.555761$ yields $\alpha_{\mathrm{MMT}}(1.556)\approx 4.06386$ (and $\alpha_{\mathrm{MMT}}(1.555761)\approx 4.06359$). Most recently, Alimi~\cite{Alimi2026} (December 22, 2026) gives a deterministic $3/2$-approximation and, combined with the derandomized algorithm of Karlin, Klein, and Oveis Gharan, a deterministic ratio $3/2-\delta$ for a small absolute constant $\delta>0$ (explicitly $\delta=10^{-108}/16$ by Corollary~1.3 of~\cite{Alimi2026}). Pairing $\rho=3/2$ with~\eqref{eq:alpha-mmt} gives $\alpha_{\mathrm{MMT}}(3/2) = (9/2+7/2)/2 = 4$ (plus $\varepsilon$); since $\alpha_{\mathrm{MMT}}$ is strictly increasing, pairing $\rho=3/2-\delta$ (and taking $\varepsilon$ small) gives a polynomial-time guarantee strictly below $4$. (A claimed $(2-1/2147516416)$-LMP algorithm by H.~Li~\cite{HLi2026LMP} is noted in the recent literature, with its appendix verification still pending, so we do not include it as an established baseline below.)
+  \item \textbf{Algorithm~1 lower bound (Proposition~5.1 of~\cite{MMT2026}).} Their basic Algorithm~1 has competitive ratio at least $b+1$.
+  \item \textbf{Universal lower bound (Theorem~1.3 and Lemma~5.2 of~\cite{MMT2026}).} Even with full distributional knowledge, every online algorithm incurs competitive ratio at least $(1-\frac{1}{2}e^{-\gamma_{\mathrm{E}}})^{-1}\approx 1.3903$, via the Dickman limit attributed to Pinsky~\cite{Pinsky} (with the specific construction credited to ChatGPT in the acknowledgments of~\cite{MMT2026}).
+\end{itemize}
+
+\begin{remark}[Baseline comparison precision]
+Because Section~1.1 of~\cite{MMT2026} pairs Theorem~1.2 with the $1.599$-approximation of Blauth, Klein, and N\"agele~\cite{BKN2024} ($\alpha_{\mathrm{MMT}}(1.599)\approx 4.113$), the combinatorial Goemans--Williamson guarantee $\alpha_{\mathrm{bi}}(2,1) = (5+\sqrt{13})/2 \approx 4.30278$ (plus $\varepsilon$ for finite $s$) proved in Theorem~\ref{thm:bifactor} does \emph{not} beat the Alimi ($4$), Li ($\approx 4.0639$), or Blauth--Klein--N\"agele ($\approx 4.113$) pairings. Rather, its infimum $\alpha_{\mathrm{bi}}(2,1)$ strictly beats $\alpha_{\mathrm{MMT}}(2)\approx 4.56155$ and $\alpha_{\mathrm{MMT}}(\rho)$ for every $\rho > \rho_{\mathrm{crit}} = (7+\sqrt{13})/6 \approx 1.76759$, and the stated guarantee $\alpha_{\mathrm{bi}}(2,1)+\varepsilon$ beats $\alpha_{\mathrm{MMT}}(\rho)$ once $\varepsilon<\alpha_{\mathrm{MMT}}(\rho)-\alpha_{\mathrm{bi}}(2,1)$.
+\end{remark}
+
+\section{Steiner-Anchor Tree Theorem and Broom Separation}
+
+Let $(T,d)$ be a finite tree metric rooted at depot $r\in V(T)$ with positive edge lengths $\ell(e)$. If requests fall in the interior of edges of a continuous tree metric, subdivide $T$ at the distinct request locations first; zero-length edges may be contracted without changing any tour length. Aggregate penalties at each vertex $u\in V(T)$ by $W(u)=\sum_{k:x_k=u} w(x_k)$. On the distributive lattice $\mathcal{L}(T,r)$ of $r$-rooted subtrees $U\subseteq T$, define
+\begin{equation}
+  g_\lambda(U;\bm{x}) = 2c(U) - \lambda \sum_{u\in V(U)} W(u), \qquad c(U) = \sum_{e\in E(U)} \ell(e).
+\end{equation}
+
+\begin{theorem}[Steiner-anchor tree theorem]\label{thm:tree}
+On every finite tree metric $(T,d)$ with depot $r$, the objective $g_\lambda(\cdot;\bm{x})$ satisfies exact modularity on $\mathcal{L}(T,r)$, and the resulting Steiner-anchor single-sample algorithm runs in $O(|V|+n)$ time with competitive ratio
+\[
+  \alpha_{\mathrm{tree}} = \frac{3+\sqrt{3}}{2} \approx 2.3660254 < 2+\sqrt{2} \approx 3.4142136.
+\]
+\end{theorem}
+
+\begin{proof}
+We establish four exact steps.
+
+\emph{Step 1: Modularity and linear-time minimal minimizer.}
+For any $U_1,U_2\in\mathcal{L}(T,r)$, edge sets and vertex sets both obey inclusion--exclusion, so
+\[
+  g_\lambda(U_1\cup U_2;\bm{x}) + g_\lambda(U_1\cap U_2;\bm{x}) = g_\lambda(U_1;\bm{x}) + g_\lambda(U_2;\bm{x}).
+\]
+Hence the minimizers of $g_\lambda(\cdot;\bm{x})$ form a finite sublattice containing a unique inclusion-minimal optimal subtree $F_\lambda^{\min}(\bm{x})$. Writing $e_u$ for the parent edge of $u\neq r$ and $\mathrm{ch}(u)$ for its children, bottom-up tree dynamic programming computes
+\[
+  \mathrm{dp}[u] = \max\!\Bigl(0,\; \lambda W(u) - 2\ell(e_u) + \sum_{c\in\mathrm{ch}(u)} \mathrm{dp}[c]\Bigr)
+\]
+in $O(|V|+n)$ time and retains edge $e_u$ if and only if $\mathrm{dp}[u]>0$. Every leaf $u\neq r$ of $F_\lambda^{\min}(\bm{x})$ must have $W(u)>0$ (otherwise deleting $e_u$ strictly lowers $g_\lambda$, or preserves it with a strictly smaller subtree), and zero-length edges collapse without changing tour length. Therefore $2c(F_\lambda^{\min}(\bm{x})) = \TSP(A_\lambda(\bm{x}))$, where $A_\lambda(\bm{x})$ is the request set visited by the optimal minimizer, so Lemma~3.3 of~\cite{MMT2026} holds verbatim: $\E_\Lambda[2c(F_\Lambda^{\min}(\bm{X}))] = \OPT_b(\bm{X}) \le \E[C] + b\E[P]$.
+
+\emph{Step 2: Request-addition monotonicity.}
+For any coordinate $i\in[n]$ and replacement $y_i\in V(T)\cup\{\perp\}$, let $\bm{x}^{-i}$ drop request $i$ and $\bm{x}^{(i)}$ replace it by $y_i$. Modularity implies $F_\lambda^{\min}(\bm{x}^{-i}) \subseteq F_\lambda^{\min}(\bm{x}^{(i)})$: adding nonnegative penalty at a vertex can only decrease marginal cost of subtrees containing that vertex, let $U_1=F_\lambda^{\min}(\bm{x}^{-i})$ and $U_2=F_\lambda^{\min}(\bm{x}^{(i)})$, and write $D(U)=\lambda\,w(y_i)\mathbf{1}_{y_i\in V(U)}$ (with $D\equiv 0$ if $y_i=\perp$). Optimality of $U_2$ for $\bm{x}^{(i)}$ gives $g_\lambda(U_1\cup U_2;\bm{x}^{-i}) - D(U_1\cup U_2) \ge g_\lambda(U_2;\bm{x}^{-i}) - D(U_2)$. Since $D(U_1\cup U_2)\ge D(U_2)$, this yields $g_\lambda(U_1\cup U_2;\bm{x}^{-i}) \ge g_\lambda(U_2;\bm{x}^{-i})$. By exact modularity, $g_\lambda(U_1\cap U_2;\bm{x}^{-i}) = g_\lambda(U_1;\bm{x}^{-i}) + g_\lambda(U_2;\bm{x}^{-i}) - g_\lambda(U_1\cup U_2;\bm{x}^{-i}) \le g_\lambda(U_1;\bm{x}^{-i})$. Inclusion-minimality of $U_1$ then forces $U_1\cap U_2 = U_1$, i.e., $U_1\subseteq U_2$.
+
+\emph{Step 3: Steiner-anchor splicing and halved augmentation bound.}
+Whereas~\cite{MMT2026} defines the anchor set $R_\lambda(\bm{x})\subseteq V\cup\{r\}$ using only visited request locations, our tree algorithm retains the full physical vertex set $V(F_\lambda^{\min}(\bm{x}))$ traversed by the backbone Euler tour of length $2c(F_\lambda^{\min}(\bm{x}))$, including Steiner branch junctions. The online accept rule accepts $Y_i$ if and only if $2d(Y_i, V(F_\Lambda^{\min}(\bm{X}))) \le w(Y_i)$, otherwise rejecting $Y_i$ at penalty $w(Y_i)$ (ties may be broken arbitrarily; under continuous $\Lambda\sim\mathrm{Pareto}(b)$, the probability of an exact tie in the threshold comparison is zero\footnote{If an adversary places requests with deterministic distances equal to $w(Y_i)/2$, any consistent deterministic tie-break rule yields the same cost $w(Y_i)=2d(Y_i,V(F_\Lambda^{\min}(\bm{X})))$.}). Two linear-time passes over $T$ (one bottom-up, one top-down) precompute the nearest vertex of $V(F_\Lambda^{\min}(\bm{X}))$ for every $v\in V(T)$ in $O(|V|)$ time, so each arriving request is processed in $O(1)$ time. Splicing a round-trip detour of length $2d(Y_i, V(F_\lambda^{\min}(\bm{X})))$ at the nearest vertex of $V(F_\lambda^{\min}(\bm{X}))$ (followed by optional metric shortcutting, which never increases walk length) yields online per-request cost
+\[
+  \tilde{h}_\lambda^{\mathrm{St}}(v,\bm{z}) := \min\!\bigl\{w(v),\; 2d(v, V(F_\lambda^{\min}(\bm{z})))\bigr\}.
+\]
+Let $F^*=F_1^{\min}(\bm{x})$, $C=2c(F^*)$, $S=\{i:x_i\in V(F^*)\}$, and define the unvisited penalty $P_{\mathrm{unvis}}(T_0) := \sum_{i:x_i\notin V(T_0)} w(x_i)$, writing $P := P_{\mathrm{unvis}}(F^*) = \sum_{i\notin S} w(x_i)$. For each $i\in S$ with $x_i\notin V(F_\lambda^{\min}(\bm{x}^{-i}))$, let $a_i$ be the deepest ancestor of $x_i$ in $F_\lambda^{\min}(\bm{x}^{-i})$, let $v_i$ be the child of $a_i$ toward $x_i$, and define the intersected branch subtree $H_i' = F^*\cap(T_{v_i}\cup\{e_{v_i}\})\subseteq F^*$ (where $T_{v_i}$ is the subtree of $T$ rooted at $v_i$).\footnote{Intersecting with $F^*$ is essential: on a path $r{-}a{-}v{-}x$ with unit edge lengths, $w(x)=100$, and an unrequested side branch $v{-}z$ of length $100$ at $\lambda=1$, we have $F^*=r{-}a{-}v{-}x$ ($C/2=3$), whereas the unintersected $T_v\cup\{e_v\}$ includes $v{-}z$ and has cost $103$.} Let $H_{i_1}',\dots,H_{i_m}'$ be the inclusion-maximal subtrees among $\{H_i'\}$. Because $T$ is a tree, these maximal subtrees are pairwise edge-disjoint in $F^*$, so $\sum_{r=1}^m c(H_{i_r}') \le c(F^*) = C/2$. Moreover, for each $i\in S$, either $x_i\in V(F_\lambda^{\min}(\bm{x}^{-i}))$ (in which case $\tilde{h}_\lambda^{\mathrm{St}}(x_i,\bm{x}^{-i})=0$), or $H_i'$ belongs to a unique maximal block $H_{i_r}'$ and $x_i$ is either its representative $x_{i_r}$ or a non-representative vertex in $V(T_{v_{i_r}}\cap F^*)$; hence these blocks partition all nonzero charges in $S$.
+
+Fix a maximal block $H_{i_r}'$. Since $x_{i_r}\in V(F^*)\cap T_{v_{i_r}}$ and $a_{i_r}\in V(F^*)$, the unique path from $x_{i_r}$ to $a_{i_r}$ lies entirely in $H_{i_r}'$, so its representative $i_r$ satisfies
+\[
+  \tilde{h}_\lambda^{\mathrm{St}}(x_{i_r},\bm{x}^{-i_r}) \le 2d(x_{i_r},a_{i_r}) \le 2c(H_{i_r}').
+\]
+Every non-representative $k\in S\setminus\{i_r\}$ with $x_k\in V(T_{v_{i_r}}\cap F^*)$ satisfies $\tilde{h}_\lambda^{\mathrm{St}}(x_k,\bm{x}^{-k}) \le w(x_k)$. Since $F_\lambda^{\min}(\bm{x}^{-i_r})\cap (T_{v_{i_r}}\cap F^*)=\emptyset$, adjoining $H_{i_r}'$ to $F_\lambda^{\min}(\bm{x}^{-i_r})$ cannot lower $g_\lambda(\cdot;\bm{x}^{-i_r})$, giving
+\[
+  \lambda \sum_{k\in S\setminus\{i_r\},\, x_k\in V(T_{v_{i_r}}\cap F^*)} w(x_k)
+  \;\le\; 2c(H_{i_r}').
+\]
+Using monotonicity (Step~2), summing over $r=1,\dots,m$, and including $P$ for requests outside $S$ yields
+\begin{equation}\label{eq:tree-aug}
+  \sum_{i=1}^n \tilde{h}_\lambda^{\mathrm{St}}(x_i,\bm{x}^{(i)})
+  \;\le\; \sum_{i=1}^n \tilde{h}_\lambda^{\mathrm{St}}(x_i,\bm{x}^{-i})
+  \;\le\; \sum_{r=1}^m \Bigl(2 + \frac{2}{\lambda}\Bigr)c(H_{i_r}') + P
+  \;\le\; \Bigl(1+\frac{1}{\lambda}\Bigr)C + P.
+\end{equation}
+
+\emph{Step 4: Scale optimization.}
+Drawing $\Lambda\sim\mathrm{Pareto}(b)$ with $\E[1/\Lambda]=1/(2b)$ combines the backbone bound $\E[C]+b\E[P]$ with~\eqref{eq:tree-aug} to give $\E[\ALG] \le (2 + \frac{1}{2b})\E[C] + (b+1)\E[P]$. Setting $b^*=(1+\sqrt{3})/2\approx 1.3660254$ equalizes both coefficients at $\alpha_{\mathrm{tree}}=(3+\sqrt{3})/2$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=1.4cm,
+  depot/.style={circle,draw=accentblue,fill=softbg,thick,minimum size=8mm,inner sep=1pt,font=\small\bfseries},
+  steiner/.style={rectangle,draw=accentgreen,fill=accentgreen!12,thick,minimum size=7.5mm,inner sep=2pt,font=\small\bfseries},
+  leaf/.style={circle,draw=accentamber,fill=accentamber!12,thick,minimum size=7.5mm,inner sep=1pt,font=\small}
+]
+  \node[depot] (r) {$0$};
+  \node[steiner,right=1.6cm of r] (j) {$1$};
+  \node[leaf,above right=0.9cm and 1.7cm of j] (l1) {$2$};
+  \node[leaf,right=1.9cm of j] (l2) {$3$};
+  \node[leaf,below right=0.9cm and 1.7cm of j] (lk) {$k{+}1$};
+
+  \draw[thick] (r) -- node[above,font=\footnotesize] {$1$} (j);
+  \draw[thick] (j) -- node[above left,font=\footnotesize] {$1$} (l1);
+  \draw[thick] (j) -- node[above,font=\footnotesize] {$1$} (l2);
+  \draw[thick] (j) -- node[below left,font=\footnotesize] {$1$} (lk);
+  \path (l2) -- (lk) node[midway,sloped,font=\footnotesize] {$\cdots$};
+
+  \node[font=\footnotesize,color=accentblue,below=2pt of r] {depot};
+  \node[font=\footnotesize,color=accentgreen,below left=4pt and -4pt of j] {Steiner anchor};
+  \node[font=\footnotesize,color=accentamber,right=4pt of l1] {detour $2$ (Steiner) vs.\ $4$ (request-only)};
+  \node[font=\footnotesize,color=accentamber,right=4pt of l2] {$w=100$ per leaf};
+\end{tikzpicture}
+\caption{The depth-$2$ broom tree $B_k$ ($k\ge 2$) of Theorem~\ref{thm:broom}. Retaining the Steiner junction $1$ in the anchor set cuts every deleted-leaf detour from length $4$ (to a sibling leaf) to length $2$ (to junction $1$).}
+\label{fig:broom}
+\end{figure}
+
+\begin{theorem}[Broom-tree $2\times$ structural separation and $\lambda=1$ limit sharpness]\label{thm:broom}
+Consider the depth-$2$ broom tree $B_k$ ($k\ge 2$) illustrated in Figure~\ref{fig:broom}: depot $0$ connected to Steiner junction $1$ by an edge of length $1$, and $k$ leaves $2,\dots,k+1$ connected to $1$ by edges of length $1$, each carrying one request of penalty $w=100$. Under the null replacement vector $\bm{y}=\perp$, we have $C=2(k+1)$, $P=0$, and for every $\lambda\ge 1$:
+\begin{enumerate}
+  \item Under request-only anchors $A_\lambda(\bm{x}^{(i)})$, the Lemma~3.4 augmentation ratio is $4k/(2k+2) = 2k/(k+1) \to 2$ as $k\to\infty$ (a lower bound on the request-only augmentation coefficient, matching $2+2/\lambda$ as $k,\lambda\to\infty$; not an end-to-end competitive ratio).
+  \item Under Steiner anchors $V(F_\lambda^{\min}(\bm{x}^{(i)}))$, the exact same instance yields $\sum_{i=1}^k \tilde{h}_\lambda^{\mathrm{St}}(x_i,\bm{x}^{(i)})/C = 2k/(2k+2) = k/(k+1) < 1$.
+\end{enumerate}
+Moreover, on a $2$-request single-leaf tree of edge length $500$ ($C=1000$) with $500<w_1=w_2=w<1000$ at $\lambda=1$ and $\bm{y}=\perp$, deleting either request removes the leaf from $F_1^{\min}$, so $\sum_{i=1}^2 \tilde{h}_1^{\mathrm{St}}/C = 2w/1000 \to 2 = 1+1/1$ as $w\to 1000^-$ (verified at $w=999$, ratio $1998/1000$).
+\end{theorem}
+
+\section{Bifactor Guarantees and Combinatorial LMP Pruning}
+
+On general metric spaces, Theorem~1.2 of~\cite{MMT2026} uses a single-factor $\rho$-approximation to seed the iterative repair chain of Theorem~4.1. Separating the routing factor from the penalty factor sharpens the telescoping bound of Lemma~4.3.
+
+\begin{theorem}[Bifactor prophet PC-TSP]\label{thm:bifactor}
+Let $\mathcal{A}$ be a polynomial-time $(\gamma_C,\gamma_P)$-bifactor algorithm ($\gamma_C\ge 0$, $\gamma_P>0$) for offline PC-TSP satisfying, for every aggregated per-location penalty vector $\pi$ and every $r$-rooted reference tour $T^*$ of length $C$ with rejected request set $R^* = \{i : x_i\notin V(T^*)\}$,
+\[
+  \E\bigl[c(T_0) + \pi_{\mathrm{unvis}}(T_0)\bigr] \le \gamma_C C + \gamma_P \pi(R^*),
+\]
+where $\pi_{\mathrm{unvis}}(T_0) := \sum_{i:x_i\notin V(T_0)} \pi(x_i)$ and $\pi(R^*) := \sum_{i\in R^*} \pi(x_i)$. If $\mathcal{A}$ is randomized, assume its internal randomness $\omega$ is independent of $(\bm{X},\bm{Y},J)$ and held fixed across all coordinate-replacement vectors $\bm{x}^{(i)}$ so that $T_0^\omega(\cdot)$ defines a deterministic anchor-seed map conditional on $\omega$ (deterministic algorithms require no extra condition). Seeding the repair chain of~\cite{MMT2026} (Theorem~4.1) with $T_0=\mathcal{A}(\bm{x}, b\cdot w)$ ($b\ge 1$) at harmonic scales $\lambda_j = bs/(s+1-j)$ ($1\le j\le s$) yields
+\[
+  \E[\ALG] \le \Bigl(\gamma_C + 2 + \frac{1+1/s}{b}\Bigr)\E[C] + (\gamma_P b + 1)\E[P].
+\]
+For every finite integer $s\ge 1$, the optimal scale $b_s^*\ge 1$ yields the piecewise guarantee
+\[
+  \alpha_s^{\mathrm{feas}}(\gamma_C,\gamma_P) = \begin{cases}
+    \dfrac{\gamma_C + 3 + \sqrt{(\gamma_C+1)^2 + 4\gamma_P(1+1/s)}}{2}, & \gamma_P \le \gamma_C + 2 + 1/s,\\[6pt]
+    \gamma_P + 1, & \gamma_P > \gamma_C + 2 + 1/s
+  \end{cases}
+\]
+(for example, $\alpha_1^{\mathrm{feas}}(2,1) = (5+\sqrt{17})/2$). The unconstrained limit $b^* = \bigl(\gamma_C+1+\sqrt{(\gamma_C+1)^2+4\gamma_P}\bigr)/\allowbreak(2\gamma_P)$ satisfies the cited lemma requirement $b^*\ge 1$ if and only if $\gamma_P\le\gamma_C+2$. In that regime, for every fixed $\varepsilon>0$, a sufficiently large finite $s$ achieves competitive ratio $\alpha_{\mathrm{bi}}(\gamma_C,\gamma_P)+\varepsilon$, where
+\begin{equation}\label{eq:alpha-bi}
+  \alpha_{\mathrm{bi}}(\gamma_C,\gamma_P) = \frac{\gamma_C + 3 + \sqrt{(\gamma_C + 1)^2 + 4\gamma_P}}{2}.
+\end{equation}
+Outside that range, i.e.\ when $\gamma_P>\gamma_C+2+1/s$, the optimum under $b\ge1$ is $b=1$ with ratio exactly $\gamma_P+1$ (for instance, $(\gamma_C,\gamma_P)=(0,100)$ gives unconstrained $b^*\approx 0.1051<1$ and feasible ratio $101$); in the intermediate band $\gamma_C+2<\gamma_P\le\gamma_C+2+1/s$ the equalizing scale $b_s^*\ge1$ above is optimal, and once $s>1/(\gamma_P-\gamma_C-2)$ the ratio $\gamma_P+1$ is attained exactly at finite $s$. Separately, if $\gamma_P=0$ is allowed, the infimum $\gamma_C+2$ is approached as $b\to\infty$ but not attained at any finite $b$.
+\end{theorem}
+
+\begin{proof}
+In our notation $P_{\mathrm{unvis}}(T_0) := \sum_{i:x_i\notin V(T_0)} w(x_i)$ (which corresponds to MMT's unvisited-penalty term), Lemma~4.3 telescoping in~\cite{MMT2026} requires bounding $c(T_0) + b\,P_{\mathrm{unvis}}(T_0)$. Setting the seed penalty directly to $\pi = b\cdot w$ in the bifactor inequality with reference tour $T^*$ ($P = \sum_{i\in R^*} w(x_i)$) gives
+\[
+  \E_J[c(T_J)] \le \E[c(T_0) + b\,P_{\mathrm{unvis}}(T_0)] \le \gamma_C C + \gamma_P b\,P,
+\]
+in expectation over $\omega$ when $\mathcal{A}$ is randomized. Adding the augmentation bound $(2+(1+1/s)/b)C + P$ from the harmonic grid and taking expectations over $\bm{X}$ yields the stated bound. Setting the two coefficients equal as $s\to\infty$ gives the quadratic $\gamma_P b^2 - (\gamma_C+1)b - 1 = 0$, whose positive root $b^*$ yields~\eqref{eq:alpha-bi}.
+\end{proof}
+
+\begin{corollary}[Combinatorial Goemans--Williamson LMP guarantee]\label{cor:gw}
+Following the classical prize-collecting Steiner tree (PCST) and PC-TSP Lagrange-multiplier-preserving (LMP) lineage~\cite{Bienstock1993,GW1995,Archer2011}, running deterministic Goemans--Williamson PCST on aggregated vertex penalties $\pi' = (b/4)w$ and doubling the output tree $F$ into an Euler tour $T_0$ achieves exact bifactor $(\gamma_C,\gamma_P)=(2,1)$ with no LP solver. Since $(\gamma_C,\gamma_P)=(2,1)$ satisfies $\gamma_P=1\le 4=\gamma_C+2$, Theorem~\ref{thm:bifactor} yields, for every fixed $\varepsilon>0$ and every integer $s \ge \lceil 1/(\varepsilon\sqrt{13})\rceil$, competitive ratio $\alpha_{\mathrm{bi}}(2,1)+\varepsilon$, where
+\[
+  \alpha_{\mathrm{bi}}(2,1) = \frac{5+\sqrt{13}}{2} \approx 4.3027756.
+\]
+This strictly beats $\alpha_{\mathrm{MMT}}(2) = (5+\sqrt{17})/2 \approx 4.5615528$ for every $\varepsilon<0.2588$, and for each black-box ratio $\rho > \rho_{\mathrm{crit}} = (7+\sqrt{13})/6 \approx 1.7675919$ it strictly beats $\alpha_{\mathrm{MMT}}(\rho)$ once $\varepsilon<\alpha_{\mathrm{MMT}}(\rho)-\alpha_{\mathrm{bi}}(2,1)$.
+\end{corollary}
+
+\begin{proof}
+For the reference tour $T^*$ of Theorem~\ref{thm:bifactor}, visiting $S^*:=V(T^*)$ with rejected set $R^*$ and $P=\sum_{i\in R^*}w(x_i)$, assigning $x_e=1/2$ on edges of $T^*$ and $y_v=\mathbf{1}_{v\in S^*}$ is feasible for the PCST cut LP, so $\LP_{\PCST}(\pi')\le \frac{1}{2}C+\frac{b}{4}P$. Deterministic Goemans--Williamson PCST returns an $r$-rooted tree $F$ with $c(F)+2\pi'(\overline{V(F)})\le 2\,\LP_{\PCST}(\pi')\le C+\frac{b}{2}P$. Doubling $F$ to an Euler tour $T_0$ preserves $V(T_0)\supseteq V(F)$ and gives
+\[
+  c(T_0) + b\,P_{\mathrm{unvis}}(T_0) \le 2c(F) + b\,P_{\mathrm{unvis}}(F) \le 2C + bP,
+\]
+confirming $(\gamma_C,\gamma_P)=(2,1)$. (The same computation with $\pi'=\pi/4$ gives the bifactor inequality for every aggregated penalty vector $\pi$.) Substituting into~\eqref{eq:alpha-bi} yields $(5+\sqrt{13})/2$. Solving $\alpha_{\mathrm{MMT}}(\rho) > (5+\sqrt{13})/2$ gives $\rho > (7+\sqrt{13})/6$. At the exact rational benchmark $\rho = 887/500 = 1.774$, strict inequality follows from the integer check $113^2\cdot 13 = 165997 < 189225 = 435^2$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of single-sample prophet PC-TSP competitive ratios and baselines.}
+\label{tab:ratios}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method / Regime & Base Ratio & Exact Ratio & Decimal & LP Solver? \\
+\midrule
+Universal lower bound~\cite{MMT2026} (Thm.~1.3) & --- & $(1-\tfrac{1}{2}e^{-\gamma_{\mathrm{E}}})^{-1}$ & $1.3903$ & --- \\
+Steiner-anchor tree (Theorem~\ref{thm:tree}, $O(|V|{+}n)$) & exact & $(3+\sqrt{3})/2$ & $2.3660$ & No \\
+MMT Thm.~1.1~\cite{MMT2026} (exp.\ time, general) & exact & $2+\sqrt{2}$ & $3.4142$ & --- \\
+MMT Thm.~1.2 + Alimi~\cite{Alimi2026} (derand.) & $\rho=3/2-\delta$ & $4-\tfrac{8}{7}\delta+O(\delta^2)$ & $<4$ & No \\
+MMT Thm.~1.2 + Alimi~\cite{Alimi2026} & $\rho=3/2$ & $4$ (plus $\varepsilon$) & $4.0000$ & No \\
+MMT Thm.~1.2 + Li~\cite{Li2026} (prior history) & $\rho\approx 1.556$ & $\alpha_{\mathrm{MMT}}(1.556)$ & $4.0639$ & Yes \\
+MMT Thm.~1.2 + BKN~\cite{BKN2024} & $\rho=1.599$ & $\alpha_{\mathrm{MMT}}(1.599)$ & $4.113$ & Yes \\
+\textbf{Combinatorial GW LMP (Corollary~\ref{cor:gw})} & $(\gamma_C,\gamma_P)=(2,1)$ & $(5+\sqrt{13})/2+\varepsilon$ & $4.3028$ & \textbf{No} \\
+MMT Thm.~1.2 + GW~\cite{GW1995} & $\rho=2$ & $(5+\sqrt{17})/2$ & $4.5616$ & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ratios} summarizes where each guarantee sits. Pairing Alimi~\cite{Alimi2026} with~\eqref{eq:alpha-mmt} gives $4$ (plus $\varepsilon$) at $\rho=3/2$, and a value strictly below $4$ through the sub-$3/2$ ratio. To go below $4$ by the route of Theorem~\ref{thm:bifactor} with $\gamma_P=1$ one needs $\gamma_C<5/3$, since $\alpha_{\mathrm{bi}}(5/3,1) = (5/3+3+10/3)/2 = 4$ exactly.
+
+\section{Variational Uniqueness and Discrete-Dickman Factorization}
+
+\begin{theorem}[Variational uniqueness inside the charging functional]\label{thm:var}
+Fix the Lemma~3.3--3.4 charging framework of~\cite{MMT2026}, with backbone bound $\E[\TSP(A_\Lambda)]\le C+bP$ enforced by the tail constraint $\sup_{t\ge 1} t\,\Prb(\Lambda\ge t)\le b$ and augmentation bound $(2+\E[2/\Lambda])C+P$ (this is a scope boundary within the charging functional, not a claim of global algorithmic uniqueness).
+\begin{enumerate}
+  \item \emph{Continuous case.} For every positive $\Lambda$ with survival function $G(t)=\Prb(\Lambda\ge t)\le \min(1,b/t)$ ($b\ge 1$), $\E[2/\Lambda] \ge 1/b$, with equality if and only if $G(t)=\min(1,b/t)$ almost everywhere, i.e., $\Lambda\sim\mathrm{Pareto}(b)$.
+  \item \emph{Discrete $s$-point grid.} For any $s$-point support $b=\lambda_1<\dots<\lambda_s$ (forcing $q_1=\Prb(\Lambda\ge\lambda_1)=1$) with $q_j=\Prb(\Lambda\ge\lambda_j)\le b/\lambda_j$ and $q_{s+1}=0$, the unique global minimizer of $\E[2/\Lambda]$ is the harmonic grid $\lambda_j = bs/(s+1-j)$ with saturated tails $q_j=b/\lambda_j$, attaining $b\,\E[2/\Lambda]=1+1/s$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the continuous case, Stieltjes integration gives
+\[
+  \E[2/\Lambda] = 2\int_0^\infty t^{-2}\bigl(1-G(t)\bigr)\,dt \ge 2\int_b^\infty t^{-2}\Bigl(1-\frac{b}{t}\Bigr)\,dt = \frac{1}{b},
+\]
+with equality if and only if $G(t)=\min(1,b/t)$ a.e. In the discrete case, summation by parts yields
+\[
+  \E[1/\Lambda] = \frac{1}{\lambda_1} + \sum_{j=2}^s q_j\Bigl(\frac{1}{\lambda_j}-\frac{1}{\lambda_{j-1}}\Bigr).
+\]
+Since $\lambda_j^{-1}-\lambda_{j-1}^{-1}<0$, minimizing $\E[1/\Lambda]$ uniquely saturates every constraint at $q_j=b/\lambda_j$. Reindexing $u_0:=1$, $u_j:=b/\lambda_{j+1}$ for $1\le j\le s-1$, and $u_s:=0$, we obtain
+\[
+  b\,\E[2/\Lambda] = Q_s(u) := 2\Bigl(1 + \sum_{j=1}^{s-1} u_j^2 - \sum_{j=1}^{s-1} u_j u_{j-1}\Bigr).
+\]
+Setting $d_j := u_j - (s-j)/s$ (so $d_0=d_s=0$), exact telescoping gives the sum-of-squares identity
+\[
+  Q_s(u) - \Bigl(1+\frac{1}{s}\Bigr) = \sum_{j=1}^s (d_j - d_{j-1})^2 \ge 0,
+\]
+vanishing if and only if $d_j=0$ for all $j$, i.e., $\lambda_j=bs/(s+1-j)$. On this optimal harmonic grid, the tail probabilities are $q_j=(s+1-j)/s$, so $\Lambda$ is uniform (point masses $p_j=q_j-q_{j+1}=1/s$) and $\E[2/\Lambda]=(1+1/s)/b$ directly, matching Theorem~\ref{thm:bifactor}.
+\end{proof}
+
+\begin{theorem}[Discrete-Dickman factorization and finite-$n$ non-monotonicity]\label{thm:dickman}
+For the single-cluster lower-bound construction of~\cite{MMT2026} (Theorem~1.3 and Lemma~5.2), let $S_n = \frac{1}{n}\sum_{i=1}^n iB_i$ with independent $B_i\sim\mathrm{Bern}(1/i)$, and let $a_n = \E[\min(1,S_n)]$ denote the Lemma~5.2 lower-bound sequence; for the finite line-metric instance of~\cite{MMT2026} with locations $v_i=\frac12+\frac{i-1}{n}\delta_{\mathrm{cl}}$ ($\delta_{\mathrm{cl}}>0$ rational), that lemma gives $a_n \le \E[\OPT(\bm{Y})] \le a_n + 2\delta_{\mathrm{cl}}$. Define $c_{n,k}=[z^k]\prod_{i=1}^n\bigl(\frac{i-1}{i}+\frac{1}{i}z^i\bigr)$. Then for every $1\le k<n$ (excluding $k=0$, where $c_{n,0}=0$ because $B_1=1$),
+\[
+  c_{n,k} = \frac{\rho_k}{n}, \qquad \rho_k := k\cdot c_{k,k},
+\]
+independently of $n$, and consequently
+\[
+  1 - a_n = \frac{1}{n^2}\sum_{k=1}^{n-1} (n-k)\,\rho_k \qquad (\forall\, n\ge 2).
+\]
+The structural zero $\rho_2=0$ produces exact finite-$n$ non-monotonicity of the lower-bound sequence: $a_2=3/4 < 7/9=a_3 > 3/4=a_4$ and $a_5=37/50 < 20/27=a_6$, consistent with the asymptotic Dickman limit $1-\frac{1}{2}e^{-\gamma_{\mathrm{E}}}$ attributed to Pinsky~\cite{Pinsky}.
+\end{theorem}
+
+\begin{proof}
+For any $1\le k<n$, factors $i\in\{k+1,\dots,n\}$ cannot contribute a positive power of $z$ to $[z^k]$, so they multiply $c_{k,k}$ purely by $\prod_{i=k+1}^n \frac{i-1}{i} = \frac{k}{n}$. Hence $c_{n,k}=\frac{k\,c_{k,k}}{n}=\frac{\rho_k}{n}$. Expanding $1-a_n = \E[\max(0,1-S_n)] = \sum_{k=1}^{n-1}\frac{n-k}{n}c_{n,k}$ immediately yields the stated identity. For $k=2$, no subset of $\{1,2\}$ sums to $2$ with $B_1=1$, so $c_{2,2}=0$ and $\rho_2=0$. Exact evaluation yields $\rho_1,\dots,\rho_{12} = (1,0,1,\tfrac{1}{2},\tfrac{1}{3},\tfrac{3}{4},\tfrac{8}{15},\tfrac{7}{12},\tfrac{131}{280},\tfrac{77}{120},\tfrac{1333}{2520},\tfrac{295}{504})$, from which $a_2=3/4$, $a_3=7/9$, $a_4=3/4$, $a_5=37/50$, $a_6=20/27$, and $a_{12}=66119/90720$ follow directly. This factorization also frames the natural follow-up question of characterizing the decay rate of $\rho_k$ and the resulting finite-$n$ oscillations of $a_n$.
+\end{proof}
+
+\section{Machine Verification Summary}
+
+All finite checks and algebraic identities are certified by two independent zero-floating-point verifiers included in the companion archive: a pure-rational Python script (using only \texttt{fractions} and \texttt{sys}, producing identical output under \texttt{python3 -I -B} and \texttt{python3 -I -B -O}) and an integer ISO C99 verifier (compiled cleanly with \texttt{gcc -std=c99 -O2 -Wall -Wextra}). A companion Lean~4.35.0 file (\texttt{formal/prophet\_pctsp\_steiner\_tree\_lmp.lean}) accompanies the archive and encodes sixteen algebraic fragments (rather than full formalizations of the graph-theoretic or algorithmic theorems); in v1.0.1, \texttt{t09\_lmp\_gw\_beats\_blauth\_nagele} was renamed to \texttt{t09\_lmp\_gw\_beats\_rho\_1774} to match the exact benchmark $\rho=887/500=1.774$. Both verifiers reject out-of-range \texttt{--negative} arguments (such as \texttt{--negative 5}) with a usage error. Table~\ref{tab:verify} summarizes the five certified suites.
+
+\begin{table}[t]
+\centering
+\caption{Summary of exact rational Python and integer ISO C99 verification suites.}
+\label{tab:verify}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l p{0.62\textwidth} c@{}}
+\toprule
+Suite & Exact Certified Witnesses & Status \\
+\midrule
+\texttt{T1\_TREE\_EXHAUSTIVE} & $500$ rooted trees; $991$ DP-vs-BF; $2489$ monotonicity; min slack $0$; max ratio $22/14$ & PASS \\
+\texttt{T2\_BROOM\_SEPARATION} & $6$ values of $k$; $B_2$: $8/6$ vs.\ $4/6$; $B_{20}$: $80/42$ vs.\ $40/42$; $\lambda=1$ witness $1998/1000$ & PASS \\
+\texttt{T3\_BIFACTOR\_LMP} & Tree $2366025$ vs.\ MMT $3414213$; $165997<189225$; $\rho_{\mathrm{crit}}\in[1.767591,1.767592]$ & PASS \\
+\texttt{T4\_VARIATIONAL\_SOS} & $s=2\dots 8$; $35$ exact rational SOS checks; $Q_4(u^*)=5/4$ & PASS \\
+\texttt{T5\_DICKMAN\_EXACT} & $a_2=3/4$, $a_3=7/9$, $a_4=3/4$, $a_5=37/50$, $a_6=20/27$, $a_{12}=66119/90720$, $\rho_2=0$, $\rho_{12}=295/504$ & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Open questions}
+
+\begin{itemize}
+  \item \textbf{Settled.} On finite tree metrics, Steiner-anchor Euler tours achieve a linear-time $(3+\sqrt{3})/2$ guarantee (Theorem~\ref{thm:tree}); on general metrics, combinatorial Goemans--Williamson pruning achieves $(5+\sqrt{13})/2+\varepsilon$ for every fixed $\varepsilon>0$ (Corollary~\ref{cor:gw}); inside MMT's Lemma~3.3--3.4 charging functional, Pareto scaling and the harmonic grid are uniquely optimal (Theorem~\ref{thm:var}); and $c_{n,k}=\rho_k/n$ captures the finite-$n$ non-monotonicity of Lemma~5.2's lower-bound sequence (Theorem~\ref{thm:dickman}).
+  \item \textbf{Open.} (1) Does a polynomial-time $\beta$-LMP (or $(\gamma_C,1)$-bifactor) approximation for general metric PC-TSP exist with $\beta < 5/3$? By Theorem~\ref{thm:bifactor}, any such algorithm gives a guarantee below $4$ (and below the prior $4.0639$ benchmark with~\cite{Li2026}); the pairing of~\cite{MMT2026} with Alimi's sub-$3/2$ ratio~\cite{Alimi2026} already lies slightly below $4$, quantitatively, improving on the Alimi pairing ($\delta=10^{-108}/16$) needs $\beta<5/3-\frac{80}{63}\delta+O(\delta^2)$, since $\alpha_{\mathrm{MMT}}(3/2-\delta)=4-\frac{8}{7}\delta+O(\delta^2)$ and $\alpha_{\mathrm{bi}}'(\cdot,1)|_{\beta=5/3}=9/10$. (2) On tree or line metrics (where Steiner anchors reduce to interval endpoints on a line), where Theorem~\ref{thm:tree} narrows the competitive-ratio gap to $[1.3902, 2.3661]$, does every single-sample online algorithm incur a ratio strictly above $(1-\frac{1}{2}e^{-\gamma_{\mathrm{E}}})^{-1}\approx 1.3903$? Neither question follows trivially from Theorems~\ref{thm:tree}--\ref{thm:dickman}, nor was an answer found in a limited search of recent preprints.
+  \item \textbf{Decisive step.} For question~(1), break the factor-$2$ barrier in the PCST cut-LP dual charging while preserving the strict coefficient $1$ on unvisited penalties (matching $\gamma_P=1$ in Theorem~\ref{thm:bifactor}). For question~(2), construct a hard single-sample tree instance that separates the sample-based decision maker from the full-information prophet beyond the single-cluster Dickman construction.
+  \item \textbf{Start here.} From the top directory of the companion archive, run:\newline \texttt{python3 verification/verify\_prophet\_pctsp\_steiner\_tree\_lmp.py}\newline to reproduce all five exact suites, then test candidate LMP scaling rules against the integer benchmark $\rho_{\mathrm{crit}} = (7+\sqrt{13})/6$ encoded in \texttt{T3\_BIFACTOR\_LMP}.
+\end{itemize}
+
+\section*{Acknowledgements and Declarations}
+
+\textbf{Acknowledgements.} We thank Calum MacRury, Tsugunobu Miyake, and Alejandro Toriello for formulating the single-sample prophet PC-TSP problem and publishing \texttt{arXiv:2612.40366v1} with explicit funding (U.S.\ Air Force Office of Scientific Research, FA9550-25-1-0341) and AI acknowledgments. We also note that~\cite{MMT2026} credits ChatGPT (OpenAI; GPT-5.6 and GPT-6) with finding the Theorem~1.3 lower-bound construction and identifying IterPCA for the repair procedure of Theorem~4.1.
+
+\textbf{AI tools disclosure.} Use of AI tools. AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{MMT2026}
+C.~MacRury, T.~Miyake, and A.~Toriello.
+\newblock Single sample prophet inequalities for the prize-collecting traveling salesman.
+\newblock \emph{arXiv preprint arXiv:2612.40366v1}, December 2026.
+
+\bibitem{Alimi2026}
+M.~Alimi.
+\newblock Prize-collecting {TSP} below $3/2$.
+\newblock \emph{arXiv preprint arXiv:2612.37730v1}, December 22, 2026.
+
+\bibitem{Li2026}
+H.~Li.
+\newblock Approximating prize-collecting {TSP} below $1.556$.
+\newblock \emph{arXiv preprint arXiv:2609.24944}, September 2026.
+
+\bibitem{BKN2024}
+J.~Blauth, N.~Klein, and M.~N\"agele.
+\newblock A better-than-$1.6$-approximation for prize-collecting {TSP}.
+\newblock In \emph{Integer Programming and Combinatorial Optimization (IPCO)}, Lecture Notes in Computer Science, pages 28--42. Springer, 2024; journal version in \emph{Mathematical Programming}, 216:87--109, 2026. \texttt{arXiv:2308.06254}.
+
+\bibitem{GW1995}
+M.~X. Goemans and D.~P. Williamson.
+\newblock A general approximation technique for constrained forest problems.
+\newblock \emph{SIAM Journal on Computing}, 24(2):296--317, 1995; doi:10.1137/S0097539793242618.
+
+\bibitem{Bienstock1993}
+D.~Bienstock, M.~X. Goemans, D.~Simchi-Levi, and D.~Williamson.
+\newblock A note on the prize collecting traveling salesman problem.
+\newblock \emph{Mathematical Programming}, 59(1):413--420, 1993.
+
+\bibitem{Archer2011}
+A.~Archer, M.~Bateni, M.~Hajiaghayi, and H.~Karloff.
+\newblock Improved approximation algorithms for prize-collecting {S}teiner tree and {TSP}.
+\newblock \emph{SIAM Journal on Computing}, 40(2):309--332, 2011; doi:10.1137/090771429.
+
+\bibitem{Pinsky}
+R.~G. Pinsky.
+\newblock On the strange domain of attraction to generalized {D}ickman distributions for sums of independent random variables.
+\newblock \emph{Electronic Journal of Probability}, 23:1--17, 2018; doi:10.1214/17-EJP126. \texttt{arXiv:1611.07207}.
+
+\bibitem{HLi2026LMP}
+H.~Li.
+\newblock Breaking the factor $2$ for orienteering via an {LMP} approximation for prize-collecting {TSP}.
+\newblock \emph{hexagonmath preprint 2612.02129v2}, December 2026 (appendix verification pending).
+
+\end{thebibliography}
+
+\end{document}

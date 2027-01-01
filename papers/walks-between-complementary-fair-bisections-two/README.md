@@ -15,8 +15,8 @@ Alon, Grabarz, Grytczuk, and Więcławska (arXiv:2612.09956v1) studied fair and 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| walks-between-complementary-fair-bisections-two-reproduction-1.0.1.zip | 213,787 | `4d048ff424a7f9b7c908a926823c20fb83d90fd7a962512bdd2837cb67945ba2` | [Zenodo](https://zenodo.org/records/25607359/files/walks-between-complementary-fair-bisections-two-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_walks-between-complementary-fair-bisections-two.pdf](Jung_2026_walks-between-complementary-fair-bisections-two.pdf) | 172,944 | `319ad96f8d3723a05cc8c523d2656b39fc8b3dcd35afd93f0fc6051fdafd5455` | [Zenodo](https://zenodo.org/records/25607359/files/Jung_2026_walks-between-complementary-fair-bisections-two.pdf?download=1) |
+| walks-between-complementary-fair-bisections-two-reproduction-1.0.1.zip |  | `4d048ff424a7f9b7c908a926823c20fb83d90fd7a962512bdd2837cb67945ba2` | [Zenodo](https://zenodo.org/records/25607359/files/walks-between-complementary-fair-bisections-two-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_walks-between-complementary-fair-bisections-two.pdf |  | `319ad96f8d3723a05cc8c523d2656b39fc8b3dcd35afd93f0fc6051fdafd5455` | [Zenodo](https://zenodo.org/records/25607359/files/Jung_2026_walks-between-complementary-fair-bisections-two.pdf?download=1) |
 
 ## Reproduction
 

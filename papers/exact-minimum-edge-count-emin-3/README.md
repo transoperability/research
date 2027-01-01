@@ -15,8 +15,8 @@ For an unbalanced blow-up G(k) of a finite simple loopless connected C₄-free g
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-minimum-edge-count-emin-3.pdf](Jung_2026_exact-minimum-edge-count-emin-3.pdf) | 119,116 | `845755663857e86d7b62758a3194fe89ce0ba7be9be647246e63dea3296c8294` | [Zenodo](https://zenodo.org/records/25445330/files/Jung_2026_exact-minimum-edge-count-emin-3.pdf?download=1) |
-| exact-minimum-edge-count-emin-3-reproduction-1.0.0.zip | 126,252 | `52b9a9843a14366ccadcda892a5205fac99b19e9076ae0e9fc78d855569e35fe` | [Zenodo](https://zenodo.org/records/25445330/files/exact-minimum-edge-count-emin-3-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-minimum-edge-count-emin-3.pdf |  | `845755663857e86d7b62758a3194fe89ce0ba7be9be647246e63dea3296c8294` | [Zenodo](https://zenodo.org/records/25445330/files/Jung_2026_exact-minimum-edge-count-emin-3.pdf?download=1) |
+| exact-minimum-edge-count-emin-3-reproduction-1.0.0.zip |  | `52b9a9843a14366ccadcda892a5205fac99b19e9076ae0e9fc78d855569e35fe` | [Zenodo](https://zenodo.org/records/25445330/files/exact-minimum-edge-count-emin-3-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

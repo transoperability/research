@@ -13,20 +13,14 @@ Earlier analyses of polynomial quotient checks over finite commutative rings R =
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite-reproduction-1.0.0.zip | 134,555 | `5aef76a2e40c490395c447a73741e2a889546f0ecb6a23d118e91f8764f00bde` | [Zenodo](https://zenodo.org/records/25289082/files/confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite.pdf](Jung_2026_confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite.pdf) | 127,702 | `cd63c3bc30b5640415b49b174906ee4c349919e5099300a968b26d4ee21a7ea8` | [Zenodo](https://zenodo.org/records/25289082/files/Jung_2026_confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite.pdf?download=1) |
+| [Jung_2026_confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite.pdf](Jung_2026_confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite.pdf) | 127,702 | `md5:b4a42090305a2822909fa098e5a7d540` | [Zenodo](https://zenodo.org/records/25289082/files/Jung_2026_confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite.pdf?download=1) |
+| confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite-reproduction-1.0.0.zip | 134,555 | `md5:e285375ba98feeb9582263d8c516125c` | [Zenodo](https://zenodo.org/records/25289082/files/confluent-vandermonde-obstructions-arbitrary-multiplicity-hermite-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `CONFLUENT_RING_HERMITE_PASS vandermonde_cases=6 kernel_crt_cases=9 z15_bad_all=5/15 z15_bad_units=4/8 positive_controls=`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verify.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

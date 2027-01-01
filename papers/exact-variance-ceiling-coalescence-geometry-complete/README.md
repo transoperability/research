@@ -15,8 +15,8 @@ We close the global (d, v)-fiber classification of the pinned-endpoint kurtosis 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-variance-ceiling-coalescence-geometry-complete-reproduction-1.0.0.zip | 139,638 | `af6d36a0bab971b58e633d11dd43073b8cf2885a27d51bbb88fbd4ea1bd30c02` | [Zenodo](https://zenodo.org/records/25466435/files/exact-variance-ceiling-coalescence-geometry-complete-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-variance-ceiling-coalescence-geometry-complete.pdf](Jung_2026_exact-variance-ceiling-coalescence-geometry-complete.pdf) | 107,780 | `6b070f427fe171f577c08c44ad3875245e1b6293e5e40cab68524e367b79d731` | [Zenodo](https://zenodo.org/records/25466435/files/Jung_2026_exact-variance-ceiling-coalescence-geometry-complete.pdf?download=1) |
+| exact-variance-ceiling-coalescence-geometry-complete-reproduction-1.0.0.zip |  | `af6d36a0bab971b58e633d11dd43073b8cf2885a27d51bbb88fbd4ea1bd30c02` | [Zenodo](https://zenodo.org/records/25466435/files/exact-variance-ceiling-coalescence-geometry-complete-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-variance-ceiling-coalescence-geometry-complete.pdf |  | `6b070f427fe171f577c08c44ad3875245e1b6293e5e40cab68524e367b79d731` | [Zenodo](https://zenodo.org/records/25466435/files/Jung_2026_exact-variance-ceiling-coalescence-geometry-complete.pdf?download=1) |
 
 ## Reproduction
 

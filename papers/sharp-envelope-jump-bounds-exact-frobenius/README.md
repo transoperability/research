@@ -15,8 +15,8 @@ Earlier work on non-redundant extensions S = ⟨x, G₀, h⟩ (h ∉ S₀) of a 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sharp-envelope-jump-bounds-exact-frobenius-reproduction-1.0.0.zip | 127,299 | `f488b2033f35f3454a8f97d00fa8cb25ae9ce6b64dd382683fda841e4930dde1` | [Zenodo](https://zenodo.org/records/25428765/files/sharp-envelope-jump-bounds-exact-frobenius-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_sharp-envelope-jump-bounds-exact-frobenius.pdf](Jung_2026_sharp-envelope-jump-bounds-exact-frobenius.pdf) | 123,646 | `00b4a10888244b763d81189cbeefd902e9766b4b25e6128c54e79642a671990b` | [Zenodo](https://zenodo.org/records/25428765/files/Jung_2026_sharp-envelope-jump-bounds-exact-frobenius.pdf?download=1) |
+| sharp-envelope-jump-bounds-exact-frobenius-reproduction-1.0.0.zip |  | `f488b2033f35f3454a8f97d00fa8cb25ae9ce6b64dd382683fda841e4930dde1` | [Zenodo](https://zenodo.org/records/25428765/files/sharp-envelope-jump-bounds-exact-frobenius-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sharp-envelope-jump-bounds-exact-frobenius.pdf |  | `00b4a10888244b763d81189cbeefd902e9766b4b25e6128c54e79642a671990b` | [Zenodo](https://zenodo.org/records/25428765/files/Jung_2026_sharp-envelope-jump-bounds-exact-frobenius.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ When can n(n − 1)/2 strictly positive codimension-two coordinate projection vo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| full-rank-rigidity-cut-cone-characterization-reproduction-1.0.0.zip | 163,245 | `9d30db5235cc145139c555101f7fd68079ea2ff13fd5a670285d95e42429aac0` | [Zenodo](https://zenodo.org/records/25466975/files/full-rank-rigidity-cut-cone-characterization-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_full-rank-rigidity-cut-cone-characterization.pdf](Jung_2026_full-rank-rigidity-cut-cone-characterization.pdf) | 144,954 | `97d260d87b51e15d5cfc852385f13b18825b131c1cd9c4716ef43adb0d18e217` | [Zenodo](https://zenodo.org/records/25466975/files/Jung_2026_full-rank-rigidity-cut-cone-characterization.pdf?download=1) |
+| full-rank-rigidity-cut-cone-characterization-reproduction-1.0.0.zip |  | `9d30db5235cc145139c555101f7fd68079ea2ff13fd5a670285d95e42429aac0` | [Zenodo](https://zenodo.org/records/25466975/files/full-rank-rigidity-cut-cone-characterization-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_full-rank-rigidity-cut-cone-characterization.pdf |  | `97d260d87b51e15d5cfc852385f13b18825b131c1cd9c4716ef43adb0d18e217` | [Zenodo](https://zenodo.org/records/25466975/files/Jung_2026_full-rank-rigidity-cut-cone-characterization.pdf?download=1) |
 
 ## Reproduction
 

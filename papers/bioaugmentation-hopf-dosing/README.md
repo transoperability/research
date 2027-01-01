@@ -15,8 +15,8 @@ Krishnan, Parthasarathy, and Seshaiyer (arXiv:2612.12998v1, 2026) model bioaugme
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_bioaugmentation-hopf-dosing.pdf](Jung_2026_bioaugmentation-hopf-dosing.pdf) | 106,767 | `638728d78a6d98c40315c96edfc117474819cc1d3c57314780330f4d8b9dd9f5` | [Zenodo](https://zenodo.org/records/25626474/files/Jung_2026_bioaugmentation-hopf-dosing.pdf?download=1) |
-| bioaugmentation-hopf-dosing-reproduction-1.0.1.zip | 134,391 | `85c8720f2e83a09d828291e720d84ef12e4bae25a8375eb6c4665128033c033f` | [Zenodo](https://zenodo.org/records/25626474/files/bioaugmentation-hopf-dosing-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_bioaugmentation-hopf-dosing.pdf |  | `638728d78a6d98c40315c96edfc117474819cc1d3c57314780330f4d8b9dd9f5` | [Zenodo](https://zenodo.org/records/25626474/files/Jung_2026_bioaugmentation-hopf-dosing.pdf?download=1) |
+| bioaugmentation-hopf-dosing-reproduction-1.0.1.zip |  | `85c8720f2e83a09d828291e720d84ef12e4bae25a8375eb6c4665128033c033f` | [Zenodo](https://zenodo.org/records/25626474/files/bioaugmentation-hopf-dosing-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

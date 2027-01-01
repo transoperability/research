@@ -15,8 +15,8 @@ Prior multi-vertex blowup analyses in competitive threshold-linear networks (CTL
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| fractional-inhibition-cluster-blowups-intra-cluster-reproduction-1.0.4.zip | 122,473 | `a8a7250d45d3b799b8965922c4098f66910b473f09e93315105c70816cbaf49c` | [Zenodo](https://zenodo.org/records/25554684/files/fractional-inhibition-cluster-blowups-intra-cluster-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_fractional-inhibition-cluster-blowups-intra-cluster.pdf](Jung_2026_fractional-inhibition-cluster-blowups-intra-cluster.pdf) | 107,037 | `9e4d9e27f874fbb493124296da5bf1f639b3753d676dd08a1f964c55464da99a` | [Zenodo](https://zenodo.org/records/25554684/files/Jung_2026_fractional-inhibition-cluster-blowups-intra-cluster.pdf?download=1) |
+| fractional-inhibition-cluster-blowups-intra-cluster-reproduction-1.0.4.zip |  | `a8a7250d45d3b799b8965922c4098f66910b473f09e93315105c70816cbaf49c` | [Zenodo](https://zenodo.org/records/25554684/files/fractional-inhibition-cluster-blowups-intra-cluster-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_fractional-inhibition-cluster-blowups-intra-cluster.pdf |  | `9e4d9e27f874fbb493124296da5bf1f639b3753d676dd08a1f964c55464da99a` | [Zenodo](https://zenodo.org/records/25554684/files/Jung_2026_fractional-inhibition-cluster-blowups-intra-cluster.pdf?download=1) |
 
 ## Reproduction
 
@@ -36,7 +36,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.3 | 2026-12-22 | [10.5281/zenodo.25527381](https://doi.org/10.5281/zenodo.25527381) |
 | 1.0.2 | 2026-12-22 | [10.5281/zenodo.25499535](https://doi.org/10.5281/zenodo.25499535) |
 | 1.0.1 | 2026-12-19 | [10.5281/zenodo.25395457](https://doi.org/10.5281/zenodo.25395457) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25309393](https://doi.org/10.5281/zenodo.25309393) |
 
 ## Cite
 

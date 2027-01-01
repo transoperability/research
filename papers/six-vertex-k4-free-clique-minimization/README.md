@@ -13,28 +13,22 @@ Lee and Seo asked which targets minimize graph homomorphism counts in the clique
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| six-vertex-k4-free-clique-minimization-reproduction-1.0.2.zip | 131,234 | `a79bc1b05016b9f3c917fb33c0ce6e0e9484b7c5f963a65adeb31e309c9dabcb` | [Zenodo](https://zenodo.org/records/25210111/files/six-vertex-k4-free-clique-minimization-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_six-vertex-k4-free-clique-minimization.pdf](Jung_2026_six-vertex-k4-free-clique-minimization.pdf) | 115,650 | `6ebf017369664458fe1e08d127ea63ec16ac596291d6caff7afe9208e2390a5f` | [Zenodo](https://zenodo.org/records/25210111/files/Jung_2026_six-vertex-k4-free-clique-minimization.pdf?download=1) |
+| [Jung_2026_six-vertex-k4-free-clique-minimization.pdf](Jung_2026_six-vertex-k4-free-clique-minimization.pdf) | 115,650 | `md5:f5138aae60bafbb3ce9f89e56a898dd9` | [Zenodo](https://zenodo.org/records/25210111/files/Jung_2026_six-vertex-k4-free-clique-minimization.pdf?download=1) |
+| six-vertex-k4-free-clique-minimization-reproduction-1.0.2.zip | 131,234 | `md5:5703419950123cf937a570a5bfba6f09` | [Zenodo](https://zenodo.org/records/25210111/files/six-vertex-k4-free-clique-minimization-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verification/spectral.py`: `compiled, no output`
-- `verification/tree_certificates.py`: `compiled, no output`
-- `verification/verify.py`: `compiled, no output`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-15 | [10.5281/zenodo.25210111](https://doi.org/10.5281/zenodo.25210111) |
+| 1.0.1 | 2026-12-11 | [10.5281/zenodo.25079364](https://doi.org/10.5281/zenodo.25079364) |
+| 1.0.0 | 2026-12-11 | [10.5281/zenodo.25069620](https://doi.org/10.5281/zenodo.25069620) |
 
 ## Cite
 

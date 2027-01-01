@@ -15,8 +15,8 @@ For a Borel random variable Y ∈ [0, 1] with fixed mean μ ∈ (0, 1), mean abs
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-third-central-moment-skewness-envelopes-reproduction-1.0.0.zip | 82,223 | `f7df5e9ce0c9c13b294749b1e9d3064f1cfc75b274beef0b9b8d23b99fff0f4d` | [Zenodo](https://zenodo.org/records/25401390/files/exact-third-central-moment-skewness-envelopes-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-third-central-moment-skewness-envelopes.pdf](Jung_2026_exact-third-central-moment-skewness-envelopes.pdf) | 74,960 | `38d034a31e48e2af7f0c42402413a8ca88c0d26ceb8400c49f944a2bca19aed6` | [Zenodo](https://zenodo.org/records/25401390/files/Jung_2026_exact-third-central-moment-skewness-envelopes.pdf?download=1) |
+| exact-third-central-moment-skewness-envelopes-reproduction-1.0.0.zip |  | `f7df5e9ce0c9c13b294749b1e9d3064f1cfc75b274beef0b9b8d23b99fff0f4d` | [Zenodo](https://zenodo.org/records/25401390/files/exact-third-central-moment-skewness-envelopes-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-third-central-moment-skewness-envelopes.pdf |  | `38d034a31e48e2af7f0c42402413a8ca88c0d26ceb8400c49f944a2bca19aed6` | [Zenodo](https://zenodo.org/records/25401390/files/Jung_2026_exact-third-central-moment-skewness-envelopes.pdf?download=1) |
 
 ## Reproduction
 

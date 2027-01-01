@@ -15,8 +15,8 @@ Between the Cauchy–Schwarz variance floor v = d² and the p_(R) = 0 boundary c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-piecewise-quadratic-dual-certificate-interior.pdf](Jung_2026_exact-piecewise-quadratic-dual-certificate-interior.pdf) | 134,643 | `32ed7ac83b130fda348e254bbf3a8264eff4fc839e2a78c576c29e363a75a7cd` | [Zenodo](https://zenodo.org/records/25406155/files/Jung_2026_exact-piecewise-quadratic-dual-certificate-interior.pdf?download=1) |
-| exact-piecewise-quadratic-dual-certificate-interior-reproduction-1.0.0.zip | 164,009 | `3695b469379506529c0b7861e8cacd334dcadc789eaa8e4f720ab17c240f4e4f` | [Zenodo](https://zenodo.org/records/25406155/files/exact-piecewise-quadratic-dual-certificate-interior-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-piecewise-quadratic-dual-certificate-interior.pdf |  | `32ed7ac83b130fda348e254bbf3a8264eff4fc839e2a78c576c29e363a75a7cd` | [Zenodo](https://zenodo.org/records/25406155/files/Jung_2026_exact-piecewise-quadratic-dual-certificate-interior.pdf?download=1) |
+| exact-piecewise-quadratic-dual-certificate-interior-reproduction-1.0.0.zip |  | `3695b469379506529c0b7861e8cacd334dcadc789eaa8e4f720ab17c240f4e4f` | [Zenodo](https://zenodo.org/records/25406155/files/exact-piecewise-quadratic-dual-certificate-interior-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

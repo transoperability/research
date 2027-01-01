@@ -15,8 +15,8 @@ We determine the first hentriacontic level (m ≤ 31) of the exact 3-adic Hensel
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_first-hentriacontic-level-modulo-3-94.pdf](Jung_2026_first-hentriacontic-level-modulo-3-94.pdf) | 113,391 | `3f95fa1ccbbed5d54f6d344301e30d255f4d35c58f141791abe63cc2212da17b` | [Zenodo](https://zenodo.org/records/25509041/files/Jung_2026_first-hentriacontic-level-modulo-3-94.pdf?download=1) |
-| first-hentriacontic-level-modulo-3-94-reproduction-1.0.0.zip | 151,309 | `c79fa3b001ba0fa7578b31e4cb597f26fc6cca92ceb13520bebe85667a7d6ffc` | [Zenodo](https://zenodo.org/records/25509041/files/first-hentriacontic-level-modulo-3-94-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_first-hentriacontic-level-modulo-3-94.pdf |  | `3f95fa1ccbbed5d54f6d344301e30d255f4d35c58f141791abe63cc2212da17b` | [Zenodo](https://zenodo.org/records/25509041/files/Jung_2026_first-hentriacontic-level-modulo-3-94.pdf?download=1) |
+| first-hentriacontic-level-modulo-3-94-reproduction-1.0.0.zip |  | `c79fa3b001ba0fa7578b31e4cb597f26fc6cca92ceb13520bebe85667a7d6ffc` | [Zenodo](https://zenodo.org/records/25509041/files/first-hentriacontic-level-modulo-3-94-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

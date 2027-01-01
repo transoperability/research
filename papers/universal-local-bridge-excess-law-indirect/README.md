@@ -15,8 +15,8 @@ Answer. Connect any d-regular simple module D_(t) (t ≥ 2, d ≥ 0) to any loop
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-local-bridge-excess-law-indirect-reproduction-1.0.0.zip | 102,482 | `d7b2112f99685867839cf7d789e0c65c6b894b0cbc3d48d2ea7151072719bc36` | [Zenodo](https://zenodo.org/records/25403277/files/universal-local-bridge-excess-law-indirect-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_universal-local-bridge-excess-law-indirect.pdf](Jung_2026_universal-local-bridge-excess-law-indirect.pdf) | 95,663 | `ddc1338d5e1551a1fd13138439e4147bd334950dc20761fb329365f2287904c7` | [Zenodo](https://zenodo.org/records/25403277/files/Jung_2026_universal-local-bridge-excess-law-indirect.pdf?download=1) |
+| universal-local-bridge-excess-law-indirect-reproduction-1.0.0.zip |  | `d7b2112f99685867839cf7d789e0c65c6b894b0cbc3d48d2ea7151072719bc36` | [Zenodo](https://zenodo.org/records/25403277/files/universal-local-bridge-excess-law-indirect-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-local-bridge-excess-law-indirect.pdf |  | `ddc1338d5e1551a1fd13138439e4147bd334950dc20761fb329365f2287904c7` | [Zenodo](https://zenodo.org/records/25403277/files/Jung_2026_universal-local-bridge-excess-law-indirect.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ For a centered random variable Y ∈ [−L, R] (L, R > 0, L + R = 1) with fixed 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_four-point-impossibility-exact-zero-radical.pdf](Jung_2026_four-point-impossibility-exact-zero-radical.pdf) | 146,081 | `d73bf1ae2df62d1b1f33ffdcc8a1394bb256094fe13fdba15c1e09c661c73191` | [Zenodo](https://zenodo.org/records/25430233/files/Jung_2026_four-point-impossibility-exact-zero-radical.pdf?download=1) |
-| four-point-impossibility-exact-zero-radical-reproduction-1.0.0.zip | 174,747 | `29381d62bd9489d563d922d547c0f6d53bfddb3bb40725e289fb149c660bc185` | [Zenodo](https://zenodo.org/records/25430233/files/four-point-impossibility-exact-zero-radical-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_four-point-impossibility-exact-zero-radical.pdf |  | `d73bf1ae2df62d1b1f33ffdcc8a1394bb256094fe13fdba15c1e09c661c73191` | [Zenodo](https://zenodo.org/records/25430233/files/Jung_2026_four-point-impossibility-exact-zero-radical.pdf?download=1) |
+| four-point-impossibility-exact-zero-radical-reproduction-1.0.0.zip |  | `29381d62bd9489d563d922d547c0f6d53bfddb3bb40725e289fb149c660bc185` | [Zenodo](https://zenodo.org/records/25430233/files/four-point-impossibility-exact-zero-radical-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

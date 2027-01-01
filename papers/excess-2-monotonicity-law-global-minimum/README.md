@@ -15,8 +15,8 @@ For an unbalanced blow-up G(k) of a finite simple loopless connected C₄-free g
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| excess-2-monotonicity-law-global-minimum-reproduction-1.0.0.zip | 124,266 | `2f5dcc6c931fb6e30f78aeb14df0744175d5be51af71a89d1e0370ef303a247c` | [Zenodo](https://zenodo.org/records/25437486/files/excess-2-monotonicity-law-global-minimum-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_excess-2-monotonicity-law-global-minimum.pdf](Jung_2026_excess-2-monotonicity-law-global-minimum.pdf) | 120,922 | `b4628fd2b8a9c2433c4a014df8648662b588792e4c92a48fc65b120210b97b89` | [Zenodo](https://zenodo.org/records/25437486/files/Jung_2026_excess-2-monotonicity-law-global-minimum.pdf?download=1) |
+| excess-2-monotonicity-law-global-minimum-reproduction-1.0.0.zip |  | `2f5dcc6c931fb6e30f78aeb14df0744175d5be51af71a89d1e0370ef303a247c` | [Zenodo](https://zenodo.org/records/25437486/files/excess-2-monotonicity-law-global-minimum-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_excess-2-monotonicity-law-global-minimum.pdf |  | `b4628fd2b8a9c2433c4a014df8648662b588792e4c92a48fc65b120210b97b89` | [Zenodo](https://zenodo.org/records/25437486/files/Jung_2026_excess-2-monotonicity-law-global-minimum.pdf?download=1) |
 
 ## Reproduction
 

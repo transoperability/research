@@ -15,8 +15,8 @@ On the bounded zero-mean four-moment fiber 𝒫(M, d, v, γ) of random variables
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-piecewise-quartic-dual-slacks-skewness-reproduction-1.0.0.zip | 147,704 | `210517068a8372a8d63e97505a75e039381385aaf7a879a14c7383904f1644f6` | [Zenodo](https://zenodo.org/records/25466692/files/exact-piecewise-quartic-dual-slacks-skewness-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-piecewise-quartic-dual-slacks-skewness.pdf](Jung_2026_exact-piecewise-quartic-dual-slacks-skewness.pdf) | 122,924 | `cd01f283c4057ba882586a75c69192ccf3a7dfa7f58c88a726b7017f86e598c6` | [Zenodo](https://zenodo.org/records/25466692/files/Jung_2026_exact-piecewise-quartic-dual-slacks-skewness.pdf?download=1) |
+| exact-piecewise-quartic-dual-slacks-skewness-reproduction-1.0.0.zip |  | `210517068a8372a8d63e97505a75e039381385aaf7a879a14c7383904f1644f6` | [Zenodo](https://zenodo.org/records/25466692/files/exact-piecewise-quartic-dual-slacks-skewness-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-piecewise-quartic-dual-slacks-skewness.pdf |  | `cd01f283c4057ba882586a75c69192ccf3a7dfa7f58c88a726b7017f86e598c6` | [Zenodo](https://zenodo.org/records/25466692/files/Jung_2026_exact-piecewise-quartic-dual-slacks-skewness.pdf?download=1) |
 
 ## Reproduction
 

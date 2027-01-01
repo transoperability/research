@@ -15,8 +15,8 @@ We open the pentacosic window (m = 25) of the 3-adic expansion y(σ) = (1 + σ/2
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| first-pentacosic-congruence-modulo-3-78-reproduction-1.0.0.zip | 127,207 | `bdfda78a8eeb3bed60386f03cdd1ca0beba73ff7ea19a9029aa2359e02282c41` | [Zenodo](https://zenodo.org/records/25540463/files/first-pentacosic-congruence-modulo-3-78-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_first-pentacosic-congruence-modulo-3-78.pdf](Jung_2026_first-pentacosic-congruence-modulo-3-78.pdf) | 96,852 | `be33948ab62938e00832fbf23f3501ab380104b4825032e6b03eb982de7847f0` | [Zenodo](https://zenodo.org/records/25540463/files/Jung_2026_first-pentacosic-congruence-modulo-3-78.pdf?download=1) |
+| first-pentacosic-congruence-modulo-3-78-reproduction-1.0.0.zip |  | `bdfda78a8eeb3bed60386f03cdd1ca0beba73ff7ea19a9029aa2359e02282c41` | [Zenodo](https://zenodo.org/records/25540463/files/first-pentacosic-congruence-modulo-3-78-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_first-pentacosic-congruence-modulo-3-78.pdf |  | `be33948ab62938e00832fbf23f3501ab380104b4825032e6b03eb982de7847f0` | [Zenodo](https://zenodo.org/records/25540463/files/Jung_2026_first-pentacosic-congruence-modulo-3-78.pdf?download=1) |
 
 ## Reproduction
 

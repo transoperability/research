@@ -15,8 +15,8 @@ For a numerical semigroup S ≠ ℕ with Apéry drop d = d_(m)(S) relative to m 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-all-height-type-dimension-extremality.pdf](Jung_2026_exact-all-height-type-dimension-extremality.pdf) | 189,055 | `6b7367aa0649821989a27ec56e3e1d6824c9f2e5c5437ba76669e0b5499c9b5d` | [Zenodo](https://zenodo.org/records/25472286/files/Jung_2026_exact-all-height-type-dimension-extremality.pdf?download=1) |
-| exact-all-height-type-dimension-extremality-reproduction-1.0.0.zip | 226,684 | `6b3dbe9d527c6e0fa642ef058942a43df521f2aa3aa3163ce1d31e54e3e34319` | [Zenodo](https://zenodo.org/records/25472286/files/exact-all-height-type-dimension-extremality-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-all-height-type-dimension-extremality.pdf |  | `6b7367aa0649821989a27ec56e3e1d6824c9f2e5c5437ba76669e0b5499c9b5d` | [Zenodo](https://zenodo.org/records/25472286/files/Jung_2026_exact-all-height-type-dimension-extremality.pdf?download=1) |
+| exact-all-height-type-dimension-extremality-reproduction-1.0.0.zip |  | `6b3dbe9d527c6e0fa642ef058942a43df521f2aa3aa3163ce1d31e54e3e34319` | [Zenodo](https://zenodo.org/records/25472286/files/exact-all-height-type-dimension-extremality-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

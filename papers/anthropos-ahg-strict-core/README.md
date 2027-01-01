@@ -1,30 +1,50 @@
 # Minimum orders of empty strict cores in altruistic hedonic games
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 18 pages
 
-[Version DOI: 10.5281/zenodo.24705094](https://doi.org/10.5281/zenodo.24705094) · [Zenodo record](https://zenodo.org/records/24705094)
+[Version DOI: 10.5281/zenodo.25237086](https://doi.org/10.5281/zenodo.25237086) · [All versions: 10.5281/zenodo.24705093](https://doi.org/10.5281/zenodo.24705093) · [Zenodo record](https://zenodo.org/records/25237086) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** altruistic hedonic games, strict core, friendship graphs, clique reductions, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the strict-core existence problem posed by Jörg Rothe and Ildikó Schlotter [1, Section 4], the smallest friendship graphs with empty strict core have three vertices under minimum equal treatment and five under minimum altruistic treatment. The three-vertex path and the butterfly attain these orders, and explicit stable partitions cover every smaller graph.
+A three-vertex path and a five-vertex butterfly give the minimum orders for empty strict cores under minimum equal and minimum altruistic treatment, respectively. Isolated vertices extend each obstruction to larger orders.
+Open question. Matching lower bounds for strict-core verification in the four equal-treatment and altruistic-treatment models, and the complexity of deciding whether a stable partition exists, remain open; the extended witnesses given are disconnected and do not resolve connected graphs. Start from: verification/verify_ahg_strict_core_v1.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_minimum-empty-strict-cores.pdf](Jung_2026_minimum-empty-strict-cores.pdf) | 162,123 | `md5:f32bc94a1cb1780430f03f72856c75a7` | [Zenodo](https://zenodo.org/records/25237086/files/Jung_2026_minimum-empty-strict-cores.pdf?download=1) |
+| minimum-empty-strict-cores-reproduction-1.0.2.zip | 189,745 | `md5:7a3192924d27c0cc677407100a5ff5fc` | [Zenodo](https://zenodo.org/records/25237086/files/minimum-empty-strict-cores-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_anthropos-ahg-strict-core.pdf](https://zenodo.org/records/24705094/files/Jung_2026_anthropos-ahg-strict-core.pdf?download=1) | 149703 | `7e2f0de5e1156c0cc6498facbe6bd06fb783f0c6b1318688d895c5836f819440` |
-| [anthropos-ahg-strict-core-1.0.0.zip](https://zenodo.org/records/24705094/files/anthropos-ahg-strict-core-1.0.0.zip?download=1) | 174377 | `72cdc6a99bee904ee7745d29a02633e8a88df8a8d574fab4e18f43a3194f8acc` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #GameTheory #CooperativeGames
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25237086](https://doi.org/10.5281/zenodo.25237086) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976447](https://doi.org/10.5281/zenodo.24976447) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24705094](https://doi.org/10.5281/zenodo.24705094) |
+
+## Cite
+
+```bibtex
+@misc{jung24705093,
+  author = {Jung, Henry Chan},
+  title = {Minimum orders of empty strict cores in altruistic hedonic games},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25237086}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

@@ -17,8 +17,8 @@ Open question. Unrestricted generating orders: Beyond the move bounds enumerated
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_generating-orders-mutually-independent-linear-rank.pdf](Jung_2026_generating-orders-mutually-independent-linear-rank.pdf) | 113,558 | `672267a2aed33fd57b9fa7523d9f31d006f07e9470b14edc517e270c95a55cb9` | [Zenodo](https://zenodo.org/records/25650249/files/Jung_2026_generating-orders-mutually-independent-linear-rank.pdf?download=1) |
-| generating-orders-mutually-independent-linear-rank-reproduction-1.0.2.zip | 146,239 | `fb608676477093098bbd55a3c0117bede483209536df71a486ea030c90892af9` | [Zenodo](https://zenodo.org/records/25650249/files/generating-orders-mutually-independent-linear-rank-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_generating-orders-mutually-independent-linear-rank.pdf |  | `672267a2aed33fd57b9fa7523d9f31d006f07e9470b14edc517e270c95a55cb9` | [Zenodo](https://zenodo.org/records/25650249/files/Jung_2026_generating-orders-mutually-independent-linear-rank.pdf?download=1) |
+| generating-orders-mutually-independent-linear-rank-reproduction-1.0.2.zip |  | `fb608676477093098bbd55a3c0117bede483209536df71a486ea030c90892af9` | [Zenodo](https://zenodo.org/records/25650249/files/generating-orders-mutually-independent-linear-rank-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

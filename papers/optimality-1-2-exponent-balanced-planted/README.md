@@ -15,8 +15,8 @@ Assos, Brahmbhatt, and Hazan (arXiv:2610.20416v1, 2026) ask how to close the gap
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_optimality-1-2-exponent-balanced-planted.pdf](Jung_2026_optimality-1-2-exponent-balanced-planted.pdf) | 129,366 | `255217dc0df0afb20786e6512748848a57cfb64e2a36b806a637e68739ef2d1c` | [Zenodo](https://zenodo.org/records/25609967/files/Jung_2026_optimality-1-2-exponent-balanced-planted.pdf?download=1) |
-| optimality-1-2-exponent-balanced-planted-reproduction-1.0.1.zip | 159,789 | `74e53b2499aca56da3cfd5ff6363c56240db08bcd768aa5454d3aee680c8fccd` | [Zenodo](https://zenodo.org/records/25609967/files/optimality-1-2-exponent-balanced-planted-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_optimality-1-2-exponent-balanced-planted.pdf |  | `255217dc0df0afb20786e6512748848a57cfb64e2a36b806a637e68739ef2d1c` | [Zenodo](https://zenodo.org/records/25609967/files/Jung_2026_optimality-1-2-exponent-balanced-planted.pdf?download=1) |
+| optimality-1-2-exponent-balanced-planted-reproduction-1.0.1.zip |  | `74e53b2499aca56da3cfd5ff6363c56240db08bcd768aa5454d3aee680c8fccd` | [Zenodo](https://zenodo.org/records/25609967/files/optimality-1-2-exponent-balanced-planted-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

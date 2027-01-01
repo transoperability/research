@@ -1,22 +1,22 @@
-# Four-Hub Clusters (K4 and K4-e) under Average Equal Treatment: Clique Thresholds and Tip–Spine Asymmetry
+# Four-Hub Clusters (K4 and K4-e) under Average Equal Treatment
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-21 · Preprint · 3 pages
+Version 1.0.1 · 2026-12-31 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.25469072](https://doi.org/10.5281/zenodo.25469072) · [All versions: 10.5281/zenodo.25469071](https://doi.org/10.5281/zenodo.25469071) · [Zenodo record](https://zenodo.org/records/25469072)
+[Version DOI: 10.5281/zenodo.25829011](https://doi.org/10.5281/zenodo.25829011) · [All versions: 10.5281/zenodo.25469071](https://doi.org/10.5281/zenodo.25469071) · [Zenodo record](https://zenodo.org/records/25829011)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, hedonic games, strict core, average equal treatment, four-hub clusters
+**Keywords:** hedonic games, strict core, average equal treatment, four-hub clusters, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Extending the strict-core classification under Average Equal Treatment (avg-EQ) from three-hub triangles (K₃) and C₄-joined pairs to four-hub dense clusters, we establish exact closed-form payoffs and stability thresholds for complete four-hub cliques (K₄) and hub-diamonds (D₄ = K₄ {w₀w₃}) when each hub w_(k) carries p_(k) ≥ 1 external branches. For the merged cluster M_(K₄) = N_(G)[{w₀, w₁, w₂, w₃}] of order p₀ + p₁ + p₂ + p₃ + 4, every external neighbor x satisfies u_(x)(M_(K₄)) > (3N − 1)/2 unconditionally for all p_(k) ≥ 1, eliminating P₃-peeling; instead, the symmetric K₄ cluster (p, p, p, p) exhibits a sharp clique-blocking threshold u_(w_(k))(M_(K₄)) ≥ 3N ⇔ N ≥ 2p + 7, so that at (1, 1, 1, 1), N = 8, K₄ strictly blocks M_(K₄) and isolating K₄ yields a strict core, whereas N = 9 ties at 27 = 3N and N ≥ 10 stabilizes M_(K₄) strictly. In a hub-diamond D₄, spine hubs (w₁, w₂, internal degree 3) are unconditionally immune to P₃-peeling, whereas tip hubs (w₀, w₃, internal degree 2) obey the sharp threshold p₀N > p₀ + 2(p₁ + p₂ + p₃) + 2, which reduces at p₀ = 1 (d_(G)(w₀) = 3) to N > 2(p₁ + p₂ + p₃) + 3 (failing at (1, 2, 1, 1), N = 11 and (1, 2, 2, 2), N = 13, and simultaneously on both tips at (1, 3, 2, 1), N = 15). Peeling one failing P₃ branch from M_(D₄) restores strict-core stability and even rescues the opposite failing tip at (1, 3, 2, 1), whereas isolating D₄ alone fails via leaf absorption despite dominating every star K_(1, p₀ + 2). Exact rational verification using pure integer and fractions.Fraction arithmetic (DIFF=0 across python3 -I -B and -I -O) confirms 15 exhaustive connected instances, 2,560 algebraic inequalities, and 5/5 negative controls.
+We establish exact closed-form payoffs, stability thresholds, and proofs for four-hub dense clusters—complete cliques K₄ = {w₀, w₁, w₂, w₃} and hub-diamonds D₄ = K₄ {w₀w₃}—in Average Equal Treatment (avg-EQ) hedonic games under explicit branch discipline (each hub w_(k) carries p_(k) ≥ 1 pairwise vertex-disjoint external path branches with no inter-branch edges). First, we prove that connected coalitions suffice for strict-core stability and derive exact external-neighbor payoffs for M_(K₄) and M_(D₄). Second, we prove unconditional P₃-immunity for all K₄ hubs and D₄ spine hubs, derive the asymmetric K₄ clique-blocking threshold (Σ − 2p_(k))N ≥ 3Σ + p_(k)(Σ + 2) (reducing symmetrically to N ≥ 2p + 7, so (1, 1, 1, 1), N = 8 fails strictly at 118/5 < 24), and prove the sharp D₄ tip threshold p₀N > p₀ + 2(p₁ + p₂ + p₃) + 2. Third, we correct the star center payoff of K_(1, p₀ + 2) to (2(p₀ + 2)N − (p₀ + 2)(p₀ + 1))/(p₀ + 3) and prove a unified sharp boundary for standalone isolation: both {D₄, singletons} and {K₄, singletons} lie in SC(G) at (1, 1, 1, 1), N = 8 and are blocked by leaf absorption for every N ≥ 9. Exact rational verification confirms 16 exhaustive connected instances, 2,560 algebraic grid checks, 10,240 asymmetric K₄ threshold checks, and 6/6 negative controls with identical output under python3 -I -S -B and python3 -I -B -O.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| four-hub-clusters-k4-k4-e-reproduction-1.0.0.zip | 93,869 | `7965e28bcbdb8294ff46dfc37ecf562d723957ff5530cd1e76eee95bdab2189a` | [Zenodo](https://zenodo.org/records/25469072/files/four-hub-clusters-k4-k4-e-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_four-hub-clusters-k4-k4-e.pdf](Jung_2026_four-hub-clusters-k4-k4-e.pdf) | 87,891 | `9898bf987c009e5c9e2968fe8d33290873bcc63e0bc1abd9c6e2e75797706394` | [Zenodo](https://zenodo.org/records/25469072/files/Jung_2026_four-hub-clusters-k4-k4-e.pdf?download=1) |
+| four-hub-clusters-k4-k4-e-reproduction-1.0.1.zip |  | `932306d8c50f2051dc07ac50b277dccb88f46a4ef07bfb79fb1fb9cfc3c8214b` | [Zenodo](https://zenodo.org/records/25829011/files/four-hub-clusters-k4-k4-e-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_four-hub-clusters-k4-k4-e.pdf |  | `ae92be45fe0b492d9a55089c7b3775a3cf59ce2f616c21d13b2b1e86ab8f426e` | [Zenodo](https://zenodo.org/records/25829011/files/Jung_2026_four-hub-clusters-k4-k4-e.pdf?download=1) |
 
 ## Reproduction
 
@@ -24,7 +24,7 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `verify_k4_d4_hub_avg_eq.py` (-ISB, -ISBO): `K4_D4_HUB_AVG_EQ_PASS exhaustive=15 alg_checks=2560 negative_controls=5/5`
+- `verify_k4_d4_hub_avg_eq.py` (-ISB, -ISBO): `K4_D4_HUB_AVG_EQ_PASS exhaustive=16 alg_checks=2560 asym_k4_checks=10240 negative_controls=6/6`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.1 | 2026-12-31 | [10.5281/zenodo.25829011](https://doi.org/10.5281/zenodo.25829011) |
 | 1.0.0 | 2026-12-21 | [10.5281/zenodo.25469072](https://doi.org/10.5281/zenodo.25469072) |
 
 ## Cite
@@ -39,11 +40,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25469071,
   author = {Jung, Henry Chan},
-  title = {Four-Hub Clusters (K4 and K4-e) under Average Equal Treatment: Clique Thresholds and Tip–Spine Asymmetry},
+  title = {Four-Hub Clusters (K4 and K4-e) under Average Equal Treatment},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25469072}
+  doi = {10.5281/zenodo.25829011}
 }
 ```
 

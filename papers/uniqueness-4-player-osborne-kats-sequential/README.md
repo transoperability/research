@@ -1,22 +1,24 @@
-# Uniqueness of the 4-Player Osborne–Kats Sequential Electoral Competition Game Across All Symmetric Log-Concave Voter Distributions
+# The Quartile–Mode Inequality and Conditional Uniqueness of the 4-Player Osborne–Kats Sequential Electoral Competition Game Across Symmetric Log-Concave Voter Distributions
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-21 · Preprint · 7 pages
+Version 1.0.4 · 2026-12-30 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25489300](https://doi.org/10.5281/zenodo.25489300) · [All versions: 10.5281/zenodo.25425143](https://doi.org/10.5281/zenodo.25425143) · [Zenodo record](https://zenodo.org/records/25489300)
+[Version DOI: 10.5281/zenodo.25783078](https://doi.org/10.5281/zenodo.25783078) · [All versions: 10.5281/zenodo.25425143](https://doi.org/10.5281/zenodo.25425143) · [Zenodo record](https://zenodo.org/records/25783078)
 
-**Keywords:** Osborne-Kats model, sequential electoral competition, subgame perfect equilibrium, log-concave distributions, median voter, formal verification, B2AGI, Transoperability, Theory of Transoperability, ToT
+**Keywords:** Osborne-Kats model, sequential electoral competition, subgame perfect equilibrium, log-concave distributions, median voter, formal verification, B2AGI, Transoperability, Theory of Transoperability, ToT, ToT.\endsloppypar
 
 ## Abstract
 
-In the 4-player Osborne–Kats sequential electoral competition game Γ(F, 4), Correa and Osborne (2026, arXiv:2612.23214v1) proved that the median outcome (m, out, out, m) is always a subgame perfect equilibrium (SPE) outcome (Proposition 3) and refuted uniqueness via an asymmetric unimodal distribution (Proposition 4). Here we prove a sharp positive counterpart identifying the exact structural barrier behind that counterexample: (i) for every nonatomic interval-supported distribution F, any non-median SPE of Γ(F, 4) must take the two-entrant timing (a, b, out, out) with F((a + b)/2) = 1/2; (ii) for every symmetric unimodal distribution F around m = 0 (without log-concavity), no (a, −a, out, out) with F(a) > 1/4 can be an SPE; (iii) every symmetric log-concave density obeys the sharp quartile–mode inequality f(m) ≤ 2f(q_(1/4)) (equality iff f is Laplace), and for every symmetric unimodal distribution satisfying f(m) ≤ 2f(q_(1/4))—hence every symmetric log-concave distribution, including Uniform, Gaussian, Laplace, Logistic, Triangular, Beta(α, α) (α ≥ 1), Semicircle, and Raised Cosine—(m, out, out, m) is the unique SPE outcome of Γ(F, 4); and (iv) an explicit exact-rational symmetric unimodal witness with f(m)/f(q_(1/4)) = 5/2 > 2 breaks the explicit coordination punisher, demonstrating sharpness of the threshold. All 15 algebraic and sign-elimination lemmas are formally verified in pure-Init Lean 4 (zero sorry, zero warnings) and cross-checked by an exact rational Python suite (1,313/1,313 checks passing, 3/3 negative controls aborting cleanly).
+In the 4-player Osborne–Kats sequential electoral competition game Γ(F, 4), Correa and Osborne (2026, arXiv:2612.23214v1) proved that the median outcome (m, out, out, m) is always a subgame perfect equilibrium (SPE) outcome (Proposition 3) and refuted uniqueness via an asymmetric unimodal distribution (Proposition 4). Here we give the refined positive classification and exact boundary around that counterexample: (i) for every nonatomic interval-supported distribution F, every SPE of Γ(F, 4) has exactly two entrants (including Player 1) tying at vote share 1/2 (and, for symmetric unimodal F centered at 0, we eliminate (a, out, out, −a) and narrow the remaining delayed-timing gap with a < 0 to (a, out, −a, out) with F(a/2) > 1/3); (ii) for every symmetric unimodal distribution F around m = 0 with continuous strictly positive density on an interval support (no log-concavity assumed), no (a, −a, out, out) with F(a) > 1/4 can be an SPE; (iii) every continuous symmetric log-concave density obeys the sharp quartile–mode inequality f(m) ≤ 2f(q_(1/4)) (equality iff f is Laplace on ℝ), and for every continuous strictly positive symmetric unimodal distribution satisfying the strict condition f(u) < 2f(u + q_(3/4)) for all u ∈ (q_(1/4), 0)—in particular every continuous symmetric log-concave distribution—(m, out, out, m) is the unique SPE outcome of Γ(F, 4) (assuming the timing exclusion); and (iv) the explicit coordination punisher is sharp at ratio 2 (whereas a continuous flat-segment density at ratio 2 lets Player 4 tie Player 2 for payoff 1/2, breaking the punisher, and an exact-rational witness at ratio 5/2 breaks it outright by +1/60). Whether uniqueness itself persists above ratio 2 remains open. The algebraic steps are cross-checked in two exact pipelines with zero floating-point arithmetic: a pure-Init Lean 4 module proving 15 arithmetic lemmas (integral and positional hypotheses enter as assumptions) and a pure-fractions.Fraction Python suite performing 1,320 exact rational checks on finite grids, sample points, and exact witnesses (3/3 negative controls exiting with code 1, unknown flags exiting with code 2).
+
+Open question. (1) Complete the delayed-timing exclusion of (a, out, b, out) with F(a/2) > 1/3 (Remark (in the paper)) for all non-uniform symmetric log-concave F. (2) Does there exist a symmetric unimodal density with ratio > 2 admitting an actual non-median SPE of Γ(F, 4), or does Player 2’s inward deviation preserve uniqueness beyond ratio 2? (3) For which n ≥ 5 does symmetric log-concavity give uniqueness for Γ(F, n)? It cannot do so for every n: Dagaev [cited in the paper] shows that uniqueness fails for … Start here. Run python3 -I -S -B verification/verify_symmetric_logconcave_osborne4_addendum.py and inspect SUITE5_FLAT_SEGMENT_AND_CASE1_CHECKS.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_uniqueness-4-player-osborne-kats-sequential.pdf](Jung_2026_uniqueness-4-player-osborne-kats-sequential.pdf) | 105,276 | `db780ae05e9f24821f518fea6cef42f616ea9444534dbc5830f88a7ae4a42d0c` | [Zenodo](https://zenodo.org/records/25489300/files/Jung_2026_uniqueness-4-player-osborne-kats-sequential.pdf?download=1) |
-| uniqueness-4-player-osborne-kats-sequential-reproduction-1.0.1.zip | 126,836 | `e4a021631fbb09680b4c2e8f5cd13f6387970ef7458040b4e0193b05a0311aa9` | [Zenodo](https://zenodo.org/records/25489300/files/uniqueness-4-player-osborne-kats-sequential-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_quartile-mode-inequality-conditional-uniqueness-4.pdf |  | `646efe82e46efa343f7f48298fb52abb760d8dfc6f50af3c6e18bc1540392026` | [Zenodo](https://zenodo.org/records/25783078/files/Jung_2026_quartile-mode-inequality-conditional-uniqueness-4.pdf?download=1) |
+| quartile-mode-inequality-conditional-uniqueness-4-reproduction-1.0.4.zip |  | `44df899286fe2682d2b17c9d63771ca9665b7ee260fb45bbe23aa0ec433422af` | [Zenodo](https://zenodo.org/records/25783078/files/quartile-mode-inequality-conditional-uniqueness-4-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 
@@ -33,6 +35,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-30 | [10.5281/zenodo.25783078](https://doi.org/10.5281/zenodo.25783078) |
+| 1.0.3 | 2026-12-30 | [10.5281/zenodo.25777605](https://doi.org/10.5281/zenodo.25777605) |
+| 1.0.2 | 2026-12-30 | [10.5281/zenodo.25774385](https://doi.org/10.5281/zenodo.25774385) |
 | 1.0.1 | 2026-12-21 | [10.5281/zenodo.25489300](https://doi.org/10.5281/zenodo.25489300) |
 | 1.0.0 | 2026-12-20 | [10.5281/zenodo.25425144](https://doi.org/10.5281/zenodo.25425144) |
 
@@ -41,11 +46,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25425143,
   author = {Jung, Henry Chan},
-  title = {Uniqueness of the 4-Player Osborne–Kats Sequential Electoral Competition Game Across All Symmetric Log-Concave Voter Distributions},
+  title = {The Quartile–Mode Inequality and Conditional Uniqueness of the 4-Player Osborne–Kats Sequential Electoral Competition Game Across Symmetric Log-Concave Voter Distributions},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25489300}
+  doi = {10.5281/zenodo.25783078}
 }
 ```
 

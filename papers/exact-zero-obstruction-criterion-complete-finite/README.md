@@ -15,8 +15,8 @@ In the block-symmetric three-block open realizability problem on the boundary of
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-zero-obstruction-criterion-complete-finite.pdf](Jung_2026_exact-zero-obstruction-criterion-complete-finite.pdf) | 145,230 | `98dd9fdac531543d4a3a62805afbb517c28b7905820ef381d841f2841f73d8a0` | [Zenodo](https://zenodo.org/records/25410033/files/Jung_2026_exact-zero-obstruction-criterion-complete-finite.pdf?download=1) |
-| exact-zero-obstruction-criterion-complete-finite-reproduction-1.0.0.zip | 184,194 | `286be691ab0b70542dee055553824408c2aa01eec0fba0d55297251936eb9ede` | [Zenodo](https://zenodo.org/records/25410033/files/exact-zero-obstruction-criterion-complete-finite-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-zero-obstruction-criterion-complete-finite.pdf |  | `98dd9fdac531543d4a3a62805afbb517c28b7905820ef381d841f2841f73d8a0` | [Zenodo](https://zenodo.org/records/25410033/files/Jung_2026_exact-zero-obstruction-criterion-complete-finite.pdf?download=1) |
+| exact-zero-obstruction-criterion-complete-finite-reproduction-1.0.0.zip |  | `286be691ab0b70542dee055553824408c2aa01eec0fba0d55297251936eb9ede` | [Zenodo](https://zenodo.org/records/25410033/files/exact-zero-obstruction-criterion-complete-finite-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

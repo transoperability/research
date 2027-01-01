@@ -15,8 +15,8 @@ Can a single canalizing gene prevent two distinct steady states of an arbitraril
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| universal-all-n-canalizing-n-2-reproduction-1.0.5.zip | 136,638 | `9c057451a34d3f2c4c30e0a9e0d802efcc3c0232e63842392544c613e32fb2f2` | [Zenodo](https://zenodo.org/records/25613391/files/universal-all-n-canalizing-n-2-reproduction-1.0.5.zip?download=1) |
-| [Jung_2026_universal-all-n-canalizing-n-2.pdf](Jung_2026_universal-all-n-canalizing-n-2.pdf) | 107,764 | `f54d21646f522e851ee870d8f45f505060b81b4ade545c8673ecf0cbaa23de29` | [Zenodo](https://zenodo.org/records/25613391/files/Jung_2026_universal-all-n-canalizing-n-2.pdf?download=1) |
+| universal-all-n-canalizing-n-2-reproduction-1.0.5.zip |  | `9c057451a34d3f2c4c30e0a9e0d802efcc3c0232e63842392544c613e32fb2f2` | [Zenodo](https://zenodo.org/records/25613391/files/universal-all-n-canalizing-n-2-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_universal-all-n-canalizing-n-2.pdf |  | `f54d21646f522e851ee870d8f45f505060b81b4ade545c8673ecf0cbaa23de29` | [Zenodo](https://zenodo.org/records/25613391/files/Jung_2026_universal-all-n-canalizing-n-2.pdf?download=1) |
 
 ## Reproduction
 

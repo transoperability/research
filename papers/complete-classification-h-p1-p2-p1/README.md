@@ -15,8 +15,8 @@ Resolving Open Question 2 of, we determine the exact weight height H^(*)(p₁, p
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| complete-classification-h-p1-p2-p1-reproduction-1.0.0.zip | 197,817 | `d666182b708efe77f93dc0f55917d210de19b59c553dd3e1266308bffb307d5e` | [Zenodo](https://zenodo.org/records/25466991/files/complete-classification-h-p1-p2-p1-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_complete-classification-h-p1-p2-p1.pdf](Jung_2026_complete-classification-h-p1-p2-p1.pdf) | 161,478 | `6de3fbf03b61b03dcbf4676471519648d12a3ff9f0311a5ae0195e96495af4ab` | [Zenodo](https://zenodo.org/records/25466991/files/Jung_2026_complete-classification-h-p1-p2-p1.pdf?download=1) |
+| complete-classification-h-p1-p2-p1-reproduction-1.0.0.zip |  | `d666182b708efe77f93dc0f55917d210de19b59c553dd3e1266308bffb307d5e` | [Zenodo](https://zenodo.org/records/25466991/files/complete-classification-h-p1-p2-p1-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-classification-h-p1-p2-p1.pdf |  | `6de3fbf03b61b03dcbf4676471519648d12a3ff9f0311a5ae0195e96495af4ab` | [Zenodo](https://zenodo.org/records/25466991/files/Jung_2026_complete-classification-h-p1-p2-p1.pdf?download=1) |
 
 ## Reproduction
 

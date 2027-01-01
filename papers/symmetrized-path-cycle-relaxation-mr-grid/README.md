@@ -15,8 +15,8 @@ We prove Kurz’s conjecture (arXiv:2612.39280v1, Remark 4.2) that the S_(m)-sym
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_symmetrized-path-cycle-relaxation-mr-grid.pdf](Jung_2026_symmetrized-path-cycle-relaxation-mr-grid.pdf) | 101,416 | `a7e9c510a637f7b2eda3e939f6532ddbc6300b83f9af8ff58c2cb7229e3cc83c` | [Zenodo](https://zenodo.org/records/25626342/files/Jung_2026_symmetrized-path-cycle-relaxation-mr-grid.pdf?download=1) |
-| symmetrized-path-cycle-relaxation-mr-grid-reproduction-1.0.0.zip | 136,833 | `917c972338a0edcede97feffe25183e1ec49d45464634def1c29a97b28acc6c6` | [Zenodo](https://zenodo.org/records/25626342/files/symmetrized-path-cycle-relaxation-mr-grid-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_symmetrized-path-cycle-relaxation-mr-grid.pdf |  | `a7e9c510a637f7b2eda3e939f6532ddbc6300b83f9af8ff58c2cb7229e3cc83c` | [Zenodo](https://zenodo.org/records/25626342/files/Jung_2026_symmetrized-path-cycle-relaxation-mr-grid.pdf?download=1) |
+| symmetrized-path-cycle-relaxation-mr-grid-reproduction-1.0.0.zip |  | `917c972338a0edcede97feffe25183e1ec49d45464634def1c29a97b28acc6c6` | [Zenodo](https://zenodo.org/records/25626342/files/symmetrized-path-cycle-relaxation-mr-grid-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

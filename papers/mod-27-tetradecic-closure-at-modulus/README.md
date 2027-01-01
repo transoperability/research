@@ -15,8 +15,8 @@ We close the three-level pure-tetradecic window (3⁴³–3⁴⁵) for the 3-adi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| mod-27-tetradecic-closure-at-modulus-reproduction-1.0.0.zip | 137,759 | `cdd0a4fd1d194770571b0b0d3626167af11092079f55312e3d758046d70ab9a0` | [Zenodo](https://zenodo.org/records/25444219/files/mod-27-tetradecic-closure-at-modulus-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_mod-27-tetradecic-closure-at-modulus.pdf](Jung_2026_mod-27-tetradecic-closure-at-modulus.pdf) | 105,366 | `62196c35569e126de1bf3f5d47158f7ef07be5a344d7580ae728b0618b743af5` | [Zenodo](https://zenodo.org/records/25444219/files/Jung_2026_mod-27-tetradecic-closure-at-modulus.pdf?download=1) |
+| mod-27-tetradecic-closure-at-modulus-reproduction-1.0.0.zip |  | `cdd0a4fd1d194770571b0b0d3626167af11092079f55312e3d758046d70ab9a0` | [Zenodo](https://zenodo.org/records/25444219/files/mod-27-tetradecic-closure-at-modulus-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-27-tetradecic-closure-at-modulus.pdf |  | `62196c35569e126de1bf3f5d47158f7ef07be5a344d7580ae728b0618b743af5` | [Zenodo](https://zenodo.org/records/25444219/files/Jung_2026_mod-27-tetradecic-closure-at-modulus.pdf?download=1) |
 
 ## Reproduction
 

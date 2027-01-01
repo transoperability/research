@@ -1,12 +1,13 @@
-"""Exact rational dual-mode verifier for H127:
-Universal Strict Convexity and Unimodality of Inclusion-Switching Defect Ratios on Z_{>= 3}.
+"""Exact rational dual-mode verifier for Inclusion-Switching Defect Ratios:
+Universal Strict Convexity and Unimodality on Z_{>= 2} (v1.0.1).
 
-Standard library only (fractions.Fraction, math). Read-and-print only.
+Standard library only (fractions.Fraction, math, sys). Read-and-print only.
 No asserts, no floating-point operations, no filesystem writes, no exec/eval.
 """
 
 from fractions import Fraction
 import math
+import sys
 
 
 def check(ok, label, checks):
@@ -77,7 +78,26 @@ def W_poly(d, shift=0):
     return p
 
 
+def r1_quartic(h, c):
+    return h * (h - 1) * (h - c) * (c * h + 4 * (h + c) + 10) + c * (c + 1) * (c * c + 9 * c + 14)
+
+
+def r2_quartic(h, c):
+    return r1_quartic(h, c) + 12 * (2 - c) * (c + 3)
+
+
+def parse_args(argv):
+    neg = None
+    if len(argv) == 1:
+        return None
+    if len(argv) == 3 and argv[1] == "--negative" and argv[2] in ("1", "2"):
+        return int(argv[2])
+    sys.stderr.write("Usage: verify_h127.py [--negative {1|2}]\n")
+    raise SystemExit(2)
+
+
 def main():
+    neg = parse_args(sys.argv)
     checks = []
 
     # 1. Fundamental identities for g_k(a) and rho_c(a)
@@ -152,7 +172,6 @@ def main():
         for k in range(3, 60)
     )
     check(base_formula_ok, "theorem2_base_cubic_identity_k3_59", checks)
-    # Check induction inequality (a+k)(a-1)(k+a+2) - a(a+1)(k+a+3) > a(a+1) for k>=14, a>=3
     ind_ok = True
     for k in range(14, 50):
         for a in range(3, 25):
@@ -162,9 +181,10 @@ def main():
                 ind_ok = False
     check(ind_ok, "theorem2_induction_step_k14_49_a3_24", checks)
 
-    # 6. Theorem 2: Exact univariate polynomial L_k(u+3) positivity for k = 2..13
+    # 6. Theorem 2: Exact univariate polynomial L_k(u+3) positivity & leading coefficient for k = 2..13
     print("\n=== TABLE 2: Shifted polynomial L_k(u+3) for k = 2..13 ===")
     all_L_ok = True
+    lead_formula_ok = True
     for k in range(2, 14):
         w0 = W_poly(k, 0)
         w1 = W_poly(k, 1)
@@ -179,24 +199,84 @@ def main():
             Ls.pop()
         deg = len(Ls) - 1
         nonpos = sum(1 for coeff in Ls if coeff <= 0)
+        expected_lead = Fraction(1, (math.factorial(k - 1) * math.factorial(k)) ** 2)
+        if Ls[-1] != expected_lead:
+            lead_formula_ok = False
         ok_k = (deg == 4 * (k - 1)) and (nonpos == 0)
         if not ok_k:
             all_L_ok = False
         print(f"k={k:2d}: deg={deg:2d}, nonpos={nonpos}, L_k(3)={Ls[0]}, lead={Ls[-1]}")
     check(all_L_ok, "theorem2_shifted_Lk_all_positive_k2_13", checks)
+    check(lead_formula_ok, "theorem2_Lk_leading_coeff_formula_k2_13", checks)
 
-    # 7. Theorem 2 sharpness at a=2 (fails for all k >= 8 up to 40)
-    a2_fail_from_8 = all(
-        (g_rat(k, 3) ** 2 < g_rat(k, 2) * g_rat(k, 4)) == (k >= 8)
-        for k in range(2, 41)
+    # 7. Theorem 2 sharpness at a=2: exact factorization for all k = 2..200
+    a2_id_ok = True
+    a2_sign_ok = True
+    k_limit = 200
+    for k in range(2, k_limit + 1):
+        lhs = g_rat(k, 2) * g_rat(k, 4) - g_rat(k, 3) ** 2
+        if neg == 1 and k == 8:
+            # Mutation 1: perturb sign of constant term (-34 -> +34)
+            rhs = Fraction((k + 1) ** 2 * (k * k - 3 * k + 34), (k - 1) ** 2 * (k + 4) ** 2 * (k * k + 7 * k + 18))
+        else:
+            rhs = Fraction((k + 1) ** 2 * (k * k - 3 * k - 34), (k - 1) ** 2 * (k + 4) ** 2 * (k * k + 7 * k + 18))
+        if lhs != rhs:
+            a2_id_ok = False
+        if (lhs > 0) != (k >= 8):
+            a2_sign_ok = False
+    check(a2_id_ok, "sharpness_a2_exact_factorization_k2_200", checks)
+    check(a2_sign_ok, "sharpness_a2_fails_iff_k_ge_8_on_2_200", checks)
+    print(
+        f"\n=== A=2 SHARPNESS ===\n"
+        f"k=7: k^2-3k-34={7*7-3*7-34}, g_7(2)g_7(4)-g_7(3)^2={g_rat(7,2)*g_rat(7,4)-g_rat(7,3)**2}\n"
+        f"k=8: k^2-3k-34={8*8-3*8-34}, g_8(2)g_8(4)-g_8(3)^2={g_rat(8,2)*g_rat(8,4)-g_rat(8,3)**2}"
     )
-    check(a2_fail_from_8, "sharpness_a2_logconcavity_fails_iff_k_ge_8_on_2_40", checks)
 
-    # 8. Theorem 2 & 3 grid check on defect ratios R_1^(h,c) and R_2^(h,c)
+    # 8. Exact r_h^(i)(c) identity for R_i^(h,c)(4) - R_i^(h,c)(3)
+    r1_id_ok = True
+    r2_id_ok = True
+    for h in range(2, 30):
+        for c in range(h + 1, 45):
+            denom = c * (c - 1) * (c + 4) * (c * c + 7 * c + 18)
+            r1_diff = (f_rat(h, c, 4) + 1 + g_rat(c, 4)) - (f_rat(h, c, 3) + 1 + g_rat(c, 3))
+            if r1_diff != Fraction(r1_quartic(h, c), denom):
+                r1_id_ok = False
+            if h >= 3:
+                r2_diff = (f_rat(2, c, 4) + f_rat(h, c, 4) + 1 + g_rat(c, 4)) - (
+                    f_rat(2, c, 3) + f_rat(h, c, 3) + 1 + g_rat(c, 3)
+                )
+                if r2_diff != Fraction(r2_quartic(h, c), denom):
+                    r2_id_ok = False
+    check(r1_id_ok, "identity_r1_quartic_h2_29_c_le44", checks)
+    check(r2_id_ok, "identity_r2_quartic_h3_29_c_le44", checks)
+
+    # 9. Extension to a = 2 (resolving strict convexity on Z_{>= 2})
+    d2_g2_ext_ok = True
+    d2_f2_ext_ok = True
+    for c in range(3, 60):
+        denom = (c - 1) * (c + 4) * (c * c + 7 * c + 18)
+        d2g2 = g_rat(c, 4) - 2 * g_rat(c, 3) + g_rat(c, 2)
+        if neg == 2 and c == 3:
+            # Mutation 2: wrong sign on d2_g_c(2)
+            expected_g = Fraction(-2 * (c - 2) * (c + 1), denom)
+        else:
+            expected_g = Fraction(2 * (c - 2) * (c + 1), denom)
+        if d2g2 != expected_g or d2g2 <= 0:
+            d2_g2_ext_ok = False
+        for d in range(2, c):
+            d2f2 = f_rat(d, c, 4) - 2 * f_rat(d, c, 3) + f_rat(d, c, 2)
+            num_f = d * (d - 1) * (c - d) * (c * (c - d) + 3 * c - 4 * d + 8)
+            expected_f = Fraction(num_f, c * denom)
+            if d2f2 != expected_f or d2f2 <= 0:
+                d2_f2_ext_ok = False
+    check(d2_g2_ext_ok, "extension_a2_d2_gc_identity_c3_59", checks)
+    check(d2_f2_ext_ok, "extension_a2_d2_fdc_identity_d2_lt_c_le59", checks)
+
+    # 10. Theorem 3 grid check on defect ratios R_1^(h,c) and R_2^(h,c) on a >= 2
     thm3_grid_ok = True
     for h in range(2, 20):
         for c in range(h + 1, 30):
-            for a in range(3, 10):
+            for a in range(2, 10):
                 r1_0 = f_rat(h, c, a) + 1 + g_rat(c, a)
                 r1_1 = f_rat(h, c, a + 1) + 1 + g_rat(c, a + 1)
                 r1_2 = f_rat(h, c, a + 2) + 1 + g_rat(c, a + 2)
@@ -208,15 +288,9 @@ def main():
                     r2_2 = f_rat(2, c, a + 2) + r1_2
                     if not (r2_2 - 2 * r2_1 + r2_0 > 0):
                         thm3_grid_ok = False
-    check(thm3_grid_ok, "theorem3_R1_R2_strict_convexity_grid", checks)
+    check(thm3_grid_ok, "theorem3_R1_R2_strict_convexity_grid_a2_9", checks)
 
-    # 9. Corollary boundary check: r_h^(i)(c) >= 0 => R_i(a+1) > R_i(a) for a >= 4
-    def r1_quartic(h, c):
-        return h * (h - 1) * (h - c) * (c * h + 4 * (h + c) + 10) + c * (c + 1) * (c * c + 9 * c + 14)
-
-    def r2_quartic(h, c):
-        return r1_quartic(h, c) + 12 * (2 - c) * (c + 3)
-
+    # 11. Corollary boundary check: r_h^(i)(c) >= 0 => R_i(a+1) > R_i(a) for a >= 4
     cor_ok = True
     cor_checked = 0
     for h in range(3, 25):
@@ -249,7 +323,7 @@ def main():
                         cor_ok = False
     check(cor_ok and cor_checked > 0, f"corollary_tail_positivity_checked_{cor_checked}", checks)
 
-    # 10. Specific sample check: algebraic identity (1-x)^2/k^2 - (1+(a+x)/k)*(x/k) == (1-(k+a+2)x)/k^2
+    # 12. Specific sample check: algebraic identity (1-x)^2/k^2 - (1+(a+x)/k)*(x/k) == (1-(k+a+2)x)/k^2
     x_id_ok = True
     for k in range(3, 20):
         for a in range(3, 12):
@@ -259,6 +333,14 @@ def main():
             if lhs != rhs:
                 x_id_ok = False
     check(x_id_ok, "theorem2_x_cancellation_identity", checks)
+
+    # 13. Worked example print for p. 1: (h, c) = (3, 10)
+    print("\n=== WORKED EXAMPLE (h=3, c=10) ===")
+    print(f"r_3^(1)(10) = {r1_quartic(3, 10)}, r_3^(2)(10) = {r2_quartic(3, 10)}")
+    for a in range(2, 6):
+        val = f_rat(3, 10, a) + 1 + g_rat(10, a)
+        d2 = (f_rat(3, 10, a + 2) + 1 + g_rat(10, a + 2)) - 2 * (f_rat(3, 10, a + 1) + 1 + g_rat(10, a + 1)) + val
+        print(f"a={a}: R_1^(3,10)={val}, Delta^2 R_1={d2}")
 
     # Summary
     passed = sum(1 for _, ok in checks if ok)

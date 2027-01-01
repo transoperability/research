@@ -15,8 +15,8 @@ Let 𝒪_(p₁) denote the set of obstructed unordered negative block-size pairs
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_complete-all-integer-classification-block-symmetric.pdf](Jung_2026_complete-all-integer-classification-block-symmetric.pdf) | 177,465 | `92e64123de34951994cf0d3bd327d2021dade0ddf4c15f8723f6a0460e3aaec9` | [Zenodo](https://zenodo.org/records/25466805/files/Jung_2026_complete-all-integer-classification-block-symmetric.pdf?download=1) |
-| complete-all-integer-classification-block-symmetric-reproduction-1.0.0.zip | 232,790 | `d9e50d7ae730afe9eb978a1f6c4dddcd6188c21ce6c1524bbb2247f83b03843f` | [Zenodo](https://zenodo.org/records/25466805/files/complete-all-integer-classification-block-symmetric-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-all-integer-classification-block-symmetric.pdf |  | `92e64123de34951994cf0d3bd327d2021dade0ddf4c15f8723f6a0460e3aaec9` | [Zenodo](https://zenodo.org/records/25466805/files/Jung_2026_complete-all-integer-classification-block-symmetric.pdf?download=1) |
+| complete-all-integer-classification-block-symmetric-reproduction-1.0.0.zip |  | `d9e50d7ae730afe9eb978a1f6c4dddcd6188c21ce6c1524bbb2247f83b03843f` | [Zenodo](https://zenodo.org/records/25466805/files/complete-all-integer-classification-block-symmetric-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

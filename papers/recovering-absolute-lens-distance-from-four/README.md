@@ -15,8 +15,8 @@ Once a calibrated gravitational lens inversion fixes the physical mass profile a
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_recovering-absolute-lens-distance-from-four.pdf](Jung_2026_recovering-absolute-lens-distance-from-four.pdf) | 128,897 | `9ec6d3bfac4e3bb58f5a0f493184b6f261228a1e8a4225dea3af65487f44136d` | [Zenodo](https://zenodo.org/records/25556602/files/Jung_2026_recovering-absolute-lens-distance-from-four.pdf?download=1) |
-| recovering-absolute-lens-distance-from-four-reproduction-1.0.2.zip | 143,689 | `2dc0570d37731d35e05841be96f1f3e5e9cb950dcfd845acecb3bfe6ea883893` | [Zenodo](https://zenodo.org/records/25556602/files/recovering-absolute-lens-distance-from-four-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_recovering-absolute-lens-distance-from-four.pdf |  | `9ec6d3bfac4e3bb58f5a0f493184b6f261228a1e8a4225dea3af65487f44136d` | [Zenodo](https://zenodo.org/records/25556602/files/Jung_2026_recovering-absolute-lens-distance-from-four.pdf?download=1) |
+| recovering-absolute-lens-distance-from-four-reproduction-1.0.2.zip |  | `2dc0570d37731d35e05841be96f1f3e5e9cb950dcfd845acecb3bfe6ea883893` | [Zenodo](https://zenodo.org/records/25556602/files/recovering-absolute-lens-distance-from-four-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

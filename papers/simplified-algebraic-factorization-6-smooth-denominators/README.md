@@ -15,8 +15,8 @@ In the two-component Luce-mixture model on odd cycles C_(2m + 1) studied by Sule
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_simplified-algebraic-factorization-6-smooth-denominators.pdf](Jung_2026_simplified-algebraic-factorization-6-smooth-denominators.pdf) | 151,300 | `bb61daa013e54e841b2ecd26ea4d0a32ad0e4ba345323f741f67639f3411a15a` | [Zenodo](https://zenodo.org/records/25404877/files/Jung_2026_simplified-algebraic-factorization-6-smooth-denominators.pdf?download=1) |
-| simplified-algebraic-factorization-6-smooth-denominators-reproduction-1.0.0.zip | 180,522 | `e713b8792c2a0b7e7a42fb02e72b0774f2ed13c7d0d65f0c4e01771d7f3592c6` | [Zenodo](https://zenodo.org/records/25404877/files/simplified-algebraic-factorization-6-smooth-denominators-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_simplified-algebraic-factorization-6-smooth-denominators.pdf |  | `bb61daa013e54e841b2ecd26ea4d0a32ad0e4ba345323f741f67639f3411a15a` | [Zenodo](https://zenodo.org/records/25404877/files/Jung_2026_simplified-algebraic-factorization-6-smooth-denominators.pdf?download=1) |
+| simplified-algebraic-factorization-6-smooth-denominators-reproduction-1.0.0.zip |  | `e713b8792c2a0b7e7a42fb02e72b0774f2ed13c7d0d65f0c4e01771d7f3592c6` | [Zenodo](https://zenodo.org/records/25404877/files/simplified-algebraic-factorization-6-smooth-denominators-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ For integers d ≥ 2 and a ≥ 2, let W(d, a) = C(a + d − 1, a) − d be the u
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| global-strict-convexity-z-2-hyperbola-reproduction-1.0.0.zip | 124,427 | `07620bda231112ce22d00c95cc32f7d9f1221f5c64c8dee4c05f96a6b4cb9810` | [Zenodo](https://zenodo.org/records/25460795/files/global-strict-convexity-z-2-hyperbola-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_global-strict-convexity-z-2-hyperbola.pdf](Jung_2026_global-strict-convexity-z-2-hyperbola.pdf) | 118,121 | `447d7fc299ae2c995ed67a08458242742cd319395a80bf9db72cf6404b37de67` | [Zenodo](https://zenodo.org/records/25460795/files/Jung_2026_global-strict-convexity-z-2-hyperbola.pdf?download=1) |
+| global-strict-convexity-z-2-hyperbola-reproduction-1.0.0.zip |  | `07620bda231112ce22d00c95cc32f7d9f1221f5c64c8dee4c05f96a6b4cb9810` | [Zenodo](https://zenodo.org/records/25460795/files/global-strict-convexity-z-2-hyperbola-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_global-strict-convexity-z-2-hyperbola.pdf |  | `447d7fc299ae2c995ed67a08458242742cd319395a80bf9db72cf6404b37de67` | [Zenodo](https://zenodo.org/records/25460795/files/Jung_2026_global-strict-convexity-z-2-hyperbola.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ For integers d ≥ 2 and a ≥ 2, let W(d, a) = C(a + d − 1, a) − d be the u
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| third-order-curvature-dichotomy-leading-order-reproduction-1.0.0.zip | 122,421 | `6cae818636bb2db724211d6d829694c37e52554eadb27661156d3864daa257ad` | [Zenodo](https://zenodo.org/records/25460824/files/third-order-curvature-dichotomy-leading-order-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_third-order-curvature-dichotomy-leading-order.pdf](Jung_2026_third-order-curvature-dichotomy-leading-order.pdf) | 114,998 | `1012edc3aedd5efda60bb720c86aef93b886c5ecc0fe89046c0f9a3f9fa95525` | [Zenodo](https://zenodo.org/records/25460824/files/Jung_2026_third-order-curvature-dichotomy-leading-order.pdf?download=1) |
+| third-order-curvature-dichotomy-leading-order-reproduction-1.0.0.zip |  | `6cae818636bb2db724211d6d829694c37e52554eadb27661156d3864daa257ad` | [Zenodo](https://zenodo.org/records/25460824/files/third-order-curvature-dichotomy-leading-order-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_third-order-curvature-dichotomy-leading-order.pdf |  | `1012edc3aedd5efda60bb720c86aef93b886c5ecc0fe89046c0f9a3f9fa95525` | [Zenodo](https://zenodo.org/records/25460824/files/Jung_2026_third-order-curvature-dichotomy-leading-order.pdf?download=1) |
 
 ## Reproduction
 

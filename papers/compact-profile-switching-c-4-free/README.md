@@ -15,8 +15,8 @@ Prior work proved that a single unlabeled connected C₄-free tree can admit arb
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_compact-profile-switching-c-4-free.pdf](Jung_2026_compact-profile-switching-c-4-free.pdf) | 121,722 | `19d8168419f194d7a42235c0d2b3be072ce9a9736a7b9356e5f3a7b8fdbd7004` | [Zenodo](https://zenodo.org/records/25449551/files/Jung_2026_compact-profile-switching-c-4-free.pdf?download=1) |
-| compact-profile-switching-c-4-free-reproduction-1.0.0.zip | 131,613 | `0a7132c85f37dcce00ac2e134f04f4860bcb79c85d0a392937817f269a395005` | [Zenodo](https://zenodo.org/records/25449551/files/compact-profile-switching-c-4-free-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_compact-profile-switching-c-4-free.pdf |  | `19d8168419f194d7a42235c0d2b3be072ce9a9736a7b9356e5f3a7b8fdbd7004` | [Zenodo](https://zenodo.org/records/25449551/files/Jung_2026_compact-profile-switching-c-4-free.pdf?download=1) |
+| compact-profile-switching-c-4-free-reproduction-1.0.0.zip |  | `0a7132c85f37dcce00ac2e134f04f4860bcb79c85d0a392937817f269a395005` | [Zenodo](https://zenodo.org/records/25449551/files/compact-profile-switching-c-4-free-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

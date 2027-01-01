@@ -1,9 +1,9 @@
 # Correction: Refutation of the +9 Even-Redundancy Coding Bound and Exact CRT-48 Diophantine Repulsion in the Linear-Weight Cauchy–Schwarz Sieve
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.5 · 2026-12-26 · Preprint · 7 pages
+Version 1.0.6 · 2026-12-27 · Preprint · 6 pages
 
-[Version DOI: 10.5281/zenodo.25646583](https://doi.org/10.5281/zenodo.25646583) · [All versions: 10.5281/zenodo.25397159](https://doi.org/10.5281/zenodo.25397159) · [Zenodo record](https://zenodo.org/records/25646583)
+[Version DOI: 10.5281/zenodo.25677637](https://doi.org/10.5281/zenodo.25677637) · [All versions: 10.5281/zenodo.25397159](https://doi.org/10.5281/zenodo.25397159) · [Zenodo record](https://zenodo.org/records/25677637)
 
 **Keywords:** correction, binary linear codes, minimum distance 6, Sidon sets, Diophantine repulsion, Chinese Remainder Theorem, polynomial certificates, B2AGI, Transoperability, Theory of Transoperability, ToT, minimum distance $6$
 
@@ -17,8 +17,8 @@ Open question. (1) What is the exact value of n₀(14) between the current lower
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_diophantine-crt-48-repulsion-unconditional-9.pdf](Jung_2026_diophantine-crt-48-repulsion-unconditional-9.pdf) | 118,738 | `5bf0b4d22a3606edefa2e89a19fbcebd6f47b5f4ec1ff9abd862aa0fea33fe38` | [Zenodo](https://zenodo.org/records/25646583/files/Jung_2026_diophantine-crt-48-repulsion-unconditional-9.pdf?download=1) |
-| diophantine-crt-48-repulsion-unconditional-9-reproduction-1.0.5.zip | 138,930 | `3bfbc6753bc7af333d6c3504e631ba900061f53b37f65d62d556fad94581d65f` | [Zenodo](https://zenodo.org/records/25646583/files/diophantine-crt-48-repulsion-unconditional-9-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_diophantine-crt-48-repulsion-unconditional-9.pdf |  | `3bdd64e3315bec4ae45788cd98b56533ee13a8bfc0187514df2628bb1e27e85c` | [Zenodo](https://zenodo.org/records/25677637/files/Jung_2026_diophantine-crt-48-repulsion-unconditional-9.pdf?download=1) |
+| diophantine-crt-48-repulsion-unconditional-9-reproduction-1.0.6.zip |  | `04f36b8979ea0c4f378b39cb2eb9b2e81bc8e18e685d5c62cb41aad53358ab65` | [Zenodo](https://zenodo.org/records/25677637/files/diophantine-crt-48-repulsion-unconditional-9-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 
@@ -34,6 +34,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.6 | 2026-12-27 | [10.5281/zenodo.25677637](https://doi.org/10.5281/zenodo.25677637) |
 | 1.0.5 | 2026-12-26 | [10.5281/zenodo.25646583](https://doi.org/10.5281/zenodo.25646583) |
 | 1.0.4 | 2026-12-26 | [10.5281/zenodo.25644364](https://doi.org/10.5281/zenodo.25644364) |
 | 1.0.3 | 2026-12-26 | [10.5281/zenodo.25643114](https://doi.org/10.5281/zenodo.25643114) |
@@ -48,9 +49,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Correction: Refutation of the +9 Even-Redundancy Coding Bound and Exact CRT-48 Diophantine Repulsion in the Linear-Weight Cauchy–Schwarz Sieve},
   year = {2026},
-  version = {1.0.5},
+  version = {1.0.6},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25646583}
+  doi = {10.5281/zenodo.25677637}
 }
 ```
 

@@ -15,8 +15,8 @@ For unbalanced blow-ups G(k) of a C₄-free graph G, the upper-bound defect spli
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| non-monotone-budget-crossings-global-unimodality-reproduction-1.0.0.zip | 111,869 | `665d6ab783ac672456390c99c30b38054e8077a5891aadbf8bfdb726972bd895` | [Zenodo](https://zenodo.org/records/25437396/files/non-monotone-budget-crossings-global-unimodality-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_non-monotone-budget-crossings-global-unimodality.pdf](Jung_2026_non-monotone-budget-crossings-global-unimodality.pdf) | 104,947 | `d884d978b73e587bdc907742cc830a2e9c5283a6035495a77bd7f0fd0c15bf5d` | [Zenodo](https://zenodo.org/records/25437396/files/Jung_2026_non-monotone-budget-crossings-global-unimodality.pdf?download=1) |
+| non-monotone-budget-crossings-global-unimodality-reproduction-1.0.0.zip |  | `665d6ab783ac672456390c99c30b38054e8077a5891aadbf8bfdb726972bd895` | [Zenodo](https://zenodo.org/records/25437396/files/non-monotone-budget-crossings-global-unimodality-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_non-monotone-budget-crossings-global-unimodality.pdf |  | `d884d978b73e587bdc907742cc830a2e9c5283a6035495a77bd7f0fd0c15bf5d` | [Zenodo](https://zenodo.org/records/25437396/files/Jung_2026_non-monotone-budget-crossings-global-unimodality.pdf?download=1) |
 
 ## Reproduction
 

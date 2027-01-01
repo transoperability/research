@@ -1,30 +1,50 @@
-# A sharp $6/5$ lower bound for the \texorpdfstring{$1{:}1$}{1:1} rhythm-ratio bin quotient
+# A sharp 6/5 lower bound for the 1:1 rhythm-ratio bin quotient
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-15 · Preprint · 16 pages
 
-[Version DOI: 10.5281/zenodo.24704843](https://doi.org/10.5281/zenodo.24704843) · [Zenodo record](https://zenodo.org/records/24704843)
+[Version DOI: 10.5281/zenodo.25233129](https://doi.org/10.5281/zenodo.25233129) · [All versions: 10.5281/zenodo.24704842](https://doi.org/10.5281/zenodo.24704842) · [Zenodo record](https://zenodo.org/records/25233129) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** rhythm ratios, isochrony, bounded uniform intervals, Poisson null, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Jadoul et al.’s 1:1 rhythm-ratio half-bin expressions [1, § 6, Eqs. (23)– (24)] give the width-normalized quotient 12(4c2 − 5)/(5(8c2 − 15)), which decreases strictly to 6/5 as the rational endpoint ratio c = b/a ≥ 3/2 of the duration interval [a, b] increases.
+Under a bounded uniform model of durations, the central rhythm-ratio bin has a width-normalized probability more than six fifths that of its flanks. An exact transfer recurrence gives rejection probabilities for overlapping pairs. At the five percent level, power drops from three to five durations and rises again at six.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_rhythm-integer-null.pdf](Jung_2026_rhythm-integer-null.pdf) | 167,404 | `md5:a460178bdc3f024b225b3775527e7105` | [Zenodo](https://zenodo.org/records/25233129/files/Jung_2026_rhythm-integer-null.pdf?download=1) |
+| rhythm-integer-null-reproduction-1.0.3.zip | 194,812 | `md5:9a049725ef39faa0224ad2679865d24c` | [Zenodo](https://zenodo.org/records/25233129/files/rhythm-integer-null-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_musica-rhythm-integer-null.pdf](https://zenodo.org/records/24704843/files/Jung_2026_musica-rhythm-integer-null.pdf?download=1) | 149213 | `dce7ff467d3fb3e17dbaeaef97dd9e13471680176b50ef620436a4173015a134` |
-| [musica-rhythm-integer-null-1.0.0.zip](https://zenodo.org/records/24704843/files/musica-rhythm-integer-null-1.0.0.zip?download=1) | 171969 | `b91e5c43fcb5db000bb2e830b80e91bd890ddcddc8aac1c1a7eb2449cf54fd3a` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #MathematicalMusicTheory #MusicTheory
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25233129](https://doi.org/10.5281/zenodo.25233129) |
+| 1.0.2 | 2026-12-08 | [10.5281/zenodo.24976486](https://doi.org/10.5281/zenodo.24976486) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24934598](https://doi.org/10.5281/zenodo.24934598) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704843](https://doi.org/10.5281/zenodo.24704843) |
+
+## Cite
+
+```bibtex
+@misc{jung24704842,
+  author = {Jung, Henry Chan},
+  title = {A sharp 6/5 lower bound for the 1:1 rhythm-ratio bin quotient},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25233129}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

@@ -15,8 +15,8 @@ Along the bounded branches d = 2 − w + 2wm (m ≥ 1) of the numerical semigrou
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_saturated-6w-standing-wave-ceiling-alternating.pdf](Jung_2026_saturated-6w-standing-wave-ceiling-alternating.pdf) | 132,905 | `2cf52610baaafe98f28cb82812ca56fc4e624725e3cb0272a0ca3f6c455d55db` | [Zenodo](https://zenodo.org/records/25486731/files/Jung_2026_saturated-6w-standing-wave-ceiling-alternating.pdf?download=1) |
-| saturated-6w-standing-wave-ceiling-alternating-reproduction-1.0.1.zip | 139,544 | `360fe9b8b5e142b0d0153b3482c657934930b6fe923ff17092b361ebb72f87c5` | [Zenodo](https://zenodo.org/records/25486731/files/saturated-6w-standing-wave-ceiling-alternating-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_saturated-6w-standing-wave-ceiling-alternating.pdf |  | `2cf52610baaafe98f28cb82812ca56fc4e624725e3cb0272a0ca3f6c455d55db` | [Zenodo](https://zenodo.org/records/25486731/files/Jung_2026_saturated-6w-standing-wave-ceiling-alternating.pdf?download=1) |
+| saturated-6w-standing-wave-ceiling-alternating-reproduction-1.0.1.zip |  | `360fe9b8b5e142b0d0153b3482c657934930b6fe923ff17092b361ebb72f87c5` | [Zenodo](https://zenodo.org/records/25486731/files/saturated-6w-standing-wave-ceiling-alternating-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

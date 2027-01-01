@@ -15,8 +15,8 @@ We determine the exact weighted burning number b_(w)(K_(n₁, …, n_(r))(W)) of
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_weighted-burning-complete-multipartite-graphs-exact.pdf](Jung_2026_weighted-burning-complete-multipartite-graphs-exact.pdf) | 77,186 | `e01c8f57b0676ae258ed7d8944556396f9e502c7714ff8f41c98bd8c81369147` | [Zenodo](https://zenodo.org/records/25398230/files/Jung_2026_weighted-burning-complete-multipartite-graphs-exact.pdf?download=1) |
-| weighted-burning-complete-multipartite-graphs-exact-reproduction-1.0.0.zip | 79,045 | `c4f96c74295daa74e75ab7f74e011e3df39b2a88cc4a83d3a78795dfc5c42a8a` | [Zenodo](https://zenodo.org/records/25398230/files/weighted-burning-complete-multipartite-graphs-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_weighted-burning-complete-multipartite-graphs-exact.pdf |  | `e01c8f57b0676ae258ed7d8944556396f9e502c7714ff8f41c98bd8c81369147` | [Zenodo](https://zenodo.org/records/25398230/files/Jung_2026_weighted-burning-complete-multipartite-graphs-exact.pdf?download=1) |
+| weighted-burning-complete-multipartite-graphs-exact-reproduction-1.0.0.zip |  | `c4f96c74295daa74e75ab7f74e011e3df39b2a88cc4a83d3a78795dfc5c42a8a` | [Zenodo](https://zenodo.org/records/25398230/files/weighted-burning-complete-multipartite-graphs-exact-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

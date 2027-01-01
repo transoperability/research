@@ -15,8 +15,8 @@ In the baseline study of four candidate bracket tables for rational curves in Hw
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| parity-symmetry-law-jacobi-completion-degree-reproduction-1.0.3.zip | 134,020 | `4bcb8fbee6866bb98bb207014ef7578be38e88d148ca1eed8f0ac938d2fd9668` | [Zenodo](https://zenodo.org/records/25554398/files/parity-symmetry-law-jacobi-completion-degree-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_parity-symmetry-law-jacobi-completion-degree.pdf](Jung_2026_parity-symmetry-law-jacobi-completion-degree.pdf) | 124,957 | `e1cacb96994be377c6345294d158d87a01ca006f02eabad270452a9e6fe4db9d` | [Zenodo](https://zenodo.org/records/25554398/files/Jung_2026_parity-symmetry-law-jacobi-completion-degree.pdf?download=1) |
+| parity-symmetry-law-jacobi-completion-degree-reproduction-1.0.3.zip |  | `4bcb8fbee6866bb98bb207014ef7578be38e88d148ca1eed8f0ac938d2fd9668` | [Zenodo](https://zenodo.org/records/25554398/files/parity-symmetry-law-jacobi-completion-degree-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_parity-symmetry-law-jacobi-completion-degree.pdf |  | `e1cacb96994be377c6345294d158d87a01ca006f02eabad270452a9e6fe4db9d` | [Zenodo](https://zenodo.org/records/25554398/files/Jung_2026_parity-symmetry-law-jacobi-completion-degree.pdf?download=1) |
 
 ## Reproduction
 

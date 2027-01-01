@@ -13,20 +13,14 @@ Under the average equal-treatment altruistic hedonic game (avg-EQ) on friendship
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| two-cycle-barbell-graphs-always-admit-reproduction-1.0.0.zip | 111,080 | `82abea467e5259a0cc9398c577569f1fbd51b448a51495b44d4b7c5fbebb64c1` | [Zenodo](https://zenodo.org/records/25313925/files/two-cycle-barbell-graphs-always-admit-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_two-cycle-barbell-graphs-always-admit.pdf](Jung_2026_two-cycle-barbell-graphs-always-admit.pdf) | 101,124 | `eab256810e55446a7520d52b31e0a1b15d25e71615565433ac0cb44113edd59e` | [Zenodo](https://zenodo.org/records/25313925/files/Jung_2026_two-cycle-barbell-graphs-always-admit.pdf?download=1) |
+| [Jung_2026_two-cycle-barbell-graphs-always-admit.pdf](Jung_2026_two-cycle-barbell-graphs-always-admit.pdf) | 101,124 | `md5:fbdda2d6ea9afe653d7daaedfa4ae2bd` | [Zenodo](https://zenodo.org/records/25313925/files/Jung_2026_two-cycle-barbell-graphs-always-admit.pdf?download=1) |
+| two-cycle-barbell-graphs-always-admit-reproduction-1.0.0.zip | 111,080 | `md5:6144e6fd21463bc12bb52a70b4c875d2` | [Zenodo](https://zenodo.org/records/25313925/files/two-cycle-barbell-graphs-always-admit-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_barbell_cycles_avg_eq.py` (-ISB, -ISBO): `BARBELL_CYCLES_AVG_EQ_PASS exhaustive=25 canonical_3_to_16=105 alg_checks=220 negative_controls=2/2`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

@@ -15,8 +15,8 @@ In noiseless adaptive group testing with a known number of defectives, we give c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_hhw-boundary-cases.pdf](Jung_2026_hhw-boundary-cases.pdf) | 67,100 | `5f0193446726eed70ce08b24ca593c87b845b896050dacd9a2ff8001195b5fd4` | [Zenodo](https://zenodo.org/records/25531922/files/Jung_2026_hhw-boundary-cases.pdf?download=1) |
-| hhw-boundary-cases-reproduction-1.0.3.zip | 14,575,469 | `623b17d24491f3c228f632db79a32de2baf676444a969c0df281e0d421c794e0` | [Zenodo](https://zenodo.org/records/25531922/files/hhw-boundary-cases-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_hhw-boundary-cases.pdf |  | `5f0193446726eed70ce08b24ca593c87b845b896050dacd9a2ff8001195b5fd4` | [Zenodo](https://zenodo.org/records/25531922/files/Jung_2026_hhw-boundary-cases.pdf?download=1) |
+| hhw-boundary-cases-reproduction-1.0.3.zip |  | `623b17d24491f3c228f632db79a32de2baf676444a969c0df281e0d421c794e0` | [Zenodo](https://zenodo.org/records/25531922/files/hhw-boundary-cases-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

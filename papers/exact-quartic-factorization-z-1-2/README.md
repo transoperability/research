@@ -15,8 +15,8 @@ In the odd-cycle Luce-mixture trisecant curve W_*(v) = v r(1/v)^2 = ∑_k=0^∞ 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-quartic-factorization-z-1-2.pdf](Jung_2026_exact-quartic-factorization-z-1-2.pdf) | 142,190 | `f0fa898122d3aedc1ccb580d06e286f1ed2d36ba661c2166269f47cb82af1d48` | [Zenodo](https://zenodo.org/records/25404959/files/Jung_2026_exact-quartic-factorization-z-1-2.pdf?download=1) |
-| exact-quartic-factorization-z-1-2-reproduction-1.0.0.zip | 169,018 | `454575ee2721e9d036de153eca6596d6a1911bba0a5eab7a4836b98f15a98046` | [Zenodo](https://zenodo.org/records/25404959/files/exact-quartic-factorization-z-1-2-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-quartic-factorization-z-1-2.pdf |  | `f0fa898122d3aedc1ccb580d06e286f1ed2d36ba661c2166269f47cb82af1d48` | [Zenodo](https://zenodo.org/records/25404959/files/Jung_2026_exact-quartic-factorization-z-1-2.pdf?download=1) |
+| exact-quartic-factorization-z-1-2-reproduction-1.0.0.zip |  | `454575ee2721e9d036de153eca6596d6a1911bba0a5eab7a4836b98f15a98046` | [Zenodo](https://zenodo.org/records/25404959/files/exact-quartic-factorization-z-1-2-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

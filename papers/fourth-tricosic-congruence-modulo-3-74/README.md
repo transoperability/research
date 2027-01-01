@@ -15,8 +15,8 @@ We complete the four-level tricosic window (m = 23) of the 3-adic expansion y(σ
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| fourth-tricosic-congruence-modulo-3-74-reproduction-1.0.1.zip | 171,796 | `749813a33f162a689a501787ebcff903de7eac29bd1259d9c7383ef17693ae19` | [Zenodo](https://zenodo.org/records/25618830/files/fourth-tricosic-congruence-modulo-3-74-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_fourth-tricosic-congruence-modulo-3-74.pdf](Jung_2026_fourth-tricosic-congruence-modulo-3-74.pdf) | 138,636 | `02be09d10a5fb7ca2fd841534c8b0023629ac9fece274605ed97862153b3a000` | [Zenodo](https://zenodo.org/records/25618830/files/Jung_2026_fourth-tricosic-congruence-modulo-3-74.pdf?download=1) |
+| fourth-tricosic-congruence-modulo-3-74-reproduction-1.0.1.zip |  | `749813a33f162a689a501787ebcff903de7eac29bd1259d9c7383ef17693ae19` | [Zenodo](https://zenodo.org/records/25618830/files/fourth-tricosic-congruence-modulo-3-74-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_fourth-tricosic-congruence-modulo-3-74.pdf |  | `02be09d10a5fb7ca2fd841534c8b0023629ac9fece274605ed97862153b3a000` | [Zenodo](https://zenodo.org/records/25618830/files/Jung_2026_fourth-tricosic-congruence-modulo-3-74.pdf?download=1) |
 
 ## Reproduction
 

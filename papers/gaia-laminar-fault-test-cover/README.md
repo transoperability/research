@@ -13,28 +13,22 @@ For the sensor placement problem under erroneous readings posed by Sela Perelman
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| gaia-laminar-fault-test-cover-reproduction-1.0.2.zip | 180,464 | `9361b46a377f0b44da60f380c2390152f62923bb10e15aa19c5118dd58cb0c28` | [Zenodo](https://zenodo.org/records/25245459/files/gaia-laminar-fault-test-cover-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_gaia-laminar-fault-test-cover.pdf](Jung_2026_gaia-laminar-fault-test-cover.pdf) | 152,644 | `29b92bdb1f5ef6b75d51a27933e7dbbcda56ca6d01edf0cf0bf15c9dee3abdfc` | [Zenodo](https://zenodo.org/records/25245459/files/Jung_2026_gaia-laminar-fault-test-cover.pdf?download=1) |
+| [Jung_2026_gaia-laminar-fault-test-cover.pdf](Jung_2026_gaia-laminar-fault-test-cover.pdf) | 152,644 | `md5:0b005f83622b7480d361303c54e56d0e` | [Zenodo](https://zenodo.org/records/25245459/files/Jung_2026_gaia-laminar-fault-test-cover.pdf?download=1) |
+| gaia-laminar-fault-test-cover-reproduction-1.0.2.zip | 180,464 | `md5:1f101e56cea391823e7f65f2972c2c75` | [Zenodo](https://zenodo.org/records/25245459/files/gaia-laminar-fault-test-cover-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `LaminarFaultTestCover.lean`: `'LaminarFaultTestCover.river15_d3_extremal_witness' depends on axioms: [propext, Quot.sound]`
-- `verify_capacitated_star.py` (-IB, -IBO): `CAPACITATED_STAR_PASS total_vectors=1676 feasible=413 infeasible=1263 joint_trunk_checks=806 ex_1_4_4_D4=7`
-- `verify_gaia_laminar_v1.py` (-IB, -IBO): `GAIA_LAMINAR_VERIFIED exhaustive=4320 weighted=40 river_bins=12 p2=48 canal_opt=8 thmc_trees=145 thmc_combos=3439`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `proof_files`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.2 | 2026-12-16 | [10.5281/zenodo.25245459](https://doi.org/10.5281/zenodo.25245459) |
+| 1.0.1 | 2026-12-08 | [10.5281/zenodo.24976672](https://doi.org/10.5281/zenodo.24976672) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24705155](https://doi.org/10.5281/zenodo.24705155) |
 
 ## Cite
 

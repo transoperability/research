@@ -15,8 +15,8 @@ We close the three-level pure-dodecic 3-adic window (3³⁷–3³⁹) for y(σ) 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_closure-pure-dodecic-window-at-modulus.pdf](Jung_2026_closure-pure-dodecic-window-at-modulus.pdf) | 119,320 | `a4f437324bf5bb31fa86a0ec5e166d1724897c551647ae0007975e6869ef641f` | [Zenodo](https://zenodo.org/records/25436613/files/Jung_2026_closure-pure-dodecic-window-at-modulus.pdf?download=1) |
-| closure-pure-dodecic-window-at-modulus-reproduction-1.0.0.zip | 146,001 | `364702653ea09604798bb35843e236bddb55c9e2b32f2e27c8467589b1b1afd7` | [Zenodo](https://zenodo.org/records/25436613/files/closure-pure-dodecic-window-at-modulus-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_closure-pure-dodecic-window-at-modulus.pdf |  | `a4f437324bf5bb31fa86a0ec5e166d1724897c551647ae0007975e6869ef641f` | [Zenodo](https://zenodo.org/records/25436613/files/Jung_2026_closure-pure-dodecic-window-at-modulus.pdf?download=1) |
+| closure-pure-dodecic-window-at-modulus-reproduction-1.0.0.zip |  | `364702653ea09604798bb35843e236bddb55c9e2b32f2e27c8467589b1b1afd7` | [Zenodo](https://zenodo.org/records/25436613/files/closure-pure-dodecic-window-at-modulus-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

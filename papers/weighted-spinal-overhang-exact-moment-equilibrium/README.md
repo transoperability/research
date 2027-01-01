@@ -15,8 +15,8 @@ Classical spinal overhang assumes N identical unit-mass, unit-length blocks, yie
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_weighted-spinal-overhang-exact-moment-equilibrium.pdf](Jung_2026_weighted-spinal-overhang-exact-moment-equilibrium.pdf) | 96,419 | `6d34023852638372c42e461b2cacb77ab1d9836e7622e8bceb30993d5dd7a9a7` | [Zenodo](https://zenodo.org/records/25548917/files/Jung_2026_weighted-spinal-overhang-exact-moment-equilibrium.pdf?download=1) |
-| weighted-spinal-overhang-exact-moment-equilibrium-reproduction-1.0.1.zip | 105,426 | `65bb923f6a7c181aa61e6db8e0b57f4c5318e0cff8a4defc08b0a7f93361c9a1` | [Zenodo](https://zenodo.org/records/25548917/files/weighted-spinal-overhang-exact-moment-equilibrium-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_weighted-spinal-overhang-exact-moment-equilibrium.pdf |  | `6d34023852638372c42e461b2cacb77ab1d9836e7622e8bceb30993d5dd7a9a7` | [Zenodo](https://zenodo.org/records/25548917/files/Jung_2026_weighted-spinal-overhang-exact-moment-equilibrium.pdf?download=1) |
+| weighted-spinal-overhang-exact-moment-equilibrium-reproduction-1.0.1.zip |  | `65bb923f6a7c181aa61e6db8e0b57f4c5318e0cff8a4defc08b0a7f93361c9a1` | [Zenodo](https://zenodo.org/records/25548917/files/weighted-spinal-overhang-exact-moment-equilibrium-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548917](https://doi.org/10.5281/zenodo.25548917) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25314988](https://doi.org/10.5281/zenodo.25314988) |
 
 ## Cite
 

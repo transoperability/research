@@ -15,8 +15,8 @@ For an n × n sign matrix A let G(A) = max_(x, y ∈ {±1}^(n))x^(⊤)Ay and G_(
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_mathematica-berlekamp-asymptotic-lower-bound.pdf](Jung_2026_mathematica-berlekamp-asymptotic-lower-bound.pdf) | 162,751 | `eea05fafb4d6a4b19c0d1f42c43bc48818d3bcb0bb0af5f40b4688636bc2166a` | [Zenodo](https://zenodo.org/records/25601734/files/Jung_2026_mathematica-berlekamp-asymptotic-lower-bound.pdf?download=1) |
-| mathematica-berlekamp-asymptotic-lower-bound-reproduction-1.0.4.zip | 200,618 | `9a4f9bedb1c2fdf84f1ca56e7cb4800d739cd46e05a0742589d88627ed6fd080` | [Zenodo](https://zenodo.org/records/25601734/files/mathematica-berlekamp-asymptotic-lower-bound-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_mathematica-berlekamp-asymptotic-lower-bound.pdf |  | `eea05fafb4d6a4b19c0d1f42c43bc48818d3bcb0bb0af5f40b4688636bc2166a` | [Zenodo](https://zenodo.org/records/25601734/files/Jung_2026_mathematica-berlekamp-asymptotic-lower-bound.pdf?download=1) |
+| mathematica-berlekamp-asymptotic-lower-bound-reproduction-1.0.4.zip |  | `9a4f9bedb1c2fdf84f1ca56e7cb4800d739cd46e05a0742589d88627ed6fd080` | [Zenodo](https://zenodo.org/records/25601734/files/mathematica-berlekamp-asymptotic-lower-bound-reproduction-1.0.4.zip?download=1) |
 
 ## Reproduction
 

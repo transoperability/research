@@ -15,8 +15,8 @@ For an unbalanced blow-up G(k) of a finite simple loopless connected C₄-free g
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| global-minimum-edge-counts-monotone-cyclomatic-reproduction-1.0.0.zip | 122,145 | `f0469d84a5eb539ad707cf28356e321eb2fd6a6161265ccd04aab2070dc3b05b` | [Zenodo](https://zenodo.org/records/25445742/files/global-minimum-edge-counts-monotone-cyclomatic-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_global-minimum-edge-counts-monotone-cyclomatic.pdf](Jung_2026_global-minimum-edge-counts-monotone-cyclomatic.pdf) | 112,871 | `4c28170ceb08be2a33d6942cbd74a77240c1c91ef95a7001282c56d33b49a127` | [Zenodo](https://zenodo.org/records/25445742/files/Jung_2026_global-minimum-edge-counts-monotone-cyclomatic.pdf?download=1) |
+| global-minimum-edge-counts-monotone-cyclomatic-reproduction-1.0.0.zip |  | `f0469d84a5eb539ad707cf28356e321eb2fd6a6161265ccd04aab2070dc3b05b` | [Zenodo](https://zenodo.org/records/25445742/files/global-minimum-edge-counts-monotone-cyclomatic-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_global-minimum-edge-counts-monotone-cyclomatic.pdf |  | `4c28170ceb08be2a33d6942cbd74a77240c1c91ef95a7001282c56d33b49a127` | [Zenodo](https://zenodo.org/records/25445742/files/Jung_2026_global-minimum-edge-counts-monotone-cyclomatic.pdf?download=1) |
 
 ## Reproduction
 

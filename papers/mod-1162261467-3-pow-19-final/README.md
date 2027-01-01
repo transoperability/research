@@ -15,8 +15,8 @@ We lift the odd-cycle perturbation expansion of the two-component finite Luce-mi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_mod-1162261467-3-pow-19-final.pdf](Jung_2026_mod-1162261467-3-pow-19-final.pdf) | 124,351 | `e0e0feb7f596e13a052495a1522cd71a2a84c31185be2fab551cf2c964909cf5` | [Zenodo](https://zenodo.org/records/25418718/files/Jung_2026_mod-1162261467-3-pow-19-final.pdf?download=1) |
-| mod-1162261467-3-pow-19-final-reproduction-1.0.0.zip | 157,035 | `44e223507a0f8b7201d37a8a1903218664cc7d21bcff75843202aab75a9a9919` | [Zenodo](https://zenodo.org/records/25418718/files/mod-1162261467-3-pow-19-final-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-1162261467-3-pow-19-final.pdf |  | `e0e0feb7f596e13a052495a1522cd71a2a84c31185be2fab551cf2c964909cf5` | [Zenodo](https://zenodo.org/records/25418718/files/Jung_2026_mod-1162261467-3-pow-19-final.pdf?download=1) |
+| mod-1162261467-3-pow-19-final-reproduction-1.0.0.zip |  | `44e223507a0f8b7201d37a8a1903218664cc7d21bcff75843202aab75a9a9919` | [Zenodo](https://zenodo.org/records/25418718/files/mod-1162261467-3-pow-19-final-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

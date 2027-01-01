@@ -15,8 +15,8 @@ For a numerical semigroup S and a minimal generator m ∈ G(S), the Apéry drop 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| quarter-quadratic-non-multiplicity-type-explosion-reproduction-1.0.0.zip | 219,148 | `280d04ba38bdb9cdcb19762f0ca139888413c16d54137c055918cd2520da4695` | [Zenodo](https://zenodo.org/records/25467256/files/quarter-quadratic-non-multiplicity-type-explosion-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_quarter-quadratic-non-multiplicity-type-explosion.pdf](Jung_2026_quarter-quadratic-non-multiplicity-type-explosion.pdf) | 175,153 | `488c856fe4dce7b8440570234ab653bf27915896e4f92088db673d5e0bc715c3` | [Zenodo](https://zenodo.org/records/25467256/files/Jung_2026_quarter-quadratic-non-multiplicity-type-explosion.pdf?download=1) |
+| quarter-quadratic-non-multiplicity-type-explosion-reproduction-1.0.0.zip |  | `280d04ba38bdb9cdcb19762f0ca139888413c16d54137c055918cd2520da4695` | [Zenodo](https://zenodo.org/records/25467256/files/quarter-quadratic-non-multiplicity-type-explosion-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_quarter-quadratic-non-multiplicity-type-explosion.pdf |  | `488c856fe4dce7b8440570234ab653bf27915896e4f92088db673d5e0bc715c3` | [Zenodo](https://zenodo.org/records/25467256/files/Jung_2026_quarter-quadratic-non-multiplicity-type-explosion.pdf?download=1) |
 
 ## Reproduction
 

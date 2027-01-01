@@ -17,8 +17,8 @@ Open question. At the pure-octic ceiling modulo 3²⁷, do T₂₅ and T₂₆ r
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| first-octic-activation-at-modulo-326-reproduction-1.0.2.zip | 150,827 | `fa219daf77007161d14200cb53d0ed7846bbdaea03a089d4f3d46ccbe4f94651` | [Zenodo](https://zenodo.org/records/25641604/files/first-octic-activation-at-modulo-326-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_first-octic-activation-at-modulo-326.pdf](Jung_2026_first-octic-activation-at-modulo-326.pdf) | 122,266 | `35713a4ff0840702e637185318f130d5b239cca51b1a71c7966687282f9c5df4` | [Zenodo](https://zenodo.org/records/25641604/files/Jung_2026_first-octic-activation-at-modulo-326.pdf?download=1) |
+| first-octic-activation-at-modulo-326-reproduction-1.0.2.zip |  | `fa219daf77007161d14200cb53d0ed7846bbdaea03a089d4f3d46ccbe4f94651` | [Zenodo](https://zenodo.org/records/25641604/files/first-octic-activation-at-modulo-326-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_first-octic-activation-at-modulo-326.pdf |  | `35713a4ff0840702e637185318f130d5b239cca51b1a71c7966687282f9c5df4` | [Zenodo](https://zenodo.org/records/25641604/files/Jung_2026_first-octic-activation-at-modulo-326.pdf?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ The Complete All-Q Diagonal Strict-Floor Theorem settled the two-positive diagon
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| multi-positive-diagonal-strict-floor-theorems-reproduction-1.0.0.zip | 214,506 | `85cef8cd68a6e1cf55abf572931d716aaa333b077c008a262b8c1f6d6235cf72` | [Zenodo](https://zenodo.org/records/25467213/files/multi-positive-diagonal-strict-floor-theorems-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_multi-positive-diagonal-strict-floor-theorems.pdf](Jung_2026_multi-positive-diagonal-strict-floor-theorems.pdf) | 173,180 | `66e16db99e6b1865dbc1fa76b37e345fa299138626fd32e7408da56686639607` | [Zenodo](https://zenodo.org/records/25467213/files/Jung_2026_multi-positive-diagonal-strict-floor-theorems.pdf?download=1) |
+| multi-positive-diagonal-strict-floor-theorems-reproduction-1.0.0.zip |  | `85cef8cd68a6e1cf55abf572931d716aaa333b077c008a262b8c1f6d6235cf72` | [Zenodo](https://zenodo.org/records/25467213/files/multi-positive-diagonal-strict-floor-theorems-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_multi-positive-diagonal-strict-floor-theorems.pdf |  | `66e16db99e6b1865dbc1fa76b37e345fa299138626fd32e7408da56686639607` | [Zenodo](https://zenodo.org/records/25467213/files/Jung_2026_multi-positive-diagonal-strict-floor-theorems.pdf?download=1) |
 
 ## Reproduction
 

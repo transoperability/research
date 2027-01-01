@@ -15,8 +15,8 @@ We compute the exact quadratic optimality gap of inverse-variance cue combinatio
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| cue-combination-under-correlation-decay-recursive-reproduction-1.0.1.zip | 91,335 | `a659d2dc6ecc85b6e5034363041c2c19d024007215841da1c89882b218371051` | [Zenodo](https://zenodo.org/records/25545011/files/cue-combination-under-correlation-decay-recursive-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_cue-combination-under-correlation-decay-recursive.pdf](Jung_2026_cue-combination-under-correlation-decay-recursive.pdf) | 81,883 | `06a12f29607148442647ed5ae24fdb3751ae7e6d70caa365f61bc61d76b43a4d` | [Zenodo](https://zenodo.org/records/25545011/files/Jung_2026_cue-combination-under-correlation-decay-recursive.pdf?download=1) |
+| cue-combination-under-correlation-decay-recursive-reproduction-1.0.1.zip |  | `a659d2dc6ecc85b6e5034363041c2c19d024007215841da1c89882b218371051` | [Zenodo](https://zenodo.org/records/25545011/files/cue-combination-under-correlation-decay-recursive-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_cue-combination-under-correlation-decay-recursive.pdf |  | `06a12f29607148442647ed5ae24fdb3751ae7e6d70caa365f61bc61d76b43a4d` | [Zenodo](https://zenodo.org/records/25545011/files/Jung_2026_cue-combination-under-correlation-decay-recursive.pdf?download=1) |
 
 ## Reproduction
 

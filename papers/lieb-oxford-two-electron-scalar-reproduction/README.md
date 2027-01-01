@@ -15,8 +15,8 @@ In a recent preprint on the Lieb–Oxford bound for the quantum-mechanical excha
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| lieb-oxford-two-electron-scalar-reproduction-reproduction-1.0.1.zip | 140,359 | `4efb87b657e973c4ed95fa895a6ad8f679a94ef0072ef3839e95567204a9a124` | [Zenodo](https://zenodo.org/records/25618409/files/lieb-oxford-two-electron-scalar-reproduction-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_lieb-oxford-two-electron-scalar-reproduction.pdf](Jung_2026_lieb-oxford-two-electron-scalar-reproduction.pdf) | 120,746 | `64d6003daf10f2aee109dade7de802c670f17c022a960b79bf85ffaf7e12db15` | [Zenodo](https://zenodo.org/records/25618409/files/Jung_2026_lieb-oxford-two-electron-scalar-reproduction.pdf?download=1) |
+| lieb-oxford-two-electron-scalar-reproduction-reproduction-1.0.1.zip |  | `4efb87b657e973c4ed95fa895a6ad8f679a94ef0072ef3839e95567204a9a124` | [Zenodo](https://zenodo.org/records/25618409/files/lieb-oxford-two-electron-scalar-reproduction-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_lieb-oxford-two-electron-scalar-reproduction.pdf |  | `64d6003daf10f2aee109dade7de802c670f17c022a960b79bf85ffaf7e12db15` | [Zenodo](https://zenodo.org/records/25618409/files/Jung_2026_lieb-oxford-two-electron-scalar-reproduction.pdf?download=1) |
 
 ## Reproduction
 

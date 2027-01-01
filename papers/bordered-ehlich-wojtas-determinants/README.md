@@ -1,9 +1,9 @@
 # Eight exact determinants of bordered Ehlich–Wojtas sign matrices and the constants of one sign update
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.3 · 2026-12-25 · Preprint · 11 pages
+Version 1.0.4 · 2026-12-27 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.25623300](https://doi.org/10.5281/zenodo.25623300) · [All versions: 10.5281/zenodo.24887370](https://doi.org/10.5281/zenodo.24887370) · [Zenodo record](https://zenodo.org/records/25623300)
+[Version DOI: 10.5281/zenodo.25660317](https://doi.org/10.5281/zenodo.25660317) · [All versions: 10.5281/zenodo.24887370](https://doi.org/10.5281/zenodo.24887370) · [Zenodo record](https://zenodo.org/records/25660317)
 
 **Keywords:** maximal determinant, sign matrices, Ehlich bound, Schur complement, regression constant, folded normal, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -15,8 +15,8 @@ Ehlich’s bound gives a benchmark for eight explicit bordered sign matrices of 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bordered-ehlich-wojtas-determinants-reproduction-1.0.3.zip | 179,448 | `c9b134c3fa0efc03adbd59d907727e4ad1eeb8f35cbbd3f761f48101d71191e1` | [Zenodo](https://zenodo.org/records/25623300/files/bordered-ehlich-wojtas-determinants-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_bordered-ehlich-wojtas-determinants.pdf](Jung_2026_bordered-ehlich-wojtas-determinants.pdf) | 154,586 | `db37558ebd022764285961f1567a0fa919bc737a6118f771481a5e3f49a2f345` | [Zenodo](https://zenodo.org/records/25623300/files/Jung_2026_bordered-ehlich-wojtas-determinants.pdf?download=1) |
+| bordered-ehlich-wojtas-determinants-reproduction-1.0.4.zip |  | `69c5b20166781cc8e186627fedc70377ed763cca8867744e085a5a1bca221825` | [Zenodo](https://zenodo.org/records/25660317/files/bordered-ehlich-wojtas-determinants-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_bordered-ehlich-wojtas-determinants.pdf |  | `43cc0e205b4769a294998d7586995ca88c26ce86fdcf3915212dfedb88cec362` | [Zenodo](https://zenodo.org/records/25660317/files/Jung_2026_bordered-ehlich-wojtas-determinants.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,8 +35,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-27 | [10.5281/zenodo.25660317](https://doi.org/10.5281/zenodo.25660317) |
 | 1.0.3 | 2026-12-25 | [10.5281/zenodo.25623300](https://doi.org/10.5281/zenodo.25623300) |
-| 1.0.2 | 2026-12-16 | [10.5281/zenodo.25260457](https://doi.org/10.5281/zenodo.25260457) |
 
 ## Cite
 
@@ -45,9 +45,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Eight exact determinants of bordered Ehlich–Wojtas sign matrices and the constants of one sign update},
   year = {2026},
-  version = {1.0.3},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25623300}
+  doi = {10.5281/zenodo.25660317}
 }
 ```
 

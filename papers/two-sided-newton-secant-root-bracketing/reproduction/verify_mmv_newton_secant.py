@@ -17,6 +17,86 @@ def div(a, b):
     return a * Fraction(b.denominator, b.numerator)
 
 
+def int_comb(n, k):
+    if k < 0 or k > n:
+        return 0
+    if k > n - k:
+        k = n - k
+    num = 1
+    den = 1
+    i = 1
+    while i <= k:
+        num = num * (n - k + i)
+        den = den * i
+        i = i + 1
+    return Fraction(num, den).numerator
+
+
+def poly_add(a, b):
+    n = len(a) if len(a) > len(b) else len(b)
+    res = []
+    i = 0
+    while i < n:
+        va = a[i] if i < len(a) else ZERO
+        vb = b[i] if i < len(b) else ZERO
+        res.append(va + vb)
+        i = i + 1
+    return res
+
+
+def poly_sub(a, b):
+    n = len(a) if len(a) > len(b) else len(b)
+    res = []
+    i = 0
+    while i < n:
+        va = a[i] if i < len(a) else ZERO
+        vb = b[i] if i < len(b) else ZERO
+        res.append(va - vb)
+        i = i + 1
+    return res
+
+
+def poly_mul(a, b):
+    res = [ZERO] * (len(a) + len(b) - 1)
+    i = 0
+    while i < len(a):
+        j = 0
+        while j < len(b):
+            res[i + j] = res[i + j] + a[i] * b[j]
+            j = j + 1
+        i = i + 1
+    return res
+
+
+def poly_trim(a):
+    out = list(a)
+    while len(out) > 1 and out[-1] == ZERO:
+        out.pop()
+    return out
+
+
+def bernstein_on_interval(a, lo, hi):
+    """Exact Bernstein coefficients of polynomial a(u) on [lo, hi]."""
+    p = poly_trim(a)
+    n = len(p) - 1
+    w = hi - lo
+    q = [ZERO]
+    idx = len(p) - 1
+    while idx >= 0:
+        q = poly_add(poly_mul(q, [lo, w]), [p[idx]])
+        idx = idx - 1
+    bern = [ZERO] * (n + 1)
+    k = 0
+    while k < len(q):
+        ck = q[k]
+        j = k
+        while j <= n:
+            bern[j] = bern[j] + ck * Fraction(int_comb(j, k), int_comb(n, k))
+            j = j + 1
+        k = k + 1
+    return bern
+
+
 def int_isqrt(n):
     if n < 0:
         raise ValueError("negative argument")
@@ -231,23 +311,115 @@ def main():
         "P_edge(v_rf)=4R*(v_rf-v_sec)*(v_newt-v_rf) > 0 and d^2<v_sec<v_rf<v_newt<v_2pt^R",
     ) and all_ok
 
-    # 3. Exact chord-slope upper bound identity
+    # 3. Chord-slope upper bound check at midpoint (v_newt + v_2pt^R)/2
     slope_ok = True
     for R, d in sample_params:
         vs, vrf, vn, ps, prf, pn, pps = newton_secant_bracket(R, d)
         B = d * (d * d + 4 * R * d - R * R)
         vb = v_2pt_R(R, d)
-        # Check at midpoint (vn + vb)/2
         vm = div(vn + vb, 2)
         if not (4 * R * (vm + vn) - B < 8 * R * vm - B and 4 * R * (vm + vrf) - B > ZERO):
             slope_ok = False
     all_ok = check(
         "ALGEBRA_CHORD_SLOPE",
         slope_ok,
-        "0 < 4R(v+v_rf)-B < 4R(v+v_newt)-B < 8Rv-B for all v > v_newt",
+        "0 < 4R(vm+v_rf)-B < 4R(vm+v_newt)-B < 8R*vm-B at midpoint vm=(v_newt+v_2pt^R)/2 on 8 pairs",
     ) and all_ok
 
-    # 4. Exact witnesses on INT_RIGHT
+    # 4. Full-domain dimensionless factorization & Bernstein sign certification on u in (0, 2/3)
+    u_poly = [ZERO, ONE]
+    B_u = [ZERO, Fraction(-1, 1), Fraction(4, 1), ONE]
+    C_u = [ZERO, ZERO, ZERO, ONE]
+    w0 = [ZERO, ZERO, ONE]
+    p0 = [ZERO, ZERO, ZERO, ZERO, ZERO, ONE]
+    w1_num = u_poly
+    w1_den = [Fraction(2, 1), Fraction(-1, 1)]
+    p1_num = poly_add(
+        poly_add(
+            poly_mul([Fraction(-4, 1)], poly_mul(w1_num, w1_num)),
+            poly_mul(B_u, poly_mul(w1_num, w1_den)),
+        ),
+        poly_mul(C_u, poly_mul(w1_den, w1_den)),
+    )
+    wsec_num = poly_sub(poly_mul(w1_num, poly_mul(p0, w1_den)), poly_mul(w0, p1_num))
+    wsec_den = poly_sub(poly_mul(p0, poly_mul(w1_den, w1_den)), p1_num)
+    W_N = [ZERO, ZERO, Fraction(6, 1), Fraction(-1, 1)]
+    W_D = [Fraction(6, 1), Fraction(-1, 1), Fraction(-2, 1), ONE]
+    wsec_id_ok = poly_trim(poly_sub(poly_mul(wsec_num, W_D), poly_mul(W_N, wsec_den))) == [ZERO]
+
+    Q1 = [Fraction(-6, 1), Fraction(-23, 1), Fraction(12, 1), Fraction(-10, 1), Fraction(2, 1), ONE]
+    Pp_num = poly_trim(poly_add(poly_mul([Fraction(-8, 1)], W_N), poly_mul(B_u, W_D)))
+    q1_id_ok = poly_trim(poly_sub(Pp_num, poly_mul(u_poly, Q1))) == [ZERO]
+
+    Pw_num = poly_trim(
+        poly_add(
+            poly_add(
+                poly_mul([Fraction(-4, 1)], poly_mul(W_N, W_N)),
+                poly_mul(B_u, poly_mul(W_N, W_D)),
+            ),
+            poly_mul(C_u, poly_mul(W_D, W_D)),
+        )
+    )
+    gap_num = poly_trim(
+        poly_sub(
+            poly_mul(u_poly, poly_mul(W_D, poly_mul(u_poly, Q1))),
+            poly_mul(w1_den, poly_sub(poly_mul(W_N, poly_mul(u_poly, Q1)), Pw_num)),
+        )
+    )
+    Q2 = [Fraction(-6, 1), Fraction(-23, 1), Fraction(12, 1), Fraction(-2, 1), Fraction(-2, 1), ONE]
+    claimed_gap = poly_mul(
+        poly_mul(u_poly, u_poly),
+        poly_mul([Fraction(-3, 1), Fraction(2, 1)], poly_mul([Fraction(-2, 1), Fraction(3, 1)], Q2)),
+    )
+    q2_id_ok = poly_trim(poly_sub(gap_num, claimed_gap)) == [ZERO]
+
+    two_thirds = Fraction(2, 3)
+    b_WD = bernstein_on_interval(W_D, ZERO, two_thirds)
+    b_Q1 = bernstein_on_interval(Q1, ZERO, two_thirds)
+    b_Q2 = bernstein_on_interval(Q2, ZERO, two_thirds)
+    bern_ok = (
+        all(c > ZERO for c in b_WD)
+        and all(c < ZERO for c in b_Q1)
+        and all(c < ZERO for c in b_Q2)
+    )
+    all_ok = check(
+        "ALGEBRA_FULL_DOMAIN_Q1_Q2",
+        wsec_id_ok and q1_id_ok and q2_id_ok and bern_ok,
+        "Exact rational factorization and Bernstein sign proof: W_D>0, Q1<0, Q2<0 on [0,2/3]",
+    ) and all_ok
+
+    # 5. Exact algebraic identity for s_edge = ((2R-d)sqrt(R^2+6Rd+d^2)-d(R+d))/2
+    S2_poly = [ONE, Fraction(6, 1), ONE]
+
+    def mul_ext(x, y):
+        r0 = poly_add(poly_mul(x[0], y[0]), poly_mul(poly_mul(x[1], y[1]), S2_poly))
+        r1 = poly_add(poly_mul(x[0], y[1]), poly_mul(x[1], y[0]))
+        return poly_trim(r0), poly_trim(r1)
+
+    s2_0 = poly_mul([Fraction(-1, 2)], [ZERO, ONE, ONE])
+    s2_1 = [ONE, Fraction(-1, 2)]
+    s2_sq = mul_ext((s2_0, s2_1), (s2_0, s2_1))
+    nw0 = poly_sub([ONE, Fraction(4, 1)], s2_sq[0])
+    nw1 = poly_sub([ZERO], s2_sq[1])
+    dw = [Fraction(8, 1), Fraction(-4, 1)]
+    nw_sq = mul_ext((nw0, nw1), (nw0, nw1))
+    res0 = poly_trim(
+        poly_add(
+            poly_add(poly_mul([Fraction(-4, 1)], nw_sq[0]), poly_mul(poly_mul(B_u, dw), nw0)),
+            poly_mul(C_u, poly_mul(dw, dw)),
+        )
+    )
+    res1 = poly_trim(
+        poly_add(poly_mul([Fraction(-4, 1)], nw_sq[1]), poly_mul(poly_mul(B_u, dw), nw1))
+    )
+    s_edge_id_ok = (res0 == [ZERO] and res1 == [ZERO])
+    all_ok = check(
+        "ALGEBRA_S_EDGE_IDENTITY",
+        s_edge_id_ok,
+        "P_edge(v(s_edge))=0 identically in Q(u)[sqrt(1+6u+u^2)]",
+    ) and all_ok
+
+    # 6. Exact witnesses on INT_RIGHT
     witnesses = [
         ("WIR_1", Fraction(2, 5), Fraction(39, 200), Fraction(153, 3200)),
         ("WIR_2", Fraction(1, 5), Fraction(23, 180), Fraction(47, 1600)),
@@ -291,7 +463,7 @@ def main():
             f"vrf_err_ub={(vn - vrf).numerator}/{(vn - vrf).denominator}",
         ) and all_ok
 
-    # 5. Reflected INT_LEFT / symmetric-asymmetric check
+    # 7. Reflected INT_LEFT / symmetric-asymmetric check
     mu, d, v = Fraction(9, 20), Fraction(1, 5), Fraction(1, 20)
     R = ONE - mu
     L = mu
@@ -308,7 +480,7 @@ def main():
         f"kR={kR} kL={kL} k_both={k_both}",
     ) and all_ok
 
-    # 6. Negative control: WIR_EDGE_DROP_60 with k=1 fails positivity
+    # 8. Negative control: WIR_EDGE_DROP_60 with k=1 fails positivity
     mu, d, v = Fraction(2, 5), Fraction(1, 5), Fraction(229, 5000)
     R = ONE - mu
     _, ok_k1, _, _, pr_h = verify_t_bracket(R, d, v, 1)
@@ -318,7 +490,7 @@ def main():
         f"k=1 fails on WIR_EDGE_DROP_60: p_R(t_hi)={pr_h.numerator}/{pr_h.denominator} < 0",
     ) and all_ok
 
-    total = 14
+    total = 16
     passed = total if all_ok else -1
     if all_ok:
         print(f"SUMMARY: {passed}/{total} ALL_CHECKS_PASSED")

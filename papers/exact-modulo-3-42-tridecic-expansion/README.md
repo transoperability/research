@@ -15,8 +15,8 @@ We lift the exact 3-adic binomial expansion of the normalized Hensel branch seri
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-modulo-3-42-tridecic-expansion.pdf](Jung_2026_exact-modulo-3-42-tridecic-expansion.pdf) | 133,731 | `33e6a7c0a32756020daad6bf692f9c67340806522063eb7507bed41d3a7f8772` | [Zenodo](https://zenodo.org/records/25626265/files/Jung_2026_exact-modulo-3-42-tridecic-expansion.pdf?download=1) |
-| exact-modulo-3-42-tridecic-expansion-reproduction-1.0.2.zip | 164,017 | `3826a5401dfab28c2ee514176d49a4432245f21b3831893c8444b5e982c90b69` | [Zenodo](https://zenodo.org/records/25626265/files/exact-modulo-3-42-tridecic-expansion-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_exact-modulo-3-42-tridecic-expansion.pdf |  | `33e6a7c0a32756020daad6bf692f9c67340806522063eb7507bed41d3a7f8772` | [Zenodo](https://zenodo.org/records/25626265/files/Jung_2026_exact-modulo-3-42-tridecic-expansion.pdf?download=1) |
+| exact-modulo-3-42-tridecic-expansion-reproduction-1.0.2.zip |  | `3826a5401dfab28c2ee514176d49a4432245f21b3831893c8444b5e982c90b69` | [Zenodo](https://zenodo.org/records/25626265/files/exact-modulo-3-42-tridecic-expansion-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

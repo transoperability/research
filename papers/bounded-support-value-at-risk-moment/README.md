@@ -1,11 +1,9 @@
 # Bounded-support Value-at-Risk moment envelopes and coincidence with conditional value-at-risk
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-19 · Preprint · 5 pages
+Version 1.0.0 · 2026-12-19 · Preprint
 
 [Version DOI: 10.5281/zenodo.25396477](https://doi.org/10.5281/zenodo.25396477) · [All versions: 10.5281/zenodo.25396476](https://doi.org/10.5281/zenodo.25396476) · [Zenodo record](https://zenodo.org/records/25396477)
-
-**Keywords:** value-at-risk, conditional value-at-risk, moment envelope, bounded support, B2AGI, Transoperability, Theory of Transoperability, ToT, \\ value-at-risk
 
 ## Abstract
 
@@ -15,18 +13,12 @@ For a loss Y supported on [0, 1] with prescribed mean μ ∈ (0, 1) and variance
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| bounded-support-value-at-risk-moment-reproduction-1.0.0.zip | 119,287 | `7e53009d522ec519f6da51184f735172dc82e6da9ea803a9680a107dd454dc31` | [Zenodo](https://zenodo.org/records/25396477/files/bounded-support-value-at-risk-moment-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_bounded-support-value-at-risk-moment.pdf](Jung_2026_bounded-support-value-at-risk-moment.pdf) | 110,657 | `bb358dd17b838864d1ada2fe92de6c4bdd94f597847cc7ba9da22f42584a445e` | [Zenodo](https://zenodo.org/records/25396477/files/Jung_2026_bounded-support-value-at-risk-moment.pdf?download=1) |
+| bounded-support-value-at-risk-moment-reproduction-1.0.0.zip |  | `7e53009d522ec519f6da51184f735172dc82e6da9ea803a9680a107dd454dc31` | [Zenodo](https://zenodo.org/records/25396477/files/bounded-support-value-at-risk-moment-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bounded-support-value-at-risk-moment.pdf |  | `bb358dd17b838864d1ada2fe92de6c4bdd94f597847cc7ba9da22f42584a445e` | [Zenodo](https://zenodo.org/records/25396477/files/Jung_2026_bounded-support-value-at-risk-moment.pdf?download=1) |
 
 ## Reproduction
 
 Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_release.py` (-ISB, -ISBO): `RELEASE_REPLAY_PASS var_upper=7 var_lower=5 spread=9 table1=7 pos_ctrl=6 neg_ctrl=6`
-
-Full output: [machine-check.json](machine-check.json).
 
 ## Versions
 

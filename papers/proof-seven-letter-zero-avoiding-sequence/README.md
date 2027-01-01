@@ -15,8 +15,8 @@ A sequence (a_(i))_(i ≥ 0) over ℤ is called zero-avoiding if every shifted H
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| proof-seven-letter-zero-avoiding-sequence-reproduction-1.0.0.zip | 115,939 | `b5d2e16c4f659c56d7d6802ff6189ee2119ce1f2b0c0746e8e4d3d49bec046eb` | [Zenodo](https://zenodo.org/records/25618606/files/proof-seven-letter-zero-avoiding-sequence-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_proof-seven-letter-zero-avoiding-sequence.pdf](Jung_2026_proof-seven-letter-zero-avoiding-sequence.pdf) | 96,416 | `740d2756541507a47ad10cc6fa485d9b74eedada6c445d348817087b40e71416` | [Zenodo](https://zenodo.org/records/25618606/files/Jung_2026_proof-seven-letter-zero-avoiding-sequence.pdf?download=1) |
+| proof-seven-letter-zero-avoiding-sequence-reproduction-1.0.0.zip |  | `b5d2e16c4f659c56d7d6802ff6189ee2119ce1f2b0c0746e8e4d3d49bec046eb` | [Zenodo](https://zenodo.org/records/25618606/files/proof-seven-letter-zero-avoiding-sequence-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_proof-seven-letter-zero-avoiding-sequence.pdf |  | `740d2756541507a47ad10cc6fa485d9b74eedada6c445d348817087b40e71416` | [Zenodo](https://zenodo.org/records/25618606/files/Jung_2026_proof-seven-letter-zero-avoiding-sequence.pdf?download=1) |
 
 ## Reproduction
 

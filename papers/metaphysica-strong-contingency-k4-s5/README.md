@@ -1,29 +1,51 @@
 # Strong contingency on small transitive and Euclidean frames
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-15 · Preprint · 12 pages
 
-[Version DOI: 10.5281/zenodo.24749562](https://doi.org/10.5281/zenodo.24749562) · [Zenodo record](https://zenodo.org/records/24749562)
+[Version DOI: 10.5281/zenodo.25235354](https://doi.org/10.5281/zenodo.25235354) · [All versions: 10.5281/zenodo.24749560](https://doi.org/10.5281/zenodo.24749560) · [Zenodo record](https://zenodo.org/records/25235354) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** strong contingency, modal logic, irreflexive reduction, Kripke frames, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-For the strong-contingency axiomatization questions posed by Jie Fan in Section 8 of A logic of strong contingency [1], loop deletion yields 355 labelled four-world reductions in each of the transitive, serial transitive, and reflexive transitive classes. The corresponding counts are 185 for the Euclidean and serial Euclidean classes, 89 for the transitive Euclidean and serial transitive Euclidean classes, and 15 for the symmetric Euclidean and equivalence classes.
+We compare transitive and Euclidean frames for the language of strong contingency studied by Jie Fan. Deleting loops gives four reduction identities. We prove soundness of four schemata on specified frame classes and give small pointed countermodels for strict inclusions. Completeness remains open.
+Open question. Two problems from Section 8 of Fan remain open: unrestricted strong completeness for the proposed canonical extensions K4△· and S5△· (and the nonreflexive Euclidean classes K5, KD5, K45, KD45), and axiomatizations of the bimodal languages that add ∆ or □. First challenge: a nonreflexive Euclidean source with two distinct trivial successor theories, which still requires realization in the canonical model Start from: verification/verify_strong_contingency_20261202.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_strong-contingency-frames.pdf](Jung_2026_strong-contingency-frames.pdf) | 141,989 | `md5:22544512ab802fcd001354ab257b7f1d` | [Zenodo](https://zenodo.org/records/25235354/files/Jung_2026_strong-contingency-frames.pdf?download=1) |
+| strong-contingency-frames-reproduction-1.0.3.zip | 166,623 | `md5:07974e4e5114dbf2f456cf0df861883f` | [Zenodo](https://zenodo.org/records/25235354/files/strong-contingency-frames-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_metaphysica-strong-contingency-k4-s5.pdf](https://zenodo.org/records/24749562/files/Jung_2026_metaphysica-strong-contingency-k4-s5.pdf?download=1) | 121341 | `4e2cb41f415ad84db0833ca2ed2003c1be6258f0b59de77ca9678c4773fdeed9` |
-| [metaphysica-strong-contingency-k4-s5-1.0.0.zip](https://zenodo.org/records/24749562/files/metaphysica-strong-contingency-k4-s5-1.0.0.zip?download=1) | 138966 | `ff4d4cd1b9df9b7c9d69095c37ca3ad6df19d3aeffe1ec59be5023159ca08ed3` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `inputs`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #Logic #EpistemicLogic
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25235354](https://doi.org/10.5281/zenodo.25235354) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24981577](https://doi.org/10.5281/zenodo.24981577) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938157](https://doi.org/10.5281/zenodo.24938157) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24749562](https://doi.org/10.5281/zenodo.24749562) |
+
+## Cite
+
+```bibtex
+@misc{jung24749560,
+  author = {Jung, Henry Chan},
+  title = {Strong contingency on small transitive and Euclidean frames},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25235354}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

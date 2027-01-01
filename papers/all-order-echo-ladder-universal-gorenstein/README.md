@@ -15,8 +15,8 @@ Along the strictly linear (non-modular) indexing p_(j) = p₀ + j of the odd-w a
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| all-order-echo-ladder-universal-gorenstein-reproduction-1.0.0.zip | 126,598 | `6fd539d85c23f09932f77811fc12f8de32aaa0d58f76771b0405f9b4c90a83f2` | [Zenodo](https://zenodo.org/records/25468589/files/all-order-echo-ladder-universal-gorenstein-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_all-order-echo-ladder-universal-gorenstein.pdf](Jung_2026_all-order-echo-ladder-universal-gorenstein.pdf) | 121,890 | `8c445356ad3cc2640579dc92f2ff0a77a2604ae6642f275526ea1910449ab2c7` | [Zenodo](https://zenodo.org/records/25468589/files/Jung_2026_all-order-echo-ladder-universal-gorenstein.pdf?download=1) |
+| all-order-echo-ladder-universal-gorenstein-reproduction-1.0.0.zip |  | `6fd539d85c23f09932f77811fc12f8de32aaa0d58f76771b0405f9b4c90a83f2` | [Zenodo](https://zenodo.org/records/25468589/files/all-order-echo-ladder-universal-gorenstein-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_all-order-echo-ladder-universal-gorenstein.pdf |  | `8c445356ad3cc2640579dc92f2ff0a77a2604ae6642f275526ea1910449ab2c7` | [Zenodo](https://zenodo.org/records/25468589/files/Jung_2026_all-order-echo-ladder-universal-gorenstein.pdf?download=1) |
 
 ## Reproduction
 

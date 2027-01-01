@@ -15,8 +15,8 @@ Oertel conjectured that every convex body C ⊂ ℝ^(n) × ℝ^(d) of positive m
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| dimension-frontiers-counterexamples-oertel-s-mixed-reproduction-1.0.4.zip | 174,849 | `78719e6f5062b85af25248ead0d12732243a9df3c08d7d775d753d9392dadb1a` | [Zenodo](https://zenodo.org/records/25617210/files/dimension-frontiers-counterexamples-oertel-s-mixed-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_dimension-frontiers-counterexamples-oertel-s-mixed.pdf](Jung_2026_dimension-frontiers-counterexamples-oertel-s-mixed.pdf) | 139,318 | `1393ed254626b6286006c39c171bf65194c8e03639f331735c0ff6ee3600f291` | [Zenodo](https://zenodo.org/records/25617210/files/Jung_2026_dimension-frontiers-counterexamples-oertel-s-mixed.pdf?download=1) |
+| dimension-frontiers-counterexamples-oertel-s-mixed-reproduction-1.0.4.zip |  | `78719e6f5062b85af25248ead0d12732243a9df3c08d7d775d753d9392dadb1a` | [Zenodo](https://zenodo.org/records/25617210/files/dimension-frontiers-counterexamples-oertel-s-mixed-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_dimension-frontiers-counterexamples-oertel-s-mixed.pdf |  | `1393ed254626b6286006c39c171bf65194c8e03639f331735c0ff6ee3600f291` | [Zenodo](https://zenodo.org/records/25617210/files/Jung_2026_dimension-frontiers-counterexamples-oertel-s-mixed.pdf?download=1) |
 
 ## Reproduction
 

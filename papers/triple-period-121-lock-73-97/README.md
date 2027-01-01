@@ -15,8 +15,8 @@ Using pure-integer binary-splitting rational arithmetic with zero floating-point
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| triple-period-121-lock-73-97-reproduction-1.0.3.zip | 474,888 | `cb4459a320a2951eb5710d89d4c6bb141abd35e8095589d049565e4f600e93d0` | [Zenodo](https://zenodo.org/records/25606174/files/triple-period-121-lock-73-97-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_triple-period-121-lock-73-97.pdf](Jung_2026_triple-period-121-lock-73-97.pdf) | 289,190 | `3b2c8a8ccd1a083e8587400a87facb57af425ae25bbe39cd4da1017853600c29` | [Zenodo](https://zenodo.org/records/25606174/files/Jung_2026_triple-period-121-lock-73-97.pdf?download=1) |
+| triple-period-121-lock-73-97-reproduction-1.0.3.zip |  | `cb4459a320a2951eb5710d89d4c6bb141abd35e8095589d049565e4f600e93d0` | [Zenodo](https://zenodo.org/records/25606174/files/triple-period-121-lock-73-97-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_triple-period-121-lock-73-97.pdf |  | `3b2c8a8ccd1a083e8587400a87facb57af425ae25bbe39cd4da1017853600c29` | [Zenodo](https://zenodo.org/records/25606174/files/Jung_2026_triple-period-121-lock-73-97.pdf?download=1) |
 
 ## Reproduction
 

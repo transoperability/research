@@ -1,26 +1,26 @@
-# Gluing-Tree Complete-Intersection Semigroups, Recursive Asymmetric Box-Cap Frobenius Windows, and Tree-Guided Cut-Cone Realizability
+# Box-Cap Frobenius Windows on Glued Complete-Intersection Numerical Semigroups
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-20 · Preprint · 6 pages
+Version 1.0.3 · 2027-01-02 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.25446691](https://doi.org/10.5281/zenodo.25446691) · [All versions: 10.5281/zenodo.25446690](https://doi.org/10.5281/zenodo.25446690) · [Zenodo record](https://zenodo.org/records/25446691)
+[Version DOI: 10.5281/zenodo.25876023](https://doi.org/10.5281/zenodo.25876023) · [All versions: 10.5281/zenodo.25446690](https://doi.org/10.5281/zenodo.25446690) · [Zenodo record](https://zenodo.org/records/25876023)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, numerical semigroups, complete intersections, Delorme gluing, finite-horizon Frobenius problem, asymmetric box caps, Lorentz cut cone, exact rational certification
+**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, numerical semigroups, complete intersections, Delorme--Rosales gluing, finite-horizon Frobenius problem, asymmetric box caps, cut-variance orbit matrices, exact integer certification
 
 ## Abstract
 
-By Delorme’s classification theorem, every complete-intersection numerical semigroup is obtained from ⟨1⟩ by a finite binary tree of coprime gluings C = (k₁A, k₂B). We establish an exact compositional theory of finite-horizon Frobenius windows under asymmetric coordinate box caps V = (V₁, …, V_(s)) ∈ ℤ_(≥ 1)^(s) for every gluing-tree complete intersection, removing the pairwise-coprime CRT-orthogonality restriction. At each internal gluing node C = (k₁A, k₂B) with gcd (k₁, k₂) = 1, k₁ ∈ ⟨B⟩₊, and k₂ ∈ ⟨A⟩₊, we prove that if sub-boxes V_(A), V_(B) fill the palindromic windows I_(V_(A))(A) and I_(V_(B))(B) with zero holes and widths W_(A) ≥ k₂ and W_(B) ≥ k₁, then the combined box V = (V_(A), V_(B)) fills I_(V)(C) = [g₊(C) + 1, S_(V)(C) − g₊(C) − 1] with zero holes and exact width W_(C) = k₁(W_(A) + 1) + k₂(W_(B) + 1) − 2k₁k₂ − 1, accompanied by an O(s) recursive constructive CRT solver. Crucially, this theorem yields sharp finite-horizon filling bounds even for balanced s = 4 gluings such as (14, 21, 15, 20), (15, 25, 16, 24), and (16, 40, 27, 45) whose leave-one-out GCDs are all identically 1. At any leaf-gluing node C = (k₁A, k₂ ⋅ 1), dropping the leaf cap from k₁ to k₁ − 1 while keeping W_(A) ≥ k₂ induces the exact missing set I_(V)(C) 𝒮_(V)(C) = {n ∈ I_(V)(C): k₁ ∣ n}. Applied to the Lorentz cut-cone boundary, the recursive gluing solver lifts non-CRT s = 3 and balanced s = 4 block profiles to certified full-rank (r + s) × (r + s) quadratic cut-variance orbit matrices (det M ≠ 0) and produces sharp leaf-cap chamber extinction and revival. All theorems and witnesses are verified by a standalone zero-float exact rational and integer script.
+By Delorme’s decomposition theorem (in Rosales’s gluing terminology), every complete-intersection numerical semigroup of embedding dimension at least two arises from ⟨1⟩ via a binary tree of coprime gluings C = (k₁A, k₂B). We prove a recursive sufficient condition for finite-horizon Frobenius windows under asymmetric coordinate box caps V = (V₁, …, V_(s)) across this entire class. Whenever both child boxes fill their palindromic windows with widths W_(A) ≥ k₂ and W_(B) ≥ k₁, the glued box fills I_(V)(C) with zero holes and exact width W_(C) = k₁(W_(A) + 1) + k₂(W_(B) + 1) − 2k₁k₂ − 1, via an O(s) top-down CRT solver after one-time inverse precomputation (). This yields explicit filling bounds even for balanced four-generator gluings whose leave-one-out GCDs all equal 1. At any leaf-gluing node, lowering the leaf cap from k₁ to k₁ − 1 while keeping W_(A) ≥ k₂ removes precisely the multiples of k₁ inside I_(V)(C) (). Applying both theorems to balanced block configurations, we certify ten full-rank cut-variance orbit matrices and selective leaf-cap extinction and revival using a standalone exact integer script.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| gluing-tree-complete-intersection-semigroups-recursive-reproduction-1.0.0.zip | 184,344 | `a94716c8a88bb17f532cb3d89c14d36c961d5a7ada1af7123547a13fd4b26dad` | [Zenodo](https://zenodo.org/records/25446691/files/gluing-tree-complete-intersection-semigroups-recursive-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_gluing-tree-complete-intersection-semigroups-recursive.pdf](Jung_2026_gluing-tree-complete-intersection-semigroups-recursive.pdf) | 133,261 | `0e0c7f0467571f3b4157c4ee037962f75009227d71361f01b8ffe4a678094dde` | [Zenodo](https://zenodo.org/records/25446691/files/Jung_2026_gluing-tree-complete-intersection-semigroups-recursive.pdf?download=1) |
+| gluing-tree-complete-intersection-semigroups-recursive-reproduction-1.0.3.zip | 198,089 | `76dea4fd3da9dd31d0f0751f553dd00574a0006d80374959e217279c79e5505e` | [Zenodo](https://zenodo.org/records/25876023/files/gluing-tree-complete-intersection-semigroups-recursive-reproduction-1.0.3.zip?download=1) |
+| [Jung_2026_gluing-tree-complete-intersection-semigroups-recursive.pdf](Jung_2026_gluing-tree-complete-intersection-semigroups-recursive.pdf) | 145,527 | `f2cf0f896518a24ad0ba846bf0becfa4871ef14c0b2785389acfcd2cbad5d042` | [Zenodo](https://zenodo.org/records/25876023/files/Jung_2026_gluing-tree-complete-intersection-semigroups-recursive.pdf?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CITATION.cff`, `README.md`, `SHA256SUMS`, `main.tex`, `verify_gluetree_frob.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `main.tex`, `verify_gluetree_frob.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
 
 ## Machine check before release
 
@@ -32,6 +32,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2027-01-02 | [10.5281/zenodo.25876023](https://doi.org/10.5281/zenodo.25876023) |
+| 1.0.2 | 2027-01-02 | [10.5281/zenodo.25870431](https://doi.org/10.5281/zenodo.25870431) |
+| 1.0.1 | 2027-01-01 | [10.5281/zenodo.25846095](https://doi.org/10.5281/zenodo.25846095) |
 | 1.0.0 | 2026-12-20 | [10.5281/zenodo.25446691](https://doi.org/10.5281/zenodo.25446691) |
 
 ## Cite
@@ -39,11 +42,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25446690,
   author = {Jung, Henry Chan},
-  title = {Gluing-Tree Complete-Intersection Semigroups, Recursive Asymmetric Box-Cap Frobenius Windows, and Tree-Guided Cut-Cone Realizability},
-  year = {2026},
-  version = {1.0.0},
+  title = {Box-Cap Frobenius Windows on Glued Complete-Intersection Numerical Semigroups},
+  year = {2027},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25446691}
+  doi = {10.5281/zenodo.25876023}
 }
 ```
 

@@ -1,30 +1,50 @@
-# A rank-one binary pair and a four-vertex census for observational universal identifiability
+# A rank-one binary pair, its continuous fiber, and a four-vertex census for observational universal identifiability
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-01 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.3 · 2026-12-15 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.24704772](https://doi.org/10.5281/zenodo.24704772) · [Zenodo record](https://zenodo.org/records/24704772)
+[Version DOI: 10.5281/zenodo.25216995](https://doi.org/10.5281/zenodo.25216995) · [All versions: 10.5281/zenodo.24704771](https://doi.org/10.5281/zenodo.24704771) · [Zenodo record](https://zenodo.org/records/25216995) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** causal identifiability, do-calculus, acyclic directed mixed graphs, rank deficiency, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Kivva, Novik, and Kiyavash’s Figure 1 and Theorem 2 give a threemarginal recovery problem in which two strictly positive binary models can share a rank-one interior joint matrix and all three supplied marginals while differing in both leaf conditionals [1]. We give such a pair with joint leaf probability 1/4 at (1, 1) in both models.
+In the four-variable example of Kivva, Novik and Kiyavash, three observed marginals determine the joint distribution of the two leaves even when the full observational law is ambiguous. Version 1.0.3 describes the full set of strictly positive observational laws at fixed compatible marginals under the stated factorization and independent variation assumptions. With binary leaves, the two conditional vectors range over affine nullspace slices of open unit boxes. For uniform binary inputs these parameters form an open square. Seven of the 3,608 simple labeled four-vertex acyclic directed mixed graphs pass the specified separation tests, giving four isomorphism classes. The archive includes exact rational checks and graph enumeration code. Previous version: https://doi.org/10.5281/zenodo.24976234.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_uid-docalculus-minimal.pdf](Jung_2026_uid-docalculus-minimal.pdf) | 150,458 | `md5:ea3ad947f76260c17060674c2955243d` | [Zenodo](https://zenodo.org/records/25216995/files/Jung_2026_uid-docalculus-minimal.pdf?download=1) |
+| uid-docalculus-minimal-reproduction-1.0.3.zip | 172,419 | `md5:5af37d524b24ae059a12d41d8e305d82` | [Zenodo](https://zenodo.org/records/25216995/files/uid-docalculus-minimal-reproduction-1.0.3.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 1 December 2026. This is a file-identity check, not a proof audit.
- Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_intelligentia-uid-docalculus-minimal.pdf](https://zenodo.org/records/24704772/files/Jung_2026_intelligentia-uid-docalculus-minimal.pdf?download=1) | 102599 | `e1a8fbace5120445b0212d1372b1c8aae4781a22258c4addb2fe0be8d42550c1` |
-| [intelligentia-uid-docalculus-minimal-1.0.0.zip](https://zenodo.org/records/24704772/files/intelligentia-uid-docalculus-minimal-1.0.0.zip?download=1) | 116047 | `5bfd8af66fdceddd28d1aebb8d136ce0168aa1545be08daaef967ea7c17eade0` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #LearningTheory #VCDimension
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.3 | 2026-12-15 | [10.5281/zenodo.25216995](https://doi.org/10.5281/zenodo.25216995) |
+| 1.0.2 | 2026-12-08 | [10.5281/zenodo.24976234](https://doi.org/10.5281/zenodo.24976234) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24934469](https://doi.org/10.5281/zenodo.24934469) |
+| 1.0.0 | 2026-12-01 | [10.5281/zenodo.24704772](https://doi.org/10.5281/zenodo.24704772) |
+
+## Cite
+
+```bibtex
+@misc{jung24704771,
+  author = {Jung, Henry Chan},
+  title = {A rank-one binary pair, its continuous fiber, and a four-vertex census for observational universal identifiability},
+  year = {2026},
+  version = {1.0.3},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25216995}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

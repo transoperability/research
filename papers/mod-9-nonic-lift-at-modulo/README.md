@@ -15,8 +15,8 @@ We advance the three-level pure-nonic window 3²⁸–3³⁰ for the generating 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_mod-9-nonic-lift-at-modulo.pdf](Jung_2026_mod-9-nonic-lift-at-modulo.pdf) | 109,734 | `4e1a9fdb895ea3d734423f3e4ccb622a2267254032d170d69222f3b6e7d64271` | [Zenodo](https://zenodo.org/records/25427208/files/Jung_2026_mod-9-nonic-lift-at-modulo.pdf?download=1) |
-| mod-9-nonic-lift-at-modulo-reproduction-1.0.0.zip | 137,223 | `07e1554573e97434e1de73370a0c3448db0b0753abd851cdd6dedfdded17c419` | [Zenodo](https://zenodo.org/records/25427208/files/mod-9-nonic-lift-at-modulo-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_mod-9-nonic-lift-at-modulo.pdf |  | `4e1a9fdb895ea3d734423f3e4ccb622a2267254032d170d69222f3b6e7d64271` | [Zenodo](https://zenodo.org/records/25427208/files/Jung_2026_mod-9-nonic-lift-at-modulo.pdf?download=1) |
+| mod-9-nonic-lift-at-modulo-reproduction-1.0.0.zip |  | `07e1554573e97434e1de73370a0c3448db0b0753abd851cdd6dedfdded17c419` | [Zenodo](https://zenodo.org/records/25427208/files/mod-9-nonic-lift-at-modulo-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

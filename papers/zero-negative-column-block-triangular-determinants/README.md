@@ -15,8 +15,8 @@ Resolving Open Question 1 of, we determine in exact closed form the global symme
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| zero-negative-column-block-triangular-determinants-reproduction-1.0.0.zip | 219,056 | `0c96c81cd2c47ba83a4614ed52f1ca878891a4c9a3438d5321fc2300d8fe6b4c` | [Zenodo](https://zenodo.org/records/25466814/files/zero-negative-column-block-triangular-determinants-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_zero-negative-column-block-triangular-determinants.pdf](Jung_2026_zero-negative-column-block-triangular-determinants.pdf) | 177,769 | `2e92110533eb8adff0231f89aebd19ea326cbad24d3a62e7b69dc3844fe30ca8` | [Zenodo](https://zenodo.org/records/25466814/files/Jung_2026_zero-negative-column-block-triangular-determinants.pdf?download=1) |
+| zero-negative-column-block-triangular-determinants-reproduction-1.0.0.zip |  | `0c96c81cd2c47ba83a4614ed52f1ca878891a4c9a3438d5321fc2300d8fe6b4c` | [Zenodo](https://zenodo.org/records/25466814/files/zero-negative-column-block-triangular-determinants-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_zero-negative-column-block-triangular-determinants.pdf |  | `2e92110533eb8adff0231f89aebd19ea326cbad24d3a62e7b69dc3844fe30ca8` | [Zenodo](https://zenodo.org/records/25466814/files/Jung_2026_zero-negative-column-block-triangular-determinants.pdf?download=1) |
 
 ## Reproduction
 

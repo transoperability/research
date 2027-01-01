@@ -15,8 +15,8 @@ We certify the first level (M_(Y) = 3⁷¹, reduced modulus M_(D) = 3⁶⁸, 0 �
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| first-tricosic-congruence-modulo-3-71-reproduction-1.0.1.zip | 132,095 | `2a28f9f40c8d987ea3a63c024d99b96ba5302efa860893c940923c7ee76fde0d` | [Zenodo](https://zenodo.org/records/25612850/files/first-tricosic-congruence-modulo-3-71-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_first-tricosic-congruence-modulo-3-71.pdf](Jung_2026_first-tricosic-congruence-modulo-3-71.pdf) | 103,864 | `af540f1689d6a60d1f1e4b286dc2baf2aa6e1c2b4ea7b3472bdcfe242e62dda2` | [Zenodo](https://zenodo.org/records/25612850/files/Jung_2026_first-tricosic-congruence-modulo-3-71.pdf?download=1) |
+| first-tricosic-congruence-modulo-3-71-reproduction-1.0.1.zip |  | `2a28f9f40c8d987ea3a63c024d99b96ba5302efa860893c940923c7ee76fde0d` | [Zenodo](https://zenodo.org/records/25612850/files/first-tricosic-congruence-modulo-3-71-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_first-tricosic-congruence-modulo-3-71.pdf |  | `af540f1689d6a60d1f1e4b286dc2baf2aa6e1c2b4ea7b3472bdcfe242e62dda2` | [Zenodo](https://zenodo.org/records/25612850/files/Jung_2026_first-tricosic-congruence-modulo-3-71.pdf?download=1) |
 
 ## Reproduction
 

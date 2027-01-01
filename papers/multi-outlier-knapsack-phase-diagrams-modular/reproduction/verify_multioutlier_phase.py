@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""
+r"""
 Exact rational verifier for:
-  "Multi-Outlier Knapsack Phase Diagrams, Modular Complementarity, and Exact
-   Piecewise-Linear Extremal Heights on the Lorentz Cut-Cone Boundary"
+  "Multi-Outlier Modular Knapsack Phase Diagrams on the Lorentz Cut-Cone Boundary"
 
 Dependencies: Python standard library only (fractions, sys).
 Zero floating-point operations, zero assert statements.
-Dual-mode: identical output under `python3 -I -S -B` and `python3 -I -S -B -O`.
+Dual-mode: identical output under `python3 -I -S -B -W error` and `python3 -I -S -B -O -W error`.
 Negative control: `--negative` exits with code 2.
+Fail-closed CLI: unrecognized flags exit with code 2.
 """
 
 from fractions import Fraction
@@ -101,6 +101,42 @@ def enumerate_feasible_excess(E_res, d, U):
     return delta0, feas, pmin
 
 
+def lower_hull_2d_decreasing_x1(pmin):
+    """
+    Compute extreme points of conv(pmin) + R_{>=0}^2 ordered by strictly
+    decreasing x1 (hence strictly increasing x2), and their strictly
+    increasing critical slopes rho_k = (x2[k+1] - x2[k]) / (x1[k] - x1[k+1]).
+    """
+    pts = sorted(pmin, key=lambda pt: (-pt[0], pt[1]))
+    hull = []
+    for pt in pts:
+        while len(hull) >= 2:
+            p0 = hull[-2]
+            p1 = hull[-1]
+            # Slope (p1 - p0) vs (pt - p1) in decreasing-x1 order:
+            # rho(p0, p1) = (p1[1] - p0[1]) / (p0[0] - p1[0])
+            # rho(p1, pt) = (pt[1] - p1[1]) / (p1[0] - pt[0])
+            # Strict convexity requires rho(p0, p1) < rho(p1, pt)
+            lhs = (p1[1] - p0[1]) * (p1[0] - pt[0])
+            rhs = (pt[1] - p1[1]) * (p0[0] - p1[0])
+            if lhs >= rhs:
+                hull.pop()
+            else:
+                break
+        hull.append(pt)
+    slopes = []
+    for k in range(len(hull) - 1):
+        num = hull[k + 1][1] - hull[k][1]
+        den = hull[k][0] - hull[k + 1][0]
+        if num <= 0 or den <= 0:
+            fail("Non-positive critical slope in lower hull")
+        slopes.append(Fraction(num, den))
+    for k in range(len(slopes) - 1):
+        if not (slopes[k] < slopes[k + 1]):
+            fail("Critical slopes not strictly increasing")
+    return hull, slopes
+
+
 def eval_excess_cost(gamma_vec, x):
     total = Fraction(0, 1)
     for g, xi in zip(gamma_vec, x):
@@ -134,8 +170,6 @@ def build_balanced_v(T, q_blocks):
     Q_red = Q // G
     base = T_red // Q_red
     rem = T_red - base * Q_red
-    # Search small integer offsets around base so sum(a_j * dv_j) = rem and v_j >= 1
-    # Use bounded BFS / enumeration over s <= 3
     if s == 2:
         a0, a1 = a[0], a[1]
         for rad in range(0, 201):
@@ -220,14 +254,11 @@ def build_multioutlier_orbit_matrix(p_bg, k_unit, thin_blocks, E_blocks, q_block
     U_pref = k_unit * p_bg
     u_max = max(u_vec)
 
-    # Choose a_E^(0) in [2, E_l - 2] greedily so R_u = W - sum(a_E_l * u_E_l)
-    # sits inside [u_max + 2, U_pref - p_bg - 2].
     lo_R = u_max + 2
     hi_R = U_pref - p_bg - 2
     if lo_R > hi_R:
         fail("Unit prefix window empty")
 
-    # Start with a_E^(0) = [2, ..., 2] and increase greedily until R_u <= hi_R
     aE0 = [2] * m
     R_u = W - sum(aE0[idx] * u_E[idx] for idx in range(m))
     if R_u > hi_R:
@@ -243,7 +274,6 @@ def build_multioutlier_orbit_matrix(p_bg, k_unit, thin_blocks, E_blocks, q_block
     if R_u < lo_R or R_u > hi_R:
         fail("Could not place R_u=%d in [%d, %d] for E=%s u_E=%s W=%d" % (R_u, lo_R, hi_R, E_blocks, u_E, W))
 
-    # Build base positive vector a^(0)
     m_full = R_u // p_bg
     r0 = R_u % p_bg
     if r0 >= 1:
@@ -251,7 +281,6 @@ def build_multioutlier_orbit_matrix(p_bg, k_unit, thin_blocks, E_blocks, q_block
         piv_u = m_full
         sym_idx = -1
     else:
-        # r0 == 0, borrow 1 unit from block m_full-1 into block m_full
         pref0 = [p_bg] * (m_full - 1) + [p_bg - 1, 1] + [0] * (k_unit - m_full - 1)
         piv_u = m_full
         sym_idx = m_full - 1
@@ -267,7 +296,6 @@ def build_multioutlier_orbit_matrix(p_bg, k_unit, thin_blocks, E_blocks, q_block
             continue
         pref = list(pref0)
         if i == sym_idx:
-            # Break symmetry by shifting 1 unit from sym_idx to piv_u + 1
             pref[sym_idx] -= 1
             pref[piv_u + 1] += 1
         elif pref[i] > 0:
@@ -315,7 +343,6 @@ def build_multioutlier_orbit_matrix(p_bg, k_unit, thin_blocks, E_blocks, q_block
     if len(orbits) != r + s:
         fail("Orbit count mismatch")
 
-    # Verify every orbit is proper, balanced, and build M
     M = []
     for a_vec, b_vec in orbits:
         if len(a_vec) != r or len(b_vec) != s:
@@ -336,7 +363,6 @@ def build_multioutlier_orbit_matrix(p_bg, k_unit, thin_blocks, E_blocks, q_block
         row.extend([bj * (qj - bj) for bj, qj in zip(b_vec, q_blocks)])
         M.append(row)
 
-    # Check block-triangular structure: upper-right r x s block == 0
     for i in range(r):
         for j in range(s):
             if M[i][r + j] != 0:
@@ -363,16 +389,13 @@ def run_verification(negative_mode=False):
     # SECTION A: Modular Knapsack Phase Diagrams (m=2 and m=3)
     # =========================================================================
 
-    # A1. Zero-Excess Collective Complementarity (Theorem 3.1a):
-    # d = 5, E_res = (2, 3), U = 1 -> individually trapped (d_1 = d_2 = 5),
-    # yet jointly delta0 = -(2+3) mod 5 = 0 -> x = (0,0), u = (1,1) feasible at U=1!
+    # A1. Zero-Excess Collective Complementarity (Theorem 3.1a)
     delta0, feas, pmin = enumerate_feasible_excess((2, 3), 5, 1)
     if delta0 != 0 or pmin != [(0, 0)]:
         fail("A1 complementarity failed")
     total_checks += 1
     phase_chambers_checked += 1
 
-    # Negative control: each individual outlier alone at U=1..4 is infeasible mod 5
     for e_single in (2, 3):
         for U_test in (1, 2, 3, 4):
             _, f_s, _ = enumerate_feasible_excess((e_single,), 5, U_test)
@@ -381,16 +404,16 @@ def run_verification(negative_mode=False):
             negative_controls += 1
     total_checks += 1
 
-    # A2. Sub-Threshold Joint Unlocking (Theorem 3.1b):
-    # d = 5, E_res = (1, 2) -> individual thresholds d_1 = d_2 = 5.
-    # At U = 2: delta0 = 2, x = (0, 1) (u = (1, 2)) is feasible!
+    # A2. Sub-Threshold Joint Unlocking (Theorem 3.1b)
     delta0, feas_u2, pmin_u2 = enumerate_feasible_excess((1, 2), 5, 2)
     if delta0 != 2 or pmin_u2 != [(0, 1)]:
         fail("A2 sub-threshold U=2 failed")
-    # At U = 3: two chambers [(0, 1), (2, 0)] split at gamma_2 = 2*gamma_1 (rho = 1/2)
     _, feas_u3, pmin_u3 = enumerate_feasible_excess((1, 2), 5, 3)
     if set(pmin_u3) != {(0, 1), (2, 0)}:
         fail("A2 sub-threshold U=3 failed")
+    hull_u3, slopes_u3 = lower_hull_2d_decreasing_x1(pmin_u3)
+    if hull_u3 != [(2, 0), (0, 1)] or slopes_u3 != [Fraction(1, 2)]:
+        fail("A2 decreasing-x1 slope law mismatch")
     c_left, b_left = solve_optimal_excess((Fraction(1, 5), Fraction(1, 2)), feas_u3)
     c_tie, b_tie = solve_optimal_excess((Fraction(1, 4), Fraction(1, 2)), feas_u3)
     c_right, b_right = solve_optimal_excess((Fraction(2, 5), Fraction(1, 2)), feas_u3)
@@ -399,13 +422,14 @@ def run_verification(negative_mode=False):
     total_checks += 3
     phase_chambers_checked += 2
 
-    # A3. Degenerate Pareto-Minimal Point vs Extreme Points (Theorem 3.1c):
-    # d = 7, E_res = (1, 2), U = 5 -> delta0 = 4, pmin = [(0, 2), (2, 1), (4, 0)].
-    # (2, 1) = (1/2)(0, 2) + (1/2)(4, 0) is NEVER strictly optimal!
+    # A3. Degenerate Pareto-Minimal Point vs Extreme Points (Theorem 3.1c)
     delta0, feas_d7, pmin_d7 = enumerate_feasible_excess((1, 2), 7, 5)
     if delta0 != 4 or set(pmin_d7) != {(0, 2), (2, 1), (4, 0)}:
         fail("A3 d=7 pmin mismatch")
-    # Verify (2, 1) never uniquely wins across fine rational slope sweep
+    hull_d7, slopes_d7 = lower_hull_2d_decreasing_x1(pmin_d7)
+    if hull_d7 != [(4, 0), (0, 2)] or slopes_d7 != [Fraction(1, 2)]:
+        fail("A3 d=7 decreasing-x1 slope law mismatch")
+    total_checks += 1
     for num in range(1, 30):
         for den in range(1, 30):
             g = (Fraction(num, 100), Fraction(den, 100))
@@ -425,14 +449,16 @@ def run_verification(negative_mode=False):
                     fail("A3 right chamber failed")
     total_checks += 2
     phase_chambers_checked += 2
-    negative_controls += 1  # (2,1) has zero-measure interior
+    negative_controls += 1
 
-    # A4. True 3-Chamber Two-Outlier Phase Diagram (Even d = 8, Theorem 3.1c):
-    # d = 8, E_res = (1, 3), U = 5 -> delta0 = 4, pmin = [(0, 4), (1, 1), (4, 0)].
-    # Critical slopes: rho_1 = 1/3 (between (4,0) and (1,1)), rho_2 = 3 (between (1,1) and (0,4)).
+    # A4. True 3-Chamber Two-Outlier Phase Diagram (Even d = 8, Theorem 3.1c)
     delta0, feas_d8, pmin_d8 = enumerate_feasible_excess((1, 3), 8, 5)
     if delta0 != 4 or set(pmin_d8) != {(0, 4), (1, 1), (4, 0)}:
         fail("A4 d=8 pmin mismatch")
+    hull_d8, slopes_d8 = lower_hull_2d_decreasing_x1(pmin_d8)
+    if hull_d8 != [(4, 0), (1, 1), (0, 4)] or slopes_d8 != [Fraction(1, 3), Fraction(3, 1)]:
+        fail("A4 d=8 decreasing-x1 slope law mismatch")
+    total_checks += 1
     test_pts_d8 = [
         ((Fraction(1, 10), Fraction(2, 5)), [(4, 0)]),          # rho = 1/4 < 1/3
         ((Fraction(1, 8), Fraction(3, 8)), [(1, 1), (4, 0)]),   # rho = 1/3 (critical)
@@ -447,12 +473,14 @@ def run_verification(negative_mode=False):
         total_checks += 1
     phase_chambers_checked += 3
 
-    # A5. True 3-Chamber Two-Outlier Phase Diagram (Composite d = 12):
-    # d = 12, E_res = (1, 5), U = 7 -> delta0 = 6, pmin = [(0, 6), (1, 1), (6, 0)].
-    # Critical slopes: rho_1 = 1/5, rho_2 = 5.
+    # A5. True 3-Chamber Two-Outlier Phase Diagram (Composite d = 12)
     delta0, feas_d12, pmin_d12 = enumerate_feasible_excess((1, 5), 12, 7)
     if delta0 != 6 or set(pmin_d12) != {(0, 6), (1, 1), (6, 0)}:
         fail("A5 d=12 pmin mismatch")
+    hull_d12, slopes_d12 = lower_hull_2d_decreasing_x1(pmin_d12)
+    if hull_d12 != [(6, 0), (1, 1), (0, 6)] or slopes_d12 != [Fraction(1, 5), Fraction(5, 1)]:
+        fail("A5 d=12 decreasing-x1 slope law mismatch")
+    total_checks += 1
     for g, exp_best in [
         ((Fraction(1, 12), Fraction(1, 2)), [(6, 0)]),          # rho = 1/6 < 1/5
         ((Fraction(1, 10), Fraction(1, 2)), [(1, 1), (6, 0)]),  # rho = 1/5
@@ -466,22 +494,17 @@ def run_verification(negative_mode=False):
         total_checks += 1
     phase_chambers_checked += 3
 
-    # A6. Four-Chamber Three-Outlier Phase Diagram with Two Exact Triple Points (Theorem 3.1d):
-    # m = 3, d = 7, E_res = (2, 3, 5), U = 4 -> delta0 = 4,
-    # pmin = [(0, 1, 3), (0, 2, 1), (1, 3, 0), (2, 0, 0)] — ALL FOUR strictly active!
+    # A6. Four-Chamber Three-Outlier Phase Diagram with Two Exact Triple Points (Theorem 3.1d)
     delta0, feas_3d, pmin_3d = enumerate_feasible_excess((2, 3, 5), 7, 4)
     exp_3d = {(0, 1, 3), (0, 2, 1), (1, 3, 0), (2, 0, 0)}
     if delta0 != 4 or set(pmin_3d) != exp_3d:
         fail("A6 m=3 d=7 pmin mismatch")
     test_pts_3d = [
-        # 4 interior chamber witnesses:
         ((Fraction(1, 10), Fraction(3, 10), Fraction(3, 10)), [(2, 0, 0)]),
         ((Fraction(4, 10), Fraction(1, 10), Fraction(2, 10)), [(0, 2, 1)]),
         ((Fraction(5, 20), Fraction(1, 20), Fraction(10, 20)), [(1, 3, 0)]),
         ((Fraction(4, 10), Fraction(3, 10), Fraction(1, 10)), [(0, 1, 3)]),
-        # Exact Triple Point 1: gamma_1 : gamma_2 : gamma_3 = 3 : 1 : 4
         ((Fraction(3, 10), Fraction(1, 10), Fraction(4, 10)), [(2, 0, 0), (0, 2, 1), (1, 3, 0)]),
-        # Exact Triple Point 2: gamma_1 : gamma_2 : gamma_3 = 5 : 4 : 2
         ((Fraction(5, 16), Fraction(4, 16), Fraction(2, 16)), [(2, 0, 0), (0, 2, 1), (0, 1, 3)]),
     ]
     for g, exp_best in test_pts_3d:
@@ -491,10 +514,7 @@ def run_verification(negative_mode=False):
         total_checks += 1
     phase_chambers_checked += 4
 
-    # A7. Infeasible Multi-Outlier Negative Controls (2-adic & modular parity traps):
-    # d = 8, E_res = (2, 2) -> sum = 4, delta0 = 4, U = 2 -> max sum = 2*1 + 2*1 = 4 (feasible at U=2)
-    # Wait: d = 8, E_res = (2, 4), U = 2 -> delta0 = 2, x=(1,0) gives 2 (feasible).
-    # Infeasible example: d = 8, E_res = (1, 1), U = 2 -> delta0 = 6, max(x1 + x2) = 2 < 6 -> INFEASIBLE!
+    # A7. Infeasible Multi-Outlier Negative Controls
     for E_inf, d_inf, U_inf in [
         ((1, 1), 8, 2),
         ((1, 1), 8, 3),
@@ -512,7 +532,6 @@ def run_verification(negative_mode=False):
 
     # Negative mode trigger check (--negative)
     if negative_mode:
-        # Deliberately test infeasible U=3 for d=8, E_res=(1, 1) (delta0=6, max excess sum=4 < 6)
         _, f_neg, _ = enumerate_feasible_excess((1, 1), 8, 3)
         if len(f_neg) == 0:
             sys.stderr.write("NEGATIVE_CONTROL_TRIGGERED: modular knapsack infeasible for E=(1, 1) mod 8 at U=3 (delta0=6 > max_sum=4)\n")
@@ -522,39 +541,20 @@ def run_verification(negative_mode=False):
     # =========================================================================
     # SECTION B: Exact Full-Rank Multi-Outlier Orbit Matrix Realizations (Lemma 2.1)
     # =========================================================================
-    # Each case builds an explicit finite (p, q) with m=2 or m=3 outliers,
-    # verifies optimal excess x*, computes exact balanced v, constructs the
-    # full-rank (r+s) x (r+s) orbit matrix, and certifies det(M) != 0 via Bareiss!
     realization_cases = [
-        # (label, q_blocks, p_bg, k_unit, thin_blocks, u_thin, E_blocks, u_E, d_trap, U_cap)
-        # 1. Complementarity at U=1 (q=(15, 25), G=5, d=5, E=(2,3) mod 5, u=(1,1)!)
         ("Complementarity U=1, d=5", [15, 25], 5, 20, [5], [1], [27, 38], [1, 1], 5, 1),
-        # 2. Sub-threshold unlocking at U=2 (q=(15, 25), G=5, d=5, E=(1,2) mod 5, u=(1,2))
         ("Sub-threshold U=2, d=5", [15, 25], 5, 16, [5], [1], [21, 32], [1, 2], 5, 2),
-        # 3. Sub-threshold U=3 chamber (2,0) (gamma_1 < gamma_2/2 -> u=(3,1))
         ("Sub-threshold U=3 ch(2,0)", [15, 25], 5, 16, [5], [1], [11, 52], [3, 1], 5, 3),
-        # 4. d=8 Phase 1 (rho < 1/3 -> x=(4,0), u=(5,1)), q=(24, 40), G=8
         ("d=8 Phase 1 u=(5,1)", [24, 40], 8, 12, [8], [1], [17, 75], [5, 1], 8, 5),
-        # 5. d=8 Phase 2 (1/3 < rho < 3 -> x=(1,1), u=(2,2)), q=(24, 40), G=8
         ("d=8 Phase 2 u=(2,2)", [24, 40], 8, 12, [8], [1], [41, 43], [2, 2], 8, 5),
-        # 6. d=8 Phase 3 (rho > 3 -> x=(0,4), u=(1,5)), q=(24, 40), G=8
         ("d=8 Phase 3 u=(1,5)", [24, 40], 8, 12, [8], [1], [73, 19], [1, 5], 8, 5),
-        # 7. d=8 Large-Gamma (Gamma > 0.85, total outlier mass = 88% of P!)
-        ("d=8 Large-Gamma 0.88", [24, 40], 8, 10, [8], [1], [321, 323], [2, 2], 8, 5),
-        # 8. d=12 Phase 2 u=(2,2) on 3-block q=(24, 36, 60), G=12
+        ("d=8 Large-Gamma 161/183", [24, 40], 8, 10, [8], [1], [321, 323], [2, 2], 8, 5),
         ("d=12 3-neg Phase 2 u=(2,2)", [24, 36, 60], 12, 10, [12], [1], [61, 65], [2, 2], 12, 7),
-        # 9. m=3, d=7 Chamber 1: x=(2,0,0), u=(3,1,1), q=(21, 35), G=7
         ("m=3 d=7 Ch1 u=(3,1,1)", [21, 35], 7, 14, [7], [1], [16, 45, 47], [3, 1, 1], 7, 4),
-        # 10. m=3, d=7 Chamber 2: x=(0,2,1), u=(1,3,2), q=(21, 35), G=7
         ("m=3 d=7 Ch2 u=(1,3,2)", [21, 35], 7, 14, [7], [1], [58, 17, 33], [1, 3, 2], 7, 4),
-        # 11. m=3, d=7 Chamber 3: x=(1,3,0), u=(2,4,1), q=(21, 35), G=7
         ("m=3 d=7 Ch3 u=(2,4,1)", [21, 35], 7, 14, [7], [1], [44, 10, 75], [2, 4, 1], 7, 4),
-        # 12. m=3, d=7 Chamber 4: x=(0,1,3), u=(1,2,4), q=(21, 35), G=7
         ("m=3 d=7 Ch4 u=(1,2,4)", [21, 35], 7, 14, [7], [1], [58, 45, 19], [1, 2, 4], 7, 4),
-        # 13. m=3, d=7 Large-Gamma (Gamma > 0.86) in Chamber 2
-        ("m=3 d=7 Large-Gamma 0.86", [21, 35], 7, 12, [7], [1], [282, 73, 145], [1, 3, 2], 7, 4),
-        # 14. Sub-modulus quotient annihilation: G=12, thin b_2=4 (d=4), b_3=8
-        #     E=(1, 3) mod 4 -> delta0=0 (complementarity mod 4), thin absorbs mod 12/4=3!
+        ("m=3 d=7 Large-Gamma 500/591", [21, 35], 7, 12, [7], [1], [282, 73, 145], [1, 3, 2], 7, 4),
         ("Sub-modulus G=12 d=4", [24, 36], 12, 10, [4, 8], [1, 2], [25, 27], [1, 1], 4, 2),
     ]
 
@@ -564,16 +564,18 @@ def run_verification(negative_mode=False):
             fail("%s: p_bg not divisible by G" % label)
         if gcd_list(list(thin_blocks) + [G]) != d_trap:
             fail("%s: thin gcd mismatch" % label)
-        # Verify u_E is within [1, U_cap] and satisfies sum(E_l * u_E_l) == 0 mod d_trap
         for ue in u_E:
             if ue < 1 or ue > U_cap:
                 fail("%s: u_E out of [1, U_cap]" % label)
         if sum(e * ue for e, ue in zip(E_blocks, u_E)) % d_trap != 0:
             fail("%s: outlier sum not 0 mod d_trap" % label)
 
-        # Verify chosen excess x_chosen = (u_E_l - 1) is strictly optimal for empirical gamma_l = E_l / P
         P_tot = k_unit * p_bg + sum(thin_blocks) + sum(E_blocks)
         gamma_emp = tuple(Fraction(e, P_tot) for e in E_blocks)
+        if label == "d=8 Large-Gamma 161/183" and sum(gamma_emp) != Fraction(161, 183):
+            fail("Exact Gamma mismatch for d=8 Large-Gamma")
+        if label == "m=3 d=7 Large-Gamma 500/591" and sum(gamma_emp) != Fraction(500, 591):
+            fail("Exact Gamma mismatch for m=3 Large-Gamma")
         E_res = tuple(e % d_trap for e in E_blocks)
         _, feas_loc, _ = enumerate_feasible_excess(E_res, d_trap, U_cap)
         x_chosen = tuple(ue - 1 for ue in u_E)
@@ -581,7 +583,6 @@ def run_verification(negative_mode=False):
         if x_chosen not in opt_xs:
             fail("%s: chosen x=%s not optimal (opt=%s)" % (label, x_chosen, opt_xs))
 
-        # Verify suboptimality of every non-optimal feasible x (negative controls!)
         for x_alt in feas_loc:
             if x_alt not in opt_xs:
                 if eval_excess_cost(gamma_emp, x_alt) <= opt_cost:
@@ -608,5 +609,11 @@ def run_verification(negative_mode=False):
 
 
 if __name__ == "__main__":
-    neg = ("--negative" in sys.argv[1:])
-    run_verification(negative_mode=neg)
+    args = sys.argv[1:]
+    if len(args) == 0:
+        run_verification(negative_mode=False)
+    elif args == ["--negative"]:
+        run_verification(negative_mode=True)
+    else:
+        sys.stderr.write("VERIFICATION_FAILED: Unrecognized CLI arguments: %s. Allowed: none or --negative\n" % (args,))
+        sys.exit(2)

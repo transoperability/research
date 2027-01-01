@@ -15,8 +15,8 @@ For zero-mean random variables Y supported on [−M, M] with fixed mean absolute
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-skewness-insensitive-universal-maximizer-boundary-reproduction-1.0.0.zip | 175,029 | `4c05bac868f6fba6d21927cd25469d283916a0cb53a2b43b75ca378715c310d5` | [Zenodo](https://zenodo.org/records/25460657/files/exact-skewness-insensitive-universal-maximizer-boundary-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-skewness-insensitive-universal-maximizer-boundary.pdf](Jung_2026_exact-skewness-insensitive-universal-maximizer-boundary.pdf) | 137,552 | `8781baffe414dcf15bab3fc07cf0a97c52cf7a1f33516d668dc51be59e53caac` | [Zenodo](https://zenodo.org/records/25460657/files/Jung_2026_exact-skewness-insensitive-universal-maximizer-boundary.pdf?download=1) |
+| exact-skewness-insensitive-universal-maximizer-boundary-reproduction-1.0.0.zip |  | `4c05bac868f6fba6d21927cd25469d283916a0cb53a2b43b75ca378715c310d5` | [Zenodo](https://zenodo.org/records/25460657/files/exact-skewness-insensitive-universal-maximizer-boundary-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-skewness-insensitive-universal-maximizer-boundary.pdf |  | `8781baffe414dcf15bab3fc07cf0a97c52cf7a1f33516d668dc51be59e53caac` | [Zenodo](https://zenodo.org/records/25460657/files/Jung_2026_exact-skewness-insensitive-universal-maximizer-boundary.pdf?download=1) |
 
 ## Reproduction
 

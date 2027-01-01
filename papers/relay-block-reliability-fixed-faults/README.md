@@ -15,8 +15,8 @@ Three unavailable relays placed uniformly among six hit all three blocks with pr
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_relay-block-reliability-fixed-faults.pdf](Jung_2026_relay-block-reliability-fixed-faults.pdf) | 114,013 | `bd565845deee7aac4329b3de846d4b46bbe1da35f7c1629a7702d09d4e887446` | [Zenodo](https://zenodo.org/records/25605030/files/Jung_2026_relay-block-reliability-fixed-faults.pdf?download=1) |
-| relay-block-reliability-fixed-faults-reproduction-1.1.4.zip | 130,239 | `57224757a3d5a477d5e7dbbda402a8be128c7fc0986936236cd93fe55a17b5be` | [Zenodo](https://zenodo.org/records/25605030/files/relay-block-reliability-fixed-faults-reproduction-1.1.4.zip?download=1) |
+| Jung_2026_relay-block-reliability-fixed-faults.pdf |  | `bd565845deee7aac4329b3de846d4b46bbe1da35f7c1629a7702d09d4e887446` | [Zenodo](https://zenodo.org/records/25605030/files/Jung_2026_relay-block-reliability-fixed-faults.pdf?download=1) |
+| relay-block-reliability-fixed-faults-reproduction-1.1.4.zip |  | `57224757a3d5a477d5e7dbbda402a8be128c7fc0986936236cd93fe55a17b5be` | [Zenodo](https://zenodo.org/records/25605030/files/relay-block-reliability-fixed-faults-reproduction-1.1.4.zip?download=1) |
 
 ## Reproduction
 

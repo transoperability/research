@@ -15,8 +15,8 @@ While four-generator numerical semigroups admit unbounded Cohen–Macaulay type 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| uniformly-bounded-cohen-macaulay-type-complete-reproduction-1.0.0.zip | 140,997 | `67e660714a7e87ba9aae284ec513febf5ac54092d8d713c132cb7f1cc77d1836` | [Zenodo](https://zenodo.org/records/25467692/files/uniformly-bounded-cohen-macaulay-type-complete-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_uniformly-bounded-cohen-macaulay-type-complete.pdf](Jung_2026_uniformly-bounded-cohen-macaulay-type-complete.pdf) | 134,243 | `373d80382ae4c03621eedc0c0aa978bf63cb1254d18cc75200896605a2070ead` | [Zenodo](https://zenodo.org/records/25467692/files/Jung_2026_uniformly-bounded-cohen-macaulay-type-complete.pdf?download=1) |
+| uniformly-bounded-cohen-macaulay-type-complete-reproduction-1.0.0.zip |  | `67e660714a7e87ba9aae284ec513febf5ac54092d8d713c132cb7f1cc77d1836` | [Zenodo](https://zenodo.org/records/25467692/files/uniformly-bounded-cohen-macaulay-type-complete-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_uniformly-bounded-cohen-macaulay-type-complete.pdf |  | `373d80382ae4c03621eedc0c0aa978bf63cb1254d18cc75200896605a2070ead` | [Zenodo](https://zenodo.org/records/25467692/files/Jung_2026_uniformly-bounded-cohen-macaulay-type-complete.pdf?download=1) |
 
 ## Reproduction
 

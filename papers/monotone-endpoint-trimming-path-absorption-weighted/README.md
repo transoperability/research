@@ -15,8 +15,8 @@ Staggered center-first burning bounds for weighted graphs improve over uniform c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_monotone-endpoint-trimming-path-absorption-weighted.pdf](Jung_2026_monotone-endpoint-trimming-path-absorption-weighted.pdf) | 100,324 | `d64d3ffee8efcd14e545a0cbe379614fae5e1348fb617da863fe0a3763c7cd01` | [Zenodo](https://zenodo.org/records/25625471/files/Jung_2026_monotone-endpoint-trimming-path-absorption-weighted.pdf?download=1) |
-| monotone-endpoint-trimming-path-absorption-weighted-reproduction-1.0.0.zip | 106,587 | `8939a6d95417e4634e90598d0b1bcc90b1c82592885db0b4cfa6c3ad28d0d2ef` | [Zenodo](https://zenodo.org/records/25625471/files/monotone-endpoint-trimming-path-absorption-weighted-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_monotone-endpoint-trimming-path-absorption-weighted.pdf |  | `d64d3ffee8efcd14e545a0cbe379614fae5e1348fb617da863fe0a3763c7cd01` | [Zenodo](https://zenodo.org/records/25625471/files/Jung_2026_monotone-endpoint-trimming-path-absorption-weighted.pdf?download=1) |
+| monotone-endpoint-trimming-path-absorption-weighted-reproduction-1.0.0.zip |  | `8939a6d95417e4634e90598d0b1bcc90b1c82592885db0b4cfa6c3ad28d0d2ef` | [Zenodo](https://zenodo.org/records/25625471/files/monotone-endpoint-trimming-path-absorption-weighted-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

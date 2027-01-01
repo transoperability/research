@@ -15,8 +15,8 @@ In single-item bilateral trade with independent private valuations, Babaioff, Ni
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| money-burning-bilateral-trade-reproduction-1.0.1.zip | 121,888 | `1d347e6cea77c204552ec8208446c0943319facd64ca9297c6f5a46da2854f41` | [Zenodo](https://zenodo.org/records/25620363/files/money-burning-bilateral-trade-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_money-burning-bilateral-trade.pdf](Jung_2026_money-burning-bilateral-trade.pdf) | 102,610 | `c07db8e86750e47551c4a35ed9a8206ce5b3e44df6a8eb943c89e412dd659ff2` | [Zenodo](https://zenodo.org/records/25620363/files/Jung_2026_money-burning-bilateral-trade.pdf?download=1) |
+| money-burning-bilateral-trade-reproduction-1.0.1.zip |  | `1d347e6cea77c204552ec8208446c0943319facd64ca9297c6f5a46da2854f41` | [Zenodo](https://zenodo.org/records/25620363/files/money-burning-bilateral-trade-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_money-burning-bilateral-trade.pdf |  | `c07db8e86750e47551c4a35ed9a8206ce5b3e44df6a8eb943c89e412dd659ff2` | [Zenodo](https://zenodo.org/records/25620363/files/Jung_2026_money-burning-bilateral-trade.pdf?download=1) |
 
 ## Reproduction
 

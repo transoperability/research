@@ -15,8 +15,8 @@ We study rational operator transforms R(T) = f(T)h(T)⁻¹ of Krylov annihilator
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_rational-operator-shifts-resolvent-transforms-krylov.pdf](Jung_2026_rational-operator-shifts-resolvent-transforms-krylov.pdf) | 129,514 | `2e7b107d6b0b2d5e03a65df2e5870f38a3d4b3004484ed72b56312943cb40c8d` | [Zenodo](https://zenodo.org/records/25601932/files/Jung_2026_rational-operator-shifts-resolvent-transforms-krylov.pdf?download=1) |
-| rational-operator-shifts-resolvent-transforms-krylov-reproduction-1.0.2.zip | 142,064 | `3510ab8f5dcb96f24f8e20bb5f95781b022c1110aa9dd03cfded1ebd7786ac69` | [Zenodo](https://zenodo.org/records/25601932/files/rational-operator-shifts-resolvent-transforms-krylov-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_rational-operator-shifts-resolvent-transforms-krylov.pdf |  | `2e7b107d6b0b2d5e03a65df2e5870f38a3d4b3004484ed72b56312943cb40c8d` | [Zenodo](https://zenodo.org/records/25601932/files/Jung_2026_rational-operator-shifts-resolvent-transforms-krylov.pdf?download=1) |
+| rational-operator-shifts-resolvent-transforms-krylov-reproduction-1.0.2.zip |  | `3510ab8f5dcb96f24f8e20bb5f95781b022c1110aa9dd03cfded1ebd7786ac69` | [Zenodo](https://zenodo.org/records/25601932/files/rational-operator-shifts-resolvent-transforms-krylov-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-24 | [10.5281/zenodo.25601932](https://doi.org/10.5281/zenodo.25601932) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25548086](https://doi.org/10.5281/zenodo.25548086) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25313985](https://doi.org/10.5281/zenodo.25313985) |
 
 ## Cite
 

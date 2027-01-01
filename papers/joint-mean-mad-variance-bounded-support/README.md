@@ -1,9 +1,9 @@
 # Joint Mean–MAD–Variance Bounded-Support Risk Envelopes: Exact Feasible Region and Dual Three-Point Extremality
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.3 · 2026-12-26 · Preprint · 6 pages
+Version 1.0.4 · 2026-12-27 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25649018](https://doi.org/10.5281/zenodo.25649018) · [All versions: 10.5281/zenodo.25301385](https://doi.org/10.5281/zenodo.25301385) · [Zenodo record](https://zenodo.org/records/25649018)
+[Version DOI: 10.5281/zenodo.25673306](https://doi.org/10.5281/zenodo.25673306) · [All versions: 10.5281/zenodo.25301385](https://doi.org/10.5281/zenodo.25301385) · [Zenodo record](https://zenodo.org/records/25673306)
 
 **Keywords:** joint mean-MAD-variance envelopes, exact feasible region, three-point extremality, stop-loss and expectile bounds, conditional value-at-risk, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. The exact joint feasible region of (μ, d, σ²) on [0, 1] (Theor
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| joint-mean-mad-variance-bounded-support-reproduction-1.0.3.zip | 122,476 | `ea1cf926aa0a6871faa93d48e00fc506ff3202f70d53878adc1ce8e383d8a76c` | [Zenodo](https://zenodo.org/records/25649018/files/joint-mean-mad-variance-bounded-support-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_joint-mean-mad-variance-bounded-support.pdf](Jung_2026_joint-mean-mad-variance-bounded-support.pdf) | 108,130 | `dfca78a90e43407bdd77ecfc80a68ec46cfb9dfa43e2a99f4679719b5b71901d` | [Zenodo](https://zenodo.org/records/25649018/files/Jung_2026_joint-mean-mad-variance-bounded-support.pdf?download=1) |
+| joint-mean-mad-variance-bounded-support-reproduction-1.0.4.zip |  | `8648c36b6fe1bf7b44a236419d024ccdc34fef8618978768ea6ccc278fad768b` | [Zenodo](https://zenodo.org/records/25673306/files/joint-mean-mad-variance-bounded-support-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_joint-mean-mad-variance-bounded-support.pdf |  | `a2ec09e53abbdaf686cc6acadf241b33588ea37778967532ffe53f26b8c30774` | [Zenodo](https://zenodo.org/records/25673306/files/Jung_2026_joint-mean-mad-variance-bounded-support.pdf?download=1) |
 
 ## Reproduction
 
@@ -26,7 +26,7 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `verify_release.py` (-ISB, -ISBO): `ALL_CHECKS_PASSED thm2_lam_mu=4/325 thm2_slope1=96/169 thm3_cvar0=1/2 divs=0 floats=0 asserts=0 evals=0`
+- `verify_release.py` (-ISB, -ISBO): `ALL_CHECKS_PASSED thm2_lam_mu=4/325 thm2_slope1=96/169 thm3_cvar0=1/2 NEGATIVE_CONTROLS=3/3 divs=0 floats=0 asserts=0 ev`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -34,10 +34,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.4 | 2026-12-27 | [10.5281/zenodo.25673306](https://doi.org/10.5281/zenodo.25673306) |
 | 1.0.3 | 2026-12-26 | [10.5281/zenodo.25649018](https://doi.org/10.5281/zenodo.25649018) |
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25552658](https://doi.org/10.5281/zenodo.25552658) |
-| 1.0.1 | 2026-12-18 | [10.5281/zenodo.25322475](https://doi.org/10.5281/zenodo.25322475) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25301386](https://doi.org/10.5281/zenodo.25301386) |
 
 ## Cite
 
@@ -46,9 +45,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Joint Mean–MAD–Variance Bounded-Support Risk Envelopes: Exact Feasible Region and Dual Three-Point Extremality},
   year = {2026},
-  version = {1.0.3},
+  version = {1.0.4},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25649018}
+  doi = {10.5281/zenodo.25673306}
 }
 ```
 

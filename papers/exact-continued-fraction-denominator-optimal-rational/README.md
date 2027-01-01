@@ -15,8 +15,8 @@ Previous exact certification for the square-root scale s = √(D(R,d,v)) in boun
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-continued-fraction-denominator-optimal-rational.pdf](Jung_2026_exact-continued-fraction-denominator-optimal-rational.pdf) | 133,924 | `ebcc39d1db7e6762e42b5788fd48408b42792ecd6b863c611b5ddbb5196bcd38` | [Zenodo](https://zenodo.org/records/25487376/files/Jung_2026_exact-continued-fraction-denominator-optimal-rational.pdf?download=1) |
-| exact-continued-fraction-denominator-optimal-rational-reproduction-1.0.1.zip | 156,566 | `a10228437dec7a0b50b33e29cd62f9490b30a09afd6dfee9d513c86c53f22085` | [Zenodo](https://zenodo.org/records/25487376/files/exact-continued-fraction-denominator-optimal-rational-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-continued-fraction-denominator-optimal-rational.pdf |  | `ebcc39d1db7e6762e42b5788fd48408b42792ecd6b863c611b5ddbb5196bcd38` | [Zenodo](https://zenodo.org/records/25487376/files/Jung_2026_exact-continued-fraction-denominator-optimal-rational.pdf?download=1) |
+| exact-continued-fraction-denominator-optimal-rational-reproduction-1.0.1.zip |  | `a10228437dec7a0b50b33e29cd62f9490b30a09afd6dfee9d513c86c53f22085` | [Zenodo](https://zenodo.org/records/25487376/files/exact-continued-fraction-denominator-optimal-rational-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

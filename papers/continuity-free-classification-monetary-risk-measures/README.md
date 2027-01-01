@@ -1,9 +1,9 @@
 # Continuity-Free Classification of Monetary Risk Measures and an Elementary Non-Rectangular Robust MDP Class
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.4 · 2026-12-26 · Preprint · 10 pages
+Version 1.0.5 · 2026-12-27 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.25641199](https://doi.org/10.5281/zenodo.25641199) · [All versions: 10.5281/zenodo.25586914](https://doi.org/10.5281/zenodo.25586914) · [Zenodo record](https://zenodo.org/records/25641199)
+[Version DOI: 10.5281/zenodo.25661344](https://doi.org/10.5281/zenodo.25661344) · [All versions: 10.5281/zenodo.25586914](https://doi.org/10.5281/zenodo.25586914) · [Zenodo record](https://zenodo.org/records/25661344)
 
 **Keywords:** monetary risk measures, ambiguity-averse MDP, robust MDP, stationary optimality, translation invariance, non-rectangular uncertainty set, exact rational verification, B2AGI, Transoperability, Theory of Transoperability, ToT
 
@@ -17,8 +17,8 @@ Open question. First, removing translation invariance—requiring only law-invar
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| continuity-free-classification-monetary-risk-measures-reproduction-1.0.4.zip | 172,847 | `5e7e06cf6b0f8e779d246d0b36753675ad888e6a8b78296d86f6a5f8209ed87b` | [Zenodo](https://zenodo.org/records/25641199/files/continuity-free-classification-monetary-risk-measures-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_continuity-free-classification-monetary-risk-measures.pdf](Jung_2026_continuity-free-classification-monetary-risk-measures.pdf) | 137,253 | `f6d1428aaeef0bd156142090b1cc200a8adcb9a8e47fd5c3392df579fd7462fc` | [Zenodo](https://zenodo.org/records/25641199/files/Jung_2026_continuity-free-classification-monetary-risk-measures.pdf?download=1) |
+| continuity-free-classification-monetary-risk-measures-reproduction-1.0.5.zip |  | `a9515cddeac146f89c63f80a94baab203e78646a47dcc34571f853d6ed2d2669` | [Zenodo](https://zenodo.org/records/25661344/files/continuity-free-classification-monetary-risk-measures-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_continuity-free-classification-monetary-risk-measures.pdf |  | `dd1d64d63782c5e8dd57a0794755ef01457afac3e46c6ac73795d76209c3adda` | [Zenodo](https://zenodo.org/records/25661344/files/Jung_2026_continuity-free-classification-monetary-risk-measures.pdf?download=1) |
 
 ## Reproduction
 
@@ -37,6 +37,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.5 | 2026-12-27 | [10.5281/zenodo.25661344](https://doi.org/10.5281/zenodo.25661344) |
 | 1.0.4 | 2026-12-26 | [10.5281/zenodo.25641199](https://doi.org/10.5281/zenodo.25641199) |
 | 1.0.3 | 2026-12-25 | [10.5281/zenodo.25628579](https://doi.org/10.5281/zenodo.25628579) |
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25618108](https://doi.org/10.5281/zenodo.25618108) |
@@ -50,9 +51,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Continuity-Free Classification of Monetary Risk Measures and an Elementary Non-Rectangular Robust MDP Class},
   year = {2026},
-  version = {1.0.4},
+  version = {1.0.5},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25641199}
+  doi = {10.5281/zenodo.25661344}
 }
 ```
 

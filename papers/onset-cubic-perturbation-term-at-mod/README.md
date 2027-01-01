@@ -15,8 +15,8 @@ We lift the exact 3-adic analysis of the odd-cycle Luce-mixture Laurent tower se
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| onset-cubic-perturbation-term-at-mod-reproduction-1.0.0.zip | 122,704 | `8e617b7f82d18efa1f18a5a5d0a44f81f0b2e16b410c7e4d6e74d0d932af0b30` | [Zenodo](https://zenodo.org/records/25409648/files/onset-cubic-perturbation-term-at-mod-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_onset-cubic-perturbation-term-at-mod.pdf](Jung_2026_onset-cubic-perturbation-term-at-mod.pdf) | 99,966 | `580b61cadb228a0cab466ff3cbe4cefb414c91c6b3345cebe02cac87c8505362` | [Zenodo](https://zenodo.org/records/25409648/files/Jung_2026_onset-cubic-perturbation-term-at-mod.pdf?download=1) |
+| onset-cubic-perturbation-term-at-mod-reproduction-1.0.0.zip |  | `8e617b7f82d18efa1f18a5a5d0a44f81f0b2e16b410c7e4d6e74d0d932af0b30` | [Zenodo](https://zenodo.org/records/25409648/files/onset-cubic-perturbation-term-at-mod-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_onset-cubic-perturbation-term-at-mod.pdf |  | `580b61cadb228a0cab466ff3cbe4cefb414c91c6b3345cebe02cac87c8505362` | [Zenodo](https://zenodo.org/records/25409648/files/Jung_2026_onset-cubic-perturbation-term-at-mod.pdf?download=1) |
 
 ## Reproduction
 

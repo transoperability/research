@@ -15,8 +15,8 @@ Probabilistic max-pooling, introduced by Lee, Grosse, Ranganath, and Ng (2009, 2
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sparsity-targets-background-invariance-probabilistic-max-reproduction-1.0.2.zip | 424,284 | `c5b5aed0ee454d5ad3ec632bcadd204f0a225a96e43ea1698e72635a9c0ab8de` | [Zenodo](https://zenodo.org/records/25577807/files/sparsity-targets-background-invariance-probabilistic-max-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_sparsity-targets-background-invariance-probabilistic-max.pdf](Jung_2026_sparsity-targets-background-invariance-probabilistic-max.pdf) | 268,192 | `b63a7aa95777911309918f5058ec67d12b90f954fe1c1b9601af44922e1e5b68` | [Zenodo](https://zenodo.org/records/25577807/files/Jung_2026_sparsity-targets-background-invariance-probabilistic-max.pdf?download=1) |
+| sparsity-targets-background-invariance-probabilistic-max-reproduction-1.0.2.zip |  | `c5b5aed0ee454d5ad3ec632bcadd204f0a225a96e43ea1698e72635a9c0ab8de` | [Zenodo](https://zenodo.org/records/25577807/files/sparsity-targets-background-invariance-probabilistic-max-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_sparsity-targets-background-invariance-probabilistic-max.pdf |  | `b63a7aa95777911309918f5058ec67d12b90f954fe1c1b9601af44922e1e5b68` | [Zenodo](https://zenodo.org/records/25577807/files/Jung_2026_sparsity-targets-background-invariance-probabilistic-max.pdf?download=1) |
 
 ## Reproduction
 

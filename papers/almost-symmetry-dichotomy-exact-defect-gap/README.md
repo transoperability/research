@@ -15,8 +15,8 @@ For integers p ≥ 4 and d ≥ 2, let S(p, d) = ⟨x, x − d, x − 1, x + 1⟩
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_almost-symmetry-dichotomy-exact-defect-gap.pdf](Jung_2026_almost-symmetry-dichotomy-exact-defect-gap.pdf) | 137,584 | `aad4c01e545c92544c3410411051a51ef46217eb849e9af7b2c4b1928c2a3793` | [Zenodo](https://zenodo.org/records/25467709/files/Jung_2026_almost-symmetry-dichotomy-exact-defect-gap.pdf?download=1) |
-| almost-symmetry-dichotomy-exact-defect-gap-reproduction-1.0.0.zip | 145,000 | `a4d7b924b6f0337367f17c4b4a5be79f827d72c8a13899147a5912f0afab5325` | [Zenodo](https://zenodo.org/records/25467709/files/almost-symmetry-dichotomy-exact-defect-gap-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_almost-symmetry-dichotomy-exact-defect-gap.pdf |  | `aad4c01e545c92544c3410411051a51ef46217eb849e9af7b2c4b1928c2a3793` | [Zenodo](https://zenodo.org/records/25467709/files/Jung_2026_almost-symmetry-dichotomy-exact-defect-gap.pdf?download=1) |
+| almost-symmetry-dichotomy-exact-defect-gap-reproduction-1.0.0.zip |  | `a4d7b924b6f0337367f17c4b4a5be79f827d72c8a13899147a5912f0afab5325` | [Zenodo](https://zenodo.org/records/25467709/files/almost-symmetry-dichotomy-exact-defect-gap-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

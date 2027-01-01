@@ -15,8 +15,8 @@ In the block-symmetric three-block open realizability problem on the boundary of
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_half-level-collapse-complete-classification-three.pdf](Jung_2026_half-level-collapse-complete-classification-three.pdf) | 147,484 | `ddfa86762c041fb8125651d52ee70af7bae54dfee0dbaae9b66f3078f17d0988` | [Zenodo](https://zenodo.org/records/25406179/files/Jung_2026_half-level-collapse-complete-classification-three.pdf?download=1) |
-| half-level-collapse-complete-classification-three-reproduction-1.0.0.zip | 188,101 | `5dd5490947f6e61992b04f62c3cc1ed1c05b2d3304ac23441b26aee193001a07` | [Zenodo](https://zenodo.org/records/25406179/files/half-level-collapse-complete-classification-three-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_half-level-collapse-complete-classification-three.pdf |  | `ddfa86762c041fb8125651d52ee70af7bae54dfee0dbaae9b66f3078f17d0988` | [Zenodo](https://zenodo.org/records/25406179/files/Jung_2026_half-level-collapse-complete-classification-three.pdf?download=1) |
+| half-level-collapse-complete-classification-three-reproduction-1.0.0.zip |  | `5dd5490947f6e61992b04f62c3cc1ed1c05b2d3304ac23441b26aee193001a07` | [Zenodo](https://zenodo.org/records/25406179/files/half-level-collapse-complete-classification-three-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

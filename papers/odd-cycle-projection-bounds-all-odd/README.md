@@ -15,8 +15,8 @@ For every odd dimension n = 2k + 1 ≥ 5 and every compact convex set K ⊂ ℝ^
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| odd-cycle-projection-bounds-all-odd-reproduction-1.0.0.zip | 185,548 | `0c9bbdb4aa47a2362b070c8b16accc61d14efbe9f4f00c1880bac04278bc7f1b` | [Zenodo](https://zenodo.org/records/25404637/files/odd-cycle-projection-bounds-all-odd-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_odd-cycle-projection-bounds-all-odd.pdf](Jung_2026_odd-cycle-projection-bounds-all-odd.pdf) | 166,651 | `4f4b35ee4d3d26753d0dbfdac8db150cbfcdd9ef6463b116b7aced83e6e2f359` | [Zenodo](https://zenodo.org/records/25404637/files/Jung_2026_odd-cycle-projection-bounds-all-odd.pdf?download=1) |
+| odd-cycle-projection-bounds-all-odd-reproduction-1.0.0.zip |  | `0c9bbdb4aa47a2362b070c8b16accc61d14efbe9f4f00c1880bac04278bc7f1b` | [Zenodo](https://zenodo.org/records/25404637/files/odd-cycle-projection-bounds-all-odd-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_odd-cycle-projection-bounds-all-odd.pdf |  | `4f4b35ee4d3d26753d0dbfdac8db150cbfcdd9ef6463b116b7aced83e6e2f359` | [Zenodo](https://zenodo.org/records/25404637/files/Jung_2026_odd-cycle-projection-bounds-all-odd.pdf?download=1) |
 
 ## Reproduction
 

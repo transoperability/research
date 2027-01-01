@@ -15,8 +15,8 @@ For integers d ≥ 2 and a ≥ 2, let W(d, a) = C(d + a − 1, a) − d, f_(d, c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| step-up-breakdown-frontier-extended-half-reproduction-1.0.1.zip | 356,184 | `008540658d3444e9a8dc27fbb0f36f704d76972986f7570ddaa3fb752194e211` | [Zenodo](https://zenodo.org/records/25509107/files/step-up-breakdown-frontier-extended-half-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_step-up-breakdown-frontier-extended-half.pdf](Jung_2026_step-up-breakdown-frontier-extended-half.pdf) | 219,653 | `835b7c9bb5ed265f8c7dad20491d2796d8dc6cb00fcf3a9123d00d628110dddf` | [Zenodo](https://zenodo.org/records/25509107/files/Jung_2026_step-up-breakdown-frontier-extended-half.pdf?download=1) |
+| step-up-breakdown-frontier-extended-half-reproduction-1.0.1.zip |  | `008540658d3444e9a8dc27fbb0f36f704d76972986f7570ddaa3fb752194e211` | [Zenodo](https://zenodo.org/records/25509107/files/step-up-breakdown-frontier-extended-half-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_step-up-breakdown-frontier-extended-half.pdf |  | `835b7c9bb5ed265f8c7dad20491d2796d8dc6cb00fcf3a9123d00d628110dddf` | [Zenodo](https://zenodo.org/records/25509107/files/Jung_2026_step-up-breakdown-frontier-extended-half.pdf?download=1) |
 
 ## Reproduction
 

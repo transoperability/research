@@ -15,8 +15,8 @@ For a random variable X supported on [−M, M] (M > 0) with prescribed moments (
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-dual-characterization-three-point-skewness-reproduction-1.0.2.zip | 168,964 | `c94e49393f552d90cc06e7120b6e13f890bb8b3dcf8a07241dac74368017216b` | [Zenodo](https://zenodo.org/records/25543499/files/exact-dual-characterization-three-point-skewness-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_exact-dual-characterization-three-point-skewness.pdf](Jung_2026_exact-dual-characterization-three-point-skewness.pdf) | 127,129 | `6df333e3ba75b284183084a9a0cf45edbea6726d8095c9e111314117f0204448` | [Zenodo](https://zenodo.org/records/25543499/files/Jung_2026_exact-dual-characterization-three-point-skewness.pdf?download=1) |
+| exact-dual-characterization-three-point-skewness-reproduction-1.0.2.zip |  | `c94e49393f552d90cc06e7120b6e13f890bb8b3dcf8a07241dac74368017216b` | [Zenodo](https://zenodo.org/records/25543499/files/exact-dual-characterization-three-point-skewness-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_exact-dual-characterization-three-point-skewness.pdf |  | `6df333e3ba75b284183084a9a0cf45edbea6726d8095c9e111314117f0204448` | [Zenodo](https://zenodo.org/records/25543499/files/Jung_2026_exact-dual-characterization-three-point-skewness.pdf?download=1) |
 
 ## Reproduction
 

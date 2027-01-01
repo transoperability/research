@@ -15,8 +15,8 @@ Using the exact piecewise feasibility floor v_(feas)^(min)(L, d) established in 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_re-indexed-feasible-1-230-point.pdf](Jung_2026_re-indexed-feasible-1-230-point.pdf) | 135,386 | `524ebd69a1c0890b771c71a731c3dc223aedcec40e971a0696afd0b24588066c` | [Zenodo](https://zenodo.org/records/25544855/files/Jung_2026_re-indexed-feasible-1-230-point.pdf?download=1) |
-| re-indexed-feasible-1-230-point-reproduction-1.0.2.zip | 167,740 | `d5ba7ea0ae041a27f7f28dc3e86bba9259ea711f80535faf41cf44dccbbd8f36` | [Zenodo](https://zenodo.org/records/25544855/files/re-indexed-feasible-1-230-point-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_re-indexed-feasible-1-230-point.pdf |  | `524ebd69a1c0890b771c71a731c3dc223aedcec40e971a0696afd0b24588066c` | [Zenodo](https://zenodo.org/records/25544855/files/Jung_2026_re-indexed-feasible-1-230-point.pdf?download=1) |
+| re-indexed-feasible-1-230-point-reproduction-1.0.2.zip |  | `d5ba7ea0ae041a27f7f28dc3e86bba9259ea711f80535faf41cf44dccbbd8f36` | [Zenodo](https://zenodo.org/records/25544855/files/re-indexed-feasible-1-230-point-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ For the vector-balancing Ising distribution introduced by Guo, Spielman, and Zha
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_ising-vector-balancing-sharpness.pdf](Jung_2026_ising-vector-balancing-sharpness.pdf) | 321,613 | `bccead2b1f84d19ee80053656114859345e3f815b5c6e639a3106031108506e7` | [Zenodo](https://zenodo.org/records/25613775/files/Jung_2026_ising-vector-balancing-sharpness.pdf?download=1) |
-| ising-vector-balancing-sharpness-reproduction-1.0.0.zip | 542,527 | `9e8c536f71f8f0e9ff73c3a2aa711b1e215d5d52210b43f7afae6f7e69221062` | [Zenodo](https://zenodo.org/records/25613775/files/ising-vector-balancing-sharpness-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_ising-vector-balancing-sharpness.pdf |  | `bccead2b1f84d19ee80053656114859345e3f815b5c6e639a3106031108506e7` | [Zenodo](https://zenodo.org/records/25613775/files/Jung_2026_ising-vector-balancing-sharpness.pdf?download=1) |
+| ising-vector-balancing-sharpness-reproduction-1.0.0.zip |  | `9e8c536f71f8f0e9ff73c3a2aa711b1e215d5d52210b43f7afae6f7e69221062` | [Zenodo](https://zenodo.org/records/25613775/files/ising-vector-balancing-sharpness-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

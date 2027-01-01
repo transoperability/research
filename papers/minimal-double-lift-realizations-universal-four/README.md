@@ -15,8 +15,8 @@ The Unconditional Case A Two-Block Diagonal Strict-Floor Theorem proved the boun
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_minimal-double-lift-realizations-universal-four.pdf](Jung_2026_minimal-double-lift-realizations-universal-four.pdf) | 131,090 | `7e0584891e0fbc7dcd578bf6f927494cf7b24ff6c592d579fba34ad2777eab72` | [Zenodo](https://zenodo.org/records/25466853/files/Jung_2026_minimal-double-lift-realizations-universal-four.pdf?download=1) |
-| minimal-double-lift-realizations-universal-four-reproduction-1.0.0.zip | 154,509 | `a3f6a6de868bdd318323deb9494536accb9dd905cf73899c646de983ea11d48d` | [Zenodo](https://zenodo.org/records/25466853/files/minimal-double-lift-realizations-universal-four-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_minimal-double-lift-realizations-universal-four.pdf |  | `7e0584891e0fbc7dcd578bf6f927494cf7b24ff6c592d579fba34ad2777eab72` | [Zenodo](https://zenodo.org/records/25466853/files/Jung_2026_minimal-double-lift-realizations-universal-four.pdf?download=1) |
+| minimal-double-lift-realizations-universal-four-reproduction-1.0.0.zip |  | `a3f6a6de868bdd318323deb9494536accb9dd905cf73899c646de983ea11d48d` | [Zenodo](https://zenodo.org/records/25466853/files/minimal-double-lift-realizations-universal-four-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

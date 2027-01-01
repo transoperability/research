@@ -15,8 +15,8 @@ We extend the exact rational certification of the breakdown staircase for the al
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_twin-6-reset-whiplashes-exact-sign.pdf](Jung_2026_twin-6-reset-whiplashes-exact-sign.pdf) | 278,478 | `7e9b5e89f2845dc79b3b693c1cc12b39c724c504c19020e17d9b66e23f428214` | [Zenodo](https://zenodo.org/records/25556088/files/Jung_2026_twin-6-reset-whiplashes-exact-sign.pdf?download=1) |
-| twin-6-reset-whiplashes-exact-sign-reproduction-1.0.1.zip | 451,194 | `acdbb69cc57aefa0a0879c136405b3c5093d1018239df5e6df8b8a48e99d557d` | [Zenodo](https://zenodo.org/records/25556088/files/twin-6-reset-whiplashes-exact-sign-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_twin-6-reset-whiplashes-exact-sign.pdf |  | `7e9b5e89f2845dc79b3b693c1cc12b39c724c504c19020e17d9b66e23f428214` | [Zenodo](https://zenodo.org/records/25556088/files/Jung_2026_twin-6-reset-whiplashes-exact-sign.pdf?download=1) |
+| twin-6-reset-whiplashes-exact-sign-reproduction-1.0.1.zip |  | `acdbb69cc57aefa0a0879c136405b3c5093d1018239df5e6df8b8a48e99d557d` | [Zenodo](https://zenodo.org/records/25556088/files/twin-6-reset-whiplashes-exact-sign-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

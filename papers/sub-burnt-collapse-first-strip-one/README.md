@@ -15,8 +15,8 @@ In our companion sub-burnt studies, we proved that all descending-strip stacks Î
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sub-burnt-collapse-first-strip-one-reproduction-1.0.0.zip | 90,572 | `e05431925a0978c4e9d23c010fbcfcb2cc8ed9dcdba408cb1bf99242d9a6b888` | [Zenodo](https://zenodo.org/records/25642978/files/sub-burnt-collapse-first-strip-one-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_sub-burnt-collapse-first-strip-one.pdf](Jung_2026_sub-burnt-collapse-first-strip-one.pdf) | 83,356 | `dc13381a08b7ef623d7751baaf8407bf15150bde0a7ef03d1b57d216295a3272` | [Zenodo](https://zenodo.org/records/25642978/files/Jung_2026_sub-burnt-collapse-first-strip-one.pdf?download=1) |
+| sub-burnt-collapse-first-strip-one-reproduction-1.0.0.zip |  | `e05431925a0978c4e9d23c010fbcfcb2cc8ed9dcdba408cb1bf99242d9a6b888` | [Zenodo](https://zenodo.org/records/25642978/files/sub-burnt-collapse-first-strip-one-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sub-burnt-collapse-first-strip-one.pdf |  | `dc13381a08b7ef623d7751baaf8407bf15150bde0a7ef03d1b57d216295a3272` | [Zenodo](https://zenodo.org/records/25642978/files/Jung_2026_sub-burnt-collapse-first-strip-one.pdf?download=1) |
 
 ## Reproduction
 

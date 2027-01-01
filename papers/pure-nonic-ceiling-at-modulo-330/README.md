@@ -15,8 +15,8 @@ We close the three-level pure-nonic window 3²⁸–3³⁰ for the generating se
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_pure-nonic-ceiling-at-modulo-330.pdf](Jung_2026_pure-nonic-ceiling-at-modulo-330.pdf) | 110,315 | `6103226af14ed982446731133dad583b2bd99b4b6aef90b18454b6733049f9a4` | [Zenodo](https://zenodo.org/records/25428292/files/Jung_2026_pure-nonic-ceiling-at-modulo-330.pdf?download=1) |
-| pure-nonic-ceiling-at-modulo-330-reproduction-1.0.0.zip | 138,466 | `6a9816224154d7fadae39a8a1a9e0726d1a9ce6c10d256412374df04f0592fe1` | [Zenodo](https://zenodo.org/records/25428292/files/pure-nonic-ceiling-at-modulo-330-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_pure-nonic-ceiling-at-modulo-330.pdf |  | `6103226af14ed982446731133dad583b2bd99b4b6aef90b18454b6733049f9a4` | [Zenodo](https://zenodo.org/records/25428292/files/Jung_2026_pure-nonic-ceiling-at-modulo-330.pdf?download=1) |
+| pure-nonic-ceiling-at-modulo-330-reproduction-1.0.0.zip |  | `6a9816224154d7fadae39a8a1a9e0726d1a9ce6c10d256412374df04f0592fe1` | [Zenodo](https://zenodo.org/records/25428292/files/pure-nonic-ceiling-at-modulo-330-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

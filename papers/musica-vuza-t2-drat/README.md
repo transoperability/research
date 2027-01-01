@@ -1,29 +1,49 @@
 # Cyclotomic case counts, aperiodic complement exclusions and Vuza spectra
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-02 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.2 · 2026-12-15 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.24731118](https://doi.org/10.5281/zenodo.24731118) · [Zenodo record](https://zenodo.org/records/24731118)
+[Version DOI: 10.5281/zenodo.25236239](https://doi.org/10.5281/zenodo.25236239) · [All versions: 10.5281/zenodo.24731117](https://doi.org/10.5281/zenodo.24731117) · [Zenodo record](https://zenodo.org/records/25236239) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** cyclic tilings, Coven--Meyerowitz conditions, Vuza canons, Fuglede conjecture, DRAT, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-We give an independent finite proof of the Coven–Meyerowitz condition (T2) for cyclic tilings at orders 120 and 180, where the condition already follows from Łaba and Londner’s Corollary 6.2. Prime-power partitions give 24 and 32 two-prime cases and 9 and 12 three-prime cases, respectively.
+We verify the known Coven–Meyerowitz condition (T2) at orders 120 and 180 by a finite decomposition. We certify the absence of aperiodic complements for three rhythms and verify six explicit spectra.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_cyclic-tilings-vuza-spectra.pdf](Jung_2026_cyclic-tilings-vuza-spectra.pdf) | 120,068 | `md5:f06de86d6b6471c0726189fbcb7a464c` | [Zenodo](https://zenodo.org/records/25236239/files/Jung_2026_cyclic-tilings-vuza-spectra.pdf?download=1) |
+| cyclic-tilings-vuza-spectra-reproduction-1.0.2.zip | 7,780,777 | `md5:dd7cbdd436c8fe8054a1c4cd1ee4dc3c` | [Zenodo](https://zenodo.org/records/25236239/files/cyclic-tilings-vuza-spectra-reproduction-1.0.2.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 2 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_musica-vuza-t2-drat.pdf](https://zenodo.org/records/24731118/files/Jung_2026_musica-vuza-t2-drat.pdf?download=1) | 102982 | `22071f5d559698e7ab34df5f9236921c8cd6aae62a37ca83b83c3aa8abed7335` |
-| [musica-vuza-t2-drat-1.0.0.zip](https://zenodo.org/records/24731118/files/musica-vuza-t2-drat-1.0.0.zip?download=1) | 7759958 | `e5f384eb54f5f6638eadabf1221a5159025d7b731a1a91d4d834221495836ef0` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #MathematicalMusicTheory #MusicTheory
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.2 | 2026-12-15 | [10.5281/zenodo.25236239](https://doi.org/10.5281/zenodo.25236239) |
+| 1.0.1 | 2026-12-09 | [10.5281/zenodo.24981125](https://doi.org/10.5281/zenodo.24981125) |
+| 1.0.0 | 2026-12-02 | [10.5281/zenodo.24731118](https://doi.org/10.5281/zenodo.24731118) |
+
+## Cite
+
+```bibtex
+@misc{jung24731117,
+  author = {Jung, Henry Chan},
+  title = {Cyclotomic case counts, aperiodic complement exclusions and Vuza spectra},
+  year = {2026},
+  version = {1.0.2},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25236239}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

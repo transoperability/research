@@ -15,8 +15,8 @@ In earlier work on almost-interval numerical semigroups S = ⟨e, x − w_(L), �
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_periodic-nearly-gorenstein-zeros-sawtooth-countdowns.pdf](Jung_2026_periodic-nearly-gorenstein-zeros-sawtooth-countdowns.pdf) | 249,980 | `611aef7065cb82b34a129c94abdf92ba20d6f543baa389c06d2362aa81609c2f` | [Zenodo](https://zenodo.org/records/25604747/files/Jung_2026_periodic-nearly-gorenstein-zeros-sawtooth-countdowns.pdf?download=1) |
-| periodic-nearly-gorenstein-zeros-sawtooth-countdowns-reproduction-1.0.3.zip | 393,314 | `cc34ab34d9b6930edf0e1d148574f59e71001221d76453338edb3594ff6b9f78` | [Zenodo](https://zenodo.org/records/25604747/files/periodic-nearly-gorenstein-zeros-sawtooth-countdowns-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_periodic-nearly-gorenstein-zeros-sawtooth-countdowns.pdf |  | `611aef7065cb82b34a129c94abdf92ba20d6f543baa389c06d2362aa81609c2f` | [Zenodo](https://zenodo.org/records/25604747/files/Jung_2026_periodic-nearly-gorenstein-zeros-sawtooth-countdowns.pdf?download=1) |
+| periodic-nearly-gorenstein-zeros-sawtooth-countdowns-reproduction-1.0.3.zip |  | `cc34ab34d9b6930edf0e1d148574f59e71001221d76453338edb3594ff6b9f78` | [Zenodo](https://zenodo.org/records/25604747/files/periodic-nearly-gorenstein-zeros-sawtooth-countdowns-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

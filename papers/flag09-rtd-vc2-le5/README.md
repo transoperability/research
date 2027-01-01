@@ -1,22 +1,24 @@
-# Recursive teaching in VC dimension two: the universal five-label bound, small-fiber exchange, and the open gap to three
+# Recursive teaching dimension is at most five in VC dimension two
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.5 · 2026-12-21 · Preprint · 8 pages
+Version 1.0.9 · 2026-12-28 · Preprint · 8 pages
 
-[Version DOI: 10.5281/zenodo.25482828](https://doi.org/10.5281/zenodo.25482828) · [All versions: 10.5281/zenodo.25325908](https://doi.org/10.5281/zenodo.25325908) · [Zenodo record](https://zenodo.org/records/25482828)
+[Version DOI: 10.5281/zenodo.25707861](https://doi.org/10.5281/zenodo.25707861) · [All versions: 10.5281/zenodo.25325908](https://doi.org/10.5281/zenodo.25325908) · [Zenodo record](https://zenodo.org/records/25707861)
 
 **Keywords:** recursive teaching dimension, VC dimension, teaching sets, projection fibers, parity obstruction, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Every finite binary concept class C ⊆ {0, 1}^(X) of VC dimension at most one can be taught recursively using at most one label per concept. At VC dimension two, however, the recursive teaching dimension RTD (C) can exceed VCD (C): Warmuth’s ten-concept class on five coordinates attains VCD = 2 and RTD = 3. Prior to the results integrated here, the universal bound at VC dimension two lay in the interval [3, 6], established by Doliwa, Fan, Simon, and Zilles (2014) from below and by Chen, Cheng, and Tang (2016, Theorem 3) from above. We integrate three complementary components into one self-contained account: (i) a minimum-fiber coordinate-exchange lemma and the conditional size bound 5m + 4 for a hypothetical (3, 6)-class with TS_(min) ≥ 3; the resulting small-domain exclusion is a self-contained special-case proof of the arbitrary-domain bound of Kudriashov (2026); (ii) a hand-verifiable parity-collapse lemma on a triple whose three coordinate pairs are shattered and whose missing pattern is normalised to 000; and (iii) a direct, computer-free proof that every nonempty finite binary class C with VCD (C) ≤ 2 satisfies TS_(min)(C) ≤ 5 and therefore RTD (C) ≤ 5. Pure standard-library Python scripts (zero floating-point operations, zero assertion-dependent checks) independently replay the 24³ = 13,824 colourings of the parity obstruction, the explicit witnesses, the exhaustive three-coordinate (3, 6) check, and three negative controls that reject tampered inputs. The tight universal constant among {3, 4, 5} (frontier B05) and unrestricted exclusions at larger coordinate counts (frontier B04) remain open.
+Every finite binary concept class C ⊆ {0, 1}^(X) of VC dimension at most one can be taught recursively using at most one label per concept. At VC dimension two, however, the recursive teaching dimension RTD (C) can exceed VCD (C): Warmuth’s ten-concept class on five coordinates attains VCD = 2 and RTD = 3. Prior to the results integrated here, the universal bound at VC dimension two lay in the interval [3, 6], established from below by Kuhlmann (1999) and Warmuth’s smallest example (reported by Doliwa et al., 2014) and by Chen, Cheng, and Tang (2016, Theorem 3) from above. We integrate three complementary components into one self-contained account: (i) a minimum-fiber coordinate-exchange lemma and the conditional size bound 5m + 4 for a hypothetical (3, 6)-class with TS_(min) ≥ 3; the resulting small-domain exclusion is a self-contained special-case proof of the arbitrary-domain bound of Kudriashov (2026); (ii) a hand-verifiable parity-collapse lemma on a triple whose three coordinate pairs are shattered and whose missing pattern is normalised to 000; and (iii) a direct, computer-free proof that every nonempty finite binary class C with VCD (C) ≤ 2 satisfies TS_(min)(C) ≤ 5 and therefore RTD (C) ≤ 5. Pure standard-library Python scripts (zero floating-point operations, zero assertion-dependent checks) independently replay the 24³ = 13,824 colourings of the parity obstruction, the explicit witnesses, the exhaustive three-coordinate (3, 6) check, and three negative controls that reject tampered inputs. The tight universal constant among {3, 4, 5} (frontier B05) and unrestricted exclusions at larger coordinate counts (frontier B04) remain open.
+
+Open question. Frontier B05 (tight universal bound among 3, 4, 5). Warmuth’s class attains RTD (W) = 3 at VCD = 2, and Theorem (in the paper) establishes RTD (C) ≤ 5 unconditionally. Whether the true maximum over all finite binary concept classes of VC dimension two is 3, 4, or 5 remains OPEN. Where to start tomorrow: either search for a VCD = 2 class with RTD (C) ≥ 4, which must have at least 40 concepts (and at least 239 concepts if RTD (C) ≥ 5) [cited in the paper] and at least nine coordinates [cited in …
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_flag09-rtd-vc2-le5.pdf](Jung_2026_flag09-rtd-vc2-le5.pdf) | 124,532 | `d9df1766bcca419093cbd104f6f5a8bec80dbdb043d8e0d730c6b2597f2e0cf5` | [Zenodo](https://zenodo.org/records/25482828/files/Jung_2026_flag09-rtd-vc2-le5.pdf?download=1) |
-| flag09-rtd-vc2-le5-reproduction-1.0.5.zip | 150,696 | `d0f103ca512c7dfa4af735dfeda2d3c428b40557a9704aaaff525423c3fbcb4c` | [Zenodo](https://zenodo.org/records/25482828/files/flag09-rtd-vc2-le5-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_flag09-rtd-vc2-le5.pdf |  | `370469355228b358f8a796a69f0b1e8567412613e413fb858293a7200ccd6d03` | [Zenodo](https://zenodo.org/records/25707861/files/Jung_2026_flag09-rtd-vc2-le5.pdf?download=1) |
+| flag09-rtd-vc2-le5-reproduction-1.0.9.zip |  | `d845907ec887aa6571d05c1cb15669d3b90b934ef078e985587f4a5c6861f66f` | [Zenodo](https://zenodo.org/records/25707861/files/flag09-rtd-vc2-le5-reproduction-1.0.9.zip?download=1) |
 
 ## Reproduction
 
@@ -39,21 +41,22 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.9 | 2026-12-28 | [10.5281/zenodo.25707861](https://doi.org/10.5281/zenodo.25707861) |
+| 1.0.8 | 2026-12-28 | [10.5281/zenodo.25704378](https://doi.org/10.5281/zenodo.25704378) |
+| 1.0.7 | 2026-12-28 | [10.5281/zenodo.25703324](https://doi.org/10.5281/zenodo.25703324) |
+| 1.0.6 | 2026-12-28 | [10.5281/zenodo.25703004](https://doi.org/10.5281/zenodo.25703004) |
 | 1.0.5 | 2026-12-21 | [10.5281/zenodo.25482828](https://doi.org/10.5281/zenodo.25482828) |
-| 1.0.4 | 2026-12-18 | [10.5281/zenodo.25376913](https://doi.org/10.5281/zenodo.25376913) |
-| 1.0.2 | 2026-12-18 | [10.5281/zenodo.25340501](https://doi.org/10.5281/zenodo.25340501) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25325909](https://doi.org/10.5281/zenodo.25325909) |
 
 ## Cite
 
 ```bibtex
 @misc{jung25325908,
   author = {Jung, Henry Chan},
-  title = {Recursive teaching in VC dimension two: the universal five-label bound, small-fiber exchange, and the open gap to three},
+  title = {Recursive teaching dimension is at most five in VC dimension two},
   year = {2026},
-  version = {1.0.5},
+  version = {1.0.9},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25482828}
+  doi = {10.5281/zenodo.25707861}
 }
 ```
 

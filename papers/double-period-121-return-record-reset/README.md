@@ -17,8 +17,8 @@ Open question. First, does Block 29 close as period-121 or initiate a fourth per
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_double-period-121-return-record-reset.pdf](Jung_2026_double-period-121-return-record-reset.pdf) | 279,606 | `fa34c28be49a9717248403119d07da8eb76e62336cb01429178fa9ef8de026e3` | [Zenodo](https://zenodo.org/records/25650922/files/Jung_2026_double-period-121-return-record-reset.pdf?download=1) |
-| double-period-121-return-record-reset-reproduction-1.0.6.zip | 424,198 | `7b5e7466470d2fc948b24f9108171257899ff74f2a772d8628a17bc9d06dcd24` | [Zenodo](https://zenodo.org/records/25650922/files/double-period-121-return-record-reset-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_double-period-121-return-record-reset.pdf |  | `fa34c28be49a9717248403119d07da8eb76e62336cb01429178fa9ef8de026e3` | [Zenodo](https://zenodo.org/records/25650922/files/Jung_2026_double-period-121-return-record-reset.pdf?download=1) |
+| double-period-121-return-record-reset-reproduction-1.0.6.zip |  | `7b5e7466470d2fc948b24f9108171257899ff74f2a772d8628a17bc9d06dcd24` | [Zenodo](https://zenodo.org/records/25650922/files/double-period-121-return-record-reset-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 

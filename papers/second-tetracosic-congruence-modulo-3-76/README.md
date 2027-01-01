@@ -15,8 +15,8 @@ We advance the tetracosic window (m = 24) of the 3-adic expansion y(Ïƒ) = (1 + Ï
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_second-tetracosic-congruence-modulo-3-76.pdf](Jung_2026_second-tetracosic-congruence-modulo-3-76.pdf) | 119,831 | `f745cbcfd9c26d4282ec068ef8c1c67846b1ce86d37c86e4ec487948081e41b0` | [Zenodo](https://zenodo.org/records/25618675/files/Jung_2026_second-tetracosic-congruence-modulo-3-76.pdf?download=1) |
-| second-tetracosic-congruence-modulo-3-76-reproduction-1.0.1.zip | 152,640 | `41a6d5ac66a4b8508f25799a68d4eed0e0e2f02d0eeaa470d5bad9aec8c35e36` | [Zenodo](https://zenodo.org/records/25618675/files/second-tetracosic-congruence-modulo-3-76-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_second-tetracosic-congruence-modulo-3-76.pdf |  | `f745cbcfd9c26d4282ec068ef8c1c67846b1ce86d37c86e4ec487948081e41b0` | [Zenodo](https://zenodo.org/records/25618675/files/Jung_2026_second-tetracosic-congruence-modulo-3-76.pdf?download=1) |
+| second-tetracosic-congruence-modulo-3-76-reproduction-1.0.1.zip |  | `41a6d5ac66a4b8508f25799a68d4eed0e0e2f02d0eeaa470d5bad9aec8c35e36` | [Zenodo](https://zenodo.org/records/25618675/files/second-tetracosic-congruence-modulo-3-76-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

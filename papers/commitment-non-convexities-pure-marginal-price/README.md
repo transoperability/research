@@ -15,8 +15,8 @@ Prior analysis of stylized single-node cost-based pools (doi:10.5281/zenodo.2507
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| commitment-non-convexities-pure-marginal-price-reproduction-1.0.0.zip | 105,763 | `3ffec6b9d13753496422788e27509e759ea17718fc075eba641d6927c47ad844` | [Zenodo](https://zenodo.org/records/25290587/files/commitment-non-convexities-pure-marginal-price-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_commitment-non-convexities-pure-marginal-price.pdf](Jung_2026_commitment-non-convexities-pure-marginal-price.pdf) | 96,852 | `f0c4f765036733ed5505cf1146ad4fdabf3ee832f01a6062376c161160849c07` | [Zenodo](https://zenodo.org/records/25290587/files/Jung_2026_commitment-non-convexities-pure-marginal-price.pdf?download=1) |
+| commitment-non-convexities-pure-marginal-price-reproduction-1.0.0.zip |  | `3ffec6b9d13753496422788e27509e759ea17718fc075eba641d6927c47ad844` | [Zenodo](https://zenodo.org/records/25290587/files/commitment-non-convexities-pure-marginal-price-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_commitment-non-convexities-pure-marginal-price.pdf |  | `f0c4f765036733ed5505cf1146ad4fdabf3ee832f01a6062376c161160849c07` | [Zenodo](https://zenodo.org/records/25290587/files/Jung_2026_commitment-non-convexities-pure-marginal-price.pdf?download=1) |
 
 ## Reproduction
 

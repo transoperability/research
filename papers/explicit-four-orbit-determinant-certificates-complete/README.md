@@ -15,8 +15,8 @@ The Complete Unshifted Single-Lift Classification proved that for every two-bloc
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| explicit-four-orbit-determinant-certificates-complete-reproduction-1.0.0.zip | 172,875 | `3483d035ac1904daee301b024c25548209d5fb87cb48e896bac755174c551779` | [Zenodo](https://zenodo.org/records/25467498/files/explicit-four-orbit-determinant-certificates-complete-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_explicit-four-orbit-determinant-certificates-complete.pdf](Jung_2026_explicit-four-orbit-determinant-certificates-complete.pdf) | 146,050 | `f12d547c163d89b632af4497d01466f7cc5739b33b3289f1ac2fae60745543b7` | [Zenodo](https://zenodo.org/records/25467498/files/Jung_2026_explicit-four-orbit-determinant-certificates-complete.pdf?download=1) |
+| explicit-four-orbit-determinant-certificates-complete-reproduction-1.0.0.zip |  | `3483d035ac1904daee301b024c25548209d5fb87cb48e896bac755174c551779` | [Zenodo](https://zenodo.org/records/25467498/files/explicit-four-orbit-determinant-certificates-complete-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_explicit-four-orbit-determinant-certificates-complete.pdf |  | `f12d547c163d89b632af4497d01466f7cc5739b33b3289f1ac2fae60745543b7` | [Zenodo](https://zenodo.org/records/25467498/files/Jung_2026_explicit-four-orbit-determinant-certificates-complete.pdf?download=1) |
 
 ## Reproduction
 

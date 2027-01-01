@@ -15,8 +15,8 @@ We establish exact closed-form upper and lower envelopes for the upward semivari
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_bounded-support-mean-mad-variance-semivariance.pdf](Jung_2026_bounded-support-mean-mad-variance-semivariance.pdf) | 86,952 | `89fd526118d34e6f83f2628e4367a982539ccf0a5eb3f8af9918bf1d3591a138` | [Zenodo](https://zenodo.org/records/25397722/files/Jung_2026_bounded-support-mean-mad-variance-semivariance.pdf?download=1) |
-| bounded-support-mean-mad-variance-semivariance-reproduction-1.0.0.zip | 90,444 | `6092016fcea083d12c9e0fbf49d08fe40e948ac2fe593d674115452ca5027b81` | [Zenodo](https://zenodo.org/records/25397722/files/bounded-support-mean-mad-variance-semivariance-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_bounded-support-mean-mad-variance-semivariance.pdf |  | `89fd526118d34e6f83f2628e4367a982539ccf0a5eb3f8af9918bf1d3591a138` | [Zenodo](https://zenodo.org/records/25397722/files/Jung_2026_bounded-support-mean-mad-variance-semivariance.pdf?download=1) |
+| bounded-support-mean-mad-variance-semivariance-reproduction-1.0.0.zip |  | `6092016fcea083d12c9e0fbf49d08fe40e948ac2fe593d674115452ca5027b81` | [Zenodo](https://zenodo.org/records/25397722/files/bounded-support-mean-mad-variance-semivariance-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

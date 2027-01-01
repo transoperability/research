@@ -15,8 +15,8 @@ For the sampled halting-postselection oracles posed by Farhat and Didehvar in Se
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_one-sided-halting-postselection.pdf](Jung_2026_one-sided-halting-postselection.pdf) | 163,959 | `091fee114bf6837a8eaaa8d4003ef6c7e8014138a526400f08e707b04b8f4a16` | [Zenodo](https://zenodo.org/records/25602577/files/Jung_2026_one-sided-halting-postselection.pdf?download=1) |
-| one-sided-halting-postselection-reproduction-1.0.6.zip | 192,489 | `26c9b0348d70db7265f4905d5b352b865740ca331c762e8f3b98f6df92eefeb3` | [Zenodo](https://zenodo.org/records/25602577/files/one-sided-halting-postselection-reproduction-1.0.6.zip?download=1) |
+| Jung_2026_one-sided-halting-postselection.pdf |  | `091fee114bf6837a8eaaa8d4003ef6c7e8014138a526400f08e707b04b8f4a16` | [Zenodo](https://zenodo.org/records/25602577/files/Jung_2026_one-sided-halting-postselection.pdf?download=1) |
+| one-sided-halting-postselection-reproduction-1.0.6.zip |  | `26c9b0348d70db7265f4905d5b352b865740ca331c762e8f3b98f6df92eefeb3` | [Zenodo](https://zenodo.org/records/25602577/files/one-sided-halting-postselection-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 
@@ -37,7 +37,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.6 | 2026-12-24 | [10.5281/zenodo.25602577](https://doi.org/10.5281/zenodo.25602577) |
 | 1.0.5 | 2026-12-23 | [10.5281/zenodo.25552011](https://doi.org/10.5281/zenodo.25552011) |
 | 1.0.4 | 2026-12-23 | [10.5281/zenodo.25548140](https://doi.org/10.5281/zenodo.25548140) |
-| 1.0.3 | 2026-12-16 | [10.5281/zenodo.25245887](https://doi.org/10.5281/zenodo.25245887) |
 
 ## Cite
 

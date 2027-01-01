@@ -15,8 +15,8 @@ In the two-pointer baseline study of finite-state stride comparisons, every pair
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| kpointer-stride-coincidence-reproduction-1.0.2.zip | 119,914 | `df49216297093cd7892506374af09ddaa6991d4fa25c09cb186d22e43ca09dbc` | [Zenodo](https://zenodo.org/records/25612943/files/kpointer-stride-coincidence-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_kpointer-stride-coincidence.pdf](Jung_2026_kpointer-stride-coincidence.pdf) | 112,417 | `47e6faa7d37626fbacda5e8442afd8dd77bb07a5688b1d2b6df3a5ceedad6e93` | [Zenodo](https://zenodo.org/records/25612943/files/Jung_2026_kpointer-stride-coincidence.pdf?download=1) |
+| kpointer-stride-coincidence-reproduction-1.0.2.zip |  | `df49216297093cd7892506374af09ddaa6991d4fa25c09cb186d22e43ca09dbc` | [Zenodo](https://zenodo.org/records/25612943/files/kpointer-stride-coincidence-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_kpointer-stride-coincidence.pdf |  | `47e6faa7d37626fbacda5e8442afd8dd77bb07a5688b1d2b6df3a5ceedad6e93` | [Zenodo](https://zenodo.org/records/25612943/files/Jung_2026_kpointer-stride-coincidence.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.2 | 2026-12-25 | [10.5281/zenodo.25612943](https://doi.org/10.5281/zenodo.25612943) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25547726](https://doi.org/10.5281/zenodo.25547726) |
-| 1.0.0 | 2026-12-16 | [10.5281/zenodo.25288973](https://doi.org/10.5281/zenodo.25288973) |
 
 ## Cite
 

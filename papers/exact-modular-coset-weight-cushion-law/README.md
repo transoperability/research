@@ -15,8 +15,8 @@ By the Exact Universal Asymptotic Height-Slope Law, two-block diagonal tuples p 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-modular-coset-weight-cushion-law-reproduction-1.0.0.zip | 189,645 | `04ccb0596929ade7e3961bf650d76a9b0242d767d182c3bccb97c83201a9f39e` | [Zenodo](https://zenodo.org/records/25466884/files/exact-modular-coset-weight-cushion-law-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-modular-coset-weight-cushion-law.pdf](Jung_2026_exact-modular-coset-weight-cushion-law.pdf) | 156,595 | `c3de43f9b28a7ba80dfaa40d4a4891048840ebd18bbf8db252a276db285c3eed` | [Zenodo](https://zenodo.org/records/25466884/files/Jung_2026_exact-modular-coset-weight-cushion-law.pdf?download=1) |
+| exact-modular-coset-weight-cushion-law-reproduction-1.0.0.zip |  | `04ccb0596929ade7e3961bf650d76a9b0242d767d182c3bccb97c83201a9f39e` | [Zenodo](https://zenodo.org/records/25466884/files/exact-modular-coset-weight-cushion-law-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-modular-coset-weight-cushion-law.pdf |  | `c3de43f9b28a7ba80dfaa40d4a4891048840ebd18bbf8db252a276db285c3eed` | [Zenodo](https://zenodo.org/records/25466884/files/Jung_2026_exact-modular-coset-weight-cushion-law.pdf?download=1) |
 
 ## Reproduction
 

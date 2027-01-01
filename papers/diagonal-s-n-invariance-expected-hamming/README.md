@@ -15,8 +15,8 @@ Earlier finite-order analysis of row-0-fixed Latin squares ℒ₀(n) (doi:10.528
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_diagonal-s-n-invariance-expected-hamming.pdf](Jung_2026_diagonal-s-n-invariance-expected-hamming.pdf) | 65,746 | `75d2948cf8a45eb1a7dd0c65d95de98dab58dc0a6763d4414f572dff47474736` | [Zenodo](https://zenodo.org/records/25638203/files/Jung_2026_diagonal-s-n-invariance-expected-hamming.pdf?download=1) |
-| diagonal-s-n-invariance-expected-hamming-reproduction-1.0.0.zip | 73,214 | `c68ede60b91be0c11cb986bd3187558decf76d2d601e73bf8e381eb2ceb9ad88` | [Zenodo](https://zenodo.org/records/25638203/files/diagonal-s-n-invariance-expected-hamming-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_diagonal-s-n-invariance-expected-hamming.pdf |  | `75d2948cf8a45eb1a7dd0c65d95de98dab58dc0a6763d4414f572dff47474736` | [Zenodo](https://zenodo.org/records/25638203/files/Jung_2026_diagonal-s-n-invariance-expected-hamming.pdf?download=1) |
+| diagonal-s-n-invariance-expected-hamming-reproduction-1.0.0.zip |  | `c68ede60b91be0c11cb986bd3187558decf76d2d601e73bf8e381eb2ceb9ad88` | [Zenodo](https://zenodo.org/records/25638203/files/diagonal-s-n-invariance-expected-hamming-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

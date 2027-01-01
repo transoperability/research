@@ -1,11 +1,18 @@
 """Exact integer checks for D_K(T) <= D_K(P_n), K = 21, every tree T of order n >= 2K.
 
-Part 1  2K <= n <= N0-1: exact maximum of D_K over all non-path trees (dynamic program).
-Part 2  n >= N0: minimum lower sum at n = N0, N0+1, and the allocation inequality.
+Part 1  2K <= n <= N0-1: exact maximum of D_K over all non-path trees (dynamic program)
+        and the extremal witness (P_{n-1} with a leaf attached to its second vertex).
+Part 2  n >= N0: minimum lower sum at n = N0, N0+1, sharpness at N0-1,
+        and the allocation inequality (including upper separation from n = 52).
 Part 3  controls: the dynamic program against all trees of order at most 9,
         and the path formulas.
+CLI:    no args -> full verification (exit 0 on PASS)
+        --negative -> mutates expected gap from n-6 to n-5 (exit 1 on caught failure)
+        unknown args -> exit 2
 Standard library only; integers only; no files are read or written.
 """
+
+import sys
 
 K = 21
 N0 = 61
@@ -19,9 +26,6 @@ def need(cond, msg):
 
 
 # ---------------------------------------------------------------- Part 1
-# A table for total size s is a list of rows; rows[a][q] is the largest value of
-# (sum of weights over A) - (sum of weights over Q), |A| = a, |Q| = q, A and Q disjoint.
-
 def blank(s, k):
     return [[NEG] * (min(k - 1, s - a) + 1) for a in range(min(s, k) + 1)]
 
@@ -111,6 +115,20 @@ def exact_gap(n, k):
     return corner(path[m], path[r], k), best
 
 
+def extremal_witness_dk(n, k):
+    """D_k for P_{n-1} with an extra leaf attached to its second vertex (index 1)."""
+    # Vertices 0..n-2 form a path; vertex n-1 is adjacent to vertex 1.
+    L = n - 1
+    trans = []
+    for u in range(L):
+        s = sum(abs(u - v) for v in range(L)) + (abs(u - 1) + 1)
+        trans.append(s)
+    # Vertex n-1: distance to u in 0..L-1 is abs(u - 1) + 1
+    trans.append(sum(abs(u - 1) + 1 for u in range(L)))
+    trans.sort()
+    return sum(trans[-k:]) - sum(trans[:k])
+
+
 # ---------------------------------------------------------------- Part 2
 def min_lower(n, k):
     """Minimum over all trees of order n of the k smallest centroid-shifted weights."""
@@ -153,12 +171,16 @@ def partitions(n, top):
 def allocation_check(k, n0):
     """Inequality (5) for every allocation with r >= 3 parts and all n >= n0.
 
-    With c = (r-2)^2 / sum(1/a_i), multiply by 4 * den(c) to stay in integers."""
+    Returns (partition_count, min_margin_4num_at_n0, min_margin_partition).
+    With c = (r-2)^2 / sum(1/a_i), multiply by 4 * den(c) to stay in integers.
+    """
     a, b = (k + 1) // 2, k // 2
     lin = lambda p: sum(x * (x - 1) // 2 for x in p)
     sq = lambda p: sum((x - 1) * x * (2 * x - 1) // 6 for x in p)
     count = 0
     M = n0 - 1              # N = M/2
+    min_val_scaled = None
+    min_part = None
     for p in partitions(k, k):
         if len(p) < 3:
             continue
@@ -169,10 +191,15 @@ def allocation_check(k, n0):
         den = sum(prod // x for x in p)
         dj = lin((a, b)) - lin(p)
         dq = sq(p) - sq((a, b))
-        need(num * M * M - 4 * den * M * dj - 4 * den * dq - den * k > 0, "allocation %s" % (p,))
-        need(num * M > 2 * den * dj, "allocation slope %s" % (p,))
+        lhs = num * M * M - 4 * den * M * dj - 4 * den * dq - den * k
+        need(lhs > 0, "allocation %s at n0=%d" % (p, n0))
+        need(num * M > 2 * den * dj, "allocation slope %s at n0=%d" % (p, n0))
+        # Compare lhs / (4 * den) using exact cross-multiplication
+        if min_val_scaled is None or lhs * min_val_scaled[1] < min_val_scaled[0] * (4 * den):
+            min_val_scaled = (lhs, 4 * den)
+            min_part = p
         count += 1
-    return count
+    return count, min_val_scaled, min_part
 
 
 # ---------------------------------------------------------------- Part 3
@@ -231,27 +258,51 @@ def small_orders():
 
 
 def main():
+    args = sys.argv[1:]
+    negative = False
+    if args == ["--negative"]:
+        negative = True
+    elif args:
+        print("UNKNOWN_ARG=" + args[0])
+        raise SystemExit(2)
+
     cases = small_orders()
-    print("control: DP equals enumeration of all trees, 4 <= n <= 9:", cases, "cases")
+    print("control: DP equals enumeration of all trees, 4 <= n <= 9:", cases, "cases", flush=True)
     for n in range(2 * K, 2 * N0):
         w = path_weights(n)
         m = n // 2
         gap = sum(w[-K:]) - sum(w[:K])
-        need(sum(w[:K]) == (770 if n % 2 == 0 else 770), "path lower sum")
+        need(sum(w[:K]) == 770, "path lower sum")
         need(gap == (21 * m * m - 221 * m if n % 2 == 0 else 21 * m * m - 200 * m - 100), "path formula")
-    print("path formulas: OK")
-    need(min_lower(N0, K) == sum(path_weights(N0)[:K]), "lower sum N0")
-    need(min_lower(N0 + 1, K) == sum(path_weights(N0 + 1)[:K]), "lower sum N0+1")
-    need(min_lower(N0 - 1, K) < sum(path_weights(N0 - 1)[:K]), "N0 is the first order")
-    print("lower sums at n = %d, %d: OK" % (N0, N0 + 1))
-    print("allocation inequality:", allocation_check(K, N0), "partitions OK")
+    print("path formulas: OK", flush=True)
+
+    lam61 = min_lower(N0, K)
+    lam62 = min_lower(N0 + 1, K)
+    lam60 = min_lower(N0 - 1, K)
+    need(lam61 == sum(path_weights(N0)[:K]), "lower sum N0")
+    need(lam62 == sum(path_weights(N0 + 1)[:K]), "lower sum N0+1")
+    need(lam60 == 762 and lam60 < sum(path_weights(N0 - 1)[:K]), "N0 sharpness")
+    print("lower sums at n = %d, %d: OK (sharpness lambda(%d)=%d < 770)" % (N0, N0 + 1, N0 - 1, lam60), flush=True)
+
+    count, (num_m, den_m), min_part = allocation_check(K, N0)
+    # Also confirm upper allocation separates from n = 52 with exact min margin 22 at (7, 7, 7)
+    _, (num52, den52), part52 = allocation_check(K, 52)
+    need(num52 == 22 * den52 and part52 == (7, 7, 7), "allocation min margin n=52")
+    # Check exact fraction 979/4 for min_part at N0=61
+    need(num_m * 4 == 979 * den_m and min_part == (10, 10, 1), "allocation min margin")
+    print("allocation inequality: %d partitions OK (upper separates from n=52; min margin at n=%d is 979/4 at %s)"
+          % (count, N0, min_part), flush=True)
+
     for n in range(2 * K, N0):
         p, other = exact_gap(n, K)
         w = path_weights(n)
         need(p == sum(w[-K:]) - sum(w[:K]), "path value n=%d" % n)
-        need(p - other == n - 6, "gap n=%d: %d" % (n, p - other))
-    print("exact maximum, %d <= n <= %d: best non-path tree is n-6 below the path" % (2 * K, N0 - 1))
-    print("PASS")
+        expected_gap = (n - 5) if negative else (n - 6)
+        need(p - other == expected_gap, "gap mutated n=%d: actual=%d expected=%d" % (n, p - other, expected_gap))
+        need(p - extremal_witness_dk(n, K) == n - 6, "witness n=%d" % n)
+    print("exact maximum, %d <= n <= %d: best non-path tree is n-6 below the path (attained by leaf on vertex 2)"
+          % (2 * K, N0 - 1), flush=True)
+    print("PASS", flush=True)
 
 
 if __name__ == "__main__":

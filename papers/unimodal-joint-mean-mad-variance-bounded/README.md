@@ -15,8 +15,8 @@ We determine the exact joint feasible region and sharp stop-loss, expectile, and
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| unimodal-joint-mean-mad-variance-bounded-reproduction-1.0.1.zip | 111,293 | `0ff227b035ec2a400f407e8b944e3d7cbabe65205c103b6b5445a24e95612dc3` | [Zenodo](https://zenodo.org/records/25547818/files/unimodal-joint-mean-mad-variance-bounded-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_unimodal-joint-mean-mad-variance-bounded.pdf](Jung_2026_unimodal-joint-mean-mad-variance-bounded.pdf) | 101,072 | `f0f01b39baee0d5fe3665d0004b645b186da85db58ee2cc1ba3d75a44b20594b` | [Zenodo](https://zenodo.org/records/25547818/files/Jung_2026_unimodal-joint-mean-mad-variance-bounded.pdf?download=1) |
+| unimodal-joint-mean-mad-variance-bounded-reproduction-1.0.1.zip |  | `0ff227b035ec2a400f407e8b944e3d7cbabe65205c103b6b5445a24e95612dc3` | [Zenodo](https://zenodo.org/records/25547818/files/unimodal-joint-mean-mad-variance-bounded-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_unimodal-joint-mean-mad-variance-bounded.pdf |  | `f0f01b39baee0d5fe3665d0004b645b186da85db58ee2cc1ba3d75a44b20594b` | [Zenodo](https://zenodo.org/records/25547818/files/Jung_2026_unimodal-joint-mean-mad-variance-bounded.pdf?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25547818](https://doi.org/10.5281/zenodo.25547818) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25315009](https://doi.org/10.5281/zenodo.25315009) |
 
 ## Cite
 

@@ -1,9 +1,9 @@
 # Unbounded Optimality-Gap Ratios and All-Pivot Strict-Gap Counterexamples to the Forced Apery Lower Bound
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-22 · Preprint · 3 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.25508972](https://doi.org/10.5281/zenodo.25508972) · [All versions: 10.5281/zenodo.25417326](https://doi.org/10.5281/zenodo.25417326) · [Zenodo record](https://zenodo.org/records/25508972)
+[Version DOI: 10.5281/zenodo.25678472](https://doi.org/10.5281/zenodo.25678472) · [All versions: 10.5281/zenodo.25417326](https://doi.org/10.5281/zenodo.25417326) · [Zenodo record](https://zenodo.org/records/25678472)
 
 **Keywords:** Frobenius problem, Apery set, unbounded optimality gap, pivot escape, irreducible generating set, B2AGI, Transoperability, Theory of Transoperability, ToT, Ap\'ery set
 
@@ -15,8 +15,8 @@ The forced coordinatewise lower bound M_(lb)^((p)) = ∑_(j ≠ p)(max_(r)min_(c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_unbounded-optimality-gap-ratios-all-pivot.pdf](Jung_2026_unbounded-optimality-gap-ratios-all-pivot.pdf) | 141,959 | `5c07e486cc3b221ec4aa29333ce4ad3b4844525863c8abe1f547f1141855b8ec` | [Zenodo](https://zenodo.org/records/25508972/files/Jung_2026_unbounded-optimality-gap-ratios-all-pivot.pdf?download=1) |
-| unbounded-optimality-gap-ratios-all-pivot-reproduction-1.0.1.zip | 148,364 | `355019d80d0a3eee7d65c550651c136d10a65eb6a9e66682a3f7888ececadcac` | [Zenodo](https://zenodo.org/records/25508972/files/unbounded-optimality-gap-ratios-all-pivot-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_unbounded-optimality-gap-ratios-all-pivot.pdf |  | `3358c414651cb1288836a933ead51896ebe7d04ba0568620d23bea46851e632a` | [Zenodo](https://zenodo.org/records/25678472/files/Jung_2026_unbounded-optimality-gap-ratios-all-pivot.pdf?download=1) |
+| unbounded-optimality-gap-ratios-all-pivot-reproduction-1.0.2.zip |  | `90402221c3bc05dffd997aed37376c88bbe92aa823b3df3c98757938b8673cb0` | [Zenodo](https://zenodo.org/records/25678472/files/unbounded-optimality-gap-ratios-all-pivot-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25678472](https://doi.org/10.5281/zenodo.25678472) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25508972](https://doi.org/10.5281/zenodo.25508972) |
 | 1.0.0 | 2026-12-19 | [10.5281/zenodo.25417327](https://doi.org/10.5281/zenodo.25417327) |
 
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Unbounded Optimality-Gap Ratios and All-Pivot Strict-Gap Counterexamples to the Forced Apery Lower Bound},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25508972}
+  doi = {10.5281/zenodo.25678472}
 }
 ```
 

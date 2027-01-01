@@ -15,8 +15,8 @@ For rational moments (μ, d, v) inside the interior–right branch (INT_RIGHT) o
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| reflected-zero-radical-precision-bounds-tighter-reproduction-1.0.0.zip | 191,159 | `08237e68f4b70d4c5ae2ea83a90c9b2c65446846a6905ff8aad72d569abf88be` | [Zenodo](https://zenodo.org/records/25411188/files/reflected-zero-radical-precision-bounds-tighter-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_reflected-zero-radical-precision-bounds-tighter.pdf](Jung_2026_reflected-zero-radical-precision-bounds-tighter.pdf) | 163,935 | `58a0869d73389e19c5baa0fca5fc76baccbe307ad43f537378b04f68754a489b` | [Zenodo](https://zenodo.org/records/25411188/files/Jung_2026_reflected-zero-radical-precision-bounds-tighter.pdf?download=1) |
+| reflected-zero-radical-precision-bounds-tighter-reproduction-1.0.0.zip |  | `08237e68f4b70d4c5ae2ea83a90c9b2c65446846a6905ff8aad72d569abf88be` | [Zenodo](https://zenodo.org/records/25411188/files/reflected-zero-radical-precision-bounds-tighter-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_reflected-zero-radical-precision-bounds-tighter.pdf |  | `58a0869d73389e19c5baa0fca5fc76baccbe307ad43f537378b04f68754a489b` | [Zenodo](https://zenodo.org/records/25411188/files/Jung_2026_reflected-zero-radical-precision-bounds-tighter.pdf?download=1) |
 
 ## Reproduction
 

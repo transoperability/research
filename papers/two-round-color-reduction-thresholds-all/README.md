@@ -15,8 +15,8 @@ We study the largest input palette size m^(′) ≤ 2Δ for which a deterministi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_two-round-color-reduction-thresholds-all.pdf](Jung_2026_two-round-color-reduction-thresholds-all.pdf) | 116,215 | `83aedf10955aec292383ecdc44ac21ad69a2ea1c15c15484d2aaf3633d8fdcbe` | [Zenodo](https://zenodo.org/records/25617111/files/Jung_2026_two-round-color-reduction-thresholds-all.pdf?download=1) |
-| two-round-color-reduction-thresholds-all-reproduction-1.0.3.zip | 149,803 | `8c67451f7a0672e6dabe285ef8f7400c4c3a34d45d89a5a27ac0125ea05c4123` | [Zenodo](https://zenodo.org/records/25617111/files/two-round-color-reduction-thresholds-all-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_two-round-color-reduction-thresholds-all.pdf |  | `83aedf10955aec292383ecdc44ac21ad69a2ea1c15c15484d2aaf3633d8fdcbe` | [Zenodo](https://zenodo.org/records/25617111/files/Jung_2026_two-round-color-reduction-thresholds-all.pdf?download=1) |
+| two-round-color-reduction-thresholds-all-reproduction-1.0.3.zip |  | `8c67451f7a0672e6dabe285ef8f7400c4c3a34d45d89a5a27ac0125ea05c4123` | [Zenodo](https://zenodo.org/records/25617111/files/two-round-color-reduction-thresholds-all-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

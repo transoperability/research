@@ -15,8 +15,8 @@ We extend the exact rational (d, v)-phase-pocket classification of the three-poi
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_dual-right-boundary-clipped-phase-pocket.pdf](Jung_2026_dual-right-boundary-clipped-phase-pocket.pdf) | 130,503 | `d4b384a71dacb311e2b4c58053809fada9006ea819ad0ec51fcf7689e9a2310d` | [Zenodo](https://zenodo.org/records/25402893/files/Jung_2026_dual-right-boundary-clipped-phase-pocket.pdf?download=1) |
-| dual-right-boundary-clipped-phase-pocket-reproduction-1.0.0.zip | 161,521 | `896c5d02e5d92cfd48cc04702716e294c00b56338029c68440a7e0246b5b14d9` | [Zenodo](https://zenodo.org/records/25402893/files/dual-right-boundary-clipped-phase-pocket-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_dual-right-boundary-clipped-phase-pocket.pdf |  | `d4b384a71dacb311e2b4c58053809fada9006ea819ad0ec51fcf7689e9a2310d` | [Zenodo](https://zenodo.org/records/25402893/files/Jung_2026_dual-right-boundary-clipped-phase-pocket.pdf?download=1) |
+| dual-right-boundary-clipped-phase-pocket-reproduction-1.0.0.zip |  | `896c5d02e5d92cfd48cc04702716e294c00b56338029c68440a7e0246b5b14d9` | [Zenodo](https://zenodo.org/records/25402893/files/dual-right-boundary-clipped-phase-pocket-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ Answer. When a connected non-clique pure module M of size t and diameter D ≥ 2
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| non-adjacency-deficit-cut-bridge-thresholds-reproduction-1.0.1.zip | 77,300 | `eed6870482a82eda1a98dd1ef00155116d9fda7587be0eb193c1ef6d0eae440b` | [Zenodo](https://zenodo.org/records/25397789/files/non-adjacency-deficit-cut-bridge-thresholds-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_non-adjacency-deficit-cut-bridge-thresholds.pdf](Jung_2026_non-adjacency-deficit-cut-bridge-thresholds.pdf) | 70,352 | `59e0633136fa7b2e86e73352888bbd311b3f315ac8dc7a7523a828adee12a362` | [Zenodo](https://zenodo.org/records/25397789/files/Jung_2026_non-adjacency-deficit-cut-bridge-thresholds.pdf?download=1) |
+| non-adjacency-deficit-cut-bridge-thresholds-reproduction-1.0.1.zip |  | `eed6870482a82eda1a98dd1ef00155116d9fda7587be0eb193c1ef6d0eae440b` | [Zenodo](https://zenodo.org/records/25397789/files/non-adjacency-deficit-cut-bridge-thresholds-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_non-adjacency-deficit-cut-bridge-thresholds.pdf |  | `59e0633136fa7b2e86e73352888bbd311b3f315ac8dc7a7523a828adee12a362` | [Zenodo](https://zenodo.org/records/25397789/files/Jung_2026_non-adjacency-deficit-cut-bridge-thresholds.pdf?download=1) |
 
 ## Reproduction
 
@@ -33,7 +33,6 @@ Full output: [machine-check.json](machine-check.json).
 | Version | Date | DOI |
 |---|---|---|
 | 1.0.1 | 2026-12-19 | [10.5281/zenodo.25397789](https://doi.org/10.5281/zenodo.25397789) |
-| 1.0.0 | 2026-12-19 | [10.5281/zenodo.25395477](https://doi.org/10.5281/zenodo.25395477) |
 
 ## Cite
 

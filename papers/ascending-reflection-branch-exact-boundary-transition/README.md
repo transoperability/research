@@ -15,8 +15,8 @@ Continuing past the universal Gorenstein collapse at k^(*) = (w − 1)/2 along t
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_ascending-reflection-branch-exact-boundary-transition.pdf](Jung_2026_ascending-reflection-branch-exact-boundary-transition.pdf) | 127,415 | `f0e386c1be869df9b3cd495b5d2c506867c13b7d31291ac8ec9236ff74e3cb11` | [Zenodo](https://zenodo.org/records/25468657/files/Jung_2026_ascending-reflection-branch-exact-boundary-transition.pdf?download=1) |
-| ascending-reflection-branch-exact-boundary-transition-reproduction-1.0.0.zip | 132,407 | `e2e730c7d2190c36084383aa3dd12126b4ac63849fbcf83ac10a6bd90a504101` | [Zenodo](https://zenodo.org/records/25468657/files/ascending-reflection-branch-exact-boundary-transition-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_ascending-reflection-branch-exact-boundary-transition.pdf |  | `f0e386c1be869df9b3cd495b5d2c506867c13b7d31291ac8ec9236ff74e3cb11` | [Zenodo](https://zenodo.org/records/25468657/files/Jung_2026_ascending-reflection-branch-exact-boundary-transition.pdf?download=1) |
+| ascending-reflection-branch-exact-boundary-transition-reproduction-1.0.0.zip |  | `e2e730c7d2190c36084383aa3dd12126b4ac63849fbcf83ac10a6bd90a504101` | [Zenodo](https://zenodo.org/records/25468657/files/ascending-reflection-branch-exact-boundary-transition-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

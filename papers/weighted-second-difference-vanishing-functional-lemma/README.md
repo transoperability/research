@@ -15,8 +15,8 @@ The Exact Modular-Coset Weight-Cushion Theorem guarantees that every diagonal pa
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_weighted-second-difference-vanishing-functional-lemma.pdf](Jung_2026_weighted-second-difference-vanishing-functional-lemma.pdf) | 147,619 | `d9c2d489c7c8e3063a2222faf103458618a56de714b641751c8b552705db60dd` | [Zenodo](https://zenodo.org/records/25467555/files/Jung_2026_weighted-second-difference-vanishing-functional-lemma.pdf?download=1) |
-| weighted-second-difference-vanishing-functional-lemma-reproduction-1.0.0.zip | 181,824 | `665dd67de946b6d9ebf8d185c233f099fa038b672ffb325641bacc6c69206c85` | [Zenodo](https://zenodo.org/records/25467555/files/weighted-second-difference-vanishing-functional-lemma-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_weighted-second-difference-vanishing-functional-lemma.pdf |  | `d9c2d489c7c8e3063a2222faf103458618a56de714b641751c8b552705db60dd` | [Zenodo](https://zenodo.org/records/25467555/files/Jung_2026_weighted-second-difference-vanishing-functional-lemma.pdf?download=1) |
+| weighted-second-difference-vanishing-functional-lemma-reproduction-1.0.0.zip |  | `665dd67de946b6d9ebf8d185c233f099fa038b672ffb325641bacc6c69206c85` | [Zenodo](https://zenodo.org/records/25467555/files/weighted-second-difference-vanishing-functional-lemma-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

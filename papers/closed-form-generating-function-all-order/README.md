@@ -15,8 +15,8 @@ For the stretched-exponential peak variance family g_β,γ(m) = (1 + β e^-γ√
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| closed-form-generating-function-all-order-reproduction-1.0.0.zip | 315,853 | `8815a998926e51b8a6b31565164a5a5f3f80d52aaae03b4d41c4a0f08ba2bdf9` | [Zenodo](https://zenodo.org/records/25475674/files/closed-form-generating-function-all-order-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_closed-form-generating-function-all-order.pdf](Jung_2026_closed-form-generating-function-all-order.pdf) | 213,146 | `392410fed768686b4eb18c199a732572217ad7a76f77df976bf7634059833fc4` | [Zenodo](https://zenodo.org/records/25475674/files/Jung_2026_closed-form-generating-function-all-order.pdf?download=1) |
+| closed-form-generating-function-all-order-reproduction-1.0.0.zip |  | `8815a998926e51b8a6b31565164a5a5f3f80d52aaae03b4d41c4a0f08ba2bdf9` | [Zenodo](https://zenodo.org/records/25475674/files/closed-form-generating-function-all-order-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_closed-form-generating-function-all-order.pdf |  | `392410fed768686b4eb18c199a732572217ad7a76f77df976bf7634059833fc4` | [Zenodo](https://zenodo.org/records/25475674/files/Jung_2026_closed-form-generating-function-all-order.pdf?download=1) |
 
 ## Reproduction
 

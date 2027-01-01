@@ -1,29 +1,52 @@
 # Priceable max-PAV fails Hare and strict Droop core stability at every committee size from nine
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-03 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.4 · 2026-12-15 · Preprint · 13 pages
 
-[Version DOI: 10.5281/zenodo.24779905](https://doi.org/10.5281/zenodo.24779905) · [Zenodo record](https://zenodo.org/records/24779905)
+[Version DOI: 10.5281/zenodo.25236881](https://doi.org/10.5281/zenodo.25236881) · [All versions: 10.5281/zenodo.24779904](https://doi.org/10.5281/zenodo.24779904) · [Zenodo record](https://zenodo.org/records/25236881) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** approval voting, priceability, proportional approval voting, Hare core, Droop core, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Dominik Peters notes that no example is known in which the rule maximizing PAV over priceable committees, here called Priceable maxPAV, fails core stability [1, Section 7, Conclusions]. For every committee size k ≥ 9, we construct a priceable committee that uniquely maximizes proportional approval voting (PAV) over all size-k committees and that one proposal blocks under both the Hare and strict Droop quotas.
+For every committee size at least nine, a unique proportional approval voting winner can be priceable and still be blocked under both Hare and strict Droop quotas. This concerns the selection rule, not the existence of a stable committee.
+Open question. It remains open whether an eight-seat profile has a Hare-blocked Priceable max-PAV winner whose PAV score is exceeded by a nonpriceable committee, and whether every Priceable max-PAV winner on a three-voter profile is Hare stable for arbitrary numbers of candidates and seats. First challenge: eight seats with three voters Start from: verification/verify_k9_threshold_and_sec6.py
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_priceability-and-pav.pdf](Jung_2026_priceability-and-pav.pdf) | 136,323 | `md5:e26a17ea6c0fb439d9383cf1c2969c4f` | [Zenodo](https://zenodo.org/records/25236881/files/Jung_2026_priceability-and-pav.pdf?download=1) |
+| priceability-and-pav-reproduction-1.0.4.zip | 166,888 | `md5:cb62660461edd86c751a9d524b42c893` | [Zenodo](https://zenodo.org/records/25236881/files/priceability-and-pav-reproduction-1.0.4.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 3 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_oikos-priceable-max-pav.pdf](https://zenodo.org/records/24779905/files/Jung_2026_oikos-priceable-max-pav.pdf?download=1) | 127808 | `9f7237730af94ba286eec5dd9fb237cdc2f5a8a99d979e53264578cda68d455b` |
-| [oikos-priceable-max-pav-1.0.0.zip](https://zenodo.org/records/24779905/files/oikos-priceable-max-pav-1.0.0.zip?download=1) | 154358 | `c9f6ee3ad761c36d472a7bff495e8f7538b9726f9e45e479e9a9cc94102e6acb` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #SocialChoice #FairDivision
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.4 | 2026-12-15 | [10.5281/zenodo.25236881](https://doi.org/10.5281/zenodo.25236881) |
+| 1.0.3 | 2026-12-09 | [10.5281/zenodo.24984758](https://doi.org/10.5281/zenodo.24984758) |
+| 1.0.2 | 2026-12-09 | [10.5281/zenodo.24983359](https://doi.org/10.5281/zenodo.24983359) |
+| 1.0.1 | 2026-12-07 | [10.5281/zenodo.24938767](https://doi.org/10.5281/zenodo.24938767) |
+| 1.0.0 | 2026-12-03 | [10.5281/zenodo.24779905](https://doi.org/10.5281/zenodo.24779905) |
+
+## Cite
+
+```bibtex
+@misc{jung24779904,
+  author = {Jung, Henry Chan},
+  title = {Priceable max-PAV fails Hare and strict Droop core stability at every committee size from nine},
+  year = {2026},
+  version = {1.0.4},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25236881}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

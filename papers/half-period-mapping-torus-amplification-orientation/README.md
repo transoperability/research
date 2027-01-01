@@ -13,20 +13,14 @@ Prior analysis of coupled 3-dimensional cubical complexes (Concept DOI 10.5281/z
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| half-period-mapping-torus-amplification-orientation-reproduction-1.0.0.zip | 119,041 | `57a06fc2037b2a899bcf19e8815284c9a9dd20149e969f6a1d8c49c37b92d9a1` | [Zenodo](https://zenodo.org/records/25395979/files/half-period-mapping-torus-amplification-orientation-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_half-period-mapping-torus-amplification-orientation.pdf](Jung_2026_half-period-mapping-torus-amplification-orientation.pdf) | 104,631 | `169b3cc923539c25150bd7642b198f14aab9d91affede68dd3593a8d4aaa672e` | [Zenodo](https://zenodo.org/records/25395979/files/Jung_2026_half-period-mapping-torus-amplification-orientation.pdf?download=1) |
+| [Jung_2026_half-period-mapping-torus-amplification-orientation.pdf](Jung_2026_half-period-mapping-torus-amplification-orientation.pdf) | 104,631 | `md5:888a45297222f068fa403bb3367b431e` | [Zenodo](https://zenodo.org/records/25395979/files/Jung_2026_half-period-mapping-torus-amplification-orientation.pdf?download=1) |
+| half-period-mapping-torus-amplification-orientation-reproduction-1.0.0.zip | 119,041 | `md5:29dd7d8ef624b80a2b23f286b98638d0` | [Zenodo](https://zenodo.org/records/25395979/files/half-period-mapping-torus-amplification-orientation-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `evidence`, `twisted-3d-perfection-1.0.0.tex`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `OVERALL=PASS`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `evidence`, `twisted-3d-perfection-1.0.0.tex`, `witnesses`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

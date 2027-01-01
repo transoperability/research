@@ -15,8 +15,8 @@ In the two-component Luce-mixture identifiability problem on odd cycles C_(2m + 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_global-linear-upper-bound-odd-cycle.pdf](Jung_2026_global-linear-upper-bound-odd-cycle.pdf) | 143,480 | `761cf53286a0069945fba8a2f37995d28aee188c7bc130c00ece4f024b3e20b0` | [Zenodo](https://zenodo.org/records/25404923/files/Jung_2026_global-linear-upper-bound-odd-cycle.pdf?download=1) |
-| global-linear-upper-bound-odd-cycle-reproduction-1.0.0.zip | 171,675 | `fd8c7b95ff0f49d7ff82b04a66e5c5bf0354475630ebb17dd6949b5a013d7596` | [Zenodo](https://zenodo.org/records/25404923/files/global-linear-upper-bound-odd-cycle-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_global-linear-upper-bound-odd-cycle.pdf |  | `761cf53286a0069945fba8a2f37995d28aee188c7bc130c00ece4f024b3e20b0` | [Zenodo](https://zenodo.org/records/25404923/files/Jung_2026_global-linear-upper-bound-odd-cycle.pdf?download=1) |
+| global-linear-upper-bound-odd-cycle-reproduction-1.0.0.zip |  | `fd8c7b95ff0f49d7ff82b04a66e5c5bf0354475630ebb17dd6949b5a013d7596` | [Zenodo](https://zenodo.org/records/25404923/files/global-linear-upper-bound-odd-cycle-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

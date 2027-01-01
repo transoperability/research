@@ -13,20 +13,14 @@ Prior fractional-inhibition blowup analysis in competitive threshold-linear netw
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| [Jung_2026_regular-intra-cluster-spectral-ceilings-directed.pdf](Jung_2026_regular-intra-cluster-spectral-ceilings-directed.pdf) | 111,017 | `80226d1a928fb6b908c3a22765c2d15a43b5c0f1656bee3270c193eb465ab311` | [Zenodo](https://zenodo.org/records/25315522/files/Jung_2026_regular-intra-cluster-spectral-ceilings-directed.pdf?download=1) |
-| regular-intra-cluster-spectral-ceilings-directed-reproduction-1.0.0.zip | 115,614 | `993c7a4accae82ebdedb95a92a2ae65dba85156100601ae72cd933eb9ba57e07` | [Zenodo](https://zenodo.org/records/25315522/files/regular-intra-cluster-spectral-ceilings-directed-reproduction-1.0.0.zip?download=1) |
+| [Jung_2026_regular-intra-cluster-spectral-ceilings-directed.pdf](Jung_2026_regular-intra-cluster-spectral-ceilings-directed.pdf) | 111,017 | `md5:076cd0c9fed34f2870d9b5904952a88a` | [Zenodo](https://zenodo.org/records/25315522/files/Jung_2026_regular-intra-cluster-spectral-ceilings-directed.pdf?download=1) |
+| regular-intra-cluster-spectral-ceilings-directed-reproduction-1.0.0.zip | 115,614 | `md5:6ecc23bdceee0ac8310ff5faffa90e4f` | [Zenodo](https://zenodo.org/records/25315522/files/regular-intra-cluster-spectral-ceilings-directed-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `ctln-regular-ceiling-1.0.0.tex`, `evidence`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify.py` (-ISB, -ISBO): `OVERALL: PASS`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`SHA256SUMS`, `ctln-regular-ceiling-1.0.0.tex`, `evidence`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

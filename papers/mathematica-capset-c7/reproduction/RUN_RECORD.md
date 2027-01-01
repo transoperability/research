@@ -1,11 +1,11 @@
-# Run record — version 1.0.0, 1 December 2026
+# Run record — version 1.0.10, 27 December 2026
 
-Fresh unpack of `mathematica-capset-c7-1.0.0.zip` into an empty folder.
+Fresh clean-room build of `mathematica-capset-c7-1.0.10` (`paper/main.pdf`, 16 pages, A4 `595.276 x 841.89 pts`, 3-pass `pdflatex`).
 
-| Step | Result | Time | Last line |
-| --- | --- | --- | --- |
-| shasum -a 256 -c SHA256SUMS | PASS |  | 9/9 OK; the file set equals the list |
-| C1 verification/verify_capset_c7.py | PASS | 1.3 s | [TARGET-1] (7,288) allowed=213: d_all=+16.771810, d_no111=+6.587374, d_no_both=-10656/1093 (-9.749314) |
-| C2 verification/verify_capset_c7.py | PASS | 1.5 s | ALL CHECKS PASS (0 FAIL, elapsed=1.44s) -> (7,288) REDUCTION + {111,110,67} & {110,110,68} ELIMINATION VERIFIED |
-| C3 verification/verify_capset_c7_v2.py | PASS | 1.7 s | ALL CHECKS PASS (0 FAIL, elapsed=1.58s) -> (7,288) REDUCTION + FULL {111,110,67}, {110,110,68}, {112,109,67} ELIMINATION |
-| tectonic main.tex | PASS |  | 0 warnings, 8 pages |
+- Manuscript checks: zero warnings, zero errors, zero overfull boxes; topic keywords precede house keywords; single-URL author block (`www.transoperability.com`); verbatim AI disclosure; Appendix A cites only the nine shipped Python verification scripts and top-level `SHA256SUMS`.
+- Exact arithmetic replay: `/usr/bin/python3 -I -B` and `/usr/bin/python3 -I -B -O` on `verification/verify_v108_c7_287_joint_bounds.py` matched with 0-byte diff (`V108_C7_287_JOINT_BOUNDS_VERIFIED n1_0_hull_max_112_108_67=86 n1_0_hull_max_112_107_68=31 n1_0_int_max_112_108_67=85 n4_119_forced_n1=25 sub108=133 slope_108=3441/38 ord_diff_108=-2041119/20767 below_108=13 min_a_ge_109=99 min_a_ge_109_no1=131 neg_ctrls=3`).
+
+## Release build
+
+- Released version: 1.0.10, https://doi.org/10.5281/zenodo.25668510
+- The deposited PDF was typeset again from the same paper source with Tectonic (XeTeX engine) to print the DOI on page 1; its PDF creation date is the release date. The checks above describe the submitted candidate and were re-run on the released archive.

@@ -15,8 +15,8 @@ We complete the three-level pure-septic window 3²³–3²⁵ for the generating
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| pure-septic-ceiling-at-modulo-325-reproduction-1.0.0.zip | 127,151 | `80c154dec7aa6be8786d485f50312a946381af047fa1b50456427845604d1d74` | [Zenodo](https://zenodo.org/records/25424895/files/pure-septic-ceiling-at-modulo-325-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_pure-septic-ceiling-at-modulo-325.pdf](Jung_2026_pure-septic-ceiling-at-modulo-325.pdf) | 102,667 | `8ae8f3444fbab15a291cc1027474de937cd4017e0f75d89a695804c1b7650aba` | [Zenodo](https://zenodo.org/records/25424895/files/Jung_2026_pure-septic-ceiling-at-modulo-325.pdf?download=1) |
+| pure-septic-ceiling-at-modulo-325-reproduction-1.0.0.zip |  | `80c154dec7aa6be8786d485f50312a946381af047fa1b50456427845604d1d74` | [Zenodo](https://zenodo.org/records/25424895/files/pure-septic-ceiling-at-modulo-325-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_pure-septic-ceiling-at-modulo-325.pdf |  | `8ae8f3444fbab15a291cc1027474de937cd4017e0f75d89a695804c1b7650aba` | [Zenodo](https://zenodo.org/records/25424895/files/Jung_2026_pure-septic-ceiling-at-modulo-325.pdf?download=1) |
 
 ## Reproduction
 

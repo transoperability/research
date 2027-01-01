@@ -15,8 +15,8 @@ Liu, Banno, Funada, and Azuma (arXiv:2612.25567v1) studied data-driven character
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| sampled-data-lyapunov-aliasing-reproduction-1.0.0.zip | 125,720 | `e212bf08e5c47dc7194bf77afcad66c203d72f2341c157312432ba041dffa978` | [Zenodo](https://zenodo.org/records/25579102/files/sampled-data-lyapunov-aliasing-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_sampled-data-lyapunov-aliasing.pdf](Jung_2026_sampled-data-lyapunov-aliasing.pdf) | 103,490 | `5c370534d0cdb6b26759da6850ee4d2b04672f2278132e85db008cdcb294a67a` | [Zenodo](https://zenodo.org/records/25579102/files/Jung_2026_sampled-data-lyapunov-aliasing.pdf?download=1) |
+| sampled-data-lyapunov-aliasing-reproduction-1.0.0.zip |  | `e212bf08e5c47dc7194bf77afcad66c203d72f2341c157312432ba041dffa978` | [Zenodo](https://zenodo.org/records/25579102/files/sampled-data-lyapunov-aliasing-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_sampled-data-lyapunov-aliasing.pdf |  | `5c370534d0cdb6b26759da6850ee4d2b04672f2278132e85db008cdcb294a67a` | [Zenodo](https://zenodo.org/records/25579102/files/Jung_2026_sampled-data-lyapunov-aliasing.pdf?download=1) |
 
 ## Reproduction
 

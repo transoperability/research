@@ -15,8 +15,8 @@ In the dead-block lattice of an iterated product grid, surviving residual branch
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_redundant-block-gap-inflation-envelope-invariance.pdf](Jung_2026_redundant-block-gap-inflation-envelope-invariance.pdf) | 128,392 | `584bf73aaded3f9cebca2bfaad09aba80bca5d974e94a45d7b2700550cd2475d` | [Zenodo](https://zenodo.org/records/25603766/files/Jung_2026_redundant-block-gap-inflation-envelope-invariance.pdf?download=1) |
-| redundant-block-gap-inflation-envelope-invariance-reproduction-1.0.3.zip | 136,446 | `ac702d6d41c07f3a198ca6fd32ab960e04572d5c8c3b74fbec47d3aeb92a2378` | [Zenodo](https://zenodo.org/records/25603766/files/redundant-block-gap-inflation-envelope-invariance-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_redundant-block-gap-inflation-envelope-invariance.pdf |  | `584bf73aaded3f9cebca2bfaad09aba80bca5d974e94a45d7b2700550cd2475d` | [Zenodo](https://zenodo.org/records/25603766/files/Jung_2026_redundant-block-gap-inflation-envelope-invariance.pdf?download=1) |
+| redundant-block-gap-inflation-envelope-invariance-reproduction-1.0.3.zip |  | `ac702d6d41c07f3a198ca6fd32ab960e04572d5c8c3b74fbec47d3aeb92a2378` | [Zenodo](https://zenodo.org/records/25603766/files/redundant-block-gap-inflation-envelope-invariance-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

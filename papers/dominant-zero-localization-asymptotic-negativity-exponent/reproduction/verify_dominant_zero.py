@@ -9,11 +9,11 @@ Verifies:
    -1 + 2/(1-u) - 1/(1-u)^2 - 1/(1+u)^2 == -u^2/(1-u)^2 - 1/(1+u)^2 < 0
    at 10 rational nodes in (0, 1).
 3. Rigorous rational interval bracket for u_*: h(64/100) > 0 and h(65/100) < 0,
-   and tighter bracket h(645/1000) > 0 and h(646/1000) < 0, using exact rational
+   and tighter bracket h(6455/10000) > 0 and h(6456/10000) < 0, using exact rational
    series bounds on ln(1-u) = -2*sum y^(2k+1)/(2k+1), y = u/(2-u).
 4. Exact recurrence verification c_n through n = 20 and asymptotic sign/bound
-   verification that 999/1000 < c_20 / (-(1000/645.5)^19) < 1001/1000 (using
-   exact rational enclosure 6455/10000 < u_* < 6456/10000).
+   verification that 99/100 < c_20 / (-u_*^-19) < 101/100 over the exact
+   rational enclosure 6455/10000 < u_* < 6456/10000.
 5. Strict negativity c_n < 0 for all n = 4 .. 20 (17/17).
 
 Uses only Python standard library modules (fractions.Fraction and sys), zero
@@ -134,6 +134,10 @@ def run_verification(negative=False):
 
 
 def main():
+    unknown = [a for a in sys.argv[1:] if a != "--negative"]
+    if unknown:
+        print(f"UNKNOWN_ARGUMENT={unknown[0]}")
+        sys.exit(2)
     neg = "--negative" in sys.argv[1:]
     errors, out = run_verification(negative=neg)
     print(out)

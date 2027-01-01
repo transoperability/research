@@ -15,8 +15,8 @@ Resolving Open Question 3 of, we determine the exact worst-case normalized weigh
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-finite-threshold-global-constant-balanced.pdf](Jung_2026_exact-finite-threshold-global-constant-balanced.pdf) | 194,497 | `dd7fa36352443b51815852c4c498a14675ed43befd0c339ac5ab590c96e9f8fd` | [Zenodo](https://zenodo.org/records/25466840/files/Jung_2026_exact-finite-threshold-global-constant-balanced.pdf?download=1) |
-| exact-finite-threshold-global-constant-balanced-reproduction-1.0.0.zip | 235,159 | `ce7b8aa56999e6c91aadc8f966c68d742b528212551c97eaff1e5bab524b015d` | [Zenodo](https://zenodo.org/records/25466840/files/exact-finite-threshold-global-constant-balanced-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-finite-threshold-global-constant-balanced.pdf |  | `dd7fa36352443b51815852c4c498a14675ed43befd0c339ac5ab590c96e9f8fd` | [Zenodo](https://zenodo.org/records/25466840/files/Jung_2026_exact-finite-threshold-global-constant-balanced.pdf?download=1) |
+| exact-finite-threshold-global-constant-balanced-reproduction-1.0.0.zip |  | `ce7b8aa56999e6c91aadc8f966c68d742b528212551c97eaff1e5bab524b015d` | [Zenodo](https://zenodo.org/records/25466840/files/exact-finite-threshold-global-constant-balanced-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We derive exact upper expectile envelopes E_(max)(τ), τ ∈ (1/2, 1), and by r
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| unimodal-expectile-general-mean-reproduction-1.0.3.zip | 104,200 | `ba253547b8962a9cd304318036298a84dac33a8d9b250cdbb416a4d0633f54b6` | [Zenodo](https://zenodo.org/records/25546615/files/unimodal-expectile-general-mean-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_unimodal-expectile-general-mean.pdf](Jung_2026_unimodal-expectile-general-mean.pdf) | 91,922 | `66a9d020fd4833569ec07413d3874f41a0b6457089635e1d47f3aa604421f259` | [Zenodo](https://zenodo.org/records/25546615/files/Jung_2026_unimodal-expectile-general-mean.pdf?download=1) |
+| unimodal-expectile-general-mean-reproduction-1.0.3.zip |  | `ba253547b8962a9cd304318036298a84dac33a8d9b250cdbb416a4d0633f54b6` | [Zenodo](https://zenodo.org/records/25546615/files/unimodal-expectile-general-mean-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_unimodal-expectile-general-mean.pdf |  | `66a9d020fd4833569ec07413d3874f41a0b6457089635e1d47f3aa604421f259` | [Zenodo](https://zenodo.org/records/25546615/files/Jung_2026_unimodal-expectile-general-mean.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,7 +35,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.3 | 2026-12-23 | [10.5281/zenodo.25546615](https://doi.org/10.5281/zenodo.25546615) |
 | 1.0.2 | 2026-12-22 | [10.5281/zenodo.25510807](https://doi.org/10.5281/zenodo.25510807) |
 | 1.0.1 | 2026-12-20 | [10.5281/zenodo.25421789](https://doi.org/10.5281/zenodo.25421789) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25316425](https://doi.org/10.5281/zenodo.25316425) |
 
 ## Cite
 

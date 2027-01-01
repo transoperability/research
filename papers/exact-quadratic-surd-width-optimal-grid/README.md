@@ -15,8 +15,8 @@ Conservative rational upper bounds for the square-root scale s = √(D(R,d,v)) i
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-quadratic-surd-width-optimal-grid-reproduction-1.0.1.zip | 149,714 | `c672f23789e34ed4b901c6f977fd71cfec4d72608a4999bd530032412e6b4c52` | [Zenodo](https://zenodo.org/records/25484564/files/exact-quadratic-surd-width-optimal-grid-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-quadratic-surd-width-optimal-grid.pdf](Jung_2026_exact-quadratic-surd-width-optimal-grid.pdf) | 128,261 | `d6a65c8c0a9412509165bd3054bda31cc1e116a1cd0e5114ec0e2ff5a4bd6a6e` | [Zenodo](https://zenodo.org/records/25484564/files/Jung_2026_exact-quadratic-surd-width-optimal-grid.pdf?download=1) |
+| exact-quadratic-surd-width-optimal-grid-reproduction-1.0.1.zip |  | `c672f23789e34ed4b901c6f977fd71cfec4d72608a4999bd530032412e6b4c52` | [Zenodo](https://zenodo.org/records/25484564/files/exact-quadratic-surd-width-optimal-grid-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-quadratic-surd-width-optimal-grid.pdf |  | `d6a65c8c0a9412509165bd3054bda31cc1e116a1cd0e5114ec0e2ff5a4bd6a6e` | [Zenodo](https://zenodo.org/records/25484564/files/Jung_2026_exact-quadratic-surd-width-optimal-grid.pdf?download=1) |
 
 ## Reproduction
 

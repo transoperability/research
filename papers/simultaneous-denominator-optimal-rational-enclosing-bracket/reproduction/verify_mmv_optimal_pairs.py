@@ -4,10 +4,11 @@ Exact pure-Fraction / integer dual-mode verifier for:
   Simultaneous Denominator-Optimal Rational Enclosing Bracket Pairs
   and Semiconvergent Characterization for Mean-MAD-Variance Third-Moment Envelopes
 
-Strict 5-ZERO hygiene:
+Strict hygiene:
   - imports: fractions.Fraction, math.isqrt, sys only
   - zero float literals, float(), round(), math.sqrt(), assert, eval/exec
   - dual-mode identical stdout under normal and -O execution
+  - fail-closed CLI: unknown args exit 2; --negative exits 2; --brute verifies 487/487 minimality
 """
 from fractions import Fraction
 from math import isqrt
@@ -258,7 +259,13 @@ def brute_min_denom(cmp_lo, cmp_hi, q_max):
 
 
 def main():
+    unknown = [a for a in sys.argv[1:] if a not in ("--negative", "--brute")]
+    if unknown:
+        print(f"UNKNOWN_ARGUMENT={unknown[0]}")
+        sys.exit(2)
     neg = "--negative" in sys.argv
+    do_brute = "--brute" in sys.argv
+
     passed = 0
     failed = 0
 
@@ -367,9 +374,10 @@ def main():
         f"s={sq_val}, r*={r_sq}, pair=({l_sq}, {u_sq})",
     )
 
-    # Exact 487-case certified sweep
+    # Exact 487-case certified sweep from 3 x 5 x 39 = 585 combinations
     Ls = [Fraction(2, 5), Fraction(9, 20), Fraction(1, 2)]
     fracs = [Fraction(1, 6), Fraction(1, 4), Fraction(1, 3), Fraction(1, 2), Fraction(2, 3)]
+    n_total = 0
     n_cases = 0
     n_decomp = 0
     n_sc_both = 0
@@ -379,6 +387,7 @@ def main():
     n_sum_beats_cf = 0
     n_sum_beats_grid = 0
     n_not_conv = 0
+    n_brute_ok = 0
     max_cf_over_opt = Fraction(1, 1)
     max_grid_over_opt = Fraction(1, 1)
 
@@ -391,6 +400,7 @@ def main():
             v_hi = R * R * d / (2 * R - d)
             span = v_hi - v_lo
             for j in range(1, 40):
+                n_total += 1
                 v = v_lo + Fraction(j, 40) * span
                 p = params(L, d, v)
                 if not is_strict_interior(p):
@@ -415,6 +425,12 @@ def main():
                 sc_u, _, _ = is_cf_semiconvergent(p["D"], u_star)
                 if sc_l and sc_u:
                     n_sc_both += 1
+
+                if do_brute:
+                    bl = brute_min_denom(lambda r: r > p["A"], lambda r: rat_cmp_s(p["D"], r) <= 0, ell_star.denominator)
+                    bu = brute_min_denom(lambda r: rat_cmp_s(p["D"], r) >= 0, lambda r: rat_cmp_U(p, r) < 0, u_star.denominator)
+                    if bl is None and bu is None:
+                        n_brute_ok += 1
 
                 opt_max = max(ell_star.denominator, u_star.denominator)
                 opt_sum = ell_star.denominator + u_star.denominator
@@ -443,18 +459,21 @@ def main():
                     max_grid_over_opt = r_gr
 
     print(
-        f"SWEEP n={n_cases} decomp={n_decomp}/{n_cases} sc_both={n_sc_both}/{n_cases} "
+        f"SWEEP grid={n_total} n={n_cases} decomp={n_decomp}/{n_cases} sc_both={n_sc_both}/{n_cases} "
         f"opt_max<cf_max={n_max_beats_cf}/{n_cases} ties={n_max_ties_cf}/{n_cases} "
         f"opt_max<grid={n_max_beats_grid}/{n_cases} "
         f"opt_sum<cf_sum={n_sum_beats_cf}/{n_cases} opt_sum<grid={n_sum_beats_grid}/{n_cases} "
         f"pair!=cf={n_not_conv}/{n_cases} max_cf_ratio={max_cf_over_opt} max_grid_ratio={max_grid_over_opt}"
     )
 
+    check("SWEEP_GRID_585", n_total == 585, f"grid={n_total}")
     check("SWEEP_COUNT_487", n_cases == 487, f"n={n_cases}")
     check("SWEEP_DECOMP_ALL", n_decomp == n_cases, f"{n_decomp}/{n_cases}")
     check("SWEEP_SC_ALL", n_sc_both == n_cases, f"{n_sc_both}/{n_cases}")
     check("SWEEP_DOM_CF", n_max_beats_cf + n_max_ties_cf == n_cases, f"beats={n_max_beats_cf}, ties={n_max_ties_cf}")
     check("SWEEP_DOM_GRID", n_max_beats_grid == n_cases, f"{n_max_beats_grid}/{n_cases}")
+    if do_brute:
+        check("SWEEP_BRUTE_MINIMAL", n_brute_ok == n_cases, f"{n_brute_ok}/{n_cases}")
 
     print(f"SUMMARY PASSED={passed} FAILED={failed}")
     if failed != 0:

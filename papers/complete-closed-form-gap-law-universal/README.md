@@ -15,8 +15,8 @@ In multi-representation Apéry envelope minimization for a numerical semigroup S
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_complete-closed-form-gap-law-universal.pdf](Jung_2026_complete-closed-form-gap-law-universal.pdf) | 141,330 | `e64fa51d0b9afedec3a0d8fc5e21df6b5b84546cca6e2166ef75ea016efe6ae8` | [Zenodo](https://zenodo.org/records/25419277/files/Jung_2026_complete-closed-form-gap-law-universal.pdf?download=1) |
-| complete-closed-form-gap-law-universal-reproduction-1.0.0.zip | 146,480 | `5fa50d9d766a7f3fb16e93df12cae2b74d93805aa73b85ffa0dabb22fd9d41bf` | [Zenodo](https://zenodo.org/records/25419277/files/complete-closed-form-gap-law-universal-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_complete-closed-form-gap-law-universal.pdf |  | `e64fa51d0b9afedec3a0d8fc5e21df6b5b84546cca6e2166ef75ea016efe6ae8` | [Zenodo](https://zenodo.org/records/25419277/files/Jung_2026_complete-closed-form-gap-law-universal.pdf?download=1) |
+| complete-closed-form-gap-law-universal-reproduction-1.0.0.zip |  | `5fa50d9d766a7f3fb16e93df12cae2b74d93805aa73b85ffa0dabb22fd9d41bf` | [Zenodo](https://zenodo.org/records/25419277/files/complete-closed-form-gap-law-universal-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

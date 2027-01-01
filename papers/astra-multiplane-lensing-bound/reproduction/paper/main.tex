@@ -1,0 +1,297 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\title{A two-state transfer matrix for tridiagonal matching in multiplane point-mass lensing}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\[2pt]
+  {\small \href{https://www.transoperability.com/}{\nolinkurl{https://www.transoperability.com/}} $\cdot$ \href{https://www.transoperability.org/}{\nolinkurl{https://www.transoperability.org/}}}}
+\date{Version 1.0.2, 15 December 2026 (first published 4 December 2026)}
+\hypersetup{
+  pdftitle={A two-state transfer matrix for tridiagonal matching in multiplane point-mass lensing},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={gravitational lensing, point masses, tridiagonal matching, mixed volume, transfer matrices, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25232722}{\nolinkurl{doi:10.5281/zenodo.25232722}}\end{center}
+
+
+\begin{abstract}
+For the three-term form of the multiplane point-mass lens recursion \cite[Eq.~(3.9)]{KLP}, the tridiagonal matching recurrence that arises when the intermediate positions are retained reduces to a two-state transfer. This recovers the recurrence of J.~An \cite[Eq.~(18)]{Distances}. It gives $33$ for two planes with two masses each and $2\cdot3^{K-1}$ for $K$ planes with one mass each. The two outer matching states have equal weights, and combining them gives a matrix whose entries are bounded by those of Perry's quadratic recurrence. The Lean~4 kernel checks the reduction, the exact two-plane deficit, and the strict comparison with Perry's bound for two or more planes with positive mass counts. Perry's Theorem~1 gives $41$ for two planes with two masses each, while Theorem~I.3 of Keeton, Lundberg, and Perry gives a construction with $25$ images. The matching count alone does not determine the maximum number of physical images.
+\end{abstract}
+
+\section{Introduction}
+
+A point mass between an observer and a distant source bends the light and can show the source several times. With point masses on several planes along the line of sight, the light is deflected plane after plane, and the number of images can grow quickly with the number of planes. How many images can \(K\) planes produce when plane \(j\) carries \(g_j\) masses? For one mass on each plane, A.~O.~Petters bounded the count by \(2(4^{K-1}-1)\) for sources off the caustic \cite{Petters}. Sean Perry eliminated the intermediate positions, applied a resultant theorem, and obtained a bound for every profile of masses (Theorem~1 of \cite{Perry}); for two planes with two masses each it gives \(41\). From the other side, Charles R.~Keeton, Erik Lundberg and Sean Perry constructed lenses with \(\prod_j5(g_j-1)\) images (Theorem~I.3 of \cite{KLP}), which is \(25\) for the same profile.
+
+If the intermediate positions are kept rather than eliminated, as in the three-term recursion Eq.~(3.9) of \cite{KLP}, the algebraic count becomes a matching problem between neighboring planes, and a transfer matrix with two states computes it. It gives \(33\) for two planes with two masses each and \(2\cdot3^{K-1}\) for one mass on each of \(K\) planes. J.~An reached the same recurrence as the mixed-volume bound of Eq.~(18) in \cite{Distances} and evaluated it to \(33\) in his Appendix~A. This paper adds a Lean~4 check of the reduction to two states, the exact two-plane deficit relative to Perry's bound, \(E_2^2+O_2^2-u_2=2g_1g_2\), and a growth bound for equal mass counts. For two planes with two masses each, the abstract of \cite{Product} reports a lens with \(29\) physical images; the exact maximum remains open. Section~\ref{sec:counts} fixes the notation, Section~\ref{sec:matching} gives the transfer, Section~\ref{sec:deficit} the comparison with Perry's bound, Section~\ref{sec:resultants} five finite-field checks, and Appendix~\ref{sec:verification} the replay.
+
+\section{Image counts and adjacent-plane matching}\label{sec:counts}
+
+Sean Perry's Theorem~1, Eq.~(5), bounds the number of nondegenerate images of a multiplane point-mass lens \cite{Perry}. A physical image is an initial position whose successive positions under the lens recursion reach a prescribed source. The image is nondegenerate if the real Jacobian determinant of the map from the initial position to the source is nonzero. Write $K$ for the number of lens planes and $g_j$ for the number of point masses on plane $j$. In Perry's notation, $E_j$ and $O_j$ are the sums of the even-degree and odd-degree coefficients, respectively, in $\prod_{\ell=1}^{j}(1+g_\ell Z)$, where $Z$ is an indeterminate. The empty product gives $E_0=1$ and $O_0=0$.
+
+Perry's Theorem~1 assumes a source off the caustic; his upper bound $E_K^2+O_K^2$ is $41$ at $g_1=g_2=2$, the $n=2$ specialization of the equal-count formula of his Section~4 \cite{Perry}. The construction of Keeton, Lundberg, and Perry in Theorem~I.3 counts nondegenerate images and assumes $g_j\geq2$ on every plane \cite{KLP}. Petters's bound $2(4^{K-1}-1)$ applies for $K\geq2$ \cite{Petters}.
+
+The matching calculation below uses the three-term recursion of Keeton, Lundberg, and Perry Eq.~(3.9), in which the deflection on plane $j$ is carried by the positions on planes $j-1$ and $j$ once the earlier deflections have been absorbed into the coefficients, and the distances enter as fixed constants of that equation. Perry's Eq.~(4) recursion retains deflections from all earlier planes; the matching statement here does not cover that general form, and the transfer comparison of Theorem~\ref{thm:comparison} is an arithmetic statement about the two recurrences that does not depend on which lens model is adopted. In the matching calculation for the three-term form, an index on plane $1$ can pair with an index on plane $2$, while a pair joining planes $1$ and $3$ is excluded. The weights of partial matchings are carried forward with two coordinates. For the two-plane profile $(2,2)$, the transfer value is $33$, eight below Perry's expression.
+
+J.~An \cite{Distances} obtains the same transfer: his Eq.~(18) states the mixed-volume recurrence that improves Perry's bound for two or more planes, and with An's quantities $N$ and $2A$ read as the coordinates $u$ and $v$ above, the update is identical. His \S4.1--4.2 gives the entrywise comparison with Perry's quadratic expression, and Appendix~A of \cite{Distances} evaluates the two-plane mixed volume to $33$ at $(2,2)$; the comparison with the physical-image bounds carries the source-position hypotheses stated there. The abstract of \cite{Product} gives $33$ complex solutions away from the poles for a particular two-plane lens and describes examples with $29$ and $145$ physical images for two and three planes, respectively, with two masses per plane. Appendix~\ref{sec:verification} identifies the declarations and the portions of the related work used for these comparisons. Where the matching calculation here overlaps with the support-containment and mixed-volume analysis of multiplane lensing, it connects to the follow-up mixed-volume study (\href{https://doi.org/10.5281/zenodo.25066069}{\nolinkurl{doi:10.5281/zenodo.25066069}}); no priority claim is made here, and the exact maximum number of physical images on the conjugate slice remains open.
+
+\section{The balanced matching state and its transfer}\label{sec:matching}
+
+Take two subsets of the plane indices of the same size $r$, with ordered elements $a_1<\cdots<a_r$ and $b_1<\cdots<b_r$. The tridiagonal matching condition is $|a_i-b_i|\leq1$ for every $i$. Each omission of index $j$ from either subset contributes a factor $g_j$ to the weight of the pair.
+
+The recurrence for a prefix of the planes has a balanced state $d_0$ and two states $d_-$ and $d_+$, one for each choice of the subset with an index awaiting a match. It starts at $(d_-,d_0,d_+)=(0,1,0)$. When the next plane has $g$ masses, primes denote the new states:
+\begin{align*}
+ d_-' &= gd_0+d_-,\\
+ d_0' &= (1+g^2)d_0+g(d_-+d_+),\\
+ d_+' &= gd_0+d_+.
+\end{align*}
+Define the transfer coordinates by
+\[
+ (u_0,v_0)=(1,0),
+ \qquad
+ T(g)=\begin{pmatrix}1+g^2&g\\2g&1\end{pmatrix},
+\]
+\[
+ \binom{u_j}{v_j}=T(g_j)\binom{u_{j-1}}{v_{j-1}}
+ \quad (1\leq j\leq K).
+\]
+We write $u_K(g_1,\ldots,g_K)$ when specifying the profile.
+
+The quantity returned by the matching recurrence is its final balanced state. The outer states start equal and receive equal increments, so their sum carries the information needed for each update. For a single plane with one mass the three states are $(1,2,1)$, and the two transfer coordinates are $(2,2)$.
+
+The three states are intended to count weighted prefix configurations: $d_0$ for prefixes in which every selected index is already paired, and $d_\pm$ for prefixes in which the last selected index of one subset is still awaiting its partner, that index being the final index of the prefix. That the balanced state equals the weighted sum over sorted pairs with $|a_i-b_i|\leq1$ was tested by exhaustive enumeration rather than by a written induction: the checker listed every ordered pair of equal-size subsets for $52$ profiles with $1\leq K\leq5$, assigned the weight $\prod_{j\ \mathrm{omitted}} g_j$ with the omission counted in either subset, applied the sorted distance test, and compared the total with $u_K$. All $52$ totals agreed. A proof of the bijection for general $K$ is not supplied, and the mixed-volume endpoint of Appendix~\ref{sec:verification} rests on that enumerated agreement together with the matching computation there; the reader should treat the counting identification as verified in that range only.
+
+\begin{theorem}\label{thm:matching}
+For every finite profile of nonnegative integer counts, the final balanced state of the three-state recurrence equals $u_K$.
+\end{theorem}
+
+\begin{proof}
+After $j$ planes the invariant is $d_-=d_+$, $d_0=u_j$, and $2d_-=v_j$. The initial states satisfy the invariant. The two outer updates preserve equality, so $d_-+d_+=v_j$ in the balanced update. This gives the top row of $T(g)$ for the next plane. Doubling the update of $d_-$ gives $2gd_0+2d_-$, the bottom row. The result follows by induction.
+\end{proof}
+
+To reconstruct the outer-state symmetry $d_-=d_+$ directly from the matching definition, note that $d_-$ counts weighted prefix pairs in which the last selected index of the first subset $A$ awaits a partner in $B$, whereas $d_+$ counts those in which the last selected index of $B$ awaits a partner in $A$. Because both subsets carry the same plane-mass weights $g_j$ and the condition $|a_i-b_i|\leq 1$ is symmetric in $A$ and $B$, swapping $(A,B)\mapsto (B,A)$ is a weight-preserving involution that exchanges $d_-$ and $d_+$. Algebraically, starting from $(d_-,d_0,d_+)=(0,1,0)$ gives $d_-'-d_+'=d_--d_+=0$ at every step, so $v_j=d_-+d_+=2d_-$ collapses the three-state recurrence to $T(g)$, matching J.~An's Eq.~(18) \cite{Distances} with $N=u$ and $2A=v$.
+
+The Lean~4 kernel checks Theorem~\ref{thm:matching} in \nolinkurl{MultiplaneLensingBound.lean} as \nolinkurl{tridiagDP_eq_bkkUpperBound} (unchanged from versions 1.0.0 and 1.0.1); the combinatorial symmetry explanation above and Example~\ref{ex:25_33_41} below are expository additions in version 1.0.2 rather than new formal declarations.
+
+\begin{example}[What $25$, $33$, and $41$ count for two planes with two masses each]\label{ex:25_33_41}
+For the profile $(g_1,g_2)=(2,2)$, the three numbers $25$, $33$, and $41$ count three distinct quantities:
+\begin{itemize}
+\item \textbf{$41$ (Perry's resultant bound $E_2^2+O_2^2$).} From $(1+2Z)(1+2Z)=1+4Z+4Z^2$, we have $E_2=1+4=5$ and $O_2=4$, so $E_2^2+O_2^2=5^2+4^2=41$. In Perry's Theorem~1 \cite{Perry}, $41$ is the general upper bound on nondegenerate physical images (and eliminated resultant roots) for a source off the caustic.
+\item \textbf{$33$ (Tridiagonal matching and transfer count $u_2(2,2)$).} Starting from $(d_-,d_0,d_+)=(0,1,0)$, one step with $g_1=2$ gives $(2,5,2)$ and a second step with $g_2=2$ gives $(12,33,12)$, matching $(u_0,v_0)=(1,0)\mapsto(5,4)\mapsto(33,24)$ under $T(2)$ and J.~An's Eq.~(18) \cite{Distances}. Combinatorially, the $33$ weighted sorted pairs $(A,B)$ with $A,B\subseteq\{1,2\}$, $|A|=|B|=r$, and $|a_i-b_i|\leq 1$ decompose by size $r$ as:
+  \begin{enumerate}
+  \item $r=0$: $(\emptyset,\emptyset)$ omits both planes from both subsets, giving weight $(2\cdot 2)^2=16$;
+  \item $r=1$: the four pairs $(\{1\},\{1\})$, $(\{1\},\{2\})$, $(\{2\},\{1\})$, and $(\{2\},\{2\})$ each omit one plane per subset and have weight $2\cdot 2=4$, totaling $16$;
+  \item $r=2$: $(\{1,2\},\{1,2\})$ has no omissions and weight $1$.
+  \end{enumerate}
+  The total is $16+16+1=33$, which also equals the reduced finite-field resultant degree in Example~\ref{ex:resultants} and lies $2g_1g_2=8$ below $41$ because the $(1,2)$-entry of $T(2)$ is $g_2=2$ rather than $2g_2=4$.
+\item \textbf{$25$ (Lower-bound physical construction vs.\ truncated envelope).} In Theorem~I.3 of \cite{KLP}, $\prod_{j=1}^2 5(g_j-1)=5\cdot 5=25$ counts nondegenerate physical images ($w_j=\overline{x_j}$ with nonzero real Jacobian) realized by an explicit two-plane lens construction (while \cite{Product} reports a $29$-image example and the physical maximum remains open). Independently, in Appendix~\ref{sec:verification}.3, $25$ is also the mixed volume of the truncated adjacent-plane envelope $(P_1,P_2,Q_1,Q_2)$, which omits the next-plane coordinate and therefore misses $8$ from the cross-block pairing ($16+4+4+1=25$).
+\end{itemize}
+\end{example}
+
+\section{The two-plane deficit and the equal-count growth bound}\label{sec:deficit}
+
+Perry's quadratic expression and the matching transfer can be compared at every step. The entries of the quadratic transfer matrix dominate those of $T(g)$, and the second coordinate makes the comparison strict once two planes with positive counts have been processed. At the smallest such profile, $(1,1)$, the transfer gives $6$, equal to Petters's bound and below Perry's $8$.
+
+\begin{theorem}\label{thm:comparison}
+If $K\geq2$ and every $g_j\geq1$, then $u_K<E_K^2+O_K^2$. For two planes with nonnegative counts,
+\[
+ u_2(g_1,g_2)+2g_1g_2=E_2^2+O_2^2.
+\]
+If every plane has one mass, then $u_K=2\cdot3^{K-1}$ for $K\geq1$. For $K\geq3$ this value is strictly below Petters's bound $2(4^{K-1}-1)$ \cite{Petters}. If the counts are all equal to a nonnegative integer $g$ and $K\geq1$, then
+\begin{align*}
+ u_K &\leq (1+g^2)(g^2+3)^{K-1},\\
+ g^2+3 &< (g+1)^2 \qquad\text{for }g\geq2.
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Let $p_j=E_j^2+O_j^2$ and $q_j=2E_jO_j$. Multiplication by $1+g_jZ$ in Perry's generating polynomial \cite{Perry} gives
+\begin{align*}
+ E_j &= E_{j-1}+g_jO_{j-1},\\
+ O_j &= O_{j-1}+g_jE_{j-1}.
+\end{align*}
+Expanding the squares and the product gives the update
+\[
+ \binom{p_j}{q_j}
+ =
+ \begin{pmatrix}1+g_j^2&2g_j\\2g_j&1+g_j^2\end{pmatrix}
+ \binom{p_{j-1}}{q_{j-1}}.
+\]
+Both transfer matrices have nonnegative entries, and this matrix dominates $T(g_j)$ entrywise. Both recurrences start at $(1,0)$, hence $u_j\leq p_j$ and $v_j\leq q_j$ by induction. The top row of $T(g_j)$ keeps $u_j$ positive. The bottom row then gives $v_{K-1}>0$ when $K\geq2$ and the counts are positive. Since $g_K<2g_K$, the second-coordinate contribution to $u_K$ is strictly below the corresponding contribution to $p_K$.
+
+After one plane the two states agree and their common second coordinate is $2g_1$. At the second plane only the coefficient of that coordinate in the top row differs. It is $g_2$ in the matching transfer and $2g_2$ in Perry's transfer, giving the deficit $2g_1g_2$.
+
+For one mass per plane, the state after one plane is $(2,2)$, and $T(1)$ triples both coordinates of an equal-coordinate state. This gives $u_K=2\cdot3^{K-1}$. For the comparison with Petters, $3^n<4^n-1$ holds at $n=2$. At the induction step, tripling the right side gives a value strictly below $4^{n+1}-1$. Taking $n=K-1$ proves the strict inequality in the stated range.
+
+For constant $g$, the initial step gives $u_1=1+g^2$ and $gv_1\leq2u_1$. In the update, the expression for $2u_{j+1}$ contains the same term $2g^2u_j$ as the expression for $gv_{j+1}$, and its remaining terms dominate $gv_j$. Thus $gv_{j+1}\leq2u_{j+1}$. The upper row and the invariant give $u_{j+1}\leq(g^2+3)u_j$. Iterating yields the growth bound. Expanding $(g+1)^2$ proves the strict comparison of bases for $g\geq2$.
+\end{proof}
+
+The Lean~4 kernel checks Theorem~\ref{thm:comparison} in
+\nolinkurl{MultiplaneLensingBound.lean} using the declarations in
+Appendix~\ref{sec:verification}. In the same file,
+\nolinkurl{k2_g2_witness} evaluates the two-plane transfer and Perry's expression to $33$ and $41$ for $(2,2)$.
+
+\section{Five finite-field resultant degrees}\label{sec:resultants}
+
+\begin{example}\label{ex:resultants}
+For each profile below, \nolinkurl{verify_multiplane_lensing_20261203.py}
+checks the degree of a univariate Sylvester resultant at one explicit specialization over the field $\mathbb F_p$, where $p=1{,}000{,}000{,}009$. The bidegree is that of the first input polynomial. The reduced degree is the degree after removal of the factors associated with poles and infinity. It equals $u_K$ in each specialization.
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+Profile & Bidegree & Raw degree & Reduced degree & $u_K$ & $E_K^2+O_K^2$\\
+\hline
+$(1,1)$   & $(2,2)$ &  7 &  6 &  6 &  8\\
+$(2,1)$   & $(3,3)$ & 16 & 14 & 14 & 18\\
+$(1,2)$   & $(3,3)$ & 16 & 14 & 14 & 18\\
+$(2,2)$   & $(5,4)$ & 37 & 33 & 33 & 41\\
+$(1,1,1)$ & $(4,4)$ & 26 & 18 & 18 & 32
+\end{tabular}
+\end{center}
+For $(1,1,1)$, Petters's bound lies between the transfer value and Perry's bound, giving $18<30<32$ \cite{Petters,Perry}.
+\end{example}
+
+\section{The maximum on the conjugate slice}
+
+Write $x_j$ for the position on plane $j$ and $w_j$ for the independent variable representing its conjugate in the polynomial system. A physical solution satisfies $w_j=\overline{x_j}$ on every plane. The exact maximum number of physical images remains open for two planes with two masses each and for the corresponding profiles on $K\geq3$ planes. The finite-field degrees in Example~\ref{ex:resultants} describe the specified algebraic specializations. Determining the physical maximum requires counting the roots that satisfy the simultaneous conjugacy conditions.
+
+\paragraph{Acknowledgements.}
+We thank Sean Perry for the resultant bound of Theorem~1, against which every transfer value here is measured, and for the questions in Section~4 of \cite{Perry}; Charles R.~Keeton, Erik Lundberg, and Sean Perry for the three-term recursion Eq.~(3.9), on which the matching calculation is built, and for the construction in Theorem~I.3 of \cite{KLP}; A.~O.~Petters for the one-mass-per-plane bound of \cite{Petters}; and J.~An for Eq.~(18) and Appendix~A of \cite{Distances}, which reach the same transfer and the value \(33\).
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author checked the results and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{Perry}
+S.~Perry,
+An upper bound for the number of gravitationally lensed images in a multiplane point-mass ensemble,
+\emph{Analysis and Mathematical Physics} \textbf{11}, 52 (2021).
+\href{https://doi.org/10.1007/s13324-021-00478-4}{doi:10.1007/s13324-021-00478-4}.
+The equation and section locators refer to
+\href{https://arxiv.org/abs/1911.01454v1}{arXiv:1911.01454v1}.
+
+\bibitem{KLP}
+C.~R.~Keeton, E.~Lundberg, and S.~Perry,
+Multiplane gravitational lenses with an abundance of images,
+\emph{Journal of Mathematical Physics} \textbf{64}, 032502 (2023).
+\href{https://doi.org/10.1063/5.0124892}{doi:10.1063/5.0124892}.
+The equation and theorem locators refer to
+\href{https://arxiv.org/abs/2302.11735v1}{arXiv:2302.11735v1}.
+
+\bibitem{Petters}
+A.~O.~Petters,
+Multiplane gravitational lensing. III. Upper bound on number of images,
+\emph{Journal of Mathematical Physics} \textbf{38}, 1605 (1997).
+\href{https://doi.org/10.1063/1.531818}{doi:10.1063/1.531818}.
+The comparison uses the restatement in \S3.2, Theorem~5, of
+A.~O.~Petters and M.~C.~Werner, \emph{General Relativity and Gravitation} \textbf{42}, 2011--2046 (2010),
+\href{https://doi.org/10.1007/s10714-010-0968-6}{doi:10.1007/s10714-010-0968-6},
+\href{https://arxiv.org/pdf/0912.0490}{arXiv:0912.0490}, whose hypothesis is a source off the caustic.
+
+\bibitem{Distances}
+J.~An,
+Upper bounds on the number of images produced by point-mass lenses at different distances,
+\href{https://arxiv.org/abs/2610.25594v1}{arXiv:2610.25594v1} (2026).
+The comparisons use Eq.~(18), \S4.1--4.2 and Appendix~A.
+
+\bibitem{Product}
+I.~Besevic,
+A negative answer to Perry's multiplane gravitational lensing product question.
+Explicit counterexamples and formal proof in Lean~4,
+\href{https://doi.org/10.5281/zenodo.24695259}{doi:10.5281/zenodo.24695259} (2026),
+version 2; concept DOI \href{https://doi.org/10.5281/zenodo.24695258}{10.5281/zenodo.24695258}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+\subsection{Lean declarations and exact arithmetic}
+
+Lean~4.35.0 checked the \texttt{Init}-only module (unchanged from versions 1.0.0 and 1.0.1) with warnings treated as errors; the expository additions in version 1.0.2 (Example~\ref{ex:25_33_41}, the $(A,B)\leftrightarrow(B,A)$ symmetry note, and the cross-reference to \nolinkurl{doi:10.5281/zenodo.25066069}) do not alter or add Lean declarations. In the namespace \nolinkurl{MultiplaneLensingBound}, the recurrence identity was checked as \nolinkurl{tridiagDP_eq_bkkUpperBound}. The declarations \nolinkurl{bkk_strictly_lt_perry_all_ge2} and \nolinkurl{k2_exact_gap} checked the comparison with Perry and the two-plane deficit. The former required positive counts on the last two planes and allowed arbitrary nonnegative counts on the preceding planes. The declarations \nolinkurl{unit_mass_exact} and \nolinkurl{unit_mass_beats_petters} checked the one-mass statements. The declarations \nolinkurl{uniform_envelope} and \nolinkurl{uniform_base_lt_perry_base} checked the equal-count estimates. The axiom listings for these declarations contained only \texttt{propext} and \texttt{Quot.sound}. The evaluation \nolinkurl{k2_g2_witness} had an empty axiom listing.
+
+The Python standard-library checker passed $223$ checks using integer, rational, and finite-field arithmetic. It enumerated the weighted subset pairs for $52$ profiles with $1\leq K\leq5$ and compared their sums with both recurrences. The checked values included $33<41$ for $(2,2)$, $213<365$ for $(2,2,2)$, $18<30<32$ for $(1,1,1)$, and $54<126<128$ for $(1,1,1,1)$. In each three-term comparison the middle value was Petters's bound and the last was Perry's. The checker also tested the two-plane deficit for $1\leq g_1,g_2\leq6$, the one-mass formula for $1\leq K\leq12$, its strict comparison with Petters's bound for $3\leq K\leq12$, and the equal-count estimate for $2\leq g\leq6$ and $1\leq K\leq6$.
+
+For Example~\ref{ex:resultants}, the checker interpolated Sylvester determinants over $\mathbb F_p$ in the eliminated variable and formed the resultant in the retained variable. It then divided out two kinds of factors: those shared with the pole resultants of the plane denominators, and those shared by the leading coefficients in the eliminated variable. The reduced degree of the table is the degree that remains after exactly these removals. It is not a root count. A factor in the retained variable can mark a fibre that contains a genuine affine solution as well as a pole or a degree drop: for $f=ty^2+y-1$ and $g=ty^2+2y-2$ the resultant in $y$ is $t\cdot f(1)=t^2$, and the fibre $t=0$ contains the affine common zero $y=1$, so removing all powers of $t$ would discard that projection. Squarefreeness of the reduced resultants and the separation of projections above the discarded factors were not checked. The agreement of the tabulated reduced degree with $u_K$ is therefore reported for the five specializations, and the table supports no root-count or eliminant-degree claim beyond them.
+
+At one two-plane specialization with one mass per plane, the checker evaluated the determinants of the $4\times4$ complex polynomial Jacobian and the $2\times2$ lens Jacobian over the Gaussian rationals $\mathbb Q(i)$. Both determinants were nonzero. Dividing the polynomial determinant by the lens determinant times the product of squared denominator moduli gave exactly $1$.
+
+Four controls checked the tie with Perry's expression for the single-plane profile $(3)$, rejection of a match between planes $1$ and $3$, the tie with Petters's value $6$ at $(1,1)$, and the excess of the unrestricted subset-pair count $20=\sum_r\binom{3}{r}^2=1+9+9+1$ over the matching value $18$ at $(1,1,1)$. The value $20$ is an enumeration control, not a physical-image bound.
+
+\subsection{Replay of the lens calculations}
+
+The archive \nolinkurl{multiplane-lensing-bound-reproduction-1.0.2.zip} accompanies the DOI beneath the title. Its \nolinkurl{SHA256SUMS} manifest covers every other file, including the following paths.
+
+\begin{itemize}
+\item \nolinkurl{verification/MultiplaneLensingBound.lean} contains the natural-number proofs. The declaration map is in \nolinkurl{verification/lean_scope.md}.
+\item \nolinkurl{verification/verify_multiplane_lensing_20261203.py} sets the specializations and performs the exact arithmetic. The values are recorded in \nolinkurl{witnesses/multiplane_lensing_certificates.json}.
+\item \nolinkurl{verification/REPLAY_LOG_20261203.txt} records the Lean axiom listings and the arithmetic output. The analytic argument is in \nolinkurl{raw/REPORT.md}.
+\end{itemize}
+
+Run these commands from the extracted directory with Lean~4.35.0 on the executable search path.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+lean -DwarningAsError=true \
+  verification/MultiplaneLensingBound.lean
+python3 -I -B \
+  verification/verify_multiplane_lensing_20261203.py
+\end{verbatim}
+The Lean command printed the axiom listings given above. The Python verifier completed $223$ checks and zero failures. The checker implements its tests with explicit conditionals, so \texttt{-O} preserves them.
+
+\subsection{Computations without an independent check}
+
+The universal reduction from physical images to the matching recurrence had no independent check. Let $N_{\mathrm{nd}}$ denote the number of nondegenerate physical images. For the three-term recursion, clear the denominators of the two scalar equations on plane $j$: the position equation and its conjugate. Define the envelope of the position equation as the Minkowski sum
+\[
+ P_j=\operatorname{conv}\{0,e_{x_{j-1}},e_{x_j}\}+[0,\,g_j e_{w_j}],
+\]
+whose first summand is the coordinate simplex on the two adjacent position variables and whose second is the coordinate segment of length $g_j$ in the conjugate variable, and define the envelope $Q_j$ of the conjugate equation by the same construction with $x$ and $w$ exchanged. One expansion fixes the shape: multiplying out $(x_{j-1}-x_j)(w_j-a)-m$ produces $x_jw_j$, $x_{j-1}w_j$, $x_j$, $x_{j-1}$ and the constant, all in the simplex, while a translation $x_j\mapsto x_j+c$ adds $cw_j$, whose exponent is the unit vector $e_{w_j}$ and therefore lies in the segment; the $g_j$ masses enter through conjugate terms of total length $g_j$, and the conjugate equation gives the parallel expansion in $Q_j$. Containment is not established in general by this expansion. An interior equation of the recursion also carries the next-plane position $x_{j+1}$, whose coordinate is absent from $P_j$, so the proposed envelope covers the adjacent-plane part of the cleared system and not all of it. What follows is the shape of the argument under that containment, and the inequality is conditional on it.
+
+The proposed envelope does not reproduce the endpoint. At $(2,2)$ its mixed volume is $25$, not $33$: carrying only two position coordinates per plane, it realises the pairing of plane $1$ with plane $2$ in one coordinate block and fails it in the other. The supports that contain the general three-term cleared system must therefore carry the next-plane position as well, and the mixed volume of those supports is not computed in this revision. The inequality
+\[
+ N_{\mathrm{nd}}\leq \operatorname{MV}_{2K}(E_1,\ldots,E_K,H_1,\ldots,H_K)
+\]
+for such containment supports $E_j,H_j$ is recorded as the shape of the target and not established here; the endpoint $u_K$ below is the value the matching computation gives, and its agreement with those supports is open.
+
+The specialized Newton polytopes cannot serve as the supports at all. For one plane with a point mass of strength $2$ at position $1$ and source $2$, the cleared equations are $xw-x-2w=0$ and $xw-w-2x=0$. The physical images $x=0$ and $x=3$ avoid the pole and have Jacobian determinants $-3$ and $3/4$, while the common specialized triangle with vertices $(1,0)$, $(0,1)$ and $(1,1)$ has mixed volume $1$ with itself, below the two images it must bound. The image at the origin lies outside the torus. The bound $u_1=2$ holds for this example.
+
+\begin{proof}[Proof sketch]
+Order the unknowns as $x_1,\ldots,x_K,w_1,\ldots,w_K$ and the cleared equations as $F_1,G_1,\ldots,F_K,G_K$. Clearing denominators on plane $j$ multiplies the position row by its denominator $d_j$ and the conjugate row by $\overline{d_j}$; at a physical image the product of the two factors is $|d_j|^2$, so the determinant of the cleared Jacobian equals $\prod_j|d_j|^2$ times the determinant of the rational system. The conjugate block is eliminated by its Schur complement, which leaves the derivative of the position map with respect to the initial position, that is, the real lens-map derivative written in complex coordinates; the block elimination contributes no further factor once the rows are scaled this way. At a physical image $w_j=\overline{x_j}$, a nondegenerate image has nonzero lens determinant, so the cleared Jacobian is nonsingular and the root is simple and isolated. The assignment is injective because the initial position is retained. A generic translation moves the finitely many nondegenerate images into the complex torus; a translation adds conjugate-direction monomials on each plane, which is why the containment supports must carry a conjugate segment of length $g_j$. The Bernstein--Rouch\'e argument then uses persistence of simple roots to apply the mixed-volume bound of any containment supports in the torus.
+
+What the matching computation supplies is the endpoint, not the supports. For a support family that carries both coordinate blocks on every plane, expanding $\operatorname{MV}_{2K}$ multilinearly over its summands lets a selection choose on each plane either the coordinate simplex or the conjugate segment; for the adjacent-plane envelope above one block is absent, which truncates the expansion (at $(2,2)$ it gives $25$ rather than $33$). Projecting along a chosen segment leaves the mixed volume of the remaining simplices, which equals $1$ when their coordinate directions admit distinct representatives and $0$ when a Hall-deficient subfamily forces two triangles to share a direction; a perfect matching supplies independent unit segments, and where several perfect matchings exist the projection is the same, so the weight is counted once. Uncrossing a crossed pair of admissible edges preserves $|a_i-b_i|\leq1$ and gives the sorted pairing, and each selected segment contributes its length $g_j$, the omission weight of index $j$. The total is the weighted sum over sorted pairs with the sorted distance condition. That this sum equals the balanced state of the recurrence is verified for the $52$ enumerated profiles and is open in general $K$; that the mixed volume of a support family containing the cleared system equals that sum is not shown here, since the envelope computed above misses the cross-pairing at $(2,2)$.
+\end{proof}
+
+The derivation above is carried out by hand; it is not covered by the Lean declarations or by the checker, and it is reported as the argument behind the target inequality rather than as a machine-verified result.
+
+The arithmetic checks covered the five specialized resultant degrees and the single determinant evaluation above.
+
+With this reduction, the interval for the number of nondegenerate physical images obtained using Keeton, Lundberg, and Perry's construction \cite[Theorem~I.3]{KLP} would narrow from $[25,41]$ to $[25,33]$ for the profile $(2,2)$; a caustic source may also carry a circle of degenerate images, which these intervals do not count. With two masses on each of $K\geq3$ planes the corresponding interval would be $[5^K,u_K(2,\ldots,2)]$. The examples described in \cite{Product} would raise the lower endpoints for two and three planes to $29$ and $145$, respectively, if the stated image counts are confirmed. For one mass per plane and $K\geq3$, the reduction would bound the nondegenerate physical images by $2\cdot3^{K-1}$ in place of Petters's $2(4^{K-1}-1)$. A separate computation that found at most $25$ images in twelve tested nonperturbative two-plane regimes had no independent replay.
+
+\subsection{Sources for the recurrence and image bounds}
+
+The comparison on 3 December 2026 used the full texts of the cited versions of Perry \cite{Perry} and Keeton, Lundberg, and Perry \cite{KLP}. The comparison with Petters concerned his upper bound for one mass per plane \cite{Petters}. The two more recent comparisons drew on the abstracts of \cite{Distances,Product}. For \cite{Distances}, the relation of its proof and recurrence to the tridiagonal reduction, the scope of its physical-image bound, and an explicit universal two-plane cap of $33$ remained to be checked in the full text. For \cite{Product}, the checks still to be made in the full text concerned the certification of the $29$- and $145$-image examples and the lower bounds for general $K$ from block composition.
+
+\subsection{Predicted resultant degrees}
+
+The predictions were recorded on 3 December 2026 at 13:15 KST with the following SHA-256 digest.
+{\small
+\begin{verbatim}
+b99140b40f51d26048b86514cb13675e6a803aab84a8e8f0a7fdcd34daa5dfa4
+\end{verbatim}
+}
+\begin{enumerate}
+\item The predicted squarefree pole-saturated resultant degrees for $(2,2,2)$ and $(2,2,1)$ were $213$ and $90$, compared with Perry's $365$ and $162$. The transfer gave both predicted numbers. Both resultant degrees remained untested.
+\item For one mass per plane and $K\geq5$, the predicted generic complex root count was $2\cdot3^{K-1}$. At $K=5$ the prediction was $162$, compared with Perry's $512$ and Petters's $510$. The transfer formula gave the predicted numbers. Generic complex root counts in this range remained untested.
+\item For every two-plane profile with positive counts, the predicted generic complex root count was $E_2^2+O_2^2-2g_1g_2$. The transfer identity gave this expression, and the four two-plane finite-field resultant degrees agreed with it after the specified factor removals. The prediction for generic complex roots across all two-plane profiles remained untested.
+\end{enumerate}
+
+\end{document}

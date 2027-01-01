@@ -15,8 +15,8 @@ We give a complete, all-m analytic classification of the Apéry set Ap (S, x) fo
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-signed-coordinate-classification-frobenius-number-reproduction-1.0.1.zip | 126,877 | `b044ff161712908dab68317c990e9f92540629e80f1d83e9d9a0efa8438afc05` | [Zenodo](https://zenodo.org/records/25489888/files/exact-signed-coordinate-classification-frobenius-number-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_exact-signed-coordinate-classification-frobenius-number.pdf](Jung_2026_exact-signed-coordinate-classification-frobenius-number.pdf) | 117,284 | `e6055fa71877f3913988f3e670c796622b22dc1fb42f28867857ce1fc007ef74` | [Zenodo](https://zenodo.org/records/25489888/files/Jung_2026_exact-signed-coordinate-classification-frobenius-number.pdf?download=1) |
+| exact-signed-coordinate-classification-frobenius-number-reproduction-1.0.1.zip |  | `b044ff161712908dab68317c990e9f92540629e80f1d83e9d9a0efa8438afc05` | [Zenodo](https://zenodo.org/records/25489888/files/exact-signed-coordinate-classification-frobenius-number-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-signed-coordinate-classification-frobenius-number.pdf |  | `e6055fa71877f3913988f3e670c796622b22dc1fb42f28867857ce1fc007ef74` | [Zenodo](https://zenodo.org/records/25489888/files/Jung_2026_exact-signed-coordinate-classification-frobenius-number.pdf?download=1) |
 
 ## Reproduction
 

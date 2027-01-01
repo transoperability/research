@@ -15,8 +15,8 @@ Khanna, Konrad, and Putterman obtained O(n√(f))-bit deterministic fault-tolera
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_cut-adaptive-connectivity-tradeoff.pdf](Jung_2026_cut-adaptive-connectivity-tradeoff.pdf) | 119,579 | `9efd33ae6cb449a8247654c793d2011bf87a39597bae3d02ca84d56413716eed` | [Zenodo](https://zenodo.org/records/25618960/files/Jung_2026_cut-adaptive-connectivity-tradeoff.pdf?download=1) |
-| cut-adaptive-connectivity-tradeoff-reproduction-1.0.1.zip | 162,388 | `abac8a19b854291ad41004b516dda8d49749c5ceda8eb002649f81f89ad20b8a` | [Zenodo](https://zenodo.org/records/25618960/files/cut-adaptive-connectivity-tradeoff-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_cut-adaptive-connectivity-tradeoff.pdf |  | `9efd33ae6cb449a8247654c793d2011bf87a39597bae3d02ca84d56413716eed` | [Zenodo](https://zenodo.org/records/25618960/files/Jung_2026_cut-adaptive-connectivity-tradeoff.pdf?download=1) |
+| cut-adaptive-connectivity-tradeoff-reproduction-1.0.1.zip |  | `abac8a19b854291ad41004b516dda8d49749c5ceda8eb002649f81f89ad20b8a` | [Zenodo](https://zenodo.org/records/25618960/files/cut-adaptive-connectivity-tradeoff-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

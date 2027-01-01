@@ -15,8 +15,8 @@ Earlier work established that any centered random variable Y = X − μ on [−L
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-odd-moment-sign-lock-threshold.pdf](Jung_2026_universal-odd-moment-sign-lock-threshold.pdf) | 123,634 | `cb74349da37c48291f0dcd1705fbe9bcb6a0078d23f3665e1f5183fa430e2ae2` | [Zenodo](https://zenodo.org/records/25547314/files/Jung_2026_universal-odd-moment-sign-lock-threshold.pdf?download=1) |
-| universal-odd-moment-sign-lock-threshold-reproduction-1.0.1.zip | 155,242 | `a409fc108ba990a17a21fe229355af9034c98b8c102ae9d09bfad858cfcf799c` | [Zenodo](https://zenodo.org/records/25547314/files/universal-odd-moment-sign-lock-threshold-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_universal-odd-moment-sign-lock-threshold.pdf |  | `cb74349da37c48291f0dcd1705fbe9bcb6a0078d23f3665e1f5183fa430e2ae2` | [Zenodo](https://zenodo.org/records/25547314/files/Jung_2026_universal-odd-moment-sign-lock-threshold.pdf?download=1) |
+| universal-odd-moment-sign-lock-threshold-reproduction-1.0.1.zip |  | `a409fc108ba990a17a21fe229355af9034c98b8c102ae9d09bfad858cfcf799c` | [Zenodo](https://zenodo.org/records/25547314/files/universal-odd-moment-sign-lock-threshold-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

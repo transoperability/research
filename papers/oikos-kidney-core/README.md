@@ -1,11 +1,9 @@
 # Donor thresholds for pairwise kidney exchange on triangles and five-vertex cliques
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.2 · 2026-12-19 · Preprint · 10 pages
+Version 1.0.2 · 2026-12-19 · Preprint
 
 [Version DOI: 10.5281/zenodo.25396363](https://doi.org/10.5281/zenodo.25396363) · [All versions: 10.5281/zenodo.24705628](https://doi.org/10.5281/zenodo.24705628) · [Zenodo record](https://zenodo.org/records/25396363) · [한국어](README_KO.md)
-
-**Keywords:** kidney exchange, weak core, altruistic donors, matchings, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
@@ -15,20 +13,12 @@ In Gergely Csáji and Thanh Nguyen’s pairwise kidney exchange model, four unio
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_oikos-kidney-core.pdf](Jung_2026_oikos-kidney-core.pdf) | 132,022 | `cf3e3b7beff2a810a0013415f2bdc31cc641f903f224af57e6db27921071dc4b` | [Zenodo](https://zenodo.org/records/25396363/files/Jung_2026_oikos-kidney-core.pdf?download=1) |
-| oikos-kidney-core-reproduction-1.0.2.zip | 155,435 | `e831d7b5ac1027e84fcae3e3d4d1151de9a946b61a08881a15ed7ea6ef9b0eaf` | [Zenodo](https://zenodo.org/records/25396363/files/oikos-kidney-core-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_oikos-kidney-core.pdf |  | `cf3e3b7beff2a810a0013415f2bdc31cc641f903f224af57e6db27921071dc4b` | [Zenodo](https://zenodo.org/records/25396363/files/Jung_2026_oikos-kidney-core.pdf?download=1) |
+| oikos-kidney-core-reproduction-1.0.2.zip |  | `e831d7b5ac1027e84fcae3e3d4d1151de9a946b61a08881a15ed7ea6ef9b0eaf` | [Zenodo](https://zenodo.org/records/25396363/files/oikos-kidney-core-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
 Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `certificates`, `paper`, `raw`, `verification`, `witnesses`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `Kidney2_21.lean`: `'kidney_2_21_empty' depends on axioms: [propext, Quot.sound]`
-- `verify_2_21_milp.py` (-ISB, -ISBO): `Unrestricted LP ceiling (all K_3..K_11 incl zeros) = 2/15 (0.13333333; 2/21=0.09523810)`
-- `verify_core_exhaustive.py` (-ISB, -ISBO): `  d=7: NONEMPTY u=[5, 4, 4] m=[23, 24, 24]`
-
-Full output: [machine-check.json](machine-check.json).
 
 ## Versions
 

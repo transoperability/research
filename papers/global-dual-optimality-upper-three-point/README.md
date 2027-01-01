@@ -15,8 +15,8 @@ For a random variable X supported on [−M, M] (M > 0) with prescribed moments (
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_global-dual-optimality-upper-three-point.pdf](Jung_2026_global-dual-optimality-upper-three-point.pdf) | 132,609 | `299cc2195938a803a131e156e4cb6b8d79ab443af07d6ef559104c4159851c68` | [Zenodo](https://zenodo.org/records/25466639/files/Jung_2026_global-dual-optimality-upper-three-point.pdf?download=1) |
-| global-dual-optimality-upper-three-point-reproduction-1.0.1.zip | 165,819 | `13672b77726252beed40bd2b10df4993bff1dd5fcbb55c2cd1c3df956db25bb2` | [Zenodo](https://zenodo.org/records/25466639/files/global-dual-optimality-upper-three-point-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_global-dual-optimality-upper-three-point.pdf |  | `299cc2195938a803a131e156e4cb6b8d79ab443af07d6ef559104c4159851c68` | [Zenodo](https://zenodo.org/records/25466639/files/Jung_2026_global-dual-optimality-upper-three-point.pdf?download=1) |
+| global-dual-optimality-upper-three-point-reproduction-1.0.1.zip |  | `13672b77726252beed40bd2b10df4993bff1dd5fcbb55c2cd1c3df956db25bb2` | [Zenodo](https://zenodo.org/records/25466639/files/global-dual-optimality-upper-three-point-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We open the three-level pure-decic window 3³¹–3³³ for the generating serie
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| first-decic-activation-at-modulo-331-reproduction-1.0.1.zip | 141,727 | `ede60d27fece324cf68ea7ce7d999c916c872af4e490b81252008e71694f601e` | [Zenodo](https://zenodo.org/records/25512439/files/first-decic-activation-at-modulo-331-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_first-decic-activation-at-modulo-331.pdf](Jung_2026_first-decic-activation-at-modulo-331.pdf) | 112,052 | `b62d6e90de1c00e5a739e7dadff85029bd0486d28a35203643ff704500772e5c` | [Zenodo](https://zenodo.org/records/25512439/files/Jung_2026_first-decic-activation-at-modulo-331.pdf?download=1) |
+| first-decic-activation-at-modulo-331-reproduction-1.0.1.zip |  | `ede60d27fece324cf68ea7ce7d999c916c872af4e490b81252008e71694f601e` | [Zenodo](https://zenodo.org/records/25512439/files/first-decic-activation-at-modulo-331-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_first-decic-activation-at-modulo-331.pdf |  | `b62d6e90de1c00e5a739e7dadff85029bd0486d28a35203643ff704500772e5c` | [Zenodo](https://zenodo.org/records/25512439/files/Jung_2026_first-decic-activation-at-modulo-331.pdf?download=1) |
 
 ## Reproduction
 

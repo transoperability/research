@@ -15,8 +15,8 @@ We report exact rational certification of the blow-up defect ratio staircase at 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| shifted-triangular-decay-record-12-reset-reproduction-1.0.2.zip | 636,830 | `e1906e961d3185db556f6239ef1cc0b548da16898e14c1c941b18aecdda16a2c` | [Zenodo](https://zenodo.org/records/25580906/files/shifted-triangular-decay-record-12-reset-reproduction-1.0.2.zip?download=1) |
-| [Jung_2026_shifted-triangular-decay-record-12-reset.pdf](Jung_2026_shifted-triangular-decay-record-12-reset.pdf) | 375,562 | `708dd5521388b4c8b7f3474ada3cd692ea5f0beafe8ab33929625e39993e0648` | [Zenodo](https://zenodo.org/records/25580906/files/Jung_2026_shifted-triangular-decay-record-12-reset.pdf?download=1) |
+| shifted-triangular-decay-record-12-reset-reproduction-1.0.2.zip |  | `e1906e961d3185db556f6239ef1cc0b548da16898e14c1c941b18aecdda16a2c` | [Zenodo](https://zenodo.org/records/25580906/files/shifted-triangular-decay-record-12-reset-reproduction-1.0.2.zip?download=1) |
+| Jung_2026_shifted-triangular-decay-record-12-reset.pdf |  | `708dd5521388b4c8b7f3474ada3cd692ea5f0beafe8ab33929625e39993e0648` | [Zenodo](https://zenodo.org/records/25580906/files/Jung_2026_shifted-triangular-decay-record-12-reset.pdf?download=1) |
 
 ## Reproduction
 

@@ -1,0 +1,454 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\hbadness=10000\vbadness=10000
+\usepackage[hyphens]{url}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 2mu
+\def\UrlBreaks{\do\/\do-\do.\do_\do:\do=\do?\do&\do\%}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\newcommand{\adm}{\operatorname{adm}}
+\newcommand{\prf}{\operatorname{prf}}
+\newcommand{\stg}{\operatorname{stg}}
+\newcommand{\stb}{\operatorname{stb}}
+\newcommand{\sem}{\operatorname{sem}}
+\newcommand{\csig}[1]{\Sigma^{#1}_{\mathrm{CAF}}}
+
+\title{Compact preferred and stage signatures separate from stable signatures at every order from ten}
+\author{Henry Chan Jung\\[2pt]
+  {\small B2AGI $\cdot$ TRANSOPERABILITY}\\
+  {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\
+  {\small \href{https://www.transoperability.com/}{\nolinkurl{https://www.transoperability.com/}} $\cdot$ \href{https://www.transoperability.org/}{\nolinkurl{https://www.transoperability.org/}}}}
+\date{Version 1.0.2, 15 December 2026 (base version 1.0.1, 9 December 2026; first published 4 December 2026)}
+\hypersetup{
+  pdftitle={Compact preferred and stage signatures separate from stable signatures at every order from ten},
+  pdfauthor={Henry Chan Jung},
+  pdfkeywords={abstract argumentation, compact signatures, preferred semantics, stage semantics, stable realizability, minimum stable completion, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25227398}{\nolinkurl{doi:10.5281/zenodo.25227398}}\end{center}
+
+\begin{abstract}
+For every \(n\geq10\), there is a family with compact preferred and compact stage realizations, but with no compact stable realization on the same \(n\) arguments. This disproves the proposed preferred--stage inclusion of Baumann and coauthors \cite[Section~6.2]{baumann2016}. The construction starts with seven sets that have both a compact preferred realization and a compact stage realization, copies one argument to reach any larger order, and uses pairwise co-occurrence to force an additional extension \(M=\{1,5,6\}\) in any proposed stable realization. We further show that Condition~\textup{(A)} is both necessary and sufficient for a pairwise co-occurring subset to be forced into every stable superset realization, that the number of labeled frameworks satisfying \(S\subseteq\stb(F)\) factors by incoming columns as \(N(S)=\prod_{v\in A}|\mathcal{T}_v|\) (giving \(N(S_{10})=177{,}192{,}271{,}872\) superset realizers on ten labeled arguments, while exact realizers number \(0\)), and that the minimum number of extra stable extensions required when realizing \(S_n\) as a subfamily of \(\stb(F)\) is exactly \(1\) at every order \(n\geq 10\), attained by the canonical symmetric framework \(H_{S_n}\). The baseline Lean~4 files formalize the separation construction, the three-argument reduct property, and the \(1\)-blocker equivalence (Theorems~\ref{thm:lift}--\ref{thm:blocker}); the new column-factorization, forcing-characterization, and minimum-completion results (Theorems~\ref{thm:column-forcing}--\ref{thm:min-completion} and Proposition~\ref{prop:superset-count}) are proved analytically here and cross-checked on finite orders by a standalone Python verifier, and are not claimed to be covered by the baseline Lean files. The least failing order below ten and the semi-stable--stage intersection remain open; Example~11 of Baumann et al.\ gives an upper bound of \(21\) on the least order at which semi-stable and stable signatures differ, and no lower bound is established here.
+\end{abstract}
+
+\noindent\textbf{Keywords:} abstract argumentation, compact signatures, preferred semantics, stage semantics, stable realizability, minimum stable completion, B2AGI, Transoperability, Theory of Transoperability, ToT.
+
+\section{Compact realizations of the same family}
+
+An abstract argumentation framework is a set of arguments with an attack relation, and a semantics selects its extensions, the sets of arguments that can be accepted together. Two side effects are common. Some arguments lie in no extension, and some pairs never occur together although neither attacks the other. Ringo Baumann, Wolfgang Dvo\v{r}\'ak, Thomas Linsbichler, Christof Spanring, Hannes Strass and Stefan Woltran asked whether these rejected arguments and implicit conflicts are mere accidents of particular frameworks, and showed that they are not: under stable, preferred, semi-stable and stage semantics, compact frameworks, those without rejected arguments, cannot realize every family that general frameworks realize \cite{baumann2016}. In Section~6.2 they compared the compact signatures with one another in a Venn diagram, their Figure~21, and left one region open: families compactly realizable under preferred (or semi-stable) semantics and under stage semantics, but not under stable semantics. They conjectured that this region is empty \cite[Section~6.2]{baumann2016}.
+
+For the preferred side the conjecture fails. At every order \(n\geq10\) we give a family of extensions on \(n\) arguments with a compact preferred and a compact stage realization but no compact stable realization. Every argument in a compact realization occurs in some extension, so the prescribed sets determine the argument set as well as the extensions. Our example on ten arguments places argument \(4\) in only one of its seven sets, \(\{2,4,9\}\). Giving \(4\) a copy with the same attacks yields a pair of realizations on eleven arguments whose common family replaces \(\{2,4,9\}\) by \(\{2,4,9,10\}\) and retains the other six sets.
+
+We use the notation of Baumann et al.\ \cite{baumann2016}. A finite argumentation framework \(F=(A,R)\) has an argument set \(A\) and an attack relation \(R\subseteq A\times A\). Write \(u\to v\) for \((u,v)\in R\). A framework is loopless if no argument attacks itself. A set \(E\subseteq A\) is conflict-free if \(R\cap(E\times E)=\varnothing\), and its range is
+\[
+ E_F^+=E\cup\{v\in A:\ u\to v\text{ for some }u\in E\}.
+\]
+For an admissible set \(E\), conflict-freeness is required, and each attack \(v\to u\) with \(u\in E\) must be answered by an attack from a member of \(E\) on \(v\). Write \(\adm(F)\) for the admissible sets and \(\prf(F)\) for their inclusion-maximal members. A stable extension is a conflict-free set with range \(A\), and \(\stb(F)\) is the family of stable extensions. Stage semantics maximizes the range by inclusion over conflict-free sets. Semi-stable semantics uses the same maximization over admissible sets. Write \(\stg(F)\) and \(\sem(F)\) for these two families, respectively.
+
+For a positive integer \(n\), set \(A_n=\{0,\ldots,n-1\}\). For any of these semantics \(\sigma\), a framework is \(\sigma\)-compact if \(\bigcup_{E\in\sigma(F)}E=A\). The signature \(\csig{\sigma}(n)\) consists of the families \(\sigma(F)\) realized by \(\sigma\)-compact frameworks on \(A_n\). Baumann et al.\ conjecture that the compact preferred--stage intersection is strictly contained in the compact stable signature when taken over all finite argument sets \cite[Section~6.2]{baumann2016}. Their Theorem~36(5) and Example~10 give a compact stable family outside the compact preferred class. The inclusion we disprove here is the direction from the intersection to the stable signature. The construction gives
+\begin{equation}
+\label{eq:main}
+\csig{\prf}(n)\cap\csig{\stg}(n)\not\subseteq\csig{\stb}(n)
+\qquad\text{for every }n\geq10.
+\end{equation}
+Orders below ten are outside the scope of this deposit. Equation~\eqref{eq:main} is the separation verified here.
+
+Lemma~38 of Baumann et al.\ \cite{baumann2016} says that an admissible stage extension in a loopless framework is stable. Their Proposition~39 requires different frameworks for the preferred and stage realizations in a counterexample and excludes an analytic framework on the preferred side. The same restrictions apply with semi-stable semantics in place of preferred semantics. In an analytic realization, two distinct arguments that occur together in no extension must have an attack in at least one direction between them. Section~6.2 of Baumann et al.\ \cite{baumann2016} leaves the intersection question open and gives neither the seven-set construction below nor its extension to every order from ten. Section~2 gives the ten-argument frameworks and the forced eighth extension, Section~3 the arguments left outside a preferred extension's range, Section~4 one-argument blockers in the symmetric pair framework, Section~5 the necessary-and-sufficient forcing characterization, column-factorization enumeration of superset realizers, and exact minimum stable completion surplus at every order \(n\geq 10\), and Section~6 the semi-stable question and open boundaries.
+
+\section{Seven prescribed extensions and a forced eighth}
+
+Table~\ref{tab:attacks} gives the attack relations for the ten-argument frameworks \(F_{10}\) and \(H_{10}\) and for the second pair \(F'_{10}\) and \(H'_{10}\). The preferred extensions of \(F_{10}\) and the stage extensions of \(H_{10}\) form the family
+\[
+\begin{aligned}
+ S_{10}=\bigl\{&
+ \{0,1,3\},\{0,1,5\},\{1,3,6\},\{2,5,6\},\\
+ &\{2,3,6,7\},\{0,5,8\},\{2,4,9\}
+ \bigr\}.
+\end{aligned}
+\]
+The range of \(\{2,5,6\}\) in \(F_{10}\) omits precisely \(7,8,9\), which induce the directed cycle \(7\to8\to9\to7\). The six remaining preferred extensions of \(F_{10}\) are stable. The stage realizer \(H_{10}\) has no stable extension.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Argument   & 0   & 1   & 2   & 3   & 4   & 5   & 6   & 7   & 8   & 9 \\
+\midrule
+\(F_{10}\)  & 708 & 404 & 2   & 544 & 363 & 24  & 17  & 257 & 514 & 131 \\
+\(H_{10}\)  & 192 & 400 & 259 & 32  & 200 & 528 & 512 & 32  & 12  & 8   \\
+\(F'_{10}\) & 86  & 161 & 425 & 36  & 833 & 138 & 529 & 262 & 518 & 210 \\
+\(H'_{10}\) & 198 & 512 & 168 & 288 & 1   & 144 & 528 & 290 & 6   & 473 \\
+\bottomrule
+\end{tabular}
+\caption{Outgoing attack masks for two pairs of ten-argument frameworks. In each mask, bit \(v\), counted from zero, is set exactly when the column argument attacks \(v\).}
+\label{tab:attacks}
+\end{table}
+
+For \(n\geq 10\), let \(\pi_n:A_n\to A_{10}\) fix the original arguments and send every added argument to \(4\). In \(F_n\), an argument \(u\) attacks \(v\) exactly when \(\pi_n(u)\) attacks \(\pi_n(v)\) in \(F_{10}\). Define \(H_n\) from \(H_{10}\) by the same rule. Let \(S_n\) be the family of inverse images under \(\pi_n\) of the sets in \(S_{10}\).
+
+Both kinds of maximality force every extension that uses a copy of \(4\) to include all its copies. The stable realization fails for a different reason: the prescribed extensions share enough pairs to force \(\{1,5,6\}\) to be stable as well. Already at order ten, the sets \(\{0,1,5\}\), \(\{1,3,6\}\) and \(\{2,5,6\}\) supply the three pairs of this extra triple, as illustrated in Figure~\ref{fig:forcing}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  arg/.style={circle,draw,thick,minimum size=20pt,inner sep=1pt,font=\small\bfseries,fill=white},
+  blk/.style={rectangle,draw,rounded corners=3pt,inner sep=5pt,font=\footnotesize,align=center,fill=gray!8},
+  cooc/.style={thick,dashed},
+  force/.style={-{Stealth[length=6pt]},thick}
+]
+  % Triangle M = {1, 5, 6}
+  \node[arg] (a1) at (0, 1.55) {\(1\)};
+  \node[arg] (a5) at (-1.55, 0) {\(5\)};
+  \node[arg] (a6) at (1.55, 0) {\(6\)};
+
+  % Co-occurrence edges
+  \draw[cooc] (a1) -- node[above left,font=\scriptsize,inner sep=2pt] {\(\{0,1,5\}\)} (a5);
+  \draw[cooc] (a1) -- node[above right,font=\scriptsize,inner sep=2pt] {\(\{1,3,6\}\)} (a6);
+  \draw[cooc] (a5) -- node[below,font=\scriptsize,inner sep=2pt] {\(\{2,5,6\}\)} (a6);
+
+  % External target blocks
+  \node[blk] (b1) at (4.5, 1.55) {\(v\in\{0,2\}\)\\[-1pt]\(\scriptstyle E_v=\pi_n^{-1}(\{1,3,6\})\)\\[-1pt]\(\scriptstyle 3\text{ co-occurs with }0,2\)};
+  \node[blk] (b2) at (-4.5, 1.55) {\(v\in\{3,8\}\)\\[-1pt]\(\scriptstyle E_v=\pi_n^{-1}(\{0,1,5\})\)\\[-1pt]\(\scriptstyle 0\text{ co-occurs with }3,8\)};
+  \node[blk] (b3) at (0, -1.55) {\(v\in\{4,7,9,10,\ldots,n-1\}\)\\[-1pt]\(\scriptstyle E_v=\pi_n^{-1}(\{2,5,6\}),\ \ 2\text{ co-occurs with }4,7,9,\text{ clones}\)};
+
+  % Forced attack arrows from M
+  \draw[force] (a1) -- node[above,font=\scriptsize] {\(\{1,6\}\to v\)} (b1);
+  \draw[force] (a1) -- node[above,font=\scriptsize] {\(\{1,5\}\to v\)} (b2);
+  \draw[force] (0,-0.45) -- node[right,font=\scriptsize] {\(\{5,6\}\to v\)} (b3);
+\end{tikzpicture}
+\caption{Pairwise co-occurrence forcing of \(M=\{1,5,6\}\) in \(S_n\) (\(n\geq 10\)). Dashed edges record the three prescribed extensions that forbid internal attacks in \(M\); solid arrows show the three Condition~\textup{(A)} witnesses \(E_v\in S_n\) whose sole members outside \(M\) co-occur with \(v\), forcing an attack from \(M\) onto every \(v\in A_n\setminus M\).}
+\label{fig:forcing}
+\end{figure}
+
+\begin{theorem}
+\label{thm:lift}
+For every \(n\geq 10\), the frameworks \(F_n\) and \(H_n\) are loopless and are compact under preferred and stage semantics, respectively. They satisfy
+\[
+ \prf(F_n)=S_n=\stg(H_n).
+\]
+No framework on \(n\) arguments has stable extension family \(S_n\).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+We reduce the two extension computations to order ten and use the co-occurrences in \(S_n\) to establish the stable obstruction.
+
+Conflict-freeness depends only on the projection under \(\pi_n\), since each base attack lifts to every pair in the corresponding fibers. Admissibility also depends only on the projection. Each base attacker has a representative in the lift, and a defender in the projection has a representative in the set.
+
+Take an extension \(E\), a member \(u\in E\), and a member \(w\notin E\) of the same fiber of \(\pi_n\). No member of \(E\) attacks \(w\), because it would also attack \(u\), which conflict-freeness forbids; and \(w\) lies outside the range of \(E\), because nothing in \(E\) attacks it. Adding \(w\) therefore preserves conflict-freeness and admissibility and strictly enlarges the range. Since the attack relation of \(F_n\) is the lift of that of \(F_{10}\), the same argument applies to every copy, and preferred and stage extensions consist of whole fibers. For such an extension \(E\), \(E^+_{F_n}=\pi_n^{-1}\bigl(\pi_n(E)^+_{F_{10}}\bigr)\). In the stage comparison, any competing conflict-free set can also be completed to whole fibers with its range preserved or enlarged. Each of the two maximality tests thus reduces to the base framework, whose preferred and stage extension families, respectively, are \(S_{10}\). Coverage of \(A_{10}\) lifts to coverage of \(A_n\), and looplessness follows from that of the base relations.
+
+Two distinct arguments co-occur in \(S_n\) if some member contains both. Put \(M=\{1,5,6\}\). All three pairs of \(M\) co-occur, and \(M\) is absent from \(S_n\). The obstruction in Condition~\textup{(A)} uses, for every \(v\in A_n\setminus M\), a set \(E_v\in S_n\) that omits \(v\) and whose members outside \(M\) all co-occur with \(v\). The following choices satisfy it.
+\[
+\begin{array}{c|l}
+ v & E_v\\
+ \hline
+ 0,2 & \pi_n^{-1}(\{1,3,6\})\\
+ 3,8 & \pi_n^{-1}(\{0,1,5\})\\
+ v\in A_n\setminus\{0,1,2,3,5,6,8\}
+     & \pi_n^{-1}(\{2,5,6\})
+\end{array}
+\]
+In the last row \(E_v\setminus M=\{2\}\). Argument \(2\) co-occurs with \(7\) in \(\{2,3,6,7\}\) and with \(9\) and every copy of \(4\) in the lift of \(\{2,4,9\}\). Every copy of \(4\) is covered by the last row: the lift of \(\{2,5,6\}\) omits it, its only member outside \(M\) is \(2\), and \(2\) co-occurs with it.
+
+In a stable realizer of \(S_n\), coverage rules out loops, and co-occurrence rules out attacks in either direction between the co-occurring arguments. Thus \(M\) is conflict-free. Each prescribed stable extension \(E_v\) must attack \(v\). Every member of \(E_v\setminus M\) co-occurs with \(v\), so an attacker of \(v\) must belong to \(M\). Hence \(M\) attacks every argument outside itself and is a stable extension, contrary to \(M\notin S_n\).
+\end{proof}
+
+The baseline Lean~4 files check Theorem~\ref{thm:lift}, including the order-ten computations and the obstruction at every lifted order, in \nolinkurl{CompactAFSec62Inf.lean}, declaration \nolinkurl{baumann_sec62_false_all_ge_10}. Appendix~\ref{app:verification} gives the replay commands.
+
+\begin{example}[A nine-extension family on ten arguments]
+The archived Python program checks that \(F'_{10}\) and \(H'_{10}\) in Table~\ref{tab:attacks} realize
+\[
+\begin{aligned}
+ S'_{10}=\bigl\{&
+ \{0,3\},\{1,2,4\},\{1,3,4\},\{1,2,6\},\\
+ &\{3,4,7\},\{3,6,7\},\{0,5,8\},\{5,6,8\},\{2,9\}
+ \bigr\}
+\end{aligned}
+\]
+under preferred and stage semantics, respectively. The sets cover \(A_{10}\). The program finds eight stable extensions of \(F'_{10}\) and zero of \(H'_{10}\). It checks Condition~\textup{(A)} for \(M'=\{1,3,6\}\) against \(S'_{10}\), and the stable non-realizability of \(S'_{10}\) also rests on an LRAT refutation verified by the Python program.
+\end{example}
+
+\section{Three arguments outside a preferred extension's range}
+
+For \(E\subseteq A\), write \(U_F(E)=A\setminus E_F^+\). The reduct \(F[U_F(E)]\) is the framework on these arguments with the attacks of \(F\) between them. Baumann, Brewka and Ulbricht \cite{baumann2020} use this reduct to compare weak admissibility with Dung-style semantics. The absence of nonempty admissible sets in the preferred reduct is the condition underlying Thimm's result that preferred extensions are undisputed \cite{thimm2023}. Richardson's kernel existence theorem concerns digraphs without odd directed cycles \cite{richardson1953}.
+
+A non-stable preferred extension in a loopless framework leaves at least three arguments outside its range. Each singleton in the reduct fails admissibility, so its argument receives an attack to which it gives no return attack. The cycle on \(7,8,9\) outside the range of \(\{2,5,6\}\) in \(F_{10}\) attains the bound.
+
+\begin{theorem}
+\label{thm:reduct}
+Let \(E\) be a non-stable preferred extension of a finite loopless framework \(F\). Then \(U_F(E)\ne\varnothing\) and
+\[
+ \adm\bigl(F[U_F(E)]\bigr)=\{\varnothing\}.
+\]
+Every argument in \(U_F(E)\) has an attacker in \(U_F(E)\) to which it gives no return attack. In particular, there are distinct \(x_2,x_1,x_0\in U_F(E)\) with \(x_2\to x_1\) and \(x_1\to x_0\), with neither attack reversed.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Since \(E\) is non-stable, its range omits an argument. A nonempty admissible set in the reduct would enlarge \(E\) to a larger admissible set, contrary to preferred maximality. Each singleton in the reduct is conflict-free by looplessness. Its failure of admissibility supplies an attacker to which it gives no return attack.
+
+Choose \(x_0\in U_F(E)\), such an attacker \(x_1\) of \(x_0\), and then such an attacker \(x_2\) of \(x_1\). Looplessness makes adjacent arguments distinct, so \(x_1\ne x_0\) and \(x_2\ne x_1\). If \(x_2=x_0\), the attack \(x_2\to x_1\) reverses \(x_1\to x_0\). Hence \(x_2,x_1,x_0\) are pairwise distinct.
+\end{proof}
+
+The baseline Lean~4 file \nolinkurl{CompactAFBeyond.lean} checks the four assertions of Theorem~\ref{thm:reduct}. The declarations are listed in Appendix~\ref{app:verification}.
+
+\section{One-argument blockers and canonical stability}
+
+Let \(S\) be a family of subsets covering a finite argument set \(A\). Using the pair construction of Baumann et al.\ \cite{baumann2016}, define \(H_S\) as the loopless symmetric framework on \(A\) with attacks in both directions exactly between distinct arguments that co-occur in no member of \(S\). For \(E\in S\), a \(1\)-blocker is an argument outside \(E\) that co-occurs with every member of \(E\).
+
+The definition makes the \(1\)-blockers exactly the arguments outside the range of \(E\) in \(H_S\). For instance, \(\{2,5,6\}\) has full range in \(H_{S_{10}}\) and leaves the directed triangle outside its range in \(F_{10}\).
+
+\begin{theorem}
+\label{thm:blocker}
+Let \(S\) cover \(A\). No member of \(S\) has a \(1\)-blocker if and only if \(S\subseteq\stb(H_S)\).
+\end{theorem}
+
+\begin{proof}
+Each \(E\in S\) is conflict-free in \(H_S\). An argument outside \(E\) receives no attack from \(E\) precisely when it co-occurs with every member of \(E\). Thus \(E\) has full range exactly when it has no \(1\)-blocker.
+\end{proof}
+
+The baseline Lean~4 file \nolinkurl{CompactAFBeyond.lean} checks Theorem~\ref{thm:blocker}, declaration \nolinkurl{no_one_blocker_iff_subset_canonical_stb}. The conflict-free enlargement argument of Baumann et al.\ \cite{baumann2016} rules out \(1\)-blockers in a compact stage family. Coverage rules out a loop on the blocker, and co-occurrence rules out attacks between the blocker and the members of the extension. Hence the union of the extension with its blocker is conflict-free. The blocker lies outside the range and no member of the extension attacks it, so its addition strictly enlarges the range; by the definition of a stage extension the original range was not maximal, a contradiction. Thus every member of a compact stage family is stable in its canonical symmetric framework. For \(S_n\), Condition~\textup{(A)} forces \(M\) to be stable there as well.
+
+\section{Forced stable extensions, superset realizers, and minimum stable completion}
+\label{sec:completion}
+
+Theorem~\ref{thm:lift} shows that no framework \(F\) on \(A_n\) satisfies \(\stb(F)=S_n\), whereas Theorem~\ref{thm:blocker} guarantees that \(S_n\subseteq\stb(H_{S_n})\). A natural follow-up question is quantitative: when we relax exact realization \(\stb(F)=S_n\) to superset realization \(S_n\subseteq\stb(F)\), which extra sets are forced in every superset realizer, how many labeled superset realizers exist, and what is the minimum number of extra stable extensions that must appear?
+
+Let \(S\) be a family of subsets covering a finite argument set \(A\). For each \(v\in A\), define the \emph{permissible attacker pool}
+\[
+ P_v = \{u\in A\setminus\{v\} : \{u,v\}\not\subseteq E \text{ for every } E\in S\},
+\]
+which is precisely the incoming neighborhood of \(v\) in the canonical symmetric framework \(H_S\). Define the family of \emph{valid incoming columns} at \(v\) by
+\[
+ \mathcal{T}_v = \{T\subseteq P_v : T\cap E\neq\varnothing \text{ for every } E\in S \text{ with } v\notin E\}.
+\]
+For any framework \(F=(A,R)\), write \(R^-(v)=\{u\in A : u\to v\}\) for the incoming column at \(v\).
+
+\begin{theorem}[Column factorization and characterization of forced stable extensions]
+\label{thm:column-forcing}
+Let \(S\) cover a finite argument set \(A\).
+\begin{enumerate}
+\item[\textup{(a)}] A framework \(F=(A,R)\) on \(A\) satisfies \(S\subseteq\stb(F)\) if and only if \(R^-(v)\in\mathcal{T}_v\) for every \(v\in A\). Consequently, the exact number of labeled frameworks \(F\) on \(A\) satisfying \(S\subseteq\stb(F)\) is
+\[
+ N(S)=\prod_{v\in A}|\mathcal{T}_v|.
+\]
+In particular, \(N(S)>0\) if and only if \(S\subseteq\stb(H_S)\), equivalently no member of \(S\) has a \(1\)-blocker.
+\item[\textup{(b)}] Assume \(N(S)>0\), and let \(M\subseteq A\) be pairwise co-occurring in \(S\) (equivalently, conflict-free in \(H_S\)). Then \(M\in\stb(F)\) for every framework \(F\) on \(A\) with \(S\subseteq\stb(F)\) if and only if \(M\) satisfies Condition~\textup{(A)}: for every \(v\in A\setminus M\), there exists \(E_v\in S\) with \(v\notin E_v\) and \(E_v\cap P_v\subseteq M\) (equivalently, every \(u\in E_v\setminus M\) co-occurs with \(v\) in \(S\)).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For \textup{(a)}, coverage and conflict-freeness of every \(E\in S\) forbid loops and forbid attacks between any co-occurring pair, which is equivalent to \(R^-(v)\subseteq P_v\) for all \(v\in A\). Given \(R^-(v)\subseteq P_v\), each \(E\in S\) is automatically conflict-free, and \(E\) has full range in \(F\) if and only if every \(v\notin E\) receives an attack from \(E\), i.e., \(R^-(v)\cap E\neq\varnothing\). This constraint separates across targets \(v\in A\), so the map \(F\mapsto (R^-(v))_{v\in A}\) is a bijection between labeled superset realizers of \(S\) and \(\prod_{v\in A}\mathcal{T}_v\), giving \(N(S)=\prod_{v\in A}|\mathcal{T}_v|\). Since \(\mathcal{T}_v\) is upward closed in \(2^{P_v}\), we have \(\mathcal{T}_v\neq\varnothing\) for all \(v\) if and only if \(P_v\in\mathcal{T}_v\) for all \(v\), which means \(S\subseteq\stb(H_S)\) and by Theorem~\ref{thm:blocker} is equivalent to the absence of \(1\)-blockers.
+
+For \textup{(b)}, suppose \(M\) satisfies Condition~\textup{(A)} and let \(F=(A,R)\) satisfy \(S\subseteq\stb(F)\). By \textup{(a)}, \(R^-(v)\in\mathcal{T}_v\) for all \(v\in A\). Since \(M\) is pairwise co-occurring in \(S\), \(M\) is conflict-free in \(F\). For each \(v\in A\setminus M\), choose \(E_v\in S\) with \(v\notin E_v\) and \(E_v\cap P_v\subseteq M\). Because \(R^-(v)\subseteq P_v\) and \(R^-(v)\cap E_v\neq\varnothing\), we have \(R^-(v)\cap M\supseteq R^-(v)\cap (E_v\cap P_v)=R^-(v)\cap E_v\neq\varnothing\), so \(M\) attacks \(v\). Hence \(M\in\stb(F)\).
+
+Conversely, suppose Condition~\textup{(A)} fails for \(M\) at some \(v_0\in A\setminus M\). Then for every \(E\in S\) with \(v_0\notin E\), the set \((E\cap P_{v_0})\setminus M\) is nonempty, so \(P_{v_0}\setminus M\in\mathcal{T}_{v_0}\). Define \(F^{(v_0,M)}\) by replacing only the incoming column at \(v_0\) in \(H_S\) with \(P_{v_0}\setminus M\), keeping \(R^-(w)=P_w\in\mathcal{T}_w\) for all \(w\neq v_0\). By \textup{(a)}, \(S\subseteq\stb(F^{(v_0,M)})\), yet \(R^-(v_0)\cap M=\varnothing\), so \(M\) does not attack \(v_0\) and \(M\notin\stb(F^{(v_0,M)})\).
+\end{proof}
+
+Note that the necessity proof in Theorem~\ref{thm:column-forcing}\textup{(b)} produces an \emph{individual} excluding framework \(F^{(v_0,M)}\) for each non-forced conflict-free subset \(M\); it does not assert that an arbitrary collection of non-forced subsets can be excluded simultaneously.
+
+For any covering family \(S\) on \(A\) with \(N(S)>0\), define its \emph{minimum stable completion surplus} by
+\[
+ \Delta_{\stb}(S) = \min\bigl\{|\stb(F)\setminus S| : F=(A,R),\ S\subseteq\stb(F)\bigr\}.
+\]
+Thus \(\Delta_{\stb}(S)=0\) if and only if \(S\) has an exact stable realization on \(A\).
+
+\begin{theorem}[Minimum stable completion surplus at every order \(n\geq 10\)]
+\label{thm:min-completion}
+For every \(n\geq 10\), the canonical symmetric framework \(H_{S_n}\) satisfies
+\[
+ \stb(H_{S_n}) = S_n \cup \{M\}, \qquad M=\{1,5,6\},
+\]
+and the minimum stable completion surplus of \(S_n\) is exactly
+\[
+ \Delta_{\stb}(S_n) = 1.
+\]
+\end{theorem}
+
+\begin{proof}
+At every \(n\geq 10\), Theorem~\ref{thm:lift} (equivalently Theorem~\ref{thm:column-forcing}\textup{(b)} applied to \(M=\{1,5,6\}\notin S_n\)) forces \(M\in\stb(F)\setminus S_n\) for every \(F\) on \(A_n\) with \(S_n\subseteq\stb(F)\). Hence \(\Delta_{\stb}(S_n)\geq 1\).
+
+For the matching upper bound at \(n=10\), exhaustive inspection of all \(2^{10}=1024\) subsets of \(A_{10}\) (verified by \nolinkurl{verification/verify_stable_completion_and_counts.py}) shows that exactly \(42\) subsets (including \(\varnothing\)) are pairwise co-occurring in \(S_{10}\) (conflict-free in \(H_{S_{10}}\)). Among these \(42\) subsets, precisely \(8\) are stable in \(H_{S_{10}}\), namely \(S_{10}\cup\{M\}\). Moreover, those same \(8\) subsets are precisely the subsets satisfying Condition~\textup{(A)}, while each of the remaining \(34\) conflict-free subsets fails Condition~\textup{(A)} and is excluded by the single-column witness \(F^{(v_0,K)}\) of Theorem~\ref{thm:column-forcing}\textup{(b)}. Thus \(\stb(H_{S_{10}})=S_{10}\cup\{M\}\) and \(\Delta_{\stb}(S_{10})=1\).
+
+Now let \(n\geq 10\), and let \(C_4=\{4,10,\ldots,n-1\}=\pi_n^{-1}(4)\) be the fiber of argument \(4\). Because every member of \(S_n\) is a union of fibers of \(\pi_n\), two arguments \(u,v\in A_n\) co-occur in \(S_n\) if and only if \(\pi_n(u)\) and \(\pi_n(v)\) co-occur in \(S_{10}\) (note that any two distinct elements of \(C_4\) co-occur in \(\pi_n^{-1}(\{2,4,9\})\)). Therefore \(H_{S_n}\) is the exact \(\pi_n\)-lift of \(H_{S_{10}}\): for all \(u,v\in A_n\), \(u\to v\) in \(H_{S_n}\) if and only if \(\pi_n(u)\to\pi_n(v)\) in \(H_{S_{10}}\).
+
+Let \(E\in\stb(H_{S_n})\). Suppose \(E\) contains some \(u\in C_4\) and omits some \(w\in C_4\). Since \(u\) and \(w\) have identical incoming neighborhoods in \(H_{S_n}\), any attacker of \(w\) in \(E\) would also attack \(u\), contradicting conflict-freeness of \(E\); hence \(w\) receives no attack from \(E\), contradicting \(E\in\stb(H_{S_n})\). Consequently every \(E\in\stb(H_{S_n})\) is a union of whole fibers of \(\pi_n\), i.e., \(E=\pi_n^{-1}(\pi_n(E))\). For any union of whole fibers \(E=\pi_n^{-1}(B)\) with \(B\subseteq A_{10}\), conflict-freeness and full range in \(H_{S_n}\) are equivalent to conflict-freeness and full range of \(B\) in \(H_{S_{10}}\). Therefore
+\begin{align*}
+ \stb(H_{S_n})
+ &= \bigl\{\pi_n^{-1}(B) : B\in\stb(H_{S_{10}})\bigr\} \\
+ &= \bigl\{\pi_n^{-1}(B) : B\in S_{10}\cup\{M\}\bigr\} = S_n\cup\{M\},
+\end{align*}
+using \(\pi_n^{-1}(M)=M\) because \(4\notin M\). This yields \(\Delta_{\stb}(S_n)\leq |\stb(H_{S_n})\setminus S_n|=1\), so \(\Delta_{\stb}(S_n)=1\) for every \(n\geq 10\).
+\end{proof}
+
+\begin{proposition}[Exact superset-realizer counts for \(S_n\) and \(S'_{10}\)]
+\label{prop:superset-count}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] On labeled \(A_{10}\), the column counts \(|\mathcal{T}_v|\) for \(S_{10}\) are given in Table~\ref{tab:column-counts}, and the exact number of labeled frameworks \(F\) on \(A_{10}\) satisfying \(S_{10}\subseteq\stb(F)\) is
+\[
+ N(S_{10}) = 14\cdot 8\cdot 3\cdot 6\cdot 68\cdot 6\cdot 6\cdot 12\cdot 44\cdot 68 = 177{,}192{,}271{,}872.
+\]
+The number of labeled frameworks with \(\stb(F)=S_{10}\) is \(0\). Moreover, not all \(N(S_{10})\) superset realizers have exactly \(8\) stable extensions: deleting the symmetric attack pair \(0\leftrightarrow 2\) from \(H_{S_{10}}\) preserves \(S_{10}\subseteq\stb(F)\) while yielding \(10\) stable extensions, namely \(S_{10}\cup\{\{1,5,6\},\{0,2,3\},\{0,2,5\}\}\).
+\item[\textup{(b)}] For every \(n\geq 10\), writing \(k=n-9\geq 1\) for the fiber size \(|C_4|\), the exact number of labeled frameworks \(F\) on \(A_n\) satisfying \(S_n\subseteq\stb(F)\) is
+\[
+ N(S_n) = 3\cdot 68^{k+1}\cdot 2^{k+10}\cdot (2^{k+1}-1)^4\cdot (2^{k+2}-1)\cdot (3\cdot 2^{k+1}-1).
+\]
+\item[\textup{(c)}] For the secondary nine-extension witness \(S'_{10}\) on labeled \(A_{10}\), the column counts are \((15,3,12,6,4,20,1,9,20,92)\), giving \(N(S'_{10})=4{,}292{,}352{,}000\) superset realizers and \(0\) exact realizers. Exactly \(37\) subsets are conflict-free in \(H_{S'_{10}}\), \(\stb(H_{S'_{10}})=S'_{10}\cup\{\{1,3,6\}\}\) coincides with the \(10\) Condition~\textup{(A)}-forced subsets, the remaining \(27\) conflict-free subsets admit individual single-column exclusion witnesses, \(\Delta_{\stb}(S'_{10})=1\), and deleting \(0\leftrightarrow 2\) from \(H_{S'_{10}}\) gives a superset realizer with \(11\) stable extensions, namely \(S'_{10}\cup\{\{0,2\},\{1,3,6\}\}\).
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Argument \(v\) & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+\(|P_v|\) & 5 & 5 & 3 & 4 & 7 & 4 & 4 & 6 & 7 & 7 \\
+\(|\mathcal{T}_v|\) for \(S_{10}\) & 14 & 8 & 3 & 6 & 68 & 6 & 6 & 12 & 44 & 68 \\
+\(|\mathcal{T}_v|\) for \(S'_{10}\) & 15 & 3 & 12 & 6 & 4 & 20 & 1 & 9 & 20 & 92 \\
+\bottomrule
+\end{tabular}
+\caption{Permissible attacker pool sizes \(|P_v|\) (for \(S_{10}\)) and valid incoming column counts \(|\mathcal{T}_v|\) for \(S_{10}\) and \(S'_{10}\) on \(A_{10}\). Their products give the exact labeled superset-realizer counts \(N(S_{10})=177{,}192{,}271{,}872\) and \(N(S'_{10})=4{,}292{,}352{,}000\).}
+\label{tab:column-counts}
+\end{table}
+
+\begin{proof}
+Part~\textup{(a)} and Part~\textup{(c)} follow directly from Theorem~\ref{thm:column-forcing}\textup{(a)} and exact bitmask enumeration over the submasks of each \(P_v\) (verified in \nolinkurl{verification/verify_stable_completion_and_counts.py}).
+
+For Part~\textup{(b)}, let \(k=n-9\) and \(C_4=\{4,10,\ldots,n-1\}\). Every \(v\in C_4\) occurs only in \(\pi_n^{-1}(\{2,4,9\})\), so its permissible pool is \(P_v=\{0,1,3,5,6,7,8\}\) and the six sets of \(S_n\) omitting \(v\) are independent of \(k\); hence \(|\mathcal{T}_v|=|\mathcal{T}_4^{(10)}|=68\) for all \(k\) elements of \(C_4\). For \(v\in\{2,9\}\), \(v\) co-occurs with all of \(C_4\), so \(P_v\) and \(\mathcal{T}_v\) are unchanged from order ten: \(|\mathcal{T}_2|=3\) and \(|\mathcal{T}_9|=68\). For each of the remaining seven arguments \(v\in\{0,1,3,5,6,7,8\}\), \(C_4\subseteq P_v^{(n)}\) and \(\pi_n^{-1}(\{2,4,9\})\) is the unique member of \(S_n\) intersecting \(C_4\). Splitting \(T\subseteq P_v^{(n)}\) as \(T=T_{\mathrm{rest}}\cup T_{C_4}\) with \(T_{\mathrm{rest}}\subseteq P_v^{(10)}\setminus\{4\}\) and \(T_{C_4}\subseteq C_4\), we get \(a_v\) valid choices when \(T_{C_4}=\varnothing\) and \(b_v\) valid choices for each of the \(2^k-1\) nonempty choices of \(T_{C_4}\), where \((a_v,b_v)\) equals \((6,8)\), \((4,4)\), \((2,4)\), \((2,4)\), \((2,4)\), \((4,8)\), \((20,24)\) for \(v=0,1,3,5,6,7,8\), respectively. Thus
+\[
+ |\mathcal{T}_v^{(n)}| = a_v + (2^k-1)\,b_v
+\]
+takes the values \(8\cdot 2^k-2\), \(4\cdot 2^k\), \(4\cdot 2^k-2\) (three times), \(8\cdot 2^k-4\), and \(24\cdot 2^k-4\). Multiplying by \(3\cdot 68^{k+1}\) and factoring out powers of \(2\) yields the stated closed form.
+\end{proof}
+
+\paragraph*{Scope of formalization for Section~\ref{sec:completion}.}
+The baseline Lean~4 files (\nolinkurl{CompactAFSec62Inf.lean} and \nolinkurl{CompactAFBeyond.lean}) formalize Theorems~\ref{thm:lift}, \ref{thm:reduct}, and \ref{thm:blocker} only; they do not formalize Theorems~\ref{thm:column-forcing}--\ref{thm:min-completion} or Proposition~\ref{prop:superset-count}. The results of Section~\ref{sec:completion} rest on the analytic proofs above together with exact integer verification on finite orders (\(n=10\) for \(S_{10}\) and \(S'_{10}\), \(10\leq n\leq 14\) for \(\stb(H_{S_n})\), and \(10\leq n\leq 13\) for the closed-form \(N(S_n)\)) in \nolinkurl{verification/verify_stable_completion_and_counts.py}.
+
+\section{Semi-stable realizability and the number of extensions}
+
+The companion question of Baumann et al.\ \cite[Section~6.2]{baumann2016} asks whether
+\[
+ \csig{\sem}(n)\cap\csig{\stg}(n)=\csig{\stb}(n).
+\]
+Their Example~11 gives a compact semi-stable family on \(21\) arguments with no compact stable realization, so \(21\) is an upper bound on the least order at which those two signatures differ. This paper establishes no lower bound for that question, and the interval \([10,21]\) is not claimed here. A separation of the intersection also requires a compact stage realization. The construction does not decide whether such a separation occurs.
+
+Copying argument \(4\) preserves the number of extensions because each lifted extension contains the whole fiber over \(4\) or omits it. The order-ten construction uses seven extensions. This paper leaves unresolved whether a separating family on ten arguments with at most six extensions exists, and whether any separating family exists at orders \(n\leq 9\).
+
+\paragraph*{Acknowledgements.}
+We thank Ringo Baumann, Wolfgang Dvo\v{r}\'ak, Thomas Linsbichler, Christof Spanring, Hannes Strass and Stefan Woltran for the compact signatures and the Venn diagram of their Section~6.2, for the two questions and the conjecture stated there, for the pair construction we use in Sections~4 and~5, and for the restrictions on the realizers in Lemma~38 and Proposition~39.
+
+\paragraph*{Use of AI tools.}
+AI tools were used to write verification code, run computations, search the literature and edit the text. The author checked all proofs, calculations and verification outputs and is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{baumann2016}
+R.~Baumann, W.~Dvo\v{r}\'ak, T.~Linsbichler, C.~Spanring, H.~Strass and S.~Woltran.
+On rejected arguments and implicit conflicts: The hidden power of argumentation semantics.
+\emph{Artificial Intelligence} \textbf{241} (2016), 244--284.
+\href{https://doi.org/10.1016/j.artint.2016.09.004}{doi:10.1016/j.artint.2016.09.004}.
+
+\bibitem{baumann2020}
+R.~Baumann, G.~Brewka and M.~Ulbricht.
+Comparing Weak Admissibility Semantics to their Dung-style Counterparts -- Reduct, Modularization, and Strong Equivalence in Abstract Argumentation.
+\emph{Proceedings of the 17th International Conference on Principles of Knowledge Representation and Reasoning} (2020), 79--88.
+\href{https://doi.org/10.24963/kr.2020/9}{doi:10.24963/kr.2020/9}.
+
+\bibitem{thimm2023}
+M.~Thimm.
+On Undisputed Sets in Abstract Argumentation.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence} \textbf{37}(5) (2023), 6550--6557.
+\href{https://doi.org/10.1609/aaai.v37i5.25805}{doi:10.1609/aaai.v37i5.25805}.
+
+\bibitem{richardson1953}
+M.~Richardson.
+Solutions of irreflexive relations.
+\emph{Annals of Mathematics} \textbf{58}(3) (1953), 573--590.
+\href{https://doi.org/10.2307/1969755}{doi:10.2307/1969755}.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}
+\label{app:verification}
+
+\paragraph*{Lean declarations (baseline Theorems~\ref{thm:lift}--\ref{thm:blocker} only).}
+In the baseline release (versions 1.0.0 and 1.0.1), Lean~4.35.0 (the version printed by \nolinkurl{lean --version}) checked both files with imports restricted to \texttt{Init}. In \nolinkurl{proof_files/CompactAFSec62Inf.lean}, \nolinkurl{baumann_sec62_false_all_ge_10} established looplessness, compactness, both realizations and stable non-realizability in Theorem~\ref{thm:lift}. The declaration \nolinkurl{sigExt_not_stb_realizable} established the obstruction with \(M=\{1,5,6\}\).
+
+In \nolinkurl{proof_files/CompactAFBeyond.lean}, the declarations \nolinkurl{nonstb_escape_exists}, \nolinkurl{prf_nonstb_induced_adm_empty}, \nolinkurl{prf_nonstb_every_escape_strict_attacker} and \nolinkurl{prf_nonstb_escape_three_distinct} established Theorem~\ref{thm:reduct}. The declaration \nolinkurl{no_one_blocker_iff_subset_canonical_stb} established Theorem~\ref{thm:blocker}. Both \nolinkurl{.lean} files are preserved byte-identical to version~1.0.1 in this revision; Lean~4.35.0 was not re-invoked in the current build environment, and these files do not formalize Section~\ref{sec:completion}. The file \nolinkurl{certificates/compact_af_sec62_inf_proof.md} describes the certificates, and \nolinkurl{verification/mapping_compact_af_sec62_inf.md} pairs each claim with its verification artifact.
+
+Compiling either Lean file under Lean~4.35.0 prints one report per declaration, each of the form
+\begin{quote}
+\texttt{'\textless name\textgreater' depends on axioms: [propext, Classical.choice, Quot.sound]}
+\end{quote}
+with the fully qualified name of the declaration in place of \textless name\textgreater. No report lists \texttt{sorryAx}.
+
+\paragraph*{Evaluation of the explicit frameworks and LRAT refutations.}
+The Python~3 standard-library program \nolinkurl{verification/verify_compact_af_sec62_inf.py} reads the attack masks and prescribed families from \nolinkurl{witnesses/sec62_inf_witnesses.json}. For \(10\leq n\leq 14\), it enumerates all conflict-free sets and computes the preferred, stage and stable extensions of both frameworks. It verifies looplessness, coverage and the two realizations of \(S_n\), with six stable extensions of \(F_n\) and zero of \(H_n\) at each tested order. It verifies Condition~\textup{(A)} for \(10\leq n\leq 20\), computes the extensions of the second pair \((F'_{10},H'_{10})\) at order ten, and replays the two compressed LRAT refutations \nolinkurl{raw/n10_nostb.lrat.xz} and \nolinkurl{raw/n10_k2_nostb.lrat.xz} (six reverse unit-propagation steps in total, deriving the empty clause). Both refutation files and the witness JSON file are preserved byte-identical to version~1.0.1.
+
+\paragraph*{Verification of Section~\ref{sec:completion} (column counts and minimum completion).}
+The standalone Python~3 program \nolinkurl{verification/verify_stable_completion_and_counts.py} independently verifies all finite-order claims of Section~\ref{sec:completion} using exact integer bitmask arithmetic (zero floating-point literals, zero \texttt{assert} statements, zero division operators):
+\begin{itemize}
+\item On \(S_{10}\), it enumerates all submasks of each \(P_v\) to confirm \(|\mathcal{T}_v|=(14,8,3,6,68,6,6,12,44,68)\) and \(N(S_{10})=177{,}192{,}271{,}872\); classifies all \(1024\) subsets into \(42\) conflict-free sets of \(H_{S_{10}}\), \(8\) canonical stable extensions (\(S_{10}\cup\{\{1,5,6\}\}\)) matching the \(8\) Condition~\textup{(A)}-forced sets, and \(34/34\) individual single-column exclusion witnesses; and checks that deleting \(0\leftrightarrow 2\) from \(H_{S_{10}}\) preserves \(S_{10}\subseteq\stb(F)\) with \(10\) stable extensions.
+\item On \(S'_{10}\), it confirms \(|\mathcal{T}_v|=(15,3,12,6,4,20,1,9,20,92)\), \(N(S'_{10})=4{,}292{,}352{,}000\), \(37\) conflict-free sets, \(10\) canonical/forced extensions (\(S'_{10}\cup\{\{1,3,6\}\}\)), \(27/27\) single-column exclusions, and \(11\) stable extensions after deleting \(0\leftrightarrow 2\).
+\item On lifted orders, it verifies \(\stb(H_{S_n})=S_n\cup\{\{1,5,6\}\}\) directly for \(n=10,11,12,13,14\) and matches the closed-form formula of Proposition~\ref{prop:superset-count}\textup{(b)} against direct column enumeration for \(n=10,11,12,13\).
+\item As a negative check, it confirms that a three-argument family with a \(1\)-blocker yields \(N(S)=0\).
+\end{itemize}
+
+\paragraph*{Replay commands.}
+From the extracted archive root, run:
+\begin{small}
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -I -B verification/verify_compact_af_sec62_inf.py
+python3 -I -B -O verification/verify_compact_af_sec62_inf.py
+python3 -I -B verification/verify_stable_completion_and_counts.py
+python3 -I -B -O verification/verify_stable_completion_and_counts.py
+\end{verbatim}
+\end{small}
+Where Lean~4.35.0 is installed, the baseline Lean formalizations of Theorems~\ref{thm:lift}--\ref{thm:blocker} can additionally be rechecked via:
+\begin{small}
+\begin{verbatim}
+"$HOME/.elan/bin/lean" --version
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  proof_files/CompactAFBeyond.lean
+"$HOME/.elan/bin/lean" -DwarningAsError=true \
+  proof_files/CompactAFSec62Inf.lean
+\end{verbatim}
+\end{small}
+The first Python verifier prints the summary line
+\begin{small}
+\begin{verbatim}
+COMPACT_AF_SEC62_INF_VERIFIED lifted_orders=5 lrat_proofs=2
+  lrat_steps=6 positive_cases=2/2 negative_checks=4/4
+\end{verbatim}
+\end{small}
+(on a single line), and the second prints
+\begin{small}
+\begin{verbatim}
+STABLE_COMPLETION_VERIFIED N_S10=177192271872 cf_S10=42 stb_HS10=8
+  excl_S10=34/34 drop02_S10=10 N_S10_prime=4292352000
+  stb_HS10_prime=10 excl_S10_prime=27/27 drop02_S10_prime=11
+  lifted_canon=5 closed_form=4 neg_1blocker=1/1
+\end{verbatim}
+\end{small}
+(on a single line). Both produce identical output under \texttt{-I -B} and \texttt{-I -B -O}.
+
+\paragraph*{Scope of the prior-work comparison.}
+The prior-work comparison used Section~6.2 and the constructions of Baumann et al.\ \cite{baumann2016}, Richardson's kernel existence theorem \cite{richardson1953}, and the abstracts of Baumann, Brewka and Ulbricht \cite{baumann2020} and Thimm \cite{thimm2023}. Whether either full text also states the three-argument conclusion of Theorem~\ref{thm:reduct} or the \(1\)-blocker equivalence of Theorem~\ref{thm:blocker}, and whether the column-factorization count or minimum stable completion characterization of Section~\ref{sec:completion} appears in literature outside the works examined here, remains unchecked.
+
+\end{document}

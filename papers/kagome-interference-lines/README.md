@@ -1,22 +1,24 @@
 # Order-by-Interference Breakdown, Lower Variational Energy, and Extensive Saturation-Line Degeneracy on the Kagome Lattice
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-25 · Preprint · 5 pages
+Version 1.0.2 · 2026-12-29 · Preprint · 7 pages
 
-[Version DOI: 10.5281/zenodo.25610466](https://doi.org/10.5281/zenodo.25610466) · [All versions: 10.5281/zenodo.25579682](https://doi.org/10.5281/zenodo.25579682) · [Zenodo record](https://zenodo.org/records/25610466)
+[Version DOI: 10.5281/zenodo.25732110](https://doi.org/10.5281/zenodo.25732110) · [All versions: 10.5281/zenodo.25579682](https://doi.org/10.5281/zenodo.25579682) · [Zenodo record](https://zenodo.org/records/25732110)
 
-**Keywords:** B2AGI, Transoperability, Theory of Transoperability, ToT, order-by-interference breakdown, lower variational energy, extensive saturation-line degeneracy
+**Keywords:** kagome lattice, order by interference, frustrated magnetism, variational energy, saturation line, dimer coverings, B2AGI, Transoperability, Theory of Transoperability, ToT, \kwstring
 
 ## Abstract
 
-Shen, Zhang, Lou, and Pan (arXiv:2612.25734v1) introduced three order-by-interference (OBI) conditions—(i) local frustration-freeness, (ii) exact partially disordered (PD) ground states, and (iii) no extraneous ground states—and established them on the triangular lattice at Γ = 3J_(⟂) (Eq. (7)). In their Discussion (p. 5), they ask whether the kagome analog at Γ = 2J_(⟂) (with candidate energy E = −NΓ²/(18J_(⟂))) is frustration free and whether its ground state is unique, explicitly qualifying this “provided no other process affects the flips and exchanges.” We answer this proviso directly for the projected first-order kagome Hamiltonian H₁. First, direct A–B spin exchange acts as precisely that additional process and breaks condition (i) for every Γ, leaking out of the PD manifold with exact variance Var_(H₁)(Φ_(PD)) = N/24 at Γ = 2J_(⟂) (in units J_(⟂) = 1), verified explicitly on the 2 × 2 (N = 12, variance 1/2) and 3 × 3 (N = 27, variance 9/8) periodic clusters. Second, on the 2 × 2 periodic kagome cluster, a six-arrangement local block of 2h_(t) has spectrum {−1, −1, +1, +1, +1, +5} (h_(t) has {−1/2, −1/2, +1/2, +1/2, +1/2, +5/2}) and yields an exact variational witness with Rayleigh quotient below −413/100 < −4 = −(N/3)J_(⟂) (shifted power iteration reaches −4.284619, or −0.357 per site). Third, along the kagome saturation line μ⁽²⁾ = J_(⟂) − Γ²/(4J_(⟂)) (k = 2 case of μ^(k) = (k)/(2)J_⊥ - (^2)/(2kJ_⊥), E_0^(k) = -(N^2)/(6kJ_⊥)), H₁ − E₀ is a sum of rank-one positive semidefinite triangle terms on the constrained manifold of configurations with no two adjacent down spins. On 2 × 2 this manifold has dimension 108, exact rank 99, and nullity 9, spanned by the 9 weighted product eigenstates indexed by honeycomb dimer coverings (the classical kagome 1/3-plateau states); on 3 × 3 all 42 such weighted dimer-covering states are exact eigenstates at E₀. Hence condition (iii) fails on every periodic cluster (L_(x), L_(y) ≥ 2), with ground-state degeneracy bounded below by the honeycomb dimer-covering count (whether the full kernel equals that span beyond 2 × 2 is left open).
+Shen, Zhang, Lou, and Pan (arXiv:2612.25734v1) introduced three order-by-interference (OBI) conditions—(i) local frustration-freeness, (ii) exact partially disordered (PD) ground states, and (iii) no extraneous ground states—and established them on the triangular lattice at the zero-field point Γ = 3J_(⟂) (with energy −NJ_(⟂)/2) and along a threefold saturation-edge line μ = (3)/(2)J_⊥ - ^2/(6J_⊥) with energy −NΓ²/(18J_(⟂)) (Eq. (7)). In their Discussion, they note that a kagome state with a free sublattice has k = 2 and place the candidate point at Γ = 2J_(⟂), explicitly qualifying this “provided no other process affects the flips and exchanges” (without stating a kagome energy formula; for k = 2, the free-sublattice energy is −NΓ/6 = −(N/3)J_(⟂) at Γ = 2J_(⟂), matching E₀⁽²⁾ = −NΓ²/(12J_(⟂)), whereas the denominator 18 belongs strictly to the triangular k = 3 saturation line). We answer this proviso directly for the projected first-order kagome Hamiltonian H₁. First, direct A–B spin exchange acts as precisely that additional process and breaks condition (i) for every Γ, leaking out of the PD manifold with exact variance Var_(H₁)(Φ_(PD)) = N/24 at Γ = 2J_(⟂) (in units J_(⟂) = 1), verified explicitly on the 2 × 2 (N = 12, variance 1/2) and 3 × 3 (N = 27, variance 9/8) periodic clusters. Second, on the 2 × 2 periodic kagome cluster, a six-arrangement local block of 2h_(t) has spectrum {−1, −1, +1, +1, +1, +5} and yields an exact variational witness with Rayleigh quotient strictly below −413/100 < −4 = −(N/3)J_(⟂) (independent shifted power iteration reaches −4.284619, or −0.357 per site). Third, along the kagome saturation line μ⁽²⁾ = J_(⟂) − Γ²/(4J_(⟂)) with E₀⁽²⁾ = −NΓ²/(12J_(⟂)), H₁ − E₀ is a sum of rank-one positive semidefinite triangle terms on the constrained manifold of configurations with no two adjacent down spins. For Γ ≠ 0, the weighted product eigenstates Ψ_(D) indexed by honeycomb dimer coverings are linearly independent at E₀; on 2 × 2 this manifold has dimension 108, exact rank 99, and nullity 9 spanned by the 9 states Ψ_(D), and on 3 × 3 all 42 states Ψ_(D) are exact eigenstates at E₀. Hence the kagome saturation-line analog of condition (iii) fails on every periodic cluster (L_(x), L_(y) ≥ 2, Γ ≠ 0), with degeneracy bounded below by the honeycomb dimer-covering count (extensive by the mapping to the classical 1/3-plateau manifold of Damle and Senthil). A companion pure-Init Lean 4 file is included for reference only and was not recompiled in this build environment.
+
+Open question. (1) Whether the full ground-state kernel on the saturation line equals the span of the honeycomb dimer coverings on periodic clusters larger than 2 × 2 is not checked here. (2) Whether E₀ < −(N/3)J_(⟂) extends to a uniform energy-density gap below −J_(⟂)/3 per site in the thermodynamic limit remains open. Start here. Verify the exact 2 × 2 and 3 × 3 calculations via verification/verify_kagome_interference_lines.py and verification/replay_kagome_interference.c. Our literature search covered arXiv (OpenAlex was rate-limited and not included in this sweep).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_kagome-interference-lines.pdf](Jung_2026_kagome-interference-lines.pdf) | 95,053 | `8d605058b19c012ea6c0c226360bd05e9b7b236f9fab9b090e05a0e09570ef4d` | [Zenodo](https://zenodo.org/records/25610466/files/Jung_2026_kagome-interference-lines.pdf?download=1) |
-| kagome-interference-lines-reproduction-1.0.1.zip | 133,925 | `400622457ce09f2ca0815554dfb98b9c6eb27bc9147d5085132f1caf9b972c8d` | [Zenodo](https://zenodo.org/records/25610466/files/kagome-interference-lines-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_kagome-interference-lines.pdf |  | `abc06be9b4b426ed301b73574a7f1ddab964fd7c0992e9d39e98ce0d2d3f537f` | [Zenodo](https://zenodo.org/records/25732110/files/Jung_2026_kagome-interference-lines.pdf?download=1) |
+| kagome-interference-lines-reproduction-1.0.2.zip |  | `96d218231ea21b8ec6daee5160a0bddef20aa70fc7b18ab801a4bc218d54373d` | [Zenodo](https://zenodo.org/records/25732110/files/kagome-interference-lines-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -36,6 +38,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-29 | [10.5281/zenodo.25732110](https://doi.org/10.5281/zenodo.25732110) |
 | 1.0.1 | 2026-12-25 | [10.5281/zenodo.25610466](https://doi.org/10.5281/zenodo.25610466) |
 | 1.0.0 | 2026-12-24 | [10.5281/zenodo.25579683](https://doi.org/10.5281/zenodo.25579683) |
 
@@ -46,9 +49,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Order-by-Interference Breakdown, Lower Variational Energy, and Extensive Saturation-Line Degeneracy on the Kagome Lattice},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25610466}
+  doi = {10.5281/zenodo.25732110}
 }
 ```
 

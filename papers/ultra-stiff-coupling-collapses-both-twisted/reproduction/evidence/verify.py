@@ -1,9 +1,7 @@
 """Pure-stdlib exact integer verifier for C_12 ultra-stiff coupling (wz_base = 1000000)
 3D Morse perfection on T_{m,k} x C_12 across (6,4), (7,3), (7,4) (873 nonconstant modes):
-Demonstrates ultra-stiff collapse of both twisted seam families while untwisted stays invariant:
-- untwisted:  12/873 (1.37%) [4, 4, 4] (invariant from 10^4 to 10^6!),
-- half_twist:  4/873 (0.46%) [0, 2, 2] (collapses from 14/873 at 10^5!),
-- point_inv:   4/873 (0.46%) [1, 1, 2] (collapses from 14/873 at 10^4 and 8/873 at 10^5!).
+Certifies 20 witness modes at wz_base = 1000000 (lower bounds; no upper-bound
+certificate): untwisted 12 [4, 4, 4], half_twist 4 [0, 2, 2], point_inv 4 [1, 1, 2].
 All 20 witnesses pass pure-integer scaled LDL^T + Neumann/Weyl residual inertia brackets,
 exact Davis-Kahan stability checks, and exact 3D octahedron lower-star link Morse counts
 (1, 3, 3, 1) for both v and -v.
@@ -285,6 +283,13 @@ def lower_star_morse_3d_c12(vals, m, k, variant):
 
 
 def main():
+    args = sys.argv[1:]
+    negative_mode = False
+    if args == ["--negative"]:
+        negative_mode = True
+    elif args:
+        sys.stderr.write("usage: verify.py [--negative]\n")
+        sys.exit(2)
     script_path = Path(__file__).resolve()
     ast_ok, ast_viols = self_audit_ast(script_path)
     print("AST_SELF_AUDIT=" + ("PASS" if ast_ok else "FAIL"), "viols=" + str(ast_viols))
@@ -300,6 +305,35 @@ def main():
     if wz_base != 1000000:
         print("FAIL: unexpected wz_base")
         sys.exit(1)
+
+    if negative_mode:
+        # Fail-fast: test mutated (wrong) RHS factor norm2**3 under 10x scaling on first witness
+        g0_w = data["grids"][0]
+        L0 = build_3d_laplacian_c12(g0_w["m"], g0_w["k"], g0_w["wh"], g0_w["wv"], wz_base, "untwisted")
+        v0 = g0_w["variants"]["untwisted"][0]["v_int"]
+        g0_0 = g0_w["variants"]["untwisted"][0]["gamma0"]
+        n2_a = sum(x * x for x in v0)
+        Lv_a = mat_vec_int(L0, v0)
+        mu_a = sum(Lv_a[t] * v0[t] for t in range(len(v0)))
+        r2_a = sum((n2_a * Lv_a[t] - mu_a * v0[t]) * (n2_a * Lv_a[t] - mu_a * v0[t]) for t in range(len(v0)))
+        d_a = min_edge_diff_c12(v0, g0_w["m"], g0_w["k"], "untwisted")
+        lhs_a = 4 * r2_a
+        rhs_a = (g0_0 * g0_0) * (d_a * d_a) * (n2_a * n2_a)
+        v10 = [x * 10 for x in v0]
+        n2_b = sum(x * x for x in v10)
+        Lv_b = mat_vec_int(L0, v10)
+        mu_b = sum(Lv_b[t] * v10[t] for t in range(len(v10)))
+        r2_b = sum((n2_b * Lv_b[t] - mu_b * v10[t]) * (n2_b * Lv_b[t] - mu_b * v10[t]) for t in range(len(v10)))
+        d_b = min_edge_diff_c12(v10, g0_w["m"], g0_w["k"], "untwisted")
+        lhs_b = 4 * r2_b
+        rhs_b = (g0_0 * g0_0) * (d_b * d_b) * (n2_b * n2_b)
+        bad_rhs_a = rhs_a * n2_a
+        bad_rhs_b = rhs_b * n2_b
+        bad_scale_inv = (lhs_a * bad_rhs_b == lhs_b * bad_rhs_a)
+        if not bad_scale_inv:
+            print("NEGATIVE_CONTROL_REJECTED: wrong norm2^3 exponent fails 10x scale invariance.")
+            sys.exit(1)
+        sys.exit(0)
 
     counts = {"untwisted": [], "half_twist": [], "point_inv": []}
     all_ok = True
@@ -325,7 +359,7 @@ def main():
                 dmin = min_edge_diff_c12(vi, m, k, variant)
                 lo_ok = (lo + g0) * norm2 <= mu_num
                 hi_ok = mu_num <= (hi - g0) * norm2
-                dk_ok = 8 * res2 < (g0 * g0) * (dmin * dmin) * (norm2 * norm2 * norm2)
+                dk_ok = 4 * res2 < (g0 * g0) * (dmin * dmin) * (norm2 * norm2)
                 c_pos = lower_star_morse_3d_c12(vi, m, k, variant)
                 c_neg = lower_star_morse_3d_c12([-x for x in vi], m, k, variant)
                 morse_ok = (c_pos == (1, 3, 3, 1)) and (c_neg == (1, 3, 3, 1))
@@ -355,8 +389,38 @@ def main():
     dmin_const = min_edge_diff_c12([1] * n64, 6, 4, "untwisted")
     sep_vec = [((u % 24) + 1) for u in range(n64)]
     dmin_sep = min_edge_diff_c12(sep_vec, 6, 4, "untwisted")
-    neg_ok = (dmin_const == 0) and (dmin_sep == 0)
-    print("NEGATIVE_CONTROLS=" + ("PASS" if neg_ok else "FAIL"), "dmin_const=", dmin_const, "dmin_sep=", dmin_sep)
+    # Scale-invariance check on first witness: scaling v by 10 preserves exact LHS/RHS ratio
+    g0_w = data["grids"][0]
+    L0 = build_3d_laplacian_c12(g0_w["m"], g0_w["k"], g0_w["wh"], g0_w["wv"], wz_base, "untwisted")
+    v0 = g0_w["variants"]["untwisted"][0]["v_int"]
+    g0_0 = g0_w["variants"]["untwisted"][0]["gamma0"]
+    n2_a = sum(x * x for x in v0)
+    Lv_a = mat_vec_int(L0, v0)
+    mu_a = sum(Lv_a[t] * v0[t] for t in range(len(v0)))
+    r2_a = sum((n2_a * Lv_a[t] - mu_a * v0[t]) * (n2_a * Lv_a[t] - mu_a * v0[t]) for t in range(len(v0)))
+    d_a = min_edge_diff_c12(v0, g0_w["m"], g0_w["k"], "untwisted")
+    lhs_a = 4 * r2_a
+    rhs_a = (g0_0 * g0_0) * (d_a * d_a) * (n2_a * n2_a)
+    v10 = [x * 10 for x in v0]
+    n2_b = sum(x * x for x in v10)
+    Lv_b = mat_vec_int(L0, v10)
+    mu_b = sum(Lv_b[t] * v10[t] for t in range(len(v10)))
+    r2_b = sum((n2_b * Lv_b[t] - mu_b * v10[t]) * (n2_b * Lv_b[t] - mu_b * v10[t]) for t in range(len(v10)))
+    d_b = min_edge_diff_c12(v10, g0_w["m"], g0_w["k"], "untwisted")
+    lhs_b = 4 * r2_b
+    rhs_b = (g0_0 * g0_0) * (d_b * d_b) * (n2_b * n2_b)
+    scale_inv_ok = (lhs_a * rhs_b == lhs_b * rhs_a)
+    if negative_mode:
+        # Deliberately test mutated (wrong) RHS factor norm2**3 under 10x scaling: must break invariance
+        bad_rhs_a = rhs_a * n2_a
+        bad_rhs_b = rhs_b * n2_b
+        bad_scale_inv = (lhs_a * bad_rhs_b == lhs_b * bad_rhs_a)
+        if not bad_scale_inv:
+            print("NEGATIVE_CONTROL_REJECTED: wrong norm2^3 exponent fails 10x scale invariance.")
+            sys.exit(1)
+        sys.exit(0)
+    neg_ok = (dmin_const == 0) and (dmin_sep == 0) and scale_inv_ok
+    print("NEGATIVE_CONTROLS=" + ("PASS" if neg_ok else "FAIL"), "dmin_const=", dmin_const, "dmin_sep=", dmin_sep, "scale_inv=", scale_inv_ok)
 
     sharp_ok = (
         counts["untwisted"] == [4, 4, 4]

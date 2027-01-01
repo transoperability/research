@@ -15,8 +15,8 @@ Peng, Yin, Hung, Jin, and Ji (arXiv:2612.07099v1, 2026) derived three equal-dist
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-algebraic-structure-predicted-kagome-ashkin.pdf](Jung_2026_exact-algebraic-structure-predicted-kagome-ashkin.pdf) | 146,876 | `c41eb9bef2d689cd371889a43815ab437993fbfa5b10c362ecef8667c5ac98f1` | [Zenodo](https://zenodo.org/records/25614989/files/Jung_2026_exact-algebraic-structure-predicted-kagome-ashkin.pdf?download=1) |
-| exact-algebraic-structure-predicted-kagome-ashkin-reproduction-1.0.1.zip | 193,654 | `6a928c407cc630f4fca2235b6791154df027c81e1720ef6c6909a05d92f43101` | [Zenodo](https://zenodo.org/records/25614989/files/exact-algebraic-structure-predicted-kagome-ashkin-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_exact-algebraic-structure-predicted-kagome-ashkin.pdf |  | `c41eb9bef2d689cd371889a43815ab437993fbfa5b10c362ecef8667c5ac98f1` | [Zenodo](https://zenodo.org/records/25614989/files/Jung_2026_exact-algebraic-structure-predicted-kagome-ashkin.pdf?download=1) |
+| exact-algebraic-structure-predicted-kagome-ashkin-reproduction-1.0.1.zip |  | `6a928c407cc630f4fca2235b6791154df027c81e1720ef6c6909a05d92f43101` | [Zenodo](https://zenodo.org/records/25614989/files/exact-algebraic-structure-predicted-kagome-ashkin-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

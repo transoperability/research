@@ -15,8 +15,8 @@ We lift the exact 3-adic analysis of the odd-cycle Luce-mixture Laurent tower se
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-mod-19683-quadratic-perturbation-law-reproduction-1.0.0.zip | 128,939 | `7703db0cbed2c70b4509f264f251884cac780596b3fc5bb06070eeaef537d4e1` | [Zenodo](https://zenodo.org/records/25408738/files/exact-mod-19683-quadratic-perturbation-law-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-mod-19683-quadratic-perturbation-law.pdf](Jung_2026_exact-mod-19683-quadratic-perturbation-law.pdf) | 105,624 | `2df52ade63ce655e479b079f8b085d476eea1db1f49553d6a3a66ed95c58ad09` | [Zenodo](https://zenodo.org/records/25408738/files/Jung_2026_exact-mod-19683-quadratic-perturbation-law.pdf?download=1) |
+| exact-mod-19683-quadratic-perturbation-law-reproduction-1.0.0.zip |  | `7703db0cbed2c70b4509f264f251884cac780596b3fc5bb06070eeaef537d4e1` | [Zenodo](https://zenodo.org/records/25408738/files/exact-mod-19683-quadratic-perturbation-law-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-mod-19683-quadratic-perturbation-law.pdf |  | `2df52ade63ce655e479b079f8b085d476eea1db1f49553d6a3a66ed95c58ad09` | [Zenodo](https://zenodo.org/records/25408738/files/Jung_2026_exact-mod-19683-quadratic-perturbation-law.pdf?download=1) |
 
 ## Reproduction
 

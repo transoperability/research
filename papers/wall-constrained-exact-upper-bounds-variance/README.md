@@ -15,8 +15,8 @@ Earlier work derived the universal Hermite quadratic upper bound H_(2k)(L, d, v)
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_wall-constrained-exact-upper-bounds-variance.pdf](Jung_2026_wall-constrained-exact-upper-bounds-variance.pdf) | 142,330 | `078c155275a7fb6675467c5dd4f7cbdcf585d05fd7fdd1670d7f7605813c4182` | [Zenodo](https://zenodo.org/records/25547785/files/Jung_2026_wall-constrained-exact-upper-bounds-variance.pdf?download=1) |
-| wall-constrained-exact-upper-bounds-variance-reproduction-1.0.1.zip | 180,971 | `faeccb98582daf754610c37a20c00761f773e26b19c25f67f363e0efa242ddc0` | [Zenodo](https://zenodo.org/records/25547785/files/wall-constrained-exact-upper-bounds-variance-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_wall-constrained-exact-upper-bounds-variance.pdf |  | `078c155275a7fb6675467c5dd4f7cbdcf585d05fd7fdd1670d7f7605813c4182` | [Zenodo](https://zenodo.org/records/25547785/files/Jung_2026_wall-constrained-exact-upper-bounds-variance.pdf?download=1) |
+| wall-constrained-exact-upper-bounds-variance-reproduction-1.0.1.zip |  | `faeccb98582daf754610c37a20c00761f773e26b19c25f67f363e0efa242ddc0` | [Zenodo](https://zenodo.org/records/25547785/files/wall-constrained-exact-upper-bounds-variance-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

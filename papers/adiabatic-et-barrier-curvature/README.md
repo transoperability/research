@@ -13,20 +13,14 @@ In a harmonic two-level model of adiabatic electron transfer, fitting the zero-d
 
 ## Files of this version
 
-| File | Bytes | SHA-256 | Download |
+| File | Bytes | Checksum (Zenodo) | Download |
 |---|---:|---|---|
-| adiabatic-et-barrier-curvature-reproduction-1.0.0.zip | 132,249 | `2702124c33611523cc0e2f7b6eb53148b4c81f48d1cfcf1b3bea685c9fd4d7f6` | [Zenodo](https://zenodo.org/records/25188551/files/adiabatic-et-barrier-curvature-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_adiabatic-et-barrier-curvature.pdf](Jung_2026_adiabatic-et-barrier-curvature.pdf) | 120,699 | `a5b8683f2441f06b87289e439d08dd33e8eb7a24a0c89afdfeccadc8bed6b532` | [Zenodo](https://zenodo.org/records/25188551/files/Jung_2026_adiabatic-et-barrier-curvature.pdf?download=1) |
+| [Jung_2026_adiabatic-et-barrier-curvature.pdf](Jung_2026_adiabatic-et-barrier-curvature.pdf) | 120,699 | `md5:8d978aafc254c03948670684c8d9a9ad` | [Zenodo](https://zenodo.org/records/25188551/files/Jung_2026_adiabatic-et-barrier-curvature.pdf?download=1) |
+| adiabatic-et-barrier-curvature-reproduction-1.0.0.zip | 132,249 | `md5:99d281bb0aefdc08fa8e4fad48be1702` | [Zenodo](https://zenodo.org/records/25188551/files/adiabatic-et-barrier-curvature-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 
-Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `expected.txt`, `paper`, `verify_adiabatic_et.py`). To rerun: download the archive from Zenodo, check its SHA-256 above, unzip it and follow its README.
-
-## Machine check before release
-
-- `verify_adiabatic_et.py` (-ISB, -ISBO): `dg_exact=3773/50700 dg_eff=6880129/67076100 alpha_w=77/130`
-
-Full output: [machine-check.json](machine-check.json).
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`README.md`, `SHA256SUMS`, `expected.txt`, `paper`, `verify_adiabatic_et.py`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
 ## Versions
 

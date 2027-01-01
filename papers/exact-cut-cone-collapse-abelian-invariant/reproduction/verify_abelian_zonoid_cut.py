@@ -28,7 +28,7 @@ Zero-float, pure-Fraction verification of:
 Usage:
   python3 -I -S -B verify_abelian_zonoid_cut.py
   python3 -I -S -B -O verify_abelian_zonoid_cut.py
-  python3 -I -S -B verify_abelian_zonoid_cut.py --negative
+  python3 -I -S -B verify_abelian_zonoid_cut.py --negative  (exit 1)
 """
 
 import sys
@@ -329,7 +329,7 @@ def verify_separation_witnesses(negative_mode=False):
             fail("%s hypermetric excess mismatch: got %s" % (label, hyp))
         z7_results.append((label, row_sum_7, piv7, hyp))
 
-    # 3. Negative control: reject M_7(5,2,3) as a member of CUT_7^{Z_7} (exit code 2)
+    # 3. Negative control: reject M_7(5,2,3) as a member of CUT_7^{Z_7} (exit code 1)
     if negative_mode:
         hyp_val = z7_results[0][3]
         if hyp_val > 0:
@@ -337,7 +337,7 @@ def verify_separation_witnesses(negative_mode=False):
                 "NEGATIVE CONTROL TRIGGERED: M_7(5,2,3) violates 5-gonal hypermetric "
                 "inequality with b^T M_7 b = %s > 0 (not in CUT_7^{Z_7}).\n" % hyp_val
             )
-            sys.exit(2)
+            sys.exit(1)
         fail("Negative control failed to trigger")
 
     # 4. Non-transitive two-orbit Z_2-invariant full-dim 3D zonotope violating triangle inequality
@@ -383,6 +383,119 @@ def verify_separation_witnesses(negative_mode=False):
     return (row_sum_5, piv5, tri_excess_5), z7_results, (P3[0][1], P3[0][2], tri_viol_3), (pAA, pBB, pAB, hyp7)
 
 
+
+
+def verify_general_abelian_defect():
+    """Check 2 F_a(u,u) - F_{2a}(u,u) >= 2 sum_{k in G} |u_k u_{k+2a} - u_{k+a}^2|
+    on G = Z_2 x Z_6 with a = (1, 1) (order 6) for three exact rational vectors."""
+    mod = (2, 6)
+    elems = group_elements(mod)
+    idx = {g: i for i, g in enumerate(elems)}
+    def gadd(x, y):
+        return tuple((x[i] + y[i]) % mod[i] for i in range(len(mod)))
+    a = (1, 1)
+    two_a = gadd(a, a)
+    test_vectors = [
+        [Fraction(1, 2), Fraction(-3, 4), Fraction(2, 3), Fraction(5, 6),
+         Fraction(-1, 3), Fraction(4, 5), Fraction(7, 2), Fraction(-2, 5),
+         Fraction(1, 4), Fraction(-5, 3), Fraction(3, 2), Fraction(1, 6)],
+        [Fraction(2), Fraction(-1), Fraction(3), Fraction(0),
+         Fraction(-2), Fraction(5), Fraction(1), Fraction(-4),
+         Fraction(2), Fraction(3), Fraction(-1), Fraction(4)],
+        [Fraction(1, 3), Fraction(2, 3), Fraction(-1, 2), Fraction(5, 4),
+         Fraction(3, 5), Fraction(-7, 6), Fraction(1, 7), Fraction(4, 3),
+         Fraction(-2, 9), Fraction(5, 2), Fraction(-1, 5), Fraction(3, 4)],
+    ]
+    results = []
+    for u in test_vectors:
+        F_a = Fraction(0)
+        F_2a = Fraction(0)
+        for k in elems:
+            for l in elems:
+                uk = u[idx[k]]
+                ul = u[idx[l]]
+                uka = u[idx[gadd(k, a)]]
+                ula = u[idx[gadd(l, a)]]
+                uk2a = u[idx[gadd(k, two_a)]]
+                ul2a = u[idx[gadd(l, two_a)]]
+                F_a += abs(uk * ula - uka * ul)
+                F_2a += abs(uk * ul2a - uk2a * ul)
+        lhs = 2 * F_a - F_2a
+        rhs = 2 * sum(
+            abs(u[idx[k]] * u[idx[gadd(k, two_a)]]
+                - u[idx[gadd(k, a)]] ** 2)
+            for k in elems
+        )
+        if lhs < rhs:
+            fail("General abelian defect inequality failed on Z_2 x Z_6: %s < %s" % (lhs, rhs))
+        if rhs <= 0:
+            fail("General abelian defect RHS not strictly positive: %s" % rhs)
+        results.append((lhs, rhs))
+    return results
+
+
+
+def verify_general_abelian_nonattainment():
+    """Verify Proposition 4.2 witnesses on non-cyclic abelian groups:
+    1. G = Z_2 x Z_4 (n=8), a = (0,1) (order m=4, even):
+       - Mixed-sign coset pattern u with coset values (2, 3) and signs (+1, -1):
+         u_{k+2a} = u_k so F_{2a}(u,u) = 0, while F_a(u,u) = 384 and D = 2 F_a - F_{2a} = 768 > 0.
+       - Single-sign coset pattern (coset indicators for G/<a>) has D = 0 and subspace dim 8/4 = 2.
+    2. G = Z_2 x Z_3 (n=6), a = (0,1) (order m=3, odd):
+       - Coset-indicator zonotope (2 generators, dim 6/3 = 2) achieves P_{0,a} = P_{0,2a} = 0
+         with non-zero inter-coset area P_{(0,0),(1,0)} = 4 > 0, showing dim(Z) <= n/m is sharp.
+    """
+    # Part 1: Z_2 x Z_4, a = (0,1), order m = 4
+    mod4 = (2, 4)
+    elems4 = group_elements(mod4)
+    idx4 = {g: i for i, g in enumerate(elems4)}
+    a4 = (0, 1)
+    two_a4 = g_add(a4, a4, mod4)
+    # Mixed-sign vector: coset c=0 has u(0,j) = 2*(+1)^j, coset c=1 has u(1,j) = 3*(-1)^j
+    u_mix = [Fraction(2) if g[0] == 0 else (Fraction(3) if g[1] % 2 == 0 else Fraction(-3)) for g in elems4]
+    Fa_mix = Fraction(0)
+    F2a_mix = Fraction(0)
+    for k in elems4:
+        for l in elems4:
+            uk, ul = u_mix[idx4[k]], u_mix[idx4[l]]
+            uka, ula = u_mix[idx4[g_add(k, a4, mod4)]], u_mix[idx4[g_add(l, a4, mod4)]]
+            uk2a, ul2a = u_mix[idx4[g_add(k, two_a4, mod4)]], u_mix[idx4[g_add(l, two_a4, mod4)]]
+            Fa_mix += abs(uk * ula - uka * ul)
+            F2a_mix += abs(uk * ul2a - uk2a * ul)
+    D_mix = 2 * Fa_mix - F2a_mix
+    if Fa_mix != Fraction(384) or F2a_mix != Fraction(0) or D_mix != Fraction(768):
+        fail("Z_2xZ_4 mixed-sign defect mismatch: Fa=%s F2a=%s D=%s" % (Fa_mix, F2a_mix, D_mix))
+
+    # Single-sign coset indicators on Z_2 x Z_4: 2 linearly independent generators (dim 8/4 = 2)
+    gens4_coset = [
+        [Fraction(1 if g[0] == 0 else 0) for g in elems4],
+        [Fraction(1 if g[0] == 1 else 0) for g in elems4],
+    ]
+    P4_coset = zonotope_P_matrix(gens4_coset)
+    if P4_coset[idx4[(0, 0)]][idx4[a4]] != Fraction(0) or P4_coset[idx4[(0, 0)]][idx4[two_a4]] != Fraction(0):
+        fail("Z_2xZ_4 coset-indicator zonotope should attain P_{0,a} = P_{0,2a} = 0")
+    if P4_coset[idx4[(0, 0)]][idx4[(1, 0)]] != Fraction(4):
+        fail("Z_2xZ_4 coset-indicator inter-coset area mismatch")
+
+    # Part 2: Z_2 x Z_3, a = (0,1), order m = 3
+    mod3 = (2, 3)
+    elems3 = group_elements(mod3)
+    idx3 = {g: i for i, g in enumerate(elems3)}
+    a3 = (0, 1)
+    two_a3 = g_add(a3, a3, mod3)
+    gens3_coset = [
+        [Fraction(1 if g[0] == 0 else 0) for g in elems3],
+        [Fraction(1 if g[0] == 1 else 0) for g in elems3],
+    ]
+    P3_coset = zonotope_P_matrix(gens3_coset)
+    if P3_coset[idx3[(0, 0)]][idx3[a3]] != Fraction(0) or P3_coset[idx3[(0, 0)]][idx3[two_a3]] != Fraction(0):
+        fail("Z_2xZ_3 coset-indicator zonotope should attain P_{0,a} = P_{0,2a} = 0")
+    if P3_coset[idx3[(0, 0)]][idx3[(1, 0)]] != Fraction(4):
+        fail("Z_2xZ_3 coset-indicator inter-coset area mismatch")
+
+    return (Fa_mix, F2a_mix, D_mix), P4_coset[idx4[(0, 0)]][idx4[(1, 0)]], P3_coset[idx3[(0, 0)]][idx3[(1, 0)]]
+
+
 def main():
     args = sys.argv[1:]
     if args == []:
@@ -417,6 +530,12 @@ def main():
         else:
             print("  n=%d (even): 2F_1-F_2 = %s >= %s > 0; cross(1,1_alt) = %s == 4n^2" % (n, lhs, rhs, cross))
     print("  Pullback Pi_a identity verified for all generators a in (Z/5Z)^x and (Z/7Z)^x.")
+    gen_defects = verify_general_abelian_defect()
+    for t_idx, (lhs, rhs) in enumerate(gen_defects, 1):
+        print("  Z_2xZ_6 a=(1,1) trial %d: 2F_a-F_{2a} = %s >= %s > 0" % (t_idx, lhs, rhs))
+    (fa_m, f2a_m, d_m), p4_inter, p3_inter = verify_general_abelian_nonattainment()
+    print("  Z_2xZ_4 a=(0,1) mixed-sign: F_a=%s, F_{2a}=%s, 2F_a-F_{2a}=%s > 0" % (fa_m, f2a_m, d_m))
+    print("  Coset-indicator sharpness: Z_2xZ_4 (dim 2) inter-coset P=%s, Z_2xZ_3 (dim 2) inter-coset P=%s (both P_{0,a}=P_{0,2a}=0)" % (p4_inter, p3_inter))
 
     print("=== CHECK 3: Exact G-Equivariant Cut-Lift Convergence & K(C) Bound ===")
     ratios, k4_norms, K_C = verify_cut_lift_convergence()

@@ -15,8 +15,8 @@ The Multi-Positive Diagonal Strict-Floor Theorem proved H^(*)(d^(r); q₁, …, 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-exact-d-singleton-basis-determinants.pdf](Jung_2026_universal-exact-d-singleton-basis-determinants.pdf) | 153,700 | `42489a2dcc13fb097afe0959542593ede040683927989a213ab2a940a29e9eb1` | [Zenodo](https://zenodo.org/records/25467227/files/Jung_2026_universal-exact-d-singleton-basis-determinants.pdf?download=1) |
-| universal-exact-d-singleton-basis-determinants-reproduction-1.0.0.zip | 193,539 | `927f862a88d05fa59459205b5d8e98ab7efdf7928fd053e8ce51540ff448f3ce` | [Zenodo](https://zenodo.org/records/25467227/files/universal-exact-d-singleton-basis-determinants-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-exact-d-singleton-basis-determinants.pdf |  | `42489a2dcc13fb097afe0959542593ede040683927989a213ab2a940a29e9eb1` | [Zenodo](https://zenodo.org/records/25467227/files/Jung_2026_universal-exact-d-singleton-basis-determinants.pdf?download=1) |
+| universal-exact-d-singleton-basis-determinants-reproduction-1.0.0.zip |  | `927f862a88d05fa59459205b5d8e98ab7efdf7928fd053e8ce51540ff448f3ce` | [Zenodo](https://zenodo.org/records/25467227/files/universal-exact-d-singleton-basis-determinants-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

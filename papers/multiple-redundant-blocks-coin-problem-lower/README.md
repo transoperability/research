@@ -15,8 +15,8 @@ Earlier work proved that adjoining a single redundant scaled block qm_(I)G₀ (q
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_multiple-redundant-blocks-coin-problem-lower.pdf](Jung_2026_multiple-redundant-blocks-coin-problem-lower.pdf) | 133,616 | `01a08dc89ed6bae93a913df86592e0a431821ba11d22c56fb120e3582efd9e77` | [Zenodo](https://zenodo.org/records/25426437/files/Jung_2026_multiple-redundant-blocks-coin-problem-lower.pdf?download=1) |
-| multiple-redundant-blocks-coin-problem-lower-reproduction-1.0.1.zip | 140,108 | `8c77b4e0f6d30c5b9f770c61f4e9558cbf278c534c26cfbf496c66b2d290f9a7` | [Zenodo](https://zenodo.org/records/25426437/files/multiple-redundant-blocks-coin-problem-lower-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_multiple-redundant-blocks-coin-problem-lower.pdf |  | `01a08dc89ed6bae93a913df86592e0a431821ba11d22c56fb120e3582efd9e77` | [Zenodo](https://zenodo.org/records/25426437/files/Jung_2026_multiple-redundant-blocks-coin-problem-lower.pdf?download=1) |
+| multiple-redundant-blocks-coin-problem-lower-reproduction-1.0.1.zip |  | `8c77b4e0f6d30c5b9f770c61f4e9558cbf278c534c26cfbf496c66b2d290f9a7` | [Zenodo](https://zenodo.org/records/25426437/files/multiple-redundant-blocks-coin-problem-lower-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

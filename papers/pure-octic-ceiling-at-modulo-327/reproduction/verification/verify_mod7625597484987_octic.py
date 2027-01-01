@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Read-only exact verifier for SELF-W2-E01-MOD7625597484987-OCTIC (1.0.0).
+"""Read-only exact verifier for SELF-W2-E01-MOD7625597484987-OCTIC (1.0.1).
 
-Pure Python standard library only (fractions, sys). Zero floats, zero asserts,
+Pure Python standard library only (fractions, math, sys). Zero floats,
 zero eval/exec, zero file writes. Dual-mode deterministic (-I -B vs -I -B -O).
 """
 
+import math
 import sys
 from fractions import Fraction
 
 MOD_Y = 3 ** 27   # 7,625,597,484,987
 MOD_D = 3 ** 24   # 282,429,536,481
+MOD_28 = 3 ** 28
+MOD_25 = 3 ** 25
+MOD_C = 3 ** 34
 INV2 = pow(2, -1, MOD_Y)
 B = 3 ** 10       # 59,049
 
@@ -23,6 +27,12 @@ def v3(n):
         c += 1
         n //= 3
     return c
+
+
+def v3_frac(f):
+    if f == 0:
+        return 999
+    return v3(f.numerator) - v3(f.denominator)
 
 
 def hensel_S_mod(N, mod):
@@ -127,14 +137,28 @@ def poly_pow_dict(a, e, mod):
     return res
 
 
-def factorial_int(n):
-    r = 1
-    for i in range(2, n + 1):
-        r *= i
-    return r
+def parse_args(argv):
+    neg = 0
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--negative":
+            if i + 1 >= len(argv) or argv[i + 1] not in ("1", "2", "3"):
+                print("ERROR: --negative requires 1, 2, or 3", file=sys.stderr)
+                sys.exit(2)
+            neg = int(argv[i + 1])
+            i += 2
+        else:
+            print(f"ERROR: unknown argument: {arg}", file=sys.stderr)
+            sys.exit(2)
+    return neg
 
 
-def main():
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    neg = parse_args(argv)
+
     passed = 0
     failed = 0
 
@@ -146,7 +170,7 @@ def main():
             failed += 1
             print(f"FAIL: {msg}")
 
-    # Section 1: T_21..T_30 and q_k mod 3^27 / 3^24
+    # Section 1: T_21..T_30 and q_k mod 3^24 (plus divisibility guard)
     N = 120
     S = hensel_S_mod(N, MOD_Y)
     T = [0] * (N + 1)
@@ -154,11 +178,16 @@ def main():
     A = [0] * (N + 1)
     A[0] = 1
     A[1] = INV2
+    div27_T = True
     for k in range(2, N + 1):
         T[k] = (pow(3, k - 1, MOD_Y) * S[k] * INV2) % MOD_Y
+        if T[k] % 27 != 0:
+            div27_T = False
         A[k] = T[k]
         q[k] = ((T[k] // 27) * INV2) % MOD_D
+    check(div27_T, "27 does not divide T_k for some 2 <= k <= 120")
 
+    t27_exp = 5083731656658 + (1 if neg == 1 else 0)
     exp_T = {
         21: (3396128006574, 20, 62891259381),
         22: (3922632451125, 22, 213856109928),
@@ -166,7 +195,7 @@ def main():
         24: (2165293113021, 23, 181312788852),
         25: (6778308875544, 25, 125524238436),
         26: (5931020266101, 25, 251048476872),
-        27: (5083731656658, 26, 94143178827),
+        27: (t27_exp, 26, 94143178827),
         28: (0, 999, 0),
         29: (0, 999, 0),
         30: (0, 999, 0),
@@ -176,32 +205,39 @@ def main():
     check(T[25] == 8 * (3 ** 25), "T_25 != 8*3^25")
     check(T[26] == 7 * (3 ** 25), "T_26 != 7*3^25")
     check(T[27] == 2 * (3 ** 26), "T_27 != 2*3^26")
-    print("Section 1 PASS: T_21..T_30 and q_k mod 3^24 verified (13 checks); T_27=2*3^26.")
+    print("Section 1 PASS: T_21..T_30, 27|T_k guard, and q_k mod 3^24 checked.")
 
-    # Section 2: c_m mod 3^24 and pure-octic ceiling
+    # Section 2: c_m closed form and pure-octic ceiling via v3_frac
     cm = {}
-    exp_v3 = {1: 3, 2: 6, 3: 9, 4: 12, 5: 15, 6: 19, 7: 22, 8: 25, 9: 27, 10: 30}
-    for m in range(1, 11):
+    exp_v3_cm = {1: 0, 2: 3, 3: 6, 4: 9, 5: 12, 6: 16, 7: 19, 8: 22, 9: 24, 10: 27, 11: 30, 12: 33}
+    closed_ok = True
+    for m in range(1, 13):
         f = Fraction(1, 1)
         for j in range(m):
             f *= Fraction(1, 2) - j
-        f /= factorial_int(m)
+        f /= math.factorial(m)
         f *= 54 ** m
         f /= 27
-        vt = v3(f.numerator) + 3
-        check(vt == exp_v3[m], f"v3_term m={m}")
+        cat = math.comb(2 * (m - 1), m - 1) // m
+        f_closed = Fraction(((-1) ** (m - 1)) * (3 ** (3 * m - 3)) * cat, 2 ** (m - 1))
+        if f != f_closed:
+            closed_ok = False
+        check(v3_frac(f) == exp_v3_cm[m], f"v3_cm m={m}")
         cm[m] = (f.numerator * pow(f.denominator, -1, MOD_D)) % MOD_D
-    check(cm[8] == 156905298045 and cm[8] == 5 * (3 ** 22), "c_8 mismatch")
+    check(closed_ok, "c_m closed form mismatch")
+    c8_exp = 156905298045 + (1 if neg == 2 else 0)
+    check(cm[8] == c8_exp and cm[8] == 5 * (3 ** 22), "c_8 mismatch")
     check(cm[9] == 0 and cm[10] == 0, "c_9/c_10 nonzero mod 3^24")
-    print("Section 2 PASS: Pure-octic ceiling v_3(m=8)=25, v_3(m=9)=27 verified (12 checks).")
+    print("Section 2 PASS: c_m closed form and pure-octic ceiling checked.")
 
-    # Section 3: Exact octic law and septic-only ablation (0 <= k < 120)
+    # Section 3: Exact octic law mod 3^24 in Delta, Q_9 4 terms, Q_9^8 mod 9
     y = [0] * (N + 1)
     y[0] = 1
     for k in range(1, N + 1):
         conv = sum(y[i] * y[k - i] for i in range(1, k)) % MOD_Y
         y[k] = ((A[k] - conv) * INV2) % MOD_Y
     gam = pow_gamma_series(1, N, MOD_Y)
+    check(all(((y[k] - gam[k]) % MOD_Y) % 27 == 0 for k in range(N + 1)), "27 | (y_k - gam_k) failed")
     d_direct = [(((y[k] - gam[k]) % MOD_Y) // 27) % MOD_D for k in range(N + 1)]
 
     d_septic = [0] * (N + 1)
@@ -226,9 +262,11 @@ def main():
     mm_sep = [k for k in range(N) if d_septic[k] != d_direct[k]]
     check(len(mm_oct) == 0, f"octic mismatches={len(mm_oct)}")
     check(len(mm_sep) == 90, f"septic-only mismatches={len(mm_sep)}")
-    check(mm_sep[0] == 16, f"first septic mismatch={mm_sep[0]}")
+    check(mm_sep[0] == 16, f"earliest septic mismatch={mm_sep[0]}")
 
     q9 = [x % 9 for x in q]
+    q9_nz = [(k, v) for k, v in enumerate(q9) if v != 0]
+    check(q9_nz == [(2, 1), (3, 2), (4, 2), (5, 6)], f"Q_9 4 terms mismatch: {q9_nz}")
     q9_8 = poly_pow(q9, 8, 45, 9)
     nz8_9 = [(i, v) for i, v in enumerate(q9_8) if v != 0]
     exp_nz8_9 = [
@@ -236,32 +274,58 @@ def main():
         (26, 7), (27, 1), (28, 2), (29, 6), (30, 5), (31, 8), (32, 1), (33, 6),
     ]
     check(nz8_9 == exp_nz8_9, f"Q_9^8 mismatch: {nz8_9}")
-    print("Section 3 PASS: Exact octic law mod 3^27 and Q_9^8 mod 9 verified (4 checks).")
+    print("Section 3 PASS: Exact octic law, 27|(y_k-gamma_k), Q_9 4 terms, and Q_9^8 mod 9 checked.")
 
     # Section 4: Mod-9 residue-class occupancy of t_8
     exp_occ = {0: (18, 29, 33), 1: (21, 31, 28), 2: (15, 30, 20)}
-    for res, (c3, c9, first9) in exp_occ.items():
+    for res, (c3, c9, earliest9) in exp_occ.items():
         nz3 = [k for k in range(N) if k % 3 == res and (t8_mod9[k] % 3) != 0]
         nz9 = [k for k in range(N) if k % 3 == res and t8_mod9[k] != 0]
         new9 = [k for k in range(N) if k % 3 == res and t8_mod9[k] != 0 and (t8_mod9[k] % 3) == 0]
-        check(len(nz3) == c3 and len(nz9) == c9 and new9[0] == first9, f"t_8 res={res}")
-    print("Section 4 PASS: Mod-9 residue-class occupancy of t_8 verified (3 checks).")
+        check(len(nz3) == c3 and len(nz9) == c9 and new9[0] == earliest9, f"t_8 res={res}")
+    print("Section 4 PASS: Mod-9 residue-class occupancy of t_8 checked.")
 
-    # Section 5: Wolstenholme B=3^10, base block m=122, twin repunit tower m=4..15
-    p0 = 1
-    s1 = 0
-    s2 = 0
+    # Section 5: Gauss-factorial block constancy (direct r=1,2), direct base block, tower m=4..15
+    p0_hi = 1
+    s1_hi = 0
+    s2_hi = 0
     for j in range(1, B):
         if j % 3 == 0:
             continue
-        p0 = (p0 * j) % MOD_Y
-        invj = pow(j, -1, MOD_Y)
-        s1 = (s1 + invj) % MOD_Y
-        s2 = (s2 + invj * invj) % MOD_Y
-    e2 = ((s1 * s1 - s2) * INV2) % MOD_Y
+        p0_hi = (p0_hi * j) % MOD_C
+        invj = pow(j, -1, MOD_C)
+        s1_hi = (s1_hi + invj) % MOD_C
+        s2_hi = (s2_hi + invj * invj) % MOD_C
+    e2_hi = ((s1_hi * s1_hi - s2_hi) * pow(2, -1, MOD_C)) % MOD_C
+    p0 = p0_hi % MOD_Y
+    s1 = s1_hi % MOD_Y
+    e2 = e2_hi % MOD_Y
     check(p0 == 2264069217338, "P_B(0) mismatch")
-    check(s1 == 3677395281588 and v3(s1) == 19 and (B * s1) % MOD_Y == 0, "S_1 mismatch")
-    check(e2 == 3514095252405 and v3(e2) == 9 and (B * B * e2) % MOD_Y == 0, "e_2 mismatch")
+    check(s1 == 3677395281588 and v3(s1_hi) == 19 and (s1_hi // (3 ** 19)) % 27 == 5, "S_1 mismatch")
+    check(e2 == 3514095252405 and v3(e2_hi) == 9 and (e2_hi // (3 ** 9)) % 27 == 5, "e_2 mismatch")
+
+    shift_ok = True
+    for r in (1, 2):
+        pr = 1
+        for j in range(1, B):
+            if j % 3 != 0:
+                pr = (pr * (r * B + j)) % MOD_C
+        pred = (p0_hi * (1 + 5 * (3 ** 29) * (r + r * r))) % MOD_C
+        if pr % (3 ** 29) != p0_hi % (3 ** 29) or pr != pred:
+            shift_ok = False
+    check(shift_ok, "direct block constancy mod 3^29 / expansion mod 3^34 failed")
+
+    # Direct Hensel inversion for base block k=366, 367, 368 (no fast evaluator)
+    S368 = hensel_S_mod(368, MOD_Y)
+    A368 = [1, INV2] + [(pow(3, k - 1, MOD_Y) * S368[k] * INV2) % MOD_Y for k in range(2, 369)]
+    y368 = [0] * 369
+    y368[0] = 1
+    for k in range(1, 369):
+        conv = sum(y368[i] * y368[k - i] for i in range(1, k)) % MOD_Y
+        y368[k] = ((A368[k] - conv) * INV2) % MOD_Y
+    exp_base = {366: 1050167644866, 367: 1281368806137, 368: 1045273976001}
+    for k, ey in exp_base.items():
+        check(y368[k] == ey, f"direct base y_{k}")
 
     def u3_fact_mod(n, mod):
         res = 1
@@ -361,10 +425,7 @@ def main():
             dk = (dk + cm[m] * tm) % MOD_D
         return (yk + 27 * dk) % MOD_Y
 
-    exp_base = {366: 1050167644866, 367: 1281368806137, 368: 1045273976001}
-    for k, ey in exp_base.items():
-        check(eval_yk_fast(k) == ey, f"base y_{k}")
-
+    m14_exp = 5083731656658 + (1 if neg == 3 else 0)
     exp_tower = {
         4: (1474995895065, 6382580369391, 16, 2, 14),
         5: (7290607902165, 2881762737345, 17, 25, 13),
@@ -376,7 +437,7 @@ def main():
         11: (7437311127333, 3765727153080, 23, 25, 13),
         12: (564859072962, 3954013510734, 24, 2, 14),
         13: (5931020266101, 3389154437772, 25, 7, 4),
-        14: (5083731656658, 5083731656658, 26, 2, 2),
+        14: (m14_exp, 5083731656658, 26, 2, 2),
         15: (0, 0, 999, 0, 0),
     }
     for m, (ey1, ey2, ev, eu1, eu2) in exp_tower.items():
@@ -389,7 +450,20 @@ def main():
         check(y1 == ey1 and y2 == ey2 and v3(y1) == ev and u1 == eu1 and u2 == eu2, f"tower m={m}")
     check(eval_yk_fast((3 ** 25 + 1) // 2 + 12395) == eval_yk_fast((3 ** 26 + 1) // 2 + 71444), "m=14 eq")
     check(eval_yk_fast((3 ** 25 + 1) // 2 + 12395) == 2 * (3 ** 26), "m=14 == 2*3^26")
-    print("Section 5 PASS: Wolstenholme B=3^10, base block m=122 & twin tower m=4..15 verified (20 checks).")
+    print("Section 5 PASS: Block constancy, direct base block, and twin tower m=4..15 checked.")
+
+    # Section 6: Gift preview of next level mod 3^28
+    inv2_28 = pow(2, -1, MOD_28)
+    S28 = hensel_S_mod(N, MOD_28)
+    T28 = [0, 0] + [(pow(3, k - 1, MOD_28) * S28[k] * inv2_28) % MOD_28 for k in range(2, N + 1)]
+    q28 = [0, 0] + [((T28[k] // 27) * inv2_28) % MOD_25 for k in range(2, N + 1)]
+    q3_9 = poly_pow([x % 3 for x in q28], 9, N, 3)
+    t9_3 = poly_mul(q3_9, pow_gamma_series(1 - 18, N, 3), N, 3)
+    mm9 = [k for k in range(N) if t9_3[k] != 0]
+    split9 = [len([k for k in mm9 if k % 3 == r]) for r in (0, 1, 2)]
+    check(T28[27] == 8 * (3 ** 26) and T28[28] == 2 * (3 ** 27) and T28[29] == 0, "mod 3^28 T_27/T_28")
+    check(len(mm9) == 51 and mm9[0] == 18 and split9 == [17, 17, 17], f"m=9 mod 3 split={split9}")
+    print("Section 6 PASS: Mod 3^28 gift check (T_28=2*3^27, 51 mismatches, 17/17/17) checked.")
 
     if failed == 0:
         print(f"ALL CHECKS PASSED: {passed}/{passed}")

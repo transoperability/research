@@ -15,8 +15,8 @@ In the odd-cycle Luce-mixture trisecant curve W_(*)(v) = v r(1/v)² over Q(√(6
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-mod-243-closed-form-universal-reproduction-1.0.0.zip | 160,131 | `161b1162aa0f504850ed14d1de4203065efd167a049b22a1ef3db5125b522c1b` | [Zenodo](https://zenodo.org/records/25405837/files/exact-mod-243-closed-form-universal-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_exact-mod-243-closed-form-universal.pdf](Jung_2026_exact-mod-243-closed-form-universal.pdf) | 126,797 | `43b842c4a9600228c1cc428b146fa25fe638c6c24a1de6fe5e283c7ca6c18646` | [Zenodo](https://zenodo.org/records/25405837/files/Jung_2026_exact-mod-243-closed-form-universal.pdf?download=1) |
+| exact-mod-243-closed-form-universal-reproduction-1.0.0.zip |  | `161b1162aa0f504850ed14d1de4203065efd167a049b22a1ef3db5125b522c1b` | [Zenodo](https://zenodo.org/records/25405837/files/exact-mod-243-closed-form-universal-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-mod-243-closed-form-universal.pdf |  | `43b842c4a9600228c1cc428b146fa25fe638c6c24a1de6fe5e283c7ca6c18646` | [Zenodo](https://zenodo.org/records/25405837/files/Jung_2026_exact-mod-243-closed-form-universal.pdf?download=1) |
 
 ## Reproduction
 

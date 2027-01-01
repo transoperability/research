@@ -15,8 +15,8 @@ Previous finite-stiffness audits of discrete Laplacian eigenfunctions on the thr
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_c12-quotient-limit.pdf](Jung_2026_c12-quotient-limit.pdf) | 88,998 | `9a507be47d572a1fa44a84a0c28f5dc18374ded7fd29e289cd3667eb487b3aad` | [Zenodo](https://zenodo.org/records/25618619/files/Jung_2026_c12-quotient-limit.pdf?download=1) |
-| c12-quotient-limit-reproduction-1.0.1.zip | 125,308 | `44e70ac461ec0e39b4fdb79f8bdb361bac3a9a930ad58d93b72b3b6bcecaf96d` | [Zenodo](https://zenodo.org/records/25618619/files/c12-quotient-limit-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_c12-quotient-limit.pdf |  | `9a507be47d572a1fa44a84a0c28f5dc18374ded7fd29e289cd3667eb487b3aad` | [Zenodo](https://zenodo.org/records/25618619/files/Jung_2026_c12-quotient-limit.pdf?download=1) |
+| c12-quotient-limit-reproduction-1.0.1.zip |  | `44e70ac461ec0e39b4fdb79f8bdb361bac3a9a930ad58d93b72b3b6bcecaf96d` | [Zenodo](https://zenodo.org/records/25618619/files/c12-quotient-limit-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

@@ -15,8 +15,8 @@ We resolve Open Question 1 of, which asked whether the exact multi-slot optimum 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| np-completeness-zero-gap-attainment-exact-reproduction-1.0.0.zip | 145,391 | `0de2a052821a7fe12fbd7b636f896d7702e40ff893b6a64f88cb87556f09b0df` | [Zenodo](https://zenodo.org/records/25407681/files/np-completeness-zero-gap-attainment-exact-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_np-completeness-zero-gap-attainment-exact.pdf](Jung_2026_np-completeness-zero-gap-attainment-exact.pdf) | 139,184 | `cec632ac127ba6f656d4f56136f9b621c2f2d19333bad7105ce69f104c067f2e` | [Zenodo](https://zenodo.org/records/25407681/files/Jung_2026_np-completeness-zero-gap-attainment-exact.pdf?download=1) |
+| np-completeness-zero-gap-attainment-exact-reproduction-1.0.0.zip |  | `0de2a052821a7fe12fbd7b636f896d7702e40ff893b6a64f88cb87556f09b0df` | [Zenodo](https://zenodo.org/records/25407681/files/np-completeness-zero-gap-attainment-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_np-completeness-zero-gap-attainment-exact.pdf |  | `cec632ac127ba6f656d4f56136f9b621c2f2d19333bad7105ce69f104c067f2e` | [Zenodo](https://zenodo.org/records/25407681/files/Jung_2026_np-completeness-zero-gap-attainment-exact.pdf?download=1) |
 
 ## Reproduction
 

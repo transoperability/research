@@ -15,8 +15,8 @@ Bille, Buchstaber and Spodarev’s Conjecture 3 on the adjacency–degree charac
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_alchemica-fullerene-character.pdf](Jung_2026_alchemica-fullerene-character.pdf) | 144,056 | `0c92fd5901f2b572c9970ad4ab978e378a8fa71bb27713683155a37b09a8f890` | [Zenodo](https://zenodo.org/records/25613877/files/Jung_2026_alchemica-fullerene-character.pdf?download=1) |
-| alchemica-fullerene-character-reproduction-1.0.3.zip | 180,328 | `55a4eff6c939a6f5554a2494e586a77c69341806df55826e7009d512a5395068` | [Zenodo](https://zenodo.org/records/25613877/files/alchemica-fullerene-character-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_alchemica-fullerene-character.pdf |  | `0c92fd5901f2b572c9970ad4ab978e378a8fa71bb27713683155a37b09a8f890` | [Zenodo](https://zenodo.org/records/25613877/files/Jung_2026_alchemica-fullerene-character.pdf?download=1) |
+| alchemica-fullerene-character-reproduction-1.0.3.zip |  | `55a4eff6c939a6f5554a2494e586a77c69341806df55826e7009d512a5395068` | [Zenodo](https://zenodo.org/records/25613877/files/alchemica-fullerene-character-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

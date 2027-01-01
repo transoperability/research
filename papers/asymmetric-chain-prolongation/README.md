@@ -15,8 +15,8 @@ Equal-length two-chain rational-curve bracket tables (a, a, 0) (a ≥ 2) admit c
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_asymmetric-chain-prolongation.pdf](Jung_2026_asymmetric-chain-prolongation.pdf) | 114,235 | `8903a652c483f406988545d1f568e3f753795f2989b599914b85b12ddfb10a24` | [Zenodo](https://zenodo.org/records/25602048/files/Jung_2026_asymmetric-chain-prolongation.pdf?download=1) |
-| asymmetric-chain-prolongation-reproduction-1.0.3.zip | 125,718 | `98ac174bfd1f8860a4c07efe2df81c06ca641520a8f96d3ada67ea96a5d1eb02` | [Zenodo](https://zenodo.org/records/25602048/files/asymmetric-chain-prolongation-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_asymmetric-chain-prolongation.pdf |  | `8903a652c483f406988545d1f568e3f753795f2989b599914b85b12ddfb10a24` | [Zenodo](https://zenodo.org/records/25602048/files/Jung_2026_asymmetric-chain-prolongation.pdf?download=1) |
+| asymmetric-chain-prolongation-reproduction-1.0.3.zip |  | `98ac174bfd1f8860a4c07efe2df81c06ca641520a8f96d3ada67ea96a5d1eb02` | [Zenodo](https://zenodo.org/records/25602048/files/asymmetric-chain-prolongation-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 
@@ -34,8 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.3 | 2026-12-24 | [10.5281/zenodo.25602048](https://doi.org/10.5281/zenodo.25602048) |
 | 1.0.2 | 2026-12-23 | [10.5281/zenodo.25548210](https://doi.org/10.5281/zenodo.25548210) |
-| 1.0.1 | 2026-12-17 | [10.5281/zenodo.25321290](https://doi.org/10.5281/zenodo.25321290) |
-| 1.0.0 | 2026-12-16 | [10.5281/zenodo.25289583](https://doi.org/10.5281/zenodo.25289583) |
 
 ## Cite
 

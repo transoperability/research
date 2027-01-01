@@ -1,29 +1,48 @@
 # Support-interval orbits in Kim–Koberda–Rivas Question 5.1
 
-**Jung, Henry Chan · Version 1.0.0 · 2026-12-09 · Preprint**
+**Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
+Version 1.0.1 · 2026-12-15 · Preprint · 3 pages
 
-[Version DOI: 10.5281/zenodo.24942177](https://doi.org/10.5281/zenodo.24942177) · [Zenodo record](https://zenodo.org/records/24942177)
+[Version DOI: 10.5281/zenodo.25218161](https://doi.org/10.5281/zenodo.25218161) · [All versions: 10.5281/zenodo.24942176](https://doi.org/10.5281/zenodo.24942176) · [Zenodo record](https://zenodo.org/records/25218161) · [한국어](README_KO.md)
 
-[한국어](README_KO.md)
+**Keywords:** Interval diffeomorphisms, centralizers, Schreier graphs, critical regularity, B2AGI, Transoperability, Theory of Transoperability, ToT
 
-## Research result and scope
+## Abstract
 
-Kim, Koberda and Rivas ask in Question 5.1 whether Γ = (F2 × ⟨t⟩) ∗ ⟨u⟩, with F2 free of rank two and both cyclic factors infinite, admits a faithful action by orientation-preserving C 1,τ diffeomorphisms of a closed interval for some τ > 0 [1]. We sketch why the induced permutation action of F2 on the components of the set moved by t would be faithful and every orbit of every finitely generated subgroup would have an amenable Schreier graph.
+This note studies the orbits of support intervals under a hypothetical faithful action in Question 5.1 of Kim, Koberda and Rivas. It gives a distortion estimate for regular lattice orbits. An Engel flag yields a class bound of 2b − 1 for nilpotent quotients and for nilpotent lattices in virtually nilpotent quotients, where b is the ceiling of the reciprocal Hölder exponent minus one. The existence question remains open. The archive includes finite checks of layer probabilities and lower central series. Previous version: https://doi.org/10.5281/zenodo.24942177.
 
-Journal peer-review status has not been established in this catalogue. Claim-level independent mathematical verification is not asserted here.
+## Files of this version
 
-## Public artifacts
+| File | Bytes | Checksum (Zenodo) | Download |
+|---|---:|---|---|
+| [Jung_2026_support-interval-orbits-kkr-q51.pdf](Jung_2026_support-interval-orbits-kkr-q51.pdf) | 118,448 | `md5:d28c4c900c5aa02a2450615a602d5996` | [Zenodo](https://zenodo.org/records/25218161/files/Jung_2026_support-interval-orbits-kkr-q51.pdf?download=1) |
+| support-interval-orbits-kkr-q51-reproduction-1.0.1.zip | 131,395 | `md5:526e6860578e7fb36a00d58ab6639c26` | [Zenodo](https://zenodo.org/records/25218161/files/support-interval-orbits-kkr-q51-reproduction-1.0.1.zip?download=1) |
 
-Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were computed from version-specific public downloads checked against Zenodo MD5 on 9 December 2026. This is a file-identity check, not a proof audit. Abstract excerpt above is quoted from the published PDF.
+## Reproduction
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| [Jung_2026_support-interval-orbits-in-kim-koberda.pdf](https://zenodo.org/records/24942177/files/Jung_2026_support-interval-orbits-in-kim-koberda.pdf?download=1) | 105191 | `1f8bc46bddc2228502125371cdd4ff579dd76f4e35109c5b5206c3153a94dd0a` |
-| [support-interval-orbits-in-kim-koberda-1.0.0.zip](https://zenodo.org/records/24942177/files/support-interval-orbits-in-kim-koberda-1.0.0.zip?download=1) | 9915 | `e2da3fc07b30321616880395ea82675c28b5e3df4d1a30904debf7ad521033be` |
+Text files of the reproduction archive, for reading and search: [reproduction/](reproduction/) (`CHANGELOG.md`, `CITATION.cff`, `README.md`, `RUN_RECORD.md`, `SHA256SUMS`, `paper`, `verification`). To rerun: download the archive from Zenodo, check its MD5 above, unzip it and follow its README.
 
-## Tags
+## Versions
 
-#B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+| Version | Date | DOI |
+|---|---|---|
+| 1.0.1 | 2026-12-15 | [10.5281/zenodo.25218161](https://doi.org/10.5281/zenodo.25218161) |
+| 1.0.0 | 2026-12-09 | [10.5281/zenodo.24942177](https://doi.org/10.5281/zenodo.24942177) |
+
+## Cite
+
+```bibtex
+@misc{jung24942176,
+  author = {Jung, Henry Chan},
+  title = {Support-interval orbits in Kim–Koberda–Rivas Question 5.1},
+  year = {2026},
+  version = {1.0.1},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25218161}
+}
+```
+
+Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
 
 <!-- foundations -->
 ## Foundations

@@ -15,8 +15,8 @@ We advance the exact 3-adic Bernoulli–Catalan tower to the modulus M_(Y) = 3¹
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_hexatriacontic-debut-modulo-3-110.pdf](Jung_2026_hexatriacontic-debut-modulo-3-110.pdf) | 136,871 | `69b53dbb70a995bb069f46e3821ec442e12cba6483c13225905dfeb1fec5e710` | [Zenodo](https://zenodo.org/records/25618730/files/Jung_2026_hexatriacontic-debut-modulo-3-110.pdf?download=1) |
-| hexatriacontic-debut-modulo-3-110-reproduction-1.0.1.zip | 167,383 | `9eb5de29115351a537ede47ae9305cd9c1538d240253d3bfc9fc8d9d886f9c9b` | [Zenodo](https://zenodo.org/records/25618730/files/hexatriacontic-debut-modulo-3-110-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_hexatriacontic-debut-modulo-3-110.pdf |  | `69b53dbb70a995bb069f46e3821ec442e12cba6483c13225905dfeb1fec5e710` | [Zenodo](https://zenodo.org/records/25618730/files/Jung_2026_hexatriacontic-debut-modulo-3-110.pdf?download=1) |
+| hexatriacontic-debut-modulo-3-110-reproduction-1.0.1.zip |  | `9eb5de29115351a537ede47ae9305cd9c1538d240253d3bfc9fc8d9d886f9c9b` | [Zenodo](https://zenodo.org/records/25618730/files/hexatriacontic-debut-modulo-3-110-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

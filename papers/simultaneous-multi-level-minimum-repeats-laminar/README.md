@@ -1,22 +1,22 @@
 # Simultaneous Multi-Level Minimum Repeats in Laminar Hierarchical Lockstep Fault Detours
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-22 · Preprint · 4 pages
+Version 1.0.3 · 2026-12-29 · Preprint · 5 pages
 
-[Version DOI: 10.5281/zenodo.25495806](https://doi.org/10.5281/zenodo.25495806) · [All versions: 10.5281/zenodo.25405163](https://doi.org/10.5281/zenodo.25405163) · [Zenodo record](https://zenodo.org/records/25495806)
+[Version DOI: 10.5281/zenodo.25724957](https://doi.org/10.5281/zenodo.25724957) · [All versions: 10.5281/zenodo.25405163](https://doi.org/10.5281/zenodo.25405163) · [Zenodo record](https://zenodo.org/records/25724957)
 
-**Keywords:** quantum routing, fault-tolerant swap network, hierarchical scheduling, laminar partition, axis crosstalk, module crosstalk, multiset ordering, exact integer arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
+**Keywords:** hierarchical scheduling, laminar partition, fault-tolerant swap network, quantum routing, axis crosstalk, module crosstalk, multiset ordering, exact integer arithmetic, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-Question. When plaquettes in a weighted lockstep fault detour are grouped into a nested hardware hierarchy—such as plaquette → axis → module → rack, modeled by any refinement chain of partitions Π₁ ≼ Π₂ ≼ … ≼ Π_(L)—can a single schedule simultaneously minimize consecutive repeats at every level of the hierarchy without trade-offs? One-sentence answer. Yes: for every depth L ≥ 1, every refinement chain Π₁ ≼ … ≼ Π_(L), and every nonempty integer allocation h, a single recursive top-down greedy schedule S^(*) simultaneously attains all L individual global lower bounds R_(ℓ)(S^(*)) = max (0, 2H_(max)^((ℓ)) − μ − 1) for every ℓ ∈ {1, …, L}. Why it is beautiful. Whenever a block C at any inner level ℓ < L comes within one hit of violating its repeat invariant (2r(C) ≥ L_(rem) + R_(other) with R_(other) ≥ 1), it strictly dominates half of the remaining top-block load (2r(C) > L_(rem)), forcing every ancestor of C to be the unique heaviest sibling so top-down greedy selection cannot miss it. Exact scope. generalizes the two-level double-minimum theorem of to arbitrary laminar refinement depth L ≥ 1 and resolves Open Question 2 of. All 16 verification instances (including L = 3 and L = 4 nested chains and the three forced optima of) are certified against exact multi-level lexicographic dynamic programming in pure integer arithmetic with zero floating-point operations.
+Question. When plaquettes in a weighted lockstep fault detour are grouped into a nested hardware hierarchy—such as plaquette → axis → module → rack, modeled by any refinement chain of partitions Π₁ ≼ Π₂ ≼ … ≼ Π_(L)—can a single schedule simultaneously minimize consecutive repeats at every level of the hierarchy without trade-offs? One-sentence answer. Yes: for every depth L ≥ 1, every refinement chain Π₁ ≼ … ≼ Π_(L), and every nonempty integer allocation h, a single recursive schedule S^(*) (top-down greedy inside the forced top block, even–odd fill otherwise) simultaneously attains all L individual global lower bounds R_(ℓ)(S^(*)) = max (0, 2H_(max)^((ℓ)) − μ − 1) for every ℓ ∈ {1, …, L}. Why it works. Whenever a block C at any inner level ℓ < L comes within one hit of violating its repeat invariant (2r(C) ≥ L_(rem) + R_(other) with R_(other) ≥ 1), it strictly dominates half of the remaining top-block load (2r(C) > L_(rem)), forcing every ancestor of C to be the unique heaviest block at its level inside M^(*) so top-down greedy selection cannot miss it. Scope and verification. generalizes the two-level double-minimum theorem of to arbitrary laminar refinement depth L ≥ 1. For crossing 2 × 2 partitions with zero individual bounds, Proposition characterizes exactly when (0, 0) is achievable and proves the Pareto frontier is {(0, 1), (1, 0)} otherwise. All 16 laminar verification instances (including L = 3 and L = 4 nested chains and the three forced optima from) are certified against exact multi-level lexicographic dynamic programming in pure integer arithmetic with zero floating-point operations, plus an exhaustive check of the crossing 2 × 2 counterexample (62 reachable pairs).
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| simultaneous-multi-level-minimum-repeats-laminar-reproduction-1.0.1.zip | 128,691 | `2db39b28ca2ce395a6fd1097906dbc1f1f1bef64aacea47b1bae0f928dedf903` | [Zenodo](https://zenodo.org/records/25495806/files/simultaneous-multi-level-minimum-repeats-laminar-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_simultaneous-multi-level-minimum-repeats-laminar.pdf](Jung_2026_simultaneous-multi-level-minimum-repeats-laminar.pdf) | 122,358 | `29bc52643e009c2643440235e586b59e655119191d9248437ec61dbc15e19319` | [Zenodo](https://zenodo.org/records/25495806/files/Jung_2026_simultaneous-multi-level-minimum-repeats-laminar.pdf?download=1) |
+| simultaneous-multi-level-minimum-repeats-laminar-reproduction-1.0.3.zip |  | `d5a1c324708ca68a6e86cdab1051970a0bf64af6bb9f49093a5c5719d65eb1a4` | [Zenodo](https://zenodo.org/records/25724957/files/simultaneous-multi-level-minimum-repeats-laminar-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_simultaneous-multi-level-minimum-repeats-laminar.pdf |  | `b209b7bff0cef30b044a74be0d2a1dd662dc4a10c6ea635cecb978ff6ff59ba5` | [Zenodo](https://zenodo.org/records/25724957/files/Jung_2026_simultaneous-multi-level-minimum-repeats-laminar.pdf?download=1) |
 
 ## Reproduction
 
@@ -24,7 +24,7 @@ Text files of the reproduction archive, for reading and search: [reproduction/](
 
 ## Machine check before release
 
-- `verify_self_w2_p01_oq13.py` (-ISB, -ISBO): `SUMMARY PASSED=16 FAILED=0`
+- `verify_laminar_minimum_repeats.py` (-ISB, -ISBO): `SUMMARY PASSED=17 FAILED=0`
 
 Full output: [machine-check.json](machine-check.json).
 
@@ -32,6 +32,8 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-29 | [10.5281/zenodo.25724957](https://doi.org/10.5281/zenodo.25724957) |
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25678233](https://doi.org/10.5281/zenodo.25678233) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25495806](https://doi.org/10.5281/zenodo.25495806) |
 | 1.0.0 | 2026-12-19 | [10.5281/zenodo.25405164](https://doi.org/10.5281/zenodo.25405164) |
 
@@ -42,9 +44,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Simultaneous Multi-Level Minimum Repeats in Laminar Hierarchical Lockstep Fault Detours},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25495806}
+  doi = {10.5281/zenodo.25724957}
 }
 ```
 

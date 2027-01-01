@@ -15,8 +15,8 @@ In the sequential electoral entry game Γ(F, n) with nonatomic voter distributio
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| osborne-s-sequential-entry-conjecture-four-reproduction-1.0.4.zip | 147,186 | `2e1b634aaaab7e192bb18c4fdb86f6aaaba24d151b035fef282784d7fe56cd1c` | [Zenodo](https://zenodo.org/records/25604894/files/osborne-s-sequential-entry-conjecture-four-reproduction-1.0.4.zip?download=1) |
-| [Jung_2026_osborne-s-sequential-entry-conjecture-four.pdf](Jung_2026_osborne-s-sequential-entry-conjecture-four.pdf) | 103,404 | `733dafbf890d7a34faa3ea85f5bdf9038e6745a59b9c621a5f96c7c6df94e13f` | [Zenodo](https://zenodo.org/records/25604894/files/Jung_2026_osborne-s-sequential-entry-conjecture-four.pdf?download=1) |
+| osborne-s-sequential-entry-conjecture-four-reproduction-1.0.4.zip |  | `2e1b634aaaab7e192bb18c4fdb86f6aaaba24d151b035fef282784d7fe56cd1c` | [Zenodo](https://zenodo.org/records/25604894/files/osborne-s-sequential-entry-conjecture-four-reproduction-1.0.4.zip?download=1) |
+| Jung_2026_osborne-s-sequential-entry-conjecture-four.pdf |  | `733dafbf890d7a34faa3ea85f5bdf9038e6745a59b9c621a5f96c7c6df94e13f` | [Zenodo](https://zenodo.org/records/25604894/files/Jung_2026_osborne-s-sequential-entry-conjecture-four.pdf?download=1) |
 
 ## Reproduction
 

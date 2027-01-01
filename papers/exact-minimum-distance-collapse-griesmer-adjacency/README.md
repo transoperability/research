@@ -15,8 +15,8 @@ We determine the exact length limits in the small-redundancy range r ≤ t + 1 +
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-minimum-distance-collapse-griesmer-adjacency-reproduction-1.0.3.zip | 76,855 | `3c6c73d5ad2b05f247f5fd91dcd8e0543323c2392f1d2626c97c9ffdc2665832` | [Zenodo](https://zenodo.org/records/25628977/files/exact-minimum-distance-collapse-griesmer-adjacency-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_exact-minimum-distance-collapse-griesmer-adjacency.pdf](Jung_2026_exact-minimum-distance-collapse-griesmer-adjacency.pdf) | 62,035 | `49d2915e96b70293220d5303274b6009d9479e44c6101a666e1f95c2e73cf463` | [Zenodo](https://zenodo.org/records/25628977/files/Jung_2026_exact-minimum-distance-collapse-griesmer-adjacency.pdf?download=1) |
+| exact-minimum-distance-collapse-griesmer-adjacency-reproduction-1.0.3.zip |  | `3c6c73d5ad2b05f247f5fd91dcd8e0543323c2392f1d2626c97c9ffdc2665832` | [Zenodo](https://zenodo.org/records/25628977/files/exact-minimum-distance-collapse-griesmer-adjacency-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_exact-minimum-distance-collapse-griesmer-adjacency.pdf |  | `49d2915e96b70293220d5303274b6009d9479e44c6101a666e1f95c2e73cf463` | [Zenodo](https://zenodo.org/records/25628977/files/Jung_2026_exact-minimum-distance-collapse-griesmer-adjacency.pdf?download=1) |
 
 ## Reproduction
 
@@ -35,7 +35,6 @@ Full output: [machine-check.json](machine-check.json).
 | 1.0.3 | 2026-12-25 | [10.5281/zenodo.25628977](https://doi.org/10.5281/zenodo.25628977) |
 | 1.0.2 | 2026-12-24 | [10.5281/zenodo.25601853](https://doi.org/10.5281/zenodo.25601853) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25547702](https://doi.org/10.5281/zenodo.25547702) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25308930](https://doi.org/10.5281/zenodo.25308930) |
 
 ## Cite
 

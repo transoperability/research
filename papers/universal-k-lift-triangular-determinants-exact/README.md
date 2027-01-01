@@ -15,8 +15,8 @@ Resolving Open Question 1 of, we prove the exact asymptotic limit lim_(r → ∞
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_universal-k-lift-triangular-determinants-exact.pdf](Jung_2026_universal-k-lift-triangular-determinants-exact.pdf) | 157,403 | `af9fdd6a6b526cc16be707c130e9076f3233fee76ff3bd549c2bb72a7d781c49` | [Zenodo](https://zenodo.org/records/25466828/files/Jung_2026_universal-k-lift-triangular-determinants-exact.pdf?download=1) |
-| universal-k-lift-triangular-determinants-exact-reproduction-1.0.0.zip | 186,139 | `6a01f44562cdd486b63539cc7758f63c70b0056a93036217d41928b8c123b5a0` | [Zenodo](https://zenodo.org/records/25466828/files/universal-k-lift-triangular-determinants-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_universal-k-lift-triangular-determinants-exact.pdf |  | `af9fdd6a6b526cc16be707c130e9076f3233fee76ff3bd549c2bb72a7d781c49` | [Zenodo](https://zenodo.org/records/25466828/files/Jung_2026_universal-k-lift-triangular-determinants-exact.pdf?download=1) |
+| universal-k-lift-triangular-determinants-exact-reproduction-1.0.0.zip |  | `6a01f44562cdd486b63539cc7758f63c70b0056a93036217d41928b8c123b5a0` | [Zenodo](https://zenodo.org/records/25466828/files/universal-k-lift-triangular-determinants-exact-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

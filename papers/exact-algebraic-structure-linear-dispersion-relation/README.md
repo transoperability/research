@@ -15,8 +15,8 @@ We examine the exact algebraic structure of the linear dispersion relation deriv
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| exact-algebraic-structure-linear-dispersion-relation-reproduction-1.0.5.zip | 220,005 | `cf4e8a8b483783dd17e5f21e7165adb9f681b10eae8887656f460007546d7242` | [Zenodo](https://zenodo.org/records/25617396/files/exact-algebraic-structure-linear-dispersion-relation-reproduction-1.0.5.zip?download=1) |
-| [Jung_2026_exact-algebraic-structure-linear-dispersion-relation.pdf](Jung_2026_exact-algebraic-structure-linear-dispersion-relation.pdf) | 161,450 | `3cd0c15019a17e6459cea4b891df7667a71eb3e1bedcaebcda704e5bd86cc709` | [Zenodo](https://zenodo.org/records/25617396/files/Jung_2026_exact-algebraic-structure-linear-dispersion-relation.pdf?download=1) |
+| exact-algebraic-structure-linear-dispersion-relation-reproduction-1.0.5.zip |  | `cf4e8a8b483783dd17e5f21e7165adb9f681b10eae8887656f460007546d7242` | [Zenodo](https://zenodo.org/records/25617396/files/exact-algebraic-structure-linear-dispersion-relation-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_exact-algebraic-structure-linear-dispersion-relation.pdf |  | `3cd0c15019a17e6459cea4b891df7667a71eb3e1bedcaebcda704e5bd86cc709` | [Zenodo](https://zenodo.org/records/25617396/files/Jung_2026_exact-algebraic-structure-linear-dispersion-relation.pdf?download=1) |
 
 ## Reproduction
 

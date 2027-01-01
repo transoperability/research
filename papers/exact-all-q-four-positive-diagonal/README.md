@@ -15,8 +15,8 @@ Resolving Open Question 1 of, we establish the exact all-Q weight-height theory 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_exact-all-q-four-positive-diagonal.pdf](Jung_2026_exact-all-q-four-positive-diagonal.pdf) | 161,204 | `b00a9b583b6ea6700d0ca32f69d002e29a36052fd6f1912eb24578b207097543` | [Zenodo](https://zenodo.org/records/25467442/files/Jung_2026_exact-all-q-four-positive-diagonal.pdf?download=1) |
-| exact-all-q-four-positive-diagonal-reproduction-1.0.0.zip | 193,383 | `6b75d7722b4070842b1ea255eaa3258b97f7078ebc525b6132dfbaed83ff66b8` | [Zenodo](https://zenodo.org/records/25467442/files/exact-all-q-four-positive-diagonal-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_exact-all-q-four-positive-diagonal.pdf |  | `b00a9b583b6ea6700d0ca32f69d002e29a36052fd6f1912eb24578b207097543` | [Zenodo](https://zenodo.org/records/25467442/files/Jung_2026_exact-all-q-four-positive-diagonal.pdf?download=1) |
+| exact-all-q-four-positive-diagonal-reproduction-1.0.0.zip |  | `6b75d7722b4070842b1ea255eaa3258b97f7078ebc525b6132dfbaed83ff66b8` | [Zenodo](https://zenodo.org/records/25467442/files/exact-all-q-four-positive-diagonal-reproduction-1.0.0.zip?download=1) |
 
 ## Reproduction
 

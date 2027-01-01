@@ -15,8 +15,8 @@ On the admissible region v_(edge)(d) ≤ v < v_(2pt)^(R)(μ, d) = (1 − μ)²d/
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| rational-interior-boundary-three-point-laws-reproduction-1.0.1.zip | 168,249 | `c63de876b3f172f3410f4b403cddd24fbb5748ca205fd9bbad0c5ba32aa8e1be` | [Zenodo](https://zenodo.org/records/25405741/files/rational-interior-boundary-three-point-laws-reproduction-1.0.1.zip?download=1) |
-| [Jung_2026_rational-interior-boundary-three-point-laws.pdf](Jung_2026_rational-interior-boundary-three-point-laws.pdf) | 135,920 | `f410d8557ecf919acf9dfb67276067de206047091a689559eec32452f237ec73` | [Zenodo](https://zenodo.org/records/25405741/files/Jung_2026_rational-interior-boundary-three-point-laws.pdf?download=1) |
+| rational-interior-boundary-three-point-laws-reproduction-1.0.1.zip |  | `c63de876b3f172f3410f4b403cddd24fbb5748ca205fd9bbad0c5ba32aa8e1be` | [Zenodo](https://zenodo.org/records/25405741/files/rational-interior-boundary-three-point-laws-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_rational-interior-boundary-three-point-laws.pdf |  | `f410d8557ecf919acf9dfb67276067de206047091a689559eec32452f237ec73` | [Zenodo](https://zenodo.org/records/25405741/files/Jung_2026_rational-interior-boundary-three-point-laws.pdf?download=1) |
 
 ## Reproduction
 

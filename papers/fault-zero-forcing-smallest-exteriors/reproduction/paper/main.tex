@@ -1,0 +1,261 @@
+\documentclass{article}
+\hbadness=10000\vbadness=10000
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+
+\title{Minimum exteriors for attached-path sharpness in zero forcing with three and four faults}
+\author{Henry Chan Jung\\[2pt] {\small B2AGI $\cdot$ TRANSOPERABILITY}\\ {\small ORCID \href{https://orcid.org/0009-0007-6512-3326}{0009-0007-6512-3326}}\\ {\small \href{https://www.transoperability.com/}{www.transoperability.com}}}
+\date{Version 1.0.3, 16 December 2026 (first published 6 December 2026)}
+\hypersetup{
+  hidelinks,
+  pdftitle={Minimum exteriors for attached-path sharpness in zero forcing with three and four faults},
+  pdfauthor={Henry Chan Jung},
+  pdfsubject={Fault-tolerant zero forcing, forts, attached paths, graph enumeration, B2AGI, Transoperability, Theory of Transoperability, ToT},
+  pdfkeywords={fault-tolerant zero forcing, forts, attached paths, graph enumeration, B2AGI, Transoperability, Theory of Transoperability, ToT}
+}
+
+\begin{document}
+\maketitle
+\begin{center}\small Zenodo record and replay archive: \href{https://doi.org/10.5281/zenodo.25817876}{\nolinkurl{doi:10.5281/zenodo.25817876}}\end{center}
+
+\begin{abstract}
+For the fault-tolerant zero forcing number of Brown, Hunnell, Toomer-Sanders and Weber \cite{brown}, the smallest exterior on which extending an attached path from six to seven internal vertices changes the three-fault value has order \(8\). With four faults, the corresponding minimum is \(10\) for the extension from eight to nine internal vertices. The two exteriors have forcing numbers \(11,12,12\) at six through eight internal vertices and \(15,16,16\) at eight through ten, respectively. A dynamic program evaluates the witnesses, and exhaustive enumeration excludes smaller exteriors. A separate pure-Python computation tests minimal-fort intersections to check the values on both sides of each jump. Extending the same pendant construction gives a \(12\)-vertex witness \(Q_5\) for five faults with forcing numbers \(19,20,20\) at ten through twelve internal vertices, and a \(14\)-vertex witness \(Q_6\) for six faults with forcing numbers \(23,24,24\) at twelve through fourteen internal vertices, establishing upper bounds of \(12\) and \(14\) on the minimum five- and six-fault exterior orders while leaving smaller orders open. For every \(k\ge 3\), an explicit fort-intersection proof establishes the general upper bounds \(Z_k(G_{2k}(Q_k))\le 4k-1\) and \(Z_k(G_r(Q_k))\le 4k\) for \(r\in\{2k+1,2k+2\}\). The attached-path stabilization theorem identifies these jumps as sharp, and the earlier witnesses in the same notes have orders \(9\) and \(13\), respectively \cite{pathnotes}.
+\end{abstract}
+
+{\footnotesize \noindent\textbf{Keywords:} fault-tolerant zero forcing, forts, attached paths, graph enumeration, B2AGI, Transoperability, Theory of Transoperability, ToT.\par}
+
+\section{Introduction}
+
+Zero forcing colours a graph by one rule: a blue vertex with exactly one white neighbour turns that neighbour blue. Asher Brown, Mark Hunnell, Za'Kiyah Toomer-Sanders and Via Weber asked what happens when some of the initial blue vertices fail. Their \(k\)-fault tolerant zero forcing number is the least size of a seed set that still colours the whole graph after any \(k\) of its seeds are removed. They computed it on several graph families, studied its behaviour under graph operations, and characterized the one-fault case for trees \cite{brown}. The failed-set criterion of Fetcie, Jacob and Saavedra turns such questions into questions about forts \cite{fetcie}, and Catral et al.\ studied how subdividing edges changes ordinary zero forcing \cite{catral}.
+
+One graph operation joins two vertices of a fixed graph, the \emph{exterior}, by a path whose internal vertices are added to the graph. Both endpoints count toward the exterior order. For a budget of \(k\) faults, the attached-path notes cited here show that the forcing number is constant once the path has \(2k+1\) internal vertices \cite{pathnotes}. An exterior on which the number changes between \(2k\) and \(2k+1\) therefore shows that this threshold is sharp. The notes give such an exterior with nine vertices for three faults and one with thirteen vertices for four faults, the latter with forcing numbers \(15\) and \(16\) at eight and nine internal vertices. How small can a sharp exterior be?
+
+For three faults the answer is \(8\), and for four faults it is \(10\). Both witnesses use the pendant-extension construction from the notes. For three faults, a leaf at each of two vertices with the same neighbours in a six-vertex core gives an eight-vertex witness, with forcing numbers \(11,12,12\) at six through eight internal vertices. For four faults, lengthening one of those leaf edges to a three-edge pendant path gives a ten-vertex witness, with forcing numbers \(15,16,16\) at eight through ten. Exhaustive enumeration, recorded in the appendix, excludes all smaller exteriors. Lengthening the same pendant path by two further edges at each step gives a twelve-vertex witness \(Q_5\) for five faults (forcing numbers \(19,20,20\) at ten through twelve internal vertices) and a fourteen-vertex witness \(Q_6\) for six faults (forcing numbers \(23,24,24\) at twelve through fourteen internal vertices), placing upper bounds of \(12\) and \(14\) on the minimum five- and six-fault exterior orders while exhaustive exclusion below those orders remains open. We also prove the general \(k\)-fault upper bounds \(Z_k(G_{2k}(Q_k))\le 4k-1\) and \(Z_k(G_r(Q_k))\le 4k\) for \(r\in\{2k+1,2k+2\}\) across all \(k\ge 3\). Section~\ref{sec:forts} sets out forts and fault tolerance, Section~\ref{sec:pendant} gives the witnesses and the general upper bounds, and Section~\ref{sec:exclude} the exclusions. The abstracts of Brown, Hunnell, Toomer-Sanders and Weber, Catral et al., and Fetcie, Jacob and Saavedra do not give the eight-, ten-, twelve-, or fourteen-vertex witnesses or the corresponding minimum exterior orders \cite{brown,catral,fetcie}. Appendix~\ref{sec:verification} records the scope of that comparison and the computation checks.
+
+\section{Forts and deletion of seeds}\label{sec:forts}
+
+Let \(Q\) be a finite simple graph with distinct roots \(u\) and \(v\). For a positive integer \(r\), let \(G_r(Q)\) be the graph obtained by adding a path from \(u\) to \(v\) with \(r\) new internal vertices. A seed set \(B\) colors its vertices blue and the remaining vertices white. A blue vertex with exactly one white neighbor can force that neighbor blue. The set \(B\) is zero forcing if a sequence of forces colors the whole graph blue \cite{brown,fetcie}.
+
+For a nonnegative integer \(k\), a seed set tolerates \(k\) faults if it remains zero forcing after the deletion of any set of at most \(k\) seeds. For a graph \(G\), let \(Z_k(G)\) be the minimum size of such a set, with \(Z_k(G)=\infty\) if no such set exists \cite{brown}. For positive \(k\), an exterior \(Q\) witnesses sharpness at the boundary if
+\[
+  Z_k\bigl(G_{2k}(Q)\bigr) \ne Z_k\bigl(G_{2k+1}(Q)\bigr).
+\]
+
+A fort is a nonempty vertex set \(F\) such that every vertex outside \(F\) has either zero or at least two neighbors in \(F\). The failed-set criterion of Fetcie, Jacob and Saavedra gives that a seed set is zero forcing exactly when it meets every fort \cite{fetcie}. Deleting at most \(k\) seeds can empty \(B\cap F\) exactly when \(\lvert B\cap F\rvert\le k\). Since every fort contains an inclusion-minimal fort, \(B\) tolerates \(k\) faults exactly when it meets every inclusion-minimal fort in at least \(k+1\) vertices.
+
+\section{Pendant extensions of a six-vertex core}\label{sec:pendant}
+
+The core from the attached-path notes \cite{pathnotes} has vertices \(0,\ldots,5\), roots \(0,1\), and edges
+\[
+  03,\quad 05,\quad 04,\quad 12,\quad 14,\quad 23,\quad 25,
+\]
+where \(ij\) denotes the edge between \(i\) and \(j\). Vertices \(3\) and \(5\) both have neighbors \(0\) and \(2\).
+
+\begin{example}\label{ex:witnesses}
+For each \(k\ge 3\), define \(Q_k\) to be the core with edge \(36\) and the pendant path \(5,7,8,\ldots,2k+1\) added, so \(Q_k\) attaches pendant paths of lengths \((1,2k-5,0)\) at vertices \((3,5,4)\) and has order \(q=2k+2\). For \(k\in\{3,4,5,6\}\), the rightmost three columns give the checked values of \(Z_k(G_r(Q_k))\) (with \(Z_6(G_{14}(Q_6))=24\) combining the \(r=13\) exact value, the \(r=14\) upper bound, and stabilization \cite{pathnotes}).
+\[
+\begin{array}{c|r|ccc}
+  \text{Exterior} & \text{Order} & r=2k & r=2k+1 & r=2k+2 \\ \hline
+  Q_3\ (k=3) &  8 & 11 & 12 & 12 \\
+  Q_4\ (k=4) & 10 & 15 & 16 & 16 \\
+  Q_5\ (k=5) & 12 & 19 & 20 & 20 \\
+  Q_6\ (k=6) & 14 & 23 & 24 & 24
+\end{array}
+\]
+\end{example}
+
+\begin{proof}[Proof sketch]
+The fault-tolerant forcing dynamic program computed all three values for \(Q_3\) and \(Q_4\). For \(k\in\{3,4,5,6\}\), at \(r=2k\) and \(r=2k+1\), the minimal-fort calculation checked that each seed set in Appendix~\ref{sec:verification} has the stated size and meets every inclusion-minimal fort in at least \(k+1\) vertices, while every set with one fewer seed met some minimal fort in at most \(k\) vertices. At \(r=2k+2\), the explicit mask in Appendix~\ref{sec:verification} gives the upper bound \(Z_k(G_{2k+2}(Q_k))\le 4k\). Since adding seeds preserves the required intersections, this excludes all smaller seed sets at \(r=2k\) and \(r=2k+1\) as well.
+\end{proof}
+
+\begin{proposition}[Computational five- and six-fault upper bounds]\label{prop:k56upper}
+The \(12\)-vertex exterior \(Q_5\) satisfies \(Z_5(G_{10}(Q_5))=19\) and \(Z_5(G_{11}(Q_5))=Z_5(G_{12}(Q_5))=20\), and the \(14\)-vertex exterior \(Q_6\) satisfies \(Z_6(G_{12}(Q_6))=23\), \(Z_6(G_{13}(Q_6))=24\), and \(Z_6(G_{14}(Q_6))\le 24\). Consequently, the minimum exterior order for attached-path sharpness is at most \(12\) for five faults and at most \(14\) for six faults; whether any exterior of order at most \(11\) (respectively \(13\)) witnesses five-fault (respectively six-fault) sharpness remains open.
+\end{proposition}
+
+\begin{proposition}[General \(k\)-fault upper bounds on \(Q_k\)]\label{prop:genupper}
+For every integer \(k\ge 3\), the \((2k+2)\)-vertex exterior \(Q_k\) satisfies
+\[
+  Z_k\bigl(G_{2k}(Q_k)\bigr) \le 4k-1,
+  \qquad
+  Z_k\bigl(G_{2k+1}(Q_k)\bigr) \le 4k,
+  \qquad
+  Z_k\bigl(G_{2k+2}(Q_k)\bigr) \le 4k.
+\]
+\end{proposition}
+
+\begin{proof}
+Label the internal vertices of the attached path from \(0\) to \(1\) in \(G_r(Q_k)\) as \(p_1,\ldots,p_r\). Along any path \(x_0,x_1,\ldots,x_m\) whose internal vertices have degree two in the whole graph, a fort \(M\) cannot contain \(x_i\) while omitting both \(x_{i+1}\) and \(x_{i+2}\), since \(x_{i+1}\notin M\) would otherwise have exactly one neighbor in \(M\). Consequently, if \(x_0\in M\), then at least \(\lfloor m/2\rfloor\) vertices among \(x_1,\ldots,x_m\) lie in \(M\).
+
+For \(r=2k\), set \(B=V(G_{2k}(Q_k))\setminus\{0,1,4\}\), so \(\lvert B\rvert = (4k+2)-3 = 4k-1\). Suppose for contradiction that \(M\) is a fort with \(\lvert B\cap M\rvert\le k\), and write \(F=B\cap M\).
+If \(1\in M\), then \(1\in M\) forces \(\lvert F\cap\{p_1,\ldots,p_{2k}\}\rvert\ge k\) along the \(2k\)-vertex internal path, and \(2\notin M\) would have neighbor \(1\in M\) among \(\{1,3,5\}\), so \(M\cap\{2,3,5\}\ne\emptyset\); since \(\{2,3,5\}\subset B\) is disjoint from \(\{p_1,\ldots,p_{2k}\}\), this gives \(\lvert F\rvert\ge k+1\), impossible. Thus \(1\notin M\).
+If \(0\in M\), then \(\lvert F\cap\{p_1,\ldots,p_{2k}\}\rvert\ge k\), forcing \(F\subseteq\{p_1,\ldots,p_{2k}\}\) and \(3\notin M\); then \(3\) has unique neighbor \(0\) in \(M\), contradiction. Thus \(0\notin M\).
+Because \(0,1\notin M\), no \(p_j\) can lie in \(M\) (otherwise the smallest and largest indices in \(M\cap\{p_1,\ldots,p_{2k}\}\) would force \(M\) to contain all \(2k>k\) internal vertices). Hence \(M\subseteq\{4\}\cup F\) with \(F\subseteq\{2,3,5,6,\ldots,2k+1\}\).
+Notice that \(3\in M\) forces leaf \(6\in M\), and \(5\in M\) forces at least \(k-1\) vertices of \(\{5,7,8,\ldots,2k+1\}\) into \(M\) (since \(5,7,\ldots,2k+1\) has \(2k-4\) vertices and leaf \(2k+1\) cannot be the sole omitted neighbor of \(2k\in M\)).
+If \(4\in M\), then \(1\notin M\) forces \(2\in M\) and \(0\notin M\) forces \(3\in M\) or \(5\in M\): if \(3\in M\), then \(6\in M\) and \(5\notin M\) leaves \(5\) with neighbor \(2\in M\), forcing \(7\in M\) and hence \(7,\ldots,2k+1\in M\) (contradicting \(\lvert F\rvert\le k\) for \(k\ge 4\) and leaf \(7\) for \(k=3\)) unless \(5\in M\), which adds \(k-1\) vertices for \(\lvert F\rvert\ge 1+2+(k-1)>k\); if \(3\notin M\) and \(5\in M\), then \(\lvert F\rvert\ge k\) already, yet \(3\notin M\) has unique neighbor \(2\in M\), contradiction.
+If \(4\notin M\), then \(1\notin M\) excludes \(2\in M\), \(0\notin M\) forces either both \(3,5\in M\) (giving \(\lvert M\rvert\ge 2+(k-1)>k\)) or neither, and no fort lies inside the pendant leaves \(\{6,\ldots,2k+1\}\) when \(3,5\notin M\). Thus no such fort \(M\) exists, proving \(Z_k(G_{2k}(Q_k))\le 4k-1\).
+
+For \(r\in\{2k+1,2k+2\}\), set \(B=V(G_r(Q_k))\setminus(\{2\}\cup\{p_{2k},\ldots,p_r\})\), so \(\lvert B\rvert = (2k+2+r)-(1+r-2k+1) = 4k\). Suppose \(M\) is a fort with \(\lvert F\rvert\le k\) where \(F=B\cap M\). Notice that \(0,1,4\in B\) and \(p_1,\ldots,p_{2k-1}\in B\).
+If \(0\in M\) and \(1\in M\), then \(0\in M\) forces \(\lvert F\cap\{p_1,\ldots,p_{2k-1}\}\rvert\ge k-1\), giving \(\lvert F\rvert\ge 2+(k-1)=k+1\), impossible.
+If \(0\in M\) and \(1\notin M\), then \(4\notin M\) would have unique neighbor \(0\in M\), so \(4\in F\) and again \(\lvert F\rvert\ge 2+(k-1)=k+1\).
+If \(1\in M\) and \(0\notin M\), then \(4\in F\); moreover \(1\in M\) forces at least one of \(p_r,p_{r-1}\) into \(M\), which prevents two consecutive vertices of \(p_1,\ldots,p_{2k-1}\) from being omitted and hence gives \(\lvert F\cap\{p_1,\ldots,p_{2k-1}\}\rvert\ge k-1\), again yielding \(\lvert F\rvert\ge k+1\).
+Thus \(0,1\notin M\). If any \(p_j\in M\), then \(0\notin M\) forces \(p_1\in M\), so \(\lvert F\cap\{p_1,\ldots,p_{2k-1}\}\rvert\ge k\); this forces \(F\subseteq\{p_1,\ldots,p_{2k-1}\}\), leaving \(0\notin M\) with unique neighbor \(p_1\in M\), contradiction. Hence \(M\cap\{p_1,\ldots,p_r\}=\emptyset\).
+Finally, \(M\subseteq\{2\}\cup F\) with \(F\subseteq\{3,4,5,6,\ldots,2k+1\}\). If \(4\in M\), then \(1\notin M\) forces \(2\in M\) and \(0\notin M\) forces \(3\in M\) or \(5\in M\); as in the previous paragraph, \(3\in M\) forces \(6\in M\) and \(5\in M\) (giving \(\lvert F\rvert\ge 1+2+(k-1)>k\)), while \(3\notin M, 5\in M\) leaves \(3\notin M\) with unique neighbor \(2\in M\). If \(4\notin M\), then \(1\notin M\) excludes \(2\in M\), and \(0\notin M\) forces both \(3,5\in M\) (giving \(\lvert F\rvert\ge 2+(k-1)>k\)) or neither, leaving no fort in \(\{6,\ldots,2k+1\}\). Hence no such fort \(M\) exists, so \(Z_k(G_r(Q_k))\le 4k\) for \(r\in\{2k+1,2k+2\}\).
+\end{proof}
+
+\section{Excluding exteriors below orders eight and ten}\label{sec:exclude}
+
+To establish minimality for three and four faults, we compare the forcing numbers on the two sides of the boundary for every smaller exterior. Isomorphism reduces the comparisons, and a fort of size at most the fault budget makes both values infinite when it avoids the roots. At exterior order two the only choice is whether the roots are adjacent.
+
+\begin{proposition}[Computational]\label{prop:minima}
+The archived enumerations give minimum exterior orders \(8\) for three faults and \(10\) for four faults. Every exterior \(Q\) on \(2\) through \(7\) vertices satisfies
+\[
+  Z_3\bigl(G_6(Q)\bigr)=Z_3\bigl(G_7(Q)\bigr),
+\]
+and every exterior \(Q\) on \(2\) through \(9\) vertices satisfies
+\[
+  Z_4\bigl(G_8(Q)\bigr)=Z_4\bigl(G_9(Q)\bigr).
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The three-fault enumeration used two-rooted canonical forms. At orders \(2\) through \(7\), the comparisons gave equality on all \(2\), \(6\), \(28\), \(148\), \(1{,}144\), and \(13{,}128\) forms, respectively.
+
+The four-fault enumeration took the graph induced by the nonroot vertices up to isomorphism and considered all choices of edges incident with the roots. At order nine, it also used the symmetry that exchanges the roots and reverses the added path. This operation preserves the attached graph up to isomorphism.
+
+Suppose a fort \(F\) of \(Q\) avoids both roots and has size at most \(k\). After attachment, each vertex of \(Q\) has the same neighbors in \(F\), and each internal path vertex has zero neighbors in \(F\). Thus \(F\) remains a fort in every \(G_r(Q)\). Since a seed set cannot meet \(F\) in \(k+1\) vertices, \(Z_k(G_r(Q))=\infty\) for every \(r\).
+
+The four-fault enumeration at orders eight and nine gave the following counts. The final column counts the exteriors sent to the dynamic program after the fort test.
+\[
+\begin{array}{c|r|r|r}
+  \text{Order} & \text{Nonroot graph classes} & \text{Exteriors}
+    & \text{After fort test} \\ \hline
+  8 & 156     &  1{,}277{,}952 & 13{,}780 \\
+  9 & 1{,}044 & 17{,}238{,}528 & 88{,}934
+\end{array}
+\]
+The program found equal values at \(r=8\) and \(r=9\) for every exterior that remained after the fort test. The four-fault comparisons also gave equality at orders \(2\) through \(7\). The boundary changes in Example~\ref{ex:witnesses} attain both lower bounds.
+\end{proof}
+
+\paragraph{Acknowledgements.}
+We thank Asher Brown, Mark Hunnell, Za'Kiyah Toomer-Sanders and Via Weber for defining the fault-tolerant zero forcing number and for their study of its behavior under graph operations, which is the setting of the attached-path question \cite{brown}; and Katherine Fetcie, Bonnie Jacob and Daniel Saavedra for the failed-set criterion that our minimal-fort checks rest on \cite{fetcie}.
+
+\paragraph{Use of AI tools.}
+AI tools were used to write code, run computations, search the literature and edit the text. The author is responsible for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{brown}
+A.~Brown, M.~Hunnell, Z.~Toomer-Sanders, and V.~Weber,
+\emph{Fault Tolerant Zero Forcing},
+\href{https://arxiv.org/abs/2509.07854}{arXiv:2509.07854}, 2025.
+
+\bibitem{pathnotes}
+\emph{Attached-path notes on stabilization and sharpness for three and four faults},
+5 December 2026. The relevant core and path rule are reproduced in the body of this paper.
+
+\bibitem{catral}
+M.~Catral, A.~Cepek, L.~Hogben, M.~Huynh, K.~Lazebnik, T.~Peters and M.~Young,
+\emph{Zero forcing number, maximum nullity, and path cover number of subdivided graphs},
+Electronic Journal of Linear Algebra \textbf{23} (2012), 906--922.
+\href{https://doi.org/10.13001/1081-3810.1565}{doi:10.13001/1081-3810.1565}.
+
+\bibitem{fetcie}
+K.~Fetcie, B.~Jacob, and D.~Saavedra,
+\emph{The failed zero forcing number of a graph},
+Involve \textbf{8} (2015), no.~1, 99--117.
+\href{https://doi.org/10.2140/involve.2015.8.99}{doi:10.2140/involve.2015.8.99}.
+
+\bibitem{dillman}
+S.~Dillman and F.~Kenter,
+\emph{Leaky Forcing: A New Variation of Zero Forcing},
+\href{https://arxiv.org/abs/1910.00168}{arXiv:1910.00168}, 2019.
+
+\bibitem{alameda}
+J.~S.~Alameda, J.~Kritschgau, N.~Warnberg, and M.~Young,
+\emph{On leaky forcing and resilience},
+\href{https://arxiv.org/abs/2008.06552}{arXiv:2008.06552}, 2020.
+
+\end{thebibliography}
+
+\appendix
+\section{Verification record}\label{sec:verification}
+
+The ZIP attached to this paper's Zenodo record (\href{https://doi.org/10.5281/zenodo.25817876}{\nolinkurl{doi:10.5281/zenodo.25817876}}) contains the witness data, source code and logs. Its \nolinkurl{SHA256SUMS} file records the SHA-256 digest of each of these files. In the directory containing the extracted manifest, the following check should return \texttt{OK} for each entry.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+\end{verbatim}
+The three-fault and four-fault notes cited in \cite{pathnotes} are the \(4{,}006\)-byte and \(3{,}139\)-byte notes, respectively, in \nolinkurl{inputs/}. The interpretation of the boundary changes as sharp thresholds uses the stabilization theorem in those notes. The replays check the finite comparisons.
+
+\subsection{Witness masks and independent pure-Python replay}
+
+The graph and seed data for \(Q_3\) and \(Q_4\) are in \nolinkurl{witnesses/W.txt}. For an exterior of order \(q\), the internal path vertices are numbered \(q\) through \(q+r-1\), from root \(0\) to root \(1\). Bit \(i\) of a mask is set exactly when vertex \(i\) belongs to the seed set. The minimal-fort calculations used these masks (which omit \(\{0,1,4\}\) at \(r=2k\) and \(\{2,q+r-1,q+r-2\}\) at \(r=2k+1\)).
+\[
+\begin{array}{c|rr}
+  \text{Exterior} & r=2k & r=2k+1 \\ \hline
+  Q_3 &     16{,}364 &      8{,}187 \\
+  Q_4 &    262{,}124 &    131{,}067 \\
+  Q_5 &  4{,}194{,}284 &  2{,}097{,}147 \\
+  Q_6 & 67{,}108{,}844 & 33{,}554{,}427
+\end{array}
+\]
+
+An independent pure-Python verifier, \nolinkurl{verification/verify_witnesses_pure.py}, uses only integer bitmask operations and lazy fort-learning from the failed-set criterion (without compiling C or calling \texttt{assert} or floating-point operations) to confirm all twelve entries of Example~\ref{ex:witnesses} (\(Q_3\), \(Q_4\), \(Q_5\), and \(Q_6\) at \(r=2k,2k+1\) exact and \(r=2k+2\) upper bound), together with negative-control rejections at size \(Z-1\) for \(Q_3\) (\(r=6\)), \(Q_5\) (\(r=10\)), and \(Q_6\) (\(r=13\)). Run
+\begin{verbatim}
+python3 -I -B -O verification/verify_witnesses_pure.py
+\end{verbatim}
+from the bundle root; both normal and \texttt{-O} runs produce identical output ending in \texttt{FZF\_PURE\_PASS witnesses=12 negative\_controls=3 ast=clean}.
+
+\subsection{Three-fault replay}
+
+The replay \nolinkurl{verification/verify.py} runs pure-Python minimal-fort checks for \(Q_3\) and \(Q_4\). The zero-argument C programs \nolinkurl{verification/zk.c} and \nolinkurl{verification/fzf.c}, compiled with \texttt{clang -O3} and run without arguments, checked the \(Q_3\) and \(Q_4\) entries of Example~\ref{ex:witnesses} by dynamic programming and replayed the three-fault exclusion for orders \(2\) through \(7\). From the directory containing the manifest, run
+\begin{verbatim}
+python3 -I -B -O verification/verify.py
+\end{verbatim}
+The expected final line is \texttt{ALL PASS}, as recorded in \nolinkurl{verification/VERIFY.log}. The ZIP also contains the companion fort code \nolinkurl{verification/fort.c} and the order-seven enumeration log \nolinkurl{raw/n7_t4_r6r7.txt}.
+
+\subsection{Four-fault replays through orders eight and nine}
+
+The zero-argument C programs \nolinkurl{verification/ext.c} and \nolinkurl{verification/ext_sym.c} are compiled with \texttt{clang -O3} and run without arguments; \nolinkurl{verification/verify_c5.py} prints their recorded results. Together they cover orders \(2\) through \(8\) in full and slice \(31\) of the \(64\) order-nine slices. The two programs take approximately three minutes.
+\begin{verbatim}
+python3 -I -B -O verification/verify_c5.py
+\end{verbatim}
+The expected final line is \texttt{C5 ALL PASS}, as recorded in \nolinkurl{verification/VERIFY_C5.log}.
+
+The programs have no flag to stop at order \(8\). The order-\(2\)-through-\(8\) portion can be run directly with the same compiler options and enumeration arguments.
+\begin{verbatim}
+replay_dir=$(mktemp -d "${TMPDIR:-/tmp}/fzf-replay.XXXXXX")
+cc -O3 -o "$replay_dir/ext" verification/ext.c
+for n in 2 3 4 5 6 7 8; do
+  "$replay_dir/ext" "$n" 5 8 9
+done
+\end{verbatim}
+The last line for each order should end in \texttt{differences 0}.
+
+The four-fault logs for orders \(2\) through \(7\) and order \(8\) are \nolinkurl{raw/n2_7_t5_r8r9.txt} and \nolinkurl{raw/n8_t5_r8r9.txt}, respectively. The archived order-eight run took \(101\) seconds. The full order-nine enumeration partitioned the \(1{,}044\) canonical internal graphs into \(64\) slices using \nolinkurl{verification/ext_sym.c}, and \nolinkurl{raw/n9_t5_r8r9_all.txt} records zero differences in all \(64\) slices. At each exterior order, the four-fault exclusion rests on one enumeration implementation. For three faults at orders \(2\) through \(7\), the nonroot-graph enumerator and the two-rooted canonical-form enumerator both gave zero differences.
+
+\subsection{Computations without an independent check}\label{sec:sweeps}
+
+For pendant lengths \(a,b,c\) at vertices \(3,5,4\), respectively, exhaustive runs of \nolinkurl{verification/zk.c} found six three-fault witnesses and zero four-fault witnesses for \(a+b+c\le 3\), and \(48\) four-fault witnesses among \(120\) triples for \(a+b+c\le 7\), recorded in \nolinkurl{raw/k3_sweep.txt} and \nolinkurl{raw/k4_sweep.txt}. The same calculation gave a minimal fort of size at most \(4\) for the eleven-vertex exterior with lengths \((1,2,2)\), which would make its four-fault forcing number infinite, and both the family counts and this obstruction lack a separate check.
+
+\subsection{Predictions for the exterior order and pendant lengths}
+
+During the 22:10--22:19 interval on 5 December 2026, before the order-eight run, the prediction in \nolinkurl{inputs/SEAL_MIN_EXTERIOR_2K3.md} (SHA-256 prefix \texttt{9d509e85}) put the minimum exterior order at \(2k+3\), hence \(9\) for three faults. Proposition~\ref{prop:minima} gives \(8\), so the prediction missed by one vertex.
+
+Before the four-fault run, the prediction in \nolinkurl{inputs/SEAL_K4.md} (SHA-256 prefix \texttt{d6170f72}) selected the eleven-vertex exterior with lengths \((1,2,2)\) as a boundary witness. The fort obstruction in Appendix~\ref{sec:sweeps} makes this prediction a miss on the sweep calculation.
+
+\subsection{Sources for the witness orders}
+
+The comparison on 6 December 2026 used the three abstracts cited in the introduction. The full texts of those works and the related leaky-forcing papers by Dillman and Kenter and by Alameda et al.\ remain to be checked for these witnesses and their minimum orders \cite{brown,catral,fetcie,dillman,alameda}.
+
+\end{document}

@@ -15,8 +15,8 @@ We certify the blow-up defect ratio sign sequence across all 732 consecutive ord
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| twin-period-121-lock-at-order-reproduction-1.0.3.zip | 563,803 | `56b7bf62ea8515623beceed0baa33aaeaac3e2d16185312c8c23931c06115fa0` | [Zenodo](https://zenodo.org/records/25584630/files/twin-period-121-lock-at-order-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_twin-period-121-lock-at-order.pdf](Jung_2026_twin-period-121-lock-at-order.pdf) | 327,086 | `dd5ac4fb3020af1033d54a9bd0dce13e04c29eb48ef8e9739f4018c6e2b593cc` | [Zenodo](https://zenodo.org/records/25584630/files/Jung_2026_twin-period-121-lock-at-order.pdf?download=1) |
+| twin-period-121-lock-at-order-reproduction-1.0.3.zip |  | `56b7bf62ea8515623beceed0baa33aaeaac3e2d16185312c8c23931c06115fa0` | [Zenodo](https://zenodo.org/records/25584630/files/twin-period-121-lock-at-order-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_twin-period-121-lock-at-order.pdf |  | `dd5ac4fb3020af1033d54a9bd0dce13e04c29eb48ef8e9739f4018c6e2b593cc` | [Zenodo](https://zenodo.org/records/25584630/files/Jung_2026_twin-period-121-lock-at-order.pdf?download=1) |
 
 ## Reproduction
 

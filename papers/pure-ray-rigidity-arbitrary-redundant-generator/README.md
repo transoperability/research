@@ -1,9 +1,9 @@
 # Pure-Ray Rigidity, Arbitrary Redundant-Generator Clipping, and Mixed-Addition Immunity
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.1 · 2026-12-22 · Preprint · 4 pages
+Version 1.0.2 · 2026-12-27 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.25506011](https://doi.org/10.5281/zenodo.25506011) · [All versions: 10.5281/zenodo.25427968](https://doi.org/10.5281/zenodo.25427968) · [Zenodo record](https://zenodo.org/records/25506011)
+[Version DOI: 10.5281/zenodo.25678510](https://doi.org/10.5281/zenodo.25678510) · [All versions: 10.5281/zenodo.25427968](https://doi.org/10.5281/zenodo.25427968) · [Zenodo record](https://zenodo.org/records/25678510)
 
 **Keywords:** numerical semigroup, Apery set, pure-ray rigidity, redundant generator clipping, B2AGI, Transoperability, Theory of Transoperability, ToT, Ap\'ery set, Frobenius number, coordinate-envelope gap
 
@@ -15,8 +15,8 @@ Previous studies of redundant augmentation of a numerical semigroup presentation
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_pure-ray-rigidity-arbitrary-redundant-generator.pdf](Jung_2026_pure-ray-rigidity-arbitrary-redundant-generator.pdf) | 136,964 | `0ab165f91a445df5467143a9c2554fc752912207c7f10c4be57ca2c217d57bab` | [Zenodo](https://zenodo.org/records/25506011/files/Jung_2026_pure-ray-rigidity-arbitrary-redundant-generator.pdf?download=1) |
-| pure-ray-rigidity-arbitrary-redundant-generator-reproduction-1.0.1.zip | 144,025 | `f1ced9c838c92ce05391369a3fcf8179a37351ba94b8cd3255fb2724b63f7610` | [Zenodo](https://zenodo.org/records/25506011/files/pure-ray-rigidity-arbitrary-redundant-generator-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_pure-ray-rigidity-arbitrary-redundant-generator.pdf |  | `3de61e8c4834de8e2921ba16ed2fb8cc05de6b22988fb66a15d69911e202d420` | [Zenodo](https://zenodo.org/records/25678510/files/Jung_2026_pure-ray-rigidity-arbitrary-redundant-generator.pdf?download=1) |
+| pure-ray-rigidity-arbitrary-redundant-generator-reproduction-1.0.2.zip |  | `370244a4efcce4b387840d17c21df16c88a167a7882f121cb76d3fe50735adb1` | [Zenodo](https://zenodo.org/records/25678510/files/pure-ray-rigidity-arbitrary-redundant-generator-reproduction-1.0.2.zip?download=1) |
 
 ## Reproduction
 
@@ -32,6 +32,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | [10.5281/zenodo.25678510](https://doi.org/10.5281/zenodo.25678510) |
 | 1.0.1 | 2026-12-22 | [10.5281/zenodo.25506011](https://doi.org/10.5281/zenodo.25506011) |
 | 1.0.0 | 2026-12-20 | [10.5281/zenodo.25427969](https://doi.org/10.5281/zenodo.25427969) |
 
@@ -42,9 +43,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Pure-Ray Rigidity, Arbitrary Redundant-Generator Clipping, and Mixed-Addition Immunity},
   year = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25506011}
+  doi = {10.5281/zenodo.25678510}
 }
 ```
 

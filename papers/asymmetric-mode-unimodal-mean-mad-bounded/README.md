@@ -15,8 +15,8 @@ For m₀ < μ with ν:= 2μ − m₀ < 1 (the case m₀ > μ follows by reflecti
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| asymmetric-mode-unimodal-mean-mad-bounded-reproduction-1.0.3.zip | 124,295 | `85b1bd30e7716a75482592c1f477ca51fc4d717e913c6ecc484b2587da1941b6` | [Zenodo](https://zenodo.org/records/25648781/files/asymmetric-mode-unimodal-mean-mad-bounded-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_asymmetric-mode-unimodal-mean-mad-bounded.pdf](Jung_2026_asymmetric-mode-unimodal-mean-mad-bounded.pdf) | 110,836 | `ad58fe47e55674cecce50737471f28fb93c961377ad02ba87a7131d22d778693` | [Zenodo](https://zenodo.org/records/25648781/files/Jung_2026_asymmetric-mode-unimodal-mean-mad-bounded.pdf?download=1) |
+| asymmetric-mode-unimodal-mean-mad-bounded-reproduction-1.0.3.zip |  | `85b1bd30e7716a75482592c1f477ca51fc4d717e913c6ecc484b2587da1941b6` | [Zenodo](https://zenodo.org/records/25648781/files/asymmetric-mode-unimodal-mean-mad-bounded-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_asymmetric-mode-unimodal-mean-mad-bounded.pdf |  | `ad58fe47e55674cecce50737471f28fb93c961377ad02ba87a7131d22d778693` | [Zenodo](https://zenodo.org/records/25648781/files/Jung_2026_asymmetric-mode-unimodal-mean-mad-bounded.pdf?download=1) |
 
 ## Reproduction
 
@@ -34,7 +34,6 @@ Full output: [machine-check.json](machine-check.json).
 |---|---|---|
 | 1.0.3 | 2026-12-26 | [10.5281/zenodo.25648781](https://doi.org/10.5281/zenodo.25648781) |
 | 1.0.1 | 2026-12-23 | [10.5281/zenodo.25551087](https://doi.org/10.5281/zenodo.25551087) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25315024](https://doi.org/10.5281/zenodo.25315024) |
 
 ## Cite
 

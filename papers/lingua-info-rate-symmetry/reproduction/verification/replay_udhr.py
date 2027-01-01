@@ -258,9 +258,20 @@ def self_check():
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a not in ("-h", "--help")]
-    if args:
-        print(json.dumps(measure_archive(Path(args[0])), indent=2))
+    import argparse
+    parser = argparse.ArgumentParser(
+        description="Recompute aligned UDHR Articles 1-20 measurements or run offline self-check."
+    )
+    parser.add_argument(
+        "udhr_zip",
+        nargs="?",
+        type=Path,
+        default=None,
+        help="Optional path to pinned udhr.zip archive.",
+    )
+    args = parser.parse_args(sys.argv[1:])
+    if args.udhr_zip is not None:
+        print(json.dumps(measure_archive(args.udhr_zip), indent=2))
     else:
         print(json.dumps(self_check(), indent=2))
 

@@ -2,16 +2,18 @@
 """Verify the speech CSV, Lean input table, and the archived corpus-derived summaries.
 
 With --udhr-zip, also regenerate the aligned corpus measurements from the pinned source.
+With --negative, run a deliberate invariant-violation check and exit with status 1.
 """
+import argparse
 import csv
 import hashlib
 import json
 import math
 import os
-import sys
-from pathlib import Path
 import re
+import sys
 from collections import Counter
+from pathlib import Path
 
 BUNDLE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -44,6 +46,13 @@ def pearson(xs, ys):
 def close(a, b, tol=1e-3, label=""):
     if not math.isfinite(a) or not math.isfinite(b) or abs(a - b) > tol:
         fail(f"{label} mismatch: got {a}, expected {b} (tol={tol})")
+
+
+def grouped_cv(rows, group_key, value_key):
+    groups = {}
+    for r in rows:
+        groups.setdefault(r[group_key], []).append(r[value_key])
+    return cv([mean(vals) for vals in groups.values()]), len(groups)
 
 
 def check_preseal():
@@ -129,16 +138,38 @@ def check_dyadic_counterexample():
     return h_cb, h_w, h_1
 
 
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        description="Verify speech CSV, Lean input table, and archived corpus summaries."
+    )
+    parser.add_argument(
+        "--udhr-zip",
+        type=Path,
+        default=None,
+        help="Optional path to pinned udhr.zip for source-mode replay.",
+    )
+    parser.add_argument(
+        "--negative",
+        action="store_true",
+        help="Run a negative-control mutation check and exit with status 1.",
+    )
+    return parser.parse_args(argv)
+
+
 def main():
-    udhr_zip = None
-    argv = sys.argv[1:]
-    if "--udhr-zip" in argv:
-        idx = argv.index("--udhr-zip")
-        if idx + 1 >= len(argv):
-            fail("--udhr-zip requires a path argument")
-        udhr_zip = Path(argv[idx + 1])
+    args = parse_args(sys.argv[1:])
+    udhr_zip = args.udhr_zip
+
     preseal_sha = check_preseal()
     rows = load_rows()
+
+    if args.negative:
+        try:
+            validate_row_count(rows[:-1])
+        except ValueError as exc:
+            print(f"NEGATIVE_CONTROL_TRIGGERED: {exc}", file=sys.stderr)
+            sys.exit(1)
+        fail("negative control did not reject truncated row set")
 
     w_path = os.path.join(BUNDLE_DIR, "witnesses", "lingua_ir_symmetry_results.json")
     with open(w_path, "r", encoding="utf-8") as f:
@@ -149,7 +180,6 @@ def main():
     ir_xs = [r["IR"] for r in rows]
     shir_xs = [r["ShIR"] for r in rows]
     id_xs = [r["ID"] for r in rows]
-    she_xs = [r["ShE"] for r in rows]
 
     for key, values in (("SR", sr_xs), ("IR", ir_xs), ("ShIR", shir_xs)):
         for metric, value in (("mean", mean(values)), ("sd", sd(values)), ("cv", cv(values))):
@@ -204,6 +234,43 @@ def main():
     if not (fd_ir_cv > fd_sr_cv and mx_ir_cv > mx_sr_cv and rt_ir_cv < rt_sr_cv):
         fail("corpus/recording CV reversal invariant failed")
 
+    # Equal-language and equal-speaker weighting robustness checks (Table 2 caption)
+    lang_expected = {
+        "all_17": (rows, 17, 0.1395, 0.0845),
+        "freq_dict_7": (fd_rows, 7, 0.0853, 0.0925),
+        "running_text_10": (rt_rows, 10, 0.1662, 0.0725),
+        "multext_3": (mx_rows, 3, 0.0858, 0.1085),
+        "new_recordings_14": (nw_rows, 14, 0.1505, 0.0829),
+    }
+    for name, (subset, n_exp, sr_exp, ir_exp) in lang_expected.items():
+        sr_lcv, n_l = grouped_cv(subset, "Language", "SR")
+        ir_lcv, _ = grouped_cv(subset, "Language", "IR")
+        if n_l != n_exp:
+            fail(f"{name} language count mismatch: {n_l} != {n_exp}")
+        close(sr_lcv, sr_exp, 5.1e-5, f"{name} lang-weighted SR CV")
+        close(ir_lcv, ir_exp, 5.1e-5, f"{name} lang-weighted IR CV")
+        if name in ("freq_dict_7", "multext_3") and not (ir_lcv > sr_lcv):
+            fail(f"{name} language-weighted reversal failed")
+        if name in ("all_17", "running_text_10", "new_recordings_14") and not (ir_lcv < sr_lcv):
+            fail(f"{name} language-weighted contraction failed")
+
+    spk_expected = {
+        "all_17": (rows, 170, 0.1631, 0.1240),
+        "freq_dict_7": (fd_rows, 70, 0.1153, 0.1223),
+        "running_text_10": (rt_rows, 100, 0.1849, 0.1192),
+        "multext_3": (mx_rows, 30, 0.1417, 0.1544),
+        "new_recordings_14": (nw_rows, 140, 0.1673, 0.1165),
+    }
+    for name, (subset, n_exp, sr_exp, ir_exp) in spk_expected.items():
+        sr_scv, n_s = grouped_cv(subset, "Speaker", "SR")
+        ir_scv, _ = grouped_cv(subset, "Speaker", "IR")
+        if n_s != n_exp:
+            fail(f"{name} speaker count mismatch: {n_s} != {n_exp}")
+        close(sr_scv, sr_exp, 5.1e-5, f"{name} speaker-weighted SR CV")
+        close(ir_scv, ir_exp, 5.1e-5, f"{name} speaker-weighted IR CV")
+        if name in ("freq_dict_7", "multext_3") and not (ir_scv > sr_scv):
+            fail(f"{name} speaker-weighted reversal failed")
+
     lean_path = Path(BUNDLE_DIR) / "verification/LinguaInfoRateSymmetry.lean"
     embedded = re.findall(r'⟨"([A-Z]{3})",\s*(\d+),\s*(\d+),\s*(true|false),\s*(true|false)⟩',
                           lean_path.read_text(encoding="utf-8"))
@@ -224,7 +291,7 @@ def main():
         for key in ("SR", "ShIR", "IR"):
             close(cv([r[key] for r in subset]), archived[f"{key}_cv"], 5.1e-5, f"{name} {key} CV")
         close(pearson([r["SR"] for r in subset], [r["ID"] for r in subset]),
-              archived["r_SR_ID"], 5.1e-5, f"{name} SR–ID Pearson")
+              archived["r_SR_ID"], 5.1e-5, f"{name} SR-ID Pearson")
 
     speaker_rates = {}
     for r in nw_rows:
@@ -238,9 +305,9 @@ def main():
     if len(udhr) != 13 or any(rec["articles"] != 20 for rec in udhr.values()):
         fail("Expected 13 lists of 20 aligned articles")
     if udhr_zip is not None:
-        vdir = str(Path(__file__).resolve().parent)
-        if vdir not in sys.path:
-            sys.path.insert(0, vdir)
+        verif_dir = str(Path(__file__).resolve().parent)
+        if verif_dir not in sys.path:
+            sys.path.insert(0, verif_dir)
         import replay_udhr
         if replay_udhr.measure_archive(udhr_zip) != udhr:
             fail("Aligned corpus replay differs from archived measurements")
@@ -280,18 +347,15 @@ def main():
     h_cb, h_w, h_1 = check_dyadic_counterexample()
 
     # 6. Negative-control suite
-    # Control-1: uniform constant scaling preserves CV identically (cannot compress 17.3% -> 13.0%)
     const_ir = [r["SR"] * 6.0 for r in rows]
     if abs(cv(const_ir) - cv(sr_xs)) > 1e-12:
         fail("Control-1 failed: uniform scaling altered CV")
-    # Control-2: the same count guard must reject the truncated input.
     try:
         validate_row_count(rows[:-1])
     except ValueError:
         pass
     else:
         fail("Control-2 failed: truncated rows accepted")
-    # Control-3: naive claim H_within >= H(Y|Y-1) is false on "01 10 01 10"
     if h_w >= h_1:
         fail("Control-3 failed: naive dominance held on counterexample")
 
@@ -299,7 +363,8 @@ def main():
         f"VERIFIED_OK preseal={preseal_sha[:12]} rows=2288 "
         f"r_ID_dW={r_id_dw:.4f} fd_cv={fd_sr_cv:.4f}->{fd_ir_cv:.4f} "
         f"rt_cv={rt_sr_cv:.4f}->{rt_ir_cv:.4f} dyadic=({abs(h_cb):.1f}<{h_w:.1f}<{h_1:.1f}) "
-        f"controls=3/3 table=17/17 sweep=16/16 udhr={'source' if udhr_zip is not None else 'summary'}"
+        f"lang_spk_cv=10/10 controls=3/3 table=17/17 sweep=16/16 "
+        f"udhr={'source' if udhr_zip is not None else 'summary'}"
     )
 
 

@@ -15,8 +15,8 @@ In the kin-selection model of altruism towards cousins introduced by Jeon and Bu
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_helping-cousins-optimal-effort-is-ordered.pdf](Jung_2026_helping-cousins-optimal-effort-is-ordered.pdf) | 86,790 | `ca67d7d0e43fe6a28da83d2775e9005e799b09db6143da7021398c4f87a43501` | [Zenodo](https://zenodo.org/records/25545056/files/Jung_2026_helping-cousins-optimal-effort-is-ordered.pdf?download=1) |
-| helping-cousins-optimal-effort-is-ordered-reproduction-1.0.1.zip | 96,437 | `b555babab5a3c88f42445197db8000a8bdb598760e17947d823316d51fcf89b3` | [Zenodo](https://zenodo.org/records/25545056/files/helping-cousins-optimal-effort-is-ordered-reproduction-1.0.1.zip?download=1) |
+| Jung_2026_helping-cousins-optimal-effort-is-ordered.pdf |  | `ca67d7d0e43fe6a28da83d2775e9005e799b09db6143da7021398c4f87a43501` | [Zenodo](https://zenodo.org/records/25545056/files/Jung_2026_helping-cousins-optimal-effort-is-ordered.pdf?download=1) |
+| helping-cousins-optimal-effort-is-ordered-reproduction-1.0.1.zip |  | `b555babab5a3c88f42445197db8000a8bdb598760e17947d823316d51fcf89b3` | [Zenodo](https://zenodo.org/records/25545056/files/helping-cousins-optimal-effort-is-ordered-reproduction-1.0.1.zip?download=1) |
 
 ## Reproduction
 

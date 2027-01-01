@@ -1,22 +1,24 @@
 # Universal two-replica sign cancellation in qubit stabilizer states and the finite-case closure of [[4,2,2]] distillation uniqueness
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.5 · 2026-12-21 · Preprint · 10 pages
+Version 1.0.7 · 2027-01-01 · Preprint · 9 pages
 
-[Version DOI: 10.5281/zenodo.25484239](https://doi.org/10.5281/zenodo.25484239) · [All versions: 10.5281/zenodo.25326383](https://doi.org/10.5281/zenodo.25326383) · [Zenodo record](https://zenodo.org/records/25484239)
+[Version DOI: 10.5281/zenodo.25845676](https://doi.org/10.5281/zenodo.25845676) · [All versions: 10.5281/zenodo.25326383](https://doi.org/10.5281/zenodo.25326383) · [Zenodo record](https://zenodo.org/records/25845676)
 
 **Keywords:** stabilizer codes, quantum error correction, magic-state distillation, two-replica sign cancellation, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-We present two exact results on finite Pauli stabilizer structures. First, for the n = 2 replica factorization in qubit stabilizer states (conjectured by Akella, Iizuka, and Miyata, arXiv:2607.06050v2; studied by Akella, Gadde, and Pandey, arXiv:2601.16258v1, and Camargo, Iizuka, and Nishida, arXiv:2612.15680v1; proved in general Coxeter form by Newton, Zenodo 25167514, 13 December 2026, following the binary repository note cited therein), the cancellation survives noncommuting factors. In Remark, XZX = −Z occurs twice, so the two negative signs cancel. What matters is that every ordered replica be Hermitian, with the prescribed support rule and top factor +I. Formally, for every fixed ordered gluing of Hermitian signed Pauli factors with h_([m]) = +I obeying the support rule, if every ordered replica g(r) is Hermitian then ∏_(r ∈ 𝔽₂^(m))ϵ(g(r)) = +1 identically—pairwise commutativity is sufficient, not necessary, and the genuine sharp boundary is admitting h_([m]) = −I. Our uniqueness statement concerns the distillation functional on pure codes. Equivalence of the four-qubit code under local Clifford operations and swaps is a separate classification. Specifically, we close the thirteen finite pure stabilizer parameter sets ([ [13, 3, d] ] and [ [n, 2, d] ] for 6 ≤ n ≤ 17) remaining in the distillation-functional uniqueness program for [ [4, 2, 2] ] over pure (d ≥ 2, d_(⟂) ≥ 2) stabilizer codes. Using the quantum MacWilliams dual at its fixed point x = 1/3, we establish the unconditional symmetric bound |kμ_(C)D| ≤ (n − 8)D + 8 for every pure stabilizer code with n ≥ 8 (removing any positivity hypothesis on kμ_(C)D), then apply the quasiconvex endpoint bound g₈(n, D) = ((n − 8)D + 8)⁴/D³, a discrete Jensen lower bound for [ [7, 2, d] ], and an exact linear lower envelope for [ [6, 2, d] ]. All results are backed by pure standard-library exact rational Python verifiers (1,177/1,177, 30/30, 76/76 single-qubit four-factor (q = 4, m = 3, third bit idle) Hermitian phase relaxation, and 4/4 MacWilliams dual identity checks; zero floating-point operations). The bundled Init-only Lean 4 formalization was replayed externally under Lean 4.35.0 (exit 0, no sorryAx, standard axioms only).
+We present two exact results on finite Pauli stabilizer structures. First, for the n = 2 replica factorization in qubit stabilizer states (conjectured by Akella, Iizuka, and Miyata, arXiv:2607.06050v2; studied by Akella, Gadde, and Pandey, arXiv:2601.16258v1, and Camargo, Iizuka, and Nishida, arXiv:2612.15680v1; proved in general Coxeter form by Newton, Zenodo 25167514, 13 December 2026, following the binary repository note cited therein), the cancellation survives noncommuting factors. In Remark, XZX = −Z occurs twice, so the two negative signs cancel. What matters is that every ordered replica be Hermitian, with the prescribed support rule and top factor +I. Formally, for every fixed ordered gluing of Hermitian signed Pauli factors with h_([m]) = +I obeying the support rule, if every ordered replica g(r) is Hermitian then ∏_(r ∈ 𝔽₂^(m))ϵ(g(r)) = +1 identically—pairwise commutativity is sufficient, not necessary, and the genuine sharp boundary is admitting h_([m]) = −I. Our uniqueness statement concerns the distillation functional on pure codes. Equivalence of the four-qubit code under local Clifford operations and swaps is a separate classification. Specifically, we close the thirteen finite pure stabilizer parameter sets ([ [13, 3, d] ] and [ [n, 2, d] ] for 6 ≤ n ≤ 17) remaining in the distillation-functional uniqueness program for [ [4, 2, 2] ] over pure (d ≥ 2, d_(⟂) ≥ 2) stabilizer codes. Using the quantum MacWilliams dual at its fixed point x = 1/3, we establish the unconditional symmetric bound |kμ_(C)D| ≤ (n − 8)D + 8 for every pure stabilizer code satisfying (n − 8)D + 8 ≥ 0 (covering both n ≥ 8 and [ [7, 2, d] ], removing any positivity hypothesis on kμ_(C)D), then apply the quasiconvex endpoint bound g₈(n, D) = ((n − 8)D + 8)⁴/D³, a discrete Jensen lower bound for [ [7, 2, d] ], and an exact linear lower envelope for [ [6, 2, d] ]. All results are backed by pure standard-library exact rational Python verifiers (1,177/1,177, 30/30, all 76 Hermitian single-qubit four-factor (q = 4, m = 3, third bit idle) Hermitian phase relaxation, and 4/4 MacWilliams dual identity checks; zero floating-point operations). The bundled Init-only Lean 4 formalization covers the algebraic core lemmas (stated under commutativity; not re-run locally after comment alignment).
+
+Open question. Counting argument for n = 3: Akella, Iizuka, and Miyata [cited in the paper] (§VI) note that the n = 2 collapse admits a simple Coxeter-structure counting explanation and ask explicitly whether a similar counting argument exists for n = 3. Can the slice-sum method of Theorem (in the paper) be extended to n = 3, or is a genuinely different mechanism required? Where to start tomorrow: test whether an analogous two-slice cancellation survives modulo 3 in the q = 4, n = 3 toric-code stabilizer …
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| flag14-n2-422-reproduction-1.0.5.zip | 168,135 | `4f3a14ff2b5274b6c0d6cf00b895f7b6a30d3d1ccbd0c71c3b92c15b19444474` | [Zenodo](https://zenodo.org/records/25484239/files/flag14-n2-422-reproduction-1.0.5.zip?download=1) |
-| [Jung_2026_flag14-n2-422.pdf](Jung_2026_flag14-n2-422.pdf) | 141,421 | `27d35e06f5fea04cbc92ab20131a613f7e0d923d7e2732da78f5c92355cc50d7` | [Zenodo](https://zenodo.org/records/25484239/files/Jung_2026_flag14-n2-422.pdf?download=1) |
+| flag14-n2-422-reproduction-1.0.7.zip |  | `170b4bc8260a538ea18d710eba26c92e4d4f6dfd7db1f790170ae0c3c53e88b1` | [Zenodo](https://zenodo.org/records/25845676/files/flag14-n2-422-reproduction-1.0.7.zip?download=1) |
+| Jung_2026_flag14-n2-422.pdf |  | `e82f8eaf3a20ec4f3206baf9d0fb20ef0f631f53a13c82766e2525ba8d1fb1a1` | [Zenodo](https://zenodo.org/records/25845676/files/Jung_2026_flag14-n2-422.pdf?download=1) |
 
 ## Reproduction
 
@@ -36,10 +38,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.7 | 2027-01-01 | [10.5281/zenodo.25845676](https://doi.org/10.5281/zenodo.25845676) |
+| 1.0.6 | 2026-12-31 | [10.5281/zenodo.25818247](https://doi.org/10.5281/zenodo.25818247) |
 | 1.0.5 | 2026-12-21 | [10.5281/zenodo.25484239](https://doi.org/10.5281/zenodo.25484239) |
-| 1.0.3 | 2026-12-18 | [10.5281/zenodo.25371489](https://doi.org/10.5281/zenodo.25371489) |
-| 1.0.2 | 2026-12-18 | [10.5281/zenodo.25337246](https://doi.org/10.5281/zenodo.25337246) |
-| 1.0.0 | 2026-12-17 | [10.5281/zenodo.25326384](https://doi.org/10.5281/zenodo.25326384) |
 
 ## Cite
 
@@ -47,10 +48,10 @@ Full output: [machine-check.json](machine-check.json).
 @misc{jung25326383,
   author = {Jung, Henry Chan},
   title = {Universal two-replica sign cancellation in qubit stabilizer states and the finite-case closure of [[4,2,2]] distillation uniqueness},
-  year = {2026},
-  version = {1.0.5},
+  year = {2027},
+  version = {1.0.7},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25484239}
+  doi = {10.5281/zenodo.25845676}
 }
 ```
 

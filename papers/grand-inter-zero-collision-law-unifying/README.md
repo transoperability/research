@@ -15,8 +15,8 @@ For the numerical semigroup S_(w_(L), m, p_(L)) = ⟨x − d, x − w_(L), …, 
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_grand-inter-zero-collision-law-unifying.pdf](Jung_2026_grand-inter-zero-collision-law-unifying.pdf) | 183,195 | `48a51a41bc5cd393b18a0673857fee58b1c2501ac0d6dd8d92868e91838096bf` | [Zenodo](https://zenodo.org/records/25603603/files/Jung_2026_grand-inter-zero-collision-law-unifying.pdf?download=1) |
-| grand-inter-zero-collision-law-unifying-reproduction-1.0.3.zip | 250,335 | `624a83a7a2e925fcd222660aea961caa80ac0be79e8f77e9b7a0797387f9f803` | [Zenodo](https://zenodo.org/records/25603603/files/grand-inter-zero-collision-law-unifying-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_grand-inter-zero-collision-law-unifying.pdf |  | `48a51a41bc5cd393b18a0673857fee58b1c2501ac0d6dd8d92868e91838096bf` | [Zenodo](https://zenodo.org/records/25603603/files/Jung_2026_grand-inter-zero-collision-law-unifying.pdf?download=1) |
+| grand-inter-zero-collision-law-unifying-reproduction-1.0.3.zip |  | `624a83a7a2e925fcd222660aea961caa80ac0be79e8f77e9b7a0797387f9f803` | [Zenodo](https://zenodo.org/records/25603603/files/grand-inter-zero-collision-law-unifying-reproduction-1.0.3.zip?download=1) |
 
 ## Reproduction
 

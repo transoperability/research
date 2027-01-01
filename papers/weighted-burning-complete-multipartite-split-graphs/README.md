@@ -15,8 +15,8 @@ We derive exact closed-form formulas for the weighted burning number b_(w)(G) on
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| weighted-burning-complete-multipartite-split-graphs-reproduction-1.0.0.zip | 83,684 | `7d3f29a84be1ea9f482f22fa52765da7608fa18d0aa2185bf60ccb1feebb6b42` | [Zenodo](https://zenodo.org/records/25398175/files/weighted-burning-complete-multipartite-split-graphs-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_weighted-burning-complete-multipartite-split-graphs.pdf](Jung_2026_weighted-burning-complete-multipartite-split-graphs.pdf) | 81,818 | `2612e2340c92d8dc07307fd20a64bedc2eba27b27e1c9dd551d517092255470c` | [Zenodo](https://zenodo.org/records/25398175/files/Jung_2026_weighted-burning-complete-multipartite-split-graphs.pdf?download=1) |
+| weighted-burning-complete-multipartite-split-graphs-reproduction-1.0.0.zip |  | `7d3f29a84be1ea9f482f22fa52765da7608fa18d0aa2185bf60ccb1feebb6b42` | [Zenodo](https://zenodo.org/records/25398175/files/weighted-burning-complete-multipartite-split-graphs-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_weighted-burning-complete-multipartite-split-graphs.pdf |  | `2612e2340c92d8dc07307fd20a64bedc2eba27b27e1c9dd551d517092255470c` | [Zenodo](https://zenodo.org/records/25398175/files/Jung_2026_weighted-burning-complete-multipartite-split-graphs.pdf?download=1) |
 
 ## Reproduction
 

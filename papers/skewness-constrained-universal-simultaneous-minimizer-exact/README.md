@@ -15,8 +15,8 @@ Fix support bounds s, M > 0, mean absolute deviation d = 𝔼[|Y|], variance v =
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| skewness-constrained-universal-simultaneous-minimizer-exact-reproduction-1.0.0.zip | 167,168 | `4e7375bb983c6ceeeedb03f1082a07f4dfe50be17637dcecb33409fbefaa9c5e` | [Zenodo](https://zenodo.org/records/25460685/files/skewness-constrained-universal-simultaneous-minimizer-exact-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_skewness-constrained-universal-simultaneous-minimizer-exact.pdf](Jung_2026_skewness-constrained-universal-simultaneous-minimizer-exact.pdf) | 134,638 | `fa7fa5439e0cbde4e94bd534597635eeeb3a7c65bae2189161924ed1dbd15a83` | [Zenodo](https://zenodo.org/records/25460685/files/Jung_2026_skewness-constrained-universal-simultaneous-minimizer-exact.pdf?download=1) |
+| skewness-constrained-universal-simultaneous-minimizer-exact-reproduction-1.0.0.zip |  | `4e7375bb983c6ceeeedb03f1082a07f4dfe50be17637dcecb33409fbefaa9c5e` | [Zenodo](https://zenodo.org/records/25460685/files/skewness-constrained-universal-simultaneous-minimizer-exact-reproduction-1.0.0.zip?download=1) |
+| Jung_2026_skewness-constrained-universal-simultaneous-minimizer-exact.pdf |  | `fa7fa5439e0cbde4e94bd534597635eeeb3a7c65bae2189161924ed1dbd15a83` | [Zenodo](https://zenodo.org/records/25460685/files/Jung_2026_skewness-constrained-universal-simultaneous-minimizer-exact.pdf?download=1) |
 
 ## Reproduction
 

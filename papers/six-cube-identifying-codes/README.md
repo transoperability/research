@@ -1,22 +1,24 @@
 # Local identifying codes and locating-dominating codes in the six-dimensional hypercube
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.5 · 2026-12-26 · Preprint · 9 pages
+Version 1.0.6 · 2026-12-30 · Preprint · 10 pages
 
-[Version DOI: 10.5281/zenodo.25637464](https://doi.org/10.5281/zenodo.25637464) · [All versions: 10.5281/zenodo.24564408](https://doi.org/10.5281/zenodo.24564408) · [Zenodo record](https://zenodo.org/records/25637464)
+[Version DOI: 10.5281/zenodo.25769560](https://doi.org/10.5281/zenodo.25769560) · [All versions: 10.5281/zenodo.24564408](https://doi.org/10.5281/zenodo.24564408) · [Zenodo record](https://zenodo.org/records/25769560)
 
 **Keywords:** locating-domination, hypercube, identifying codes, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-In the binary six-cube Q₆, the minimum size is 14 for local 1-identifying codes and 16 for locating-dominating codes. The value M^(L)(6) = 14 was established earlier in an 11 October 2026 manuscript by the GPT-6 Astra research project via 3-path normalization, a 61,970-step RUP/LRAT refutation, and a Lean 4 formalization. The present note gives an independent proof of M^(L)(6) = 14 by summing codeword shares over connected components with finite checks in Q₆, together with a single-unit DRAT refutation independent of the case analysis, and exhibits an optimal 12-word cover that extends to an optimal 14-word local identifying code by adding two codewords. For locating-dominating codes, a 16-word construction meets the published lower bound of Honkala, Laihonen and Ranto, closing the 16 ≤ M^(LD)(6) ≤ 18 gap, and a companion DRAT refutation gives an independent lower bound. Counting opposite corners of squares shows that every optimal locating-dominating code has eight even and eight odd words. Every minimum local identifying code of Q₆ has no isolated codeword, and every minimum locating-dominating code of Q₆ is an independent set; these two statements rest on DRAT certificates, and together with the parity balance they imply that no 14-word local identifying code extends to a 16-word locating-dominating code and no 16-word locating-dominating code is local identifying (having at least 10 unseparated edges). Explicit codes, Lean checks of the constructions, and the certificates accompany the results; one large certificate is a separate companion file.
+In the binary six-cube Q₆, the minimum size is 14 for local 1-identifying codes and 16 for locating-dominating codes. The value M^(L)(6) = 14 was established earlier in an 11 October 2026 manuscript by the GPT-6 Astra research project via 3-path normalization, a 61,970-step RUP/LRAT refutation, and a Lean 4 formalization, and independently on 12 December 2026 by Scheidl after our first release (27 November 2026). The present note gives an independent proof of M^(L)(6) = 14 by summing codeword shares over connected components with finite checks in Q₆, together with a single-unit DRAT refutation independent of the case analysis, and shows that one of Kéri’s optimal 12-word covers extends to an optimal 14-word local identifying code by adding two codewords. For locating-dominating codes, a 16-word construction meets the published lower bound of Honkala, Laihonen and Ranto, closing the 16 ≤ M^(LD)(6) ≤ 18 gap, and a companion DRAT refutation gives an independent lower bound. Counting opposite corners of squares shows that every optimal locating-dominating code has eight even and eight odd words. Every minimum local identifying code of Q₆ has no isolated codeword, and every minimum locating-dominating code of Q₆ is an independent set; these two statements rest on DRAT certificates, and together with the parity balance they imply that no 14-word local identifying code extends to a 16-word locating-dominating code and no 16-word locating-dominating code is local identifying (having at least 10 unseparated edges). Explicit codes, Lean checks of the constructions, and the certificates accompany the results; one large certificate is a separate companion file.
+
+Open question. (1) Is the noncodeword degree profile (n₁, n₂, n₃) = (8, 8, 8) in each parity forced for every 16-word locating-dominating code of Q₆? All five archived 16-word witnesses realize (8, 8, 8) in both parities, but the counting inequalities of Section (in the paper) alone also permit (n₁, n₂, n₃, n₄) = (10, 6, 6, 2). (2) Does every 14-word local identifying code of Q₆ satisfy e = o = 7? All five archived 14-word witnesses satisfy e = o = 7, with m = 12 (three witnesses, component orders 6, 4, 4) or … Start here. Run python3 -I -B check_witnesses.py to reproduce all archived witness profiles, then inspect the degree histograms of codes/ld16_witness_*.txt.
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| [Jung_2026_six-cube-identifying-codes.pdf](Jung_2026_six-cube-identifying-codes.pdf) | 102,897 | `8ec4a19427d4e914794fc51c3d629375299b1b81b351b37d30fb157feffe5e17` | [Zenodo](https://zenodo.org/records/25637464/files/Jung_2026_six-cube-identifying-codes.pdf?download=1) |
-| six-cube-identifying-codes-reproduction-1.0.5.zip | 87,883,477 | `1f0ac2cb479aa88fd7d47037c8c4af5b2db4a07c71ed98dff85cf95f11c2f623` | [Zenodo](https://zenodo.org/records/25637464/files/six-cube-identifying-codes-reproduction-1.0.5.zip?download=1) |
+| Jung_2026_six-cube-identifying-codes.pdf |  | `c99de2601fd2893028a1957892a6db0c1b442bc30b8b92b99eb635014e373fb9` | [Zenodo](https://zenodo.org/records/25769560/files/Jung_2026_six-cube-identifying-codes.pdf?download=1) |
+| six-cube-identifying-codes-reproduction-1.0.6.zip |  | `cfc06c6b70b15207d90d75aea3ed00fb4e8b76c7d69c88a56729619891d149b4` | [Zenodo](https://zenodo.org/records/25769560/files/six-cube-identifying-codes-reproduction-1.0.6.zip?download=1) |
 
 ## Reproduction
 
@@ -39,6 +41,7 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.6 | 2026-12-30 | [10.5281/zenodo.25769560](https://doi.org/10.5281/zenodo.25769560) |
 | 1.0.5 | 2026-12-26 | [10.5281/zenodo.25637464](https://doi.org/10.5281/zenodo.25637464) |
 
 ## Cite
@@ -48,9 +51,9 @@ Full output: [machine-check.json](machine-check.json).
   author = {Jung, Henry Chan},
   title = {Local identifying codes and locating-dominating codes in the six-dimensional hypercube},
   year = {2026},
-  version = {1.0.5},
+  version = {1.0.6},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25637464}
+  doi = {10.5281/zenodo.25769560}
 }
 ```
 

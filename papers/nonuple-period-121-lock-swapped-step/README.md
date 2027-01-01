@@ -1,22 +1,24 @@
-# Nonuple Period-121 Lock-In, Swapped-Step Descent to Trough 7, and Tied +12 Whiplash to Width 19 Through Order 1657
+# Nonuple Period-121 Lock-In Through Order 1657
 
 **Henry Chan Jung** · B2AGI · TRANSOPERABILITY · [ORCID 0009-0007-6512-3326](https://orcid.org/0009-0007-6512-3326)  
-Version 1.0.0 · 2026-12-22 · Preprint · 3 pages
+Version 1.0.3 · 2026-12-29 · Preprint · 4 pages
 
-[Version DOI: 10.5281/zenodo.25496657](https://doi.org/10.5281/zenodo.25496657) · [All versions: 10.5281/zenodo.25496656](https://doi.org/10.5281/zenodo.25496656) · [Zenodo record](https://zenodo.org/records/25496657)
+[Version DOI: 10.5281/zenodo.25732552](https://doi.org/10.5281/zenodo.25732552) · [All versions: 10.5281/zenodo.25496656](https://doi.org/10.5281/zenodo.25496656) · [Zenodo record](https://zenodo.org/records/25732552)
 
 **Keywords:** forward differences, exact rational verification, period-121 lock-in, plateau staircase, dyadic enclosure, B2AGI, Transoperability, Theory of Transoperability, ToT
 
 ## Abstract
 
-We extend the exact breakdown-staircase certification for the sign of the alternating forward difference (−1)^(m)Δ^(m)(kg_(c) + f_(c − k, c))(2) from order m = 1512 to m = 1657, adding six exact jump transitions (o = 67, …, 72) to reach 73 plateaus and 72 jumps across 6 ≤ m ≤ 1657. Every transition obeys the exact linear offset law k_(pre) = 2(m − 1) − 10 + (o − 1) and k_(res) = 2m − 10 + o with outer positive brackets and interior nonpositive endpoints verified in pure integer arithmetic using dyadic floor/ceil enclosures and recursive binary-splitting fallback. The newly certified segment completes the ninth consecutive period-121 block (121⁹, locking m₆₉ − m₆₄ = 1584 − 1463 = 121) via a swapped-step descent 18 → 16 → 13 → 11 → 7 (ΔL_(res) = −2, −3, −2, −4, compared to Block 8’s −2, −2, −3, −4), preserving the block drop of −11 while lifting the cycle-head trough to 7. At m = 1609 (o = 70), a third consecutive tied record +12 whiplash launches Block 10 to a new all-time maximum reset window width L_(res) = 19; Block 10 then opens with 19 → 17 → 14 (−2, −3), crossing m = 1650 at m = 1657 (o = 72). Across the entire 63-plateau locked tail 131 ≤ m ≤ 1656 (1526 orders: 49 × 24 + 14 × 25, gcd (1526, 63) = 7), the exact reduced mean plateau duration is 218/9 ≈ 24.222222, the jump density is 9/218 ≈ 0.041284, and the staircase slope is 445/218 ≈ 2.041284 (within −1/26378 ≈ −3.79 × 10⁻⁵ of 247/121). The sign-biconditional feedback law (D_(o) = 25 ⇔ ΔL_(res)(o) > 0) holds 63/63 without exception. All claims pass 5/5 exact checks in dual-mode pure-rational execution with zero floating-point operations and zero assert statements.
+We extend the breakdown staircase certification for the sign of the alternating forward difference (−1)^(m)Δ^(m)(kg_(c) + f_(c − k, c))(2) from order m = 1512 to m = 1657, adding six jump transitions (o = 67, …, 72) to reach 72 recorded transition pairs and a starting boundary (6, 2) spanning 6 ≤ m ≤ 1657. Every recorded transition obeys k_(pre) = 2(m − 1) − 10 + (o − 1) and k_(res) = 2m − 10 + o with outer positive brackets and interior nonpositive endpoints verified in pure integer arithmetic using dyadic floor/ceil enclosures and recursive binary-splitting fallback. For the six newly added transitions (o = 67, …, 72), the full window interiors, full k + 1 next-gap clearances, and ten points on each side of every window are verified exhaustively (1,514 sign evaluations, 0 failures); the optional --full-prev mode extends exhaustive checks to o = 65 (256 evals, 0 bad), o = 66 (254 evals, 0 bad), and exterior offsets 11–20 for o = 67, …, 72 (240 evaluations, 0 failures). The newly certified segment completes the ninth consecutive period-121 block (121⁹, locking m₆₉ − m₆₄ = 1584 − 1463 = 121) via a swapped-step descent 18 → 16 → 13 → 11 → 7 (ΔL_(res) = −2, −3, −2, −4, vs. Block 8’s −2, −2, −3, −4), preserving the block drop of −11 while lifting the cycle-head trough to 7. At m = 1609 (o = 70), a third consecutive tied +12 whiplash launches Block 10 to a maximum reset window width L_(res) = 19; Block 10 then opens with 19 → 17 → 14 (−2, −3), crossing m = 1650 at m = 1657 (o = 72). Across the 63 recorded tail plateaus spanning 131 ≤ m ≤ 1656 (1526 orders: 49 × 24 + 14 × 25, gcd (1526, 63) = 7), the exact reduced mean plateau duration is 218/9 ≈ 24.222222, the jump density is 9/218 ≈ 0.041284, and the staircase slope is 445/218 ≈ 2.041284 (within −1/26378 ≈ −3.79 × 10⁻⁵ of 247/121). The sign-biconditional feedback law (D_(o) = 25 ⇔ ΔL_(res)(o) > 0) holds 63/63 across the recorded tail. All recorded-transition checks pass 5/5 in dual-mode pure-rational execution (no floats or assert statements), with o = 67, …, 72 verified exhaustively (--full-new) and o = 65, 66 plus ±20 exterior offsets (--full-prev).
+
+Open question. Intermediate orders and full-range certification. What finite c-range suffices to certify that no additional jump occurs at intermediate orders m_(o) < m < m_(o + 1) and that no nonpositive island exists far outside [c_(min), c_(max)]?
 
 ## Files of this version
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| nonuple-period-121-lock-swapped-step-reproduction-1.0.0.zip | 348,995 | `f85ba0202cdfcb08033366d9d68407d493ee1e2c62923f4d40d66fb8b9263e41` | [Zenodo](https://zenodo.org/records/25496657/files/nonuple-period-121-lock-swapped-step-reproduction-1.0.0.zip?download=1) |
-| [Jung_2026_nonuple-period-121-lock-swapped-step.pdf](Jung_2026_nonuple-period-121-lock-swapped-step.pdf) | 217,450 | `8b7ddaca30cc0c32dea44e6db0a006dca1e23a4c32ff8124da92f896d989646a` | [Zenodo](https://zenodo.org/records/25496657/files/Jung_2026_nonuple-period-121-lock-swapped-step.pdf?download=1) |
+| nonuple-period-121-lock-swapped-step-reproduction-1.0.3.zip |  | `034d9cc89a51e94f7b2164a9ee50e260276ea6939fb62abb37562795f5199af1` | [Zenodo](https://zenodo.org/records/25732552/files/nonuple-period-121-lock-swapped-step-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_nonuple-period-121-lock-swapped-step.pdf |  | `184e969d7f79ce199f317a651653ed80e3bdd01df2500682fb8e3f31a98cd2b5` | [Zenodo](https://zenodo.org/records/25732552/files/Jung_2026_nonuple-period-121-lock-swapped-step.pdf?download=1) |
 
 ## Reproduction
 
@@ -32,6 +34,9 @@ Full output: [machine-check.json](machine-check.json).
 
 | Version | Date | DOI |
 |---|---|---|
+| 1.0.3 | 2026-12-29 | [10.5281/zenodo.25732552](https://doi.org/10.5281/zenodo.25732552) |
+| 1.0.2 | 2026-12-29 | [10.5281/zenodo.25729169](https://doi.org/10.5281/zenodo.25729169) |
+| 1.0.1 | 2026-12-29 | [10.5281/zenodo.25724432](https://doi.org/10.5281/zenodo.25724432) |
 | 1.0.0 | 2026-12-22 | [10.5281/zenodo.25496657](https://doi.org/10.5281/zenodo.25496657) |
 
 ## Cite
@@ -39,11 +44,11 @@ Full output: [machine-check.json](machine-check.json).
 ```bibtex
 @misc{jung25496656,
   author = {Jung, Henry Chan},
-  title = {Nonuple Period-121 Lock-In, Swapped-Step Descent to Trough 7, and Tied +12 Whiplash to Width 19 Through Order 1657},
+  title = {Nonuple Period-121 Lock-In Through Order 1657},
   year = {2026},
-  version = {1.0.0},
+  version = {1.0.3},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25496657}
+  doi = {10.5281/zenodo.25732552}
 }
 ```
 

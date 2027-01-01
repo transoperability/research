@@ -15,8 +15,8 @@ Chen, Cheng, and Tang give the upper bound 6 for the recursive teaching dimensio
 
 | File | Bytes | SHA-256 | Download |
 |---|---:|---|---|
-| rtd-vcd2-le5-reproduction-1.0.3.zip | 136,252 | `5f9dcf46ef2272bc68e664cc9998424ac8b8f1f4fce4dee58c04db6ff9a63e7a` | [Zenodo](https://zenodo.org/records/25533279/files/rtd-vcd2-le5-reproduction-1.0.3.zip?download=1) |
-| [Jung_2026_rtd-vcd2-le5.pdf](Jung_2026_rtd-vcd2-le5.pdf) | 103,662 | `cd622b25004998bb40e4c119f28560006214f1f55a615ec351b9fb9cc02d5782` | [Zenodo](https://zenodo.org/records/25533279/files/Jung_2026_rtd-vcd2-le5.pdf?download=1) |
+| rtd-vcd2-le5-reproduction-1.0.3.zip |  | `5f9dcf46ef2272bc68e664cc9998424ac8b8f1f4fce4dee58c04db6ff9a63e7a` | [Zenodo](https://zenodo.org/records/25533279/files/rtd-vcd2-le5-reproduction-1.0.3.zip?download=1) |
+| Jung_2026_rtd-vcd2-le5.pdf |  | `cd622b25004998bb40e4c119f28560006214f1f55a615ec351b9fb9cc02d5782` | [Zenodo](https://zenodo.org/records/25533279/files/Jung_2026_rtd-vcd2-le5.pdf?download=1) |
 
 ## Reproduction
 
