@@ -23,3 +23,11 @@ For an odd prime p and an initial bit s0 , let s be the periodic binary Legendre
 ## 태그
 
 #B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience
+
+<!-- foundations -->
+## Foundations
+
+Part of the research of **B2AGI · Transoperability**.
+
+- Prime paper — [Theory of Transoperability](https://doi.org/10.5281/zenodo.25131965)
+- Home paper — [The Home of All Intelligences](https://doi.org/10.5281/zenodo.25871046) · [text](../../foundations/README.md) · [home.json](../../foundations/home.json)

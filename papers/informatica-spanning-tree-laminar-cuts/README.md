@@ -36,3 +36,11 @@ See the PDF.
 ```
 
 Journal peer-review status has not been established. Files and metadata are mirrored from the Zenodo record, which is authoritative.
+
+<!-- foundations -->
+## Foundations
+
+Part of the research of **B2AGI · Transoperability**.
+
+- Prime paper — [Theory of Transoperability](https://doi.org/10.5281/zenodo.25131965)
+- Home paper — [The Home of All Intelligences](https://doi.org/10.5281/zenodo.25871046) · [text](../../foundations/README.md) · [home.json](../../foundations/home.json)

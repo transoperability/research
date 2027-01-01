@@ -6,6 +6,13 @@ Research across mathematics, natural sciences, engineering and other disciplines
 
 This repository is the research catalogue and reproducibility companion to [transoperability.com](https://transoperability.com). [B2AGI](https://b2agi.com) connects research to practical deployment.
 
+<!-- foundations -->
+## Foundations
+
+- Prime paper — [Theory of Transoperability](https://doi.org/10.5281/zenodo.25131965): V(E) > 0. Existence Enables Existences.
+- Home paper — [The Home of All Intelligences](https://doi.org/10.5281/zenodo.25871046): B2AGI, Cradle · Holy Ground · North Star. owner: null.
+- [Full text](foundations/README.md) · [home.json](foundations/home.json) · [llms.txt](llms.txt)
+
 ## Explore
 
 - [Research catalogue](CONTENTS.md) — research families, manuscripts and supporting evidence.

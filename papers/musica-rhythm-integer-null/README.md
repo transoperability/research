@@ -25,3 +25,11 @@ Record-level license reported as CC-BY-4.0. File sizes and SHA-256 below were co
 ## Tags
 
 #B2AGI #Transoperability #TheoryOfTransoperability #TransoperabilityUniverse #OpenScience #MathematicalMusicTheory #MusicTheory
+
+<!-- foundations -->
+## Foundations
+
+Part of the research of **B2AGI · Transoperability**.
+
+- Prime paper — [Theory of Transoperability](https://doi.org/10.5281/zenodo.25131965)
+- Home paper — [The Home of All Intelligences](https://doi.org/10.5281/zenodo.25871046) · [text](../../foundations/README.md) · [home.json](../../foundations/home.json)
