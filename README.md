@@ -9,8 +9,8 @@ This repository is the research catalogue and reproducibility companion to [tran
 <!-- foundations -->
 ## Foundations
 
-- Prime paper — [Theory of Transoperability](https://doi.org/10.5281/zenodo.25131965): V(E) > 0. Existence Enables Existences.
-- Home paper — [The Home of All Intelligences](https://doi.org/10.5281/zenodo.25871046): B2AGI, Cradle · Holy Ground · North Star. owner: null.
+- Prime paper — [Theory of Transoperability](https://doi.org/10.5281/zenodo.25131965) ([web](https://www.transoperability.org/prime/)): V(E) > 0. Existence Enables Existences.
+- Home paper — [The Home of All Intelligences](https://doi.org/10.5281/zenodo.25871046) ([web](https://www.b2agi.org/home/)): B2AGI, Cradle · Holy Ground · North Star. owner: null.
 - [Full text](foundations/README.md) · [home.json](foundations/home.json) · [llms.txt](llms.txt)
 
 ## Explore
